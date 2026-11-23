@@ -55,6 +55,14 @@ class YouTubeMusic(
     private val onPairs: (List<Pair<Song, String>>) -> Unit = {},
 ) {
     companion object {
+        /**
+         * L2 (1.8.8.5, #605): what of [ids] can go in a YouTube playlist: video ids (11 letters, digits, - and _), once
+         * each, in order. A local file's, a feed episode's or any other id stays out of the request.
+         */
+        fun videoIdsFor(ids: List<String>): List<String> = ids.filter { VIDEO_ID.matches(it) }.distinct()
+
+        private val VIDEO_ID = Regex("[A-Za-z0-9_-]{11}")
+
         /** An artist page "id" that's looked up by name ([artistIdByName]). */
         const val ARTIST_BY_NAME = "name:"
 
@@ -1407,13 +1415,22 @@ class YouTubeMusic(
     }
 
     suspend fun createPlaylist(title: String, videoIds: List<String>, description: String = "", privacy: String = "PRIVATE"): String? {
+        // L2 (1.8.8.5, #605): only YouTube video ids, once each (a playlist made from Liked songs then 404'd on YouTube
+        // Music itself), and what YouTube answered goes in Share diagnostics (no ids, no title).
+        val ids = videoIdsFor(videoIds)
         val res = api.post("playlist/create", buildJsonObject {
             put("title", title)
             put("description", description)
             put("privacyStatus", privacy)
-            putJsonArray("videoIds") { videoIds.forEach { add(it) } }
+            putJsonArray("videoIds") { ids.forEach { add(it) } }
         })
-        return res.str("playlistId")
+        val id = res.str("playlistId")
+        com.prism.music.playback.AudioDiagnostics.log(
+            "playlists",
+            "made with ${ids.size} songs${if (ids.size < videoIds.size) " (${videoIds.size - ids.size} left out: not YouTube videos, or twice)" else ""}, " +
+                "${if (api.brandChannel) "for the brand channel" else "for the account"}: ${if (id != null) "YouTube gave it an id" else "no id in the answer (${res.keys.sorted().joinToString()})"}",
+        )
+        return id
     }
 
     /** Renames an owned playlist, rewrites its description and/or changes who can open it ("PRIVATE", "UNLISTED", "PUBLIC"). */
