@@ -498,6 +498,12 @@ data class CanvasPrefs(
     val spotifyFirst: Boolean = false,
     /** The one-time offer of [spotifyFirst] (after a session sign-in) was answered, or the switch was set by hand. */
     val spotifyOffered: Boolean = false,
+    /**
+     * #550 (1.8.8.5), "Move in battery saver": Canvas and animated covers keep moving with battery saver on (by default
+     * they hold their frame then, [com.prism.music.ui.player.canvasMoves]). Heat, Reduce motion and Performance mode
+     * still hold them. Off by default, not part of a Look.
+     */
+    val movesInSaver: Boolean = false,
 )
 
 /** Gestures on the player's cover and on the mini player (1.8.7: moved out of [AppSettings] into a group of their own). */
@@ -2501,6 +2507,8 @@ class SettingsRepository(
         /** 1.8.7.6 ([CanvasPrefs.spotifyFirst], [CanvasPrefs.spotifyOffered]). */
         val canvasSpotifyFirst = booleanPreferencesKey("canvas_spotify_first")
         val canvasSpotifyOffered = booleanPreferencesKey("canvas_spotify_offered")
+        /** 1.8.8.5 (#550, [CanvasPrefs.movesInSaver]). */
+        val canvasMovesInSaver = booleanPreferencesKey("canvas_moves_in_saver")
         val lockScreenPlayerLook = booleanPreferencesKey("lock_screen_player_look")
         val albumHeroCover = booleanPreferencesKey("album_hero_cover")
         // 1.8.0 player editor ([PlayerParts]): the hidden parts are part of a Look, the menu's choices aren't.
@@ -2669,6 +2677,8 @@ class SettingsRepository(
                 "lyrics_sing_button",
                 // 1.8.8.5 (#616): the screen in a car without Android Auto, and which Bluetooth device is the car: this phone's own.
                 "car_screen_on", "car_device_key", "car_device_name",
+                // 1.8.8.5 (#550): Canvas moving in battery saver is about the phone's battery, not a look.
+                "canvas_moves_in_saver",
             )
         }
     }
@@ -3002,6 +3012,7 @@ class SettingsRepository(
                     withDownloadsCellular = p[K.canvasWithDownloadsCellular] ?: d.behavior.canvas.withDownloadsCellular,
                     spotifyFirst = p[K.canvasSpotifyFirst] ?: d.behavior.canvas.spotifyFirst,
                     spotifyOffered = p[K.canvasSpotifyOffered] ?: d.behavior.canvas.spotifyOffered,
+                    movesInSaver = p[K.canvasMovesInSaver] ?: d.behavior.canvas.movesInSaver,
                 ),
                 newInstallLook = p[K.newInstallLook] ?: d.behavior.newInstallLook,
             ),
@@ -3906,6 +3917,7 @@ class SettingsRepository(
     fun setCanvasKeepControls(v: Boolean) = edit { it[K.canvasKeepControls] = v }
     fun setCanvasLyrics(v: Boolean) = edit { it[K.canvasLyrics] = v }
     fun setCanvasLighter(v: Boolean) = edit { it[K.canvasLighter] = v }
+    fun setCanvasMovesInSaver(v: Boolean) = edit { it[K.canvasMovesInSaver] = v }
     fun setCanvasVideosOnCellular(v: Boolean) = edit { it[K.canvasVideosCellular] = v }
     /** 1.8.7.6, the switch in Canvas's sheet: set by hand, the one-time offer is never shown again. */
     fun setCanvasSpotifyFirst(v: Boolean) = edit { it[K.canvasSpotifyFirst] = v; it[K.canvasSpotifyOffered] = true }

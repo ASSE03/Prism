@@ -286,12 +286,15 @@ internal fun PlayerCoverRows() {
     // and Canvas (the loops from music videos) its own row, a switch first in its sheet. "Cover animation" went to Modes
     // so that Cover stays at seven rows.
     val kinds = CanvasKinds.shown(s)
+    // #550 (1.8.8.5): battery saver holding Canvas still is said on its rows (it looked like a fault: six reports).
+    val powerSave = com.prism.music.ui.player.rememberPhoneStrain().value.powerSave
     SwitchRow(
-        tr(R.string.animated_covers), kinds.covers, info = tr(R.string.motion_artwork_and_video_covers_turn), changed = ch("canvas_covers"),
+        tr(R.string.animated_covers), kinds.covers, value = animatedCoversHeldWords(s, powerSave),
+        info = tr(R.string.motion_artwork_and_video_covers_turn), changed = ch("canvas_covers"),
     ) { prefs.setCanvasKinds(covers = it, videos = kinds.videos) }
     SheetRow(
-        tr(R.string.canvas), canvasWords(s),
-        changed = listOf("canvas_use_videos", "canvas_videos_cellular", "canvas_video_first", "canvas_lighter", "canvas_fills_background", "canvas_keep_controls", "canvas_lyrics", "canvas_spotify_first").any { ch(it) },
+        tr(R.string.canvas), canvasWords(s, powerSave),
+        changed = listOf("canvas_use_videos", "canvas_videos_cellular", "canvas_video_first", "canvas_lighter", "canvas_fills_background", "canvas_keep_controls", "canvas_lyrics", "canvas_spotify_first", "canvas_moves_in_saver").any { ch(it) },
     ) { CanvasOptions() }
 }
 
@@ -353,7 +356,15 @@ private fun CanvasOptions() {
     if (kinds.videos && s.behavior.canvas.fillsBackground) SwitchRow(
         tr(R.string.canvas_lyrics), c.lyrics, info = tr(R.string.canvas_lyrics_info), changed = ch("canvas_lyrics"),
     ) { prefs.setCanvasLyrics(it) }
+    // 1.8.8.5 (#550): for whatever moves (the loops, animated covers, Spotify's canvas), last in the sheet.
+    if (canvasAnyMoves(s, spotifyShown)) SwitchRow(
+        tr(R.string.canvas_moves_in_saver), c.movesInSaver, info = tr(R.string.canvas_moves_in_saver_info), changed = ch("canvas_moves_in_saver"),
+    ) { prefs.setCanvasMovesInSaver(it) }
 }
+
+/** #550: anything Canvas shows can move (so "Move in battery saver" has something to do). */
+internal fun canvasAnyMoves(s: com.prism.music.data.prefs.AppSettings, spotifySession: Boolean): Boolean =
+    CanvasKinds.shown(s).let { it.covers || it.videos } || (spotifySession && s.behavior.canvas.spotifyFirst)
 
 // ---------------------------------------------------------------------------- On it
 
@@ -721,6 +732,11 @@ val playerIndex: List<SettingEntry> by lazy {
             SettingEntry(
                 page, g.cover, tr(R.string.canvas_lyrics), tr(R.string.canvas_lyrics_keywords),
                 needs = turnOn(tr(R.string.full_screen)) { CanvasKinds.shown(it).videos && it.behavior.canvas.fillsBackground },
+            ),
+            // 1.8.8.5 (#550).
+            SettingEntry(
+                page, g.cover, tr(R.string.canvas_moves_in_saver), tr(R.string.canvas_moves_in_saver_keywords),
+                needs = turnOn(tr(R.string.animated_covers) + " · " + tr(R.string.canvas)) { canvasAnyMoves(it, com.prism.music.data.spotify.SpotifySessionNow.on.value) },
             ),
             // On it: one editor for what's on the player (found by each part's name too).
             SettingEntry(
