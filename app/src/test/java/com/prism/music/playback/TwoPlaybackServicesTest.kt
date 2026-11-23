@@ -64,6 +64,24 @@ class TwoPlaybackServicesTest {
         assertNull(PlaybackServices.running)
     }
 
+    /**
+     * A media button reaching the newly enabled icon's service while the old one plays starts it as a foreground service.
+     * Without a session Media3 never went to the foreground, and Android would close Prism for that (#569, second way).
+     */
+    @Test fun aSecondVariantStartedByAMediaButtonGoesToTheForegroundAndLeaves() {
+        start(PlaybackService::class.java)
+        val second = start(PlaybackServiceWave::class.java)
+        val button = android.content.Intent(android.content.Intent.ACTION_MEDIA_BUTTON)
+            .putExtra(android.content.Intent.EXTRA_KEY_EVENT, android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN, android.view.KeyEvent.KEYCODE_MEDIA_PLAY))
+        second.get().onStartCommand(button, 0, 7)
+        shadowOf(Looper.getMainLooper()).idle()
+        val shadow = shadowOf(second.get())
+        assertEquals("it went to the foreground, with its own notification", 1569, shadow.lastForegroundNotificationId)
+        assertTrue("and left it", shadow.isForegroundStopped)
+        assertTrue(shadow.isStoppedBySelf)
+        assertEquals("the first one still plays", PlaybackService::class.java, PlaybackServices.running)
+    }
+
     @Test fun eachVariantsSessionHasItsOwnId() {
         val first = start(PlaybackServiceGold::class.java)
         assertEquals(PlaybackServiceGold::class.java.name, first.get().onGetSession(someone)?.id)

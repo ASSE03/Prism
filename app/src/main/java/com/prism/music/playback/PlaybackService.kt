@@ -740,6 +740,39 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
     /** Whether this service is in the foreground now (only known on Android 10+; below, it says yes). */
     private fun inForeground(): Boolean = Build.VERSION.SDK_INT < Build.VERSION_CODES.Q || foregroundServiceType != 0
 
+    /**
+     * #569: a standby service can still be started as a foreground service (a media button or the system's media controls
+     * reaching the newly enabled icon's service while the old one plays). Media3 finds no session and never goes to the
+     * foreground, and Android then closes Prism for not doing so in time. It goes to the foreground for a moment with a
+     * plain notification of its own (never the playing one's id), and leaves.
+     */
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        if (!standby) return super.onStartCommand(intent, flags, startId)
+        runCatching { standbyForeground() }.onFailure {
+            AudioDiagnostics.log("control", "a second playback service could not go to the foreground: ${it.javaClass.simpleName}")
+        }
+        stopSelf(startId)
+        return START_NOT_STICKY
+    }
+
+    private fun standbyForeground() {
+        val manager = androidx.core.app.NotificationManagerCompat.from(this)
+        val channel = DefaultMediaNotificationProvider.DEFAULT_CHANNEL_ID
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && manager.getNotificationChannel(channel) == null) {
+            manager.createNotificationChannel(
+                androidx.core.app.NotificationChannelCompat.Builder(channel, androidx.core.app.NotificationManagerCompat.IMPORTANCE_LOW)
+                    .setName(getString(androidx.media3.session.R.string.default_notification_channel_name)).build(),
+            )
+        }
+        val note = androidx.core.app.NotificationCompat.Builder(this, channel)
+            .setSmallIcon(R.drawable.ic_notification).setSilent(true).build()
+        androidx.core.app.ServiceCompat.startForeground(
+            this, STANDBY_NOTIFICATION_ID, note,
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK else 0,
+        )
+        androidx.core.app.ServiceCompat.stopForeground(this, androidx.core.app.ServiceCompat.STOP_FOREGROUND_REMOVE)
+    }
+
     override fun onTaskRemoved(rootIntent: Intent?) {
         // A second service that never played (#569) has nothing to stop.
         if (standby) return
@@ -775,6 +808,9 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
     override fun onDestroy() {
         // A second service that never played (#569): nothing of its own, and nothing of the running one's to clear.
         if (standby) { super.onDestroy(); return }
+        // Cleared first: a service of another icon connected to while this one is still releasing may take over at once
+        // (each session has its own id now, so the two can't collide, #569).
+        if (PlaybackServices.running == this::class.java) PlaybackServices.running = null
         lockScreen.stop()
         PlaybackServices.failForTest = null
         PlaybackServices.taskRemovedForTest = null
@@ -796,8 +832,6 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
         effects.shutdown()
         c.eqRefused.value = false
         session.release()
-        // Only once its session is gone (#569): a service started meanwhile may make its own.
-        if (PlaybackServices.running == this::class.java) PlaybackServices.running = null
         player.release()
         scope.cancel()
         super.onDestroy()
@@ -3410,6 +3444,9 @@ internal fun stuckPlaying(error: Throwable): Boolean = generateSequence(error) {
 
 /** How many times a song whose position stopped moving is tried again ([stuckPlaying]) before it counts as failed. */
 private const val STUCK_TRIES = 2
+
+/** The standby service's moment in the foreground (#569): its own id, never Media3's 1001 that the playing one uses. */
+private const val STANDBY_NOTIFICATION_ID = 1569
 
 internal fun decoderLost(error: PlaybackException): Boolean =
     (error.errorCode == PlaybackException.ERROR_CODE_DECODING_FAILED || error.errorCode == PlaybackException.ERROR_CODE_DECODER_INIT_FAILED) &&
