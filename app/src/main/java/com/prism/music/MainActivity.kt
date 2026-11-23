@@ -498,6 +498,8 @@ private fun PrismRoot(deepLink: MutableStateFlow<Uri?>) {
         // Settings → Controls & gestures → "Lock to portrait" (#190): phones stay upright; tablets keep their own layouts;
         // nothing is forced in a car (#582). A full-screen video still turns sideways (it sets its own and puts this back after).
         com.prism.music.ui.PortraitLockEffect(settings.behavior.lockPortrait)
+        // Settings → Car → "Keep the screen on in the car" (#616): for a car without Android Auto, marked by its Bluetooth.
+        com.prism.music.ui.CarScreenOnEffect(settings.behavior.carScreenOn, settings.behavior.carDeviceKey)
         // Settings → Performance → "Smoother scrolling" (#336): the screen's fastest mode while Prism is open. `settings` is
         // the effective one, so Performance mode reads it as off; battery saver does too.
         com.prism.music.ui.SmoothScrollingEffect(settings.behavior.smoothScrolling)
