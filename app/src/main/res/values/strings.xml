@@ -1228,6 +1228,8 @@
     <string name="change_what_does">Change what %1$s does</string>
     <string name="podcasts">Podcasts</string>
     <string name="search_shows_and_episodes">Search shows and episodes</string>
+    <string name="search_this_show_s_episodes">Search this show\'s episodes</string>
+    <string name="no_episodes_of_this_show_for">No episodes of this show have \"%1$s\" in their title or description.</string>
     <string name="shows">Shows</string>
     <string name="podcast_search">Podcast search</string>
     <string name="continue_listening">Continue listening</string>
