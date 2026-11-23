@@ -216,7 +216,7 @@ fun CanvasPlayer(
     )
     val cover by rememberUpdatedState(onCoverChanged)
     // Held, the still cover shows in the clip's place (the video view is taken off screen, below).
-    LaunchedEffect(alpha, hold) { cover(if (hold) 0f else alpha * presentationAlpha()) }
+    ReportCanvasCover(alpha = { alpha }, hold = hold, presentationAlpha = presentationAlpha, onCoverChanged = onCoverChanged)
     DisposableEffect(Unit) { onDispose { cover(0f) } }
 
     AndroidView(
