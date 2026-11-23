@@ -269,6 +269,8 @@ data class ShapeLook(
     val playOutlined: Boolean = false,
     /** The current tab's icon: in ink as before, the accent, or the light. */
     val tabTint: TabTint = TabTint.INK,
+    /** u/BigCat211221 (1.8.8.5): the short line of light on the tab you're on (docked: along its top) left off. */
+    val tabLineHidden: Boolean = false,
     /** Prism 1.6's switches, sliders and buttons (1.7.8, #155): Material's, in the accent. */
     val classicControls: Boolean = false,
 )
@@ -2237,6 +2239,7 @@ class SettingsRepository(
         val typeClassic = booleanPreferencesKey("type_classic")
         val controlsClassic = booleanPreferencesKey("controls_classic")
         val tabTint = stringPreferencesKey("tab_icon_tint")
+        val tabLineHidden = booleanPreferencesKey("tab_line_hidden")
         val typeWeight = stringPreferencesKey("type_weight")
         val typeSpacing = stringPreferencesKey("type_spacing")
         val titleFont = stringPreferencesKey("title_font")
@@ -2519,7 +2522,7 @@ class SettingsRepository(
                 tabNames, navBarSize, navBarFill, miniPlayerJoined, libraryViews, libraryColumns, librarySubtitles,
                 homeHeader, homeHeaderHeight,
                 cornerScale, songShape, albumShape, artistShape, playerShape, buttonShape, playOutlined,
-                typeWeight, typeSpacing, titleFont, tabTint, playerTitleWeight, typeClassic, controlsClassic,
+                typeWeight, typeSpacing, titleFont, tabTint, tabLineHidden, playerTitleWeight, typeClassic, controlsClassic,
                 panelPlayer, queueHeadings, queueDjChip, castMark, immersiveVideo, bleedFit, coverFlight, videoControlsHide,
                 coverFlightBack, videoButtonsHide, bleedRoomy, queueLengths, queuePlayedMoves, queueTidy,
                 crossfadeMark, blendCovers, buttonsPill, playerHiddenParts, crossfadeShape,
@@ -2558,7 +2561,7 @@ class SettingsRepository(
                 libraryView to 's', libraryViews to 's', libraryColumns to 's', librarySubtitles to 'b', playlistHeroCover to 'b',
                 homeHeader to 's', homeHeaderHeight to 's', replayThemeColors to 'b', replayCard to 's', hideStatusBar to 'b',
                 cornerScale to 'f', songShape to 's', albumShape to 's', artistShape to 's', playerShape to 's', buttonShape to 's', playOutlined to 'b',
-                typeWeight to 's', typeSpacing to 's', titleFont to 's', tabTint to 's', playerTitleWeight to 's', typeClassic to 'b', controlsClassic to 'b',
+                typeWeight to 's', typeSpacing to 's', titleFont to 's', tabTint to 's', tabLineHidden to 'b', playerTitleWeight to 's', typeClassic to 'b', controlsClassic to 'b',
                 panelPlayer to 's', queueHeadings to 'b', queueDjChip to 'b', castMark to 'b', immersiveVideo to 'b', bleedFit to 's', coverFlight to 'b',
                 videoControlsHide to 'b', crossfadeMark to 'b', blendCovers to 'b', buttonsPill to 'b', playerHiddenParts to 's',
                 crossfadeShape to 'b',
@@ -2838,6 +2841,7 @@ class SettingsRepository(
                 playOutlined = p[K.playOutlined] ?: d.shapes.playOutlined,
                 classicControls = p[K.controlsClassic] ?: d.shapes.classicControls,
                 tabTint = p.enum(K.tabTint, d.shapes.tabTint),
+                tabLineHidden = p[K.tabLineHidden] ?: d.shapes.tabLineHidden,
             ),
             type = TypeLook(
                 weight = p.enum(K.typeWeight, d.type.weight),
@@ -3645,6 +3649,7 @@ class SettingsRepository(
     }
     fun setButtonShape(v: ButtonShape) = edit { it[K.buttonShape] = v.name }
     fun setTabTint(v: TabTint) = edit { it[K.tabTint] = v.name }
+    fun setTabLineHidden(v: Boolean) = edit { it[K.tabLineHidden] = v }
     fun setTypeWeight(v: TypeWeight) = edit { it[K.typeWeight] = v.name }
     fun setTypeSpacing(v: TypeSpacing) = edit { it[K.typeSpacing] = v.name }
     fun setPlayerTitleWeight(v: PlayerTitleWeight) = edit { it[K.playerTitleWeight] = v.name }

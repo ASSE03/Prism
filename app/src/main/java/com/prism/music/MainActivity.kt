@@ -1260,7 +1260,9 @@ internal fun TabItem(tab: Tab, selected: Boolean, labels: NavLabels, compact: Fl
     val icon = if (selected) tab.selectedIcon else tab.icon
     // The current tab's icon in ink, the accent or the light (1.7.7).
     val tabTint = com.prism.music.ui.theme.LocalAppSettings.current.shapes.tabTint
-    val spectrumLine = Modifier.drawWithContent {
+    // u/BigCat211221 (1.8.8.5): Tabs & mini player → "Hide the tab's line".
+    val lineHidden = com.prism.music.ui.theme.LocalAppSettings.current.shapes.tabLineHidden
+    val spectrumLine = if (lineHidden) Modifier else Modifier.drawWithContent {
         drawContent()
         if (mark > 0f) {
             // Docked: a longer line along the top; floating: a short one under the label.

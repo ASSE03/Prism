@@ -336,7 +336,7 @@ object LookLabels {
         "corner_scale" to tr(R.string.corners), "cover_shape_songs" to tr(R.string.songs_covers), "cover_shape_albums" to tr(R.string.albums_covers),
         "cover_shape_artists" to tr(R.string.artists_pictures), "cover_shape_player" to tr(R.string.player_s_cover), "button_shape" to tr(R.string.buttons),
         "play_outlined" to tr(R.string.outlined_play), "type_weight" to tr(R.string.text_weight), "type_spacing" to tr(R.string.letter_spacing), "title_font" to tr(R.string.titles_font),
-        "tab_icon_tint" to tr(R.string.the_current_tab_s_icon), "player_title_weight" to tr(R.string.title_weight), "type_classic" to tr(R.string.classic_type), "controls_classic" to tr(R.string.classic_controls),
+        "tab_icon_tint" to tr(R.string.the_current_tab_s_icon), "tab_line_hidden" to tr(R.string.hide_the_tab_line), "player_title_weight" to tr(R.string.title_weight), "type_classic" to tr(R.string.classic_type), "controls_classic" to tr(R.string.classic_controls),
     )
 
     /** Settings whose stored names are enum names, with each name's label. */
@@ -469,7 +469,7 @@ object LookLabels {
             "corners", "ui_density", "title_size", "card_size", "nav_style", "nav_labels", "nav_hide_on_scroll", "nav_tabs", "start_tab",
             "mini_player_style", "mini_skip_buttons", "mini_prev_button", "mini_play_button", "mini_progress", "mini_progress_color", "mini_fill_strength", "library_view", "library_views", "library_columns", "library_subtitles", "home_header", "home_header_height", "playlist_hero_cover", "replay_theme_colors", "replay_card",
             "replay_card_graph", "replay_story_font",
-            "hide_status_bar", "hide_status_bar_player", "tab_names", "nav_bar_size", "nav_bar_fill", "mini_player_joined", "controls_classic",
+            "hide_status_bar", "hide_status_bar_player", "tab_names", "nav_bar_size", "nav_bar_fill", "mini_player_joined", "controls_classic", "tab_line_hidden",
             "downloads_albums", "album_hero_cover",
         ),
         "player" to setOf(

@@ -148,6 +148,7 @@ fun TabsMiniPlayerPage(bottomPadding: Dp, find: String? = null, showBack: Boolea
         Triple(tr(R.string.background), s.navBarFill.label, d.navBarFill.label),
         Triple(tr(R.string.tabs_on_a_tablet), s.behavior.tabBarPosition.label, d.behavior.tabBarPosition.label),
         Triple(tr(R.string.the_tab_you_re_on), s.shapes.tabTint.label, d.shapes.tabTint.label),
+        Triple(tr(R.string.hide_the_tab_line), onOff(s.shapes.tabLineHidden), onOff(d.shapes.tabLineHidden)),
         Triple(tr(R.string.shrink_while_scrolling), onOff(s.navHideOnScroll), onOff(d.navHideOnScroll)),
         Triple(tr(R.string.tabs), tabs.joinToString(" · ") { name(it) }, d.navTabs.joinToString(" · ") { it.label }),
         Triple(tr(R.string.open_prism_on), start.label, d.startTab.label),
@@ -207,6 +208,11 @@ internal fun TabsMiniPlayerBarRows() {
     ) { prefs.setTabBarPosition(it) }
     // A color only: chips (plan §2.4).
     ChoiceRow(tr(R.string.the_tab_you_re_on), TabTint.entries, s.shapes.tabTint, { it.label }, changed = s.shapes.tabTint != d.shapes.tabTint) { prefs.setTabTint(it) }
+    // u/BigCat211221 (1.8.8.5). The Minimal bar and the words-free labels draw no line.
+    if (s.navStyle != NavBarStyle.MINIMAL && s.navLabels == com.prism.music.data.prefs.NavLabels.ALWAYS) SwitchRow(
+        tr(R.string.hide_the_tab_line), s.shapes.tabLineHidden, info = tr(R.string.hide_the_tab_line_info),
+        changed = s.shapes.tabLineHidden != d.shapes.tabLineHidden,
+    ) { prefs.setTabLineHidden(it) }
     SwitchRow(tr(R.string.shrink_while_scrolling), s.navHideOnScroll, changed = s.navHideOnScroll != d.navHideOnScroll) { prefs.setNavHideOnScroll(it) }
 }
 
@@ -334,7 +340,7 @@ fun tabsMiniPlayerValue(s: AppSettings, dark: Boolean): String = SettingsSection
 /** The look settings "Reset this page" puts back. */
 val tabsMiniPlayerLookKeys: List<String> = listOf(
     // 1.8.0: the tab you're on's tint is with the tab bar now (from Icons & shapes).
-    "tab_icon_tint",
+    "tab_icon_tint", "tab_line_hidden",
     "nav_style", "nav_labels", "nav_hide_on_scroll", "nav_tabs", "start_tab", "mini_player_style", "mini_skip_buttons",
     "mini_prev_button", "mini_play_button", "mini_progress", "mini_progress_color", "mini_fill_strength", "ui_density", "title_size", "card_size", "hide_status_bar", "hide_status_bar_player",
     "tab_names", "nav_bar_size", "nav_bar_fill", "mini_player_joined",
@@ -364,6 +370,8 @@ val tabsMiniPlayerIndex: List<SettingEntry> by lazy {
         SettingEntry(page, bar, tr(R.string.background), tr(R.string.tab_bar_see_through_solid_opacity)),
         SettingEntry(page, bar, tr(R.string.tabs_on_a_tablet), tr(R.string.down_the_side) + " " + tr(R.string.at_the_bottom)),
         SettingEntry(page, bar, tr(R.string.the_tab_you_re_on), tr(R.string.tab_icon_color_tint_accent_light)),
+        SettingEntry(page, bar, tr(R.string.hide_the_tab_line), tr(R.string.hide_the_tab_line_keywords),
+            needs = Needs(tr(R.string.hide_the_tab_line_needs)) { it.navStyle != NavBarStyle.MINIMAL && it.navLabels == com.prism.music.data.prefs.NavLabels.ALWAYS }),
         SettingEntry(page, bar, tr(R.string.shrink_while_scrolling), tr(R.string.tab_bar_hide)),
         SettingEntry(page, tabs, tabs, tr(R.string.tab_bar_order_home_search_library)),
         SettingEntry(page, tabs, tr(R.string.open_prism_on), tr(R.string.start_tab_first_screen)),
