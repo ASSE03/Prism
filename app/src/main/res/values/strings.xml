@@ -2200,6 +2200,9 @@
     <string name="listening_to_prism_on_your_profile">\"Listening to Prism\" on your profile</string>
     <string name="on_as">On as %1$s</string>
     <string name="connecting_to_discord">Connecting to Discord…</string>
+    <string name="discord_failed_network">Can\'t reach Discord. The network may be blocking it.</string>
+    <string name="discord_failed_code">Can\'t reach Discord. It closed the connection (code %1$d).</string>
+    <string name="discord_failed_http">Can\'t reach Discord. It turned the connection down (HTTP %1$d).</string>
     <string name="on_discord_as">On Discord as %1$s</string>
     <string name="your_profile_shows_the_song_and">Your profile shows the song and how far in. You sign in on Discord\'s own page, and the sign-in stays on this phone. While it\'s on, song names and artists go to Discord as you listen.</string>
     <string name="forgets_the_sign_in_on_this">Forgets the sign-in on this phone</string>
