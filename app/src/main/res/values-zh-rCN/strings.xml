@@ -80,7 +80,7 @@
     <string name="rename">重命名</string>
     <string name="you_re_offline">你已离线</string>
     <string name="couldn_t_reach_github">无法连接 GitHub</string>
-    <string name="from_the_community">来自社区</string>
+    <string name="from_the_community">社区</string>
     <string name="browse_community_looks">浏览社区风格</string>
     <string name="looks_people_shared_on_github">大家在 GitHub 上分享的风格</string>
     <string name="the_list_is_downloaded_from_prism">打开时会从 Prism 的 GitHub 仓库下载列表（GitHub 只知道有一次下载，不会发送其他任何信息）。每个风格都会先显示预览，而且只能改变 Prism 的外观。</string>
@@ -597,7 +597,7 @@
     <string name="the_color_page">颜色页面</string>
     <string name="each_group_s_says_everything_it">每组的 ⓘ 会说明它在应用中改变的所有内容，每个选项也会显示效果。点按一个选项，上方预览立即改变。底部的“重置颜色”可以全部恢复。</string>
     <string name="spectrum">光谱</string>
-    <string name="the_light_the_colors_prism_lights">① 光线：Prism 用来点亮高亮部分的颜色。</string>
+    <string name="the_light_the_colors_prism_lights">① 你的光线：Prism 用来点亮高亮部分的颜色。</string>
     <string name="bands">色带</string>
     <string name="smooth">平滑</string>
     <string name="stripes_of_each_color_like_the">每种颜色各成条纹，就像标志那样</string>
@@ -1885,7 +1885,7 @@
     <string name="backup_about">备份和关于</string>
     <string name="looks_colors_fonts_the_player_and">风格、颜色、字体、播放器和歌词、标签、首页</string>
     <string name="lossless">无损</string>
-    <string name="normalized">已标准化</string>
+    <string name="normalized">相同响度</string>
     <string name="translated">已翻译</string>
     <string name="style_2">%1$s 样式 · %2$s</string>
     <string name="swipes_and_taps_on_the_player">播放器上的滑动和点按，通知和车载中的按钮</string>
@@ -1920,7 +1920,7 @@
     <string name="a_minute_s_walk_through_prism">一分钟了解 Prism</string>
     <string name="gpl_3_0_or_later_and">GPL-3.0-or-later，以及它所使用的开源组件</string>
     <string name="design_gallery">设计展示</string>
-    <string name="every_component_of_the_redesign_in">重新设计的每个组件，以及它们的各种状态</string>
+    <string name="every_component_of_the_redesign_in">Prism 设计的每个部分，以及它们的各种状态</string>
     <string name="on_prism_is_drawn_lightly">开启：Prism 以轻量方式绘制</string>
     <string name="for_slower_phones_lighter_fewer_effects">适合较慢的手机：更轻快，特效更少</string>
     <string name="pauses_every_feature_still_works_and">暂停：%1$s。所有功能仍然可用，关闭后你自己的选择会恢复原样。</string>
@@ -2015,7 +2015,7 @@
     <string name="font_text_size_corners_spacing_navigation">字体、文字大小、圆角、间距、导航栏、标签、迷你播放器和播放器样式将恢复为 Prism 的默认设置。你的颜色、背景和其他一切都保持不变。</string>
     <string name="more_room_swipe_down_from_the">更多空间；从顶部向下滑动即可查看</string>
     <string name="the_clock_battery_and_notification_icons">Prism 打开时，顶部的时钟、电池和通知图标会保持隐藏。从顶部边缘向下滑动，它们会短暂显示。沉浸模式和全屏视频会像以前一样隐藏其他栏。</string>
-    <string name="never_shows_only_the_icons_words">“从不”只显示图标；“仅文字”只显示名称。</string>
+    <string name="never_shows_only_the_icons_words">始终：图标和名称。已选择：只在当前所在的标签页显示名称。从不：只显示图标。仅文字：只显示名称。</string>
     <string name="see_through_lets_the_page_show">“半透明”让页面透过标签栏显示；“实色”则将其遮住。模糊效果本身来自“玻璃”（主题和颜色 → 玻璃）。</string>
     <string name="slims_down_as_you_scroll">滚动时变窄</string>
     <string name="swipe_sideways_on_a_tab_s">在标签页面上左右滑动</string>
@@ -2076,7 +2076,7 @@
     <string name="none_yet">暂无</string>
     <string name="tap_to_remove_all">%1$s · %2$s · 点按以全部移除</string>
     <string name="save_one_from_the_player_s">在播放器的 ⋯ 菜单中保存，以后就无需再次加载。</string>
-    <string name="tap_to_clear">%1$s · 点按以清除</string>
+    <string name="tap_to_clear">%1$s · 清除</string>
     <string name="kept_up_to_400_mb_so">会保留（最多 400 MB），下次即可立即播放。</string>
     <string name="similar_music_when_the_queue_ends">队列播完后播放类似的音乐</string>
     <string name="prism_s_own_radio_picked_on">Prism 自己的电台，根据你播放、喜欢和保存的内容在手机上挑选</string>
@@ -2980,11 +2980,11 @@
     <string name="normal">标准</string>
     <string name="low">低</string>
     <string name="karaoke_2">逐字</string>
-    <string name="the_line_on_the_cover_art">歌词行显示在封面上逐字点亮，并作为标题（除非保留歌曲标题）</string>
+    <string name="the_line_on_the_cover_art">在封面上逐字显示</string>
     <string name="line_by_line">逐行</string>
-    <string name="the_current_and_next_line_on">当前行和下一行显示在封面上，并作为标题（除非保留歌曲标题）</string>
+    <string name="the_current_and_next_line_on">在封面上显示当前行和下一行</string>
     <string name="title_only">仅标题</string>
-    <string name="the_current_line_in_place_of">用当前歌词行代替歌曲标题；封面保持不变</string>
+    <string name="the_current_line_in_place_of">用当前行代替歌曲标题</string>
     <string name="better_lyrics">Better Lyrics</string>
     <string name="apple_music_s_lyrics_word_by">Apple Music 的歌词 · 逐字</string>
     <string name="lyricsplus">LyricsPlus</string>
@@ -3000,7 +3000,7 @@
     <string name="unison">Unison</string>
     <string name="lyrics_listeners_submit_few_songs_so">听众提交的歌词 · 目前歌曲较少</string>
     <string name="prism_music">Prism Music</string>
-    <string name="lyricfind_lines_or_plain">LyricFind 的歌词，经由 YouTube Music · 逐行或纯文本</string>
+    <string name="lyricfind_lines_or_plain">逐行或纯文本</string>
     <string name="genius">Genius</string>
     <string name="plain_text_also_fills_in_starred">纯文本 · 也可补全被星号屏蔽的词</string>
     <string name="both">两者结合</string>
@@ -3038,7 +3038,7 @@
     <string name="bold">粗</string>
     <string name="wide">宽</string>
     <string name="ink">素色</string>
-    <string name="the_light">光线</string>
+    <string name="the_light">你的光线</string>
     <string name="when_you_leave_prism">离开 Prism 时</string>
     <string name="only_with_its_button">仅通过其按钮</string>
     <string name="albums_playlists">专辑和播放列表</string>
@@ -3950,7 +3950,7 @@
     <string name="trim_silence_info">歌曲：只去掉第一个声音之前和最后一个声音之后的静音，绝不会去掉歌曲中间的停顿。播客：较长的停顿也会缩短。</string>
     <string name="automatic_plain">自动</string>
     <string name="fixed_length">固定时长</string>
-    <string name="crossfade_choice_info">关闭：歌曲一首接一首播放。自动：每次交叉淡入淡出都根据歌曲的结尾和开头来调整。固定时长：每次都使用相同的时长。</string>
+    <string name="crossfade_choice_info">关闭：歌曲一首接一首播放，你自己制作的过渡除外。自动：每次交叉淡入淡出都根据歌曲的结尾和开头来调整。固定时长：每次都使用相同的时长。</string>
     <string name="stopping_and_pausing">停止和暂停</string>
     <string name="same_loudness_for_every_song">每首歌音量一致</string>
     <string name="as_each_song_was_mastered">保持每首歌母带处理时的音量</string>
@@ -4204,7 +4204,7 @@
     <string name="crossfade_shape_info">进度条的末端会呈现歌曲淡出的形状，下一首歌的进度条会随其淡入逐渐变宽，依照你的交叉淡入淡出类型（播放 → 交叉淡入淡出）。只在即将交叉淡入淡出时显示：专辑曲目之间、投放时、单集或直播都不会显示。使用自动时长时，混音规划好后才会显示。波形和丝带样式则保留标记。</string>
     <string name="imp_title">导入你的听歌记录</string>
     <string name="imp_subtitle">来自 Spotify、YouTube Music 和 Last.fm，在这部手机上读取</string>
-    <string name="imp_row_detail">Spotify、YouTube Music、Last.fm</string>
+    <string name="imp_row_detail">来自 Spotify、YouTube Music 或 Last.fm</string>
     <string name="imp_group_info">从 Spotify 的数据下载导入你的播放记录、已点赞的歌曲和播放列表，从 Google Takeout 导入你的 YouTube Music 记录，或导入你的 Last.fm 播放记录。文件在这部手机上读取；为了找到每首歌，Prism 会像它的搜索一样去搜索。</string>
     <string name="imp_keywords">导入 spotify 数据下载 takeout google youtube music 记录 历史 last.fm scrobble 喜欢的歌曲 播放列表 迁移 转移</string>
     <string name="imp_bring_from">导入来源</string>
@@ -5003,7 +5003,7 @@
     <string name="dd_use_keywords">移动数据 蜂窝 按流量计费 流量节省 仅限 wifi 预加载 检测 响度 节奏</string>
     <string name="gb_on_the_cover">在封面上</string>
     <string name="gb_on_the_mini_player">在迷你播放器上</string>
-    <string name="gb_swipes_and_touch">滑动和触摸</string>
+    <string name="gb_swipes_and_touch">滑动</string>
     <string name="gb_double_tap_seeks">点按两下快进/快退</string>
     <string name="gb_double_tap_seeks_needs">请先将“点按两下”设为“按两侧快退/快进”</string>
     <string name="gb_gestures_work">手势生效范围</string>
@@ -5019,7 +5019,7 @@
     <string name="gb_lyrics_in_notification_info">在锁屏、通知和手表上把正在唱的那句显示为标题，无论是否连接汽车。</string>
     <string name="gb_lyrics_in_notification_keywords">锁屏 通知 手表 歌词 标题 歌词行 这部手机上也显示</string>
     <string name="gb_value_double_tap">点按两下：%1$s</string>
-    <string name="car_style_info">正在唱的那句在车上如何显示。它也决定通知中歌词的样子。</string>
+    <string name="car_style_info">正在唱的那句在车上如何显示。它也决定通知中歌词的样子。“逐字”和“逐行”还会把这一句显示为歌曲标题，除非选择保留标题。</string>
     <string name="car_long_lines">长歌词行</string>
     <string name="car_long_lines_info">对车上标题来说太长的歌词会延续到第二行，代替歌曲名称。</string>
     <string name="car_long_lines_keywords">android auto 车载 汽车 歌词 长行 换行 两行 标题 副标题</string>
@@ -5645,4 +5645,51 @@
     <string name="crossfade_automix_detail">DJ 风格的手法，卡准节拍</string>
     <string name="hear_it_on_the_next_song">在下一首试听</string>
     <string name="hear_it_on_the_next_song_none">暂时没有可以融合的下一首</string>
+    <!-- 1.8.8.5 Library and queue -->
+    <string name="choose_playlist">选择 %1$s</string>
+    <string name="already_in_those_playlists">这些播放列表中都已有这首歌</string>
+    <string name="hide_from_library">从音乐库中隐藏</string>
+    <string name="show_in_library">在音乐库中显示</string>
+    <string name="hidden_n">已隐藏（%1$d）</string>
+    <string name="folders">文件夹</string>
+    <string name="video_controls_always_shown">始终显示</string>
+    <string name="supporters_line">帮助 Prism 持续前行的人们</string>
+    <string name="lyrics_source_ytm">YouTube Music（LyricFind）</string>
+    <string name="equalizer_info">用预设或自己调节的频段来塑造音色。它适用于 Prism 播放的所有内容。</string>
+    <string name="rewind_on_december_1">Rewind，12 月 1 日</string>
+    <plurals name="buttons_and_n_more">
+        <item quantity="other">%1$s 等 %2$d 个</item>
+    </plurals>
+    <string name="tour_1885_queue_title">你的队列，你做主</string>
+    <string name="tour_1885_queue_about">队列新增两个选项，选择之前都是关闭的。</string>
+    <string name="tour_1885_queue_point_1">%1$s：下一首，按添加顺序</string>
+    <string name="tour_1885_queue_point_2">%1$s：立即播放，并保留接下来的歌曲</string>
+    <string name="tour_1885_queue_point_3">队列会显示还剩几首歌以及总时长</string>
+    <string name="tour_1885_queue_point_4">在搜索中滑动任意歌曲即可下一首播放</string>
+    <string name="tour_1885_queue_coach">在这里选择“添加到队列”的方式。点按歌曲的方式就在下方。</string>
+    <string name="tour_1885_also_about">更整洁的音乐库，以及根据你的反馈做出的修复。</string>
+    <string name="tour_1885_also_many">添加到播放列表：勾选多个播放列表，一次全部添加</string>
+    <string name="tour_1885_also_hide">在播放列表菜单中使用“%1$s”，无需删除</string>
+    <string name="tour_1885_also_folders">长按文件夹可%1$s，点按“文件夹”则只显示文件夹</string>
+    <string name="tour_1885_also_likes">你喜欢的歌曲会保持喜欢状态，直到 YouTube Music 同步完成</string>
+    <plurals name="likes_not_on_youtube">
+        <item quantity="other">YouTube Music 没有保存你的 %d 个喜欢。它们在 Prism 中仍保持你设置的状态。</item>
+    </plurals>
+    <plurals name="add_to_n_playlists">
+        <item quantity="other">添加到 %d 个播放列表</item>
+    </plurals>
+    <plurals name="added_to_n_playlists">
+        <item quantity="other">已添加到 %d 个播放列表</item>
+    </plurals>
+    <string name="add_to_queue_puts">添加到队列时，歌曲放在</string>
+    <string name="add_to_queue_at_the_end">最后</string>
+    <string name="add_to_queue_next_in_order">下一首，按添加顺序</string>
+    <string name="add_to_queue_puts_info">最后：排在所有待播歌曲之后。下一首，按添加顺序：先添加的歌曲最先播放，后添加的接在它后面，然后继续之前正在播放的内容。“下一首播放”仍然排在最前。</string>
+    <string name="add_to_queue_keywords">队列 顺序 次序 spotify 下一首 之后 列表 播放列表 queue order</string>
+    <string name="playback_queue_and_shuffle">队列和随机播放</string>
+    <string name="tap_song_title">点按列表中的歌曲时</string>
+    <string name="tap_song_plays_the_list">从这首歌开始播放列表</string>
+    <string name="tap_song_keeps_the_queue">立即播放，保留队列</string>
+    <string name="tap_song_info">从这首歌开始播放列表：列表会替换你的队列。立即播放，保留队列：歌曲马上播放，你接下来要播的内容仍会接在它后面。</string>
+    <string name="tap_song_keywords">点按 点击 歌曲 列表 专辑 播放列表 替换 队列 保留 tap click</string>
 </resources>

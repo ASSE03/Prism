@@ -597,7 +597,7 @@
     <string name="the_color_page">رنگ کا صفحہ</string>
     <string name="each_group_s_says_everything_it">ہر گروپ کا ⓘ بتاتا ہے کہ وہ ایپ میں کیا کیا بدلتا ہے، اور ہر انتخاب دکھاتا ہے کہ وہ کیسا لگتا ہے۔ کسی ایک پر ٹیپ کریں اور اوپر کا پیش نظارہ فوراً بدل جائے گا۔ نیچے \"رنگ ری سیٹ کریں\" سب کچھ واپس کر دیتا ہے۔</string>
     <string name="spectrum">اسپیکٹرم</string>
-    <string name="the_light_the_colors_prism_lights">① روشنی: وہ رنگ جن سے Prism اپنی نمایاں چیزیں روشن کرتا ہے۔</string>
+    <string name="the_light_the_colors_prism_lights">① آپ کی روشنی: وہ رنگ جن سے Prism اپنی نمایاں چیزیں روشن کرتا ہے۔</string>
     <string name="bands">پٹیاں</string>
     <string name="smooth">ہموار</string>
     <string name="stripes_of_each_color_like_the">ہر رنگ کی پٹیاں، لوگو کی طرح</string>
@@ -1885,7 +1885,7 @@
     <string name="backup_about">بیک اپ اور بارے میں</string>
     <string name="looks_colors_fonts_the_player_and">لُکس، رنگ، فونٹس، پلیئر اور بول، ٹیبز، ہوم</string>
     <string name="lossless">لاس لیس</string>
-    <string name="normalized">یکساں</string>
+    <string name="normalized">ایک جیسی آواز</string>
     <string name="translated">ترجمہ شدہ</string>
     <string name="style_2">%1$s انداز · %2$s</string>
     <string name="swipes_and_taps_on_the_player">پلیئر پر سوائپ اور ٹیپ، اطلاع اور گاڑی میں بٹن</string>
@@ -1920,7 +1920,7 @@
     <string name="a_minute_s_walk_through_prism">Prism کا ایک منٹ کا دورہ</string>
     <string name="gpl_3_0_or_later_and">GPL-3.0-or-later، اور یہ کن چیزوں سے بنا ہے</string>
     <string name="design_gallery">ڈیزائن گیلری</string>
-    <string name="every_component_of_the_redesign_in">نئے ڈیزائن کا ہر حصہ، ہر حالت میں</string>
+    <string name="every_component_of_the_redesign_in">Prism کے ڈیزائن کا ہر حصہ، ہر حالت میں</string>
     <string name="on_prism_is_drawn_lightly">آن: Prism ہلکے انداز میں دکھایا جاتا ہے</string>
     <string name="for_slower_phones_lighter_fewer_effects">سست فونز کے لیے: ہلکا، کم ایفیکٹس</string>
     <string name="pauses_every_feature_still_works_and">روکتا ہے: %1$s۔ ہر فیچر اب بھی کام کرتا ہے، اور اسے بند کرنے پر آپ کے اپنے انتخاب ویسے ہی واپس آ جاتے ہیں۔</string>
@@ -2015,7 +2015,7 @@
     <string name="font_text_size_corners_spacing_navigation">فونٹ، متن کا سائز، کونے، فاصلہ، نیویگیشن بار، ٹیبز، منی پلیئر اور پلیئر کا انداز Prism کی اصل حالت پر واپس چلے جائیں گے۔ آپ کے رنگ، پس منظر اور باقی سب کچھ ویسا ہی رہے گا۔</string>
     <string name="more_room_swipe_down_from_the">زیادہ جگہ؛ دیکھنے کے لیے اوپر سے نیچے سوائپ کریں</string>
     <string name="the_clock_battery_and_notification_icons">جب Prism کھلا ہو تو اوپر گھڑی، بیٹری اور اطلاعات کے آئیکنز چھپے رہتے ہیں۔ اوپری کنارے سے نیچے سوائپ کریں اور وہ کچھ دیر کے لیے دکھائی دیں گے۔ امرسیو موڈ اور پوری اسکرین ویڈیو پہلے کی طرح باقی بارز بھی چھپاتے ہیں۔</string>
-    <string name="never_shows_only_the_icons_words">\"کبھی نہیں\" صرف آئیکنز دکھاتا ہے؛ \"صرف الفاظ\" صرف نام دکھاتا ہے۔</string>
+    <string name="never_shows_only_the_icons_words">ہمیشہ: آئیکنز اور نام۔ منتخب: نام صرف اس ٹیب پر جس پر آپ ہیں۔ کبھی نہیں: صرف آئیکنز۔ صرف الفاظ: صرف نام۔</string>
     <string name="see_through_lets_the_page_show">\"آر پار\" سے صفحہ بار کے پیچھے سے دکھائی دیتا ہے؛ \"ٹھوس\" اسے چھپاتا ہے۔ دھندلاہٹ شیشے سے آتی ہے (تھیم اور رنگ ← شیشہ)۔</string>
     <string name="slims_down_as_you_scroll">اسکرول کرتے وقت پتلا ہو جاتا ہے</string>
     <string name="swipe_sideways_on_a_tab_s">ٹیب کے صفحے پر دائیں بائیں سوائپ کریں</string>
@@ -2076,7 +2076,7 @@
     <string name="none_yet">ابھی کوئی نہیں</string>
     <string name="tap_to_remove_all">%1$s · %2$s · سب ہٹانے کے لیے ٹیپ کریں</string>
     <string name="save_one_from_the_player_s">پلیئر کے ⋯ مینو سے ایک محفوظ کریں اور اسے دوبارہ کبھی لوڈ نہیں ہونا پڑے گا۔</string>
-    <string name="tap_to_clear">%1$s · صاف کرنے کے لیے ٹیپ کریں</string>
+    <string name="tap_to_clear">%1$s · صاف کریں</string>
     <string name="kept_up_to_400_mb_so">رکھے جاتے ہیں (400 MB تک) تاکہ اگلی بار فوراً شروع ہوں۔</string>
     <string name="similar_music_when_the_queue_ends">قطار ختم ہونے پر ملتی جلتی موسیقی</string>
     <string name="prism_s_own_radio_picked_on">Prism کا اپنا ریڈیو، آپ کے فون پر آپ کے چلائے، پسند کیے اور رکھے گئے گانوں سے چنا گیا</string>
@@ -2980,11 +2980,11 @@
     <string name="normal">نارمل</string>
     <string name="low">کم</string>
     <string name="karaoke_2">کراؤکی</string>
-    <string name="the_line_on_the_cover_art">کور آرٹ پر سطر، لفظ بہ لفظ روشن ہوتی، اور عنوان کے طور پر (جب تک عنوان نہ رکھا جائے)</string>
+    <string name="the_line_on_the_cover_art">لفظ بہ لفظ، کور پر</string>
     <string name="line_by_line">سطر بہ سطر</string>
-    <string name="the_current_and_next_line_on">کور آرٹ پر موجودہ اور اگلی سطر، اور عنوان کے طور پر (جب تک عنوان نہ رکھا جائے)</string>
+    <string name="the_current_and_next_line_on">یہ سطر اور اگلی، کور پر</string>
     <string name="title_only">صرف عنوان</string>
-    <string name="the_current_line_in_place_of">گانے کے عنوان کی جگہ موجودہ سطر؛ کور ویسا ہی رہتا ہے</string>
+    <string name="the_current_line_in_place_of">گانے کے عنوان کی جگہ سطر</string>
     <string name="better_lyrics">Better Lyrics</string>
     <string name="apple_music_s_lyrics_word_by">Apple Music کے بول · لفظ بہ لفظ</string>
     <string name="lyricsplus">LyricsPlus</string>
@@ -3000,7 +3000,7 @@
     <string name="unison">Unison</string>
     <string name="lyrics_listeners_submit_few_songs_so">سننے والوں کے بھیجے گئے بول · ابھی تک چند گانے</string>
     <string name="prism_music">Prism Music</string>
-    <string name="lyricfind_lines_or_plain">YouTube Music کے ذریعے LyricFind کے بول · سطریں یا سادہ</string>
+    <string name="lyricfind_lines_or_plain">سطریں یا سادہ متن</string>
     <string name="genius">Genius</string>
     <string name="plain_text_also_fills_in_starred">سادہ متن · ستاروں سے چھپائے الفاظ بھی بھرتا ہے</string>
     <string name="both">دونوں</string>
@@ -3038,7 +3038,7 @@
     <string name="bold">موٹا</string>
     <string name="wide">چوڑا</string>
     <string name="ink">سادہ</string>
-    <string name="the_light">روشنی</string>
+    <string name="the_light">آپ کی روشنی</string>
     <string name="when_you_leave_prism">جب آپ Prism سے باہر جائیں</string>
     <string name="only_with_its_button">صرف اس کے بٹن سے</string>
     <string name="albums_playlists">البمز اور پلے لسٹس</string>
@@ -4000,7 +4000,7 @@
     <string name="trim_silence_info">گانے: صرف پہلی آواز سے پہلے اور آخری آواز کے بعد کی خاموشی نکالی جاتی ہے، گانے کے اندر کا وقفہ کبھی نہیں۔ پوڈکاسٹس: لمبے وقفے بھی چھوٹے کیے جاتے ہیں۔</string>
     <string name="automatic_plain">خودکار</string>
     <string name="fixed_length">مقررہ لمبائی</string>
-    <string name="crossfade_choice_info">آف: گانے ایک کے بعد ایک چلتے ہیں۔ خودکار: ہر کراس فیڈ اس کے مطابق ہوتا ہے کہ گانے کیسے ختم اور شروع ہوتے ہیں۔ مقررہ لمبائی: ہر بار ایک ہی لمبائی۔</string>
+    <string name="crossfade_choice_info">آف: گانے ایک کے بعد ایک چلتے ہیں، سوائے ان تبدیلیوں کے جو آپ نے خود بنائیں۔ خودکار: ہر کراس فیڈ اس کے مطابق ہوتا ہے کہ گانے کیسے ختم اور شروع ہوتے ہیں۔ مقررہ لمبائی: ہر بار ایک ہی لمبائی۔</string>
     <string name="stopping_and_pausing">بند کرنا اور روکنا</string>
     <string name="same_loudness_for_every_song">ہر گانے کے لیے ایک جیسی آواز</string>
     <string name="as_each_song_was_mastered">جیسے ہر گانا ماسٹر کیا گیا تھا</string>
@@ -4254,7 +4254,7 @@
     <string name="crossfade_shape_info">بار کا آخری حصہ اس شکل کا ہو جاتا ہے جیسے گانا مدھم ہوتا ہے، اور اگلے گانے کا بار اس کے ابھرنے کے ساتھ بڑھتا ہے، آپ کے کراس فیڈ کی قسم کے مطابق (پلے بیک ← کراس فیڈ)۔ صرف تب جب کراس فیڈ آنے والا ہو: کسی البم کے ٹریکس کے درمیان، کاسٹنگ کے دوران، ایپیسوڈز یا لائیو اسٹریمز کے لیے نہیں۔ خودکار دورانیے کے ساتھ یہ بلینڈ طے ہونے کے بعد دکھائی دیتا ہے۔ ویوفارم اور ربن اس کے بجائے نشان برقرار رکھتے ہیں۔</string>
     <string name="imp_title">اپنی ہسٹری لائیں</string>
     <string name="imp_subtitle">Spotify، YouTube Music اور Last.fm سے، اسی فون پر پڑھی جاتی ہے</string>
-    <string name="imp_row_detail">Spotify، YouTube Music، Last.fm</string>
+    <string name="imp_row_detail">Spotify، YouTube Music یا Last.fm سے</string>
     <string name="imp_group_info">Spotify کے ڈیٹا ڈاؤن لوڈ سے اپنے پلے، پسندیدہ گانے اور پلے لسٹس، Google Takeout سے اپنی YouTube Music ہسٹری، یا اپنے Last.fm اسکروبلز لائیں۔ فائلیں اسی فون پر پڑھی جاتی ہیں؛ ہر گانا ڈھونڈنے کے لیے Prism اسے اسی طرح تلاش کرتا ہے جیسے اس کی سرچ کرتی ہے۔</string>
     <string name="imp_keywords">امپورٹ spotify ڈیٹا ڈاؤن لوڈ takeout google youtube music ہسٹری last.fm اسکروبلز پسندیدہ گانے پلے لسٹس منتقلی منتقل</string>
     <string name="imp_bring_from">کہاں سے لائیں</string>
@@ -5091,7 +5091,7 @@
     <string name="gb_lyrics_in_notification_info">گائی جا رہی لائن کو لاک اسکرین، اطلاع اور گھڑی پر عنوان کے طور پر دکھاتا ہے، گاڑی کے ساتھ یا اس کے بغیر۔</string>
     <string name="gb_lyrics_in_notification_keywords">لاک اسکرین اطلاع گھڑی بول عنوان لائن اس فون پر بھی</string>
     <string name="gb_value_double_tap">دو بار ٹیپ: %1$s</string>
-    <string name="car_style_info">گائی جا رہی لائن گاڑی میں کیسے دکھتی ہے۔ یہ اطلاع والے بولوں کی شکل بھی طے کرتا ہے۔</string>
+    <string name="car_style_info">گائی جا رہی سطر گاڑی میں کیسے دکھتی ہے۔ یہ اطلاع والے بولوں کی شکل بھی طے کرتا ہے۔ کراؤکی اور سطر بہ سطر سطر کو گانے کے عنوان کے طور پر بھی دکھاتے ہیں، جب تک عنوان نہ رکھا جائے۔</string>
     <string name="car_long_lines">لمبی لائنیں</string>
     <string name="car_long_lines_info">گاڑی کے عنوان کے لیے بہت لمبی بول کی لائن، گانے کے نام کی جگہ دوسری لائن میں جاری رہتی ہے۔</string>
     <string name="car_long_lines_keywords">android auto گاڑی بول لمبی لائن ریپ دو لائنیں عنوان ذیلی عنوان</string>
@@ -5721,4 +5721,55 @@
     <string name="crossfade_automix_detail">DJ انداز کی حرکات، بیٹ پر</string>
     <string name="hear_it_on_the_next_song">اگلے گانے پر سنیں</string>
     <string name="hear_it_on_the_next_song_none">ابھی ملانے کے لیے کوئی گانا آنے والا نہیں</string>
+    <!-- 1.8.8.5 Library and queue -->
+    <string name="choose_playlist">%1$s منتخب کریں</string>
+    <string name="already_in_those_playlists">پہلے سے ان پلے لسٹس میں ہے</string>
+    <string name="hide_from_library">لائبریری سے چھپائیں</string>
+    <string name="show_in_library">لائبریری میں دکھائیں</string>
+    <string name="hidden_n">چھپی ہوئی (%1$d)</string>
+    <string name="folders">فولڈرز</string>
+    <string name="video_controls_always_shown">ہمیشہ نظر آئیں</string>
+    <string name="supporters_line">وہ لوگ جو Prism کو جاری رکھنے میں مدد کرتے ہیں</string>
+    <string name="lyrics_source_ytm">YouTube Music (LyricFind)</string>
+    <string name="equalizer_info">پریسیٹس یا اپنے بینڈز سے آواز کو شکل دیں۔ یہ Prism کی چلائی ہر چیز پر لاگو ہوتا ہے۔</string>
+    <string name="rewind_on_december_1">Rewind، 1 دسمبر کو</string>
+    <plurals name="buttons_and_n_more">
+        <item quantity="one">%1$s اور %2$d مزید</item>
+        <item quantity="other">%1$s اور %2$d مزید</item>
+    </plurals>
+    <string name="tour_1885_queue_title">آپ کی قطار، آپ کے انداز میں</string>
+    <string name="tour_1885_queue_about">قطار کے لیے دو نئے انتخاب، دونوں جب تک آپ نہ چنیں بند رہتے ہیں۔</string>
+    <string name="tour_1885_queue_point_1">%1$s: اگلا، اسی ترتیب میں جس میں آپ شامل کریں</string>
+    <string name="tour_1885_queue_point_2">%1$s: ابھی چلائیں اور آگے آنے والا برقرار رکھیں</string>
+    <string name="tour_1885_queue_point_3">قطار بتاتی ہے کہ کتنے گانے باقی ہیں اور کتنی دیر چلیں گے</string>
+    <string name="tour_1885_queue_point_4">تلاش میں کسی بھی گانے کو سوائپ کریں تاکہ وہ اگلا چلے</string>
+    <string name="tour_1885_queue_coach">یہاں چنیں کہ قطار میں شامل کرنا کیسے کام کرے۔ گانے پر ٹیپ کرنا بالکل نیچے ہے۔</string>
+    <string name="tour_1885_also_about">زیادہ سلیقے کی لائبریری، اور آپ کی رپورٹس سے اصلاحات۔</string>
+    <string name="tour_1885_also_many">پلے لسٹ میں شامل کریں: کئی پلے لسٹس پر نشان لگائیں، پھر سب میں ایک ساتھ شامل کریں</string>
+    <string name="tour_1885_also_hide">پلے لسٹ کے مینو میں %1$s، بغیر اسے حذف کیے</string>
+    <string name="tour_1885_also_folders">%1$s کے لیے فولڈر کو دبائے رکھیں، یا صرف فولڈرز دیکھنے کے لیے فولڈرز پر ٹیپ کریں</string>
+    <string name="tour_1885_also_likes">جو گانے آپ پسند کریں وہ YouTube Music کے پکڑنے تک پسندیدہ رہتے ہیں</string>
+    <plurals name="likes_not_on_youtube">
+        <item quantity="one">YouTube Music نے آپ کی %d پسند محفوظ نہیں کی۔ یہ Prism میں آپ کی ترتیب کے مطابق رہتی ہے۔</item>
+        <item quantity="other">YouTube Music نے آپ کی %d پسندیں محفوظ نہیں کیں۔ یہ Prism میں آپ کی ترتیب کے مطابق رہتی ہیں۔</item>
+    </plurals>
+    <plurals name="add_to_n_playlists">
+        <item quantity="one">%d پلے لسٹ میں شامل کریں</item>
+        <item quantity="other">%d پلے لسٹس میں شامل کریں</item>
+    </plurals>
+    <plurals name="added_to_n_playlists">
+        <item quantity="one">%d پلے لسٹ میں شامل کر دیا گیا</item>
+        <item quantity="other">%d پلے لسٹس میں شامل کر دیا گیا</item>
+    </plurals>
+    <string name="add_to_queue_puts">قطار میں شامل کریں گانوں کو رکھتا ہے</string>
+    <string name="add_to_queue_at_the_end">آخر میں</string>
+    <string name="add_to_queue_next_in_order">اگلا، شامل کرنے کی ترتیب میں</string>
+    <string name="add_to_queue_puts_info">آخر میں: جو کچھ پہلے سے آنے والا ہے اس کے بعد۔ اگلا، شامل کرنے کی ترتیب میں: جو پہلا گانا آپ شامل کریں وہ اگلا چلتا ہے، اگلا اس کے بعد، اور پھر جو چل رہا تھا وہ جاری رہتا ہے۔ اگلا چلائیں اب بھی سب سے پہلے جاتا ہے۔</string>
+    <string name="add_to_queue_keywords">قطار ترتیب spotify اگلا اس کے بعد فہرست پلے لسٹ</string>
+    <string name="playback_queue_and_shuffle">قطار اور شفل</string>
+    <string name="tap_song_title">فہرست میں گانے پر ٹیپ کرنا</string>
+    <string name="tap_song_plays_the_list">اس گانے سے فہرست چلاتا ہے</string>
+    <string name="tap_song_keeps_the_queue">اسے ابھی چلاتا ہے، آپ کی قطار رکھتا ہے</string>
+    <string name="tap_song_info">اس گانے سے فہرست چلاتا ہے: فہرست آپ کی قطار کی جگہ لے لیتی ہے۔ اسے ابھی چلاتا ہے، آپ کی قطار رکھتا ہے: گانا فوراً چلتا ہے اور جو کچھ آپ کے آگے تھا وہ اس کے بعد آتا ہے۔</string>
+    <string name="tap_song_keywords">ٹیپ کلک گانا فہرست البم پلے لسٹ تبدیل قطار رکھنا</string>
 </resources>

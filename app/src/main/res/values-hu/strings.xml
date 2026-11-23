@@ -80,7 +80,7 @@
     <string name="rename">Átnevezés</string>
     <string name="you_re_offline">Offline vagy</string>
     <string name="couldn_t_reach_github">Nem sikerült elérni a GitHubot</string>
-    <string name="from_the_community">A közösségtől</string>
+    <string name="from_the_community">Közösség</string>
     <string name="browse_community_looks">Közösségi arculatok böngészése</string>
     <string name="looks_people_shared_on_github">Arculatok, amelyeket mások osztottak meg a GitHubon</string>
     <string name="the_list_is_downloaded_from_prism">A lista a Prism GitHub-tárolójából töltődik le, amikor megnyitod (a GitHub csak a letöltést látja, más nem kerül elküldésre). Minden arculat először előnézetként jelenik meg, és csak a Prism megjelenését változtathatja meg.</string>
@@ -597,7 +597,7 @@
     <string name="the_color_page">a Színek oldal</string>
     <string name="each_group_s_says_everything_it">Minden csoport ⓘ jele elmondja, mit változtat az alkalmazásban, és minden lehetőség megmutatja, hogyan néz ki. Koppints egyre, és a fenti előnézet azonnal változik. Az alul lévő Színek visszaállítása mindent visszaállít.</string>
     <string name="spectrum">Spektrum</string>
-    <string name="the_light_the_colors_prism_lights">① A fény: a színek, amelyekkel a Prism a kiemeléseit világítja meg.</string>
+    <string name="the_light_the_colors_prism_lights">① A te fényed: a színek, amelyekkel a Prism a kiemeléseit világítja meg.</string>
     <string name="bands">Sávok</string>
     <string name="smooth">Folytonos</string>
     <string name="stripes_of_each_color_like_the">Minden szín külön csíkban, mint a logón</string>
@@ -1885,7 +1885,7 @@
     <string name="backup_about">Biztonsági mentés és névjegy</string>
     <string name="looks_colors_fonts_the_player_and">Arculatok, színek, betűtípusok, a lejátszó és a dalszöveg, lapok, kezdőlap</string>
     <string name="lossless">Veszteségmentes</string>
-    <string name="normalized">Kiegyenlítve</string>
+    <string name="normalized">Azonos hangerő</string>
     <string name="translated">Fordítva</string>
     <string name="style_2">%1$s stílus · %2$s</string>
     <string name="swipes_and_taps_on_the_player">Húzások és koppintások a lejátszón, gombok az értesítésben és az autóban</string>
@@ -1920,7 +1920,7 @@
     <string name="a_minute_s_walk_through_prism">Egyperces séta a Prismben</string>
     <string name="gpl_3_0_or_later_and">GPL-3.0-or-later, és amiből készült</string>
     <string name="design_gallery">Dizájngaléria</string>
-    <string name="every_component_of_the_redesign_in">Az újratervezés minden összetevője, minden állapotban</string>
+    <string name="every_component_of_the_redesign_in">A Prism dizájnjának minden eleme, minden állapotban</string>
     <string name="on_prism_is_drawn_lightly">Bekapcsolva: a Prism könnyedén rajzolódik</string>
     <string name="for_slower_phones_lighter_fewer_effects">Lassabb telefonokhoz: könnyebb, kevesebb effekt</string>
     <string name="pauses_every_feature_still_works_and">Szünetelteti: %1$s. Minden funkció működik, és a saját választásaid visszatérnek, ahogy voltak, amikor kikapcsolod.</string>
@@ -2015,7 +2015,7 @@
     <string name="font_text_size_corners_spacing_navigation">A betűtípus, a szövegméret, a sarkok, a térköz, a navigációs sáv, a lapok, a minilejátszó és a lejátszó stílusa visszaáll a Prism alapértelmezésére. A színeid, a háttereid és minden más megmarad.</string>
     <string name="more_room_swipe_down_from_the">Több hely; húzd le felülről, hogy lásd</string>
     <string name="the_clock_battery_and_notification_icons">A felül lévő óra, akkumulátor és értesítési ikonok rejtve maradnak, amíg a Prism nyitva van. Húzd le a felső széltől, és egy pillanatra megjelennek. A magával ragadó mód és a teljes képernyős videó a többi sávot is elrejti, mint eddig.</string>
-    <string name="never_shows_only_the_icons_words">A Soha csak az ikonokat mutatja; a Csak szöveg csak a neveket.</string>
+    <string name="never_shows_only_the_icons_words">Mindig: ikonok és nevek. Kiválasztva: a név csak az aktuális fülön. Soha: csak ikonok. Csak szöveg: csak nevek.</string>
     <string name="see_through_lets_the_page_show">Az Áttetsző átengedi az oldalt a sávon; a Tömör eltakarja. Maga az elmosás az Üvegtől jön (Téma és színek → Üveg).</string>
     <string name="slims_down_as_you_scroll">Görgetéskor keskenyebb lesz</string>
     <string name="swipe_sideways_on_a_tab_s">Húzd oldalra egy lap oldalán</string>
@@ -2076,7 +2076,7 @@
     <string name="none_yet">Még nincs</string>
     <string name="tap_to_remove_all">%1$s · %2$s · koppints az összes eltávolításához</string>
     <string name="save_one_from_the_player_s">Ments el egyet a lejátszó ⋯ menüjéből, és soha többé nem kell betöltenie.</string>
-    <string name="tap_to_clear">%1$s · koppints a törléshez</string>
+    <string name="tap_to_clear">%1$s · Törlés</string>
     <string name="kept_up_to_400_mb_so">Megtartva (legfeljebb 400 MB), hogy legközelebb azonnal induljanak.</string>
     <string name="similar_music_when_the_queue_ends">Hasonló zene, amikor a lejátszási sor véget ér</string>
     <string name="prism_s_own_radio_picked_on">A Prism saját rádiója, a telefonodon válogatva abból, amit hallgatsz, kedvelsz és megtartasz</string>
@@ -2980,11 +2980,11 @@
     <string name="normal">Normál</string>
     <string name="low">Alacsony</string>
     <string name="karaoke_2">Karaoke</string>
-    <string name="the_line_on_the_cover_art">A sor a borítóképen, szóról szóra felvillanva, és címként (hacsak a cím nincs megtartva)</string>
+    <string name="the_line_on_the_cover_art">Szóról szóra, a borítón</string>
     <string name="line_by_line">Soronként</string>
-    <string name="the_current_and_next_line_on">Az aktuális és a következő sor a borítóképen, és címként (hacsak a cím nincs megtartva)</string>
+    <string name="the_current_and_next_line_on">Ez és a következő sor, a borítón</string>
     <string name="title_only">Csak cím</string>
-    <string name="the_current_line_in_place_of">Az aktuális sor a dal címe helyén; a borító marad</string>
+    <string name="the_current_line_in_place_of">A sor a dal címe helyén</string>
     <string name="better_lyrics">Better Lyrics</string>
     <string name="apple_music_s_lyrics_word_by">Az Apple Music dalszövegei · szóról szóra</string>
     <string name="lyricsplus">LyricsPlus</string>
@@ -3000,7 +3000,7 @@
     <string name="unison">Unison</string>
     <string name="lyrics_listeners_submit_few_songs_so">Hallgatók által beküldött dalszövegek · eddig kevés dal</string>
     <string name="prism_music">Prism Music</string>
-    <string name="lyricfind_lines_or_plain">A LyricFind szövegei a YouTube Musicon keresztül · sorok vagy sima szöveg</string>
+    <string name="lyricfind_lines_or_plain">Sorok vagy sima szöveg</string>
     <string name="genius">Genius</string>
     <string name="plain_text_also_fills_in_starred">Sima szöveg · a kicsillagozott szavakat is kitölti</string>
     <string name="both">Mindkettő</string>
@@ -3038,7 +3038,7 @@
     <string name="bold">Félkövér</string>
     <string name="wide">Széles</string>
     <string name="ink">Egyszerű</string>
-    <string name="the_light">A fény</string>
+    <string name="the_light">A te fényed</string>
     <string name="when_you_leave_prism">Amikor kilépsz a Prismből</string>
     <string name="only_with_its_button">Csak a gombjával</string>
     <string name="albums_playlists">Albumok és lejátszási listák</string>
@@ -4000,7 +4000,7 @@
     <string name="trim_silence_info">Dalok: csak az első hang előtti és az utolsó utáni csend marad ki, a dalon belüli szünet soha. Podcastok: a hosszú szünetek is rövidülnek.</string>
     <string name="automatic_plain">Automatikus</string>
     <string name="fixed_length">Rögzített hossz</string>
-    <string name="crossfade_choice_info">Ki: a dalok egymás után szólnak. Automatikus: minden áttűnés ahhoz igazodik, ahogy a dalok véget érnek és kezdődnek. Rögzített hossz: mindig ugyanolyan hosszú.</string>
+    <string name="crossfade_choice_info">Ki: a dalok egymás után szólnak, kivéve a saját készítésű átmeneteket. Automatikus: minden áttűnés ahhoz igazodik, ahogy a dalok véget érnek és kezdődnek. Rögzített hossz: mindig ugyanolyan hosszú.</string>
     <string name="stopping_and_pausing">Leállítás és szüneteltetés</string>
     <string name="same_loudness_for_every_song">Azonos hangerő minden dalnál</string>
     <string name="as_each_song_was_mastered">Ahogy az egyes dalokat masterelték</string>
@@ -4254,7 +4254,7 @@
     <string name="crossfade_shape_info">A sáv vége felveszi annak a formáját, ahogyan a dal elhalkul, a következő dal sávja pedig úgy nő ki, ahogy a dal felhangosodik, az áttűnésed típusa szerint (Lejátszás → Áttűnés). Csak akkor, ha áttűnés következik: album számai között, átküldés közben, epizódoknál és élő közvetítéseknél nem. Automatikus hossznál akkor jelenik meg, amikor az áttűnés már meg van tervezve. A Hullámforma és a Szalagok helyette a jelölést tartják meg.</string>
     <string name="imp_title">Hozd át az előzményeidet</string>
     <string name="imp_subtitle">A Spotify-ról, a YouTube Musicról és a Last.fm-ről, ezen a telefonon beolvasva</string>
-    <string name="imp_row_detail">Spotify, YouTube Music, Last.fm</string>
+    <string name="imp_row_detail">Spotifyból, YouTube Musicból vagy Last.fm-ről</string>
     <string name="imp_group_info">Hozd át a lejátszásaidat, Kedvelt dalaidat és lejátszási listáidat a Spotify adatletöltéséből, a YouTube Music-előzményeidet a Google Takeoutból, vagy a Last.fm-scrobble-jaidat. A fájlok beolvasása ezen a telefonon történik; az egyes dalok megtalálásához a Prism rákeres, ahogy a keresője is teszi.</string>
     <string name="imp_keywords">importálás spotify adatletöltés takeout google youtube music előzmények last.fm scrobble kedvelt dalok lejátszási listák átvitel áthozatal</string>
     <string name="imp_bring_from">Áthozatal innen</string>
@@ -5075,7 +5075,7 @@
     <string name="dd_use_keywords">mobilhálózat forgalomkorlátos adattakarékos csak wifi cellular metered data saver előtöltés mérés hangerő tempó</string>
     <string name="gb_on_the_cover">A borítón</string>
     <string name="gb_on_the_mini_player">A minilejátszón</string>
-    <string name="gb_swipes_and_touch">Húzások és érintés</string>
+    <string name="gb_swipes_and_touch">Húzások</string>
     <string name="gb_double_tap_seeks">Dupla koppintás teker</string>
     <string name="gb_double_tap_seeks_needs">Előbb állítsd a Dupla koppintást Tekerés oldal szerint értékre</string>
     <string name="gb_gestures_work">Hol működnek a mozdulatok</string>
@@ -5091,7 +5091,7 @@
     <string name="gb_lyrics_in_notification_info">Az éppen énekelt sort címként mutatja a zárolási képernyőn, az értesítésben és az órán, autóval vagy anélkül.</string>
     <string name="gb_lyrics_in_notification_keywords">zárolási képernyő értesítés óra dalszöveg cím sor ezen a telefonon is lock screen notification watch lyrics</string>
     <string name="gb_value_double_tap">Dupla koppintás: %1$s</string>
-    <string name="car_style_info">Hogyan jelenik meg az autóban az éppen énekelt sor. Az értesítésben látható dalszöveget is ez alakítja.</string>
+    <string name="car_style_info">Hogyan jelenik meg az autóban az éppen énekelt sor. Az értesítésben látható dalszöveget is ez alakítja. A Karaoke és a Soronként a sort a dal címeként is megmutatja, hacsak a cím nincs megtartva.</string>
     <string name="car_long_lines">Hosszú sorok</string>
     <string name="car_long_lines_info">Az autó címsorához túl hosszú dalszövegsor a második sorban folytatódik, a dal címe helyett.</string>
     <string name="car_long_lines_keywords">android auto autó dalszöveg hosszú sor tördelés két sor cím alcím car lyrics wrap</string>
@@ -5721,4 +5721,55 @@
     <string name="crossfade_automix_detail">DJ-s mozdulatok, ütemre</string>
     <string name="hear_it_on_the_next_song">Hallgasd meg a következő dalon</string>
     <string name="hear_it_on_the_next_song_none">Még nincs olyan dal, amelybe átúszhatna</string>
+    <!-- 1.8.8.5 Library and queue -->
+    <string name="choose_playlist">%1$s kiválasztása</string>
+    <string name="already_in_those_playlists">Már szerepel ezeken a lejátszási listákon</string>
+    <string name="hide_from_library">Elrejtés a Könyvtárból</string>
+    <string name="show_in_library">Megjelenítés a Könyvtárban</string>
+    <string name="hidden_n">Rejtett (%1$d)</string>
+    <string name="folders">Mappák</string>
+    <string name="video_controls_always_shown">Mindig látható</string>
+    <string name="supporters_line">Akik segítenek életben tartani a Prismet</string>
+    <string name="lyrics_source_ytm">YouTube Music (LyricFind)</string>
+    <string name="equalizer_info">Alakítsd a hangzást előbeállításokkal vagy saját sávokkal. A Prism által lejátszott mindenre érvényes.</string>
+    <string name="rewind_on_december_1">Rewind, december 1-jén</string>
+    <plurals name="buttons_and_n_more">
+        <item quantity="one">%1$s és még %2$d</item>
+        <item quantity="other">%1$s és még %2$d</item>
+    </plurals>
+    <string name="tour_1885_queue_title">A te sorod, a te módodon</string>
+    <string name="tour_1885_queue_about">Két új lehetőség a sorhoz, mindkettő kikapcsolva, amíg ki nem választod.</string>
+    <string name="tour_1885_queue_point_1">%1$s: következőként, a hozzáadás sorrendjében</string>
+    <string name="tour_1885_queue_point_2">%1$s: azonnal lejátssza, és megtartja, ami következik</string>
+    <string name="tour_1885_queue_point_3">A sor megmutatja, hány dal van hátra és mennyi ideig tartanak</string>
+    <string name="tour_1885_queue_point_4">Húzz el egy dalt a keresésben, hogy következőként szóljon</string>
+    <string name="tour_1885_queue_coach">Itt választhatod ki, hogyan működjön a Hozzáadás a lejátszási sorhoz. A dalra koppintás közvetlenül alatta van.</string>
+    <string name="tour_1885_also_about">Rendezettebb Könyvtár és javítások a jelentéseitek alapján.</string>
+    <string name="tour_1885_also_many">Hozzáadás lejátszási listához: jelölj ki több listát, és add hozzá mindegyikhez egyszerre</string>
+    <string name="tour_1885_also_hide">%1$s a lejátszási lista menüjében, törlés nélkül</string>
+    <string name="tour_1885_also_folders">Tartsd nyomva a mappát: %1$s, vagy koppints a Mappák elemre, hogy csak mappákat láss</string>
+    <string name="tour_1885_also_likes">A kedvelt dalok kedveltek maradnak, amíg a YouTube Music felzárkózik</string>
+    <plurals name="likes_not_on_youtube">
+        <item quantity="one">A YouTube Music nem mentett el %d kedvelést. Úgy marad, ahogy a Prismben beállítottad.</item>
+        <item quantity="other">A YouTube Music nem mentett el %d kedvelést. Úgy maradnak, ahogy a Prismben beállítottad.</item>
+    </plurals>
+    <plurals name="add_to_n_playlists">
+        <item quantity="one">Hozzáadás %d lejátszási listához</item>
+        <item quantity="other">Hozzáadás %d lejátszási listához</item>
+    </plurals>
+    <plurals name="added_to_n_playlists">
+        <item quantity="one">Hozzáadva %d lejátszási listához</item>
+        <item quantity="other">Hozzáadva %d lejátszási listához</item>
+    </plurals>
+    <string name="add_to_queue_puts">A Hozzáadás a lejátszási sorhoz ide teszi a dalokat</string>
+    <string name="add_to_queue_at_the_end">A végére</string>
+    <string name="add_to_queue_next_in_order">Következőként, a hozzáadás sorrendjében</string>
+    <string name="add_to_queue_puts_info">A végére: mindaz után, ami már következik. Következőként, a hozzáadás sorrendjében: az első hozzáadott dal szól legközelebb, a következő utána, majd folytatódik, ami szólt. A Lejátszás következőként továbbra is előre kerül.</string>
+    <string name="add_to_queue_keywords">sor lejátszási sor sorrend spotify következő utána lista lejátszási lista hozzáadás</string>
+    <string name="playback_queue_and_shuffle">Lejátszási sor és keverés</string>
+    <string name="tap_song_title">Dalra koppintás a listában</string>
+    <string name="tap_song_plays_the_list">A listát attól a daltól játssza</string>
+    <string name="tap_song_keeps_the_queue">Azonnal lejátssza, megtartja a sort</string>
+    <string name="tap_song_info">A listát attól a daltól játssza: a lista leváltja a lejátszási sorodat. Azonnal lejátssza, megtartja a sort: a dal rögtön szól, és minden, ami következett volna, utána jön.</string>
+    <string name="tap_song_keywords">koppintás kattintás dal lista album lejátszási lista csere sor megtartás</string>
 </resources>

@@ -80,7 +80,7 @@
     <string name="rename">Namakan semula</string>
     <string name="you_re_offline">Anda di luar talian</string>
     <string name="couldn_t_reach_github">Tidak dapat menghubungi GitHub</string>
-    <string name="from_the_community">Daripada komuniti</string>
+    <string name="from_the_community">Komuniti</string>
     <string name="browse_community_looks">Layari Gaya komuniti</string>
     <string name="looks_people_shared_on_github">Gaya yang dikongsi orang di GitHub</string>
     <string name="the_list_is_downloaded_from_prism">Senarai ini dimuat turun daripada repositori GitHub Prism apabila anda membukanya (GitHub nampak muat turun itu, tiada apa-apa lagi yang dihantar). Setiap Gaya dipaparkan sebagai pratonton dahulu, dan hanya boleh mengubah rupa Prism.</string>
@@ -597,7 +597,7 @@
     <string name="the_color_page">halaman warna</string>
     <string name="each_group_s_says_everything_it">ⓘ setiap kumpulan menerangkan semua yang diubahnya dalam apl, dan setiap pilihan menunjukkan rupanya. Ketik satu dan pratonton di atas berubah serta-merta. Tetapkan semula warna, di bahagian bawah, mengembalikan semuanya.</string>
     <string name="spectrum">Spektrum</string>
-    <string name="the_light_the_colors_prism_lights">① Cahaya: warna yang digunakan Prism untuk menyerlahkan sorotannya.</string>
+    <string name="the_light_the_colors_prism_lights">① Cahaya anda: warna yang digunakan Prism untuk menyerlahkan sorotannya.</string>
     <string name="bands">Jalur</string>
     <string name="smooth">Licin</string>
     <string name="stripes_of_each_color_like_the">Jalur setiap warna, seperti logo</string>
@@ -1885,7 +1885,7 @@
     <string name="backup_about">Sandaran &amp; perihal</string>
     <string name="looks_colors_fonts_the_player_and">Gaya, warna, fon, pemain dan lirik, tab, Laman Utama</string>
     <string name="lossless">Tanpa kehilangan</string>
-    <string name="normalized">Dinormalkan</string>
+    <string name="normalized">Kenyaringan sama</string>
     <string name="translated">Diterjemahkan</string>
     <string name="style_2">Gaya %1$s · %2$s</string>
     <string name="swipes_and_taps_on_the_player">Leretan dan ketikan pada pemain, butang dalam pemberitahuan dan kereta</string>
@@ -1920,7 +1920,7 @@
     <string name="a_minute_s_walk_through_prism">Lawatan seminit di dalam Prism</string>
     <string name="gpl_3_0_or_later_and">GPL-3.0-or-later, dan apa yang digunakan untuk membinanya</string>
     <string name="design_gallery">Galeri reka bentuk</string>
-    <string name="every_component_of_the_redesign_in">Setiap komponen reka bentuk semula, dalam setiap keadaan</string>
+    <string name="every_component_of_the_redesign_in">Setiap bahagian reka bentuk Prism, dalam setiap keadaan</string>
     <string name="on_prism_is_drawn_lightly">Hidup: Prism dilukis dengan ringan</string>
     <string name="for_slower_phones_lighter_fewer_effects">Untuk telefon yang lebih perlahan: lebih ringan, kurang kesan</string>
     <string name="pauses_every_feature_still_works_and">Dijeda: %1$s. Setiap ciri masih berfungsi, dan pilihan anda sendiri kembali seperti sebelumnya apabila anda mematikannya.</string>
@@ -2015,7 +2015,7 @@
     <string name="font_text_size_corners_spacing_navigation">Fon, saiz teks, bucu, jarak, bar navigasi, tab, pemain mini dan gaya pemain kembali seperti asal Prism. Warna, latar belakang dan semua yang lain kekal seperti sedia ada.</string>
     <string name="more_room_swipe_down_from_the">Lebih banyak ruang; leret ke bawah dari atas untuk melihatnya</string>
     <string name="the_clock_battery_and_notification_icons">Ikon jam, bateri dan pemberitahuan di bahagian atas kekal tersembunyi semasa Prism dibuka. Leret ke bawah dari tepi atas dan ia dipaparkan seketika. Mod imersif dan video skrin penuh turut menyembunyikan bar lain, seperti sebelum ini.</string>
-    <string name="never_shows_only_the_icons_words">Tidak sekali-kali memaparkan ikon sahaja; Perkataan sahaja memaparkan nama sahaja.</string>
+    <string name="never_shows_only_the_icons_words">Sentiasa: ikon dan nama. Dipilih: nama hanya pada tab yang sedang dibuka. Tidak sekali-kali: ikon sahaja. Perkataan sahaja: nama sahaja.</string>
     <string name="see_through_lets_the_page_show">Lutsinar membolehkan halaman kelihatan melalui bar; Padu menyembunyikannya. Kabur itu sendiri datang daripada Kaca (Tema &amp; warna → Kaca).</string>
     <string name="slims_down_as_you_scroll">Menipis semasa anda menatal</string>
     <string name="swipe_sideways_on_a_tab_s">Leret ke sisi pada halaman tab</string>
@@ -2076,7 +2076,7 @@
     <string name="none_yet">Belum ada</string>
     <string name="tap_to_remove_all">%1$s · %2$s · ketik untuk mengalih keluar semua</string>
     <string name="save_one_from_the_player_s">Simpan satu daripada menu ⋯ pemain dan ia tidak perlu dimuatkan lagi.</string>
-    <string name="tap_to_clear">%1$s · ketik untuk mengosongkan</string>
+    <string name="tap_to_clear">%1$s · Kosongkan</string>
     <string name="kept_up_to_400_mb_so">Disimpan (sehingga 400 MB) supaya ia bermula serta-merta pada kali seterusnya.</string>
     <string name="similar_music_when_the_queue_ends">Muzik serupa apabila baris gilir tamat</string>
     <string name="prism_s_own_radio_picked_on">Radio Prism sendiri, dipilih pada telefon anda daripada apa yang anda mainkan, suka dan simpan</string>
@@ -2980,11 +2980,11 @@
     <string name="normal">Biasa</string>
     <string name="low">Rendah</string>
     <string name="karaoke_2">Karaoke</string>
-    <string name="the_line_on_the_cover_art">Baris pada karya seni kulit, menyala perkataan demi perkataan, dan sebagai tajuk (melainkan tajuk dikekalkan)</string>
+    <string name="the_line_on_the_cover_art">Perkataan demi perkataan, pada karya seni kulit</string>
     <string name="line_by_line">Baris demi baris</string>
-    <string name="the_current_and_next_line_on">Baris semasa dan seterusnya pada karya seni kulit, dan sebagai tajuk (melainkan tajuk dikekalkan)</string>
+    <string name="the_current_and_next_line_on">Baris ini dan seterusnya, pada karya seni kulit</string>
     <string name="title_only">Tajuk sahaja</string>
-    <string name="the_current_line_in_place_of">Baris semasa menggantikan tajuk lagu; kulit album kekal seadanya</string>
+    <string name="the_current_line_in_place_of">Baris semasa menggantikan tajuk lagu</string>
     <string name="better_lyrics">Better Lyrics</string>
     <string name="apple_music_s_lyrics_word_by">Lirik Apple Music · perkataan demi perkataan</string>
     <string name="lyricsplus">LyricsPlus</string>
@@ -3000,7 +3000,7 @@
     <string name="unison">Unison</string>
     <string name="lyrics_listeners_submit_few_songs_so">Lirik yang dihantar pendengar · sedikit lagu setakat ini</string>
     <string name="prism_music">Prism Music</string>
-    <string name="lyricfind_lines_or_plain">Lirik LyricFind, melalui YouTube Music · baris atau teks biasa</string>
+    <string name="lyricfind_lines_or_plain">Baris demi baris atau teks biasa</string>
     <string name="genius">Genius</string>
     <string name="plain_text_also_fills_in_starred">Teks biasa · turut mengisi perkataan yang dibintangkan</string>
     <string name="both">Kedua-duanya</string>
@@ -3038,7 +3038,7 @@
     <string name="bold">Tebal</string>
     <string name="wide">Lebar</string>
     <string name="ink">Biasa</string>
-    <string name="the_light">Cahaya</string>
+    <string name="the_light">Cahaya anda</string>
     <string name="when_you_leave_prism">Apabila anda keluar dari Prism</string>
     <string name="only_with_its_button">Hanya dengan butangnya</string>
     <string name="albums_playlists">Album &amp; senarai main</string>
@@ -3950,7 +3950,7 @@
     <string name="trim_silence_info">Lagu: hanya senyap sebelum bunyi pertama dan selepas bunyi terakhir yang ditinggalkan, tidak sekali-kali jeda di tengah lagu. Podcast: jeda panjang turut dipendekkan.</string>
     <string name="automatic_plain">Automatik</string>
     <string name="fixed_length">Panjang tetap</string>
-    <string name="crossfade_choice_info">Mati: lagu dimainkan satu demi satu. Automatik: setiap pudar silang mengikut cara lagu berakhir dan bermula. Panjang tetap: panjang yang sama setiap kali.</string>
+    <string name="crossfade_choice_info">Mati: lagu dimainkan satu demi satu, kecuali peralihan yang anda buat sendiri. Automatik: setiap pudar silang mengikut cara lagu berakhir dan bermula. Panjang tetap: panjang yang sama setiap kali.</string>
     <string name="stopping_and_pausing">Henti dan jeda</string>
     <string name="same_loudness_for_every_song">Kekuatan bunyi sama untuk setiap lagu</string>
     <string name="as_each_song_was_mastered">Seperti setiap lagu di-master</string>
@@ -4204,7 +4204,7 @@
     <string name="crossfade_shape_info">Hujung bar mengikut bentuk cara lagu memudar keluar, dan bar lagu seterusnya membesar semasa ia memudar masuk, mengikut jenis pudar silang anda (Main balik → Pudar silang). Hanya apabila pudar silang akan berlaku: bukan antara lagu dalam album, semasa menghantar, untuk episod atau strim langsung. Dengan panjang automatik, ia muncul sebaik sahaja adunan dirancang. Bentuk gelombang dan Reben mengekalkan tanda sebagai gantinya.</string>
     <string name="imp_title">Bawa sejarah anda</string>
     <string name="imp_subtitle">Daripada Spotify, YouTube Music dan Last.fm, dibaca pada telefon ini</string>
-    <string name="imp_row_detail">Spotify, YouTube Music, Last.fm</string>
+    <string name="imp_row_detail">Daripada Spotify, YouTube Music atau Last.fm</string>
     <string name="imp_group_info">Bawa main balik, Lagu yang disukai dan senarai main anda daripada muat turun data Spotify, sejarah YouTube Music anda daripada Google Takeout, atau scrobble Last.fm anda. Fail dibaca pada telefon ini; untuk mencari setiap lagu, Prism mencarinya, seperti yang dilakukan oleh cariannya.</string>
     <string name="imp_keywords">import spotify muat turun data takeout google youtube music sejarah last.fm scrobble lagu disukai senarai main pindah alih</string>
     <string name="imp_bring_from">Bawa daripada</string>
@@ -5003,7 +5003,7 @@
     <string name="dd_use_keywords">selular bermeter penjimat data wifi sahaja muat lebih awal mengukur kelantangan tempo cellular metered data saver wifi only load ahead measuring loudness tempo</string>
     <string name="gb_on_the_cover">Pada kulit</string>
     <string name="gb_on_the_mini_player">Pada pemain mini</string>
-    <string name="gb_swipes_and_touch">Leretan dan sentuhan</string>
+    <string name="gb_swipes_and_touch">Leretan</string>
     <string name="gb_double_tap_seeks">Ketik dua kali untuk mencari</string>
     <string name="gb_double_tap_seeks_needs">Tetapkan Ketik dua kali kepada Cari mengikut sisi dahulu</string>
     <string name="gb_gestures_work">Tempat gerak isyarat berfungsi</string>
@@ -5019,7 +5019,7 @@
     <string name="gb_lyrics_in_notification_info">Menunjukkan baris yang sedang dinyanyikan sebagai tajuk pada skrin kunci, pemberitahuan dan jam tangan, dengan atau tanpa kereta.</string>
     <string name="gb_lyrics_in_notification_keywords">skrin kunci pemberitahuan jam tangan lirik tajuk baris pada telefon ini juga lock screen notification watch lyrics</string>
     <string name="gb_value_double_tap">Ketik dua kali: %1$s</string>
-    <string name="car_style_info">Cara baris yang sedang dinyanyikan dipaparkan dalam kereta. Ia juga membentuk lirik dalam pemberitahuan.</string>
+    <string name="car_style_info">Cara baris yang sedang dinyanyikan dipaparkan dalam kereta. Ia juga membentuk lirik dalam pemberitahuan. Karaoke dan Baris demi baris turut memaparkan baris itu sebagai tajuk lagu, melainkan tajuk dikekalkan.</string>
     <string name="car_long_lines">Baris panjang</string>
     <string name="car_long_lines_info">Lirik yang terlalu panjang untuk tajuk kereta bersambung ke baris kedua, menggantikan nama lagu.</string>
     <string name="car_long_lines_keywords">android auto kereta lirik baris panjang balut dua baris tajuk subtajuk car lyrics long line wrap title subtitle</string>
@@ -5645,4 +5645,51 @@
     <string name="crossfade_automix_detail">Gerakan gaya DJ, mengikut rentak</string>
     <string name="hear_it_on_the_next_song">Dengar pada lagu seterusnya</string>
     <string name="hear_it_on_the_next_song_none">Belum ada lagu seterusnya untuk diadun</string>
+    <!-- 1.8.8.5 Library and queue -->
+    <string name="choose_playlist">Pilih %1$s</string>
+    <string name="already_in_those_playlists">Sudah ada dalam semua senarai main itu</string>
+    <string name="hide_from_library">Sembunyikan daripada Pustaka</string>
+    <string name="show_in_library">Tunjukkan dalam Pustaka</string>
+    <string name="hidden_n">Disembunyikan (%1$d)</string>
+    <string name="folders">Folder</string>
+    <string name="video_controls_always_shown">Sentiasa dipaparkan</string>
+    <string name="supporters_line">Mereka yang membantu Prism terus berjalan</string>
+    <string name="lyrics_source_ytm">YouTube Music (LyricFind)</string>
+    <string name="equalizer_info">Bentuk bunyi dengan pratetap atau jalur anda sendiri. Ia digunakan untuk semua yang dimainkan oleh Prism.</string>
+    <string name="rewind_on_december_1">Rewind, pada 1 Disember</string>
+    <plurals name="buttons_and_n_more">
+        <item quantity="other">%1$s dan %2$d lagi</item>
+    </plurals>
+    <string name="tour_1885_queue_title">Baris gilir anda, cara anda</string>
+    <string name="tour_1885_queue_about">Dua pilihan baharu untuk baris gilir, kedua-duanya mati sehingga anda memilihnya.</string>
+    <string name="tour_1885_queue_point_1">%1$s: seterusnya, mengikut urutan ditambah</string>
+    <string name="tour_1885_queue_point_2">%1$s: main sekarang dan kekalkan lagu yang akan datang</string>
+    <string name="tour_1885_queue_point_3">Baris gilir menunjukkan berapa banyak lagu yang tinggal dan berapa lama tempohnya</string>
+    <string name="tour_1885_queue_point_4">Leret mana-mana lagu dalam Cari untuk memainkannya seterusnya</string>
+    <string name="tour_1885_queue_coach">Pilih cara Tambah ke baris gilir berfungsi di sini. Mengetik lagu ada tepat di bawahnya.</string>
+    <string name="tour_1885_also_about">Pustaka yang lebih kemas, dan pembetulan daripada laporan anda.</string>
+    <string name="tour_1885_also_many">Tambah ke senarai main: tandakan beberapa senarai main, kemudian tambah ke semuanya sekali gus</string>
+    <string name="tour_1885_also_hide">%1$s dalam menu senarai main, tanpa memadamnya</string>
+    <string name="tour_1885_also_folders">Tahan folder untuk %1$s, atau ketik Folder untuk melihat folder sahaja</string>
+    <string name="tour_1885_also_likes">Lagu yang anda suka kekal disukai sementara YouTube Music menyusul</string>
+    <plurals name="likes_not_on_youtube">
+        <item quantity="other">YouTube Music tidak menyimpan %d sukaan anda. Ia kekal seperti yang anda tetapkan dalam Prism.</item>
+    </plurals>
+    <plurals name="add_to_n_playlists">
+        <item quantity="other">Tambah ke %d senarai main</item>
+    </plurals>
+    <plurals name="added_to_n_playlists">
+        <item quantity="other">Ditambah ke %d senarai main</item>
+    </plurals>
+    <string name="add_to_queue_puts">Tambah ke baris gilir meletakkan lagu</string>
+    <string name="add_to_queue_at_the_end">Di hujung</string>
+    <string name="add_to_queue_next_in_order">Seterusnya, mengikut urutan ditambah</string>
+    <string name="add_to_queue_puts_info">Di hujung: selepas semua yang sudah menunggu. Seterusnya, mengikut urutan ditambah: lagu pertama yang anda tambah dimainkan seterusnya, lagu berikutnya menyusul, kemudian apa yang sedang dimainkan diteruskan. Main seterusnya tetap didahulukan.</string>
+    <string name="add_to_queue_keywords">baris gilir urutan susunan spotify seterusnya selepas senarai senarai main queue order</string>
+    <string name="playback_queue_and_shuffle">Baris gilir dan rombak</string>
+    <string name="tap_song_title">Mengetik lagu dalam senarai</string>
+    <string name="tap_song_plays_the_list">Main senarai bermula dari lagu itu</string>
+    <string name="tap_song_keeps_the_queue">Main sekarang, kekalkan baris gilir</string>
+    <string name="tap_song_info">Main senarai bermula dari lagu itu: senarai menggantikan baris gilir anda. Main sekarang, kekalkan baris gilir: lagu dimainkan serta-merta dan semua yang sudah menunggu tetap menyusul.</string>
+    <string name="tap_song_keywords">ketik klik lagu senarai album senarai main ganti baris gilir kekal tap click</string>
 </resources>

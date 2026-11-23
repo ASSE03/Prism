@@ -80,7 +80,7 @@
     <string name="rename">Μετονομασία</string>
     <string name="you_re_offline">Είσαι εκτός σύνδεσης</string>
     <string name="couldn_t_reach_github">Δεν ήταν δυνατή η σύνδεση με το GitHub</string>
-    <string name="from_the_community">Από την κοινότητα</string>
+    <string name="from_the_community">Κοινότητα</string>
     <string name="browse_community_looks">Περιήγηση στα στυλ της κοινότητας</string>
     <string name="looks_people_shared_on_github">Στυλ που μοιράστηκαν χρήστες στο GitHub</string>
     <string name="the_list_is_downloaded_from_prism">Η λίστα κατεβαίνει από το αποθετήριο του Prism στο GitHub όταν την ανοίγεις (το GitHub βλέπει τη λήψη, τίποτα άλλο δεν στέλνεται). Κάθε στυλ εμφανίζεται πρώτα ως προεπισκόπηση και μπορεί να αλλάξει μόνο την εμφάνιση του Prism.</string>
@@ -597,7 +597,7 @@
     <string name="the_color_page">η σελίδα χρωμάτων</string>
     <string name="each_group_s_says_everything_it">Το ⓘ κάθε ομάδας λέει όλα όσα αλλάζει στην εφαρμογή, και κάθε επιλογή δείχνει πώς φαίνεται. Πάτα μία και η προεπισκόπηση από πάνω αλλάζει αμέσως. Η Επαναφορά χρωμάτων, στο κάτω μέρος, τα επαναφέρει όλα.</string>
     <string name="spectrum">Φάσμα</string>
-    <string name="the_light_the_colors_prism_lights">① Το φως: τα χρώματα με τα οποία το Prism φωτίζει τα σημεία που ξεχωρίζουν.</string>
+    <string name="the_light_the_colors_prism_lights">① Το φως σου: τα χρώματα με τα οποία το Prism φωτίζει τα σημεία που ξεχωρίζουν.</string>
     <string name="bands">Λωρίδες</string>
     <string name="smooth">Ομαλό</string>
     <string name="stripes_of_each_color_like_the">Ρίγες από κάθε χρώμα, όπως στο λογότυπο</string>
@@ -1885,7 +1885,7 @@
     <string name="backup_about">Αντίγραφο ασφαλείας &amp; σχετικά</string>
     <string name="looks_colors_fonts_the_player_and">Στυλ, χρώματα, γραμματοσειρές, η οθόνη αναπαραγωγής και οι στίχοι, καρτέλες, Αρχική</string>
     <string name="lossless">Lossless</string>
-    <string name="normalized">Κανονικοποιημένο</string>
+    <string name="normalized">Ίδια ένταση</string>
     <string name="translated">Μεταφρασμένο</string>
     <string name="style_2">Στυλ %1$s · %2$s</string>
     <string name="swipes_and_taps_on_the_player">Συρσίματα και πατήματα στην οθόνη αναπαραγωγής, κουμπιά στην ειδοποίηση και στο αυτοκίνητο</string>
@@ -1920,7 +1920,7 @@
     <string name="a_minute_s_walk_through_prism">Μια περιήγηση ενός λεπτού στο Prism</string>
     <string name="gpl_3_0_or_later_and">GPL-3.0-or-later, και με τι είναι φτιαγμένο</string>
     <string name="design_gallery">Συλλογή σχεδίων</string>
-    <string name="every_component_of_the_redesign_in">Κάθε στοιχείο του νέου σχεδιασμού, σε κάθε κατάσταση</string>
+    <string name="every_component_of_the_redesign_in">Κάθε μέρος του σχεδιασμού του Prism, σε κάθε κατάσταση</string>
     <string name="on_prism_is_drawn_lightly">Ενεργό: το Prism σχεδιάζεται ελαφριά</string>
     <string name="for_slower_phones_lighter_fewer_effects">Για πιο αργά τηλέφωνα: πιο ελαφρύ, λιγότερα εφέ</string>
     <string name="pauses_every_feature_still_works_and">Σε παύση: %1$s. Όλες οι λειτουργίες δουλεύουν κανονικά και οι δικές σου επιλογές επιστρέφουν όπως ήταν όταν το απενεργοποιήσεις.</string>
@@ -2015,7 +2015,7 @@
     <string name="font_text_size_corners_spacing_navigation">Η γραμματοσειρά, το μέγεθος κειμένου, οι γωνίες, οι αποστάσεις, η γραμμή πλοήγησης, οι καρτέλες, το μίνι player και το στυλ της οθόνης αναπαραγωγής επιστρέφουν όπως έρχεται το Prism. Τα χρώματα, τα φόντα και όλα τα άλλα μένουν όπως είναι.</string>
     <string name="more_room_swipe_down_from_the">Περισσότερος χώρος· σύρε από πάνω προς τα κάτω για να τη δεις</string>
     <string name="the_clock_battery_and_notification_icons">Το ρολόι, η μπαταρία και τα εικονίδια ειδοποιήσεων στο πάνω μέρος μένουν κρυφά όσο το Prism είναι ανοιχτό. Σύρε από την πάνω άκρη προς τα κάτω και εμφανίζονται για λίγο. Η καθηλωτική λειτουργία και το βίντεο σε πλήρη οθόνη κρύβουν και τις άλλες γραμμές, όπως πριν.</string>
-    <string name="never_shows_only_the_icons_words">Το Ποτέ δείχνει μόνο τα εικονίδια· το Μόνο λέξεις δείχνει μόνο τα ονόματα.</string>
+    <string name="never_shows_only_the_icons_words">Πάντα: εικονίδια και ονόματα. Επιλεγμένο: το όνομα μόνο στην καρτέλα όπου βρίσκεσαι. Ποτέ: μόνο εικονίδια. Μόνο λέξεις: μόνο ονόματα.</string>
     <string name="see_through_lets_the_page_show">Το Ημιδιάφανο αφήνει τη σελίδα να φαίνεται μέσα από τη γραμμή· το Συμπαγές την κρύβει. Το ίδιο το θάμπωμα έρχεται από το Γυαλί (Θέμα &amp; χρώματα → Γυαλί).</string>
     <string name="slims_down_as_you_scroll">Λεπταίνει καθώς κάνεις κύλιση</string>
     <string name="swipe_sideways_on_a_tab_s">Σύρε πλάγια στη σελίδα μιας καρτέλας</string>
@@ -2076,7 +2076,7 @@
     <string name="none_yet">Κανένα ακόμα</string>
     <string name="tap_to_remove_all">%1$s · %2$s · πάτα για αφαίρεση όλων</string>
     <string name="save_one_from_the_player_s">Αποθήκευσε ένα από το μενού ⋯ της οθόνης αναπαραγωγής και δεν θα χρειαστεί ποτέ να ξαναφορτωθεί.</string>
-    <string name="tap_to_clear">%1$s · πάτα για διαγραφή</string>
+    <string name="tap_to_clear">%1$s · Εκκαθάριση</string>
     <string name="kept_up_to_400_mb_so">Κρατιούνται (έως 400 MB) ώστε να ξεκινούν αμέσως την επόμενη φορά.</string>
     <string name="similar_music_when_the_queue_ends">Παρόμοια μουσική όταν τελειώνει η ουρά</string>
     <string name="prism_s_own_radio_picked_on">Το ραδιόφωνο του Prism, επιλεγμένο στο τηλέφωνό σου από ό,τι παίζεις, σου αρέσει και κρατάς</string>
@@ -2980,11 +2980,11 @@
     <string name="normal">Κανονική</string>
     <string name="low">Χαμηλή</string>
     <string name="karaoke_2">Καραόκε</string>
-    <string name="the_line_on_the_cover_art">Η γραμμή πάνω στο εξώφυλλο, που φωτίζεται λέξη προς λέξη, και ως τίτλος (εκτός αν κρατιέται ο τίτλος)</string>
+    <string name="the_line_on_the_cover_art">Λέξη προς λέξη, πάνω στο εξώφυλλο</string>
     <string name="line_by_line">Γραμμή προς γραμμή</string>
-    <string name="the_current_and_next_line_on">Η τρέχουσα και η επόμενη γραμμή πάνω στο εξώφυλλο, και ως τίτλος (εκτός αν κρατιέται ο τίτλος)</string>
+    <string name="the_current_and_next_line_on">Αυτή η γραμμή και η επόμενη, πάνω στο εξώφυλλο</string>
     <string name="title_only">Μόνο τίτλος</string>
-    <string name="the_current_line_in_place_of">Η τρέχουσα γραμμή στη θέση του τίτλου του τραγουδιού· το εξώφυλλο μένει όπως είναι</string>
+    <string name="the_current_line_in_place_of">Η γραμμή στη θέση του τίτλου του τραγουδιού</string>
     <string name="better_lyrics">Better Lyrics</string>
     <string name="apple_music_s_lyrics_word_by">Στίχοι του Apple Music · λέξη προς λέξη</string>
     <string name="lyricsplus">LyricsPlus</string>
@@ -3000,7 +3000,7 @@
     <string name="unison">Unison</string>
     <string name="lyrics_listeners_submit_few_songs_so">Στίχοι που στέλνουν οι ακροατές · λίγα τραγούδια μέχρι στιγμής</string>
     <string name="prism_music">Prism Music</string>
-    <string name="lyricfind_lines_or_plain">Οι στίχοι του LyricFind, μέσω YouTube Music · γραμμές ή απλό κείμενο</string>
+    <string name="lyricfind_lines_or_plain">Γραμμές ή απλό κείμενο</string>
     <string name="genius">Genius</string>
     <string name="plain_text_also_fills_in_starred">Απλό κείμενο · συμπληρώνει επίσης λέξεις με αστεράκια</string>
     <string name="both">Και τα δύο</string>
@@ -3038,7 +3038,7 @@
     <string name="bold">Έντονο</string>
     <string name="wide">Φαρδύ</string>
     <string name="ink">Απλό</string>
-    <string name="the_light">Το φως</string>
+    <string name="the_light">Το φως σου</string>
     <string name="when_you_leave_prism">Όταν βγαίνεις από το Prism</string>
     <string name="only_with_its_button">Μόνο με το κουμπί του</string>
     <string name="albums_playlists">Άλμπουμ &amp; playlist</string>
@@ -4000,7 +4000,7 @@
     <string name="trim_silence_info">Τραγούδια: παραλείπεται μόνο η σιωπή πριν από τον πρώτο ήχο και μετά τον τελευταίο, ποτέ μια παύση μέσα στο τραγούδι. Podcast: συντομεύονται και οι μεγάλες παύσεις.</string>
     <string name="automatic_plain">Αυτόματο</string>
     <string name="fixed_length">Σταθερή διάρκεια</string>
-    <string name="crossfade_choice_info">Ανενεργό: τα τραγούδια παίζουν το ένα μετά το άλλο. Αυτόματο: κάθε ομαλή μετάβαση ταιριάζει με τον τρόπο που τελειώνουν και ξεκινούν τα τραγούδια. Σταθερή διάρκεια: η ίδια διάρκεια κάθε φορά.</string>
+    <string name="crossfade_choice_info">Ανενεργό: τα τραγούδια παίζουν το ένα μετά το άλλο, εκτός από τις μεταβάσεις που έφτιαξες εσύ. Αυτόματο: κάθε ομαλή μετάβαση ταιριάζει με τον τρόπο που τελειώνουν και ξεκινούν τα τραγούδια. Σταθερή διάρκεια: η ίδια διάρκεια κάθε φορά.</string>
     <string name="stopping_and_pausing">Διακοπή και παύση</string>
     <string name="same_loudness_for_every_song">Ίδια ένταση για κάθε τραγούδι</string>
     <string name="as_each_song_was_mastered">Όπως έγινε το mastering κάθε τραγουδιού</string>
@@ -4254,7 +4254,7 @@
     <string name="crossfade_shape_info">Το τέλος της γραμμής παίρνει το σχήμα του τρόπου που σβήνει το τραγούδι, και η γραμμή του επόμενου τραγουδιού μεγαλώνει καθώς αυτό δυναμώνει, ανάλογα με τον τύπο της ομαλής μετάβασής σου (Αναπαραγωγή → Ομαλή μετάβαση). Μόνο όταν έρχεται ομαλή μετάβαση: όχι ανάμεσα στα κομμάτια ενός άλμπουμ, κατά τη μετάδοση, σε επεισόδια ή ζωντανές μεταδόσεις. Με αυτόματη διάρκεια εμφανίζεται μόλις σχεδιαστεί η μετάβαση. Η κυματομορφή και οι Κορδέλες κρατούν αντ’ αυτού το σημάδι.</string>
     <string name="imp_title">Φέρε το ιστορικό σου</string>
     <string name="imp_subtitle">Από Spotify, YouTube Music και Last.fm, με ανάγνωση σε αυτό το τηλέφωνο</string>
-    <string name="imp_row_detail">Spotify, YouTube Music, Last.fm</string>
+    <string name="imp_row_detail">Από Spotify, YouTube Music ή Last.fm</string>
     <string name="imp_group_info">Φέρε τις αναπαραγωγές, τα Αγαπημένα τραγούδια και τα playlist σου από τη λήψη δεδομένων του Spotify, το ιστορικό σου στο YouTube Music από το Google Takeout ή τα scrobbles σου στο Last.fm. Τα αρχεία διαβάζονται σε αυτό το τηλέφωνο· για να βρει κάθε τραγούδι, το Prism το αναζητά, όπως κάνει η αναζήτησή του.</string>
     <string name="imp_keywords">εισαγωγή import spotify λήψη δεδομένων takeout google youtube music ιστορικό last.fm scrobbles αγαπημένα τραγούδια playlist μεταφορά</string>
     <string name="imp_bring_from">Φέρε από</string>
@@ -5075,7 +5075,7 @@
     <string name="dd_use_keywords">κινητή τηλεφωνία μετρούμενη εξοικονόμηση δεδομένων μόνο wifi cellular metered data saver wifi only προφόρτωση μέτρηση ένταση ρυθμός</string>
     <string name="gb_on_the_cover">Στο εξώφυλλο</string>
     <string name="gb_on_the_mini_player">Στο μίνι player</string>
-    <string name="gb_swipes_and_touch">Σύρσιμο και άγγιγμα</string>
+    <string name="gb_swipes_and_touch">Σύρσιμο</string>
     <string name="gb_double_tap_seeks">Το διπλό πάτημα μετακινεί</string>
     <string name="gb_double_tap_seeks_needs">Ρύθμισε πρώτα το Διπλό πάτημα σε Μετακίνηση ανά πλευρά</string>
     <string name="gb_gestures_work">Πού λειτουργούν οι κινήσεις</string>
@@ -5091,7 +5091,7 @@
     <string name="gb_lyrics_in_notification_info">Δείχνει τη γραμμή που τραγουδιέται ως τίτλο στην οθόνη κλειδώματος, στην ειδοποίηση και σε ρολόι, με ή χωρίς αυτοκίνητο.</string>
     <string name="gb_lyrics_in_notification_keywords">οθόνη κλειδώματος ειδοποίηση ρολόι στίχοι τίτλος γραμμή και σε αυτό το κινητό lock screen notification watch lyrics title</string>
     <string name="gb_value_double_tap">Διπλό πάτημα: %1$s</string>
-    <string name="car_style_info">Πώς εμφανίζεται στο αυτοκίνητο η γραμμή που τραγουδιέται. Διαμορφώνει και τους στίχους στην ειδοποίηση.</string>
+    <string name="car_style_info">Πώς εμφανίζεται στο αυτοκίνητο η γραμμή που τραγουδιέται. Διαμορφώνει και τους στίχους στην ειδοποίηση. Το Καραόκε και η Γραμμή προς γραμμή δείχνουν τη γραμμή και ως τίτλο του τραγουδιού, εκτός αν κρατιέται ο τίτλος.</string>
     <string name="car_long_lines">Μεγάλες γραμμές</string>
     <string name="car_long_lines_info">Ένας στίχος πολύ μεγάλος για τον τίτλο του αυτοκινήτου συνεχίζει στη δεύτερη γραμμή, στη θέση του ονόματος του τραγουδιού.</string>
     <string name="car_long_lines_keywords">android auto αυτοκίνητο στίχοι μεγάλη γραμμή αναδίπλωση δύο γραμμές τίτλος υπότιτλος car lyrics long line wrap</string>
@@ -5721,4 +5721,55 @@
     <string name="crossfade_automix_detail">Κινήσεις τύπου DJ, στον ρυθμό</string>
     <string name="hear_it_on_the_next_song">Άκουσέ το στο επόμενο τραγούδι</string>
     <string name="hear_it_on_the_next_song_none">Δεν έρχεται ακόμη κάτι για να γίνει ανάμειξη</string>
+    <!-- 1.8.8.5 Library and queue -->
+    <string name="choose_playlist">Επιλογή: %1$s</string>
+    <string name="already_in_those_playlists">Ήδη σε όλα αυτά τα playlist</string>
+    <string name="hide_from_library">Απόκρυψη από τη Βιβλιοθήκη</string>
+    <string name="show_in_library">Εμφάνιση στη Βιβλιοθήκη</string>
+    <string name="hidden_n">Κρυφά (%1$d)</string>
+    <string name="folders">Φάκελοι</string>
+    <string name="video_controls_always_shown">Πάντα ορατά</string>
+    <string name="supporters_line">Όσοι βοηθούν το Prism να συνεχίζει</string>
+    <string name="lyrics_source_ytm">YouTube Music (LyricFind)</string>
+    <string name="equalizer_info">Διαμόρφωσε τον ήχο με προεπιλογές ή με δικές σου ζώνες. Ισχύει για ό,τι παίζει το Prism.</string>
+    <string name="rewind_on_december_1">Rewind, την 1η Δεκεμβρίου</string>
+    <plurals name="buttons_and_n_more">
+        <item quantity="one">%1$s και άλλο %2$d</item>
+        <item quantity="other">%1$s και άλλα %2$d</item>
+    </plurals>
+    <string name="tour_1885_queue_title">Η ουρά σου, με τον τρόπο σου</string>
+    <string name="tour_1885_queue_about">Δύο νέες επιλογές για την ουρά, και οι δύο ανενεργές μέχρι να τις διαλέξεις.</string>
+    <string name="tour_1885_queue_point_1">%1$s: επόμενα, με τη σειρά που τα προσθέτεις</string>
+    <string name="tour_1885_queue_point_2">%1$s: παίζει αμέσως και κρατά ό,τι ακολουθεί</string>
+    <string name="tour_1885_queue_point_3">Η ουρά δείχνει πόσα τραγούδια απομένουν και πόση ώρα διαρκούν</string>
+    <string name="tour_1885_queue_point_4">Σύρε οποιοδήποτε τραγούδι στην Αναζήτηση για να παίξει μετά</string>
+    <string name="tour_1885_queue_coach">Διάλεξε εδώ πώς λειτουργεί η Προσθήκη στην ουρά. Το πάτημα τραγουδιού είναι ακριβώς από κάτω.</string>
+    <string name="tour_1885_also_about">Πιο τακτοποιημένη Βιβλιοθήκη και διορθώσεις από τις αναφορές σας.</string>
+    <string name="tour_1885_also_many">Προσθήκη σε playlist: διάλεξε πολλά playlist και πρόσθεσε το τραγούδι σε όλα μαζί</string>
+    <string name="tour_1885_also_hide">%1$s στο μενού ενός playlist, χωρίς διαγραφή</string>
+    <string name="tour_1885_also_folders">Κράτα πατημένο έναν φάκελο για «%1$s» ή πάτα Φάκελοι για να δεις μόνο φακέλους</string>
+    <string name="tour_1885_also_likes">Τα τραγούδια που σου αρέσουν μένουν αγαπημένα όσο το YouTube Music προλαβαίνει</string>
+    <plurals name="likes_not_on_youtube">
+        <item quantity="one">Το YouTube Music δεν αποθήκευσε %d από τα Μου αρέσει σου. Μένει όπως το όρισες στο Prism.</item>
+        <item quantity="other">Το YouTube Music δεν αποθήκευσε %d από τα Μου αρέσει σου. Μένουν όπως τα όρισες στο Prism.</item>
+    </plurals>
+    <plurals name="add_to_n_playlists">
+        <item quantity="one">Προσθήκη σε %d playlist</item>
+        <item quantity="other">Προσθήκη σε %d playlist</item>
+    </plurals>
+    <plurals name="added_to_n_playlists">
+        <item quantity="one">Προστέθηκε σε %d playlist</item>
+        <item quantity="other">Προστέθηκε σε %d playlist</item>
+    </plurals>
+    <string name="add_to_queue_puts">Η Προσθήκη στην ουρά βάζει τα τραγούδια</string>
+    <string name="add_to_queue_at_the_end">Στο τέλος</string>
+    <string name="add_to_queue_next_in_order">Επόμενα, με τη σειρά που προστέθηκαν</string>
+    <string name="add_to_queue_puts_info">Στο τέλος: μετά από όσα έρχονται ήδη. Επόμενα, με τη σειρά που προστέθηκαν: το πρώτο τραγούδι που προσθέτεις παίζει μετά, το επόμενο ύστερα από αυτό, και μετά συνεχίζει ό,τι έπαιζε. Η Αναπαραγωγή μετά μπαίνει πάντα πρώτη.</string>
+    <string name="add_to_queue_keywords">ουρά σειρά spotify επόμενα μετά λίστα playlist queue</string>
+    <string name="playback_queue_and_shuffle">Ουρά και τυχαία αναπαραγωγή</string>
+    <string name="tap_song_title">Πάτημα τραγουδιού σε λίστα</string>
+    <string name="tap_song_plays_the_list">Παίζει τη λίστα από αυτό το τραγούδι</string>
+    <string name="tap_song_keeps_the_queue">Παίζει αμέσως, κρατά την ουρά σου</string>
+    <string name="tap_song_info">Παίζει τη λίστα από αυτό το τραγούδι: η λίστα αντικαθιστά την ουρά σου. Παίζει αμέσως, κρατά την ουρά σου: το τραγούδι παίζει αμέσως και όσα είχες στη σειρά ακολουθούν μετά.</string>
+    <string name="tap_song_keywords">πάτημα κλικ τραγούδι λίστα άλμπουμ playlist αντικατάσταση ουρά διατήρηση</string>
 </resources>

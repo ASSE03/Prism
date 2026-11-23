@@ -80,7 +80,7 @@
     <string name="rename">إعادة التسمية</string>
     <string name="you_re_offline">أنت غير متصل بالإنترنت</string>
     <string name="couldn_t_reach_github">تعذّر الوصول إلى GitHub</string>
-    <string name="from_the_community">من المجتمع</string>
+    <string name="from_the_community">المجتمع</string>
     <string name="browse_community_looks">تصفّح مظاهر المجتمع</string>
     <string name="looks_people_shared_on_github">مظاهر شاركها الناس على GitHub</string>
     <string name="the_list_is_downloaded_from_prism">يتم تنزيل القائمة من مستودع Prism على GitHub عند فتحها (يرى GitHub عملية التنزيل، ولا يُرسل أي شيء آخر). يظهر كل مظهر كمعاينة أولًا، ولا يمكنه إلا تغيير شكل Prism.</string>
@@ -597,7 +597,7 @@
     <string name="the_color_page">صفحة الألوان</string>
     <string name="each_group_s_says_everything_it">يشرح رمز ⓘ في كل مجموعة كل ما تغيّره في التطبيق، ويُظهر كل خيار شكله. انقر على أحدها فتتغيّر المعاينة بالأعلى فورًا. زر إعادة ضبط الألوان، في الأسفل، يعيد كل شيء.</string>
     <string name="spectrum">الطيف</string>
-    <string name="the_light_the_colors_prism_lights">① الضوء: الألوان التي يضيء بها Prism عناصره البارزة.</string>
+    <string name="the_light_the_colors_prism_lights">① ضوؤك: الألوان التي يضيء بها Prism عناصره البارزة.</string>
     <string name="bands">شرائط</string>
     <string name="smooth">متدرّج</string>
     <string name="stripes_of_each_color_like_the">شريط لكل لون، مثل الشعار</string>
@@ -1885,7 +1885,7 @@
     <string name="backup_about">النسخ الاحتياطي وحول</string>
     <string name="looks_colors_fonts_the_player_and">المظاهر والألوان والخطوط والمشغّل والكلمات وعلامات التبويب والرئيسية</string>
     <string name="lossless">بلا فقدان</string>
-    <string name="normalized">موحَّد</string>
+    <string name="normalized">مستوى صوت واحد</string>
     <string name="translated">مترجَم</string>
     <string name="style_2">نمط %1$s · %2$s</string>
     <string name="swipes_and_taps_on_the_player">السحب والنقر في المشغّل، والأزرار في الإشعار والسيارة</string>
@@ -1920,7 +1920,7 @@
     <string name="a_minute_s_walk_through_prism">جولة لمدة دقيقة في Prism</string>
     <string name="gpl_3_0_or_later_and">GPL-3.0-or-later، وما بُني به</string>
     <string name="design_gallery">معرض التصميم</string>
-    <string name="every_component_of_the_redesign_in">كل مكوّن من التصميم الجديد، في كل حالة</string>
+    <string name="every_component_of_the_redesign_in">كل جزء من تصميم Prism، في كل حالة</string>
     <string name="on_prism_is_drawn_lightly">مفعّل: يُرسم Prism بشكل خفيف</string>
     <string name="for_slower_phones_lighter_fewer_effects">للهواتف الأبطأ: أخف، وتأثيرات أقل</string>
     <string name="pauses_every_feature_still_works_and">يوقف مؤقتًا: %1$s. تبقى كل الميزات تعمل، وتعود اختياراتك كما كانت عند إيقافه.</string>
@@ -2015,7 +2015,7 @@
     <string name="font_text_size_corners_spacing_navigation">يعود الخط وحجم النص والزوايا والتباعد وشريط التنقل وعلامات التبويب والمشغّل المصغّر ونمط المشغّل إلى إعدادات Prism الأصلية. تبقى ألوانك وخلفياتك وكل شيء آخر كما هو.</string>
     <string name="more_room_swipe_down_from_the">مساحة أكبر، اسحب من الأعلى لرؤيته</string>
     <string name="the_clock_battery_and_notification_icons">تبقى الساعة والبطارية وأيقونات الإشعارات في الأعلى مخفية أثناء فتح Prism. اسحب للأسفل من الحافة العلوية فتظهر للحظة. ويُخفي الوضع الغامر والفيديو بملء الشاشة الأشرطة الأخرى أيضًا، كما كان من قبل.</string>
-    <string name="never_shows_only_the_icons_words">«أبدًا» يعرض الأيقونات فقط، و«الكلمات فقط» يعرض الأسماء فقط.</string>
+    <string name="never_shows_only_the_icons_words">دائمًا: الأيقونات والأسماء. محدَّد: الاسم في علامة التبويب الحالية فقط. أبدًا: الأيقونات فقط. الكلمات فقط: الأسماء فقط.</string>
     <string name="see_through_lets_the_page_show">«شفاف» يُظهر الصفحة عبر الشريط، و«مصمت» يخفيها. ويأتي التمويه نفسه من الزجاج (السمة والألوان ← الزجاج).</string>
     <string name="slims_down_as_you_scroll">يصبح أنحف أثناء التمرير</string>
     <string name="swipe_sideways_on_a_tab_s">اسحب جانبيًا على صفحة علامة التبويب</string>
@@ -2076,7 +2076,7 @@
     <string name="none_yet">لا شيء بعد</string>
     <string name="tap_to_remove_all">%1$s · %2$s · انقر لإزالة الكل</string>
     <string name="save_one_from_the_player_s">احفظ واحدًا من قائمة ⋯ في المشغّل ولن يحتاج إلى التحميل مجددًا.</string>
-    <string name="tap_to_clear">%1$s · انقر للمحو</string>
+    <string name="tap_to_clear">%1$s · مسح</string>
     <string name="kept_up_to_400_mb_so">محفوظة (حتى 400 MB) لتبدأ فورًا في المرة القادمة.</string>
     <string name="similar_music_when_the_queue_ends">موسيقى مشابهة عند انتهاء قائمة الانتظار</string>
     <string name="prism_s_own_radio_picked_on">راديو Prism الخاص، يُختار على هاتفك مما تشغّله وتعجب به وتحتفظ به</string>
@@ -2980,11 +2980,11 @@
     <string name="normal">عادية</string>
     <string name="low">منخفضة</string>
     <string name="karaoke_2">كاريوكي</string>
-    <string name="the_line_on_the_cover_art">السطر على صورة الغلاف، يضيء كلمة بكلمة، وكعنوان (ما لم يُحتفظ بالعنوان)</string>
+    <string name="the_line_on_the_cover_art">كلمة بكلمة، على الغلاف</string>
     <string name="line_by_line">سطرًا بسطر</string>
-    <string name="the_current_and_next_line_on">السطر الحالي والتالي على صورة الغلاف، وكعنوان (ما لم يُحتفظ بالعنوان)</string>
+    <string name="the_current_and_next_line_on">هذا السطر والتالي، على الغلاف</string>
     <string name="title_only">العنوان فقط</string>
-    <string name="the_current_line_in_place_of">السطر الحالي بدلًا من عنوان الأغنية، ويبقى الغلاف كما هو</string>
+    <string name="the_current_line_in_place_of">السطر بدلًا من عنوان الأغنية</string>
     <string name="better_lyrics">Better Lyrics</string>
     <string name="apple_music_s_lyrics_word_by">كلمات Apple Music · كلمة بكلمة</string>
     <string name="lyricsplus">LyricsPlus</string>
@@ -3000,7 +3000,7 @@
     <string name="unison">Unison</string>
     <string name="lyrics_listeners_submit_few_songs_so">كلمات يرسلها المستمعون · أغانٍ قليلة حتى الآن</string>
     <string name="prism_music">Prism Music</string>
-    <string name="lyricfind_lines_or_plain">كلمات LyricFind عبر YouTube Music · أسطر أو نص عادي</string>
+    <string name="lyricfind_lines_or_plain">أسطر أو نص عادي</string>
     <string name="genius">Genius</string>
     <string name="plain_text_also_fills_in_starred">نص عادي · ويملأ أيضًا الكلمات المخفية بالنجوم</string>
     <string name="both">كلاهما</string>
@@ -3038,7 +3038,7 @@
     <string name="bold">عريض</string>
     <string name="wide">واسع</string>
     <string name="ink">عادي</string>
-    <string name="the_light">الضوء</string>
+    <string name="the_light">ضوؤك</string>
     <string name="when_you_leave_prism">عند مغادرة Prism</string>
     <string name="only_with_its_button">بزرّه فقط</string>
     <string name="albums_playlists">الألبومات وقوائم التشغيل</string>
@@ -4200,7 +4200,7 @@
     <string name="trim_silence_info">الأغاني: يُحذف فقط الصمت قبل أول صوت وبعد آخر صوت، ولا تُحذف أبدًا وقفة داخل الأغنية. البودكاست: تُختصر الوقفات الطويلة أيضًا.</string>
     <string name="automatic_plain">تلقائي</string>
     <string name="fixed_length">مدة ثابتة</string>
-    <string name="crossfade_choice_info">إيقاف: تُشغَّل الأغاني واحدة تلو الأخرى. تلقائي: يناسب كل تلاشٍ متداخل طريقة انتهاء الأغاني وبدايتها. مدة ثابتة: المدة نفسها في كل مرة.</string>
+    <string name="crossfade_choice_info">إيقاف: تُشغَّل الأغاني واحدة تلو الأخرى، باستثناء الانتقالات التي صنعتها بنفسك. تلقائي: يناسب كل تلاشٍ متداخل طريقة انتهاء الأغاني وبدايتها. مدة ثابتة: المدة نفسها في كل مرة.</string>
     <string name="stopping_and_pausing">الإيقاف والإيقاف المؤقت</string>
     <string name="same_loudness_for_every_song">ارتفاع صوت واحد لكل الأغاني</string>
     <string name="as_each_song_was_mastered">كما أُعدّت كل أغنية في الأصل</string>
@@ -4454,7 +4454,7 @@
     <string name="crossfade_shape_info">تأخذ نهاية الشريط شكل خفوت الأغنية، وينمو شريط الأغنية التالية مع ظهورها تدريجيًا، وفق نوع التلاشي المتداخل لديك (التشغيل ← التلاشي المتداخل). فقط عندما يقترب تلاشٍ متداخل: لا بين مقاطع الألبوم الواحد، ولا أثناء البث، ولا في الحلقات أو البث المباشر. مع المدة التلقائية يظهر بعد التخطيط للمزج. أما شكل الموجة والأشرطة فتحتفظ بالعلامة بدلًا من ذلك.</string>
     <string name="imp_title">أحضِر سجلّك</string>
     <string name="imp_subtitle">من Spotify وYouTube Music وLast.fm، يُقرأ على هذا الهاتف</string>
-    <string name="imp_row_detail">Spotify، YouTube Music، Last.fm</string>
+    <string name="imp_row_detail">من Spotify أو YouTube Music أو Last.fm</string>
     <string name="imp_group_info">أحضِر مرات تشغيلك والأغاني التي نالت إعجابك وقوائم التشغيل من بيانات Spotify التي تنزّلها، أو سجلّك في YouTube Music من Google Takeout، أو تسجيلات استماعك في Last.fm. تُقرأ الملفات على هذا الهاتف؛ وللعثور على كل أغنية يبحث Prism عنها، كما يفعل بحثه.</string>
     <string name="imp_keywords">استيراد spotify تنزيل البيانات takeout google youtube music سجل الاستماع last.fm تسجيلات الاستماع الأغاني المعجب بها قوائم التشغيل نقل</string>
     <string name="imp_bring_from">إحضار من</string>
@@ -5363,7 +5363,7 @@
     <string name="dd_use_keywords">بيانات خلوية محدودة توفير البيانات واي فاي فقط تحميل مسبق قياس مستوى الصوت إيقاع cellular metered data saver wifi only load ahead measuring loudness tempo</string>
     <string name="gb_on_the_cover">على الغلاف</string>
     <string name="gb_on_the_mini_player">على المشغّل المصغّر</string>
-    <string name="gb_swipes_and_touch">السحب واللمس</string>
+    <string name="gb_swipes_and_touch">السحب</string>
     <string name="gb_double_tap_seeks">النقر مرتين يقفز</string>
     <string name="gb_double_tap_seeks_needs">اضبط «النقر مرتين» على «التنقل حسب الجانب» أولًا</string>
     <string name="gb_gestures_work">مكان عمل الإيماءات</string>
@@ -5379,7 +5379,7 @@
     <string name="gb_lyrics_in_notification_info">يعرض السطر الذي يُغنّى الآن كعنوان على شاشة القفل والإشعار والساعة، مع سيارة أو بدونها.</string>
     <string name="gb_lyrics_in_notification_keywords">شاشة القفل إشعار ساعة كلمات عنوان سطر على هذا الهاتف أيضًا lock screen notification lyrics</string>
     <string name="gb_value_double_tap">النقر مرتين: %1$s</string>
-    <string name="car_style_info">كيف يظهر السطر الذي يُغنّى في السيارة. ويحدد شكل الكلمات في الإشعار أيضًا.</string>
+    <string name="car_style_info">كيف يظهر السطر الذي يُغنّى في السيارة. ويحدد شكل الكلمات في الإشعار أيضًا. «كاريوكي» و«سطرًا بسطر» يعرضان السطر كعنوان للأغنية أيضًا، ما لم يُحتفظ بالعنوان.</string>
     <string name="car_long_lines">الأسطر الطويلة</string>
     <string name="car_long_lines_info">إذا كان سطر الكلمات أطول من عنوان السيارة، يكمل في السطر الثاني بدلًا من اسم الأغنية.</string>
     <string name="car_long_lines_keywords">أندرويد أوتو سيارة كلمات سطر طويل التفاف سطران عنوان عنوان فرعي android auto car</string>
@@ -6025,4 +6025,71 @@
     <string name="crossfade_automix_detail">حركات بأسلوب DJ، على النبضة</string>
     <string name="hear_it_on_the_next_song">استمع إليه في الأغنية التالية</string>
     <string name="hear_it_on_the_next_song_none">لا شيء قادم للتداخل معه بعد</string>
+    <!-- 1.8.8.5 Library and queue -->
+    <string name="choose_playlist">اختيار %1$s</string>
+    <string name="already_in_those_playlists">موجودة بالفعل في قوائم التشغيل هذه</string>
+    <string name="hide_from_library">إخفاء من المكتبة</string>
+    <string name="show_in_library">إظهار في المكتبة</string>
+    <string name="hidden_n">المخفية (%1$d)</string>
+    <string name="folders">المجلدات</string>
+    <string name="video_controls_always_shown">تظهر دائمًا</string>
+    <string name="supporters_line">الذين يساعدون Prism على الاستمرار</string>
+    <string name="lyrics_source_ytm">YouTube Music (LyricFind)</string>
+    <string name="equalizer_info">شكّل الصوت بإعدادات جاهزة أو بنطاقاتك الخاصة. ينطبق على كل ما يشغّله Prism.</string>
+    <string name="rewind_on_december_1">Rewind، في 1 ديسمبر</string>
+    <plurals name="buttons_and_n_more">
+        <item quantity="zero">%1$s و%2$d أخرى</item>
+        <item quantity="one">%1$s و%2$d أخرى</item>
+        <item quantity="two">%1$s و%2$d أخريان</item>
+        <item quantity="few">%1$s و%2$d أخرى</item>
+        <item quantity="many">%1$s و%2$d أخرى</item>
+        <item quantity="other">%1$s و%2$d أخرى</item>
+    </plurals>
+    <string name="tour_1885_queue_title">قائمة انتظارك بطريقتك</string>
+    <string name="tour_1885_queue_about">خياران جديدان لقائمة الانتظار، وكلاهما متوقف حتى تختارهما.</string>
+    <string name="tour_1885_queue_point_1">%1$s: تاليًا، بترتيب إضافتها</string>
+    <string name="tour_1885_queue_point_2">%1$s: تشغيلها الآن مع الإبقاء على ما سيأتي</string>
+    <string name="tour_1885_queue_point_3">تعرض قائمة الانتظار عدد الأغاني المتبقية ومدتها</string>
+    <string name="tour_1885_queue_point_4">اسحب أي أغنية في البحث لتشغيلها تاليًا</string>
+    <string name="tour_1885_queue_coach">اختر هنا طريقة عمل «إضافة إلى قائمة الانتظار». النقر على الأغنية تحته مباشرة.</string>
+    <string name="tour_1885_also_about">مكتبة أكثر ترتيبًا، وإصلاحات من بلاغاتكم.</string>
+    <string name="tour_1885_also_many">إضافة إلى قائمة تشغيل: حدّد عدة قوائم وأضف الأغنية إليها كلها دفعة واحدة</string>
+    <string name="tour_1885_also_hide">%1$s في قائمة خيارات قائمة التشغيل، دون حذفها</string>
+    <string name="tour_1885_also_folders">اضغط مطولًا على مجلد لاختيار «%1$s»، أو اضغط «المجلدات» لرؤية المجلدات فقط</string>
+    <string name="tour_1885_also_likes">تبقى الأغاني التي أعجبتك معجَبًا بها إلى أن يلحق YouTube Music</string>
+    <plurals name="likes_not_on_youtube">
+        <item quantity="zero">لم يحفظ YouTube Music %d من إعجاباتك. تبقى كما ضبطتها في Prism.</item>
+        <item quantity="one">لم يحفظ YouTube Music %d من إعجاباتك. يبقى كما ضبطته في Prism.</item>
+        <item quantity="two">لم يحفظ YouTube Music %d من إعجاباتك. يبقيان كما ضبطتهما في Prism.</item>
+        <item quantity="few">لم يحفظ YouTube Music %d من إعجاباتك. تبقى كما ضبطتها في Prism.</item>
+        <item quantity="many">لم يحفظ YouTube Music %d من إعجاباتك. تبقى كما ضبطتها في Prism.</item>
+        <item quantity="other">لم يحفظ YouTube Music %d من إعجاباتك. تبقى كما ضبطتها في Prism.</item>
+    </plurals>
+    <plurals name="add_to_n_playlists">
+        <item quantity="zero">إضافة إلى %d قائمة تشغيل</item>
+        <item quantity="one">إضافة إلى %d قائمة تشغيل</item>
+        <item quantity="two">إضافة إلى %d قائمتي تشغيل</item>
+        <item quantity="few">إضافة إلى %d قوائم تشغيل</item>
+        <item quantity="many">إضافة إلى %d قائمة تشغيل</item>
+        <item quantity="other">إضافة إلى %d قائمة تشغيل</item>
+    </plurals>
+    <plurals name="added_to_n_playlists">
+        <item quantity="zero">تمت الإضافة إلى %d قائمة تشغيل</item>
+        <item quantity="one">تمت الإضافة إلى %d قائمة تشغيل</item>
+        <item quantity="two">تمت الإضافة إلى %d قائمتي تشغيل</item>
+        <item quantity="few">تمت الإضافة إلى %d قوائم تشغيل</item>
+        <item quantity="many">تمت الإضافة إلى %d قائمة تشغيل</item>
+        <item quantity="other">تمت الإضافة إلى %d قائمة تشغيل</item>
+    </plurals>
+    <string name="add_to_queue_puts">«إضافة إلى قائمة الانتظار» تضع الأغاني</string>
+    <string name="add_to_queue_at_the_end">في النهاية</string>
+    <string name="add_to_queue_next_in_order">تاليًا، بترتيب الإضافة</string>
+    <string name="add_to_queue_puts_info">في النهاية: بعد كل ما هو قادم بالفعل. تاليًا، بترتيب الإضافة: أول أغنية تضيفها تُشغَّل تاليًا، ثم التي بعدها، ثم يتابع ما كان يُشغَّل. «تشغيل تاليًا» يظل يضع الأغنية أولًا.</string>
+    <string name="add_to_queue_keywords">قائمة الانتظار ترتيب spotify التالي بعد القائمة قائمة تشغيل</string>
+    <string name="playback_queue_and_shuffle">قائمة الانتظار والترتيب العشوائي</string>
+    <string name="tap_song_title">النقر على أغنية في قائمة</string>
+    <string name="tap_song_plays_the_list">تشغّل القائمة من تلك الأغنية</string>
+    <string name="tap_song_keeps_the_queue">تشغّلها الآن وتُبقي قائمة انتظارك</string>
+    <string name="tap_song_info">تشغّل القائمة من تلك الأغنية: تحل القائمة محل قائمة انتظارك. تشغّلها الآن وتُبقي قائمة انتظارك: تُشغَّل الأغنية فورًا ويستمر كل ما كان قادمًا بعدها.</string>
+    <string name="tap_song_keywords">نقر لمس أغنية قائمة ألبوم قائمة تشغيل استبدال قائمة الانتظار إبقاء</string>
 </resources>

@@ -80,7 +80,7 @@
     <string name="rename">Byt namn</string>
     <string name="you_re_offline">Du är offline</string>
     <string name="couldn_t_reach_github">Det gick inte att nå GitHub</string>
-    <string name="from_the_community">Från communityn</string>
+    <string name="from_the_community">Community</string>
     <string name="browse_community_looks">Bläddra bland communityns Looks</string>
     <string name="looks_people_shared_on_github">Looks som andra har delat på GitHub</string>
     <string name="the_list_is_downloaded_from_prism">Listan laddas ned från Prisms GitHub-repo när du öppnar den (GitHub ser nedladdningen, inget annat skickas). Varje Look visas först som en förhandsvisning och kan bara ändra hur Prism ser ut.</string>
@@ -597,7 +597,7 @@
     <string name="the_color_page">färgsidan</string>
     <string name="each_group_s_says_everything_it">Varje grupps ⓘ berättar allt den ändrar i appen, och varje val visar hur det ser ut. Tryck på ett så ändras förhandsvisningen ovan direkt. Återställ färger, längst ned, återställer allt.</string>
     <string name="spectrum">Spektrum</string>
-    <string name="the_light_the_colors_prism_lights">① Ljuset: färgerna som Prism lyser upp sina markeringar med.</string>
+    <string name="the_light_the_colors_prism_lights">① Ditt ljus: färgerna som Prism lyser upp sina markeringar med.</string>
     <string name="bands">Band</string>
     <string name="smooth">Mjuk</string>
     <string name="stripes_of_each_color_like_the">Ränder i varje färg, som logotypen</string>
@@ -1885,7 +1885,7 @@
     <string name="backup_about">Säkerhetskopia &amp; om</string>
     <string name="looks_colors_fonts_the_player_and">Looks, färger, typsnitt, spelaren och låttexter, flikar, Hem</string>
     <string name="lossless">Förlustfri</string>
-    <string name="normalized">Normaliserad</string>
+    <string name="normalized">Samma volym</string>
     <string name="translated">Översatt</string>
     <string name="style_2">Stil %1$s · %2$s</string>
     <string name="swipes_and_taps_on_the_player">Svep och tryck i spelaren, knappar i aviseringen och bilen</string>
@@ -1920,7 +1920,7 @@
     <string name="a_minute_s_walk_through_prism">En minuts rundtur i Prism</string>
     <string name="gpl_3_0_or_later_and">GPL-3.0-or-later, och vad det är byggt med</string>
     <string name="design_gallery">Designgalleri</string>
-    <string name="every_component_of_the_redesign_in">Varje komponent i den nya designen, i varje tillstånd</string>
+    <string name="every_component_of_the_redesign_in">Varje del av Prisms design, i varje tillstånd</string>
     <string name="on_prism_is_drawn_lightly">På: Prism ritas lätt</string>
     <string name="for_slower_phones_lighter_fewer_effects">För långsammare telefoner: lättare, färre effekter</string>
     <string name="pauses_every_feature_still_works_and">Pausar: %1$s. Alla funktioner fungerar ändå, och dina egna val kommer tillbaka som de var när du stänger av det.</string>
@@ -2015,7 +2015,7 @@
     <string name="font_text_size_corners_spacing_navigation">Typsnitt, textstorlek, hörn, avstånd, navigeringsfält, flikar, minispelare och spelarstil återgår till hur Prism levereras. Dina färger, bakgrunder och allt annat förblir som de är.</string>
     <string name="more_room_swipe_down_from_the">Mer utrymme; svep nedåt från överkanten för att se det</string>
     <string name="the_clock_battery_and_notification_icons">Klockan, batteriet och aviseringsikonerna högst upp förblir dolda medan Prism är öppet. Svep nedåt från överkanten så visas de en stund. Uppslukande läge och video i helskärm döljer de andra fälten också, som förut.</string>
-    <string name="never_shows_only_the_icons_words">Aldrig visar bara ikonerna; Bara ord visar bara namnen.</string>
+    <string name="never_shows_only_the_icons_words">Alltid: ikoner och namn. Vald: namnet bara på fliken du är på. Aldrig: bara ikoner. Bara ord: bara namn.</string>
     <string name="see_through_lets_the_page_show">Genomskinligt låter sidan synas genom fältet; Heltäckande döljer den. Själva oskärpan kommer från Glas (Tema &amp; färger → Glas).</string>
     <string name="slims_down_as_you_scroll">Blir smalare när du skrollar</string>
     <string name="swipe_sideways_on_a_tab_s">Svep i sidled på en fliks sida</string>
@@ -2076,7 +2076,7 @@
     <string name="none_yet">Inga än</string>
     <string name="tap_to_remove_all">%1$s · %2$s · tryck för att ta bort alla</string>
     <string name="save_one_from_the_player_s">Spara ett från spelarens ⋯-meny så behöver det aldrig läsas in igen.</string>
-    <string name="tap_to_clear">%1$s · tryck för att rensa</string>
+    <string name="tap_to_clear">%1$s · Rensa</string>
     <string name="kept_up_to_400_mb_so">Sparas (upp till 400 MB) så att de startar direkt nästa gång.</string>
     <string name="similar_music_when_the_queue_ends">Liknande musik när kön tar slut</string>
     <string name="prism_s_own_radio_picked_on">Prisms egen radio, utvald på din telefon utifrån vad du spelar, gillar och sparar</string>
@@ -2980,11 +2980,11 @@
     <string name="normal">Normal</string>
     <string name="low">Låg</string>
     <string name="karaoke_2">Karaoke</string>
-    <string name="the_line_on_the_cover_art">Raden på omslaget, som tänds ord för ord, och som titel (om inte titeln behålls)</string>
+    <string name="the_line_on_the_cover_art">Ord för ord, på omslaget</string>
     <string name="line_by_line">Rad för rad</string>
-    <string name="the_current_and_next_line_on">Aktuell och nästa rad på omslaget, och som titel (om inte titeln behålls)</string>
+    <string name="the_current_and_next_line_on">Den här raden och nästa, på omslaget</string>
     <string name="title_only">Bara titel</string>
-    <string name="the_current_line_in_place_of">Aktuell rad i stället för låttiteln; omslaget förblir som det är</string>
+    <string name="the_current_line_in_place_of">Raden i stället för låtens titel</string>
     <string name="better_lyrics">Better Lyrics</string>
     <string name="apple_music_s_lyrics_word_by">Apple Musics låttexter · ord för ord</string>
     <string name="lyricsplus">LyricsPlus</string>
@@ -3000,7 +3000,7 @@
     <string name="unison">Unison</string>
     <string name="lyrics_listeners_submit_few_songs_so">Låttexter som lyssnare skickar in · få låtar än så länge</string>
     <string name="prism_music">Prism Music</string>
-    <string name="lyricfind_lines_or_plain">LyricFinds låttexter, via YouTube Music · rader eller vanlig text</string>
+    <string name="lyricfind_lines_or_plain">Rader eller vanlig text</string>
     <string name="genius">Genius</string>
     <string name="plain_text_also_fills_in_starred">Vanlig text · fyller också i ord som stjärnats</string>
     <string name="both">Båda</string>
@@ -3038,7 +3038,7 @@
     <string name="bold">Fet</string>
     <string name="wide">Bred</string>
     <string name="ink">Enkel</string>
-    <string name="the_light">Ljuset</string>
+    <string name="the_light">Ditt ljus</string>
     <string name="when_you_leave_prism">När du lämnar Prism</string>
     <string name="only_with_its_button">Bara med sin knapp</string>
     <string name="albums_playlists">Album &amp; spellistor</string>
@@ -4000,7 +4000,7 @@
     <string name="trim_silence_info">Låtar: bara tystnaden före det första ljudet och efter det sista utelämnas, aldrig en paus mitt i en låt. Poddar: långa pauser kortas också.</string>
     <string name="automatic_plain">Automatisk</string>
     <string name="fixed_length">Fast längd</string>
-    <string name="crossfade_choice_info">Av: låtarna spelas efter varandra. Automatisk: varje övertoning anpassas efter hur låtarna slutar och börjar. Fast längd: samma längd varje gång.</string>
+    <string name="crossfade_choice_info">Av: låtarna spelas efter varandra, utom de övergångar du gjort själv. Automatisk: varje övertoning anpassas efter hur låtarna slutar och börjar. Fast längd: samma längd varje gång.</string>
     <string name="stopping_and_pausing">Stoppa och pausa</string>
     <string name="same_loudness_for_every_song">Samma ljudstyrka för varje låt</string>
     <string name="as_each_song_was_mastered">Som varje låt mastrades</string>
@@ -4254,7 +4254,7 @@
     <string name="crossfade_shape_info">Slutet av fältet får formen av hur låten tonas ut, och nästa låts fält växer fram när den tonas in, efter din övertonings typ (Uppspelning → Övertoning). Bara när en övertoning är på väg: inte mellan ett albums spår, när du castar, för avsnitt eller livesändningar. Med automatisk längd visas den när övergången är planerad. Vågform och Band behåller markeringen i stället.</string>
     <string name="imp_title">Ta med din historik</string>
     <string name="imp_subtitle">Från Spotify, YouTube Music och Last.fm, läst på den här telefonen</string>
-    <string name="imp_row_detail">Spotify, YouTube Music, Last.fm</string>
+    <string name="imp_row_detail">Från Spotify, YouTube Music eller Last.fm</string>
     <string name="imp_group_info">Ta med dina spelningar, gillade låtar och spellistor från Spotifys datanedladdning, din YouTube Music-historik från Google Takeout eller dina scrobblingar på Last.fm. Filerna läses på den här telefonen; för att hitta varje låt söker Prism efter den, som dess sökning gör.</string>
     <string name="imp_keywords">importera spotify datanedladdning takeout google youtube music historik last.fm scrobblingar gillade låtar spellistor överföra flytta</string>
     <string name="imp_bring_from">Ta med från</string>
@@ -5075,7 +5075,7 @@
     <string name="dd_use_keywords">mobildata mobilnät begränsad datasparläge endast wifi ladda i förväg mäta ljudstyrka tempo</string>
     <string name="gb_on_the_cover">På omslaget</string>
     <string name="gb_on_the_mini_player">På minispelaren</string>
-    <string name="gb_swipes_and_touch">Svep och tryck</string>
+    <string name="gb_swipes_and_touch">Svep</string>
     <string name="gb_double_tap_seeks">Dubbeltryck spolar</string>
     <string name="gb_double_tap_seeks_needs">Ställ först in Dubbeltryck på Spola efter sida</string>
     <string name="gb_gestures_work">Var gester fungerar</string>
@@ -5091,7 +5091,7 @@
     <string name="gb_lyrics_in_notification_info">Visar raden som sjungs som titel på låsskärmen, i aviseringen och på en klocka, med eller utan bil.</string>
     <string name="gb_lyrics_in_notification_keywords">låsskärm avisering klocka låttext titel rad på den här telefonen också</string>
     <string name="gb_value_double_tap">Dubbeltryck: %1$s</string>
-    <string name="car_style_info">Hur raden som sjungs visas i bilen. Den formar också låttexten i aviseringen.</string>
+    <string name="car_style_info">Hur raden som sjungs visas i bilen. Den formar också låttexten i aviseringen. Karaoke och Rad för rad visar också raden som låtens titel, om inte titeln behålls.</string>
     <string name="car_long_lines">Långa rader</string>
     <string name="car_long_lines_info">En textrad som är för lång för bilens titel fortsätter på andra raden, i stället för låtens namn.</string>
     <string name="car_long_lines_keywords">android auto bil låttext lång rad radbrytning två rader titel undertitel</string>
@@ -5721,4 +5721,55 @@
     <string name="crossfade_automix_detail">DJ-drag, på taktslaget</string>
     <string name="hear_it_on_the_next_song">Lyssna på nästa låt</string>
     <string name="hear_it_on_the_next_song_none">Det kommer ingen låt att tona över till än</string>
+    <!-- 1.8.8.5 Library and queue -->
+    <string name="choose_playlist">Välj %1$s</string>
+    <string name="already_in_those_playlists">Finns redan i de spellistorna</string>
+    <string name="hide_from_library">Dölj från Bibliotek</string>
+    <string name="show_in_library">Visa i Bibliotek</string>
+    <string name="hidden_n">Dolda (%1$d)</string>
+    <string name="folders">Mappar</string>
+    <string name="video_controls_always_shown">Alltid synliga</string>
+    <string name="supporters_line">Människorna som hjälper Prism att leva vidare</string>
+    <string name="lyrics_source_ytm">YouTube Music (LyricFind)</string>
+    <string name="equalizer_info">Forma ljudet med förinställningar eller egna band. Det gäller allt som Prism spelar.</string>
+    <string name="rewind_on_december_1">Rewind, den 1 december</string>
+    <plurals name="buttons_and_n_more">
+        <item quantity="one">%1$s och %2$d till</item>
+        <item quantity="other">%1$s och %2$d till</item>
+    </plurals>
+    <string name="tour_1885_queue_title">Din kö, på ditt sätt</string>
+    <string name="tour_1885_queue_about">Två nya val för kön, båda avstängda tills du väljer dem.</string>
+    <string name="tour_1885_queue_point_1">%1$s: härnäst, i den ordning du lägger till dem</string>
+    <string name="tour_1885_queue_point_2">%1$s: spelas direkt och behåller det som väntar</string>
+    <string name="tour_1885_queue_point_3">Kön visar hur många låtar som återstår och hur länge de varar</string>
+    <string name="tour_1885_queue_point_4">Svep på en låt i Sök för att spela den härnäst</string>
+    <string name="tour_1885_queue_coach">Välj här hur Lägg till i kön fungerar. Tryck på en låt finns precis under.</string>
+    <string name="tour_1885_also_about">Ett snyggare bibliotek och rättningar från dina rapporter.</string>
+    <string name="tour_1885_also_many">Lägg till i spellista: bocka för flera spellistor och lägg till i alla på en gång</string>
+    <string name="tour_1885_also_hide">%1$s i en spellistas meny, utan att ta bort den</string>
+    <string name="tour_1885_also_folders">Håll in en mapp för %1$s, eller tryck på Mappar för att bara se mappar</string>
+    <string name="tour_1885_also_likes">Låtar du gillar förblir gillade medan YouTube Music hinner ikapp</string>
+    <plurals name="likes_not_on_youtube">
+        <item quantity="one">YouTube Music sparade inte %d av dina gillningar. Den förblir som du ställde in den i Prism.</item>
+        <item quantity="other">YouTube Music sparade inte %d av dina gillningar. De förblir som du ställde in dem i Prism.</item>
+    </plurals>
+    <plurals name="add_to_n_playlists">
+        <item quantity="one">Lägg till i %d spellista</item>
+        <item quantity="other">Lägg till i %d spellistor</item>
+    </plurals>
+    <plurals name="added_to_n_playlists">
+        <item quantity="one">Lades till i %d spellista</item>
+        <item quantity="other">Lades till i %d spellistor</item>
+    </plurals>
+    <string name="add_to_queue_puts">Var Lägg till i kön placerar låtar</string>
+    <string name="add_to_queue_at_the_end">Sist</string>
+    <string name="add_to_queue_next_in_order">Härnäst, i den ordning de lades till</string>
+    <string name="add_to_queue_puts_info">Sist: efter allt som redan väntar. Härnäst, i den ordning de lades till: den första låten du lägger till spelas härnäst, nästa efter den, och sedan fortsätter det som väntade. Spela härnäst hamnar fortfarande först.</string>
+    <string name="add_to_queue_keywords">kö ordning spotify härnäst efter lista spellista lägg till</string>
+    <string name="playback_queue_and_shuffle">Kö och blandning</string>
+    <string name="tap_song_title">Tryck på en låt i en lista</string>
+    <string name="tap_song_plays_the_list">Spelar listan från den låten</string>
+    <string name="tap_song_keeps_the_queue">Spelar den direkt, behåller din kö</string>
+    <string name="tap_song_info">Spelar listan från den låten: listan ersätter din kö. Spelar den direkt, behåller din kö: låten spelas på en gång och allt som väntade följer efter den.</string>
+    <string name="tap_song_keywords">tryck klick låt lista album spellista ersätt kö behåll</string>
 </resources>

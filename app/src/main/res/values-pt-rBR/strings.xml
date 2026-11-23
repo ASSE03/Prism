@@ -80,7 +80,7 @@
     <string name="rename">Renomear</string>
     <string name="you_re_offline">Você está offline</string>
     <string name="couldn_t_reach_github">Não foi possível acessar o GitHub</string>
-    <string name="from_the_community">Da comunidade</string>
+    <string name="from_the_community">Comunidade</string>
     <string name="browse_community_looks">Ver Looks da comunidade</string>
     <string name="looks_people_shared_on_github">Looks que as pessoas compartilharam no GitHub</string>
     <string name="the_list_is_downloaded_from_prism">A lista é baixada do repositório do Prism no GitHub quando você abre (o GitHub vê o download, nada mais é enviado). Cada Look aparece primeiro como prévia e só pode mudar o visual do Prism.</string>
@@ -597,7 +597,7 @@
     <string name="the_color_page">a página de cores</string>
     <string name="each_group_s_says_everything_it">O ⓘ de cada grupo diz tudo o que ele muda no app, e cada opção mostra como fica. Toque em uma e a prévia acima muda na hora. Redefinir cores, lá embaixo, volta tudo ao normal.</string>
     <string name="spectrum">Espectro</string>
-    <string name="the_light_the_colors_prism_lights">① A luz: as cores com que o Prism ilumina seus destaques.</string>
+    <string name="the_light_the_colors_prism_lights">① Sua luz: as cores com que o Prism ilumina seus destaques.</string>
     <string name="bands">Faixas</string>
     <string name="smooth">Suave</string>
     <string name="stripes_of_each_color_like_the">Listras de cada cor, como o logo</string>
@@ -1885,7 +1885,7 @@
     <string name="backup_about">Backup e sobre</string>
     <string name="looks_colors_fonts_the_player_and">Looks, cores, fontes, o player e a letra, abas, Início</string>
     <string name="lossless">Sem perdas</string>
-    <string name="normalized">Normalizado</string>
+    <string name="normalized">Mesmo volume</string>
     <string name="translated">Traduzida</string>
     <string name="style_2">Estilo %1$s · %2$s</string>
     <string name="swipes_and_taps_on_the_player">Gestos e toques no player, botões na notificação e no carro</string>
@@ -1920,7 +1920,7 @@
     <string name="a_minute_s_walk_through_prism">Um passeio de um minuto pelo Prism</string>
     <string name="gpl_3_0_or_later_and">GPL-3.0-or-later, e com o que ele é feito</string>
     <string name="design_gallery">Galeria de design</string>
-    <string name="every_component_of_the_redesign_in">Cada componente do redesign, em cada estado</string>
+    <string name="every_component_of_the_redesign_in">Cada parte do design do Prism, em cada estado</string>
     <string name="on_prism_is_drawn_lightly">Ativado: o Prism é desenhado de forma leve</string>
     <string name="for_slower_phones_lighter_fewer_effects">Para celulares mais lentos: mais leve, menos efeitos</string>
     <string name="pauses_every_feature_still_works_and">Pausa: %1$s. Todos os recursos continuam funcionando, e suas escolhas voltam como estavam quando você desativar.</string>
@@ -2015,7 +2015,7 @@
     <string name="font_text_size_corners_spacing_navigation">Fonte, tamanho do texto, cantos, espaçamento, barra de navegação, abas, miniplayer e estilo do player voltam ao padrão do Prism. Suas cores, fundos e todo o resto continuam como estão.</string>
     <string name="more_room_swipe_down_from_the">Mais espaço; deslize de cima para baixo para ver</string>
     <string name="the_clock_battery_and_notification_icons">O relógio, a bateria e os ícones de notificação no topo ficam ocultos enquanto o Prism estiver aberto. Deslize a partir da borda de cima e eles aparecem por um instante. O modo imersivo e o vídeo em tela cheia ocultam as outras barras também, como antes.</string>
-    <string name="never_shows_only_the_icons_words">Nunca mostra só os ícones; Só palavras mostra só os nomes.</string>
+    <string name="never_shows_only_the_icons_words">Sempre: ícones e nomes. Selecionado: o nome só na aba em que você está. Nunca: só ícones. Só palavras: só nomes.</string>
     <string name="see_through_lets_the_page_show">Translúcida deixa a página aparecer através da barra; Sólida esconde. O desfoque em si vem do Vidro (Tema e cores → Vidro).</string>
     <string name="slims_down_as_you_scroll">Fica mais fina conforme você rola</string>
     <string name="swipe_sideways_on_a_tab_s">Deslize para o lado na página de uma aba</string>
@@ -2076,7 +2076,7 @@
     <string name="none_yet">Nenhuma ainda</string>
     <string name="tap_to_remove_all">%1$s · %2$s · toque para remover todas</string>
     <string name="save_one_from_the_player_s">Salve uma pelo menu ⋯ do player e ela nunca mais vai precisar carregar.</string>
-    <string name="tap_to_clear">%1$s · toque para limpar</string>
+    <string name="tap_to_clear">%1$s · Limpar</string>
     <string name="kept_up_to_400_mb_so">Guardadas (até 400 MB) para começarem na hora da próxima vez.</string>
     <string name="similar_music_when_the_queue_ends">Música parecida quando a fila acaba</string>
     <string name="prism_s_own_radio_picked_on">A rádio do próprio Prism, escolhida no seu celular a partir do que você ouve, curte e guarda</string>
@@ -2980,11 +2980,11 @@
     <string name="normal">Normal</string>
     <string name="low">Baixa</string>
     <string name="karaoke_2">Karaokê</string>
-    <string name="the_line_on_the_cover_art">A linha sobre a capa, acendendo palavra por palavra, e como título (a menos que o título seja mantido)</string>
+    <string name="the_line_on_the_cover_art">Palavra por palavra, na capa</string>
     <string name="line_by_line">Linha por linha</string>
-    <string name="the_current_and_next_line_on">A linha atual e a próxima sobre a capa, e como título (a menos que o título seja mantido)</string>
+    <string name="the_current_and_next_line_on">Esta linha e a próxima, na capa</string>
     <string name="title_only">Só o título</string>
-    <string name="the_current_line_in_place_of">A linha atual no lugar do título da música; a capa fica como está</string>
+    <string name="the_current_line_in_place_of">A linha no lugar do título da música</string>
     <string name="better_lyrics">Better Lyrics</string>
     <string name="apple_music_s_lyrics_word_by">Letras do Apple Music · palavra por palavra</string>
     <string name="lyricsplus">LyricsPlus</string>
@@ -3000,7 +3000,7 @@
     <string name="unison">Unison</string>
     <string name="lyrics_listeners_submit_few_songs_so">Letras enviadas por ouvintes · poucas músicas até agora</string>
     <string name="prism_music">Prism Music</string>
-    <string name="lyricfind_lines_or_plain">Letras do LyricFind, pelo YouTube Music · linhas ou texto simples</string>
+    <string name="lyricfind_lines_or_plain">Linhas ou texto simples</string>
     <string name="genius">Genius</string>
     <string name="plain_text_also_fills_in_starred">Texto simples · também preenche palavras com asteriscos</string>
     <string name="both">Ambos</string>
@@ -3038,7 +3038,7 @@
     <string name="bold">Negrito</string>
     <string name="wide">Largo</string>
     <string name="ink">Simples</string>
-    <string name="the_light">A luz</string>
+    <string name="the_light">Sua luz</string>
     <string name="when_you_leave_prism">Quando você sai do Prism</string>
     <string name="only_with_its_button">Só pelo botão</string>
     <string name="albums_playlists">Álbuns e playlists</string>
@@ -4050,7 +4050,7 @@
     <string name="trim_silence_info">Músicas: só o silêncio antes do primeiro som e depois do último fica de fora, nunca uma pausa no meio da música. Podcasts: as pausas longas também são encurtadas.</string>
     <string name="automatic_plain">Automático</string>
     <string name="fixed_length">Duração fixa</string>
-    <string name="crossfade_choice_info">Desativado: as músicas tocam uma depois da outra. Automático: cada crossfade se ajusta a como as músicas terminam e começam. Duração fixa: a mesma duração toda vez.</string>
+    <string name="crossfade_choice_info">Desativado: as músicas tocam uma depois da outra, exceto as transições que você mesmo fez. Automático: cada crossfade se ajusta a como as músicas terminam e começam. Duração fixa: a mesma duração toda vez.</string>
     <string name="stopping_and_pausing">Parar e pausar</string>
     <string name="same_loudness_for_every_song">Mesmo volume para todas as músicas</string>
     <string name="as_each_song_was_mastered">Como cada música foi masterizada</string>
@@ -4304,7 +4304,7 @@
     <string name="crossfade_shape_info">O final da barra toma a forma de como a música some, e a barra da próxima música cresce enquanto ela entra, conforme o tipo do seu crossfade (Reprodução → Crossfade). Só quando um crossfade está chegando: não entre faixas de um álbum, ao transmitir, em episódios ou transmissões ao vivo. Com duração automática, aparece quando a transição já foi planejada. A forma de onda e as Fitas mantêm a marca no lugar disso.</string>
     <string name="imp_title">Trazer seu histórico</string>
     <string name="imp_subtitle">Do Spotify, YouTube Music e Last.fm, lido neste celular</string>
-    <string name="imp_row_detail">Spotify, YouTube Music, Last.fm</string>
+    <string name="imp_row_detail">Do Spotify, YouTube Music ou Last.fm</string>
     <string name="imp_group_info">Traga suas reproduções, Músicas Curtidas e playlists do download de dados do Spotify, seu histórico do YouTube Music pelo Google Takeout ou seus scrobbles do Last.fm. Os arquivos são lidos neste celular; para encontrar cada música, o Prism a procura, como a busca dele faz.</string>
     <string name="imp_keywords">importar spotify download de dados takeout google youtube music histórico last.fm scrobbles músicas curtidas playlists transferir mover</string>
     <string name="imp_bring_from">Trazer de</string>
@@ -5147,7 +5147,7 @@
     <string name="dd_use_keywords">celular rede limitada economia de dados só wifi pré-carregar medir volume andamento cellular metered data saver wifi only</string>
     <string name="gb_on_the_cover">Na capa</string>
     <string name="gb_on_the_mini_player">No miniplayer</string>
-    <string name="gb_swipes_and_touch">Deslizes e toques</string>
+    <string name="gb_swipes_and_touch">Deslizes</string>
     <string name="gb_double_tap_seeks">Toque duplo avança/volta</string>
     <string name="gb_double_tap_seeks_needs">Primeiro defina o Toque duplo como Avançar pela lateral</string>
     <string name="gb_gestures_work">Onde os gestos funcionam</string>
@@ -5163,7 +5163,7 @@
     <string name="gb_lyrics_in_notification_info">Mostra o verso que está sendo cantado como título na tela de bloqueio, na notificação e no relógio, com ou sem carro.</string>
     <string name="gb_lyrics_in_notification_keywords">tela de bloqueio notificação relógio letra título verso neste celular também lock screen notification watch lyrics</string>
     <string name="gb_value_double_tap">Toque duplo: %1$s</string>
-    <string name="car_style_info">Como o verso cantado aparece no carro. Também define a letra na notificação.</string>
+    <string name="car_style_info">Como a linha cantada aparece no carro. Também define a letra na notificação. Karaokê e Linha por linha mostram também a linha como título da música, a menos que o título seja mantido.</string>
     <string name="car_long_lines">Versos longos</string>
     <string name="car_long_lines_info">Um verso longo demais para o título do carro continua na segunda linha, no lugar do nome da música.</string>
     <string name="car_long_lines_keywords">android auto carro letra verso longo quebrar duas linhas título subtítulo car lyrics long line wrap</string>
@@ -5797,4 +5797,59 @@
     <string name="crossfade_automix_detail">Movimentos de DJ, na batida</string>
     <string name="hear_it_on_the_next_song">Ouvir na próxima música</string>
     <string name="hear_it_on_the_next_song_none">Ainda não há nada para misturar a seguir</string>
+    <!-- 1.8.8.5 Library and queue -->
+    <string name="choose_playlist">Escolher %1$s</string>
+    <string name="already_in_those_playlists">Já está nessas playlists</string>
+    <string name="hide_from_library">Ocultar da Biblioteca</string>
+    <string name="show_in_library">Mostrar na Biblioteca</string>
+    <string name="hidden_n">Ocultas (%1$d)</string>
+    <string name="folders">Pastas</string>
+    <string name="video_controls_always_shown">Sempre visíveis</string>
+    <string name="supporters_line">As pessoas que ajudam o Prism a continuar</string>
+    <string name="lyrics_source_ytm">YouTube Music (LyricFind)</string>
+    <string name="equalizer_info">Molde o som com predefinições ou suas próprias bandas. Vale para tudo que o Prism toca.</string>
+    <string name="rewind_on_december_1">Rewind, em 1º de dezembro</string>
+    <plurals name="buttons_and_n_more">
+        <item quantity="one">%1$s e mais %2$d</item>
+        <item quantity="many">%1$s e mais %2$d</item>
+        <item quantity="other">%1$s e mais %2$d</item>
+    </plurals>
+    <string name="tour_1885_queue_title">Sua fila, do seu jeito</string>
+    <string name="tour_1885_queue_about">Duas novas opções para a fila, ambas desligadas até você escolher.</string>
+    <string name="tour_1885_queue_point_1">%1$s: em seguida, na ordem em que você adiciona</string>
+    <string name="tour_1885_queue_point_2">%1$s: toca agora e mantém o que vem a seguir</string>
+    <string name="tour_1885_queue_point_3">A fila mostra quantas músicas faltam e quanto tempo duram</string>
+    <string name="tour_1885_queue_point_4">Deslize qualquer música na busca para tocá-la em seguida</string>
+    <string name="tour_1885_queue_coach">Escolha aqui como Adicionar à fila funciona. Tocar em uma música fica logo abaixo.</string>
+    <string name="tour_1885_also_about">Uma Biblioteca mais organizada e correções dos seus relatos.</string>
+    <string name="tour_1885_also_many">Adicionar à playlist: marque várias playlists e adicione a todas de uma vez</string>
+    <string name="tour_1885_also_hide">%1$s no menu de uma playlist, sem excluí-la</string>
+    <string name="tour_1885_also_folders">Segure uma pasta para %1$s, ou toque em Pastas para ver só as pastas</string>
+    <string name="tour_1885_also_likes">Músicas curtidas continuam curtidas enquanto o YouTube Music se atualiza</string>
+    <plurals name="likes_not_on_youtube">
+        <item quantity="one">O YouTube Music não salvou %d das suas curtidas. Ela continua como você definiu no Prism.</item>
+        <item quantity="many">O YouTube Music não salvou %d das suas curtidas. Elas continuam como você definiu no Prism.</item>
+        <item quantity="other">O YouTube Music não salvou %d das suas curtidas. Elas continuam como você definiu no Prism.</item>
+    </plurals>
+    <plurals name="add_to_n_playlists">
+        <item quantity="one">Adicionar a %d playlist</item>
+        <item quantity="many">Adicionar a %d playlists</item>
+        <item quantity="other">Adicionar a %d playlists</item>
+    </plurals>
+    <plurals name="added_to_n_playlists">
+        <item quantity="one">Adicionado a %d playlist</item>
+        <item quantity="many">Adicionado a %d playlists</item>
+        <item quantity="other">Adicionado a %d playlists</item>
+    </plurals>
+    <string name="add_to_queue_puts">Adicionar à fila coloca as músicas</string>
+    <string name="add_to_queue_at_the_end">No fim</string>
+    <string name="add_to_queue_next_in_order">Em seguida, na ordem adicionada</string>
+    <string name="add_to_queue_puts_info">No fim: depois de tudo que já vem a seguir. Em seguida, na ordem adicionada: a primeira música que você adiciona toca logo depois, a próxima depois dela, e então o que estava tocando continua. Tocar em seguida ainda vai primeiro.</string>
+    <string name="add_to_queue_keywords">fila ordem spotify a seguir depois desta lista playlist adicionar</string>
+    <string name="playback_queue_and_shuffle">Fila e aleatório</string>
+    <string name="tap_song_title">Tocar em uma música numa lista</string>
+    <string name="tap_song_plays_the_list">Toca a lista a partir dessa música</string>
+    <string name="tap_song_keeps_the_queue">Toca agora, mantém sua fila</string>
+    <string name="tap_song_info">Toca a lista a partir dessa música: a lista substitui sua fila. Toca agora, mantém sua fila: a música toca na hora e tudo que você tinha a seguir continua depois dela.</string>
+    <string name="tap_song_keywords">tocar toque clicar música lista álbum playlist substituir fila manter</string>
 </resources>
