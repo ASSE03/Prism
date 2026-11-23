@@ -5772,4 +5772,11 @@
     <string name="tap_song_keeps_the_queue">उसे अभी चलाता है, आपकी कतार रखता है</string>
     <string name="tap_song_info">उस गाने से सूची चलाता है: सूची आपकी कतार की जगह ले लेती है। उसे अभी चलाता है, आपकी कतार रखता है: गाना तुरंत बजता है और जो कुछ आगे था वह उसके बाद आता है।</string>
     <string name="tap_song_keywords">टैप क्लिक गाना सूची एल्बम प्लेलिस्ट बदलें कतार रखें</string>
+    <!-- 1.8.8.5 what Performance mode pauses -->
+    <string name="performance_mode_pauses">परफ़ॉर्मेंस मोड क्या रोकता है</string>
+    <string name="performance_mode_pauses_info">किसी हिस्से का निशान हटाएँ, तो परफ़ॉर्मेंस मोड चालू होने पर भी वह चलता रहेगा। एनिमेशन, पेजों के पीछे का फ़्रॉस्ट और होम में सबसे ऊपर की तस्वीर हमेशा रुके रहते हैं।</string>
+    <string name="performance_mode_pauses_keywords">चालू रखना लॉक स्क्रीन प्लेयर canvas बैकग्राउंड ब्लर ग्लास विज़ुअलाइज़र रोकना</string>
+    <string name="performance_part_lock_screen">लॉक स्क्रीन प्लेयर</string>
+    <string name="performance_part_backgrounds">चलते बैकग्राउंड</string>
+    <string name="performance_part_glass">ब्लर और ग्लास</string>
 </resources>

@@ -5772,4 +5772,11 @@
     <string name="tap_song_keeps_the_queue">I-play ito ngayon, panatilihin ang queue</string>
     <string name="tap_song_info">I-play ang listahan mula sa kantang iyon: pinapalitan ng listahan ang queue mo. I-play ito ngayon, panatilihin ang queue: agad na tutugtog ang kanta at susunod pa rin ang lahat ng nakapila na.</string>
     <string name="tap_song_keywords">tap pindot kanta listahan album playlist palitan queue panatilihin click</string>
+    <!-- 1.8.8.5 what Performance mode pauses -->
+    <string name="performance_mode_pauses">Ang pinipigil ng Performance mode</string>
+    <string name="performance_mode_pauses_info">Tanggalin ang tsek sa isang bahagi para patuloy itong gumana habang naka-on ang Performance mode. Palaging naka-pause ang mga animation, ang frost sa likod ng mga page at ang larawan sa itaas ng Home.</string>
+    <string name="performance_mode_pauses_keywords">panatilihin lock screen player canvas background blur glass visualizer pause</string>
+    <string name="performance_part_lock_screen">Player sa lock screen</string>
+    <string name="performance_part_backgrounds">Gumagalaw na background</string>
+    <string name="performance_part_glass">Blur at glass</string>
 </resources>

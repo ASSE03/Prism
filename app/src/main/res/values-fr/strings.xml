@@ -5852,4 +5852,11 @@
     <string name="tap_song_keeps_the_queue">Le lit maintenant, garde votre file</string>
     <string name="tap_song_info">Lit la liste à partir de ce titre : la liste remplace votre file. Le lit maintenant, garde votre file : le titre est lu tout de suite et tout ce qui était à suivre vient après.</string>
     <string name="tap_song_keywords">appui toucher titre liste album playlist remplacer file garder</string>
+    <!-- 1.8.8.5 what Performance mode pauses -->
+    <string name="performance_mode_pauses">Ce que le mode Performance met en pause</string>
+    <string name="performance_mode_pauses_info">Décochez une partie pour qu\'elle continue de fonctionner quand le mode Performance est activé. Les animations, le givre derrière les pages et l\'image en haut de l\'accueil sont toujours en pause.</string>
+    <string name="performance_mode_pauses_keywords">garder écran de verrouillage lecteur canvas arrière-plans flou verre visualiseur pause</string>
+    <string name="performance_part_lock_screen">Lecteur de l\'écran verrouillé</string>
+    <string name="performance_part_backgrounds">Arrière-plans animés</string>
+    <string name="performance_part_glass">Flou et verre</string>
 </resources>

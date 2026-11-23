@@ -5932,4 +5932,11 @@
     <string name="tap_song_keeps_the_queue">Odtwarza od razu, zachowuje kolejkę</string>
     <string name="tap_song_info">Odtwarza listę od tego utworu: lista zastępuje Twoją kolejkę. Odtwarza od razu, zachowuje kolejkę: utwór gra natychmiast, a wszystko, co miało zagrać, następuje po nim.</string>
     <string name="tap_song_keywords">kliknij dotknij utwór lista album playlista zastąp kolejka zachowaj</string>
+    <!-- 1.8.8.5 what Performance mode pauses -->
+    <string name="performance_mode_pauses">Co wstrzymuje tryb wydajności</string>
+    <string name="performance_mode_pauses_info">Odznacz element, aby działał dalej przy włączonym trybie wydajności. Animacje, szron za stronami i obraz na górze ekranu głównego są zawsze wstrzymane.</string>
+    <string name="performance_mode_pauses_keywords">zachować ekran blokady odtwarzacz canvas tła rozmycie szkło wizualizator wstrzymanie</string>
+    <string name="performance_part_lock_screen">Odtwarzacz na ekranie blokady</string>
+    <string name="performance_part_backgrounds">Ruchome tła</string>
+    <string name="performance_part_glass">Rozmycie i szkło</string>
 </resources>

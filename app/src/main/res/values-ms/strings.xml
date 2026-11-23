@@ -5692,4 +5692,11 @@
     <string name="tap_song_keeps_the_queue">Main sekarang, kekalkan baris gilir</string>
     <string name="tap_song_info">Main senarai bermula dari lagu itu: senarai menggantikan baris gilir anda. Main sekarang, kekalkan baris gilir: lagu dimainkan serta-merta dan semua yang sudah menunggu tetap menyusul.</string>
     <string name="tap_song_keywords">ketik klik lagu senarai album senarai main ganti baris gilir kekal tap click</string>
+    <!-- 1.8.8.5 what Performance mode pauses -->
+    <string name="performance_mode_pauses">Apa yang dijeda Mod prestasi</string>
+    <string name="performance_mode_pauses_info">Nyahtanda satu bahagian untuk terus menjalankannya semasa Mod prestasi dihidupkan. Animasi, kesan kabur di belakang halaman dan gambar di bahagian atas Laman Utama sentiasa dijeda.</string>
+    <string name="performance_mode_pauses_keywords">kekalkan skrin kunci pemain canvas latar belakang kabur kaca visualisasi jeda</string>
+    <string name="performance_part_lock_screen">Pemain skrin kunci</string>
+    <string name="performance_part_backgrounds">Latar belakang bergerak</string>
+    <string name="performance_part_glass">Kabur dan kaca</string>
 </resources>

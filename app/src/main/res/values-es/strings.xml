@@ -5852,4 +5852,11 @@
     <string name="tap_song_keeps_the_queue">La reproduce ya y mantiene tu cola</string>
     <string name="tap_song_info">Reproduce la lista desde esa canción: la lista reemplaza tu cola. La reproduce ya y mantiene tu cola: la canción suena de inmediato y todo lo que tenías pendiente la sigue.</string>
     <string name="tap_song_keywords">tocar clic canción lista álbum playlist reemplazar cola mantener</string>
+    <!-- 1.8.8.5 what Performance mode pauses -->
+    <string name="performance_mode_pauses">Lo que pausa el modo rendimiento</string>
+    <string name="performance_mode_pauses_info">Quita la marca de una parte para que siga funcionando con el modo rendimiento activado. Las animaciones, el esmerilado detrás de las páginas y la imagen arriba en Inicio siempre se pausan.</string>
+    <string name="performance_mode_pauses_keywords">mantener pantalla de bloqueo reproductor canvas fondos desenfoque cristal visualizador pausar</string>
+    <string name="performance_part_lock_screen">Reproductor de bloqueo</string>
+    <string name="performance_part_backgrounds">Fondos en movimiento</string>
+    <string name="performance_part_glass">Desenfoque y cristal</string>
 </resources>

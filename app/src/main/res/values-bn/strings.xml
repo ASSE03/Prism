@@ -5772,4 +5772,11 @@
     <string name="tap_song_keeps_the_queue">এখনই চালায়, আপনার সারি রাখে</string>
     <string name="tap_song_info">ওই গান থেকে তালিকা চালায়: তালিকা আপনার সারির জায়গা নেয়। এখনই চালায়, আপনার সারি রাখে: গানটা সঙ্গে সঙ্গে চলে আর আপনার সামনে যা ছিল সব তার পরে আসে।</string>
     <string name="tap_song_keywords">ট্যাপ ক্লিক গান তালিকা অ্যালবাম প্লেলিস্ট বদল সারি রাখা</string>
+    <!-- 1.8.8.5 what Performance mode pauses -->
+    <string name="performance_mode_pauses">পারফরম্যান্স মোড যা থামায়</string>
+    <string name="performance_mode_pauses_info">পারফরম্যান্স মোড চালু থাকলেও কোনো অংশ চালু রাখতে তার টিক তুলে দিন। অ্যানিমেশন, পেজের পেছনের ঝাপসা আভা আর হোমের ওপরের ছবি সবসময় থেমে থাকে।</string>
+    <string name="performance_mode_pauses_keywords">রাখা লক স্ক্রিন প্লেয়ার canvas ব্যাকগ্রাউন্ড ব্লার কাচ ভিজুয়ালাইজার থামানো</string>
+    <string name="performance_part_lock_screen">লক স্ক্রিন প্লেয়ার</string>
+    <string name="performance_part_backgrounds">চলমান ব্যাকগ্রাউন্ড</string>
+    <string name="performance_part_glass">ব্লার আর কাচ</string>
 </resources>

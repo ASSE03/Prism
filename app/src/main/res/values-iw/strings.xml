@@ -5852,4 +5852,11 @@
     <string name="tap_song_keeps_the_queue">מנגן מיד, משאיר את התור שלך</string>
     <string name="tap_song_info">מנגן את הרשימה מהשיר הזה: הרשימה מחליפה את התור שלך. מנגן מיד, משאיר את התור שלך: השיר מתנגן מיד וכל מה שהיה בתור ממשיך אחריו.</string>
     <string name="tap_song_keywords">הקשה לחיצה שיר רשימה אלבום פלייליסט החלפה תור שמירה</string>
+    <!-- 1.8.8.5 what Performance mode pauses -->
+    <string name="performance_mode_pauses">מה מצב ביצועים משהה</string>
+    <string name="performance_mode_pauses_info">הסירו את הסימון מרכיב כדי שימשיך לפעול כשמצב ביצועים פועל. אנימציות, הזכוכית החלבית מאחורי הדפים והתמונה בראש דף הבית תמיד מושהות.</string>
+    <string name="performance_mode_pauses_keywords">להשאיר מסך נעילה נגן canvas רקעים טשטוש זכוכית ויזואלייזר השהיה</string>
+    <string name="performance_part_lock_screen">נגן מסך הנעילה</string>
+    <string name="performance_part_backgrounds">רקעים זזים</string>
+    <string name="performance_part_glass">טשטוש וזכוכית</string>
 </resources>

@@ -5852,4 +5852,11 @@
     <string name="tap_song_keeps_the_queue">O redă acum, păstrează coada</string>
     <string name="tap_song_info">Redă lista de la acea melodie: lista îți înlocuiește coada. O redă acum, păstrează coada: melodia începe imediat, iar tot ce aveai de redat urmează după ea.</string>
     <string name="tap_song_keywords">atinge apasă melodie listă album playlist înlocuiește coadă păstrează</string>
+    <!-- 1.8.8.5 what Performance mode pauses -->
+    <string name="performance_mode_pauses">Ce oprește temporar modul performanță</string>
+    <string name="performance_mode_pauses_info">Debifează o parte ca să continue să funcționeze cât timp modul performanță e pornit. Animațiile, sticla mată din spatele paginilor și imaginea din partea de sus a ecranului Acasă sunt mereu oprite.</string>
+    <string name="performance_mode_pauses_keywords">păstrare ecran blocare player canvas fundaluri estompare sticlă vizualizator pauză</string>
+    <string name="performance_part_lock_screen">Playerul de pe ecranul de blocare</string>
+    <string name="performance_part_backgrounds">Fundaluri animate</string>
+    <string name="performance_part_glass">Estompare și sticlă</string>
 </resources>

@@ -5852,4 +5852,11 @@
     <string name="tap_song_keeps_the_queue">Lo riproduce subito, mantiene la coda</string>
     <string name="tap_song_info">Riproduce l\'elenco da quel brano: l\'elenco sostituisce la tua coda. Lo riproduce subito, mantiene la coda: il brano parte subito e tutto ciò che era in coda lo segue.</string>
     <string name="tap_song_keywords">tocco tocca clic brano elenco album playlist sostituisci coda mantieni</string>
+    <!-- 1.8.8.5 what Performance mode pauses -->
+    <string name="performance_mode_pauses">Cosa mette in pausa la modalità Prestazioni</string>
+    <string name="performance_mode_pauses_info">Togli la spunta a una parte per lasciarla attiva con la modalità Prestazioni accesa. Le animazioni, la smerigliatura dietro le pagine e l\'immagine in cima alla Home restano sempre in pausa.</string>
+    <string name="performance_mode_pauses_keywords">mantenere schermata di blocco player canvas sfondi sfocatura vetro visualizzatore pausa</string>
+    <string name="performance_part_lock_screen">Player nella schermata di blocco</string>
+    <string name="performance_part_backgrounds">Sfondi animati</string>
+    <string name="performance_part_glass">Sfocatura e vetro</string>
 </resources>

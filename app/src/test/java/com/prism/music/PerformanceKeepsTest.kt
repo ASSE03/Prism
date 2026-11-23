@@ -76,12 +76,14 @@ class PerformanceKeepsTest {
     }
 
     @Test fun theChoiceIsKept() = runBlocking {
-        val store = AppContainer(RuntimeEnvironment.getApplication()).settings
+        val made = lazy { AppContainer(RuntimeEnvironment.getApplication()) }
+        val store = made.value.settings
         store.setPerformanceKeeps(PerformancePart.LOCK_SCREEN, true)
         store.setPerformanceKeeps(PerformancePart.CANVAS, true)
         store.setPerformanceKeeps(PerformancePart.CANVAS, false)
         val kept = withTimeout(5_000) { store.stored.first { it.behavior.performanceKeeps == setOf(PerformancePart.LOCK_SCREEN) } }
         assertEquals(setOf(PerformancePart.LOCK_SCREEN), kept.behavior.performanceKeeps)
+        made.closeAfterTest()
     }
 
     @Test fun theRootOffersTheChoiceWhileItsOn() {

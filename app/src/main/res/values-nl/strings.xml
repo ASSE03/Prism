@@ -5772,4 +5772,11 @@
     <string name="tap_song_keeps_the_queue">Speelt het nu, houdt je wachtrij</string>
     <string name="tap_song_info">Speelt de lijst vanaf dat nummer: de lijst vervangt je wachtrij. Speelt het nu, houdt je wachtrij: het nummer speelt meteen en alles wat je nog te wachten had, volgt erna.</string>
     <string name="tap_song_keywords">tikken klikken nummer lijst album playlist vervangen wachtrij houden</string>
+    <!-- 1.8.8.5 what Performance mode pauses -->
+    <string name="performance_mode_pauses">Wat de prestatiemodus pauzeert</string>
+    <string name="performance_mode_pauses_info">Haal het vinkje bij een onderdeel weg om het te laten doorlopen terwijl de prestatiemodus aan staat. Animaties, het matglas achter pagina\'s en de afbeelding bovenaan Home worden altijd gepauzeerd.</string>
+    <string name="performance_mode_pauses_keywords">behouden vergrendelscherm speler canvas achtergronden vervaging glas visualizer pauzeren</string>
+    <string name="performance_part_lock_screen">Speler op het vergrendelscherm</string>
+    <string name="performance_part_backgrounds">Bewegende achtergronden</string>
+    <string name="performance_part_glass">Vervaging en glas</string>
 </resources>

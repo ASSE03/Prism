@@ -5692,4 +5692,11 @@
     <string name="tap_song_keeps_the_queue">Memutarnya sekarang, antrean tetap</string>
     <string name="tap_song_info">Memutar daftar mulai dari lagu itu: daftar menggantikan antreanmu. Memutarnya sekarang, antrean tetap: lagu langsung diputar dan semua yang sudah menunggu tetap menyusul.</string>
     <string name="tap_song_keywords">ketuk klik lagu daftar album playlist ganti antrean pertahankan tap click</string>
+    <!-- 1.8.8.5 what Performance mode pauses -->
+    <string name="performance_mode_pauses">Yang dijeda Mode performa</string>
+    <string name="performance_mode_pauses_info">Hapus centang pada satu bagian agar tetap berjalan saat Mode performa aktif. Animasi, efek buram di belakang halaman, dan gambar di bagian atas Beranda selalu dijeda.</string>
+    <string name="performance_mode_pauses_keywords">pertahankan layar kunci pemutar canvas latar blur kaca visualizer jeda</string>
+    <string name="performance_part_lock_screen">Pemutar layar kunci</string>
+    <string name="performance_part_backgrounds">Latar bergerak</string>
+    <string name="performance_part_glass">Blur dan kaca</string>
 </resources>

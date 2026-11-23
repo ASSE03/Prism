@@ -5772,4 +5772,11 @@
     <string name="tap_song_keeps_the_queue">Spielt ihn jetzt, behält deine Warteschlange</string>
     <string name="tap_song_info">Spielt die Liste ab diesem Song: Die Liste ersetzt deine Warteschlange. Spielt ihn jetzt, behält deine Warteschlange: Der Song läuft sofort und alles, was du anstehen hattest, folgt danach.</string>
     <string name="tap_song_keywords">tippen klick song liste album playlist ersetzen warteschlange behalten</string>
+    <!-- 1.8.8.5 what Performance mode pauses -->
+    <string name="performance_mode_pauses">Was der Leistungsmodus pausiert</string>
+    <string name="performance_mode_pauses_info">Nimm bei einem Teil das Häkchen weg, damit er bei eingeschaltetem Leistungsmodus weiterläuft. Animationen, das Milchglas hinter Seiten und das Bild oben auf der Startseite werden immer pausiert.</string>
+    <string name="performance_mode_pauses_keywords">behalten Sperrbildschirm Player canvas Hintergründe Unschärfe Glas Visualizer pausieren</string>
+    <string name="performance_part_lock_screen">Sperrbildschirm-Player</string>
+    <string name="performance_part_backgrounds">Bewegte Hintergründe</string>
+    <string name="performance_part_glass">Unschärfe und Glas</string>
 </resources>

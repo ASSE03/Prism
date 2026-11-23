@@ -5852,4 +5852,11 @@
     <string name="tap_song_keeps_the_queue">Reproduz já, mantém a tua fila</string>
     <string name="tap_song_info">Reproduz a lista a partir dessa música: a lista substitui a tua fila. Reproduz já, mantém a tua fila: a música toca logo e tudo o que tinhas a seguir continua depois dela.</string>
     <string name="tap_song_keywords">tocar toque clicar música lista álbum playlist substituir fila manter</string>
+    <!-- 1.8.8.5 what Performance mode pauses -->
+    <string name="performance_mode_pauses">O que o modo de desempenho pausa</string>
+    <string name="performance_mode_pauses_info">Desmarque uma parte para a manter a funcionar com o modo de desempenho ativado. As animações, o efeito fosco por trás das páginas e a imagem no topo do Início ficam sempre em pausa.</string>
+    <string name="performance_mode_pauses_keywords">manter ecrã de bloqueio leitor canvas fundos desfoque vidro visualizador pausar</string>
+    <string name="performance_part_lock_screen">Leitor do ecrã de bloqueio</string>
+    <string name="performance_part_backgrounds">Fundos em movimento</string>
+    <string name="performance_part_glass">Desfoque e vidro</string>
 </resources>

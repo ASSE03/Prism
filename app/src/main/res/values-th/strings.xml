@@ -5692,4 +5692,11 @@
     <string name="tap_song_keeps_the_queue">เล่นทันที เก็บคิวของคุณไว้</string>
     <string name="tap_song_info">เล่นรายการจากเพลงนั้น: รายการจะมาแทนที่คิวของคุณ เล่นทันที เก็บคิวของคุณไว้: เพลงเล่นทันทีและทุกอย่างที่คุณมีรออยู่ยังตามมาหลังจากนั้น</string>
     <string name="tap_song_keywords">แตะ คลิก เพลง รายการ อัลบั้ม เพลย์ลิสต์ แทนที่ คิว เก็บไว้</string>
+    <!-- 1.8.8.5 what Performance mode pauses -->
+    <string name="performance_mode_pauses">สิ่งที่โหมดประสิทธิภาพหยุดไว้</string>
+    <string name="performance_mode_pauses_info">เอาเครื่องหมายถูกออกจากส่วนใดก็ได้ เพื่อให้ส่วนนั้นทำงานต่อขณะเปิดโหมดประสิทธิภาพ แอนิเมชัน ฝ้าด้านหลังหน้าต่างๆ และรูปภาพด้านบนของหน้าแรกจะหยุดเสมอ</string>
+    <string name="performance_mode_pauses_keywords">คงไว้ หน้าจอล็อก เพลเยอร์ canvas พื้นหลัง เบลอ กระจก ภาพแสดงเสียง หยุด</string>
+    <string name="performance_part_lock_screen">เพลเยอร์หน้าจอล็อก</string>
+    <string name="performance_part_backgrounds">พื้นหลังเคลื่อนไหว</string>
+    <string name="performance_part_glass">เบลอและกระจก</string>
 </resources>

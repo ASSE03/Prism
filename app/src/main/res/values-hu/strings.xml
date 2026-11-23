@@ -5772,4 +5772,11 @@
     <string name="tap_song_keeps_the_queue">Azonnal lejátssza, megtartja a sort</string>
     <string name="tap_song_info">A listát attól a daltól játssza: a lista leváltja a lejátszási sorodat. Azonnal lejátssza, megtartja a sort: a dal rögtön szól, és minden, ami következett volna, utána jön.</string>
     <string name="tap_song_keywords">koppintás kattintás dal lista album lejátszási lista csere sor megtartás</string>
+    <!-- 1.8.8.5 what Performance mode pauses -->
+    <string name="performance_mode_pauses">Mit szüneteltet a Teljesítmény mód</string>
+    <string name="performance_mode_pauses_info">Vedd ki a pipát egy részből, hogy bekapcsolt Teljesítmény módban is fusson. Az animációk, az oldalak mögötti dérüveg és a kezdőlap tetején lévő kép mindig szünetel.</string>
+    <string name="performance_mode_pauses_keywords">megtartás zárolt képernyő lejátszó canvas hátterek elmosás üveg vizualizáció szüneteltetés</string>
+    <string name="performance_part_lock_screen">Zárolt képernyő lejátszója</string>
+    <string name="performance_part_backgrounds">Mozgó hátterek</string>
+    <string name="performance_part_glass">Elmosás és üveg</string>
 </resources>

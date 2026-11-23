@@ -5932,4 +5932,11 @@
     <string name="tap_song_keeps_the_queue">Грає одразу, черга зберігається</string>
     <string name="tap_song_info">Грає список із цієї пісні: список замінює твою чергу. Грає одразу, черга зберігається: пісня грає одразу, а все, що було далі, триває після неї.</string>
     <string name="tap_song_keywords">торкання натискання пісня список альбом плейлист замінити черга зберегти</string>
+    <!-- 1.8.8.5 what Performance mode pauses -->
+    <string name="performance_mode_pauses">Що призупиняє режим продуктивності</string>
+    <string name="performance_mode_pauses_info">Зніміть позначку з частини, щоб вона працювала далі, поки ввімкнено режим продуктивності. Анімації, матовість під сторінками та зображення вгорі Головної завжди призупинені.</string>
+    <string name="performance_mode_pauses_keywords">залишити екран блокування плеєр canvas фони розмиття скло візуалізатор пауза</string>
+    <string name="performance_part_lock_screen">Плеєр на екрані блокування</string>
+    <string name="performance_part_backgrounds">Рухомі фони</string>
+    <string name="performance_part_glass">Розмиття і скло</string>
 </resources>

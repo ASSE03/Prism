@@ -5932,4 +5932,11 @@
     <string name="tap_song_keeps_the_queue">Přehraje ji hned, ponechá frontu</string>
     <string name="tap_song_info">Přehraje seznam od této skladby: seznam nahradí tvoji frontu. Přehraje ji hned, ponechá frontu: skladba hraje okamžitě a vše, co mělo následovat, jde až za ní.</string>
     <string name="tap_song_keywords">klepnout klepnutí kliknout skladba seznam album playlist nahradit fronta ponechat</string>
+    <!-- 1.8.8.5 what Performance mode pauses -->
+    <string name="performance_mode_pauses">Co režim výkonu pozastaví</string>
+    <string name="performance_mode_pauses_info">Zrušte zaškrtnutí části, aby běžela dál i při zapnutém režimu výkonu. Animace, matné sklo za stránkami a obrázek nahoře na obrazovce Domů se pozastaví vždy.</string>
+    <string name="performance_mode_pauses_keywords">ponechat zamykací obrazovka přehrávač canvas pozadí rozmazání sklo vizualizér pozastavit</string>
+    <string name="performance_part_lock_screen">Přehrávač na zamčené obrazovce</string>
+    <string name="performance_part_backgrounds">Pohyblivá pozadí</string>
+    <string name="performance_part_glass">Rozmazání a sklo</string>
 </resources>

@@ -5692,4 +5692,11 @@
     <string name="tap_song_keeps_the_queue">今すぐ再生し、キューは維持</string>
     <string name="tap_song_info">その曲からリストを再生：リストがキューに置き換わります。今すぐ再生し、キューは維持：曲がすぐに再生され、これから再生される予定の曲もそのあとに続きます。</string>
     <string name="tap_song_keywords">タップ クリック 曲 リスト アルバム プレイリスト 置き換え キュー 維持 tap click</string>
+    <!-- 1.8.8.5 what Performance mode pauses -->
+    <string name="performance_mode_pauses">パフォーマンス モードで一時停止するもの</string>
+    <string name="performance_mode_pauses_info">パフォーマンス モードがオンでも動かし続けたい項目は、チェックを外してください。アニメーション、ページの後ろのすりガラス、ホーム上部の画像は常に一時停止します。</string>
+    <string name="performance_mode_pauses_keywords">維持 ロック画面 プレーヤー canvas 背景 ぼかし ガラス ビジュアライザー 一時停止</string>
+    <string name="performance_part_lock_screen">ロック画面のプレーヤー</string>
+    <string name="performance_part_backgrounds">動く背景</string>
+    <string name="performance_part_glass">ぼかしとガラス</string>
 </resources>

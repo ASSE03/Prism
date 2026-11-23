@@ -6092,4 +6092,11 @@
     <string name="tap_song_keeps_the_queue">تشغّلها الآن وتُبقي قائمة انتظارك</string>
     <string name="tap_song_info">تشغّل القائمة من تلك الأغنية: تحل القائمة محل قائمة انتظارك. تشغّلها الآن وتُبقي قائمة انتظارك: تُشغَّل الأغنية فورًا ويستمر كل ما كان قادمًا بعدها.</string>
     <string name="tap_song_keywords">نقر لمس أغنية قائمة ألبوم قائمة تشغيل استبدال قائمة الانتظار إبقاء</string>
+    <!-- 1.8.8.5 what Performance mode pauses -->
+    <string name="performance_mode_pauses">ما يوقفه وضع الأداء مؤقتًا</string>
+    <string name="performance_mode_pauses_info">ألغِ تحديد جزء ليبقى يعمل أثناء تفعيل وضع الأداء. الحركات والزجاج المصنفر خلف الصفحات والصورة أعلى الرئيسية تتوقف دائمًا.</string>
+    <string name="performance_mode_pauses_keywords">إبقاء مشغّل شاشة القفل canvas الخلفيات التمويه الزجاج المؤثرات المرئية إيقاف</string>
+    <string name="performance_part_lock_screen">مشغّل شاشة القفل</string>
+    <string name="performance_part_backgrounds">الخلفيات المتحركة</string>
+    <string name="performance_part_glass">التمويه والزجاج</string>
 </resources>

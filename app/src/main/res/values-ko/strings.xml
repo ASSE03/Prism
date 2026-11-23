@@ -5692,4 +5692,11 @@
     <string name="tap_song_keeps_the_queue">바로 재생, 대기열 유지</string>
     <string name="tap_song_info">그 곡부터 목록 재생: 목록이 대기열을 대체해요. 바로 재생, 대기열 유지: 곡이 바로 재생되고 예정된 곡은 그 뒤로 이어져요.</string>
     <string name="tap_song_keywords">tap click song list album playlist replace queue keep 탭 누르기 곡 목록 앨범 재생목록 대체 대기열 유지</string>
+    <!-- 1.8.8.5 what Performance mode pauses -->
+    <string name="performance_mode_pauses">성능 모드가 멈추는 것</string>
+    <string name="performance_mode_pauses_info">성능 모드가 켜져 있어도 계속 작동시키려면 항목의 체크를 해제하세요. 애니메이션, 페이지 뒤의 반투명 효과, 홈 상단 사진은 항상 멈춰요.</string>
+    <string name="performance_mode_pauses_keywords">유지 잠금 화면 플레이어 canvas 배경 흐림 유리 비주얼라이저 일시정지</string>
+    <string name="performance_part_lock_screen">잠금 화면 플레이어</string>
+    <string name="performance_part_backgrounds">움직이는 배경</string>
+    <string name="performance_part_glass">흐림과 유리</string>
 </resources>

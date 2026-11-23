@@ -5772,4 +5772,11 @@
     <string name="tap_song_keeps_the_queue">Spelar den direkt, behåller din kö</string>
     <string name="tap_song_info">Spelar listan från den låten: listan ersätter din kö. Spelar den direkt, behåller din kö: låten spelas på en gång och allt som väntade följer efter den.</string>
     <string name="tap_song_keywords">tryck klick låt lista album spellista ersätt kö behåll</string>
+    <!-- 1.8.8.5 what Performance mode pauses -->
+    <string name="performance_mode_pauses">Vad prestandaläget pausar</string>
+    <string name="performance_mode_pauses_info">Ta bort bocken vid en del för att den ska fortsätta köra medan prestandaläget är på. Animationer, frosten bakom sidor och bilden högst upp på Hem pausas alltid.</string>
+    <string name="performance_mode_pauses_keywords">behålla låsskärm spelare canvas bakgrunder oskärpa glas visualiserare pausa</string>
+    <string name="performance_part_lock_screen">Spelare på låsskärmen</string>
+    <string name="performance_part_backgrounds">Rörliga bakgrunder</string>
+    <string name="performance_part_glass">Oskärpa och glas</string>
 </resources>

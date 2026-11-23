@@ -5772,4 +5772,11 @@
     <string name="tap_song_keeps_the_queue">Hemen çalar, sıranı korur</string>
     <string name="tap_song_info">Listeyi o şarkıdan çalar: liste sıranın yerini alır. Hemen çalar, sıranı korur: şarkı hemen çalar ve sırada olan her şey ardından gelmeye devam eder.</string>
     <string name="tap_song_keywords">dokunma tıklama şarkı liste albüm çalma listesi değiştir sıra koru</string>
+    <!-- 1.8.8.5 what Performance mode pauses -->
+    <string name="performance_mode_pauses">Performans modunun durdurdukları</string>
+    <string name="performance_mode_pauses_info">Performans modu açıkken bir parçanın çalışmaya devam etmesi için işaretini kaldırın. Animasyonlar, sayfaların arkasındaki buzlanma ve Ana sayfanın üstündeki resim her zaman durdurulur.</string>
+    <string name="performance_mode_pauses_keywords">tut kilit ekranı oynatıcı canvas arka planlar bulanıklık cam görselleştirici duraklat</string>
+    <string name="performance_part_lock_screen">Kilit ekranı oynatıcısı</string>
+    <string name="performance_part_backgrounds">Hareketli arka planlar</string>
+    <string name="performance_part_glass">Bulanıklık ve cam</string>
 </resources>

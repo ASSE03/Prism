@@ -5772,4 +5772,11 @@
     <string name="tap_song_keeps_the_queue">همین حالا پخش می‌کند، صف شما می‌ماند</string>
     <string name="tap_song_info">فهرست را از آن آهنگ پخش می‌کند: فهرست جای صف شما را می‌گیرد. همین حالا پخش می‌کند، صف شما می‌ماند: آهنگ بلافاصله پخش می‌شود و هر چه در صف داشتید بعد از آن می‌آید.</string>
     <string name="tap_song_keywords">ضربه لمس آهنگ فهرست آلبوم فهرست پخش جایگزین صف نگه داشتن</string>
+    <!-- 1.8.8.5 what Performance mode pauses -->
+    <string name="performance_mode_pauses">آنچه حالت کارایی متوقف می‌کند</string>
+    <string name="performance_mode_pauses_info">تیک یک بخش را بردارید تا با روشن بودن حالت کارایی هم به کار ادامه دهد. انیمیشن‌ها، مه پشت صفحه‌ها و تصویر بالای صفحه اصلی همیشه متوقف می‌شوند.</string>
+    <string name="performance_mode_pauses_keywords">نگه‌داشتن صفحه قفل پخش‌کننده canvas پس‌زمینه محوشدگی شیشه نمایشگر صوتی توقف</string>
+    <string name="performance_part_lock_screen">پخش‌کننده صفحه قفل</string>
+    <string name="performance_part_backgrounds">پس‌زمینه‌های متحرک</string>
+    <string name="performance_part_glass">محوشدگی و شیشه</string>
 </resources>

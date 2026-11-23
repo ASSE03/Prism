@@ -5772,4 +5772,11 @@
     <string name="tap_song_keeps_the_queue">Παίζει αμέσως, κρατά την ουρά σου</string>
     <string name="tap_song_info">Παίζει τη λίστα από αυτό το τραγούδι: η λίστα αντικαθιστά την ουρά σου. Παίζει αμέσως, κρατά την ουρά σου: το τραγούδι παίζει αμέσως και όσα είχες στη σειρά ακολουθούν μετά.</string>
     <string name="tap_song_keywords">πάτημα κλικ τραγούδι λίστα άλμπουμ playlist αντικατάσταση ουρά διατήρηση</string>
+    <!-- 1.8.8.5 what Performance mode pauses -->
+    <string name="performance_mode_pauses">Τι θέτει σε παύση η λειτουργία απόδοσης</string>
+    <string name="performance_mode_pauses_info">Αφαιρέστε το τικ από ένα μέρος για να συνεχίσει να λειτουργεί όσο η λειτουργία απόδοσης είναι ενεργή. Τα κινούμενα εφέ, το θάμπωμα πίσω από τις σελίδες και η εικόνα στο πάνω μέρος της Αρχικής μπαίνουν πάντα σε παύση.</string>
+    <string name="performance_mode_pauses_keywords">διατήρηση οθόνη κλειδώματος αναπαραγωγή canvas φόντα θάμπωμα γυαλί οπτικοποίηση παύση</string>
+    <string name="performance_part_lock_screen">Αναπαραγωγή στην οθόνη κλειδώματος</string>
+    <string name="performance_part_backgrounds">Κινούμενα φόντα</string>
+    <string name="performance_part_glass">Θάμπωμα και γυαλί</string>
 </resources>

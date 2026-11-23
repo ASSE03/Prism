@@ -5772,4 +5772,11 @@
     <string name="tap_song_keeps_the_queue">اسے ابھی چلاتا ہے، آپ کی قطار رکھتا ہے</string>
     <string name="tap_song_info">اس گانے سے فہرست چلاتا ہے: فہرست آپ کی قطار کی جگہ لے لیتی ہے۔ اسے ابھی چلاتا ہے، آپ کی قطار رکھتا ہے: گانا فوراً چلتا ہے اور جو کچھ آپ کے آگے تھا وہ اس کے بعد آتا ہے۔</string>
     <string name="tap_song_keywords">ٹیپ کلک گانا فہرست البم پلے لسٹ تبدیل قطار رکھنا</string>
+    <!-- 1.8.8.5 what Performance mode pauses -->
+    <string name="performance_mode_pauses">پرفارمنس موڈ کیا روکتا ہے</string>
+    <string name="performance_mode_pauses_info">کسی حصے کا نشان ہٹائیں تاکہ پرفارمنس موڈ آن ہونے پر بھی وہ چلتا رہے۔ اینیمیشنز، صفحات کے پیچھے دھند اور ہوم کے اوپر کی تصویر ہمیشہ رکی رہتی ہیں۔</string>
+    <string name="performance_mode_pauses_keywords">چلتا رکھنا لاک اسکرین پلیئر canvas پس منظر دھندلاہٹ شیشہ ویژولائزر روکنا</string>
+    <string name="performance_part_lock_screen">لاک اسکرین پلیئر</string>
+    <string name="performance_part_backgrounds">متحرک پس منظر</string>
+    <string name="performance_part_glass">دھندلاہٹ اور شیشہ</string>
 </resources>

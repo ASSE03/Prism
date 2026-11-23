@@ -5692,4 +5692,11 @@
     <string name="tap_song_keeps_the_queue">Phát ngay, giữ danh sách chờ của bạn</string>
     <string name="tap_song_info">Phát danh sách từ bài đó: danh sách thay thế danh sách chờ của bạn. Phát ngay, giữ danh sách chờ của bạn: bài hát phát liền và mọi thứ bạn đang chờ vẫn nối tiếp sau nó.</string>
     <string name="tap_song_keywords">chạm nhấn bài hát danh sách album danh sách phát thay thế giữ</string>
+    <!-- 1.8.8.5 what Performance mode pauses -->
+    <string name="performance_mode_pauses">Chế độ hiệu năng tạm dừng gì</string>
+    <string name="performance_mode_pauses_info">Bỏ chọn một mục để nó tiếp tục chạy khi bật Chế độ hiệu năng. Hoạt ảnh, lớp kính mờ phía sau các trang và ảnh ở đầu Trang chủ luôn bị tạm dừng.</string>
+    <string name="performance_mode_pauses_keywords">giữ màn hình khóa trình phát canvas hình nền làm mờ kính hiệu ứng nhạc tạm dừng</string>
+    <string name="performance_part_lock_screen">Trình phát màn hình khóa</string>
+    <string name="performance_part_backgrounds">Hình nền chuyển động</string>
+    <string name="performance_part_glass">Làm mờ và kính</string>
 </resources>
