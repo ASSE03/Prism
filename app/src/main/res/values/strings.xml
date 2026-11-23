@@ -4832,6 +4832,19 @@
         <item quantity="one">%1$s song to pick</item>
         <item quantity="other">%1$s songs to pick</item>
     </plurals>
+    <string name="imp_take_best_for_all">Take the best match for all</string>
+    <string name="imp_take_best_for_all_title">Take the best match for all?</string>
+    <plurals name="imp_take_best_for_all_text">
+        <item quantity="one">%1$s song waiting here gets the first match listed for it. This can\'t be undone.</item>
+        <item quantity="other">Each of the %1$s songs waiting here gets the first match listed for it. This can\'t be undone.</item>
+    </plurals>
+    <string name="imp_take_them">Take them</string>
+    <plurals name="imp_took_best">
+        <item quantity="one">%1$s song matched</item>
+        <item quantity="other">%1$s songs matched</item>
+    </plurals>
+    <string name="imp_which_playlists">Which playlists</string>
+    <string name="imp_playlists_ticked">%1$s of %2$s</string>
     <string name="ytlive_spotify_connect">Connect Spotify to use this</string>
     <string name="ytlive_spotify_recent_off">Off: turn on Recent plays in Settings → Accounts &amp; sharing → Spotify</string>
     <string name="ytlive_connection_on">Your history, kept in step · On</string>
