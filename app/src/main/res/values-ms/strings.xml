@@ -5598,7 +5598,7 @@
     <string name="cover_and_title_blend_too">Kulit dan tajuk turut beradun</string>
     <string name="cover_and_title_blend_in_a_crossfade">Kulit dan tajuk beradun semasa pudar silang</string>
     <string name="skip_blend">Adun apabila saya langkau</string>
-    <string name="skip_blend_info">Seterusnya, Sebelumnya dan ketikan pada baris gilir beradun ke lagu yang anda pilih dalam satu setengah saat, bukannya terus terputus: lagu yang sedang dimainkan diteruskan sehingga lagu seterusnya sedia. Senarai baharu pudar keluar sebentar. Berfungsi walaupun Pudar silang dimatikan. Mod prestasi dan penjimat bateri menggunakan pudar singkat; video, podcast, siaran langsung, penghantaran dan Dengar Bersama sentiasa terputus terus.</string>
+    <string name="skip_blend_info">Seterusnya, Sebelumnya dan ketikan pada baris gilir beradun ke lagu yang anda pilih dalam tiga saat, bukannya terus terputus, bermula pada paras kelantangan lagu yang anda tinggalkan: lagu yang sedang dimainkan diteruskan sehingga lagu seterusnya sedia. Senarai baharu pudar keluar sebentar. Berfungsi walaupun Pudar silang dimatikan. Mod prestasi dan penjimat bateri menggunakan pudar singkat; video, podcast, siaran langsung, penghantaran dan Dengar Bersama sentiasa terputus terus.</string>
     <string name="skip_blend_keywords">langkau seterusnya sebelumnya adun pudar potong</string>
     <string name="transition_to_the_next_song">Peralihan ke lagu seterusnya</string>
     <string name="transition_title">Peralihan</string>

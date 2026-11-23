@@ -5598,7 +5598,7 @@
     <string name="cover_and_title_blend_too">Ảnh bìa và tiêu đề cũng hòa vào nhau</string>
     <string name="cover_and_title_blend_in_a_crossfade">Ảnh bìa và tiêu đề hòa vào nhau khi chuyển tiếp mượt</string>
     <string name="skip_blend">Hòa vào nhau khi bỏ qua</string>
-    <string name="skip_blend_info">Tiếp theo, Trước đó và chạm vào một bài trong danh sách chờ sẽ hòa vào bài bạn chọn trong một giây rưỡi thay vì cắt ngang: bài đang phát tiếp tục cho đến khi bài kế tiếp sẵn sàng. Danh sách mới sẽ mờ dần trong chốc lát. Hoạt động cả khi tắt Chuyển tiếp mượt. Chế độ hiệu năng và tiết kiệm pin dùng hiệu ứng mờ ngắn thay thế; video, podcast, phát trực tiếp, truyền phát và Nghe cùng nhau luôn cắt ngang.</string>
+    <string name="skip_blend_info">Tiếp theo, Trước đó và chạm vào một bài trong danh sách chờ sẽ hòa vào bài bạn chọn trong ba giây thay vì cắt ngang, bắt đầu ở mức âm lượng của bài bạn rời đi: bài đang phát tiếp tục cho đến khi bài kế tiếp sẵn sàng. Danh sách mới sẽ mờ dần trong chốc lát. Hoạt động cả khi tắt Chuyển tiếp mượt. Chế độ hiệu năng và tiết kiệm pin dùng hiệu ứng mờ ngắn thay thế; video, podcast, phát trực tiếp, truyền phát và Nghe cùng nhau luôn cắt ngang.</string>
     <string name="skip_blend_keywords">bỏ qua tiếp theo trước hòa mờ cắt skip next previous blend fade cut</string>
     <string name="transition_to_the_next_song">Chuyển sang bài kế tiếp</string>
     <string name="transition_title">Chuyển bài</string>

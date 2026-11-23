@@ -5750,7 +5750,7 @@
     <string name="cover_and_title_blend_too">Coperta și titlul se îmbină și ele</string>
     <string name="cover_and_title_blend_in_a_crossfade">Coperta și titlul se îmbină la tranziție</string>
     <string name="skip_blend">Îmbină când omit</string>
-    <string name="skip_blend_info">Următoarea, Anterioara și o atingere în coadă se îmbină cu melodia aleasă într-o secundă și jumătate, în loc să taie: melodia care cântă continuă până e gata următoarea. O listă nouă se estompează scurt. Funcționează și cu Tranziția oprită. Modul performanță și economisirea bateriei folosesc o estompare scurtă; videoclipurile, podcasturile, transmisiunile live, proiectarea și Ascultați împreună taie întotdeauna.</string>
+    <string name="skip_blend_info">Următoarea, Anterioara și o atingere în coadă se îmbină cu melodia aleasă în trei secunde, în loc să taie, intrând la volumul melodiei pe care o părăsești: melodia care cântă continuă până e gata următoarea. O listă nouă se estompează scurt. Funcționează și cu Tranziția oprită. Modul performanță și economisirea bateriei folosesc o estompare scurtă; videoclipurile, podcasturile, transmisiunile live, proiectarea și Ascultați împreună taie întotdeauna.</string>
     <string name="skip_blend_keywords">omite următoarea anterioara îmbinare estompare tăiere</string>
     <string name="transition_to_the_next_song">Tranziție spre melodia următoare</string>
     <string name="transition_title">Trecere</string>

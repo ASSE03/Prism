@@ -5826,7 +5826,7 @@
     <string name="cover_and_title_blend_too">Obal a název se prolínají také</string>
     <string name="cover_and_title_blend_in_a_crossfade">Obal a název se prolínají při prolínání</string>
     <string name="skip_blend">Prolínat při přeskočení</string>
-    <string name="skip_blend_info">Další, Předchozí a klepnutí ve frontě se prolnou do vybrané skladby během vteřiny a půl místo useknutí: hrající skladba pokračuje, dokud není ta další připravená. Nový seznam se krátce odhlasí. Funguje i při vypnutém Prolínání. Režim výkonu a spořič baterie použijí místo toho krátké zeslabení; videa, podcasty, živé přenosy, odesílání a Poslech společně se vždy useknou.</string>
+    <string name="skip_blend_info">Další, Předchozí a klepnutí ve frontě se prolnou do vybrané skladby během tří vteřin místo useknutí a nastoupí na hlasitosti skladby, kterou opouštíte: hrající skladba pokračuje, dokud není ta další připravená. Nový seznam se krátce odhlasí. Funguje i při vypnutém Prolínání. Režim výkonu a spořič baterie použijí místo toho krátké zeslabení; videa, podcasty, živé přenosy, odesílání a Poslech společně se vždy useknou.</string>
     <string name="skip_blend_keywords">přeskočit další předchozí prolínat zeslabit useknout</string>
     <string name="transition_to_the_next_song">Přechod na další skladbu</string>
     <string name="transition_title">Přechod</string>
