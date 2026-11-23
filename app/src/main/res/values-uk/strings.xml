@@ -5256,7 +5256,7 @@
     <string name="hl_locate_button">Кнопка до пісні, що грає</string>
     <string name="hl_locate_button_info">У довгому списку маленька кнопка над мініплеєром переносить до пісні, що грає. У меню списку завжди є «Перейти до пісні, що грає».</string>
     <string name="hl_locate_keywords">знайти перейти прогорнути до поточної зараз грає пісня в списку плейлист</string>
-    <string name="hl_artist_show_info">Ти й цей виконавець: твоє перше прослуховування, прослуховування, час і головна пісня — пораховано на цьому телефоні. Головне для тебе: його найкращі пісні з урахуванням того, що ти слухаєш. Біографія з Вікіпедії: коротка біографія твоєю мовою, коли Prism певен, що це саме він.</string>
+    <string name="hl_artist_show_info">Ти й цей виконавець: твоє перше прослуховування, прослуховування, час і головна пісня — пораховано на цьому телефоні. Головне для тебе: його найкращі пісні з урахуванням того, що ти слухаєш. Пісні, що тобі сподобалися: його пісні, які тобі сподобалися, якщо такі є. Біографія з Вікіпедії: коротка біографія твоєю мовою, коли Prism певен, що це саме він.</string>
     <string name="hl_arrange_search_keywords">пошук розділи чипи порядок нещодавні твої виконавці настрої сховати</string>
     <string name="hl_as_prism_comes">Як у Prism від початку</string>
     <string name="hl_root_library">Бібліотека: %1$s</string>
@@ -5939,4 +5939,26 @@
     <string name="performance_part_lock_screen">Плеєр на екрані блокування</string>
     <string name="performance_part_backgrounds">Рухомі фони</string>
     <string name="performance_part_glass">Розмиття і скло</string>
+    <!-- 1.8.8.5 Reddit fixes -->
+    <string name="hide_the_tab_line">Сховати лінію вкладки</string>
+    <string name="hide_the_tab_line_info">Коротка світла лінія на поточній вкладці. Якщо сховати, вкладка виділяється лише яскравішими значком і назвою.</string>
+    <string name="hide_the_tab_line_keywords">панель вкладок лінія підкреслення індикатор світло позначка поточна вкладка</string>
+    <string name="hide_the_tab_line_needs">Лише з назвами під вкладками</string>
+    <string name="artist_liked_title">Пісні, що тобі сподобалися</string>
+    <string name="artist_liked_keywords">пісні що сподобалися цього виконавця улюблені вподобання на сторінці виконавця</string>
+    <string name="imp_live_plays_checked">Прослуховувань: %1$s · остання перевірка %2$s</string>
+    <string name="imp_live_none_checked">Прослуховувань з інших місць ще немає · остання перевірка %1$s</string>
+    <string name="imp_live_count_info">Рахує те, що ти слухаєш у YouTube Music поза Prism (у його застосунку, на сайті, на колонці), від моменту ввімкнення. Пісні, які ти слухаєш у Prism, сюди не входять: Prism їх уже рахує. Щоб перенести те, що ти слухав раніше, скористайся Google Takeout у розділі «Перенеси свою історію».</string>
+    <plurals name="imp_no_music_plays">
+        <item quantity="one">Історію прочитано (%1$s запис), але це не прослуховування YouTube Music.</item>
+        <item quantity="few">Історію прочитано (%1$s записи), але серед них немає прослуховувань YouTube Music.</item>
+        <item quantity="many">Історію прочитано (%1$s записів), але серед них немає прослуховувань YouTube Music.</item>
+        <item quantity="other">Історію прочитано (%1$s запису), але серед них немає прослуховувань YouTube Music.</item>
+    </plurals>
+    <plurals name="imp_all_prisms_own">
+        <item quantity="one">Нічого нового: це прослуховування було з самого Prism і вже пораховане.</item>
+        <item quantity="few">Нічого нового: ці %1$s прослуховування були з самого Prism і вже пораховані.</item>
+        <item quantity="many">Нічого нового: ці %1$s прослуховувань були з самого Prism і вже пораховані.</item>
+        <item quantity="other">Нічого нового: ці %1$s прослуховування були з самого Prism і вже пораховані.</item>
+    </plurals>
 </resources>

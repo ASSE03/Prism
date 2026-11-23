@@ -5112,7 +5112,7 @@
     <string name="hl_locate_button">Knop om het spelende nummer te vinden</string>
     <string name="hl_locate_button_info">In een lange lijst brengt een kleine knop boven de minispeler je naar het nummer dat speelt. Het menu van de lijst heeft altijd \'Naar het spelende nummer\'.</string>
     <string name="hl_locate_keywords">vinden springen scrollen naar huidig nu spelend nummer in lijst afspeellijst locate jump now playing</string>
-    <string name="hl_artist_show_info">Jij en deze artiest: je eerste keer afspelen, keren afgespeeld, tijd en topnummer, geteld op deze telefoon. Essentials voor jou: hun topnummers, geordend naar wat jij afspeelt. Bio van Wikipedia: een korte bio in jouw taal, als Prism zeker weet dat het om hen gaat.</string>
+    <string name="hl_artist_show_info">Jij en deze artiest: je eerste keer afspelen, keren afgespeeld, tijd en topnummer, geteld op deze telefoon. Essentials voor jou: hun topnummers, geordend naar wat jij afspeelt. Je gelikete nummers: hun nummers die je hebt geliket, als die er zijn. Bio van Wikipedia: een korte bio in jouw taal, als Prism zeker weet dat het om hen gaat.</string>
     <string name="hl_arrange_search_keywords">zoeken onderdelen chips volgorde recent jouw artiesten stemmingen verbergen search sections chips order moods hide</string>
     <string name="hl_as_prism_comes">Zoals Prism standaard is</string>
     <string name="hl_root_library">Bibliotheek: %1$s</string>
@@ -5779,4 +5779,22 @@
     <string name="performance_part_lock_screen">Speler op het vergrendelscherm</string>
     <string name="performance_part_backgrounds">Bewegende achtergronden</string>
     <string name="performance_part_glass">Vervaging en glas</string>
+    <!-- 1.8.8.5 Reddit fixes -->
+    <string name="hide_the_tab_line">Verberg de lijn van het tabblad</string>
+    <string name="hide_the_tab_line_info">De korte lichtlijn op het tabblad waarop je bent. Verborgen is het tabblad alleen te herkennen aan het helderdere pictogram en de naam.</string>
+    <string name="hide_the_tab_line_keywords">tabbalk lijn onderstreping indicator licht markering huidig tabblad</string>
+    <string name="hide_the_tab_line_needs">Alleen met namen onder de tabbladen</string>
+    <string name="artist_liked_title">Je gelikete nummers</string>
+    <string name="artist_liked_keywords">gelikete nummers van deze artiest favorieten likes op de artiestpagina</string>
+    <string name="imp_live_plays_checked">%1$s keer afgespeeld · laatst gecontroleerd %2$s</string>
+    <string name="imp_live_none_checked">Nog geen afspelingen van elders · laatst gecontroleerd %1$s</string>
+    <string name="imp_live_count_info">Telt wat je buiten Prism op YouTube Music afspeelt (de app, de website, een speaker), vanaf het moment dat je het aanzet. Nummers die je in Prism afspeelt zitten er niet in: die telt Prism al. Om te halen wat je eerder afspeelde, gebruik je Google Takeout in Je geschiedenis meenemen.</string>
+    <plurals name="imp_no_music_plays">
+        <item quantity="one">Je geschiedenis is gelezen (%1$s item), maar het was geen afspeling van YouTube Music.</item>
+        <item quantity="other">Je geschiedenis is gelezen (%1$s items), maar geen ervan was een afspeling van YouTube Music.</item>
+    </plurals>
+    <plurals name="imp_all_prisms_own">
+        <item quantity="one">Niets nieuws: die afspeling was van Prism zelf en al geteld.</item>
+        <item quantity="other">Niets nieuws: die %1$s afspelingen waren van Prism zelf en al geteld.</item>
+    </plurals>
 </resources>

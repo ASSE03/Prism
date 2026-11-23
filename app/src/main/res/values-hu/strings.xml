@@ -5112,7 +5112,7 @@
     <string name="hl_locate_button">Gomb a szóló dal megkereséséhez</string>
     <string name="hl_locate_button_info">Hosszú listában egy kis gomb a minilejátszó fölött a szóló dalhoz visz. A lista menüjében mindig ott van az „Ugrás a szóló dalhoz”.</string>
     <string name="hl_locate_keywords">keresés ugrás görgetés aktuális most szól dal lista lejátszási lista locate jump now playing</string>
-    <string name="hl_artist_show_info">Te és ez az előadó: az első lejátszásod, a lejátszások, az idő és a top dal, ezen a telefonon számolva. Neked válogatva: a top dalaik, aszerint rendezve, amit hallgatsz. Életrajz a Wikipédiáról: rövid életrajz a nyelveden, ha a Prism biztos benne, hogy róluk szól.</string>
+    <string name="hl_artist_show_info">Te és ez az előadó: az első lejátszásod, a lejátszások, az idő és a top dal, ezen a telefonon számolva. Neked válogatva: a top dalaik, aszerint rendezve, amit hallgatsz. Kedvelt dalaid: az ő dalaik, amelyeket kedveltél, ha vannak ilyenek. Életrajz a Wikipédiáról: rövid életrajz a nyelveden, ha a Prism biztos benne, hogy róluk szól.</string>
     <string name="hl_arrange_search_keywords">keresés részek címkék sorrend legutóbbi előadóid hangulatok elrejtés search sections chips order moods hide</string>
     <string name="hl_as_prism_comes">Ahogy a Prism alapból</string>
     <string name="hl_root_library">Könyvtár: %1$s</string>
@@ -5779,4 +5779,22 @@
     <string name="performance_part_lock_screen">Zárolt képernyő lejátszója</string>
     <string name="performance_part_backgrounds">Mozgó hátterek</string>
     <string name="performance_part_glass">Elmosás és üveg</string>
+    <!-- 1.8.8.5 Reddit fixes -->
+    <string name="hide_the_tab_line">A lap vonalának elrejtése</string>
+    <string name="hide_the_tab_line_info">A rövid fénysáv az aktuális lapon. Elrejtve a lapot csak a fényesebb ikonja és neve jelzi.</string>
+    <string name="hide_the_tab_line_keywords">lapsáv vonal aláhúzás jelző fény jelölés aktuális lap</string>
+    <string name="hide_the_tab_line_needs">Csak a lapok alatti nevekkel</string>
+    <string name="artist_liked_title">Kedvelt dalaid</string>
+    <string name="artist_liked_keywords">kedvelt dalok ettől az előadótól kedvencek kedvelések az előadó oldalán</string>
+    <string name="imp_live_plays_checked">%1$s lejátszás · utoljára ellenőrizve: %2$s</string>
+    <string name="imp_live_none_checked">Még nincs lejátszás máshonnan · utoljára ellenőrizve: %1$s</string>
+    <string name="imp_live_count_info">Azt számolja, amit a YouTube Music-on a Prisman kívül játszol le (az appjában, a weboldalon, hangszórón), a bekapcsolás pillanatától. A Prismban lejátszott dalok nincsenek benne: azokat a Prism már számolja. A korábbiak behozásához használd a Google Takeoutot az Hozd át az előzményeidet oldalon.</string>
+    <plurals name="imp_no_music_plays">
+        <item quantity="one">Az előzményeid beolvasva (%1$s bejegyzés), de nem volt benne YouTube Music-lejátszás.</item>
+        <item quantity="other">Az előzményeid beolvasva (%1$s bejegyzés), de egyik sem volt YouTube Music-lejátszás.</item>
+    </plurals>
+    <plurals name="imp_all_prisms_own">
+        <item quantity="one">Nincs semmi új: az a lejátszás a Prism saját lejátszása volt, már számolva van.</item>
+        <item quantity="other">Nincs semmi új: ez a %1$s lejátszás a Prism saját lejátszása volt, már számolva vannak.</item>
+    </plurals>
 </resources>

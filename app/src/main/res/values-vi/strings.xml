@@ -5040,7 +5040,7 @@
     <string name="hl_locate_button">Nút tìm bài đang phát</string>
     <string name="hl_locate_button_info">Trong danh sách dài, một nút nhỏ phía trên trình phát thu nhỏ đưa bạn đến bài đang phát. Menu của danh sách luôn có “Đi tới bài đang phát”.</string>
     <string name="hl_locate_keywords">tìm nhảy cuộn tới hiện tại đang phát bài hát trong danh sách danh sách phát</string>
-    <string name="hl_artist_show_info">Bạn và nghệ sĩ này: lần nghe đầu tiên, số lượt nghe, thời gian và bài nghe nhiều nhất của bạn, tính trên điện thoại này. Tinh tuyển dành cho bạn: các bài nổi bật của họ, điều chỉnh theo những gì bạn nghe. Tiểu sử từ Wikipedia: tiểu sử ngắn bằng ngôn ngữ của bạn, khi Prism chắc chắn đúng là họ.</string>
+    <string name="hl_artist_show_info">Bạn và nghệ sĩ này: lần nghe đầu tiên, số lượt nghe, thời gian và bài nghe nhiều nhất của bạn, tính trên điện thoại này. Tinh tuyển dành cho bạn: các bài nổi bật của họ, điều chỉnh theo những gì bạn nghe. Bài hát bạn đã thích: những bài của họ mà bạn đã thích, khi có. Tiểu sử từ Wikipedia: tiểu sử ngắn bằng ngôn ngữ của bạn, khi Prism chắc chắn đúng là họ.</string>
     <string name="hl_arrange_search_keywords">tìm kiếm mục chip thứ tự gần đây nghệ sĩ của bạn tâm trạng ẩn</string>
     <string name="hl_as_prism_comes">Như mặc định của Prism</string>
     <string name="hl_root_library">Thư viện: %1$s</string>
@@ -5699,4 +5699,20 @@
     <string name="performance_part_lock_screen">Trình phát màn hình khóa</string>
     <string name="performance_part_backgrounds">Hình nền chuyển động</string>
     <string name="performance_part_glass">Làm mờ và kính</string>
+    <!-- 1.8.8.5 Reddit fixes -->
+    <string name="hide_the_tab_line">Ẩn đường kẻ của thẻ</string>
+    <string name="hide_the_tab_line_info">Đường sáng ngắn trên thẻ đang mở. Khi ẩn, thẻ chỉ nổi bật bằng biểu tượng và tên sáng hơn.</string>
+    <string name="hide_the_tab_line_keywords">thanh thẻ đường kẻ gạch chân chỉ báo ánh sáng dấu thẻ hiện tại</string>
+    <string name="hide_the_tab_line_needs">Chỉ khi có tên dưới các thẻ</string>
+    <string name="artist_liked_title">Bài hát bạn đã thích</string>
+    <string name="artist_liked_keywords">bài hát đã thích của nghệ sĩ này yêu thích lượt thích trên trang nghệ sĩ</string>
+    <string name="imp_live_plays_checked">%1$s lượt phát · kiểm tra lần cuối %2$s</string>
+    <string name="imp_live_none_checked">Chưa có lượt phát nào từ nơi khác · kiểm tra lần cuối %1$s</string>
+    <string name="imp_live_count_info">Đếm những gì bạn phát trên YouTube Music ngoài Prism (ứng dụng của nó, trang web, loa), từ lúc bạn bật. Bài hát phát trong Prism không nằm trong đó: Prism đã đếm rồi. Để mang vào những gì đã phát trước đó, dùng Google Takeout trong Mang lịch sử của bạn sang.</string>
+    <plurals name="imp_no_music_plays">
+        <item quantity="other">Đã đọc lịch sử của bạn (%1$s mục), nhưng không có mục nào là lượt phát YouTube Music.</item>
+    </plurals>
+    <plurals name="imp_all_prisms_own">
+        <item quantity="other">Không có gì mới: %1$s lượt phát đó là của chính Prism, đã được đếm rồi.</item>
+    </plurals>
 </resources>

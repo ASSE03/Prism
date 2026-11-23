@@ -5256,7 +5256,7 @@
     <string name="hl_locate_button">Кнопка к играющей песне</string>
     <string name="hl_locate_button_info">В длинном списке маленькая кнопка над мини-плеером переносит к песне, которая сейчас играет. В меню списка всегда есть «Перейти к играющей песне».</string>
     <string name="hl_locate_keywords">найти перейти прокрутить к текущей сейчас играет песня в списке плейлист</string>
-    <string name="hl_artist_show_info">Ты и этот исполнитель: твоё первое прослушивание, прослушивания, время и главная песня — посчитано на этом телефоне. Главное для тебя: его лучшие песни с поправкой на то, что ты слушаешь. Биография из Википедии: короткая биография на твоём языке, когда Prism уверен, что это именно он.</string>
+    <string name="hl_artist_show_info">Ты и этот исполнитель: твоё первое прослушивание, прослушивания, время и главная песня — посчитано на этом телефоне. Главное для тебя: его лучшие песни с поправкой на то, что ты слушаешь. Понравившиеся тебе песни: его песни, которые тебе понравились, если такие есть. Биография из Википедии: короткая биография на твоём языке, когда Prism уверен, что это именно он.</string>
     <string name="hl_arrange_search_keywords">поиск разделы чипы порядок недавние твои исполнители настроения скрыть</string>
     <string name="hl_as_prism_comes">Как в Prism изначально</string>
     <string name="hl_root_library">Библиотека: %1$s</string>
@@ -5939,4 +5939,26 @@
     <string name="performance_part_lock_screen">Плеер на экране блокировки</string>
     <string name="performance_part_backgrounds">Движущиеся фоны</string>
     <string name="performance_part_glass">Размытие и стекло</string>
+    <!-- 1.8.8.5 Reddit fixes -->
+    <string name="hide_the_tab_line">Скрыть линию вкладки</string>
+    <string name="hide_the_tab_line_info">Короткая светлая линия на текущей вкладке. Если скрыть, вкладка выделяется только более яркими значком и названием.</string>
+    <string name="hide_the_tab_line_keywords">панель вкладок линия подчёркивание индикатор свет метка текущая вкладка</string>
+    <string name="hide_the_tab_line_needs">Только с названиями под вкладками</string>
+    <string name="artist_liked_title">Понравившиеся тебе песни</string>
+    <string name="artist_liked_keywords">понравившиеся песни этого исполнителя избранное лайки на странице исполнителя</string>
+    <string name="imp_live_plays_checked">Прослушиваний: %1$s · последняя проверка %2$s</string>
+    <string name="imp_live_none_checked">Прослушиваний из других мест пока нет · последняя проверка %1$s</string>
+    <string name="imp_live_count_info">Считает то, что ты слушаешь в YouTube Music вне Prism (в его приложении, на сайте, на колонке), с момента включения. Песни, которые ты слушаешь в Prism, сюда не входят: Prism их уже считает. Чтобы перенести то, что ты слушал раньше, используй Google Takeout в разделе «Перенеси свою историю».</string>
+    <plurals name="imp_no_music_plays">
+        <item quantity="one">История прочитана (%1$s запись), но это не прослушивание YouTube Music.</item>
+        <item quantity="few">История прочитана (%1$s записи), но среди них нет прослушиваний YouTube Music.</item>
+        <item quantity="many">История прочитана (%1$s записей), но среди них нет прослушиваний YouTube Music.</item>
+        <item quantity="other">История прочитана (%1$s записи), но среди них нет прослушиваний YouTube Music.</item>
+    </plurals>
+    <plurals name="imp_all_prisms_own">
+        <item quantity="one">Ничего нового: это прослушивание было из самого Prism и уже посчитано.</item>
+        <item quantity="few">Ничего нового: эти %1$s прослушивания были из самого Prism и уже посчитаны.</item>
+        <item quantity="many">Ничего нового: эти %1$s прослушиваний были из самого Prism и уже посчитаны.</item>
+        <item quantity="other">Ничего нового: эти %1$s прослушивания были из самого Prism и уже посчитаны.</item>
+    </plurals>
 </resources>

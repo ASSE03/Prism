@@ -5184,7 +5184,7 @@
     <string name="hl_locate_button">Botón para ir a la canción en reproducción</string>
     <string name="hl_locate_button_info">En una lista larga, un pequeño botón sobre el minirreproductor te lleva a la canción que está sonando. El menú de la lista siempre tiene «Ir a la canción en reproducción».</string>
     <string name="hl_locate_keywords">ubicar saltar desplazar a la actual canción en reproducción en la lista playlist locate jump scroll now playing</string>
-    <string name="hl_artist_show_info">Tú y este artista: tu primera reproducción, reproducciones, tiempo y canción más escuchada, contados en este teléfono. Esenciales para ti: sus mejores canciones, ordenadas según lo que escuchas. Biografía de Wikipedia: una biografía corta en tu idioma, cuando Prism está seguro de que es la persona correcta.</string>
+    <string name="hl_artist_show_info">Tú y este artista: tu primera reproducción, reproducciones, tiempo y canción más escuchada, contados en este teléfono. Esenciales para ti: sus mejores canciones, ordenadas según lo que escuchas. Canciones que te gustan: las suyas que te han gustado, cuando hay alguna. Biografía de Wikipedia: una biografía corta en tu idioma, cuando Prism está seguro de que es la persona correcta.</string>
     <string name="hl_arrange_search_keywords">búsqueda secciones chips orden recientes tus artistas estados de ánimo ocultar search sections chips order recent moods hide</string>
     <string name="hl_as_prism_comes">Como viene Prism</string>
     <string name="hl_root_library">Biblioteca: %1$s</string>
@@ -5859,4 +5859,24 @@
     <string name="performance_part_lock_screen">Reproductor de bloqueo</string>
     <string name="performance_part_backgrounds">Fondos en movimiento</string>
     <string name="performance_part_glass">Desenfoque y cristal</string>
+    <!-- 1.8.8.5 Reddit fixes -->
+    <string name="hide_the_tab_line">Ocultar la línea de la pestaña</string>
+    <string name="hide_the_tab_line_info">La breve línea de luz de la pestaña en la que estás. Oculta, la pestaña solo se distingue por su icono y nombre más brillantes.</string>
+    <string name="hide_the_tab_line_keywords">barra de pestañas línea subrayado indicador luz marca pestaña actual</string>
+    <string name="hide_the_tab_line_needs">Solo con nombres bajo las pestañas</string>
+    <string name="artist_liked_title">Canciones que te gustan</string>
+    <string name="artist_liked_keywords">canciones que me gustan de este artista favoritas me gusta página del artista</string>
+    <string name="imp_live_plays_checked">%1$s reproducciones · última comprobación %2$s</string>
+    <string name="imp_live_none_checked">Aún sin reproducciones de otros sitios · última comprobación %1$s</string>
+    <string name="imp_live_count_info">Cuenta lo que reproduces en YouTube Music fuera de Prism (su app, la web, un altavoz), desde el momento en que lo activas. Las canciones que reproduces en Prism no están: esas Prism ya las cuenta. Para traer lo que escuchaste antes, usa Google Takeout en Bring your history.</string>
+    <plurals name="imp_no_music_plays">
+        <item quantity="one">Se leyó tu historial (%1$s entrada), pero no era una reproducción de YouTube Music.</item>
+        <item quantity="many">Se leyó tu historial (%1$s de entradas), pero ninguna era una reproducción de YouTube Music.</item>
+        <item quantity="other">Se leyó tu historial (%1$s entradas), pero ninguna era una reproducción de YouTube Music.</item>
+    </plurals>
+    <plurals name="imp_all_prisms_own">
+        <item quantity="one">Nada nuevo: esa reproducción era del propio Prism y ya está contada.</item>
+        <item quantity="many">Nada nuevo: esos %1$s de reproducciones eran del propio Prism y ya están contadas.</item>
+        <item quantity="other">Nada nuevo: esas %1$s reproducciones eran del propio Prism y ya están contadas.</item>
+    </plurals>
 </resources>

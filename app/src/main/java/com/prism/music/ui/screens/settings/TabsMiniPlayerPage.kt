@@ -208,8 +208,9 @@ internal fun TabsMiniPlayerBarRows() {
     ) { prefs.setTabBarPosition(it) }
     // A color only: chips (plan §2.4).
     ChoiceRow(tr(R.string.the_tab_you_re_on), TabTint.entries, s.shapes.tabTint, { it.label }, changed = s.shapes.tabTint != d.shapes.tabTint) { prefs.setTabTint(it) }
-    // u/BigCat211221 (1.8.8.5). The Minimal bar and the words-free labels draw no line.
-    if (s.navStyle != NavBarStyle.MINIMAL && s.navLabels == com.prism.music.data.prefs.NavLabels.ALWAYS) SwitchRow(
+    // u/BigCat211221 (1.8.8.5). The Minimal bar, the words-free labels and the tabs down a tablet's side draw no line.
+    val sideRail = tablet && s.behavior.tabBarPosition == TabBarPosition.SIDE
+    if (s.navStyle != NavBarStyle.MINIMAL && s.navLabels == com.prism.music.data.prefs.NavLabels.ALWAYS && !sideRail) SwitchRow(
         tr(R.string.hide_the_tab_line), s.shapes.tabLineHidden, info = tr(R.string.hide_the_tab_line_info),
         changed = s.shapes.tabLineHidden != d.shapes.tabLineHidden,
     ) { prefs.setTabLineHidden(it) }

@@ -5256,7 +5256,7 @@
     <string name="hl_locate_button">Tlačítko k nalezení hrající skladby</string>
     <string name="hl_locate_button_info">V dlouhém seznamu tě malé tlačítko nad minipřehrávačem přenese ke skladbě, která hraje. Nabídka seznamu má vždy „Přejít na hrající skladbu“.</string>
     <string name="hl_locate_keywords">najít skočit posunout na aktuální právě hraje skladba v seznamu playlist locate jump scroll now playing</string>
-    <string name="hl_artist_show_info">Ty a tento interpret: tvé první přehrání, počet přehrání, čas a nejhranější skladba, počítané v tomto telefonu. Základ pro tebe: jeho nejlepší skladby, seřazené podle toho, co posloucháš. Životopis z Wikipedie: krátký životopis v tvém jazyce, když si je Prism jistý, že jde o něj.</string>
+    <string name="hl_artist_show_info">Ty a tento interpret: tvé první přehrání, počet přehrání, čas a nejhranější skladba, počítané v tomto telefonu. Základ pro tebe: jeho nejlepší skladby, seřazené podle toho, co posloucháš. Tvé oblíbené skladby: jeho skladby, které se ti líbí, když nějaké jsou. Životopis z Wikipedie: krátký životopis v tvém jazyce, když si je Prism jistý, že jde o něj.</string>
     <string name="hl_arrange_search_keywords">hledání sekce štítky pořadí nedávné tvoji interpreti nálady skrýt search sections chips order recent moods hide</string>
     <string name="hl_as_prism_comes">Jak je Prism z výroby</string>
     <string name="hl_root_library">Knihovna: %1$s</string>
@@ -5939,4 +5939,26 @@
     <string name="performance_part_lock_screen">Přehrávač na zamčené obrazovce</string>
     <string name="performance_part_backgrounds">Pohyblivá pozadí</string>
     <string name="performance_part_glass">Rozmazání a sklo</string>
+    <!-- 1.8.8.5 Reddit fixes -->
+    <string name="hide_the_tab_line">Skrýt linku karty</string>
+    <string name="hide_the_tab_line_info">Krátká světelná linka na kartě, na které jsi. Když ji skryješ, karta se pozná jen podle světlejší ikony a názvu.</string>
+    <string name="hide_the_tab_line_keywords">lišta karet linka podtržení indikátor světlo značka aktuální karta</string>
+    <string name="hide_the_tab_line_needs">Jen s názvy pod kartami</string>
+    <string name="artist_liked_title">Tvé oblíbené skladby</string>
+    <string name="artist_liked_keywords">oblíbené skladby tohoto interpreta líbí se mi stránka interpreta</string>
+    <string name="imp_live_plays_checked">Přehrání: %1$s · naposledy zkontrolováno %2$s</string>
+    <string name="imp_live_none_checked">Zatím žádná přehrání odjinud · naposledy zkontrolováno %1$s</string>
+    <string name="imp_live_count_info">Počítá, co přehraješ v YouTube Music mimo Prism (jeho aplikace, web, reproduktor), od chvíle, kdy to zapneš. Skladby přehrané v Prism v tom nejsou: ty Prism počítá už teď. Chceš-li přenést, co jsi přehrával dřív, použij Google Takeout v Bring your history.</string>
+    <plurals name="imp_no_music_plays">
+        <item quantity="one">Tvá historie byla načtena (%1$s záznam), ale nebylo to přehrání z YouTube Music.</item>
+        <item quantity="few">Tvá historie byla načtena (%1$s záznamy), ale žádný z nich nebyl přehráním z YouTube Music.</item>
+        <item quantity="many">Tvá historie byla načtena (%1$s záznamu), ale žádný z nich nebyl přehráním z YouTube Music.</item>
+        <item quantity="other">Tvá historie byla načtena (%1$s záznamů), ale žádný z nich nebyl přehráním z YouTube Music.</item>
+    </plurals>
+    <plurals name="imp_all_prisms_own">
+        <item quantity="one">Nic nového: to přehrání bylo přímo z Prism a už je započítané.</item>
+        <item quantity="few">Nic nového: tato přehrání (%1$s) byla přímo z Prism a už jsou započítaná.</item>
+        <item quantity="many">Nic nového: těchto %1$s přehrání bylo přímo z Prism a už jsou započítaná.</item>
+        <item quantity="other">Nic nového: těchto %1$s přehrání bylo přímo z Prism a už jsou započítaná.</item>
+    </plurals>
 </resources>

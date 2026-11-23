@@ -5184,7 +5184,7 @@
     <string name="hl_locate_button">כפתור למציאת השיר שמתנגן</string>
     <string name="hl_locate_button_info">ברשימה ארוכה, כפתור קטן מעל המיני-נגן מביא אותך לשיר שמתנגן. בתפריט של הרשימה תמיד יש ״מעבר לשיר שמתנגן״.</string>
     <string name="hl_locate_keywords">איתור קפיצה גלילה לשיר הנוכחי שמתנגן ברשימה פלייליסט locate jump scroll now playing</string>
-    <string name="hl_artist_show_info">אתה והאמן הזה: ההשמעה הראשונה שלך, מספר ההשמעות, הזמן והשיר המוביל, נספרים בטלפון הזה. הבסיס בשבילך: השירים המובילים שלו, מסודרים לפי מה שאתה שומע. ביוגרפיה מוויקיפדיה: ביוגרפיה קצרה בשפה שלך, כש-Prism בטוח שזה הוא.</string>
+    <string name="hl_artist_show_info">אתה והאמן הזה: ההשמעה הראשונה שלך, מספר ההשמעות, הזמן והשיר המוביל, נספרים בטלפון הזה. הבסיס בשבילך: השירים המובילים שלו, מסודרים לפי מה שאתה שומע. השירים שאהבת: השירים שלו שאהבת, כשיש כאלה. ביוגרפיה מוויקיפדיה: ביוגרפיה קצרה בשפה שלך, כש-Prism בטוח שזה הוא.</string>
     <string name="hl_arrange_search_keywords">חיפוש מקטעים צ׳יפים סדר אחרונים האומנים שלך מצבי רוח הסתרה search sections chips order recent moods hide</string>
     <string name="hl_as_prism_comes">כמו ש-Prism מגיע</string>
     <string name="hl_root_library">ספרייה: %1$s</string>
@@ -5859,4 +5859,24 @@
     <string name="performance_part_lock_screen">נגן מסך הנעילה</string>
     <string name="performance_part_backgrounds">רקעים זזים</string>
     <string name="performance_part_glass">טשטוש וזכוכית</string>
+    <!-- 1.8.8.5 Reddit fixes -->
+    <string name="hide_the_tab_line">הסתר את הקו של הכרטיסייה</string>
+    <string name="hide_the_tab_line_info">קו האור הקצר על הכרטיסייה הנוכחית. כשהוא מוסתר, הכרטיסייה ניכרת רק בסמל ובשם הבהירים יותר שלה.</string>
+    <string name="hide_the_tab_line_keywords">סרגל כרטיסיות קו קו תחתון מחוון אור סימן כרטיסייה נוכחית</string>
+    <string name="hide_the_tab_line_needs">רק עם שמות מתחת לכרטיסיות</string>
+    <string name="artist_liked_title">השירים שאהבת</string>
+    <string name="artist_liked_keywords">שירים שאהבתי של האמן הזה מועדפים לייקים דף האמן</string>
+    <string name="imp_live_plays_checked">%1$s השמעות · נבדק לאחרונה %2$s</string>
+    <string name="imp_live_none_checked">עדיין אין השמעות ממקום אחר · נבדק לאחרונה %1$s</string>
+    <string name="imp_live_count_info">סופר מה שאתה מפעיל ב-YouTube Music מחוץ ל-Prism (באפליקציה שלו, באתר, ברמקול), מהרגע שהפעלת אותו. שירים שאתה מפעיל ב-Prism לא נכללים: את אלה Prism כבר סופר. כדי להביא מה ששמעת קודם, השתמש ב-Google Takeout ב-Bring your history.</string>
+    <plurals name="imp_no_music_plays">
+        <item quantity="one">ההיסטוריה שלך נקראה (רשומה %1$s), אבל היא לא הייתה השמעה ב-YouTube Music.</item>
+        <item quantity="two">ההיסטוריה שלך נקראה (%1$s רשומות), אבל אף אחת מהן לא הייתה השמעה ב-YouTube Music.</item>
+        <item quantity="other">ההיסטוריה שלך נקראה (%1$s רשומות), אבל אף אחת מהן לא הייתה השמעה ב-YouTube Music.</item>
+    </plurals>
+    <plurals name="imp_all_prisms_own">
+        <item quantity="one">אין חדש: ההשמעה הזו הייתה של Prism עצמו וכבר נספרה.</item>
+        <item quantity="two">אין חדש: %1$s ההשמעות האלה היו של Prism עצמו וכבר נספרו.</item>
+        <item quantity="other">אין חדש: %1$s ההשמעות האלה היו של Prism עצמו וכבר נספרו.</item>
+    </plurals>
 </resources>

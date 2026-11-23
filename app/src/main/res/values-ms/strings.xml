@@ -5040,7 +5040,7 @@
     <string name="hl_locate_button">Butang untuk mencari lagu yang dimainkan</string>
     <string name="hl_locate_button_info">Dalam senarai yang panjang, butang kecil di atas pemain mini membawa anda ke lagu yang sedang dimainkan. Menu senarai sentiasa ada \'Pergi ke lagu yang dimainkan\'.</string>
     <string name="hl_locate_keywords">cari lompat tatal ke lagu semasa sedang dimainkan dalam senarai senarai main locate jump now playing</string>
-    <string name="hl_artist_show_info">Anda dan artis ini: main pertama anda, bilangan main, masa dan lagu teratas, dikira pada telefon ini. Pilihan utama untuk anda: lagu teratas mereka, disusun mengikut apa yang anda mainkan. Bio daripada Wikipedia: bio ringkas dalam bahasa anda, apabila Prism pasti itu memang mereka.</string>
+    <string name="hl_artist_show_info">Anda dan artis ini: main pertama anda, bilangan main, masa dan lagu teratas, dikira pada telefon ini. Pilihan utama untuk anda: lagu teratas mereka, disusun mengikut apa yang anda mainkan. Lagu yang anda sukai: lagu mereka yang pernah anda sukai, jika ada. Bio daripada Wikipedia: bio ringkas dalam bahasa anda, apabila Prism pasti itu memang mereka.</string>
     <string name="hl_arrange_search_keywords">carian bahagian cip susunan terkini artis anda mood sembunyi search sections chips order moods hide</string>
     <string name="hl_as_prism_comes">Lalai Prism</string>
     <string name="hl_root_library">Pustaka: %1$s</string>
@@ -5699,4 +5699,20 @@
     <string name="performance_part_lock_screen">Pemain skrin kunci</string>
     <string name="performance_part_backgrounds">Latar belakang bergerak</string>
     <string name="performance_part_glass">Kabur dan kaca</string>
+    <!-- 1.8.8.5 Reddit fixes -->
+    <string name="hide_the_tab_line">Sembunyikan garisan tab</string>
+    <string name="hide_the_tab_line_info">Garisan cahaya pendek pada tab semasa anda. Apabila disembunyikan, tab hanya ditunjukkan oleh ikon dan nama yang lebih terang.</string>
+    <string name="hide_the_tab_line_keywords">bar tab garisan garis bawah penunjuk cahaya tanda tab semasa</string>
+    <string name="hide_the_tab_line_needs">Hanya dengan nama di bawah tab</string>
+    <string name="artist_liked_title">Lagu yang anda sukai</string>
+    <string name="artist_liked_keywords">lagu disukai oleh artis ini kegemaran suka pada halaman artis</string>
+    <string name="imp_live_plays_checked">%1$s main balik · disemak kali terakhir %2$s</string>
+    <string name="imp_live_none_checked">Belum ada main balik dari tempat lain · disemak kali terakhir %1$s</string>
+    <string name="imp_live_count_info">Mengira apa yang anda mainkan di YouTube Music di luar Prism (aplikasinya, laman web, pembesar suara), sejak anda menghidupkannya. Lagu yang anda mainkan dalam Prism tidak termasuk: Prism sudah mengiranya. Untuk membawa masuk apa yang anda mainkan sebelum ini, gunakan Google Takeout dalam Bawa sejarah anda.</string>
+    <plurals name="imp_no_music_plays">
+        <item quantity="other">Sejarah anda telah dibaca (%1$s entri), tetapi tiada main balik YouTube Music di dalamnya.</item>
+    </plurals>
+    <plurals name="imp_all_prisms_own">
+        <item quantity="other">Tiada yang baharu: %1$s main balik itu milik Prism sendiri, sudah dikira.</item>
+    </plurals>
 </resources>

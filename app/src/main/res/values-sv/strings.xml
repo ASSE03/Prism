@@ -5112,7 +5112,7 @@
     <string name="hl_locate_button">Knapp till låten som spelas</string>
     <string name="hl_locate_button_info">I en lång lista tar en liten knapp ovanför minispelaren dig till låten som spelas. Listans meny har alltid ”Gå till låten som spelas”.</string>
     <string name="hl_locate_keywords">hitta hoppa skrolla till aktuell spelas nu låt i lista spellista</string>
-    <string name="hl_artist_show_info">Du och den här artisten: din första lyssning, lyssningar, tid och topplåt, räknat på den här telefonen. Essentials för dig: artistens topplåtar, anpassade efter vad du lyssnar på. Biografi från Wikipedia: en kort biografi på ditt språk, när Prism är säker på att det är rätt artist.</string>
+    <string name="hl_artist_show_info">Du och den här artisten: din första lyssning, lyssningar, tid och topplåt, räknat på den här telefonen. Essentials för dig: artistens topplåtar, anpassade efter vad du lyssnar på. Dina gillade låtar: de av artistens låtar du har gillat, när det finns några. Biografi från Wikipedia: en kort biografi på ditt språk, när Prism är säker på att det är rätt artist.</string>
     <string name="hl_arrange_search_keywords">sök avsnitt chips ordning senaste dina artister stämningar dölj</string>
     <string name="hl_as_prism_comes">Som Prism kommer</string>
     <string name="hl_root_library">Bibliotek: %1$s</string>
@@ -5779,4 +5779,22 @@
     <string name="performance_part_lock_screen">Spelare på låsskärmen</string>
     <string name="performance_part_backgrounds">Rörliga bakgrunder</string>
     <string name="performance_part_glass">Oskärpa och glas</string>
+    <!-- 1.8.8.5 Reddit fixes -->
+    <string name="hide_the_tab_line">Dölj flikens linje</string>
+    <string name="hide_the_tab_line_info">Den korta ljuslinjen på fliken du är på. När den är dold syns fliken bara på sin ljusare ikon och sitt namn.</string>
+    <string name="hide_the_tab_line_keywords">flikfält linje understrykning indikator ljus markering aktuell flik</string>
+    <string name="hide_the_tab_line_needs">Bara med namn under flikarna</string>
+    <string name="artist_liked_title">Dina gillade låtar</string>
+    <string name="artist_liked_keywords">gillade låtar av den här artisten favoriter gillningar på artistsidan</string>
+    <string name="imp_live_plays_checked">%1$s spelningar · senast kontrollerad %2$s</string>
+    <string name="imp_live_none_checked">Inga spelningar från andra ställen än · senast kontrollerad %1$s</string>
+    <string name="imp_live_count_info">Räknar det du spelar i YouTube Music utanför Prism (dess app, webbplatsen, en högtalare), från och med att du slog på det. Låtar du spelar i Prism ingår inte: Prism räknar redan dem. Använd Google Takeout i Ta med din historik för att ta med det du spelade tidigare.</string>
+    <plurals name="imp_no_music_plays">
+        <item quantity="one">Din historik lästes (%1$s post), men det var ingen spelning i YouTube Music.</item>
+        <item quantity="other">Din historik lästes (%1$s poster), men ingen av dem var spelningar i YouTube Music.</item>
+    </plurals>
+    <plurals name="imp_all_prisms_own">
+        <item quantity="one">Inget nytt: den spelningen kom från Prism själv och är redan räknad.</item>
+        <item quantity="other">Inget nytt: de %1$s spelningarna kom från Prism själv och är redan räknade.</item>
+    </plurals>
 </resources>

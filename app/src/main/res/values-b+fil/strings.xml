@@ -5112,7 +5112,7 @@
     <string name="hl_locate_button">Button para hanapin ang tumutugtog na kanta</string>
     <string name="hl_locate_button_info">Sa mahabang listahan, dadalhin ka ng maliit na button sa itaas ng mini player sa kantang tumutugtog. Laging may \'Pumunta sa tumutugtog na kanta\' ang menu ng listahan.</string>
     <string name="hl_locate_keywords">hanapin tumalon mag-scroll sa kasalukuyang tumutugtog na kanta sa listahan playlist locate jump scroll now playing</string>
-    <string name="hl_artist_show_info">Ikaw at ang artist na ito: ang una mong play, mga play, oras at top na kanta, binilang sa phone na ito. Mga essential para sa iyo: ang mga top na kanta nila, inayos ayon sa pinapakinggan mo. Bio mula sa Wikipedia: maikling bio sa wika mo, kapag sigurado ang Prism na sila nga.</string>
+    <string name="hl_artist_show_info">Ikaw at ang artist na ito: ang una mong play, mga play, oras at top na kanta, binilang sa phone na ito. Mga essential para sa iyo: ang mga top na kanta nila, inayos ayon sa pinapakinggan mo. Mga nagustuhan mong kanta: ang mga kanta nila na nagustuhan mo, kung mayroon. Bio mula sa Wikipedia: maikling bio sa wika mo, kapag sigurado ang Prism na sila nga.</string>
     <string name="hl_arrange_search_keywords">search section chip ayos kamakailan mga artist mo mood itago search sections chips order recent moods hide</string>
     <string name="hl_as_prism_comes">Gaya ng default ng Prism</string>
     <string name="hl_root_library">Library: %1$s</string>
@@ -5779,4 +5779,22 @@
     <string name="performance_part_lock_screen">Player sa lock screen</string>
     <string name="performance_part_backgrounds">Gumagalaw na background</string>
     <string name="performance_part_glass">Blur at glass</string>
+    <!-- 1.8.8.5 Reddit fixes -->
+    <string name="hide_the_tab_line">Itago ang linya ng tab</string>
+    <string name="hide_the_tab_line_info">Ang maikling linya ng liwanag sa tab na kinaroroonan mo. Kapag itinago, makikita lang ang tab sa mas maliwanag nitong icon at pangalan.</string>
+    <string name="hide_the_tab_line_keywords">tab bar linya underline indicator ilaw marka kasalukuyang tab</string>
+    <string name="hide_the_tab_line_needs">Kapag may mga pangalan lang sa ilalim ng mga tab</string>
+    <string name="artist_liked_title">Mga nagustuhan mong kanta</string>
+    <string name="artist_liked_keywords">mga nagustuhang kanta ng artist na ito paborito likes pahina ng artist</string>
+    <string name="imp_live_plays_checked">%1$s play · huling sinuri %2$s</string>
+    <string name="imp_live_none_checked">Wala pang play mula sa ibang lugar · huling sinuri %1$s</string>
+    <string name="imp_live_count_info">Binibilang ang pinapatugtog mo sa YouTube Music sa labas ng Prism (ang app nito, ang website, isang speaker), mula sa sandaling i-on mo ito. Wala rito ang mga kantang pinatugtog mo sa Prism: binibilang na iyon ng Prism. Para dalhin ang mga pinatugtog mo dati, gamitin ang Google Takeout sa Bring your history.</string>
+    <plurals name="imp_no_music_plays">
+        <item quantity="one">Nabasa ang history mo (%1$s entry), pero hindi ito play sa YouTube Music.</item>
+        <item quantity="other">Nabasa ang history mo (%1$s entry), pero wala ni isa sa mga ito ang play sa YouTube Music.</item>
+    </plurals>
+    <plurals name="imp_all_prisms_own">
+        <item quantity="one">Walang bago: ang play na iyon ay sa Prism mismo at nabilang na.</item>
+        <item quantity="other">Walang bago: ang %1$s play na iyon ay sa Prism mismo at nabilang na.</item>
+    </plurals>
 </resources>

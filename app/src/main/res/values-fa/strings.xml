@@ -5112,7 +5112,7 @@
     <string name="hl_locate_button">دکمه رفتن به آهنگ در حال پخش</string>
     <string name="hl_locate_button_info">در یک فهرست طولانی، دکمه کوچکی بالای پخش‌کننده کوچک شما را به آهنگی که در حال پخش است می‌برد. منوی فهرست همیشه «رفتن به آهنگ در حال پخش» را دارد.</string>
     <string name="hl_locate_keywords">یافتن پرش پیمایش به آهنگ فعلی در حال پخش در فهرست فهرست پخش locate jump scroll now playing</string>
-    <string name="hl_artist_show_info">شما و این هنرمند: اولین پخش شما، تعداد پخش، زمان و آهنگ برتر، شمرده‌شده روی همین گوشی. گزیده‌ای برای شما: آهنگ‌های برترش، مرتب‌شده بر اساس آنچه گوش می‌دهید. زندگی‌نامه از ویکی‌پدیا: زندگی‌نامه‌ای کوتاه به زبان شما، وقتی Prism مطمئن است که خود اوست.</string>
+    <string name="hl_artist_show_info">شما و این هنرمند: اولین پخش شما، تعداد پخش، زمان و آهنگ برتر، شمرده‌شده روی همین گوشی. گزیده‌ای برای شما: آهنگ‌های برترش، مرتب‌شده بر اساس آنچه گوش می‌دهید. آهنگ‌های پسندیده شما: آهنگ‌هایی از او که پسندیده‌اید، اگر باشد. زندگی‌نامه از ویکی‌پدیا: زندگی‌نامه‌ای کوتاه به زبان شما، وقتی Prism مطمئن است که خود اوست.</string>
     <string name="hl_arrange_search_keywords">جستجو بخش‌ها تراشه‌ها ترتیب اخیر هنرمندان شما حال‌وهوا پنهان search sections chips order recent moods hide</string>
     <string name="hl_as_prism_comes">همان‌طور که Prism می‌آید</string>
     <string name="hl_root_library">کتابخانه: %1$s</string>
@@ -5779,4 +5779,22 @@
     <string name="performance_part_lock_screen">پخش‌کننده صفحه قفل</string>
     <string name="performance_part_backgrounds">پس‌زمینه‌های متحرک</string>
     <string name="performance_part_glass">محوشدگی و شیشه</string>
+    <!-- 1.8.8.5 Reddit fixes -->
+    <string name="hide_the_tab_line">پنهان کردن خط زبانه</string>
+    <string name="hide_the_tab_line_info">خط کوتاه نورانی روی زبانه‌ای که در آن هستید. با پنهان شدن، زبانه فقط با نماد و نام روشن‌ترش دیده می‌شود.</string>
+    <string name="hide_the_tab_line_keywords">نوار زبانه خط زیرخط نشانگر نور علامت زبانه فعلی</string>
+    <string name="hide_the_tab_line_needs">فقط با نام‌ها زیر زبانه‌ها</string>
+    <string name="artist_liked_title">آهنگ‌های پسندیده شما</string>
+    <string name="artist_liked_keywords">آهنگ‌های پسندیده این هنرمند محبوب‌ها پسندها صفحه هنرمند</string>
+    <string name="imp_live_plays_checked">%1$s پخش · آخرین بررسی %2$s</string>
+    <string name="imp_live_none_checked">هنوز پخشی از جای دیگر نیست · آخرین بررسی %1$s</string>
+    <string name="imp_live_count_info">آنچه را بیرون از Prism در YouTube Music پخش می‌کنید (برنامه‌اش، وب‌سایت، یک بلندگو) از لحظه روشن کردن آن می‌شمارد. آهنگ‌هایی که در Prism پخش می‌کنید در آن نیستند، چون Prism آن‌ها را از قبل می‌شمارد. برای آوردن آنچه قبلاً پخش کرده‌اید، در Bring your history از Google Takeout استفاده کنید.</string>
+    <plurals name="imp_no_music_plays">
+        <item quantity="one">تاریخچه شما خوانده شد (%1$s مورد)، اما پخش YouTube Music نبود.</item>
+        <item quantity="other">تاریخچه شما خوانده شد (%1$s مورد)، اما هیچ‌کدام پخش YouTube Music نبودند.</item>
+    </plurals>
+    <plurals name="imp_all_prisms_own">
+        <item quantity="one">چیز تازه‌ای نیست: آن پخش از خود Prism بود و از قبل شمرده شده است.</item>
+        <item quantity="other">چیز تازه‌ای نیست: آن %1$s پخش از خود Prism بودند و از قبل شمرده شده‌اند.</item>
+    </plurals>
 </resources>

@@ -5040,7 +5040,7 @@
     <string name="hl_locate_button">定位正在播放歌曲的按钮</string>
     <string name="hl_locate_button_info">在长列表中，迷你播放器上方的小按钮会带你到正在播放的歌曲。列表菜单中始终有“转到正在播放的歌曲”。</string>
     <string name="hl_locate_keywords">定位 跳转 滚动到 当前 正在播放 歌曲 列表中 歌单</string>
-    <string name="hl_artist_show_info">你与这位艺人：你的首次播放、播放次数、时长和最常听的歌曲，在这部手机上统计。为你精选：他们的热门歌曲，按你的收听习惯调整。来自维基百科的简介：当 Prism 确定是这位艺人时，用你的语言显示的简短简介。</string>
+    <string name="hl_artist_show_info">你与这位艺人：你的首次播放、播放次数、时长和最常听的歌曲，在这部手机上统计。为你精选：他们的热门歌曲，按你的收听习惯调整。你喜欢的歌曲：他们的歌曲中你喜欢过的，有的话才显示。来自维基百科的简介：当 Prism 确定是这位艺人时，用你的语言显示的简短简介。</string>
     <string name="hl_arrange_search_keywords">搜索 分区 标签 顺序 最近 你的艺人 心情 隐藏</string>
     <string name="hl_as_prism_comes">Prism 默认</string>
     <string name="hl_root_library">音乐库：%1$s</string>
@@ -5699,4 +5699,20 @@
     <string name="performance_part_lock_screen">锁屏播放器</string>
     <string name="performance_part_backgrounds">动态背景</string>
     <string name="performance_part_glass">模糊和玻璃</string>
+    <!-- 1.8.8.5 Reddit fixes -->
+    <string name="hide_the_tab_line">隐藏标签线</string>
+    <string name="hide_the_tab_line_info">当前标签上那条短短的光线。隐藏后，标签只靠更亮的图标和名称来区分。</string>
+    <string name="hide_the_tab_line_keywords">标签栏 线 下划线 指示条 光 标记 当前标签</string>
+    <string name="hide_the_tab_line_needs">仅在标签下方显示名称时可用</string>
+    <string name="artist_liked_title">你喜欢的歌曲</string>
+    <string name="artist_liked_keywords">这位艺人的喜欢歌曲 收藏 点赞 艺人页面</string>
+    <string name="imp_live_plays_checked">%1$s 次播放 · 上次检查 %2$s</string>
+    <string name="imp_live_none_checked">还没有来自其他地方的播放 · 上次检查 %1$s</string>
+    <string name="imp_live_count_info">统计你在 Prism 之外（其应用、网站、音箱）播放的 YouTube Music，从你开启的那一刻起。你在 Prism 里播放的歌曲不在其中：Prism 已经统计过了。要导入更早的播放，请在“导入你的听歌记录”中使用 Google Takeout。</string>
+    <plurals name="imp_no_music_plays">
+        <item quantity="other">已读取你的历史记录（%1$s 条），但其中没有 YouTube Music 的播放。</item>
+    </plurals>
+    <plurals name="imp_all_prisms_own">
+        <item quantity="other">没有新内容：这 %1$s 次播放都来自 Prism 自己，已经统计过了。</item>
+    </plurals>
 </resources>

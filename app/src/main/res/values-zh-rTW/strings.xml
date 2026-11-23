@@ -5040,7 +5040,7 @@
     <string name="hl_locate_button">前往播放中歌曲的按鈕</string>
     <string name="hl_locate_button_info">在長清單中，迷你播放器上方的小按鈕會帶你到正在播放的歌曲。清單選單中一律有「前往播放中的歌曲」。</string>
     <string name="hl_locate_keywords">定位 跳到 捲動到 目前 正在播放 歌曲 清單中 播放清單</string>
-    <string name="hl_artist_show_info">你與這位藝人：你的首次播放、播放次數、時間和最常聽的歌曲，在這支手機上計算。為你精選：他們的熱門歌曲，依你的收聽內容調整。來自維基百科的簡介：當 Prism 確定是這位藝人時，以你的語言顯示的簡短簡介。</string>
+    <string name="hl_artist_show_info">你與這位藝人：你的首次播放、播放次數、時間和最常聽的歌曲，在這支手機上計算。為你精選：他們的熱門歌曲，依你的收聽內容調整。你喜歡的歌曲：他們的歌曲中你喜歡過的，有的話才顯示。來自維基百科的簡介：當 Prism 確定是這位藝人時，以你的語言顯示的簡短簡介。</string>
     <string name="hl_arrange_search_keywords">搜尋 區塊 標籤 順序 最近 你的藝人 心情 隱藏</string>
     <string name="hl_as_prism_comes">Prism 預設</string>
     <string name="hl_root_library">音樂庫：%1$s</string>
@@ -5699,4 +5699,20 @@
     <string name="performance_part_lock_screen">鎖定畫面播放器</string>
     <string name="performance_part_backgrounds">動態背景</string>
     <string name="performance_part_glass">模糊和玻璃</string>
+    <!-- 1.8.8.5 Reddit fixes -->
+    <string name="hide_the_tab_line">隱藏分頁線</string>
+    <string name="hide_the_tab_line_info">目前分頁上那條短短的光線。隱藏後，分頁只靠較亮的圖示和名稱來辨識。</string>
+    <string name="hide_the_tab_line_keywords">分頁列 線 底線 指示條 光 標記 目前分頁</string>
+    <string name="hide_the_tab_line_needs">僅在分頁下方顯示名稱時可用</string>
+    <string name="artist_liked_title">你喜歡的歌曲</string>
+    <string name="artist_liked_keywords">這位藝人的喜歡歌曲 收藏 按讚 藝人頁面</string>
+    <string name="imp_live_plays_checked">%1$s 次播放 · 上次檢查 %2$s</string>
+    <string name="imp_live_none_checked">還沒有來自其他地方的播放 · 上次檢查 %1$s</string>
+    <string name="imp_live_count_info">計算你在 Prism 之外（其應用程式、網站、喇叭）播放的 YouTube Music，從你開啟的那一刻起。你在 Prism 裡播放的歌曲不在其中：Prism 已經計算過了。要匯入更早的播放，請在「匯入你的播放記錄」中使用 Google Takeout。</string>
+    <plurals name="imp_no_music_plays">
+        <item quantity="other">已讀取你的歷史記錄（%1$s 筆），但其中沒有 YouTube Music 的播放。</item>
+    </plurals>
+    <plurals name="imp_all_prisms_own">
+        <item quantity="other">沒有新內容：這 %1$s 次播放都來自 Prism 自己，已經計算過了。</item>
+    </plurals>
 </resources>

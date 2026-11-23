@@ -5400,7 +5400,7 @@
     <string name="hl_locate_button">زر للعثور على الأغنية قيد التشغيل</string>
     <string name="hl_locate_button_info">في القوائم الطويلة، زر صغير فوق المشغّل المصغّر ينقلك إلى الأغنية قيد التشغيل. وقائمة خيارات القائمة فيها دائمًا «الانتقال إلى الأغنية قيد التشغيل».</string>
     <string name="hl_locate_keywords">تحديد موقع انتقال تمرير إلى الأغنية الحالية قيد التشغيل في القائمة قائمة التشغيل locate now playing</string>
-    <string name="hl_artist_show_info">أنت وهذا الفنان: أول تشغيل لك، وعدد التشغيلات، والوقت، وأفضل أغنية، محسوبة على هذا الهاتف. الأساسيات لك: أشهر أغانيه، مرتبة حسب ما تشغّله. نبذة من ويكيبيديا: نبذة قصيرة بلغتك، عندما يكون Prism متأكدًا أنه هو.</string>
+    <string name="hl_artist_show_info">أنت وهذا الفنان: أول تشغيل لك، وعدد التشغيلات، والوقت، وأفضل أغنية، محسوبة على هذا الهاتف. الأساسيات لك: أشهر أغانيه، مرتبة حسب ما تشغّله. أغانيك التي أعجبتك: أغانيه التي أعجبتك، عندما يكون هناك منها شيء. نبذة من ويكيبيديا: نبذة قصيرة بلغتك، عندما يكون Prism متأكدًا أنه هو.</string>
     <string name="hl_arrange_search_keywords">بحث أقسام شرائح ترتيب الأخيرة فنانوك حالات مزاجية إخفاء search sections moods</string>
     <string name="hl_as_prism_comes">كما يأتي Prism</string>
     <string name="hl_root_library">المكتبة: %1$s</string>
@@ -6099,4 +6099,30 @@
     <string name="performance_part_lock_screen">مشغّل شاشة القفل</string>
     <string name="performance_part_backgrounds">الخلفيات المتحركة</string>
     <string name="performance_part_glass">التمويه والزجاج</string>
+    <!-- 1.8.8.5 Reddit fixes -->
+    <string name="hide_the_tab_line">إخفاء خط علامة التبويب</string>
+    <string name="hide_the_tab_line_info">الخط الضوئي القصير على علامة التبويب الحالية. عند إخفائه، تظهر علامة التبويب فقط بأيقونتها واسمها الأكثر سطوعًا.</string>
+    <string name="hide_the_tab_line_keywords">شريط علامات التبويب خط تحته خط مؤشر ضوء علامة علامة التبويب الحالية</string>
+    <string name="hide_the_tab_line_needs">فقط مع الأسماء تحت علامات التبويب</string>
+    <string name="artist_liked_title">أغانيك التي أعجبتك</string>
+    <string name="artist_liked_keywords">أغاني أعجبتني لهذا الفنان المفضلة إعجابات صفحة الفنان</string>
+    <string name="imp_live_plays_checked">%1$s مرات تشغيل · آخر فحص %2$s</string>
+    <string name="imp_live_none_checked">لا مرات تشغيل من مكان آخر بعد · آخر فحص %1$s</string>
+    <string name="imp_live_count_info">يحسب ما تشغّله في YouTube Music خارج Prism (تطبيقه أو موقعه أو مكبّر صوت)، منذ لحظة تفعيله. الأغاني التي تشغّلها في Prism ليست فيه، لأن Prism يحسبها بالفعل. لإحضار ما شغّلته قبل ذلك، استخدم Google Takeout في Bring your history.</string>
+    <plurals name="imp_no_music_plays">
+        <item quantity="zero">قُرئ سجلك (%1$s مدخلات)، لكن لم يكن بينها أي تشغيل في YouTube Music.</item>
+        <item quantity="one">قُرئ سجلك (%1$s مدخل)، لكنه لم يكن تشغيلًا في YouTube Music.</item>
+        <item quantity="two">قُرئ سجلك (%1$s مدخلان)، لكن لم يكن أيٌّ منهما تشغيلًا في YouTube Music.</item>
+        <item quantity="few">قُرئ سجلك (%1$s مدخلات)، لكن لم يكن بينها أي تشغيل في YouTube Music.</item>
+        <item quantity="many">قُرئ سجلك (%1$s مدخلًا)، لكن لم يكن بينها أي تشغيل في YouTube Music.</item>
+        <item quantity="other">قُرئ سجلك (%1$s مدخل)، لكن لم يكن بينها أي تشغيل في YouTube Music.</item>
+    </plurals>
+    <plurals name="imp_all_prisms_own">
+        <item quantity="zero">لا جديد: تلك التشغيلات (%1$s) كانت من Prism نفسه، ومحسوبة بالفعل.</item>
+        <item quantity="one">لا جديد: ذلك التشغيل كان من Prism نفسه، ومحسوب بالفعل.</item>
+        <item quantity="two">لا جديد: هذان التشغيلان (%1$s) كانا من Prism نفسه، ومحسوبان بالفعل.</item>
+        <item quantity="few">لا جديد: تلك التشغيلات الـ %1$s كانت من Prism نفسه، ومحسوبة بالفعل.</item>
+        <item quantity="many">لا جديد: تلك التشغيلات الـ %1$s كانت من Prism نفسه، ومحسوبة بالفعل.</item>
+        <item quantity="other">لا جديد: تلك التشغيلات الـ %1$s كانت من Prism نفسه، ومحسوبة بالفعل.</item>
+    </plurals>
 </resources>

@@ -5112,7 +5112,7 @@
     <string name="hl_locate_button">Taste zum laufenden Song</string>
     <string name="hl_locate_button_info">In einer langen Liste bringt dich eine kleine Taste über dem Miniplayer zum Song, der gerade läuft. Das Menü der Liste hat immer „Zum laufenden Song“.</string>
     <string name="hl_locate_keywords">finden springen scrollen zum aktuellen laufenden song in liste playlist locate jump now playing</string>
-    <string name="hl_artist_show_info">Du und dieser Künstler: dein erstes Abspielen, Wiedergaben, Zeit und Top-Song, gezählt auf diesem Handy. Essentials für dich: die Top-Songs, sortiert nach dem, was du hörst. Biografie von Wikipedia: eine kurze Biografie in deiner Sprache, wenn Prism sicher ist, dass es um sie geht.</string>
+    <string name="hl_artist_show_info">Du und dieser Künstler: dein erstes Abspielen, Wiedergaben, Zeit und Top-Song, gezählt auf diesem Handy. Essentials für dich: die Top-Songs, sortiert nach dem, was du hörst. Deine Lieblingssongs: die Songs von ihm, die du mit „Gefällt mir“ markiert hast, wenn es welche gibt. Biografie von Wikipedia: eine kurze Biografie in deiner Sprache, wenn Prism sicher ist, dass es um sie geht.</string>
     <string name="hl_arrange_search_keywords">suche bereiche chips reihenfolge zuletzt deine künstler stimmungen ausblenden search sections chips order moods hide</string>
     <string name="hl_as_prism_comes">Wie Prism ab Werk</string>
     <string name="hl_root_library">Mediathek: %1$s</string>
@@ -5779,4 +5779,22 @@
     <string name="performance_part_lock_screen">Sperrbildschirm-Player</string>
     <string name="performance_part_backgrounds">Bewegte Hintergründe</string>
     <string name="performance_part_glass">Unschärfe und Glas</string>
+    <!-- 1.8.8.5 Reddit fixes -->
+    <string name="hide_the_tab_line">Linie des Tabs ausblenden</string>
+    <string name="hide_the_tab_line_info">Die kurze Lichtlinie am aktuellen Tab. Ausgeblendet erkennst du den Tab nur an seinem helleren Symbol und Namen.</string>
+    <string name="hide_the_tab_line_keywords">Tab-Leiste Linie Unterstrich Anzeige Licht Markierung aktueller Tab</string>
+    <string name="hide_the_tab_line_needs">Nur mit Namen unter den Tabs</string>
+    <string name="artist_liked_title">Deine Lieblingssongs</string>
+    <string name="artist_liked_keywords">Lieblingssongs dieses Künstlers Favoriten Likes Künstlerseite</string>
+    <string name="imp_live_plays_checked">%1$s Wiedergaben · zuletzt geprüft %2$s</string>
+    <string name="imp_live_none_checked">Noch keine Wiedergaben von anderswo · zuletzt geprüft %1$s</string>
+    <string name="imp_live_count_info">Zählt, was du in YouTube Music außerhalb von Prism abspielst (in der App, auf der Website, über einen Lautsprecher), ab dem Moment, in dem du es einschaltest. Songs, die du in Prism abspielst, sind nicht dabei: Die zählt Prism ohnehin schon. Um nachzuholen, was du früher gehört hast, nutze Google Takeout unter Bring your history.</string>
+    <plurals name="imp_no_music_plays">
+        <item quantity="one">Dein Verlauf wurde gelesen (%1$s Eintrag), war aber keine YouTube-Music-Wiedergabe.</item>
+        <item quantity="other">Dein Verlauf wurde gelesen (%1$s Einträge), aber keiner davon war eine YouTube-Music-Wiedergabe.</item>
+    </plurals>
+    <plurals name="imp_all_prisms_own">
+        <item quantity="one">Nichts Neues: Diese Wiedergabe stammte von Prism selbst und ist schon gezählt.</item>
+        <item quantity="other">Nichts Neues: Diese %1$s Wiedergaben stammten von Prism selbst und sind schon gezählt.</item>
+    </plurals>
 </resources>

@@ -5184,7 +5184,7 @@
     <string name="hl_locate_button">Pulsante per trovare il brano in riproduzione</string>
     <string name="hl_locate_button_info">In un elenco lungo, un piccolo pulsante sopra il mini player ti porta al brano in riproduzione. Il menu dell\'elenco ha sempre \"Vai al brano in riproduzione\".</string>
     <string name="hl_locate_keywords">trova salta scorri al brano attuale in riproduzione nell\'elenco playlist locate jump now playing</string>
-    <string name="hl_artist_show_info">Tu e questo artista: il tuo primo ascolto, ascolti, tempo e brano più ascoltato, contati su questo telefono. Essenziali per te: i loro brani migliori, ordinati in base a cosa ascolti. Biografia da Wikipedia: una breve biografia nella tua lingua, quando Prism è sicuro che si tratti di loro.</string>
+    <string name="hl_artist_show_info">Tu e questo artista: il tuo primo ascolto, ascolti, tempo e brano più ascoltato, contati su questo telefono. Essenziali per te: i loro brani migliori, ordinati in base a cosa ascolti. I brani che ti piacciono: i loro brani che hai messo tra i preferiti, quando ce ne sono. Biografia da Wikipedia: una breve biografia nella tua lingua, quando Prism è sicuro che si tratti di loro.</string>
     <string name="hl_arrange_search_keywords">cerca sezioni chip ordine recenti i tuoi artisti mood nascondi search sections chips order moods hide</string>
     <string name="hl_as_prism_comes">Come in Prism di base</string>
     <string name="hl_root_library">Raccolta: %1$s</string>
@@ -5859,4 +5859,24 @@
     <string name="performance_part_lock_screen">Player nella schermata di blocco</string>
     <string name="performance_part_backgrounds">Sfondi animati</string>
     <string name="performance_part_glass">Sfocatura e vetro</string>
+    <!-- 1.8.8.5 Reddit fixes -->
+    <string name="hide_the_tab_line">Nascondi la linea della scheda</string>
+    <string name="hide_the_tab_line_info">La breve linea di luce sulla scheda in cui sei. Nascosta, la scheda si distingue solo per l\'icona e il nome più luminosi.</string>
+    <string name="hide_the_tab_line_keywords">barra schede linea sottolineatura indicatore luce segno scheda attuale</string>
+    <string name="hide_the_tab_line_needs">Solo con i nomi sotto le schede</string>
+    <string name="artist_liked_title">I brani che ti piacciono</string>
+    <string name="artist_liked_keywords">brani piaciuti di questo artista preferiti mi piace nella pagina dell\'artista</string>
+    <string name="imp_live_plays_checked">%1$s ascolti · ultimo controllo %2$s</string>
+    <string name="imp_live_none_checked">Ancora nessun ascolto da altrove · ultimo controllo %1$s</string>
+    <string name="imp_live_count_info">Conta ciò che ascolti su YouTube Music fuori da Prism (la sua app, il sito web, un altoparlante), dal momento in cui lo attivi. I brani ascoltati in Prism non ci sono: Prism li conta già. Per portare ciò che hai ascoltato prima, usa Google Takeout in Porta la tua cronologia.</string>
+    <plurals name="imp_no_music_plays">
+        <item quantity="one">La tua cronologia è stata letta (%1$s voce), ma non era un ascolto di YouTube Music.</item>
+        <item quantity="many">La tua cronologia è stata letta (%1$s voci), ma nessuna era un ascolto di YouTube Music.</item>
+        <item quantity="other">La tua cronologia è stata letta (%1$s voci), ma nessuna era un ascolto di YouTube Music.</item>
+    </plurals>
+    <plurals name="imp_all_prisms_own">
+        <item quantity="one">Niente di nuovo: quell\'ascolto era di Prism, già contato.</item>
+        <item quantity="many">Niente di nuovo: questi %1$s ascolti erano di Prism, già contati.</item>
+        <item quantity="other">Niente di nuovo: questi %1$s ascolti erano di Prism, già contati.</item>
+    </plurals>
 </resources>

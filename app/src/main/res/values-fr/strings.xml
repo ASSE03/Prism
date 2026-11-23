@@ -5184,7 +5184,7 @@
     <string name="hl_locate_button">Bouton pour trouver le titre en cours</string>
     <string name="hl_locate_button_info">Dans une longue liste, un petit bouton au-dessus du mini-lecteur vous amène au titre en cours de lecture. Le menu de la liste propose toujours « Aller au titre en cours ».</string>
     <string name="hl_locate_keywords">localiser sauter défiler vers le titre actuel en cours de lecture dans la liste playlist locate jump scroll now playing</string>
-    <string name="hl_artist_show_info">Vous et cet artiste : votre première écoute, vos écoutes, le temps et le titre le plus écouté, comptés sur ce téléphone. Les essentiels pour vous : ses meilleurs titres, classés selon ce que vous écoutez. Bio de Wikipédia : une courte bio dans votre langue, quand Prism est sûr que c’est bien lui.</string>
+    <string name="hl_artist_show_info">Vous et cet artiste : votre première écoute, vos écoutes, le temps et le titre le plus écouté, comptés sur ce téléphone. Les essentiels pour vous : ses meilleurs titres, classés selon ce que vous écoutez. Vos titres likés : ses titres que vous avez likés, quand il y en a. Bio de Wikipédia : une courte bio dans votre langue, quand Prism est sûr que c’est bien lui.</string>
     <string name="hl_arrange_search_keywords">recherche sections puces ordre récentes vos artistes humeurs masquer search sections chips order recent moods hide</string>
     <string name="hl_as_prism_comes">Comme Prism par défaut</string>
     <string name="hl_root_library">Bibliothèque : %1$s</string>
@@ -5859,4 +5859,24 @@
     <string name="performance_part_lock_screen">Lecteur de l\'écran verrouillé</string>
     <string name="performance_part_backgrounds">Arrière-plans animés</string>
     <string name="performance_part_glass">Flou et verre</string>
+    <!-- 1.8.8.5 Reddit fixes -->
+    <string name="hide_the_tab_line">Masquer le trait de l’onglet</string>
+    <string name="hide_the_tab_line_info">Le court trait de lumière sur l’onglet actif. Masqué, l’onglet ne se repère plus qu’à son icône et son nom plus clairs.</string>
+    <string name="hide_the_tab_line_keywords">barre d’onglets trait soulignement indicateur lumière repère onglet actif</string>
+    <string name="hide_the_tab_line_needs">Seulement avec les noms sous les onglets</string>
+    <string name="artist_liked_title">Vos titres likés</string>
+    <string name="artist_liked_keywords">titres likés de cet artiste favoris likes page de l’artiste</string>
+    <string name="imp_live_plays_checked">%1$s écoutes · dernière vérification %2$s</string>
+    <string name="imp_live_none_checked">Aucune écoute d’ailleurs pour l’instant · dernière vérification %1$s</string>
+    <string name="imp_live_count_info">Compte ce que vous écoutez sur YouTube Music en dehors de Prism (son appli, le site web, une enceinte), dès que vous l’activez. Les titres écoutés dans Prism n’y figurent pas : Prism les compte déjà. Pour importer ce que vous avez écouté avant, utilisez Google Takeout dans Bring your history.</string>
+    <plurals name="imp_no_music_plays">
+        <item quantity="one">Votre historique a été lu (%1$s entrée), mais ce n’était pas une écoute YouTube Music.</item>
+        <item quantity="many">Votre historique a été lu (%1$s d’entrées), mais aucune n’était une écoute YouTube Music.</item>
+        <item quantity="other">Votre historique a été lu (%1$s entrées), mais aucune n’était une écoute YouTube Music.</item>
+    </plurals>
+    <plurals name="imp_all_prisms_own">
+        <item quantity="one">Rien de nouveau : cette écoute venait de Prism lui-même et est déjà comptée.</item>
+        <item quantity="many">Rien de nouveau : ces %1$s d’écoutes venaient de Prism lui-même et sont déjà comptées.</item>
+        <item quantity="other">Rien de nouveau : ces %1$s écoutes venaient de Prism lui-même et sont déjà comptées.</item>
+    </plurals>
 </resources>

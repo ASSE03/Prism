@@ -5040,7 +5040,7 @@
     <string name="hl_locate_button">再生中の曲を探すボタン</string>
     <string name="hl_locate_button_info">長いリストでは、ミニプレーヤーの上の小さなボタンで再生中の曲に移動できます。リストのメニューにはいつでも「再生中の曲に移動」があります。</string>
     <string name="hl_locate_keywords">探す ジャンプ スクロール 現在の曲 再生中 リスト プレイリスト locate jump now playing</string>
-    <string name="hl_artist_show_info">あなたとこのアーティスト：初めての再生、再生回数、再生時間、トップソング。このスマホで集計します。あなたのためのエッセンシャル：あなたの再生に合わせて並べたトップソング。Wikipedia のプロフィール：Prism が本人だと確信できるときに、あなたの言語で短いプロフィールを表示します。</string>
+    <string name="hl_artist_show_info">あなたとこのアーティスト：初めての再生、再生回数、再生時間、トップソング。このスマホで集計します。あなたのためのエッセンシャル：あなたの再生に合わせて並べたトップソング。いいねした曲：そのアーティストの曲でいいねしたもの（ある場合）。Wikipedia のプロフィール：Prism が本人だと確信できるときに、あなたの言語で短いプロフィールを表示します。</string>
     <string name="hl_arrange_search_keywords">検索 セクション チップ 順番 最近 あなたのアーティスト ムード 非表示 search sections chips order moods hide</string>
     <string name="hl_as_prism_comes">Prism の初期設定</string>
     <string name="hl_root_library">ライブラリ：%1$s</string>
@@ -5699,4 +5699,20 @@
     <string name="performance_part_lock_screen">ロック画面のプレーヤー</string>
     <string name="performance_part_backgrounds">動く背景</string>
     <string name="performance_part_glass">ぼかしとガラス</string>
+    <!-- 1.8.8.5 Reddit fixes -->
+    <string name="hide_the_tab_line">タブの線を隠す</string>
+    <string name="hide_the_tab_line_info">選択中のタブに表示される、光の短い線です。隠すと、タブは明るいアイコンと名前だけで示されます。</string>
+    <string name="hide_the_tab_line_keywords">タブバー 線 下線 インジケーター 光 目印 現在のタブ</string>
+    <string name="hide_the_tab_line_needs">タブの下に名前を表示しているときのみ</string>
+    <string name="artist_liked_title">いいねした曲</string>
+    <string name="artist_liked_keywords">いいねした曲 このアーティスト お気に入り いいね アーティストページ</string>
+    <string name="imp_live_plays_checked">%1$s 回の再生・最終確認 %2$s</string>
+    <string name="imp_live_none_checked">ほかでの再生はまだありません・最終確認 %1$s</string>
+    <string name="imp_live_count_info">オンにした時点から、Prism の外で YouTube Music で再生したもの（アプリ、ウェブサイト、スピーカー）を数えます。Prism で再生した曲は含まれません。Prism がすでに数えているためです。それ以前の再生を取り込むには、「履歴を持ってくる」で Google Takeout を使ってください。</string>
+    <plurals name="imp_no_music_plays">
+        <item quantity="other">履歴を読み取りました（%1$s 件）が、YouTube Music の再生はありませんでした。</item>
+    </plurals>
+    <plurals name="imp_all_prisms_own">
+        <item quantity="other">新しいものはありません：この %1$s 回の再生は Prism 自身のもので、すでに数えられています。</item>
+    </plurals>
 </resources>

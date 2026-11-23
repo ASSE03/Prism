@@ -5112,7 +5112,7 @@
     <string name="hl_locate_button">Çalan şarkıyı bulma düğmesi</string>
     <string name="hl_locate_button_info">Uzun bir listede, mini oynatıcının üstündeki küçük bir düğme seni çalan şarkıya götürür. Listenin menüsünde her zaman “Çalan şarkıya git” vardır.</string>
     <string name="hl_locate_keywords">bul atla kaydır geçerli şimdi çalan şarkı listede çalma listesi</string>
-    <string name="hl_artist_show_info">Sen ve bu sanatçı: ilk dinlemen, dinlemeler, süre ve en çok dinlediğin şarkı; bu telefonda sayılır. Senin için temel şarkılar: en popüler şarkıları, dinlediklerine göre ayarlanmış. Vikipedi\'den biyografi: Prism doğru sanatçı olduğundan eminse, senin dilinde kısa bir biyografi.</string>
+    <string name="hl_artist_show_info">Sen ve bu sanatçı: ilk dinlemen, dinlemeler, süre ve en çok dinlediğin şarkı; bu telefonda sayılır. Senin için temel şarkılar: en popüler şarkıları, dinlediklerine göre ayarlanmış. Beğendiğin şarkılar: onun şarkılarından beğendiklerin, varsa. Vikipedi\'den biyografi: Prism doğru sanatçı olduğundan eminse, senin dilinde kısa bir biyografi.</string>
     <string name="hl_arrange_search_keywords">arama bölümler çipler sıra son sanatçıların ruh halleri gizle</string>
     <string name="hl_as_prism_comes">Prism\'in varsayılanı</string>
     <string name="hl_root_library">Kitaplık: %1$s</string>
@@ -5779,4 +5779,22 @@
     <string name="performance_part_lock_screen">Kilit ekranı oynatıcısı</string>
     <string name="performance_part_backgrounds">Hareketli arka planlar</string>
     <string name="performance_part_glass">Bulanıklık ve cam</string>
+    <!-- 1.8.8.5 Reddit fixes -->
+    <string name="hide_the_tab_line">Sekmenin çizgisini gizle</string>
+    <string name="hide_the_tab_line_info">Bulunduğun sekmedeki kısa ışık çizgisi. Gizlenince sekme yalnızca daha parlak simgesi ve adıyla görünür.</string>
+    <string name="hide_the_tab_line_keywords">sekme çubuğu çizgi alt çizgi gösterge ışık işaret geçerli sekme</string>
+    <string name="hide_the_tab_line_needs">Yalnızca sekmelerin altında adlar varken</string>
+    <string name="artist_liked_title">Beğendiğin şarkılar</string>
+    <string name="artist_liked_keywords">bu sanatçının beğenilen şarkıları favoriler beğeniler sanatçı sayfasında</string>
+    <string name="imp_live_plays_checked">%1$s dinleme · son kontrol %2$s</string>
+    <string name="imp_live_none_checked">Başka yerlerden henüz dinleme yok · son kontrol %1$s</string>
+    <string name="imp_live_count_info">YouTube Music\'te Prism dışında (uygulaması, web sitesi, hoparlör) dinlediklerini, açtığın andan itibaren sayar. Prism\'de dinlediğin şarkılar buna dahil değildir: Prism onları zaten sayar. Daha önce dinlediklerini getirmek için Geçmişini getir\'de Google Takeout\'u kullan.</string>
+    <plurals name="imp_no_music_plays">
+        <item quantity="one">Geçmişin okundu (%1$s kayıt), ama YouTube Music dinlemesi değildi.</item>
+        <item quantity="other">Geçmişin okundu (%1$s kayıt), ama hiçbiri YouTube Music dinlemesi değildi.</item>
+    </plurals>
+    <plurals name="imp_all_prisms_own">
+        <item quantity="one">Yeni bir şey yok: o dinleme Prism\'in kendisine aitti, zaten sayıldı.</item>
+        <item quantity="other">Yeni bir şey yok: bu %1$s dinleme Prism\'in kendisine aitti, zaten sayıldı.</item>
+    </plurals>
 </resources>

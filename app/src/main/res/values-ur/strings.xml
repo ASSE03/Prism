@@ -5112,7 +5112,7 @@
     <string name="hl_locate_button">چلتا گانا ڈھونڈنے کا بٹن</string>
     <string name="hl_locate_button_info">لمبی فہرست میں، منی پلیئر کے اوپر ایک چھوٹا بٹن آپ کو چلتے گانے تک لے جاتا ہے۔ فہرست کے مینیو میں ہمیشہ “چلتے گانے پر جائیں” ہوتا ہے۔</string>
     <string name="hl_locate_keywords">تلاش جائیں اسکرول موجودہ ابھی چل رہا گانا فہرست میں پلے لسٹ</string>
-    <string name="hl_artist_show_info">آپ اور یہ فنکار: آپ کا پہلا پلے، پلیز، وقت اور ٹاپ گانا، اسی فون پر گنے گئے۔ آپ کے لیے لازمی گانے: ان کے ٹاپ گانے، آپ کی سنی ہوئی موسیقی کے مطابق ترتیب دیے گئے۔ وکیپیڈیا سے تعارف: آپ کی زبان میں مختصر تعارف، جب Prism کو یقین ہو کہ یہ وہی ہیں۔</string>
+    <string name="hl_artist_show_info">آپ اور یہ فنکار: آپ کا پہلا پلے، پلیز، وقت اور ٹاپ گانا، اسی فون پر گنے گئے۔ آپ کے لیے لازمی گانے: ان کے ٹاپ گانے، آپ کی سنی ہوئی موسیقی کے مطابق ترتیب دیے گئے۔ آپ کے پسندیدہ گانے: ان کے وہ گانے جو آپ نے پسند کیے، جب کوئی ہوں۔ وکیپیڈیا سے تعارف: آپ کی زبان میں مختصر تعارف، جب Prism کو یقین ہو کہ یہ وہی ہیں۔</string>
     <string name="hl_arrange_search_keywords">تلاش سیکشنز چپس ترتیب حالیہ آپ کے فنکار موڈز چھپائیں</string>
     <string name="hl_as_prism_comes">جیسے Prism میں پہلے سے ہے</string>
     <string name="hl_root_library">لائبریری: %1$s</string>
@@ -5779,4 +5779,22 @@
     <string name="performance_part_lock_screen">لاک اسکرین پلیئر</string>
     <string name="performance_part_backgrounds">متحرک پس منظر</string>
     <string name="performance_part_glass">دھندلاہٹ اور شیشہ</string>
+    <!-- 1.8.8.5 Reddit fixes -->
+    <string name="hide_the_tab_line">ٹیب کی لکیر چھپائیں</string>
+    <string name="hide_the_tab_line_info">جس ٹیب پر آپ ہیں اس پر روشنی کی مختصر لکیر۔ چھپانے پر ٹیب صرف اپنے زیادہ روشن آئیکن اور نام سے نظر آتا ہے۔</string>
+    <string name="hide_the_tab_line_keywords">ٹیب بار لکیر انڈر لائن اشارہ روشنی نشان موجودہ ٹیب</string>
+    <string name="hide_the_tab_line_needs">صرف ٹیبز کے نیچے ناموں کے ساتھ</string>
+    <string name="artist_liked_title">آپ کے پسندیدہ گانے</string>
+    <string name="artist_liked_keywords">اس فنکار کے پسندیدہ گانے فیورٹ لائکس فنکار کے صفحے پر</string>
+    <string name="imp_live_plays_checked">%1$s پلے · آخری جانچ %2$s</string>
+    <string name="imp_live_none_checked">دوسری جگہوں سے ابھی کوئی پلے نہیں · آخری جانچ %1$s</string>
+    <string name="imp_live_count_info">YouTube Music پر Prism سے باہر (اس کی ایپ، ویب سائٹ، اسپیکر) آپ جو چلاتے ہیں اسے گنتا ہے، اس وقت سے جب آپ نے اسے آن کیا۔ Prism میں چلائے گئے گانے اس میں شامل نہیں: Prism انہیں پہلے ہی گنتا ہے۔ پہلے کا چلایا ہوا لانے کے لیے اپنی ہسٹری لائیں میں Google Takeout استعمال کریں۔</string>
+    <plurals name="imp_no_music_plays">
+        <item quantity="one">آپ کی ہسٹری پڑھ لی گئی (%1$s اندراج)، لیکن وہ YouTube Music کا پلے نہیں تھا۔</item>
+        <item quantity="other">آپ کی ہسٹری پڑھ لی گئی (%1$s اندراجات)، لیکن ان میں سے کوئی بھی YouTube Music کا پلے نہیں تھا۔</item>
+    </plurals>
+    <plurals name="imp_all_prisms_own">
+        <item quantity="one">کچھ نیا نہیں: وہ پلے Prism کا اپنا تھا، پہلے ہی گنا جا چکا ہے۔</item>
+        <item quantity="other">کچھ نیا نہیں: وہ %1$s پلے Prism کے اپنے تھے، پہلے ہی گنے جا چکے ہیں۔</item>
+    </plurals>
 </resources>

@@ -5184,7 +5184,7 @@
     <string name="hl_locate_button">Buton pentru melodia redată</string>
     <string name="hl_locate_button_info">Într-o listă lungă, un mic buton deasupra mini playerului te duce la melodia care se redă. Meniul listei are mereu „Mergi la melodia redată”.</string>
     <string name="hl_locate_keywords">localizează sari derulează la melodia curentă redată acum în listă playlist</string>
-    <string name="hl_artist_show_info">Tu și acest artist: prima ta redare, redări, timp și melodia de top, numărate pe acest telefon. Esențiale pentru tine: melodiile lui de top, ajustate după ce asculți. Biografie de pe Wikipedia: o scurtă biografie în limba ta, când Prism e sigur că e chiar el.</string>
+    <string name="hl_artist_show_info">Tu și acest artist: prima ta redare, redări, timp și melodia de top, numărate pe acest telefon. Esențiale pentru tine: melodiile lui de top, ajustate după ce asculți. Melodiile tale apreciate: melodiile lui pe care le-ai apreciat, când există. Biografie de pe Wikipedia: o scurtă biografie în limba ta, când Prism e sigur că e chiar el.</string>
     <string name="hl_arrange_search_keywords">căutare secțiuni cipuri ordine recente artiștii tăi stări ascunde</string>
     <string name="hl_as_prism_comes">Ca în Prism la început</string>
     <string name="hl_root_library">Bibliotecă: %1$s</string>
@@ -5859,4 +5859,24 @@
     <string name="performance_part_lock_screen">Playerul de pe ecranul de blocare</string>
     <string name="performance_part_backgrounds">Fundaluri animate</string>
     <string name="performance_part_glass">Estompare și sticlă</string>
+    <!-- 1.8.8.5 Reddit fixes -->
+    <string name="hide_the_tab_line">Ascunde linia filei</string>
+    <string name="hide_the_tab_line_info">Linia scurtă de lumină de pe fila curentă. Ascunsă, fila se vede doar prin pictograma și numele mai luminoase.</string>
+    <string name="hide_the_tab_line_keywords">bara de file linie subliniere indicator lumină marcaj filă curentă</string>
+    <string name="hide_the_tab_line_needs">Doar cu nume sub file</string>
+    <string name="artist_liked_title">Melodiile tale apreciate</string>
+    <string name="artist_liked_keywords">melodii apreciate de acest artist favorite aprecieri pe pagina artistului</string>
+    <string name="imp_live_plays_checked">%1$s redări · ultima verificare %2$s</string>
+    <string name="imp_live_none_checked">Încă nicio redare din altă parte · ultima verificare %1$s</string>
+    <string name="imp_live_count_info">Numără ce asculți în YouTube Music în afara Prism (aplicația lui, site-ul, o boxă), din momentul în care l-ai pornit. Melodiile redate în Prism nu intră aici: Prism le numără deja. Ca să aduci ce ai ascultat înainte, folosește Google Takeout în Adu-ți istoricul.</string>
+    <plurals name="imp_no_music_plays">
+        <item quantity="one">Istoricul tău a fost citit (%1$s intrare), dar nu era o redare YouTube Music.</item>
+        <item quantity="few">Istoricul tău a fost citit (%1$s intrări), dar niciuna nu era o redare YouTube Music.</item>
+        <item quantity="other">Istoricul tău a fost citit (%1$s de intrări), dar niciuna nu era o redare YouTube Music.</item>
+    </plurals>
+    <plurals name="imp_all_prisms_own">
+        <item quantity="one">Nimic nou: acea redare era chiar din Prism, deja numărată.</item>
+        <item quantity="few">Nimic nou: cele %1$s redări erau chiar din Prism, deja numărate.</item>
+        <item quantity="other">Nimic nou: cele %1$s de redări erau chiar din Prism, deja numărate.</item>
+    </plurals>
 </resources>

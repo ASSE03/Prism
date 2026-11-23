@@ -5184,7 +5184,7 @@
     <string name="hl_locate_button">Botão para achar a música tocando</string>
     <string name="hl_locate_button_info">Numa lista longa, um botãozinho acima do miniplayer leva você até a música que está tocando. O menu da lista sempre tem \"Ir para a música tocando\".</string>
     <string name="hl_locate_keywords">achar pular rolar até a música atual tocando agora na lista playlist locate jump now playing</string>
-    <string name="hl_artist_show_info">Você e este artista: sua primeira reprodução, reproduções, tempo e música mais ouvida, contados neste celular. Essenciais para você: as músicas principais deles, ordenadas pelo que você ouve. Biografia da Wikipédia: uma biografia curta no seu idioma, quando o Prism tem certeza de que é o artista certo.</string>
+    <string name="hl_artist_show_info">Você e este artista: sua primeira reprodução, reproduções, tempo e música mais ouvida, contados neste celular. Essenciais para você: as músicas principais deles, ordenadas pelo que você ouve. Suas músicas curtidas: as músicas deles que você curtiu, quando houver. Biografia da Wikipédia: uma biografia curta no seu idioma, quando o Prism tem certeza de que é o artista certo.</string>
     <string name="hl_arrange_search_keywords">pesquisa seções chips ordem recentes seus artistas climas ocultar search sections chips order moods hide</string>
     <string name="hl_as_prism_comes">Como o Prism vem</string>
     <string name="hl_root_library">Biblioteca: %1$s</string>
@@ -5859,4 +5859,24 @@
     <string name="performance_part_lock_screen">Player da tela de bloqueio</string>
     <string name="performance_part_backgrounds">Fundos animados</string>
     <string name="performance_part_glass">Desfoque e vidro</string>
+    <!-- 1.8.8.5 Reddit fixes -->
+    <string name="hide_the_tab_line">Ocultar a linha da aba</string>
+    <string name="hide_the_tab_line_info">A linha curta de luz na aba em que você está. Oculta, a aba aparece só pelo ícone e pelo nome mais brilhantes.</string>
+    <string name="hide_the_tab_line_keywords">barra de abas linha sublinhado indicador luz marca aba atual</string>
+    <string name="hide_the_tab_line_needs">Só com nomes sob as abas</string>
+    <string name="artist_liked_title">Suas músicas curtidas</string>
+    <string name="artist_liked_keywords">músicas curtidas deste artista favoritas curtidas na página do artista</string>
+    <string name="imp_live_plays_checked">%1$s reproduções · última verificação %2$s</string>
+    <string name="imp_live_none_checked">Nenhuma reprodução de outros lugares ainda · última verificação %1$s</string>
+    <string name="imp_live_count_info">Conta o que você reproduz no YouTube Music fora do Prism (o app dele, o site, um alto-falante), desde o momento em que você ativou. As músicas que você reproduz no Prism não entram: o Prism já as conta. Para trazer o que você ouviu antes, use o Google Takeout em Trazer seu histórico.</string>
+    <plurals name="imp_no_music_plays">
+        <item quantity="one">Seu histórico foi lido (%1$s entrada), mas não era uma reprodução do YouTube Music.</item>
+        <item quantity="many">Seu histórico foi lido (%1$s entradas), mas nenhuma era uma reprodução do YouTube Music.</item>
+        <item quantity="other">Seu histórico foi lido (%1$s entradas), mas nenhuma era uma reprodução do YouTube Music.</item>
+    </plurals>
+    <plurals name="imp_all_prisms_own">
+        <item quantity="one">Nada de novo: essa reprodução era do próprio Prism, já contada.</item>
+        <item quantity="many">Nada de novo: essas %1$s reproduções eram do próprio Prism, já contadas.</item>
+        <item quantity="other">Nada de novo: essas %1$s reproduções eram do próprio Prism, já contadas.</item>
+    </plurals>
 </resources>

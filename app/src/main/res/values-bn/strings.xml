@@ -5112,7 +5112,7 @@
     <string name="hl_locate_button">চলমান গান খুঁজে পাওয়ার বোতাম</string>
     <string name="hl_locate_button_info">লম্বা তালিকায় মিনি প্লেয়ারের ওপরে একটি ছোট বোতাম আপনাকে চলমান গানে নিয়ে যায়। তালিকার মেনুতে সবসময় «চলমান গানে যান» থাকে।</string>
     <string name="hl_locate_keywords">খুঁজুন লাফ দিন স্ক্রল চলমান গান তালিকায় প্লেলিস্ট locate jump scroll to current now playing song</string>
-    <string name="hl_artist_show_info">আপনি আর এই শিল্পী: আপনার প্রথম প্লে, প্লে সংখ্যা, সময় আর সেরা গান, এই ফোনে গোনা। আপনার জন্য অপরিহার্য: তাঁর সেরা গানগুলো, আপনি যা শোনেন সেই অনুযায়ী সাজানো। Wikipedia থেকে পরিচিতি: আপনার ভাষায় ছোট পরিচিতি, যখন Prism নিশ্চিত যে এটি তিনিই।</string>
+    <string name="hl_artist_show_info">আপনি আর এই শিল্পী: আপনার প্রথম প্লে, প্লে সংখ্যা, সময় আর সেরা গান, এই ফোনে গোনা। আপনার জন্য অপরিহার্য: তাঁর সেরা গানগুলো, আপনি যা শোনেন সেই অনুযায়ী সাজানো। আপনার পছন্দের গান: তাঁর যে গানগুলো আপনি পছন্দ করেছেন, থাকলে। Wikipedia থেকে পরিচিতি: আপনার ভাষায় ছোট পরিচিতি, যখন Prism নিশ্চিত যে এটি তিনিই।</string>
     <string name="hl_arrange_search_keywords">সার্চ বিভাগ চিপ ক্রম সাম্প্রতিক আপনার শিল্পী মুড লুকান search sections chips order recent moods hide</string>
     <string name="hl_as_prism_comes">Prism যেমন আসে</string>
     <string name="hl_root_library">লাইব্রেরি: %1$s</string>
@@ -5779,4 +5779,22 @@
     <string name="performance_part_lock_screen">লক স্ক্রিন প্লেয়ার</string>
     <string name="performance_part_backgrounds">চলমান ব্যাকগ্রাউন্ড</string>
     <string name="performance_part_glass">ব্লার আর কাচ</string>
+    <!-- 1.8.8.5 Reddit fixes -->
+    <string name="hide_the_tab_line">ট্যাবের রেখা লুকান</string>
+    <string name="hide_the_tab_line_info">আপনি যে ট্যাবে আছেন তার ওপরের ছোট আলোর রেখা। লুকালে ট্যাবটি শুধু উজ্জ্বল আইকন আর নামে দেখা যায়।</string>
+    <string name="hide_the_tab_line_keywords">ট্যাব বার রেখা আন্ডারলাইন নির্দেশক আলো চিহ্ন বর্তমান ট্যাব</string>
+    <string name="hide_the_tab_line_needs">শুধু ট্যাবের নিচে নাম থাকলে</string>
+    <string name="artist_liked_title">আপনার পছন্দের গান</string>
+    <string name="artist_liked_keywords">এই শিল্পীর পছন্দের গান প্রিয় লাইক শিল্পীর পাতা</string>
+    <string name="imp_live_plays_checked">%1$sটি প্লে · শেষবার দেখা হয়েছে %2$s</string>
+    <string name="imp_live_none_checked">অন্য কোথাও থেকে এখনও কোনো প্লে নেই · শেষবার দেখা হয়েছে %1$s</string>
+    <string name="imp_live_count_info">Prism-এর বাইরে YouTube Music-এ আপনি যা চালান (তার অ্যাপ, ওয়েবসাইট, স্পিকার), চালু করার মুহূর্ত থেকে তা গোনে। Prism-এ চালানো গান এতে নেই, কারণ Prism সেগুলো আগেই গোনে। আগে যা চালিয়েছেন তা আনতে Bring your history-তে Google Takeout ব্যবহার করুন।</string>
+    <plurals name="imp_no_music_plays">
+        <item quantity="one">আপনার ইতিহাস পড়া হয়েছে (%1$sটি এন্ট্রি), কিন্তু সেটি YouTube Music-এর প্লে ছিল না।</item>
+        <item quantity="other">আপনার ইতিহাস পড়া হয়েছে (%1$sটি এন্ট্রি), কিন্তু কোনোটিই YouTube Music-এর প্লে ছিল না।</item>
+    </plurals>
+    <plurals name="imp_all_prisms_own">
+        <item quantity="one">নতুন কিছু নেই: ওই প্লেটি Prism-এর নিজের ছিল, আগেই গোনা হয়েছে।</item>
+        <item quantity="other">নতুন কিছু নেই: ওই %1$sটি প্লে Prism-এর নিজের ছিল, আগেই গোনা হয়েছে।</item>
+    </plurals>
 </resources>

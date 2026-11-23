@@ -5040,7 +5040,7 @@
     <string name="hl_locate_button">Tombol untuk menemukan lagu yang diputar</string>
     <string name="hl_locate_button_info">Di daftar yang panjang, tombol kecil di atas pemutar mini membawamu ke lagu yang sedang diputar. Menu daftar selalu punya \'Buka lagu yang diputar\'.</string>
     <string name="hl_locate_keywords">temukan lompat gulir ke lagu saat ini sedang diputar di daftar playlist locate jump now playing</string>
-    <string name="hl_artist_show_info">Kamu dan artis ini: putaran pertamamu, jumlah putar, waktu, dan lagu teratas, dihitung di ponsel ini. Pilihan utama untukmu: lagu teratas mereka, diurutkan menurut yang kamu putar. Bio dari Wikipedia: bio singkat dalam bahasamu, jika Prism yakin itu memang mereka.</string>
+    <string name="hl_artist_show_info">Kamu dan artis ini: putaran pertamamu, jumlah putar, waktu, dan lagu teratas, dihitung di ponsel ini. Pilihan utama untukmu: lagu teratas mereka, diurutkan menurut yang kamu putar. Lagu yang kamu sukai: lagu mereka yang pernah kamu sukai, jika ada. Bio dari Wikipedia: bio singkat dalam bahasamu, jika Prism yakin itu memang mereka.</string>
     <string name="hl_arrange_search_keywords">cari bagian chip urutan terbaru artismu mood sembunyikan search sections chips order moods hide</string>
     <string name="hl_as_prism_comes">Bawaan Prism</string>
     <string name="hl_root_library">Koleksi: %1$s</string>
@@ -5699,4 +5699,20 @@
     <string name="performance_part_lock_screen">Pemutar layar kunci</string>
     <string name="performance_part_backgrounds">Latar bergerak</string>
     <string name="performance_part_glass">Blur dan kaca</string>
+    <!-- 1.8.8.5 Reddit fixes -->
+    <string name="hide_the_tab_line">Sembunyikan garis tab</string>
+    <string name="hide_the_tab_line_info">Garis cahaya pendek pada tab yang sedang dibuka. Jika disembunyikan, tab hanya terlihat dari ikon dan nama yang lebih terang.</string>
+    <string name="hide_the_tab_line_keywords">bilah tab garis garis bawah indikator cahaya tanda tab saat ini</string>
+    <string name="hide_the_tab_line_needs">Hanya dengan nama di bawah tab</string>
+    <string name="artist_liked_title">Lagu yang kamu sukai</string>
+    <string name="artist_liked_keywords">lagu disukai dari artis ini favorit suka di halaman artis</string>
+    <string name="imp_live_plays_checked">%1$s putaran · terakhir dicek %2$s</string>
+    <string name="imp_live_none_checked">Belum ada putaran dari tempat lain · terakhir dicek %1$s</string>
+    <string name="imp_live_count_info">Menghitung yang kamu putar di YouTube Music di luar Prism (aplikasinya, situs web, speaker), sejak saat kamu menyalakannya. Lagu yang kamu putar di Prism tidak termasuk: Prism sudah menghitungnya. Untuk membawa yang kamu putar sebelumnya, pakai Google Takeout di Bawa riwayatmu.</string>
+    <plurals name="imp_no_music_plays">
+        <item quantity="other">Riwayatmu sudah dibaca (%1$s entri), tetapi tidak ada putaran YouTube Music di dalamnya.</item>
+    </plurals>
+    <plurals name="imp_all_prisms_own">
+        <item quantity="other">Tidak ada yang baru: %1$s putaran itu milik Prism sendiri, sudah dihitung.</item>
+    </plurals>
 </resources>

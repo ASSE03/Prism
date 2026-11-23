@@ -5112,7 +5112,7 @@
     <string name="hl_locate_button">चल रहा गाना ढूंढने का बटन</string>
     <string name="hl_locate_button_info">लंबी सूची में, मिनी प्लेयर के ऊपर एक छोटा बटन आपको चल रहे गाने तक ले जाता है। सूची के मेन्यू में हमेशा \"चल रहे गाने पर जाएं\" होता है।</string>
     <string name="hl_locate_keywords">ढूंढें जाएं स्क्रॉल अभी चल रहा गाना सूची प्लेलिस्ट locate jump scroll now playing</string>
-    <string name="hl_artist_show_info">आप और यह कलाकार: आपका पहला प्ले, प्ले, समय और टॉप गाना, इसी फ़ोन पर गिने गए। आपके लिए ज़रूरी गाने: उनके टॉप गाने, आप जो सुनते हैं उसके हिसाब से। Wikipedia से परिचय: आपकी भाषा में एक छोटा परिचय, जब Prism को पक्का पता हो कि यह वही कलाकार है।</string>
+    <string name="hl_artist_show_info">आप और यह कलाकार: आपका पहला प्ले, प्ले, समय और टॉप गाना, इसी फ़ोन पर गिने गए। आपके लिए ज़रूरी गाने: उनके टॉप गाने, आप जो सुनते हैं उसके हिसाब से। आपके पसंद किए गए गाने: उनके वे गाने जो आपने पसंद किए हैं, जब कोई हों। Wikipedia से परिचय: आपकी भाषा में एक छोटा परिचय, जब Prism को पक्का पता हो कि यह वही कलाकार है।</string>
     <string name="hl_arrange_search_keywords">खोज सेक्शन चिप क्रम हाल के आपके कलाकार मूड छिपाएं search sections chips order recent moods hide</string>
     <string name="hl_as_prism_comes">Prism का डिफ़ॉल्ट</string>
     <string name="hl_root_library">लाइब्रेरी: %1$s</string>
@@ -5779,4 +5779,22 @@
     <string name="performance_part_lock_screen">लॉक स्क्रीन प्लेयर</string>
     <string name="performance_part_backgrounds">चलते बैकग्राउंड</string>
     <string name="performance_part_glass">ब्लर और ग्लास</string>
+    <!-- 1.8.8.5 Reddit fixes -->
+    <string name="hide_the_tab_line">टैब की रेखा छिपाएं</string>
+    <string name="hide_the_tab_line_info">जिस टैब पर आप हैं, उस पर बनी रोशनी की छोटी रेखा। छिपाने पर टैब सिर्फ़ अपने ज़्यादा चमकीले आइकन और नाम से दिखता है।</string>
+    <string name="hide_the_tab_line_keywords">टैब बार रेखा अंडरलाइन संकेतक रोशनी निशान मौजूदा टैब</string>
+    <string name="hide_the_tab_line_needs">सिर्फ़ टैब के नीचे नाम होने पर</string>
+    <string name="artist_liked_title">आपके पसंद किए गए गाने</string>
+    <string name="artist_liked_keywords">पसंद किए गए गाने इस कलाकार के पसंदीदा लाइक कलाकार पेज</string>
+    <string name="imp_live_plays_checked">%1$s प्ले · पिछली जांच %2$s</string>
+    <string name="imp_live_none_checked">दूसरी जगह से अभी कोई प्ले नहीं · पिछली जांच %1$s</string>
+    <string name="imp_live_count_info">YouTube Music पर Prism के बाहर आप जो चलाते हैं (उसका ऐप, वेबसाइट, स्पीकर), उसे चालू करने के पल से गिनता है। Prism में चलाए गाने इसमें नहीं हैं: Prism उन्हें पहले से गिनता है। पहले का सुना हुआ लाने के लिए अपना इतिहास लाएं में Google Takeout इस्तेमाल करें।</string>
+    <plurals name="imp_no_music_plays">
+        <item quantity="one">आपका इतिहास पढ़ा गया (%1$s प्रविष्टि), लेकिन वह YouTube Music का प्ले नहीं था।</item>
+        <item quantity="other">आपका इतिहास पढ़ा गया (%1$s प्रविष्टियां), लेकिन उनमें से कोई YouTube Music प्ले नहीं था।</item>
+    </plurals>
+    <plurals name="imp_all_prisms_own">
+        <item quantity="one">कुछ नया नहीं: वह प्ले Prism का अपना था, पहले से गिना हुआ।</item>
+        <item quantity="other">कुछ नया नहीं: वे %1$s प्ले Prism के अपने थे, पहले से गिने हुए।</item>
+    </plurals>
 </resources>

@@ -55,7 +55,7 @@ class TabsMiniPlayerPageTest : TextTabsPageHarness(SettingsPageId.TABS_MINI_PLAY
     /** The ledger's rows for the page, as the page names them (with a fresh install's settings, on a phone). */
     private val expected = listOf(
         "Navigation bar › Style", "Navigation bar › Labels", "Navigation bar › Height", "Navigation bar › Background",
-        "Navigation bar › The tab you're on", "Navigation bar › Shrink while scrolling",
+        "Navigation bar › The tab you're on", "Navigation bar › Hide the tab's line", "Navigation bar › Shrink while scrolling",
         // The tabs' list starts with its first tab.
         "Tabs › Home", "Tabs › Open Prism on",
         "Mini player › Style", "Mini player › Joined to the tab bar", "Mini player › Mini player buttons", "Mini player › Progress",
@@ -67,8 +67,8 @@ class TabsMiniPlayerPageTest : TextTabsPageHarness(SettingsPageId.TABS_MINI_PLAY
         show()
         assertEquals(expected, rowNames())
         assertBudgets()
-        // The ledger's counts: Navigation bar 6 · Tabs 2 · Mini player 5 · Pages 4.
-        assertEquals(listOf(6, 2, 5, 4), groups().map { it.rows.size })
+        // The ledger's counts: Navigation bar 7 (1.8.8.5: Hide the tab's line) · Tabs 2 · Mini player 5 · Pages 4.
+        assertEquals(listOf(7, 2, 5, 4), groups().map { it.rows.size })
         assertEquals(1, compose.onAllNodes(hasTestTag(SettingsTags.JUMP_CHIPS)).fetchSemanticsNodes().size)
         // The old page has no bar-and-mini-player sample to reuse: no pinned preview.
         assertEquals(0, compose.onAllNodes(hasTestTag(SettingsTags.PREVIEW)).fetchSemanticsNodes().size)
@@ -90,6 +90,7 @@ class TabsMiniPlayerPageTest : TextTabsPageHarness(SettingsPageId.TABS_MINI_PLAY
         assertEquals(SettingsTags.ROW_PICK, type(bar, "Labels"))
         assertEquals("Always", valueOf(rowNode(bar, "Labels")))
         assertEquals(SettingsTags.ROW_SWITCH, type(bar, "Shrink while scrolling"))
+        assertEquals(SettingsTags.ROW_SWITCH, type(bar, "Hide the tab's line"))
         assertEquals(SettingsTags.ROW_SWITCH, type(mini, "Joined to the tab bar"))
         assertEquals(listTag, type(tabs, "Home"))
         assertEquals("Floating", valueOf(rowNode(bar, "Style")))
@@ -104,6 +105,9 @@ class TabsMiniPlayerPageTest : TextTabsPageHarness(SettingsPageId.TABS_MINI_PLAY
 
     @Test fun navigationBarRowsChangeWhatIsStored() {
         show()
+        // Before Labels: with no names under the tabs there's no line to hide, and the row goes.
+        tap(bar, "Hide the tab's line")
+        await("tab_line_hidden") { stored.shapes.tabLineHidden }
         pick(bar, "Labels", "Never")
         await("nav_labels") { stored.navLabels == NavLabels.NEVER }
         chip(bar, "Height", "Tall")
@@ -122,7 +126,10 @@ class TabsMiniPlayerPageTest : TextTabsPageHarness(SettingsPageId.TABS_MINI_PLAY
         assertTrue("its search line says what to pick first", labels.needs != null && !labels.needs!!.on(stored))
     }
 
-    /** tab_bar_position only means something on a tablet or a wide window: the row is there then (the group's seventh). */
+    /**
+     * tab_bar_position only means something on a tablet or a wide window: the row is there then. Down the side the
+     * tabs draw no line, so "Hide the tab's line" goes: still seven.
+     */
     @Test fun onATabletTheTabsCanSitDownTheSide() {
         show(wide = true)
         assertEquals(7, groups().first { it.title == bar }.rows.size)

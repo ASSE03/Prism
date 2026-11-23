@@ -5040,7 +5040,7 @@
     <string name="hl_locate_button">ปุ่มไปยังเพลงที่กำลังเล่น</string>
     <string name="hl_locate_button_info">ในรายการยาว ปุ่มเล็กๆ เหนือมินิเพลเยอร์จะพาคุณไปยังเพลงที่กำลังเล่น เมนูของรายการมี “ไปที่เพลงที่กำลังเล่น” เสมอ</string>
     <string name="hl_locate_keywords">ค้นหา ข้าม เลื่อนไป ปัจจุบัน กำลังเล่น เพลง ในรายการ เพลย์ลิสต์</string>
-    <string name="hl_artist_show_info">คุณกับศิลปินนี้: การเล่นครั้งแรก จำนวนครั้งที่เล่น เวลา และเพลงยอดนิยมของคุณ นับบนโทรศัพท์เครื่องนี้ เพลงสำคัญสำหรับคุณ: เพลงยอดนิยมของศิลปิน ปรับตามสิ่งที่คุณฟัง ประวัติจาก Wikipedia: ประวัติสั้นๆ ในภาษาของคุณ เมื่อ Prism แน่ใจว่าเป็นศิลปินคนนี้จริง</string>
+    <string name="hl_artist_show_info">คุณกับศิลปินนี้: การเล่นครั้งแรก จำนวนครั้งที่เล่น เวลา และเพลงยอดนิยมของคุณ นับบนโทรศัพท์เครื่องนี้ เพลงสำคัญสำหรับคุณ: เพลงยอดนิยมของศิลปิน ปรับตามสิ่งที่คุณฟัง เพลงที่คุณชอบ: เพลงของศิลปินที่คุณกดชอบ เมื่อมี ประวัติจาก Wikipedia: ประวัติสั้นๆ ในภาษาของคุณ เมื่อ Prism แน่ใจว่าเป็นศิลปินคนนี้จริง</string>
     <string name="hl_arrange_search_keywords">ค้นหา ส่วน ชิป ลำดับ ล่าสุด ศิลปินของคุณ อารมณ์ ซ่อน</string>
     <string name="hl_as_prism_comes">ตามค่าเริ่มต้นของ Prism</string>
     <string name="hl_root_library">คลังเพลง: %1$s</string>
@@ -5699,4 +5699,20 @@
     <string name="performance_part_lock_screen">เพลเยอร์หน้าจอล็อก</string>
     <string name="performance_part_backgrounds">พื้นหลังเคลื่อนไหว</string>
     <string name="performance_part_glass">เบลอและกระจก</string>
+    <!-- 1.8.8.5 Reddit fixes -->
+    <string name="hide_the_tab_line">ซ่อนเส้นของแท็บ</string>
+    <string name="hide_the_tab_line_info">เส้นแสงสั้นๆ บนแท็บที่คุณอยู่ เมื่อซ่อน แท็บจะแสดงด้วยไอคอนและชื่อที่สว่างขึ้นเท่านั้น</string>
+    <string name="hide_the_tab_line_keywords">แถบแท็บ เส้น ขีดเส้นใต้ ตัวบ่งชี้ แสง เครื่องหมาย แท็บปัจจุบัน</string>
+    <string name="hide_the_tab_line_needs">ใช้ได้เมื่อมีชื่อใต้แท็บเท่านั้น</string>
+    <string name="artist_liked_title">เพลงที่คุณชอบ</string>
+    <string name="artist_liked_keywords">เพลงที่ชอบของศิลปินคนนี้ รายการโปรด ถูกใจ ในหน้าศิลปิน</string>
+    <string name="imp_live_plays_checked">เล่น %1$s ครั้ง · ตรวจสอบล่าสุด %2$s</string>
+    <string name="imp_live_none_checked">ยังไม่มีการเล่นจากที่อื่น · ตรวจสอบล่าสุด %1$s</string>
+    <string name="imp_live_count_info">นับสิ่งที่คุณเล่นใน YouTube Music นอก Prism (แอป เว็บไซต์ หรือลำโพง) ตั้งแต่ตอนที่คุณเปิดใช้ เพลงที่เล่นใน Prism ไม่รวมอยู่ด้วย เพราะ Prism นับให้อยู่แล้ว หากต้องการนำสิ่งที่เคยเล่นมาก่อน ให้ใช้ Google Takeout ใน นำประวัติของคุณมา</string>
+    <plurals name="imp_no_music_plays">
+        <item quantity="other">อ่านประวัติของคุณแล้ว (%1$s รายการ) แต่ไม่มีรายการใดเป็นการเล่นใน YouTube Music</item>
+    </plurals>
+    <plurals name="imp_all_prisms_own">
+        <item quantity="other">ไม่มีอะไรใหม่: การเล่นทั้ง %1$s ครั้งเป็นของ Prism เอง และนับไว้แล้ว</item>
+    </plurals>
 </resources>

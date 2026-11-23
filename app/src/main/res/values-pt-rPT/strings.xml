@@ -5184,7 +5184,7 @@
     <string name="hl_locate_button">Botão para encontrar a música a tocar</string>
     <string name="hl_locate_button_info">Numa lista longa, um pequeno botão acima do minileitor leva-te à música que está a tocar. O menu da lista tem sempre «Ir para a música a tocar».</string>
     <string name="hl_locate_keywords">localizar saltar deslocar até atual a tocar música na lista playlist</string>
-    <string name="hl_artist_show_info">Tu e este artista: a tua primeira reprodução, reproduções, tempo e música mais ouvida, contados neste telemóvel. Essenciais para ti: as músicas mais populares, ajustadas ao que ouves. Biografia da Wikipédia: uma biografia curta no teu idioma, quando o Prism tem a certeza de que é o artista certo.</string>
+    <string name="hl_artist_show_info">Tu e este artista: a tua primeira reprodução, reproduções, tempo e música mais ouvida, contados neste telemóvel. Essenciais para ti: as músicas mais populares, ajustadas ao que ouves. Músicas de que gostaste: as músicas dele de que gostaste, quando há algumas. Biografia da Wikipédia: uma biografia curta no teu idioma, quando o Prism tem a certeza de que é o artista certo.</string>
     <string name="hl_arrange_search_keywords">pesquisa secções chips ordem recentes os teus artistas estados de espírito ocultar</string>
     <string name="hl_as_prism_comes">Como vem no Prism</string>
     <string name="hl_root_library">Biblioteca: %1$s</string>
@@ -5859,4 +5859,24 @@
     <string name="performance_part_lock_screen">Leitor do ecrã de bloqueio</string>
     <string name="performance_part_backgrounds">Fundos em movimento</string>
     <string name="performance_part_glass">Desfoque e vidro</string>
+    <!-- 1.8.8.5 Reddit fixes -->
+    <string name="hide_the_tab_line">Esconder a linha do separador</string>
+    <string name="hide_the_tab_line_info">A pequena linha de luz no separador em que estás. Escondida, o separador só se distingue pelo ícone e pelo nome mais brilhantes.</string>
+    <string name="hide_the_tab_line_keywords">barra de separadores linha sublinhado indicador luz marca separador atual</string>
+    <string name="hide_the_tab_line_needs">Só com nomes por baixo dos separadores</string>
+    <string name="artist_liked_title">Músicas de que gostaste</string>
+    <string name="artist_liked_keywords">músicas de que gostaste deste artista favoritas gostos na página do artista</string>
+    <string name="imp_live_plays_checked">%1$s reproduções · última verificação %2$s</string>
+    <string name="imp_live_none_checked">Ainda sem reproduções de outros sítios · última verificação %1$s</string>
+    <string name="imp_live_count_info">Conta o que reproduzes no YouTube Music fora do Prism (na app, no site, numa coluna), desde o momento em que o ligaste. As músicas que reproduzes no Prism não entram: o Prism já as conta. Para trazer o que ouviste antes, usa o Google Takeout em Traz o teu histórico.</string>
+    <plurals name="imp_no_music_plays">
+        <item quantity="one">O teu histórico foi lido (%1$s entrada), mas não era uma reprodução do YouTube Music.</item>
+        <item quantity="many">O teu histórico foi lido (%1$s de entradas), mas nenhuma era uma reprodução do YouTube Music.</item>
+        <item quantity="other">O teu histórico foi lido (%1$s entradas), mas nenhuma era uma reprodução do YouTube Music.</item>
+    </plurals>
+    <plurals name="imp_all_prisms_own">
+        <item quantity="one">Nada de novo: essa reprodução era do próprio Prism, já contada.</item>
+        <item quantity="many">Nada de novo: essas %1$s de reproduções eram do próprio Prism, já contadas.</item>
+        <item quantity="other">Nada de novo: essas %1$s reproduções eram do próprio Prism, já contadas.</item>
+    </plurals>
 </resources>

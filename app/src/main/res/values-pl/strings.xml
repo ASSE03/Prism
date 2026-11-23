@@ -5256,7 +5256,7 @@
     <string name="hl_locate_button">Przycisk do odnalezienia granego utworu</string>
     <string name="hl_locate_button_info">Na długiej liście mały przycisk nad miniodtwarzaczem przenosi do granego utworu. W menu listy zawsze jest „Przejdź do granego utworu”.</string>
     <string name="hl_locate_keywords">znajdź skocz przewiń do bieżącego teraz grany utwór na liście playlista locate jump now playing</string>
-    <string name="hl_artist_show_info">Ty i ten wykonawca: twoje pierwsze odtworzenie, odtworzenia, czas i najczęściej słuchany utwór, liczone na tym telefonie. Najważniejsze dla ciebie: ich najlepsze utwory, ułożone według tego, czego słuchasz. Biografia z Wikipedii: krótka biografia w twoim języku, gdy Prism jest pewien, że chodzi o nich.</string>
+    <string name="hl_artist_show_info">Ty i ten wykonawca: twoje pierwsze odtworzenie, odtworzenia, czas i najczęściej słuchany utwór, liczone na tym telefonie. Najważniejsze dla ciebie: ich najlepsze utwory, ułożone według tego, czego słuchasz. Twoje polubione utwory: ich utwory, które polubiłeś, jeśli jakieś są. Biografia z Wikipedii: krótka biografia w twoim języku, gdy Prism jest pewien, że chodzi o nich.</string>
     <string name="hl_arrange_search_keywords">szukaj sekcje chipy kolejność ostatnie twoi wykonawcy nastroje ukryj search sections chips order moods hide</string>
     <string name="hl_as_prism_comes">Jak domyślnie w Prism</string>
     <string name="hl_root_library">Biblioteka: %1$s</string>
@@ -5939,4 +5939,26 @@
     <string name="performance_part_lock_screen">Odtwarzacz na ekranie blokady</string>
     <string name="performance_part_backgrounds">Ruchome tła</string>
     <string name="performance_part_glass">Rozmycie i szkło</string>
+    <!-- 1.8.8.5 Reddit fixes -->
+    <string name="hide_the_tab_line">Ukryj linię karty</string>
+    <string name="hide_the_tab_line_info">Krótka linia światła na bieżącej karcie. Po ukryciu karta wyróżnia się tylko jaśniejszą ikoną i nazwą.</string>
+    <string name="hide_the_tab_line_keywords">pasek kart linia podkreślenie wskaźnik światło znacznik bieżąca karta</string>
+    <string name="hide_the_tab_line_needs">Tylko z nazwami pod kartami</string>
+    <string name="artist_liked_title">Twoje polubione utwory</string>
+    <string name="artist_liked_keywords">polubione utwory tego wykonawcy ulubione polubienia na stronie wykonawcy</string>
+    <string name="imp_live_plays_checked">odtworzenia: %1$s · ostatnio sprawdzono %2$s</string>
+    <string name="imp_live_none_checked">Jeszcze brak odtworzeń z innych miejsc · ostatnio sprawdzono %1$s</string>
+    <string name="imp_live_count_info">Liczy to, co odtwarzasz w YouTube Music poza Prism (jego aplikacja, strona internetowa, głośnik), od chwili włączenia. Utworów odtwarzanych w Prism w tym nie ma: Prism już je liczy. Aby przenieść to, czego słuchałeś wcześniej, użyj Google Takeout w Przenieś swoją historię.</string>
+    <plurals name="imp_no_music_plays">
+        <item quantity="one">Twoja historia została wczytana (%1$s wpis), ale nie było w niej odtworzenia w YouTube Music.</item>
+        <item quantity="few">Twoja historia została wczytana (%1$s wpisy), ale żaden z nich nie był odtworzeniem w YouTube Music.</item>
+        <item quantity="many">Twoja historia została wczytana (%1$s wpisów), ale żaden z nich nie był odtworzeniem w YouTube Music.</item>
+        <item quantity="other">Twoja historia została wczytana (%1$s wpisu), ale żaden z nich nie był odtworzeniem w YouTube Music.</item>
+    </plurals>
+    <plurals name="imp_all_prisms_own">
+        <item quantity="one">Nic nowego: to odtworzenie było z samego Prism i jest już policzone.</item>
+        <item quantity="few">Nic nowego: te %1$s odtworzenia były z samego Prism i są już policzone.</item>
+        <item quantity="many">Nic nowego: te %1$s odtworzeń było z samego Prism i są już policzone.</item>
+        <item quantity="other">Nic nowego: te %1$s odtworzenia były z samego Prism i są już policzone.</item>
+    </plurals>
 </resources>
