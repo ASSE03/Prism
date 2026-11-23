@@ -81,6 +81,9 @@ data class PinnedPlaylist(val id: String, val title: String, val thumbnail: Stri
 /** Where Autoplay finds what to play next. */
 enum class AutoplaySource(val label: String) { MIXED(tr(R.string.both)), YOURS(tr(R.string.your_music)), YOUTUBE(tr(R.string.prism_music)) }
 
+/** #461 (1.8.8.5): how much of your own music [AutoplaySource.MIXED] mixes in: about two in five (as before), or one in five. */
+enum class OwnInMix(val label: String) { SOME(tr(R.string.own_in_mix_some)), LITTLE(tr(R.string.own_in_mix_little)) }
+
 /** DIAL (Reddit, 1.7.9.1): pages of 3 × 3 square tiles, as YouTube Music's Speed dial, for any section's items. */
 enum class SectionStyle(val label: String) { CAROUSEL(tr(R.string.carousel)), GRID(tr(R.string.grid)), LIST(tr(R.string.list)), HERO(tr(R.string.spotlight)), DIAL(tr(R.string.grid_3x3)) }
 
@@ -369,6 +372,8 @@ data class BehaviorPrefs(
      * Off, as before: only what's in the queue and what was heard in the last hours is left out.
      */
     val autoplayNoRepeats: Boolean = false,
+    /** #461 (1.8.8.5): with "When the queue ends" on Both, how much of the listener's own music goes in (Some, as before). */
+    val ownInMix: OwnInMix = OwnInMix.SOME,
     /** 1.8.2: how radios and autoplay are tuned ([com.prism.music.data.foryou.RadioTune]); all at 0, as before. */
     val radioTune: com.prism.music.data.foryou.RadioTune = com.prism.music.data.foryou.RadioTune(),
     /** #299 (1.8.2): Autoplay leaves out songs longer than this many minutes (0: no limit, as before). */
@@ -2416,6 +2421,8 @@ class SettingsRepository(
         val speedDialYoursFirst = booleanPreferencesKey("speed_dial_yours_first")
         val accountSavedAt = longPreferencesKey("account_saved_at")
         val autoplayNoRepeats = booleanPreferencesKey("autoplay_no_repeats")
+        /** #461 (1.8.8.5): [BehaviorPrefs.ownInMix]. */
+        val ownInMix = stringPreferencesKey("own_in_mix")
         val radioNewness = floatPreferencesKey("radio_tune_newness")
         val radioDepth = floatPreferencesKey("radio_tune_depth")
         val radioEnergy = floatPreferencesKey("radio_tune_energy")
@@ -2648,7 +2655,7 @@ class SettingsRepository(
                 // 1.8.2 (#349): where Home's Quick picks come from.
                 "quick_picks_source", "speed_dial_yours_first", "account_saved_at",
                 // 1.8.2 (#159): what radios play, not a look.
-                "autoplay_no_repeats", "radio_tune_newness", "radio_tune_depth", "radio_tune_energy",
+                "autoplay_no_repeats", "own_in_mix", "radio_tune_newness", "radio_tune_depth", "radio_tune_energy",
                 // 1.8.2 (#299, #281, #282, #280): how Prism behaves, not how it looks.
                 "autoplay_max_minutes", "no_video_on_data", "player_gestures_under_lyrics", "player_remembers_page", "lyrics_steady",
                 // 1.8.2 (#344): where lyrics come from.
@@ -2965,6 +2972,7 @@ class SettingsRepository(
                 speedDialYoursFirst = p[K.speedDialYoursFirst] ?: d.behavior.speedDialYoursFirst,
                 accountSavedAt = p[K.accountSavedAt] ?: 0,
                 autoplayNoRepeats = p[K.autoplayNoRepeats] ?: d.behavior.autoplayNoRepeats,
+                ownInMix = p.enum(K.ownInMix, d.behavior.ownInMix),
                 radioTune = com.prism.music.data.foryou.RadioTune(
                     (p[K.radioNewness] ?: 0f).coerceIn(-1f, 1f), (p[K.radioDepth] ?: 0f).coerceIn(-1f, 1f), (p[K.radioEnergy] ?: 0f).coerceIn(-1f, 1f),
                 ),
@@ -3828,6 +3836,7 @@ class SettingsRepository(
     fun setQuickPicksSource(v: QuickPicksSource) = edit { it[K.quickPicksSource] = v.name }
     fun setSpeedDialYoursFirst(v: Boolean) = edit { it[K.speedDialYoursFirst] = v }
     fun setAutoplayNoRepeats(v: Boolean) = edit { it[K.autoplayNoRepeats] = v }
+    fun setOwnInMix(v: OwnInMix) = edit { it[K.ownInMix] = v.name }
     fun setRadioTune(v: com.prism.music.data.foryou.RadioTune) = edit {
         it[K.radioNewness] = v.newness
         it[K.radioDepth] = v.depth

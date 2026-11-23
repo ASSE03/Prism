@@ -1579,6 +1579,12 @@
     <string name="hide_the_tab_line_info">The short line of light on the tab you\'re on. Hidden, the tab shows only in its brighter icon and name.</string>
     <string name="hide_the_tab_line_keywords">tab bar line underline indicator light mark current tab</string>
     <string name="hide_the_tab_line_needs">Only with names under the tabs</string>
+    <string name="own_in_mix">Your music in the mix</string>
+    <string name="own_in_mix_some">Some</string>
+    <string name="own_in_mix_little">A little</string>
+    <string name="own_in_mix_info">When the queue ends with Yours and new: how many of the songs that follow are your own. Some: about two in five. A little: about one in five, the rest new to you.</string>
+    <string name="own_in_mix_keywords">autoplay radio own songs library familiar share fewer mostly new</string>
+    <string name="own_in_mix_needs">Only with Yours and new</string>
     <string name="rows_in_lists">Rows in lists</string>
     <string name="list_rows_plain">Plain</string>
     <string name="list_rows_lines">Lines</string>

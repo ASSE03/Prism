@@ -1732,6 +1732,8 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
                     },
                     heardAt = session::heardAt,
                 ),
+                // #461: "Your music in the mix: A little" (only with "When the queue ends" on Both).
+                littleOwn = mode == com.prism.music.data.prefs.AutoplaySource.MIXED && behavior.ownInMix == com.prism.music.data.prefs.OwnInMix.LITTLE,
             )
             // Replaced or switched off while it looked further. (Its asks swallow a cancellation, so that's checked too.)
             if (!isActive || c.queue.source.value !== src || (!c.settings.current.autoplay && !radio)) return@launch
