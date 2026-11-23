@@ -172,7 +172,12 @@ object OutputRecorder : OutputTap.Recorder {
         fun look(s: Session, now: Long) {
             val p = player ?: return
             // Let go of with its player (each blend makes a second player).
-            if (runCatching { p.isReleased }.getOrDefault(false)) { player = null; taps.remove(this); return }
+            if (runCatching { p.isReleased }.getOrDefault(false)) {
+                // 1.8.8.5: its volume file is closed now (stop() only reaches the players still here): the blends'
+                // second players' fades were lost, so the PC played their songs at full volume throughout.
+                cmds?.let { runCatching { it.close() } }; cmds = null
+                player = null; taps.remove(this); return
+            }
             if (p.playbackState == androidx.media3.common.Player.STATE_IDLE) return
             if (p.isPlaying && stale) {
                 // After a flush (a skip, a seek, the next song): wait for a reading of the new place, then start afresh.
@@ -200,9 +205,15 @@ object OutputRecorder : OutputTap.Recorder {
             val v = p.volume
             val t = track
             if (v != lastVolume && t != null) {
+                // The file's first command at its very start: ffmpeg's filter begins at full volume, and a second player
+                // starts silent before a blend.
+                val atS = if (lastVolume.isNaN()) 0.0 else t.fileSeconds(now - s.t0Us)
                 lastVolume = v
                 // Each file's own filter name: ffmpeg sends a command to every filter of that name in the graph.
-                cmds?.write("%.4f volume@%s volume %.6f;\n".format(Locale.US, t.fileSeconds(now - s.t0Us), t.file.nameWithoutExtension, v))
+                cmds?.let { w ->
+                    w.write("%.4f volume@%s volume %.6f;\n".format(Locale.US, atS, t.file.nameWithoutExtension, v))
+                    w.flush()
+                }
             }
         }
 
