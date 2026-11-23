@@ -416,6 +416,11 @@ data class BehaviorPrefs(
     val carDeviceKey: String = "",
     /** #616: that device's name, as it was when marked (shown on the Car page). */
     val carDeviceName: String = "",
+    /**
+     * #484 (1.8.8.5): "Keep the screen on in the player": the screen stays on while the full player is open and music
+     * plays. Off by default. See [com.prism.music.ui.player.playerKeepsScreenOn].
+     */
+    val playerScreenOn: Boolean = false,
     /** D54 (1.8.4): a button above the mini player that scrolls a list to the playing song while it's off screen. */
     val locatePlaying: Boolean = false,
     /** 1.8.5: a notice on the 1st that last month's recap is ready (the Home card shows either way). */
@@ -498,7 +503,31 @@ data class CanvasPrefs(
     val spotifyFirst: Boolean = false,
     /** The one-time offer of [spotifyFirst] (after a session sign-in) was answered, or the switch was set by hand. */
     val spotifyOffered: Boolean = false,
+    /**
+     * #550 (1.8.8.5), "Move in battery saver": Canvas and animated covers keep moving with battery saver on (by default
+     * they hold their frame then, [com.prism.music.ui.player.canvasMoves]). Heat, Reduce motion and Performance mode
+     * still hold them. Off by default, not part of a Look.
+     */
+    val movesInSaver: Boolean = false,
+    /**
+     * #596 (1.8.8.5), Immersive mode's "Canvas source": the player's canvas (as before) or one kind of its own, where
+     * the song has it ([com.prism.music.data.canvas.immersiveCanvas]). Not part of a Look.
+     */
+    val immersiveSource: ImmersiveCanvasSource = ImmersiveCanvasSource.SAME,
 )
+
+/** #596 (1.8.8.5): what Immersive mode's canvas is ([CanvasPrefs.immersiveSource]). */
+enum class ImmersiveCanvasSource {
+    SAME, SPOTIFY, COVER, VIDEO;
+
+    val label: String
+        get() = when (this) {
+            SAME -> tr(R.string.immersive_canvas_same)
+            SPOTIFY -> tr(R.string.spotify_canvas)
+            COVER -> tr(R.string.animated_cover)
+            VIDEO -> tr(R.string.immersive_canvas_video)
+        }
+}
 
 /** Gestures on the player's cover and on the mini player (1.8.7: moved out of [AppSettings] into a group of their own). */
 data class GesturePrefs(
@@ -2480,6 +2509,8 @@ class SettingsRepository(
         val carScreenOn = booleanPreferencesKey("car_screen_on")
         val carDeviceKey = stringPreferencesKey("car_device_key")
         val carDeviceName = stringPreferencesKey("car_device_name")
+        // 1.8.8.5 (#484, [BehaviorPrefs.playerScreenOn]).
+        val playerScreenOn = booleanPreferencesKey("player_screen_on")
         val locatePlaying = booleanPreferencesKey("locate_playing")
         // 1.8.5 ([BehaviorPrefs.recapNotify] and on).
         val recapNotify = booleanPreferencesKey("recap_notify")
@@ -2503,6 +2534,10 @@ class SettingsRepository(
         /** 1.8.7.6 ([CanvasPrefs.spotifyFirst], [CanvasPrefs.spotifyOffered]). */
         val canvasSpotifyFirst = booleanPreferencesKey("canvas_spotify_first")
         val canvasSpotifyOffered = booleanPreferencesKey("canvas_spotify_offered")
+        /** 1.8.8.5 (#550, [CanvasPrefs.movesInSaver]). */
+        val canvasMovesInSaver = booleanPreferencesKey("canvas_moves_in_saver")
+        /** 1.8.8.5 (#596, [CanvasPrefs.immersiveSource]). */
+        val canvasImmersiveSource = stringPreferencesKey("canvas_immersive_source")
         val lockScreenPlayerLook = booleanPreferencesKey("lock_screen_player_look")
         val albumHeroCover = booleanPreferencesKey("album_hero_cover")
         // 1.8.0 player editor ([PlayerParts]): the hidden parts are part of a Look, the menu's choices aren't.
@@ -2671,6 +2706,12 @@ class SettingsRepository(
                 "lyrics_sing_button",
                 // 1.8.8.5 (#616): the screen in a car without Android Auto, and which Bluetooth device is the car: this phone's own.
                 "car_screen_on", "car_device_key", "car_device_name",
+                // 1.8.8.5 (#550): Canvas moving in battery saver is about the phone's battery, not a look.
+                "canvas_moves_in_saver",
+                // 1.8.8.5 (#484): whether the player keeps the screen on is about this phone's screen, not a look.
+                "player_screen_on",
+                // 1.8.8.5 (#596): where Immersive's canvas comes from, like the rest of Canvas's sources: not a look.
+                "canvas_immersive_source",
             )
         }
     }
@@ -2979,6 +3020,7 @@ class SettingsRepository(
                 carScreenOn = p[K.carScreenOn] ?: d.behavior.carScreenOn,
                 carDeviceKey = p[K.carDeviceKey] ?: d.behavior.carDeviceKey,
                 carDeviceName = p[K.carDeviceName] ?: d.behavior.carDeviceName,
+                playerScreenOn = p[K.playerScreenOn] ?: d.behavior.playerScreenOn,
                 locatePlaying = p[K.locatePlaying] ?: d.behavior.locatePlaying,
                 recapNotify = p[K.recapNotify] ?: d.behavior.recapNotify,
                 milestoneNotify = p[K.milestoneNotify] ?: d.behavior.milestoneNotify,
@@ -3004,6 +3046,8 @@ class SettingsRepository(
                     withDownloadsCellular = p[K.canvasWithDownloadsCellular] ?: d.behavior.canvas.withDownloadsCellular,
                     spotifyFirst = p[K.canvasSpotifyFirst] ?: d.behavior.canvas.spotifyFirst,
                     spotifyOffered = p[K.canvasSpotifyOffered] ?: d.behavior.canvas.spotifyOffered,
+                    movesInSaver = p[K.canvasMovesInSaver] ?: d.behavior.canvas.movesInSaver,
+                    immersiveSource = p.enum(K.canvasImmersiveSource, d.behavior.canvas.immersiveSource),
                 ),
                 newInstallLook = p[K.newInstallLook] ?: d.behavior.newInstallLook,
             ),
@@ -3908,6 +3952,8 @@ class SettingsRepository(
     fun setCanvasKeepControls(v: Boolean) = edit { it[K.canvasKeepControls] = v }
     fun setCanvasLyrics(v: Boolean) = edit { it[K.canvasLyrics] = v }
     fun setCanvasLighter(v: Boolean) = edit { it[K.canvasLighter] = v }
+    fun setCanvasMovesInSaver(v: Boolean) = edit { it[K.canvasMovesInSaver] = v }
+    fun setCanvasImmersiveSource(v: ImmersiveCanvasSource) = edit { it[K.canvasImmersiveSource] = v.name }
     fun setCanvasVideosOnCellular(v: Boolean) = edit { it[K.canvasVideosCellular] = v }
     /** 1.8.7.6, the switch in Canvas's sheet: set by hand, the one-time offer is never shown again. */
     fun setCanvasSpotifyFirst(v: Boolean) = edit { it[K.canvasSpotifyFirst] = v; it[K.canvasSpotifyOffered] = true }
@@ -3924,6 +3970,7 @@ class SettingsRepository(
     fun setTapSong(v: TapSong) = edit { it[K.tapSong] = v.name }
     fun setCarLyricsLines(v: CarLyricsLines) = edit { it[K.carLyricsLines] = v.name }
     fun setCarScreenOn(v: Boolean) = edit { it[K.carScreenOn] = v }
+    fun setPlayerScreenOn(v: Boolean) = edit { it[K.playerScreenOn] = v }
     /** #616: marks [key] (a Bluetooth output's) as the car, with its [name]; a blank key forgets the car. */
     fun setCarDevice(key: String, name: String) = edit {
         if (key.isBlank()) { it.remove(K.carDeviceKey); it.remove(K.carDeviceName) } else { it[K.carDeviceKey] = key; it[K.carDeviceName] = name }

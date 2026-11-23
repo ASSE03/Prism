@@ -932,7 +932,8 @@ private fun PrismRoot(deepLink: MutableStateFlow<Uri?>) {
                     if (!playerOpen) {
                         if (flyBack) com.prism.music.ui.player.CoverFlight.flyBack()
                         com.prism.music.ui.player.CoverFlight.player = null
-                    } else if (flight) com.prism.music.ui.player.CoverFlight.fly()
+                    // #562: over a canvas that is up for this song, no flight: the player fades in as it does over a video.
+                    } else if (flight) com.prism.music.ui.player.CoverFlight.open(song?.id)
                 }
                 // #354: what the player shows for this song, ready before it's opened.
                 val artAhead = song?.takeIf { !playerOpen }?.let { c.covers.art(it) }

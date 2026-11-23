@@ -406,6 +406,9 @@ fun NowPlayingScreen(onCollapse: () -> Unit) {
         view.keepScreenOn = awake
         onDispose { view.keepScreenOn = false }
     }
+    // #484: "Keep the screen on in the player": the window's flag, held by name while the full player is open (this
+    // screen is only there while it is) and music plays.
+    com.prism.music.ui.KeepScreenOnWhile(playerKeepsScreenOn(settings.behavior.playerScreenOn, playerOpen = true, playing = isPlaying), PLAYER_SCREEN_ON_HOLD)
 
     // Settings → Player → "Lyrics and the queue" (#193, #197): the controls hide after a moment (as before), always stay,
     // or start hidden so the lyrics and the queue get the whole screen (a tap or a swipe up brings them).
@@ -667,6 +670,10 @@ fun NowPlayingScreen(onCollapse: () -> Unit) {
     // How much of the full-screen canvas is up (0 while it loads, or under a sheet): the album cover goes as it comes.
     var canvasBehindShown by remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
     if (!canvasBehind || canvas == null) canvasBehindShown = 0f
+    // #562: the song's canvas is up (on the cover or behind the player): the next opening fades in, no cover flies.
+    val canvasUp = canvasUp(canvas != null, canvasCover, canvasBehindShown)
+    LaunchedEffect(song.id) { if (CoverFlight.canvasSong != song.id) CoverFlight.canvasSong = null }
+    LaunchedEffect(song.id, canvasUp) { if (canvasUp) CoverFlight.canvasSong = song.id }
     var canvasQuiet by remember { mutableStateOf(false) }
     val canvasTouches = remember { kotlinx.coroutines.flow.MutableSharedFlow<Unit>(extraBufferCapacity = 1) }
     LaunchedEffect(canvasFades) {
@@ -824,12 +831,38 @@ fun NowPlayingScreen(onCollapse: () -> Unit) {
     }
 
     // ------------------------------------------------ Immersive mode (⋯ menu): the cover fills the screen, lyrics over it
+    // #596 (1.8.8.5): its "Canvas source". Nothing is looked up unless Immersive is on with a choice of its own that the
+    // player's canvas isn't, and only a kind whose own switch is on ([immersiveKindOn]); else the player's.
+    val immersiveChoice = canvasPrefs.immersiveSource
+    val immersiveLooks = settings.immersivePlayer && !videoMode && com.prism.music.data.canvas.immersiveLooksUp(immersiveChoice, canvas) &&
+        com.prism.music.data.canvas.immersiveKindOn(immersiveChoice, settings, spotifyCanvas)
+    val immersiveOwn by produceState<CanvasArtwork?>(null, song.id, immersiveChoice, immersiveLooks) {
+        value = null
+        if (!immersiveLooks) return@produceState
+        value = runCatching {
+            when (immersiveChoice) {
+                com.prism.music.data.prefs.ImmersiveCanvasSource.SPOTIFY ->
+                    if (spotifyNet && !spotifyHidden) c.canvas.canvasFor(song, spotifyOk = true, prismOk = false)?.takeIf { it.spotify } else null
+                com.prism.music.data.prefs.ImmersiveCanvasSource.COVER -> {
+                    val coverAllowed = !(metered && (!settings.behavior.canvas.onCellular || settings.dataSaver)) || c.canvas.isSaved(song)
+                    if (coverAllowed && !coverHidden) c.canvas.prismCoverFor(song) else null
+                }
+                com.prism.music.data.prefs.ImmersiveCanvasSource.VIDEO ->
+                    if (!loopHidden && com.prism.music.data.canvas.ClipGate.isSong(song)) c.canvasClips.artworkFor(
+                        song, com.prism.music.data.canvas.canvasHeight(settings), saved = c.canvas.isSaved(song),
+                        allowed = { com.prism.music.data.canvas.canvasNetworkAllowed(settings, context.getSystemService(ConnectivityManager::class.java)?.isActiveNetworkMetered == true) },
+                    ) else null
+                com.prism.music.data.prefs.ImmersiveCanvasSource.SAME -> null
+            }
+        }.getOrNull()
+    }
+    val immersiveCanvas = com.prism.music.data.canvas.immersiveCanvas(immersiveChoice, canvas, immersiveOwn)
     // A music video playing leaves it for the normal player, unless immersive's "Show the video" is on (#170).
     if (settings.immersivePlayer && (!videoMode || settings.view.immersiveVideo)) {
         // Back leaves immersive mode for the normal player, as it leaves a full-screen video; Back again closes it.
         BackHandler { c.settings.setImmersivePlayer(false) }
         ImmersivePlayer(
-            song, canvas, canvasSaved, isPlaying, lyricsState, covered, video = videoMode,
+            song, immersiveCanvas, canvasSaved, isPlaying, lyricsState, covered, video = videoMode,
             onExit = { c.settings.setImmersivePlayer(false) },
             onLyricsTiming = { showTiming = true },
             onLyricsSource = { showProviders = true },
@@ -1244,7 +1277,8 @@ fun NowPlayingScreen(onCollapse: () -> Unit) {
                             )
                         }
                         // The cover flying in from the mini player lands here (#199): where it is, and unseen until then.
-                        val flightTarget = !vinyl && !cassette && !heroMode && !videoMode
+                        // #562: nor over a canvas that is up (it is what shows there), unless the cover is already on its way.
+                        val flightTarget = !vinyl && !cassette && !heroMode && !videoMode && !(canvasUp && !CoverFlight.flying)
                         // #223: nothing to fly back from when it isn't this cover that's showing.
                         LaunchedEffect(flightTarget) { if (!flightTarget) CoverFlight.player = null }
                         Box(

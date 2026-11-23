@@ -139,7 +139,8 @@ class PlayerPageTest {
         assertTrue("at most 7 rows a group, and no group without kit rows: $counts", counts.all { it in 1..7 })
         assertEquals(listOf("Layout and controls", "Progress bar and times", "Title", "Cover", "On the player", "Modes"), groups.map { firstText(it) })
         // 1.8.6: Animated covers and Canvas are two rows of Cover; Cover animation moved to Modes to make room.
-        assertEquals("the ledger's fit: 7 · 7 · 5 · 7 · 7 · 5", listOf(7, 7, 5, 7, 7, 5), counts)
+        // 1.8.8.5 (#484): "Keep the screen on in the player" is Modes' sixth.
+        assertEquals("the ledger's fit: 7 · 7 · 5 · 7 · 7 · 6", listOf(7, 7, 5, 7, 7, 6), counts)
         assertTrue("no group is named after the page", groups.none { firstText(it) == SettingsPageId.PLAYER.title })
         // Only the five row types, each saying its value (a switch or a link may do without a value line).
         val all = groups.flatMap { rowsIn(it) }
@@ -225,6 +226,12 @@ class PlayerPageTest {
         "canvas_covers",
         // 1.8.7.6: Spotify's canvas first, in Canvas's sheet (set by hand, its one-time offer counts as answered).
         "canvas_spotify_first", "canvas_spotify_offered",
+        // 1.8.8.5 (#550): Canvas moving in battery saver, in Canvas's sheet.
+        "canvas_moves_in_saver",
+        // 1.8.8.5 (#484): the screen kept on in the player, in Modes.
+        "player_screen_on",
+        // 1.8.8.5 (#596): Immersive's canvas source, in its sheet.
+        "canvas_immersive_source",
     )
 
     /** Signed in to Spotify with the session sign-in (its mark in the connection's own file), or not. */
@@ -442,16 +449,16 @@ class PlayerPageTest {
         assertFalse("Cover animation is in Modes now", "Cover animation" in coverRows())
         assertTrue("Cover animation" in rows())
 
-        // Canvas's sheet with only Animated covers on: its switch (off) and nothing else (an animated cover is not placed here).
+        // Canvas's sheet with only Animated covers on: its switch (off) and, for the covers, "Move in battery saver" (#550).
         tap("Canvas")
         sheetOpen()
-        assertEquals(listOf("Canvas"), sheetRows().keys.toList())
+        assertEquals(listOf("Canvas", "Move in battery saver"), sheetRows().keys.toList())
         assertEquals(SettingsTags.ROW_SWITCH, sheetRows().getValue("Canvas").config[SemanticsProperties.TestTag])
 
         // Canvas on: the loops' rows come, and "When a song has both" (both are on).
         tapInSheet("Canvas")
         until("canvas on") { it.behavior.canvas.enabled && it.behavior.canvas.covers && it.behavior.canvas.useVideos }
-        assertEquals(listOf("Canvas", "Use mobile data", "When a song has both", "Lighter loops", "Where it shows"), sheetRows().keys.toList())
+        assertEquals(listOf("Canvas", "Use mobile data", "When a song has both", "Lighter loops", "Where it shows", "Move in battery saver"), sheetRows().keys.toList())
         assertEquals("On the cover", sheetRows().getValue("Where it shows").config[SettingsRowValue])
         // Two choices, no Off: the two switches are what turn things off.
         val inWhere = androidx.compose.ui.test.hasAnyAncestor(SettingsTags.rowTypes.map { hasTestTag(it) }.reduce { a, b -> a or b } and hasAnyDescendant(hasText("Where it shows")))
@@ -516,12 +523,12 @@ class PlayerPageTest {
         tap("Canvas")
         sheetOpen()
         // Only Animated covers on (Prism as it comes): Canvas's switch, then Spotify's (off); no mobile-data row yet.
-        assertEquals(listOf("Canvas", title), sheetRows().keys.toList())
+        assertEquals(listOf("Canvas", title, "Move in battery saver"), sheetRows().keys.toList())
         assertEquals(SettingsTags.ROW_SWITCH, sheetRows().getValue(title).config[SemanticsProperties.TestTag])
         assertFalse(stored.behavior.canvas.spotifyFirst)
         tapInSheet(title)
         until("spotify first on, the offer answered") { it.behavior.canvas.spotifyFirst && it.behavior.canvas.spotifyOffered }
-        assertEquals(listOf("Canvas", title, "Use mobile data"), sheetRows().keys.toList())
+        assertEquals(listOf("Canvas", title, "Use mobile data", "Move in battery saver"), sheetRows().keys.toList())
         assertTrue(sheetRows().getValue(title).config[SettingsRowChanged])
         closeSheet()
         assertTrue("the Canvas row says something changed in its sheet", rows().getValue("Canvas").config[SettingsRowChanged])
@@ -557,6 +564,27 @@ class PlayerPageTest {
     }
 
     private val CanvasPrefsAll = com.prism.music.data.prefs.CanvasPrefs(useVideos = true, videoFirst = true, keepControls = true, lyrics = true, lighter = true, videosOnCellular = true, fillsBackground = true)
+
+    /** #550 (1.8.8.5): battery saver holding Canvas still is said on its rows, until "Move in battery saver" is on. */
+    @Test fun theCanvasRowsSayWhenBatterySaverHoldsThemStill() {
+        val power = RuntimeEnvironment.getApplication().getSystemService(android.os.PowerManager::class.java)
+        org.robolectric.Shadows.shadowOf(power).setIsPowerSaveMode(true)
+        try {
+            prefs.setCanvasUseVideos(true)
+            until("videos") { it.behavior.canvas.useVideos }
+            showPage()
+            assertEquals("On the cover · Still in battery saver", rows().getValue("Canvas").config[SettingsRowValue])
+            assertEquals("Still in battery saver", rows().getValue("Animated covers").config[SettingsRowValue])
+            prefs.setCanvasMovesInSaver(true)
+            until("moves in saver") { it.behavior.canvas.movesInSaver }
+            compose.waitForIdle()
+            assertEquals("On the cover", rows().getValue("Canvas").config[SettingsRowValue])
+            assertTrue(rows().getValue("Canvas").config[SettingsRowChanged])
+            assertFalse("not part of a Look", "canvas_moves_in_saver" in prefs.lookKinds.keys)
+        } finally {
+            org.robolectric.Shadows.shadowOf(power).setIsPowerSaveMode(false)
+        }
+    }
 
     @Test fun theCanvasRowSaysWhereItShows() {
         prefs.setCanvasFillsBackground(true); prefs.setCanvasUseVideos(true)
