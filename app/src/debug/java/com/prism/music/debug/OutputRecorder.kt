@@ -47,6 +47,17 @@ object OutputRecorder : OutputTap.Recorder {
     private const val MAX_MS = 15 * 60_000L
     private const val PROBE_MS = 10L
     private const val WINDOW_MS = 600L
+    /** At most this much sound waits for a fresh reading after a flush. */
+    private const val HOLD_MS = 20_000L
+
+    /**
+     * After a flush, is the player's reading of [heardNowUs] (song time now) of the new place, which starts at
+     * [firstPieceUs]? A reading still of the old place (the song before a skip, or before a seek) is far from it.
+     * Between 3 s before (what is still in the audio track's buffer) and 5 s after (time since the flush).
+     */
+    @JvmStatic
+    fun readingIsOfTheNewPlace(heardNowUs: Long, firstPieceUs: Long): Boolean =
+        firstPieceUs != Long.MIN_VALUE && heardNowUs in (firstPieceUs - 3_000_000)..(firstPieceUs + 5_000_000)
 
     private lateinit var app: Context
     private val main = Handler(Looper.getMainLooper())
@@ -150,6 +161,12 @@ object OutputRecorder : OutputTap.Recorder {
         private var float = false
         private var flushUs: Long? = null
         private var frames = 0L
+        /** Set at a flush; cleared by the first reading of the new place ([look]). Pieces wait in [held] meanwhile. */
+        @Volatile var stale = false
+        /** The song time of the first piece after the flush (µs); MIN_VALUE until it comes. */
+        @Volatile var staleFromUs = Long.MIN_VALUE
+        private val held = ArrayDeque<Triple<FloatArray, Long, Long>>()
+        private var heldFrames = 0L
 
         /** Main thread: the player's reading now, and its volume (written as a command when it changes). */
         fun look(s: Session, now: Long) {
@@ -157,7 +174,15 @@ object OutputRecorder : OutputTap.Recorder {
             // Let go of with its player (each blend makes a second player).
             if (runCatching { p.isReleased }.getOrDefault(false)) { player = null; taps.remove(this); return }
             if (p.playbackState == androidx.media3.common.Player.STATE_IDLE) return
-            if (p.isPlaying) {
+            if (p.isPlaying && stale) {
+                // After a flush (a skip, a seek, the next song): wait for a reading of the new place, then start afresh.
+                val sp = p.playbackParameters.speed
+                val l = (p.currentPosition + playerShift()) * 1000 - (sp * now).toLong()
+                if (readingIsOfTheNewPlace((sp * now).toLong() + l, staleFromUs)) {
+                    lead.best = l; lead.from = now; lead.last = l; speed = sp; leadUs = l
+                    stale = false
+                }
+            } else if (p.isPlaying) {
                 val sp = p.playbackParameters.speed
                 val l = (p.currentPosition + playerShift()) * 1000 - (sp * now).toLong()
                 // A seek, a stall or a new speed: start the window afresh.
@@ -192,6 +217,10 @@ object OutputRecorder : OutputTap.Recorder {
             float = inputAudioFormat.encoding == C.ENCODING_PCM_FLOAT
             flushUs = streamMetadata.positionOffsetUs.takeIf { it != C.TIME_UNSET }
             frames = 0
+            // What was held and never placed is not heard (flushed away); what comes now waits for a fresh reading.
+            held.clear(); heldFrames = 0
+            staleFromUs = Long.MIN_VALUE
+            stale = true
         }
 
         override fun onReset() {
@@ -208,13 +237,27 @@ object OutputRecorder : OutputTap.Recorder {
             val at = flushUs
             val l = leadUs
             val sp = speed
-            if (s != null && s.open && at != null && l != Long.MIN_VALUE) {
+            if (s != null && s.open && at != null) {
                 val mediaUs = at + frames * 1_000_000 / rate + shiftMs() * 1000
                 val src = inputBuffer.duplicate().order(ByteOrder.nativeOrder())
                 val samples = FloatArray(count * channels) { if (float) src.float else src.short / 32768f }
-                // (This is before the player's speed change: at another speed it's stretched to the time it's heard over.)
-                trackFor(s).place(((mediaUs - l) / sp).toLong() - s.t0Us, OutputTrack.stretch(samples, channels, sp), mediaUs,
-                    mediaUs + count * 1_000_000L / rate)
+                val endUs = mediaUs + count * 1_000_000L / rate
+                if (stale || l == Long.MIN_VALUE) {
+                    // 1.8.8.5: not known yet where this is heard (the A16 queued 3 s of a skipped-to song on the old
+                    // song's reading): keep it until a reading comes, up to HOLD_MS.
+                    if (stale && staleFromUs == Long.MIN_VALUE) staleFromUs = mediaUs
+                    held.addLast(Triple(samples, mediaUs, endUs)); heldFrames += count
+                    while (heldFrames > HOLD_MS * rate / 1000 && held.size > 1) heldFrames -= held.removeFirst().first.size / channels
+                } else {
+                    val t = trackFor(s)
+                    // (This is before the player's speed change: at another speed it's stretched to the time it's heard over.)
+                    while (held.isNotEmpty()) {
+                        val (hs, hm, he) = held.removeFirst()
+                        t.place(((hm - l) / sp).toLong() - s.t0Us, OutputTrack.stretch(hs, channels, sp), hm, he)
+                    }
+                    heldFrames = 0
+                    t.place(((mediaUs - l) / sp).toLong() - s.t0Us, OutputTrack.stretch(samples, channels, sp), mediaUs, endUs)
+                }
             }
             frames += count
             replaceOutputBuffer(bytes).put(inputBuffer).flip()
