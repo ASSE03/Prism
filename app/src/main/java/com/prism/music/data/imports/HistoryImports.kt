@@ -21,6 +21,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.sync.Mutex
@@ -344,7 +345,9 @@ class HistoryImports(private val c: AppContainer) {
     }
 
     /** Lines [lib] up (as far as [choice] says); returns what of it is new. */
-    private suspend fun addLibrary(lib: ParsedLibrary, choice: LibraryJob.LibraryChoice): LibraryNews {
+    private suspend fun addLibrary(all: ParsedLibrary, choice: LibraryJob.LibraryChoice): LibraryNews {
+        // #541: only the playlists left ticked.
+        val lib = choice.applyTo(all)
         val before = LibraryJob.load(jobFile)
         val news = before.news(ParsedLibrary(
             if (choice.liked) lib.liked else emptyList(), if (choice.playlists) lib.playlists else emptyList(),
@@ -386,6 +389,16 @@ class HistoryImports(private val c: AppContainer) {
             _lastImports.value = lastImportsNow()
             runCatching { ImportReminders.schedule(c.app) }
         }
+    }
+
+    /**
+     * #541 (1.8.8.5): "Take the best match for all" in Needs a look: every song waiting there takes the first match
+     * listed for it ([HistoryImporter.takeBest]), then the library follows once. Returns how many were taken.
+     */
+    suspend fun takeBestForAll(): Int = withContext(Dispatchers.IO) {
+        val n = importer.takeBest(c.db.imports().reviewFlow().first())
+        if (n > 0) applyLibrary()
+        n
     }
 
     /** The listener's pick in "Needs a look" ([song] null: none of these). */
