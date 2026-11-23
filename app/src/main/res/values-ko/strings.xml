@@ -5598,7 +5598,7 @@
     <string name="cover_and_title_blend_too">커버와 제목도 섞임</string>
     <string name="cover_and_title_blend_in_a_crossfade">크로스페이드에서 커버와 제목도 섞임</string>
     <string name="skip_blend">건너뛸 때 섞기</string>
-    <string name="skip_blend_info">다음, 이전, 대기열에서 곡을 탭하면 끊지 않고 3초에 걸쳐 선택한 곡으로 섞이며, 떠나는 곡의 음량에서 시작합니다. 다음 곡이 준비될 때까지 재생 중인 곡은 계속 흐릅니다. 새 목록은 짧게 페이드 아웃됩니다. 크로스페이드가 꺼져 있어도 작동합니다. 성능 모드와 절전 모드에서는 짧은 페이드를 쓰고, 동영상, 팟캐스트, 라이브 스트림, 전송, 함께 듣기에서는 항상 바로 넘어갑니다.</string>
+    <string name="skip_blend_info">다음, 이전, 대기열에서 곡을 탭하면 끊지 않고 몇 초에 걸쳐 선택한 곡으로 섞이며, 떠나는 곡의 음량에서 시작합니다. 다음 곡이 준비될 때까지 재생 중인 곡은 계속 흐릅니다. 새 목록은 짧게 페이드 아웃됩니다. 크로스페이드가 꺼져 있어도 작동합니다. 성능 모드와 절전 모드에서는 짧은 페이드를 쓰고, 동영상, 팟캐스트, 라이브 스트림, 전송, 함께 듣기에서는 항상 바로 넘어갑니다.</string>
     <string name="skip_blend_keywords">건너뛰기 다음 이전 섞기 페이드 끊기 크로스페이드</string>
     <string name="transition_to_the_next_song">다음 곡으로 전환</string>
     <string name="transition_title">전환</string>

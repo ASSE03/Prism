@@ -5674,7 +5674,7 @@
     <string name="cover_and_title_blend_too">Naghahalo rin ang cover at pamagat</string>
     <string name="cover_and_title_blend_in_a_crossfade">Naghahalo ang cover at pamagat sa crossfade</string>
     <string name="skip_blend">Maghalo kapag lumaktaw</string>
-    <string name="skip_blend_info">Ang Next, Previous at pag-tap sa queue ay maghahalo sa kantang pinili mo sa loob ng tatlong segundo sa halip na biglang pumutol, at papasok sa lakas ng tunog ng kantang iniwan mo: tuloy ang tumutugtog na kanta hanggang handa na ang susunod. Mabilis na nagfa-fade out ang bagong listahan. Gumagana rin kahit naka-off ang Crossfade. Ang Performance mode at battery saver ay gumagamit ng maikling fade; ang mga video, podcast, live stream, pag-cast at Sabay na Makinig ay laging pumuputol.</string>
+    <string name="skip_blend_info">Ang Next, Previous at pag-tap sa queue ay maghahalo sa kantang pinili mo sa loob ng ilang segundo sa halip na biglang pumutol, at papasok sa lakas ng tunog ng kantang iniwan mo: tuloy ang tumutugtog na kanta hanggang handa na ang susunod. Mabilis na nagfa-fade out ang bagong listahan. Gumagana rin kahit naka-off ang Crossfade. Ang Performance mode at battery saver ay gumagamit ng maikling fade; ang mga video, podcast, live stream, pag-cast at Sabay na Makinig ay laging pumuputol.</string>
     <string name="skip_blend_keywords">laktaw next previous halo fade putol crossfade</string>
     <string name="transition_to_the_next_song">Transition papunta sa susunod na kanta</string>
     <string name="transition_title">Transition</string>

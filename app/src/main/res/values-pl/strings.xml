@@ -5826,7 +5826,7 @@
     <string name="cover_and_title_blend_too">Okładka i tytuł też się przenikają</string>
     <string name="cover_and_title_blend_in_a_crossfade">Okładka i tytuł przenikają się przy przenikaniu</string>
     <string name="skip_blend">Przenikaj przy pominięciu</string>
-    <string name="skip_blend_info">Dalej, Wstecz i dotknięcie utworu w kolejce przenikają do wybranego utworu przez trzy sekundy zamiast ciąć, wchodząc na poziomie głośności utworu, który opuszczasz: grający utwór leci dalej, aż następny będzie gotowy. Nowa lista wyciszy się na chwilę. Działa także przy wyłączonym przenikaniu. Tryb wydajności i oszczędzanie baterii używają krótkiego wyciszenia; filmy, podcasty, transmisje na żywo, przesyłanie i Słuchaj razem zawsze tną.</string>
+    <string name="skip_blend_info">Dalej, Wstecz i dotknięcie utworu w kolejce przenikają do wybranego utworu przez kilka sekund zamiast ciąć, wchodząc na poziomie głośności utworu, który opuszczasz: grający utwór leci dalej, aż następny będzie gotowy. Nowa lista wyciszy się na chwilę. Działa także przy wyłączonym przenikaniu. Tryb wydajności i oszczędzanie baterii używają krótkiego wyciszenia; filmy, podcasty, transmisje na żywo, przesyłanie i Słuchaj razem zawsze tną.</string>
     <string name="skip_blend_keywords">pomiń dalej wstecz przenikanie wyciszenie cięcie</string>
     <string name="transition_to_the_next_song">Przejście do następnego utworu</string>
     <string name="transition_title">Przejście</string>
