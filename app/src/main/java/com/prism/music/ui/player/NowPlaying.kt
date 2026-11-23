@@ -461,14 +461,14 @@ fun NowPlayingScreen(onCollapse: () -> Unit) {
     }
 
     val landscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
-    // Sideways, a video fills the screen; its exit (or Back) keeps it in the player instead, until the phone turns or the
-    // video's switched off (#245: on a Fold held sideways it went straight back to full screen, no way out but turning it).
-    var sidewaysInPlayer by rememberSaveable { mutableStateOf(false) }
-    LaunchedEffect(landscape, videoMode) { if (!landscape || !videoMode) sidewaysInPlayer = false }
-    val sidewaysFull = landscape && !sidewaysInPlayer
+    // Sideways, a video fills the screen; its exit (or Back) keeps it in the player instead, until the phone turns upright
+    // (#245: on a Fold held sideways it went straight back to full screen, no way out but turning it). #422 (1.8.8.5): that
+    // choice is no longer forgotten with each video, and "Videos go full screen when sideways" off never fills it by itself.
+    LaunchedEffect(landscape) { SidewaysVideo.stayInPlayer = SidewaysVideo.keeps(SidewaysVideo.stayInPlayer, landscape) }
+    val sidewaysFull = SidewaysVideo.fills(landscape, settings.behavior.sidewaysVideoFull, SidewaysVideo.stayInPlayer)
     fun leaveFullscreenVideo() {
         fullscreenVideo = false
-        if (landscape) sidewaysInPlayer = true
+        SidewaysVideo.stayInPlayer = SidewaysVideo.afterLeaving(SidewaysVideo.stayInPlayer, landscape)
     }
     // How far the player has been pulled down (px). Closing slides it the rest of the way, from wherever it is, the same
     // way for Back and for a swipe (#26: a swipe used to hand over to a different exit animation part-way down).
@@ -1749,9 +1749,19 @@ private fun FullscreenVideo(song: Song, forceLandscape: Boolean, pip: Boolean = 
         }
     }
     LaunchedEffect(controls, isPlaying) { if (controls && isPlaying) { delay(3500); controls = false } }
+    // #422: a swipe down leaves full screen, as its exit button does (not in picture-in-picture, which has no gestures).
+    val leaveAfter = with(androidx.compose.ui.platform.LocalDensity.current) { SidewaysVideo.SWIPE_DOWN_DP.dp.toPx() }
+    val exit by androidx.compose.runtime.rememberUpdatedState(onExit)
     Box(
         Modifier.fillMaxSize().background(Color.Black)
-            .pointerInput(Unit) { detectTapGestures(onTap = { controls = !controls }, onDoubleTap = { pc.togglePlay() }) },
+            .pointerInput(Unit) { detectTapGestures(onTap = { controls = !controls }, onDoubleTap = { pc.togglePlay() }) }
+            .then(if (pip) Modifier else Modifier.pointerInput(leaveAfter) {
+                var pulled = 0f
+                detectVerticalDragGestures(
+                    onDragStart = { pulled = 0f },
+                    onDragEnd = { if (SidewaysVideo.swipeLeaves(pulled, leaveAfter)) exit() },
+                ) { change, dy -> pulled += dy; change.consume() }
+            }),
     ) {
         MusicVideoSurface(Modifier.fillMaxSize(), fill = false)
         AnimatedVisibility(controls && !pip, enter = fadeIn(), exit = fadeOut()) {

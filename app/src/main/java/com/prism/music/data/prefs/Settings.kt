@@ -426,6 +426,11 @@ data class BehaviorPrefs(
      * plays. Off by default. See [com.prism.music.ui.player.playerKeepsScreenOn].
      */
     val playerScreenOn: Boolean = false,
+    /**
+     * #422 (1.8.8.5): a music video fills the screen by itself while the phone or tablet is sideways (on: as before).
+     * Off, it stays in the player; its full-screen button still fills the screen. See [com.prism.music.ui.player.SidewaysVideo].
+     */
+    val sidewaysVideoFull: Boolean = true,
     /** D54 (1.8.4): a button above the mini player that scrolls a list to the playing song while it's off screen. */
     val locatePlaying: Boolean = false,
     /** 1.8.5: a notice on the 1st that last month's recap is ready (the Home card shows either way). */
@@ -2525,6 +2530,8 @@ class SettingsRepository(
         val carDeviceName = stringPreferencesKey("car_device_name")
         // 1.8.8.5 (#484, [BehaviorPrefs.playerScreenOn]).
         val playerScreenOn = booleanPreferencesKey("player_screen_on")
+        // 1.8.8.5 (#422, [BehaviorPrefs.sidewaysVideoFull]).
+        val sidewaysVideoFull = booleanPreferencesKey("sideways_video_full")
         val locatePlaying = booleanPreferencesKey("locate_playing")
         // 1.8.5 ([BehaviorPrefs.recapNotify] and on).
         val recapNotify = booleanPreferencesKey("recap_notify")
@@ -2728,6 +2735,8 @@ class SettingsRepository(
                 "player_screen_on",
                 // 1.8.8.5 (#596): where Immersive's canvas comes from, like the rest of Canvas's sources: not a look.
                 "canvas_immersive_source",
+                // 1.8.8.5 (#422): whether a sideways video fills the screen by itself is how the player behaves, not a look.
+                "sideways_video_full",
             )
         }
     }
@@ -3039,6 +3048,7 @@ class SettingsRepository(
                 carDeviceKey = p[K.carDeviceKey] ?: d.behavior.carDeviceKey,
                 carDeviceName = p[K.carDeviceName] ?: d.behavior.carDeviceName,
                 playerScreenOn = p[K.playerScreenOn] ?: d.behavior.playerScreenOn,
+                sidewaysVideoFull = p[K.sidewaysVideoFull] ?: d.behavior.sidewaysVideoFull,
                 locatePlaying = p[K.locatePlaying] ?: d.behavior.locatePlaying,
                 recapNotify = p[K.recapNotify] ?: d.behavior.recapNotify,
                 milestoneNotify = p[K.milestoneNotify] ?: d.behavior.milestoneNotify,
@@ -3991,6 +4001,7 @@ class SettingsRepository(
     fun setCarLyricsLines(v: CarLyricsLines) = edit { it[K.carLyricsLines] = v.name }
     fun setCarScreenOn(v: Boolean) = edit { it[K.carScreenOn] = v }
     fun setPlayerScreenOn(v: Boolean) = edit { it[K.playerScreenOn] = v }
+    fun setSidewaysVideoFull(v: Boolean) = edit { it[K.sidewaysVideoFull] = v }
     /** #616: marks [key] (a Bluetooth output's) as the car, with its [name]; a blank key forgets the car. */
     fun setCarDevice(key: String, name: String) = edit {
         if (key.isBlank()) { it.remove(K.carDeviceKey); it.remove(K.carDeviceName) } else { it[K.carDeviceKey] = key; it[K.carDeviceName] = name }

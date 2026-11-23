@@ -1085,6 +1085,12 @@ internal fun CollectionContent(type: CollectionType, live: LiveCollection, initi
                         Toast.makeText(context, if (out) tr(R.string.its_plays_count_towards_your_recommendations) else tr(R.string.its_plays_won_t_shape_your), Toast.LENGTH_SHORT).show()
                     })
                 }
+                // #407: an icon on the Home screen that starts this playlist playing (Samsung Routines can run it too).
+                if ((type == CollectionType.PLAYLIST || type == CollectionType.PRISM) && com.prism.music.AppShortcuts.canPin(context)) add(
+                    SheetItem(PrismIcons.Play, tr(R.string.add_to_home_screen)) {
+                        com.prism.music.AppShortcuts.pin(context, com.prism.music.data.model.PlaylistItem(page.id, title, "", art))
+                    },
+                )
                 addAll(downloadsItems)
                 if (type == CollectionType.TAG) {
                     add(SheetItem(PrismIcons.Edit, tr(R.string.rename_tag)) { editing = true })

@@ -1403,6 +1403,10 @@ private fun handleDeepLink(uri: Uri, nav: Navigator, c: AppContainer) {
         uri.scheme == "prism" && uri.host == "search" -> nav.go(Routes.SEARCH)
         uri.scheme == "prism" && uri.host == "liked" -> nav.go(Routes.liked())
         uri.scheme == "prism" && uri.host == "downloads" -> nav.go(Routes.DOWNLOADS)
+        // A playlist pinned to the Home screen (#407; Samsung Routines and launchers run it too): it starts playing.
+        uri.scheme == "prism" && uri.host == AppShortcuts.PLAY_HOST -> AppShortcuts.startFrom(uri) { target, title ->
+            com.prism.music.ui.components.playPlayable(c, c.app, target, title, shuffle = false)
+        }
         // The 1 December notification: that year's Rewind.
         uri.scheme == "prism" && uri.host == "rewind" -> {
             path.firstOrNull()?.toIntOrNull()?.let { c.rewindRequest.value = it }

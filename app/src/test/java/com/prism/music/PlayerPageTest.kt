@@ -39,6 +39,7 @@ import com.prism.music.ui.screens.settings.SettingsRowValue
 import com.prism.music.ui.screens.settings.SettingsTags
 import com.prism.music.ui.screens.settings.playerLookKeys
 import com.prism.music.ui.screens.settings.playerSettings
+import com.prism.music.ui.screens.settings.screenWords
 import com.prism.music.ui.theme.LocalContainer
 import com.prism.music.ui.theme.PrismTheme
 import org.junit.Assert.assertEquals
@@ -139,7 +140,8 @@ class PlayerPageTest {
         assertTrue("at most 7 rows a group, and no group without kit rows: $counts", counts.all { it in 1..7 })
         assertEquals(listOf("Layout and controls", "Progress bar and times", "Title", "Cover", "On the player", "Modes"), groups.map { firstText(it) })
         // 1.8.6: Animated covers and Canvas are two rows of Cover; Cover animation moved to Modes to make room.
-        // 1.8.8.5 (#484): "Keep the screen on in the player" is Modes' sixth.
+        // 1.8.8.5 (#484, #422): "Keep the screen on in the player" and "Videos go full screen when sideways" share one
+        // "Screen" row, Modes' sixth, so the lock screen's options row still fits.
         assertEquals("the ledger's fit: 7 · 7 · 5 · 7 · 7 · 6", listOf(7, 7, 5, 7, 7, 6), counts)
         assertTrue("no group is named after the page", groups.none { firstText(it) == SettingsPageId.PLAYER.title })
         // Only the five row types, each saying its value (a switch or a link may do without a value line).
@@ -232,6 +234,8 @@ class PlayerPageTest {
         "player_screen_on",
         // 1.8.8.5 (#596): Immersive's canvas source, in its sheet.
         "canvas_immersive_source",
+        // 1.8.8.5 (#422): whether a sideways video fills the screen by itself, in Modes.
+        "sideways_video_full",
     )
 
     /** Signed in to Spotify with the session sign-in (its mark in the connection's own file), or not. */
@@ -297,7 +301,7 @@ class PlayerPageTest {
             inSheet[sheet] = rowsIn(compose.onNodeWithTag(SettingsTags.SHEET, useUnmergedTree = true).fetchSemanticsNode()).mapNotNull { firstText(it) }.toSet()
             closeSheet()
         }
-        assertEquals(setOf("Immersive options", "Lock screen options", "Canvas"), inSheet.keys)
+        assertEquals(setOf("Immersive options", "Lock screen options", "Canvas", "Screen"), inSheet.keys)
         val missing = playerSettings.filter { p -> if (p.sheet == null) p.row !in onPage else p.row !in inSheet.getValue(p.sheet!!) }
         assertTrue("no row for: ${missing.map { it.keys to it.row }}", missing.isEmpty())
         assertTrue("the sheet's rows open from a row of the page", inSheet.keys.all { it in onPage })
@@ -382,6 +386,21 @@ class PlayerPageTest {
         until("song length") { it.showTrackLength }
         assertEquals("Song length", rows().getValue("Right-hand time").config[SettingsRowValue])
         assertTrue(rows().getValue("Right-hand time").config[SettingsRowChanged])
+    }
+
+    /** 1.8.8.5: the two screen switches (#484, #422) live in the "Screen" row's sheet, not on the page. */
+    @Test fun theScreenRowHoldsBothScreenSwitches() {
+        showPage()
+        assertFalse("Keep the screen on in the player" in rows())
+        assertFalse("Videos go full screen when sideways" in rows())
+        assertEquals("Sideways videos fill it", rows().getValue("Screen").config[SettingsRowValue])
+        tap("Screen")
+        compose.waitUntil(10_000) { tagged(SettingsTags.SHEET).isNotEmpty() }
+        tap("Keep the screen on in the player")
+        until("screen on") { it.behavior.playerScreenOn }
+        tap("Videos go full screen when sideways")
+        until("sideways off") { !it.behavior.sidewaysVideoFull }
+        assertEquals("Stays on · Sideways videos stay in the player", screenWords(true, false))
     }
 
     @Test fun theLockScreensOptionsOpenInASheetWithSameLookAsThePlayer() {

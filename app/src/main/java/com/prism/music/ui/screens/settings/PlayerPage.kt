@@ -507,11 +507,28 @@ internal fun PlayerModesRows() {
 
     // #265: the TV's ambient screen on a phone at its stand.
     SwitchRow(tr(R.string.desk_mode), s.tv.deskMode, info = words(tr(R.string.desk_mode_detail), tr(R.string.desk_mode_info)), changed = ch("desk_mode")) { prefs.setDeskMode(it) }
-    // #484 (1.8.8.5): the plain player keeps the screen on too (lyrics and videos always did).
-    SwitchRow(
-        tr(R.string.player_screen_on), b.playerScreenOn, info = tr(R.string.player_screen_on_info), changed = ch("player_screen_on"),
-    ) { prefs.setPlayerScreenOn(it) }
+    // 1.8.8.5: the two screen switches share one row and its sheet, so Modes keeps to seven rows with the lock screen on.
+    SheetRow(
+        tr(R.string.screen), screenWords(b.playerScreenOn, b.sidewaysVideoFull),
+        changed = ch("player_screen_on") || ch("sideways_video_full"),
+    ) {
+        // #484: the plain player keeps the screen on too (lyrics and videos always did).
+        SwitchRow(
+            tr(R.string.player_screen_on), b.playerScreenOn, info = tr(R.string.player_screen_on_info), changed = ch("player_screen_on"),
+        ) { prefs.setPlayerScreenOn(it) }
+        // #422: on as before; off, a sideways video stays in the player.
+        SwitchRow(
+            tr(R.string.sideways_video_full), b.sidewaysVideoFull, info = tr(R.string.sideways_video_full_info), changed = ch("sideways_video_full"),
+        ) { prefs.setSidewaysVideoFull(it) }
+    }
 }
+
+/** The "Screen" row's value: what its two switches do now, in a few words. */
+internal fun screenWords(stayOn: Boolean, sidewaysFull: Boolean): String =
+    listOfNotNull(
+        if (stayOn) tr(R.string.screen_stays_on) else null,
+        if (sidewaysFull) tr(R.string.screen_sideways_full) else tr(R.string.screen_sideways_in_player),
+    ).joinToString(" · ")
 
 /** The visualizer's rows, the first of Modes: on the page, and in "Customize this" for the player. */
 @Composable
@@ -801,8 +818,10 @@ val playerIndex: List<SettingEntry> by lazy {
             SettingEntry(page, g.modes, tr(R.string.lock_screen_paused_label), tr(R.string.lock_screen_keywords), needs = lockScreen),
             SettingEntry(page, g.modes, tr(R.string.lock_screen_hide), tr(R.string.lock_screen_keywords), needs = lockScreen),
             SettingEntry(page, g.modes, tr(R.string.desk_mode), tr(R.string.desk_mode_keywords)),
-            // 1.8.8.5 (#484).
+            // 1.8.8.5 (#484, #422): the "Screen" row and its two switches.
+            SettingEntry(page, g.modes, tr(R.string.screen), tr(R.string.player_screen_on_keywords) + " " + tr(R.string.sideways_video_full_keywords)),
             SettingEntry(page, g.modes, tr(R.string.player_screen_on), tr(R.string.player_screen_on_keywords)),
+            SettingEntry(page, g.modes, tr(R.string.sideways_video_full), tr(R.string.sideways_video_full_keywords)),
         )
     }
 }
