@@ -435,6 +435,8 @@ internal val playerSettings: List<PlayerSetting<*>> by lazy {
         ps(listOf("lock_screen_paused"), g.modes, R.string.lock_screen_paused_label, { it.behavior.lockScreenPaused }, { it.label }, lock) { p, v -> p.setLockScreenPaused(v) },
         flag(listOf("lock_screen_hide_song"), g.modes, R.string.lock_screen_hide, { it.behavior.lockScreenHideSong }, lock) { p, v -> p.setLockScreenHideSong(v) },
         flag(listOf("desk_mode"), g.modes, R.string.desk_mode, { it.tv.deskMode }) { p, v -> p.setDeskMode(v) },
+        // 1.8.8.5 (#484).
+        flag(listOf("player_screen_on"), g.modes, R.string.player_screen_on, { it.behavior.playerScreenOn }) { p, v -> p.setPlayerScreenOn(v) },
     )
 }
 

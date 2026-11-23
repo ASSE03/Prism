@@ -507,6 +507,10 @@ internal fun PlayerModesRows() {
 
     // #265: the TV's ambient screen on a phone at its stand.
     SwitchRow(tr(R.string.desk_mode), s.tv.deskMode, info = words(tr(R.string.desk_mode_detail), tr(R.string.desk_mode_info)), changed = ch("desk_mode")) { prefs.setDeskMode(it) }
+    // #484 (1.8.8.5): the plain player keeps the screen on too (lyrics and videos always did).
+    SwitchRow(
+        tr(R.string.player_screen_on), b.playerScreenOn, info = tr(R.string.player_screen_on_info), changed = ch("player_screen_on"),
+    ) { prefs.setPlayerScreenOn(it) }
 }
 
 /** The visualizer's rows, the first of Modes: on the page, and in "Customize this" for the player. */
@@ -789,6 +793,8 @@ val playerIndex: List<SettingEntry> by lazy {
             SettingEntry(page, g.modes, tr(R.string.lock_screen_paused_label), tr(R.string.lock_screen_keywords), needs = lockScreen),
             SettingEntry(page, g.modes, tr(R.string.lock_screen_hide), tr(R.string.lock_screen_keywords), needs = lockScreen),
             SettingEntry(page, g.modes, tr(R.string.desk_mode), tr(R.string.desk_mode_keywords)),
+            // 1.8.8.5 (#484).
+            SettingEntry(page, g.modes, tr(R.string.player_screen_on), tr(R.string.player_screen_on_keywords)),
         )
     }
 }

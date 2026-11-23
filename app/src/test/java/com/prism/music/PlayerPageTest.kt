@@ -139,7 +139,8 @@ class PlayerPageTest {
         assertTrue("at most 7 rows a group, and no group without kit rows: $counts", counts.all { it in 1..7 })
         assertEquals(listOf("Layout and controls", "Progress bar and times", "Title", "Cover", "On the player", "Modes"), groups.map { firstText(it) })
         // 1.8.6: Animated covers and Canvas are two rows of Cover; Cover animation moved to Modes to make room.
-        assertEquals("the ledger's fit: 7 · 7 · 5 · 7 · 7 · 5", listOf(7, 7, 5, 7, 7, 5), counts)
+        // 1.8.8.5 (#484): "Keep the screen on in the player" is Modes' sixth.
+        assertEquals("the ledger's fit: 7 · 7 · 5 · 7 · 7 · 6", listOf(7, 7, 5, 7, 7, 6), counts)
         assertTrue("no group is named after the page", groups.none { firstText(it) == SettingsPageId.PLAYER.title })
         // Only the five row types, each saying its value (a switch or a link may do without a value line).
         val all = groups.flatMap { rowsIn(it) }
@@ -227,6 +228,8 @@ class PlayerPageTest {
         "canvas_spotify_first", "canvas_spotify_offered",
         // 1.8.8.5 (#550): Canvas moving in battery saver, in Canvas's sheet.
         "canvas_moves_in_saver",
+        // 1.8.8.5 (#484): the screen kept on in the player, in Modes.
+        "player_screen_on",
     )
 
     /** Signed in to Spotify with the session sign-in (its mark in the connection's own file), or not. */

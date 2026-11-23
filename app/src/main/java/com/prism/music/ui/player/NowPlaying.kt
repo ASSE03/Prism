@@ -406,6 +406,9 @@ fun NowPlayingScreen(onCollapse: () -> Unit) {
         view.keepScreenOn = awake
         onDispose { view.keepScreenOn = false }
     }
+    // #484: "Keep the screen on in the player": the window's flag, held by name while the full player is open (this
+    // screen is only there while it is) and music plays.
+    com.prism.music.ui.KeepScreenOnWhile(playerKeepsScreenOn(settings.behavior.playerScreenOn, playerOpen = true, playing = isPlaying), PLAYER_SCREEN_ON_HOLD)
 
     // Settings → Player → "Lyrics and the queue" (#193, #197): the controls hide after a moment (as before), always stay,
     // or start hidden so the lyrics and the queue get the whole screen (a tap or a swipe up brings them).

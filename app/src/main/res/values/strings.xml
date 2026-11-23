@@ -5647,6 +5647,9 @@
     <string name="canvas_moves_in_saver_info">Off, Canvas and animated covers hold still while battery saver is on, to save the battery. On, they keep moving. A hot phone and Reduce motion still hold them still.</string>
     <string name="canvas_moves_in_saver_keywords">battery saver power saving still frozen not moving stuck animated cover</string>
     <string name="canvas_still_in_saver">Still in battery saver</string>
+    <string name="player_screen_on">Keep the screen on in the player</string>
+    <string name="player_screen_on_info">While the full player is open and music plays, the screen stays on. Paused or closed, it sleeps as usual. Lyrics and music videos keep it on either way.</string>
+    <string name="player_screen_on_keywords">screen awake stay on sleep timeout display lock wake</string>
     <string name="canvas_pick_part">Pick another part</string>
     <string name="canvas_pick_video">Pick another video</string>
     <string name="canvas_video_no_loop">That video can\'t make a loop</string>

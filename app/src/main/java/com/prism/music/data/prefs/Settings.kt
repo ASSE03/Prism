@@ -416,6 +416,11 @@ data class BehaviorPrefs(
     val carDeviceKey: String = "",
     /** #616: that device's name, as it was when marked (shown on the Car page). */
     val carDeviceName: String = "",
+    /**
+     * #484 (1.8.8.5): "Keep the screen on in the player": the screen stays on while the full player is open and music
+     * plays. Off by default. See [com.prism.music.ui.player.playerKeepsScreenOn].
+     */
+    val playerScreenOn: Boolean = false,
     /** D54 (1.8.4): a button above the mini player that scrolls a list to the playing song while it's off screen. */
     val locatePlaying: Boolean = false,
     /** 1.8.5: a notice on the 1st that last month's recap is ready (the Home card shows either way). */
@@ -2484,6 +2489,8 @@ class SettingsRepository(
         val carScreenOn = booleanPreferencesKey("car_screen_on")
         val carDeviceKey = stringPreferencesKey("car_device_key")
         val carDeviceName = stringPreferencesKey("car_device_name")
+        // 1.8.8.5 (#484, [BehaviorPrefs.playerScreenOn]).
+        val playerScreenOn = booleanPreferencesKey("player_screen_on")
         val locatePlaying = booleanPreferencesKey("locate_playing")
         // 1.8.5 ([BehaviorPrefs.recapNotify] and on).
         val recapNotify = booleanPreferencesKey("recap_notify")
@@ -2679,6 +2686,8 @@ class SettingsRepository(
                 "car_screen_on", "car_device_key", "car_device_name",
                 // 1.8.8.5 (#550): Canvas moving in battery saver is about the phone's battery, not a look.
                 "canvas_moves_in_saver",
+                // 1.8.8.5 (#484): whether the player keeps the screen on is about this phone's screen, not a look.
+                "player_screen_on",
             )
         }
     }
@@ -2987,6 +2996,7 @@ class SettingsRepository(
                 carScreenOn = p[K.carScreenOn] ?: d.behavior.carScreenOn,
                 carDeviceKey = p[K.carDeviceKey] ?: d.behavior.carDeviceKey,
                 carDeviceName = p[K.carDeviceName] ?: d.behavior.carDeviceName,
+                playerScreenOn = p[K.playerScreenOn] ?: d.behavior.playerScreenOn,
                 locatePlaying = p[K.locatePlaying] ?: d.behavior.locatePlaying,
                 recapNotify = p[K.recapNotify] ?: d.behavior.recapNotify,
                 milestoneNotify = p[K.milestoneNotify] ?: d.behavior.milestoneNotify,
@@ -3934,6 +3944,7 @@ class SettingsRepository(
     fun setTapSong(v: TapSong) = edit { it[K.tapSong] = v.name }
     fun setCarLyricsLines(v: CarLyricsLines) = edit { it[K.carLyricsLines] = v.name }
     fun setCarScreenOn(v: Boolean) = edit { it[K.carScreenOn] = v }
+    fun setPlayerScreenOn(v: Boolean) = edit { it[K.playerScreenOn] = v }
     /** #616: marks [key] (a Bluetooth output's) as the car, with its [name]; a blank key forgets the car. */
     fun setCarDevice(key: String, name: String) = edit {
         if (key.isBlank()) { it.remove(K.carDeviceKey); it.remove(K.carDeviceName) } else { it[K.carDeviceKey] = key; it[K.carDeviceName] = name }
