@@ -148,6 +148,8 @@ class FirstStepsAppTest {
         newInstall()
         Fixture.launch()
         awaitCaption(R.string.first_steps_play, 30_000)
+        // #539: a tap on Skip in the coach's first moment is ignored.
+        Thread.sleep(com.prism.music.ui.tour.SKIP_GUARD_MS + 200)
         compose.onNodeWithTag(COACH_SKIP_TAG).performClick()
         compose.waitForIdle()
         assertNull(Coach.run)

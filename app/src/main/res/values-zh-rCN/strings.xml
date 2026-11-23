@@ -757,6 +757,7 @@
     <string name="not_in_my_library">不在我的音乐库中</string>
     <string name="sort_by">排序方式</string>
     <string name="skip">跳过</string>
+    <string name="coach_exit">结束引导</string>
     <string name="pick_artists_you_like">选择你喜欢的艺人</string>
     <string name="they_shape_your_daily_mixes_and">他们会影响你的每日合辑和新歌雷达。他们只在这台手机上加星标，不会在 YouTube 上关注任何人。</string>
     <string name="search_for_an_artist">搜索艺人</string>
@@ -2494,7 +2495,7 @@
     <string name="prism_starts_like_this">Prism 以此设置启动</string>
     <string name="start_like_this_every_time">每次都以此设置启动</string>
     <string name="stats">统计信息</string>
-    <string name="skip_tour">跳过导览</string>
+    <string name="skip_tour">关闭导览</string>
     <string name="back">返回</string>
     <string name="what_s_new_in_prism">Prism %1$s 的新功能</string>
     <string name="welcome_to_prism">欢迎使用 Prism</string>

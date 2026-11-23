@@ -757,6 +757,7 @@
     <string name="not_in_my_library">ไม่อยู่ในคลังเพลงของฉัน</string>
     <string name="sort_by">จัดเรียงตาม</string>
     <string name="skip">ข้าม</string>
+    <string name="coach_exit">ข้าม</string>
     <string name="pick_artists_you_like">เลือกศิลปินที่คุณชอบ</string>
     <string name="they_shape_your_daily_mixes_and">ศิลปินเหล่านี้จะใช้กำหนด Daily Mix และ Release Radar ของคุณ ศิลปินจะติดดาวไว้ในโทรศัพท์เครื่องนี้ จะไม่มีการติดตามใดๆ บน YouTube</string>
     <string name="search_for_an_artist">ค้นหาศิลปิน</string>
