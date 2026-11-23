@@ -5864,4 +5864,8 @@
     <string name="car_needs_marked">Mark your car first</string>
     <!-- #407: a playlist's ⋯ menu; the icon it pins starts the playlist playing. -->
     <string name="add_to_home_screen">Add to Home screen</string>
+    <!-- #422: Settings, Player, Modes. -->
+    <string name="sideways_video_full">Videos go full screen when sideways</string>
+    <string name="sideways_video_full_info">With the phone or tablet turned sideways, a playing music video fills the screen by itself. Off, it stays in the player, and its full-screen button still fills the screen. Leaving full screen keeps the next videos in the player too, until you turn the phone upright. A swipe down on a full-screen video leaves it.</string>
+    <string name="sideways_video_full_keywords">landscape tablet rotate turn automatic auto fullscreen full screen music video</string>
 </resources>

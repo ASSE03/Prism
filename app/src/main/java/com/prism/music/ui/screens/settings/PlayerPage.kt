@@ -466,6 +466,10 @@ internal fun PlayerModesRows() {
         listOf(s.immersiveArt.label, s.immersiveLyrics.label, immersiveBackgroundWords(s.immersiveBackground)).joinToString(" · "),
         changed = listOf("immersive_art", "immersive_lyrics", "immersive_controls", "immersive_video", "immersive_background").any { ch(it) },
     ) { ImmersiveOptions() }
+    // #422 (1.8.8.5): on as before; off, a sideways video stays in the player.
+    SwitchRow(
+        tr(R.string.sideways_video_full), b.sidewaysVideoFull, info = tr(R.string.sideways_video_full_info), changed = ch("sideways_video_full"),
+    ) { prefs.setSidewaysVideoFull(it) }
 
     val gate = com.prism.music.ui.lockscreen.LockScreenGate
     val resumed = com.prism.music.ui.components.rememberResumeCount()
@@ -762,6 +766,7 @@ val playerIndex: List<SettingEntry> by lazy {
             SettingEntry(page, g.modes, tr(R.string.keep_controls_on_screen), tr(R.string.play_pause_skip_next_previous_buttons), needs = immersive),
             SettingEntry(page, g.modes, tr(R.string.show_the_video), tr(R.string.immersive_music_video_behind_lyrics), needs = immersive),
             SettingEntry(page, g.modes, tr(R.string.background), tr(R.string.immersive_mode), needs = immersive),
+            SettingEntry(page, g.modes, tr(R.string.sideways_video_full), tr(R.string.sideways_video_full_keywords)),
             SettingEntry(page, g.modes, tr(R.string.lock_screen_title), tr(R.string.lock_screen_keywords)),
             SettingEntry(page, g.modes, tr(R.string.settings_player_lock_options), tr(R.string.lock_screen_keywords), needs = lockScreen),
             SettingEntry(page, g.modes, tr(R.string.lock_screen_allow), tr(R.string.lock_screen_keywords), needs = lockScreen),

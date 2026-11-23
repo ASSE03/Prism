@@ -139,7 +139,8 @@ class PlayerPageTest {
         assertTrue("at most 7 rows a group, and no group without kit rows: $counts", counts.all { it in 1..7 })
         assertEquals(listOf("Layout and controls", "Progress bar and times", "Title", "Cover", "On the player", "Modes"), groups.map { firstText(it) })
         // 1.8.6: Animated covers and Canvas are two rows of Cover; Cover animation moved to Modes to make room.
-        assertEquals("the ledger's fit: 7 · 7 · 5 · 7 · 7 · 5", listOf(7, 7, 5, 7, 7, 5), counts)
+        // 1.8.8.5 (#422): "Videos go full screen when sideways" joined Modes.
+        assertEquals("the ledger's fit: 7 · 7 · 5 · 7 · 7 · 6", listOf(7, 7, 5, 7, 7, 6), counts)
         assertTrue("no group is named after the page", groups.none { firstText(it) == SettingsPageId.PLAYER.title })
         // Only the five row types, each saying its value (a switch or a link may do without a value line).
         val all = groups.flatMap { rowsIn(it) }
@@ -225,6 +226,8 @@ class PlayerPageTest {
         "canvas_covers",
         // 1.8.7.6: Spotify's canvas first, in Canvas's sheet (set by hand, its one-time offer counts as answered).
         "canvas_spotify_first", "canvas_spotify_offered",
+        // 1.8.8.5 (#422): whether a sideways video fills the screen by itself, in Modes.
+        "sideways_video_full",
     )
 
     /** Signed in to Spotify with the session sign-in (its mark in the connection's own file), or not. */

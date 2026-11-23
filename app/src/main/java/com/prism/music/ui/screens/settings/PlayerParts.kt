@@ -412,6 +412,7 @@ internal val playerSettings: List<PlayerSetting<*>> by lazy {
         flag(listOf("immersive_controls"), g.modes, R.string.keep_controls_on_screen, { it.immersiveControls }, immersive) { p, v -> p.setImmersiveControls(v) },
         flag(listOf("immersive_video"), g.modes, R.string.show_the_video, { it.view.immersiveVideo }, immersive) { p, v -> p.setImmersiveVideo(v) },
         ps(listOf("immersive_background"), g.modes, R.string.background, { it.immersiveBackground }, ::immersiveBackgroundWords, immersive) { p, v -> p.setImmersiveBackground(v) },
+        flag(listOf("sideways_video_full"), g.modes, R.string.sideways_video_full, { it.behavior.sidewaysVideoFull }) { p, v -> p.setSidewaysVideoFull(v) },
         flag(listOf("lock_screen_player"), g.modes, R.string.lock_screen_title, { it.behavior.lockScreen }) { p, v -> p.setLockScreen(v) },
         ps(listOf("lock_screen_layout"), g.modes, R.string.lock_screen_layout_label, { it.behavior.lockScreenLayout }, { it.label }, lock) { p, v -> p.setLockScreenLayout(v) },
         flag(listOf("lock_screen_player_look"), g.modes, R.string.settings_player_same_look, { it.view.lockScreenPlayerLook }, lock) { p, v -> p.setLockScreenPlayerLook(v) },
