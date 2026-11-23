@@ -639,6 +639,8 @@ val accountsSharingIndex: List<SettingEntry> by lazy {
         // "About this" (the small risk to the Discord account) is behind the switch's ⓘ now.
         SettingEntry(page, discord, tr(R.string.cn_discord_show), tr(R.string.discord_rich_presence_status_listening) + " " + tr(R.string.discord_terms_risk)),
         SettingEntry(page, discord, tr(R.string.sign_out_of_discord)),
+        // #597 (1.8.8.5): shown only after Discord gave up; found by its words, it opens Discord's card.
+        SettingEntry(page, discord, tr(R.string.try_again), discord + " " + tr(R.string.connecting_to_discord), shown = "$discord: " + tr(R.string.try_again)),
         SettingEntry(page, sharing, sharing, tr(R.string.share_link)),
         SettingEntry(page, sharing, tr(R.string.links_you_share), tr(R.string.share_link_youtube_youtu_be_youtube)),
         SettingEntry(page, sharing, tr(R.string.open_youtube_music_links_in_prism), tr(R.string.open_by_default_supported_links_music)),
