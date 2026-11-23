@@ -99,6 +99,11 @@ fun carryShuffle(
     else -> ShuffleMode.SHUFFLE
 }
 
+/** Q3 (1.8.8.5, #604): [next] is the list already playing ([was]): the same album or playlist, by its id. */
+fun sameList(was: QueueSource, next: QueueSource): Boolean =
+    was.kind == next.kind && !was.originId.isNullOrBlank() && was.originId == next.originId &&
+        (next.kind == QueueKind.PLAYLIST || next.kind == QueueKind.ALBUM)
+
 /**
  * Added to the playhead to get the lyrics' time: the listener's nudge for this song, plus Settings → Lyrics → timing
  * for every song (1.8.4, #404; both positive = lyrics earlier), minus how far a music video runs behind its song.
@@ -596,6 +601,8 @@ class PlayerConnection(private val context: Context, private val c: AppContainer
         // A new queue starts as plain shuffle (or none); Smart Shuffle is turned on per queue. With "Keep shuffle on for
         // the next list" (#416) a list takes over what the queue before it had, Smart Shuffle too ([carryShuffle], below).
         val wasSmart = c.queue.smartShuffle.value
+        // Q3 (1.8.8.5, #604): a song tapped on the page of the list playing shuffled keeps it shuffled, from that song.
+        val sameList = sameList(c.queue.source.value, source)
         c.queue.smartShuffle.value = false
         c.queue.smartPicks.value = emptySet()
         c.queue.source.value = source
@@ -605,7 +612,7 @@ class PlayerConnection(private val context: Context, private val c: AppContainer
         ensureStarted()
         // 1.8.8: with "Blend when I skip" on, the song playing fades out over 200 ms before the new queue takes over.
         // Whatever is asked after this (a seek into the new queue, say) waits for it to start, and then runs in order.
-        startOrHold { p -> startNow(p, songs, startIndex, source, shuffle, startVideo, startMs, rest, dj, wasSmart, token) }
+        startOrHold { p -> startNow(p, songs, startIndex, source, shuffle, startVideo, startMs, rest, dj, wasSmart, token, sameList) }
     }
 
     /** [start] on the player, after the service's fade-out when it makes one; later commands are held until it has run. */
@@ -643,7 +650,7 @@ class PlayerConnection(private val context: Context, private val c: AppContainer
     /** [startQueue]'s change of queue on the player itself (kept apart so a fade-out can come first). */
     private fun startNow(
         p: ExoPlayer, songs: List<Song>, startIndex: Int, source: QueueSource, shuffle: Boolean, startVideo: String?, startMs: Long,
-        rest: (suspend () -> List<Song>?)?, dj: Boolean, wasSmart: Boolean, token: Int,
+        rest: (suspend () -> List<Song>?)?, dj: Boolean, wasSmart: Boolean, token: Int, sameList: Boolean = false,
     ) {
         run {
             // Whatever Autoplay was still finding was for the queue going now: this one asks for its own, below.
@@ -652,7 +659,7 @@ class PlayerConnection(private val context: Context, private val c: AppContainer
             val was = when { !p.shuffleModeEnabled -> ShuffleMode.OFF; wasSmart -> ShuffleMode.SMART; else -> ShuffleMode.SHUFFLE }
             val prefs = c.settings.current.behavior
             val mode = carryShuffle(
-                was, prefs.keepShuffle, startKind(source, songs, start, asVideo = startVideo != null, dj = dj), asked = shuffle,
+                was, prefs.keepShuffle || sameList, startKind(source, songs, start, asVideo = startVideo != null, dj = dj), asked = shuffle,
                 prefs.shuffleButton, c.queue.smartAllowed(),
             )
             val shuffled = mode != ShuffleMode.OFF
@@ -999,7 +1006,13 @@ class PlayerConnection(private val context: Context, private val c: AppContainer
         var index = picked
         // Shuffled, the song picked plays next in the order, so Previous comes back to the one playing now (and the
         // listener's queued songs, after the playing one, follow it).
-        if (p.shuffleModeEnabled) (p.shuffleOrder as? HistoryShuffleOrder)?.let { p.setShuffleOrder(it.playingNext(p.currentMediaItemIndex, index)) }
+        // Q3 (1.8.8.5, #604): a song already played starts the queue again from it, every other song after it in a
+        // fresh order (it used to be followed by only the songs not yet heard, so the queue soon ran out).
+        if (p.shuffleModeEnabled) (p.shuffleOrder as? HistoryShuffleOrder)?.let {
+            val order = playOrder(p)
+            val played = order.indexOf(index).let { at -> at >= 0 && at < order.indexOf(p.currentMediaItemIndex) }
+            p.setShuffleOrder(if (played) HistoryShuffleOrder.shuffled(p.mediaItemCount, index) { p.currentMediaItemIndex } else it.playingNext(p.currentMediaItemIndex, index))
+        }
         // Q1 (1.8.8.5): with "Next, in the order added", the listener's queued songs between the playing song and the one
         // tapped follow it, in their order, instead of being left behind.
         else if (c.settings.current.behavior.addToQueue == com.prism.music.data.prefs.AddToQueue.NEXT_IN_ORDER) {
