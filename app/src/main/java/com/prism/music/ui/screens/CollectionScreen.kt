@@ -370,6 +370,12 @@ internal fun CollectionContent(type: CollectionType, live: LiveCollection, initi
     }
     var sortMenu by remember { mutableStateOf(false) }
     var query by rememberSaveable(page.id) { mutableStateOf("") }
+    // #397 / #537 (L9): Downloads' All / Songs / Videos; a song saved with its music video counts as a video too.
+    var downloadKind by rememberSaveable(page.id) { mutableStateOf(DownloadKind.ALL) }
+    val savedVideos by c.videoState.collectAsState()
+    val videoSaved: (Song) -> Boolean = { s -> savedVideos[s.id]?.state == Download.STATE_COMPLETED }
+    val kindChips = type == CollectionType.DOWNLOADS && remember(songs, savedVideos) { DownloadKind.worthShowing(songs, videoSaved) }
+    if (!kindChips && downloadKind != DownloadKind.ALL) downloadKind = DownloadKind.ALL
     // Sorting is there for any list of songs; genres (chips, each song's genre, Group by genre) only while the listener
     // wants them (1.7.9, Reddit: "some people want that same order of the playlist").
     val sortable = type != CollectionType.ALBUM && songs.size > 1
@@ -412,10 +418,11 @@ internal fun CollectionContent(type: CollectionType, live: LiveCollection, initi
     }
     // #216: "Hide them" leaves explicit songs out of the list (they're never played either way).
     val explicit = settings.behavior.explicitContent
-    val visible = remember(songs, genreFilter, sort, query, explicit, if (genreFilter != null || sort == SortMode.GENRE || groupByGenre) genreVersion else 0) {
+    val visible = remember(songs, genreFilter, sort, query, explicit, downloadKind, savedVideos, if (genreFilter != null || sort == SortMode.GENRE || groupByGenre) genreVersion else 0) {
         val words = query.trim().lowercase().split(Regex("\\s+")).filter { it.isNotEmpty() }
         val filtered = page.songs.filter { s ->
             com.prism.music.data.ExplicitFilter.shows(explicit, s) &&
+            downloadKind.shows(s, videoSaved(s)) &&
             (genreFilter == null || genreFilter in genresOf(s.id)) &&
                 // Every word typed has to turn up in the title, the artists or the album.
                 (words.isEmpty() || "${s.title} ${s.artistText} ${s.album?.title.orEmpty()}".lowercase().let { hay -> words.all { it in hay } })
@@ -844,7 +851,7 @@ internal fun CollectionContent(type: CollectionType, live: LiveCollection, initi
                 if (!sideBySide) item("header") { header() }
                 if (type == CollectionType.DOWNLOADS) item { DownloadsInfo(page.songs) { text, action -> confirm = text to action } }
                 if (type == CollectionType.DOWNLOADS) item("downloaded-collections") {
-                    DownloadedCollections(visible, sort, query, filtered = genreFilter != null || query.isNotBlank())
+                    DownloadedCollections(visible, sort, query, filtered = genreFilter != null || query.isNotBlank() || downloadKind != DownloadKind.ALL)
                 }
                 if (ready != null && type != CollectionType.DOWNLOADS) item("offline") {
                     Text(
@@ -891,6 +898,13 @@ internal fun CollectionContent(type: CollectionType, live: LiveCollection, initi
                                     Modifier.testTag("downloadsAlbumsMenu"), trailingIcon = { if (showAlbums) Icon(PrismIcons.Check, null) },
                                 )
                             }
+                        }
+                    }
+                }
+                if (kindChips) item(key = "downloadKinds") {
+                    Row(Modifier.padding(horizontal = 16.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        for ((kind, label) in listOf(DownloadKind.ALL to tr(R.string.all), DownloadKind.SONGS to tr(R.string.songs), DownloadKind.VIDEOS to tr(R.string.videos))) {
+                            com.prism.music.ui.components.PrismChip(downloadKind == kind, { downloadKind = kind }, label, Modifier.testTag("downloadKind:${kind.name}"), idle = frosted)
                         }
                     }
                 }
