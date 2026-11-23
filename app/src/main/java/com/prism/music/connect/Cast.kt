@@ -60,7 +60,8 @@ sealed interface CastState {
  * Prism Connect's speakers and TVs: UPnP / DLNA renderers on the Wi-Fi, found with SSDP and sent songs from the phone
  * ([MediaServer]: decoded to WAV / L16 unless it's a plain file the renderer lists).
  *
- * The phone's own player stays in charge while casting ("shadow playback"): it plays the queue as always, muted, so
+ * The phone's own player stays in charge while casting ("shadow playback"): it plays the queue as always, its own
+ * sound off (nothing fetched or decoded, the playhead running on by the clock: [soundHere]), so
  * the queue, autoplay, lyrics, the notification, Android Auto, widgets and play counts all carry on unchanged. Each song
  * it moves to is sent to the renderer; play, pause and seeks go across; and the phone's playhead follows the
  * renderer's, so lyrics stay with what's heard. Pausing, playing or stopping on the TV's own remote comes back the
@@ -611,6 +612,7 @@ class Cast(private val app: Application, private val c: AppContainer) : Player.L
             p.volume = 1f
             muted = false
         }
+        soundHere(p, !remote)
         if (remote != focusOff) {
             focusOff = remote
             // A muted player taking audio focus would pause other apps, and lose it to every notification sound.
@@ -1068,5 +1070,18 @@ class Cast(private val app: Application, private val c: AppContainer) : Player.L
         private const val PLAY_AGAIN_MS = 4_000L
         private const val START_TIMEOUT_MS = 15_000L
         private const val FOREIGN = "\u0000foreign"
+
+        /**
+         * Whether [p] fetches and plays the song's sound itself ([on]). Muting wasn't enough (1.8.8.5, a supporter's phone
+         * draining with its screen off while a Prism TV played): the muted player still fetched and decoded every song,
+         * for nothing. With its sound off it fetches and decodes nothing, and its playhead runs on by the clock (and
+         * follows the TV's or the speaker's), so the queue, the notification, the lock screen and lyrics carry on as
+         * before. Back on, it picks the song up from its place.
+         */
+        internal fun soundHere(p: Player, on: Boolean) {
+            val params = p.trackSelectionParameters
+            if ((C.TRACK_TYPE_AUDIO !in params.disabledTrackTypes) == on) return
+            p.trackSelectionParameters = params.buildUpon().setTrackTypeDisabled(C.TRACK_TYPE_AUDIO, !on).build()
+        }
     }
 }
