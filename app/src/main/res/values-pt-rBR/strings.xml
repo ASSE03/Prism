@@ -5750,7 +5750,7 @@
     <string name="cover_and_title_blend_too">Capa e título também se misturam</string>
     <string name="cover_and_title_blend_in_a_crossfade">Capa e título se misturam no crossfade</string>
     <string name="skip_blend">Misturar ao pular</string>
-    <string name="skip_blend_info">Próxima, Anterior e um toque na fila se misturam com a música escolhida em um segundo e meio, em vez de cortar: a música que toca continua até a próxima estar pronta. Uma lista nova some aos poucos por um instante. Funciona também com o Crossfade desligado. O modo desempenho e a economia de bateria usam um fade curto; vídeos, podcasts, transmissões ao vivo, transmissão para outro aparelho e Ouvir juntos sempre cortam.</string>
+    <string name="skip_blend_info">Próxima, Anterior e um toque na fila se misturam com a música escolhida em três segundos, em vez de cortar, entrando no volume da música que você deixa: a música que toca continua até a próxima estar pronta. Uma lista nova some aos poucos por um instante. Funciona também com o Crossfade desligado. O modo desempenho e a economia de bateria usam um fade curto; vídeos, podcasts, transmissões ao vivo, transmissão para outro aparelho e Ouvir juntos sempre cortam.</string>
     <string name="skip_blend_keywords">pular próxima anterior misturar fade corte</string>
     <string name="transition_to_the_next_song">Transição para a próxima música</string>
     <string name="transition_title">Transição</string>

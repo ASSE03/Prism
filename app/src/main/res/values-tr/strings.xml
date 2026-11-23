@@ -5674,7 +5674,7 @@
     <string name="cover_and_title_blend_too">Kapak ve başlık da karışır</string>
     <string name="cover_and_title_blend_in_a_crossfade">Kapak ve başlık çapraz geçişte karışır</string>
     <string name="skip_blend">Atlarken karıştır</string>
-    <string name="skip_blend_info">Sonraki, Önceki ve sıradaki bir şarkıya dokunma, seçtiğin şarkıya kesmek yerine bir buçuk saniyede karışarak geçer: çalan şarkı, sonraki hazır olana kadar devam eder. Yeni bir liste kısa süre solarak kapanır. Çapraz geçiş kapalıyken de çalışır. Performans modu ve pil tasarrufu bunun yerine kısa bir solma kullanır; videolar, podcastler, canlı yayınlar, yayına aktarma ve Birlikte Dinle her zaman keser.</string>
+    <string name="skip_blend_info">Sonraki, Önceki ve sıradaki bir şarkıya dokunma, seçtiğin şarkıya kesmek yerine üç saniyede karışarak geçer ve ayrıldığın şarkının ses seviyesinden başlar: çalan şarkı, sonraki hazır olana kadar devam eder. Yeni bir liste kısa süre solarak kapanır. Çapraz geçiş kapalıyken de çalışır. Performans modu ve pil tasarrufu bunun yerine kısa bir solma kullanır; videolar, podcastler, canlı yayınlar, yayına aktarma ve Birlikte Dinle her zaman keser.</string>
     <string name="skip_blend_keywords">atla sonraki önceki karıştır solma geçiş kes skip next previous blend fade cut</string>
     <string name="transition_to_the_next_song">Sonraki şarkıya geçiş</string>
     <string name="transition_title">Geçiş</string>

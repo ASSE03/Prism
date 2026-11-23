@@ -5598,7 +5598,7 @@
     <string name="cover_and_title_blend_too">封面和標題也融合</string>
     <string name="cover_and_title_blend_in_a_crossfade">淡入淡出時封面和標題融合</string>
     <string name="skip_blend">略過時融合</string>
-    <string name="skip_blend_info">下一首、上一首和點選待播清單中的歌曲時，會在一秒半內融入你選的歌曲，而不是直接切換：正在播放的歌曲會繼續，直到下一首準備好。新的清單會短暫淡出。關閉淡入淡出時也有效。效能模式和省電模式改用短暫淡出；影片、Podcast、直播、投放和一起聽一律直接切換。</string>
+    <string name="skip_blend_info">下一首、上一首和點選待播清單中的歌曲時，會在三秒內融入你選的歌曲，而不是直接切換，並從你離開的那首歌的音量開始：正在播放的歌曲會繼續，直到下一首準備好。新的清單會短暫淡出。關閉淡入淡出時也有效。效能模式和省電模式改用短暫淡出；影片、Podcast、直播、投放和一起聽一律直接切換。</string>
     <string name="skip_blend_keywords">略過 下一首 上一首 融合 淡出 切換 skip next previous blend fade cut</string>
     <string name="transition_to_the_next_song">轉場到下一首</string>
     <string name="transition_title">轉場</string>

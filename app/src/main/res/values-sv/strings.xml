@@ -5674,7 +5674,7 @@
     <string name="cover_and_title_blend_too">Omslag och titel tonar också över</string>
     <string name="cover_and_title_blend_in_a_crossfade">Omslag och titel tonar över i en övertoning</string>
     <string name="skip_blend">Tona över när jag hoppar</string>
-    <string name="skip_blend_info">Nästa, Föregående och ett tryck i kön tonar över till låten du valde på en och en halv sekund i stället för att klippa: låten som spelas fortsätter tills nästa är klar. En ny lista tonas ut kort. Fungerar även med Övertoning avstängd. Prestandaläge och batterisparläge använder en kort uttoning; videor, poddar, livesändningar, casting och Lyssna tillsammans klipper alltid.</string>
+    <string name="skip_blend_info">Nästa, Föregående och ett tryck i kön tonar över till låten du valde på tre sekunder i stället för att klippa och kommer in på volymen från låten du lämnar: låten som spelas fortsätter tills nästa är klar. En ny lista tonas ut kort. Fungerar även med Övertoning avstängd. Prestandaläge och batterisparläge använder en kort uttoning; videor, poddar, livesändningar, casting och Lyssna tillsammans klipper alltid.</string>
     <string name="skip_blend_keywords">hoppa nästa föregående tona över övertoning klipp</string>
     <string name="transition_to_the_next_song">Övergång till nästa låt</string>
     <string name="transition_title">Övergång</string>

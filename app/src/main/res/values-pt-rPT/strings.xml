@@ -5750,7 +5750,7 @@
     <string name="cover_and_title_blend_too">A capa e o título também se fundem</string>
     <string name="cover_and_title_blend_in_a_crossfade">A capa e o título fundem-se no crossfade</string>
     <string name="skip_blend">Fundir ao ignorar</string>
-    <string name="skip_blend_info">Seguinte, Anterior e um toque na fila fundem-se com a música escolhida ao longo de um segundo e meio, em vez de cortar: a música em reprodução continua até a seguinte estar pronta. Uma lista nova desvanece por instantes. Funciona também com o Crossfade desligado. O modo de desempenho e a poupança de bateria usam um fade curto; vídeos, podcasts, diretos, transmissão para outro dispositivo e Ouvir em conjunto cortam sempre.</string>
+    <string name="skip_blend_info">Seguinte, Anterior e um toque na fila fundem-se com a música escolhida ao longo de três segundos, em vez de cortar, entrando no volume da música que deixas: a música em reprodução continua até a seguinte estar pronta. Uma lista nova desvanece por instantes. Funciona também com o Crossfade desligado. O modo de desempenho e a poupança de bateria usam um fade curto; vídeos, podcasts, diretos, transmissão para outro dispositivo e Ouvir em conjunto cortam sempre.</string>
     <string name="skip_blend_keywords">ignorar seguinte anterior fundir fade corte</string>
     <string name="transition_to_the_next_song">Transição para a música seguinte</string>
     <string name="transition_title">Transição</string>

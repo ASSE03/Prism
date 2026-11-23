@@ -5674,7 +5674,7 @@
     <string name="cover_and_title_blend_too">A borító és a cím is összemosódik</string>
     <string name="cover_and_title_blend_in_a_crossfade">A borító és a cím áttűnésnél összemosódik</string>
     <string name="skip_blend">Áttűnés kihagyáskor</string>
-    <string name="skip_blend_info">A Következő, az Előző és a sorban egy koppintás másfél másodperc alatt átúszik a kiválasztott dalba a vágás helyett: a szóló dal addig megy tovább, amíg a következő elkészül. Az új lista röviden elhalkul. Kikapcsolt Áttűnésnél is működik. A Teljesítmény mód és az akkumulátorkímélő rövid áttűnést használ; a videók, podcastok, élő adások, az átküldés és a Közös hallgatás mindig vágnak.</string>
+    <string name="skip_blend_info">A Következő, az Előző és a sorban egy koppintás három másodperc alatt átúszik a kiválasztott dalba a vágás helyett, és az elhagyott dal hangerején indul: a szóló dal addig megy tovább, amíg a következő elkészül. Az új lista röviden elhalkul. Kikapcsolt Áttűnésnél is működik. A Teljesítmény mód és az akkumulátorkímélő rövid áttűnést használ; a videók, podcastok, élő adások, az átküldés és a Közös hallgatás mindig vágnak.</string>
     <string name="skip_blend_keywords">kihagyás következő előző összemosás áttűnés halkítás vágás</string>
     <string name="transition_to_the_next_song">Átmenet a következő dalba</string>
     <string name="transition_title">Átmenet</string>

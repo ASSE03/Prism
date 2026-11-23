@@ -5598,7 +5598,7 @@
     <string name="cover_and_title_blend_too">ジャケットと曲名もなじませる</string>
     <string name="cover_and_title_blend_in_a_crossfade">クロスフェードでジャケットと曲名もなじませる</string>
     <string name="skip_blend">スキップ時になじませる</string>
-    <string name="skip_blend_info">次へ、前へ、キューでのタップで、選んだ曲に切り替えずに1.5秒かけてなじませます。次の曲の準備ができるまで、再生中の曲はそのまま流れます。新しいリストは短くフェードアウトします。クロスフェードがオフでも使えます。パフォーマンス モードとバッテリーセーバーでは短いフェードになり、動画、ポッドキャスト、ライブ配信、キャスト、一緒に聴くでは常に切り替わります。</string>
+    <string name="skip_blend_info">次へ、前へ、キューでのタップで、選んだ曲に切り替えずに3秒かけて、離れる曲の音量から入ってなじませます。次の曲の準備ができるまで、再生中の曲はそのまま流れます。新しいリストは短くフェードアウトします。クロスフェードがオフでも使えます。パフォーマンス モードとバッテリーセーバーでは短いフェードになり、動画、ポッドキャスト、ライブ配信、キャスト、一緒に聴くでは常に切り替わります。</string>
     <string name="skip_blend_keywords">スキップ 次へ 前へ なじませる フェード 切り替え クロスフェード</string>
     <string name="transition_to_the_next_song">次の曲へのトランジション</string>
     <string name="transition_title">トランジション</string>

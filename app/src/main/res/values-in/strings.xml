@@ -5598,7 +5598,7 @@
     <string name="cover_and_title_blend_too">Sampul dan judul ikut berbaur</string>
     <string name="cover_and_title_blend_in_a_crossfade">Sampul dan judul berbaur saat crossfade</string>
     <string name="skip_blend">Berbaur saat saya lewati</string>
-    <string name="skip_blend_info">Berikutnya, Sebelumnya, dan ketukan di antrean berbaur ke lagu yang Anda pilih selama satu setengah detik, bukan memotong: lagu yang diputar berlanjut sampai lagu berikutnya siap. Daftar baru memudar sebentar. Berfungsi juga saat Crossfade mati. Mode performa dan penghemat baterai memakai pudar singkat; video, podcast, siaran langsung, cast, dan Dengar Bersama selalu memotong.</string>
+    <string name="skip_blend_info">Berikutnya, Sebelumnya, dan ketukan di antrean berbaur ke lagu yang Anda pilih selama tiga detik, bukan memotong, dan masuk pada level volume lagu yang Anda tinggalkan: lagu yang diputar berlanjut sampai lagu berikutnya siap. Daftar baru memudar sebentar. Berfungsi juga saat Crossfade mati. Mode performa dan penghemat baterai memakai pudar singkat; video, podcast, siaran langsung, cast, dan Dengar Bersama selalu memotong.</string>
     <string name="skip_blend_keywords">lewati berikutnya sebelumnya berbaur pudar potong crossfade</string>
     <string name="transition_to_the_next_song">Transisi ke lagu berikutnya</string>
     <string name="transition_title">Transisi</string>

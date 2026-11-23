@@ -5674,7 +5674,7 @@
     <string name="cover_and_title_blend_too">Cover en titel vloeien ook over</string>
     <string name="cover_and_title_blend_in_a_crossfade">Cover en titel vloeien over in een crossfade</string>
     <string name="skip_blend">Overvloeien als ik oversla</string>
-    <string name="skip_blend_info">Volgende, Vorige en een tik in de wachtrij vloeien in anderhalve seconde over naar het nummer dat je koos, in plaats van abrupt te wisselen: het huidige nummer speelt door tot het volgende klaar is. Een nieuwe lijst faadt kort uit. Werkt ook als Crossfade uit staat. Prestatiemodus en batterijbesparing gebruiken een korte fade; video\'s, podcasts, livestreams, casten en Samen luisteren wisselen altijd abrupt.</string>
+    <string name="skip_blend_info">Volgende, Vorige en een tik in de wachtrij vloeien in drie seconden over naar het nummer dat je koos, in plaats van abrupt te wisselen, en starten op het volume van het nummer dat je verlaat: het huidige nummer speelt door tot het volgende klaar is. Een nieuwe lijst faadt kort uit. Werkt ook als Crossfade uit staat. Prestatiemodus en batterijbesparing gebruiken een korte fade; video\'s, podcasts, livestreams, casten en Samen luisteren wisselen altijd abrupt.</string>
     <string name="skip_blend_keywords">overslaan volgende vorige overvloeien fade wisselen</string>
     <string name="transition_to_the_next_song">Overgang naar het volgende nummer</string>
     <string name="transition_title">Overgang</string>
