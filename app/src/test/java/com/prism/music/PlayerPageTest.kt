@@ -207,7 +207,7 @@ class PlayerPageTest {
 
     /** Every stored key the ledger gives Player (release-1.8.4/ledger.md, "### Player"), in its order. */
     private val ledgerKeys = listOf(
-        "player_layout", "vinyl_tonearm", "player_background", "player_backdrop_show", "player_gradient_depth", "mesh_speed", "mesh_intensity", "player_blur",
+        "player_layout", "vinyl_tonearm", "vinyl_tonearm_style", "player_background", "player_backdrop_show", "player_gradient_depth", "mesh_speed", "mesh_intensity", "player_blur",
         "transport_style", "play_ring", "player_buttons_pill", "video_controls_hide", "video_buttons_hide",
         "scrubber_style", "scrubber_color", "scrubber_thickness", "scrubber_thumb", "crossfade_shape", "volume_matches_progress", "player_times", "show_track_length",
         "player_title_align", "player_title_size", "player_title_weight", "player_title_scroll", "player_artist_links",
