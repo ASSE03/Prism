@@ -84,8 +84,23 @@ internal fun broughtMessage(stats: HistoryImporter.Stats?): String {
         stats.stored > 0 -> listOfNotNull(tr(R.string.imp_brought, count(stats.stored), count(stats.songs)), added).joinToString(" ")
         added != null -> added
         stats.alreadyThere > 0 -> tr(R.string.imp_already_there, count(stats.alreadyThere))
+        // Every play in it was one Prism played itself (it reports them to that history): counted already.
+        stats.prismsOwn > 0 -> trp(R.plurals.imp_all_prisms_own, stats.prismsOwn, count(stats.prismsOwn))
         else -> tr(R.string.imp_brought, count(stats.stored), count(stats.songs))
     }
+}
+
+/**
+ * What Bring your history says when a picked file is looked at, or null to show what's in it. A Takeout history that
+ * was read but had no YouTube Music plays says so, with how many entries it read, rather than "nothing Prism can bring".
+ */
+internal fun pickedMessage(p: ImportPreview?): String? = when {
+    p == null -> tr(R.string.imp_nothing_found)
+    p.isEmpty && p.entries > 0 -> trp(R.plurals.imp_no_music_plays, p.entries, count(p.entries))
+    p.isEmpty -> tr(R.string.imp_nothing_found)
+    // An older or the same download again.
+    p.nothingNew -> if (p.plays > 0) tr(R.string.imp_nothing_new_range, day(p.firstAt), day(p.lastAt)) else tr(R.string.imp_nothing_new)
+    else -> null
 }
 
 /** "today", "1 day ago", "31 days ago": calendar days since [ms]. */
@@ -146,10 +161,9 @@ fun BringHistoryScreen(bottomPadding: Dp) {
         scope.launch {
             val p = runCatching { imports.preview(s, picked) }.getOrNull()
             looking = false
+            val said = pickedMessage(p)
             when {
-                p == null || p.isEmpty -> message = tr(R.string.imp_nothing_found)
-                // An older or the same download again.
-                p.nothingNew -> message = if (p.plays > 0) tr(R.string.imp_nothing_new_range, day(p.firstAt), day(p.lastAt)) else tr(R.string.imp_nothing_new)
+                said != null || p == null -> message = said
                 else -> {
                     preview = p
                     val news = p.libraryNews
