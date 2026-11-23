@@ -1278,9 +1278,22 @@ class YouTubeMusic(
         node.findAll("musicMultiRowListItemRenderer").mapNotNull { Parser.episode(it, show) }.distinctBy { it.song.id }
 
     suspend fun like(videoId: String, liked: Boolean) {
-        api.post(if (liked) "like/like" else "like/removelike", buildJsonObject {
-            putJsonObject("target") { put("videoId", videoId) }
-        })
+        val what = if (liked) "like" else "unlike"
+        // L1 (1.8.8.5, #609): every like's answer goes in Share diagnostics (no song ids): likes made in Prism never
+        // reached one listener's account, with nothing logged to say why.
+        val who = buildString {
+            append(if (api.brandChannel) "for the brand channel" else "for the account")
+            if (api.plainNow) append(", plain context (after a refused request)")
+        }
+        val res = try {
+            api.post(if (liked) "like/like" else "like/removelike", buildJsonObject {
+                putJsonObject("target") { put("videoId", videoId) }
+            })
+        } catch (e: Exception) {
+            com.prism.music.playback.AudioDiagnostics.log("likes", "$what sent $who: failed, ${e.javaClass.simpleName} ${e.message.orEmpty().take(120)}")
+            throw e
+        }
+        com.prism.music.playback.AudioDiagnostics.log("likes", "$what sent $who: answered with ${res.keys.sorted().joinToString().ifBlank { "nothing" }}")
     }
 
     suspend fun dislike(videoId: String, disliked: Boolean) {

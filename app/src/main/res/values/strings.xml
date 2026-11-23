@@ -3809,6 +3809,10 @@
         <item quantity="one">%d song</item>
         <item quantity="other">%d songs</item>
     </plurals>
+    <plurals name="likes_not_on_youtube">
+        <item quantity="one">YouTube Music didn\'t save %d of your likes. It stays as you set it in Prism.</item>
+        <item quantity="other">YouTube Music didn\'t save %d of your likes. They stay as you set them in Prism.</item>
+    </plurals>
     <plurals name="n_albums">
         <item quantity="one">%d album</item>
         <item quantity="other">%d albums</item>
