@@ -322,6 +322,19 @@ private fun PreviewBar(s: AppSettings, light: Brush) {
 private val PREVIEW_WAVE = listOf(0.3f, 0.45f, 0.6f, 0.5f, 0.7f, 0.85f, 0.75f, 0.9f, 0.6f, 0.5f, 0.8f, 0.95f, 0.85f, 0.7f, 0.9f, 1f, 0.8f, 0.6f, 0.75f, 0.9f, 0.7f, 0.5f, 0.4f, 0.3f)
 
 /**
+ * Prism's sample sung line, split into words with their spaces. Built from the one sentence: the separate "Every "
+ * string lost its trailing space (resources trim it), so the Looks preview sang "Everycolor" until 1.8.8.5.
+ */
+internal fun sampleLyricWords(): List<String> =
+    Regex("\\S+\\s*").findAll(tr(R.string.every_color_finds_its_way)).map { it.value }.toList()
+
+/** The Looks preview's sung line, timed word by word. */
+internal fun miniLyricsLine(): com.prism.music.data.lyrics.LyricLine {
+    val words = sampleLyricWords()
+    return com.prism.music.data.lyrics.LyricLine(0, words.joinToString(""), 2800, words.mapIndexed { k, w -> com.prism.music.data.lyrics.LyricWord(k * 520L, k * 520L + 480L, w) })
+}
+
+/**
  * The lyrics as [c]'s settings draw them: alignment, size, the lyrics font, focus blur and the progress line. The lines are
  * Prism's own words, standing in for a song's.
  */
@@ -342,10 +355,7 @@ fun MiniLyrics(c: ThemeColors, song: Song?) {
     // Lyrics, your way (1.7.5): the sung line in its style (held part-way through), the others in their color.
     val look = com.prism.music.ui.player.rememberLyricsLook(s, song?.thumbnail)
     val clock = remember { androidx.compose.runtime.mutableLongStateOf(1300L) }
-    val sung = remember(look.uppercase) {
-        val words = listOf(tr(R.string.every), "color ", "finds ", "its ", "way")
-        look.shown(com.prism.music.data.lyrics.LyricLine(0, words.joinToString(""), 2800, words.mapIndexed { k, w -> com.prism.music.data.lyrics.LyricWord(k * 520L, k * 520L + 480L, w) }))
-    }
+    val sung = remember(look.uppercase) { look.shown(miniLyricsLine()) }
     val axis = remember(s.lyrics.font, s.fontChoice) {
         (if (s.lyrics.font.isEmpty()) s.fontChoice else com.prism.music.data.prefs.FontChoice.entries.firstOrNull { it.name == s.lyrics.font })?.let(AppFonts::axis)
     }
