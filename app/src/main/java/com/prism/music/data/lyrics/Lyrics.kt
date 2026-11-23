@@ -262,30 +262,43 @@ object Lrc {
     fun metaTag(text: String, name: String): String? =
         Regex("^\\[${Regex.escape(name)}:(.*)]\\s*$", setOf(RegexOption.IGNORE_CASE, RegexOption.MULTILINE)).find(text)?.groupValues?.get(1)?.trim()
 
+    /**
+     * Apple Music's singer label at a line's start ("v1: ", "v2:"), after a first word stamp in enhanced LRC (#555).
+     * Group 1 keeps that stamp, group 2 is the voice.
+     */
+    private val singerLabel = Regex("^(<[^>]*>)?\\s*v(\\d{1,4})\\s*:\\s*")
+
     fun parse(text: String): List<LyricLine> {
-        val raw = mutableListOf<Pair<Long, String>>()
+        // Time, content and whether a second (or later) voice sings it.
+        val raw = mutableListOf<Triple<Long, String, Boolean>>()
         // [offset:+500] means the lyrics come 500 ms sooner than their stamps say. It used to be skipped
         // with the other tags, which left every line of such a file that much late (or early).
         var offset = 0L
+        // The singer of the last labelled line: a file that labels only where the voice changes keeps it (#555).
+        var otherVoice = false
         for (rawLine in text.lines()) {
             val line = rawLine.trim()
             offsetTag.find(line)?.let { offset = it.groupValues[1].toLongOrNull() ?: 0L; continue }
             if (line.isEmpty() || meta.matches(line)) continue
             val stamps = tag.findAll(line).toList()
             if (stamps.isEmpty()) continue
-            val content = line.substring(stamps.last().range.last + 1).trim()
+            var content = line.substring(stamps.last().range.last + 1).trim()
+            singerLabel.find(content)?.let { m ->
+                otherVoice = m.groupValues[2].toInt() != 1
+                content = m.groupValues[1] + content.substring(m.range.last + 1)
+            }
             if (creditLine.matches(content.replace(wordTag, ""))) continue
-            for (m in stamps) raw += ms(m.groupValues[1], m.groupValues[2], m.groupValues[3]) to content
+            for (m in stamps) raw += Triple(ms(m.groupValues[1], m.groupValues[2], m.groupValues[3]), content, otherVoice)
         }
-        val sorted = raw.map { (t, s) -> (t - offset).coerceAtLeast(0) to s }.sortedBy { it.first }
-        return sorted.mapIndexed { i, (t, s) ->
+        val sorted = raw.map { (t, s, v) -> Triple((t - offset).coerceAtLeast(0), s, v) }.sortedBy { it.first }
+        return sorted.mapIndexed { i, (t, s, other) ->
             val end = sorted.getOrNull(i + 1)?.first ?: (t + 5000)
             val text = s.replace(wordTag, "")
             // Enhanced LRC ([words]), as [com.prism.music.data.local.LyricsTags] writes it into files: the stamps never show.
             val words = if (text.length == s.length) emptyList() else words(s, end + offset).map { w ->
                 w.copy(startMs = (w.startMs - offset).coerceAtLeast(0), endMs = (w.endMs - offset).coerceAtLeast(0))
             }
-            LyricLine(t, text.trim(), end, words = words, isGap = text.isBlank())
+            LyricLine(t, text.trim(), end, words = words, alignEnd = other && text.isNotBlank(), isGap = text.isBlank())
         }.withLeadingGap()
     }
 
