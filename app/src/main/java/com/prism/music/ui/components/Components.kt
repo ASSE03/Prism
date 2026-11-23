@@ -19,8 +19,10 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.basicMarquee
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -822,6 +824,8 @@ fun PlaylistPicker(songs: List<Song>, what: String, onDismiss: () -> Unit) {
     val context = LocalContext.current
     var creating by remember { mutableStateOf(false) }
     var query by remember { mutableStateOf("") }
+    // L5 (#430): the playlists ticked to add to at once.
+    var ticked by remember { mutableStateOf(emptySet<String>()) }
     fun toast(text: String) = android.widget.Toast.makeText(context, text, android.widget.Toast.LENGTH_SHORT).show()
     if (creating) {
         NewPlaylistDialog(onDismiss = { creating = false; onDismiss() }, local = !signedIn) { name, privacy ->
@@ -882,7 +886,15 @@ fun PlaylistPicker(songs: List<Song>, what: String, onDismiss: () -> Unit) {
                         has >= ids.distinct().size -> tr(R.string.already_has_all_of_these)
                         else -> tr(R.string.already_has_n_of_these, has, ids.distinct().size)
                     }
-                    PickerRow(c.covers.art(p), p.title, line, has > 0, if (has > 0) tr(R.string.already_in, p.title) else null, p.id) {
+                    // L5 (#430): one that has them all already gets its ✓, the others a tick box.
+                    val full = has > 0 && has >= ids.distinct().size
+                    PickerRow(
+                        c.covers.art(p), p.title, line, has > 0, if (full) tr(R.string.already_in, p.title) else null, p.id,
+                        ticked = if (full) null else p.id in ticked,
+                        onTick = { ticked = if (p.id in ticked) ticked - p.id else ticked + p.id },
+                    ) {
+                        // While some are ticked, a tap ticks too; with none, it adds at once, as before.
+                        if (ticked.isNotEmpty()) { if (!full) ticked = if (p.id in ticked) ticked - p.id else ticked + p.id; return@PickerRow }
                         close {
                             if (com.prism.music.data.PrismLibrary.isPrismList(p.id)) {
                                 val added = c.prismLibrary.add(p.id, songs)
@@ -912,7 +924,57 @@ fun PlaylistPicker(songs: List<Song>, what: String, onDismiss: () -> Unit) {
                     }
                 }
             }
+            if (ticked.isNotEmpty()) PrismButton(
+                {
+                    val targets = mine.filter { it.id in ticked }
+                    close { c.scope.launch(kotlinx.coroutines.Dispatchers.Main) { addToMany(c, targets, songs, ::toast) } }
+                },
+                Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 12.dp).testTag("addToTicked"),
+            ) { Text(com.prism.music.trp(R.plurals.add_to_n_playlists, ticked.size, ticked.size)) }
         }
+    }
+}
+
+/**
+ * L5 (1.8.8.5, #430): adds [songs] to every playlist in [targets]; one message and one Undo for all of them. Undo takes
+ * out only what went in: songs a playlist had before stay in it.
+ */
+internal suspend fun addToMany(c: com.prism.music.AppContainer, targets: List<PlaylistItem>, songs: List<Song>, toast: (String) -> Unit) {
+    val io = kotlinx.coroutines.Dispatchers.IO
+    val ids = songs.map { it.id }.distinct()
+    val undos = mutableListOf<suspend () -> Unit>()
+    val failed = mutableListOf<String>()
+    var into = 0
+    for (p in targets) {
+        if (com.prism.music.data.PrismLibrary.isPrismList(p.id)) {
+            val had = c.prismLibrary.list(p.id)?.songs?.mapTo(HashSet()) { it.id }.orEmpty()
+            val fresh = ids.filterTo(HashSet()) { it !in had }
+            if (c.prismLibrary.add(p.id, songs) > 0) { into++; undos += { c.prismLibrary.removeAll(p.id, fresh) } }
+            continue
+        }
+        // Several songs: what the playlist has now, so Undo leaves those in it (one song needs no read: YouTube skips
+        // a song that's there already, so one that went in wasn't).
+        val before = if (ids.size > 1) kotlinx.coroutines.withContext(io) { runCatching { c.ytm.playlistSlots(p.id).keys }.getOrNull() } else emptySet()
+        val result = kotlinx.coroutines.withContext(io) { runCatching { c.ytm.addSongsToPlaylist(p.id, ids) }.getOrNull() }
+        if (result == null) { failed += p.title; continue }
+        if (result.added + result.alreadyThere > 0) com.prism.music.data.PlaylistMembership.noteAdded(p.id, ids)
+        if (result.added == 0) continue
+        into++
+        c.library.playlistChanged(p.id)
+        c.scope.launch(io) { c.keptPlaylists.added(p.id, songs) }
+        val wentIn = if (result.alreadyThere == 0) ids else before?.let { b -> ids.filter { it !in b } }
+        if (wentIn != null) undos += {
+            kotlinx.coroutines.withContext(io) {
+                val slots = c.ytm.playlistSlots(p.id)
+                c.ytm.removeAllFromPlaylist(p.id, wentIn.mapNotNull { v -> slots[v]?.let { v to it } })
+            }
+            c.library.playlistChanged(p.id)
+        }
+    }
+    if (failed.isNotEmpty()) toast(tr(R.string.couldn_t_add_to, failed.joinToString(", ")))
+    if (into == 0) { if (failed.isEmpty()) toast(tr(R.string.already_in_those_playlists)); return }
+    c.looks.offerUndo(com.prism.music.trp(R.plurals.added_to_n_playlists, into, into)) {
+        c.scope.launch(kotlinx.coroutines.Dispatchers.Main) { undos.forEach { runCatching { it() } } }
     }
 }
 
@@ -921,9 +983,13 @@ fun PlaylistPicker(songs: List<Song>, what: String, onDismiss: () -> Unit) {
  * in there), and a ✓ described as [mark] (tagged with the playlist's [id]) when they are.
  */
 @Composable
-internal fun PickerRow(art: String?, title: String, line: String?, strong: Boolean, mark: String?, id: String, onClick: () -> Unit) {
+internal fun PickerRow(
+    art: String?, title: String, line: String?, strong: Boolean, mark: String?, id: String,
+    ticked: Boolean? = null, onTick: () -> Unit = {}, onClick: () -> Unit,
+) {
     Row(
-        Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 20.dp, vertical = 8.dp),
+        Modifier.fillMaxWidth().clickable(onClick = onClick).testTag("pick:$id")
+            .padding(start = 20.dp, end = if (ticked != null) 8.dp else 20.dp, top = 8.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Artwork(art, Modifier.size(46.dp), com.prism.music.ui.theme.LocalUi.current.smallArt, size = 120, placeholderIcon = PrismIcons.QueueMusic)
@@ -943,6 +1009,20 @@ internal fun PickerRow(art: String?, title: String, line: String?, strong: Boole
             PrismIcons.Check, mark,
             Modifier.padding(start = 8.dp).size(20.dp).testTag("inPlaylist:$id"), tint = MaterialTheme.colorScheme.onSurface,
         )
+        // L5 (#430): ticked to be added to with others, by the sheet's button.
+        if (ticked != null) Box(
+            Modifier.size(48.dp).testTag("tick:$id")
+                .toggleable(ticked, role = androidx.compose.ui.semantics.Role.Checkbox) { onTick() }
+                .semantics { contentDescription = tr(R.string.choose_playlist, title) },
+            contentAlignment = Alignment.Center,
+        ) {
+            val ink = MaterialTheme.colorScheme.onSurface
+            Box(
+                Modifier.size(24.dp).clip(CircleShape)
+                    .then(if (ticked) Modifier.background(ink) else Modifier.border(2.dp, MaterialTheme.colorScheme.onSurfaceVariant, CircleShape)),
+                contentAlignment = Alignment.Center,
+            ) { if (ticked) Icon(PrismIcons.Check, null, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.surface) }
+        }
     }
 }
 

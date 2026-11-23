@@ -3804,6 +3804,8 @@
     <string name="artist_nothing_on_phone">Nothing by %1$s is on this phone yet</string>
     <string name="offline_not_on_phone">You\'re offline, and this isn\'t on this phone</string>
     <string name="your_songs_by_artist">Your songs</string>
+    <string name="choose_playlist">Choose %1$s</string>
+    <string name="already_in_those_playlists">Already in those playlists</string>
     <!-- Counts (1.7.9): each language gives its own forms (Polish and Arabic have more than English). -->
     <plurals name="n_songs">
         <item quantity="one">%d song</item>
@@ -3812,6 +3814,14 @@
     <plurals name="likes_not_on_youtube">
         <item quantity="one">YouTube Music didn\'t save %d of your likes. It stays as you set it in Prism.</item>
         <item quantity="other">YouTube Music didn\'t save %d of your likes. They stay as you set them in Prism.</item>
+    </plurals>
+    <plurals name="add_to_n_playlists">
+        <item quantity="one">Add to %d playlist</item>
+        <item quantity="other">Add to %d playlists</item>
+    </plurals>
+    <plurals name="added_to_n_playlists">
+        <item quantity="one">Added to %d playlist</item>
+        <item quantity="other">Added to %d playlists</item>
     </plurals>
     <plurals name="n_albums">
         <item quantity="one">%d album</item>
