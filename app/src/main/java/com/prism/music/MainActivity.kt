@@ -373,7 +373,7 @@ open class MainActivity : ComponentActivity() {
     }
 }
 
-private data class Tab(val route: String, val label: String, val icon: ImageVector, val selectedIcon: ImageVector)
+internal data class Tab(val route: String, val label: String, val icon: ImageVector, val selectedIcon: ImageVector)
 
 /** [name]: the listener's own name for it (1.7.6), else its own. */
 private fun NavTab.tab(name: String? = null): Tab {
@@ -1241,7 +1241,7 @@ internal fun navFill(fill: com.prism.music.data.prefs.NavBarFill): Color {
  */
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
-private fun TabItem(tab: Tab, selected: Boolean, labels: NavLabels, compact: Float, modifier: Modifier, line: Boolean = false, onClick: () -> Unit) {
+internal fun TabItem(tab: Tab, selected: Boolean, labels: NavLabels, compact: Float, modifier: Modifier, line: Boolean = false, onClick: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
     val fg by animateColorAsState(if (selected) scheme.onSurface else scheme.ink3, label = "tabInk")
     // Aura × Spectrum: the current tab is lifted on the glass, with a short line of split light under it.
@@ -1328,6 +1328,8 @@ private fun TabItem(tab: Tab, selected: Boolean, labels: NavLabels, compact: Flo
                     tab.label, color = fg, maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                     style = MaterialTheme.typography.labelLarge, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                     autoSize = com.prism.music.ui.components.FitAutoSize(minFontSize = androidx.compose.ui.unit.TextUnit(9f, androidx.compose.ui.unit.TextUnitType.Sp), maxFontSize = MaterialTheme.typography.labelLarge.fontSize),
+                    // I12 (1.8.8.5, Reddit): with no icon, the name takes "The tab you're on" (it stayed ink).
+                    modifier = if (selected) Modifier.tabTint(tabTint) else Modifier,
                 )
             }
         }
@@ -1335,15 +1337,23 @@ private fun TabItem(tab: Tab, selected: Boolean, labels: NavLabels, compact: Flo
 }
 
 @Composable
-private fun MinimalTab(tab: Tab, selected: Boolean, height: Dp = 44.dp, onClick: () -> Unit) {
+internal fun MinimalTab(tab: Tab, selected: Boolean, height: Dp = 44.dp, onClick: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
-    val bg by animateColorAsState(if (selected) scheme.onSurface else Color.Transparent, label = "minTab")
+    // I12 (1.8.8.5, Reddit): "The tab you're on" here too (it stayed an ink pill): the accent fills the pill, the light
+    // paints the icon on it.
+    val tint = com.prism.music.ui.theme.LocalAppSettings.current.shapes.tabTint
+    val accent = tint == com.prism.music.data.prefs.TabTint.ACCENT
+    val bg by animateColorAsState(if (selected) (if (accent) scheme.primary else scheme.onSurface) else Color.Transparent, label = "minTab")
     Box(
         Modifier.size(54.dp, height).clip(CircleShape).background(bg).then(tabMark(tab.route))
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClickLabel = tab.label, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(if (selected) tab.selectedIcon else tab.icon, tab.label, tint = if (selected) scheme.surface else scheme.onSurfaceVariant, modifier = Modifier.size(23.dp))
+        Icon(
+            if (selected) tab.selectedIcon else tab.icon, tab.label,
+            tint = if (!selected) scheme.onSurfaceVariant else if (accent) scheme.onPrimary else scheme.surface,
+            modifier = Modifier.size(23.dp).then(if (selected && tint == com.prism.music.data.prefs.TabTint.LIGHT) Modifier.tabTint(tint) else Modifier),
+        )
     }
 }
 

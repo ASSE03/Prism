@@ -145,6 +145,7 @@ fun PlaybackPage(bottomPadding: Dp, find: String? = null, showBack: Boolean = tr
             // Q1 (1.8.8.5): two example cards, each a small queue: the playing song, then yours and the list's in order.
             PickCardsRow(
                 tr(R.string.add_to_queue_puts), AddToQueue.entries, s.behavior.addToQueue, { it.label },
+                modifier = com.prism.music.ui.tour.TourAnchor.ADD_TO_QUEUE.mark,
                 info = tr(R.string.add_to_queue_puts_info), changed = addToQueueChanged, exampleScale = 1f,
                 onPick = { prefs.setAddToQueue(it) },
             ) { AddToQueueSample(it) }

@@ -151,7 +151,8 @@ class MixEngine(
 
     /** The listener's transition for the song playing into the next ([custom]), with where that next song is. */
     private class Saved(val playlistId: String, val next: MediaItem, val toIndex: Int, val t: Transition) {
-        fun fit(dur: Long): FittedTransition = Transitions.fit(t, dur, next.mediaMetadata.durationMs?.takeIf { it > 0 })
+        // C3: as the editor shows it (the next song's item carries no length of its own: its listed one).
+        fun fit(dur: Long): FittedTransition = Transitions.playing(t, 0L, dur, next.mediaMetadata.durationMs ?: next.toSong()?.durationSec?.times(1000L))
     }
 
     /**

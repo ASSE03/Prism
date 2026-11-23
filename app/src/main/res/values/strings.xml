@@ -3809,6 +3809,19 @@
     <string name="hide_from_library">Hide from Library</string>
     <string name="show_in_library">Show in Library</string>
     <string name="hidden_n">Hidden (%1$d)</string>
+    <string name="folders">Folders</string>
+    <string name="tour_1885_queue_title">Your queue, your way</string>
+    <string name="tour_1885_queue_about">Two new choices for the queue, both off until you pick them.</string>
+    <string name="tour_1885_queue_point_1">%1$s: next, in the order you add them</string>
+    <string name="tour_1885_queue_point_2">%1$s: play it now and keep what\'s coming up</string>
+    <string name="tour_1885_queue_point_3">The queue says how many songs are left and how long they last</string>
+    <string name="tour_1885_queue_point_4">Swipe any song in Search to play it next</string>
+    <string name="tour_1885_queue_coach">Pick how Add to queue works here. Tapping a song is just below.</string>
+    <string name="tour_1885_also_about">A tidier Library, and fixes from your reports.</string>
+    <string name="tour_1885_also_many">Add to playlist: tick several playlists, then add to all of them at once</string>
+    <string name="tour_1885_also_hide">%1$s in a playlist\'s menu, without deleting it</string>
+    <string name="tour_1885_also_folders">Hold a folder for %1$s, or tap Folders to see only folders</string>
+    <string name="tour_1885_also_likes">Songs you like stay liked while YouTube Music catches up</string>
     <!-- Counts (1.7.9): each language gives its own forms (Polish and Arabic have more than English). -->
     <plurals name="n_songs">
         <item quantity="one">%d song</item>

@@ -423,8 +423,10 @@ class PlayerConnection(private val context: Context, private val c: AppContainer
      * [rest]: for a long list started from its first page (#356), gives the next page's songs each time it's asked, null
      * when there are no more. They join the queue behind the songs playing ([fillQueue]).
      */
-    fun playQueue(songs: List<Song>, startIndex: Int = 0, source: QueueSource, shuffle: Boolean = false, rest: (suspend () -> List<Song>?)? = null) {
-        if (songs.isEmpty()) return
+    fun playQueue(listed: List<Song>, startIndex: Int = 0, source: QueueSource, shuffle: Boolean = false, rest: (suspend () -> List<Song>?)? = null) {
+        if (listed.isEmpty()) return
+        // I6: a file of the phone's remembered under an id it no longer has plays from where it is now.
+        val songs = c.localMusic.relinked(listed)
         // "No repeats this session" (#159): a radio starts without what's been heard, on the song it starts on.
         if (source.kind == QueueKind.RADIO && c.settings.current.behavior.autoplayNoRepeats) {
             val (kept, at) = c.sessionHeard.radioStart(songs, startIndex)
@@ -755,7 +757,7 @@ class PlayerConnection(private val context: Context, private val c: AppContainer
      * now, keeps your queue" and something playing, it plays now and what was coming carries on after it.
      */
     fun playTapped(songs: List<Song>, index: Int, source: QueueSource) {
-        val song = songs.getOrNull(index)
+        val song = songs.getOrNull(index)?.let { c.localMusic.relinked(listOf(it)).first() }
         val p = player
         val keeps = c.settings.current.behavior.tapSong == com.prism.music.data.prefs.TapSong.KEEPS_THE_QUEUE
         // Nothing playing (or the player not up yet): there's no queue to keep, so the list plays as it always did.
@@ -1319,6 +1321,13 @@ class PlayerConnection(private val context: Context, private val c: AppContainer
         }
         return d.takeIf { it > 0 } ?: ((_current.value?.durationSec ?: 0) * 1000L)
     }
+    /** C3 (1.8.8.5): how long the player has [id] (its file as it plays) when it's the song on now; else null. */
+    fun playedLengthOf(id: String): Long? {
+        val p = player ?: return null
+        if (android.os.Looper.myLooper() != p.applicationLooper || p.currentMediaItem?.mediaId != id) return null
+        return p.duration.takeIf { it > 0 && it != C.TIME_UNSET }
+    }
+
     /**
      * Q0 (1.8.8.5): the playhead the player shows. During a skip-blend the player shows the chosen song while the main
      * player is still on the one fading out, so the place and length come from the chosen song's own player ([shownTime]).

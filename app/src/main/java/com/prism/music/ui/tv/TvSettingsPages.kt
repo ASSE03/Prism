@@ -29,14 +29,32 @@ import com.prism.music.ui.theme.PrismIcons
 import kotlinx.coroutines.launch
 
 /** One setting's action on the TV: a switch flips, a choice opens its list. */
-private sealed interface TvSettingAction {
+internal sealed interface TvSettingAction {
     data class Flip(val set: (Boolean) -> Unit, val now: Boolean) : TvSettingAction
     data class Choose(val options: List<Pair<String, () -> Unit>>) : TvSettingAction
     data class Run(val run: () -> Unit) : TvSettingAction
 }
 
 /** A setting with what OK does on it. */
-private class TvSettingRow(val setting: TvSetting, val action: TvSettingAction)
+internal class TvSettingRow(val setting: TvSetting, val action: TvSettingAction)
+
+/**
+ * I10 (1.8.8.5, #611): "Translate into" on the TV, as the phone's Lyrics settings have it (Off, or a language). The TV
+ * already drew a translation under each line, but only a phone could turn it on.
+ */
+internal fun tvTranslateRow(s: com.prism.music.data.prefs.AppSettings, prefs: com.prism.music.data.prefs.SettingsRepository): TvSettingRow {
+    val off = com.prism.music.ui.screens.settings.LS_TRANSLATE_OFF
+    val now = com.prism.music.ui.screens.settings.translateToMerged(s.lyrics.translate, s.lyrics.translateTo)
+    val codes = listOf(off) + com.prism.music.ui.screens.settings.LS_TRANSLATE_LANGUAGES.map { it.first }
+    return TvSettingRow(
+        TvSetting(tr(R.string.translate_into), com.prism.music.ui.screens.settings.translateLabel(now), info = tr(R.string.for_songs_in_another_language_machine)),
+        TvSettingAction.Choose(codes.map { code ->
+            com.prism.music.ui.screens.settings.translateLabel(code) to {
+                if (code == off) prefs.setLyricsTranslate(false) else { prefs.setLyricsTranslateTo(code); prefs.setLyricsTranslate(true) }
+            }
+        }),
+    )
+}
 
 /** Choices offered for the lyrics' size and Prism's text size (as on the phone's Text size). */
 private val SIZES = listOf(0.85f, 1f, 1.15f, 1.3f)
@@ -122,6 +140,7 @@ fun TvSettingsPlace(nav: TvNav) {
                 TvSetting(tr(R.string.lyrics_source), settings.lyricsSources.firstOrNull()?.label),
                 TvSettingAction.Choose(settings.lyricsSources.map { s -> s.label to { c.settings.setLyricsOrder(listOf(s) + settings.lyrics.order.filter { it != s }) } }),
             ),
+            tvTranslateRow(settings, c.settings),
         ),
         TvSettingGroup(tr(R.string.sing), PrismIcons.Mic, emptyList()) to listOf(
             TvSettingRow(

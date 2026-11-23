@@ -597,6 +597,19 @@ class LibraryRepository(private val c: AppContainer) {
         /** When Library's playlists are asked for again after one is made (YouTube is slow to list it). */
         private val FOLLOW_UPS_MS = longArrayOf(5_000, 20_000, 60_000)
 
+        /** L4 (1.8.8.5, #415, #475): how a folder is kept among the pins (beside playlists', albums' and artists' ids). */
+        fun folderPin(id: String) = "folder:$id"
+
+        /**
+         * L4: the folders pinned to the top of Library's Playlists (above its tiles, whatever the sort), newest pin first,
+         * and the rest in their own order.
+         */
+        fun pinnedFolders(folders: List<PlaylistFolder>, pinned: List<String>): Pair<List<PlaylistFolder>, List<PlaylistFolder>> {
+            val rank = pinned.withIndex().associate { (i, id) -> id to i }
+            val (top, rest) = folders.partition { folderPin(it.id) in rank }
+            return top.sortedBy { rank[folderPin(it.id)] } to rest
+        }
+
         /** L7: what Library's Playlists shows of [list]: the ones not [hidden], or with [onlyHidden] only those. */
         fun <T : BrowseItem> shownOf(list: List<T>, hidden: Set<String>, onlyHidden: Boolean = false): List<T> =
             if (hidden.isEmpty()) (if (onlyHidden) emptyList() else list) else list.filter { (it.id.removePrefix("VL") in hidden) == onlyHidden }
