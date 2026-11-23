@@ -25,6 +25,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -351,11 +352,19 @@ class PlayerConnection(private val context: Context, private val c: AppContainer
         s.musicPitch = _musicPitch.value
         s.player.addListener(this)
         refresh()
+        // #610: the hand-over's end (the next song playing, or the blend over) is the engine's to say, not a player event.
+        carryJob?.cancel()
+        carryJob = scope.launch { c.mixState.carrying.drop(1).collect { refresh() } }
         pending.toList().forEach { it(s.player) }
         pending.clear()
     }
 
+    /** Follows [MixState.carrying] while a service is attached (#610). */
+    private var carryJob: kotlinx.coroutines.Job? = null
+
     internal fun detach() {
+        carryJob?.cancel()
+        carryJob = null
         service?.player?.removeListener(this)
         service = null
         controllerFuture?.let { MediaController.releaseFuture(it) }
@@ -1271,8 +1280,10 @@ class PlayerConnection(private val context: Context, private val c: AppContainer
         val wasLive = _current.value?.isLive == true
         if (changed) _videoFailedFor.value = null
         _current.value = song
-        _isPlaying.value = p.isPlaying
-        _buffering.value = p.playbackState == Player.STATE_BUFFERING
+        // #610: at a crossfade's hand-over the next song loads while Mix's second player plays the ending one: playing.
+        val (playing, loading) = shownPlayState(p.playbackState, p.isPlaying, p.playWhenReady, c.mixState.carrying.value.let { it != null && it == item?.mediaId })
+        _isPlaying.value = playing
+        _buffering.value = loading
         _index.value = p.currentMediaItemIndex
         _shuffle.value = p.shuffleModeEnabled
         _repeat.value = p.repeatMode
