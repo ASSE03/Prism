@@ -401,7 +401,7 @@ private fun ArtistContent(opened: ArtistOpened, bottomPadding: Dp) {
 
             // Content melts away under the bar into the page's own frost.
             ScrollEdge({ solid }, statusTop + 60.dp + 34.dp, pageHeight) { m -> FrostedBackdrop(frost, palette, heroHeight, heroScroll, m, bleed = true) }
-            TopBar(page, { solid }, hasMix = page.radioPlaylistId != null && !offline, favorite = favorite,
+            ArtistTopBar(page, { solid }, hasMix = page.radioPlaylistId != null && !offline, favorite = favorite,
                 onMix = mix, onShare = { sharing = true }, onSignature = { showSignature = true }, onFavorite = toggleFavorite,
                 onColor = { pageColor = true }, shareable = !uploads)
         }
@@ -536,7 +536,7 @@ private fun PlayCapsule(onClick: () -> Unit) {
 
 /** Slim bar over the page: the back button, then the name once the hero has gone ([solid] goes 0 → 1). */
 @Composable
-private fun TopBar(
+internal fun ArtistTopBar(
     page: ArtistPage, solid: () -> Float,
     hasMix: Boolean, favorite: Boolean, onMix: () -> Unit, onShare: () -> Unit, onSignature: () -> Unit, onFavorite: () -> Unit,
     onColor: () -> Unit,
@@ -550,6 +550,18 @@ private fun TopBar(
     // Shared with the solid pages' asks: Home's solid page closing after this one came in leaves these icons be.
     com.prism.music.ui.theme.StatusBarIcons(lightBar = !lightIcons)
     var menu by remember { mutableStateOf(false) }
+    val c = com.prism.music.ui.theme.LocalContainer.current
+    // A photo of your own for the artist (1.7.6), on their page and in Library. The picker lives here, not in the ⋯
+    // menu: the menu closes as the gallery opens, and a picker inside it was gone when the photo came back (#615).
+    val photoKey = c.covers.artistKey(page.id)
+    val ownPhoto = c.covers.custom(photoKey) != null
+    val photoScope = androidx.compose.runtime.rememberCoroutineScope()
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val picker = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri != null) photoScope.launch {
+            if (!c.covers.usePhoto(photoKey, uri)) android.widget.Toast.makeText(context, tr(R.string.couldn_t_use_that_picture), android.widget.Toast.LENGTH_SHORT).show()
+        }
+    }
     Box(Modifier.fillMaxWidth()) {
         Box(Modifier.fillMaxWidth().statusBarsPadding().height(60.dp)) {
             Text(
@@ -570,17 +582,6 @@ private fun TopBar(
                         DropdownMenuItem({ Text(tr(R.string.signature_style)) }, { menu = false; onSignature() }, leadingIcon = { Icon(PrismIcons.Signature, null) })
                         DropdownMenuItem({ Text(tr(R.string.page_color)) }, { menu = false; onColor() }, leadingIcon = { Icon(PrismIcons.Palette, null) })
                         // Never in radios, autoplay, Smart Shuffle, mixes or Smart Downloads (Settings → Library & Replay → Exclusions).
-                        val c = com.prism.music.ui.theme.LocalContainer.current
-                        // A photo of your own for the artist (1.7.6), on their page and in Library.
-                        val photoKey = c.covers.artistKey(page.id)
-                        val ownPhoto = c.covers.custom(photoKey) != null
-                        val photoScope = androidx.compose.runtime.rememberCoroutineScope()
-                        val context = androidx.compose.ui.platform.LocalContext.current
-                        val picker = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia()) { uri ->
-                            if (uri != null) photoScope.launch {
-                                if (!c.covers.usePhoto(photoKey, uri)) android.widget.Toast.makeText(context, tr(R.string.couldn_t_use_that_picture), android.widget.Toast.LENGTH_SHORT).show()
-                            }
-                        }
                         DropdownMenuItem(
                             { Text(tr(R.string.use_your_own_photo)) },
                             { menu = false; picker.launch(androidx.activity.result.PickVisualMediaRequest(androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia.ImageOnly)) },
