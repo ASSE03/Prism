@@ -400,27 +400,37 @@ fun LibraryScreen(bottomPadding: Dp) {
     followedOpen?.let { p -> SpotifyFollowedSheet(p) { followedOpen = null } }
     var openingLink by remember { mutableStateOf(false) }
     if (openingLink) OpenPlaylistLinkDialog({ openingLink = false }) { id -> openingLink = false; nav.go(Routes.playlist(id)) }
+    // L7 (1.8.8.5): playlists hidden from here, and whether the Hidden chip shows them (and only them) instead.
+    val hidden by c.library.hiddenPlaylists.collectAsState()
+    var showingHidden by rememberSaveable { mutableStateOf(false) }
+    val hiddenCount = remember(myPlaylists, hidden) { LibraryRepository.shownOf(myPlaylists, hidden, onlyHidden = true).size }
+    val onlyHidden = showingHidden && hiddenCount > 0
+    val listed = remember(myPlaylists, hidden, onlyHidden) { LibraryRepository.shownOf(myPlaylists, hidden, onlyHidden) }
     // Playlists in a folder (1.7.6) show in it, not in the list; pinned ones lead.
     val inFolders = remember(folders) { folders.flatMap { f -> f.playlists.map { it.removePrefix("VL") } }.toSet() }
-    val sortedPlaylists = remember(myPlaylists, playlistOrder, playlistSort, pinned, inFolders) {
+    val sortedPlaylists = remember(listed, playlistOrder, playlistSort, pinned, inFolders, onlyHidden) {
         pinnedFirst(when (playlistSort) {
-            PlaylistSort.CUSTOM -> LibraryRepository.inOrder(myPlaylists, playlistOrder)
-            PlaylistSort.LIBRARY -> myPlaylists
-            PlaylistSort.TITLE -> myPlaylists.sortedBy { it.title.lowercase() }
-        }).filterNot { it.id.removePrefix("VL") in inFolders }
+            PlaylistSort.CUSTOM -> LibraryRepository.inOrder(listed, playlistOrder)
+            PlaylistSort.LIBRARY -> listed
+            PlaylistSort.TITLE -> listed.sortedBy { it.title.lowercase() }
+        }).filterNot { !onlyHidden && it.id.removePrefix("VL") in inFolders }
     }
     var rearranging by rememberSaveable { mutableStateOf(false) }
     // A search goes through every playlist, the ones in folders too, and the folders by name.
     val searchingPlaylists = playlistQuery.isNotBlank() && !rearranging
-    val foundFolders = remember(folders, playlistQuery) { if (playlistQuery.isBlank()) folders else folders.filter { libraryMatches(playlistQuery, it.name) } }
-    val foundPlaylists = remember(myPlaylists, sortedPlaylists, playlistQuery, pinned) {
+    val foundFolders = remember(folders, playlistQuery, onlyHidden) {
+        if (onlyHidden) emptyList() else if (playlistQuery.isBlank()) folders else folders.filter { libraryMatches(playlistQuery, it.name) }
+    }
+    val foundPlaylists = remember(listed, sortedPlaylists, playlistQuery, pinned) {
         if (playlistQuery.isBlank()) sortedPlaylists
         else {
             val inList = sortedPlaylists.map { it.id }.toSet()
-            pinnedFirst(sortedPlaylists + myPlaylists.filter { it.id !in inList }).filter { libraryMatches(playlistQuery, it.title) }
+            pinnedFirst(sortedPlaylists + listed.filter { it.id !in inList }).filter { libraryMatches(playlistQuery, it.title) }
         }
     }
-    val foundFollowed = remember(spotifyFollowed, playlistQuery) { if (playlistQuery.isBlank()) spotifyFollowed else spotifyFollowed.filter { libraryMatches(playlistQuery, it.name) } }
+    val foundFollowed = remember(spotifyFollowed, playlistQuery, onlyHidden) {
+        if (onlyHidden) emptyList() else if (playlistQuery.isBlank()) spotifyFollowed else spotifyFollowed.filter { libraryMatches(playlistQuery, it.name) }
+    }
     // Moving one (or starting to) saves the whole order as shown, and switches to it.
     fun saveOrder(list: List<com.prism.music.data.model.BrowseItem>) {
         c.library.setPlaylistOrder(list.map { it.id })
@@ -656,7 +666,7 @@ fun LibraryScreen(bottomPadding: Dp) {
                                 if (!rearranging) com.prism.music.ui.components.PrismChip(false, { newFolder = true }, tr(R.string.new_folder), icon = PrismIcons.Folder)
                                 // 1.8.3: a playlist made of rules, kept up to date by itself.
                                 if (!rearranging) com.prism.music.ui.components.PrismChip(false, { newSmart = true }, tr(R.string.smart_playlist), Modifier.testTag("newSmart"), icon = PrismIcons.SmartShuffle)
-                                if (myPlaylists.size > 1) com.prism.music.ui.components.PrismChip(
+                                if (myPlaylists.size > 1 && !onlyHidden) com.prism.music.ui.components.PrismChip(
                                     rearranging,
                                     {
                                         if (!rearranging) saveOrder(sortedPlaylists)
@@ -664,6 +674,11 @@ fun LibraryScreen(bottomPadding: Dp) {
                                     },
                                     if (rearranging) tr(R.string.done) else tr(R.string.rearrange),
                                     icon = if (rearranging) PrismIcons.Check else PrismIcons.SwapVertical,
+                                )
+                                // L7: last, and only while something is hidden.
+                                if (!rearranging && hiddenCount > 0) com.prism.music.ui.components.PrismChip(
+                                    onlyHidden, { showingHidden = !onlyHidden }, tr(R.string.hidden_n, hiddenCount),
+                                    Modifier.testTag("hiddenPlaylists"), icon = PrismIcons.Hidden,
                                 )
                             }
                             }
@@ -888,7 +903,10 @@ fun LibraryScreen(bottomPadding: Dp) {
             extra = listOfNotNull(
                 pinItem(p),
                 com.prism.music.ui.components.SheetItem(PrismIcons.Folder, tr(R.string.move_to_a_folder)) { foldering = p },
-                com.prism.music.ui.components.SheetItem(PrismIcons.SwapVertical, tr(R.string.rearrange_playlists)) { saveOrder(sortedPlaylists); rearranging = true },
+                if (onlyHidden) null else com.prism.music.ui.components.SheetItem(PrismIcons.SwapVertical, tr(R.string.rearrange_playlists)) { saveOrder(sortedPlaylists); rearranging = true },
+                // L7: out of this list without deleting it; the Hidden chip brings it back.
+                if (p.id.removePrefix("VL") in hidden) com.prism.music.ui.components.SheetItem(PrismIcons.Hidden, tr(R.string.show_in_library)) { c.library.setHidden(p.id, false) }
+                else com.prism.music.ui.components.SheetItem(PrismIcons.Hidden, tr(R.string.hide_from_library)) { c.library.setHidden(p.id, true) },
                 if (deletable) com.prism.music.ui.components.SheetItem(PrismIcons.Delete, tr(R.string.delete_playlist_2), danger = true) { deleting = p } else null,
             ),
         ) { menuFor = null }

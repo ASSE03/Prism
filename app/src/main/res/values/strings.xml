@@ -3806,6 +3806,9 @@
     <string name="your_songs_by_artist">Your songs</string>
     <string name="choose_playlist">Choose %1$s</string>
     <string name="already_in_those_playlists">Already in those playlists</string>
+    <string name="hide_from_library">Hide from Library</string>
+    <string name="show_in_library">Show in Library</string>
+    <string name="hidden_n">Hidden (%1$d)</string>
     <!-- Counts (1.7.9): each language gives its own forms (Polish and Arabic have more than English). -->
     <plurals name="n_songs">
         <item quantity="one">%d song</item>

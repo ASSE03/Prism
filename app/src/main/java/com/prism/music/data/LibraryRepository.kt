@@ -455,6 +455,19 @@ class LibraryRepository(private val c: AppContainer) {
         orderPrefs.edit().putString("pinned", now.joinToString("\n")).apply()
     }
 
+    /**
+     * L7 (1.8.8.5): playlists hidden from Library's Playlists without being deleted, by id without "VL". Kept apart from
+     * the playlists themselves, so a sync that lists them again doesn't bring them back.
+     */
+    val hiddenPlaylists = MutableStateFlow(orderPrefs.getString("hidden_playlists", "")!!.split("\n").filter { it.isNotBlank() }.toSet())
+
+    fun setHidden(id: String, on: Boolean) {
+        val key = id.removePrefix("VL")
+        val now = if (on) hiddenPlaylists.value + key else hiddenPlaylists.value - key
+        hiddenPlaylists.value = now
+        orderPrefs.edit().putString("hidden_playlists", now.joinToString("\n")).apply()
+    }
+
     fun sortOf(list: String): String? = orderPrefs.getString("sort:$list", null)
 
     fun setSort(list: String, name: String?) {
@@ -583,6 +596,10 @@ class LibraryRepository(private val c: AppContainer) {
 
         /** When Library's playlists are asked for again after one is made (YouTube is slow to list it). */
         private val FOLLOW_UPS_MS = longArrayOf(5_000, 20_000, 60_000)
+
+        /** L7: what Library's Playlists shows of [list]: the ones not [hidden], or with [onlyHidden] only those. */
+        fun <T : BrowseItem> shownOf(list: List<T>, hidden: Set<String>, onlyHidden: Boolean = false): List<T> =
+            if (hidden.isEmpty()) (if (onlyHidden) emptyList() else list) else list.filter { (it.id.removePrefix("VL") in hidden) == onlyHidden }
 
         internal data class PendingPlaylist(val item: PlaylistItem, val at: Long)
         internal data class PendingMerge(val list: List<BrowseItem>, val still: Map<String, PendingPlaylist>)
