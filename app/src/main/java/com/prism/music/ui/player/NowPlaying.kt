@@ -667,6 +667,10 @@ fun NowPlayingScreen(onCollapse: () -> Unit) {
     // How much of the full-screen canvas is up (0 while it loads, or under a sheet): the album cover goes as it comes.
     var canvasBehindShown by remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
     if (!canvasBehind || canvas == null) canvasBehindShown = 0f
+    // #562: the song's canvas is up (on the cover or behind the player): the next opening fades in, no cover flies.
+    val canvasUp = canvasUp(canvas != null, canvasCover, canvasBehindShown)
+    LaunchedEffect(song.id) { if (CoverFlight.canvasSong != song.id) CoverFlight.canvasSong = null }
+    LaunchedEffect(song.id, canvasUp) { if (canvasUp) CoverFlight.canvasSong = song.id }
     var canvasQuiet by remember { mutableStateOf(false) }
     val canvasTouches = remember { kotlinx.coroutines.flow.MutableSharedFlow<Unit>(extraBufferCapacity = 1) }
     LaunchedEffect(canvasFades) {
@@ -1260,7 +1264,8 @@ fun NowPlayingScreen(onCollapse: () -> Unit) {
                             )
                         }
                         // The cover flying in from the mini player lands here (#199): where it is, and unseen until then.
-                        val flightTarget = !vinyl && !cassette && !heroMode && !videoMode
+                        // #562: nor over a canvas that is up (it is what shows there), unless the cover is already on its way.
+                        val flightTarget = !vinyl && !cassette && !heroMode && !videoMode && !(canvasUp && !CoverFlight.flying)
                         // #223: nothing to fly back from when it isn't this cover that's showing.
                         LaunchedEffect(flightTarget) { if (!flightTarget) CoverFlight.player = null }
                         Box(
