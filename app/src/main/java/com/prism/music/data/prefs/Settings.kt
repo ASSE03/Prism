@@ -277,6 +277,18 @@ data class ShapeLook(
 enum class TabTint(val label: String) { INK(tr(R.string.ink)), ACCENT(tr(R.string.accent)), LIGHT(tr(R.string.tab_tint_light)) }
 
 /**
+ * #614 (1.8.8.5): the parts of Prism Performance mode pauses that the listener may keep running. What it always pauses
+ * (animations, the frost behind pages, the picture at the top of Home) costs little to lose and isn't listed.
+ */
+enum class PerformancePart(val label: String) {
+    LOCK_SCREEN(tr(R.string.performance_part_lock_screen)),
+    CANVAS(tr(R.string.canvas)),
+    BACKGROUNDS(tr(R.string.performance_part_backgrounds)),
+    GLASS(tr(R.string.performance_part_glass)),
+    VISUALIZER(tr(R.string.visualizer)),
+}
+
+/**
  * How Prism behaves, added in 1.7.8 (not part of a Look). Nested (see [ShapeLook]). Every default keeps 1.7.7's way.
  */
 data class BehaviorPrefs(
@@ -413,6 +425,11 @@ data class BehaviorPrefs(
      * Nothing checks it: it is the listener's word. Off by default, never part of a Look.
      */
     val supported: Boolean = false,
+    /**
+     * #614 (1.8.8.5): the parts Performance mode leaves running, picked under its switch. Empty by default: it pauses
+     * all of them, as before. Read by [AppSettings.effective] and the lock screen's layout.
+     */
+    val performanceKeeps: Set<PerformancePart> = emptySet(),
     /** 1.8.6: Canvas's choices beyond Off / On the cover / Full screen ([CanvasPrefs.enabled], [CanvasPrefs.fillsBackground]). */
     val canvas: CanvasPrefs = CanvasPrefs(),
     /**
@@ -1968,39 +1985,61 @@ data class AppSettings(
      * visualizer, the drifting color mesh, focus blur and glow in the lyrics, the picture at the top of Home, and
      * motion (as Reduce motion). Nothing stored changes.
      */
-    fun effective(): AppSettings = if (!performanceMode) this else copy(
-        liquidGlass = false,
-        frostedGlass = false,
-        frostedPages = false,
-        // Your own photo stays (owner, 1.8.1): a still picture costs next to nothing; the drawn and moving ones pause.
-        // A solid color too (#413, 1.8.4): one flat fill, lighter than any of them.
-        backdrops = backdrops.filterValues { it.substringBefore('|').let { word -> word == "PHOTO" || word == "COLOR" } },
-        backdropMotion = false,
-        reduceMotion = true,
-        // 1.8.6: no loops cut from music videos either (Canvas is off here; this keeps a reader of the nested value honest).
-        // 1.8.7 (#336): no fast refresh rate asked of the screen either.
-        // 1.8.7.6: Spotify's canvas first pauses too (it no longer hangs on Canvas being on).
-        behavior = behavior.copy(canvas = behavior.canvas.copy(enabled = false, fillsBackground = false, useVideos = false, spotifyFirst = false), smoothScrolling = false),
-        visualizer = VisualizerStyle.OFF,
-        meshSpeed = 0f,
-        player = player.copy(background = if (player.background == PlayerBackground.BLUR || player.background == PlayerBackground.APPEARANCE) PlayerBackground.MESH else player.background),
-        lyrics = lyrics.copy(blur = false),
-        lyricsLook = lyricsLook.copy(
-            blurAmount = 0f,
-            shadow = false,
-            halo = false,
-            background = if (lyricsBackground == LyricsBackground.BLUR || lyricsBackground == LyricsBackground.CANVAS) LyricsBackground.PLAYER else lyricsBackground,
-            immersiveBackground = if (immersiveBackground == LyricsBackground.CANVAS) LyricsBackground.PLAYER else immersiveBackground,
-        ),
-        home = home.copy(header = if (home.header == HomeHeader.PICTURE || home.header == HomeHeader.NOW_PLAYING) HomeHeader.GREETING else home.header),
-        view = view.copy(crossfadeShape = false, glass = GlassLook()),
-    )
+    fun effective(): AppSettings {
+        if (!performanceMode) return this
+        // #614 (1.8.8.5): the parts the listener keeps running stay as they chose them.
+        fun paused(part: PerformancePart) = part !in behavior.performanceKeeps
+        val glass = paused(PerformancePart.GLASS)
+        val canvas = paused(PerformancePart.CANVAS)
+        val moving = paused(PerformancePart.BACKGROUNDS)
+        return copy(
+            liquidGlass = liquidGlass && !glass,
+            frostedGlass = frostedGlass && !glass,
+            frostedPages = frostedPages && !glass,
+            // Your own photo stays (owner, 1.8.1): a still picture costs next to nothing; the drawn and moving ones pause.
+            // A solid color too (#413, 1.8.4): one flat fill, lighter than any of them.
+            backdrops = if (!moving) backdrops else backdrops.filterValues { it.substringBefore('|').let { word -> word == "PHOTO" || word == "COLOR" } },
+            backdropMotion = backdropMotion && !moving,
+            reduceMotion = true,
+            // 1.8.6: no loops cut from music videos either (Canvas is off here; this keeps a reader of the nested value honest).
+            // 1.8.7 (#336): no fast refresh rate asked of the screen either.
+            // 1.8.7.6: Spotify's canvas first pauses too (it no longer hangs on Canvas being on).
+            behavior = behavior.copy(
+                canvas = if (!canvas) behavior.canvas else behavior.canvas.copy(enabled = false, fillsBackground = false, useVideos = false, spotifyFirst = false),
+                smoothScrolling = false,
+            ),
+            visualizer = if (paused(PerformancePart.VISUALIZER)) VisualizerStyle.OFF else visualizer,
+            meshSpeed = if (moving) 0f else meshSpeed,
+            player = player.copy(background = when {
+                glass && player.background == PlayerBackground.BLUR -> PlayerBackground.MESH
+                moving && player.background == PlayerBackground.APPEARANCE -> PlayerBackground.MESH
+                else -> player.background
+            }),
+            lyrics = lyrics.copy(blur = lyrics.blur && !glass),
+            lyricsLook = lyricsLook.copy(
+                blurAmount = if (glass) 0f else lyricsLook.blurAmount,
+                shadow = false,
+                halo = false,
+                background = when {
+                    glass && lyricsBackground == LyricsBackground.BLUR -> LyricsBackground.PLAYER
+                    canvas && lyricsBackground == LyricsBackground.CANVAS -> LyricsBackground.PLAYER
+                    else -> lyricsBackground
+                },
+                immersiveBackground = if (canvas && immersiveBackground == LyricsBackground.CANVAS) LyricsBackground.PLAYER else immersiveBackground,
+            ),
+            home = home.copy(header = if (home.header == HomeHeader.PICTURE || home.header == HomeHeader.NOW_PLAYING) HomeHeader.GREETING else home.header),
+            view = view.copy(crossfadeShape = false, glass = if (glass) GlassLook() else view.glass),
+        )
+    }
+
+    /** Whether Performance mode is pausing [part] now (#614: the listener may keep some running). */
+    fun performancePauses(part: PerformancePart): Boolean = performanceMode && part !in behavior.performanceKeeps
 
     /**
      * #326: the glass look on cards, chips and round buttons. Asked for here too, not only through [effective], because the
      * settings pages are given the settings as stored, and they'd draw it under Performance mode otherwise.
      */
-    val glassEverywhere: Boolean get() = view.glass.more && !performanceMode
+    val glassEverywhere: Boolean get() = view.glass.more && !performancePauses(PerformancePart.GLASS)
 
     /** D55 (1.8.4): the pages with their picture across the whole width. */
     val fullWidthPictures: FullWidthPictures get() = FullWidthPictures.of(playlistHeroCover, view.albumHeroCover)
@@ -2428,6 +2467,8 @@ class SettingsRepository(
         val faceDownPause = booleanPreferencesKey("face_down_pause")
         val lyricsCoverPlays = booleanPreferencesKey("lyrics_cover_plays")
         val smoothScrolling = booleanPreferencesKey("smooth_scrolling")
+        /** #614 (1.8.8.5, [BehaviorPrefs.performanceKeeps]): part names, comma-separated. */
+        val performanceKeeps = stringPreferencesKey("performance_keeps")
         /** 1.8.7.6 ([BehaviorPrefs.supported]). */
         val supported = booleanPreferencesKey("supported")
         // 1.8.6 ([CanvasPrefs], in [BehaviorPrefs]).
@@ -2599,6 +2640,8 @@ class SettingsRepository(
                 "canvas_covers", "canvas_lyrics",
                 // 1.8.7 (#336): the screen's refresh rate is the phone's own matter, not a look.
                 "smooth_scrolling",
+                // 1.8.8.5 (#614): what Performance mode leaves running is about the phone, like the mode itself.
+                "performance_keeps",
                 // 1.8.7.6: "I've supported Prism" is the listener's word, never a Look's.
                 "supported",
                 // 1.8.7.6: where a canvas comes from (Spotify, with the listener's own sign-in), and its one-time offer.
@@ -2915,6 +2958,8 @@ class SettingsRepository(
                 faceDownPause = p[K.faceDownPause] ?: d.behavior.faceDownPause,
                 lyricsCoverPlays = p[K.lyricsCoverPlays] ?: d.behavior.lyricsCoverPlays,
                 smoothScrolling = p[K.smoothScrolling] ?: d.behavior.smoothScrolling,
+                performanceKeeps = p[K.performanceKeeps]?.let { v -> v.split(',').mapNotNull { n -> PerformancePart.entries.firstOrNull { it.name == n } }.toSet() }
+                    ?: d.behavior.performanceKeeps,
                 supported = p[K.supported] ?: d.behavior.supported,
                 canvas = CanvasPrefs(
                     covers = p[K.canvasCovers] ?: d.behavior.canvas.covers,
@@ -3801,6 +3846,12 @@ class SettingsRepository(
     fun setFaceDownPause(v: Boolean) = edit { it[K.faceDownPause] = v }
     fun setLyricsCoverPlays(v: Boolean) = edit { it[K.lyricsCoverPlays] = v }
     fun setSmoothScrolling(v: Boolean) = edit { it[K.smoothScrolling] = v }
+    /** #614: whether Performance mode keeps [part] running ([BehaviorPrefs.performanceKeeps]). */
+    fun setPerformanceKeeps(part: PerformancePart, keep: Boolean) = edit {
+        val now = it[K.performanceKeeps]?.split(',')?.filter { n -> n.isNotEmpty() }?.toMutableSet() ?: mutableSetOf()
+        if (keep) now += part.name else now -= part.name
+        it[K.performanceKeeps] = PerformancePart.entries.filter { p -> p.name in now }.joinToString(",") { p -> p.name }
+    }
     fun setSupported(v: Boolean) = edit { it[K.supported] = v }
     // 1.8.6 Canvas ([CanvasPrefs]).
     fun setCanvasCovers(v: Boolean) = edit { it[K.canvasCovers] = v }

@@ -558,7 +558,7 @@ private fun LockScreenOptions(canStart: Boolean) {
     }
     PickCardsRow(
         tr(R.string.lock_screen_layout_label), LockLayout.entries, b.lockScreenLayout, { it.label },
-        info = if (s.performanceMode) tr(R.string.lock_screen_performance) else null, changed = ch("lock_screen_layout"),
+        info = if (s.performancePauses(com.prism.music.data.prefs.PerformancePart.LOCK_SCREEN)) tr(R.string.lock_screen_performance) else null, changed = ch("lock_screen_layout"),
         onPick = { prefs.setLockScreenLayout(it) },
     ) { com.prism.music.ui.lockscreen.LockScreenSample(it, song) }
     // 1.8.4 (D53): the lock screen in the player's look.

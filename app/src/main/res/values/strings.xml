@@ -5824,4 +5824,11 @@
     <string name="transition_echo_out_detail">The last beat echoes away as the next song starts</string>
     <string name="transition_mark">Your own transition into the next song</string>
     <string name="transition_edit">Edit the transition into the next song</string>
+    <!-- 1.8.8.5 (#614): what Performance mode pauses -->
+    <string name="performance_mode_pauses">Performance mode pauses</string>
+    <string name="performance_mode_pauses_info">Untick a part to keep it running while Performance mode is on. Animations, the frost behind pages and the picture at the top of Home always pause.</string>
+    <string name="performance_mode_pauses_keywords">keep lock screen player canvas backgrounds blur glass visualizer pause</string>
+    <string name="performance_part_lock_screen">Lock screen player</string>
+    <string name="performance_part_backgrounds">Moving backgrounds</string>
+    <string name="performance_part_glass">Blur and glass</string>
 </resources>
