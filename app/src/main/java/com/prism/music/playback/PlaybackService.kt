@@ -296,6 +296,8 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
                 )
             )
             .build()
+        // A car's Library and Liked songs fill in when the library loads or changes after they were opened (Reddit 1.8.8).
+        tree.watchLibrary(scope) { id, count -> session.notifyChildrenChanged(id, count, null) }
         // Wear OS (a watch's media controls) has its own keys for keeping the skip
         // buttons: without them it puts the first custom buttons (like, shuffle) where
         // previous/next go. Media3 only sets the phone/Auto equivalents. Set after build():
