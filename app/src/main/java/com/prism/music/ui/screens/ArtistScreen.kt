@@ -686,9 +686,9 @@ private fun TopSongsGrid(songs: List<Song>, title: String, ready: Set<String>? =
                         Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).then(if (out) Modifier.alpha(0.4f) else Modifier)
                             .combinedClickable(
                                 onClick = {
-                                    if (ready == null) c.player.playQueue(songs, index, QueueSource(QueueKind.OTHER, title))
+                                    if (ready == null) c.player.playTapped(songs, index, QueueSource(QueueKind.OTHER, title))
                                     else if (out) android.widget.Toast.makeText(context, tr(R.string.you_re_offline_and_this_song), android.widget.Toast.LENGTH_SHORT).show()
-                                    else songs.filter { it.id in ready }.let { q -> c.player.playQueue(q, q.indexOfFirst { it.id == s.id }.coerceAtLeast(0), QueueSource(QueueKind.OTHER, title)) }
+                                    else songs.filter { it.id in ready }.let { q -> c.player.playTapped(q, q.indexOfFirst { it.id == s.id }.coerceAtLeast(0), QueueSource(QueueKind.OTHER, title)) }
                                 },
                                 // Held, a top song offers the same menu as a song anywhere else.
                                 onLongClick = { menuFor = s },
@@ -953,7 +953,7 @@ fun androidx.compose.foundation.lazy.LazyListScope.shelfItems(shelf: Shelf, whol
         val shown = if (whole) songs else songs.take(6)
         items(shown.size, key = { i -> "s:$place:$i:" + shown[i].id }) { i ->
             val c = LocalContainer.current
-            SongRow(shown[i]) { c.player.playQueue(songs, i, QueueSource(QueueKind.OTHER, shelf.title)) }
+            SongRow(shown[i]) { c.player.playTapped(songs, i, QueueSource(QueueKind.OTHER, shelf.title)) }
         }
     } else {
         item(key = "c:$place:" + shelf.title) {

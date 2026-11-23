@@ -1004,7 +1004,7 @@ internal fun SongSection(
     val songs = com.prism.music.data.ExplicitFilter.shown(com.prism.music.ui.theme.LocalAppSettings.current.behavior.explicitContent, listed)
     if (songs.isEmpty()) return
     val current by c.player.currentSong.collectAsState()
-    val start: (Int) -> Unit = { i -> play?.invoke(songs, i) ?: c.player.playQueue(songs, i, QueueSource(QueueKind.OTHER, title)) }
+    val start: (Int) -> Unit = { i -> play?.invoke(songs, i) ?: c.player.playTapped(songs, i, QueueSource(QueueKind.OTHER, title)) }
     val indexOf: (BrowseItem) -> Int = { item -> songs.indexOfFirst { it.id == item.id }.coerceAtLeast(0) }
     SectionHeader(title, strapline = strapline, onMore = onMore)
     when (cfg.style) {

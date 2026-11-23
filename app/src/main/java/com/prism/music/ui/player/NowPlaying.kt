@@ -285,9 +285,10 @@ fun rememberPositionState(fast: Boolean, hold: Boolean = false): androidx.compos
     val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
     // [hold]: hidden under a sheet, the player isn't recomposed four times a second for a clock nobody sees; nor while
     // Prism is out of sight (the screen off, another app in front).
+    // Q0 (1.8.8.5): the song shown's own place, the chosen song's during a skip-blend ([PlayerConnection.shownPosition]).
     LaunchedEffect(fast, hold, lifecycle) {
-        pos.longValue = pc.position
-        if (!hold) lifecycle.tickWhileShown(if (fast) 60 else 250) { pos.longValue = pc.position }
+        pos.longValue = pc.shownPosition
+        if (!hold) lifecycle.tickWhileShown(if (fast) 60 else 250) { pos.longValue = pc.shownPosition }
     }
     return pos
 }
@@ -354,9 +355,11 @@ fun NowPlayingScreen(onCollapse: () -> Unit) {
     // Settings → Player → Layout (1.7.4); a wide player (tablet, landscape) keeps its own.
     val wideNow = com.prism.music.ui.theme.LocalWindowLayout.current.let { it.twoPanePlayer || it.shortLandscape || it.tabletop }
     val layout = if (wideNow) com.prism.music.data.prefs.PlayerLayout.STANDARD else settings.player.layout
-    val lyricsState = rememberLyricsState(playing, opened = lyricsOpen || settings.immersivePlayer || showProviders || layout == com.prism.music.data.prefs.PlayerLayout.LYRICS)
+    // Q0 (1.8.8.5): the lyrics of the song shown, asked for at a skip-blend's press, so the lyric line never shows the
+    // song fading out under the chosen one's cover; the time they follow is the shown song's too ([rememberPositionState]).
+    val lyricsState = rememberLyricsState(song, opened = lyricsOpen || settings.immersivePlayer || showProviders || layout == com.prism.music.data.prefs.PlayerLayout.LYRICS)
     // With the lyrics in, the best part can start where a line does (or come from the chorus, without a heat curve).
-    LaunchedEffect(playing.id, lyricsState.lyrics) { if (lyricsState.lyrics?.synced == true) c.bestParts.refine(playing) }
+    LaunchedEffect(song.id, lyricsState.lyrics) { if (lyricsState.lyrics?.synced == true) c.bestParts.refine(song) }
     // The playhead is read only where it's shown (the scrubber), so the player isn't recomposed as the song plays.
     val position = rememberPositionState(fast = false, hold = covered)
     val pastStart by remember { derivedStateOf { position.value > 3000 } }
@@ -1425,7 +1428,7 @@ fun NowPlayingScreen(onCollapse: () -> Unit) {
                             .offset { IntOffset(0, (titleTop() + headerHeight + 8.dp).roundToPx()) }
                             .graphicsLayer { translationY = keptDrop(); alpha = 1f - ctl() }
                             .drawBehind {
-                                val total = pc.duration
+                                val total = pc.shownDuration
                                 val done = if (total > 0) (position.value.toFloat() / total).coerceIn(0f, 1f) else 0f
                                 val r = androidx.compose.ui.geometry.CornerRadius(size.height / 2)
                                 drawRoundRect(Color.White.copy(alpha = 0.28f), cornerRadius = r)
@@ -1524,7 +1527,7 @@ fun NowPlayingScreen(onCollapse: () -> Unit) {
                         val deckGap = if (tightDeck) 8.dp else if (roomyCover) 12.dp else 18.dp
                         // With the lyrics open: Sing's one button at their lower right (1.7.8, V; their source is a line
                         // at their end), and the source as a button at the lower left when asked for (1.7.9).
-                        if (lyricsOpen) LyricsButtonsRow(playing, lyricsState, onChangeSource = { showProviders = true }, onNeedsDownload = { showSing = true }, modifier = Modifier.padding(bottom = 6.dp))
+                        if (lyricsOpen) LyricsButtonsRow(song, lyricsState, onChangeSource = { showProviders = true }, onNeedsDownload = { showSing = true }, modifier = Modifier.padding(bottom = 6.dp))
                         // Minimal: play, and gestures for the rest (the lyrics and queue still have the whole deck).
                         if (layout == com.prism.music.data.prefs.PlayerLayout.MINIMAL && !lyricsOpen && !queueOpen && !statsOpen) {
                             MinimalPlay(isPlaying, buffering)
@@ -1545,10 +1548,11 @@ fun NowPlayingScreen(onCollapse: () -> Unit) {
                             spacing.parts.forEachIndexed { i, part ->
                                 when (part) {
                                     com.prism.music.data.prefs.DeckPart.STRIP -> CurrentLyricStrip(lyricsState, isPlaying && !covered && !controlsGone, overScrubber = stripOverScrubber(spacing.parts, i), onClick = openLyrics)
-                                    com.prism.music.data.prefs.DeckPart.SCRUBBER -> PlayheadScrubber(position, pc.duration) {
+                                    com.prism.music.data.prefs.DeckPart.SCRUBBER -> PlayheadScrubber(position, pc.shownDuration) {
                                         // Settings → Player → "Stream quality" hides it (the full stats stay in the ⋯ menu).
                                         // In a song's opening seconds the middle offers its best part instead, while it's still ahead.
-                                        if (!SingWord() && !BestPartChip() && settings.showQuality) QualityLabel(Modifier.align(Alignment.Center), selected = statsOpen) { toggleStats() }
+                                        // Q0 (1.8.8.5): nothing during a skip-blend; until the hand-over the stream is still the old song's.
+                                        if (!SingWord() && !BestPartChip() && settings.showQuality && skippingTo == null) QualityLabel(Modifier.align(Alignment.Center), selected = statsOpen) { toggleStats() }
                                     }
                                     com.prism.music.data.prefs.DeckPart.TRANSPORT ->
                                         TransportRow(
@@ -1749,7 +1753,7 @@ private fun FullscreenVideo(song: Song, forceLandscape: Boolean, pip: Boolean = 
                     contentAlignment = Alignment.Center,
                 ) { Icon(if (isPlaying) PrismIcons.Pause else PrismIcons.Play, tr(R.string.play_pause), tint = Color.White, modifier = Modifier.size(44.dp)) }
                 Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(horizontal = 32.dp, vertical = 16.dp)) {
-                    PlayheadScrubber(position, pc.duration)
+                    PlayheadScrubber(position, pc.shownDuration)
                 }
             }
         }

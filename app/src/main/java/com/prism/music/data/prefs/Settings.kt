@@ -385,6 +385,10 @@ data class BehaviorPrefs(
     val keepShuffle: Boolean = false,
     /** D57 (1.8.4): what the Shuffle button steps through. */
     val shuffleButton: ShuffleButton = ShuffleButton.SHUFFLE_AND_SMART,
+    /** Q1 (1.8.8.5): where Add to queue puts songs (at the end, as before, or next, in the order added). */
+    val addToQueue: AddToQueue = AddToQueue.AT_THE_END,
+    /** Q2 (1.8.8.5, #453): a song tapped in a list plays the list from it (as before), or plays now and keeps the queue. */
+    val tapSong: TapSong = TapSong.PLAYS_THE_LIST,
     /** PR #400 (1.8.4): a lyric line too long for the car's title. */
     val carLyricsLines: CarLyricsLines = CarLyricsLines.ONE_LINE,
     /** D54 (1.8.4): a button above the mini player that scrolls a list to the playing song while it's off screen. */
@@ -673,6 +677,19 @@ data class CanvasKinds(val covers: Boolean, val videos: Boolean) {
 /** D57 (1.8.4): the Shuffle button goes off → shuffle → Smart Shuffle → off (as before), or only on and off. */
 enum class ShuffleButton(val label: String) {
     SHUFFLE_AND_SMART(tr(R.string.shuffle_button_both)), SHUFFLE_ONLY(tr(R.string.shuffle_button_only)),
+}
+
+/**
+ * Q1 (1.8.8.5, #428 #554 #568 #589 #599): Add to queue puts songs after everything already coming (as before), or next,
+ * in the order added, as Spotify does: the first added plays next, the next after it, then the list carries on.
+ */
+enum class AddToQueue(val label: String) {
+    AT_THE_END(tr(R.string.add_to_queue_at_the_end)), NEXT_IN_ORDER(tr(R.string.add_to_queue_next_in_order)),
+}
+
+/** Q2 (1.8.8.5, #453): a song tapped in a list plays the list from it (as before), or plays now with the queue kept after it. */
+enum class TapSong(val label: String) {
+    PLAYS_THE_LIST(tr(R.string.tap_song_plays_the_list)), KEEPS_THE_QUEUE(tr(R.string.tap_song_keeps_the_queue)),
 }
 
 /** PR #400 (1.8.4): a long lyric line on the car's player stays on one line (as before), or wraps onto a second. */
@@ -2400,6 +2417,8 @@ class SettingsRepository(
         val lyricsOffsetMs = intPreferencesKey("lyrics_offset_ms")
         val keepShuffle = booleanPreferencesKey("keep_shuffle")
         val shuffleButton = stringPreferencesKey("shuffle_button")
+        val addToQueue = stringPreferencesKey("add_to_queue")
+        val tapSong = stringPreferencesKey("tap_song")
         val carLyricsLines = stringPreferencesKey("car_lyrics_lines")
         val locatePlaying = booleanPreferencesKey("locate_playing")
         // 1.8.5 ([BehaviorPrefs.recapNotify] and on).
@@ -2551,6 +2570,8 @@ class SettingsRepository(
                 "own_lossy_files",
                 // 1.8.8 (#481): how a skip sounds, not a look.
                 "skip_blend",
+                // 1.8.8.5 (Q1): where Add to queue puts songs.
+                "add_to_queue", "tap_song",
                 // 1.8.8 (plan-mix §3.2): Automix, how songs meet, as the other mix keys.
                 "mix_automix",
                 // 1.8.1 (#216): what plays and shows, not a look.
@@ -2884,6 +2905,8 @@ class SettingsRepository(
                 lyricsOffsetMs = (p[K.lyricsOffsetMs] ?: d.behavior.lyricsOffsetMs).coerceIn(BehaviorPrefs.LYRICS_OFFSET_MS),
                 keepShuffle = p[K.keepShuffle] ?: d.behavior.keepShuffle,
                 shuffleButton = p.enum(K.shuffleButton, d.behavior.shuffleButton),
+                addToQueue = p.enum(K.addToQueue, d.behavior.addToQueue),
+                tapSong = p.enum(K.tapSong, d.behavior.tapSong),
                 carLyricsLines = p.enum(K.carLyricsLines, d.behavior.carLyricsLines),
                 locatePlaying = p[K.locatePlaying] ?: d.behavior.locatePlaying,
                 recapNotify = p[K.recapNotify] ?: d.behavior.recapNotify,
@@ -3816,6 +3839,8 @@ class SettingsRepository(
         it[K.canvasSpotifyOffered] = true
     }
     fun setShuffleButton(v: ShuffleButton) = edit { it[K.shuffleButton] = v.name }
+    fun setAddToQueue(v: AddToQueue) = edit { it[K.addToQueue] = v.name }
+    fun setTapSong(v: TapSong) = edit { it[K.tapSong] = v.name }
     fun setCarLyricsLines(v: CarLyricsLines) = edit { it[K.carLyricsLines] = v.name }
     fun setLocatePlaying(v: Boolean) = edit { it[K.locatePlaying] = v }
     fun setLockScreenPlayerLook(v: Boolean) = edit { it[K.lockScreenPlayerLook] = v }

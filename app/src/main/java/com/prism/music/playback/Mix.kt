@@ -1401,6 +1401,24 @@ class MixState {
      * on (the ending song plays on, so the player shows playing, not loading: [shownPlayState]); null otherwise.
      */
     val carrying = kotlinx.coroutines.flow.MutableStateFlow<String?>(null)
+    /**
+     * Q0 (1.8.8.5): while a skip-blend's second player plays the chosen song, its (place, length) in ms, read on the main
+     * thread ([SkipFade] sets it, [PlayerConnection.shownPosition] reads it); null otherwise.
+     */
+    @Volatile var headTime: (() -> Pair<Long, Long>)? = null
+}
+
+/**
+ * Q0 (1.8.8.5): the (place, length) the player shows for [playingId] (the main player's song). During a skip-blend out of
+ * it the player shows the chosen song, so its time comes from the second player ([head]), from 0 and the song's own
+ * length ([shownSongMs]) until that has loaded. Otherwise the main player's ([main]).
+ */
+fun shownTime(playingId: String?, blend: BlendNow?, main: Pair<Long, Long>, head: Pair<Long, Long>?, shownSongMs: Long?): Pair<Long, Long> {
+    // Only a skip-blend out of the song the main player is still on: an end-of-song blend has moved the player already.
+    if (playingId == null || blend == null || blend.fromId != playingId || blend.toId == playingId) return main
+    val position = (head?.first ?: 0L).coerceAtLeast(0L)
+    val length = head?.second?.takeIf { it > 0 } ?: shownSongMs ?: 0L
+    return position to length
 }
 
 /**

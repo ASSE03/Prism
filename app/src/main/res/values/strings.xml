@@ -5392,6 +5392,17 @@
     <string name="car_lines_wrap_two">Wrap to two</string>
     <!-- playback -->
     <string name="playback_shuffle_button">Shuffle button</string>
+    <string name="add_to_queue_puts">Add to queue puts songs</string>
+    <string name="add_to_queue_at_the_end">At the end</string>
+    <string name="add_to_queue_next_in_order">Next, in the order added</string>
+    <string name="add_to_queue_puts_info">At the end: after everything already coming up. Next, in the order added: the first song you add plays next, the next one after it, and then what was playing carries on. Play next still goes first.</string>
+    <string name="add_to_queue_keywords">queue order spotify up next after this list playlist</string>
+    <string name="playback_queue_and_shuffle">Queue and shuffle</string>
+    <string name="tap_song_title">Tapping a song in a list</string>
+    <string name="tap_song_plays_the_list">Plays the list from that song</string>
+    <string name="tap_song_keeps_the_queue">Plays it now, keeps your queue</string>
+    <string name="tap_song_info">Plays the list from that song: the list replaces your queue. Plays it now, keeps your queue: the song plays straight away and everything you had coming up still follows it.</string>
+    <string name="tap_song_keywords">tap click song list album playlist replace queue keep</string>
     <string name="playback_shuffle_button_info">Shuffle and Smart Shuffle: each tap goes from off to Shuffle to Smart Shuffle and back to off. Shuffle only: the button just turns Shuffle on and off.</string>
     <string name="playback_keep_shuffle">Keep shuffle on for the next list</string>
     <string name="playback_keep_shuffle_info">When the last queue was shuffled, a song you tap in a list plays first and the rest of that list is shuffled. Radios, single songs and videos are left alone.</string>

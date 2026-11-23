@@ -125,7 +125,7 @@ internal fun WidePlayerContent(
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             // What's on the player (1.8.0) hides parts here too.
             if (settings.shows(PlayerPart.PROGRESS)) {
-                PlayheadScrubber(position, pc.duration) {
+                PlayheadScrubber(position, pc.shownDuration) {
                     if (!BestPartChip() && settings.showQuality) QualityLabel(Modifier.align(Alignment.Center), selected = pane == PlayerPane.STATS) {
                         onPane(if (pane == PlayerPane.STATS) PlayerPane.LYRICS else PlayerPane.STATS)
                     }

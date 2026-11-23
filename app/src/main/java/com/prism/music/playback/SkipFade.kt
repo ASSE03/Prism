@@ -146,6 +146,8 @@ class SkipFade(
                 h.playWhenReady = true
                 h.prepare()
                 head = h
+                // Q0 (1.8.8.5): the player's time row follows the chosen song from here, not the one fading out.
+                state.headTime = { h.currentPosition to h.duration }
                 rules.start(clock(), target, warm(item, target == main.nextMediaItemIndex))
                 state.blend.value = BlendNow(from!!.mediaId, item.mediaId, 0f)
                 ownsBlend = true
@@ -300,6 +302,7 @@ class SkipFade(
     private var nudged = false
 
     private fun finished(e: SkipEnd) {
+        state.headTime = null
         head?.let { runCatching { it.release() } }
         head = null
         then = null
@@ -320,6 +323,7 @@ class SkipFade(
     private fun forceNormal(why: String) {
         // How the two stand, if they can still be read (the head's place, for a move as a normal finish makes it).
         val now = runCatching { read() }.getOrNull() ?: SkipNow(clock(), false, false, -1, 0L, headFailed = true)
+        state.headTime = null
         runCatching { head?.release() }
         head = null
         // A new queue (or the cut) that waited still happens: the listener asked for it.

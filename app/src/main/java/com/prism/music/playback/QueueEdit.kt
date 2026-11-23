@@ -37,6 +37,24 @@ object QueueEdit {
         return taken.toList()
     }
 
+    /**
+     * Q1 (1.8.8.5, #428 #554 #568 #589 #599), "Add to queue puts songs: Next, in the order added": the queue index a
+     * song added to the queue goes in at. [ahead]: the queue indices still to come, in play order (shuffled, the shuffled
+     * order); [current]: the playing song's. It goes straight after the listener's own songs that come next (Play next's
+     * and earlier adds), or straight after the playing song when there are none: the first add plays next, the second
+     * after it. Shuffled too: [HistoryShuffleOrder.cloneAndInsert] puts a song added after one still to come beside it in
+     * the order.
+     */
+    fun nextInOrderSpot(ahead: List<Int>, current: Int, isQueued: (Int) -> Boolean): Int =
+        (ahead.takeWhile(isQueued).lastOrNull() ?: current) + 1
+
+    /**
+     * Q1: tapping a song further on in the queue ([target], not shuffled) with "Next, in the order added": the listener's
+     * own songs between the playing one ([current]) and it, which then follow it instead of being left behind.
+     */
+    fun carriedOnJump(current: Int, target: Int, isQueued: (Int) -> Boolean): List<Int> =
+        if (target <= current) emptyList() else (current + 1 until target).filter(isQueued)
+
     /** The queue's sections, which between them list the songs in exactly the order they play. */
     class Sections<T>(val queued: List<T>, val upcoming: List<T>, val autoplay: List<T>)
 

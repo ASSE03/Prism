@@ -359,7 +359,7 @@ fun SearchScreen(bottomPadding: Dp) {
                 is Load.Err -> ErrorState(r.message)
                 is Load.Ok -> TopResults(r.value, live, inLibrary, onPhoneHits, lyricHits, bottomPadding, onSeeAll = { filter = it }, onSeePhone = { onPhone = true }, open = open, onSongs = { songs, i ->
                     saveQuery(live); focus.clearFocus()
-                    c.player.playQueue(songs, i, com.prism.music.playback.QueueSource(com.prism.music.playback.QueueKind.OTHER, tr(R.string.search)))
+                    c.player.playTapped(songs, i, com.prism.music.playback.QueueSource(com.prism.music.playback.QueueKind.OTHER, tr(R.string.search)))
                 }, onPlay = { item ->
                     saveQuery(live)
                     focus.clearFocus()
@@ -434,7 +434,7 @@ private fun PhoneResults(query: String, bottomPadding: Dp, onPlay: () -> Unit) {
                     com.prism.music.ui.components.SwipeToQueue(songs[i]) {
                         SongRow(songs[i], playing = current?.id == songs[i].id) {
                             onPlay()
-                            c.player.playQueue(songs, i, QueueSource(QueueKind.LIBRARY, tr(R.string.search_2, query)))
+                            c.player.playTapped(songs, i, QueueSource(QueueKind.LIBRARY, tr(R.string.search_2, query)))
                         }
                     }
                 }

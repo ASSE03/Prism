@@ -726,7 +726,7 @@ fun LibraryScreen(bottomPadding: Dp) {
                             }) { songSort = it; c.library.setSort("library:songs", it.name) }
                         }
                         items(shownSongs, key = { "s" + it.id }, span = { GridItemSpan(maxLineSpan) }) { s ->
-                            SongRow(s, Modifier.locatePulse(locate, s.id)) { c.player.playQueue(shownSongs, shownSongs.indexOf(s), source) }
+                            SongRow(s, Modifier.locatePulse(locate, s.id)) { c.player.playTapped(shownSongs, shownSongs.indexOf(s), source) }
                         }
                         if (songsBase.isNotEmpty() && shownSongs.isEmpty() && songQuery.isNotBlank()) nothingFound(tr(R.string.songs), songQuery)
                     }

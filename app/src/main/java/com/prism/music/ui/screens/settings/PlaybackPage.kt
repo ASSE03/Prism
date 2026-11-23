@@ -2,6 +2,7 @@ package com.prism.music.ui.screens.settings
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.MaterialTheme
@@ -15,6 +16,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.prism.music.R
 import com.prism.music.data.AutoplayLength
+import com.prism.music.data.prefs.AddToQueue
+import com.prism.music.data.prefs.TapSong
 import com.prism.music.data.prefs.AppSettings
 import com.prism.music.data.prefs.CrossfadeCurve
 import com.prism.music.data.prefs.ExplicitContent
@@ -76,6 +79,8 @@ fun PlaybackPage(bottomPadding: Dp, find: String? = null, showBack: Boolean = tr
     val videosChanged = reset.add(tr(R.string.music_videos_label), videos, SoundChoices.videoPolicy(d), { it.label }) { SoundChoices.setVideoPolicy(prefs, it) }
     val keepVideosChanged = reset.add(tr(R.string.keep_playing_videos), s.videoContinues, d.videoContinues, onOff) { prefs.setVideoContinues(it) }
     val explicitChanged = reset.add(tr(R.string.explicit_songs), s.behavior.explicitContent, d.behavior.explicitContent, { it.label }) { prefs.setExplicitContent(it) }
+    val addToQueueChanged = reset.add(tr(R.string.add_to_queue_puts), s.behavior.addToQueue, d.behavior.addToQueue, { it.label }) { prefs.setAddToQueue(it) }
+    val tapSongChanged = reset.add(tr(R.string.tap_song_title), s.behavior.tapSong, d.behavior.tapSong, { it.label }) { prefs.setTapSong(it) }
     val shuffleButtonChanged = reset.add(tr(R.string.playback_shuffle_button), s.behavior.shuffleButton, d.behavior.shuffleButton, { it.label }) { prefs.setShuffleButton(it) }
     val keepShuffleChanged = reset.add(tr(R.string.playback_keep_shuffle), s.behavior.keepShuffle, d.behavior.keepShuffle, onOff) { prefs.setKeepShuffle(it) }
     val crossfadeChanged = reset.add(tr(R.string.crossfade), crossfade, SoundChoices.crossfade(d), { it.label }) {
@@ -135,8 +140,19 @@ fun PlaybackPage(bottomPadding: Dp, find: String? = null, showBack: Boolean = tr
                 info = tr(R.string.explicit_songs_info), changed = explicitChanged,
             ) { prefs.setExplicitContent(it) }
         }
-        // D57, #416 (1.8.4).
-        group(tr(R.string.shuffle)) {
+        // D57, #416 (1.8.4); Q1, Q2 (1.8.8.5): what the listener's own taps and adds do to the queue.
+        group(tr(R.string.playback_queue_and_shuffle)) {
+            // Q1 (1.8.8.5): two example cards, each a small queue: the playing song, then yours and the list's in order.
+            PickCardsRow(
+                tr(R.string.add_to_queue_puts), AddToQueue.entries, s.behavior.addToQueue, { it.label },
+                info = tr(R.string.add_to_queue_puts_info), changed = addToQueueChanged, exampleScale = 1f,
+                onPick = { prefs.setAddToQueue(it) },
+            ) { AddToQueueSample(it) }
+            // Q2 (1.8.8.5, #453): a song tapped in a list plays the list from it, or plays now with the queue kept.
+            PickListRow(
+                tr(R.string.tap_song_title), TapSong.entries, s.behavior.tapSong, { it.label },
+                info = tr(R.string.tap_song_info), changed = tapSongChanged,
+            ) { prefs.setTapSong(it) }
             ChoiceRow(
                 tr(R.string.playback_shuffle_button), ShuffleButton.entries, s.behavior.shuffleButton, { it.label },
                 info = tr(R.string.playback_shuffle_button_info), changed = shuffleButtonChanged,
@@ -316,7 +332,7 @@ val playbackOldGroups: Map<String, String> by lazy {
 /** The page's lines in Settings' search (each names the group it is drawn in). */
 val playbackIndex: List<SettingEntry> by lazy {
     val next = tr(R.string.what_plays_next)
-    val shuffle = tr(R.string.shuffle)
+    val shuffle = tr(R.string.playback_queue_and_shuffle)
     val between = tr(R.string.playback_song_to_song)
     val speed = tr(R.string.playback_speed_and_pitch)
     val stopping = tr(R.string.stopping_and_pausing)
@@ -330,6 +346,9 @@ val playbackIndex: List<SettingEntry> by lazy {
             SettingEntry(page, next, tr(R.string.music_videos_label), tr(R.string.music_videos_audio) + " " + tr(R.string.songs_not_videos) + " " + tr(R.string.songs_not_videos_everywhere)),
             SettingEntry(page, next, tr(R.string.keep_playing_videos), tr(R.string.music_video_2)),
             SettingEntry(page, next, tr(R.string.explicit_songs), tr(R.string.explicit_songs_keywords)),
+            // 1.8.8.5: Q1, Q2.
+            SettingEntry(page, shuffle, tr(R.string.add_to_queue_puts), tr(R.string.add_to_queue_keywords) + " " + tr(R.string.add_to_queue_at_the_end) + " " + tr(R.string.add_to_queue_next_in_order)),
+            SettingEntry(page, shuffle, tr(R.string.tap_song_title), tr(R.string.tap_song_keywords) + " " + tr(R.string.tap_song_plays_the_list) + " " + tr(R.string.tap_song_keeps_the_queue)),
             // 1.8.4: D57, #416.
             SettingEntry(page, shuffle, tr(R.string.playback_shuffle_button), tr(R.string.playback_shuffle_keywords) + " " + tr(R.string.shuffle_button_both) + " " + tr(R.string.shuffle_button_only)),
             SettingEntry(page, shuffle, tr(R.string.playback_keep_shuffle), tr(R.string.playback_shuffle_keywords)),
@@ -350,5 +369,29 @@ val playbackIndex: List<SettingEntry> by lazy {
             SettingEntry(page, stopping, tr(R.string.pause_when_muted), tr(R.string.volume_zero_mute_pause_resume)),
             SettingEntry(page, stopping, tr(R.string.playback_face_down_pause), tr(R.string.playback_face_down_keywords)),
         )
+    }
+}
+
+/** Which rows a small queue shows for [choice], top to bottom after the playing song: true is a song you added. */
+internal fun addToQueueRows(choice: AddToQueue): List<Boolean> = when (choice) {
+    AddToQueue.AT_THE_END -> listOf(false, false, false, true, true)
+    AddToQueue.NEXT_IN_ORDER -> listOf(true, true, false, false, false)
+}
+
+/** Q1 (1.8.8.5): an example card's drawing: the playing song, then the songs you added (accent) among the list's. */
+@Composable
+internal fun AddToQueueSample(choice: AddToQueue) {
+    val now = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.85f)
+    val yours = MaterialTheme.colorScheme.primary
+    val list = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.35f)
+    androidx.compose.foundation.Canvas(Modifier.fillMaxWidth().height(44.dp).testTag("addToQueueSample")) {
+        val rows = listOf<Boolean?>(null) + addToQueueRows(choice)
+        val gap = 2.dp.toPx()
+        val h = (size.height - gap * (rows.size - 1)) / rows.size
+        rows.forEachIndexed { i, mine ->
+            val color = when (mine) { null -> now; true -> yours; false -> list }
+            val w = if (mine == null) size.width * 0.55f else size.width * (if (i % 2 == 0) 0.8f else 0.68f)
+            drawRoundRect(color, androidx.compose.ui.geometry.Offset(0f, i * (h + gap)), androidx.compose.ui.geometry.Size(w, h), androidx.compose.ui.geometry.CornerRadius(h / 2))
+        }
     }
 }

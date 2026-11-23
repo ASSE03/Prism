@@ -77,10 +77,10 @@ class PlaybackPageTest : ListeningPageHarness(SettingsPageId.PLAYBACK) {
         assertBudgets("defaults")
         // The ledger's layout with a fresh install's settings.
         assertEquals(
-            listOf(t(R.string.what_plays_next), t(R.string.shuffle), t(R.string.playback_song_to_song), t(R.string.playback_speed_and_pitch), t(R.string.stopping_and_pausing)),
+            listOf(t(R.string.what_plays_next), t(R.string.playback_queue_and_shuffle), t(R.string.playback_song_to_song), t(R.string.playback_speed_and_pitch), t(R.string.stopping_and_pausing)),
             groupTitles(),
         )
-        assertEquals(listOf(6, 2, 3, 2, 5), groupSizes())
+        assertEquals(listOf(6, 4, 3, 2, 5), groupSizes())
         assertEquals("nothing differs from how Prism comes", 0, changedRows())
         // No group is named as the page, and none as one of its own rows (§2.7: "Crossfade" was both).
         assertTrue(groupTitles().none { it == SettingsPageId.PLAYBACK.title })
@@ -110,7 +110,7 @@ class PlaybackPageTest : ListeningPageHarness(SettingsPageId.PLAYBACK) {
         until("crossfade on") { it.mix.on && !it.mix.auto }
         show()
         assertBudgets("crossfade on, fixed length")
-        assertEquals(listOf(6, 2, 6, 2, 5), groupSizes())
+        assertEquals(listOf(6, 4, 6, 2, 5), groupSizes())
         assertEquals("6 s", valueOf(length))
     }
 
@@ -202,7 +202,7 @@ class PlaybackPageTest : ListeningPageHarness(SettingsPageId.PLAYBACK) {
 
         // Every row now differs from how Prism comes, says so, and the page still fits.
         assertBudgets("everything changed")
-        assertEquals(listOf(6, 2, 6, 2, 5), groupSizes())
+        assertEquals(listOf(6, 4, 6, 2, 5), groupSizes())
         assertEquals(21, changedRows())
         // The root's line is live.
         val line = SettingsPageId.PLAYBACK.value(stored)
@@ -219,7 +219,7 @@ class PlaybackPageTest : ListeningPageHarness(SettingsPageId.PLAYBACK) {
                 it.mix.beatMatch == d.mix.beatMatch && it.mix.keepAlbums == d.mix.keepAlbums && it.stopOnSwipeAway == d.stopOnSwipeAway
         }
         assertEquals(0, changedRows())
-        assertEquals(listOf(6, 2, 3, 2, 5), groupSizes())
+        assertEquals(listOf(6, 4, 3, 2, 5), groupSizes())
     }
 
     /** D57 and #416: the two new rows, off (as Prism was) until picked. */
@@ -234,7 +234,7 @@ class PlaybackPageTest : ListeningPageHarness(SettingsPageId.PLAYBACK) {
         for (title in listOf(shuffleButton, keepShuffle)) {
             val e = SettingsIndex.entries.single { it.title == title }
             assertEquals(SettingsPageId.PLAYBACK, e.page)
-            assertEquals(t(R.string.shuffle), e.group)
+            assertEquals(t(R.string.playback_queue_and_shuffle), e.group)
         }
         assertTrue(SettingsIndex.search("smart shuffle").any { it.title == shuffleButton })
         // The ⓘ's words, as the owner gave them.

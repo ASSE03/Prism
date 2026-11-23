@@ -458,7 +458,7 @@ internal fun CollectionContent(type: CollectionType, live: LiveCollection, initi
         if (ready != null && s.id !in ready) Toast.makeText(context, tr(R.string.you_re_offline_and_this_song), Toast.LENGTH_SHORT).show()
         else {
             val q = if (ready == null) list else list.filter { it.id in ready }
-            c.player.playQueue(q, q.indexOfFirst { it.id == s.id }.coerceAtLeast(0), src)
+            c.player.playTapped(q, q.indexOfFirst { it.id == s.id }.coerceAtLeast(0), src)
         }
     }
     val dim: (Song) -> Modifier = { s -> if (ready != null && s.id !in ready) Modifier.alpha(0.4f) else Modifier }
