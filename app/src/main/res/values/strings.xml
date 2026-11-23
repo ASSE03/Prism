@@ -5249,6 +5249,24 @@
     <string name="rule_days">days</string>
     <string name="genre_example">Pop, Hip-hop, Rock…</string>
     <string name="your_listening">Your listening</string>
+    <!-- 1.8.8.5 #570: the smart playlist editor's ⓘ -->
+    <string name="smart_info_editor">A smart playlist fills itself from your songs: the ones you\'ve liked, played, tagged, downloaded or keep on this phone. Each rule picks some of them. With \"Meets all rules\" a song has to meet every rule, with \"Meets any rule\" just one. It keeps itself up to date as you listen. Example: BPM from 120, and Liked, sorted by Most played.</string>
+    <string name="smart_info_bpm">The song\'s tempo in beats per minute, as Prism measured it from the sound. Songs not measured yet are left out until they are. Leave a box empty for no limit. Example: from 120 to 140 for a run.</string>
+    <string name="smart_info_key">The song\'s key, as Prism measured it, with its Camelot code. Example: 8A, A minor.</string>
+    <string name="smart_info_goes_with">Songs in keys that mix smoothly with the one you pick: the same key, one step either way round the Camelot wheel, or its relative major or minor. Example: 8A also finds 7A, 9A and 8B.</string>
+    <string name="smart_info_energy">How lively the song sounds, from 0 (calm) to 100 (intense), as Prism measured it. Example: from 70 for a workout.</string>
+    <string name="smart_info_loudness">How loud the song was made, in LUFS, as Prism measured it. Most songs are between -14 and -6, and lower is quieter. Example: from -20 to -12 for quiet songs.</string>
+    <string name="smart_info_liked">Songs you\'ve liked. Isn\'t: the ones you haven\'t.</string>
+    <string name="smart_info_downloaded">Songs you\'ve downloaded in Prism to play offline. Isn\'t: the ones you haven\'t.</string>
+    <string name="smart_info_on_phone">Music files kept on this phone, not downloads. Example: isn\'t, for only songs that stream.</string>
+    <string name="smart_info_tag">Songs with one of your own tags. Pick the tag. Example: Workout.</string>
+    <string name="smart_info_genre">Songs in a genre, as Prism has it saved for each song (nothing is looked up for this). Type the genre\'s name. Example: Jazz.</string>
+    <string name="smart_info_artist">Songs whose artists have the words you type anywhere in their names. Example: \"taylor\" finds Taylor Swift.</string>
+    <string name="smart_info_album">Songs whose album has the words you type in its name. Example: \"live\" finds live albums.</string>
+    <string name="smart_info_plays">How many times you\'ve played the song in Prism. Leave a box empty for no limit. Example: at least 10.</string>
+    <string name="smart_info_last_played">When you last played the song in Prism. In the last: played in that many days. Not in the last: played before, but not lately. Example: not in the last 90 days.</string>
+    <string name="smart_info_added">When the song came into your library: when you liked it, or else when you first played it. Example: in the last 30 days.</string>
+    <string name="smart_info_never_played">Songs of yours you\'ve never played in Prism, like ones you liked or downloaded and haven\'t got to. Isn\'t: the ones you\'ve played.</string>
     <!-- 1.8.3 Songs from -->
     <string name="songs_from">Songs from</string>
     <string name="your_likes_stay_as_they_are">Only what this tab shows changes. Your likes stay as they are.</string>
