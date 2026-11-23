@@ -112,6 +112,8 @@ class LibraryRepository(private val c: AppContainer) {
     fun forgetAccount() {
         synchronized(this) { keptLoad.cancel() }
         synchronized(pending) { pending.clear(); followUps?.cancel() }
+        // Likes waiting to land were the last account's: never sent to, or kept against, the next one.
+        changeWaiting { emptyMap() }
         playlists.value = emptyList(); albums.value = emptyList(); artists.value = emptyList()
         c.scope.launch(Dispatchers.IO) { c.offline.clear(); c.homeCache.clear() }
     }
@@ -250,13 +252,14 @@ class LibraryRepository(private val c: AppContainer) {
         if (!c.settings.current.isLoggedIn || syncState.value == SyncState.SYNCING) return@withContext
         syncState.value = SyncState.SYNCING
         try {
-            val fetched = c.ytm.likedSongs()
+            val read = c.ytm.likedSongs()
+            val fetched = read.songs
             val before = likedIds.value
             val now = System.currentTimeMillis()
             // L1 (1.8.8.5, #609): what was liked or unliked here and hasn't shown on the account yet stays as it is here,
             // and is sent again (three times at most; then the listener is told once).
             val asked = waitingLikes()
-            val settled = LikeWaiting.settle(asked, fetched.mapTo(HashSet()) { it.id })
+            val settled = LikeWaiting.settle(asked, fetched.mapTo(HashSet()) { it.id }, now, read.complete)
             // A like or unlike made while this sync ran is kept as it was made.
             changeWaiting { now -> settled.still + now.filter { (id, w) -> asked[id] != w } }
             val unlikedHere = LikeWaiting.keepUnliked(settled.still)
@@ -268,11 +271,12 @@ class LibraryRepository(private val c: AppContainer) {
             songs.upsertAll(remote.mapIndexed { i, s ->
                 s.toEntity(existing[s.id]).copy(liked = true, likedAt = now - i)
             })
+            if (!read.complete) com.prism.music.playback.AudioDiagnostics.log("likes", "read ${fetched.size} likes, not all of them: none taken away")
             if (fetched.isNotEmpty()) {
                 val remoteIds = fetched.map { it.id }.toSet()
                 // Local songs' likes are Prism's own, and so are imported likes kept off the account (1.8.1): YouTube
                 // doesn't know them, so it can't take them away. Nor likes still on their way to it (L1).
-                likesToDrop(before, remoteIds, c.imports.keptLikes() + LikeWaiting.keepLiked(settled.still)).forEach { songs.setLiked(it, false, 0) }
+                likesToDrop(before, remoteIds, c.imports.keptLikes() + LikeWaiting.keepLiked(settled.still), read.complete).forEach { songs.setLiked(it, false, 0) }
             }
             if (settled.resend.isNotEmpty()) com.prism.music.playback.AudioDiagnostics.log("likes", "${settled.resend.size} not on the account yet: sent again")
             settled.resend.forEach { (id, liked) -> runCatching { c.ytm.like(id, liked) } }
@@ -630,10 +634,11 @@ class LibraryRepository(private val c: AppContainer) {
 
         /**
          * The likes a sync takes away: liked here before, no longer in the account's liked list, and not Prism's own
-         * (local files' likes, and imported likes kept off the account: [kept]).
+         * (local files' likes, and imported likes kept off the account: [kept]). None when the account's list wasn't read
+         * to the end ([complete] false): a page that failed to load unliked every song after it on the phone.
          */
-        internal fun likesToDrop(before: Set<String>, remote: Set<String>, kept: Set<String>): List<String> =
-            (before - remote).filterNot { it.startsWith(Song.LOCAL_PREFIX) || it in kept }
+        internal fun likesToDrop(before: Set<String>, remote: Set<String>, kept: Set<String>, complete: Boolean = true): List<String> =
+            if (!complete) emptyList() else (before - remote).filterNot { it.startsWith(Song.LOCAL_PREFIX) || it in kept }
 
         /**
          * [items] in the listener's [order]; ones not placed yet (new playlists) lead, in the

@@ -54,6 +54,34 @@ class LikeWaitingTest {
         assertEquals(emptyMap<String, WaitingLike>(), s.still)
     }
 
+    /** A given-up unlike hid the song for ever, even liked again in YouTube Music's own app: after a week the account's word goes. */
+    @Test fun aGivenUpUnlikeLastsAWeek() {
+        val w = mapOf("u" to WaitingLike(false, now, tries = 3, told = true))
+        val day = 24 * 3_600_000L
+        assertEquals(setOf("u"), LikeWaiting.settle(w, remote = setOf("u"), now = now + 6 * day).still.keys)
+        assertEquals(emptyMap<String, WaitingLike>(), LikeWaiting.settle(w, remote = setOf("u"), now = now + 8 * day).still)
+        // A given-up like is Prism's own (it can be unliked here): kept.
+        val l = mapOf("l" to WaitingLike(true, now, tries = 3, told = true))
+        assertEquals(setOf("l"), LikeWaiting.settle(l, remote = emptySet(), now = now + 30 * day).still.keys)
+    }
+
+    /** u/Sikstienajn: when a page of the account's likes failed to load, the sync unliked every song after it on the phone. */
+    @Test fun aPartReadTakesNoLikeAway() {
+        val before = setOf("a", "b", "c")
+        assertEquals(listOf("c"), LibraryRepository.likesToDrop(before, setOf("a", "b"), emptySet()))
+        assertEquals(emptyList<String>(), LibraryRepository.likesToDrop(before, setOf("a"), emptySet(), complete = false))
+    }
+
+    @Test fun aPartReadNeitherCountsATryForALikeNorCallsItLanded() {
+        val w = mapOf("a" to WaitingLike(true, now, tries = 3), "u" to WaitingLike(false, now, tries = 1))
+        val s = LikeWaiting.settle(w, remote = setOf("u"), now = now, complete = false)
+        // The like may be further down the list: as it was, not given up, not resent.
+        assertEquals(w.getValue("a"), s.still.getValue("a"))
+        assertEquals(emptyList<String>(), s.givenUp)
+        // The unlike is plainly still on the account (it's in what was read): sent again.
+        assertEquals(listOf("u" to false), s.resend)
+    }
+
     @Test fun aWaitingUnlikeIsNotBroughtBack() {
         val waiting = mapOf("u" to WaitingLike(liked = false, at = now), "l" to WaitingLike(liked = true, at = now))
         assertEquals(setOf("u"), LikeWaiting.keepUnliked(waiting))

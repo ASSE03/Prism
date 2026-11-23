@@ -15,22 +15,30 @@ object LikeWaiting {
     const val MAX_TRIES = 3
 
     /**
+     * How long an unlike given up on keeps the song unliked here. After that the account's word goes again: liked again
+     * in another app, it comes back (kept for good, an unlike that never landed hid the song for ever).
+     */
+    const val GIVEN_UP_UNLIKE_MS = 7 * 24 * 3_600_000L
+
+    /**
      * What a sync makes of the waiting likes, given the account's liked songs ([remote]):
      * - [still]: what keeps waiting (sent again: one more try; given up: kept here, [WaitingLike.told]);
      * - [resend]: sent again now, (id, liked);
      * - [givenUp]: reached [MAX_TRIES] with this sync and not told yet: the listener is told once.
-     * One the account shows as Prism has it has landed and stops waiting.
+     * One the account shows as Prism has it has landed and stops waiting. When the list wasn't read to the end
+     * ([complete] false), a like missing from it may be further down: it waits as it was, with no try counted.
      */
     data class Settle(val still: Map<String, WaitingLike>, val resend: List<Pair<String, Boolean>>, val givenUp: List<String>)
 
-    fun settle(waiting: Map<String, WaitingLike>, remote: Set<String>): Settle {
+    fun settle(waiting: Map<String, WaitingLike>, remote: Set<String>, now: Long = System.currentTimeMillis(), complete: Boolean = true): Settle {
         val still = LinkedHashMap<String, WaitingLike>()
         val resend = ArrayList<Pair<String, Boolean>>()
         val givenUp = ArrayList<String>()
         for ((id, w) in waiting) {
             if (w.liked == (id in remote)) continue // landed
+            if (!complete && w.liked) { still[id] = w; continue }
             when {
-                w.told -> still[id] = w
+                w.told -> if (w.liked || now - w.at < GIVEN_UP_UNLIKE_MS) still[id] = w
                 w.tries >= MAX_TRIES -> { givenUp += id; still[id] = w.copy(told = true) }
                 else -> { resend += id to w.liked; still[id] = w.copy(tries = w.tries + 1) }
             }

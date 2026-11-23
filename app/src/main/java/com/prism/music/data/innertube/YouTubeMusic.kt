@@ -1078,7 +1078,17 @@ class YouTubeMusic(
         return out.distinctBy { it.authUser to it.dataSyncId }
     }
 
-    suspend fun likedSongs(limit: Int = 5000): List<Song> = playlistAll("LM", limit).songs
+    /**
+     * The account's liked songs. [LikedRead.complete] is false when a page of them couldn't be read (or [limit] stopped
+     * the read): the list is then only the start of them, and mustn't be taken as everything that's liked.
+     */
+    suspend fun likedSongs(limit: Int = 5000): LikedRead {
+        var all = true
+        val songs = playlistAll("LM", limit) { all = false }.songs
+        return LikedRead(songs, all)
+    }
+
+    class LikedRead(val songs: List<Song>, val complete: Boolean)
 
     /** Every playlist in the library, following its continuations (YouTube sends the first ~25, Reddit R5). */
     suspend fun libraryPlaylists(): List<BrowseItem> = libraryItems("FEmusic_liked_playlists")
