@@ -902,7 +902,11 @@ fun PlaylistPicker(songs: List<Song>, what: String, onDismiss: () -> Unit) {
                                 toast(addedMessage(result.getOrNull(), p.title, many))
                                 // #246: the next time the sheet opens it says they're in, though the kept copy predates them.
                                 result.getOrNull()?.takeIf { it.added + it.alreadyThere > 0 }?.let { com.prism.music.data.PlaylistMembership.noteAdded(p.id, ids) }
-                                if ((result.getOrNull()?.added ?: 0) > 0) c.library.playlistChanged(p.id)
+                                if ((result.getOrNull()?.added ?: 0) > 0) {
+                                    c.library.playlistChanged(p.id)
+                                    // L3 (#608): kept downloaded, what went in comes down now.
+                                    c.scope.launch(kotlinx.coroutines.Dispatchers.IO) { c.keptPlaylists.added(p.id, songs) }
+                                }
                             }
                         }
                     }
