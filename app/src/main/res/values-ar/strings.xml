@@ -6084,7 +6084,7 @@
     <string name="add_to_queue_puts">«إضافة إلى قائمة الانتظار» تضع الأغاني</string>
     <string name="add_to_queue_at_the_end">في النهاية</string>
     <string name="add_to_queue_next_in_order">تاليًا، بترتيب الإضافة</string>
-    <string name="add_to_queue_puts_info">في النهاية: بعد كل ما هو قادم بالفعل. تاليًا، بترتيب الإضافة: أول أغنية تضيفها تُشغَّل تاليًا، ثم التي بعدها، ثم يتابع ما كان يُشغَّل. «تشغيل تاليًا» يظل يضع الأغنية أولًا.</string>
+    <string name="add_to_queue_puts_info">في النهاية: بعد كل ما هو قادم بالفعل. تاليًا، بترتيب الإضافة: أول أغنية تضيفها تُشغَّل تاليًا، ثم التي بعدها، ثم يتابع ما كان يُشغَّل. تبقى في مكانها عند بدء قائمة تشغيل أخرى. «تشغيل تاليًا» يظل يضع الأغنية أولًا.</string>
     <string name="add_to_queue_keywords">قائمة الانتظار ترتيب spotify التالي بعد القائمة قائمة تشغيل</string>
     <string name="playback_queue_and_shuffle">قائمة الانتظار والترتيب العشوائي</string>
     <string name="tap_song_title">النقر على أغنية في قائمة</string>
@@ -6125,4 +6125,18 @@
         <item quantity="many">لا جديد: تلك التشغيلات الـ %1$s كانت من Prism نفسه، ومحسوبة بالفعل.</item>
         <item quantity="other">لا جديد: تلك التشغيلات الـ %1$s كانت من Prism نفسه، ومحسوبة بالفعل.</item>
     </plurals>
+    <!-- 1.8.8.5 car screen on -->
+    <string name="car_bluetooth_group">سيارة Bluetooth</string>
+    <string name="car_screen_on">إبقاء الشاشة تعمل في السيارة</string>
+    <string name="car_screen_on_info">يُبقي الشاشة تعمل أثناء تشغيل Prism عبر Bluetooth السيارة، للسيارات التي لا تدعم Android Auto. حدّد سيارتك مرة واحدة وأنت متصل بها.</string>
+    <string name="car_screen_on_keywords">إبقاء الشاشة تعمل مضاءة سيارة Bluetooth راديو بدون android auto سكون إطفاء keep screen on</string>
+    <string name="car_mark">استخدام الجهاز الذي يشغّل الصوت الآن كسيارتي</string>
+    <string name="car_mark_none">لم تُحدَّد أي سيارة بعد</string>
+    <string name="car_marked">سيارتك: %1$s</string>
+    <string name="car_mark_not_bluetooth">الموسيقى لا تُشغَّل عبر Bluetooth الآن، لذا لم يُحدَّد شيء</string>
+    <string name="car_mark_keywords">تحديد سيارتي Bluetooth جهاز راديو mark my car</string>
+    <string name="car_forget">نسيان سيارتي</string>
+    <string name="car_forget_keywords">نسيان إزالة سيارة Bluetooth جهاز forget car</string>
+    <string name="car_needs_screen_on">فعّل «إبقاء الشاشة تعمل في السيارة» أولًا</string>
+    <string name="car_needs_marked">حدّد سيارتك أولًا</string>
 </resources>

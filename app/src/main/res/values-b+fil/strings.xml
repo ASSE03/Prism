@@ -5764,7 +5764,7 @@
     <string name="add_to_queue_puts">Inilalagay ng Idagdag sa queue ang mga kanta</string>
     <string name="add_to_queue_at_the_end">Sa dulo</string>
     <string name="add_to_queue_next_in_order">Susunod, ayon sa pagkakasunod ng pagdagdag</string>
-    <string name="add_to_queue_puts_info">Sa dulo: pagkatapos ng lahat ng nakapila na. Susunod, ayon sa pagkakasunod ng pagdagdag: ang unang kantang idinagdag mo ang susunod na tutugtog, ang kasunod nito pagkatapos, at saka magpapatuloy ang kasalukuyang pinapatugtog. Nauuna pa rin ang I-play nang susunod.</string>
+    <string name="add_to_queue_puts_info">Sa dulo: pagkatapos ng lahat ng nakapila na. Susunod, ayon sa pagkakasunod ng pagdagdag: ang unang kantang idinagdag mo ang susunod na tutugtog, ang kasunod nito pagkatapos, at saka magpapatuloy ang kasalukuyang pinapatugtog. Mananatili ang mga ito kapag nagsimula ka ng ibang playlist. Nauuna pa rin ang I-play nang susunod.</string>
     <string name="add_to_queue_keywords">queue pagkakasunod ayos spotify susunod pagkatapos listahan playlist order</string>
     <string name="playback_queue_and_shuffle">Queue at shuffle</string>
     <string name="tap_song_title">Pag-tap ng kanta sa listahan</string>
@@ -5797,4 +5797,18 @@
         <item quantity="one">Walang bago: ang play na iyon ay sa Prism mismo at nabilang na.</item>
         <item quantity="other">Walang bago: ang %1$s play na iyon ay sa Prism mismo at nabilang na.</item>
     </plurals>
+    <!-- 1.8.8.5 car screen on -->
+    <string name="car_bluetooth_group">Kotseng may Bluetooth</string>
+    <string name="car_screen_on">Panatilihing bukas ang screen sa kotse</string>
+    <string name="car_screen_on_info">Pinapanatiling bukas ang screen habang tumutugtog ang Prism sa Bluetooth ng kotse mo, para sa mga kotseng walang Android Auto. Markahan ang kotse mo nang isang beses habang nakakonekta ka rito.</string>
+    <string name="car_screen_on_keywords">panatilihing bukas screen gising kotse bluetooth stereo walang android auto display sleep keep screen on</string>
+    <string name="car_mark">Gamitin ang device na tumutugtog ngayon bilang kotse ko</string>
+    <string name="car_mark_none">Wala pang namarkahang kotse</string>
+    <string name="car_marked">Ang kotse mo: %1$s</string>
+    <string name="car_mark_not_bluetooth">Hindi tumutugtog sa Bluetooth ang musika ngayon, kaya walang namarkahan</string>
+    <string name="car_mark_keywords">markahan kotse ko bluetooth device stereo mark my car</string>
+    <string name="car_forget">Kalimutan ang kotse ko</string>
+    <string name="car_forget_keywords">kalimutan alisin kotse bluetooth device forget car</string>
+    <string name="car_needs_screen_on">I-on muna ang Panatilihing bukas ang screen sa kotse</string>
+    <string name="car_needs_marked">Markahan muna ang kotse mo</string>
 </resources>

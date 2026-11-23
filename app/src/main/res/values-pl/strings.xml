@@ -5924,7 +5924,7 @@
     <string name="add_to_queue_puts">Dodaj do kolejki umieszcza utwory</string>
     <string name="add_to_queue_at_the_end">Na końcu</string>
     <string name="add_to_queue_next_in_order">Jako następne, w kolejności dodania</string>
-    <string name="add_to_queue_puts_info">Na końcu: po wszystkim, co już zaplanowane. Jako następne, w kolejności dodania: pierwszy dodany utwór gra zaraz potem, kolejny po nim, a potem wraca to, co grało. Odtwórz jako następny nadal idzie pierwszy.</string>
+    <string name="add_to_queue_puts_info">Na końcu: po wszystkim, co już zaplanowane. Jako następne, w kolejności dodania: pierwszy dodany utwór gra zaraz potem, kolejny po nim, a potem wraca to, co grało. Zostają w kolejce, gdy uruchomisz inną playlistę. Odtwórz jako następny nadal idzie pierwszy.</string>
     <string name="add_to_queue_keywords">kolejka kolejność spotify następne po tej liście playlista dodaj</string>
     <string name="playback_queue_and_shuffle">Kolejka i losowo</string>
     <string name="tap_song_title">Kliknięcie utworu na liście</string>
@@ -5961,4 +5961,18 @@
         <item quantity="many">Nic nowego: te %1$s odtworzeń było z samego Prism i są już policzone.</item>
         <item quantity="other">Nic nowego: te %1$s odtworzenia były z samego Prism i są już policzone.</item>
     </plurals>
+    <!-- 1.8.8.5 car screen on -->
+    <string name="car_bluetooth_group">Samochód z Bluetooth</string>
+    <string name="car_screen_on">Nie wygaszaj ekranu w samochodzie</string>
+    <string name="car_screen_on_info">Utrzymuje włączony ekran, gdy Prism gra przez Bluetooth samochodu, w samochodach bez Android Auto. Oznacz swój samochód raz, gdy jesteś z nim połączony.</string>
+    <string name="car_screen_on_keywords">ekran włączony nie wygaszaj bluetooth samochód radio bez android auto wyświetlacz uśpienie</string>
+    <string name="car_mark">Użyj urządzenia, które teraz gra, jako mojego samochodu</string>
+    <string name="car_mark_none">Nie oznaczono jeszcze samochodu</string>
+    <string name="car_marked">Twój samochód: %1$s</string>
+    <string name="car_mark_not_bluetooth">Muzyka nie gra teraz przez Bluetooth, więc nic nie oznaczono</string>
+    <string name="car_mark_keywords">oznacz mój samochód bluetooth urządzenie radio</string>
+    <string name="car_forget">Zapomnij mój samochód</string>
+    <string name="car_forget_keywords">zapomnij usuń samochód bluetooth urządzenie</string>
+    <string name="car_needs_screen_on">Najpierw włącz Nie wygaszaj ekranu w samochodzie</string>
+    <string name="car_needs_marked">Najpierw oznacz swój samochód</string>
 </resources>

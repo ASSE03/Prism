@@ -5684,7 +5684,7 @@
     <string name="add_to_queue_puts">대기열에 추가하면 곡을</string>
     <string name="add_to_queue_at_the_end">맨 뒤에 넣어요</string>
     <string name="add_to_queue_next_in_order">다음에, 추가한 순서대로 넣어요</string>
-    <string name="add_to_queue_puts_info">맨 뒤에: 예정된 모든 곡 뒤에 넣어요. 다음에, 추가한 순서대로: 처음 추가한 곡이 다음에 재생되고, 그다음 곡이 그 뒤를 잇고, 그 후에 재생 중이던 흐름이 이어져요. 다음에 재생은 여전히 맨 앞에 와요.</string>
+    <string name="add_to_queue_puts_info">맨 뒤에: 예정된 모든 곡 뒤에 넣어요. 다음에, 추가한 순서대로: 처음 추가한 곡이 다음에 재생되고, 그다음 곡이 그 뒤를 잇고, 그 후에 재생 중이던 흐름이 이어져요. 다른 플레이리스트를 시작해도 그대로 남아 있어요. 다음에 재생은 여전히 맨 앞에 와요.</string>
     <string name="add_to_queue_keywords">queue order spotify up next after this list playlist 대기열 큐 순서 다음 목록 재생목록 스포티파이</string>
     <string name="playback_queue_and_shuffle">대기열과 셔플</string>
     <string name="tap_song_title">목록에서 곡을 탭하면</string>
@@ -5715,4 +5715,18 @@
     <plurals name="imp_all_prisms_own">
         <item quantity="other">새로운 항목이 없어요: 재생 %1$s회는 모두 Prism에서 재생한 것으로, 이미 집계되어 있어요.</item>
     </plurals>
+    <!-- 1.8.8.5 car screen on -->
+    <string name="car_bluetooth_group">Bluetooth 자동차</string>
+    <string name="car_screen_on">자동차에서 화면 켜 두기</string>
+    <string name="car_screen_on_info">Android Auto가 없는 자동차에서 Prism이 자동차의 Bluetooth로 재생하는 동안 화면을 켜 둬요. 자동차에 연결된 상태에서 한 번만 내 자동차로 표시해 주세요.</string>
+    <string name="car_screen_on_keywords">화면 켜 두기 켜짐 유지 절전 bluetooth 블루투스 자동차 카오디오 android auto 없음 디스플레이</string>
+    <string name="car_mark">지금 재생 중인 기기를 내 자동차로 지정</string>
+    <string name="car_mark_none">아직 지정한 자동차가 없어요</string>
+    <string name="car_marked">내 자동차: %1$s</string>
+    <string name="car_mark_not_bluetooth">지금은 Bluetooth로 재생 중이 아니라서 아무것도 지정하지 않았어요</string>
+    <string name="car_mark_keywords">내 자동차 지정 bluetooth 블루투스 기기 카오디오</string>
+    <string name="car_forget">내 자동차 지정 해제</string>
+    <string name="car_forget_keywords">해제 삭제 잊기 자동차 bluetooth 블루투스 기기</string>
+    <string name="car_needs_screen_on">먼저 자동차에서 화면 켜 두기를 켜세요</string>
+    <string name="car_needs_marked">먼저 내 자동차를 지정하세요</string>
 </resources>

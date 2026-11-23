@@ -5451,7 +5451,7 @@
     <string name="add_to_queue_puts">Add to queue puts songs</string>
     <string name="add_to_queue_at_the_end">At the end</string>
     <string name="add_to_queue_next_in_order">Next, in the order added</string>
-    <string name="add_to_queue_puts_info">At the end: after everything already coming up. Next, in the order added: the first song you add plays next, the next one after it, and then what was playing carries on. Play next still goes first.</string>
+    <string name="add_to_queue_puts_info">At the end: after everything already coming up. Next, in the order added: the first song you add plays next, the next one after it, and then what was playing carries on. They stay when you start another playlist. Play next still goes first.</string>
     <string name="add_to_queue_keywords">queue order spotify up next after this list playlist</string>
     <string name="playback_queue_and_shuffle">Queue and shuffle</string>
     <string name="tap_song_title">Tapping a song in a list</string>

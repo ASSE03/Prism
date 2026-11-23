@@ -5764,7 +5764,7 @@
     <string name="add_to_queue_puts">Waar Toevoegen aan wachtrij nummers plaatst</string>
     <string name="add_to_queue_at_the_end">Aan het einde</string>
     <string name="add_to_queue_next_in_order">Hierna, in de volgorde van toevoegen</string>
-    <string name="add_to_queue_puts_info">Aan het einde: na alles wat al komt. Hierna, in de volgorde van toevoegen: het eerste nummer dat je toevoegt speelt hierna, het volgende daarna, en dan gaat door wat er al kwam. Hierna afspelen gaat nog steeds voorop.</string>
+    <string name="add_to_queue_puts_info">Aan het einde: na alles wat al komt. Hierna, in de volgorde van toevoegen: het eerste nummer dat je toevoegt speelt hierna, het volgende daarna, en dan gaat door wat er al kwam. Ze blijven staan als je een andere afspeellijst start. Hierna afspelen gaat nog steeds voorop.</string>
     <string name="add_to_queue_keywords">wachtrij volgorde spotify hierna daarna lijst playlist toevoegen</string>
     <string name="playback_queue_and_shuffle">Wachtrij en shuffle</string>
     <string name="tap_song_title">Tikken op een nummer in een lijst</string>
@@ -5797,4 +5797,18 @@
         <item quantity="one">Niets nieuws: die afspeling was van Prism zelf en al geteld.</item>
         <item quantity="other">Niets nieuws: die %1$s afspelingen waren van Prism zelf en al geteld.</item>
     </plurals>
+    <!-- 1.8.8.5 car screen on -->
+    <string name="car_bluetooth_group">Auto met Bluetooth</string>
+    <string name="car_screen_on">Scherm aan houden in de auto</string>
+    <string name="car_screen_on_info">Houdt het scherm aan terwijl Prism via de Bluetooth van je auto speelt, voor auto\'s zonder Android Auto. Markeer je auto één keer terwijl je ermee verbonden bent.</string>
+    <string name="car_screen_on_keywords">scherm aan houden wakker bluetooth auto autoradio zonder android auto display slaapstand</string>
+    <string name="car_mark">Gebruik het apparaat dat nu speelt als mijn auto</string>
+    <string name="car_mark_none">Nog geen auto gemarkeerd</string>
+    <string name="car_marked">Jouw auto: %1$s</string>
+    <string name="car_mark_not_bluetooth">De muziek speelt nu niet via Bluetooth, dus er is niets gemarkeerd</string>
+    <string name="car_mark_keywords">markeer mijn auto bluetooth apparaat autoradio</string>
+    <string name="car_forget">Mijn auto vergeten</string>
+    <string name="car_forget_keywords">vergeten verwijderen auto bluetooth apparaat</string>
+    <string name="car_needs_screen_on">Zet eerst Scherm aan houden in de auto aan</string>
+    <string name="car_needs_marked">Markeer eerst je auto</string>
 </resources>

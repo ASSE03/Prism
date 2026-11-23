@@ -5764,7 +5764,7 @@
     <string name="add_to_queue_puts">সারিতে যোগ করুন গানগুলোকে রাখে</string>
     <string name="add_to_queue_at_the_end">শেষে</string>
     <string name="add_to_queue_next_in_order">এরপর, যোগ করার ক্রমে</string>
-    <string name="add_to_queue_puts_info">শেষে: আসছে সবকিছুর পরে। এরপর, যোগ করার ক্রমে: আপনার যোগ করা প্রথম গান এরপর চলে, তার পরেরটা তারপর, আর তারপর যা চলছিল তা এগিয়ে যায়। এরপর চালান এখনও সবার আগে যায়।</string>
+    <string name="add_to_queue_puts_info">শেষে: আসছে সবকিছুর পরে। এরপর, যোগ করার ক্রমে: আপনার যোগ করা প্রথম গান এরপর চলে, তার পরেরটা তারপর, আর তারপর যা চলছিল তা এগিয়ে যায়। অন্য প্লেলিস্ট শুরু করলেও এগুলো থেকে যায়। এরপর চালান এখনও সবার আগে যায়।</string>
     <string name="add_to_queue_keywords">সারি ক্রম spotify এরপর এর পরে তালিকা প্লেলিস্ট</string>
     <string name="playback_queue_and_shuffle">সারি ও শাফেল</string>
     <string name="tap_song_title">তালিকায় গানে ট্যাপ করা</string>
@@ -5797,4 +5797,18 @@
         <item quantity="one">নতুন কিছু নেই: ওই প্লেটি Prism-এর নিজের ছিল, আগেই গোনা হয়েছে।</item>
         <item quantity="other">নতুন কিছু নেই: ওই %1$sটি প্লে Prism-এর নিজের ছিল, আগেই গোনা হয়েছে।</item>
     </plurals>
+    <!-- 1.8.8.5 car screen on -->
+    <string name="car_bluetooth_group">Bluetooth গাড়ি</string>
+    <string name="car_screen_on">গাড়িতে স্ক্রিন চালু রাখুন</string>
+    <string name="car_screen_on_info">গাড়ির Bluetooth দিয়ে Prism চলার সময় স্ক্রিন চালু রাখে, যে গাড়িতে Android Auto নেই তার জন্য। গাড়ির সাথে কানেক্ট থাকা অবস্থায় একবার আপনার গাড়ি চিহ্নিত করুন।</string>
+    <string name="car_screen_on_keywords">স্ক্রিন চালু রাখা জাগ্রত গাড়ি Bluetooth স্টেরিও android auto ছাড়া ডিসপ্লে স্লিপ keep screen on</string>
+    <string name="car_mark">এখন যে ডিভাইসে চলছে সেটিকে আমার গাড়ি করুন</string>
+    <string name="car_mark_none">এখনও কোনো গাড়ি চিহ্নিত নেই</string>
+    <string name="car_marked">আপনার গাড়ি: %1$s</string>
+    <string name="car_mark_not_bluetooth">এখন Bluetooth দিয়ে গান চলছে না, তাই কিছু চিহ্নিত হয়নি</string>
+    <string name="car_mark_keywords">আমার গাড়ি চিহ্নিত Bluetooth ডিভাইস স্টেরিও mark my car</string>
+    <string name="car_forget">আমার গাড়ি ভুলে যান</string>
+    <string name="car_forget_keywords">ভুলে যান সরান গাড়ি Bluetooth ডিভাইস forget car</string>
+    <string name="car_needs_screen_on">আগে \"গাড়িতে স্ক্রিন চালু রাখুন\" চালু করুন</string>
+    <string name="car_needs_marked">আগে আপনার গাড়ি চিহ্নিত করুন</string>
 </resources>

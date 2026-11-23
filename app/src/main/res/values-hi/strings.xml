@@ -5764,7 +5764,7 @@
     <string name="add_to_queue_puts">कतार में जोड़ें गानों को रखता है</string>
     <string name="add_to_queue_at_the_end">आखिर में</string>
     <string name="add_to_queue_next_in_order">अगला, जोड़ने के क्रम में</string>
-    <string name="add_to_queue_puts_info">आखिर में: जो पहले से आने वाला है उसके बाद। अगला, जोड़ने के क्रम में: आपका जोड़ा पहला गाना अगला चलता है, फिर उसके बाद वाला, और फिर जो बज रहा था वह आगे चलता है। अगला चलाएं अब भी सबसे पहले जाता है।</string>
+    <string name="add_to_queue_puts_info">आखिर में: जो पहले से आने वाला है उसके बाद। अगला, जोड़ने के क्रम में: आपका जोड़ा पहला गाना अगला चलता है, फिर उसके बाद वाला, और फिर जो बज रहा था वह आगे चलता है। दूसरी प्लेलिस्ट शुरू करने पर भी वे बने रहते हैं। अगला चलाएं अब भी सबसे पहले जाता है।</string>
     <string name="add_to_queue_keywords">कतार क्रम spotify अगला इसके बाद सूची प्लेलिस्ट</string>
     <string name="playback_queue_and_shuffle">कतार और शफ़ल</string>
     <string name="tap_song_title">सूची में गाने पर टैप करना</string>
@@ -5797,4 +5797,18 @@
         <item quantity="one">कुछ नया नहीं: वह प्ले Prism का अपना था, पहले से गिना हुआ।</item>
         <item quantity="other">कुछ नया नहीं: वे %1$s प्ले Prism के अपने थे, पहले से गिने हुए।</item>
     </plurals>
+    <!-- 1.8.8.5 car screen on -->
+    <string name="car_bluetooth_group">Bluetooth वाली कार</string>
+    <string name="car_screen_on">कार में स्क्रीन चालू रखें</string>
+    <string name="car_screen_on_info">जब Prism आपकी कार के Bluetooth से चल रहा हो, तब स्क्रीन चालू रखता है। यह उन कारों के लिए है जिनमें Android Auto नहीं है। अपनी कार से जुड़े रहते हुए उसे एक बार चिह्नित करें।</string>
+    <string name="car_screen_on_keywords">स्क्रीन चालू रखें जागता bluetooth ब्लूटूथ कार स्टीरियो बिना android auto डिस्प्ले स्लीप</string>
+    <string name="car_mark">अभी बज रहे डिवाइस को मेरी कार बनाएं</string>
+    <string name="car_mark_none">अभी कोई कार चिह्नित नहीं है</string>
+    <string name="car_marked">आपकी कार: %1$s</string>
+    <string name="car_mark_not_bluetooth">संगीत अभी Bluetooth से नहीं बज रहा, इसलिए कुछ चिह्नित नहीं हुआ</string>
+    <string name="car_mark_keywords">मेरी कार चिह्नित bluetooth ब्लूटूथ डिवाइस स्टीरियो</string>
+    <string name="car_forget">मेरी कार भूल जाएं</string>
+    <string name="car_forget_keywords">भूलें हटाएं कार bluetooth ब्लूटूथ डिवाइस</string>
+    <string name="car_needs_screen_on">पहले कार में स्क्रीन चालू रखें चालू करें</string>
+    <string name="car_needs_marked">पहले अपनी कार चिह्नित करें</string>
 </resources>

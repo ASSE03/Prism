@@ -5764,7 +5764,7 @@
     <string name="add_to_queue_puts">قطار میں شامل کریں گانوں کو رکھتا ہے</string>
     <string name="add_to_queue_at_the_end">آخر میں</string>
     <string name="add_to_queue_next_in_order">اگلا، شامل کرنے کی ترتیب میں</string>
-    <string name="add_to_queue_puts_info">آخر میں: جو کچھ پہلے سے آنے والا ہے اس کے بعد۔ اگلا، شامل کرنے کی ترتیب میں: جو پہلا گانا آپ شامل کریں وہ اگلا چلتا ہے، اگلا اس کے بعد، اور پھر جو چل رہا تھا وہ جاری رہتا ہے۔ اگلا چلائیں اب بھی سب سے پہلے جاتا ہے۔</string>
+    <string name="add_to_queue_puts_info">آخر میں: جو کچھ پہلے سے آنے والا ہے اس کے بعد۔ اگلا، شامل کرنے کی ترتیب میں: جو پہلا گانا آپ شامل کریں وہ اگلا چلتا ہے، اگلا اس کے بعد، اور پھر جو چل رہا تھا وہ جاری رہتا ہے۔ جب آپ کوئی اور پلے لسٹ شروع کریں تو یہ برقرار رہتے ہیں۔ اگلا چلائیں اب بھی سب سے پہلے جاتا ہے۔</string>
     <string name="add_to_queue_keywords">قطار ترتیب spotify اگلا اس کے بعد فہرست پلے لسٹ</string>
     <string name="playback_queue_and_shuffle">قطار اور شفل</string>
     <string name="tap_song_title">فہرست میں گانے پر ٹیپ کرنا</string>
@@ -5797,4 +5797,18 @@
         <item quantity="one">کچھ نیا نہیں: وہ پلے Prism کا اپنا تھا، پہلے ہی گنا جا چکا ہے۔</item>
         <item quantity="other">کچھ نیا نہیں: وہ %1$s پلے Prism کے اپنے تھے، پہلے ہی گنے جا چکے ہیں۔</item>
     </plurals>
+    <!-- 1.8.8.5 car screen on -->
+    <string name="car_bluetooth_group">بلوٹوتھ والی گاڑی</string>
+    <string name="car_screen_on">گاڑی میں اسکرین آن رکھیں</string>
+    <string name="car_screen_on_info">جب Prism آپ کی گاڑی کے بلوٹوتھ سے چل رہا ہو تو اسکرین آن رکھتا ہے، ان گاڑیوں کے لیے جن میں Android Auto نہیں۔ گاڑی سے جڑے ہوتے ہوئے اپنی گاڑی کو ایک بار نشان زد کریں۔</string>
+    <string name="car_screen_on_keywords">اسکرین آن رکھیں جاگتا بلوٹوتھ گاڑی کار اسٹیریو android auto کے بغیر ڈسپلے سلیپ</string>
+    <string name="car_mark">ابھی چلنے والے آلے کو میری گاڑی بنائیں</string>
+    <string name="car_mark_none">ابھی تک کوئی گاڑی نشان زد نہیں</string>
+    <string name="car_marked">آپ کی گاڑی: %1$s</string>
+    <string name="car_mark_not_bluetooth">اس وقت موسیقی بلوٹوتھ سے نہیں چل رہی، اس لیے کچھ نشان زد نہیں ہوا</string>
+    <string name="car_mark_keywords">نشان زد میری گاڑی بلوٹوتھ آلہ اسٹیریو</string>
+    <string name="car_forget">میری گاڑی بھول جائیں</string>
+    <string name="car_forget_keywords">بھول جائیں ہٹائیں گاڑی بلوٹوتھ آلہ</string>
+    <string name="car_needs_screen_on">پہلے \"گاڑی میں اسکرین آن رکھیں\" آن کریں</string>
+    <string name="car_needs_marked">پہلے اپنی گاڑی کو نشان زد کریں</string>
 </resources>

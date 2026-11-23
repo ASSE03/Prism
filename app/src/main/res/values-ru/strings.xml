@@ -5924,7 +5924,7 @@
     <string name="add_to_queue_puts">«Добавить в очередь» ставит песни</string>
     <string name="add_to_queue_at_the_end">В конец</string>
     <string name="add_to_queue_next_in_order">Следующими, в порядке добавления</string>
-    <string name="add_to_queue_puts_info">В конец: после всего, что уже в очереди. Следующими, в порядке добавления: первая добавленная песня играет следующей, за ней вторая, а потом продолжается то, что играло. «Включить следующим» по-прежнему ставит песню первой.</string>
+    <string name="add_to_queue_puts_info">В конец: после всего, что уже в очереди. Следующими, в порядке добавления: первая добавленная песня играет следующей, за ней вторая, а потом продолжается то, что играло. Они остаются, когда ты запускаешь другой плейлист. «Включить следующим» по-прежнему ставит песню первой.</string>
     <string name="add_to_queue_keywords">очередь порядок spotify далее после списка плейлист</string>
     <string name="playback_queue_and_shuffle">Очередь и перемешивание</string>
     <string name="tap_song_title">Нажатие на песню в списке</string>
@@ -5961,4 +5961,18 @@
         <item quantity="many">Ничего нового: эти %1$s прослушиваний были из самого Prism и уже посчитаны.</item>
         <item quantity="other">Ничего нового: эти %1$s прослушивания были из самого Prism и уже посчитаны.</item>
     </plurals>
+    <!-- 1.8.8.5 car screen on -->
+    <string name="car_bluetooth_group">Машина с Bluetooth</string>
+    <string name="car_screen_on">Не гасить экран в машине</string>
+    <string name="car_screen_on_info">Экран не гаснет, пока Prism играет через Bluetooth твоей машины, для машин без Android Auto. Отметь свою машину один раз, пока подключён к ней.</string>
+    <string name="car_screen_on_keywords">не гасить экран включён bluetooth машина автомобиль магнитола без android auto дисплей сон</string>
+    <string name="car_mark">Считать устройство, которое сейчас играет, моей машиной</string>
+    <string name="car_mark_none">Машина ещё не отмечена</string>
+    <string name="car_marked">Твоя машина: %1$s</string>
+    <string name="car_mark_not_bluetooth">Сейчас музыка играет не через Bluetooth, поэтому ничего не отмечено</string>
+    <string name="car_mark_keywords">отметить моя машина bluetooth устройство магнитола</string>
+    <string name="car_forget">Забыть мою машину</string>
+    <string name="car_forget_keywords">забыть удалить машина bluetooth устройство</string>
+    <string name="car_needs_screen_on">Сначала включи «Не гасить экран в машине»</string>
+    <string name="car_needs_marked">Сначала отметь свою машину</string>
 </resources>

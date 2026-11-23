@@ -5684,7 +5684,7 @@
     <string name="add_to_queue_puts">Tambah ke baris gilir meletakkan lagu</string>
     <string name="add_to_queue_at_the_end">Di hujung</string>
     <string name="add_to_queue_next_in_order">Seterusnya, mengikut urutan ditambah</string>
-    <string name="add_to_queue_puts_info">Di hujung: selepas semua yang sudah menunggu. Seterusnya, mengikut urutan ditambah: lagu pertama yang anda tambah dimainkan seterusnya, lagu berikutnya menyusul, kemudian apa yang sedang dimainkan diteruskan. Main seterusnya tetap didahulukan.</string>
+    <string name="add_to_queue_puts_info">Di hujung: selepas semua yang sudah menunggu. Seterusnya, mengikut urutan ditambah: lagu pertama yang anda tambah dimainkan seterusnya, lagu berikutnya menyusul, kemudian apa yang sedang dimainkan diteruskan. Lagu-lagu itu kekal apabila anda memulakan senarai main lain. Main seterusnya tetap didahulukan.</string>
     <string name="add_to_queue_keywords">baris gilir urutan susunan spotify seterusnya selepas senarai senarai main queue order</string>
     <string name="playback_queue_and_shuffle">Baris gilir dan rombak</string>
     <string name="tap_song_title">Mengetik lagu dalam senarai</string>
@@ -5715,4 +5715,18 @@
     <plurals name="imp_all_prisms_own">
         <item quantity="other">Tiada yang baharu: %1$s main balik itu milik Prism sendiri, sudah dikira.</item>
     </plurals>
+    <!-- 1.8.8.5 car screen on -->
+    <string name="car_bluetooth_group">Kereta Bluetooth</string>
+    <string name="car_screen_on">Kekalkan skrin hidup dalam kereta</string>
+    <string name="car_screen_on_info">Memastikan skrin kekal hidup semasa Prism dimainkan melalui Bluetooth kereta anda, untuk kereta tanpa Android Auto. Tandakan kereta anda sekali sahaja semasa anda bersambung dengannya.</string>
+    <string name="car_screen_on_keywords">skrin kekal hidup berjaga bluetooth kereta stereo tanpa android auto paparan tidur</string>
+    <string name="car_mark">Jadikan peranti yang sedang bermain sebagai kereta saya</string>
+    <string name="car_mark_none">Belum ada kereta ditandakan</string>
+    <string name="car_marked">Kereta anda: %1$s</string>
+    <string name="car_mark_not_bluetooth">Muzik tidak dimainkan melalui Bluetooth sekarang, jadi tiada apa yang ditandakan</string>
+    <string name="car_mark_keywords">tandakan kereta saya bluetooth peranti stereo</string>
+    <string name="car_forget">Lupakan kereta saya</string>
+    <string name="car_forget_keywords">lupakan buang kereta bluetooth peranti</string>
+    <string name="car_needs_screen_on">Hidupkan Kekalkan skrin hidup dalam kereta dahulu</string>
+    <string name="car_needs_marked">Tandakan kereta anda dahulu</string>
 </resources>

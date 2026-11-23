@@ -5684,7 +5684,7 @@
     <string name="add_to_queue_puts">Thêm vào danh sách chờ sẽ đặt bài hát</string>
     <string name="add_to_queue_at_the_end">Ở cuối</string>
     <string name="add_to_queue_next_in_order">Tiếp theo, theo thứ tự đã thêm</string>
-    <string name="add_to_queue_puts_info">Ở cuối: sau mọi thứ đang chờ phát. Tiếp theo, theo thứ tự đã thêm: bài đầu tiên bạn thêm phát tiếp theo, bài kế sau nó, rồi bài đang phát dở tiếp tục. Phát tiếp theo vẫn được đưa lên đầu.</string>
+    <string name="add_to_queue_puts_info">Ở cuối: sau mọi thứ đang chờ phát. Tiếp theo, theo thứ tự đã thêm: bài đầu tiên bạn thêm phát tiếp theo, bài kế sau nó, rồi bài đang phát dở tiếp tục. Các bài này vẫn được giữ khi bạn bắt đầu danh sách phát khác. Phát tiếp theo vẫn được đưa lên đầu.</string>
     <string name="add_to_queue_keywords">danh sách chờ thứ tự spotify tiếp theo sau đó danh sách phát</string>
     <string name="playback_queue_and_shuffle">Danh sách chờ và phát ngẫu nhiên</string>
     <string name="tap_song_title">Chạm vào một bài trong danh sách</string>
@@ -5715,4 +5715,18 @@
     <plurals name="imp_all_prisms_own">
         <item quantity="other">Không có gì mới: %1$s lượt phát đó là của chính Prism, đã được đếm rồi.</item>
     </plurals>
+    <!-- 1.8.8.5 car screen on -->
+    <string name="car_bluetooth_group">Xe có Bluetooth</string>
+    <string name="car_screen_on">Giữ màn hình sáng trong xe</string>
+    <string name="car_screen_on_info">Giữ màn hình sáng khi Prism phát qua Bluetooth của xe bạn, dành cho xe không có Android Auto. Hãy đánh dấu xe của bạn một lần khi đang kết nối với xe.</string>
+    <string name="car_screen_on_keywords">giữ màn hình sáng thức bluetooth xe hơi dàn âm thanh không có android auto hiển thị ngủ</string>
+    <string name="car_mark">Dùng thiết bị đang phát làm xe của tôi</string>
+    <string name="car_mark_none">Chưa đánh dấu xe nào</string>
+    <string name="car_marked">Xe của bạn: %1$s</string>
+    <string name="car_mark_not_bluetooth">Hiện nhạc không phát qua Bluetooth nên chưa đánh dấu gì</string>
+    <string name="car_mark_keywords">đánh dấu xe của tôi bluetooth thiết bị dàn âm thanh</string>
+    <string name="car_forget">Quên xe của tôi</string>
+    <string name="car_forget_keywords">quên xóa xe hơi bluetooth thiết bị</string>
+    <string name="car_needs_screen_on">Hãy bật \"Giữ màn hình sáng trong xe\" trước</string>
+    <string name="car_needs_marked">Hãy đánh dấu xe của bạn trước</string>
 </resources>

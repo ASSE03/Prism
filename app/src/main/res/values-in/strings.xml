@@ -5684,7 +5684,7 @@
     <string name="add_to_queue_puts">Tambahkan ke antrean menaruh lagu</string>
     <string name="add_to_queue_at_the_end">Di akhir</string>
     <string name="add_to_queue_next_in_order">Berikutnya, sesuai urutan ditambahkan</string>
-    <string name="add_to_queue_puts_info">Di akhir: setelah semua yang sudah menunggu. Berikutnya, sesuai urutan ditambahkan: lagu pertama yang kamu tambahkan diputar berikutnya, lagu berikutnya menyusul, lalu lagu yang sedang diputar dilanjutkan. Putar berikutnya tetap paling depan.</string>
+    <string name="add_to_queue_puts_info">Di akhir: setelah semua yang sudah menunggu. Berikutnya, sesuai urutan ditambahkan: lagu pertama yang kamu tambahkan diputar berikutnya, lagu berikutnya menyusul, lalu lagu yang sedang diputar dilanjutkan. Lagu-lagu itu tetap ada saat kamu memulai playlist lain. Putar berikutnya tetap paling depan.</string>
     <string name="add_to_queue_keywords">antrean urutan spotify berikutnya setelah daftar ini playlist queue order</string>
     <string name="playback_queue_and_shuffle">Antrean dan acak</string>
     <string name="tap_song_title">Mengetuk lagu dalam daftar</string>
@@ -5715,4 +5715,18 @@
     <plurals name="imp_all_prisms_own">
         <item quantity="other">Tidak ada yang baru: %1$s putaran itu milik Prism sendiri, sudah dihitung.</item>
     </plurals>
+    <!-- 1.8.8.5 car screen on -->
+    <string name="car_bluetooth_group">Mobil Bluetooth</string>
+    <string name="car_screen_on">Biarkan layar menyala di mobil</string>
+    <string name="car_screen_on_info">Layar tetap menyala selama Prism memutar lewat Bluetooth mobilmu, untuk mobil tanpa Android Auto. Tandai mobilmu sekali saja saat kamu terhubung ke sana.</string>
+    <string name="car_screen_on_keywords">layar tetap menyala bluetooth mobil audio tanpa android auto tampilan tidur</string>
+    <string name="car_mark">Jadikan perangkat yang sedang memutar sebagai mobilku</string>
+    <string name="car_mark_none">Belum ada mobil yang ditandai</string>
+    <string name="car_marked">Mobilmu: %1$s</string>
+    <string name="car_mark_not_bluetooth">Musik tidak sedang diputar lewat Bluetooth, jadi tidak ada yang ditandai</string>
+    <string name="car_mark_keywords">tandai mobilku bluetooth perangkat audio</string>
+    <string name="car_forget">Lupakan mobilku</string>
+    <string name="car_forget_keywords">lupakan hapus mobil bluetooth perangkat</string>
+    <string name="car_needs_screen_on">Aktifkan Biarkan layar menyala di mobil dulu</string>
+    <string name="car_needs_marked">Tandai mobilmu dulu</string>
 </resources>

@@ -5764,7 +5764,7 @@
     <string name="add_to_queue_puts">A Hozzáadás a lejátszási sorhoz ide teszi a dalokat</string>
     <string name="add_to_queue_at_the_end">A végére</string>
     <string name="add_to_queue_next_in_order">Következőként, a hozzáadás sorrendjében</string>
-    <string name="add_to_queue_puts_info">A végére: mindaz után, ami már következik. Következőként, a hozzáadás sorrendjében: az első hozzáadott dal szól legközelebb, a következő utána, majd folytatódik, ami szólt. A Lejátszás következőként továbbra is előre kerül.</string>
+    <string name="add_to_queue_puts_info">A végére: mindaz után, ami már következik. Következőként, a hozzáadás sorrendjében: az első hozzáadott dal szól legközelebb, a következő utána, majd folytatódik, ami szólt. Egy másik lejátszási lista indításakor is megmaradnak. A Lejátszás következőként továbbra is előre kerül.</string>
     <string name="add_to_queue_keywords">sor lejátszási sor sorrend spotify következő utána lista lejátszási lista hozzáadás</string>
     <string name="playback_queue_and_shuffle">Lejátszási sor és keverés</string>
     <string name="tap_song_title">Dalra koppintás a listában</string>
@@ -5797,4 +5797,18 @@
         <item quantity="one">Nincs semmi új: az a lejátszás a Prism saját lejátszása volt, már számolva van.</item>
         <item quantity="other">Nincs semmi új: ez a %1$s lejátszás a Prism saját lejátszása volt, már számolva vannak.</item>
     </plurals>
+    <!-- 1.8.8.5 car screen on -->
+    <string name="car_bluetooth_group">Bluetooth-os autó</string>
+    <string name="car_screen_on">Képernyő bekapcsolva tartása az autóban</string>
+    <string name="car_screen_on_info">Bekapcsolva tartja a képernyőt, amíg a Prism az autód Bluetooth-ján keresztül szól, Android Auto nélküli autókhoz. Jelöld meg az autódat egyszer, amíg csatlakozol hozzá.</string>
+    <string name="car_screen_on_keywords">képernyő bekapcsolva ébren bluetooth autó autórádió android auto nélkül kijelző alvás</string>
+    <string name="car_mark">A most játszó eszköz legyen az autóm</string>
+    <string name="car_mark_none">Még nincs megjelölt autó</string>
+    <string name="car_marked">Az autód: %1$s</string>
+    <string name="car_mark_not_bluetooth">A zene most nem Bluetooth-on szól, ezért nem jelöltünk meg semmit</string>
+    <string name="car_mark_keywords">autóm megjelölés bluetooth eszköz autórádió</string>
+    <string name="car_forget">Az autóm elfelejtése</string>
+    <string name="car_forget_keywords">elfelejt eltávolít autó bluetooth eszköz</string>
+    <string name="car_needs_screen_on">Előbb kapcsold be a Képernyő bekapcsolva tartása az autóban lehetőséget</string>
+    <string name="car_needs_marked">Előbb jelöld meg az autódat</string>
 </resources>

@@ -5684,7 +5684,7 @@
     <string name="add_to_queue_puts">加入待播清單時，歌曲放在</string>
     <string name="add_to_queue_at_the_end">最後</string>
     <string name="add_to_queue_next_in_order">接著播放，依加入順序</string>
-    <string name="add_to_queue_puts_info">最後：排在所有待播歌曲之後。接著播放，依加入順序：先加入的歌曲最先播放，後加入的接在它後面，然後繼續原本正在播放的內容。「接著播放」仍然排在最前面。</string>
+    <string name="add_to_queue_puts_info">最後：排在所有待播歌曲之後。接著播放，依加入順序：先加入的歌曲最先播放，後加入的接在它後面，然後繼續原本正在播放的內容。開始播放另一個播放清單時，它們仍會保留。「接著播放」仍然排在最前面。</string>
     <string name="add_to_queue_keywords">待播清單 佇列 順序 次序 spotify 接著 之後 清單 播放清單 queue order</string>
     <string name="playback_queue_and_shuffle">待播清單和隨機播放</string>
     <string name="tap_song_title">輕觸清單中的歌曲時</string>
@@ -5715,4 +5715,18 @@
     <plurals name="imp_all_prisms_own">
         <item quantity="other">沒有新內容：這 %1$s 次播放都來自 Prism 自己，已經計算過了。</item>
     </plurals>
+    <!-- 1.8.8.5 car screen on -->
+    <string name="car_bluetooth_group">藍牙車用</string>
+    <string name="car_screen_on">在車上保持螢幕恆亮</string>
+    <string name="car_screen_on_info">Prism 透過你的車用藍牙播放時保持螢幕恆亮，適用於沒有 Android Auto 的車。連接著車時，標記一次你的車即可。</string>
+    <string name="car_screen_on_keywords">保持螢幕恆亮 不熄螢幕 藍牙 車用 汽車 音響 沒有 android auto 顯示 休眠</string>
+    <string name="car_mark">將正在播放的裝置設為我的車</string>
+    <string name="car_mark_none">尚未標記車輛</string>
+    <string name="car_marked">你的車：%1$s</string>
+    <string name="car_mark_not_bluetooth">目前音樂不是透過藍牙播放，所以未標記任何裝置</string>
+    <string name="car_mark_keywords">標記 我的車 藍牙 裝置 音響</string>
+    <string name="car_forget">忘記我的車</string>
+    <string name="car_forget_keywords">忘記 移除 車用 汽車 藍牙 裝置</string>
+    <string name="car_needs_screen_on">請先開啟「在車上保持螢幕恆亮」</string>
+    <string name="car_needs_marked">請先標記你的車</string>
 </resources>

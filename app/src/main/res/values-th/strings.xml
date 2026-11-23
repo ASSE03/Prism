@@ -5684,7 +5684,7 @@
     <string name="add_to_queue_puts">เพิ่มลงในคิวจะวางเพลง</string>
     <string name="add_to_queue_at_the_end">ที่ท้ายคิว</string>
     <string name="add_to_queue_next_in_order">ถัดไป ตามลำดับที่เพิ่ม</string>
-    <string name="add_to_queue_puts_info">ที่ท้ายคิว: หลังจากทุกอย่างที่กำลังจะมา ถัดไป ตามลำดับที่เพิ่ม: เพลงแรกที่คุณเพิ่มจะเล่นถัดไป เพลงต่อมาตามหลัง แล้วเพลงที่เล่นอยู่เดิมจึงเล่นต่อ เล่นถัดไปยังไปอยู่ก่อนเสมอ</string>
+    <string name="add_to_queue_puts_info">ที่ท้ายคิว: หลังจากทุกอย่างที่กำลังจะมา ถัดไป ตามลำดับที่เพิ่ม: เพลงแรกที่คุณเพิ่มจะเล่นถัดไป เพลงต่อมาตามหลัง แล้วเพลงที่เล่นอยู่เดิมจึงเล่นต่อ เพลงเหล่านี้จะยังอยู่เมื่อคุณเริ่มเพลย์ลิสต์อื่น เล่นถัดไปยังไปอยู่ก่อนเสมอ</string>
     <string name="add_to_queue_keywords">คิว ลำดับ spotify ถัดไป หลังจากนี้ รายการ เพลย์ลิสต์</string>
     <string name="playback_queue_and_shuffle">คิวและการสุ่มเพลง</string>
     <string name="tap_song_title">การแตะเพลงในรายการ</string>
@@ -5715,4 +5715,18 @@
     <plurals name="imp_all_prisms_own">
         <item quantity="other">ไม่มีอะไรใหม่: การเล่นทั้ง %1$s ครั้งเป็นของ Prism เอง และนับไว้แล้ว</item>
     </plurals>
+    <!-- 1.8.8.5 car screen on -->
+    <string name="car_bluetooth_group">รถที่มีบลูทูธ</string>
+    <string name="car_screen_on">เปิดหน้าจอค้างไว้ในรถ</string>
+    <string name="car_screen_on_info">เปิดหน้าจอค้างไว้ขณะที่ Prism เล่นผ่านบลูทูธของรถคุณ สำหรับรถที่ไม่มี Android Auto ทำเครื่องหมายรถของคุณหนึ่งครั้งขณะที่เชื่อมต่ออยู่</string>
+    <string name="car_screen_on_keywords">เปิดหน้าจอค้าง ไม่ดับ หน้าจอ บลูทูธ รถ เครื่องเสียงรถ ไม่มี android auto จอ หลับ</string>
+    <string name="car_mark">ใช้อุปกรณ์ที่กำลังเล่นอยู่เป็นรถของฉัน</string>
+    <string name="car_mark_none">ยังไม่ได้ทำเครื่องหมายรถ</string>
+    <string name="car_marked">รถของคุณ: %1$s</string>
+    <string name="car_mark_not_bluetooth">ตอนนี้เพลงไม่ได้เล่นผ่านบลูทูธ จึงไม่ได้ทำเครื่องหมายอะไร</string>
+    <string name="car_mark_keywords">ทำเครื่องหมาย รถของฉัน บลูทูธ อุปกรณ์ เครื่องเสียงรถ</string>
+    <string name="car_forget">ลืมรถของฉัน</string>
+    <string name="car_forget_keywords">ลืม ลบ รถ บลูทูธ อุปกรณ์</string>
+    <string name="car_needs_screen_on">เปิด \"เปิดหน้าจอค้างไว้ในรถ\" ก่อน</string>
+    <string name="car_needs_marked">ทำเครื่องหมายรถของคุณก่อน</string>
 </resources>

@@ -5844,7 +5844,7 @@
     <string name="add_to_queue_puts">״הוספה לתור״ מציבה שירים</string>
     <string name="add_to_queue_at_the_end">בסוף</string>
     <string name="add_to_queue_next_in_order">הבאים בתור, לפי סדר ההוספה</string>
-    <string name="add_to_queue_puts_info">בסוף: אחרי כל מה שכבר בא בתור. הבאים בתור, לפי סדר ההוספה: השיר הראשון שתוסיף מתנגן הבא, אחריו השיר שאחריו, ואז ממשיך מה שהתנגן. ״השמעה בתור הבא״ עדיין מציבה שיר ראשון.</string>
+    <string name="add_to_queue_puts_info">בסוף: אחרי כל מה שכבר בא בתור. הבאים בתור, לפי סדר ההוספה: השיר הראשון שתוסיף מתנגן הבא, אחריו השיר שאחריו, ואז ממשיך מה שהתנגן. הם נשארים כשמתחילים פלייליסט אחר. ״השמעה בתור הבא״ עדיין מציבה שיר ראשון.</string>
     <string name="add_to_queue_keywords">תור סדר spotify הבא אחרי רשימה פלייליסט</string>
     <string name="playback_queue_and_shuffle">תור וערבוב</string>
     <string name="tap_song_title">הקשה על שיר ברשימה</string>
@@ -5879,4 +5879,18 @@
         <item quantity="two">אין חדש: %1$s ההשמעות האלה היו של Prism עצמו וכבר נספרו.</item>
         <item quantity="other">אין חדש: %1$s ההשמעות האלה היו של Prism עצמו וכבר נספרו.</item>
     </plurals>
+    <!-- 1.8.8.5 car screen on -->
+    <string name="car_bluetooth_group">רכב עם Bluetooth</string>
+    <string name="car_screen_on">להשאיר את המסך דלוק ברכב</string>
+    <string name="car_screen_on_info">משאיר את המסך דלוק בזמן ש-Prism מנגן דרך ה-Bluetooth של הרכב, לרכבים בלי Android Auto. סמן את הרכב פעם אחת, בזמן שאתה מחובר אליו.</string>
+    <string name="car_screen_on_keywords">להשאיר מסך דלוק ער רכב Bluetooth סטריאו בלי android auto תצוגה שינה keep screen on</string>
+    <string name="car_mark">להשתמש במכשיר שמנגן עכשיו בתור הרכב שלי</string>
+    <string name="car_mark_none">עדיין לא סומן רכב</string>
+    <string name="car_marked">הרכב שלך: %1$s</string>
+    <string name="car_mark_not_bluetooth">המוזיקה לא מתנגנת עכשיו דרך Bluetooth, ולכן לא סומן דבר</string>
+    <string name="car_mark_keywords">סימון הרכב שלי Bluetooth מכשיר סטריאו mark my car</string>
+    <string name="car_forget">לשכוח את הרכב שלי</string>
+    <string name="car_forget_keywords">לשכוח להסיר רכב Bluetooth מכשיר forget car</string>
+    <string name="car_needs_screen_on">קודם צריך להפעיל את ״להשאיר את המסך דלוק ברכב״</string>
+    <string name="car_needs_marked">קודם צריך לסמן את הרכב שלך</string>
 </resources>

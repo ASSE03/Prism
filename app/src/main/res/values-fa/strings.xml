@@ -5764,7 +5764,7 @@
     <string name="add_to_queue_puts">افزودن به صف، آهنگ‌ها را می‌گذارد</string>
     <string name="add_to_queue_at_the_end">در انتها</string>
     <string name="add_to_queue_next_in_order">بعدی، به ترتیب افزودن</string>
-    <string name="add_to_queue_puts_info">در انتها: بعد از هر چیزی که از قبل در صف است. بعدی، به ترتیب افزودن: اولین آهنگی که اضافه می‌کنید بعدی پخش می‌شود، آهنگ بعدی پس از آن، و سپس آنچه در حال پخش بود ادامه می‌یابد. «پخش بعدی» همچنان اول می‌رود.</string>
+    <string name="add_to_queue_puts_info">در انتها: بعد از هر چیزی که از قبل در صف است. بعدی، به ترتیب افزودن: اولین آهنگی که اضافه می‌کنید بعدی پخش می‌شود، آهنگ بعدی پس از آن، و سپس آنچه در حال پخش بود ادامه می‌یابد. وقتی فهرست پخش دیگری را شروع می‌کنید، همچنان می‌مانند. «پخش بعدی» همچنان اول می‌رود.</string>
     <string name="add_to_queue_keywords">صف ترتیب spotify بعدی بعد از این فهرست پخش</string>
     <string name="playback_queue_and_shuffle">صف و پخش تصادفی</string>
     <string name="tap_song_title">ضربه زدن روی آهنگ در فهرست</string>
@@ -5797,4 +5797,18 @@
         <item quantity="one">چیز تازه‌ای نیست: آن پخش از خود Prism بود و از قبل شمرده شده است.</item>
         <item quantity="other">چیز تازه‌ای نیست: آن %1$s پخش از خود Prism بودند و از قبل شمرده شده‌اند.</item>
     </plurals>
+    <!-- 1.8.8.5 car screen on -->
+    <string name="car_bluetooth_group">ماشین دارای Bluetooth</string>
+    <string name="car_screen_on">روشن ماندن صفحه در ماشین</string>
+    <string name="car_screen_on_info">تا وقتی Prism از طریق Bluetooth ماشینتان پخش می‌کند، صفحه را روشن نگه می‌دارد؛ برای ماشین‌هایی که Android Auto ندارند. ماشینتان را یک بار، هنگامی که به آن وصل هستید، علامت بزنید.</string>
+    <string name="car_screen_on_keywords">روشن ماندن صفحه نمایشگر بیدار ماشین خودرو Bluetooth ضبط بدون android auto خواب keep screen on</string>
+    <string name="car_mark">دستگاهی که اکنون پخش می‌کند را ماشین من قرار بده</string>
+    <string name="car_mark_none">هنوز ماشینی علامت نخورده است</string>
+    <string name="car_marked">ماشین شما: %1$s</string>
+    <string name="car_mark_not_bluetooth">اکنون موسیقی از طریق Bluetooth پخش نمی‌شود، پس چیزی علامت نخورد</string>
+    <string name="car_mark_keywords">علامت گذاری ماشین من Bluetooth دستگاه ضبط mark my car</string>
+    <string name="car_forget">فراموش کردن ماشین من</string>
+    <string name="car_forget_keywords">فراموش کردن حذف ماشین خودرو Bluetooth دستگاه forget car</string>
+    <string name="car_needs_screen_on">اول «روشن ماندن صفحه در ماشین» را روشن کنید</string>
+    <string name="car_needs_marked">اول ماشینتان را علامت بزنید</string>
 </resources>

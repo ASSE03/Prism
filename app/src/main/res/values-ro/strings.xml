@@ -5844,7 +5844,7 @@
     <string name="add_to_queue_puts">Adaugă în coadă pune melodiile</string>
     <string name="add_to_queue_at_the_end">La final</string>
     <string name="add_to_queue_next_in_order">În continuare, în ordinea adăugării</string>
-    <string name="add_to_queue_puts_info">La final: după tot ce urmează deja. În continuare, în ordinea adăugării: prima melodie adăugată se redă imediat după, următoarea după ea, apoi continuă ce se reda. Redă în continuare rămâne tot primul.</string>
+    <string name="add_to_queue_puts_info">La final: după tot ce urmează deja. În continuare, în ordinea adăugării: prima melodie adăugată se redă imediat după, următoarea după ea, apoi continuă ce se reda. Rămân și când pornești alt playlist. Redă în continuare rămâne tot primul.</string>
     <string name="add_to_queue_keywords">coadă ordine spotify urmează după listă playlist adaugă</string>
     <string name="playback_queue_and_shuffle">Coadă și amestecare</string>
     <string name="tap_song_title">Atingerea unei melodii dintr-o listă</string>
@@ -5879,4 +5879,18 @@
         <item quantity="few">Nimic nou: cele %1$s redări erau chiar din Prism, deja numărate.</item>
         <item quantity="other">Nimic nou: cele %1$s de redări erau chiar din Prism, deja numărate.</item>
     </plurals>
+    <!-- 1.8.8.5 car screen on -->
+    <string name="car_bluetooth_group">Mașină cu Bluetooth</string>
+    <string name="car_screen_on">Ține ecranul pornit în mașină</string>
+    <string name="car_screen_on_info">Ține ecranul pornit cât timp Prism redă prin Bluetooth-ul mașinii tale, pentru mașinile fără Android Auto. Marchează-ți mașina o dată, cât ești conectat la ea.</string>
+    <string name="car_screen_on_keywords">ține ecranul pornit aprins bluetooth mașină radio fără android auto afișaj oprire</string>
+    <string name="car_mark">Folosește dispozitivul care redă acum ca mașina mea</string>
+    <string name="car_mark_none">Nicio mașină marcată încă</string>
+    <string name="car_marked">Mașina ta: %1$s</string>
+    <string name="car_mark_not_bluetooth">Muzica nu se redă acum prin Bluetooth, așa că nu s-a marcat nimic</string>
+    <string name="car_mark_keywords">marchează mașina mea bluetooth dispozitiv radio</string>
+    <string name="car_forget">Uită mașina mea</string>
+    <string name="car_forget_keywords">uită elimină mașină bluetooth dispozitiv</string>
+    <string name="car_needs_screen_on">Pornește mai întâi Ține ecranul pornit în mașină</string>
+    <string name="car_needs_marked">Marchează mai întâi mașina ta</string>
 </resources>

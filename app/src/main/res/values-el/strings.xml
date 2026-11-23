@@ -5764,7 +5764,7 @@
     <string name="add_to_queue_puts">Η Προσθήκη στην ουρά βάζει τα τραγούδια</string>
     <string name="add_to_queue_at_the_end">Στο τέλος</string>
     <string name="add_to_queue_next_in_order">Επόμενα, με τη σειρά που προστέθηκαν</string>
-    <string name="add_to_queue_puts_info">Στο τέλος: μετά από όσα έρχονται ήδη. Επόμενα, με τη σειρά που προστέθηκαν: το πρώτο τραγούδι που προσθέτεις παίζει μετά, το επόμενο ύστερα από αυτό, και μετά συνεχίζει ό,τι έπαιζε. Η Αναπαραγωγή μετά μπαίνει πάντα πρώτη.</string>
+    <string name="add_to_queue_puts_info">Στο τέλος: μετά από όσα έρχονται ήδη. Επόμενα, με τη σειρά που προστέθηκαν: το πρώτο τραγούδι που προσθέτεις παίζει μετά, το επόμενο ύστερα από αυτό, και μετά συνεχίζει ό,τι έπαιζε. Μένουν εκεί όταν ξεκινάς άλλη playlist. Η Αναπαραγωγή μετά μπαίνει πάντα πρώτη.</string>
     <string name="add_to_queue_keywords">ουρά σειρά spotify επόμενα μετά λίστα playlist queue</string>
     <string name="playback_queue_and_shuffle">Ουρά και τυχαία αναπαραγωγή</string>
     <string name="tap_song_title">Πάτημα τραγουδιού σε λίστα</string>
@@ -5797,4 +5797,18 @@
         <item quantity="one">Τίποτα νέο: αυτή η αναπαραγωγή ήταν του ίδιου του Prism και έχει ήδη μετρηθεί.</item>
         <item quantity="other">Τίποτα νέο: αυτές οι %1$s αναπαραγωγές ήταν του ίδιου του Prism και έχουν ήδη μετρηθεί.</item>
     </plurals>
+    <!-- 1.8.8.5 car screen on -->
+    <string name="car_bluetooth_group">Αυτοκίνητο με Bluetooth</string>
+    <string name="car_screen_on">Η οθόνη μένει αναμμένη στο αυτοκίνητο</string>
+    <string name="car_screen_on_info">Κρατά την οθόνη αναμμένη όσο το Prism παίζει μέσω του Bluetooth του αυτοκινήτου σου, για αυτοκίνητα χωρίς Android Auto. Σημείωσε το αυτοκίνητό σου μία φορά, όσο είσαι συνδεδεμένος σε αυτό.</string>
+    <string name="car_screen_on_keywords">οθόνη αναμμένη ενεργή αυτοκίνητο Bluetooth στερεοφωνικό χωρίς android auto αδράνεια keep screen on</string>
+    <string name="car_mark">Χρήση της συσκευής που παίζει τώρα ως το αυτοκίνητό μου</string>
+    <string name="car_mark_none">Δεν έχει σημειωθεί αυτοκίνητο ακόμη</string>
+    <string name="car_marked">Το αυτοκίνητό σου: %1$s</string>
+    <string name="car_mark_not_bluetooth">Η μουσική δεν παίζει τώρα μέσω Bluetooth, οπότε δεν σημειώθηκε τίποτα</string>
+    <string name="car_mark_keywords">σημείωση αυτοκίνητό μου Bluetooth συσκευή στερεοφωνικό mark my car</string>
+    <string name="car_forget">Ξέχασε το αυτοκίνητό μου</string>
+    <string name="car_forget_keywords">ξέχασε αφαίρεση αυτοκίνητο Bluetooth συσκευή forget car</string>
+    <string name="car_needs_screen_on">Ενεργοποίησε πρώτα το «Η οθόνη μένει αναμμένη στο αυτοκίνητο»</string>
+    <string name="car_needs_marked">Σημείωσε πρώτα το αυτοκίνητό σου</string>
 </resources>

@@ -5924,7 +5924,7 @@
     <string name="add_to_queue_puts">Přidat do fronty vkládá skladby</string>
     <string name="add_to_queue_at_the_end">Na konec</string>
     <string name="add_to_queue_next_in_order">Jako další, v pořadí přidání</string>
-    <string name="add_to_queue_puts_info">Na konec: za vše, co už následuje. Jako další, v pořadí přidání: první přidaná skladba hraje hned po ní, další po ní a pak pokračuje to, co hrálo. Přehrát jako další stále jde první.</string>
+    <string name="add_to_queue_puts_info">Na konec: za vše, co už následuje. Jako další, v pořadí přidání: první přidaná skladba hraje hned po ní, další po ní a pak pokračuje to, co hrálo. Zůstanou, i když spustíte jiný playlist. Přehrát jako další stále jde první.</string>
     <string name="add_to_queue_keywords">fronta pořadí spotify další po tomto seznam playlist přidat</string>
     <string name="playback_queue_and_shuffle">Fronta a náhodně</string>
     <string name="tap_song_title">Klepnutí na skladbu v seznamu</string>
@@ -5961,4 +5961,18 @@
         <item quantity="many">Nic nového: těchto %1$s přehrání bylo přímo z Prism a už jsou započítaná.</item>
         <item quantity="other">Nic nového: těchto %1$s přehrání bylo přímo z Prism a už jsou započítaná.</item>
     </plurals>
+    <!-- 1.8.8.5 car screen on -->
+    <string name="car_bluetooth_group">Auto s Bluetooth</string>
+    <string name="car_screen_on">Nechat v autě displej zapnutý</string>
+    <string name="car_screen_on_info">Nechá displej zapnutý, když Prism hraje přes Bluetooth auta, u aut bez Android Auto. Své auto označte jednou, když jste k němu připojeni.</string>
+    <string name="car_screen_on_keywords">nechat displej zapnutý svítit auto Bluetooth autorádio bez android auto uspání obrazovka keep screen on</string>
+    <string name="car_mark">Použít zařízení, které teď hraje, jako moje auto</string>
+    <string name="car_mark_none">Zatím není označeno žádné auto</string>
+    <string name="car_marked">Vaše auto: %1$s</string>
+    <string name="car_mark_not_bluetooth">Hudba teď nehraje přes Bluetooth, nic se tedy neoznačilo</string>
+    <string name="car_mark_keywords">označit moje auto Bluetooth zařízení autorádio mark my car</string>
+    <string name="car_forget">Zapomenout moje auto</string>
+    <string name="car_forget_keywords">zapomenout odebrat auto Bluetooth zařízení forget car</string>
+    <string name="car_needs_screen_on">Nejdřív zapněte Nechat v autě displej zapnutý</string>
+    <string name="car_needs_marked">Nejdřív označte své auto</string>
 </resources>

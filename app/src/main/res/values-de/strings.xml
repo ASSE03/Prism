@@ -5764,7 +5764,7 @@
     <string name="add_to_queue_puts">Position beim Hinzufügen zur Warteschlange</string>
     <string name="add_to_queue_at_the_end">Am Ende</string>
     <string name="add_to_queue_next_in_order">Als Nächstes, in der Reihenfolge des Hinzufügens</string>
-    <string name="add_to_queue_puts_info">Am Ende: nach allem, was schon ansteht. Als Nächstes, in der Reihenfolge des Hinzufügens: Der erste Song, den du hinzufügst, spielt als Nächstes, der nächste danach, und dann läuft weiter, was vorher anstand. „Als Nächstes spielen“ kommt weiterhin an erster Stelle.</string>
+    <string name="add_to_queue_puts_info">Am Ende: nach allem, was schon ansteht. Als Nächstes, in der Reihenfolge des Hinzufügens: Der erste Song, den du hinzufügst, spielt als Nächstes, der nächste danach, und dann läuft weiter, was vorher anstand. Sie bleiben, wenn du eine andere Playlist startest. „Als Nächstes spielen“ kommt weiterhin an erster Stelle.</string>
     <string name="add_to_queue_keywords">warteschlange queue reihenfolge spotify als nächstes danach liste playlist</string>
     <string name="playback_queue_and_shuffle">Warteschlange und Shuffle</string>
     <string name="tap_song_title">Tippen auf einen Song in einer Liste</string>
@@ -5797,4 +5797,18 @@
         <item quantity="one">Nichts Neues: Diese Wiedergabe stammte von Prism selbst und ist schon gezählt.</item>
         <item quantity="other">Nichts Neues: Diese %1$s Wiedergaben stammten von Prism selbst und sind schon gezählt.</item>
     </plurals>
+    <!-- 1.8.8.5 car screen on -->
+    <string name="car_bluetooth_group">Auto mit Bluetooth</string>
+    <string name="car_screen_on">Bildschirm im Auto anlassen</string>
+    <string name="car_screen_on_info">Hält den Bildschirm an, solange Prism über das Bluetooth deines Autos spielt, für Autos ohne Android Auto. Markiere dein Auto einmal, während du damit verbunden bist.</string>
+    <string name="car_screen_on_keywords">bildschirm anlassen an wach auto bluetooth autoradio ohne android auto display ruhezustand keep screen on</string>
+    <string name="car_mark">Gerät, das gerade spielt, als mein Auto verwenden</string>
+    <string name="car_mark_none">Noch kein Auto markiert</string>
+    <string name="car_marked">Dein Auto: %1$s</string>
+    <string name="car_mark_not_bluetooth">Die Musik spielt gerade nicht über Bluetooth, daher wurde nichts markiert</string>
+    <string name="car_mark_keywords">mein auto markieren bluetooth gerät autoradio mark my car</string>
+    <string name="car_forget">Mein Auto vergessen</string>
+    <string name="car_forget_keywords">vergessen entfernen auto bluetooth gerät forget car</string>
+    <string name="car_needs_screen_on">Schalte zuerst „Bildschirm im Auto anlassen“ ein</string>
+    <string name="car_needs_marked">Markiere zuerst dein Auto</string>
 </resources>

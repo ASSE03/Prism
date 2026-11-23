@@ -5844,7 +5844,7 @@
     <string name="add_to_queue_puts">Dónde van las canciones al agregar a la cola</string>
     <string name="add_to_queue_at_the_end">Al final</string>
     <string name="add_to_queue_next_in_order">A continuación, en el orden agregado</string>
-    <string name="add_to_queue_puts_info">Al final: después de todo lo que ya viene. A continuación, en el orden agregado: la primera canción que agregas suena a continuación, la siguiente después de ella, y luego sigue lo que venía. Reproducir a continuación sigue yendo primero.</string>
+    <string name="add_to_queue_puts_info">Al final: después de todo lo que ya viene. A continuación, en el orden agregado: la primera canción que agregas suena a continuación, la siguiente después de ella, y luego sigue lo que venía. Se quedan cuando inicias otra playlist. Reproducir a continuación sigue yendo primero.</string>
     <string name="add_to_queue_keywords">cola orden spotify a continuación después lista playlist agregar</string>
     <string name="playback_queue_and_shuffle">Cola y reproducción aleatoria</string>
     <string name="tap_song_title">Al tocar una canción de una lista</string>
@@ -5879,4 +5879,18 @@
         <item quantity="many">Nada nuevo: esos %1$s de reproducciones eran del propio Prism y ya están contadas.</item>
         <item quantity="other">Nada nuevo: esas %1$s reproducciones eran del propio Prism y ya están contadas.</item>
     </plurals>
+    <!-- 1.8.8.5 car screen on -->
+    <string name="car_bluetooth_group">Auto con Bluetooth</string>
+    <string name="car_screen_on">Mantener la pantalla encendida en el auto</string>
+    <string name="car_screen_on_info">Mantiene la pantalla encendida mientras Prism suena por el Bluetooth de tu auto, para autos sin Android Auto. Marca tu auto una vez mientras estás conectado a él.</string>
+    <string name="car_screen_on_keywords">mantener pantalla encendida activa auto coche bluetooth estéreo sin android auto suspensión keep screen on</string>
+    <string name="car_mark">Usar el dispositivo que suena ahora como mi auto</string>
+    <string name="car_mark_none">Aún no hay ningún auto marcado</string>
+    <string name="car_marked">Tu auto: %1$s</string>
+    <string name="car_mark_not_bluetooth">La música no suena por Bluetooth ahora, así que no se marcó nada</string>
+    <string name="car_mark_keywords">marcar mi auto coche bluetooth dispositivo estéreo mark my car</string>
+    <string name="car_forget">Olvidar mi auto</string>
+    <string name="car_forget_keywords">olvidar quitar auto coche bluetooth dispositivo forget car</string>
+    <string name="car_needs_screen_on">Activa primero Mantener la pantalla encendida en el auto</string>
+    <string name="car_needs_marked">Marca primero tu auto</string>
 </resources>

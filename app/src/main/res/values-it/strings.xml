@@ -5844,7 +5844,7 @@
     <string name="add_to_queue_puts">Dove Aggiungi alla coda mette i brani</string>
     <string name="add_to_queue_at_the_end">In fondo</string>
     <string name="add_to_queue_next_in_order">Dopo, nell\'ordine di aggiunta</string>
-    <string name="add_to_queue_puts_info">In fondo: dopo tutto ciò che è già in coda. Dopo, nell\'ordine di aggiunta: il primo brano che aggiungi suona dopo, il successivo dopo di lui, poi riprende ciò che c\'era in coda. Riproduci dopo resta comunque il primo.</string>
+    <string name="add_to_queue_puts_info">In fondo: dopo tutto ciò che è già in coda. Dopo, nell\'ordine di aggiunta: il primo brano che aggiungi suona dopo, il successivo dopo di lui, poi riprende ciò che c\'era in coda. Restano in coda anche se avvii un\'altra playlist. Riproduci dopo resta comunque il primo.</string>
     <string name="add_to_queue_keywords">coda ordine spotify dopo a seguire elenco playlist aggiungi</string>
     <string name="playback_queue_and_shuffle">Coda e riproduzione casuale</string>
     <string name="tap_song_title">Quando tocchi un brano in un elenco</string>
@@ -5879,4 +5879,18 @@
         <item quantity="many">Niente di nuovo: questi %1$s ascolti erano di Prism, già contati.</item>
         <item quantity="other">Niente di nuovo: questi %1$s ascolti erano di Prism, già contati.</item>
     </plurals>
+    <!-- 1.8.8.5 car screen on -->
+    <string name="car_bluetooth_group">Auto con Bluetooth</string>
+    <string name="car_screen_on">Tieni lo schermo acceso in auto</string>
+    <string name="car_screen_on_info">Tiene lo schermo acceso mentre Prism riproduce tramite il Bluetooth della tua auto, per le auto senza Android Auto. Segna la tua auto una volta sola, mentre sei connesso.</string>
+    <string name="car_screen_on_keywords">schermo acceso sempre attivo bluetooth auto autoradio senza android auto display standby</string>
+    <string name="car_mark">Usa il dispositivo in riproduzione come mia auto</string>
+    <string name="car_mark_none">Nessuna auto ancora segnata</string>
+    <string name="car_marked">La tua auto: %1$s</string>
+    <string name="car_mark_not_bluetooth">La musica non è in riproduzione tramite Bluetooth, quindi non è stato segnato nulla</string>
+    <string name="car_mark_keywords">segna mia auto bluetooth dispositivo autoradio</string>
+    <string name="car_forget">Dimentica la mia auto</string>
+    <string name="car_forget_keywords">dimentica rimuovi auto bluetooth dispositivo</string>
+    <string name="car_needs_screen_on">Attiva prima Tieni lo schermo acceso in auto</string>
+    <string name="car_needs_marked">Segna prima la tua auto</string>
 </resources>

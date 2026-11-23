@@ -5924,7 +5924,7 @@
     <string name="add_to_queue_puts">«Додати в чергу» ставить пісні</string>
     <string name="add_to_queue_at_the_end">В кінець</string>
     <string name="add_to_queue_next_in_order">Наступними, у порядку додавання</string>
-    <string name="add_to_queue_puts_info">В кінець: після всього, що вже в черзі. Наступними, у порядку додавання: перша додана пісня грає наступною, за нею друга, а потім триває те, що грало. «Відтворити наступною» як і раніше ставить пісню першою.</string>
+    <string name="add_to_queue_puts_info">В кінець: після всього, що вже в черзі. Наступними, у порядку додавання: перша додана пісня грає наступною, за нею друга, а потім триває те, що грало. Вони лишаються, коли ти запускаєш інший плейлист. «Відтворити наступною» як і раніше ставить пісню першою.</string>
     <string name="add_to_queue_keywords">черга порядок spotify далі після списку плейлист</string>
     <string name="playback_queue_and_shuffle">Черга й перемішування</string>
     <string name="tap_song_title">Торкання пісні в списку</string>
@@ -5961,4 +5961,18 @@
         <item quantity="many">Нічого нового: ці %1$s прослуховувань були з самого Prism і вже пораховані.</item>
         <item quantity="other">Нічого нового: ці %1$s прослуховування були з самого Prism і вже пораховані.</item>
     </plurals>
+    <!-- 1.8.8.5 car screen on -->
+    <string name="car_bluetooth_group">Авто з Bluetooth</string>
+    <string name="car_screen_on">Не вимикати екран в авто</string>
+    <string name="car_screen_on_info">Екран не вимикається, поки Prism грає через Bluetooth твого авто, для авто без Android Auto. Познач своє авто один раз, поки підключений до нього.</string>
+    <string name="car_screen_on_keywords">не вимикати екран увімкнений bluetooth авто машина магнітола без android auto дисплей сон</string>
+    <string name="car_mark">Вважати пристрій, що грає зараз, моїм авто</string>
+    <string name="car_mark_none">Авто ще не позначено</string>
+    <string name="car_marked">Твоє авто: %1$s</string>
+    <string name="car_mark_not_bluetooth">Зараз музика грає не через Bluetooth, тож нічого не позначено</string>
+    <string name="car_mark_keywords">позначити моє авто bluetooth пристрій магнітола</string>
+    <string name="car_forget">Забути моє авто</string>
+    <string name="car_forget_keywords">забути видалити авто bluetooth пристрій</string>
+    <string name="car_needs_screen_on">Спершу ввімкни «Не вимикати екран в авто»</string>
+    <string name="car_needs_marked">Спершу познач своє авто</string>
 </resources>

@@ -5684,7 +5684,7 @@
     <string name="add_to_queue_puts">キューに追加した曲を</string>
     <string name="add_to_queue_at_the_end">最後に入れる</string>
     <string name="add_to_queue_next_in_order">次に、追加した順に入れる</string>
-    <string name="add_to_queue_puts_info">最後に入れる：これから再生される曲のあとに入ります。次に、追加した順に入れる：最初に追加した曲が次に、その次の曲がそのあとに再生され、そのあと再生中だった流れが続きます。「次に再生」は引き続き最優先です。</string>
+    <string name="add_to_queue_puts_info">最後に入れる：これから再生される曲のあとに入ります。次に、追加した順に入れる：最初に追加した曲が次に、その次の曲がそのあとに再生され、そのあと再生中だった流れが続きます。別のプレイリストを再生し始めても、追加した曲は残ります。「次に再生」は引き続き最優先です。</string>
     <string name="add_to_queue_keywords">キュー 順番 順序 スポティファイ spotify 次 あと このリスト プレイリスト queue order</string>
     <string name="playback_queue_and_shuffle">キューとシャッフル</string>
     <string name="tap_song_title">リストで曲をタップしたとき</string>
@@ -5715,4 +5715,18 @@
     <plurals name="imp_all_prisms_own">
         <item quantity="other">新しいものはありません：この %1$s 回の再生は Prism 自身のもので、すでに数えられています。</item>
     </plurals>
+    <!-- 1.8.8.5 car screen on -->
+    <string name="car_bluetooth_group">Bluetooth の車</string>
+    <string name="car_screen_on">車で画面をオンにしておく</string>
+    <string name="car_screen_on_info">Android Auto のない車向けに、Prism が車の Bluetooth で再生している間は画面をオンにしておきます。車につながっているときに、一度だけ車を登録してください。</string>
+    <string name="car_screen_on_keywords">画面 オン 常時 スリープ bluetooth 車 カーステレオ android auto なし ディスプレイ</string>
+    <string name="car_mark">今再生中のデバイスを自分の車にする</string>
+    <string name="car_mark_none">車はまだ登録されていません</string>
+    <string name="car_marked">あなたの車：%1$s</string>
+    <string name="car_mark_not_bluetooth">今は Bluetooth で再生されていないため、何も登録されませんでした</string>
+    <string name="car_mark_keywords">自分の車 登録 bluetooth デバイス カーステレオ</string>
+    <string name="car_forget">自分の車の登録を解除</string>
+    <string name="car_forget_keywords">解除 削除 忘れる 車 bluetooth デバイス</string>
+    <string name="car_needs_screen_on">先に「車で画面をオンにしておく」をオンにしてください</string>
+    <string name="car_needs_marked">先に車を登録してください</string>
 </resources>

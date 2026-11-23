@@ -5844,7 +5844,7 @@
     <string name="add_to_queue_puts">Où Ajouter à la file d’attente place les titres</string>
     <string name="add_to_queue_at_the_end">À la fin</string>
     <string name="add_to_queue_next_in_order">Ensuite, dans l’ordre d’ajout</string>
-    <string name="add_to_queue_puts_info">À la fin : après tout ce qui est déjà à suivre. Ensuite, dans l’ordre d’ajout : le premier titre ajouté passe ensuite, le suivant après lui, puis ce qui était en cours reprend. Lire ensuite passe toujours en premier.</string>
+    <string name="add_to_queue_puts_info">À la fin : après tout ce qui est déjà à suivre. Ensuite, dans l’ordre d’ajout : le premier titre ajouté passe ensuite, le suivant après lui, puis ce qui était en cours reprend. Ils restent quand vous lancez une autre playlist. Lire ensuite passe toujours en premier.</string>
     <string name="add_to_queue_keywords">file attente ordre spotify ensuite après liste playlist ajouter</string>
     <string name="playback_queue_and_shuffle">File d’attente et lecture aléatoire</string>
     <string name="tap_song_title">Appui sur un titre dans une liste</string>
@@ -5879,4 +5879,18 @@
         <item quantity="many">Rien de nouveau : ces %1$s d’écoutes venaient de Prism lui-même et sont déjà comptées.</item>
         <item quantity="other">Rien de nouveau : ces %1$s écoutes venaient de Prism lui-même et sont déjà comptées.</item>
     </plurals>
+    <!-- 1.8.8.5 car screen on -->
+    <string name="car_bluetooth_group">Voiture avec Bluetooth</string>
+    <string name="car_screen_on">Garder l’écran allumé en voiture</string>
+    <string name="car_screen_on_info">Garde l’écran allumé pendant que Prism joue par le Bluetooth de votre voiture, pour les voitures sans Android Auto. Marquez votre voiture une fois, pendant que vous y êtes connecté.</string>
+    <string name="car_screen_on_keywords">garder écran allumé éveillé voiture bluetooth autoradio sans android auto affichage veille keep screen on</string>
+    <string name="car_mark">Utiliser l’appareil en cours de lecture comme ma voiture</string>
+    <string name="car_mark_none">Aucune voiture marquée pour l’instant</string>
+    <string name="car_marked">Votre voiture : %1$s</string>
+    <string name="car_mark_not_bluetooth">La musique ne passe pas par Bluetooth en ce moment, rien n’a donc été marqué</string>
+    <string name="car_mark_keywords">marquer ma voiture bluetooth appareil autoradio mark my car</string>
+    <string name="car_forget">Oublier ma voiture</string>
+    <string name="car_forget_keywords">oublier retirer voiture bluetooth appareil forget car</string>
+    <string name="car_needs_screen_on">Activez d’abord Garder l’écran allumé en voiture</string>
+    <string name="car_needs_marked">Marquez d’abord votre voiture</string>
 </resources>

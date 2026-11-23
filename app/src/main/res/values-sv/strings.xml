@@ -5764,7 +5764,7 @@
     <string name="add_to_queue_puts">Var Lägg till i kön placerar låtar</string>
     <string name="add_to_queue_at_the_end">Sist</string>
     <string name="add_to_queue_next_in_order">Härnäst, i den ordning de lades till</string>
-    <string name="add_to_queue_puts_info">Sist: efter allt som redan väntar. Härnäst, i den ordning de lades till: den första låten du lägger till spelas härnäst, nästa efter den, och sedan fortsätter det som väntade. Spela härnäst hamnar fortfarande först.</string>
+    <string name="add_to_queue_puts_info">Sist: efter allt som redan väntar. Härnäst, i den ordning de lades till: den första låten du lägger till spelas härnäst, nästa efter den, och sedan fortsätter det som väntade. De ligger kvar när du startar en annan spellista. Spela härnäst hamnar fortfarande först.</string>
     <string name="add_to_queue_keywords">kö ordning spotify härnäst efter lista spellista lägg till</string>
     <string name="playback_queue_and_shuffle">Kö och blandning</string>
     <string name="tap_song_title">Tryck på en låt i en lista</string>
@@ -5797,4 +5797,18 @@
         <item quantity="one">Inget nytt: den spelningen kom från Prism själv och är redan räknad.</item>
         <item quantity="other">Inget nytt: de %1$s spelningarna kom från Prism själv och är redan räknade.</item>
     </plurals>
+    <!-- 1.8.8.5 car screen on -->
+    <string name="car_bluetooth_group">Bil med Bluetooth</string>
+    <string name="car_screen_on">Behåll skärmen på i bilen</string>
+    <string name="car_screen_on_info">Håller skärmen på medan Prism spelar via bilens Bluetooth, för bilar utan Android Auto. Markera din bil en gång medan du är ansluten till den.</string>
+    <string name="car_screen_on_keywords">behåll skärmen på vaken bluetooth bil bilstereo utan android auto display viloläge</string>
+    <string name="car_mark">Använd enheten som spelar nu som min bil</string>
+    <string name="car_mark_none">Ingen bil markerad ännu</string>
+    <string name="car_marked">Din bil: %1$s</string>
+    <string name="car_mark_not_bluetooth">Musiken spelas inte via Bluetooth just nu, så inget markerades</string>
+    <string name="car_mark_keywords">markera min bil bluetooth enhet bilstereo</string>
+    <string name="car_forget">Glöm min bil</string>
+    <string name="car_forget_keywords">glöm ta bort bil bluetooth enhet</string>
+    <string name="car_needs_screen_on">Slå först på Behåll skärmen på i bilen</string>
+    <string name="car_needs_marked">Markera först din bil</string>
 </resources>

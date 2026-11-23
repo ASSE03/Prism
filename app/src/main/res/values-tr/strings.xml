@@ -5764,7 +5764,7 @@
     <string name="add_to_queue_puts">Sıraya ekle, şarkıları şuraya koyar</string>
     <string name="add_to_queue_at_the_end">En sona</string>
     <string name="add_to_queue_next_in_order">Sıradaki olarak, eklenme sırasıyla</string>
-    <string name="add_to_queue_puts_info">En sona: şimdiden sırada olan her şeyin arkasına. Sıradaki olarak, eklenme sırasıyla: eklediğin ilk şarkı sırada ilk çalar, sonraki onun arkasından gelir, sonra çalmakta olan devam eder. Sıradaki olarak çal yine de en öne koyar.</string>
+    <string name="add_to_queue_puts_info">En sona: şimdiden sırada olan her şeyin arkasına. Sıradaki olarak, eklenme sırasıyla: eklediğin ilk şarkı sırada ilk çalar, sonraki onun arkasından gelir, sonra çalmakta olan devam eder. Başka bir çalma listesi başlattığında bunlar kalır. Sıradaki olarak çal yine de en öne koyar.</string>
     <string name="add_to_queue_keywords">sıra düzen sıralama spotify sıradaki sonra liste çalma listesi</string>
     <string name="playback_queue_and_shuffle">Sıra ve karıştırma</string>
     <string name="tap_song_title">Listedeki bir şarkıya dokunma</string>
@@ -5797,4 +5797,18 @@
         <item quantity="one">Yeni bir şey yok: o dinleme Prism\'in kendisine aitti, zaten sayıldı.</item>
         <item quantity="other">Yeni bir şey yok: bu %1$s dinleme Prism\'in kendisine aitti, zaten sayıldı.</item>
     </plurals>
+    <!-- 1.8.8.5 car screen on -->
+    <string name="car_bluetooth_group">Bluetooth\'lu araba</string>
+    <string name="car_screen_on">Arabada ekranı açık tut</string>
+    <string name="car_screen_on_info">Prism arabanın Bluetooth\'u üzerinden çalarken ekranı açık tutar; Android Auto olmayan arabalar içindir. Arabana bağlıyken arabanı bir kez işaretle.</string>
+    <string name="car_screen_on_keywords">ekranı açık tut uyanık bluetooth araba teyp android auto yok ekran uyku</string>
+    <string name="car_mark">Şu an çalan cihazı arabam olarak kullan</string>
+    <string name="car_mark_none">Henüz araba işaretlenmedi</string>
+    <string name="car_marked">Araban: %1$s</string>
+    <string name="car_mark_not_bluetooth">Müzik şu an Bluetooth üzerinden çalmıyor, bu yüzden hiçbir şey işaretlenmedi</string>
+    <string name="car_mark_keywords">işaretle arabam bluetooth cihaz teyp</string>
+    <string name="car_forget">Arabamı unut</string>
+    <string name="car_forget_keywords">unut kaldır araba bluetooth cihaz</string>
+    <string name="car_needs_screen_on">Önce Arabada ekranı açık tut ayarını aç</string>
+    <string name="car_needs_marked">Önce arabanı işaretle</string>
 </resources>
