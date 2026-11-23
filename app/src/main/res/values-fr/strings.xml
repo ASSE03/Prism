@@ -5750,7 +5750,7 @@
     <string name="cover_and_title_blend_too">La pochette et le titre se fondent aussi</string>
     <string name="cover_and_title_blend_in_a_crossfade">La pochette et le titre se fondent dans un fondu enchaîné</string>
     <string name="skip_blend">Fondu quand je passe</string>
-    <string name="skip_blend_info">Suivant, Précédent et un appui dans la file d\'attente se fondent dans le titre choisi sur trois secondes au lieu de couper, en reprenant le niveau sonore du titre quitté : le titre en cours continue jusqu\'à ce que le suivant soit prêt. Une nouvelle liste s\'estompe brièvement. Fonctionne aussi sans Fondu enchaîné. Le mode Performance et l\'économiseur de batterie utilisent un fondu court ; les vidéos, podcasts, directs, la diffusion et Écouter ensemble coupent toujours.</string>
+    <string name="skip_blend_info">Suivant, Précédent et un appui dans la file d\'attente se fondent dans le titre choisi sur quelques secondes au lieu de couper, en reprenant le niveau sonore du titre quitté : le titre en cours continue jusqu\'à ce que le suivant soit prêt. Une nouvelle liste s\'estompe brièvement. Fonctionne aussi sans Fondu enchaîné. Le mode Performance et l\'économiseur de batterie utilisent un fondu court ; les vidéos, podcasts, directs, la diffusion et Écouter ensemble coupent toujours.</string>
     <string name="skip_blend_keywords">passer suivant précédent fondu enchaîné estomper couper</string>
     <string name="transition_to_the_next_song">Transition vers le titre suivant</string>
     <string name="transition_title">Transition</string>

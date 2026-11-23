@@ -5750,7 +5750,7 @@
     <string name="cover_and_title_blend_too">Anche copertina e titolo sfumano</string>
     <string name="cover_and_title_blend_in_a_crossfade">Copertina e titolo sfumano nella dissolvenza incrociata</string>
     <string name="skip_blend">Sfuma quando salto</string>
-    <string name="skip_blend_info">Successivo, Precedente e un tocco in coda sfumano nel brano scelto in tre secondi invece di tagliare, partendo dal volume del brano che lasci: il brano in riproduzione continua finché il successivo non è pronto. Una nuova lista sfuma brevemente in uscita. Funziona anche con la Dissolvenza incrociata disattivata. La modalità Prestazioni e il risparmio batteria usano una breve dissolvenza; video, podcast, dirette, trasmissione e Ascolta insieme tagliano sempre.</string>
+    <string name="skip_blend_info">Successivo, Precedente e un tocco in coda sfumano nel brano scelto in pochi secondi invece di tagliare, partendo dal volume del brano che lasci: il brano in riproduzione continua finché il successivo non è pronto. Una nuova lista sfuma brevemente in uscita. Funziona anche con la Dissolvenza incrociata disattivata. La modalità Prestazioni e il risparmio batteria usano una breve dissolvenza; video, podcast, dirette, trasmissione e Ascolta insieme tagliano sempre.</string>
     <string name="skip_blend_keywords">salta successivo precedente sfuma dissolvenza taglio</string>
     <string name="transition_to_the_next_song">Transizione al brano successivo</string>
     <string name="transition_title">Transizione</string>

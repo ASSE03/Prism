@@ -5674,7 +5674,7 @@
     <string name="cover_and_title_blend_too">Cover und Titel blenden auch über</string>
     <string name="cover_and_title_blend_in_a_crossfade">Cover und Titel blenden im Crossfade über</string>
     <string name="skip_blend">Beim Überspringen überblenden</string>
-    <string name="skip_blend_info">Weiter, Zurück und ein Tipp in der Warteschlange blenden in drei Sekunden in den gewählten Song über, statt hart zu schneiden, und setzen dabei mit der Lautstärke des verlassenen Songs ein: Der laufende Song spielt weiter, bis der nächste bereit ist. Eine neue Liste blendet kurz aus. Funktioniert auch bei ausgeschaltetem Crossfade. Leistungsmodus und Energiesparmodus nutzen stattdessen eine kurze Blende; Videos, Podcasts, Livestreams, Streamen auf Geräte und Gemeinsam hören schneiden immer.</string>
+    <string name="skip_blend_info">Weiter, Zurück und ein Tipp in der Warteschlange blenden in ein paar Sekunden in den gewählten Song über, statt hart zu schneiden, und setzen dabei mit der Lautstärke des verlassenen Songs ein: Der laufende Song spielt weiter, bis der nächste bereit ist. Eine neue Liste blendet kurz aus. Funktioniert auch bei ausgeschaltetem Crossfade. Leistungsmodus und Energiesparmodus nutzen stattdessen eine kurze Blende; Videos, Podcasts, Livestreams, Streamen auf Geräte und Gemeinsam hören schneiden immer.</string>
     <string name="skip_blend_keywords">überspringen weiter zurück überblenden blende ausblenden schnitt</string>
     <string name="transition_to_the_next_song">Übergang zum nächsten Song</string>
     <string name="transition_title">Übergang</string>
