@@ -1079,33 +1079,17 @@ fun NowPlayingScreen(onCollapse: () -> Unit) {
             )
         }
         val doubleTapSeek = tapsAndHolds(lyricsOpen || queueOpen || statsOpen, tapForDeck)
-        fun sideSwipe(panelOpen: Boolean) = Modifier.pointerInput(panelOpen) {
-            if (panelOpen) return@pointerInput
-            var total = 0f
-            val threshold = 72.dp.toPx()
-            detectHorizontalDragGestures(
-                onDragStart = { total = 0f },
-                onDragCancel = { scope.launch { swipe.animateTo(0f) } },
-                onDragEnd = {
-                    val now = c.settings.current
-                    val g = when {
-                        total <= -threshold -> now.gestures.coverSwipeLeft
-                        total >= threshold -> now.gestures.coverSwipeRight
-                        else -> com.prism.music.data.prefs.PlayerGesture.NONE
-                    }
-                    if (g != com.prism.music.data.prefs.PlayerGesture.NONE) { haptics.gestureEnd(); runGesture(g) }
-                    scope.launch { swipe.animateTo(0f, spring(stiffness = Spring.StiffnessMediumLow)) }
-                },
-            ) { _, d ->
-                val now = c.settings.current
-                // #222: toward a swipe set to Nothing the cover stays still, and gives no tick.
-                val off = (if (total + d < 0f) now.gestures.coverSwipeLeft else now.gestures.coverSwipeRight) == com.prism.music.data.prefs.PlayerGesture.NONE
-                if (!off && (kotlin.math.abs(total) < threshold) != (kotlin.math.abs(total + d) < threshold)) haptics.threshold()
-                total += d
-                scope.launch { swipe.snapTo(if (off) 0f else total * 0.35f) }
-            }
-        }
+        fun sideSwipe(panelOpen: Boolean) = Modifier.sideSwipeGesture(
+            enabled = !panelOpen,
+            gesture = { toLeft -> c.settings.current.gestures.let { if (toLeft) it.coverSwipeLeft else it.coverSwipeRight } },
+            onFollow = { x -> scope.launch { swipe.snapTo(x * 0.35f) } },
+            onThreshold = { haptics.threshold() },
+            onRelease = { ended -> scope.launch { if (ended) swipe.animateTo(0f, spring(stiffness = Spring.StiffnessMediumLow)) else swipe.animateTo(0f) } },
+        ) { g -> haptics.gestureEnd(); runGesture(g) }
         val skipGesture = sideSwipe(lyricsOpen || queueOpen || statsOpen)
+        // #551: over the lyrics, the song's title row (with the small cover) takes the cover's sideways swipe, so
+        // next and previous are a swipe away there too. The lyrics' own list is below it and keeps its scrolling.
+        val titleSwipe = sideSwipe(panelOpen = !(lyricsOpen && !queueOpen && !statsOpen))
 
         if (wide) WidePlayerContent(
             song, isPlaying, buffering, position, hasNext, hasPrevious, videoMode, videoAvailable, lyricsState, covered,
@@ -1227,7 +1211,7 @@ fun NowPlayingScreen(onCollapse: () -> Unit) {
 
                     // ---- The sleeve (collapses to a header thumbnail)
                     // #464: a play / pause tapped on the small cover over the lyrics shows its sign on it for a moment.
-                    var playFlash by remember { mutableStateOf<Long?>(null) }
+                    var playFlash by remember { mutableStateOf<PlayFlash?>(null) }
                     Box(
                         Modifier
                             .offset { IntOffset(artStart().roundToPx(), artTop().roundToPx()) }
@@ -1242,7 +1226,7 @@ fun NowPlayingScreen(onCollapse: () -> Unit) {
                             }
                             .smallCoverTaps(
                                 lyricsOpen, queueOpen || statsOpen, settings.behavior.lyricsCoverPlays, isPlaying,
-                                onPlayPause = { pc.togglePlay(); playFlash = System.nanoTime() },
+                                onPlayPause = { playFlash = playFlashAfterTap(isPlaying); pc.togglePlay() },
                                 onClose = { queueOpen = false; statsOpen = false; closeLyrics() },
                             ),
                         contentAlignment = Alignment.Center,
@@ -1309,12 +1293,9 @@ fun NowPlayingScreen(onCollapse: () -> Unit) {
                         seekFlash?.takeIf { !collapsePastHalf }?.let { f ->
                             SeekLabel(f, Modifier.align(if (f.ahead) Alignment.CenterEnd else Alignment.CenterStart).padding(horizontal = 18.dp))
                         }
-                        playFlash?.let { at ->
-                            LaunchedEffect(at) { delay(700); playFlash = null }
-                            // What the tap did: paused shows pause, playing shows play.
-                            Box(Modifier.matchParentSize().clip(artShape).background(Color.Black.copy(alpha = 0.35f)), contentAlignment = Alignment.Center) {
-                                Icon(if (isPlaying) PrismIcons.Play else PrismIcons.Pause, null, tint = Color.White, modifier = Modifier.size(22.dp))
-                            }
+                        playFlash?.let { flash ->
+                            LaunchedEffect(flash) { delay(700); playFlash = null }
+                            PlayFlashSign(flash, artShape, Modifier.matchParentSize())
                         }
                     }
 
@@ -1338,6 +1319,8 @@ fun NowPlayingScreen(onCollapse: () -> Unit) {
                             .height(headerHeight)
                             .graphicsLayer { translationY = keptDrop() }
                             .then(sleeveGesture)
+                            .then(titleSwipe)
+                            .testTag("playerTitleRow")
                             // #320: dark over the White background.
                             .inked(),
                         verticalAlignment = Alignment.CenterVertically,
@@ -1843,6 +1826,65 @@ internal fun Modifier.lyricsCoverTaps(isPlaying: Boolean, onPlayPause: () -> Uni
         onLongClickLabel = tr(R.string.close_lyrics),
         onLongClick = { haptics.click(); onClose() },
     ) { haptics.click(); onPlayPause() }
+}
+
+/**
+ * The sign on the small cover after a tap plays or pauses over the lyrics (#464). [pausing]: the tap paused, so it
+ * shows the pause sign. Taken from the state at the tap, not from the player's, which changes a moment later: drawn
+ * from the player's, it showed the play sign first and then the pause sign (#551).
+ */
+internal data class PlayFlash(val at: Long, val pausing: Boolean)
+
+/** The [PlayFlash] for a tap made while [wasPlaying]. */
+internal fun playFlashAfterTap(wasPlaying: Boolean, at: Long = System.nanoTime()) = PlayFlash(at, pausing = wasPlaying)
+
+@Composable
+internal fun PlayFlashSign(flash: PlayFlash, shape: androidx.compose.ui.graphics.Shape, modifier: Modifier = Modifier) {
+    Box(modifier.clip(shape).background(Color.Black.copy(alpha = 0.35f)), contentAlignment = Alignment.Center) {
+        Icon(
+            if (flash.pausing) PrismIcons.Pause else PrismIcons.Play, null, tint = Color.White,
+            modifier = Modifier.size(22.dp).testTag(if (flash.pausing) "playFlashPause" else "playFlashPlay"),
+        )
+    }
+}
+
+/**
+ * The cover's sideways swipe (Settings → Gestures & buttons): a drag past 72 dp to the left runs [gesture] (true),
+ * to the right [gesture] (false), through [onGesture]. [onFollow] has the distance dragged (0 toward a swipe set to
+ * Nothing, #222), [onThreshold] fires as the drag crosses the line either way (not toward Nothing), [onRelease] when
+ * the finger lifts (true) or the drag is cancelled (false). The player's cover, its deck under the lyrics (#282) and
+ * the title row over the lyrics (#551) share it.
+ */
+internal fun Modifier.sideSwipeGesture(
+    enabled: Boolean,
+    gesture: (toLeft: Boolean) -> com.prism.music.data.prefs.PlayerGesture,
+    onFollow: (Float) -> Unit = {},
+    onThreshold: () -> Unit = {},
+    onRelease: (ended: Boolean) -> Unit = {},
+    onGesture: (com.prism.music.data.prefs.PlayerGesture) -> Unit,
+): Modifier = pointerInput(enabled) {
+    if (!enabled) return@pointerInput
+    val none = com.prism.music.data.prefs.PlayerGesture.NONE
+    var total = 0f
+    val threshold = 72.dp.toPx()
+    detectHorizontalDragGestures(
+        onDragStart = { total = 0f },
+        onDragCancel = { onRelease(false) },
+        onDragEnd = {
+            val g = when {
+                total <= -threshold -> gesture(true)
+                total >= threshold -> gesture(false)
+                else -> none
+            }
+            if (g != none) onGesture(g)
+            onRelease(true)
+        },
+    ) { _, d ->
+        val off = gesture(total + d < 0f) == none
+        if (!off && (kotlin.math.abs(total) < threshold) != (kotlin.math.abs(total + d) < threshold)) onThreshold()
+        total += d
+        onFollow(if (off) 0f else total)
+    }
 }
 
 /** The artists' line under the player's title, a size smaller than it (#41). */
