@@ -91,6 +91,39 @@ class OutputTrackTest {
         assertTrue(ramp(9600).contentEquals(samples))
     }
 
+    /** 1.8.8.5: the A16's clock estimate swings ±40 ms piece to piece; with the song going on, that is not a gap. */
+    @Test
+    fun aSwingingClockWhileTheSongGoesOnLeavesNoGaps() {
+        val f = tmp.newFile("c.wav")
+        val t = OutputTrack(f, rate, 2)
+        val piece = 3120 // 65 ms
+        for (k in 0 until 20) {
+            val noiseUs = if (k == 0) 0L else if (k % 2 == 1) 40_000L else -40_000L
+            t.place(k * 65_000L + noiseUs, ramp(piece, k * piece), k * 65_000L)
+        }
+        t.close()
+        assertTrue(t.events.toString(), t.events.isEmpty())
+        val (_, samples) = read(f)
+        assertEquals(20 * piece * 2, samples.size)
+        assertTrue(ramp(20 * piece).contentEquals(samples))
+    }
+
+    /** A real stall (the song goes on, but 100 ms later and staying later) is still a gap, once it has held. */
+    @Test
+    fun aClockThatStaysAheadWhileTheSongGoesOnIsAGap() {
+        val f = tmp.newFile("d.wav")
+        val t = OutputTrack(f, rate, 2)
+        for (k in 0 until 10) {
+            val late = if (k >= 5) 100_000L else 0L
+            t.place(k * 100_000L + late, ramp(4800, k * 4800), k * 100_000L)
+        }
+        t.close()
+        assertEquals(t.events.toString(), 1, t.events.size)
+        assertTrue(t.events.single(), t.events.single().contains("gap 100 ms"))
+        val (_, samples) = read(f)
+        assertEquals(11 * 4800 * 2, samples.size)
+    }
+
     @Test
     fun atAnotherSpeedAPieceLastsAsLongAsItIsHeard() {
         assertEquals(2000 * 2, OutputTrack.stretch(ramp(1000), 2, 0.5f).size)

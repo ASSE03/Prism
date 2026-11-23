@@ -11,7 +11,8 @@ import kotlin.math.roundToLong
  * Debug builds only (1.8.8.1, #610): one player's sound as a 32-bit float WAV, each piece placed where it reaches the
  * speaker on the recording's clock ([place]), so two players' files line up and can be added together on the PC.
  * Pieces that follow on within [TOLERANCE_MS] are written straight after each other (the clock estimate wobbles by a few
- * ms); a bigger jump is kept as an event: "back" (the same song time heard again: a repeat) or "gap" (silence mid-song).
+ * ms); while the song goes on, swings up to [SETTLE_MS] are too unless they hold ([SETTLE_PIECES], 1.8.8.5: the A16
+ * swings ±40 ms piece to piece). A bigger jump is kept as an event: "back" (the same song time heard again: a repeat) or "gap" (silence mid-song).
  * The file starts at its first piece ([startUs], on the recording's clock).
  */
 class OutputTrack(val file: File, val rate: Int, val channels: Int) {
@@ -25,6 +26,8 @@ class OutputTrack(val file: File, val rate: Int, val channels: Int) {
         private set
     private var lastEnd: Long? = null
     private var lastMediaEndUs: Long? = null
+    /** The clock estimate's lead over the written end (frames), for the last few pieces of a song going on. */
+    private val drifts = ArrayDeque<Long>()
     val events = ArrayList<String>()
 
     /**
@@ -38,7 +41,27 @@ class OutputTrack(val file: File, val rate: Int, val channels: Int) {
         if (count == 0) return
         var at = ((atUs - start) * rate / 1_000_000.0).roundToLong()
         val end = lastEnd
-        if (end != null) {
+        val songOn = lastMediaEndUs?.let { abs(mediaUs - it) / 1000 <= TOLERANCE_MS } == true
+        if (end != null && songOn && abs(at - end) * 1000 / rate <= SETTLE_MS) {
+            // The song goes on: write straight after the last piece, whatever the clock estimate's swing (±40 ms on the
+            // A16). Only a drift that holds for SETTLE_PIECES pieces running is real: a stall (gap) or the clock moved back.
+            drifts.addLast(at - end)
+            if (drifts.size > SETTLE_PIECES) drifts.removeFirst()
+            val tol = TOLERANCE_MS * rate / 1000
+            val whenS = (start + end * 1_000_000.0 / rate) / 1e6
+            at = end
+            if (drifts.size == SETTLE_PIECES) {
+                val low = drifts.min(); val high = drifts.max()
+                if (low > tol) {
+                    events += "%.3f s: gap %d ms (nothing from this player, held %d pieces)".format(whenS, low * 1000 / rate, SETTLE_PIECES)
+                    at = end + low; drifts.clear()
+                } else if (high < -tol) {
+                    events += "%.3f s: clock back %d ms (estimate moved, held %d pieces; written over)".format(whenS, -high * 1000 / rate, SETTLE_PIECES)
+                    at = (end + high).coerceAtLeast(0); drifts.clear()
+                }
+            }
+        } else if (end != null) {
+            drifts.clear()
             val jumpMs = (at - end) * 1000 / rate
             val whenS = (start + end * 1_000_000.0 / rate) / 1e6
             when {
@@ -108,5 +131,9 @@ class OutputTrack(val file: File, val rate: Int, val channels: Int) {
         const val HEADER = 44L
         /** Pieces this close to following on are written as following on. */
         const val TOLERANCE_MS = 25L
+        /** While the song goes on, clock swings up to this are written as following on, unless they hold. */
+        const val SETTLE_MS = 250L
+        /** How many pieces running a drift must hold to count as a gap or the clock moving back. */
+        const val SETTLE_PIECES = 3
     }
 }
