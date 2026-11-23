@@ -773,7 +773,6 @@ internal object ReplayTags {
     const val MILESTONES_MORE = "replay.milestones.more"
 }
 
-/** Which periods get the clock and the calendar, and how much listening they need first. */
 /**
  * #495 (1.8.8.5 L13): every song played in [from]..[to], most listened first, as the top 100 are (uploads merged with
  * their songs). Asked for the period's whole count, so none is cut.
@@ -783,6 +782,7 @@ internal const val REPLAY_SONGS_SHOWN = 100
 internal suspend fun replayEverySong(stats: com.prism.music.data.imports.PlayStats, from: Long, to: Long): List<com.prism.music.data.db.SongPlays> =
     stats.topSongs(from, to, stats.songCount(from, to).coerceAtLeast(1) + 50).mergeUploads()
 
+/** Which periods get the clock and the calendar, and how much listening they need first. */
 internal object ReplaySections {
     /** #495: the list shows the top [REPLAY_SONGS_SHOWN]; "Show all" follows when the period had more songs than that. */
     fun hasMoreSongs(shown: Int, songCount: Int): Boolean = shown >= REPLAY_SONGS_SHOWN && songCount > shown
