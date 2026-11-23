@@ -800,7 +800,18 @@ fun LibraryScreen(bottomPadding: Dp) {
                         }
                         // #469: the same search for both; the account's is only what's been read of it (no more requests).
                         val historyCount = if (fromAccountShown) accountHistory?.getOrNull().orEmpty().sumOf { it.second.size } else phoneHistory?.first ?: 0
-                        findField(historyQuery, tr(R.string.search_history), historyCount) { historyQuery = it }
+                        // u/JaguarOld648 (1.8.8.5): shuffle what History lists (the search's songs, when searching).
+                        if (pickList.isNotEmpty() || historyQuery.isNotEmpty()) item(key = "find", span = { GridItemSpan(maxLineSpan) }) {
+                            Row(Modifier.fillMaxWidth().padding(horizontal = if (asList) 16.dp else 4.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                                if (historyQuery.isNotEmpty() || historyCount >= LIBRARY_SEARCH_FROM) {
+                                    com.prism.music.ui.components.SearchField(historyQuery, tr(R.string.search_history), { historyQuery = it }, Modifier.weight(1f))
+                                    Spacer(Modifier.width(8.dp))
+                                } else Spacer(Modifier.weight(1f))
+                                com.prism.music.ui.components.RoundAction(PrismIcons.Shuffle, tr(R.string.shuffle), Modifier.testTag("historyShuffle")) {
+                                    if (pickList.isNotEmpty()) c.player.playQueue(pickList, 0, com.prism.music.playback.QueueSource(com.prism.music.playback.QueueKind.LIBRARY, tr(R.string.history)), shuffle = true)
+                                }
+                            }
+                        }
                         if (fromAccountShown) {
                             val result = accountHistory
                             val sections = result?.getOrNull()?.let { all ->
