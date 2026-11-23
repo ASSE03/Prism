@@ -338,7 +338,7 @@ fun SearchScreen(bottomPadding: Dp) {
                 // Each once (#330/#346: a row repeated crashed the list with "Key was already used").
                 items(suggestions.filterNot { it.equals(query.trim(), true) }.distinct(), key = { "s:$it" }) { s -> SuggestionRow(PrismIcons.Search, s, onFill = { query = it }) { submit(s) } }
                 // A tap opens or plays one straight away.
-                items(suggestedItems.distinctBy { it.id }, key = { "i:" + it.id }) { item -> ResultRow(item) { saveQuery(query); open(item) } }
+                items(suggestedItems.distinctBy { it.id }, key = { "i:" + it.id }) { item -> ResultRow(item, swipe = true) { saveQuery(query); open(item) } }
             }
             return@Column
         }
@@ -375,7 +375,7 @@ fun SearchScreen(bottomPadding: Dp) {
                 val resultSongs = remember(r.value) { r.value.filterIsInstance<SongItem>().map { it.song }.distinctBy { it.id } }
                 com.prism.music.ui.components.SelectableSongs(resultSongs) {
                 LazyColumn(state = resultsState, contentPadding = PaddingValues(top = 4.dp, bottom = bottomPadding + 16.dp)) {
-                    items(r.value.distinctBy { it.id + it.title }, key = { it.id + it.title }) { item -> ResultRow(item) { open(item) } }
+                    items(r.value.distinctBy { it.id + it.title }, key = { it.id + it.title }) { item -> ResultRow(item, swipe = true) { open(item) } }
                     if (continuation != null) item {
                         LaunchedEffect(continuation) {
                             val token = continuation ?: return@LaunchedEffect
@@ -530,11 +530,11 @@ private fun TopResults(
         if (inLibrary.isNotEmpty()) {
             // All of it, with filters (1.8.3).
             item("lib-h") { val nav = com.prism.music.ui.LocalNavigator.current; SectionHeader(tr(R.string.in_your_library), onMore = { nav.go(com.prism.music.ui.Routes.librarySearch(query)) }) }
-            items(inLibrary, key = { "lib:" + it.id }) { item -> ResultRow(item) { open(item) } }
+            items(inLibrary, key = { "lib:" + it.id }) { item -> ResultRow(item, swipe = true) { open(item) } }
         }
         if (onPhoneHits.isNotEmpty()) {
             item("phone-h") { SectionHeader(tr(R.string.on_this_phone), onMore = onSeePhone) }
-            items(onPhoneHits, key = { "ph:" + it.id }) { s -> SongRow(s) { onSongs(onPhoneHits, onPhoneHits.indexOf(s)) } }
+            items(onPhoneHits, key = { "ph:" + it.id }) { s -> com.prism.music.ui.components.SwipeToQueue(s) { SongRow(s) { onSongs(onPhoneHits, onPhoneHits.indexOf(s)) } } }
         }
         r.sections.forEach { (f, items) ->
             item("h:${f.name}") { SectionHeader(f.label, onMore = { onSeeAll(f) }) }
@@ -542,7 +542,7 @@ private fun TopResults(
                 SearchFilter.SONGS -> {
                     val songs = items.filterIsInstance<SongItem>().map { it.song }.distinctBy { it.id }
                     items(songs.take(4), key = { "s:" + it.id }) { s ->
-                        SongRow(s) { onSongs(songs, songs.indexOf(s)) }
+                        com.prism.music.ui.components.SwipeToQueue(s) { SongRow(s) { onSongs(songs, songs.indexOf(s)) } }
                     }
                 }
                 else -> item("c:${f.name}") {
@@ -558,6 +558,8 @@ private fun TopResults(
 @Composable
 private fun LyricHitRow(hit: com.prism.music.data.lyrics.LyricSearch.Hit, onClick: () -> Unit) {
     val current by LocalContainer.current.player.currentSong.collectAsState()
+    // Q6 (1.8.8.5, #553): swiped to the queue like Search's other song rows.
+    com.prism.music.ui.components.SwipeToQueue(hit.song) {
     Column(Modifier.fillMaxWidth().clickable(onClick = onClick)) {
         SongRow(hit.song, playing = current?.id == hit.song.id, onClick = onClick)
         Text(
@@ -566,6 +568,7 @@ private fun LyricHitRow(hit: com.prism.music.data.lyrics.LyricSearch.Hit, onClic
             style = MaterialTheme.typography.bodySmall.copy(fontStyle = androidx.compose.ui.text.font.FontStyle.Italic),
             color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis,
         )
+    }
     }
 }
 
@@ -649,9 +652,14 @@ private fun SuggestionRow(
 }
 
 @Composable
-fun ResultRow(item: BrowseItem, onLongClick: (() -> Unit)? = null, onClick: () -> Unit) {
+fun ResultRow(item: BrowseItem, onLongClick: (() -> Unit)? = null, swipe: Boolean = false, onClick: () -> Unit) {
     if (item is SongItem) {
-        SongRow(item.song, trailingInfo = if (item.song.isLive) tr(R.string.live_3) else if (item.song.isEpisode) tr(R.string.episode) else if (item.song.isVideo) tr(R.string.video) else null, onClick = onClick)
+        val row = @Composable {
+            SongRow(item.song, trailingInfo = if (item.song.isLive) tr(R.string.live_3) else if (item.song.isEpisode) tr(R.string.episode) else if (item.song.isVideo) tr(R.string.video) else null, onClick = onClick)
+        }
+        // Q6 (1.8.8.5, #553): Search's song and video rows swipe to the queue as song rows do elsewhere. Not where the
+        // row sits in a sideways-scrolling grid (Home's list shelves), where a sideways drag scrolls.
+        if (swipe) com.prism.music.ui.components.SwipeToQueue(item.song) { row() } else row()
         return
     }
     val ui = com.prism.music.ui.theme.LocalUi.current
