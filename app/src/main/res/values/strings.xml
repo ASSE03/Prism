@@ -1579,6 +1579,12 @@
     <string name="hide_the_tab_line_info">The short line of light on the tab you\'re on. Hidden, the tab shows only in its brighter icon and name.</string>
     <string name="hide_the_tab_line_keywords">tab bar line underline indicator light mark current tab</string>
     <string name="hide_the_tab_line_needs">Only with names under the tabs</string>
+    <string name="rows_in_lists">Rows in lists</string>
+    <string name="list_rows_plain">Plain</string>
+    <string name="list_rows_lines">Lines</string>
+    <string name="list_rows_alternating">Alternating</string>
+    <string name="rows_in_lists_info">How the songs in the queue, playlists, albums and Library are set apart: thin lines between them, or every other row a shade lighter or darker.</string>
+    <string name="rows_in_lists_keywords">divider lines separators stripes zebra alternating rows song list queue</string>
     <string name="play_on_album_and_playlist_pages">Play button on albums and playlists</string>
     <string name="play_button_outlined_filled">play button outlined filled</string>
     <string name="switches_sliders_and_buttons">Switches, sliders and buttons</string>

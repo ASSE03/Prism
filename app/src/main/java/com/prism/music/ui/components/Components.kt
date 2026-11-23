@@ -65,6 +65,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
@@ -171,6 +172,8 @@ fun SongRow(
     extraActions: List<SheetItem> = emptyList(),
     /** The album's name after the artist when there's no [trailingInfo] (#310: Downloads can leave it out). */
     showAlbum: Boolean = true,
+    /** #488, #559: the row's place in its list, for "Rows in lists" (null: drawn plain whatever it says). */
+    position: Int? = null,
     onClick: () -> Unit,
 ) {
     // The likes, downloads and saved videos, collected once for the whole app (PrismRoot) rather than by each row: a
@@ -203,7 +206,7 @@ fun SongRow(
             else -> onLongClick ?: { menu = true }
         },
         onMore = { menu = true }, onClick = if (pick != null) ({ selection!!.toggle(song) }) else onClick,
-        pick = pick,
+        pick = pick, position = position,
     )
     if (menu) SongActionsSheet(song, extraActions) { menu = false }
 }
@@ -260,16 +263,21 @@ fun SongRowLayout(
     onClick: () -> Unit = {},
     /** Select many: null when not picking, else whether this song is picked (a check in place of the ⋯). */
     pick: Boolean? = null,
+    /** #488, #559: the row's place in its list, for "Rows in lists" (null: plain). */
+    position: Int? = null,
 ) {
     val scheme = MaterialTheme.colorScheme
     val ui = com.prism.music.ui.theme.LocalUi.current
     val art = ui.songArt
     // #328: shown as the version picked to play in its place, if any.
     @Suppress("NAME_SHADOWING") val song = com.prism.music.data.SongVersions.shownOf(song)
-    val pageMark = if (com.prism.music.ui.theme.LocalAppSettings.current.view.playingInPageColor) LocalPageColor.current else null
+    val view = com.prism.music.ui.theme.LocalAppSettings.current.view
+    val pageMark = if (view.playingInPageColor) LocalPageColor.current else null
     Row(
         modifier
             .fillMaxWidth()
+            // The line starts under the words (after the number and the cover), as Apple Music draws it.
+            .listRowLook(view.listRows, position, scheme.onSurface, lineStart = if (index != null) 116.dp else 78.dp)
             .then(if (pick == true) Modifier.background(scheme.onSurface.copy(alpha = 0.08f)) else Modifier)
             .combinedClickable(onClick = onClick, onLongClick = onLongClick)
             .then(if (pick != null) Modifier.semantics { selected = pick } else Modifier)
@@ -329,6 +337,28 @@ fun SongRowLayout(
         }
     }
 }
+
+/**
+ * #488, #559 (1.8.8.5), "Rows in lists" for a row at [position] in its list: a thin line along its foot from [lineStart]
+ * ([ListRows.LINES]), or every second row a shade lighter or darker in [ink] ([ListRows.ALTERNATING]). Plain, or a
+ * row with no place given, is drawn as before. Only a draw, no layout: a long list scrolls as it did.
+ */
+fun Modifier.listRowLook(rows: com.prism.music.data.prefs.ListRows, position: Int?, ink: Color, lineStart: Dp = 0.dp): Modifier = when {
+    position == null -> this
+    rows == com.prism.music.data.prefs.ListRows.LINES -> this.drawBehind {
+        val stroke = maxOf(1f, 0.6.dp.toPx())
+        val y = size.height - stroke / 2f
+        val from = if (layoutDirection == androidx.compose.ui.unit.LayoutDirection.Ltr) lineStart.toPx() else 0f
+        val to = if (layoutDirection == androidx.compose.ui.unit.LayoutDirection.Ltr) size.width else size.width - lineStart.toPx()
+        drawLine(ink.copy(alpha = LIST_LINE_ALPHA), androidx.compose.ui.geometry.Offset(from, y), androidx.compose.ui.geometry.Offset(to, y), stroke)
+    }
+    rows == com.prism.music.data.prefs.ListRows.ALTERNATING && position % 2 == 1 -> this.background(ink.copy(alpha = LIST_STRIPE_ALPHA))
+    else -> this
+}
+
+/** How strong "Rows in lists"' line and stripe are: there to guide the eye, not to be looked at. */
+internal const val LIST_LINE_ALPHA = 0.14f
+internal const val LIST_STRIPE_ALPHA = 0.06f
 
 /**
  * Three bouncing bars: what's playing. [spectrum]: Spectrum's mark, the bars in the split light (red, green, violet)

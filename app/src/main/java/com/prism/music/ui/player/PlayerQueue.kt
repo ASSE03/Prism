@@ -58,6 +58,7 @@ import coil3.compose.AsyncImage
 import com.prism.music.data.model.Song
 import com.prism.music.data.model.hiRes
 import com.prism.music.playback.QueueEntry
+import com.prism.music.ui.components.listRowLook
 import com.prism.music.ui.theme.LocalContainer
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
@@ -324,7 +325,8 @@ private fun LazyListScope.queueSection(
     val selecting = rows.selected != null
     // D46 (1.8.3): while a song is dragged its rows trade places here only; the player moves it once, on letting go.
     val shown = com.prism.music.playback.QueueDrag.shown(entries, rows.drag.value) { it.uid }
-    items(shown, key = { (if (played) "played-" else "") + it.uid }) { entry ->
+    items(shown.size, key = { (if (played) "played-" else "") + shown[it].uid }) { position ->
+        val entry = shown[position]
         val pc = LocalContainer.current.player
         val rowPx = with(LocalDensity.current) { 56.dp.toPx() }
         var drag by remember { mutableFloatStateOf(0f) }
@@ -372,6 +374,7 @@ private fun LazyListScope.queueSection(
             swipeable = !rows.locked,
             showLength = rows.lengths,
             removeButton = !rows.tidy,
+            position = position,
             // Locked (or picking songs), there's nothing to grab: scrolling can't move a song.
             dragHandle = if (rows.locked || selecting) null else Modifier.pointerInput(entry.uid) {
                 detectDragGestures(
@@ -519,7 +522,7 @@ private fun AutoplayHeading(hasTracks: Boolean) {
 }
 
 @Composable
-private fun QueueRow(
+internal fun QueueRow(
     song: Song,
     isCurrent: Boolean,
     onClick: () -> Unit,
@@ -538,7 +541,10 @@ private fun QueueRow(
     showLength: Boolean = false,
     /** #294: the × ([onRemove] still goes with a swipe; the ⋯ has it too). */
     removeButton: Boolean = true,
+    /** #488, #559: the row's place in its section, for "Rows in lists" (null: plain). */
+    position: Int? = null,
 ) {
+    val listRows = com.prism.music.ui.theme.LocalAppSettings.current.view.listRows
     // Swiped left past a third of the row, it slides out and goes (#149); short of that it springs back. Moved in the
     // drawing layer, so a swipe doesn't lay the row out again each frame.
     val slide = remember { androidx.compose.animation.core.Animatable(0f) }
@@ -574,6 +580,8 @@ private fun QueueRow(
                 alpha = 1f - (-slide.value / size.width.coerceAtLeast(1f)).coerceIn(0f, 0.7f)
             }
             .clip(RoundedCornerShape(8.dp))
+            // #488, #559: the line starts under the words (after the handle or tick, and the cover).
+            .listRowLook(listRows, position, Color.White, lineStart = (if (pick != null) 30.dp else if (dragHandle != null) 24.dp else 0.dp) + 56.dp)
             .then(if (pick == true) Modifier.background(Color.White.copy(alpha = 0.1f)) else Modifier)
             .combinedClickable(onClick = onClick, onLongClick = onLongClick).padding(vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,

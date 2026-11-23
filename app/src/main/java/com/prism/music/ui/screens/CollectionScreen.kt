@@ -925,9 +925,9 @@ internal fun CollectionContent(type: CollectionType, live: LiveCollection, initi
                             }
                             val from = added
                             songs.forEachIndexed { i, s -> if (s.id !in firstRows) firstRows[s.id] = from + i }
-                            itemsIndexed(songs, key = { i, s -> "g:$g:${s.id}:$i" }) { _, s ->
+                            itemsIndexed(songs, key = { i, s -> "g:$g:${s.id}:$i" }) { gi, s ->
                                 com.prism.music.ui.components.SwipeToQueue(s, Modifier.locatePulse(locate, s.id)) {
-                                    SongRow(s, dim(s), playing = playingRowId == s.id, trailingInfo = null, extraActions = removeAction(s) + skipAction(s), showAlbum = showAlbums) {
+                                    SongRow(s, dim(s), playing = playingRowId == s.id, trailingInfo = null, extraActions = removeAction(s) + skipAction(s), showAlbum = showAlbums, position = gi) {
                                         playFrom(songs, s, source.copy(title = "$title · $g"))
                                     }
                                 }
@@ -953,6 +953,7 @@ internal fun CollectionContent(type: CollectionType, live: LiveCollection, initi
                                 else genreVersion.let { genres[s.id] }?.takeIf { sort == SortMode.GENRE || genreFilter == null && showGenres }?.let { g -> listOfNotNull(s.album?.title?.takeIf { showAlbums }, com.prism.music.data.meta.Genres.shown(g)).joinToString(" • ") },
                                 extraActions = removeAction(s) + skipAction(s) + transitionAction(i),
                                 showAlbum = showAlbums,
+                                position = i,
                             ) { playFrom(visible, s, source) }
                         }
                         // 1.8.8: this song runs into the next by the listener's own transition.

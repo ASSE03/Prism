@@ -879,7 +879,12 @@ data class ViewLook(
     val lockScreenPlayerLook: Boolean = false,
     /** D55 (1.8.4): album pages have their picture across the whole width too ([AppSettings.fullWidthPictures]). */
     val albumHeroCover: Boolean = false,
+    /** #488, #559 (1.8.8.5): the queue's and the song lists' rows plain (as before), with thin lines, or in turn lighter. */
+    val listRows: ListRows = ListRows.PLAIN,
 )
+
+/** #488, #559 (1.8.8.5): how rows in the queue and in song lists are set apart. */
+enum class ListRows(val label: String) { PLAIN(tr(R.string.list_rows_plain)), LINES(tr(R.string.list_rows_lines)), ALTERNATING(tr(R.string.list_rows_alternating)) }
 
 /**
  * #252, #326 (1.8.2). [blur] and [frost] are multiples of what Prism draws, so at their defaults (1) the glass is what it
@@ -2388,6 +2393,8 @@ class SettingsRepository(
         val castMark = booleanPreferencesKey("cast_mark")
         val immersiveVideo = booleanPreferencesKey("immersive_video")
         val bleedFit = stringPreferencesKey("bleed_fit")
+        /** #488, #559 (1.8.8.5): [ViewLook.listRows]. */
+        val listRows = stringPreferencesKey("list_rows")
         val coverFlight = booleanPreferencesKey("cover_flight")
         val videoControlsHide = booleanPreferencesKey("video_controls_hide")
         val lockPortrait = booleanPreferencesKey("lock_portrait")
@@ -2545,7 +2552,7 @@ class SettingsRepository(
                 downloadsAlbums, artistLinks, backdropFade,
                 crossfadeMark, blendCovers, buttonsPill, playerHiddenParts, crossfadeShape, replayGraph, replayStoryFont,
                 glassBlur, glassFrost, glassMore, gradientDepth,
-                lockScreenPlayerLook, albumHeroCover,
+                lockScreenPlayerLook, albumHeroCover, listRows,
             ) + lyricsLook.map { it.first }
         }
 
@@ -2587,6 +2594,8 @@ class SettingsRepository(
                 glassBlur to 'f', glassFrost to 'f', glassMore to 'b', gradientDepth to 'f',
                 // 1.8.4 (D53, D55).
                 lockScreenPlayerLook to 'b', albumHeroCover to 'b',
+                // 1.8.8.5 (#488, #559).
+                listRows to 's',
             ) + lyricsLook
         }
 
@@ -2907,6 +2916,7 @@ class SettingsRepository(
                 gradientDepth = (p[K.gradientDepth] ?: d.view.gradientDepth).coerceIn(0f, 1f),
                 lockScreenPlayerLook = p[K.lockScreenPlayerLook] ?: d.view.lockScreenPlayerLook,
                 albumHeroCover = p[K.albumHeroCover] ?: d.view.albumHeroCover,
+                listRows = p.enum(K.listRows, d.view.listRows),
             ),
             sound = SoundPrefs(
                 crossfadeCurve = p.enum(K.crossfadeCurve, d.sound.crossfadeCurve),
@@ -3783,6 +3793,7 @@ class SettingsRepository(
     fun setCastMark(v: Boolean) = edit { it[K.castMark] = v }
     fun setImmersiveVideo(v: Boolean) = edit { it[K.immersiveVideo] = v }
     fun setBleedFit(v: BleedFit) = edit { it[K.bleedFit] = v.name }
+    fun setListRows(v: ListRows) = edit { it[K.listRows] = v.name }
     fun setCoverFlight(v: Boolean) = edit { it[K.coverFlight] = v }
     fun setVideoControlsHide(v: Boolean) = edit { it[K.videoControlsHide] = v }
     fun setCoverFlightBack(v: Boolean) = edit { it[K.coverFlightBack] = v }

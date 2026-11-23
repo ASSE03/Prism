@@ -327,6 +327,8 @@ object LookLabels {
         "backdrop_fade" to tr(R.string.now_playing_background_fades),
         // 1.8.4 (D53, D55).
         "lock_screen_player_look" to tr(R.string.look_lock_screen_like_player), "album_hero_cover" to tr(R.string.look_album_picture),
+        // 1.8.8.5 (#488, #559).
+        "list_rows" to tr(R.string.rows_in_lists),
         "hide_status_bar" to tr(R.string.hide_the_status_bar),
         "hide_status_bar_player" to tr(R.string.hide_status_bar_on_the_player),
         "volume_matches_progress" to tr(R.string.volume_bar_like_the_progress_bar),
@@ -389,6 +391,7 @@ object LookLabels {
             "home_header" to e(com.prism.music.data.prefs.HomeHeader.entries) { it.label },
             "home_header_height" to e(com.prism.music.data.prefs.HomeHeaderHeight.entries) { it.label },
             "replay_card_graph" to e(com.prism.music.data.prefs.ReplayGraph.entries) { it.label },
+            "list_rows" to e(com.prism.music.data.prefs.ListRows.entries) { it.label },
             "player_layout" to e(com.prism.music.data.prefs.PlayerLayout.entries) { it.label },
             "scrubber_color" to e(com.prism.music.data.prefs.ScrubberColor.entries) { it.label },
             "player_title_align" to e(com.prism.music.data.prefs.PlayerTitleAlign.entries) { it.label },
