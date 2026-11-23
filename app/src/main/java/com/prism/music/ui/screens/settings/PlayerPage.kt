@@ -133,7 +133,11 @@ internal fun PlayerLayoutRows() {
         tr(R.string.layout), PlayerLayout.entries, s.player.layout, { it.label }, info = layoutInfo, changed = ch("player_layout"),
         onPick = { prefs.setPlayerLayout(it) },
     ) { LayoutSample(it) }
-    if (s.player.layout == PlayerLayout.VINYL) SwitchRow(tr(R.string.tonearm), s.vinylTonearm, info = tr(R.string.swings_onto_the_record_while_it), changed = ch("vinyl_tonearm")) { prefs.setVinylTonearm(it) }
+    // #591 (1.8.8.5): off, or which arm, in one row (the Layout group is full).
+    if (s.player.layout == PlayerLayout.VINYL) ChoiceRow(
+        tr(R.string.tonearm), TonearmChoice.entries, tonearmChoice(s), { it.label },
+        info = tr(R.string.swings_onto_the_record_while_it) + ". " + tr(R.string.tonearm_choice_info), changed = ch("vinyl_tonearm"),
+    ) { setTonearm(prefs, it) }
     PickCardsRow(
         tr(R.string.background), PlayerBackground.entries, s.player.background, { it.label },
         info = tr(R.string.player_background_white_info) + " " + tr(R.string.cover_gradient_info), changed = ch("player_background"), columns = 3,
@@ -618,7 +622,7 @@ fun playerValue(s: AppSettings, dark: Boolean): String =
  * page's other settings go back by their setters, see `resetPlayerPage`; no key may be in two pages' lists.)
  */
 val playerLookKeys: List<String> = listOf(
-    "player_layout", "vinyl_tonearm", "player_background", "player_backdrop_show", "player_gradient_depth", "mesh_speed", "mesh_intensity",
+    "player_layout", "vinyl_tonearm", "vinyl_tonearm_style", "player_background", "player_backdrop_show", "player_gradient_depth", "mesh_speed", "mesh_intensity",
     "player_blur", "transport_style", "play_ring", "player_buttons_pill", "video_controls_hide", "video_buttons_hide",
     "scrubber_style", "scrubber_color", "scrubber_thickness", "scrubber_thumb", "crossfade_shape", "volume_matches_progress", "player_times",
     "player_title_align", "player_title_size", "player_title_weight", "player_title_scroll", "player_artist_links",

@@ -1163,6 +1163,10 @@
     <string name="settings_player_layout_group">Layout and controls</string>
     <string name="tonearm">Tonearm</string>
     <string name="swings_onto_the_record_while_it">Swings onto the record while it plays</string>
+    <string name="tonearm_classic">Classic</string>
+    <string name="tonearm_turntable">Turntable</string>
+    <string name="tonearm_shape">Tonearm\'s shape</string>
+    <string name="tonearm_choice_info">Turntable bends the arm\'s head in toward the middle of the record, as on a real record player.</string>
     <string name="buttons">Buttons</string>
     <string name="pick_to_for_the_row_under">Pick %1$s to %2$s for the row under the controls. Hold one (or drag its grip) to put them in your order. The rest stay in the player\'s ⋯ menu.</string>
     <string name="in_a_capsule">In a capsule</string>

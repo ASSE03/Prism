@@ -211,7 +211,7 @@ fun MiniPlayerScreen(c: ThemeColors, song: Song?) {
                         listOf(0.95f, 0.8f, 0.65f).forEach { f -> Box(Modifier.fillMaxSize(f).clip(CircleShape).border(1.dp, Color.White.copy(alpha = 0.06f), CircleShape)) }
                         StandIn(song, Modifier.fillMaxSize(0.42f), CircleShape, hues)
                     }
-                    if (s.vinylTonearm) Box(Modifier.align(Alignment.TopEnd).padding(top = 4.dp, end = 6.dp).size(6.dp, 200.dp).graphicsLayer { rotationZ = 24f; transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 0f) }.background(Color(0xFFCFCFD6), CircleShape))
+                    if (s.vinylTonearm) Box(Modifier.align(Alignment.TopEnd).padding(top = 4.dp, end = 6.dp).size(6.dp, 200.dp).graphicsLayer { rotationZ = if (s.player.tonearm == com.prism.music.data.prefs.TonearmStyle.TURNTABLE) 12f else 24f; transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 0f) }.background(Color(0xFFCFCFD6), CircleShape))
                 }
             } else if (layout == com.prism.music.data.prefs.PlayerLayout.CASSETTE) {
                 // A tape: the cover as its label, two reels in the window.

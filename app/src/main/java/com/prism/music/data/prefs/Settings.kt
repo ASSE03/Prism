@@ -677,7 +677,12 @@ data class PlayerPrefs(
     val handle: Boolean = true,
     /** The dark band behind three-button navigation on the player (#250, 1.7.9.1); off, the player shows through it. */
     val navBand: Boolean = true,
+    /** #591 (1.8.8.5): the Vinyl layout's tonearm as it was, or with its head bent in toward the spindle as on a real turntable. */
+    val tonearm: TonearmStyle = TonearmStyle.CLASSIC,
 )
+
+/** #591: the Vinyl layout's tonearm. */
+enum class TonearmStyle(val label: String) { CLASSIC(tr(R.string.tonearm_classic)), TURNTABLE(tr(R.string.tonearm_turntable)) }
 /**
  * What a new install comes with on (owner, 2026-11-13), by stored name: written once at the first run
  * (`SettingsRepository.setOnboarded`), each only where nothing was ever stored, so people updating keep what they have
@@ -2335,6 +2340,7 @@ class SettingsRepository(
         val lyricsAlign = stringPreferencesKey("lyrics_align")
         val playerLayout = stringPreferencesKey("player_layout")
         val vinylTonearm = booleanPreferencesKey("vinyl_tonearm")
+        val vinylTonearmStyle = stringPreferencesKey("vinyl_tonearm_style")
         val playerDeck = stringPreferencesKey("player_deck")
         val playerButtons = stringPreferencesKey("player_buttons")
         val sessionButtons = stringPreferencesKey("session_buttons")
@@ -2585,7 +2591,7 @@ class SettingsRepository(
                 navTabs, startTab, miniPlayerStyle, miniSkipButtons, miniPrevButton, miniPlayButton, miniProgress, miniProgressColor, miniFillStrength, miniCoverColor, playRing, playingInPageColor, playerBackground, playerBackdropShow, playerArtCorners, transportStyle,
                 coverSize, scrubberStyle, artShrinkOnPause, showOutputDevice, lyricsAlign, libraryView, playlistHeroCover, frostedPages, replayThemeColors,
                 immersiveArt, immersiveLyrics, immersiveControls, playerShuffleRepeat, lightStyle,
-                playerLayout, vinylTonearm, playerDeck, playerButtons, scrubberColor, playerTitleAlign, playerTitleSize, playerTitleScroll,
+                playerLayout, vinylTonearm, vinylTonearmStyle, playerDeck, playerButtons, scrubberColor, playerTitleAlign, playerTitleSize, playerTitleScroll,
                 playerTimes, meshSpeed, meshIntensity, playerBlur, canvasFillsBackground,
                 scrubberThickness, scrubberThumb, volumeMatchesProgress, playerHandle, playerNavBand, visualizer, visualizerColor,
                 lyricsBlur, lyricsScale, lyricsProgressLine, lyricsSourceButton, hideStatusBar, hideStatusBarPlayer,
@@ -2623,7 +2629,7 @@ class SettingsRepository(
                 playerBackground to 's', playerBackdropShow to 'f', playerArtCorners to 'i', transportStyle to 's', coverSize to 's',
                 scrubberStyle to 's', artShrinkOnPause to 'b', showOutputDevice to 'b', fullBleedArtwork to 'b', videoFullBleed to 'b', hideVolumeBar to 'b',
                 showPlayingFrom to 'b', playerShuffleRepeat to 'b', immersiveArt to 's', immersiveLyrics to 's', immersiveControls to 'b',
-                playerLayout to 's', vinylTonearm to 'b', playerDeck to 's', playerButtons to 's', scrubberColor to 's', playerTitleAlign to 's',
+                playerLayout to 's', vinylTonearm to 'b', vinylTonearmStyle to 's', playerDeck to 's', playerButtons to 's', scrubberColor to 's', playerTitleAlign to 's',
                 playerTitleSize to 's', playerTitleScroll to 'b', playerTimes to 's', meshSpeed to 'f', meshIntensity to 'f', playerBlur to 'f',
                 canvasFillsBackground to 'b', scrubberThickness to 'f', scrubberThumb to 's', visualizer to 's', visualizerColor to 's',
                 volumeMatchesProgress to 'b', playerHandle to 'b', hideStatusBarPlayer to 'b', playerNavBand to 'b',
@@ -3167,6 +3173,7 @@ class SettingsRepository(
                 blur = p[K.playerBlur] ?: d.player.blur,
                 handle = p[K.playerHandle] ?: d.player.handle,
                 navBand = p[K.playerNavBand] ?: d.player.navBand,
+                tonearm = p.enum(K.vinylTonearmStyle, d.player.tonearm),
             ),
             tv = TvPrefs(
                 ambientMinutes = (p[K.tvAmbientMinutes] ?: d.tv.ambientMinutes).coerceIn(0, 60),
@@ -3788,6 +3795,7 @@ class SettingsRepository(
     fun setScrubberStyle(v: ScrubberStyle) = edit { it[K.scrubberStyle] = v.name }
     fun setPlayerLayout(v: PlayerLayout) = edit { it[K.playerLayout] = v.name }
     fun setVinylTonearm(v: Boolean) = edit { it[K.vinylTonearm] = v }
+    fun setVinylTonearmStyle(v: TonearmStyle) = edit { it[K.vinylTonearmStyle] = v.name }
     fun setPlayerDeck(v: List<DeckPart>) = edit { it[K.playerDeck] = v.joinToString(",") { p -> p.name } }
     fun setPlayerButtons(v: List<PlayerButton>) = edit { it[K.playerButtons] = v.joinToString(",") { b -> b.name } }
     fun setSessionButtons(v: List<SessionButton>) = edit { it[K.sessionButtons] = v.joinToString(",") { b -> b.name } }

@@ -1304,6 +1304,7 @@ fun NowPlayingScreen(onCollapse: () -> Unit) {
                             if (vinyl) VinylRecord(
                                 artRequest, isPlaying, settings.vinylTonearm, Modifier.fillMaxSize(), hold = covered || coverAway,
                                 collapsed = p, onArtLoaded = { artLoaded = true },
+                                turntable = settings.player.tonearm == com.prism.music.data.prefs.TonearmStyle.TURNTABLE,
                             ) else if (cassette) CassetteTape(
                                 artRequest, isPlaying, Modifier.fillMaxSize(), hold = covered || coverAway,
                                 collapsed = p, onArtLoaded = { artLoaded = true },

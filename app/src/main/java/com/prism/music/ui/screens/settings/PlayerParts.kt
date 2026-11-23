@@ -313,6 +313,27 @@ internal fun backdropShowWords(at: Float): String {
     return worded(if (at < 0.01f) tr(R.string.dark) else if (show < 0.2f) tr(R.string.subtle) else if (show < 0.7f) tr(R.string.balanced) else tr(R.string.vivid), at)
 }
 
+/**
+ * The Vinyl layout's tonearm (#591, 1.8.8.5) as one choice: off, as it was (Classic), or bent like a real turntable's.
+ * Underneath it is still the stored switch (`vinyl_tonearm`) and the arm's shape (`vinyl_tonearm_style`).
+ */
+enum class TonearmChoice(val label: String) {
+    OFF(tr(R.string.off)), CLASSIC(tr(R.string.tonearm_classic)), TURNTABLE(tr(R.string.tonearm_turntable)),
+}
+
+internal fun tonearmChoice(s: AppSettings): TonearmChoice = when {
+    !s.vinylTonearm -> TonearmChoice.OFF
+    s.player.tonearm == com.prism.music.data.prefs.TonearmStyle.TURNTABLE -> TonearmChoice.TURNTABLE
+    else -> TonearmChoice.CLASSIC
+}
+
+/** What [choice] stores; Off keeps the arm's shape for when it's back. */
+internal fun setTonearm(prefs: SettingsRepository, choice: TonearmChoice) {
+    prefs.setVinylTonearm(choice != TonearmChoice.OFF)
+    if (choice == TonearmChoice.CLASSIC) prefs.setVinylTonearmStyle(com.prism.music.data.prefs.TonearmStyle.CLASSIC)
+    if (choice == TonearmChoice.TURNTABLE) prefs.setVinylTonearmStyle(com.prism.music.data.prefs.TonearmStyle.TURNTABLE)
+}
+
 /** Every setting of the page, in the page's order. */
 internal val playerSettings: List<PlayerSetting<*>> by lazy {
     val g = PlayerGroups
@@ -326,7 +347,7 @@ internal val playerSettings: List<PlayerSetting<*>> by lazy {
     listOf(
         // Layout
         ps(listOf("player_layout"), g.layout, R.string.layout, { it.player.layout }, { it.label }) { p, v -> p.setPlayerLayout(v) },
-        flag(listOf("vinyl_tonearm"), g.layout, R.string.tonearm, { it.vinylTonearm }) { p, v -> p.setVinylTonearm(v) },
+        ps(listOf("vinyl_tonearm", "vinyl_tonearm_style"), g.layout, R.string.tonearm, ::tonearmChoice, { it.label }) { p, v -> setTonearm(p, v) },
         ps(listOf("player_background"), g.layout, R.string.background, { it.player.background }, { it.label }) { p, v -> p.setPlayerBackground(v) },
         ps(listOf("player_backdrop_show"), g.layout, R.string.show_background, { it.player.backdropShow }, { backdropShowWords(com.prism.music.ui.player.backdropShowOnSlider(it)) }) { p, v -> p.setPlayerBackdropShow(v) },
         ps(listOf("player_gradient_depth"), g.layout, R.string.gradient_depth, { it.view.gradientDepth }, ::percent) { p, v -> p.setGradientDepth(v) },
