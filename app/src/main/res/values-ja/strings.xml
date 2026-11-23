@@ -757,6 +757,7 @@
     <string name="not_in_my_library">ライブラリにないもの</string>
     <string name="sort_by">並べ替え</string>
     <string name="skip">スキップ</string>
+    <string name="coach_exit">スキップ</string>
     <string name="pick_artists_you_like">好きなアーティストを選択</string>
     <string name="they_shape_your_daily_mixes_and">デイリーミックスとリリースレーダーに反映されます。このスマホでお気に入りになるだけで、YouTube で登録されることはありません。</string>
     <string name="search_for_an_artist">アーティストを検索</string>

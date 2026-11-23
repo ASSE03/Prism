@@ -757,6 +757,7 @@
     <string name="not_in_my_library">Nincs a könyvtáramban</string>
     <string name="sort_by">Rendezés</string>
     <string name="skip">Kihagyás</string>
+    <string name="coach_exit">Kihagyás</string>
     <string name="pick_artists_you_like">Válassz előadókat, akiket szeretsz</string>
     <string name="they_shape_your_daily_mixes_and">Ők alakítják a Napi mixeidet és a Release Radart. Ezen a telefonon csillagot kapnak; a YouTube-on nem követsz senkit.</string>
     <string name="search_for_an_artist">Előadó keresése</string>

@@ -176,8 +176,31 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
 
     private lateinit var lockScreen: com.prism.music.ui.lockscreen.LockScreenGate
 
+    /**
+     * #569: another of the per-icon services ([PlaybackServices]) was already running in this process when this one was
+     * made (an icon change, then the system's media controls or a car reaching the old one while Prism reached the new).
+     * Two sessions closed Prism, music and all. This one makes no player and no session and stops itself; it plays only
+     * if something connects to it again once the other has gone ([onGetSession]).
+     */
+    private var standby = false
+
     override fun onCreate() {
         super.onCreate()
+        val other = PlaybackServices.running
+        if (other != null && other != this::class.java) {
+            standby = true
+            AudioDiagnostics.init(this)
+            val line = "a second playback service (${this::class.java.simpleName}) started beside ${other.simpleName}: stopped"
+            android.util.Log.w("PrismControl", line)
+            AudioDiagnostics.log("control", line)
+            stopSelf()
+            return
+        }
+        begin()
+    }
+
+    /** Everything the service is: its player, its session and what follows the settings. */
+    private fun begin() {
         PlaybackServices.running = this::class.java
         if (com.prism.music.BuildConfig.DEBUG) {
             PlaybackServices.failForTest = { onPlayerError(it) }
@@ -283,6 +306,9 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
         carLyrics.onPlaceChange = { updateButtons() }
         carLyrics.start()
         session = MediaLibrarySession.Builder(this, sessionPlayer, LibraryCallback())
+            // #569: each icon's service has a session id of its own, so two alive at once can never throw "Session ID must
+            // be unique" (which closed Prism). Media3's default is "" for every one.
+            .setId(this::class.java.name)
             // Covers for the notification, lock screen and car come through Prism's image loader, so saved ones show offline (#54).
             // Each request gets a fresh copy: a ROM that recycles the session's cover can't crash the next update (#594).
             .setBitmapLoader(CoilBitmapLoader.forSession(CoilBitmapLoader(this, scope)))
@@ -689,7 +715,19 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
             }
     }
 
-    override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaLibrarySession = session
+    override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaLibrarySession? {
+        if (standby) {
+            val other = PlaybackServices.running
+            // The other one still plays: no second player for anyone (#569). Media3 turns the connection down.
+            if (other != null && other != this::class.java) return null
+            // It has gone, and something connects here (Prism itself, once the other one stopped): this one plays now.
+            standby = false
+            android.util.Log.i("PrismControl", "${this::class.java.simpleName} takes over: the other playback service has gone")
+            begin()
+            AudioDiagnostics.log("control", "${this::class.java.simpleName} takes over: the other playback service has gone")
+        }
+        return session
+    }
 
     /**
      * #239 (1.8.3): while casting, the service stays in the foreground whatever the muted phone player is doing. Out of
@@ -703,6 +741,8 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
     private fun inForeground(): Boolean = Build.VERSION.SDK_INT < Build.VERSION_CODES.Q || foregroundServiceType != 0
 
     override fun onTaskRemoved(rootIntent: Intent?) {
+        // A second service that never played (#569) has nothing to stop.
+        if (standby) return
         // The lock screen player has a task of its own, and Android tells the service when any of Prism's tasks goes: every
         // unlock closing it isn't the listener closing Prism (it stopped the music with "Stop when swiped away" on, and a
         // paused song's notification with it; 1.8.2's check on a real lock screen).
@@ -733,8 +773,9 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
     }
 
     override fun onDestroy() {
+        // A second service that never played (#569): nothing of its own, and nothing of the running one's to clear.
+        if (standby) { super.onDestroy(); return }
         lockScreen.stop()
-        if (PlaybackServices.running == this::class.java) PlaybackServices.running = null
         PlaybackServices.failForTest = null
         PlaybackServices.taskRemovedForTest = null
         if (PlaybackServices.playerForTest === player) PlaybackServices.playerForTest = null
@@ -755,6 +796,8 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
         effects.shutdown()
         c.eqRefused.value = false
         session.release()
+        // Only once its session is gone (#569): a service started meanwhile may make its own.
+        if (PlaybackServices.running == this::class.java) PlaybackServices.running = null
         player.release()
         scope.cancel()
         super.onDestroy()

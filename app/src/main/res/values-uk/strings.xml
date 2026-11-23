@@ -757,6 +757,7 @@
     <string name="not_in_my_library">Немає в моїй бібліотеці</string>
     <string name="sort_by">Сортувати за</string>
     <string name="skip">Пропустити</string>
+    <string name="coach_exit">Пропустити</string>
     <string name="pick_artists_you_like">Вибери виконавців, які тобі подобаються</string>
     <string name="they_shape_your_daily_mixes_and">Вони формують твої Щоденні мікси й Радар новинок. Їх позначено зірочкою на цьому телефоні; на YouTube ти ні на кого не підписуєшся.</string>
     <string name="search_for_an_artist">Шукати виконавця</string>
