@@ -831,12 +831,38 @@ fun NowPlayingScreen(onCollapse: () -> Unit) {
     }
 
     // ------------------------------------------------ Immersive mode (⋯ menu): the cover fills the screen, lyrics over it
+    // #596 (1.8.8.5): its "Canvas source". Nothing is looked up unless Immersive is on with a choice of its own that the
+    // player's canvas isn't, and only a kind whose own switch is on ([immersiveKindOn]); else the player's.
+    val immersiveChoice = canvasPrefs.immersiveSource
+    val immersiveLooks = settings.immersivePlayer && !videoMode && com.prism.music.data.canvas.immersiveLooksUp(immersiveChoice, canvas) &&
+        com.prism.music.data.canvas.immersiveKindOn(immersiveChoice, settings, spotifyCanvas)
+    val immersiveOwn by produceState<CanvasArtwork?>(null, song.id, immersiveChoice, immersiveLooks) {
+        value = null
+        if (!immersiveLooks) return@produceState
+        value = runCatching {
+            when (immersiveChoice) {
+                com.prism.music.data.prefs.ImmersiveCanvasSource.SPOTIFY ->
+                    if (spotifyNet && !spotifyHidden) c.canvas.canvasFor(song, spotifyOk = true, prismOk = false)?.takeIf { it.spotify } else null
+                com.prism.music.data.prefs.ImmersiveCanvasSource.COVER -> {
+                    val coverAllowed = !(metered && (!settings.behavior.canvas.onCellular || settings.dataSaver)) || c.canvas.isSaved(song)
+                    if (coverAllowed && !coverHidden) c.canvas.prismCoverFor(song) else null
+                }
+                com.prism.music.data.prefs.ImmersiveCanvasSource.VIDEO ->
+                    if (!loopHidden && com.prism.music.data.canvas.ClipGate.isSong(song)) c.canvasClips.artworkFor(
+                        song, com.prism.music.data.canvas.canvasHeight(settings), saved = c.canvas.isSaved(song),
+                        allowed = { com.prism.music.data.canvas.canvasNetworkAllowed(settings, context.getSystemService(ConnectivityManager::class.java)?.isActiveNetworkMetered == true) },
+                    ) else null
+                com.prism.music.data.prefs.ImmersiveCanvasSource.SAME -> null
+            }
+        }.getOrNull()
+    }
+    val immersiveCanvas = com.prism.music.data.canvas.immersiveCanvas(immersiveChoice, canvas, immersiveOwn)
     // A music video playing leaves it for the normal player, unless immersive's "Show the video" is on (#170).
     if (settings.immersivePlayer && (!videoMode || settings.view.immersiveVideo)) {
         // Back leaves immersive mode for the normal player, as it leaves a full-screen video; Back again closes it.
         BackHandler { c.settings.setImmersivePlayer(false) }
         ImmersivePlayer(
-            song, canvas, canvasSaved, isPlaying, lyricsState, covered, video = videoMode,
+            song, immersiveCanvas, canvasSaved, isPlaying, lyricsState, covered, video = videoMode,
             onExit = { c.settings.setImmersivePlayer(false) },
             onLyricsTiming = { showTiming = true },
             onLyricsSource = { showProviders = true },

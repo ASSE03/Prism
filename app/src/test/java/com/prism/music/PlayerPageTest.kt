@@ -230,6 +230,8 @@ class PlayerPageTest {
         "canvas_moves_in_saver",
         // 1.8.8.5 (#484): the screen kept on in the player, in Modes.
         "player_screen_on",
+        // 1.8.8.5 (#596): Immersive's canvas source, in its sheet.
+        "canvas_immersive_source",
     )
 
     /** Signed in to Spotify with the session sign-in (its mark in the connection's own file), or not. */

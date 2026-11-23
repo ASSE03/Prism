@@ -475,7 +475,7 @@ internal fun PlayerModesRows() {
     if (s.immersivePlayer) SheetRow(
         tr(R.string.settings_player_immersive_options),
         listOf(s.immersiveArt.label, s.immersiveLyrics.label, immersiveBackgroundWords(s.immersiveBackground)).joinToString(" · "),
-        changed = listOf("immersive_art", "immersive_lyrics", "immersive_controls", "immersive_video", "immersive_background").any { ch(it) },
+        changed = listOf("immersive_art", "immersive_lyrics", "immersive_controls", "immersive_video", "immersive_background", "canvas_immersive_source").any { ch(it) },
     ) { ImmersiveOptions() }
 
     val gate = com.prism.music.ui.lockscreen.LockScreenGate
@@ -545,6 +545,12 @@ private fun ImmersiveOptions() {
         tr(R.string.background), LyricsBackground.entries, s.immersiveBackground, ::immersiveBackgroundWords, changed = ch("immersive_background"),
         onPick = { prefs.setImmersiveBackground(it) },
     ) { LyricsSample(currentLook().withoutCard(s.lyricsOthersAlpha), Modifier.fillMaxWidth(), ground = backgroundSample(it, immersive = true), size = 0.7f, lines = 2) }
+    // #596 (1.8.8.5): Immersive's own canvas, the player's as Prism comes; only while something of Canvas can show.
+    val spotifySession by com.prism.music.data.spotify.SpotifySessionNow.on.collectAsState()
+    if (canvasAnyMoves(s, spotifySession)) ChoiceRow(
+        tr(R.string.immersive_canvas_source), com.prism.music.data.prefs.ImmersiveCanvasSource.entries, s.behavior.canvas.immersiveSource, { it.label },
+        info = tr(R.string.immersive_canvas_source_info), changed = ch("canvas_immersive_source"),
+    ) { prefs.setCanvasImmersiveSource(it) }
 }
 
 /** Prism's own lock screen (1.8.2): the permission steps a phone still needs, then its layout and what it shows. */
@@ -782,6 +788,8 @@ val playerIndex: List<SettingEntry> by lazy {
             SettingEntry(page, g.modes, tr(R.string.keep_controls_on_screen), tr(R.string.play_pause_skip_next_previous_buttons), needs = immersive),
             SettingEntry(page, g.modes, tr(R.string.show_the_video), tr(R.string.immersive_music_video_behind_lyrics), needs = immersive),
             SettingEntry(page, g.modes, tr(R.string.background), tr(R.string.immersive_mode), needs = immersive),
+            // 1.8.8.5 (#596).
+            SettingEntry(page, g.modes, tr(R.string.immersive_canvas_source), tr(R.string.immersive_canvas_source_keywords), needs = immersive),
             SettingEntry(page, g.modes, tr(R.string.lock_screen_title), tr(R.string.lock_screen_keywords)),
             SettingEntry(page, g.modes, tr(R.string.settings_player_lock_options), tr(R.string.lock_screen_keywords), needs = lockScreen),
             SettingEntry(page, g.modes, tr(R.string.lock_screen_allow), tr(R.string.lock_screen_keywords), needs = lockScreen),
