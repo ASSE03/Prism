@@ -2,6 +2,22 @@ package com.prism.music.playback
 
 /** Moving several of the queue's songs at once (R11, #159), worked out apart from the player so it can be tested. */
 object QueueEdit {
+    /**
+     * Q4 (1.8.8.5, #405): the line under the queue's title, "42 songs · 2 hr 50 min": how many [songs] are still to
+     * come and how long they last (songs with no known length count, but add no time); null when nothing is to come.
+     */
+    fun summary(songs: List<com.prism.music.data.model.Song>): String? {
+        if (songs.isEmpty()) return null
+        val count = com.prism.music.data.model.songCount(songs.size)
+        val sec = songs.sumOf { it.durationSec.coerceAtLeast(0).toLong() }
+        val minutes = sec / 60
+        if (minutes < 1) return count
+        val h = minutes / 60
+        val m = minutes % 60
+        val length = if (h > 0) com.prism.music.tr(com.prism.music.R.string.hr_min, h, m) else com.prism.music.tr(com.prism.music.R.string.min, m)
+        return "$count · $length"
+    }
+
     /** The player's moves (from, to) in order, the queue's order after them, and where autoplay's suggestions start. */
     class Plan(val moves: List<Pair<Int, Int>>, val order: List<Int>, val autoplayStart: Int)
 

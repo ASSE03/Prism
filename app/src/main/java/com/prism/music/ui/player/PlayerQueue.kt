@@ -197,6 +197,12 @@ fun InlineQueue(onRevealPlayer: () -> Unit, onHidePlayer: () -> Unit, modifier: 
             locked = locked, onLock = { c.settings.setQueueLocked(!locked) },
             modifier = pullToClose,
         )
+        // Q4 (1.8.8.5, #405): with "Song lengths in the queue", how many songs are still to come and how long they last.
+        if (!selecting && settings.view.queueLengths) {
+            com.prism.music.playback.QueueEdit.summary((queued + upcoming).map { it.song })?.let {
+                Text(it, style = MaterialTheme.typography.bodySmall, color = Color.White.copy(alpha = 0.6f), maxLines = 1, modifier = Modifier.padding(top = 2.dp).testTag("queueSummary"))
+            }
+        }
         if (dj) {
             Spacer(Modifier.height(10.dp))
             Row(Modifier.horizontalScroll(rememberScrollState()), verticalAlignment = Alignment.CenterVertically) {
