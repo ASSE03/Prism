@@ -279,7 +279,8 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
         carLyrics.start()
         session = MediaLibrarySession.Builder(this, sessionPlayer, LibraryCallback())
             // Covers for the notification, lock screen and car come through Prism's image loader, so saved ones show offline (#54).
-            .setBitmapLoader(androidx.media3.session.CacheBitmapLoader(CoilBitmapLoader(this, scope)))
+            // Each request gets a fresh copy: a ROM that recycles the session's cover can't crash the next update (#594).
+            .setBitmapLoader(CoilBitmapLoader.forSession(CoilBitmapLoader(this, scope)))
             .setSessionActivity(
                 PendingIntent.getActivity(
                     this, 0,
