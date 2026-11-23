@@ -200,6 +200,7 @@ class HistoryImports(private val c: AppContainer) {
         var library = ParsedLibrary()
         val kinds = mutableSetOf<FileKind>()
         var skipped = 0
+        var entries = 0
         val novelty = importer.novelty(source)
         val count: (ParsedPlay) -> Unit = { p ->
             plays++; keys += ImportKeys.songKey(p.title, p.artist)
@@ -216,7 +217,7 @@ class HistoryImports(private val c: AppContainer) {
                     ImportSource.SPOTIFY -> SpotifyExport.read(nameOf(u), s, SpotifyExport.Options(accountHistory = !extended), count).let { r ->
                         library += r.library; kinds += r.kinds; skipped += r.skippedFiles
                     }
-                    ImportSource.TAKEOUT -> if (TakeoutHistory.read(nameOf(u), s, count)) kinds += FileKind.TAKEOUT_HISTORY else skipped++
+                    ImportSource.TAKEOUT -> if (TakeoutHistory.read(nameOf(u), s, onEntry = { entries++ }, onPlay = count)) kinds += FileKind.TAKEOUT_HISTORY else skipped++
                     ImportSource.LASTFM, ImportSource.SPOTIFY_LIVE, ImportSource.YOUTUBE_LIVE -> Unit
                 }
             }
@@ -227,6 +228,7 @@ class HistoryImports(private val c: AppContainer) {
             newPlays = fresh.plays, newFirstAt = fresh.firstAt, newLastAt = fresh.lastAt,
             lastImportAt = ImportReminders.lastImport(prefs, source),
             libraryNews = if (library.isEmpty) LibraryNews() else LibraryJob.load(jobFile).news(library),
+            entries = entries,
         )
     }
 
@@ -262,7 +264,7 @@ class HistoryImports(private val c: AppContainer) {
                                 SpotifyExport.read(nameOf(u), s, SpotifyExport.Options(history = choice.history, accountHistory = !extended), batched(sink, plays) { runBlocking { drain() } })
                                     .let { library += it.library }
                             }
-                            ImportSource.TAKEOUT -> if (choice.history) TakeoutHistory.read(nameOf(u), s, batched(sink, plays) { runBlocking { drain() } })
+                            ImportSource.TAKEOUT -> if (choice.history) TakeoutHistory.read(nameOf(u), s, onPlay = batched(sink, plays) { runBlocking { drain() } })
                             ImportSource.LASTFM, ImportSource.SPOTIFY_LIVE, ImportSource.YOUTUBE_LIVE -> Unit
                         }
                     }
