@@ -81,7 +81,7 @@
     <string name="rename">Rename</string>
     <string name="you_re_offline">You\'re offline</string>
     <string name="couldn_t_reach_github">Couldn\'t reach GitHub</string>
-    <string name="from_the_community">From the community</string>
+    <string name="from_the_community">Community</string>
     <string name="browse_community_looks">Browse community Looks</string>
     <string name="looks_people_shared_on_github">Looks people shared on GitHub</string>
     <string name="the_list_is_downloaded_from_prism">The list is downloaded from Prism\'s GitHub repository when you open it (GitHub sees the download, nothing else is sent). Each Look shows as a preview first, and can only change how Prism looks.</string>
@@ -641,7 +641,7 @@
     <string name="the_color_page">the color page</string>
     <string name="each_group_s_says_everything_it">Each group\'s ⓘ says everything it changes in the app, and each choice shows what it looks like. Tap one and the preview above changes at once. Reset colors, at the bottom, puts everything back.</string>
     <string name="spectrum">Spectrum</string>
-    <string name="the_light_the_colors_prism_lights">① The light: the colors Prism lights its highlights with.</string>
+    <string name="the_light_the_colors_prism_lights">① Your light: the colors Prism lights its highlights with.</string>
     <string name="bands">Bands</string>
     <string name="smooth">Smooth</string>
     <string name="stripes_of_each_color_like_the">Stripes of each color, like the logo</string>
@@ -1080,7 +1080,7 @@
     <string name="the_page_came_back_empty">The page came back empty</string>
     <string name="couldn_t_reach_discord">Couldn\'t reach Discord</string>
     <string name="your_music_refracted">Your music, refracted.</string>
-    <string name="make_a_prism_account">Make a Prism Account</string>
+    <string name="make_a_prism_account">Make a Prism account</string>
     <string name="kept_on_this_phone_no_email">Kept on this phone. No email, no password, no server.</string>
     <string name="sign_in_with_google">Sign in with Google</string>
     <string name="northern_lights">Northern Lights</string>
@@ -2121,7 +2121,7 @@
     <string name="backup_about">Backup &amp; about</string>
     <string name="looks_colors_fonts_the_player_and">Looks, colors, fonts, the player and lyrics, tabs, Home</string>
     <string name="lossless">Lossless</string>
-    <string name="normalized">Normalized</string>
+    <string name="normalized">Same loudness</string>
     <string name="translated">Translated</string>
     <string name="style_2">%1$s style · %2$s</string>
     <string name="swipes_and_taps_on_the_player">Swipes and taps on the player, buttons in the notification and car</string>
@@ -2156,7 +2156,7 @@
     <string name="a_minute_s_walk_through_prism">A minute\'s walk through Prism</string>
     <string name="gpl_3_0_or_later_and">GPL-3.0-or-later, and what it\'s built with</string>
     <string name="design_gallery">Design gallery</string>
-    <string name="every_component_of_the_redesign_in">Every component of the redesign, in each state</string>
+    <string name="every_component_of_the_redesign_in">Every part of Prism\'s design, in each state</string>
     <string name="on_prism_is_drawn_lightly">On: Prism is drawn lightly</string>
     <string name="for_slower_phones_lighter_fewer_effects">For slower phones: lighter, fewer effects</string>
     <string name="pauses_every_feature_still_works_and">Pauses: %1$s. Every feature still works, and your own choices come back as they were when you turn it off.</string>
@@ -2251,7 +2251,7 @@
     <string name="font_text_size_corners_spacing_navigation">Font, text size, corners, spacing, navigation bar, tabs, mini player and player style go back to how Prism ships. Your colors, backgrounds and everything else stay as they are.</string>
     <string name="more_room_swipe_down_from_the">More room; swipe down from the top to see it</string>
     <string name="the_clock_battery_and_notification_icons">The clock, battery and notification icons at the top stay hidden while Prism is open. Swipe down from the top edge and they show for a moment. Immersive mode and full-screen video hide the other bars too, as before.</string>
-    <string name="never_shows_only_the_icons_words">Never shows only the icons; Words only shows only the names.</string>
+    <string name="never_shows_only_the_icons_words">Always: icons and names. Selected: the name only on the tab you\'re on. Never: icons only. Words only: names only.</string>
     <string name="see_through_lets_the_page_show">See-through lets the page show through the bar; Solid hides it. The blur itself comes from Glass (Theme &amp; colors → Glass).</string>
     <string name="slims_down_as_you_scroll">Slims down as you scroll</string>
     <string name="swipe_sideways_on_a_tab_s">Swipe sideways on a tab\'s page</string>
@@ -2312,7 +2312,7 @@
     <string name="none_yet">None yet</string>
     <string name="tap_to_remove_all">%1$s · %2$s · tap to remove all</string>
     <string name="save_one_from_the_player_s">Save one from the player\'s ⋯ menu and it never has to load again.</string>
-    <string name="tap_to_clear">%1$s · tap to clear</string>
+    <string name="tap_to_clear">%1$s · Clear</string>
     <string name="kept_up_to_400_mb_so">Kept (up to 400 MB) so they start at once next time.</string>
     <string name="similar_music_when_the_queue_ends">Similar music when the queue ends</string>
     <string name="prism_s_own_radio_picked_on">Prism\'s own radio, picked on your phone from what you play, like and keep</string>
@@ -3230,11 +3230,11 @@
     <string name="normal">Normal</string>
     <string name="low">Low</string>
     <string name="karaoke_2">Karaoke</string>
-    <string name="the_line_on_the_cover_art">The line on the cover art, lighting up word by word, and as the title (unless the title\'s kept)</string>
+    <string name="the_line_on_the_cover_art">Word by word, on the cover</string>
     <string name="line_by_line">Line by line</string>
-    <string name="the_current_and_next_line_on">The current and next line on the cover art, and as the title (unless the title\'s kept)</string>
+    <string name="the_current_and_next_line_on">This line and the next, on the cover</string>
     <string name="title_only">Title only</string>
-    <string name="the_current_line_in_place_of">The current line in place of the song title; the cover stays as it is</string>
+    <string name="the_current_line_in_place_of">The line in place of the song\'s title</string>
     <string name="better_lyrics">Better Lyrics</string>
     <string name="apple_music_s_lyrics_word_by">Apple Music\'s lyrics · word by word</string>
     <string name="lyricsplus">LyricsPlus</string>
@@ -3250,7 +3250,7 @@
     <string name="unison">Unison</string>
     <string name="lyrics_listeners_submit_few_songs_so">Lyrics listeners submit · few songs so far</string>
     <string name="prism_music">Prism Music</string>
-    <string name="lyricfind_lines_or_plain">LyricFind\'s lyrics, via YouTube Music · lines or plain</string>
+    <string name="lyricfind_lines_or_plain">Lines or plain text</string>
     <string name="genius">Genius</string>
     <string name="plain_text_also_fills_in_starred">Plain text · also fills in starred-out words</string>
     <string name="both">Both</string>
@@ -3290,7 +3290,7 @@
     <string name="bold">Bold</string>
     <string name="wide">Wide</string>
     <string name="ink">Plain</string>
-    <string name="the_light">The light</string>
+    <string name="the_light">Your light</string>
     <string name="when_you_leave_prism">When you leave Prism</string>
     <string name="only_with_its_button">Only with its button</string>
     <string name="albums_playlists">Albums &amp; playlists</string>
@@ -3810,6 +3810,15 @@
     <string name="show_in_library">Show in Library</string>
     <string name="hidden_n">Hidden (%1$d)</string>
     <string name="folders">Folders</string>
+    <string name="video_controls_always_shown">Always shown</string>
+    <string name="supporters_line">The people who help keep Prism going</string>
+    <string name="lyrics_source_ytm">YouTube Music (LyricFind)</string>
+    <string name="equalizer_info">Shape the sound with presets or your own bands. It applies to everything Prism plays.</string>
+    <string name="rewind_on_december_1">Rewind, on December 1</string>
+    <plurals name="buttons_and_n_more">
+        <item quantity="one">%1$s and %2$d more</item>
+        <item quantity="other">%1$s and %2$d more</item>
+    </plurals>
     <string name="tour_1885_queue_title">Your queue, your way</string>
     <string name="tour_1885_queue_about">Two new choices for the queue, both off until you pick them.</string>
     <string name="tour_1885_queue_point_1">%1$s: next, in the order you add them</string>
@@ -4456,7 +4465,7 @@
     <string name="trim_silence_info">Songs: only the silence before the first sound and after the last is left out, never a pause inside a song. Podcasts: long pauses are shortened too.</string>
     <string name="automatic_plain">Automatic</string>
     <string name="fixed_length">Fixed length</string>
-    <string name="crossfade_choice_info">Off: songs play one after another. Automatic: each crossfade fits how the songs end and begin. Fixed length: the same length every time.</string>
+    <string name="crossfade_choice_info">Off: songs play one after another, except the transitions you made yourself. Automatic: each crossfade fits how the songs end and begin. Fixed length: the same length every time.</string>
     <string name="skip_blend">Blend when I skip</string>
     <string name="skip_blend_info">Next, Previous and a tap in the queue blend into the song you picked over a second and a half instead of cutting: the song playing carries on until the next one is ready. A new list fades out briefly. Works with Crossfade off too. Performance mode and battery saver use a short fade instead; videos, podcasts, live streams, casting and Listen together always cut.</string>
     <string name="skip_blend_keywords">skip next previous blend fade cut</string>
@@ -4760,7 +4769,7 @@
     <!-- 1.8.1: Bring your history (Spotify, YouTube Music via Google Takeout, Last.fm) -->
     <string name="imp_title">Bring your history</string>
     <string name="imp_subtitle">From Spotify, YouTube Music and Last.fm, read on this phone</string>
-    <string name="imp_row_detail">Spotify, YouTube Music, Last.fm</string>
+    <string name="imp_row_detail">From Spotify, YouTube Music or Last.fm</string>
     <string name="imp_group_info">Bring your plays, Liked Songs and playlists from Spotify\'s data download, your YouTube Music history from Google Takeout, or your Last.fm scrobbles. The files are read on this phone; to find each song, Prism searches for it, as its search does.</string>
     <string name="imp_keywords">import spotify data download takeout google youtube music history last.fm scrobbles liked songs playlists transfer move</string>
     <string name="imp_bring_from">Bring from</string>
@@ -5334,7 +5343,7 @@
     <!-- gestures -->
     <string name="gb_on_the_cover">On the cover</string>
     <string name="gb_on_the_mini_player">On the mini player</string>
-    <string name="gb_swipes_and_touch">Swipes and touch</string>
+    <string name="gb_swipes_and_touch">Swipes</string>
     <string name="gb_double_tap_seeks">A double tap seeks</string>
     <string name="gb_double_tap_seeks_needs">Set Double tap to Seek by side first</string>
     <string name="gb_gestures_work">Where gestures work</string>
@@ -5350,7 +5359,7 @@
     <string name="gb_lyrics_in_notification_info">Shows the line being sung as the title on the lock screen, the notification and a watch, with or without a car.</string>
     <string name="gb_lyrics_in_notification_keywords">lock screen notification watch lyrics title line on this phone too</string>
     <string name="gb_value_double_tap">Double tap: %1$s</string>
-    <string name="car_style_info">How the line being sung shows in the car. It shapes the lyrics in the notification too.</string>
+    <string name="car_style_info">How the line being sung shows in the car. It shapes the lyrics in the notification too. Karaoke and Line by line also show the line as the song\'s title, unless the title is kept.</string>
     <string name="car_long_lines">Long lines</string>
     <string name="car_long_lines_info">A lyric too long for the car\'s title carries on into the second line, in place of the song\'s name.</string>
     <string name="car_long_lines_keywords">android auto car lyrics long line wrap two lines title subtitle</string>

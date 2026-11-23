@@ -166,7 +166,7 @@ enum class VideoControls(val controlsHide: Boolean, val buttonsHide: Boolean) {
 
     val label: String
         get() = when (this) {
-            ALWAYS -> tr(R.string.always)
+            ALWAYS -> tr(R.string.video_controls_always_shown)
             HIDE_CONTROLS -> tr(R.string.settings_player_hide_controls)
             HIDE_CONTROLS_AND_BUTTONS -> tr(R.string.settings_player_hide_controls_and_buttons)
             BUTTONS_WAIT -> tr(R.string.settings_player_buttons_wait_only)

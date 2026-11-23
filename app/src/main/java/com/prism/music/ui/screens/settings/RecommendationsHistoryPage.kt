@@ -238,7 +238,7 @@ private fun RhReplayNotices(rewindChanged: Boolean, recapChanged: Boolean, miles
     val title = tr(R.string.replay_notices)
     // The ones on, by name ("Rewind · Monthly recap"), or Off.
     val on = listOfNotNull(
-        if (s.rewindNotification) tr(R.string.rewind_3) else null,
+        if (s.rewindNotification) tr(R.string.rewind_on_december_1) else null,
         if (b.recapNotify) tr(R.string.replay_notice_recap_short) else null,
         if (b.milestoneNotify) tr(R.string.milestones) else null,
     )

@@ -62,7 +62,7 @@ enum class LyricsSource(val label: String, val detail: String) {
     NETEASE(tr(R.string.netease), tr(R.string.netease_cloud_music_word_by_word)),
     KUGOU(tr(R.string.kugou), tr(R.string.kugou_word_by_word_many_asian)),
     UNISON(tr(R.string.unison), tr(R.string.lyrics_listeners_submit_few_songs_so)),
-    YTMUSIC(tr(R.string.prism_music), tr(R.string.lyricfind_lines_or_plain)),
+    YTMUSIC(tr(R.string.lyrics_source_ytm), tr(R.string.lyricfind_lines_or_plain)),
     GENIUS(tr(R.string.genius), tr(R.string.plain_text_also_fills_in_starred)),
     /** #344 (1.8.2): the lyrics in the song's own file's tags. Off until asked for ([AppSettings.lyricsSourceOn]). Keep it last. */
     EMBEDDED(tr(R.string.your_music_files), tr(R.string.the_lyrics_saved_inside_the_song_s_file)),

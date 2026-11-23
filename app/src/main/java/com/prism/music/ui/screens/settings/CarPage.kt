@@ -110,7 +110,7 @@ fun CarPage(bottomPadding: Dp, find: String? = null, showBack: Boolean = true, o
             SwitchRow(tr(R.string.covers_in_a_grid), s.autoGrid, info = tr(R.string.the_car_shows_home_s_sections), changed = gridChanged) { prefs.setAutoGrid(it) }
             // 1.8.7.5: the value is the buttons themselves (as on Gestures & buttons); the sentence moved behind the ⓘ.
             LinkRow(
-                tr(R.string.buttons_in_the_car), value = s.sessionButtons.joinToString(" · ") { it.label },
+                tr(R.string.buttons_in_the_car), value = carButtonsValue(s.sessionButtons.map { it.label }),
                 info = tr(R.string.beside_play_in_the_order_the),
             ) { nav.go(carButtonsRoute) }
         }
@@ -185,6 +185,14 @@ val carOldGroups: Map<String, String> = emptyMap()
 private val lyricsSomewhere by lazy { Needs(tr(R.string.car_needs_lyrics)) { carLyricRowsShow(it) } }
 
 /** The page's lines in Settings' search (each names the group it is drawn in). */
+/**
+ * 1.8.8.5 words: "Buttons in the car"'s value in one line on a small phone: two buttons named, then how many more
+ * ("Like, Start radio and 1 more"; three in a row wrapped). Two or fewer are named as before.
+ */
+internal fun carButtonsValue(labels: List<String>): String =
+    if (labels.size <= 2) labels.joinToString(" · ")
+    else com.prism.music.trp(R.plurals.buttons_and_n_more, labels.size - 2, labels.take(2).joinToString(", "), labels.size - 2)
+
 val carIndex: List<SettingEntry> by lazy {
     val auto = tr(R.string.android_auto)
     listOf(
