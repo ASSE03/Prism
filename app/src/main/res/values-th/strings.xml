@@ -5791,4 +5791,22 @@
     <string name="player_screen_on">เปิดหน้าจอค้างไว้ในเครื่องเล่น</string>
     <string name="player_screen_on_info">ขณะเปิดเครื่องเล่นเต็มจอและมีเพลงเล่นอยู่ หน้าจอจะติดค้างไว้ เมื่อหยุดชั่วคราวหรือปิดเครื่องเล่น หน้าจอจะดับตามปกติ เนื้อเพลงและมิวสิกวิดีโอทำให้หน้าจอติดอยู่เสมอ</string>
     <string name="player_screen_on_keywords">หน้าจอ เปิดค้าง ไม่ดับ ปลุก หมดเวลา จอแสดงผล ล็อก</string>
+    <!-- 1.8.8.5 car screen on -->
+    <string name="tonearm_classic">คลาสสิก</string>
+    <string name="tonearm_turntable">เครื่องเล่นแผ่นเสียง</string>
+    <string name="tonearm_shape">รูปทรงของโทนอาร์ม</string>
+    <string name="tonearm_choice_info">แบบเครื่องเล่นแผ่นเสียงจะโค้งหัวโทนอาร์มเข้าหาตรงกลางแผ่น เหมือนเครื่องเล่นแผ่นเสียงจริง</string>
+    <string name="mini_player_cover_color">มินิเพลเยอร์ที่ใช้สีของปก</string>
+    <string name="tint_with_the_cover_color">ใช้สีของปก</string>
+    <string name="tint_with_the_cover_color_info">มินิเพลเยอร์ทั้งแถบจะใช้สีปกของเพลงที่กำลังเล่น ตามความเข้มของการเติมสี ไม่ว่าความคืบหน้าจะแสดงแบบใด</string>
+    <string name="tint_with_the_cover_color_keywords">มินิเพลเยอร์ สีของปก สี ย้อมสี พื้นหลัง สีเน้น ปกอัลบั้ม mini player cover color tint</string>
+    <string name="mini_player_fill_needs_cover">เลือกเติมสำหรับความคืบหน้า หรือเปิดสีของปกก่อน</string>
+    <string name="add_to_home_screen">เพิ่มลงในหน้าจอหลัก</string>
+    <string name="widget_wallpaper_colors">สีวอลเปเปอร์</string>
+    <string name="sideways_video_full">วิดีโอเต็มหน้าจอเมื่อหมุนแนวนอน</string>
+    <string name="sideways_video_full_info">เมื่อหมุนโทรศัพท์หรือแท็บเล็ตเป็นแนวนอน มิวสิกวิดีโอที่กำลังเล่นจะเต็มหน้าจอเอง ถ้าปิด วิดีโอจะอยู่ในเพลเยอร์ และปุ่มเต็มหน้าจอก็ยังใช้ได้ การออกจากโหมดเต็มหน้าจอจะให้วิดีโอถัดไปอยู่ในเพลเยอร์ด้วย จนกว่าคุณจะหมุนโทรศัพท์กลับเป็นแนวตั้ง การปัดลงบนวิดีโอเต็มหน้าจอจะออกจากโหมดนี้</string>
+    <string name="sideways_video_full_keywords">แนวนอน แท็บเล็ต หมุน อัตโนมัติ เต็มหน้าจอ มิวสิกวิดีโอ landscape fullscreen</string>
+    <string name="screen_stays_on">เปิดค้างไว้</string>
+    <string name="screen_sideways_full">วิดีโอแนวนอนเต็มหน้าจอ</string>
+    <string name="screen_sideways_in_player">วิดีโอแนวนอนอยู่ในเพลเยอร์</string>
 </resources>

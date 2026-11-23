@@ -6043,4 +6043,22 @@
     <string name="player_screen_on">Не гасить экран в плеере</string>
     <string name="player_screen_on_info">Пока открыт полный плеер и играет музыка, экран не гаснет. На паузе или при закрытом плеере он гаснет как обычно. Текст песни и клипы в любом случае не дают ему погаснуть.</string>
     <string name="player_screen_on_keywords">экран включён не гаснет сон тайм-аут дисплей блокировка пробуждение</string>
+    <!-- 1.8.8.5 car screen on -->
+    <string name="tonearm_classic">Классический</string>
+    <string name="tonearm_turntable">Проигрыватель</string>
+    <string name="tonearm_shape">Форма тонарма</string>
+    <string name="tonearm_choice_info">«Проигрыватель» изгибает головку тонарма к середине пластинки, как на настоящем проигрывателе.</string>
+    <string name="mini_player_cover_color">Мини-плеер в цвете обложки</string>
+    <string name="tint_with_the_cover_color">Окрашивать в цвет обложки</string>
+    <string name="tint_with_the_cover_color_info">Весь мини-плеер принимает цвет обложки текущей песни с силой заливки, что бы ни показывал прогресс.</string>
+    <string name="tint_with_the_cover_color_keywords">мини-плеер обложка цвет оттенок фон акцент альбом</string>
+    <string name="mini_player_fill_needs_cover">Сначала выбери «Заполнить» для прогресса или включи цвет обложки</string>
+    <string name="add_to_home_screen">Добавить на главный экран</string>
+    <string name="widget_wallpaper_colors">Цвета обоев</string>
+    <string name="sideways_video_full">Видео на весь экран в горизонтальном положении</string>
+    <string name="sideways_video_full_info">Если телефон или планшет повёрнут горизонтально, играющий клип сам раскрывается на весь экран. Если выключено, он остаётся в плеере, а его кнопка полноэкранного режима по-прежнему открывает видео на весь экран. После выхода из полноэкранного режима следующие видео тоже остаются в плеере, пока ты не повернёшь телефон вертикально. Свайп вниз по видео на весь экран закрывает его.</string>
+    <string name="sideways_video_full_keywords">горизонтально альбомная ориентация планшет поворот автоматически авто полноэкранный на весь экран клип видео</string>
+    <string name="screen_stays_on">Не гаснет</string>
+    <string name="screen_sideways_full">Горизонтальное видео занимает его целиком</string>
+    <string name="screen_sideways_in_player">Горизонтальное видео остаётся в плеере</string>
 </resources>

@@ -5875,4 +5875,22 @@
     <string name="player_screen_on">Να μένει ανοιχτή η οθόνη στο πρόγραμμα αναπαραγωγής</string>
     <string name="player_screen_on_info">Όσο είναι ανοιχτό το πλήρες πρόγραμμα αναπαραγωγής και παίζει μουσική, η οθόνη μένει αναμμένη. Σε παύση ή όταν κλείσει, σβήνει κανονικά. Οι στίχοι και τα μουσικά βίντεο την κρατούν αναμμένη και στις δύο περιπτώσεις.</string>
     <string name="player_screen_on_keywords">οθόνη ξύπνια αναμμένη ύπνος χρονικό όριο εμφάνιση κλείδωμα αφύπνιση</string>
+    <!-- 1.8.8.5 car screen on -->
+    <string name="tonearm_classic">Κλασικός</string>
+    <string name="tonearm_turntable">Πικάπ</string>
+    <string name="tonearm_shape">Σχήμα βραχίονα</string>
+    <string name="tonearm_choice_info">Το Πικάπ λυγίζει το κεφάλι του βραχίονα προς το κέντρο του δίσκου, όπως σε ένα πραγματικό πικάπ.</string>
+    <string name="mini_player_cover_color">Μίνι player στο χρώμα του εξωφύλλου</string>
+    <string name="tint_with_the_cover_color">Απόχρωση με το χρώμα του εξωφύλλου</string>
+    <string name="tint_with_the_cover_color_info">Ολόκληρο το μίνι player παίρνει το χρώμα του εξωφύλλου του τραγουδιού που παίζει, με την ένταση γεμίσματος, ό,τι κι αν δείχνει η Πρόοδος.</string>
+    <string name="tint_with_the_cover_color_keywords">μίνι player χρώμα εξωφύλλου απόχρωση φόντο έμφαση άλμπουμ mini player cover color tint</string>
+    <string name="mini_player_fill_needs_cover">Διάλεξε πρώτα Γέμισμα για την Πρόοδο ή ενεργοποίησε το χρώμα του εξωφύλλου</string>
+    <string name="add_to_home_screen">Προσθήκη στην αρχική οθόνη</string>
+    <string name="widget_wallpaper_colors">Χρώματα ταπετσαρίας</string>
+    <string name="sideways_video_full">Τα βίντεο σε πλήρη οθόνη όταν γυρίζει πλάγια</string>
+    <string name="sideways_video_full_info">Όταν γυρίσεις το κινητό ή το tablet πλάγια, ένα μουσικό βίντεο που παίζει γεμίζει μόνο του την οθόνη. Όταν είναι απενεργοποιημένο, μένει στο player και το κουμπί πλήρους οθόνης του γεμίζει και πάλι την οθόνη. Αν βγεις από την πλήρη οθόνη, και τα επόμενα βίντεο μένουν στο player, μέχρι να ξαναγυρίσεις το κινητό όρθιο. Ένα σύρσιμο προς τα κάτω σε βίντεο πλήρους οθόνης βγαίνει από αυτήν.</string>
+    <string name="sideways_video_full_keywords">πλάγια οριζόντια tablet περιστροφή αυτόματα πλήρης οθόνη μουσικό βίντεο landscape fullscreen</string>
+    <string name="screen_stays_on">Μένει αναμμένη</string>
+    <string name="screen_sideways_full">Τα πλάγια βίντεο τη γεμίζουν</string>
+    <string name="screen_sideways_in_player">Τα πλάγια βίντεο μένουν στο player</string>
 </resources>

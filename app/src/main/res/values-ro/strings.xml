@@ -5959,4 +5959,22 @@
     <string name="player_screen_on">Păstrează ecranul aprins în player</string>
     <string name="player_screen_on_info">Cât timp playerul complet este deschis și muzica se aude, ecranul rămâne aprins. În pauză sau închis, se stinge ca de obicei. Versurile și videoclipurile îl țin aprins oricum.</string>
     <string name="player_screen_on_keywords">ecran aprins treaz timp expirare afișaj blocare deșteptare</string>
+    <!-- 1.8.8.5 car screen on -->
+    <string name="tonearm_classic">Clasic</string>
+    <string name="tonearm_turntable">Pick-up</string>
+    <string name="tonearm_shape">Forma brațului de pick-up</string>
+    <string name="tonearm_choice_info">Pick-up îndoaie capătul brațului spre mijlocul discului, ca la un pick-up adevărat.</string>
+    <string name="mini_player_cover_color">Mini player în culoarea copertei</string>
+    <string name="tint_with_the_cover_color">Colorează cu culoarea copertei</string>
+    <string name="tint_with_the_cover_color_info">Tot mini playerul preia culoarea copertei melodiei care se redă, la Intensitatea umplerii, indiferent ce arată Progresul.</string>
+    <string name="tint_with_the_cover_color_keywords">mini player copertă culoare nuanță fundal accent album</string>
+    <string name="mini_player_fill_needs_cover">Alege mai întâi Umplere la Progres sau activează culoarea copertei</string>
+    <string name="add_to_home_screen">Adaugă pe ecranul principal</string>
+    <string name="widget_wallpaper_colors">Culorile imaginii de fundal</string>
+    <string name="sideways_video_full">Videoclipuri pe ecran complet când e pe orizontală</string>
+    <string name="sideways_video_full_info">Cu telefonul sau tableta pe orizontală, un videoclip care se redă umple singur ecranul. Dezactivat, rămâne în player, iar butonul lui de ecran complet tot umple ecranul. Ieșirea din ecranul complet ține și următoarele videoclipuri în player, până ții telefonul din nou vertical. O glisare în jos pe un videoclip pe ecran complet îl închide.</string>
+    <string name="sideways_video_full_keywords">peisaj orizontal tabletă rotire rotește automat auto ecran complet videoclip</string>
+    <string name="screen_stays_on">Rămâne aprins</string>
+    <string name="screen_sideways_full">Videoclipurile pe orizontală îl umplu</string>
+    <string name="screen_sideways_in_player">Videoclipurile pe orizontală rămân în player</string>
 </resources>

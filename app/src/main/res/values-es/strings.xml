@@ -5959,4 +5959,22 @@
     <string name="player_screen_on">Mantener la pantalla encendida en el reproductor</string>
     <string name="player_screen_on_info">Mientras el reproductor completo está abierto y suena música, la pantalla sigue encendida. En pausa o con el reproductor cerrado, se apaga como siempre. Las letras y los videos musicales la mantienen encendida en ambos casos.</string>
     <string name="player_screen_on_keywords">pantalla encendida despierta suspensión tiempo de espera bloqueo activar</string>
+    <!-- 1.8.8.5 car screen on -->
+    <string name="tonearm_classic">Clásico</string>
+    <string name="tonearm_turntable">Tocadiscos</string>
+    <string name="tonearm_shape">Forma del brazo</string>
+    <string name="tonearm_choice_info">Tocadiscos curva la cabeza del brazo hacia el centro del disco, como en un tocadiscos de verdad.</string>
+    <string name="mini_player_cover_color">Minirreproductor teñido con el color de la portada</string>
+    <string name="tint_with_the_cover_color">Teñir con el color de la portada</string>
+    <string name="tint_with_the_cover_color_info">Todo el minirreproductor toma el color de la portada de la canción que suena, con la intensidad del relleno, sin importar lo que muestre el progreso.</string>
+    <string name="tint_with_the_cover_color_keywords">minirreproductor color portada teñir tinte fondo acento carátula álbum mini player cover color tint</string>
+    <string name="mini_player_fill_needs_cover">Elige Llenar para el progreso, o activa el color de la portada, primero</string>
+    <string name="add_to_home_screen">Agregar a la pantalla de inicio</string>
+    <string name="widget_wallpaper_colors">Colores del fondo de pantalla</string>
+    <string name="sideways_video_full">Videos en pantalla completa en horizontal</string>
+    <string name="sideways_video_full_info">Al girar el teléfono o la tablet en horizontal, un video musical en reproducción llena la pantalla por sí solo. Desactivado, se queda en el reproductor y su botón de pantalla completa sigue llenando la pantalla. Al salir de la pantalla completa, los siguientes videos también se quedan en el reproductor, hasta que pongas el teléfono en vertical. Deslizar hacia abajo sobre un video en pantalla completa sale de ella.</string>
+    <string name="sideways_video_full_keywords">horizontal apaisado tablet girar rotar automático auto pantalla completa video musical landscape fullscreen</string>
+    <string name="screen_stays_on">Se mantiene encendida</string>
+    <string name="screen_sideways_full">Los videos en horizontal la llenan</string>
+    <string name="screen_sideways_in_player">Los videos en horizontal se quedan en el reproductor</string>
 </resources>

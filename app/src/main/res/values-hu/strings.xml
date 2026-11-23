@@ -5875,4 +5875,22 @@
     <string name="player_screen_on">Képernyő bekapcsolva a lejátszóban</string>
     <string name="player_screen_on_info">Amíg a teljes lejátszó nyitva van és szól a zene, a képernyő bekapcsolva marad. Szüneteltetve vagy bezárva a szokásos módon kikapcsol. A dalszöveg és a zenei videók mindkét esetben bekapcsolva tartják.</string>
     <string name="player_screen_on_keywords">képernyő ébren bekapcsolva alvás időtúllépés kijelző zár ébresztés</string>
+    <!-- 1.8.8.5 car screen on -->
+    <string name="tonearm_classic">Klasszikus</string>
+    <string name="tonearm_turntable">Lemezjátszó</string>
+    <string name="tonearm_shape">A hangkar alakja</string>
+    <string name="tonearm_choice_info">A Lemezjátszó a hangkar fejét a lemez közepe felé hajlítja, mint egy igazi lemezjátszón.</string>
+    <string name="mini_player_cover_color">Minilejátszó a borító színével árnyalva</string>
+    <string name="tint_with_the_cover_color">Árnyalás a borító színével</string>
+    <string name="tint_with_the_cover_color_info">Az egész minilejátszó felveszi a szóló dal borítójának színét, a Kitöltés erősségével, bármit mutat is a Folyamat.</string>
+    <string name="tint_with_the_cover_color_keywords">minilejátszó borító szín árnyalat háttér kiemelés album</string>
+    <string name="mini_player_fill_needs_cover">Válaszd a Kitöltést a Folyamathoz, vagy előbb kapcsold be a borító színét</string>
+    <string name="add_to_home_screen">Hozzáadás a kezdőképernyőhöz</string>
+    <string name="widget_wallpaper_colors">Háttérkép színei</string>
+    <string name="sideways_video_full">A videók fekvő helyzetben teljes képernyősek</string>
+    <string name="sideways_video_full_info">Ha a telefont vagy táblagépet fekvő helyzetbe fordítod, a lejátszott klip magától kitölti a képernyőt. Kikapcsolva a lejátszóban marad, és a teljes képernyő gombja továbbra is kitölti a képernyőt. A teljes képernyőből kilépve a következő videók is a lejátszóban maradnak, amíg nem fordítod vissza a telefont álló helyzetbe. A teljes képernyős videón lefelé húzva kilépsz belőle.</string>
+    <string name="sideways_video_full_keywords">fekvő tájkép táblagép forgatás elfordítás automatikus auto teljes képernyő klip videó</string>
+    <string name="screen_stays_on">Bekapcsolva marad</string>
+    <string name="screen_sideways_full">A fekvő videók kitöltik</string>
+    <string name="screen_sideways_in_player">A fekvő videók a lejátszóban maradnak</string>
 </resources>

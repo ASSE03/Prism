@@ -5791,4 +5791,22 @@
     <string name="player_screen_on">플레이어에서 화면 켜 두기</string>
     <string name="player_screen_on_info">전체 플레이어가 열려 있고 음악이 재생되는 동안 화면이 켜져 있어요. 일시정지하거나 닫으면 평소처럼 꺼져요. 가사와 뮤직비디오는 어느 경우에든 화면을 켜 둬요.</string>
     <string name="player_screen_on_keywords">화면 켜짐 유지 절전 시간 초과 디스플레이 잠금 깨우기</string>
+    <!-- 1.8.8.5 car screen on -->
+    <string name="tonearm_classic">클래식</string>
+    <string name="tonearm_turntable">턴테이블</string>
+    <string name="tonearm_shape">톤암 모양</string>
+    <string name="tonearm_choice_info">턴테이블은 실제 레코드 플레이어처럼 암의 끝을 레코드 중심 쪽으로 구부립니다.</string>
+    <string name="mini_player_cover_color">커버 색상으로 물들인 미니 플레이어</string>
+    <string name="tint_with_the_cover_color">커버 색상으로 물들이기</string>
+    <string name="tint_with_the_cover_color_info">재생 중인 곡의 커버 색상이 미니 플레이어 전체에 채우기 강도만큼 적용됩니다. 진행 상황에 무엇을 표시하든 상관없습니다.</string>
+    <string name="tint_with_the_cover_color_keywords">미니 플레이어 커버 색상 색 물들이기 배경 강조 앨범 앨범 아트</string>
+    <string name="mini_player_fill_needs_cover">진행 상황을 채우기로 하거나, 먼저 커버 색상을 켜세요</string>
+    <string name="add_to_home_screen">홈 화면에 추가</string>
+    <string name="widget_wallpaper_colors">배경화면 색상</string>
+    <string name="sideways_video_full">가로로 돌리면 동영상 전체 화면</string>
+    <string name="sideways_video_full_info">휴대전화나 태블릿을 가로로 돌리면 재생 중인 뮤직비디오가 자동으로 화면을 채웁니다. 끄면 플레이어 안에 머물고, 전체 화면 버튼으로는 여전히 화면을 채울 수 있습니다. 전체 화면을 나가면 다음 동영상도 휴대전화를 세로로 돌릴 때까지 플레이어 안에 머뭅니다. 전체 화면 동영상은 아래로 스와이프하면 나갑니다.</string>
+    <string name="sideways_video_full_keywords">가로 가로 모드 태블릿 회전 자동 전체 화면 뮤직비디오</string>
+    <string name="screen_stays_on">계속 켜짐</string>
+    <string name="screen_sideways_full">가로 동영상은 전체 화면</string>
+    <string name="screen_sideways_in_player">가로 동영상은 플레이어 안에서</string>
 </resources>

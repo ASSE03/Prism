@@ -6043,4 +6043,22 @@
     <string name="player_screen_on">Nechat displej svítit v přehrávači</string>
     <string name="player_screen_on_info">Dokud je otevřený celý přehrávač a hraje hudba, displej zůstává zapnutý. Při pozastavení nebo zavření zhasne jako obvykle. Texty a hudební videa ho drží zapnutý v obou případech.</string>
     <string name="player_screen_on_keywords">displej obrazovka zapnuto spánek časový limit zámek probuzení</string>
+    <!-- 1.8.8.5 car screen on -->
+    <string name="tonearm_classic">Klasická</string>
+    <string name="tonearm_turntable">Gramofon</string>
+    <string name="tonearm_shape">Tvar přenosky</string>
+    <string name="tonearm_choice_info">Gramofon ohýbá hlavu raménka směrem ke středu desky, jako na skutečném gramofonu.</string>
+    <string name="mini_player_cover_color">Minipřehrávač v barvě obalu</string>
+    <string name="tint_with_the_cover_color">Obarvit barvou obalu</string>
+    <string name="tint_with_the_cover_color_info">Celý minipřehrávač převezme barvu obalu hrající skladby, se silou výplně, ať Průběh ukazuje cokoli.</string>
+    <string name="tint_with_the_cover_color_keywords">minipřehrávač barva obalu obarvit pozadí akcent album mini player cover color tint</string>
+    <string name="mini_player_fill_needs_cover">Nejdřív zvolte Vyplnit pro Průběh, nebo zapněte barvu obalu</string>
+    <string name="add_to_home_screen">Přidat na plochu</string>
+    <string name="widget_wallpaper_colors">Barvy tapety</string>
+    <string name="sideways_video_full">Videa na celou obrazovku při otočení naležato</string>
+    <string name="sideways_video_full_info">Když telefon nebo tablet otočíte naležato, hrající hudební video samo vyplní obrazovku. Když je vypnuto, zůstane v přehrávači a jeho tlačítko celé obrazovky obrazovku stále vyplní. Po opuštění celé obrazovky zůstanou v přehrávači i další videa, dokud telefon nevrátíte do svislé polohy. Přejetím dolů po videu na celou obrazovku z něj odejdete.</string>
+    <string name="sideways_video_full_keywords">naležato na šířku tablet otočit automaticky celá obrazovka hudební video landscape fullscreen</string>
+    <string name="screen_stays_on">Zůstává zapnutá</string>
+    <string name="screen_sideways_full">Videa naležato ji vyplní</string>
+    <string name="screen_sideways_in_player">Videa naležato zůstanou v přehrávači</string>
 </resources>

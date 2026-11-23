@@ -5875,4 +5875,22 @@
     <string name="player_screen_on">प्लेयर में स्क्रीन चालू रखें</string>
     <string name="player_screen_on_info">पूरा प्लेयर खुला हो और संगीत बज रहा हो, तब स्क्रीन चालू रहती है। रुकने या बंद होने पर वह हमेशा की तरह सो जाती है। लिरिक्स और म्यूज़िक वीडियो उसे दोनों हालात में चालू रखते हैं।</string>
     <string name="player_screen_on_keywords">स्क्रीन जागती चालू स्लीप टाइमआउट डिस्प्ले लॉक वेक</string>
+    <!-- 1.8.8.5 car screen on -->
+    <string name="tonearm_classic">क्लासिक</string>
+    <string name="tonearm_turntable">टर्नटेबल</string>
+    <string name="tonearm_shape">टोनआर्म का आकार</string>
+    <string name="tonearm_choice_info">टर्नटेबल आर्म के सिरे को रिकॉर्ड के बीच की ओर मोड़ता है, जैसा असली रिकॉर्ड प्लेयर में होता है।</string>
+    <string name="mini_player_cover_color">कवर के रंग में रंगा मिनी प्लेयर</string>
+    <string name="tint_with_the_cover_color">कवर के रंग से रंगें</string>
+    <string name="tint_with_the_cover_color_info">पूरा मिनी प्लेयर चल रहे गाने के कवर का रंग लेता है, भराव की तीव्रता के अनुसार, चाहे प्रोग्रेस में कुछ भी दिखे।</string>
+    <string name="tint_with_the_cover_color_keywords">मिनी प्लेयर कवर रंग टिंट बैकग्राउंड एक्सेंट एल्बम आर्ट</string>
+    <string name="mini_player_fill_needs_cover">प्रोग्रेस के लिए भरें चुनें, या पहले कवर का रंग चालू करें</string>
+    <string name="add_to_home_screen">होम स्क्रीन पर जोड़ें</string>
+    <string name="widget_wallpaper_colors">वॉलपेपर के रंग</string>
+    <string name="sideways_video_full">आड़ा करने पर वीडियो पूरी स्क्रीन पर</string>
+    <string name="sideways_video_full_info">फ़ोन या टैबलेट को आड़ा करने पर चल रहा म्यूज़िक वीडियो अपने आप पूरी स्क्रीन भर देता है। बंद होने पर वह प्लेयर में ही रहता है, और उसका पूरी स्क्रीन बटन फिर भी स्क्रीन भर देता है। पूरी स्क्रीन से निकलने पर अगले वीडियो भी तब तक प्लेयर में रहते हैं, जब तक आप फ़ोन को सीधा नहीं करते। पूरी स्क्रीन वाले वीडियो पर नीचे स्वाइप करने से वह बंद हो जाता है।</string>
+    <string name="sideways_video_full_keywords">लैंडस्केप आड़ा टैबलेट घुमाएं रोटेट ऑटो अपने आप पूरी स्क्रीन म्यूज़िक वीडियो</string>
+    <string name="screen_stays_on">चालू रहती है</string>
+    <string name="screen_sideways_full">आड़े वीडियो इसे भर देते हैं</string>
+    <string name="screen_sideways_in_player">आड़े वीडियो प्लेयर में रहते हैं</string>
 </resources>

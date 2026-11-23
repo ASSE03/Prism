@@ -5875,4 +5875,22 @@
     <string name="player_screen_on">روشن ماندن صفحه در پخش‌کننده</string>
     <string name="player_screen_on_info">تا وقتی پخش‌کنندهٔ کامل باز است و موسیقی پخش می‌شود، صفحه روشن می‌ماند. با توقف یا بستن، مثل همیشه خاموش می‌شود. متن آهنگ و موزیک‌ویدیو در هر دو حالت آن را روشن نگه می‌دارند.</string>
     <string name="player_screen_on_keywords">صفحه روشن بیدار خواب زمان‌سنج نمایش قفل بیدار کردن</string>
+    <!-- 1.8.8.5 car screen on -->
+    <string name="tonearm_classic">کلاسیک</string>
+    <string name="tonearm_turntable">گرامافون</string>
+    <string name="tonearm_shape">شکل بازوی گرامافون</string>
+    <string name="tonearm_choice_info">گرامافون سر بازو را به سمت وسط صفحه خم می‌کند، مثل یک گرامافون واقعی.</string>
+    <string name="mini_player_cover_color">پخش‌کننده کوچک به رنگ کاور</string>
+    <string name="tint_with_the_cover_color">رنگ‌آمیزی با رنگ کاور</string>
+    <string name="tint_with_the_cover_color_info">کل پخش‌کننده کوچک رنگ کاور آهنگ در حال پخش را می‌گیرد، به اندازه شدت پرشدگی، هر چه پیشرفت نشان دهد.</string>
+    <string name="tint_with_the_cover_color_keywords">پخش‌کننده کوچک رنگ کاور رنگ‌آمیزی پس‌زمینه آلبوم mini player cover color tint</string>
+    <string name="mini_player_fill_needs_cover">اول برای پیشرفت «پر کردن» را انتخاب کنید یا رنگ کاور را روشن کنید</string>
+    <string name="add_to_home_screen">افزودن به صفحه اصلی</string>
+    <string name="widget_wallpaper_colors">رنگ‌های والپیپر</string>
+    <string name="sideways_video_full">ویدیوها در حالت افقی تمام‌صفحه شوند</string>
+    <string name="sideways_video_full_info">وقتی گوشی یا تبلت را افقی می‌کنید، موزیک‌ویدیوی در حال پخش خودش صفحه را پر می‌کند. اگر خاموش باشد، در پخش‌کننده می‌ماند و دکمه تمام‌صفحه‌اش همچنان صفحه را پر می‌کند. با خروج از تمام‌صفحه، ویدیوهای بعدی هم در پخش‌کننده می‌مانند تا گوشی را دوباره عمودی کنید. کشیدن انگشت به پایین روی ویدیوی تمام‌صفحه از آن خارج می‌شود.</string>
+    <string name="sideways_video_full_keywords">افقی چرخش تبلت خودکار تمام‌صفحه موزیک‌ویدیو landscape fullscreen</string>
+    <string name="screen_stays_on">روشن می‌ماند</string>
+    <string name="screen_sideways_full">ویدیوهای افقی آن را پر می‌کنند</string>
+    <string name="screen_sideways_in_player">ویدیوهای افقی در پخش‌کننده می‌مانند</string>
 </resources>

@@ -5959,4 +5959,22 @@
     <string name="player_screen_on">Manter a tela ligada no player</string>
     <string name="player_screen_on_info">Enquanto o player completo está aberto e a música toca, a tela fica ligada. Pausado ou fechado, ela apaga como de costume. Letras e videoclipes a mantêm ligada nos dois casos.</string>
     <string name="player_screen_on_keywords">tela ligada acordada suspensão tempo limite display bloqueio despertar</string>
+    <!-- 1.8.8.5 car screen on -->
+    <string name="tonearm_classic">Clássico</string>
+    <string name="tonearm_turntable">Toca-discos</string>
+    <string name="tonearm_shape">Formato do braço da agulha</string>
+    <string name="tonearm_choice_info">O Toca-discos curva a ponta do braço em direção ao centro do disco, como num toca-discos de verdade.</string>
+    <string name="mini_player_cover_color">Miniplayer com a cor da capa</string>
+    <string name="tint_with_the_cover_color">Colorir com a cor da capa</string>
+    <string name="tint_with_the_cover_color_info">O miniplayer inteiro assume a cor da capa da música que está tocando, na Intensidade do preenchimento, seja qual for o que o Progresso mostra.</string>
+    <string name="tint_with_the_cover_color_keywords">miniplayer cor da capa colorir fundo destaque álbum</string>
+    <string name="mini_player_fill_needs_cover">Primeiro escolha Preencher no Progresso ou ative a cor da capa</string>
+    <string name="add_to_home_screen">Adicionar à tela inicial</string>
+    <string name="widget_wallpaper_colors">Cores do papel de parede</string>
+    <string name="sideways_video_full">Vídeos em tela cheia na horizontal</string>
+    <string name="sideways_video_full_info">Com o celular ou tablet na horizontal, um videoclipe em reprodução ocupa a tela sozinho. Desativado, ele fica no player, e o botão de tela cheia ainda ocupa a tela. Sair da tela cheia também mantém os próximos vídeos no player, até você colocar o celular na vertical. Deslizar para baixo em um vídeo em tela cheia sai dela.</string>
+    <string name="sideways_video_full_keywords">paisagem horizontal tablet girar rotação automático auto tela cheia videoclipe vídeo</string>
+    <string name="screen_stays_on">Fica ligada</string>
+    <string name="screen_sideways_full">Vídeos na horizontal ocupam a tela</string>
+    <string name="screen_sideways_in_player">Vídeos na horizontal ficam no player</string>
 </resources>

@@ -5791,4 +5791,22 @@
     <string name="player_screen_on">播放器中保持螢幕常亮</string>
     <string name="player_screen_on_info">開啟完整播放器且正在播放音樂時，螢幕保持常亮。暫停或關閉後，螢幕會照常休眠。歌詞和音樂影片無論如何都會讓螢幕保持常亮。</string>
     <string name="player_screen_on_keywords">螢幕 常亮 不熄屏 休眠 逾時 顯示 鎖定 喚醒</string>
+    <!-- 1.8.8.5 car screen on -->
+    <string name="tonearm_classic">經典</string>
+    <string name="tonearm_turntable">唱機式</string>
+    <string name="tonearm_shape">唱臂形狀</string>
+    <string name="tonearm_choice_info">唱機式會把唱臂的頭部向唱片中心彎曲，就像真正的唱機一樣。</string>
+    <string name="mini_player_cover_color">用封面顏色為迷你播放器著色</string>
+    <string name="tint_with_the_cover_color">用封面顏色著色</string>
+    <string name="tint_with_the_cover_color_info">整個迷你播放器採用正在播放歌曲的封面顏色，依填色強度顯示，無論進度顯示什麼。</string>
+    <string name="tint_with_the_cover_color_keywords">迷你播放器 封面顏色 著色 背景 強調色 專輯封面</string>
+    <string name="mini_player_fill_needs_cover">請先將進度設為填滿，或開啟封面顏色</string>
+    <string name="add_to_home_screen">新增至主畫面</string>
+    <string name="widget_wallpaper_colors">桌布顏色</string>
+    <string name="sideways_video_full">橫向時影片全螢幕</string>
+    <string name="sideways_video_full_info">手機或平板橫過來時，正在播放的音樂影片會自動鋪滿螢幕。關閉後，影片留在播放器中，其全螢幕按鈕仍可使其全螢幕。退出全螢幕後，後續影片也會留在播放器中，直到你把手機直立。在全螢幕影片上向下滑動即可退出。</string>
+    <string name="sideways_video_full_keywords">橫向 平板 旋轉 自動 全螢幕 音樂影片</string>
+    <string name="screen_stays_on">保持開啟</string>
+    <string name="screen_sideways_full">橫向影片鋪滿螢幕</string>
+    <string name="screen_sideways_in_player">橫向影片留在播放器中</string>
 </resources>

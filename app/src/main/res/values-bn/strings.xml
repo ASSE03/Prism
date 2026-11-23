@@ -5875,4 +5875,22 @@
     <string name="player_screen_on">প্লেয়ারে স্ক্রিন চালু রাখুন</string>
     <string name="player_screen_on_info">পুরো প্লেয়ার খোলা থাকলে ও গান বাজলে স্ক্রিন চালু থাকে। থামালে বা বন্ধ করলে আগের মতোই স্ক্রিন বন্ধ হয়ে যায়। লিরিক্স ও মিউজিক ভিডিও দুই ক্ষেত্রেই স্ক্রিন চালু রাখে।</string>
     <string name="player_screen_on_keywords">স্ক্রিন জাগ্রত চালু ঘুম টাইমআউট ডিসপ্লে লক জাগানো</string>
+    <!-- 1.8.8.5 car screen on -->
+    <string name="tonearm_classic">ক্লাসিক</string>
+    <string name="tonearm_turntable">টার্নটেবল</string>
+    <string name="tonearm_shape">টোনআর্মের আকৃতি</string>
+    <string name="tonearm_choice_info">টার্নটেবল আর্মের মাথা রেকর্ডের মাঝের দিকে বাঁকিয়ে দেয়, যেমন সত্যিকারের রেকর্ড প্লেয়ারে থাকে।</string>
+    <string name="mini_player_cover_color">কভারের রঙে রাঙানো মিনি প্লেয়ার</string>
+    <string name="tint_with_the_cover_color">কভারের রঙে রাঙান</string>
+    <string name="tint_with_the_cover_color_info">পুরো মিনি প্লেয়ার চলতি গানের কভারের রং নেয়, ফিলের তীব্রতা অনুযায়ী, অগ্রগতি যাই দেখাক না কেন।</string>
+    <string name="tint_with_the_cover_color_keywords">মিনি প্লেয়ার কভারের রং রাঙানো ব্যাকগ্রাউন্ড অ্যালবাম আর্ট mini player cover color tint</string>
+    <string name="mini_player_fill_needs_cover">আগে অগ্রগতির জন্য ভরাট বেছে নিন, অথবা কভারের রং চালু করুন</string>
+    <string name="add_to_home_screen">হোম স্ক্রিনে যোগ করুন</string>
+    <string name="widget_wallpaper_colors">ওয়ালপেপারের রং</string>
+    <string name="sideways_video_full">আড়াআড়ি করলে ভিডিও পূর্ণ স্ক্রিনে যায়</string>
+    <string name="sideways_video_full_info">ফোন বা ট্যাবলেট আড়াআড়ি করলে চলতি মিউজিক ভিডিও নিজে থেকেই স্ক্রিন ভরে নেয়। বন্ধ থাকলে এটি প্লেয়ারেই থাকে, আর এর পূর্ণ স্ক্রিন বোতাম তখনও স্ক্রিন ভরে দেয়। পূর্ণ স্ক্রিন থেকে বের হলে পরের ভিডিওগুলোও প্লেয়ারে থাকে, ফোন আবার সোজা না করা পর্যন্ত। পূর্ণ স্ক্রিন ভিডিওতে নিচে সোয়াইপ করলে সেটি থেকে বের হওয়া যায়।</string>
+    <string name="sideways_video_full_keywords">আড়াআড়ি ল্যান্ডস্কেপ ট্যাবলেট ঘোরানো স্বয়ংক্রিয় পূর্ণ স্ক্রিন মিউজিক ভিডিও landscape fullscreen</string>
+    <string name="screen_stays_on">চালু থাকে</string>
+    <string name="screen_sideways_full">আড়াআড়ি ভিডিও স্ক্রিন ভরে</string>
+    <string name="screen_sideways_in_player">আড়াআড়ি ভিডিও প্লেয়ারে থাকে</string>
 </resources>

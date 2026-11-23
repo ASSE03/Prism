@@ -5791,4 +5791,22 @@
     <string name="player_screen_on">Kekalkan skrin hidup dalam pemain</string>
     <string name="player_screen_on_info">Semasa pemain penuh dibuka dan muzik dimainkan, skrin kekal hidup. Apabila dijeda atau ditutup, ia tidur seperti biasa. Lirik dan video muzik mengekalkannya hidup dalam kedua-dua keadaan.</string>
     <string name="player_screen_on_keywords">skrin hidup kekal tidur tamat masa paparan kunci bangun</string>
+    <!-- 1.8.8.5 car screen on -->
+    <string name="tonearm_classic">Klasik</string>
+    <string name="tonearm_turntable">Meja putar</string>
+    <string name="tonearm_shape">Bentuk lengan jarum</string>
+    <string name="tonearm_choice_info">Meja putar membengkokkan kepala lengan ke arah tengah rekod, seperti pada pemain rekod sebenar.</string>
+    <string name="mini_player_cover_color">Pemain mini diwarnai dengan warna kulit album</string>
+    <string name="tint_with_the_cover_color">Warnakan dengan warna kulit album</string>
+    <string name="tint_with_the_cover_color_info">Seluruh pemain mini mengambil warna kulit album lagu yang sedang dimainkan, pada Kekuatan isian, apa pun yang ditunjukkan oleh Kemajuan.</string>
+    <string name="tint_with_the_cover_color_keywords">pemain mini warna kulit album warnakan latar belakang aksen sampul mini player</string>
+    <string name="mini_player_fill_needs_cover">Pilih Penuhkan untuk Kemajuan, atau hidupkan warna kulit album, dahulu</string>
+    <string name="add_to_home_screen">Tambah ke skrin utama</string>
+    <string name="widget_wallpaper_colors">Warna kertas dinding</string>
+    <string name="sideways_video_full">Video skrin penuh apabila mengiring</string>
+    <string name="sideways_video_full_info">Apabila telefon atau tablet dipusing mengiring, video muzik yang sedang dimainkan memenuhi skrin dengan sendirinya. Jika dimatikan, ia kekal dalam pemain, dan butang skrin penuhnya masih memenuhi skrin. Keluar dari skrin penuh juga mengekalkan video seterusnya dalam pemain, sehingga anda memusingkan telefon tegak semula. Leret ke bawah pada video skrin penuh untuk keluar.</string>
+    <string name="sideways_video_full_keywords">landskap tablet putar pusing automatik auto skrin penuh video muzik mengiring</string>
+    <string name="screen_stays_on">Kekal hidup</string>
+    <string name="screen_sideways_full">Video mengiring memenuhinya</string>
+    <string name="screen_sideways_in_player">Video mengiring kekal dalam pemain</string>
 </resources>

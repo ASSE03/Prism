@@ -5875,4 +5875,22 @@
     <string name="player_screen_on">Oynatıcıda ekranı açık tut</string>
     <string name="player_screen_on_info">Tam oynatıcı açıkken ve müzik çalarken ekran açık kalır. Duraklatıldığında veya kapatıldığında her zamanki gibi uykuya geçer. Şarkı sözleri ve müzik videoları her durumda ekranı açık tutar.</string>
     <string name="player_screen_on_keywords">ekran açık uyanık kalsın zaman aşımı uyku ekran kilidi uyandırma</string>
+    <!-- 1.8.8.5 car screen on -->
+    <string name="tonearm_classic">Klasik</string>
+    <string name="tonearm_turntable">Pikap</string>
+    <string name="tonearm_shape">Pikap kolunun şekli</string>
+    <string name="tonearm_choice_info">Pikap seçeneği, gerçek bir pikaptaki gibi kolun ucunu plağın ortasına doğru kıvırır.</string>
+    <string name="mini_player_cover_color">Kapak rengiyle renklendirilmiş mini oynatıcı</string>
+    <string name="tint_with_the_cover_color">Kapak rengiyle renklendir</string>
+    <string name="tint_with_the_cover_color_info">Mini oynatıcının tamamı, İlerleme ne gösterirse göstersin, çalan şarkının kapak rengini Dolgu gücünde alır.</string>
+    <string name="tint_with_the_cover_color_keywords">mini oynatıcı kapak rengi renk renklendirme arka plan vurgu albüm kapağı</string>
+    <string name="mini_player_fill_needs_cover">Önce İlerleme için Doldur\'u seç veya kapak rengini aç</string>
+    <string name="add_to_home_screen">Ana ekrana ekle</string>
+    <string name="widget_wallpaper_colors">Duvar kâğıdı renkleri</string>
+    <string name="sideways_video_full">Yan çevirince videolar tam ekran olsun</string>
+    <string name="sideways_video_full_info">Telefon veya tablet yan çevrildiğinde çalan müzik videosu kendiliğinden ekranı kaplar. Kapalıyken oynatıcıda kalır ve tam ekran düğmesi yine de ekranı kaplar. Tam ekrandan çıkmak, telefonu dik çevirene kadar sonraki videoları da oynatıcıda tutar. Tam ekran videoda aşağı kaydırmak ekrandan çıkarır.</string>
+    <string name="sideways_video_full_keywords">yatay tablet döndür çevir otomatik tam ekran müzik videosu</string>
+    <string name="screen_stays_on">Açık kalır</string>
+    <string name="screen_sideways_full">Yan videolar ekranı kaplar</string>
+    <string name="screen_sideways_in_player">Yan videolar oynatıcıda kalır</string>
 </resources>

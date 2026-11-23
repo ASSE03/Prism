@@ -5875,4 +5875,22 @@
     <string name="player_screen_on">Håll skärmen på i spelaren</string>
     <string name="player_screen_on_info">Medan hela spelaren är öppen och musik spelas förblir skärmen på. Pausad eller stängd släcks den som vanligt. Låttexter och musikvideor håller den på i vilket fall.</string>
     <string name="player_screen_on_keywords">skärm på vaken stanna tidsgräns viloläge display lås väck</string>
+    <!-- 1.8.8.5 car screen on -->
+    <string name="tonearm_classic">Klassisk</string>
+    <string name="tonearm_turntable">Skivspelare</string>
+    <string name="tonearm_shape">Tonarmens form</string>
+    <string name="tonearm_choice_info">Skivspelare böjer armens huvud in mot mitten av skivan, som på en riktig skivspelare.</string>
+    <string name="mini_player_cover_color">Minispelare i omslagets färg</string>
+    <string name="tint_with_the_cover_color">Färga med omslagets färg</string>
+    <string name="tint_with_the_cover_color_info">Hela minispelaren tar den spelande låtens omslagsfärg, med Fyllningens styrka, vad Förlopp än visar.</string>
+    <string name="tint_with_the_cover_color_keywords">minispelare omslag färg nyans bakgrund accent album</string>
+    <string name="mini_player_fill_needs_cover">Välj Fyll för Förlopp först, eller slå på omslagets färg</string>
+    <string name="add_to_home_screen">Lägg till på startskärmen</string>
+    <string name="widget_wallpaper_colors">Bakgrundsbildens färger</string>
+    <string name="sideways_video_full">Videor i helskärm när enheten hålls i sidled</string>
+    <string name="sideways_video_full_info">När mobilen eller surfplattan hålls i sidled fyller en musikvideo som spelas skärmen av sig själv. Avstängt blir den kvar i spelaren, och dess helskärmsknapp fyller fortfarande skärmen. När du lämnar helskärm blir också nästa videor kvar i spelaren, tills du håller mobilen upprätt igen. Svep nedåt på en video i helskärm för att lämna den.</string>
+    <string name="sideways_video_full_keywords">liggande landskap surfplatta rotera vrid automatisk auto helskärm musikvideo</string>
+    <string name="screen_stays_on">Förblir på</string>
+    <string name="screen_sideways_full">Videor i sidled fyller den</string>
+    <string name="screen_sideways_in_player">Videor i sidled blir kvar i spelaren</string>
 </resources>

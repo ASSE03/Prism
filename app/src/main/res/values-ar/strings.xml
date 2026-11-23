@@ -6211,4 +6211,22 @@
     <string name="player_screen_on">إبقاء الشاشة مضاءة في المشغّل</string>
     <string name="player_screen_on_info">عندما يكون المشغّل الكامل مفتوحًا والموسيقى تعمل، تبقى الشاشة مضاءة. عند الإيقاف المؤقت أو الإغلاق تنطفئ كالمعتاد. الكلمات والفيديوهات الموسيقية تُبقيها مضاءة في الحالتين.</string>
     <string name="player_screen_on_keywords">الشاشة تبقى مضاءة نوم مهلة عرض قفل إيقاظ</string>
+    <!-- 1.8.8.5 car screen on -->
+    <string name="tonearm_classic">كلاسيكي</string>
+    <string name="tonearm_turntable">مشغل الأسطوانات</string>
+    <string name="tonearm_shape">شكل ذراع الإبرة</string>
+    <string name="tonearm_choice_info">خيار مشغل الأسطوانات يثني رأس الذراع نحو منتصف الأسطوانة، كما في مشغل أسطوانات حقيقي.</string>
+    <string name="mini_player_cover_color">المشغّل المصغّر بلون الغلاف</string>
+    <string name="tint_with_the_cover_color">تلوين بلون الغلاف</string>
+    <string name="tint_with_the_cover_color_info">يأخذ المشغّل المصغّر كله لون غلاف الأغنية الجارية، بقوة التعبئة، مهما كان ما يعرضه التقدّم.</string>
+    <string name="tint_with_the_cover_color_keywords">المشغّل المصغّر لون الغلاف تلوين خلفية تمييز غلاف الألبوم mini player cover color tint</string>
+    <string name="mini_player_fill_needs_cover">اختر «ملء» للتقدّم، أو فعّل لون الغلاف، أولًا</string>
+    <string name="add_to_home_screen">إضافة إلى الشاشة الرئيسية</string>
+    <string name="widget_wallpaper_colors">ألوان الخلفية</string>
+    <string name="sideways_video_full">الفيديوهات بملء الشاشة في الوضع الأفقي</string>
+    <string name="sideways_video_full_info">عند تدوير الهاتف أو الجهاز اللوحي أفقيًا، يملأ الفيديو الموسيقي الجاري الشاشة تلقائيًا. عند الإيقاف، يبقى في المشغّل، ويظل زر ملء الشاشة فيه يملأ الشاشة. الخروج من ملء الشاشة يُبقي الفيديوهات التالية في المشغّل أيضًا، حتى تعيد الهاتف إلى وضعه العمودي. السحب للأسفل على فيديو بملء الشاشة يخرجه منه.</string>
+    <string name="sideways_video_full_keywords">أفقي جهاز لوحي تدوير تلقائي ملء الشاشة فيديو موسيقي landscape fullscreen</string>
+    <string name="screen_stays_on">تبقى مضاءة</string>
+    <string name="screen_sideways_full">الفيديوهات الأفقية تملأها</string>
+    <string name="screen_sideways_in_player">الفيديوهات الأفقية تبقى في المشغّل</string>
 </resources>

@@ -5959,4 +5959,22 @@
     <string name="player_screen_on">Garder l’écran allumé dans le lecteur</string>
     <string name="player_screen_on_info">Tant que le lecteur complet est ouvert et que la musique joue, l’écran reste allumé. En pause ou une fois fermé, il s’éteint comme d’habitude. Les paroles et les clips le gardent allumé dans les deux cas.</string>
     <string name="player_screen_on_keywords">écran allumé éveillé veille délai affichage verrouillage réveil</string>
+    <!-- 1.8.8.5 car screen on -->
+    <string name="tonearm_classic">Classique</string>
+    <string name="tonearm_turntable">Platine</string>
+    <string name="tonearm_shape">Forme du bras de lecture</string>
+    <string name="tonearm_choice_info">Platine courbe l’extrémité du bras vers le centre du disque, comme sur une vraie platine.</string>
+    <string name="mini_player_cover_color">Mini-lecteur teinté de la couleur de la pochette</string>
+    <string name="tint_with_the_cover_color">Teinter avec la couleur de la pochette</string>
+    <string name="tint_with_the_cover_color_info">Tout le mini-lecteur prend la couleur de la pochette du titre en cours, à l’intensité du remplissage, quelle que soit la progression affichée.</string>
+    <string name="tint_with_the_cover_color_keywords">mini-lecteur pochette couleur teinte teinter arrière-plan accent album</string>
+    <string name="mini_player_fill_needs_cover">Choisissez Remplir pour la progression, ou activez d’abord la couleur de la pochette</string>
+    <string name="add_to_home_screen">Ajouter à l’écran d’accueil</string>
+    <string name="widget_wallpaper_colors">Couleurs du fond d’écran</string>
+    <string name="sideways_video_full">Vidéos en plein écran à l’horizontale</string>
+    <string name="sideways_video_full_info">Quand le téléphone ou la tablette est tenu à l’horizontale, un clip en lecture remplit l’écran tout seul. Désactivé, il reste dans le lecteur, et son bouton plein écran remplit toujours l’écran. En quittant le plein écran, les vidéos suivantes restent aussi dans le lecteur, jusqu’à ce que vous remettiez le téléphone à la verticale. Un balayage vers le bas sur une vidéo en plein écran la quitte.</string>
+    <string name="sideways_video_full_keywords">paysage horizontal tablette rotation pivoter automatique auto plein écran clip vidéo</string>
+    <string name="screen_stays_on">Reste allumé</string>
+    <string name="screen_sideways_full">Vidéos horizontales en plein écran</string>
+    <string name="screen_sideways_in_player">Vidéos horizontales dans le lecteur</string>
 </resources>

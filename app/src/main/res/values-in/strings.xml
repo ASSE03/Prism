@@ -5791,4 +5791,22 @@
     <string name="player_screen_on">Biarkan layar menyala di pemutar</string>
     <string name="player_screen_on_info">Selama pemutar penuh terbuka dan musik diputar, layar tetap menyala. Saat dijeda atau ditutup, layar mati seperti biasa. Lirik dan video musik menjaganya tetap menyala dalam kedua kasus.</string>
     <string name="player_screen_on_keywords">layar tetap menyala tidur batas waktu tampilan kunci bangun</string>
+    <!-- 1.8.8.5 car screen on -->
+    <string name="tonearm_classic">Klasik</string>
+    <string name="tonearm_turntable">Turntable</string>
+    <string name="tonearm_shape">Bentuk lengan jarum</string>
+    <string name="tonearm_choice_info">Turntable membengkokkan kepala lengan ke arah tengah piringan, seperti pada pemutar piringan hitam sungguhan.</string>
+    <string name="mini_player_cover_color">Pemutar mini diwarnai dengan warna sampul</string>
+    <string name="tint_with_the_cover_color">Warnai dengan warna sampul</string>
+    <string name="tint_with_the_cover_color_info">Seluruh pemutar mini mengambil warna sampul lagu yang diputar, sesuai Kekuatan isian, apa pun yang ditampilkan Progres.</string>
+    <string name="tint_with_the_cover_color_keywords">pemutar mini sampul warna tint latar aksen album</string>
+    <string name="mini_player_fill_needs_cover">Pilih Penuh untuk Progres, atau aktifkan dulu warna sampul</string>
+    <string name="add_to_home_screen">Tambahkan ke layar utama</string>
+    <string name="widget_wallpaper_colors">Warna wallpaper</string>
+    <string name="sideways_video_full">Video layar penuh saat miring</string>
+    <string name="sideways_video_full_info">Saat ponsel atau tablet dimiringkan, video musik yang sedang diputar memenuhi layar dengan sendirinya. Jika nonaktif, video tetap di pemutar, dan tombol layar penuhnya tetap memenuhi layar. Setelah keluar dari layar penuh, video berikutnya juga tetap di pemutar, sampai Anda menegakkan ponsel kembali. Geser ke bawah pada video layar penuh untuk keluar.</string>
+    <string name="sideways_video_full_keywords">landscape miring tablet putar rotasi otomatis layar penuh video musik</string>
+    <string name="screen_stays_on">Tetap menyala</string>
+    <string name="screen_sideways_full">Video miring memenuhi layar</string>
+    <string name="screen_sideways_in_player">Video miring tetap di pemutar</string>
 </resources>

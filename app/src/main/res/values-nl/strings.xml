@@ -5875,4 +5875,22 @@
     <string name="player_screen_on">Scherm aan houden in de speler</string>
     <string name="player_screen_on_info">Zolang de volledige speler open is en er muziek speelt, blijft het scherm aan. Bij pauze of gesloten gaat het zoals gewoonlijk uit. Songteksten en muziekvideo\'s houden het in beide gevallen aan.</string>
     <string name="player_screen_on_keywords">scherm aan wakker slaapstand time-out display vergrendeling wekken</string>
+    <!-- 1.8.8.5 car screen on -->
+    <string name="tonearm_classic">Klassiek</string>
+    <string name="tonearm_turntable">Platenspeler</string>
+    <string name="tonearm_shape">Vorm van de toonarm</string>
+    <string name="tonearm_choice_info">Bij Platenspeler buigt de kop van de arm naar het midden van de plaat toe, zoals bij een echte platenspeler.</string>
+    <string name="mini_player_cover_color">Minispeler in de kleur van de cover</string>
+    <string name="tint_with_the_cover_color">Kleur met de kleur van de cover</string>
+    <string name="tint_with_the_cover_color_info">De hele minispeler neemt de kleur van de cover van het huidige nummer aan, met de Vulsterkte, wat Voortgang ook toont.</string>
+    <string name="tint_with_the_cover_color_keywords">minispeler cover kleur tint achtergrond accent albumhoes hoes</string>
+    <string name="mini_player_fill_needs_cover">Kies eerst Vullen voor Voortgang, of zet de kleur van de cover aan</string>
+    <string name="add_to_home_screen">Toevoegen aan startscherm</string>
+    <string name="widget_wallpaper_colors">Kleuren van de achtergrond</string>
+    <string name="sideways_video_full">Video\'s op volledig scherm als het toestel gedraaid is</string>
+    <string name="sideways_video_full_info">Als je je telefoon of tablet horizontaal houdt, vult een afspelende muziekvideo vanzelf het scherm. Uit blijft de video in de speler staan, en de knop voor volledig scherm vult het scherm nog steeds. Als je volledig scherm verlaat, blijven ook de volgende video\'s in de speler, tot je het toestel weer rechtop houdt. Veeg omlaag op een video op volledig scherm om ervan terug te gaan.</string>
+    <string name="sideways_video_full_keywords">liggend tablet draaien automatisch auto volledig scherm muziekvideo horizontaal</string>
+    <string name="screen_stays_on">Blijft aan</string>
+    <string name="screen_sideways_full">Video\'s in liggende stand vullen het</string>
+    <string name="screen_sideways_in_player">Video\'s in liggende stand blijven in de speler</string>
 </resources>

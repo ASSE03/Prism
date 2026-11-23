@@ -6043,4 +6043,22 @@
     <string name="player_screen_on">Nie wygaszaj ekranu w odtwarzaczu</string>
     <string name="player_screen_on_info">Gdy pełny odtwarzacz jest otwarty i gra muzyka, ekran pozostaje włączony. Po wstrzymaniu lub zamknięciu gaśnie jak zwykle. Teksty i teledyski utrzymują go włączonego w obu przypadkach.</string>
     <string name="player_screen_on_keywords">ekran włączony wygaszanie uśpienie limit czasu wyświetlacz blokada budzenie</string>
+    <!-- 1.8.8.5 car screen on -->
+    <string name="tonearm_classic">Klasyczne</string>
+    <string name="tonearm_turntable">Gramofon</string>
+    <string name="tonearm_shape">Kształt ramienia gramofonu</string>
+    <string name="tonearm_choice_info">Gramofon wygina główkę ramienia w stronę środka płyty, jak w prawdziwym gramofonie.</string>
+    <string name="mini_player_cover_color">Miniodtwarzacz w kolorze okładki</string>
+    <string name="tint_with_the_cover_color">Koloruj kolorem okładki</string>
+    <string name="tint_with_the_cover_color_info">Cały miniodtwarzacz przyjmuje kolor okładki odtwarzanego utworu, z Siłą wypełnienia, niezależnie od tego, co pokazuje Postęp.</string>
+    <string name="tint_with_the_cover_color_keywords">miniodtwarzacz okładka kolor barwa tło akcent album</string>
+    <string name="mini_player_fill_needs_cover">Najpierw wybierz Wypełnij dla Postępu albo włącz kolor okładki</string>
+    <string name="add_to_home_screen">Dodaj do ekranu głównego</string>
+    <string name="widget_wallpaper_colors">Kolory tapety</string>
+    <string name="sideways_video_full">Wideo na pełnym ekranie po obróceniu</string>
+    <string name="sideways_video_full_info">Gdy telefon lub tablet jest obrócony poziomo, odtwarzany teledysk sam wypełnia ekran. Po wyłączeniu zostaje w odtwarzaczu, a jego przycisk pełnego ekranu nadal wypełnia ekran. Wyjście z pełnego ekranu zostawia też kolejne wideo w odtwarzaczu, aż ustawisz telefon pionowo. Przesunięcie w dół na wideo na pełnym ekranie je zamyka.</string>
+    <string name="sideways_video_full_keywords">poziomo tablet obrót obróć automatycznie auto pełny ekran teledysk wideo</string>
+    <string name="screen_stays_on">Nie wygasa</string>
+    <string name="screen_sideways_full">Wideo poziome wypełnia go</string>
+    <string name="screen_sideways_in_player">Wideo poziome zostaje w odtwarzaczu</string>
 </resources>

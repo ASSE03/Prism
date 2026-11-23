@@ -5959,4 +5959,22 @@
     <string name="player_screen_on">להשאיר את המסך דלוק בנגן</string>
     <string name="player_screen_on_info">כל עוד הנגן המלא פתוח והמוזיקה מתנגנת, המסך נשאר דלוק. בהשהיה או כשהנגן סגור, הוא נכבה כרגיל. מילים וקליפים משאירים אותו דלוק בשני המקרים.</string>
     <string name="player_screen_on_keywords">מסך דלוק ער שינה זמן קצוב תצוגה נעילה התעוררות</string>
+    <!-- 1.8.8.5 car screen on -->
+    <string name="tonearm_classic">קלאסי</string>
+    <string name="tonearm_turntable">פטיפון</string>
+    <string name="tonearm_shape">צורת זרוע הפטיפון</string>
+    <string name="tonearm_choice_info">פטיפון מכופף את ראש הזרוע לכיוון מרכז התקליט, כמו בפטיפון אמיתי.</string>
+    <string name="mini_player_cover_color">מיני-נגן בגוון צבע העטיפה</string>
+    <string name="tint_with_the_cover_color">צביעה בצבע העטיפה</string>
+    <string name="tint_with_the_cover_color_info">כל המיני-נגן מקבל את צבע העטיפה של השיר המתנגן, בעוצמת המילוי, בלי קשר למה שההתקדמות מציגה.</string>
+    <string name="tint_with_the_cover_color_keywords">מיני-נגן עטיפה צבע גוון רקע הדגשה אלבום</string>
+    <string name="mini_player_fill_needs_cover">בחרו מילוי עבור ההתקדמות, או הפעילו קודם את צבע העטיפה</string>
+    <string name="add_to_home_screen">הוספה למסך הבית</string>
+    <string name="widget_wallpaper_colors">צבעי הטפט</string>
+    <string name="sideways_video_full">סרטונים במסך מלא כשהמכשיר מוטה הצידה</string>
+    <string name="sideways_video_full_info">כשהטלפון או הטאבלט מסובבים הצידה, קליפ מתנגן ממלא את המסך מעצמו. כשהאפשרות כבויה, הקליפ נשאר בנגן, וכפתור המסך המלא שלו עדיין ממלא את המסך. אחרי יציאה ממסך מלא, גם הסרטונים הבאים נשארים בנגן, עד שמחזירים את הטלפון לאנכי. החלקה למטה על סרטון במסך מלא יוצאת ממנו.</string>
+    <string name="sideways_video_full_keywords">לרוחב אופקי טאבלט סיבוב אוטומטי מסך מלא קליפ סרטון</string>
+    <string name="screen_stays_on">נשאר דלוק</string>
+    <string name="screen_sideways_full">סרטונים לרוחב ממלאים אותו</string>
+    <string name="screen_sideways_in_player">סרטונים לרוחב נשארים בנגן</string>
 </resources>

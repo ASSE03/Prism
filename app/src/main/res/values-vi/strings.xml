@@ -5791,4 +5791,22 @@
     <string name="player_screen_on">Giữ màn hình sáng trong trình phát</string>
     <string name="player_screen_on_info">Khi trình phát đầy đủ đang mở và nhạc đang phát, màn hình luôn sáng. Khi tạm dừng hoặc đóng, màn hình tắt như bình thường. Lời bài hát và video nhạc luôn giữ màn hình sáng.</string>
     <string name="player_screen_on_keywords">màn hình sáng luôn thức thời gian chờ ngủ hiển thị khóa đánh thức</string>
+    <!-- 1.8.8.5 car screen on -->
+    <string name="tonearm_classic">Cổ điển</string>
+    <string name="tonearm_turntable">Máy quay đĩa</string>
+    <string name="tonearm_shape">Hình dạng cần đĩa</string>
+    <string name="tonearm_choice_info">Kiểu máy quay đĩa uốn đầu cần vào phía giữa đĩa, như trên máy quay đĩa thật.</string>
+    <string name="mini_player_cover_color">Trình phát thu nhỏ nhuộm màu ảnh bìa</string>
+    <string name="tint_with_the_cover_color">Nhuộm theo màu ảnh bìa</string>
+    <string name="tint_with_the_cover_color_info">Toàn bộ trình phát thu nhỏ lấy màu ảnh bìa của bài đang phát, theo Độ đậm của phần tô, bất kể Tiến trình hiển thị gì.</string>
+    <string name="tint_with_the_cover_color_keywords">trình phát thu nhỏ màu ảnh bìa nhuộm màu nền nhấn album mini player</string>
+    <string name="mini_player_fill_needs_cover">Hãy chọn Lấp đầy cho Tiến trình, hoặc bật màu ảnh bìa trước</string>
+    <string name="add_to_home_screen">Thêm vào màn hình chính</string>
+    <string name="widget_wallpaper_colors">Màu hình nền</string>
+    <string name="sideways_video_full">Video toàn màn hình khi xoay ngang</string>
+    <string name="sideways_video_full_info">Khi xoay điện thoại hoặc máy tính bảng ngang, video nhạc đang phát tự động phủ kín màn hình. Khi tắt, video ở lại trong trình phát, và nút toàn màn hình vẫn phủ kín màn hình. Thoát toàn màn hình cũng giữ các video sau trong trình phát, cho đến khi bạn xoay điện thoại lại thẳng đứng. Vuốt xuống trên video toàn màn hình để thoát.</string>
+    <string name="sideways_video_full_keywords">ngang xoay máy tính bảng tự động toàn màn hình video nhạc landscape</string>
+    <string name="screen_stays_on">Luôn bật</string>
+    <string name="screen_sideways_full">Video xoay ngang phủ kín màn hình</string>
+    <string name="screen_sideways_in_player">Video xoay ngang ở lại trong trình phát</string>
 </resources>

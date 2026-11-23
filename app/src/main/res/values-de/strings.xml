@@ -5875,4 +5875,22 @@
     <string name="player_screen_on">Bildschirm im Player anlassen</string>
     <string name="player_screen_on_info">Solange der volle Player offen ist und Musik spielt, bleibt der Bildschirm an. Bei Pause oder geschlossenem Player geht er wie gewohnt aus. Songtexte und Musikvideos halten ihn in beiden Fällen an.</string>
     <string name="player_screen_on_keywords">bildschirm wach anlassen schlaf zeitlimit display sperre aufwecken</string>
+    <!-- 1.8.8.5 car screen on -->
+    <string name="tonearm_classic">Klassisch</string>
+    <string name="tonearm_turntable">Plattenspieler</string>
+    <string name="tonearm_shape">Form des Tonarms</string>
+    <string name="tonearm_choice_info">Plattenspieler biegt den Kopf des Arms zur Mitte der Platte hin, wie bei einem echten Plattenspieler.</string>
+    <string name="mini_player_cover_color">Miniplayer in der Farbe des Covers</string>
+    <string name="tint_with_the_cover_color">In der Farbe des Covers einfärben</string>
+    <string name="tint_with_the_cover_color_info">Der ganze Miniplayer nimmt die Farbe des Covers des laufenden Songs an, in der Stärke der Füllung, egal was der Fortschritt zeigt.</string>
+    <string name="tint_with_the_cover_color_keywords">miniplayer cover farbe einfärben tönen hintergrund akzent albumcover mini player color tint</string>
+    <string name="mini_player_fill_needs_cover">Wähle zuerst Füllen für den Fortschritt oder schalte die Farbe des Covers ein</string>
+    <string name="add_to_home_screen">Zum Startbildschirm hinzufügen</string>
+    <string name="widget_wallpaper_colors">Farben des Hintergrundbilds</string>
+    <string name="sideways_video_full">Videos im Querformat als Vollbild</string>
+    <string name="sideways_video_full_info">Wenn du das Handy oder Tablet ins Querformat drehst, füllt ein laufendes Musikvideo von selbst den Bildschirm. Aus bleibt es im Player, und seine Vollbild-Taste füllt weiterhin den Bildschirm. Wenn du das Vollbild verlässt, bleiben auch die nächsten Videos im Player, bis du das Handy wieder hochkant hältst. Ein Wisch nach unten auf einem Vollbild-Video verlässt es.</string>
+    <string name="sideways_video_full_keywords">querformat quer tablet drehen automatisch auto vollbild musikvideo landscape fullscreen</string>
+    <string name="screen_stays_on">Bleibt an</string>
+    <string name="screen_sideways_full">Videos im Querformat füllen ihn</string>
+    <string name="screen_sideways_in_player">Videos im Querformat bleiben im Player</string>
 </resources>

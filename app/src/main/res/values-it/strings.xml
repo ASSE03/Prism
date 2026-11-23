@@ -5959,4 +5959,22 @@
     <string name="player_screen_on">Tieni lo schermo acceso nel player</string>
     <string name="player_screen_on_info">Finché il player completo è aperto e la musica suona, lo schermo resta acceso. In pausa o chiuso, si spegne come al solito. Testi e video musicali lo tengono acceso in ogni caso.</string>
     <string name="player_screen_on_keywords">schermo acceso sempre sospensione timeout display blocco riattivare</string>
+    <!-- 1.8.8.5 car screen on -->
+    <string name="tonearm_classic">Classico</string>
+    <string name="tonearm_turntable">Giradischi</string>
+    <string name="tonearm_shape">Forma del braccio</string>
+    <string name="tonearm_choice_info">Giradischi piega la testina del braccio verso il centro del disco, come su un vero giradischi.</string>
+    <string name="mini_player_cover_color">Mini player con il colore della copertina</string>
+    <string name="tint_with_the_cover_color">Colora con il colore della copertina</string>
+    <string name="tint_with_the_cover_color_info">Tutto il mini player prende il colore della copertina del brano in riproduzione, all\'intensità del riempimento, qualunque cosa mostri l\'avanzamento.</string>
+    <string name="tint_with_the_cover_color_keywords">mini player copertina colore tinta sfondo accento album</string>
+    <string name="mini_player_fill_needs_cover">Scegli Riempi per l\'avanzamento, o attiva prima il colore della copertina</string>
+    <string name="add_to_home_screen">Aggiungi alla schermata Home</string>
+    <string name="widget_wallpaper_colors">Colori dello sfondo</string>
+    <string name="sideways_video_full">Video a schermo intero in orizzontale</string>
+    <string name="sideways_video_full_info">Con il telefono o il tablet in orizzontale, un video musicale in riproduzione riempie lo schermo da solo. Disattivato, resta nel player, e il suo pulsante a schermo intero riempie comunque lo schermo. Uscendo dallo schermo intero, anche i video successivi restano nel player, finché non rimetti il telefono in verticale. Scorrere verso il basso su un video a schermo intero lo chiude.</string>
+    <string name="sideways_video_full_keywords">orizzontale tablet ruota rotazione automatico auto schermo intero video musicale</string>
+    <string name="screen_stays_on">Resta acceso</string>
+    <string name="screen_sideways_full">I video orizzontali riempiono lo schermo</string>
+    <string name="screen_sideways_in_player">I video orizzontali restano nel player</string>
 </resources>

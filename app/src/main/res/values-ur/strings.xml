@@ -5875,4 +5875,22 @@
     <string name="player_screen_on">پلیئر میں اسکرین آن رکھیں</string>
     <string name="player_screen_on_info">جب تک مکمل پلیئر کھلا ہو اور موسیقی چل رہی ہو، اسکرین آن رہتی ہے۔ رکنے یا بند ہونے پر یہ معمول کے مطابق سو جاتی ہے۔ بول اور میوزک ویڈیوز بہرحال اسے آن رکھتے ہیں۔</string>
     <string name="player_screen_on_keywords">اسکرین آن جاگتی رہے ٹائم آؤٹ نیند ڈسپلے لاک</string>
+    <!-- 1.8.8.5 car screen on -->
+    <string name="tonearm_classic">کلاسک</string>
+    <string name="tonearm_turntable">ٹرن ٹیبل</string>
+    <string name="tonearm_shape">ٹون آرم کی شکل</string>
+    <string name="tonearm_choice_info">ٹرن ٹیبل آرم کے سر کو ریکارڈ کے بیچ کی طرف موڑتا ہے، جیسے اصل ریکارڈ پلیئر میں ہوتا ہے۔</string>
+    <string name="mini_player_cover_color">کور کے رنگ والا منی پلیئر</string>
+    <string name="tint_with_the_cover_color">کور کے رنگ سے رنگیں</string>
+    <string name="tint_with_the_cover_color_info">پورا منی پلیئر چل رہے گانے کے کور کا رنگ لیتا ہے، بھراؤ کی شدت کے مطابق، چاہے پروگریس کچھ بھی دکھائے۔</string>
+    <string name="tint_with_the_cover_color_keywords">منی پلیئر کور کا رنگ ٹنٹ پس منظر البم آرٹ</string>
+    <string name="mini_player_fill_needs_cover">پہلے پروگریس کے لیے بھریں چنیں، یا کور کا رنگ آن کریں</string>
+    <string name="add_to_home_screen">ہوم اسکرین میں شامل کریں</string>
+    <string name="widget_wallpaper_colors">وال پیپر کے رنگ</string>
+    <string name="sideways_video_full">آڑی حالت میں ویڈیوز پوری اسکرین پر چلیں</string>
+    <string name="sideways_video_full_info">فون یا ٹیبلیٹ کو آڑا کرنے پر چلتی ہوئی میوزک ویڈیو خود پوری اسکرین پر آ جاتی ہے۔ آف ہو تو وہ پلیئر میں رہتی ہے، اور اس کا پوری اسکرین کا بٹن پھر بھی اسے پوری اسکرین کر دیتا ہے۔ پوری اسکرین سے نکلنے پر اگلی ویڈیوز بھی پلیئر میں رہتی ہیں، جب تک آپ فون کو سیدھا نہ کریں۔ پوری اسکرین ویڈیو پر نیچے سوائپ کرنے سے اس سے نکل جاتے ہیں۔</string>
+    <string name="sideways_video_full_keywords">آڑا لینڈ اسکیپ ٹیبلیٹ گھمائیں خودکار پوری اسکرین میوزک ویڈیو</string>
+    <string name="screen_stays_on">آن رہتی ہے</string>
+    <string name="screen_sideways_full">آڑی ویڈیوز پوری اسکرین پر</string>
+    <string name="screen_sideways_in_player">آڑی ویڈیوز پلیئر میں رہتی ہیں</string>
 </resources>

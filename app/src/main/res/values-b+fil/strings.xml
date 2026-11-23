@@ -5875,4 +5875,22 @@
     <string name="player_screen_on">Panatilihing bukas ang screen sa player</string>
     <string name="player_screen_on_info">Habang bukas ang buong player at tumutugtog ang musika, nananatiling bukas ang screen. Kapag naka-pause o isinara, natutulog ito gaya ng dati. Pinananatili itong bukas ng mga lyrics at music video sa dalawang kaso.</string>
     <string name="player_screen_on_keywords">screen gising bukas tulog timeout display lock gising</string>
+    <!-- 1.8.8.5 car screen on -->
+    <string name="tonearm_classic">Classic</string>
+    <string name="tonearm_turntable">Turntable</string>
+    <string name="tonearm_shape">Hugis ng tonearm</string>
+    <string name="tonearm_choice_info">Ibinabaluktot ng Turntable ang ulo ng braso papunta sa gitna ng plaka, tulad ng sa totoong record player.</string>
+    <string name="mini_player_cover_color">Mini player na may kulay ng cover</string>
+    <string name="tint_with_the_cover_color">Kulayan ng kulay ng cover</string>
+    <string name="tint_with_the_cover_color_info">Kinukuha ng buong mini player ang kulay ng cover ng kantang tumutugtog, sa lakas ng fill, anuman ang ipinapakita ng Progress.</string>
+    <string name="tint_with_the_cover_color_keywords">mini player kulay cover kulayan background accent album art color tint</string>
+    <string name="mini_player_fill_needs_cover">Piliin muna ang Sakupin para sa Progress, o i-on ang kulay ng cover</string>
+    <string name="add_to_home_screen">Idagdag sa Home screen</string>
+    <string name="widget_wallpaper_colors">Mga kulay ng wallpaper</string>
+    <string name="sideways_video_full">Full screen ang mga video kapag nakahiga</string>
+    <string name="sideways_video_full_info">Kapag pinahiga mo ang phone o tablet, kusang sasakupin ng tumutugtog na music video ang screen. Kapag naka-off, mananatili ito sa player, at sasakupin pa rin ng full-screen button nito ang screen. Kapag lumabas ka sa full screen, mananatili rin sa player ang mga susunod na video, hanggang itayo mo ulit ang phone. Ang pag-swipe pababa sa full-screen na video ay lalabas dito.</string>
+    <string name="sideways_video_full_keywords">nakahiga landscape tablet iikot awtomatiko auto full screen fullscreen music video</string>
+    <string name="screen_stays_on">Nananatiling bukas</string>
+    <string name="screen_sideways_full">Sinasakop nito ang mga nakahigang video</string>
+    <string name="screen_sideways_in_player">Nananatili sa player ang mga nakahigang video</string>
 </resources>

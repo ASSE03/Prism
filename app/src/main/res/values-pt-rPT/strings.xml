@@ -5959,4 +5959,22 @@
     <string name="player_screen_on">Manter o ecrã ligado no leitor</string>
     <string name="player_screen_on_info">Enquanto o leitor completo está aberto e a música toca, o ecrã fica ligado. Em pausa ou fechado, apaga-se como de costume. As letras e os videoclipes mantêm-no ligado de qualquer forma.</string>
     <string name="player_screen_on_keywords">ecrã ligado acordado tempo limite suspensão apagar bloqueio</string>
+    <!-- 1.8.8.5 car screen on -->
+    <string name="tonearm_classic">Clássico</string>
+    <string name="tonearm_turntable">Gira-discos</string>
+    <string name="tonearm_shape">Forma do braço do gira-discos</string>
+    <string name="tonearm_choice_info">O Gira-discos curva a ponta do braço em direção ao centro do disco, como num gira-discos a sério.</string>
+    <string name="mini_player_cover_color">Minileitor com a cor da capa</string>
+    <string name="tint_with_the_cover_color">Colorir com a cor da capa</string>
+    <string name="tint_with_the_cover_color_info">O minileitor inteiro assume a cor da capa da música que está a tocar, na Intensidade do preenchimento, seja o que for que o Progresso mostre.</string>
+    <string name="tint_with_the_cover_color_keywords">minileitor cor da capa colorir fundo destaque álbum</string>
+    <string name="mini_player_fill_needs_cover">Escolhe primeiro Preenchimento no Progresso ou ativa a cor da capa</string>
+    <string name="add_to_home_screen">Adicionar ao ecrã principal</string>
+    <string name="widget_wallpaper_colors">Cores do papel de parede</string>
+    <string name="sideways_video_full">Vídeos em ecrã inteiro na horizontal</string>
+    <string name="sideways_video_full_info">Com o telemóvel ou tablet na horizontal, um videoclipe em reprodução ocupa o ecrã sozinho. Desativado, fica no leitor, e o botão de ecrã inteiro continua a ocupar o ecrã. Sair do ecrã inteiro também mantém os vídeos seguintes no leitor, até colocares o telemóvel na vertical. Deslizar para baixo num vídeo em ecrã inteiro sai dele.</string>
+    <string name="sideways_video_full_keywords">paisagem horizontal tablet rodar rotação automático auto ecrã inteiro videoclipe vídeo</string>
+    <string name="screen_stays_on">Fica ligado</string>
+    <string name="screen_sideways_full">Vídeos na horizontal ocupam-no</string>
+    <string name="screen_sideways_in_player">Vídeos na horizontal ficam no leitor</string>
 </resources>

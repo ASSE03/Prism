@@ -5791,4 +5791,22 @@
     <string name="player_screen_on">プレーヤーで画面をオンのままにする</string>
     <string name="player_screen_on_info">フル プレーヤーを開いて音楽を再生している間、画面はオンのままです。一時停止や閉じたあとは通常どおりスリープします。歌詞とミュージック ビデオは、どちらの場合も画面をオンに保ちます。</string>
     <string name="player_screen_on_keywords">画面 オン 常時点灯 スリープ タイムアウト ディスプレイ ロック 消灯</string>
+    <!-- 1.8.8.5 car screen on -->
+    <string name="tonearm_classic">クラシック</string>
+    <string name="tonearm_turntable">ターンテーブル</string>
+    <string name="tonearm_shape">トーンアームの形</string>
+    <string name="tonearm_choice_info">ターンテーブルは、本物のレコードプレーヤーのように、アームの先端をレコードの中心側へ曲げます。</string>
+    <string name="mini_player_cover_color">カバーの色で染めたミニプレーヤー</string>
+    <string name="tint_with_the_cover_color">カバーの色で染める</string>
+    <string name="tint_with_the_cover_color_info">再生中の曲のカバーの色でミニプレーヤー全体を、塗りの濃さに合わせて染めます。再生位置の表示には関係なく働きます。</string>
+    <string name="tint_with_the_cover_color_keywords">ミニプレーヤー カバー 色 染める 背景 アクセント アルバム ジャケット</string>
+    <string name="mini_player_fill_needs_cover">再生位置を「塗り」にするか、先にカバーの色をオンにしてください</string>
+    <string name="add_to_home_screen">ホーム画面に追加</string>
+    <string name="widget_wallpaper_colors">壁紙の色</string>
+    <string name="sideways_video_full">横向きでビデオを全画面にする</string>
+    <string name="sideways_video_full_info">スマートフォンやタブレットを横向きにすると、再生中のミュージックビデオが自動で画面いっぱいに表示されます。オフの場合はプレーヤー内にとどまり、全画面ボタンを押せば画面いっぱいになります。全画面を閉じると、次のビデオも端末を縦向きに戻すまでプレーヤー内にとどまります。全画面のビデオは下にスワイプすると閉じます。</string>
+    <string name="sideways_video_full_keywords">横向き 横 タブレット 回転 自動 オート 全画面 ミュージックビデオ</string>
+    <string name="screen_stays_on">点灯したまま</string>
+    <string name="screen_sideways_full">横向きのビデオは全画面</string>
+    <string name="screen_sideways_in_player">横向きのビデオはプレーヤー内</string>
 </resources>
