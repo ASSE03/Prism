@@ -152,7 +152,8 @@ object TransitionSound {
     fun gains(style: TransitionStyle, p: Float, pivot: Float = 0.5f, listener: CrossfadeCurve = CrossfadeCurve.EQUAL_POWER): Pair<Float, Float> {
         style.curve?.let { return it.gains(p) }
         val move = style.move
-        return if (move != null && playsAsMade(style)) MixMoves.gains(move, p, pivot, listener) else MixMoves.gains(Move.BLEND, p, curve = listener)
+        // As the players get them: within full scale together (#610, [MixMoves.fullScale]).
+        return if (move != null && playsAsMade(style)) MixMoves.fullScale(move, p, pivot, listener) else MixMoves.gains(Move.BLEND, p, curve = listener)
     }
 
     /** Where [style]'s move sits for [fit] ([MixMoves.scripts]' input): the pivot on the first song's beat when it has one. */

@@ -388,6 +388,10 @@ class MixEngine(
         shifter = shift
         tailFx = fx
         t.volume = 0f
+        // #581: the ending song at the speed (and key) it's playing at: a speed picked with the Speed button too. At 1× the two
+        // drifted apart in the lead-in, and the ending song slowed down at the hand-over. Set before it plays (a change
+        // later flushes its sound, and the shift with it).
+        t.playbackParameters = main.playbackParameters
         t.setMediaItem(item.buildUpon().build())
         tailFromMs = (p.startMs - LEAD_MS).coerceAtLeast(0)
         t.seekTo(tailFromMs)
@@ -870,6 +874,8 @@ class MixEngine(
         main.volume = 0f
         // Automix: the next song's effects from its first frame, the seek's (in its own time, counted by its processor).
         p.fx?.second?.takeIf { it.ramps.isNotEmpty() }?.let { mainFx?.arm(it, p.inMs, afterNextFlush = true) }
+        // #610: said before the seek (the player's listeners hear of the next song's loading from inside it).
+        state.carrying.value = p.toId
         main.seekTo(p.toIndex, p.inMs)
         main.playbackParameters = at(p.ratio)
         p.move?.let { heard(if (p.plain) Move.BLEND else it) }
@@ -910,6 +916,8 @@ class MixEngine(
         // The ending song has gone quiet (its music is over: a fade-out's end, a silent tail) while the next one is
         // still fading in: it comes up the rest of the way now, instead of the blend fading out over silence.
         val now = SystemClock.elapsedRealtime()
+        // The next song plays: the main player says so itself now.
+        if (main.isPlaying && state.carrying.value != null) state.carrying.value = null
         if (nextWaitedMs == 0L && main.isPlaying) {
             nextWaitedMs = now - blendStartedAt
             // Long enough to hear: the ending song carries on alone at full volume meanwhile, past where its fade should start.
@@ -971,7 +979,8 @@ class MixEngine(
         val (incoming, outgoing) = when {
             p.plain -> curve().gains(progress)
             p.saved != null -> TransitionSound.gains(p.saved.style, progress, p.saved.pivot, curve())
-            p.move != null -> MixMoves.gains(p.move, progress, p.pivot, curve())
+            // #610: within full scale together (Android adds the two players with no limiter).
+            p.move != null -> MixMoves.fullScale(p.move, progress, p.pivot, curve())
             else -> curve().gains(progress)
         }
         main.volume = incoming
@@ -982,6 +991,7 @@ class MixEngine(
         if (progress >= 1f || ended) {
             t.release()
             tail = null
+            state.carrying.value = null
             shifter = null
             tailFx = null
             disarmMain()
@@ -1062,6 +1072,7 @@ class MixEngine(
     private fun skipped(t: ExoPlayer): Long {
         note("blend stopped: skipped during the blend (the ending song fades out over $SKIP_FADE_MS ms)")
         state.blend.value = null
+        state.carrying.value = null
         state.mark.value = null
         state.into.value = null
         if (main.playbackParameters.speed != 1f) main.playbackParameters = at(1f)
@@ -1102,6 +1113,7 @@ class MixEngine(
 
     private fun finish() {
         state.blend.value = null
+        state.carrying.value = null
         state.mark.value = null
         disarmMain()
         catchUpUntil = 0L
@@ -1134,6 +1146,7 @@ class MixEngine(
         }
         state.blend.value = null
         state.mark.value = null
+        state.carrying.value = null
         // Stopped mid-blend, the next song jumps to full volume: its bar no longer grows in.
         if (phase == Phase.BLENDING) state.into.value = null
         tail?.let { runCatching { it.release() } }
@@ -1383,6 +1396,21 @@ class MixState {
     val into = kotlinx.coroutines.flow.MutableStateFlow<BlendIn?>(null)
     /** #493: the last time two songs weren't blended (or a blend was dropped), and why; null again once a blend happens. */
     val why = kotlinx.coroutines.flow.MutableStateFlow<MixRefusal?>(null)
+    /**
+     * #610 (1.8.8.1): the song the main player is loading at a blend's hand-over while the second player carries the sound
+     * on (the ending song plays on, so the player shows playing, not loading: [shownPlayState]); null otherwise.
+     */
+    val carrying = kotlinx.coroutines.flow.MutableStateFlow<String?>(null)
+}
+
+/**
+ * #610 (1.8.8.1, "the play button shows a short loading spinner" at every crossfade): what the player shows, (playing,
+ * loading). At a blend's hand-over the main player loads the next song for a moment while Mix's second player plays the
+ * ending song on ([carried], [MixState.carrying]): that's music playing, not loading. Otherwise as the player says.
+ */
+fun shownPlayState(playbackState: Int, isPlaying: Boolean, playWhenReady: Boolean, carried: Boolean): Pair<Boolean, Boolean> {
+    val loading = playbackState == Player.STATE_BUFFERING
+    return (isPlaying || (carried && loading && playWhenReady)) to (loading && !carried)
 }
 
 /** #493 "DJ is not working": the last blend refused or dropped, [why], after [fromId] with [toId] up next (null: nothing was). */
