@@ -472,6 +472,18 @@ class LibraryRepository(private val c: AppContainer) {
         orderPrefs.edit().putString("hidden_playlists", now.joinToString("\n")).apply()
     }
 
+    /**
+     * #521 (1.8.8.5 L11): tiles taken off Home's Speed dial (hold → Remove from Speed dial), by id. Kept on the phone, so
+     * they stay away when Home or YouTube's Speed dial is read again; the page fills from the rest.
+     */
+    val speedDialRemoved = MutableStateFlow(orderPrefs.getString("speed_dial_removed", "")!!.split("\n").filter { it.isNotBlank() }.toSet())
+
+    fun removeFromSpeedDial(id: String) {
+        val now = speedDialRemoved.value + id
+        speedDialRemoved.value = now
+        orderPrefs.edit().putString("speed_dial_removed", now.joinToString("\n")).apply()
+    }
+
     fun sortOf(list: String): String? = orderPrefs.getString("sort:$list", null)
 
     fun setSort(list: String, name: String?) {
