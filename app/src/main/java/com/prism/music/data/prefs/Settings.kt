@@ -1416,11 +1416,13 @@ enum class LibraryTile(val label: String) {
     /** The account's uploads (#332, 1.8.2): only for an account that has some, added once when Prism finds them ([withUploads]). */
     UPLOADS(tr(R.string.uploads)),
     /** Songs in the song cache whole (#159, 1.8.2); not shown until ticked. */
-    SAVED(tr(R.string.saved_while_playing));
+    SAVED(tr(R.string.saved_while_playing)),
+    /** #565 (1.8.8.5): Library's Artists tab as a tile, shown only when there are artists; not shown until ticked. */
+    ARTISTS(tr(R.string.your_artists));
 
     companion object {
         /** A new install's tiles: all but those added later, so nobody's Library changes on its own. */
-        val initial = entries - HISTORY - UPLOADS - SAVED
+        val initial = entries - HISTORY - UPLOADS - SAVED - ARTISTS
 
         /** What the tile editor offers: Uploads only to an account that has some. */
         fun offered(hasUploads: Boolean) = if (hasUploads) entries else entries - UPLOADS

@@ -656,6 +656,15 @@ fun LibraryScreen(bottomPadding: Dp) {
                                 LibraryTile.IMPORT -> if (settings.isLoggedIn) item(key = "tile-import") { ShortcutTile(tr(R.string.import_playlists), tr(R.string.from_spotify_apple_music), PrismIcons.PlaylistAdd, asList) { nav.go(Routes.IMPORT) } }
                                 // Only for an account with uploads (#332): for anyone else there's nothing behind it.
                                 LibraryTile.UPLOADS -> if (settings.isLoggedIn && hasUploads) item(key = "tile-uploads") { ShortcutTile(tr(R.string.uploads), tr(R.string.uploads_tile_subtitle), PrismIcons.Upload, asList) { nav.go(Routes.UPLOADS) } }
+                                // #565: the Artists tab from the top of Library, only while there are artists.
+                                LibraryTile.ARTISTS -> if (artists.isNotEmpty()) item(key = "tile-artists") {
+                                    Box(Modifier.testTag("tile-artists")) {
+                                        ShortcutTile(
+                                            tr(R.string.your_artists), if (settings.library.subtitles) trp(R.plurals.n_artists, artists.size) else "",
+                                            PrismIcons.Person, asList,
+                                        ) { scope.launch { pager.animateScrollToPage(LibTab.ARTISTS.ordinal) } }
+                                    }
+                                }
                                 LibraryTile.SAVED -> item(key = "tile-saved") { ShortcutTile(tr(R.string.saved_while_playing), tr(R.string.saved_while_playing_tile), PrismIcons.DownloadDone, asList) { nav.go(Routes.SAVED) } }
                             }
                         }
