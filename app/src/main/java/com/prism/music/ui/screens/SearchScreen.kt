@@ -110,6 +110,9 @@ internal object RecentSearches {
     const val SHOWN = 12
 
     fun add(list: List<String>, query: String): List<String> = (listOf(query) + list.filter { it != query }).take(KEEP)
+
+    /** The kept searches, newest first (Search's own list, and Android Auto's Recent searches, #556). */
+    fun read(context: Context): List<String> = history(context).getString("q", "")!!.split("\n").filter { it.isNotBlank() }
 }
 
 @Composable
@@ -135,7 +138,7 @@ fun SearchScreen(bottomPadding: Dp) {
     // What was opened from Search lately, by its picture (1.7.6).
     var opened by remember { mutableStateOf(SearchMemory.opened(context)) }
     val recents = remember {
-        mutableStateListOf<String>().apply { addAll(history(context).getString("q", "")!!.split("\n").filter { it.isNotBlank() }) }
+        mutableStateListOf<String>().apply { addAll(RecentSearches.read(context)) }
     }
     var top by remember { mutableStateOf<Load<TopSearch>?>(null) }
     var list by remember { mutableStateOf<Load<List<BrowseItem>>?>(null) }

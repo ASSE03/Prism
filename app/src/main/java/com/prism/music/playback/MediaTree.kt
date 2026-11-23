@@ -59,6 +59,11 @@ class MediaTree(private val c: AppContainer) {
         /** Library's Albums and Artists folders. */
         const val ALBUMS = "albums"
         const val ARTISTS = "artists"
+        /** Library's "Recent searches" (#556): the phone's own, each a folder ("sq:" + the search) of what it finds. */
+        const val RECENT_SEARCHES = "searches"
+        const val SEARCHED = "sq:"
+        /** How many recent searches the car lists. */
+        private const val SEARCHES_SHOWN = 8
         /** How many albums or artists Library's folders list in the car. */
         private const val LIBRARY_EACH = 100
         /** How many of each Home section's items show as tiles in the car. */
@@ -187,6 +192,11 @@ class MediaTree(private val c: AppContainer) {
             val art = c.covers.custom(c.covers.artistKey(a.id)) ?: a.thumbnail ?: c.library.artistThumbs.value[a.id]
             folder("ar:${a.id}", a.title, a.subtitle, art, MediaMetadata.MEDIA_TYPE_ARTIST)
         }
+        parentId == RECENT_SEARCHES -> recentSearches().map { q ->
+            folder(SEARCHED + q, q, art = null, type = MediaMetadata.MEDIA_TYPE_FOLDER_MIXED, fallback = "ic_auto_search")
+        }
+        // A recent search, run again as the car's own search runs.
+        parentId.startsWith(SEARCHED) -> searchItems(parentId.removePrefix(SEARCHED))
         parentId.startsWith(PRISM_LIST) -> c.prismLibrary.list(parentId.removePrefix(PRISM_LIST))?.let { songList(parentId, it.title, it.songs) } ?: emptyList()
         parentId.startsWith("pl:") -> runCatching { c.ytm.playlistAll(parentId.removePrefix("pl:"), 200) }.getOrNull()
             ?.let { songList(parentId, it.title, it.songs) } ?: emptyList()
@@ -218,13 +228,23 @@ class MediaTree(private val c: AppContainer) {
         else -> null
     }
 
-    /** Library's fixed folders: Liked songs, Downloads, Albums, Artists. */
-    private fun libraryTop() = listOf(
+    /** Library's fixed folders: Liked songs, Downloads, Albums, Artists, and Recent searches when there are any. */
+    private fun libraryTop() = listOfNotNull(
         folder(LIKED, tr(R.string.liked_songs), art = c.covers.custom("liked"), type = MediaMetadata.MEDIA_TYPE_PLAYLIST, fallback = "ic_auto_liked"),
         folder(DOWNLOADS, tr(R.string.downloads), type = MediaMetadata.MEDIA_TYPE_PLAYLIST, fallback = "ic_auto_downloads"),
         folder(ALBUMS, tr(R.string.albums), type = MediaMetadata.MEDIA_TYPE_FOLDER_ALBUMS, extras = styled(browsableGrid = true, playableGrid = false)),
         folder(ARTISTS, tr(R.string.artists), type = MediaMetadata.MEDIA_TYPE_FOLDER_ARTISTS, extras = styled(browsableGrid = true, playableGrid = false)),
+        if (recentSearches().isEmpty()) null
+        else folder(RECENT_SEARCHES, tr(R.string.recent_searches), type = MediaMetadata.MEDIA_TYPE_FOLDER_MIXED, fallback = "ic_auto_search"),
     )
+
+    /**
+     * The searches made on the phone, newest first (#556): none while history is paused (a private session keeps no
+     * searches, and shows none of the ones before it either).
+     */
+    internal fun recentSearches(): List<String> =
+        if (com.prism.music.data.HistoryPause.paused(c.settings.current.behavior)) emptyList()
+        else com.prism.music.ui.screens.RecentSearches.read(c.app).take(SEARCHES_SHOWN)
 
     /**
      * Library's playlists as the app's Library lists them, with their folder ids: Prism's own, then (signed out) the
