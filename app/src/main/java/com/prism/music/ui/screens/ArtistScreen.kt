@@ -276,6 +276,12 @@ private fun ArtistContent(opened: ArtistOpened, bottomPadding: Dp) {
         else runCatching { c.artistEssentials(page.id, page.name, topSongs) }.getOrDefault(emptyList())
     }
     val essentialsReady = if (!offline) null else remember(essentials, dls) { essentials.filter { c.availableOffline(it.id) }.map { it.id }.toSet() }
+    // I23 (1.8.8.5): the listener's liked songs by them (Home & Library → Show on artist pages).
+    val likedAll by c.library.likedShown.collectAsState()
+    val likedHere = remember(likedAll, page.id, page.name, behavior.artistLiked) {
+        if (!behavior.artistLiked) emptyList() else com.prism.music.data.ArtistLiked.of(likedAll, page.id, page.name)
+    }
+    val likedReady = if (!offline) null else remember(likedHere, dls) { likedHere.filter { c.availableOffline(it.id) }.map { it.id }.toSet() }
     val bio by produceState<com.prism.music.data.ArtistBio?>(null, page.id, behavior.artistBio, offline) {
         val lang = com.prism.music.data.ArtistBioCheck.wikiLanguage(java.util.Locale.getDefault())
         // YouTube's own description being Wikipedia's text, the page already has it (with its credit), so nothing's asked.
@@ -378,6 +384,10 @@ private fun ArtistContent(opened: ArtistOpened, bottomPadding: Dp) {
                 if (essentials.isNotEmpty()) item("essentials") {
                     AppleHeader(tr(R.string.artist_essentials_title), null)
                     TopSongsGrid(essentials, tr(R.string.artist_essentials_title), essentialsReady)
+                }
+                if (likedHere.isNotEmpty()) item("liked") {
+                    AppleHeader(tr(R.string.artist_liked_title), null)
+                    TopSongsGrid(likedHere, tr(R.string.artist_liked_title), likedReady)
                 }
                 if (streams.isNotEmpty()) item("streams") {
                     AppleHeader(tr(R.string.livestreams), null)

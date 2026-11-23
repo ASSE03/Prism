@@ -113,10 +113,11 @@ fun HomeLibraryPage(bottomPadding: Dp, find: String? = null, showBack: Boolean =
     }
     val fullWidthChanged = reset.add(tr(R.string.hl_full_width_pictures), s.fullWidthPictures, d.fullWidthPictures, { it.label }) { prefs.setFullWidthPictures(it) }
     val locateChanged = reset.add(tr(R.string.hl_locate_button), s.behavior.locatePlaying, d.behavior.locatePlaying, onOff) { prefs.setLocatePlaying(it) }
-    val artistShow = artistShowToMerged(s.behavior.artistYou, s.behavior.artistEssentials, s.behavior.artistBio)
-    val artistDefault = artistShowToMerged(d.behavior.artistYou, d.behavior.artistEssentials, d.behavior.artistBio)
+    val artistShow = artistShowToMerged(s.behavior.artistYou, s.behavior.artistEssentials, s.behavior.artistBio, s.behavior.artistLiked)
+    val artistDefault = artistShowToMerged(d.behavior.artistYou, d.behavior.artistEssentials, d.behavior.artistBio, d.behavior.artistLiked)
     val artistShowChanged = reset.add("$artistShowTitle (${HlGroups.artistPages})", artistShow, artistDefault, { shownWords(it.map(::artistShowLabel)) }) {
         artistShowToStored(it).let { (you, essentials, bio) -> prefs.setArtistYou(you); prefs.setArtistEssentials(essentials); prefs.setArtistBio(bio) }
+        prefs.setArtistLiked(ArtistShow.LIKED in it)
     }
 
     val offered = LibraryTile.offered(c.uploads.has.collectAsState().value)
@@ -199,6 +200,8 @@ fun HomeLibraryPage(bottomPadding: Dp, find: String? = null, showBack: Boolean =
                 listOf(
                     ShowOption(artistShowLabel(ArtistShow.YOU), ArtistShow.YOU in artistShow) { prefs.setArtistYou(it) },
                     ShowOption(artistShowLabel(ArtistShow.ESSENTIALS), ArtistShow.ESSENTIALS in artistShow) { prefs.setArtistEssentials(it) },
+                    // u/dreddykrueger (1.8.8.5).
+                    ShowOption(artistShowLabel(ArtistShow.LIKED), ArtistShow.LIKED in artistShow) { prefs.setArtistLiked(it) },
                     ShowOption(artistShowLabel(ArtistShow.BIO), ArtistShow.BIO in artistShow) { prefs.setArtistBio(it) },
                 ),
                 info = tr(R.string.hl_artist_show_info), changed = artistShowChanged,
@@ -283,17 +286,18 @@ fun listsShowLabel(s: ListsShow): String = when (s) {
 }
 
 /** Artist pages → Show: three switches as one row of chips. */
-enum class ArtistShow { YOU, ESSENTIALS, BIO }
+enum class ArtistShow { YOU, ESSENTIALS, LIKED, BIO }
 
-fun artistShowToMerged(you: Boolean, essentials: Boolean, bio: Boolean): Set<ArtistShow> =
-    setOfNotNull(ArtistShow.YOU.takeIf { you }, ArtistShow.ESSENTIALS.takeIf { essentials }, ArtistShow.BIO.takeIf { bio })
+fun artistShowToMerged(you: Boolean, essentials: Boolean, bio: Boolean, liked: Boolean = false): Set<ArtistShow> =
+    setOfNotNull(ArtistShow.YOU.takeIf { you }, ArtistShow.ESSENTIALS.takeIf { essentials }, ArtistShow.LIKED.takeIf { liked }, ArtistShow.BIO.takeIf { bio })
 
-/** You and this artist, Essentials for you, Bio from Wikipedia. */
+/** You and this artist, Essentials for you, Bio from Wikipedia (Your liked songs: [ArtistShow.LIKED] in the set). */
 fun artistShowToStored(show: Set<ArtistShow>): Triple<Boolean, Boolean, Boolean> = Triple(ArtistShow.YOU in show, ArtistShow.ESSENTIALS in show, ArtistShow.BIO in show)
 
 fun artistShowLabel(s: ArtistShow): String = when (s) {
     ArtistShow.YOU -> tr(R.string.artist_you_title)
     ArtistShow.ESSENTIALS -> tr(R.string.artist_essentials_title)
+    ArtistShow.LIKED -> tr(R.string.artist_liked_title)
     ArtistShow.BIO -> tr(R.string.artist_bio_title)
 }
 
@@ -372,6 +376,7 @@ val homeLibraryIndex: List<SettingEntry> by lazy {
         // Artist pages: the three chips of Show by their own names.
         SettingEntry(page, g.artistPages, tr(R.string.artist_you_title), tr(R.string.artist_you_detail)),
         SettingEntry(page, g.artistPages, tr(R.string.artist_essentials_title), tr(R.string.artist_essentials_detail)),
+        SettingEntry(page, g.artistPages, tr(R.string.artist_liked_title), tr(R.string.artist_liked_keywords)),
         SettingEntry(page, g.artistPages, tr(R.string.artist_bio_title), tr(R.string.artist_bio_keywords)),
 
         // Customize Home → Top of Home

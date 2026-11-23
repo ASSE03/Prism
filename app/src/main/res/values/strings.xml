@@ -279,6 +279,8 @@
     <string name="artist_you_top_song">Your top song</string>
     <string name="artist_essentials_title">Essentials for you</string>
     <string name="artist_essentials_detail">Their top songs, moved by what you play</string>
+    <string name="artist_liked_title">Your liked songs</string>
+    <string name="artist_liked_keywords">liked songs by this artist favorites likes on the artist page</string>
     <string name="artist_essentials_info">Starts from YouTube Music\'s top songs for the artist. The ones you play most move up, and your own favorites of theirs join in. It shows once you\'ve played them a few times.</string>
     <string name="artist_bio_title">Bio from Wikipedia</string>
     <string name="artist_bio_detail">A short bio, in your language, when Prism is sure it\'s them</string>
@@ -5385,7 +5387,7 @@
     <string name="hl_locate_button">Button to find the playing song</string>
     <string name="hl_locate_button_info">In a long list, a small button above the mini player takes you to the song that\'s playing. The list\'s menu always has \'Go to the playing song\'.</string>
     <string name="hl_locate_keywords">locate jump scroll to current now playing song in list playlist</string>
-    <string name="hl_artist_show_info">You and this artist: your first play, plays, time and top song, counted on this phone. Essentials for you: their top songs, moved by what you play. Bio from Wikipedia: a short bio in your language, when Prism is sure it\'s them.</string>
+    <string name="hl_artist_show_info">You and this artist: your first play, plays, time and top song, counted on this phone. Essentials for you: their top songs, moved by what you play. Your liked songs: the songs of theirs you\'ve liked, when there are some. Bio from Wikipedia: a short bio in your language, when Prism is sure it\'s them.</string>
     <string name="hl_arrange_search_keywords">search sections chips order recent your artists moods hide</string>
     <string name="hl_as_prism_comes">As Prism comes</string>
     <string name="hl_root_library">Library: %1$s</string>
