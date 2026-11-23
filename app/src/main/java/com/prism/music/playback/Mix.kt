@@ -859,8 +859,7 @@ class MixEngine(
                     }
                 }
                 // (Measured: [outOfStep] says so otherwise.)
-                abs(d ?: 0L) > IN_STEP_DOUBLING_MS -> LONG_HANDOVER_MS
-                else -> HANDOVER_MS
+                else -> handoverMsFor(d ?: 0L)
             }
         }
         if (at < p.startMs) {
@@ -1275,6 +1274,22 @@ class MixEngine(
 
         /** Two copies of the song this close are heard as one (the quick cross-over's limit). */
         private const val IN_STEP_DOUBLING_MS = 45L
+
+        /**
+         * How long the two players cross over the ending song, [d] ms apart (measured, and not [outOfStep]). They play the
+         * same sound a little apart while they cross, which sounds robotic for as long as it lasts (the owner's listen,
+         * 1.8.8.5): in step, a 40 ms cross-over; a little apart, 120 ms (a jump that short isn't heard); further, 350 ms,
+         * a brief doubling rather than a jump.
+         */
+        fun handoverMsFor(d: Long): Long = when {
+            abs(d) <= QUICK_HANDOVER_WITHIN_MS -> QUICK_HANDOVER_MS
+            abs(d) <= IN_STEP_DOUBLING_MS -> HANDOVER_MS
+            else -> LONG_HANDOVER_MS
+        }
+
+        /** In step for the quickest cross-over ([SkipFadeRules.IN_STEP_MS] too). */
+        const val QUICK_HANDOVER_WITHIN_MS = 10L
+        const val QUICK_HANDOVER_MS = 40L
 
         /** A saved cut missed by more than this (a seek past it) isn't made: the song plays on. */
         private const val CUT_LATE_MS = 1_000L

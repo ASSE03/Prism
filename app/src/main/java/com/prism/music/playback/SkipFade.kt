@@ -15,7 +15,7 @@ import com.prism.music.data.prefs.CrossfadeCurve
 /**
  * 1.8.8 "Blend when I skip" (#481, plan-mix §2): Next, Previous and a tap in the queue no longer cut. The song playing
  * carries on while a second player (the head, made like Mix's tail) loads the chosen song, then the two cross over
- * 1.5 s along the listener's curve; the main player, silent by then, moves to the chosen song (a skip, as any other:
+ * 3 s along the listener's curve (1.5 s until 1.8.8.5), the chosen song brought in at the level of the one it leaves; the main player, silent by then, moves to the chosen song (a skip, as any other:
  * the old song counts as skipped) and is brought in step with the head by speed alone, then takes over and the head goes.
  * The decisions are [SkipFadeRules]'; this does what they say to the two players. Driven from [MixEngine]'s loop.
  *
@@ -28,6 +28,9 @@ class SkipFade(
     private val main: ExoPlayer,
     /** A second player for [MediaItem]: the main one's sources and effects, the chosen song's own normalization, no audio focus. */
     private val buildHead: (MediaItem) -> ExoPlayer,
+    /** 1.8.8.5: how loud the main player's sound is now, and the head's (dBFS before their volume; NaN: not known). */
+    private val mainDb: () -> Float = { Float.NaN },
+    private val headDb: () -> Float = { Float.NaN },
     /** Where a song's music starts (its scan), as blends start it. */
     private val firstSoundMs: (String) -> Long,
     /** "Blend when I skip" is on. */
@@ -251,6 +254,8 @@ class SkipFade(
             // Prepared, a player is only idle again after an error.
             headFailed = h == null || h.playbackState == Player.STATE_IDLE,
             speed = speed().takeIf { it > 0f } ?: 1f,
+            mainDb = runCatching { mainDb() }.getOrDefault(Float.NaN),
+            headDb = if (h == null) Float.NaN else runCatching { headDb() }.getOrDefault(Float.NaN),
         )
     }
 

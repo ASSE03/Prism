@@ -115,10 +115,84 @@ class SkipFadeRulesTest {
         assertEquals("no corrective seeks", 0, sim.seeks)
         assertEquals("on the chosen song", 1, sim.mainIndex)
         assertTrue("handed over within ${SkipFadeRules.IN_STEP_MS} ms (${e.offsetMs})", abs(e.offsetMs!!) <= SkipFadeRules.IN_STEP_MS)
-        // Heard as soon as the head plays; the main player moves at the end of the 1.5 s fade.
+        // Heard as soon as the head plays; the main player moves at the end of the 3 s fade (1.8.8.5: was 1.5 s).
         assertEquals(200L, e.heardMs)
-        assertTrue("moved at ${e.movedMs}", e.movedMs!! in 1_700L..1_760L)
-        assertTrue("all done in ${e.totalMs} ms", e.totalMs < 4_000)
+        assertTrue("moved at ${e.movedMs}", e.movedMs!! in 3_200L..3_260L)
+        assertTrue("all done in ${e.totalMs} ms", e.totalMs < 5_500)
+    }
+
+    // --- 1.8.8.5, the owner's listen: "too sudden", "the sound level is too different", "robotic" ---
+
+    @Test fun theFadeLastsThreeSeconds() {
+        assertEquals(3_000L, SkipFadeRules.FADE_MS)
+        val sim = Sim()
+        val rules = press(sim)
+        var first = -1L; var last = -1L
+        run(rules, sim) { r -> if (r.phase == SkipFadeRules.Phase.FADING) { if (first < 0) first = sim.now; last = sim.now } }
+        assertTrue("faded for ${last - first} ms", last - first in 2_950L..3_050L)
+    }
+
+    @Test fun aLouderChosenSongComesInAtTheLevelOfTheSongItLeavesThenRisesToItsOwn() {
+        // The song left in a quiet verse (-32 dBFS), the chosen one loud (-20): 12 dB louder.
+        val sim = Sim()
+        val rules = press(sim)
+        val seen = ArrayList<Pair<Float, Float>>()
+        while (rules.active && sim.now < 12_000) {
+            val s = rules.step(sim.read().copy(mainDb = -32f, headDb = -20f))
+            sim.apply(s)
+            if (rules.phase == SkipFadeRules.Phase.FADING) seen += rules.progress to sim.headVolume
+            sim.advance(s.waitMs.coerceIn(1, 20))
+        }
+        assertNormal(rules, sim)
+        // Early in the fade the chosen song is a quarter of what the plain curve gives it (-12 dB) ...
+        val (p1, v1) = seen.first { it.first >= 0.1f }
+        val plain1 = CrossfadeCurve.EQUAL_POWER.gains(p1).first
+        assertEquals("at $p1", plain1 * (0.25f + 0.75f * p1), v1, 0.02f)
+        // ... rising to the curve's own full volume by the end, never jumping up.
+        val (pEnd, vEnd) = seen.last()
+        assertTrue("got to $pEnd", pEnd > 0.98f)
+        assertEquals(CrossfadeCurve.EQUAL_POWER.gains(pEnd).first * (0.25f + 0.75f * pEnd), vEnd, 0.02f)
+        assertTrue(vEnd > 0.95f)
+        val vs = seen.map { it.second }
+        assertEquals("only comes up", vs, vs.sorted())
+    }
+
+    @Test fun theLevelMatchOnlyTurnsTheChosenSongDownAndNoFurtherThan12Db() {
+        assertEquals(1f, SkipFadeRules.matchGain(-20f, -32f), 1e-6f)                // quieter chosen song: as it is
+        assertEquals(0.5012f, SkipFadeRules.matchGain(-26f, -20f), 1e-3f)          // 6 dB louder: half
+        assertEquals(0.2512f, SkipFadeRules.matchGain(-50f, -20f), 1e-3f)          // 30 dB louder: 12 dB down at most
+        assertEquals(1f, SkipFadeRules.matchGain(Float.NaN, -20f), 1e-6f)          // the song left not measured: no match
+        assertEquals(0.2512f, SkipFadeRules.matchGain(-20f, Float.NaN), 1e-3f)     // the chosen one not yet: lowest
+        // It follows the music slowly.
+        assertEquals(0.5f, SkipFadeRules.matchStep(0f, 1f, SkipFadeRules.MATCH_GLIDE_MS / 2), 1e-6f)
+        assertEquals(1f, SkipFadeRules.matchStep(0f, 1f, 10_000), 1e-6f)
+    }
+
+    @Test fun inStepIsTenMillisecondsAndCrossesOverIn40() {
+        assertEquals(10L, SkipFadeRules.IN_STEP_MS)
+        assertEquals(40L, SkipFadeRules.HANDOVER_MS)
+        assertEquals(MixEngine.QUICK_HANDOVER_WITHIN_MS, SkipFadeRules.IN_STEP_MS)
+        assertEquals(MixEngine.QUICK_HANDOVER_MS, SkipFadeRules.HANDOVER_MS)
+        // Mix's own cross-over over the ending song: 40 ms in step, 120 ms a little apart, 350 further.
+        assertEquals(40L, MixEngine.handoverMsFor(0))
+        assertEquals(40L, MixEngine.handoverMsFor(-10))
+        assertEquals(120L, MixEngine.handoverMsFor(26))
+        assertEquals(120L, MixEngine.handoverMsFor(-45))
+        assertEquals(350L, MixEngine.handoverMsFor(46))
+    }
+
+    @Test fun aHandOverTwentyMillisecondsApartIsNotInStepAndTriesAgain() {
+        // The main player always lands 20 ms ahead and ignores nudges: it's tried MAX_TRIES times, then the old 120 ms one.
+        val sim = Sim(nudgesWork = false)
+        val rules = press(sim)
+        var shifted = false
+        run(rules, sim) { r -> if (r.phase == SkipFadeRules.Phase.CATCHING && !shifted && sim.now >= sim.mainRestartUntil) {
+            sim.mainPos = sim.headPos + 20; shifted = true
+        } }
+        assertNormal(rules, sim)
+        val e = sim.lastEnd!!
+        assertTrue(e.how, e.how.startsWith("near step"))
+        assertTrue(e.clean)
     }
 
     @Test fun theFadeFollowsTheListenersCurveTheOldSongOnlyGoesDownAndTheNewOneOnlyUp() {
