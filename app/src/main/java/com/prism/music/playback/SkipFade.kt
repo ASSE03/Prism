@@ -15,7 +15,8 @@ import com.prism.music.data.prefs.CrossfadeCurve
 /**
  * 1.8.8 "Blend when I skip" (#481, plan-mix §2): Next, Previous and a tap in the queue no longer cut. The song playing
  * carries on while a second player (the head, made like Mix's tail) loads the chosen song, then the two cross over
- * 3 s along the listener's curve (1.5 s until 1.8.8.5), the chosen song brought in at the level of the one it leaves; the main player, silent by then, moves to the chosen song (a skip, as any other:
+ * 6 s along the listener's curve (1.5 s until 1.8.8.5), the song left held full for the first third, the chosen song
+ * brought in at the level of the one it leaves; the main player, silent by then, moves to the chosen song (a skip, as any other:
  * the old song counts as skipped) and is brought in step with the head by speed alone, then takes over and the head goes.
  * The decisions are [SkipFadeRules]'; this does what they say to the two players. Driven from [MixEngine]'s loop.
  *

@@ -220,8 +220,8 @@ class SkipFadeTest {
         assertEquals("b", heads.single().mediaId)
         runUntil("the fade under way") { heads.single().volume in 0.3f..0.7f }
         assertEquals("still on the old song mid-fade", "a", main.mediaId)
-        // Equal power: the old song still near full while the new one is at a third.
-        assertTrue("main at ${main.volume}", main.volume in 0.7f..0.97f)
+        // 1.8.8.5: the old song held full (or near) while the new one comes up to a third or two.
+        assertTrue("main at ${main.volume}", main.volume in 0.9f..1f)
         runUntil("over") { !skip.active }
         assertAllBack("b")
         // Moved once, by a seek into the chosen song (a skip: the old song counts as skipped), ahead of the start.
@@ -344,7 +344,8 @@ class SkipFadeTest {
 
     @Test fun aSecondSkipInTheFadeMovesBeforeTheVolumeComesBack() {
         assertTrue(skip.press(SkipKind.NEXT, 1))
-        runUntil("the fade under way") { heads.single().volume in 0.3f..0.7f }
+        // Past the old song's hold (1.8.8.5), so it is on its way down.
+        runUntil("the fade under way") { heads.single().volume > 0.5f && main.volume < 0.9f }
         main.events.clear()
         assertTrue(skip.press(SkipKind.NEXT, 1))
         // Up to full only once on the newest choice: the song left is never heard at full again.

@@ -77,7 +77,7 @@ class SkipFadeRulesTest {
         SkipFadeRules { curve }.also { it.start(sim.now, target = 1, warm = warm) }
 
     /** Runs the rules against [sim] until the run is over (or [maxMs] of clock), with [each] before each step. */
-    private fun run(rules: SkipFadeRules, sim: Sim, maxMs: Long = 12_000, each: (SkipFadeRules) -> Unit = {}): List<SkipStep> {
+    private fun run(rules: SkipFadeRules, sim: Sim, maxMs: Long = 16_000, each: (SkipFadeRules) -> Unit = {}): List<SkipStep> {
         val steps = ArrayList<SkipStep>()
         while (rules.active && sim.now < maxMs) {
             each(rules)
@@ -115,21 +115,21 @@ class SkipFadeRulesTest {
         assertEquals("no corrective seeks", 0, sim.seeks)
         assertEquals("on the chosen song", 1, sim.mainIndex)
         assertTrue("handed over within ${SkipFadeRules.IN_STEP_MS} ms (${e.offsetMs})", abs(e.offsetMs!!) <= SkipFadeRules.IN_STEP_MS)
-        // Heard as soon as the head plays; the main player moves at the end of the 3 s fade (1.8.8.5: was 1.5 s).
+        // Heard as soon as the head plays; the main player moves at the end of the 6 s fade (1.8.8.5: was 1.5 s).
         assertEquals(200L, e.heardMs)
-        assertTrue("moved at ${e.movedMs}", e.movedMs!! in 3_200L..3_260L)
-        assertTrue("all done in ${e.totalMs} ms", e.totalMs < 5_500)
+        assertTrue("moved at ${e.movedMs}", e.movedMs!! in 6_200L..6_260L)
+        assertTrue("all done in ${e.totalMs} ms", e.totalMs < 8_500)
     }
 
     // --- 1.8.8.5, the owner's listen: "too sudden", "the sound level is too different", "robotic" ---
 
-    @Test fun theFadeLastsThreeSeconds() {
-        assertEquals(3_000L, SkipFadeRules.FADE_MS)
+    @Test fun theFadeLastsSixSeconds() {
+        assertEquals(6_000L, SkipFadeRules.FADE_MS)
         val sim = Sim()
         val rules = press(sim)
         var first = -1L; var last = -1L
         run(rules, sim) { r -> if (r.phase == SkipFadeRules.Phase.FADING) { if (first < 0) first = sim.now; last = sim.now } }
-        assertTrue("faded for ${last - first} ms", last - first in 2_950L..3_050L)
+        assertTrue("faded for ${last - first} ms", last - first in 5_950L..6_050L)
     }
 
     @Test fun aLouderChosenSongComesInAtTheLevelOfTheSongItLeavesThenRisesToItsOwn() {
@@ -137,7 +137,7 @@ class SkipFadeRulesTest {
         val sim = Sim()
         val rules = press(sim)
         val seen = ArrayList<Pair<Float, Float>>()
-        while (rules.active && sim.now < 12_000) {
+        while (rules.active && sim.now < 16_000) {
             val s = rules.step(sim.read().copy(mainDb = -32f, headDb = -20f))
             sim.apply(s)
             if (rules.phase == SkipFadeRules.Phase.FADING) seen += rules.progress to sim.headVolume
@@ -155,6 +155,20 @@ class SkipFadeRulesTest {
         assertTrue(vEnd > 0.95f)
         val vs = seen.map { it.second }
         assertEquals("only comes up", vs, vs.sorted())
+    }
+
+    @Test fun theSongLeftStaysFullForTheFirstThirdThenGoesDown() {
+        // The owner, after the 3 s version: "the first song gets too quiet too quick".
+        val sim = Sim()
+        val rules = press(sim)
+        val fading = ArrayList<Pair<Float, Float>>()
+        run(rules, sim) { r -> if (r.phase == SkipFadeRules.Phase.FADING) fading += r.progress to sim.mainVolume }
+        for ((p, v) in fading) if (p <= SkipFadeRules.HOLD_SHARE) assertEquals("at $p", 1f, v, 1e-6f)
+        // Halfway through it's still most of the way up (equal power: 0.95 at 23 % of its own fade-out).
+        val half = fading.first { it.first >= 0.5f }.second
+        assertTrue("halfway: $half", half > 0.9f)
+        assertEquals(0f, SkipFadeRules.holdOut(0.2f), 0f)
+        assertEquals(1f, SkipFadeRules.holdOut(1f), 0f)
     }
 
     @Test fun theLevelMatchOnlyTurnsTheChosenSongDownAndNoFurtherThan12Db() {
@@ -204,7 +218,9 @@ class SkipFadeRulesTest {
             assertTrue(fading.size > 50)
             // Each step's volumes are the curve's at that step's progress.
             for ((p, i, o) in fading) {
-                val (wantIn, wantOut) = curve.gains(p)
+                // 1.8.8.5: the song left follows the curve from HOLD_SHARE on (held full before it).
+            val wantIn = curve.gains(p).first
+            val wantOut = curve.gains(SkipFadeRules.holdOut(p)).second
                 assertEquals("$curve at $p: in", wantIn, i, 1e-4f)
                 assertEquals("$curve at $p: out", wantOut, o, 1e-4f)
             }
@@ -214,13 +230,14 @@ class SkipFadeRulesTest {
             assertEquals("$curve: the old song only goes down", outs, outs.sortedDescending())
             assertTrue("$curve: it reached the end of the fade", fading.last().first > 0.97f)
         }
-        // Straight: halfway the two are at half each.
+        // Straight: halfway the new song is at half; the old one, held full for the first 35 %, is a quarter of its way
+        // down (1 - 0.15 / 0.65 = 0.77).
         val sim = Sim()
         val rules = press(sim, curve = CrossfadeCurve.LINEAR)
         var mid: Pair<Float, Float>? = null
         run(rules, sim) { r -> if (mid == null && r.phase == SkipFadeRules.Phase.FADING && r.progress >= 0.5f) mid = sim.headVolume to sim.mainVolume }
         assertEquals(0.5f, mid!!.first, 0.02f)
-        assertEquals(0.5f, mid!!.second, 0.02f)
+        assertEquals(0.77f, mid!!.second, 0.02f)
     }
 
     @Test fun theMoveSendsTheMainPlayerAheadByTheLearnedLeadAtTheListenersSpeed() {
@@ -228,7 +245,7 @@ class SkipFadeRulesTest {
         val rules = press(sim)
         var headAtMove = -1L
         var moveTo = -1L
-        while (rules.active && sim.now < 12_000) {
+        while (rules.active && sim.now < 16_000) {
             val r = sim.read()
             val s = rules.step(r)
             if (s.moveMs != null) { headAtMove = r.headPos; moveTo = s.moveMs!! }

@@ -106,7 +106,8 @@ data class SkipEnd(
  *
  * - LOADING: a second player (the head) loads the chosen song at its first sound; the old song plays on. 4 s at most, then
  *   a plain skip ([LOAD_LIMIT_MS]).
- * - FADING: the head comes up and the main player goes down along the listener's crossfade curve, over [FADE_MS] of music
+ * - FADING: the head comes up and (after [HOLD_SHARE] of it) the main player goes down along the listener's crossfade
+ *   curve, over [FADE_MS] of music
  *   (a pause holds it). 1.8.8.5: the head comes in at the level of the song it leaves, as heard then ([matchGain]: a
  *   louder chosen song is turned down, up to [MAX_MATCH_DB]), rising to its own level by the fade's end. At its end the main player, now silent, moves to the chosen song a learned lead ahead of the head
  *   ([moveMs]): the session, history, lyrics and notification follow from here, as after any skip.
@@ -249,7 +250,9 @@ class SkipFadeRules(private val curve: () -> CrossfadeCurve = { CrossfadeCurve.E
                 lastAt = r.now
                 val p = (fadedMs.toFloat() / FADE_MS).coerceIn(0f, 1f)
                 progress = p
-                val (incoming, outgoing) = curve().gains(p)
+                val incoming = curve().gains(p).first
+                // The song left stays full while the chosen one comes up, then goes down (the owner: it "gets too quiet too quick").
+                val outgoing = curve().gains(holdOut(p)).second
                 match = matchStep(match, matchGain(r.mainDb, r.headDb), r.now - lastMatchAt)
                 lastMatchAt = r.now
                 s.headVolume = incoming * (match + (1f - match) * p)
@@ -455,16 +458,23 @@ class SkipFadeRules(private val curve: () -> CrossfadeCurve = { CrossfadeCurve.E
 
         /**
          * The fade, over this much music (plan-mix §10, decision 3: fixed, no slider). 1.8.8.5, the owner's listen: 1.5 s
-         * was "too sudden"; 3 s.
+         * was "too sudden"; 3 s, and again "too quick, the first song gets too quiet too quick": 6 s, the song left held
+         * full for its first [HOLD_SHARE] ([holdOut]).
          */
-        const val FADE_MS = 3_000L
+        const val FADE_MS = 6_000L
+
+        /** The share of the fade the song left stays at full volume before it goes down. */
+        const val HOLD_SHARE = 0.35f
+
+        /** Where the song left is on the curve at the fade's [p]: at its start until [HOLD_SHARE], then over the rest. */
+        fun holdOut(p: Float): Float = ((p - HOLD_SHARE) / (1f - HOLD_SHARE)).coerceIn(0f, 1f)
         /** The level match's limit (dB down) and how slowly it follows the music. */
         const val MAX_MATCH_DB = 12f
         const val MATCH_GLIDE_MS = 600L
         /** The chosen song not playing by this long after the press: a plain skip. */
         const val LOAD_LIMIT_MS = 4_000L
-        /** All is normal this long after the press (8 s with the 1.5 s fade; 1.5 s more with the 3 s one). */
-        const val LIMIT_MS = 9_500L
+        /** All is normal this long after the press (8 s with the 1.5 s fade; 4.5 s more with the 6 s one). */
+        const val LIMIT_MS = 12_500L
         /** Still catching up this close to the limit: handed over as it stands. */
         const val FINAL_MS = 500L
         /** Performance mode, battery saver, a new queue: the fade-out before the cut. */
