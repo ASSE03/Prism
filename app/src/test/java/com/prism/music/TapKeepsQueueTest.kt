@@ -108,6 +108,42 @@ class TapKeepsQueueTest {
         assertEquals(listOf("p0", "A", "B", "C", "p1", "p2"), comingFromNow())
     }
 
+    /** I24 (Ege on Ko-fi): Spotify's "Next in queue" stays when another playlist starts; Prism's queued songs went with it. */
+    @Test fun nextInOrderQueuedSongsStayWhenANewListStarts() {
+        c.settings.setAddToQueue(AddToQueue.NEXT_IN_ORDER)
+        settled { it.behavior.addToQueue == AddToQueue.NEXT_IN_ORDER }
+        c.player.playQueue(songs("p0", "p1", "p2"), 0, playlist)
+        c.player.addToQueue(songs("A"), null)
+        c.player.addToQueue(songs("B"), null)
+        c.player.playQueue(songs("a0", "a1", "a2"), 0, album)
+        assertEquals(listOf("a0", "A", "B", "a1", "a2"), comingFromNow())
+        assertEquals("still the listener's", setOf("A", "B"), c.queue.userQueued.value)
+        // A third list keeps them too, and a song added now goes after them.
+        c.player.addToQueue(songs("C"), null)
+        c.player.playQueue(songs("b0", "b1"), 0, playlist)
+        assertEquals(listOf("b0", "A", "B", "C", "b1"), comingFromNow())
+    }
+
+    @Test fun nextInOrderShuffledTheQueuedSongsStillComeNext() {
+        c.settings.setAddToQueue(AddToQueue.NEXT_IN_ORDER)
+        settled { it.behavior.addToQueue == AddToQueue.NEXT_IN_ORDER }
+        c.player.playQueue(songs("p0", "p1"), 0, playlist)
+        c.player.addToQueue(songs("A"), null)
+        c.player.addToQueue(songs("B"), null)
+        c.player.playQueue(songs("a0", "a1", "a2", "a3", "a4", "a5"), 0, album, shuffle = true)
+        val coming = comingFromNow()
+        assertEquals(listOf("A", "B"), coming.drop(1).take(2))
+        assertEquals(8, coming.size)
+    }
+
+    @Test fun atTheEndANewListStillReplacesTheQueue() {
+        c.player.playQueue(songs("p0", "p1"), 0, playlist)
+        c.player.addToQueue(songs("A"), null)
+        c.player.playQueue(songs("a0", "a1"), 0, album)
+        assertEquals(listOf("a0", "a1"), comingFromNow())
+        assertEquals(emptySet<String>(), c.queue.userQueued.value)
+    }
+
     @Test fun atTheEndAddsStillGoAfterThePlaylist() {
         c.player.playQueue(songs("p0", "p1", "p2"), 0, playlist)
         c.player.addToQueue(songs("A"), null)
