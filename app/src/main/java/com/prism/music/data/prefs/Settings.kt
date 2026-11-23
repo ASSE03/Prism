@@ -407,6 +407,15 @@ data class BehaviorPrefs(
     val tapSong: TapSong = TapSong.PLAYS_THE_LIST,
     /** PR #400 (1.8.4): a lyric line too long for the car's title. */
     val carLyricsLines: CarLyricsLines = CarLyricsLines.ONE_LINE,
+    /**
+     * #616 (1.8.8.5): "Keep the screen on in the car", for cars without Android Auto: the screen stays on while music
+     * plays through the Bluetooth device marked as the car ([carDeviceKey]). Off by default. See [com.prism.music.ui.carKeepsScreenOn].
+     */
+    val carScreenOn: Boolean = false,
+    /** #616: the car's Bluetooth output, by [com.prism.music.data.HeadphoneEq.keyOf] ("bt:<address>"); "" for none marked. */
+    val carDeviceKey: String = "",
+    /** #616: that device's name, as it was when marked (shown on the Car page). */
+    val carDeviceName: String = "",
     /** D54 (1.8.4): a button above the mini player that scrolls a list to the playing song while it's off screen. */
     val locatePlaying: Boolean = false,
     /** 1.8.5: a notice on the 1st that last month's recap is ready (the Home card shows either way). */
@@ -2465,6 +2474,10 @@ class SettingsRepository(
         val addToQueue = stringPreferencesKey("add_to_queue")
         val tapSong = stringPreferencesKey("tap_song")
         val carLyricsLines = stringPreferencesKey("car_lyrics_lines")
+        // 1.8.8.5 (#616, [BehaviorPrefs.carScreenOn]).
+        val carScreenOn = booleanPreferencesKey("car_screen_on")
+        val carDeviceKey = stringPreferencesKey("car_device_key")
+        val carDeviceName = stringPreferencesKey("car_device_name")
         val locatePlaying = booleanPreferencesKey("locate_playing")
         // 1.8.5 ([BehaviorPrefs.recapNotify] and on).
         val recapNotify = booleanPreferencesKey("recap_notify")
@@ -2654,6 +2667,8 @@ class SettingsRepository(
                 "canvas_spotify_first", "canvas_spotify_offered",
                 // 1.8.8: whether Sing's button shows on the lyrics is how you use Sing, not a look.
                 "lyrics_sing_button",
+                // 1.8.8.5 (#616): the screen in a car without Android Auto, and which Bluetooth device is the car: this phone's own.
+                "car_screen_on", "car_device_key", "car_device_name",
             )
         }
     }
@@ -2959,6 +2974,9 @@ class SettingsRepository(
                 addToQueue = p.enum(K.addToQueue, d.behavior.addToQueue),
                 tapSong = p.enum(K.tapSong, d.behavior.tapSong),
                 carLyricsLines = p.enum(K.carLyricsLines, d.behavior.carLyricsLines),
+                carScreenOn = p[K.carScreenOn] ?: d.behavior.carScreenOn,
+                carDeviceKey = p[K.carDeviceKey] ?: d.behavior.carDeviceKey,
+                carDeviceName = p[K.carDeviceName] ?: d.behavior.carDeviceName,
                 locatePlaying = p[K.locatePlaying] ?: d.behavior.locatePlaying,
                 recapNotify = p[K.recapNotify] ?: d.behavior.recapNotify,
                 milestoneNotify = p[K.milestoneNotify] ?: d.behavior.milestoneNotify,
@@ -3903,6 +3921,11 @@ class SettingsRepository(
     fun setAddToQueue(v: AddToQueue) = edit { it[K.addToQueue] = v.name }
     fun setTapSong(v: TapSong) = edit { it[K.tapSong] = v.name }
     fun setCarLyricsLines(v: CarLyricsLines) = edit { it[K.carLyricsLines] = v.name }
+    fun setCarScreenOn(v: Boolean) = edit { it[K.carScreenOn] = v }
+    /** #616: marks [key] (a Bluetooth output's) as the car, with its [name]; a blank key forgets the car. */
+    fun setCarDevice(key: String, name: String) = edit {
+        if (key.isBlank()) { it.remove(K.carDeviceKey); it.remove(K.carDeviceName) } else { it[K.carDeviceKey] = key; it[K.carDeviceName] = name }
+    }
     fun setLocatePlaying(v: Boolean) = edit { it[K.locatePlaying] = v }
     fun setLockScreenPlayerLook(v: Boolean) = edit { it[K.lockScreenPlayerLook] = v }
     /** D55: both switches in one edit ([FullWidthPictures]). */
