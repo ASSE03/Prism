@@ -64,6 +64,7 @@ What changed in each release. Older releases are described on the [Releases page
 ### Fixes from your reports
 
 - Prism no longer closes when a media button wakes a second playback service (#569).
+- With your own music files on the phone, Prism no longer runs out of memory looking for lyrics inside them at start (#621).
 - Changing the speed while a song plays no longer makes the speed bounce back and forth on phones that hand back high-precision sound (#510).
 - With Lossless on, only 24-bit and 32-bit lossless files ask the phone for high-precision sound, so your other songs keep volume levelling, the equaliser, speed and Crossfade's effects on every phone.
 - Prism no longer closes at start on some Xiaomi phones, where a recycled cover crashed the lock screen and notification (#594).
