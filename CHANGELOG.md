@@ -73,9 +73,7 @@ What changed in each release. Older releases are described on the [Releases page
 - Romaji for Japanese songs with English words in them shows again, whichever lyrics source they come from (#613).
 - Word-synced lyrics of a song with one singer no longer all sit on the right.
 - Saving the queue as a playlist works with songs from your phone in it: they stay out of the YouTube Music playlist, and Prism says how many (#620).
-- The mini player's progress line in the cover's color no longer turns black on the dark and black themes when the cover is dark (#623).
-- **Premium quality (256 kbps) works again**, and songs only your account can play start again. A change YouTube made on November 23 stopped Prism from opening signed-in streams, so it quietly played the usual quality instead.
-- An artist's "Use your own photo" takes the photo you pick (#615).
+- The mini player's progress line in the cover's color no longer turns black on the dark and black themes when the cover is dark (#623).- An artist's "Use your own photo" takes the photo you pick (#615).
 - With "Cover flies into place", opening the player over a playing Canvas no longer drops the cover in with nothing in its place: the player fades in (#562).
 - Over the lyrics, swiping the title goes to the next or previous song, and a tap on the small cover no longer flashes the play sign when you pause (#551).
 - Discord stops after three failed tries and says why, with a "Try again" row (#597).
@@ -84,6 +82,12 @@ What changed in each release. Older releases are described on the [Releases page
 - "A song and its video as one" no longer folds a cover act's songs into the artist's, and a channel called VEVO no longer matches everyone. An unlike that failed no longer hides a song forever.
 - Google Takeout history brings YouTube Music plays again, and an account named by its channel and then its email counts as one.
 - "The tab you're on" shows with Words only tabs and on the Minimal bar.
+
+## 1.8.8.1
+
+A small fix while 1.8.8.5 gets its last checks.
+
+- **Songs that need your YouTube account play again, and Premium quality (256 kbps) is back.** A change YouTube made on November 23 stopped Prism from opening signed-in streams: some songs stopped with "Couldn't unlock this track's stream", and Premium quality quietly fell back to the usual stream.
 
 ## 1.8.8
 
