@@ -379,7 +379,12 @@ object Ttml {
             }
         }
         val out = mutableListOf<LyricLine>()
-        for (m in para.findAll(ttml)) {
+        val paras = para.findAll(ttml).toList()
+        // Only a song with more than one singer is drawn as a duet, the first voice ("v1", else whoever sings first) on
+        // the left: a one-singer song tagged "v2" or Apple's group voice "v1000" sat wholly on the right (#613).
+        val agents = paras.mapNotNull { attr(it.groupValues[1], "ttm:agent") }.distinct()
+        val mainVoice = if (agents.size < 2) null else agents.firstOrNull { it == "v1" } ?: agents.first()
+        for (m in paras) {
             val attrs = m.groupValues[1]
             val begin = time(attr(attrs, "begin")) ?: continue
             val end = time(attr(attrs, "end")) ?: begin
@@ -393,7 +398,7 @@ object Ttml {
             else content.replace(Regex("<[^>]+>"), "").decodeEntities().trim()
             if (text.isBlank()) continue
             val lineEnd = maxOf(end, background.lastOrNull()?.endMs ?: 0L)
-            out += LyricLine(begin, text, lineEnd, words, alignEnd = agent != null && agent != "v1", background = background)
+            out += LyricLine(begin, text, lineEnd, words, alignEnd = mainVoice != null && agent != null && agent != mainVoice, background = background)
         }
         return out.withInstrumentalGaps()
     }
