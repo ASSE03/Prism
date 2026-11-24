@@ -57,7 +57,10 @@ class ArtistOwnPhotoTest {
     }
     private val owner = object : ActivityResultRegistryOwner { override val activityResultRegistry = registry }
 
-    @After fun tidy() { if (made.isInitialized()) container.covers.reset(container.covers.artistKey(page.id)) }
+    @After fun tidy() {
+        if (made.isInitialized()) container.covers.reset(container.covers.artistKey(page.id))
+        made.closeAfterTest()
+    }
 
     @Test fun thePhotoArrivesAfterTheMenuHasClosed() {
         compose.setContent {
