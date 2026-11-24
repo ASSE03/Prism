@@ -355,8 +355,14 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
         effects.attach(player.audioSessionId)
         // #519: the effects are made once the session has a track on it, never on an empty one (AudioEffects' note).
         player.addAnalyticsListener(object : AnalyticsListener {
-            override fun onAudioTrackInitialized(eventTime: AnalyticsListener.EventTime, audioTrackConfig: AudioSink.AudioTrackConfig) =
+            override fun onAudioTrackInitialized(eventTime: AnalyticsListener.EventTime, audioTrackConfig: AudioSink.AudioTrackConfig) {
                 effects.trackReady()
+                // #510: whether this output can play a speed or pitch other than 1× ([speedPlays]).
+                val could = speedPlays
+                speedPlays = SpeedOutput.plays(audioTrackConfig.encoding, audioTrackConfig.offload, audioTrackConfig.tunneling)
+                if (!speedPlays && could) AudioDiagnostics.log("speed", "this output plays at 1× only (${AudioEffects.encodingName(audioTrackConfig.encoding)}): the picked speed and pitch wait")
+                if (speedPlays && !could) { restoreMusicSpeed(); if (!mixing()) applyPitch() }
+            }
         })
         scope.launch { effects.refused.collect { c.eqRefused.value = it } }
         c.onStreamResolved = { id -> scope.launch { applyStreamStats(id) } }
@@ -1066,6 +1072,12 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
     /** A blend owns the volume and speed now: an end-of-song one, or a skip-blend (1.8.8: so the listener's speed isn't reset). */
     private fun mixing() = (::mix.isInitialized && mix.blending) || (::skipFade.isInitialized && skipFade.active)
 
+    /**
+     * #510: the audio output can play a speed or pitch other than 1× ([SpeedOutput.plays]); false while the track made
+     * last is float PCM, which Media3 sends past every audio processor, its speed changer too.
+     */
+    private var speedPlays = true
+
     override fun onPlaybackParametersChanged(playbackParameters: androidx.media3.common.PlaybackParameters) {
         if (playbackParameters.speed == 1f) restoreMusicSpeed()
     }
@@ -1076,6 +1088,9 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
      */
     private fun restoreMusicSpeed() {
         if (musicSpeed == 1f || mixing() || player.playbackParameters.speed == musicSpeed) return
+        // #510: an output that can't play it puts the speed back to 1× itself; putting the picked one back each time
+        // made the two go back and forth for as long as Prism ran.
+        if (!speedPlays) return
         val song = player.currentMediaItem?.toSong() ?: return
         if (!song.isEpisode && !song.isLive && !c.cast.casting) player.setPlaybackSpeed(musicSpeed)
     }
