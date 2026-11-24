@@ -3494,6 +3494,11 @@
         <item quantity="many">%d titres sélectionnés</item>
         <item quantity="other">%d titres sélectionnés</item>
     </plurals>
+    <plurals name="n_phone_songs_left_out">
+        <item quantity="one">%d titre du téléphone a été laissé de côté : YouTube Music ne peut pas le garder</item>
+        <item quantity="many">%d titres du téléphone ont été laissés de côté : YouTube Music ne peut pas les garder</item>
+        <item quantity="other">%d titres du téléphone ont été laissés de côté : YouTube Music ne peut pas les garder</item>
+    </plurals>
     <plurals name="n_downloads_failed">
         <item quantity="one">%d téléchargement a échoué</item>
         <item quantity="many">%d téléchargements ont échoué</item>

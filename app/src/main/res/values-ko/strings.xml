@@ -3480,6 +3480,9 @@
     <plurals name="n_songs_picked">
         <item quantity="other">%d곡 선택됨</item>
     </plurals>
+    <plurals name="n_phone_songs_left_out">
+        <item quantity="other">휴대전화의 노래 %d곡은 빠졌어요: YouTube Music에 담을 수 없어요</item>
+    </plurals>
     <plurals name="n_downloads_failed">
         <item quantity="other">다운로드 %d개 실패</item>
     </plurals>

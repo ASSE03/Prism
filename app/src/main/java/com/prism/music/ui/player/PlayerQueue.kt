@@ -151,17 +151,23 @@ fun InlineQueue(onRevealPlayer: () -> Unit, onHidePlayer: () -> Unit, modifier: 
     val context = androidx.compose.ui.platform.LocalContext.current
     if (saving) com.prism.music.ui.components.NewPlaylistDialog(onDismiss = { saving = false }, local = !settings.isLoggedIn) { name, privacy ->
         saving = false
-        // Signed out, the queue becomes a Prism playlist on the phone (H7).
-        if (!settings.isLoggedIn) {
-            val list = (listOfNotNull(now) + order).map { it.song }.filter { !it.isLive && !it.isEpisode }.distinctBy { it.id }
+        val queueSongs = (listOfNotNull(now) + order).map { it.song }
+        // #620: signed in, only what YouTube Music can hold goes there (a phone file in the request made the save fail).
+        val pick = com.prism.music.playback.QueueEdit.forYouTube(queueSongs)
+        // Signed out, the queue becomes a Prism playlist on the phone (H7); signed in, so does a queue of phone files only.
+        if (!settings.isLoggedIn || (pick.ids.isEmpty() && pick.phoneFilesLeftOut > 0)) {
+            val list = queueSongs.filter { !it.isLive && !it.isEpisode }.distinctBy { it.id }
             c.prismLibrary.create(name, list)
             android.widget.Toast.makeText(context, tr(R.string.saved_to, com.prism.music.data.model.songCount(list.size), name), android.widget.Toast.LENGTH_SHORT).show()
             return@NewPlaylistDialog
         }
-        val songs = (listOfNotNull(now) + order).map { it.song.id }.distinct().take(300)
+        val songs = pick.ids
         c.scope.launch(kotlinx.coroutines.Dispatchers.Main) {
-            val id = runCatching { c.ytm.createPlaylist(name, songs, privacy = privacy) }.getOrNull()
-            android.widget.Toast.makeText(context, if (id != null) tr(R.string.saved_to, com.prism.music.data.model.songCount(songs.size), name) else tr(R.string.couldn_t_save_the_queue), android.widget.Toast.LENGTH_SHORT).show()
+            val id = if (songs.isEmpty()) null else runCatching { c.ytm.createPlaylist(name, songs, privacy = privacy) }.getOrNull()
+            val left = pick.phoneFilesLeftOut
+            val text = if (id == null) tr(R.string.couldn_t_save_the_queue)
+            else tr(R.string.saved_to, com.prism.music.data.model.songCount(songs.size), name) + (if (left > 0) "\n" + trp(R.plurals.n_phone_songs_left_out, left) else "")
+            android.widget.Toast.makeText(context, text, if (id != null && left > 0) android.widget.Toast.LENGTH_LONG else android.widget.Toast.LENGTH_SHORT).show()
             if (id != null) c.library.created(id, name, songs.size)
         }
     }

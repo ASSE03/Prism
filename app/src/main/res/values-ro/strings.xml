@@ -3494,6 +3494,11 @@
         <item quantity="few">%d melodii alese</item>
         <item quantity="other">%d de melodii alese</item>
     </plurals>
+    <plurals name="n_phone_songs_left_out">
+        <item quantity="one">%d melodie de pe telefon a fost omisă: YouTube Music nu o poate păstra</item>
+        <item quantity="few">%d melodii de pe telefon au fost omise: YouTube Music nu le poate păstra</item>
+        <item quantity="other">%d de melodii de pe telefon au fost omise: YouTube Music nu le poate păstra</item>
+    </plurals>
     <plurals name="n_downloads_failed">
         <item quantity="one">%d descărcare eșuată</item>
         <item quantity="few">%d descărcări eșuate</item>

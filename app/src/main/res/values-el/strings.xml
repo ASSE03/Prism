@@ -3487,6 +3487,10 @@
         <item quantity="one">%d τραγούδι επιλέχθηκε</item>
         <item quantity="other">%d τραγούδια επιλέχθηκαν</item>
     </plurals>
+    <plurals name="n_phone_songs_left_out">
+        <item quantity="one">%d τραγούδι του κινητού παραλείφθηκε: το YouTube Music δεν μπορεί να το κρατήσει</item>
+        <item quantity="other">%d τραγούδια του κινητού παραλείφθηκαν: το YouTube Music δεν μπορεί να τα κρατήσει</item>
+    </plurals>
     <plurals name="n_downloads_failed">
         <item quantity="one">%d λήψη απέτυχε</item>
         <item quantity="other">%d λήψεις απέτυχαν</item>

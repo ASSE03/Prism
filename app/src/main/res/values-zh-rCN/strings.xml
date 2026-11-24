@@ -3480,6 +3480,9 @@
     <plurals name="n_songs_picked">
         <item quantity="other">已选择 %d 首歌曲</item>
     </plurals>
+    <plurals name="n_phone_songs_left_out">
+        <item quantity="other">已略过手机上的 %d 首歌曲：YouTube Music 无法保存它们</item>
+    </plurals>
     <plurals name="n_downloads_failed">
         <item quantity="other">%d 项下载失败</item>
     </plurals>

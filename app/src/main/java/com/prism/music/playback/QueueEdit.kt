@@ -18,6 +18,24 @@ object QueueEdit {
         return "$count · $length"
     }
 
+    /** What "Save the queue" sends to YouTube Music: [ids], and how many of the queue's phone files stayed out. */
+    class ForYouTube(val ids: List<String>, val phoneFilesLeftOut: Int)
+
+    /** The most songs "Save the queue" puts in a YouTube Music playlist. */
+    const val SAVE_MAX = 300
+
+    /**
+     * #620: the ids "Save the queue" sends to YouTube Music, signed in, from [songs] (the playing song, then what's to
+     * come). A file on the phone (YouTube has no copy of it: one in the request made the whole save fail), a live stream
+     * or an episode stays out, as the signed-out save and "Add to playlist" leave them out; only YouTube video ids
+     * ([com.prism.music.data.innertube.YouTubeMusic.videoIdsFor]), once each, in order, at most [SAVE_MAX].
+     * Empty when nothing of the queue can go there: then YouTube isn't asked at all.
+     */
+    fun forYouTube(songs: List<com.prism.music.data.model.Song>): ForYouTube {
+        val ids = com.prism.music.data.innertube.YouTubeMusic.videoIdsFor(songs.filter { !it.isLive && !it.isEpisode && !it.isLocal }.map { it.id })
+        return ForYouTube(ids.take(SAVE_MAX), songs.filter { it.isLocal }.distinctBy { it.id }.size)
+    }
+
     /** The player's moves (from, to) in order, the queue's order after them, and where autoplay's suggestions start. */
     class Plan(val moves: List<Pair<Int, Int>>, val order: List<Int>, val autoplayStart: Int)
 

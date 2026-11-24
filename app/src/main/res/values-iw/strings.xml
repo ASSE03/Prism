@@ -3494,6 +3494,11 @@
         <item quantity="two">נבחרו שני שירים</item>
         <item quantity="other">נבחרו %d שירים</item>
     </plurals>
+    <plurals name="n_phone_songs_left_out">
+        <item quantity="one">שיר אחד מהטלפון לא נכלל: YouTube Music לא יכול לשמור אותו</item>
+        <item quantity="two">שני שירים מהטלפון לא נכללו: YouTube Music לא יכול לשמור אותם</item>
+        <item quantity="other">%d שירים מהטלפון לא נכללו: YouTube Music לא יכול לשמור אותם</item>
+    </plurals>
     <plurals name="n_downloads_failed">
         <item quantity="one">הורדה אחת נכשלה</item>
         <item quantity="two">שתי הורדות נכשלו</item>

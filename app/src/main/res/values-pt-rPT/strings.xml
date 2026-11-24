@@ -3494,6 +3494,11 @@
         <item quantity="many">%d de músicas escolhidas</item>
         <item quantity="other">%d músicas escolhidas</item>
     </plurals>
+    <plurals name="n_phone_songs_left_out">
+        <item quantity="one">%d música do telemóvel ficou de fora: o YouTube Music não a pode guardar</item>
+        <item quantity="many">%d músicas do telemóvel ficaram de fora: o YouTube Music não as pode guardar</item>
+        <item quantity="other">%d músicas do telemóvel ficaram de fora: o YouTube Music não as pode guardar</item>
+    </plurals>
     <plurals name="n_downloads_failed">
         <item quantity="one">%d transferência falhou</item>
         <item quantity="many">%d de transferências falharam</item>
