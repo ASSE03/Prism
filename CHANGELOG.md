@@ -71,6 +71,7 @@ What changed in each release. Older releases are described on the [Releases page
 - "What's new" no longer closes by itself on phones in Chinese where an ad-skipping tool tapped Skip. Skip ignores a tap in its first moments, and its words changed so such tools don't match them (#539).
 - Romaji for Japanese songs with English words in them shows again, whichever lyrics source they come from (#613).
 - Word-synced lyrics of a song with one singer no longer all sit on the right.
+- Saving the queue as a playlist works with songs from your phone in it: they stay out of the YouTube Music playlist, and Prism says how many (#620).
 - An artist's "Use your own photo" takes the photo you pick (#615).
 - With "Cover flies into place", opening the player over a playing Canvas no longer drops the cover in with nothing in its place: the player fades in (#562).
 - Over the lyrics, swiping the title goes to the next or previous song, and a tap on the small cover no longer flashes the play sign when you pause (#551).
