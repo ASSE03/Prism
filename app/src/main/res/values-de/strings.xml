@@ -3487,6 +3487,10 @@
         <item quantity="one">%d Song ausgewählt</item>
         <item quantity="other">%d Songs ausgewählt</item>
     </plurals>
+    <plurals name="n_phone_songs_left_out">
+        <item quantity="one">%d Song vom Handy wurde ausgelassen: YouTube Music kann ihn nicht aufnehmen</item>
+        <item quantity="other">%d Songs vom Handy wurden ausgelassen: YouTube Music kann sie nicht aufnehmen</item>
+    </plurals>
     <plurals name="n_downloads_failed">
         <item quantity="one">%d Download fehlgeschlagen</item>
         <item quantity="other">%d Downloads fehlgeschlagen</item>

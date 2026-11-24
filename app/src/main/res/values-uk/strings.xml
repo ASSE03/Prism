@@ -3501,6 +3501,12 @@
         <item quantity="many">Вибрано %d пісень</item>
         <item quantity="other">Вибрано %d пісні</item>
     </plurals>
+    <plurals name="n_phone_songs_left_out">
+        <item quantity="one">%d пісню з телефона пропущено: YouTube Music не може її зберігати</item>
+        <item quantity="few">%d пісні з телефона пропущено: YouTube Music не може їх зберігати</item>
+        <item quantity="many">%d пісень з телефона пропущено: YouTube Music не може їх зберігати</item>
+        <item quantity="other">%d пісні з телефона пропущено: YouTube Music не може їх зберігати</item>
+    </plurals>
     <plurals name="n_downloads_failed">
         <item quantity="one">%d завантаження не вдалося</item>
         <item quantity="few">%d завантаження не вдалися</item>

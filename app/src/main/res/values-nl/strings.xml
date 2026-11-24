@@ -3487,6 +3487,10 @@
         <item quantity="one">%d nummer gekozen</item>
         <item quantity="other">%d nummers gekozen</item>
     </plurals>
+    <plurals name="n_phone_songs_left_out">
+        <item quantity="one">%d nummer van je telefoon is weggelaten: YouTube Music kan het niet bewaren</item>
+        <item quantity="other">%d nummers van je telefoon zijn weggelaten: YouTube Music kan ze niet bewaren</item>
+    </plurals>
     <plurals name="n_downloads_failed">
         <item quantity="one">%d download mislukt</item>
         <item quantity="other">%d downloads mislukt</item>

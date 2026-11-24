@@ -3501,6 +3501,12 @@
         <item quantity="many">Wybrano %d utworów</item>
         <item quantity="other">Wybrano %d utworu</item>
     </plurals>
+    <plurals name="n_phone_songs_left_out">
+        <item quantity="one">Pominięto %d utwór z telefonu: YouTube Music nie może go przechować</item>
+        <item quantity="few">Pominięto %d utwory z telefonu: YouTube Music nie może ich przechować</item>
+        <item quantity="many">Pominięto %d utworów z telefonu: YouTube Music nie może ich przechować</item>
+        <item quantity="other">Pominięto %d utworu z telefonu: YouTube Music nie może ich przechować</item>
+    </plurals>
     <plurals name="n_downloads_failed">
         <item quantity="one">%d pobieranie nie powiodło się</item>
         <item quantity="few">%d pobierania nie powiodły się</item>

@@ -3487,6 +3487,10 @@
         <item quantity="one">%d آهنگ انتخاب شد</item>
         <item quantity="other">%d آهنگ انتخاب شد</item>
     </plurals>
+    <plurals name="n_phone_songs_left_out">
+        <item quantity="one">%d آهنگ از گوشی کنار گذاشته شد: YouTube Music نمی‌تواند آن را نگه دارد</item>
+        <item quantity="other">%d آهنگ از گوشی کنار گذاشته شد: YouTube Music نمی‌تواند آن‌ها را نگه دارد</item>
+    </plurals>
     <plurals name="n_downloads_failed">
         <item quantity="one">%d دانلود ناموفق بود</item>
         <item quantity="other">%d دانلود ناموفق بود</item>

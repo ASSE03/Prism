@@ -3487,6 +3487,10 @@
         <item quantity="one">%d kantang napili</item>
         <item quantity="other">%d kantang napili</item>
     </plurals>
+    <plurals name="n_phone_songs_left_out">
+        <item quantity="one">%d kanta sa iyong phone ang hindi isinama: hindi ito kayang hawakan ng YouTube Music</item>
+        <item quantity="other">%d kanta sa iyong phone ang hindi isinama: hindi kayang hawakan ng YouTube Music ang mga ito</item>
+    </plurals>
     <plurals name="n_downloads_failed">
         <item quantity="one">%d download ang nabigo</item>
         <item quantity="other">%d download ang nabigo</item>

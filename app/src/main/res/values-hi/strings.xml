@@ -3487,6 +3487,10 @@
         <item quantity="one">%d गाना चुना गया</item>
         <item quantity="other">%d गाने चुने गए</item>
     </plurals>
+    <plurals name="n_phone_songs_left_out">
+        <item quantity="one">आपके फ़ोन का %d गाना छोड़ दिया गया: YouTube Music इसे नहीं रख सकता</item>
+        <item quantity="other">आपके फ़ोन के %d गाने छोड़ दिए गए: YouTube Music इन्हें नहीं रख सकता</item>
+    </plurals>
     <plurals name="n_downloads_failed">
         <item quantity="one">%d डाउनलोड नहीं हुआ</item>
         <item quantity="other">%d डाउनलोड नहीं हुए</item>

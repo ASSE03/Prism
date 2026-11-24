@@ -3487,6 +3487,10 @@
         <item quantity="one">%dটি গান বাছা হয়েছে</item>
         <item quantity="other">%dটি গান বাছা হয়েছে</item>
     </plurals>
+    <plurals name="n_phone_songs_left_out">
+        <item quantity="one">আপনার ফোনের %dটি গান বাদ পড়েছে: YouTube Music এটি রাখতে পারে না</item>
+        <item quantity="other">আপনার ফোনের %dটি গান বাদ পড়েছে: YouTube Music এগুলো রাখতে পারে না</item>
+    </plurals>
     <plurals name="n_downloads_failed">
         <item quantity="one">%dটি ডাউনলোড ব্যর্থ</item>
         <item quantity="other">%dটি ডাউনলোড ব্যর্থ</item>

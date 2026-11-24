@@ -3494,6 +3494,11 @@
         <item quantity="many">%d brani scelti</item>
         <item quantity="other">%d brani scelti</item>
     </plurals>
+    <plurals name="n_phone_songs_left_out">
+        <item quantity="one">%d brano del telefono è stato escluso: YouTube Music non può contenerlo</item>
+        <item quantity="many">%d brani del telefono sono stati esclusi: YouTube Music non può contenerli</item>
+        <item quantity="other">%d brani del telefono sono stati esclusi: YouTube Music non può contenerli</item>
+    </plurals>
     <plurals name="n_downloads_failed">
         <item quantity="one">%d download non riuscito</item>
         <item quantity="many">%d download non riusciti</item>
