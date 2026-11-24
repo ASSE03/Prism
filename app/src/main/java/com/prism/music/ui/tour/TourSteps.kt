@@ -135,8 +135,8 @@ private const val V1_8_7_5 = 66
 private const val V1_8_7_6 = 67
 /** Prism 1.8.8 (build 68): Mix, and the tour redone. The first release under the two-card rule. */
 const val V1_8_8 = 68
-/** Prism 1.8.8.5 (build 69): your queue, your way, and a tidier Library. */
-const val V1_8_8_5 = 69
+/** Prism 1.8.8.5 (build 70; 69 went to the 1.8.8.1 fix): your queue, your way, and a tidier Library. */
+const val V1_8_8_5 = 70
 
     /**
      * 1.8.8's headline card (`tour_188_mix_*`) is worded from what Mix ships (2026-11-22, in all languages). Its Show me
