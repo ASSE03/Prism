@@ -4,6 +4,7 @@ import com.prism.music.data.LibraryRepository
 import com.prism.music.data.LikeWaiting
 import com.prism.music.data.WaitingLike
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -80,6 +81,17 @@ class LikeWaitingTest {
         assertEquals(emptyList<String>(), s.givenUp)
         // The unlike is plainly still on the account (it's in what was read): sent again.
         assertEquals(listOf("u" to false), s.resend)
+    }
+
+    @Test fun aPartReadDoesNotForgetAnAbsentUnlike() {
+        val w = mapOf("u" to WaitingLike(liked = false, at = now, tries = 2), "l" to WaitingLike(liked = true, at = now, tries = 1))
+        val s = LikeWaiting.settle(w, remote = setOf("l"), now = now, complete = false)
+        // The like is in what was read: landed.
+        assertFalse("l" in s.still)
+        // The unlike isn't in the partial list, so it can't be judged: kept as it was, no try counted.
+        assertEquals(w.getValue("u"), s.still.getValue("u"))
+        assertEquals(emptyList<Pair<String, Boolean>>(), s.resend)
+        assertEquals(emptyList<String>(), s.givenUp)
     }
 
     @Test fun aWaitingUnlikeIsNotBroughtBack() {

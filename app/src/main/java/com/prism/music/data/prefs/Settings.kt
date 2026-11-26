@@ -2058,6 +2058,7 @@ data class AppSettings(
         val glass = paused(PerformancePart.GLASS)
         val canvas = paused(PerformancePart.CANVAS)
         val moving = paused(PerformancePart.BACKGROUNDS)
+        val visualizerPaused = paused(PerformancePart.VISUALIZER)
         return copy(
             liquidGlass = liquidGlass && !glass,
             frostedGlass = frostedGlass && !glass,
@@ -2066,7 +2067,8 @@ data class AppSettings(
             // A solid color too (#413, 1.8.4): one flat fill, lighter than any of them.
             backdrops = if (!moving) backdrops else backdrops.filterValues { it.substringBefore('|').let { word -> word == "PHOTO" || word == "COLOR" } },
             backdropMotion = backdropMotion && !moving,
-            reduceMotion = true,
+            // #614: only force Reduce motion when every motion part is paused; otherwise each paused part stops through its own field.
+            reduceMotion = reduceMotion || (canvas && moving && visualizerPaused),
             // 1.8.6: no loops cut from music videos either (Canvas is off here; this keeps a reader of the nested value honest).
             // 1.8.7 (#336): no fast refresh rate asked of the screen either.
             // 1.8.7.6: Spotify's canvas first pauses too (it no longer hangs on Canvas being on).
@@ -2074,7 +2076,7 @@ data class AppSettings(
                 canvas = if (!canvas) behavior.canvas else behavior.canvas.copy(enabled = false, fillsBackground = false, useVideos = false, spotifyFirst = false),
                 smoothScrolling = false,
             ),
-            visualizer = if (paused(PerformancePart.VISUALIZER)) VisualizerStyle.OFF else visualizer,
+            visualizer = if (visualizerPaused) VisualizerStyle.OFF else visualizer,
             meshSpeed = if (moving) 0f else meshSpeed,
             player = player.copy(background = when {
                 glass && player.background == PlayerBackground.BLUR -> PlayerBackground.MESH
