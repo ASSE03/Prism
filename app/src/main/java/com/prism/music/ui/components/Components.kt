@@ -865,13 +865,9 @@ fun PlaylistPicker(songs: List<Song>, what: String, onDismiss: () -> Unit) {
             c.scope.launch(kotlinx.coroutines.Dispatchers.Main) {
                 // A long list (Liked songs, a big playlist) goes in 50 at a time after the first: one request with
                 // thousands of songs could be refused.
-                // L2 (1.8.8.5, #605): only YouTube video ids, once each.
-                val videos = com.prism.music.data.innertube.YouTubeMusic.videoIdsFor(ids)
-                val id = runCatching {
-                    c.ytm.createPlaylist(name, videos.take(50), privacy = privacy)?.also { if (videos.size > 50) runCatching { c.ytm.addAllToPlaylist(it, videos.drop(50)) } }
-                }.getOrNull()
-                toast(if (id != null) tr(R.string.added_to, name) else tr(R.string.couldn_t_make_the_playlist))
-                if (id != null) c.library.created(id, name, ids.size)
+                val made = makeYouTubePlaylist(c.ytm, name, ids, privacy)
+                toast(if (made != null) tr(R.string.added_to, name) else tr(R.string.couldn_t_make_the_playlist))
+                if (made != null) c.library.created(made.first, name, made.second)
             }
         }
         return
@@ -965,6 +961,29 @@ fun PlaylistPicker(songs: List<Song>, what: String, onDismiss: () -> Unit) {
     }
 }
 
+/** [addToMany]'s Undo for one YouTube Music playlist: takes out again the songs [wentIn] that went in. */
+internal fun youTubeUndo(ytm: com.prism.music.data.innertube.YouTubeMusic, playlistId: String, wentIn: List<String>, changed: () -> Unit): suspend () -> Unit = {
+    kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+        val slots = ytm.playlistSlots(playlistId)
+        ytm.removeAllFromPlaylist(playlistId, wentIn.mapNotNull { v -> slots[v]?.let { v to it } })
+    }
+    // Add to playlist no longer marks them as in it (1.8.8.5 check).
+    com.prism.music.data.PlaylistMembership.noteRemoved(playlistId, wentIn)
+    changed()
+}
+
+/**
+ * L2 (1.8.8.5, #605): makes the YouTube Music playlist [name] from the YouTube videos among [ids] (once each), a long
+ * list 50 at a time after the first. Its id and how many songs went in, or null if YouTube gave no id.
+ */
+internal suspend fun makeYouTubePlaylist(ytm: com.prism.music.data.innertube.YouTubeMusic, name: String, ids: List<String>, privacy: String): Pair<String, Int>? {
+    val videos = com.prism.music.data.innertube.YouTubeMusic.videoIdsFor(ids)
+    val id = runCatching {
+        ytm.createPlaylist(name, videos.take(50), privacy = privacy)?.also { if (videos.size > 50) runCatching { ytm.addAllToPlaylist(it, videos.drop(50)) } }
+    }.getOrNull() ?: return null
+    return id to videos.size
+}
+
 /**
  * L5 (1.8.8.5, #430): adds [songs] to every playlist in [targets]; one message and one Undo for all of them. Undo takes
  * out only what went in: songs a playlist had before stay in it.
@@ -993,13 +1012,7 @@ internal suspend fun addToMany(c: com.prism.music.AppContainer, targets: List<Pl
         c.library.playlistChanged(p.id)
         c.scope.launch(io) { c.keptPlaylists.added(p.id, songs) }
         val wentIn = if (result.alreadyThere == 0) ids else before?.let { b -> ids.filter { it !in b } }
-        if (wentIn != null) undos += {
-            kotlinx.coroutines.withContext(io) {
-                val slots = c.ytm.playlistSlots(p.id)
-                c.ytm.removeAllFromPlaylist(p.id, wentIn.mapNotNull { v -> slots[v]?.let { v to it } })
-            }
-            c.library.playlistChanged(p.id)
-        }
+        if (wentIn != null) undos += youTubeUndo(c.ytm, p.id, wentIn) { c.library.playlistChanged(p.id) }
     }
     if (failed.isNotEmpty()) toast(tr(R.string.couldn_t_add_to, failed.joinToString(", ")))
     if (into == 0) { if (failed.isEmpty()) toast(tr(R.string.already_in_those_playlists)); return }

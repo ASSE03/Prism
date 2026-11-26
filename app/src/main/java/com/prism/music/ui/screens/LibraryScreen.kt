@@ -433,6 +433,10 @@ fun LibraryScreen(bottomPadding: Dp) {
     val (topFolders, otherFolders) = remember(folders, pinned) { LibraryRepository.pinnedFolders(folders, pinned) }
     var folderMenu by remember { mutableStateOf<com.prism.music.data.PlaylistFolder?>(null) }
     val onlyHidden = showingHidden && hiddenCount > 0
+    // 1.8.8.5 check: a view whose last playlist, folder or download goes ends, so it doesn't come back by itself later.
+    EndWhenEmptied(hiddenCount) { showingHidden = false }
+    EndWhenEmptied(folders.size) { showingFolders = false }
+    EndWhenEmptied(doneIds.size) { showingDownloaded = false }
     val listed = remember(myPlaylists, hidden, onlyHidden) { LibraryRepository.shownOf(myPlaylists, hidden, onlyHidden) }
     // Playlists in a folder (1.7.6) show in it, not in the list; pinned ones lead.
     val inFolders = remember(folders) { folders.flatMap { f -> f.playlists.map { it.removePrefix("VL") } }.toSet() }
@@ -719,7 +723,7 @@ fun LibraryScreen(bottomPadding: Dp) {
                                 if (!rearranging) com.prism.music.ui.components.PrismChip(false, { newFolder = true }, tr(R.string.new_folder), icon = PrismIcons.Folder)
                                 // 1.8.3: a playlist made of rules, kept up to date by itself.
                                 if (!rearranging) com.prism.music.ui.components.PrismChip(false, { newSmart = true }, tr(R.string.smart_playlist), Modifier.testTag("newSmart"), icon = PrismIcons.SmartShuffle)
-                                if (myPlaylists.size > 1 && !onlyHidden && !onlyFolders && !onlyDownloadedLists) com.prism.music.ui.components.PrismChip(
+                                if (LibraryViews.mayRearrange(myPlaylists.size, onlyHidden, onlyFolders, onlyDownloadedLists)) com.prism.music.ui.components.PrismChip(
                                     rearranging,
                                     {
                                         if (!rearranging) saveOrder(sortedPlaylists)
@@ -994,7 +998,7 @@ fun LibraryScreen(bottomPadding: Dp) {
             extra = listOfNotNull(
                 pinItem(p),
                 com.prism.music.ui.components.SheetItem(PrismIcons.Folder, tr(R.string.move_to_a_folder)) { foldering = p },
-                if (onlyHidden) null else com.prism.music.ui.components.SheetItem(PrismIcons.SwapVertical, tr(R.string.rearrange_playlists)) { saveOrder(sortedPlaylists); rearranging = true },
+                if (!LibraryViews.mayRearrange(myPlaylists.size, onlyHidden, onlyFolders, onlyDownloadedLists)) null else com.prism.music.ui.components.SheetItem(PrismIcons.SwapVertical, tr(R.string.rearrange_playlists)) { saveOrder(sortedPlaylists); rearranging = true },
                 // L7: out of this list without deleting it; the Hidden chip brings it back.
                 if (p.id.removePrefix("VL") in hidden) com.prism.music.ui.components.SheetItem(PrismIcons.Hidden, tr(R.string.show_in_library)) { c.library.setHidden(p.id, false) }
                 else com.prism.music.ui.components.SheetItem(PrismIcons.Hidden, tr(R.string.hide_from_library)) { c.library.setHidden(p.id, true) },
@@ -1334,5 +1338,15 @@ private fun SongsFromSheet(
                 }
             }
         }
+    }
+}
+
+/** Calls [end] when [count] drops to none ([LibraryViews.emptied]). */
+@Composable
+private fun EndWhenEmptied(count: Int, end: () -> Unit) {
+    val before = remember { intArrayOf(count) }
+    LaunchedEffect(count) {
+        if (LibraryViews.emptied(before[0], count)) end()
+        before[0] = count
     }
 }
