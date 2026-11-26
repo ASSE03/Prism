@@ -378,6 +378,22 @@ class SkipFadeRules(private val curve: () -> CrossfadeCurve = { CrossfadeCurve.E
      */
     fun seeked(r: SkipNow): SkipStep = finishNow(r, "the listener seeked")
 
+    /**
+     * 1.8.8.5 check: the listener moved in the chosen song while the player showed it, before the main player had moved
+     * to it (its bar shows the chosen song from the press, Q0): finished at once with the main player on the chosen song
+     * at [ms], where they put it. Their seek used to go to the song being left, and the run then finished where the head
+     * was (around 0:03). Nothing to do (an empty step) once the main player has moved: a seek on it is then [seeked].
+     */
+    fun seekedChosen(r: SkipNow, ms: Long): SkipStep {
+        if (!pending) return SkipStep()
+        val s = SkipStep()
+        s.target = target
+        s.moveMs = ms.coerceAtLeast(0L)
+        s.mainVolume = 1f
+        s.nudge = 1f
+        return end(s, r, "the listener seeked the chosen song", clean = false)
+    }
+
     private fun handover(s: SkipStep, r: SkipNow, ms: Long, how: String, err: Long?, clean: Boolean): SkipStep {
         // At the listener's own speed from here: the two play the same audio side by side for the cross-over.
         s.nudge = 1f

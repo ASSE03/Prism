@@ -16,6 +16,7 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -134,6 +135,85 @@ class TapKeepsQueueTest {
         val coming = comingFromNow()
         assertEquals(listOf("A", "B"), coming.drop(1).take(2))
         assertEquals(8, coming.size)
+    }
+
+    /** Shuffle on, in this play order (the queue's indices). */
+    private fun shuffledAs(vararg order: Int) {
+        player.shuffleModeEnabled = true
+        player.setShuffleOrder(HistoryShuffleOrder(order) { player.currentMediaItemIndex })
+    }
+
+    private fun nextInOrder() {
+        c.settings.setAddToQueue(AddToQueue.NEXT_IN_ORDER)
+        settled { it.behavior.addToQueue == AddToQueue.NEXT_IN_ORDER }
+    }
+
+    /** 1.8.8.5 check: shuffled, the playing song last in the queue: the second add went to the end of the order. */
+    @Test fun nextInOrderShuffledFromTheLastSongTheAddsStillPlayInTheOrderAdded() {
+        nextInOrder()
+        c.player.playQueue(songs("p0", "p1", "p2", "p3"), 3, playlist)
+        shuffledAs(3, 1, 0, 2)
+        assertEquals("p3", player.currentMediaItem?.mediaId)
+        c.player.addToQueue(songs("A"), null)
+        c.player.addToQueue(songs("B"), null)
+        c.player.addToQueue(songs("C"), null)
+        val coming = comingFromNow()
+        assertEquals(listOf("p3", "A", "B", "C"), coming.take(4))
+        assertEquals(7, coming.size)
+    }
+
+    /** 1.8.8.5 check: shuffled, the playing song further down the queue than the queued ones: an add went in front of them. */
+    @Test fun nextInOrderShuffledAfterATapTheAddGoesAfterTheQueuedSongs() {
+        nextInOrder()
+        c.player.playQueue(songs("p0", "p1", "p2", "p3"), 0, playlist)
+        shuffledAs(0, 1, 2, 3)
+        c.player.addToQueue(songs("A"), null)
+        c.player.addToQueue(songs("B"), null)
+        // Queue p0 A B p1 p2 p3: a tap on p3 plays it, the queued songs following it.
+        c.player.skipTo(5)
+        assertEquals("p3", player.currentMediaItem?.mediaId)
+        assertEquals(listOf("p3", "A", "B"), comingFromNow().take(3))
+        c.player.addToQueue(songs("C"), null)
+        c.player.addToQueue(songs("D", "E"), null)
+        val coming = comingFromNow()
+        assertEquals(listOf("p3", "A", "B", "C", "D", "E"), coming.take(6))
+        // Then the list's p1 and p2 (p0 played before the tap).
+        assertEquals(setOf("p1", "p2"), coming.drop(6).toSet())
+        assertEquals(8, coming.size)
+    }
+
+    /** 1.8.8.5 check: a queued song that is also on the new list played twice (next, then again at its place in the list). */
+    @Test fun nextInOrderAQueuedSongAlsoOnTheNewListPlaysOnceAsQueued() {
+        nextInOrder()
+        c.player.playQueue(songs("p0", "p1"), 0, playlist)
+        c.player.addToQueue(songs("x"), null)
+        c.player.playQueue(songs("a0", "a1", "x", "a3"), 0, album)
+        assertEquals(listOf("a0", "x", "a1", "a3"), comingFromNow())
+        assertEquals(setOf("x"), c.queue.userQueued.value)
+    }
+
+    @Test fun nextInOrderANewListStartingOnTheQueuedSongDropsTheQueuedCopy() {
+        nextInOrder()
+        c.player.playQueue(songs("p0", "p1"), 0, playlist)
+        c.player.addToQueue(songs("x"), null)
+        c.player.addToQueue(songs("y"), null)
+        c.player.playQueue(songs("a0", "x", "a2", "y"), 1, album)
+        assertEquals("x", player.currentMediaItem?.mediaId)
+        assertEquals(listOf("x", "y", "a2"), comingFromNow())
+        assertEquals("the list's songs before it stay behind it", listOf("a0", "x", "y", "a2"), (0 until player.mediaItemCount).map { player.getMediaItemAt(it).mediaId })
+        assertEquals(setOf("y"), c.queue.userQueued.value)
+    }
+
+    @Test fun nextInOrderShuffledAQueuedSongAlsoOnTheNewListPlaysOnce() {
+        nextInOrder()
+        c.player.playQueue(songs("p0", "p1"), 0, playlist)
+        c.player.addToQueue(songs("x"), null)
+        c.player.playQueue(songs("a0", "a1", "x", "a3", "a4"), 0, album, shuffle = true)
+        // Shuffled, the list starts on a song of its own at random (x too, sometimes: then the queued copy goes).
+        val coming = comingFromNow()
+        assertEquals(coming.toString(), 1, coming.count { it == "x" })
+        assertTrue(coming.toString(), coming.indexOf("x") <= 1)
+        assertEquals(5, coming.size)
     }
 
     @Test fun atTheEndANewListStillReplacesTheQueue() {

@@ -594,6 +594,10 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
         return skipFade.press(kind, target)
     }
 
+    /** 1.8.8.5 check: a seek asked for in Prism during a skip-blend lands in the chosen song ([SkipFade.seekChosen]). */
+    internal fun blendSeek(to: (positionMs: Long, durationMs: Long) -> Long): Boolean =
+        ::skipFade.isInitialized && skipFade.seekChosen(to)
+
     /** A new queue replaces what plays ([action]): with "Blend when I skip" on, the song fades out over 200 ms first. */
     internal fun newQueueFade(action: () -> Unit) {
         if (::skipFade.isInitialized) skipFade.fadeOutThen(action) else action()
