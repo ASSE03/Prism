@@ -41,6 +41,9 @@ class PerformanceKeepsTest {
         performanceMode = true,
         visualizer = VisualizerStyle.entries.first { it != VisualizerStyle.OFF },
         frostedGlass = true,
+        backdrops = mapOf("HOME" to "CONSTELLATION"),
+        backdropMotion = true,
+        meshSpeed = 0.8f,
         behavior = BehaviorPrefs(lockScreenLayout = LockLayout.entries.first { it != LockLayout.QUIET }, canvas = CanvasPrefs(enabled = true)),
     )
 
@@ -70,9 +73,52 @@ class PerformanceKeepsTest {
         assertTrue(e.behavior.canvas.enabled)
         assertEquals(chosen.visualizer, e.visualizer)
         assertTrue(e.frostedGlass)
-        // Animations always pause.
-        assertTrue(e.reduceMotion)
+        // Kept motion parts need reduceMotion off so Canvas / Visualizer can actually move; paused parts still stop via their own fields.
+        assertFalse(e.reduceMotion)
+        assertFalse(e.backdropMotion)
+        assertTrue(e.backdrops.isEmpty())
+        assertEquals(0f, e.meshSpeed)
         assertEquals(LockLayout.QUIET, lockOf(s))
+    }
+
+    @Test fun keepingAnyMotionPartLeavesReduceMotionOffAndOnlyPausedPartsStop() {
+        val keepCanvas = chosen.copy(behavior = chosen.behavior.copy(performanceKeeps = setOf(PerformancePart.CANVAS))).effective()
+        assertFalse(keepCanvas.reduceMotion)
+        assertTrue(keepCanvas.behavior.canvas.enabled)
+        assertFalse(keepCanvas.backdropMotion)
+        assertTrue(keepCanvas.backdrops.isEmpty())
+        assertEquals(0f, keepCanvas.meshSpeed)
+        assertEquals(VisualizerStyle.OFF, keepCanvas.visualizer)
+        assertFalse(keepCanvas.frostedGlass)
+
+        val keepBg = chosen.copy(behavior = chosen.behavior.copy(performanceKeeps = setOf(PerformancePart.BACKGROUNDS))).effective()
+        assertFalse(keepBg.reduceMotion)
+        assertTrue(keepBg.backdropMotion)
+        assertEquals(chosen.backdrops, keepBg.backdrops)
+        assertEquals(chosen.meshSpeed, keepBg.meshSpeed)
+        assertFalse(keepBg.behavior.canvas.enabled)
+        assertEquals(VisualizerStyle.OFF, keepBg.visualizer)
+        assertFalse(keepBg.frostedGlass)
+
+        val keepViz = chosen.copy(behavior = chosen.behavior.copy(performanceKeeps = setOf(PerformancePart.VISUALIZER))).effective()
+        assertFalse(keepViz.reduceMotion)
+        assertEquals(chosen.visualizer, keepViz.visualizer)
+        assertFalse(keepViz.behavior.canvas.enabled)
+        assertFalse(keepViz.backdropMotion)
+        assertEquals(0f, keepViz.meshSpeed)
+        assertFalse(keepViz.frostedGlass)
+
+        // Keeping only non-motion parts still pauses all motion via reduceMotion.
+        val keepNonMotion = chosen.copy(behavior = chosen.behavior.copy(performanceKeeps = setOf(PerformancePart.GLASS, PerformancePart.LOCK_SCREEN))).effective()
+        assertTrue(keepNonMotion.reduceMotion)
+        assertTrue(keepNonMotion.frostedGlass)
+
+        // Listener's own Reduce motion setting is preserved even when motion parts are kept.
+        val listenerReduce = chosen.copy(
+            reduceMotion = true,
+            behavior = chosen.behavior.copy(performanceKeeps = setOf(PerformancePart.CANVAS, PerformancePart.BACKGROUNDS, PerformancePart.VISUALIZER)),
+        ).effective()
+        assertTrue(listenerReduce.reduceMotion)
     }
 
     @Test fun theChoiceIsKept() = runBlocking {

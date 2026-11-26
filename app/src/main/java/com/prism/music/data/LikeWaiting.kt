@@ -26,7 +26,7 @@ object LikeWaiting {
      * - [resend]: sent again now, (id, liked);
      * - [givenUp]: reached [MAX_TRIES] with this sync and not told yet: the listener is told once.
      * One the account shows as Prism has it has landed and stops waiting. When the list wasn't read to the end
-     * ([complete] false), a like missing from it may be further down: it waits as it was, with no try counted.
+     * ([complete] false), an entry missing from it (like or unlike) may be further down: it waits as it was, with no try counted.
      */
     data class Settle(val still: Map<String, WaitingLike>, val resend: List<Pair<String, Boolean>>, val givenUp: List<String>)
 
@@ -35,8 +35,9 @@ object LikeWaiting {
         val resend = ArrayList<Pair<String, Boolean>>()
         val givenUp = ArrayList<String>()
         for ((id, w) in waiting) {
-            if (w.liked == (id in remote)) continue // landed
-            if (!complete && w.liked) { still[id] = w; continue }
+            val inRemote = id in remote
+            if (!complete && !inRemote) { still[id] = w; continue }
+            if (w.liked == inRemote) continue // landed
             when {
                 w.told -> if (w.liked || now - w.at < GIVEN_UP_UNLIKE_MS) still[id] = w
                 w.tries >= MAX_TRIES -> { givenUp += id; still[id] = w.copy(told = true) }

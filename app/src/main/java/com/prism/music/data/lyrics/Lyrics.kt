@@ -269,13 +269,13 @@ object Lrc {
     private val singerLabel = Regex("^(<[^>]*>)?\\s*v(\\d{1,4})\\s*:\\s*")
 
     fun parse(text: String): List<LyricLine> {
-        // Time, content and whether a second (or later) voice sings it.
-        val raw = mutableListOf<Triple<Long, String, Boolean>>()
+        // Time, content and the voice singing it (null until a singer label appears).
+        val raw = mutableListOf<Triple<Long, String, Int?>>()
         // [offset:+500] means the lyrics come 500 ms sooner than their stamps say. It used to be skipped
         // with the other tags, which left every line of such a file that much late (or early).
         var offset = 0L
         // The singer of the last labelled line: a file that labels only where the voice changes keeps it (#555).
-        var otherVoice = false
+        var voice: Int? = null
         for (rawLine in text.lines()) {
             val line = rawLine.trim()
             offsetTag.find(line)?.let { offset = it.groupValues[1].toLongOrNull() ?: 0L; continue }
@@ -284,20 +284,25 @@ object Lrc {
             if (stamps.isEmpty()) continue
             var content = line.substring(stamps.last().range.last + 1).trim()
             singerLabel.find(content)?.let { m ->
-                otherVoice = m.groupValues[2].toInt() != 1
+                voice = m.groupValues[2].toInt()
                 content = m.groupValues[1] + content.substring(m.range.last + 1)
             }
             if (creditLine.matches(content.replace(wordTag, ""))) continue
-            for (m in stamps) raw += Triple(ms(m.groupValues[1], m.groupValues[2], m.groupValues[3]), content, otherVoice)
+            for (m in stamps) raw += Triple(ms(m.groupValues[1], m.groupValues[2], m.groupValues[3]), content, voice)
         }
         val sorted = raw.map { (t, s, v) -> Triple((t - offset).coerceAtLeast(0), s, v) }.sortedBy { it.first }
-        return sorted.mapIndexed { i, (t, s, other) ->
+        // Only a song with more than one singer is drawn as a duet, v1 (else whoever sings first) on the left:
+        // a one-singer file tagged v2 or Apple's group voice v1000 sat wholly on the right (mirrors Ttml, #613).
+        val voices = sorted.mapNotNull { it.third }.distinct()
+        val mainVoice = if (voices.size < 2) null else voices.firstOrNull { it == 1 } ?: voices.first()
+        return sorted.mapIndexed { i, (t, s, v) ->
             val end = sorted.getOrNull(i + 1)?.first ?: (t + 5000)
             val text = s.replace(wordTag, "")
             // Enhanced LRC ([words]), as [com.prism.music.data.local.LyricsTags] writes it into files: the stamps never show.
             val words = if (text.length == s.length) emptyList() else words(s, end + offset).map { w ->
                 w.copy(startMs = (w.startMs - offset).coerceAtLeast(0), endMs = (w.endMs - offset).coerceAtLeast(0))
             }
+            val other = mainVoice != null && v != null && v != mainVoice
             LyricLine(t, text.trim(), end, words = words, alignEnd = other && text.isNotBlank(), isGap = text.isBlank())
         }.withLeadingGap()
     }

@@ -24,10 +24,29 @@ class LrcSingerLabelTest {
     }
 
     @Test fun aWordTimedLineLosesItsLabelToo() {
-        val line = Lrc.parse("[00:01.00]<00:01.00>v2: Hello <00:01.50>there").single { !it.isGap }
+        val lines = Lrc.parse("[00:01.00]<00:01.00>v1: Hi\n[00:02.00]<00:02.00>v2: Hello <00:02.50>there").filter { !it.isGap }
+        val line = lines[1]
         assertEquals("Hello there", line.text)
         assertTrue(line.alignEnd)
         assertEquals(listOf("Hello ", "there"), line.words.map { it.text })
+    }
+
+    @Test fun aSingleVoiceFileIsNeverDrawnAsADuet() {
+        val onlyV2 = Lrc.parse("[00:01.00]v2: Solo line one\n[00:03.00]v2: Solo line two").filter { !it.isGap }
+        assertEquals(listOf("Solo line one", "Solo line two"), onlyV2.map { it.text })
+        assertFalse(onlyV2.any { it.alignEnd })
+
+        val onlyGroup = Lrc.parse("[00:01.00]v1000: Everybody now\n[00:03.00]v1000: Sing along").filter { !it.isGap }
+        assertEquals(listOf("Everybody now", "Sing along"), onlyGroup.map { it.text })
+        assertFalse(onlyGroup.any { it.alignEnd })
+    }
+
+    @Test fun twoVoicesWithoutV1UseTheFirstVoiceAsMain() {
+        val lines = Lrc.parse("[00:01.00]v2: First singer\n[00:03.00]v3: Second singer").filter { !it.isGap }
+        assertEquals(listOf(false, true), lines.map { it.alignEnd })
+
+        val withGroup = Lrc.parse("[00:01.00]v1: Lead\n[00:03.00]v1000: Everyone").filter { !it.isGap }
+        assertEquals(listOf(false, true), withGroup.map { it.alignEnd })
     }
 
     @Test fun anUnlabelledLineKeepsTheVoiceBeforeIt() {

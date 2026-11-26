@@ -836,7 +836,7 @@ fun NowPlayingScreen(onCollapse: () -> Unit) {
     val immersiveChoice = canvasPrefs.immersiveSource
     val immersiveLooks = settings.immersivePlayer && !videoMode && com.prism.music.data.canvas.immersiveLooksUp(immersiveChoice, canvas) &&
         com.prism.music.data.canvas.immersiveKindOn(immersiveChoice, settings, spotifyCanvas)
-    val immersiveOwn by produceState<CanvasArtwork?>(null, song.id, immersiveChoice, immersiveLooks) {
+    val immersiveOwn by produceState<CanvasArtwork?>(null, song.id, immersiveChoice, immersiveLooks, spotifyHidden, coverHidden, loopHidden, spotifyNet, metered) {
         value = null
         if (!immersiveLooks) return@produceState
         value = runCatching {
