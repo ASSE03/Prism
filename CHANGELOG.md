@@ -12,7 +12,7 @@ What changed in each release. Older releases are described on the [Releases page
 - **How much is left, under the queue's title.** With "Song lengths in the queue" on, the queue says how many songs are still to come and how long they last, like "42 songs · 2 hr 50 min" (#405).
 - **Swipe Search rows to the queue.** Songs and videos in Search swipe like the rest of Prism, behind "Swipe song rows to queue" (#553).
 - **Shuffle starts again from a song you've played.** Tap a song you already heard while shuffled and every other song follows it in a new order, not only the ones not yet heard. On the page of the list that is playing, a tap keeps it shuffled (#604).
-- While a skip-blend plays the song you picked, the time, bar and lyric line follow that song straight away.
+- While a skip-blend plays the song you picked, the time and the bar follow that song straight away.
 
 ### A tidier Library
 
