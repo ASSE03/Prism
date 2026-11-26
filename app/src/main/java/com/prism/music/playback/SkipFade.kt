@@ -203,6 +203,20 @@ class SkipFade(
         apply(rules.seeked(read()))
     }
 
+    /**
+     * 1.8.8.5 check: a seek by the listener in Prism (the player's bar, the video's scrubber, seek gestures) while the
+     * player shows the chosen song and the main player is still on the one it leaves: the run ends at once on the chosen
+     * song, at the place [to] gives from the head's place and length. False when no such run is under way (none, or the
+     * main player has already moved): the seek is then made on the main player as always.
+     */
+    fun seekChosen(to: (positionMs: Long, durationMs: Long) -> Long): Boolean {
+        val h = head ?: return false
+        if (!rules.pending) return false
+        val ms = runCatching { to(h.currentPosition, h.duration) }.getOrElse { return false }
+        apply(rules.seekedChosen(read(), ms))
+        return true
+    }
+
     /** Ends a run at once on the new song (casting starts, the service goes). */
     fun stop(why: String) {
         if (rules.active) runCatching { apply(rules.finishNow(read(), why)) }.onFailure { forceNormal(why) }

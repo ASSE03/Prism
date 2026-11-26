@@ -123,7 +123,8 @@ fun MiniPlayer(
     }
     val artSize = when (style) { MiniPlayerStyle.CARD -> 44.dp; MiniPlayerStyle.SLIM -> 40.dp; MiniPlayerStyle.PILL -> 44.dp }
     val artShape = if (style == MiniPlayerStyle.PILL) CircleShape else if (bar) ui.smallArt else ui.shape(9.dp)
-    fun fraction() = (position.value.toFloat() / pc.duration.coerceAtLeast(1)).coerceIn(0f, 1f)
+    // The shown song's length with its shown place (the chosen song's during a skip-blend, Q0), not the one fading out's.
+    fun fraction() = (position.value.toFloat() / pc.shownDuration.coerceAtLeast(1)).coerceIn(0f, 1f)
     val dark = com.prism.music.ui.theme.LocalIsDark.current
     // #231 (1.7.9.2): the progress in your accent, plain ink or the cover's color instead of the split light.
     val progressBrush = miniProgressBrush(settings.view.miniProgressColor, com.prism.music.data.PlaylistCovers.artOf(s), dark)

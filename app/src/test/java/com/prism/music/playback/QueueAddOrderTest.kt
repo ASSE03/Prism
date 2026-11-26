@@ -82,4 +82,22 @@ class QueueAddOrderTest {
         assertEquals(emptyList<Int>(), QueueEdit.carriedOnJump(current = 3, target = 1) { it == 4 })
         assertEquals(emptyList<Int>(), QueueEdit.carriedOnJump(current = 0, target = 1) { it == 2 })
     }
+
+    @Test fun theAddPlaysAfterTheLastQueuedSongComingNextWhereverItIsInTheQueue() {
+        // Shuffled after a tap: 3 plays, the queued 1 and 2 come next though they're above it in the queue.
+        assertEquals(2, QueueEdit.nextInOrderAfter(listOf(1, 2, 0, 4), current = 3) { it == 1 || it == 2 })
+        assertEquals(3, QueueEdit.nextInOrderAfter(listOf(0, 4), current = 3) { it == 1 })
+    }
+
+    /** 1.8.8.5 check: a queued song kept for a new list that's on that list too played twice. */
+    @Test fun aKeptSongsOwnCopyOnTheNewListIsLeftOutIfItWouldPlayLater() {
+        val ids = listOf("a0", "x", "a2", "x", "a4")
+        // In order from a2: the copy after it goes, the one before it (already behind) stays.
+        assertEquals(listOf(0, 1, 2, 4), QueueEdit.listBesideKept(ids, start = 2, kept = setOf("x"), shuffled = false))
+        // Shuffled every other song plays later: both copies go.
+        assertEquals(listOf(0, 2, 4), QueueEdit.listBesideKept(ids, start = 2, kept = setOf("x"), shuffled = true))
+        // The song it starts on always stays.
+        assertEquals(listOf(0, 1, 2, 4), QueueEdit.listBesideKept(ids, start = 1, kept = setOf("x"), shuffled = false))
+        assertEquals(ids.indices.toList(), QueueEdit.listBesideKept(ids, start = 0, kept = setOf("y"), shuffled = true))
+    }
 }

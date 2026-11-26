@@ -76,11 +76,25 @@ object QueueEdit {
      * song added to the queue goes in at. [ahead]: the queue indices still to come, in play order (shuffled, the shuffled
      * order); [current]: the playing song's. It goes straight after the listener's own songs that come next (Play next's
      * and earlier adds), or straight after the playing song when there are none: the first add plays next, the second
-     * after it. Shuffled too: [HistoryShuffleOrder.cloneAndInsert] puts a song added after one still to come beside it in
-     * the order.
+     * after it. Shuffled, the queue index alone doesn't say where it plays: it's placed in the play order straight after
+     * [nextInOrderAfter] (1.8.8.5 check: with the playing song last in the queue, or below the queued songs after a tap,
+     * an add went to the end of the order or in front of the earlier adds).
      */
     fun nextInOrderSpot(ahead: List<Int>, current: Int, isQueued: (Int) -> Boolean): Int =
-        (ahead.takeWhile(isQueued).lastOrNull() ?: current) + 1
+        nextInOrderAfter(ahead, current, isQueued) + 1
+
+    /** The queue index of the song an add plays straight after: the last of the listener's songs that come next, or [current]. */
+    fun nextInOrderAfter(ahead: List<Int>, current: Int, isQueued: (Int) -> Boolean): Int =
+        ahead.takeWhile(isQueued).lastOrNull() ?: current
+
+    /**
+     * 1.8.8.5 check: the new list's songs (queue indices of [ids]) that go in when [kept] (the ids of the listener's queued
+     * songs a new list keeps, I24) follow its first song at [start]: the list's own copy of a kept song that would play
+     * later is left out, so the song plays once, as queued (shuffled every other song plays later; in order, those after
+     * [start]). The song it starts on always stays.
+     */
+    fun listBesideKept(ids: List<String>, start: Int, kept: Set<String>, shuffled: Boolean): List<Int> =
+        ids.indices.filter { i -> i == start || ids[i] !in kept || (!shuffled && i < start) }
 
     /**
      * I24 (1.8.8.5, Ege on Ko-fi): with "Next, in the order added", the songs a new list keeps from the queue it replaces:

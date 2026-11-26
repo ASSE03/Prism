@@ -392,6 +392,39 @@ class SkipFadeRulesTest {
         assertEquals(1, sim2.moves)
     }
 
+    /** 1.8.8.5 check: the bar shows the chosen song in the blend; dragging it to 1:30 landed near 0:03. */
+    @Test fun aSeekInTheChosenSongBeforeTheMoveFinishesItThereAndAfterTheMoveIsNotItsToMake() {
+        for (phase in listOf(SkipFadeRules.Phase.LOADING, SkipFadeRules.Phase.FADING)) {
+            val sim = Sim()
+            val rules = press(sim)
+            run(rules, sim) { r ->
+                if (r.phase == phase && (phase == SkipFadeRules.Phase.LOADING || r.progress > 0.3f)) {
+                    val s = r.seekedChosen(sim.read(), 90_000L)
+                    assertEquals(phase.name, 90_000L, s.moveMs)
+                    assertEquals(1, s.target)
+                    assertFalse(s.plain)
+                    sim.apply(s)
+                }
+            }
+            assertNormal(rules, sim)
+            assertEquals(1, sim.mainIndex)
+            assertEquals(1, sim.moves)
+            assertTrue("at ${sim.mainPos}", sim.mainPos in 90_000.0..90_100.0)
+        }
+        // Moved already (catching up): an empty step, the seek is made on the main player as always (then [seeked]).
+        val sim = Sim(restartMs = 800)
+        val rules = press(sim, warm = false)
+        run(rules, sim) { r ->
+            if (r.phase == SkipFadeRules.Phase.CATCHING) {
+                val s = r.seekedChosen(sim.read(), 90_000L)
+                assertNull(s.moveMs); assertNull(s.end); assertNull(s.mainVolume)
+                assertTrue(r.active)
+                sim.apply(r.seeked(sim.read()))
+            }
+        }
+        assertNormal(rules, sim)
+    }
+
     @Test fun eightSecondsAfterThePressAllIsNormalFromEveryState() {
         // Held (paused) in each state for good: whatever it is, by the limit the main player is on the chosen song, at full
         // volume and its own speed, and the head is gone.

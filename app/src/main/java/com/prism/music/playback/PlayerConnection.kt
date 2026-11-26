@@ -682,11 +682,18 @@ class PlayerConnection(private val context: Context, private val c: AppContainer
             )
             val shuffled = mode != ShuffleMode.OFF
             p.shuffleModeEnabled = shuffled
-            p.setMediaItems(songs.mapIndexed { i, s -> s.toMediaItem(if (i == start) startVideo else null) }, start, startMs.coerceAtLeast(0))
+            // 1.8.8.5 check: a queued song kept (I24) that's on the new list too plays once, as queued: the list's later
+            // copy is left out, or, when the list starts on it, the queued copy goes. It used to play twice.
+            val keep = kept.filter { it.id != songs[start].id }
+            val listed = if (keep.isEmpty()) songs.indices.toList()
+                else QueueEdit.listBesideKept(songs.map { it.id }, start, keep.mapTo(HashSet()) { it.id }, shuffled)
+            val list = listed.map { songs[it] }
+            val first = listed.indexOf(start)
+            p.setMediaItems(list.mapIndexed { i, s -> s.toMediaItem(if (i == first) startVideo else null) }, first, startMs.coerceAtLeast(0))
             // The song it starts on first, the rest in a new order.
             if (shuffled) reshuffle(p)
             // I24: the listener's queued songs next, in their order, then the list.
-            if (kept.isNotEmpty()) insertQueued(p, p.currentMediaItemIndex + 1, kept)
+            if (keep.isNotEmpty()) insertQueued(p, p.currentMediaItemIndex + 1, keep)
             p.prepare()
             p.play()
             if (mode == ShuffleMode.SMART) {
@@ -696,7 +703,8 @@ class PlayerConnection(private val context: Context, private val c: AppContainer
             }
             service?.maybeAutoplay()
             if (dj) c.dj.setOn(true)
-            if (rest != null && token == playToken) fillQueue(rest, source, songs)
+            // The list's later pages don't bring a kept song in again either.
+            if (rest != null && token == playToken) fillQueue(rest, source, songs + keep)
         }
     }
 
@@ -865,11 +873,13 @@ class PlayerConnection(private val context: Context, private val c: AppContainer
                 val auto = c.queue.autoplayStart.value
                 val cur = p.currentMediaItemIndex
                 val nextInOrder = c.settings.current.behavior.addToQueue == com.prism.music.data.prefs.AddToQueue.NEXT_IN_ORDER
+                // Q1: the song the add plays straight after (the listener's last queued song coming next, else the playing one).
+                val after = if (!nextInOrder) cur else playOrder(p).let { o ->
+                    QueueEdit.nextInOrderAfter(o.drop(o.indexOf(cur) + 1), cur) { p.getMediaItemAt(it).mediaId in c.queue.userQueued.value }
+                }
                 val at = when {
                     // Q1 (1.8.8.5): next, after the listener's own songs that come next, in the order added.
-                    nextInOrder -> playOrder(p).let { o ->
-                        QueueEdit.nextInOrderSpot(o.drop(o.indexOf(cur) + 1), cur) { p.getMediaItemAt(it).mediaId in c.queue.userQueued.value }
-                    }.coerceIn(cur + 1, p.mediaItemCount)
+                    nextInOrder -> (after + 1).coerceIn(cur + 1, p.mediaItemCount)
                     auto < 0 -> p.mediaItemCount
                     auto > cur -> minOf(auto, p.mediaItemCount)
                     // Already into autoplay's songs: after anything else queued, before the next suggestion.
@@ -880,6 +890,13 @@ class PlayerConnection(private val context: Context, private val c: AppContainer
                     }
                 }
                 insertQueued(p, at, songs)
+                // 1.8.8.5 check: shuffled, placed in the play order itself, straight after [after] (it is below [at], so
+                // its index didn't move): by the queue index alone, with the playing song last in the queue a second add
+                // went to the end of the order, and with it below the queued songs (after a tap) in front of them.
+                if (nextInOrder && p.shuffleModeEnabled) (p.shuffleOrder as? HistoryShuffleOrder)?.let { o ->
+                    val placed = o.following(after, (at until at + songs.size).toList())
+                    if (!placed.sameOrderAs(o)) p.setShuffleOrder(placed)
+                }
             }
         }
     }
@@ -1016,11 +1033,17 @@ class PlayerConnection(private val context: Context, private val c: AppContainer
 
     /** Calls [done] once the player is reached (after commands asked for before it, such as a widget's), at once if it is. */
     fun afterPending(done: () -> Unit) = withPlayer { done() }
-    fun seekTo(ms: Long) = withPlayer { it.seekTo(ms) }
+    // 1.8.8.5 check: during a skip-blend the player shows the chosen song (Q0), so a seek is in that song: the blend ends
+    // on it at the place asked for. It used to move the song being left, and the blend then landed near the chosen song's start.
+    fun seekTo(ms: Long) = withPlayer { p -> if (service?.blendSeek { _, _ -> ms } != true) p.seekTo(ms) }
     /** Moves the playhead by [ms] (negative goes back), kept inside the song. */
     fun seekBy(ms: Long) = withPlayer { p ->
-        val end = p.duration.takeIf { it > 0 } ?: Long.MAX_VALUE
-        p.seekTo((p.currentPosition + ms).coerceIn(0, (end - 1_000).coerceAtLeast(0)))
+        if (service?.blendSeek { pos, length -> insideSong(pos + ms, length) } == true) return@withPlayer
+        p.seekTo(insideSong(p.currentPosition + ms, p.duration))
+    }
+    private fun insideSong(ms: Long, length: Long): Long {
+        val end = length.takeIf { it > 0 } ?: Long.MAX_VALUE
+        return ms.coerceIn(0, (end - 1_000).coerceAtLeast(0))
     }
     fun skipTo(picked: Int) = withPlayer { p ->
         var index = picked
