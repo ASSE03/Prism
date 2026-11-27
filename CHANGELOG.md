@@ -85,6 +85,7 @@ What changed in each release. Older releases are described on the [Releases page
 - A paused player no longer scrolls a long title or artist name: it stands still and scrolls again when you play. On a tablet or a phone turned sideways, "Scroll long titles" now counts too.
 - With music videos on and the phone locked, songs no longer stop for a moment about 20 seconds in, and "The music video didn't load" no longer shows: the video waits until it can be seen.
 - Replay's and Rewind's stories no longer compare you with a month or year you hardly listened in, so you won't see "24669% more than the month before".
+- Replay's and Rewind's stories write the genres and the hour you listen most in your language, and in Arabic and other right-to-left languages a tap on the right goes back a slide.
 
 ## 1.8.8.1
 
