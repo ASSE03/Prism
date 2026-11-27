@@ -135,6 +135,8 @@ import com.prism.music.ui.components.tickWhileShown
 import com.prism.music.ui.theme.LocalContainer
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
@@ -294,12 +296,24 @@ fun rememberPositionState(fast: Boolean, hold: Boolean = false): androidx.compos
     // [hold]: hidden under a sheet, the player isn't recomposed four times a second for a clock nobody sees; nor while
     // Prism is out of sight (the screen off, another app in front).
     // Q0 (1.8.8.5): the song shown's own place, the chosen song's during a skip-blend ([PlayerConnection.shownPosition]).
+    val mix = LocalContainer.current.mixState
     LaunchedEffect(fast, hold, lifecycle) {
         pos.longValue = pc.shownPosition
-        if (!hold) lifecycle.tickWhileShown(if (fast) 60 else 250) { pos.longValue = pc.shownPosition }
+        if (!hold) kotlinx.coroutines.coroutineScope {
+            // 1.8.8.5 check (#7): the title and length change the moment a skip-blend picks the next song, so the place
+            // is read again then too, not up to 250 ms later (the old song's time showed under the new title).
+            launch {
+                kotlinx.coroutines.flow.combine(pc.currentSong, mix.blend) { song, blend -> shownSongKey(song?.id, blend?.toId) }
+                    .distinctUntilChanged().drop(1).collect { pos.longValue = pc.shownPosition }
+            }
+            lifecycle.tickWhileShown(if (fast) 60 else 250) { pos.longValue = pc.shownPosition }
+        }
     }
     return pos
 }
+
+/** Which song the player shows: during a skip-blend the chosen one, else the one playing. A change re-reads the place. */
+internal fun shownSongKey(currentId: String?, blendToId: String?): String? = blendToId ?: currentId
 
 
 /**
