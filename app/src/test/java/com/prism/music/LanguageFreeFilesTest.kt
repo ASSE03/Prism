@@ -18,6 +18,7 @@ import com.prism.music.data.prefs.SettingsRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.runBlocking
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
@@ -44,7 +45,10 @@ import java.util.Locale
 @org.robolectric.annotation.Config(sdk = [34], application = android.app.Application::class)
 class LanguageFreeFilesTest {
     private val before = Locale.getDefault()
-    @After fun back() = Locale.setDefault(before)
+    // A settings store made here keeps reading on its scope until that ends: ended after each test, so it can't hold
+    // the one per-process store for later classes (SolidColorBackdropTest's backup restore never came round).
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    @After fun back() { Locale.setDefault(before); scope.cancel() }
 
     private val languages = listOf("en-US", "de-DE", "ar", "ar-EG", "fa-IR", "tr-TR", "ja-JP", "zh-CN", "hi-IN")
     private fun <T> inEach(block: (String) -> T): Map<String, T> = languages.associateWith { tag ->
@@ -75,7 +79,7 @@ class LanguageFreeFilesTest {
     }
 
     @Test fun lookValuesAndCodesAreTheSameInEveryLanguage() {
-        val kinds = SettingsRepository(org.robolectric.RuntimeEnvironment.getApplication(), CoroutineScope(SupervisorJob() + Dispatchers.Default)).lookKinds
+        val kinds = SettingsRepository(org.robolectric.RuntimeEnvironment.getApplication(), scope).lookKinds
         val look = Look("x", "My Look", values = mapOf("text_scale" to LookValue.tag(1.15f)!!, "accent" to LookValue.tag(-13000000)!!, "corners" to "s:SHARP"))
         val tags = inEach { listOf(LookValue.tag(1.15f), LookValue.tag(0.35f), LookValue.tag(-13000000), LookValue.tag(1234567890123L)) }
         tags.forEach { (lang, t) -> assertEquals(lang, listOf("f:1.15", "f:0.35", "i:-13000000", "l:1234567890123"), t) }
