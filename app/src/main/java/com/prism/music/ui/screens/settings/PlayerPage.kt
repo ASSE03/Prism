@@ -110,7 +110,34 @@ fun PlayerPage(bottomPadding: Dp, find: String? = null, showBack: Boolean = true
 @Composable
 private fun ch(key: String): Boolean = playerSetting(key).changed(LocalAppSettings.current)
 
-private fun words(vararg parts: String?): String? = parts.filterNotNull().filter { it.isNotBlank() }.joinToString(" ").ifBlank { null }
+private fun words(vararg parts: String?): String? = infoWords(*parts)
+
+/**
+ * An ⓘ made of several strings: each part ends as a sentence before the next begins (1.8.8.5 settings walk: "lyrics over
+ * it Like a lyric video" ran two sentences together). A part that already ends in punctuation is left as it is; one in
+ * Chinese or Japanese gets "。".
+ */
+internal fun infoWords(vararg parts: String?): String? =
+    parts.filterNotNull().map { it.trim() }.filter { it.isNotEmpty() }.let { list ->
+        buildString {
+            list.forEachIndexed { i, p ->
+                val part = if (i < list.lastIndex) sentenceEnd(p) else p
+                if (isNotEmpty() && !endsWith("。")) append(' ')
+                append(part)
+            }
+        }.ifBlank { null }
+    }
+
+private fun sentenceEnd(p: String): String {
+    val last = p.last()
+    if (!Character.isLetterOrDigit(last) && last != ')' && last != '"' && last != '”') return p
+    val script = Character.UnicodeScript.of(last.code)
+    return when (script) {
+        Character.UnicodeScript.HAN, Character.UnicodeScript.HIRAGANA, Character.UnicodeScript.KATAKANA -> "$p。"
+        Character.UnicodeScript.THAI -> p
+        else -> "$p."
+    }
+}
 
 private fun chipInfo(vararg chips: Pair<String, String>): String = chips.joinToString("\n") { tr(R.string.settings_player_chip_info, it.first, it.second) }
 
