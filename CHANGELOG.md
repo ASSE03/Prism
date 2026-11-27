@@ -84,6 +84,7 @@ What changed in each release. Older releases are described on the [Releases page
 - Google Takeout history brings YouTube Music plays again, and an account named by its channel and then its email counts as one.
 - "The tab you're on" shows with Words only tabs and on the Minimal bar.
 - A paused player no longer scrolls a long title or artist name: it stands still and scrolls again when you play. On a tablet or a phone turned sideways, "Scroll long titles" now counts too.
+- With music videos on and the phone locked, songs no longer stop for a moment about 20 seconds in, and "The music video didn't load" no longer shows: the video waits until it can be seen.
 
 ## 1.8.8.1
 

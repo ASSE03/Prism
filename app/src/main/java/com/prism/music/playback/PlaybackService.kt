@@ -2293,9 +2293,12 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
                 waited += VIDEO_WATCH_STEP_MS
                 val cur = player.currentMediaItem
                 if (cur?.mediaId != songId || cur.videoModeId == null) return@launch
-                when (videoWatchVerdict(player.videoSize.width > 0, player.playbackState == Player.STATE_BUFFERING, waited)) {
+                // A picture can only be expected with the screen on and a video view attached (the player's own).
+                val canShow = player.surfaceSize.width > 0 && getSystemService(android.os.PowerManager::class.java)?.isInteractive != false
+                when (videoWatchVerdict(player.videoSize.width > 0, player.playbackState == Player.STATE_BUFFERING, waited, canShow)) {
                     VideoWatch.FINE -> return@launch
                     VideoWatch.WAIT -> Unit
+                    VideoWatch.UNSEEN -> waited = 0L
                     VideoWatch.GIVE_UP -> { revertVideo(songId); return@launch }
                 }
             }
