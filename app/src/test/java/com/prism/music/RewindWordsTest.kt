@@ -35,6 +35,8 @@ class RewindWordsTest {
     @get:Rule val compose = createComposeRule()
 
     @Before fun freshLanguage() { Strings.resources = null }
+    // Strings keeps the language it first loads for the JVM's life: German mustn't leak into the next test class.
+    @org.junit.After fun forgetLanguage() { Strings.resources = null }
 
     private fun song(i: Int) = SongPlays("song$i", 40 - i, (40 - i) * 200_000L, "Song $i", "Artist $i", null, null, 200, null, "Artist $i")
 
