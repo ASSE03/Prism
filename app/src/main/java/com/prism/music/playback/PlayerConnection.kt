@@ -725,6 +725,12 @@ class PlayerConnection(private val context: Context, private val c: AppContainer
     /** Plays a lone song; autoplay then continues with similar music. */
     fun playSingle(song: Song) = playQueue(listOf(song), 0, QueueSource(QueueKind.SINGLE, tr(R.string.autoplay), seedId = song.id))
 
+    /**
+     * A lone song tapped in a list of results (Search's Songs chip, 1.8.8.5 check C50): [playSingle] as Prism comes; with
+     * "Plays it now, keeps your queue" ([playTapped]) it plays now and the queue that was coming carries on after it.
+     */
+    fun playTappedSingle(song: Song) = playTapped(listOf(song), 0, QueueSource(QueueKind.SINGLE, tr(R.string.autoplay), seedId = song.id))
+
     /** [playSingle] from [startMs] in (a recognized song carrying on from what was heard, #215); 0 is the start. */
     fun playSingleFrom(song: Song, startMs: Long) {
         // The explicit filter (#216) has its say the usual way.

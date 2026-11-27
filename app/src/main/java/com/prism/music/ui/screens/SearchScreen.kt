@@ -236,7 +236,8 @@ fun SearchScreen(bottomPadding: Dp) {
     }
 
     val moods = rememberLoad(c.ytm.moodsLoadKey()) { c.taste.rank(runCatching { c.ytm.moodsAndGenres() }.getOrDefault(emptyList())) }
-    val onSong: (SongItem) -> Unit = { c.player.playSingle(it.song) }
+    // A song tapped in the results keeps the queue with "Plays it now, keeps your queue" (#453; C50 found the Songs chip didn't).
+    val onSong: (SongItem) -> Unit = { c.player.playTappedSingle(it.song) }
     val open: (BrowseItem) -> Unit = { item ->
         saveQuery(live); focus.clearFocus()
         SearchMemory.remember(context, item); opened = SearchMemory.opened(context)

@@ -84,6 +84,23 @@ class TapKeepsQueueTest {
         assertEquals("the list it plays from stays", QueueKind.PLAYLIST, c.queue.source.value.kind)
     }
 
+    // C50 (1.8.8.5 check): a song from Search's Songs chip plays alone as before, or keeps the queue with the choice on.
+    @Test fun aLoneSearchSongAsItComesPlaysAlone() {
+        c.player.playQueue(songs("p0", "p1", "p2"), 0, playlist)
+        c.player.playTappedSingle(Song("s", "Searched"))
+        assertEquals(listOf("s"), comingFromNow())
+        assertEquals(QueueKind.SINGLE, c.queue.source.value.kind)
+    }
+
+    @Test fun aLoneSearchSongKeepsTheQueue() {
+        c.settings.setTapSong(TapSong.KEEPS_THE_QUEUE)
+        settled { it.behavior.tapSong == TapSong.KEEPS_THE_QUEUE }
+        c.player.playQueue(songs("p0", "p1", "p2", "p3"), 0, playlist)
+        c.player.playTappedSingle(Song("s", "Searched"))
+        assertEquals(listOf("s", "p1", "p2", "p3"), comingFromNow())
+        assertEquals(QueueKind.PLAYLIST, c.queue.source.value.kind)
+    }
+
     @Test fun keepsTheQueueASongAlreadyComingUpIsNotPlayedTwice() {
         c.settings.setTapSong(TapSong.KEEPS_THE_QUEUE)
         settled { it.behavior.tapSong == TapSong.KEEPS_THE_QUEUE }
