@@ -68,7 +68,6 @@ What changed in each release. Older releases are described on the [Releases page
 - Changing the speed while a song plays no longer makes the speed bounce back and forth on phones that hand back high-precision sound (#510).
 - With Lossless on, only 24-bit and 32-bit lossless files ask the phone for high-precision sound, so your other songs keep volume levelling, the equaliser, speed and Crossfade's effects on every phone.
 - Prism no longer closes at start on some Xiaomi phones, where a recycled cover crashed the lock screen and notification (#594).
-- Casting to a TV or speaker: the phone no longer downloads and plays every song itself while a TV or speaker plays. Its queue, notification, lock screen and lyrics carry on as before.
 - "What's new" no longer closes by itself on phones in Chinese where an ad-skipping tool tapped Skip. Skip ignores a tap in its first moments, and its words changed so such tools don't match them (#539).
 - Romaji for Japanese songs with English words in them shows again, whichever lyrics source they come from (#613).
 - Word-synced lyrics of a song with one singer no longer all sit on the right.
