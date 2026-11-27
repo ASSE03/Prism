@@ -260,7 +260,7 @@ private suspend fun loadPeriodStory(c: AppContainer, period: Period): ReplayStor
             Period.Kind.YEAR, Period.Kind.ALL -> Triple(0L, -1L, null)
         }
     }
-    val previousMs = if (prevLabel != null) dao.totalMs(prevFrom, prevTo).takeIf { it > 60_000 } else null
+    val previousMs = if (prevLabel != null) comparableBefore(totalMs, dao.totalMs(prevFrom, prevTo)) else null
 
     val habits = ReplayStats.habits(dao.events(from, to))
     val artistCount = dao.artistCount(from, to)
@@ -1466,6 +1466,13 @@ private fun PrismYearSlide(s: ReplayStory, modifier: Modifier) {
         }
     }
 }
+
+/**
+ * The period before, if it's worth comparing with: more than a minute, and at least a tenth of this one (1.8.8.5 check:
+ * a November against an October of about 1.5 minutes read "24669% more than the month before"). Else no comparison.
+ */
+internal fun comparableBefore(totalMs: Long, previousMs: Long): Long? =
+    previousMs.takeIf { it > 60_000 && it * 10 >= totalMs }
 
 /** This year against last. */
 @Composable
