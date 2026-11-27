@@ -78,6 +78,7 @@ What changed in each release. Older releases are described on the [Releases page
 - Over the lyrics, swiping the title goes to the next or previous song, and a tap on the small cover no longer flashes the play sign when you pause (#551).
 - Discord stops after three failed tries and says why, with a "Try again" row (#597).
 - Embedded lyric lines no longer show the singer's "v1:" or "v2:" as words (#555).
+- YouTube Music's synced lyrics stay synced with the phone in Arabic or Persian.
 - A phone file that Android gave a new id is found again by title and artist when played.
 - "A song and its video as one" no longer folds a cover act's songs into the artist's, and a channel called VEVO no longer matches everyone. An unlike that failed no longer hides a song forever.
 - Google Takeout history brings YouTube Music plays again, and an account named by its channel and then its email counts as one.

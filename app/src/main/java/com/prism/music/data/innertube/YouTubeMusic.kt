@@ -982,7 +982,8 @@ class YouTubeMusic(
         for (l in lines) {
             val ms = l.str("cueRange", "startTimeMilliseconds")?.toLongOrNull() ?: continue
             val text = l.str("lyricLine") ?: continue
-            out.append("[%02d:%02d.%02d]%s\n".format(ms / 60_000, ms / 1000 % 60, ms % 1000 / 10, text.trim()))
+            // Locale.ROOT: in Arabic or Persian the phone's digits (٠٥) made the times unreadable to the LRC reader (C46).
+            out.append("[%02d:%02d.%02d]%s\n".format(java.util.Locale.ROOT, ms / 60_000, ms / 1000 % 60, ms % 1000 / 10, text.trim()))
         }
         return out.toString().takeIf { it.isNotBlank() }
     }
