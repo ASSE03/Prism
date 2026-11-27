@@ -247,6 +247,14 @@ internal fun pausedCoverScale(playing: Boolean, shrinkWhenPaused: Boolean, ownRe
     if (playing || !shrinkWhenPaused || ownReduceMotion || fullWidth) 1f else 0.86f
 
 /**
+ * A long title and artist scroll (Settings' "Scroll long titles") only while the song plays, with the player open and
+ * nothing over it: paused, the player draws nothing (1.8.8.5 check, C25: the A16's paused player drew 58 frames a second,
+ * the artist line among them). A paused long name ends in "…" and scrolls again on play.
+ */
+internal fun playerTitleScrolls(open: Boolean, covered: Boolean, setting: Boolean, playing: Boolean): Boolean =
+    open && !covered && setting && playing
+
+/**
  * The player's cover, [width] by [height], in a box [maxWidth] by [maxHeight] (the player's side margins [extra] wide
  * each, which Large and Full width reach into). It's square as big as the box lets it be; a Full width cover ([full])
  * always meets the screen's sides (#276: on most phones the player is too short for a square that wide, so Full kept the
@@ -1370,7 +1378,7 @@ fun NowPlayingScreen(onCollapse: () -> Unit) {
                             layout != com.prism.music.data.prefs.PlayerLayout.MINIMAL && layout != com.prism.music.data.prefs.PlayerLayout.COVER &&
                             !lyricsOpen && !queueOpen && !statsOpen
                         if (centred) Spacer(Modifier.width(if (heartBelow) TITLE_BUTTONS_WIDTH - LIKE_GLYPH_ROOM else TITLE_BUTTONS_WIDTH))
-                        val scrolls = collapse.value < 0.01f && !covered && settings.player.titleScroll
+                        val scrolls = playerTitleScrolls(collapse.value < 0.01f, covered, settings.player.titleScroll, isPlaying)
                         // "Cover and title blend too" (1.8.8): the song before's title and artist fade out over the new ones.
                         val titleFrom = blendingFrom(song.id)
                         TitleBlend(

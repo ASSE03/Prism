@@ -83,6 +83,7 @@ What changed in each release. Older releases are described on the [Releases page
 - "A song and its video as one" no longer folds a cover act's songs into the artist's, and a channel called VEVO no longer matches everyone. An unlike that failed no longer hides a song forever.
 - Google Takeout history brings YouTube Music plays again, and an account named by its channel and then its email counts as one.
 - "The tab you're on" shows with Words only tabs and on the Minimal bar.
+- A paused player no longer scrolls a long title or artist name: it stands still and scrolls again when you play. On a tablet or a phone turned sideways, "Scroll long titles" now counts too.
 
 ## 1.8.8.1
 
