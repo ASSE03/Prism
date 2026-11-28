@@ -5952,4 +5952,25 @@
     <string name="screen_stays_on">Stays on</string>
     <string name="screen_sideways_full">Sideways videos fill it</string>
     <string name="screen_sideways_in_player">Sideways videos stay in the player</string>
+    <!-- 1.8.9 (S1): Sync it yourself -->
+    <string name="sync_these_lyrics">Sync these lyrics</string>
+    <string name="synced_by_you">Synced by you</string>
+    <string name="lyrics_you_synced_on_this_phone">Lyrics you synced on this phone</string>
+    <string name="sync_lyrics_title">Sync lyrics</string>
+    <string name="sync_lyrics_tap_hint">Play the song and tap as each line starts</string>
+    <string name="sync_lyrics_tap_line">Tap as this line starts</string>
+    <string name="sync_lyrics_tap_last">Tap last line</string>
+    <string name="sync_lyrics_progress">%1$d of %2$d lines</string>
+    <string name="sync_lyrics_review">Review</string>
+    <string name="sync_lyrics_adjust_existing">Adjust</string>
+    <string name="sync_lyrics_re_tap">Tap again</string>
+    <string name="sync_lyrics_nudge_all">Shift all lines</string>
+    <string name="sync_lyrics_nudge_by">Shifted %1$s</string>
+    <string name="sync_lyrics_tap_line_to_adjust">Tap any line to adjust its timing</string>
+    <string name="sync_lyrics_stamp_now">Set to now</string>
+    <string name="sync_lyrics_play_line">Play from this line</string>
+    <string name="sync_lyrics_restart">Restart song</string>
+    <string name="sync_lyrics_rewind">Back 5 seconds</string>
+    <string name="sync_lyrics_forward">Forward 5 seconds</string>
+    <string name="sync_lyrics_saved">Synced lyrics saved</string>
 </resources>

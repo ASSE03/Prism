@@ -73,6 +73,9 @@ fun PlayerOptionsSheet(
     onLyricsSource: () -> Unit,
     onLyricsTiming: () -> Unit,
     onRedownloadLyrics: () -> Unit,
+    /** 1.8.9 (S1): the song has plain or synced lyrics that the listener can sync line by line. */
+    canSyncLyrics: Boolean = false,
+    onSyncLyrics: () -> Unit = {},
     onToggleStats: () -> Unit,
     onSleepTimer: () -> Unit,
     onCollapse: () -> Unit,
@@ -235,6 +238,7 @@ fun PlayerOptionsSheet(
     put(MenuAction.SING, ActionItem(PrismIcons.Mic, tr(R.string.sing), value = if (singOn) tr(R.string.on_2) else null, active = singOn, onClick = onSing))
     put(MenuAction.LYRICS_SOURCE, ActionItem(PrismIcons.Lyrics, tr(R.string.lyrics_source), onClick = onLyricsSource))
     put(MenuAction.LYRICS_TIMING, ActionItem(PrismIcons.Timer, tr(R.string.lyrics_timing), onClick = onLyricsTiming))
+    if (canSyncLyrics) put(MenuAction.SYNC_LYRICS, ActionItem(PrismIcons.Sync, tr(R.string.sync_these_lyrics), onClick = onSyncLyrics))
     put(
         MenuAction.TRANSLATE,
         ActionItem(PrismIcons.Translate, tr(R.string.translate_lyrics), value = if (translating) tr(R.string.into, translateInto) else tr(R.string.off), active = translating, keepOpen = true) {
@@ -415,6 +419,7 @@ internal fun menuIcon(a: MenuAction): ImageVector = when (a) {
     MenuAction.SING -> PrismIcons.Mic
     MenuAction.LYRICS_SOURCE -> PrismIcons.Lyrics
     MenuAction.LYRICS_TIMING -> PrismIcons.Timer
+    MenuAction.SYNC_LYRICS -> PrismIcons.Sync
     MenuAction.TRANSLATE -> PrismIcons.Translate
     MenuAction.ROMANIZE -> PrismIcons.Romanize
     MenuAction.LYRICS_AGAIN -> PrismIcons.Refresh
@@ -460,6 +465,7 @@ internal fun menuLabel(a: MenuAction): String = when (a) {
     MenuAction.SING -> tr(R.string.sing)
     MenuAction.LYRICS_SOURCE -> tr(R.string.lyrics_source)
     MenuAction.LYRICS_TIMING -> tr(R.string.lyrics_timing)
+    MenuAction.SYNC_LYRICS -> tr(R.string.sync_these_lyrics)
     MenuAction.TRANSLATE -> tr(R.string.translate_lyrics)
     MenuAction.ROMANIZE -> tr(R.string.romanize_lyrics)
     MenuAction.LYRICS_AGAIN -> tr(R.string.download_lyrics_again)
