@@ -274,6 +274,7 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
                     localFiles(),
                     localAudio = { item -> losslessFileFor(item) },
                     liveDsf = c.liveDataSourceFactory(),
+                    prepareGate = c.cast.prepareGate,
                 )
             )
             .setAudioAttributes(
@@ -547,10 +548,12 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
         c.cast.attach(player, object : com.prism.music.connect.Cast.Hooks {
             override fun beforeCasting() {
                 mix.stopBlend()
+                scanJob?.cancel()
                 if (c.sing.onNow) c.sing.setOn(false)
-                // The renderer gets the sound only: a video goes back to the song, and episodes play at 1×.
+                // The renderer gets the sound only: a video goes back to the song synchronously (before casting starts
+                // sending state, I73), and episodes play at 1×.
                 videoWanted = false
-                if (player.currentMediaItem?.videoModeId != null) scope.launch { setVideoMode(false) }
+                exitVideoMode()
                 if (player.playbackParameters != androidx.media3.common.PlaybackParameters.DEFAULT) player.playbackParameters = androidx.media3.common.PlaybackParameters.DEFAULT
             }
 
@@ -1672,7 +1675,9 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
      * Not until the playing song is under way: a scan fetches a whole song (and asks YouTube for its streams) and
      * decodes it, and run as a song changed it held up that song's own start, which buffered for longer.
      */
-    private fun scanAhead(vararg items: MediaItem?) {
+    internal fun scanAhead(vararg items: MediaItem?) {
+        // While casting, Mix and normalization stay off on the phone: don't download whole songs to scan them (I84).
+        if (c.cast.casting) return
         val s = c.settings.current
         // The waveform progress bar is drawn from the scan too (1.7.4).
         val wave = s.scrubberStyle == com.prism.music.data.prefs.ScrubberStyle.WAVE
@@ -1689,9 +1694,11 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
         scanJob?.cancel()
         scanJob = scope.launch {
             if (playing != null) untilUnderWay(playing, UNDER_WAY_MS)
+            if (c.cast.casting) return@launch
             // YouTube's loudness figure for each queued song not known yet: quick, and enough to start it at the right
             // volume if it comes up before it's been measured (a skip).
             if (s.normalize) for (song in songs) {
+                if (c.cast.casting) return@launch
                 if (song.id == playing || song.isLocal || c.loudness.contains(song.id) || c.mixTempo.loudness(song.id) != null) continue
                 withContext(Dispatchers.IO) { runCatching { c.ytm.playerExtras(song.id, c.streams.signatureTimestamp()).loudnessDb } }
                     .getOrNull()?.let { c.loudness.edit().putFloat(song.id, it.toFloat()).apply() }
@@ -1700,6 +1707,7 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
             // Crossfade needs it, near its end).
             // With the waveform bar, the playing song goes first: its bar is waiting for it.
             for (song in songs.sortedBy { if (wave) it.id != playing else it.id == playing }) {
+                if (c.cast.casting) return@launch
                 // Asked again for each: the listener may have left since these were lined up.
                 if (song.id !in MixTempo.worthScanning(all.map { it.id }, playing, c.visible.value, s.mix.on || wave, QUEUE_AHEAD)) continue
                 c.mixTempo.measure(song.id, network, edges, wave = wave, peak = s.normalize)
@@ -1963,6 +1971,7 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
 
     /** The queued songs' scans and loudness figures, under way (a newer queue replaces it). */
     private var scanJob: kotlinx.coroutines.Job? = null
+    internal val isScanScheduled: Boolean get() = scanJob?.isActive == true
     /** Whole queued songs being loaded ahead (Settings → Load ahead; a newer queue replaces it). */
     private var preloadJob: kotlinx.coroutines.Job? = null
 
@@ -2151,38 +2160,61 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
     /** Videos given one more go after failing past their song's end ([videoTakeOver]): once each this session. */
     private val outroRetried = HashSet<String>()
 
-    /** Swaps the current item between its audio track and its music video. Returns an error message, if any. */
-    suspend fun setVideoMode(enabled: Boolean): String? {
+    /** Synchronously leaves music-video mode for the current song (audio item at its synced position). */
+    internal fun exitVideoMode() {
         val idx = player.currentMediaItemIndex
-        val item = player.currentMediaItem ?: return null
-        val song = item.toSong() ?: return null
-        if (enabled == (item.videoModeId != null)) return null
-        if (enabled && videoOffFor(song)) return tr(R.string.videos_are_off_on_mobile_data)
+        val item = player.currentMediaItem ?: return
+        val song = item.toSong() ?: return
+        val vid = item.videoModeId ?: return
         if (song.isLive) {
-            // The picture is already in the stream: same item, video track on (or off), no seeking about.
-            swapInPlace(idx, song.toMediaItem(if (enabled) song.id else null))
+            // The picture is already in the stream: same item, video track off, no seeking about.
+            swapInPlace(idx, song.toMediaItem(null))
             applyLiveVideo()
             if (player.playbackState == Player.STATE_IDLE) player.prepare()
             videoWatchdog?.cancel()
-            if (enabled) watchVideo(song.id)
+            return
+        }
+        val known = c.videoSync.cached(song.id, vid)?.let { -it }
+        val pos = (player.currentPosition + (known ?: 0L)).coerceAtLeast(0)
+        val playWhenReady = player.playWhenReady
+        swapInPlace(idx, song.toMediaItem(null))
+        player.seekTo(idx, pos)
+        player.playWhenReady = playWhenReady
+        if (player.playbackState == Player.STATE_IDLE) player.prepare()
+        videoWatchdog?.cancel()
+    }
+
+    /** Swaps the current item between its audio track and its music video. Returns an error message, if any. */
+    suspend fun setVideoMode(enabled: Boolean): String? {
+        if (!enabled) {
+            exitVideoMode()
             return null
         }
-        val vid = if (enabled) {
-            val found = videoIdFor(song)
-            found.id ?: return if (found.lookupFailed) tr(R.string.couldn_t_reach_youtube_for_the) else tr(R.string.no_music_video_for_this_song)
-        } else null
+        val idx = player.currentMediaItemIndex
+        val item = player.currentMediaItem ?: return null
+        val song = item.toSong() ?: return null
+        if (item.videoModeId != null) return null
+        if (videoOffFor(song)) return tr(R.string.videos_are_off_on_mobile_data)
+        if (song.isLive) {
+            // The picture is already in the stream: same item, video track on, no seeking about.
+            swapInPlace(idx, song.toMediaItem(song.id))
+            applyLiveVideo()
+            if (player.playbackState == Player.STATE_IDLE) player.prepare()
+            videoWatchdog?.cancel()
+            watchVideo(song.id)
+            return null
+        }
+        val found = videoIdFor(song)
+        val vid = found.id ?: return if (found.lookupFailed) tr(R.string.couldn_t_reach_youtube_for_the) else tr(R.string.no_music_video_for_this_song)
         if (player.currentMediaItemIndex != idx) return null
         // Asked twice meanwhile (the service as the song started, and a screen showing video): the first already
         // swapped it, so the second doesn't load it again.
-        if ((player.currentMediaItem?.videoModeId != null) == enabled) return null
-        if (vid != null && failedVideos.remove(vid)) c.streams.invalidate(vid)
+        if (player.currentMediaItem?.videoModeId != null) return null
+        if (failedVideos.remove(vid)) c.streams.invalidate(vid)
         // Videos often have an intro, so the same moment falls at a different time: carry the
         // listener to the matching spot. Uses the measured offset if it's ready (it's prefetched);
         // otherwise switch now and correct the position as soon as it's known.
-        val known = when {
-            vid != null -> c.videoSync.cached(song.id, vid)
-            else -> item.videoModeId?.let { c.videoSync.cached(song.id, it) }?.let { -it }
-        }
+        val known = c.videoSync.cached(song.id, vid)
         val now = player.currentPosition
         val pos = (now + (known ?: 0L)).coerceAtLeast(0)
         val playWhenReady = player.playWhenReady
@@ -2191,21 +2223,19 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
         player.playWhenReady = playWhenReady
         if (player.playbackState == Player.STATE_IDLE) player.prepare()
         videoWatchdog?.cancel()
-        if (vid != null) {
-            c.videoSync.noteWatched()
-            val switchedAt = android.os.SystemClock.elapsedRealtime()
-            if (known == null && vid != song.id && now > 1_500) scope.launch {
-                val lag = c.videoSync.lagMs(song.id, vid) ?: return@launch
-                val current = player.currentMediaItem
-                // Only if the listener is still on this video, and only right after switching: later, it's a jump in
-                // the middle of the video (#203: the measure took 14 s and moved it 7.9 s on). The lyrics follow the
-                // video by the same measure either way (PlayerConnection's video sync).
-                if (kotlin.math.abs(lag) >= 1_000 && current?.mediaId == song.id && current.videoModeId == vid &&
-                    android.os.SystemClock.elapsedRealtime() - switchedAt < LATE_VIDEO_SEEK_MS
-                ) player.seekTo(player.currentPosition + lag)
-            }
-            watchVideo(song.id)
+        c.videoSync.noteWatched()
+        val switchedAt = android.os.SystemClock.elapsedRealtime()
+        if (known == null && vid != song.id && now > 1_500) scope.launch {
+            val lag = c.videoSync.lagMs(song.id, vid) ?: return@launch
+            val current = player.currentMediaItem
+            // Only if the listener is still on this video, and only right after switching: later, it's a jump in
+            // the middle of the video (#203: the measure took 14 s and moved it 7.9 s on). The lyrics follow the
+            // video by the same measure either way (PlayerConnection's video sync).
+            if (kotlin.math.abs(lag) >= 1_000 && current?.mediaId == song.id && current.videoModeId == vid &&
+                android.os.SystemClock.elapsedRealtime() - switchedAt < LATE_VIDEO_SEEK_MS
+            ) player.seekTo(player.currentPosition + lag)
         }
+        watchVideo(song.id)
         return null
     }
 
