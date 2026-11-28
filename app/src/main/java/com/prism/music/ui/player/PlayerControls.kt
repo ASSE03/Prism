@@ -1671,7 +1671,13 @@ fun qualityText(stats: com.prism.music.playback.NerdStats): String {
     val lossless = stats.source.startsWith("Lossless") ||
         listOf("flac", "alac", "wav", "pcm", "aiff", "raw").any { stats.codec.contains(it, true) }
     return when {
-        stats.source == "Downloaded" -> tr(R.string.downloaded)
+        stats.source == "Downloaded" -> {
+            val detail = when {
+                stats.streamBitrateKbps > 0 -> tr(R.string.kbps, codec, stats.streamBitrateKbps).trim()
+                else -> codec
+            }
+            if (detail.isNotBlank()) "${tr(R.string.downloaded)} · $detail" else tr(R.string.downloaded)
+        }
         // One of your own files (#314): "MP3 · 320 kbps, from your file".
         stats.source.startsWith(com.prism.music.data.local.OwnFiles.SOURCE + " · ") ->
             tr(R.string.x_from_your_file, stats.source.removePrefix(com.prism.music.data.local.OwnFiles.SOURCE + " · "))

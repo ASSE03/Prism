@@ -368,10 +368,21 @@ class DownloadRepository(private val context: Context, private val c: AppContain
      * Main thread.
      */
     private fun holdInBackground() {
-        if (android.os.Build.VERSION.SDK_INT < 31) return
         if (c.visible.value) {
             if (heldInBackground) { heldInBackground = false; manager.resumeDownloads() }
-        } else if (!heldInBackground && manager.currentDownloads.none { it.state == Download.STATE_DOWNLOADING }) {
+            return
+        }
+        if (android.os.Build.VERSION.SDK_INT < 31) return
+        if (!heldInBackground && manager.currentDownloads.none { it.state == Download.STATE_DOWNLOADING }) {
+            heldInBackground = true
+            manager.pauseDownloads()
+        }
+    }
+
+    /** Holds downloads while Prism isn't visible so Android 12+ doesn't reject a background foreground-service start (#631). */
+    internal fun holdInBackgroundNow() {
+        if (c.visible.value) return
+        if (!heldInBackground) {
             heldInBackground = true
             manager.pauseDownloads()
         }
@@ -798,6 +809,23 @@ class DownloadRepository(private val context: Context, private val c: AppContain
 class PrismDownloadService : DownloadService(
     1001, DEFAULT_FOREGROUND_NOTIFICATION_UPDATE_INTERVAL, DOWNLOAD_CHANNEL, R.string.downloads, 0,
 ) {
+    override fun onCreate() {
+        if (!container.visible.value) container.downloads.holdInBackgroundNow()
+        super.onCreate()
+    }
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        // #631: Android 12+ throws ForegroundServiceStartNotAllowedException if the system restarts or starts the
+        // download service while Prism is in the background. Hold downloads until Prism opens and stop cleanly.
+        if (intent == null || !container.visible.value) {
+            if (!container.visible.value) container.downloads.holdInBackgroundNow()
+            stopSelf(startId)
+            return START_NOT_STICKY
+        }
+        super.onStartCommand(intent, flags, startId)
+        return START_NOT_STICKY
+    }
+
     override fun getDownloadManager(): DownloadManager = container.downloads.manager
 
     override fun getScheduler(): Scheduler? = null

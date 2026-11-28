@@ -1629,7 +1629,7 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
             !c.settings.current.normalize -> 0f
             album != null -> NormalizerProcessor.gainFor(target, album.first, album.second)
             measured != null -> NormalizerProcessor.gainFor(target, measured, id.let { c.mixTempo.peak(it) })
-            yt != null -> NormalizerProcessor.gainFor(target, TARGET_LUFS + yt)
+            yt != null -> NormalizerProcessor.gainForYouTube(target, yt, TARGET_LUFS)
             else -> 0f
         }
     }

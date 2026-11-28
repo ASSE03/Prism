@@ -192,7 +192,7 @@ class Cast(private val app: Application, private val c: AppContainer) : Player.L
                 } ?: return@withLock
                 @Suppress("DEPRECATION")
                 val all = if (android.os.Build.VERSION.SDK_INT >= 34) r.hostAddresses else listOfNotNull(r.host)
-                val host = (all.firstOrNull { it is java.net.Inet4Address } ?: all.firstOrNull())?.hostAddress ?: return@withLock
+                val host = pickSpeakerAddress(all) ?: return@withLock
                 val txt = r.attributes.mapValues { (_, v) -> v?.toString(Charsets.UTF_8).orEmpty() }
                 val device = GoogleCastDevices.renderer(r.serviceName, host, r.port, txt) ?: return@withLock
                 castListed[r.serviceName] = device.id
@@ -396,7 +396,7 @@ class Cast(private val app: Application, private val c: AppContainer) : Player.L
         _state.value = CastState.Connecting(r)
         scope.launch {
             val ctl: RendererLink = if (r.kind == RendererKind.GOOGLE_CAST) GoogleCastLink(r) else RendererControl(c.http, r)
-            val host = withContext(Dispatchers.IO) { r.host?.let { RendererControl.localAddressFor(it) } }
+            val host = withContext(Dispatchers.IO) { r.host?.let { RendererControl.localAddressFor(it) } ?: Lan.ownAddress() }
             // A Cast device opens its player first, which takes a few seconds (longer for a TV that was asleep).
             val wait = if (r.kind == RendererKind.GOOGLE_CAST) 25_000L else 8_000L
             val reachable = host != null && runCatching { withTimeoutOrNull(wait) { ctl.transport() } }
@@ -740,6 +740,18 @@ class Cast(private val app: Application, private val c: AppContainer) : Player.L
             if (gen != loadGen || session !== s) return@launch
             sent.onFailure { e ->
                 Log.w(TAG, "${s.renderer.name} refused ${loaded.format} for ${song.id}: ${e.message}")
+                // #641: check whether the speaker is already playing before refusing or tearing down the cast.
+                val playing = runCatching { onWire { s.ctl.transport().playing } }.getOrDefault(false)
+                if (gen != loadGen || session !== s) return@launch
+                if (playing) {
+                    loaded.loadedAt = SystemClock.elapsedRealtime()
+                    loaded.startMs = startMs
+                    loaded.started = true
+                    s.current = loaded
+                    s.lastCommandAt = loaded.loadedAt
+                    publish(s, loading = false)
+                    return@launch
+                }
                 refuse(s, loaded)
                 return@launch
             }
@@ -761,7 +773,17 @@ class Cast(private val app: Application, private val c: AppContainer) : Player.L
         s.refused += l.format
         val left = listOf(CastFormat.WAV, CastFormat.L16).filterNot { it in s.refused }
         if (left.isEmpty()) {
-            disconnect(tr(R.string.couldn_t_play_the_music_prism, s.renderer.name), keepPlaying = false)
+            scope.launch {
+                val playing = runCatching { onWire { s.ctl.transport().playing } }.getOrDefault(false)
+                if (session !== s) return@launch
+                if (playing) {
+                    l.started = true
+                    s.current = l
+                    publish(s, loading = false)
+                    return@launch
+                }
+                disconnect(tr(R.string.couldn_t_play_the_music_prism, s.renderer.name), keepPlaying = false)
+            }
             return
         }
         val p = player ?: return
@@ -1068,5 +1090,11 @@ class Cast(private val app: Application, private val c: AppContainer) : Player.L
         private const val PLAY_AGAIN_MS = 4_000L
         private const val START_TIMEOUT_MS = 15_000L
         private const val FOREIGN = "\u0000foreign"
+
+        /** #641: prefer IPv4 for a discovered speaker, then non-link-local IPv6, and link-local only as a last resort. */
+        internal fun pickSpeakerAddress(addresses: List<InetAddress>): String? =
+            (addresses.firstOrNull { it is java.net.Inet4Address }
+                ?: addresses.firstOrNull { !it.isLinkLocalAddress }
+                ?: addresses.firstOrNull())?.hostAddress
     }
 }

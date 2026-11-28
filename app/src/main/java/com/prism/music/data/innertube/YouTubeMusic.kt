@@ -77,6 +77,11 @@ class YouTubeMusic(
          */
         internal const val LONGER_VIDEO_SEC = 90
         /**
+         * #588/#670: a video uploaded on the credited artist's own channel may have a longer intro/outro (e.g. Drake's
+         * "God's Plan", 357 s for a 199 s song): allow up to 180 s longer when `officialChannel` matches a credited artist.
+         */
+        internal const val OWN_CHANNEL_LONGER_SEC = 180
+        /**
          * How much shorter than its song an artist's own video may run (#383, 1.8.5): a film song's video is the scene's
          * cut of it, often 10 to 35 s short of the soundtrack's song ("Peniviti" 289 s for 310, "Kaun Tujhe" 216 for 242,
          * "Hey Idi Nenena" 221 for 255); of 34 videos two playlists missed, 13 were only this. Title and artist must agree.
@@ -247,12 +252,21 @@ class YouTubeMusic(
             // 194 s song), so it may be up to a minute and a half longer, never much shorter. A live or acoustic take is told apart by
             // its title, so the lengths only matter beyond that.
             val ownTake = !MusicVideoMatch.otherTake(video.title)
+            fun isOwnChannel(s: Song): Boolean {
+                val songArtists = s.artists.map { MusicVideoMatch.norm(it.name) }.filter { it.isNotBlank() }.toSet()
+                if (songArtists.isEmpty()) return false
+                return video.artists.any { a ->
+                    val ch = MusicVideoMatch.officialChannel(MusicVideoMatch.norm(a.name))
+                    ch.isNotBlank() && ch in songArtists
+                }
+            }
             fun lengthFits(s: Song): Boolean {
                 // [anyLength]: only its cover is wanted (Reddit 1.7.9: "Carl Sagan"'s video is a 3:29 edit of the 3:53 song),
                 // never its sound, so another length of the same title by the same artist is the same release.
                 if (anyLength || video.durationSec <= 0 || s.durationSec <= 0) return true
                 val longer = video.durationSec - s.durationSec
-                return if (ownTake) longer in -SHORTER_VIDEO_SEC..LONGER_VIDEO_SEC else kotlin.math.abs(longer) <= SONG_FOR_VIDEO_SLACK_SEC
+                val maxLonger = if (isOwnChannel(s)) OWN_CHANNEL_LONGER_SEC else LONGER_VIDEO_SEC
+                return if (ownTake) longer in -SHORTER_VIDEO_SEC..maxLonger else kotlin.math.abs(longer) <= SONG_FOR_VIDEO_SLACK_SEC
             }
             fun byArtist(s: Song, a: String) = s.artists.any { x -> sameArtistName(matchNorm(x.name), a) }
             // Any of the video's artists will do (#383, 1.8.5): YouTube lists a film video's singers in another order than
