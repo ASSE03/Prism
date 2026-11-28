@@ -343,8 +343,30 @@ class LyricsState(
         }
     }
 
+    /** Saves [lrc] as the listener's own synced lyrics for this song and shows them at once (1.8.9, S1). */
+    suspend fun saveUserSynced(lrc: String): Boolean {
+        val l = repo.saveUserLyrics(song, lrc) ?: return false
+        selectJob?.cancel()
+        found[LyricsSource.USER] = l
+        providers[LyricsSource.USER] = l.state()
+        lyrics = l
+        source = LyricsSource.USER
+        waiting = false
+        loading = false
+        settled = true
+        return true
+    }
+
     /** Checks every source in the background to show which ones have lyrics. */
     fun probeAll(sources: List<LyricsSource>) {
+        // Also check whether this song has user-synced lyrics on the phone so the source sheet lists them.
+        if (providers[LyricsSource.USER].let { it == null || it == ProviderState.UNKNOWN }) {
+            scope.launch {
+                providers[LyricsSource.USER] = try { lookup(LyricsSource.USER).state() } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) { ProviderState.NONE }
+            }
+        }
         sources.forEach { src ->
             if (providers[src].let { it != null && it != ProviderState.UNKNOWN }) return@forEach
             providers[src] = ProviderState.LOADING
@@ -1591,20 +1613,24 @@ fun LyricsProviderSheet(state: LyricsState, onDismiss: () -> Unit) {
     com.prism.music.ui.components.ActionSheet(state.song.thumbnail, onDismiss) { close ->
         Row(Modifier.fillMaxWidth().padding(start = 24.dp, end = 16.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(tr(R.string.lyrics_source), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
-            // Up top, where it can't scroll out of reach.
-            state.source?.let {
+            // Up top, where it can't scroll out of reach (hidden for user-synced lyrics, which live on this phone).
+            state.source?.takeIf { it != LyricsSource.USER }?.let {
                 com.prism.music.ui.components.PrismChip(false, { state.redownload(); close {} }, tr(R.string.re_download), icon = PrismIcons.Refresh)
             }
         }
-        state.source?.let { src ->
+        state.source?.takeIf { it != LyricsSource.USER }?.let { src ->
             Text(
                 tr(R.string.re_download_fetches_s_lyrics_again, src.label),
                 style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 24.dp),
             )
         }
+        val hasUser = state.source == LyricsSource.USER || state.providers[LyricsSource.USER].let {
+            it == ProviderState.FOUND_SYNCED || it == ProviderState.FOUND_PLAIN || it == ProviderState.FOUND_KARAOKE
+        }
+        val listed = if (hasUser) listOf(LyricsSource.USER) + settings.lyricsSources else settings.lyricsSources
         Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp).fillMaxWidth().pane(ui.card, scheme.surfaceContainerHigh)) {
-            settings.lyricsSources.forEachIndexed { i, src ->
+            listed.forEachIndexed { i, src ->
                 val st = state.providers[src] ?: ProviderState.UNKNOWN
                 val starred = state.censoredSources[src] == true
                 val chosen = state.source == src && state.lyrics != null
