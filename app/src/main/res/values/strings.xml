@@ -4961,6 +4961,8 @@
     <string name="spot_likes_info">Songs you like in Spotify are liked here once matched, and songs you like here are found on Spotify and saved to your Liked Songs (sure matches only). Each like is carried over once, so nothing goes back and forth, and unliking is never carried over: Prism never takes a like away. Likes you brought from a Spotify data download stay out of it. Read daily, on Wi-Fi.</string>
     <string name="spot_likes_dry_run">Turning this on likes %1$d songs here and %2$d on Spotify (songs liked on both count nowhere). Later likes follow by themselves.</string>
     <string name="spot_likes_turn_on">Turn on</string>
+    <string name="spot_mobile_data">Also on mobile data</string>
+    <string name="spot_mobile_data_info">Re-read your Spotify playlists and Liked Songs once a day on mobile data too, instead of waiting for Wi-Fi.</string>
     <string name="spot_connection">Connection</string>
     <string name="spot_disconnect_sub">Forgets the access, stops every Spotify job and what was read</string>
     <string name="spot_disconnect_title">Disconnect Spotify?</string>

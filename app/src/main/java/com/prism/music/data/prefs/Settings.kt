@@ -458,6 +458,8 @@ data class BehaviorPrefs(
      * all of them, as before. Read by [AppSettings.effective] and the lock screen's layout.
      */
     val performanceKeeps: Set<PerformancePart> = emptySet(),
+    /** I55 (1.8.9): re-read Spotify playlists and Liked Songs daily on mobile data too, not only Wi-Fi. Off by default. */
+    val spotifyMobileData: Boolean = false,
     /** 1.8.6: Canvas's choices beyond Off / On the cover / Full screen ([CanvasPrefs.enabled], [CanvasPrefs.fillsBackground]). */
     val canvas: CanvasPrefs = CanvasPrefs(),
     /**
@@ -2553,6 +2555,8 @@ class SettingsRepository(
         val smoothScrolling = booleanPreferencesKey("smooth_scrolling")
         /** #614 (1.8.8.5, [BehaviorPrefs.performanceKeeps]): part names, comma-separated. */
         val performanceKeeps = stringPreferencesKey("performance_keeps")
+        /** I55 (1.8.9, [BehaviorPrefs.spotifyMobileData]): daily Spotify re-read on mobile data too. */
+        val spotifyMobileData = booleanPreferencesKey("spotify_mobile_data")
         /** 1.8.7.6 ([BehaviorPrefs.supported]). */
         val supported = booleanPreferencesKey("supported")
         // 1.8.6 ([CanvasPrefs], in [BehaviorPrefs]).
@@ -2732,6 +2736,8 @@ class SettingsRepository(
                 "smooth_scrolling",
                 // 1.8.8.5 (#614): what Performance mode leaves running is about the phone, like the mode itself.
                 "performance_keeps",
+                // 1.8.9 (I55): whether Spotify's daily re-read runs on mobile data too is about data usage, not a look.
+                "spotify_mobile_data",
                 // 1.8.7.6: "I've supported Prism" is the listener's word, never a Look's.
                 "supported",
                 // 1.8.7.6: where a canvas comes from (Spotify, with the listener's own sign-in), and its one-time offer.
@@ -3070,6 +3076,7 @@ class SettingsRepository(
                 smoothScrolling = p[K.smoothScrolling] ?: d.behavior.smoothScrolling,
                 performanceKeeps = p[K.performanceKeeps]?.let { v -> v.split(',').mapNotNull { n -> PerformancePart.entries.firstOrNull { it.name == n } }.toSet() }
                     ?: d.behavior.performanceKeeps,
+                spotifyMobileData = p[K.spotifyMobileData] ?: d.behavior.spotifyMobileData,
                 supported = p[K.supported] ?: d.behavior.supported,
                 canvas = CanvasPrefs(
                     covers = p[K.canvasCovers] ?: d.behavior.canvas.covers,
@@ -3972,6 +3979,7 @@ class SettingsRepository(
         it[K.performanceKeeps] = PerformancePart.entries.filter { p -> p.name in now }.joinToString(",") { p -> p.name }
     }
     fun setSupported(v: Boolean) = edit { it[K.supported] = v }
+    fun setSpotifyMobileData(v: Boolean) = edit { it[K.spotifyMobileData] = v }
     // 1.8.6 Canvas ([CanvasPrefs]).
     fun setCanvasCovers(v: Boolean) = edit { it[K.canvasCovers] = v }
     fun setCanvasUseVideos(v: Boolean) = edit { it[K.canvasUseVideos] = v }
