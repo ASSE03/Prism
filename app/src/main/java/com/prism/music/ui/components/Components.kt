@@ -900,8 +900,10 @@ fun PlaylistPicker(songs: List<Song>, what: String, onDismiss: () -> Unit) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(20.dp),
             )
             // #401: a fast fling's leftover at the list's end stays with the list (it pushed the sheet past its top).
+            // Reddit 2026-11-28 (1.8.8.5): the list gives up height before "Add to N playlists" does, so the button
+            // stays on screen on a phone that isn't tall (it was pushed below the edge with many playlists).
             androidx.compose.foundation.lazy.LazyColumn(
-                Modifier.heightIn(max = 440.dp).nestedScroll(KeepUpwardScroll).testTag("playlistPickerList"),
+                Modifier.weight(1f, fill = false).heightIn(max = 440.dp).nestedScroll(KeepUpwardScroll).testTag("playlistPickerList"),
             ) {
                 items(shown, key = { it.id }) { p ->
                     val has = holds[p.id] ?: 0
