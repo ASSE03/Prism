@@ -148,6 +148,9 @@ private val DISMISS_STRIP = 32.dp
 /** How far a swipe on the controls goes before it opens or closes the queue or the lyrics (#200), in pixels. */
 private const val PANEL_SWIPE_PX = 90f
 private val ART_BOX_TOP_PAD = 8.dp
+/** Bottom padding of the player's cover+title box (#651: trimmed to balance the gap around the current lyric line). */
+internal val ART_BOX_BOTTOM_PAD = 10.dp
+internal val ART_BOX_BOTTOM_PAD_ROOMY = 8.dp
 /** How far the title may drop below the cover toward the scrubber, when the screen has room to spare. */
 private val TITLE_DROP_MAX = 24.dp
 /** What the like and ⋯ buttons beside the title take up (a centred title is balanced against it). */
@@ -839,6 +842,8 @@ fun NowPlayingScreen(onCollapse: () -> Unit) {
             // Sing from the menu: the lyrics open with Sing on and its controls up (the download sheet the first time).
             // ⋯ → Sing: its sheet (Sing on or off, the voice, the key; the one-time download first).
             onSing = { showSing = true },
+            translateFailed = lyricsState.translateFailed,
+            onRetryTranslate = { lyricsState.retryTranslation() },
         ) { showActions = false }
         if (showSleep) SleepTimerDialog { showSleep = false }
         if (showTiming) LyricsTimingSheet { showTiming = false }
@@ -1198,7 +1203,7 @@ fun NowPlayingScreen(onCollapse: () -> Unit) {
                         // on it (the cover, the title's buttons) takes its own drags first.
                         .then(if (lyricsOpen || queueOpen || statsOpen) Modifier else dismissGesture)
                         .testTag("playerArtBox")
-                        .padding(top = ART_BOX_TOP_PAD, bottom = if (roomyCover) 12.dp else 18.dp),
+                        .padding(top = ART_BOX_TOP_PAD, bottom = if (roomyCover) ART_BOX_BOTTOM_PAD_ROOMY else ART_BOX_BOTTOM_PAD),
                 ) {
                     // Settings → Player → Cover size: Large and Full width reach into the side margins (still square).
                     // The Cover layout's cover is at least Large (its controls are out of the way).
