@@ -383,7 +383,7 @@ internal fun CollectionContent(type: CollectionType, live: LiveCollection, initi
     // #310 (1.8.1): Downloads can leave the album's name out from under each song.
     val showAlbums = type != CollectionType.DOWNLOADS || settings.view.downloadsAlbums
     LaunchedEffect(showGenres) { if (!showGenres) { genreFilter = null; if (groupByGenre) toggleGenreGroups() } }
-    val showSearch = type != CollectionType.ALBUM || songs.size > 12
+    val showSearch = (type != CollectionType.ALBUM || songs.size > 12) && (type != CollectionType.DOWNLOADS || songs.isNotEmpty() || query.isNotBlank())
 
     // Starting a song waits on its stream (a few seconds through NewPipe), so on Wi-Fi the first track's is fetched
     // while the page is being looked at: Play then starts straight away.
@@ -778,7 +778,10 @@ internal fun CollectionContent(type: CollectionType, live: LiveCollection, initi
     // does on an iPad, instead of a header the width of the screen above them.
     val window = com.prism.music.ui.theme.LocalWindowLayout.current
     val sideBySide = window.width == com.prism.music.ui.theme.WidthClass.EXPANDED && window.landscape
-    val hero = heroCover(type, settings.fullWidthPictures, sideBySide)
+    // I81: an empty Downloads page uses a compact header (and hides disabled Play/Shuffle and Search) so
+    // "Nothing here yet" sits clearly visible above the mini player and bottom tab bar.
+    val emptyDownloads = type == CollectionType.DOWNLOADS && songs.isEmpty()
+    val hero = !emptyDownloads && heroCover(type, settings.fullWidthPictures, sideBySide)
     val config = LocalConfiguration.current
     val statusTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     var pageWidth by remember { mutableStateOf(config.screenWidthDp.dp) }
@@ -811,13 +814,26 @@ internal fun CollectionContent(type: CollectionType, live: LiveCollection, initi
         Box(Modifier.fillMaxSize().onSizeChanged { with(density) { pageHeight = it.height.toDp(); pageWidth = it.width.toDp() } }) {
             FrostedBackdrop(frost, palette, heroHeight, heroScroll, parallax = if (hero) 0.5f else 0.35f, bleed = true)
             val header: @Composable () -> Unit = {
-                if (hero) HeroHeader(type, shown, art, { if (listState.firstVisibleItemIndex == 0) listState.firstVisibleItemScrollOffset else 0 }, heroHeight)
-                else Header(type, shown, art, coverKey) { coverSheet = true }
-                HeaderDetails(
-                    shown, centred = !hero, privacy = privacy,
-                    saved = if (localAlbum) savedHere else saved.takeIf { savableId != null },
-                    onSaved = if (localAlbum) toggleSavedHere else toggleSaved,
-                )
+                if (emptyDownloads) {
+                    Column(
+                        Modifier.fillMaxWidth().statusBarsPadding().padding(top = 64.dp, start = 24.dp, end = 24.dp, bottom = 4.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        Text(
+                            shown.title, style = MaterialTheme.typography.headlineMedium,
+                            textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                    HeaderDetails(shown, centred = true, privacy = privacy, saved = null, onSaved = {})
+                } else {
+                    if (hero) HeroHeader(type, shown, art, { if (listState.firstVisibleItemIndex == 0) listState.firstVisibleItemScrollOffset else 0 }, heroHeight)
+                    else Header(type, shown, art, coverKey) { coverSheet = true }
+                    HeaderDetails(
+                        shown, centred = !hero, privacy = privacy,
+                        saved = if (localAlbum) savedHere else saved.takeIf { savableId != null },
+                        onSaved = if (localAlbum) toggleSavedHere else toggleSaved,
+                    )
+                }
             }
             val playRow: @Composable () -> Unit = {
                 PlayShufflePills(
@@ -837,7 +853,7 @@ internal fun CollectionContent(type: CollectionType, live: LiveCollection, initi
                     .padding(top = statusTop + 40.dp, bottom = bottomPadding + 24.dp),
             ) {
                 header()
-                playRow()
+                if (!emptyDownloads) playRow()
                 about()
             }
             com.prism.music.ui.components.SelectableSongs(visible, selectRemover) {
@@ -861,7 +877,7 @@ internal fun CollectionContent(type: CollectionType, live: LiveCollection, initi
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 6.dp),
                     )
                 }
-                if (!sideBySide) item("play") { playRow() }
+                if (!sideBySide && !emptyDownloads) item("play") { playRow() }
                 // Songs a smart playlist's Sound rules can't see yet, and Measure now (1.8.3).
                 if (smartRules != null && (live.unmeasured > 0 || measuring != null)) item("measure") {
                     SmartMeasureRow(smartRules, live.unmeasured, measuring)
