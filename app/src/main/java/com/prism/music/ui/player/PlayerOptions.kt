@@ -90,6 +90,9 @@ fun PlayerOptionsSheet(
     onButton: (PlayerButton) -> Unit = {},
     /** 1.8.6: the loop from the song's music video the player shows now, if that is what it shows. */
     shownClip: com.prism.music.data.canvas.VideoClip? = null,
+    /** #632: automatic translation failed/was refused, so tapping Translate asks again. */
+    translateFailed: Boolean = false,
+    onRetryTranslate: () -> Unit = {},
     onDismiss: () -> Unit,
 ) {
     val c = LocalContainer.current
@@ -237,8 +240,22 @@ fun PlayerOptionsSheet(
     put(MenuAction.LYRICS_TIMING, ActionItem(PrismIcons.Timer, tr(R.string.lyrics_timing), onClick = onLyricsTiming))
     put(
         MenuAction.TRANSLATE,
-        ActionItem(PrismIcons.Translate, tr(R.string.translate_lyrics), value = if (translating) tr(R.string.into, translateInto) else tr(R.string.off), active = translating, keepOpen = true) {
-            c.settings.setLyricsTranslate(!translating)
+        ActionItem(
+            PrismIcons.Translate, tr(R.string.translate_lyrics),
+            value = when {
+                translating && translateFailed -> tr(R.string.try_again)
+                translating -> tr(R.string.into, translateInto)
+                else -> tr(R.string.off)
+            },
+            active = translating && !translateFailed,
+            keepOpen = !(translating && translateFailed),
+        ) {
+            if (translating && translateFailed) onRetryTranslate()
+            else {
+                val turningOn = !translating
+                c.settings.setLyricsTranslate(turningOn)
+                if (turningOn && (translateFailed || c.translator.hasResting())) onRetryTranslate()
+            }
         },
     )
     // This song in Latin letters, or not (whatever Settings → Lyrics says for songs in general).

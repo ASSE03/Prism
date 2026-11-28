@@ -411,9 +411,23 @@ fun ImmersivePlayer(
                 },
                 ActionItem(PrismIcons.Timer, tr(R.string.lyrics_timing), onClick = onLyricsTiming),
                 ActionItem(PrismIcons.Lyrics, tr(R.string.lyrics_source), onClick = onLyricsSource),
-                // The same switch as the player's menu (#358).
-                ActionItem(PrismIcons.Translate, tr(R.string.translate_lyrics), value = if (settings.lyrics.translate) tr(R.string.into, translateTargetName(settings)) else tr(R.string.off), active = settings.lyrics.translate, keepOpen = true) {
-                    c.settings.setLyricsTranslate(!settings.lyrics.translate)
+                // The same switch as the player's menu (#358, #632 retry on failure).
+                ActionItem(
+                    PrismIcons.Translate, tr(R.string.translate_lyrics),
+                    value = when {
+                        settings.lyrics.translate && lyricsState.translateFailed -> tr(R.string.try_again)
+                        settings.lyrics.translate -> tr(R.string.into, translateTargetName(settings))
+                        else -> tr(R.string.off)
+                    },
+                    active = settings.lyrics.translate && !lyricsState.translateFailed,
+                    keepOpen = !(settings.lyrics.translate && lyricsState.translateFailed),
+                ) {
+                    if (settings.lyrics.translate && lyricsState.translateFailed) lyricsState.retryTranslation()
+                    else {
+                        val turningOn = !settings.lyrics.translate
+                        c.settings.setLyricsTranslate(turningOn)
+                        if (turningOn && (lyricsState.translateFailed || c.translator.hasResting())) lyricsState.retryTranslation()
+                    }
                 },
             ),
         ) { runAction(it, close) }

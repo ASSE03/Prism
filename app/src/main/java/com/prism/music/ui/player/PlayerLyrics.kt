@@ -100,6 +100,7 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.graphics.SolidColor
@@ -225,6 +226,16 @@ class LyricsState(
     /** A look-up has finished (the whole one, or the saved-only one while [waiting]). */
     var settled = false
         private set
+    /** Whether translating these lyrics failed or came back empty (#632): lets the menu offer a retry. */
+    var translateFailed by mutableStateOf(false)
+    /** Bumped when the listener asks to translate again (#632), bypassing failed/refused cache and endpoint rest. */
+    var translateRetry by mutableStateOf(0)
+        private set
+
+    fun retryTranslation() {
+        translateFailed = false
+        translateRetry++
+    }
 
     val lines: List<LyricLine> get() = lyrics?.lines.orEmpty()
     val unavailable: Boolean get() = !loading && lyrics == null && !waiting
@@ -500,9 +511,35 @@ internal fun List<LyricLine>.activeAt(ms: Long): List<Int> {
     return out
 }
 
+/** Vertical padding inside the player's current-lyric row (#651: trimmed and even top/bottom). */
+internal val STRIP_ROW_PAD = 2.dp
+
 /**
- * Current lyric, one line, directly above the scrubber. [overScrubber] false: the listener moved it elsewhere in the
- * deck, so it sits in the middle of its room rather than down against what follows it (#361).
+ * The current-lyric strip's container on the player (#651): centres its text vertically in its box (for both 1-line
+ * and 2-line modes) with even, trimmed top/bottom padding and no downward offset.
+ */
+@Composable
+internal fun CurrentLyricStripBox(
+    centered: Boolean,
+    twoLines: Boolean,
+    baseStyle: TextStyle,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
+    val room = if (twoLines) {
+        val density = androidx.compose.ui.platform.LocalDensity.current
+        val line = baseStyle.lineHeight.takeIf { it.isSp } ?: (baseStyle.fontSize * 1.35f)
+        Modifier.heightIn(min = with(density) { line.toDp() } * 2 + STRIP_ROW_PAD * 2)
+    } else Modifier
+    val place = if (centered) Alignment.Center else Alignment.CenterStart
+    Box(modifier.fillMaxWidth().then(room).testTag("currentLyricStrip"), contentAlignment = place) {
+        content()
+    }
+}
+
+/**
+ * Current lyric, one line, directly above the scrubber. [overScrubber] kept for caller compatibility;
+ * the line is centred vertically in its box with balanced padding (#651).
  */
 @Composable
 fun CurrentLyricStrip(state: LyricsState, isPlaying: Boolean, overScrubber: Boolean = true, onClick: () -> Unit) {
@@ -517,24 +554,14 @@ fun CurrentLyricStrip(state: LyricsState, isPlaying: Boolean, overScrubber: Bool
     }
     val synced = lines.any { it.timeMs >= 0 }
     // Centered and up to two lines (#121), as the listener picks. Two lines keep their room all the time, so the
-    // player doesn't move up and down as lines change length; the line sits at the bottom of it, over the scrubber.
+    // player doesn't move up and down as lines change length; the line sits centred vertically in its box (#651).
     val centered = settings.lyrics.stripAlign == com.prism.music.data.prefs.LyricsAlign.CENTER
     val rows = if (settings.lyrics.stripTwoLines) 2 else 1
     val baseStyle = MaterialTheme.typography.titleMedium.let { if (centered) it.copy(textAlign = TextAlign.Center) else it }
-    val room = if (rows > 1) {
-        val density = androidx.compose.ui.platform.LocalDensity.current
-        val line = baseStyle.lineHeight.takeIf { it.isSp } ?: (baseStyle.fontSize * 1.35f)
-        Modifier.heightIn(min = with(density) { line.toDp() } * rows + 8.dp)
-    } else Modifier
-    val place = when {
-        !overScrubber -> if (centered) Alignment.Center else Alignment.CenterStart
-        centered -> Alignment.BottomCenter
-        else -> Alignment.BottomStart
-    }
-    Box(Modifier.fillMaxWidth().then(room).offset(y = if (overScrubber) 6.dp else 0.dp), contentAlignment = place) {
+    CurrentLyricStripBox(centered = centered, twoLines = rows > 1, baseStyle = baseStyle) {
         when {
             // A podcast episode has no lyrics to look for: the line keeps its room, empty.
-            state.song.isEpisode -> Text(" ", style = baseStyle, modifier = Modifier.padding(vertical = 4.dp))
+            state.song.isEpisode -> Text(" ", style = baseStyle, modifier = Modifier.padding(vertical = STRIP_ROW_PAD))
             lines.isNotEmpty() && !synced -> StripRow(onClick, note = true, centered = centered) {
                 Text(tr(R.string.open_lyrics), style = baseStyle, color = Color.White, maxLines = 1)
             }
@@ -563,7 +590,7 @@ fun CurrentLyricStrip(state: LyricsState, isPlaying: Boolean, overScrubber: Bool
                         label = "strip",
                     ) { (i, t) ->
                         val line = lines.getOrNull(i)
-                        if (line != null && !line.isGap && (line.isWordSynced || !look.plainWhenLineTimed)) {
+                        if (line != null && !line.isGap && (line.isWordSynced || !look.plainWhenLineTimed || look.sung != null)) {
                             SungLine(line, clock, stripStyle.copy(shadow = look.shadow), look, null, maxLines = rows, strip = true)
                         } else {
                             Text(
@@ -582,11 +609,11 @@ fun CurrentLyricStrip(state: LyricsState, isPlaying: Boolean, overScrubber: Bool
                 LaunchedEffect(state.song.id) { delay(4000); visible = false }
                 val a by animateFloatAsState(if (visible) 0.55f else 0f, tween(900), label = "na")
                 Text(tr(R.string.lyrics_not_available), style = baseStyle, color = Color.White, maxLines = 1, textAlign = if (centered) TextAlign.Center else null,
-                    modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp).graphicsLayer { alpha = a })
+                    modifier = Modifier.fillMaxWidth().padding(vertical = STRIP_ROW_PAD).graphicsLayer { alpha = a })
             }
             else -> Text(
                 tr(R.string.looking_for_lyrics), style = baseStyle, color = Color.White.copy(alpha = 0.55f), maxLines = 1, textAlign = if (centered) TextAlign.Center else null,
-                modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                modifier = Modifier.fillMaxWidth().padding(vertical = STRIP_ROW_PAD),
             )
         }
     }
@@ -631,7 +658,7 @@ fun CanvasLyricLine(state: LyricsState, isPlaying: Boolean, modifier: Modifier =
             val line = lines.getOrNull(i)
             when {
                 line == null || line.isGap -> Spacer(Modifier.fillMaxWidth().height(1.dp))
-                line.isWordSynced || !look.plainWhenLineTimed ->
+                line.isWordSynced || !look.plainWhenLineTimed || look.sung != null ->
                     SungLine(line, clock, style.copy(shadow = look.shadow), look, null, Modifier.fillMaxWidth(), maxLines = CANVAS_LYRIC_ROWS, strip = true)
                 else -> Text(line.text, style = style, color = Color.White, maxLines = CANVAS_LYRIC_ROWS, overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth())
             }
@@ -642,12 +669,12 @@ fun CanvasLyricLine(state: LyricsState, isPlaying: Boolean, modifier: Modifier =
 private const val CANVAS_LYRIC_ROWS = 3
 
 @Composable
-private fun StripRow(onClick: () -> Unit, note: Boolean, rtl: Boolean = false, centered: Boolean = false, content: @Composable () -> Unit) {
+internal fun StripRow(onClick: () -> Unit, note: Boolean, rtl: Boolean = false, centered: Boolean = false, content: @Composable () -> Unit) {
     // The strip follows the line's own direction, not the phone's: a right-to-left line starts at the right and
     // its arrow (mirrored) follows it on the left.
     CompositionLocalProvider(LocalLayoutDirection provides if (rtl) LayoutDirection.Rtl else LayoutDirection.Ltr) {
         Row(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).clickable(onClick = onClick).padding(vertical = 4.dp),
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).clickable(onClick = onClick).padding(vertical = STRIP_ROW_PAD).testTag("currentLyricRow"),
             horizontalArrangement = if (centered) Arrangement.Center else Arrangement.Start,
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -1141,18 +1168,23 @@ internal fun rememberLyricTranslation(state: LyricsState): com.prism.music.data.
     val settings by c.settings.flow.collectAsState()
     val lines = state.lines
     val translateTo = settings.lyrics.translateTo.ifBlank { defaultTranslateTarget() }
+    val retry = state.translateRetry
     var translation by remember(lines, settings.lyrics.translate, translateTo) { mutableStateOf<com.prism.music.data.lyrics.LyricsTranslator.Translation?>(null) }
     val translateContext = androidx.compose.ui.platform.LocalContext.current
-    LaunchedEffect(lines, settings.lyrics.translate, translateTo) {
-        if (!settings.lyrics.translate || lines.isEmpty()) return@LaunchedEffect
+    LaunchedEffect(lines, settings.lyrics.translate, translateTo, retry) {
+        if (!settings.lyrics.translate || lines.isEmpty()) {
+            state.translateFailed = false
+            return@LaunchedEffect
+        }
         val texts = lines.map { l -> if (l.isGap || (l.text.startsWith("[") && l.text.endsWith("]"))) "" else l.text }
         // Asked again while the lyrics stay open when Google isn't answering (#198), instead of showing nothing for good.
         for (attempt in 0 until TRANSLATE_TRIES) {
             val result = try {
-                c.translator.translate(texts, translateTo)
+                c.translator.translate(texts, translateTo, force = retry > 0 && attempt == 0)
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
             } catch (e: Exception) {
+                state.translateFailed = true
                 android.util.Log.w("PrismLyrics", "Couldn't translate the lyrics: $e")
                 com.prism.music.playback.AudioDiagnostics.log("translate", "couldn't translate ${state.song.id}: $e")
                 if (e is com.prism.music.data.lyrics.LyricsTranslator.Unavailable) TranslateNotice.show(translateContext)
@@ -1160,6 +1192,9 @@ internal fun rememberLyricTranslation(state: LyricsState): com.prism.music.data.
                 kotlinx.coroutines.delay((wait ?: (20_000L shl attempt)).coerceIn(15_000L, 10 * 60_000L))
                 continue
             }
+            val wanted = texts.count { it.isNotBlank() }
+            val got = result.translations.count { !it.isNullOrBlank() }
+            state.translateFailed = wanted > 0 && got == 0
             translation = result
             break
         }

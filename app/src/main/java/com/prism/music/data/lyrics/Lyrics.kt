@@ -1227,8 +1227,12 @@ class LyricsRepository(
      */
     suspend fun download(song: Song): Lyrics? {
         chosen(song)?.let { src -> fetch(song, src)?.let { return it } }
-        saved(song)?.takeIf { it.wordSynced }?.let { linedUp(song, it)?.let { l -> return l } }
         val order = settings().lyricsSources
+        saved(song)?.takeIf { it.wordSynced }?.let {
+            val idx = order.indexOf(it.source)
+            val higherWord = idx > 0 && order.subList(0, idx).any(::canBeWordSynced)
+            if (!higherWord || !online()) linedUp(song, it)?.let { l -> return l }
+        }
         var best: Lyrics? = null
         var censored: Lyrics? = null
         for (src in order.filter { it in WORD_SOURCES } + order.filter { it !in WORD_SOURCES }) {
@@ -1242,6 +1246,8 @@ class LyricsRepository(
         return best ?: censored
     }
 
+    private fun canBeWordSynced(src: LyricsSource) = src in WORD_SOURCES || src == LyricsSource.EMBEDDED
+
     /**
      * The listener's own pick for this song if they made one, else whatever's
      * already saved (so downloaded songs have lyrics offline, instantly), else
@@ -1253,24 +1259,29 @@ class LyricsRepository(
     suspend fun auto(song: Song, force: Boolean = false): Lyrics? {
         if (song.isEpisode) return null
         val s = settings()
+        val order = s.lyricsSources
         var savedBest: Lyrics? = null
         if (!force) {
             chosen(song)?.let { src -> fetch(song, src)?.let { return it } }
-            // Saved karaoke is as good as it gets. Saved line-synced lyrics used to be kept for good, so a song never
-            // found the karaoke a later source had; now the sources are asked (their own saved answers come back
-            // instantly), and the saved copy is the fallback, offline too.
+            // Saved lyrics return immediately only when no higher-ranked source in [order] can beat them (#633):
+            // with preferSynced off, any higher source can beat it; with preferSynced on, a higher word-capable
+            // source can beat a saved karaoke copy. Otherwise [order] is asked (already-cached sources still answer
+            // instantly from the phone) and [savedBest] remains the offline / fallback copy.
             savedBest = saved(song)?.let { linedUp(song, it, network = false) }
-            // Saved karaoke not yet checked against the song's line timing (#301) is checked once, the network allowed.
             savedBest?.takeIf { it.wordSynced || !s.preferSynced }?.let {
-                if (!it.wordSynced || shiftKnown(song, it)) return it
-                linedUp(song, it)?.let { l -> return l }
-                // Another song's words (6.1): the sources are asked.
-                savedBest = null
+                val idx = order.indexOf(it.source)
+                val higher = if (idx > 0) order.subList(0, idx) else emptyList()
+                val higherCanBeat = higher.any { src -> !s.preferSynced || canBeWordSynced(src) }
+                if (!higherCanBeat || !online()) {
+                    if (!it.wordSynced || shiftKnown(song, it)) return it
+                    linedUp(song, it)?.let { l -> return l }
+                    // Another song's words (6.1): the sources are asked.
+                    savedBest = null
+                }
             }
         }
         var plainFallback: Lyrics? = null
         var censored: Lyrics? = null
-        val order = s.lyricsSources
         // The sources used to be asked strictly one after another, so a song most of them don't have (or one slow
         // source) waited for each in turn: about a minute for some songs. Now each source has [HEAD_START_MS] to
         // answer before the next one is asked as well (at once if it's done sooner), and the answers are still taken
@@ -1301,7 +1312,7 @@ class LyricsRepository(
                     if (l.synced) {
                         // Karaoke beats time-synced lines, even from a source further down the list: those that can have
                         // it are asked as well, all at once so it stays quick, and the first in the listener's order wins.
-                        val rest = order.indices.drop(i + 1).filter { order[it] in WORD_SOURCES }.map { answers[it] }
+                        val rest = order.indices.drop(i + 1).filter { canBeWordSynced(order[it]) }.map { answers[it] }
                         rest.forEach { it.start() }
                         return@withTimeoutOrNull rest.firstNotNullOfOrNull { a -> a.await()?.takeIf { it.wordSynced && !unwanted(it) } } ?: l
                     }
@@ -1314,14 +1325,15 @@ class LyricsRepository(
             if (!finished) {
                 val got = (0 until inSoFar.length()).mapNotNull { inSoFar.get(it) }
                 val wanted = got.filterNot(::unwanted)
-                (wanted.firstOrNull { it.wordSynced } ?: wanted.firstOrNull { it.synced }?.takeIf { s.preferSynced } ?: wanted.firstOrNull())
+                (if (s.preferSynced) wanted.firstOrNull { it.wordSynced } ?: wanted.firstOrNull { it.synced } else null)
                     ?.let { return it }
+                wanted.firstOrNull()?.let { return it }
                 if (censored == null) censored = got.maxByOrNull { level(it) }
             }
         } finally {
             job.cancel()
         }
         // Saved lyrics beat what's left (offline, say); censored words beat no words at all.
-        return savedBest?.takeIf { it.synced } ?: plainFallback ?: savedBest ?: censored
+        return (if (s.preferSynced) savedBest?.takeIf { it.synced } else null) ?: plainFallback ?: savedBest ?: censored
     }
 }
