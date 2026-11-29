@@ -5892,4 +5892,8 @@
     <string name="artists_pictures_shape_info">Artis, di mana pun fotonya muncul.</string>
     <string name="show_only_the_translation">Tampilkan terjemahan saja</string>
     <string name="show_only_the_translation_info">Mengganti setiap baris asli di lirik pemutar dengan terjemahannya. Baris tanpa terjemahan tetap seperti semula.</string>
+    <string name="sleep_timer_hours">Jam</string>
+    <string name="sleep_timer_minutes">Menit</string>
+    <string name="sleep_timer_increase">Tambah</string>
+    <string name="sleep_timer_decrease">Kurangi</string>
 </resources>

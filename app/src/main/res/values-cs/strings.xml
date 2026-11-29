@@ -6153,4 +6153,8 @@
     <string name="artists_pictures_shape_info">Interpreti, všude, kde se zobrazují jejich obrázky.</string>
     <string name="show_only_the_translation">Zobrazit jen překlad</string>
     <string name="show_only_the_translation_info">Nahradí každý původní řádek textu v přehrávači jeho překladem. Řádky bez překladu zůstanou beze změny.</string>
+    <string name="sleep_timer_hours">Hodiny</string>
+    <string name="sleep_timer_minutes">Minuty</string>
+    <string name="sleep_timer_increase">Zvýšit</string>
+    <string name="sleep_timer_decrease">Snížit</string>
 </resources>

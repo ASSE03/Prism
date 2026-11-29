@@ -6327,4 +6327,8 @@
     <string name="artists_pictures_shape_info">الفنانون، أينما ظهرت صورهم.</string>
     <string name="show_only_the_translation">إظهار الترجمة فقط</string>
     <string name="show_only_the_translation_info">يستبدل كل سطر أصلي في كلمات الأغنية بالمشغّل بترجمته. تبقى السطور التي لا ترجمة لها كما هي.</string>
+    <string name="sleep_timer_hours">الساعات</string>
+    <string name="sleep_timer_minutes">الدقائق</string>
+    <string name="sleep_timer_increase">زيادة</string>
+    <string name="sleep_timer_decrease">تقليل</string>
 </resources>

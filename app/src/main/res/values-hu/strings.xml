@@ -5979,4 +5979,8 @@
     <string name="artists_pictures_shape_info">Előadók, bárhol jelennek meg a képeik.</string>
     <string name="show_only_the_translation">Csak a fordítás megjelenítése</string>
     <string name="show_only_the_translation_info">A lejátszó dalszövegében minden eredeti sort a fordítására cserél. A fordítás nélküli sorok változatlanok maradnak.</string>
+    <string name="sleep_timer_hours">Óra</string>
+    <string name="sleep_timer_minutes">Perc</string>
+    <string name="sleep_timer_increase">Növelés</string>
+    <string name="sleep_timer_decrease">Csökkentés</string>
 </resources>

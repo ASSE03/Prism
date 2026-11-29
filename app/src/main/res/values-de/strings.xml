@@ -5979,4 +5979,8 @@
     <string name="artists_pictures_shape_info">Künstler, überall, wo ihre Bilder erscheinen.</string>
     <string name="show_only_the_translation">Nur die Übersetzung anzeigen</string>
     <string name="show_only_the_translation_info">Ersetzt jede Originalzeile im Liedtext des Players durch ihre Übersetzung. Zeilen ohne Übersetzung bleiben unverändert.</string>
+    <string name="sleep_timer_hours">Stunden</string>
+    <string name="sleep_timer_minutes">Minuten</string>
+    <string name="sleep_timer_increase">Erhöhen</string>
+    <string name="sleep_timer_decrease">Verringern</string>
 </resources>

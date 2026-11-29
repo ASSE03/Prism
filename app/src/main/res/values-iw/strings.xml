@@ -6066,4 +6066,8 @@
     <string name="artists_pictures_shape_info">אומנים, בכל מקום שהתמונות שלהם מופיעות.</string>
     <string name="show_only_the_translation">הצגת התרגום בלבד</string>
     <string name="show_only_the_translation_info">מחליף כל שורה מקורית במילות השיר שבנגן בתרגום שלה. שורות ללא תרגום נשארות כפי שהן.</string>
+    <string name="sleep_timer_hours">שעות</string>
+    <string name="sleep_timer_minutes">דקות</string>
+    <string name="sleep_timer_increase">הגדלה</string>
+    <string name="sleep_timer_decrease">הקטנה</string>
 </resources>

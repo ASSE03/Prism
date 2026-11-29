@@ -5979,4 +5979,8 @@
     <string name="artists_pictures_shape_info">Artister, överallt där deras bilder visas.</string>
     <string name="show_only_the_translation">Visa bara översättningen</string>
     <string name="show_only_the_translation_info">Ersätter varje originalrad i spelarens låttext med dess översättning. Rader utan översättning visas som vanligt.</string>
+    <string name="sleep_timer_hours">Timmar</string>
+    <string name="sleep_timer_minutes">Minuter</string>
+    <string name="sleep_timer_increase">Öka</string>
+    <string name="sleep_timer_decrease">Minska</string>
 </resources>

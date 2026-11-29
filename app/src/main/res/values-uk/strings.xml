@@ -6153,4 +6153,8 @@
     <string name="artists_pictures_shape_info">Виконавці, усюди, де видно їхні фото.</string>
     <string name="show_only_the_translation">Показувати лише переклад</string>
     <string name="show_only_the_translation_info">Замінює кожен оригінальний рядок тексту в плеєрі його перекладом. Рядки без перекладу залишаються без змін.</string>
+    <string name="sleep_timer_hours">Години</string>
+    <string name="sleep_timer_minutes">Хвилини</string>
+    <string name="sleep_timer_increase">Збільшити</string>
+    <string name="sleep_timer_decrease">Зменшити</string>
 </resources>

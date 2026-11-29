@@ -6066,4 +6066,8 @@
     <string name="artists_pictures_shape_info">Artistas, onde quer que as fotos apareçam.</string>
     <string name="show_only_the_translation">Mostrar apenas a tradução</string>
     <string name="show_only_the_translation_info">Substitui cada linha original na letra do player pela tradução. Linhas sem tradução continuam como estão.</string>
+    <string name="sleep_timer_hours">Horas</string>
+    <string name="sleep_timer_minutes">Minutos</string>
+    <string name="sleep_timer_increase">Aumentar</string>
+    <string name="sleep_timer_decrease">Diminuir</string>
 </resources>

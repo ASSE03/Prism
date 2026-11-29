@@ -5979,4 +5979,8 @@
     <string name="artists_pictures_shape_info">هنرمندان، هر جا تصویرشان نشان داده شود.</string>
     <string name="show_only_the_translation">فقط نمایش ترجمه</string>
     <string name="show_only_the_translation_info">هر خط اصلی در متن آهنگ پخش‌کننده را با ترجمه‌اش جایگزین می‌کند. خط‌های بدون ترجمه همان‌طور می‌مانند.</string>
+    <string name="sleep_timer_hours">ساعت</string>
+    <string name="sleep_timer_minutes">دقیقه</string>
+    <string name="sleep_timer_increase">افزایش</string>
+    <string name="sleep_timer_decrease">کاهش</string>
 </resources>

@@ -5979,4 +5979,8 @@
     <string name="artists_pictures_shape_info">Sanatçılar, resimlerinin göründüğü her yerde.</string>
     <string name="show_only_the_translation">Yalnızca çeviriyi göster</string>
     <string name="show_only_the_translation_info">Oynatıcıdaki şarkı sözlerinde her özgün satırı çevirisiyle değiştirir. Çevirisi olmayan satırlar olduğu gibi kalır.</string>
+    <string name="sleep_timer_hours">Saat</string>
+    <string name="sleep_timer_minutes">Dakika</string>
+    <string name="sleep_timer_increase">Artır</string>
+    <string name="sleep_timer_decrease">Azalt</string>
 </resources>

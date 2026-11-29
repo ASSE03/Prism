@@ -5892,4 +5892,8 @@
     <string name="artists_pictures_shape_info">藝人，在所有顯示其圖片的地方。</string>
     <string name="show_only_the_translation">僅顯示翻譯</string>
     <string name="show_only_the_translation_info">在播放器歌詞中以翻譯取代每一行原文。沒有翻譯的行維持原樣。</string>
+    <string name="sleep_timer_hours">小時</string>
+    <string name="sleep_timer_minutes">分鐘</string>
+    <string name="sleep_timer_increase">增加</string>
+    <string name="sleep_timer_decrease">減少</string>
 </resources>

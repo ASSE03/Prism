@@ -6066,4 +6066,8 @@
     <string name="artists_pictures_shape_info">Artisti, ovunque compaiano le loro foto.</string>
     <string name="show_only_the_translation">Mostra solo la traduzione</string>
     <string name="show_only_the_translation_info">Sostituisce ogni riga originale nei testi del lettore con la sua traduzione. Le righe senza traduzione restano invariate.</string>
+    <string name="sleep_timer_hours">Ore</string>
+    <string name="sleep_timer_minutes">Minuti</string>
+    <string name="sleep_timer_increase">Aumenta</string>
+    <string name="sleep_timer_decrease">Riduci</string>
 </resources>

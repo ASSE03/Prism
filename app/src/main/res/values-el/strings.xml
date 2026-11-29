@@ -5979,4 +5979,8 @@
     <string name="artists_pictures_shape_info">Καλλιτέχνες, όπου εμφανίζονται οι εικόνες τους.</string>
     <string name="show_only_the_translation">Εμφάνιση μόνο της μετάφρασης</string>
     <string name="show_only_the_translation_info">Αντικαθιστά κάθε αρχικό στίχο στο πρόγραμμα αναπαραγωγής με τη μετάφρασή του. Οι στίχοι χωρίς μετάφραση παραμένουν ως έχουν.</string>
+    <string name="sleep_timer_hours">Ώρες</string>
+    <string name="sleep_timer_minutes">Λεπτά</string>
+    <string name="sleep_timer_increase">Αύξηση</string>
+    <string name="sleep_timer_decrease">Μείωση</string>
 </resources>

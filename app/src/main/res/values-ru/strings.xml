@@ -6153,4 +6153,8 @@
     <string name="artists_pictures_shape_info">Исполнители, везде, где видны их фото.</string>
     <string name="show_only_the_translation">Показывать только перевод</string>
     <string name="show_only_the_translation_info">Заменяет каждую исходную строку текста в плеере её переводом. Строки без перевода остаются без изменений.</string>
+    <string name="sleep_timer_hours">Часы</string>
+    <string name="sleep_timer_minutes">Минуты</string>
+    <string name="sleep_timer_increase">Увеличить</string>
+    <string name="sleep_timer_decrease">Уменьшить</string>
 </resources>

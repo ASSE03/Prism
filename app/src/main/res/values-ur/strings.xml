@@ -5979,4 +5979,8 @@
     <string name="artists_pictures_shape_info">فنکار، جہاں بھی ان کی تصاویر نظر آئیں۔</string>
     <string name="show_only_the_translation">صرف ترجمہ دکھائیں</string>
     <string name="show_only_the_translation_info">پلیئر کے بول میں ہر اصل سطر کی جگہ اس کا ترجمہ دکھاتا ہے۔ جن سطروں کا ترجمہ نہ ہو وہ ویسی ہی رہتی ہیں۔</string>
+    <string name="sleep_timer_hours">گھنٹے</string>
+    <string name="sleep_timer_minutes">منٹ</string>
+    <string name="sleep_timer_increase">بڑھائیں</string>
+    <string name="sleep_timer_decrease">کم کریں</string>
 </resources>
