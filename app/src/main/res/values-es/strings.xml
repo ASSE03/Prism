@@ -1347,7 +1347,7 @@
     <string name="lossless_playback">Reproducción sin pérdida</string>
     <string name="lossless_playback_always_plays_the_best">La reproducción sin pérdida siempre usa el mejor audio; desactívala para elegir una calidad</string>
     <string name="lossless_playback_and_data_saver">Reproducción sin pérdida y Ahorro de datos</string>
-    <string name="normalize_volume_or_crossfade_songs">Normalizar volumen o Fundido entre canciones</string>
+    <string name="normalize_volume_or_crossfade_songs">El mismo volumen para cada canción o Fundido entre canciones</string>
     <string name="translate_lyrics">Traducir letras</string>
     <string name="pick_a_romanize_lyrics_option_first">Primero elige una opción de Romanizar letras</string>
     <string name="lyrics_in_the_car">Letras en el auto</string>
@@ -1697,11 +1697,11 @@
     <string name="data_saver">Ahorro de datos</string>
     <string name="cellular_low_data">datos móviles pocos datos</string>
     <string name="sound">Sonido</string>
-    <string name="normalize_volume">Normalizar volumen</string>
+    <string name="normalize_volume">El mismo volumen para cada canción</string>
     <string name="loudness_lufs_level">sonoridad lufs nivel</string>
     <string name="level">Nivel</string>
-    <string name="normalize_loudness_lufs_loud_quiet_broadcast">normalizar sonoridad lufs fuerte bajo transmisión -14 -16 -23</string>
-    <string name="normalize_volume_level">Nivel de normalización del volumen</string>
+    <string name="normalize_loudness_lufs_loud_quiet_broadcast">normalizar volumen sonoridad lufs fuerte bajo transmisión -14 -16 -23</string>
+    <string name="normalize_volume_level">Nivel de sonoridad</string>
     <string name="albums_as_they_are">Álbumes tal como son</string>
     <string name="album_mode_normalize_album_gain">modo álbum normalizar ganancia del álbum</string>
     <string name="measure_songs_on_mobile_data">Medir canciones con datos móviles</string>
@@ -2202,9 +2202,9 @@
     <string name="looked_up_as_each_song_starts">Se buscan cuando empieza cada canción</string>
     <string name="only_once_you_open_the_lyrics">Solo cuando abres la letra</string>
     <string name="off_prism_doesn_t_look_up">Desactivado, Prism no busca letras con datos móviles hasta que las abras (la letra del reproductor, el modo inmersivo o la lista de fuentes). Las letras ya guardadas en el teléfono se siguen mostrando, y con Wi-Fi no cambia nada.</string>
-    <string name="saved_covers_play_either_way">Las portadas guardadas se reproducen de todos modos</string>
-    <string name="otherwise_they_wait_for_wi_fi">Si no, esperan al Wi-Fi</string>
-    <string name="for_normalize_volume_and_crossfade_1">Para Normalizar volumen y Fundido, 1–4 MB por canción</string>
+    <string name="saved_covers_play_either_way">Las portadas guardadas se reproducen de todos modos.</string>
+    <string name="otherwise_they_wait_for_wi_fi">Desactivado: esperan al Wi-Fi.</string>
+    <string name="for_normalize_volume_and_crossfade_1">Para El mismo volumen para cada canción y Fundido, 1–4 MB por canción</string>
     <string name="normalize_volume_and_crossfade_measure_each">El mismo volumen y Fundido miden cada canción una vez: su volumen, cómo empieza y termina su música, su ritmo. Las canciones de tu teléfono se miden desde ahí. Desactivado, las demás esperan al Wi-Fi.</string>
     <string name="a_few_mb_a_song">Unos pocos MB por canción</string>
     <string name="sing_needs_each_song_whole_on">Cantar necesita cada canción completa en el teléfono. Desactivado, espera al Wi-Fi salvo que la canción esté descargada o ya se haya reproducido completa.</string>
@@ -2641,7 +2641,7 @@
     <string name="settings_playback_sound">Configuración → Reproducción, y Configuración → Sonido y calidad.</string>
     <string name="speed_pitch_slowed_sped_up_or">Velocidad y tono: slowed, sped up o cualquier tonalidad, desde el ⋯ del reproductor</string>
     <string name="how_songs_cross_in_a_crossfade">Cómo se cruzan las canciones en un fundido, una marca donde entra la siguiente y portadas que se funden</string>
-    <string name="normalize_volume_s_level_and_albums">El nivel de Normalizar volumen, y álbumes tal como son</string>
+    <string name="normalize_volume_s_level_and_albums">El mismo volumen para cada canción: su nivel, y álbumes tal como son</string>
     <string name="your_own_equalizer_presets_shared_as">Tus propios ajustes del ecualizador, compartidos como códigos, uno para el auto y otro para tus auriculares</string>
     <string name="fades_for_the_sleep_timer_and">Fundidos para el temporizador y para pausar y reproducir</string>
     <string name="liked_how_prism_1_6_looked">¿Te gustaba cómo se veía Prism 1.6? Volvió, como opción.</string>
@@ -3967,7 +3967,7 @@
     <string name="off_a_page_changes_at_once">Desactivado, la página cambia al instante, así que un toque no puede caer en la que se está desvaneciendo.</string>
     <string name="fades_between_screens_keywords">animación transición fundido pantalla página pestaña</string>
     <string name="hide_status_bar_on_the_player">Ocultarla solo en el reproductor</string>
-    <string name="only_while_the_player_its_lyrics">Solo con el reproductor, su letra o la cola abiertos</string>
+    <string name="only_while_the_player_its_lyrics">Oculta en el reproductor: solo con el reproductor, su letra o la cola abiertos.</string>
     <string name="volume_bar_like_the_progress_bar">Barra de volumen como la de progreso</string>
     <string name="same_style_and_thickness">El estilo y el grosor de la barra de progreso</string>
     <string name="handle_at_the_top">Asa en la parte superior</string>
@@ -6061,4 +6061,7 @@
     <string name="clear_kept_copies_body">Elimina de Prism %1$s con copia desde YouTube Music. Tus playlists de YouTube Music no se tocan.</string>
     <string name="cleared_kept_copies">Se eliminó: %1$s</string>
     <string name="collection_older_copy">No se pudo cargar lo más reciente. Esta es la copia guardada %1$s.</string>
+    <string name="songs_covers_shape_info">Canciones en las listas y en la cola. Un video musical conserva sus esquinas redondeadas.</string>
+    <string name="albums_covers_shape_info">Álbumes y playlists, dondequiera que se vean sus portadas.</string>
+    <string name="artists_pictures_shape_info">Artistas, dondequiera que se vean sus fotos.</string>
 </resources>

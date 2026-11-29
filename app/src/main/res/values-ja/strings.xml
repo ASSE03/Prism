@@ -1347,7 +1347,7 @@
     <string name="lossless_playback">ロスレス再生</string>
     <string name="lossless_playback_always_plays_the_best">ロスレス再生では常に最高の音質で再生します。音質を選ぶにはオフにしてください</string>
     <string name="lossless_playback_and_data_saver">「ロスレス再生」と「データセーバー」</string>
-    <string name="normalize_volume_or_crossfade_songs">「音量を均一化」または「曲をクロスフェード」</string>
+    <string name="normalize_volume_or_crossfade_songs">「すべての曲を同じ音量に」または「曲をクロスフェード」</string>
     <string name="translate_lyrics">歌詞を翻訳</string>
     <string name="pick_a_romanize_lyrics_option_first">先に「歌詞をローマ字化」の選択肢を選んでください</string>
     <string name="lyrics_in_the_car">車での歌詞</string>
@@ -1697,11 +1697,11 @@
     <string name="data_saver">データセーバー</string>
     <string name="cellular_low_data">モバイル データ節約 低データ</string>
     <string name="sound">サウンド</string>
-    <string name="normalize_volume">音量を均一化</string>
+    <string name="normalize_volume">すべての曲を同じ音量に</string>
     <string name="loudness_lufs_level">ラウドネス lufs レベル 音量</string>
     <string name="level">レベル</string>
-    <string name="normalize_loudness_lufs_loud_quiet_broadcast">均一化 ノーマライズ ラウドネス lufs 大きい 小さい 放送 -14 -16 -23</string>
-    <string name="normalize_volume_level">音量均一化のレベル</string>
+    <string name="normalize_loudness_lufs_loud_quiet_broadcast">音量 均一化 ノーマライズ ラウドネス lufs 大きい 小さい 放送 -14 -16 -23</string>
+    <string name="normalize_volume_level">音量レベル</string>
     <string name="albums_as_they_are">アルバムはそのまま</string>
     <string name="album_mode_normalize_album_gain">アルバム モード 均一化 アルバム ゲイン</string>
     <string name="measure_songs_on_mobile_data">モバイルデータで曲を測定</string>
@@ -2202,9 +2202,9 @@
     <string name="looked_up_as_each_song_starts">曲が始まるたびに検索</string>
     <string name="only_once_you_open_the_lyrics">歌詞を開いたときだけ</string>
     <string name="off_prism_doesn_t_look_up">オフにすると、モバイルデータでは歌詞を開くまで（プレーヤーの歌詞、没入モード、ソース一覧）Prism は歌詞を検索しません。スマホに保存済みの歌詞は表示され、Wi-Fi では何も変わりません。</string>
-    <string name="saved_covers_play_either_way">保存済みのカバーはどちらの場合も再生されます</string>
-    <string name="otherwise_they_wait_for_wi_fi">それ以外は Wi-Fi を待ちます</string>
-    <string name="for_normalize_volume_and_crossfade_1">音量の均一化とクロスフェード用、1 曲あたり 1〜4 MB</string>
+    <string name="saved_covers_play_either_way">保存済みのカバーはどちらの場合も再生されます。</string>
+    <string name="otherwise_they_wait_for_wi_fi">オフの場合：Wi-Fi を待ちます。</string>
+    <string name="for_normalize_volume_and_crossfade_1">「すべての曲を同じ音量に」とクロスフェード用、1 曲あたり 1〜4 MB</string>
     <string name="normalize_volume_and_crossfade_measure_each">同じ音量とクロスフェードでは、各曲を 1 回だけ測定します（音量、曲の始まりと終わり方、ビート）。スマホにある曲はそこから測定します。オフにすると、残りは Wi-Fi を待ちます。</string>
     <string name="a_few_mb_a_song">1 曲あたり数 MB</string>
     <string name="sing_needs_each_song_whole_on">シングには曲全体がスマホに必要です。オフにすると、曲がダウンロード済みか最後まで再生済みでない限り Wi-Fi を待ちます。</string>
@@ -2641,7 +2641,7 @@
     <string name="settings_playback_sound">設定 → 再生、設定 → サウンドと音質。</string>
     <string name="speed_pitch_slowed_sped_up_or">速度とピッチ：プレーヤーの ⋯ からスロー、スピードアップ、好きなキーに</string>
     <string name="how_songs_cross_in_a_crossfade">クロスフェードでの曲のつなぎ方、次の曲が入る位置の目印、溶け合うジャケット</string>
-    <string name="normalize_volume_s_level_and_albums">音量均一化のレベルと、アルバムをそのまま保つ設定</string>
+    <string name="normalize_volume_s_level_and_albums">すべての曲を同じ音量に：そのレベルと、アルバムをそのまま保つ設定</string>
     <string name="your_own_equalizer_presets_shared_as">自分のイコライザ プリセットをコードで共有、車用とイヤホン用に別々に</string>
     <string name="fades_for_the_sleep_timer_and">スリープタイマーと、一時停止・再生のフェード</string>
     <string name="liked_how_prism_1_6_looked">Prism 1.6 の見た目が好きでしたか？ 選択肢として復活しました。</string>
@@ -3865,7 +3865,7 @@
     <string name="off_a_page_changes_at_once">オフにすると画面がすぐに切り替わり、消えかけのページをタップしてしまうことがなくなります。</string>
     <string name="fades_between_screens_keywords">アニメーション 切り替え フェード 画面 ページ タブ</string>
     <string name="hide_status_bar_on_the_player">プレーヤーでのみ非表示</string>
-    <string name="only_while_the_player_its_lyrics">プレーヤー、歌詞、キューを開いている間だけ</string>
+    <string name="only_while_the_player_its_lyrics">プレーヤーで非表示：プレーヤー、歌詞、キューを開いている間だけ非表示になります。</string>
     <string name="volume_bar_like_the_progress_bar">音量バーを再生バーと同じに</string>
     <string name="same_style_and_thickness">再生バーのスタイルと太さ</string>
     <string name="handle_at_the_top">上部のハンドル</string>
@@ -5887,4 +5887,7 @@
     <string name="clear_kept_copies_body">YouTube Music から Prism にコピーした %1$sを削除します。YouTube Music のプレイリストには影響しません。</string>
     <string name="cleared_kept_copies">%1$sを削除しました</string>
     <string name="collection_older_copy">最新の内容を読み込めませんでした。これは %1$sに保持したコピーです。</string>
+    <string name="songs_covers_shape_info">リストとキュー内の曲。ミュージック ビデオは角が丸いままです。</string>
+    <string name="albums_covers_shape_info">アルバムとプレイリスト。カバーが表示されるすべての場所に適用されます。</string>
+    <string name="artists_pictures_shape_info">アーティスト。写真が表示されるすべての場所に適用されます。</string>
 </resources>

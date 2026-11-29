@@ -1347,7 +1347,7 @@
     <string name="lossless_playback">Redare fără pierderi</string>
     <string name="lossless_playback_always_plays_the_best">Redarea fără pierderi redă mereu cel mai bun sunet; oprește-o ca să alegi o calitate</string>
     <string name="lossless_playback_and_data_saver">Redare fără pierderi și Economizor de date</string>
-    <string name="normalize_volume_or_crossfade_songs">Normalizează volumul sau Tranziție între melodii</string>
+    <string name="normalize_volume_or_crossfade_songs">Aceeași intensitate pentru fiecare melodie sau Tranziție între melodii</string>
     <string name="translate_lyrics">Tradu versurile</string>
     <string name="pick_a_romanize_lyrics_option_first">Alege întâi o opțiune Romanizează versurile</string>
     <string name="lyrics_in_the_car">Versuri în mașină</string>
@@ -1697,11 +1697,11 @@
     <string name="data_saver">Economizor de date</string>
     <string name="cellular_low_data">date mobile puține date</string>
     <string name="sound">Sunet</string>
-    <string name="normalize_volume">Normalizează volumul</string>
+    <string name="normalize_volume">Aceeași intensitate pentru fiecare melodie</string>
     <string name="loudness_lufs_level">intensitate lufs nivel</string>
     <string name="level">Nivel</string>
-    <string name="normalize_loudness_lufs_loud_quiet_broadcast">normalizează intensitate lufs tare încet broadcast -14 -16 -23</string>
-    <string name="normalize_volume_level">Nivelul normalizării</string>
+    <string name="normalize_loudness_lufs_loud_quiet_broadcast">normalizează normalizare volum intensitate lufs tare încet broadcast -14 -16 -23</string>
+    <string name="normalize_volume_level">Nivelul intensității</string>
     <string name="albums_as_they_are">Albumele așa cum sunt</string>
     <string name="album_mode_normalize_album_gain">mod album normalizează câștig album</string>
     <string name="measure_songs_on_mobile_data">Măsoară melodiile pe date mobile</string>
@@ -2202,9 +2202,9 @@
     <string name="looked_up_as_each_song_starts">Căutate când începe fiecare melodie</string>
     <string name="only_once_you_open_the_lyrics">Doar după ce deschizi versurile</string>
     <string name="off_prism_doesn_t_look_up">Oprit, Prism nu caută versuri pe date mobile până nu le deschizi (versurile din player, Modul imersiv sau lista de surse). Versurile deja salvate pe telefon tot apar, iar pe Wi-Fi nu se schimbă nimic.</string>
-    <string name="saved_covers_play_either_way">Copertele salvate se redau oricum</string>
-    <string name="otherwise_they_wait_for_wi_fi">Altfel așteaptă Wi-Fi</string>
-    <string name="for_normalize_volume_and_crossfade_1">Pentru Normalizează volumul și Tranziție, 1–4 MB pe melodie</string>
+    <string name="saved_covers_play_either_way">Copertele salvate se redau oricum.</string>
+    <string name="otherwise_they_wait_for_wi_fi">Oprit: așteaptă Wi-Fi.</string>
+    <string name="for_normalize_volume_and_crossfade_1">Pentru Aceeași intensitate pentru fiecare melodie și Tranziție, 1–4 MB pe melodie</string>
     <string name="normalize_volume_and_crossfade_measure_each">Aceeași intensitate și Tranziție măsoară fiecare melodie o singură dată: intensitatea, cum începe și se termină muzica, ritmul. Melodiile de pe telefon sunt măsurate de acolo. Oprit, restul așteaptă Wi-Fi.</string>
     <string name="a_few_mb_a_song">Câțiva MB pe melodie</string>
     <string name="sing_needs_each_song_whole_on">Cântă are nevoie de fiecare melodie întreagă pe telefon. Oprit, așteaptă Wi-Fi, dacă melodia nu e descărcată sau deja ascultată până la capăt.</string>
@@ -2641,7 +2641,7 @@
     <string name="settings_playback_sound">Setări → Redare și Setări → Sunet și calitate.</string>
     <string name="speed_pitch_slowed_sped_up_or">Viteză și ton: încetinit, accelerat sau orice tonalitate, din ⋯ al playerului</string>
     <string name="how_songs_cross_in_a_crossfade">Cum se îmbină melodiile într-o tranziție, un semn unde intră următoarea și coperte care se îmbină</string>
-    <string name="normalize_volume_s_level_and_albums">Nivelul pentru Normalizează volumul și albume păstrate așa cum sunt</string>
+    <string name="normalize_volume_s_level_and_albums">Aceeași intensitate: nivelul și albume păstrate așa cum sunt</string>
     <string name="your_own_equalizer_presets_shared_as">Propriile presetări de egalizator, distribuite ca coduri, una pentru mașină și una pentru căști</string>
     <string name="fades_for_the_sleep_timer_and">Estompări pentru temporizatorul de somn și pentru pauză și redare</string>
     <string name="liked_how_prism_1_6_looked">Îți plăcea cum arăta Prism 1.6? S-a întors, ca opțiune.</string>
@@ -3967,7 +3967,7 @@
     <string name="off_a_page_changes_at_once">Dezactivat, pagina se schimbă imediat, așa că o atingere nu poate ajunge pe cea care dispare.</string>
     <string name="fades_between_screens_keywords">animație tranziție estompare ecran pagină filă</string>
     <string name="hide_status_bar_on_the_player">Ascunde-o doar în player</string>
-    <string name="only_while_the_player_its_lyrics">Doar cât playerul, versurile sau coada sunt deschise</string>
+    <string name="only_while_the_player_its_lyrics">Ascunsă pe player: doar cât playerul, versurile sau coada sunt deschise.</string>
     <string name="volume_bar_like_the_progress_bar">Bara de volum ca bara de progres</string>
     <string name="same_style_and_thickness">Stilul și grosimea barei de progres</string>
     <string name="handle_at_the_top">Mâner sus</string>
@@ -6061,4 +6061,7 @@
     <string name="clear_kept_copies_body">Elimină din Prism copiile preluate din YouTube Music: %1$s. Playlisturile tale din YouTube Music nu vor fi atinse.</string>
     <string name="cleared_kept_copies">Eliminate: %1$s</string>
     <string name="collection_older_copy">Nu s-a putut încărca cea mai nouă versiune. Aceasta e copia păstrată %1$s.</string>
+    <string name="songs_covers_shape_info">Melodiile din liste și din coadă. Un videoclip muzical își păstrează colțurile rotunjite.</string>
+    <string name="albums_covers_shape_info">Albumele și playlisturile, oriunde apar copertele lor.</string>
+    <string name="artists_pictures_shape_info">Artiștii, oriunde apar pozele lor.</string>
 </resources>

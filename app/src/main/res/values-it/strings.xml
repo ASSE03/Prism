@@ -1347,7 +1347,7 @@
     <string name="lossless_playback">Riproduzione lossless</string>
     <string name="lossless_playback_always_plays_the_best">La riproduzione lossless usa sempre l\'audio migliore; disattivala per scegliere una qualità</string>
     <string name="lossless_playback_and_data_saver">Riproduzione lossless e Risparmio dati</string>
-    <string name="normalize_volume_or_crossfade_songs">Normalizza volume o Dissolvenza incrociata tra brani</string>
+    <string name="normalize_volume_or_crossfade_songs">Stesso volume per ogni brano o Dissolvenza incrociata tra brani</string>
     <string name="translate_lyrics">Traduci testi</string>
     <string name="pick_a_romanize_lyrics_option_first">Prima scegli un\'opzione di Traslitterazione testi</string>
     <string name="lyrics_in_the_car">Testi in auto</string>
@@ -1697,11 +1697,11 @@
     <string name="data_saver">Risparmio dati</string>
     <string name="cellular_low_data">dati mobili pochi dati</string>
     <string name="sound">Suono</string>
-    <string name="normalize_volume">Normalizza volume</string>
+    <string name="normalize_volume">Stesso volume per ogni brano</string>
     <string name="loudness_lufs_level">loudness lufs livello volume</string>
     <string name="level">Livello</string>
-    <string name="normalize_loudness_lufs_loud_quiet_broadcast">normalizza loudness lufs forte basso broadcast -14 -16 -23</string>
-    <string name="normalize_volume_level">Livello di normalizzazione del volume</string>
+    <string name="normalize_loudness_lufs_loud_quiet_broadcast">normalizza volume loudness sonorità lufs forte basso broadcast -14 -16 -23</string>
+    <string name="normalize_volume_level">Livello sonoro</string>
     <string name="albums_as_they_are">Album così come sono</string>
     <string name="album_mode_normalize_album_gain">modalità album normalizza guadagno album</string>
     <string name="measure_songs_on_mobile_data">Analizza i brani con dati mobili</string>
@@ -2202,9 +2202,9 @@
     <string name="looked_up_as_each_song_starts">Cercati all\'inizio di ogni brano</string>
     <string name="only_once_you_open_the_lyrics">Solo quando apri i testi</string>
     <string name="off_prism_doesn_t_look_up">Se disattivato, Prism non cerca i testi con i dati mobili finché non li apri (i testi del player, la modalità immersiva o l\'elenco delle fonti). I testi già salvati sul telefono compaiono comunque, e con il Wi-Fi non cambia nulla.</string>
-    <string name="saved_covers_play_either_way">Le copertine salvate funzionano comunque</string>
-    <string name="otherwise_they_wait_for_wi_fi">Altrimenti aspettano il Wi-Fi</string>
-    <string name="for_normalize_volume_and_crossfade_1">Per Normalizza volume e Dissolvenza incrociata, 1–4 MB a brano</string>
+    <string name="saved_covers_play_either_way">Le copertine salvate funzionano comunque.</string>
+    <string name="otherwise_they_wait_for_wi_fi">Disattivato: aspettano il Wi-Fi.</string>
+    <string name="for_normalize_volume_and_crossfade_1">Per Stesso volume per ogni brano e Dissolvenza incrociata, 1–4 MB a brano</string>
     <string name="normalize_volume_and_crossfade_measure_each">Stesso volume e Dissolvenza incrociata analizzano ogni brano una volta: il volume, come inizia e finisce la musica, il ritmo. I brani sul telefono vengono analizzati da lì. Se disattivato, gli altri aspettano il Wi-Fi.</string>
     <string name="a_few_mb_a_song">Qualche MB a brano</string>
     <string name="sing_needs_each_song_whole_on">Canta ha bisogno di ogni brano intero sul telefono. Se disattivato, aspetta il Wi-Fi a meno che il brano non sia scaricato o già ascoltato per intero.</string>
@@ -2641,7 +2641,7 @@
     <string name="settings_playback_sound">Impostazioni → Riproduzione, e Impostazioni → Suono e qualità.</string>
     <string name="speed_pitch_slowed_sped_up_or">Velocità e tonalità: rallentato, accelerato o in qualsiasi tonalità, dal menu ⋯ del player</string>
     <string name="how_songs_cross_in_a_crossfade">Come si incrociano i brani nella dissolvenza, un segno dove entra il successivo e copertine che sfumano</string>
-    <string name="normalize_volume_s_level_and_albums">Il livello di Normalizza volume, e gli album lasciati come sono</string>
+    <string name="normalize_volume_s_level_and_albums">Stesso volume per ogni brano: il suo livello, e gli album lasciati come sono</string>
     <string name="your_own_equalizer_presets_shared_as">I tuoi preset dell\'equalizzatore, condivisi come codici, uno per l\'auto e uno per gli auricolari</string>
     <string name="fades_for_the_sleep_timer_and">Dissolvenze per il timer di spegnimento e per pausa e play</string>
     <string name="liked_how_prism_1_6_looked">Ti piaceva l\'aspetto di Prism 1.6? È tornato, come scelta.</string>
@@ -3967,7 +3967,7 @@
     <string name="off_a_page_changes_at_once">Disattivato, la pagina cambia subito, così un tocco non finisce su quella che sta svanendo.</string>
     <string name="fades_between_screens_keywords">animazione transizione dissolvenza schermata pagina scheda</string>
     <string name="hide_status_bar_on_the_player">Nascondila solo nel lettore</string>
-    <string name="only_while_the_player_its_lyrics">Solo con il lettore, il testo o la coda aperti</string>
+    <string name="only_while_the_player_its_lyrics">Nascosta nel player: solo con il lettore, il testo o la coda aperti.</string>
     <string name="volume_bar_like_the_progress_bar">Barra del volume come quella di avanzamento</string>
     <string name="same_style_and_thickness">Lo stile e lo spessore della barra di avanzamento</string>
     <string name="handle_at_the_top">Maniglia in alto</string>
@@ -6061,4 +6061,7 @@
     <string name="clear_kept_copies_body">Rimuove da Prism %1$s con copia da YouTube Music. Le tue playlist di YouTube Music non vengono toccate.</string>
     <string name="cleared_kept_copies">Rimosso: %1$s</string>
     <string name="collection_older_copy">Impossibile caricare la versione più recente. Questa è la copia conservata %1$s.</string>
+    <string name="songs_covers_shape_info">I brani negli elenchi e nella coda. Un video musicale mantiene gli angoli arrotondati.</string>
+    <string name="albums_covers_shape_info">Album e playlist, ovunque compaiano le loro copertine.</string>
+    <string name="artists_pictures_shape_info">Artisti, ovunque compaiano le loro foto.</string>
 </resources>

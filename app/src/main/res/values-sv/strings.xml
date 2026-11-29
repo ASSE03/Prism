@@ -1347,7 +1347,7 @@
     <string name="lossless_playback">Förlustfri uppspelning</string>
     <string name="lossless_playback_always_plays_the_best">Förlustfri uppspelning spelar alltid det bästa ljudet; stäng av den för att välja kvalitet</string>
     <string name="lossless_playback_and_data_saver">Förlustfri uppspelning och Datasparläge</string>
-    <string name="normalize_volume_or_crossfade_songs">Normalisera volym eller Övertoning mellan låtar</string>
+    <string name="normalize_volume_or_crossfade_songs">Samma ljudstyrka för varje låt eller Övertoning mellan låtar</string>
     <string name="translate_lyrics">Översätt låttexter</string>
     <string name="pick_a_romanize_lyrics_option_first">Välj ett alternativ för Romanisera låttexter först</string>
     <string name="lyrics_in_the_car">Låttexter i bilen</string>
@@ -1697,11 +1697,11 @@
     <string name="data_saver">Datasparläge</string>
     <string name="cellular_low_data">mobildata lite data</string>
     <string name="sound">Ljud</string>
-    <string name="normalize_volume">Normalisera volym</string>
+    <string name="normalize_volume">Samma ljudstyrka för varje låt</string>
     <string name="loudness_lufs_level">ljudstyrka lufs nivå loudness</string>
     <string name="level">Nivå</string>
-    <string name="normalize_loudness_lufs_loud_quiet_broadcast">normalisera ljudstyrka lufs högt tyst broadcast -14 -16 -23</string>
-    <string name="normalize_volume_level">Nivå för normaliserad volym</string>
+    <string name="normalize_loudness_lufs_loud_quiet_broadcast">normalisera volym ljudstyrka lufs högt tyst broadcast -14 -16 -23</string>
+    <string name="normalize_volume_level">Ljudstyrkenivå</string>
     <string name="albums_as_they_are">Album som de är</string>
     <string name="album_mode_normalize_album_gain">albumläge normalisera album gain</string>
     <string name="measure_songs_on_mobile_data">Mät låtar på mobildata</string>
@@ -2202,9 +2202,9 @@
     <string name="looked_up_as_each_song_starts">Slås upp när varje låt startar</string>
     <string name="only_once_you_open_the_lyrics">Först när du öppnar låttexten</string>
     <string name="off_prism_doesn_t_look_up">Av: Prism slår inte upp låttexter på mobildata förrän du öppnar dem (spelarens låttext, Uppslukande läge eller källistan). Låttexter som redan sparats på telefonen visas ändå, och på Wi-Fi ändras inget.</string>
-    <string name="saved_covers_play_either_way">Sparade omslag spelas i vilket fall</string>
-    <string name="otherwise_they_wait_for_wi_fi">Annars väntar de på Wi-Fi</string>
-    <string name="for_normalize_volume_and_crossfade_1">För Normalisera volym och Övertoning, 1–4 MB per låt</string>
+    <string name="saved_covers_play_either_way">Sparade omslag spelas i vilket fall.</string>
+    <string name="otherwise_they_wait_for_wi_fi">Av: de väntar på Wi-Fi.</string>
+    <string name="for_normalize_volume_and_crossfade_1">För Samma ljudstyrka för varje låt och Övertoning, 1–4 MB per låt</string>
     <string name="normalize_volume_and_crossfade_measure_each">Samma ljudstyrka och Övertoning mäter varje låt en gång: dess ljudstyrka, hur musiken börjar och slutar, dess takt. Låtar på telefonen mäts därifrån. Av: resten väntar på Wi-Fi.</string>
     <string name="a_few_mb_a_song">Några MB per låt</string>
     <string name="sing_needs_each_song_whole_on">Sjung behöver varje låt i sin helhet på telefonen. Av: det väntar på Wi-Fi om inte låten är nedladdad eller redan har spelats igenom.</string>
@@ -2641,7 +2641,7 @@
     <string name="settings_playback_sound">Inställningar → Uppspelning, och Inställningar → Ljud &amp; kvalitet.</string>
     <string name="speed_pitch_slowed_sped_up_or">Hastighet &amp; tonhöjd: slowed, sped up eller valfri tonart, från spelarens ⋯</string>
     <string name="how_songs_cross_in_a_crossfade">Hur låtar möts i en övertoning, en markering där nästa kommer in och omslag som tonar över</string>
-    <string name="normalize_volume_s_level_and_albums">Nivå för Normalisera volym, och album som behålls som de är</string>
+    <string name="normalize_volume_s_level_and_albums">Samma ljudstyrka: nivån, och album som behålls som de är</string>
     <string name="your_own_equalizer_presets_shared_as">Egna förinställningar för equalizern, delade som koder, en för bilen och en för dina hörlurar</string>
     <string name="fades_for_the_sleep_timer_and">Toningar för insomningstimern och för paus och uppspelning</string>
     <string name="liked_how_prism_1_6_looked">Gillade du hur Prism 1.6 såg ut? Det är tillbaka, som ett val.</string>
@@ -3916,7 +3916,7 @@
     <string name="off_a_page_changes_at_once">Av: sidan byts direkt, så ett tryck kan inte hamna på den som tonar bort.</string>
     <string name="fades_between_screens_keywords">animation övergång toning skärm sida flik</string>
     <string name="hide_status_bar_on_the_player">Dölj den bara i spelaren</string>
-    <string name="only_while_the_player_its_lyrics">Bara medan spelaren, låttexten eller kön är öppen</string>
+    <string name="only_while_the_player_its_lyrics">Dolt i spelaren: bara medan spelaren, låttexten eller kön är öppen.</string>
     <string name="volume_bar_like_the_progress_bar">Volymreglage som förloppsindikatorn</string>
     <string name="same_style_and_thickness">Förloppsindikatorns stil och tjocklek</string>
     <string name="handle_at_the_top">Handtag överst</string>
@@ -5974,4 +5974,7 @@
     <string name="clear_kept_copies_body">Tar bort det som kopierats från YouTube Music till Prism: %1$s. Dina spellistor i YouTube Music påverkas inte.</string>
     <string name="cleared_kept_copies">Tog bort %1$s</string>
     <string name="collection_older_copy">Det gick inte att läsa in det senaste. Det här är kopian som sparades %1$s.</string>
+    <string name="songs_covers_shape_info">Låtar i listor och kön. En musikvideo behåller sina rundade hörn.</string>
+    <string name="albums_covers_shape_info">Album och spellistor, överallt där deras omslag visas.</string>
+    <string name="artists_pictures_shape_info">Artister, överallt där deras bilder visas.</string>
 </resources>

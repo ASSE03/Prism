@@ -1347,7 +1347,7 @@
     <string name="lossless_playback">Bezztrátové přehrávání</string>
     <string name="lossless_playback_always_plays_the_best">Bezztrátové přehrávání vždy hraje nejlepší zvuk; pro výběr kvality ho vypni</string>
     <string name="lossless_playback_and_data_saver">Bezztrátové přehrávání a Spořič dat</string>
-    <string name="normalize_volume_or_crossfade_songs">Normalizovat hlasitost nebo Prolínat skladby</string>
+    <string name="normalize_volume_or_crossfade_songs">Stejná hlasitost pro každou skladbu nebo Prolínat skladby</string>
     <string name="translate_lyrics">Překládat texty</string>
     <string name="pick_a_romanize_lyrics_option_first">Nejdřív vyber možnost přepisu textů do latinky</string>
     <string name="lyrics_in_the_car">Texty v autě</string>
@@ -1697,11 +1697,11 @@
     <string name="data_saver">Spořič dat</string>
     <string name="cellular_low_data">mobilní data málo dat</string>
     <string name="sound">Zvuk</string>
-    <string name="normalize_volume">Normalizovat hlasitost</string>
+    <string name="normalize_volume">Stejná hlasitost pro každou skladbu</string>
     <string name="loudness_lufs_level">hlasitost lufs úroveň</string>
     <string name="level">Úroveň</string>
-    <string name="normalize_loudness_lufs_loud_quiet_broadcast">normalizovat hlasitost lufs hlasité tiché vysílání -14 -16 -23</string>
-    <string name="normalize_volume_level">Úroveň normalizace hlasitosti</string>
+    <string name="normalize_loudness_lufs_loud_quiet_broadcast">normalizovat vyrovnat hlasitost lufs hlasité tiché vysílání -14 -16 -23</string>
+    <string name="normalize_volume_level">Úroveň hlasitosti</string>
     <string name="albums_as_they_are">Alba tak, jak jsou</string>
     <string name="album_mode_normalize_album_gain">režim alba normalizovat zesílení alba</string>
     <string name="measure_songs_on_mobile_data">Měřit skladby na mobilních datech</string>
@@ -2202,9 +2202,9 @@
     <string name="looked_up_as_each_song_starts">Vyhledají se při spuštění každé skladby</string>
     <string name="only_once_you_open_the_lyrics">Až když otevřeš texty</string>
     <string name="off_prism_doesn_t_look_up">Když je vypnuto, Prism na mobilních datech nevyhledává texty, dokud je neotevřeš (texty v přehrávači, Pohlcující režim nebo seznam zdrojů). Texty už uložené v telefonu se zobrazují dál a na Wi-Fi se nic nemění.</string>
-    <string name="saved_covers_play_either_way">Uložené obaly hrají tak jako tak</string>
-    <string name="otherwise_they_wait_for_wi_fi">Jinak čekají na Wi-Fi</string>
-    <string name="for_normalize_volume_and_crossfade_1">Pro Normalizovat hlasitost a Prolínání, 1–4 MB na skladbu</string>
+    <string name="saved_covers_play_either_way">Uložené obaly hrají tak jako tak.</string>
+    <string name="otherwise_they_wait_for_wi_fi">Vypnuto: čekají na Wi-Fi.</string>
+    <string name="for_normalize_volume_and_crossfade_1">Pro Stejná hlasitost pro každou skladbu a Prolínání, 1–4 MB na skladbu</string>
     <string name="normalize_volume_and_crossfade_measure_each">Stejná hlasitost a Prolínání změří každou skladbu jednou: její hlasitost, jak hudba začíná a končí, její rytmus. Skladby v telefonu se měří odtamtud. Když je vypnuto, ostatní čekají na Wi-Fi.</string>
     <string name="a_few_mb_a_song">Pár MB na skladbu</string>
     <string name="sing_needs_each_song_whole_on">Zpívání potřebuje každou skladbu celou v telefonu. Když je vypnuto, čeká na Wi-Fi, pokud skladba není stažená nebo už jednou celá přehraná.</string>
@@ -2641,7 +2641,7 @@
     <string name="settings_playback_sound">Nastavení → Přehrávání a Nastavení → Zvuk a kvalita.</string>
     <string name="speed_pitch_slowed_sped_up_or">Rychlost a výška tónu: zpomaleně, zrychleně nebo v jakékoli tónině, z ⋯ přehrávače</string>
     <string name="how_songs_cross_in_a_crossfade">Jak se skladby při prolínání kříží, značka, kde přichází další, a obaly, které se prolínají</string>
-    <string name="normalize_volume_s_level_and_albums">Úroveň Normalizovat hlasitost a alba ponechaná tak, jak jsou</string>
+    <string name="normalize_volume_s_level_and_albums">Stejná hlasitost pro každou skladbu: úroveň a alba ponechaná tak, jak jsou</string>
     <string name="your_own_equalizer_presets_shared_as">Vlastní předvolby ekvalizéru, sdílené jako kódy, jedna pro auto a jedna pro sluchátka</string>
     <string name="fades_for_the_sleep_timer_and">Přechody pro časovač spánku a pro pozastavení a přehrání</string>
     <string name="liked_how_prism_1_6_looked">Líbilo se ti, jak vypadal Prism 1.6? Je zpět, jako volba.</string>
@@ -4018,7 +4018,7 @@
     <string name="off_a_page_changes_at_once">Vypnuto: stránka se změní hned, takže klepnutí nemůže trefit tu, která mizí.</string>
     <string name="fades_between_screens_keywords">animace přechod prolínání obrazovka stránka karta</string>
     <string name="hide_status_bar_on_the_player">Skrýt jen v přehrávači</string>
-    <string name="only_while_the_player_its_lyrics">Jen když je otevřený přehrávač, jeho text nebo fronta</string>
+    <string name="only_while_the_player_its_lyrics">Skrytý v přehrávači: jen když je otevřený přehrávač, jeho text nebo fronta.</string>
     <string name="volume_bar_like_the_progress_bar">Lišta hlasitosti jako lišta průběhu</string>
     <string name="same_style_and_thickness">Styl a tloušťka lišty průběhu</string>
     <string name="handle_at_the_top">Úchyt nahoře</string>
@@ -6148,4 +6148,7 @@
     <string name="clear_kept_copies_body">Odstraní to, co se zkopírovalo z YouTube Music do Prismu: %1$s. Tvých playlistů v YouTube Music se to nedotkne.</string>
     <string name="cleared_kept_copies">Odstraněno: %1$s</string>
     <string name="collection_older_copy">Nejnovější verzi se nepodařilo načíst. Tohle je kopie uložená %1$s.</string>
+    <string name="songs_covers_shape_info">Skladby v seznamech a ve frontě. Hudební video si nechává zaoblené rohy.</string>
+    <string name="albums_covers_shape_info">Alba a playlisty, všude, kde se zobrazují jejich obaly.</string>
+    <string name="artists_pictures_shape_info">Interpreti, všude, kde se zobrazují jejich obrázky.</string>
 </resources>

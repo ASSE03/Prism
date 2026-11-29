@@ -1347,7 +1347,7 @@
     <string name="lossless_playback">Veszteségmentes lejátszás</string>
     <string name="lossless_playback_always_plays_the_best">A veszteségmentes lejátszás mindig a legjobb hangot játssza; kapcsold ki, ha minőséget szeretnél választani</string>
     <string name="lossless_playback_and_data_saver">Veszteségmentes lejátszás és Adattakarékos mód</string>
-    <string name="normalize_volume_or_crossfade_songs">Hangerő kiegyenlítése vagy Dalok áttűnése</string>
+    <string name="normalize_volume_or_crossfade_songs">Azonos hangerő minden dalnál vagy Dalok áttűnése</string>
     <string name="translate_lyrics">Dalszöveg fordítása</string>
     <string name="pick_a_romanize_lyrics_option_first">Előbb válassz egy latin betűs átírási lehetőséget</string>
     <string name="lyrics_in_the_car">Dalszöveg az autóban</string>
@@ -1697,11 +1697,11 @@
     <string name="data_saver">Adattakarékos mód</string>
     <string name="cellular_low_data">mobilhálózat kevés adat</string>
     <string name="sound">Hang</string>
-    <string name="normalize_volume">Hangerő kiegyenlítése</string>
+    <string name="normalize_volume">Azonos hangerő minden dalnál</string>
     <string name="loudness_lufs_level">hangosság lufs szint</string>
     <string name="level">Szint</string>
-    <string name="normalize_loudness_lufs_loud_quiet_broadcast">kiegyenlítés hangosság lufs hangos halk műsorszórás -14 -16 -23</string>
-    <string name="normalize_volume_level">Kiegyenlítési hangerőszint</string>
+    <string name="normalize_loudness_lufs_loud_quiet_broadcast">kiegyenlítés normalizálás hangerő hangosság lufs hangos halk műsorszórás -14 -16 -23</string>
+    <string name="normalize_volume_level">Hangerőszint</string>
     <string name="albums_as_they_are">Albumok úgy, ahogy vannak</string>
     <string name="album_mode_normalize_album_gain">album mód kiegyenlítés album gain</string>
     <string name="measure_songs_on_mobile_data">Dalok bemérése mobiladaton</string>
@@ -2202,9 +2202,9 @@
     <string name="looked_up_as_each_song_starts">Minden dal indulásakor lekérve</string>
     <string name="only_once_you_open_the_lyrics">Csak amikor megnyitod a dalszöveget</string>
     <string name="off_prism_doesn_t_look_up">Kikapcsolva a Prism mobiladaton nem keres dalszöveget, amíg meg nem nyitod (a lejátszó dalszövegét, a magával ragadó módot vagy a forráslistát). A telefonon már elmentett dalszövegek továbbra is látszanak, és Wi-Fi-n semmi nem változik.</string>
-    <string name="saved_covers_play_either_way">A mentett borítók mindenképp szólnak</string>
-    <string name="otherwise_they_wait_for_wi_fi">Különben Wi-Fi-re várnak</string>
-    <string name="for_normalize_volume_and_crossfade_1">A Hangerő kiegyenlítéséhez és az Áttűnéshez, dalonként 1–4 MB</string>
+    <string name="saved_covers_play_either_way">A mentett borítók mindenképp szólnak.</string>
+    <string name="otherwise_they_wait_for_wi_fi">Kikapcsolva: Wi-Fi-re várnak.</string>
+    <string name="for_normalize_volume_and_crossfade_1">Az Azonos hangerő minden dalnál és az Áttűnés funkcióhoz, dalonként 1–4 MB</string>
     <string name="normalize_volume_and_crossfade_measure_each">Az Azonos hangerő és az Áttűnés minden dalt egyszer mér be: a hangosságát, hogyan kezdődik és végződik a zenéje, az ütemét. A telefonodon lévő dalokat onnan mérjük. Kikapcsolva a többi Wi-Fi-re vár.</string>
     <string name="a_few_mb_a_song">Dalonként néhány MB</string>
     <string name="sing_needs_each_song_whole_on">Az Énekléshez minden dalnak teljesen a telefonon kell lennie. Kikapcsolva Wi-Fi-re vár, hacsak a dal nincs letöltve vagy már végig nem szólt.</string>
@@ -2641,7 +2641,7 @@
     <string name="settings_playback_sound">Beállítások → Lejátszás, és Beállítások → Hang és minőség.</string>
     <string name="speed_pitch_slowed_sped_up_or">Sebesség és hangmagasság: lassított, gyorsított vagy bármilyen hangnem, a lejátszó ⋯ menüjéből</string>
     <string name="how_songs_cross_in_a_crossfade">Hogyan érnek össze a dalok áttűnéskor, jel ott, ahol a következő belép, és áttűnő borítók</string>
-    <string name="normalize_volume_s_level_and_albums">A Hangerő kiegyenlítésének szintje, és albumok úgy, ahogy vannak</string>
+    <string name="normalize_volume_s_level_and_albums">Azonos hangerő minden dalnál: a szintje, és albumok úgy, ahogy vannak</string>
     <string name="your_own_equalizer_presets_shared_as">Saját hangszínszabályzó-készletek, kódként megosztva, egy az autóhoz és egy a fülhallgatódhoz</string>
     <string name="fades_for_the_sleep_timer_and">Halkítás az elalváskapcsolóhoz, a szünethez és a lejátszáshoz</string>
     <string name="liked_how_prism_1_6_looked">Tetszett, ahogy a Prism 1.6 kinézett? Visszatért, választhatóan.</string>
@@ -3916,7 +3916,7 @@
     <string name="off_a_page_changes_at_once">Kikapcsolva az oldal azonnal vált, így egy koppintás nem érheti az eltűnőt.</string>
     <string name="fades_between_screens_keywords">animáció átmenet áttűnés képernyő oldal lap</string>
     <string name="hide_status_bar_on_the_player">Csak a lejátszón rejtse el</string>
-    <string name="only_while_the_player_its_lyrics">Csak amíg a lejátszó, a dalszöveg vagy a sor nyitva van</string>
+    <string name="only_while_the_player_its_lyrics">Rejtve a lejátszón: csak amíg a lejátszó, a dalszöveg vagy a sor nyitva van.</string>
     <string name="volume_bar_like_the_progress_bar">Hangerősáv, mint a folyamatjelző</string>
     <string name="same_style_and_thickness">A folyamatjelző stílusa és vastagsága</string>
     <string name="handle_at_the_top">Fogantyú felül</string>
@@ -5974,4 +5974,7 @@
     <string name="clear_kept_copies_body">Eltávolítja a YouTube Musicból a Prismbe másolt elemeket: %1$s. A YouTube Music lejátszási listáidhoz nem nyúl.</string>
     <string name="cleared_kept_copies">Eltávolítva: %1$s</string>
     <string name="collection_older_copy">Nem sikerült betölteni a legfrissebbet. Ez a megtartott másolat, ekkorról: %1$s.</string>
+    <string name="songs_covers_shape_info">Dalok a listákban és a lejátszási sorban. A zenei videó megtartja lekerekített sarkait.</string>
+    <string name="albums_covers_shape_info">Albumok és lejátszási listák, bárhol jelennek meg a borítóik.</string>
+    <string name="artists_pictures_shape_info">Előadók, bárhol jelennek meg a képeik.</string>
 </resources>

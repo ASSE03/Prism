@@ -1347,7 +1347,7 @@
     <string name="lossless_playback">Phát lossless</string>
     <string name="lossless_playback_always_plays_the_best">Phát lossless luôn phát âm thanh tốt nhất; tắt đi để chọn chất lượng</string>
     <string name="lossless_playback_and_data_saver">Phát lossless và Tiết kiệm dữ liệu</string>
-    <string name="normalize_volume_or_crossfade_songs">Chuẩn hóa âm lượng hoặc Chuyển tiếp mượt giữa các bài</string>
+    <string name="normalize_volume_or_crossfade_songs">Cùng độ to cho mọi bài hoặc Chuyển tiếp mượt giữa các bài</string>
     <string name="translate_lyrics">Dịch lời bài hát</string>
     <string name="pick_a_romanize_lyrics_option_first">Hãy chọn một tùy chọn Phiên âm Latin lời bài hát trước</string>
     <string name="lyrics_in_the_car">Lời bài hát trên xe</string>
@@ -1697,11 +1697,11 @@
     <string name="data_saver">Tiết kiệm dữ liệu</string>
     <string name="cellular_low_data">dữ liệu di động ít dữ liệu</string>
     <string name="sound">Âm thanh</string>
-    <string name="normalize_volume">Chuẩn hóa âm lượng</string>
+    <string name="normalize_volume">Cùng độ to cho mọi bài</string>
     <string name="loudness_lufs_level">độ lớn lufs mức</string>
     <string name="level">Mức</string>
-    <string name="normalize_loudness_lufs_loud_quiet_broadcast">chuẩn hóa độ lớn lufs to nhỏ phát sóng -14 -16 -23</string>
-    <string name="normalize_volume_level">Mức chuẩn hóa âm lượng</string>
+    <string name="normalize_loudness_lufs_loud_quiet_broadcast">chuẩn hóa âm lượng độ lớn độ to lufs to nhỏ phát sóng -14 -16 -23</string>
+    <string name="normalize_volume_level">Mức độ to</string>
     <string name="albums_as_they_are">Giữ nguyên album</string>
     <string name="album_mode_normalize_album_gain">chế độ album chuẩn hóa album gain</string>
     <string name="measure_songs_on_mobile_data">Đo bài hát khi dùng dữ liệu di động</string>
@@ -2202,9 +2202,9 @@
     <string name="looked_up_as_each_song_starts">Tra cứu khi mỗi bài bắt đầu</string>
     <string name="only_once_you_open_the_lyrics">Chỉ khi bạn mở lời bài hát</string>
     <string name="off_prism_doesn_t_look_up">Khi tắt, Prism không tra cứu lời bài hát qua dữ liệu di động cho đến khi bạn mở (lời bài hát trên trình phát, Chế độ toàn màn hình hoặc danh sách nguồn). Lời đã lưu trên điện thoại vẫn hiện, và trên Wi-Fi không có gì thay đổi.</string>
-    <string name="saved_covers_play_either_way">Ảnh bìa đã lưu vẫn phát dù thế nào</string>
-    <string name="otherwise_they_wait_for_wi_fi">Nếu không, chúng chờ Wi-Fi</string>
-    <string name="for_normalize_volume_and_crossfade_1">Cho Chuẩn hóa âm lượng và Chuyển tiếp mượt, 1–4 MB mỗi bài</string>
+    <string name="saved_covers_play_either_way">Ảnh bìa đã lưu vẫn phát dù thế nào.</string>
+    <string name="otherwise_they_wait_for_wi_fi">Tắt: chúng chờ Wi-Fi.</string>
+    <string name="for_normalize_volume_and_crossfade_1">Cho Cùng độ to cho mọi bài và Chuyển tiếp mượt, 1–4 MB mỗi bài</string>
     <string name="normalize_volume_and_crossfade_measure_each">Cùng độ to và Chuyển tiếp mượt đo mỗi bài một lần: độ lớn, cách nhạc bắt đầu và kết thúc, nhịp. Bài hát trên điện thoại được đo từ đó. Khi tắt, phần còn lại chờ Wi-Fi.</string>
     <string name="a_few_mb_a_song">Vài MB mỗi bài</string>
     <string name="sing_needs_each_song_whole_on">Hát cùng cần toàn bộ bài hát trên điện thoại. Khi tắt, nó chờ Wi-Fi trừ khi bài đã được tải xuống hoặc đã phát hết.</string>
@@ -2641,7 +2641,7 @@
     <string name="settings_playback_sound">Cài đặt → Phát nhạc, và Cài đặt → Âm thanh &amp; chất lượng.</string>
     <string name="speed_pitch_slowed_sped_up_or">Tốc độ &amp; cao độ: chậm lại, tăng tốc, hoặc bất kỳ tông nào, từ ⋯ của trình phát</string>
     <string name="how_songs_cross_in_a_crossfade">Cách các bài giao nhau khi chuyển tiếp mượt, dấu chỗ bài tiếp theo vào, và ảnh bìa hòa vào nhau</string>
-    <string name="normalize_volume_s_level_and_albums">Mức Chuẩn hóa âm lượng, và giữ nguyên album</string>
+    <string name="normalize_volume_s_level_and_albums">Cùng độ to: mức của nó, và giữ nguyên album</string>
     <string name="your_own_equalizer_presets_shared_as">Cài đặt sẵn bộ chỉnh âm của riêng bạn, chia sẻ dạng mã, một cho xe hơi và một cho tai nghe</string>
     <string name="fades_for_the_sleep_timer_and">Nhỏ dần cho hẹn giờ ngủ và khi tạm dừng, phát</string>
     <string name="liked_how_prism_1_6_looked">Thích giao diện Prism 1.6? Nó đã trở lại, như một lựa chọn.</string>
@@ -3865,7 +3865,7 @@
     <string name="off_a_page_changes_at_once">Khi tắt, trang đổi ngay lập tức nên lần chạm không rơi vào trang đang mờ đi.</string>
     <string name="fades_between_screens_keywords">hoạt ảnh chuyển cảnh mờ màn hình trang thẻ</string>
     <string name="hide_status_bar_on_the_player">Chỉ ẩn trên trình phát</string>
-    <string name="only_while_the_player_its_lyrics">Chỉ khi trình phát, lời bài hát hoặc hàng chờ đang mở</string>
+    <string name="only_while_the_player_its_lyrics">Ẩn trên trình phát: chỉ khi trình phát, lời bài hát hoặc danh sách chờ đang mở.</string>
     <string name="volume_bar_like_the_progress_bar">Thanh âm lượng giống thanh tiến trình</string>
     <string name="same_style_and_thickness">Kiểu và độ dày của thanh tiến trình</string>
     <string name="handle_at_the_top">Tay cầm ở trên cùng</string>
@@ -5887,4 +5887,7 @@
     <string name="clear_kept_copies_body">Xóa %1$s đã được sao chép từ YouTube Music vào Prism. Danh sách phát trên YouTube Music của bạn không bị ảnh hưởng.</string>
     <string name="cleared_kept_copies">Đã xóa %1$s</string>
     <string name="collection_older_copy">Không tải được bản mới nhất. Đây là bản sao đã giữ %1$s.</string>
+    <string name="songs_covers_shape_info">Bài hát trong danh sách và danh sách chờ. Video nhạc vẫn giữ góc bo tròn.</string>
+    <string name="albums_covers_shape_info">Album và danh sách phát, ở mọi nơi hiện ảnh bìa.</string>
+    <string name="artists_pictures_shape_info">Nghệ sĩ, ở mọi nơi hiện ảnh của họ.</string>
 </resources>

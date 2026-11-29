@@ -1347,7 +1347,7 @@
     <string name="lossless_playback">التشغيل بلا فقدان</string>
     <string name="lossless_playback_always_plays_the_best">التشغيل بلا فقدان يشغّل دائمًا أفضل صوت، أوقفه لاختيار جودة</string>
     <string name="lossless_playback_and_data_saver">التشغيل بلا فقدان وتوفير البيانات</string>
-    <string name="normalize_volume_or_crossfade_songs">توحيد مستوى الصوت أو التلاشي المتداخل بين الأغاني</string>
+    <string name="normalize_volume_or_crossfade_songs">ارتفاع صوت واحد لكل الأغاني أو التلاشي المتداخل بين الأغاني</string>
     <string name="translate_lyrics">ترجمة الكلمات</string>
     <string name="pick_a_romanize_lyrics_option_first">اختر خيارًا لكتابة الكلمات بالحروف اللاتينية أولًا</string>
     <string name="lyrics_in_the_car">الكلمات في السيارة</string>
@@ -1697,11 +1697,11 @@
     <string name="data_saver">توفير البيانات</string>
     <string name="cellular_low_data">بيانات خلوية بيانات منخفضة</string>
     <string name="sound">الصوت</string>
-    <string name="normalize_volume">توحيد مستوى الصوت</string>
+    <string name="normalize_volume">ارتفاع صوت واحد لكل الأغاني</string>
     <string name="loudness_lufs_level">جهارة lufs مستوى</string>
     <string name="level">المستوى</string>
-    <string name="normalize_loudness_lufs_loud_quiet_broadcast">توحيد جهارة lufs عالٍ هادئ بث -14 -16 -23</string>
-    <string name="normalize_volume_level">مستوى توحيد الصوت</string>
+    <string name="normalize_loudness_lufs_loud_quiet_broadcast">توحيد مستوى الصوت ارتفاع جهارة lufs عالٍ هادئ بث -14 -16 -23</string>
+    <string name="normalize_volume_level">مستوى ارتفاع الصوت</string>
     <string name="albums_as_they_are">الألبومات كما هي</string>
     <string name="album_mode_normalize_album_gain">وضع الألبوم توحيد كسب الألبوم</string>
     <string name="measure_songs_on_mobile_data">قياس الأغاني على بيانات الجوّال</string>
@@ -2202,9 +2202,9 @@
     <string name="looked_up_as_each_song_starts">يُبحث عنها مع بدء كل أغنية</string>
     <string name="only_once_you_open_the_lyrics">فقط بعد أن تفتح الكلمات</string>
     <string name="off_prism_doesn_t_look_up">عند الإيقاف، لا يبحث Prism عن الكلمات على بيانات الجوّال حتى تفتحها (كلمات المشغّل، أو الوضع الغامر، أو قائمة المصادر). وتظل الكلمات المحفوظة على الهاتف تظهر، ولا يتغيّر شيء على Wi-Fi.</string>
-    <string name="saved_covers_play_either_way">الأغلفة المحفوظة تُشغَّل في الحالتين</string>
-    <string name="otherwise_they_wait_for_wi_fi">وإلا فإنها تنتظر Wi-Fi</string>
-    <string name="for_normalize_volume_and_crossfade_1">لتوحيد مستوى الصوت والتلاشي المتداخل، 1–4 MB لكل أغنية</string>
+    <string name="saved_covers_play_either_way">الأغلفة المحفوظة تُشغَّل في الحالتين.</string>
+    <string name="otherwise_they_wait_for_wi_fi">عند الإيقاف: تنتظر Wi-Fi.</string>
+    <string name="for_normalize_volume_and_crossfade_1">لخيار ارتفاع صوت واحد لكل الأغاني وللتلاشي المتداخل، 1–4 MB لكل أغنية</string>
     <string name="normalize_volume_and_crossfade_measure_each">يقيس ارتفاع صوت واحد والتلاشي المتداخل كل أغنية مرة واحدة: جهارتها، وكيف تبدأ موسيقاها وتنتهي، وإيقاعها. الأغاني الموجودة على هاتفك تُقاس من هناك. وعند الإيقاف، ينتظر الباقي Wi-Fi.</string>
     <string name="a_few_mb_a_song">بضعة MB لكل أغنية</string>
     <string name="sing_needs_each_song_whole_on">يحتاج الغناء إلى كل أغنية كاملة على الهاتف. وعند الإيقاف، ينتظر Wi-Fi ما لم تكن الأغنية منزّلة أو شُغّلت كاملة.</string>
@@ -2641,7 +2641,7 @@
     <string name="settings_playback_sound">الإعدادات ← التشغيل، والإعدادات ← الصوت والجودة.</string>
     <string name="speed_pitch_slowed_sped_up_or">السرعة وطبقة الصوت: بطيئة، أو مسرّعة، أو أي مقام، من ⋯ في المشغّل</string>
     <string name="how_songs_cross_in_a_crossfade">طريقة تداخل الأغاني في التلاشي المتداخل، وعلامة حيث تدخل التالية، وأغلفة تمتزج</string>
-    <string name="normalize_volume_s_level_and_albums">مستوى توحيد الصوت، والألبومات كما هي</string>
+    <string name="normalize_volume_s_level_and_albums">ارتفاع صوت واحد لكل الأغاني: مستواه، والألبومات كما هي</string>
     <string name="your_own_equalizer_presets_shared_as">إعداداتك المسبقة للمعادل الصوتي، تُشارك كرموز، واحد للسيارة وآخر لسماعاتك</string>
     <string name="fades_for_the_sleep_timer_and">تلاشٍ لمؤقت النوم وللإيقاف المؤقت والتشغيل</string>
     <string name="liked_how_prism_1_6_looked">أعجبك شكل Prism 1.6؟ لقد عاد، كخيار.</string>
@@ -4120,7 +4120,7 @@
     <string name="off_a_page_changes_at_once">عند إيقافه تتغير الصفحة فورًا، فلا تقع النقرة على الصفحة التي تختفي.</string>
     <string name="fades_between_screens_keywords">حركة انتقال تلاشي شاشة صفحة علامة تبويب</string>
     <string name="hide_status_bar_on_the_player">إخفاؤه في المشغّل فقط</string>
-    <string name="only_while_the_player_its_lyrics">فقط أثناء فتح المشغّل أو كلماته أو قائمة الانتظار</string>
+    <string name="only_while_the_player_its_lyrics">مخفي في المشغّل: فقط أثناء فتح المشغّل أو كلماته أو قائمة الانتظار.</string>
     <string name="volume_bar_like_the_progress_bar">شريط الصوت مثل شريط التقدّم</string>
     <string name="same_style_and_thickness">نمط شريط التقدّم وسُمكه</string>
     <string name="handle_at_the_top">المقبض في الأعلى</string>
@@ -6322,4 +6322,7 @@
     <string name="clear_kept_copies_body">يزيل %1$s نُسخت من YouTube Music إلى Prism. لن تتأثر قوائم تشغيلك على YouTube Music.</string>
     <string name="cleared_kept_copies">تمت إزالة %1$s</string>
     <string name="collection_older_copy">تعذّر تحميل أحدث نسخة. هذه هي النسخة المحفوظة %1$s.</string>
+    <string name="songs_covers_shape_info">الأغاني في القوائم وفي قائمة الانتظار. يحتفظ الفيديو الموسيقي بزواياه المستديرة.</string>
+    <string name="albums_covers_shape_info">الألبومات وقوائم التشغيل، أينما ظهرت أغلفتها.</string>
+    <string name="artists_pictures_shape_info">الفنانون، أينما ظهرت صورهم.</string>
 </resources>

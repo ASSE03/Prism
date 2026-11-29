@@ -1347,7 +1347,7 @@
     <string name="lossless_playback">Pemutaran lossless</string>
     <string name="lossless_playback_always_plays_the_best">Pemutaran lossless selalu memutar audio terbaik; nonaktifkan untuk memilih kualitas</string>
     <string name="lossless_playback_and_data_saver">Pemutaran lossless dan Penghemat data</string>
-    <string name="normalize_volume_or_crossfade_songs">Normalisasi volume atau Crossfade lagu</string>
+    <string name="normalize_volume_or_crossfade_songs">Kenyaringan sama untuk setiap lagu atau Crossfade lagu</string>
     <string name="translate_lyrics">Terjemahkan lirik</string>
     <string name="pick_a_romanize_lyrics_option_first">Pilih opsi Romanisasi lirik dulu</string>
     <string name="lyrics_in_the_car">Lirik di mobil</string>
@@ -1697,11 +1697,11 @@
     <string name="data_saver">Penghemat data</string>
     <string name="cellular_low_data">seluler hemat data kuota</string>
     <string name="sound">Suara</string>
-    <string name="normalize_volume">Normalisasi volume</string>
+    <string name="normalize_volume">Kenyaringan sama untuk setiap lagu</string>
     <string name="loudness_lufs_level">kenyaringan lufs level</string>
     <string name="level">Level</string>
-    <string name="normalize_loudness_lufs_loud_quiet_broadcast">normalisasi kenyaringan lufs keras pelan siaran -14 -16 -23</string>
-    <string name="normalize_volume_level">Level normalisasi volume</string>
+    <string name="normalize_loudness_lufs_loud_quiet_broadcast">normalisasi volume kenyaringan lufs keras pelan siaran -14 -16 -23</string>
+    <string name="normalize_volume_level">Level kenyaringan</string>
     <string name="albums_as_they_are">Album apa adanya</string>
     <string name="album_mode_normalize_album_gain">mode album normalisasi album gain</string>
     <string name="measure_songs_on_mobile_data">Ukur lagu dengan data seluler</string>
@@ -2202,9 +2202,9 @@
     <string name="looked_up_as_each_song_starts">Dicari saat setiap lagu dimulai</string>
     <string name="only_once_you_open_the_lyrics">Hanya setelah kamu membuka lirik</string>
     <string name="off_prism_doesn_t_look_up">Jika nonaktif, Prism tidak mencari lirik dengan data seluler sampai kamu membukanya (lirik di pemutar, Mode imersif, atau daftar sumber). Lirik yang sudah tersimpan di ponsel tetap tampil, dan di Wi-Fi tidak ada yang berubah.</string>
-    <string name="saved_covers_play_either_way">Sampul tersimpan tetap diputar</string>
-    <string name="otherwise_they_wait_for_wi_fi">Jika tidak, menunggu Wi-Fi</string>
-    <string name="for_normalize_volume_and_crossfade_1">Untuk Normalisasi volume dan Crossfade, 1–4 MB per lagu</string>
+    <string name="saved_covers_play_either_way">Sampul tersimpan tetap diputar.</string>
+    <string name="otherwise_they_wait_for_wi_fi">Nonaktif: menunggu Wi-Fi.</string>
+    <string name="for_normalize_volume_and_crossfade_1">Untuk Kenyaringan sama untuk setiap lagu dan Crossfade, 1–4 MB per lagu</string>
     <string name="normalize_volume_and_crossfade_measure_each">Kenyaringan sama dan Crossfade mengukur setiap lagu sekali: kenyaringannya, cara musiknya dimulai dan berakhir, ketukannya. Lagu di ponselmu diukur dari sana. Jika nonaktif, sisanya menunggu Wi-Fi.</string>
     <string name="a_few_mb_a_song">Beberapa MB per lagu</string>
     <string name="sing_needs_each_song_whole_on">Nyanyi butuh setiap lagu utuh di ponsel. Jika nonaktif, Nyanyi menunggu Wi-Fi kecuali lagunya sudah didownload atau sudah diputar sampai habis.</string>
@@ -2641,7 +2641,7 @@
     <string name="settings_playback_sound">Setelan → Pemutaran, dan Setelan → Suara &amp; kualitas.</string>
     <string name="speed_pitch_slowed_sped_up_or">Kecepatan &amp; nada: slowed, sped up, atau kunci nada apa pun, dari ⋯ pemutar</string>
     <string name="how_songs_cross_in_a_crossfade">Cara lagu beralih dalam crossfade, tanda tempat lagu berikutnya masuk, dan sampul yang berbaur</string>
-    <string name="normalize_volume_s_level_and_albums">Level Normalisasi volume, dan album yang dibiarkan apa adanya</string>
+    <string name="normalize_volume_s_level_and_albums">Kenyaringan sama untuk setiap lagu: levelnya, dan album yang dibiarkan apa adanya</string>
     <string name="your_own_equalizer_presets_shared_as">Preset equalizer milikmu, dibagikan sebagai kode, satu untuk mobil dan satu untuk earbud</string>
     <string name="fades_for_the_sleep_timer_and">Efek pudar untuk timer tidur serta jeda dan putar</string>
     <string name="liked_how_prism_1_6_looked">Suka tampilan Prism 1.6? Kini kembali, sebagai pilihan.</string>
@@ -3865,7 +3865,7 @@
     <string name="off_a_page_changes_at_once">Jika mati, halaman langsung berganti, jadi ketukan tidak mengenai halaman yang sedang memudar.</string>
     <string name="fades_between_screens_keywords">animasi transisi pudar layar halaman tab</string>
     <string name="hide_status_bar_on_the_player">Sembunyikan hanya di pemutar</string>
-    <string name="only_while_the_player_its_lyrics">Hanya saat pemutar, liriknya, atau antrean terbuka</string>
+    <string name="only_while_the_player_its_lyrics">Disembunyikan di pemutar: hanya saat pemutar, liriknya, atau antrean terbuka.</string>
     <string name="volume_bar_like_the_progress_bar">Bilah volume seperti bilah progres</string>
     <string name="same_style_and_thickness">Gaya dan ketebalan bilah progres</string>
     <string name="handle_at_the_top">Pegangan di atas</string>
@@ -5887,4 +5887,7 @@
     <string name="clear_kept_copies_body">Menghapus %1$s yang disalin dari YouTube Music ke Prism. Playlist YouTube Music kamu tidak akan diubah.</string>
     <string name="cleared_kept_copies">%1$s dihapus</string>
     <string name="collection_older_copy">Tidak dapat memuat yang terbaru. Ini salinan yang disimpan %1$s.</string>
+    <string name="songs_covers_shape_info">Lagu di daftar dan antrean. Video musik tetap bersudut bulat.</string>
+    <string name="albums_covers_shape_info">Album dan playlist, di mana pun sampulnya muncul.</string>
+    <string name="artists_pictures_shape_info">Artis, di mana pun fotonya muncul.</string>
 </resources>

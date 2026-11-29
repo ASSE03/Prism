@@ -1347,7 +1347,7 @@
     <string name="lossless_playback">無損播放</string>
     <string name="lossless_playback_always_plays_the_best">「無損播放」一律播放最佳音質；如要選擇音質，請將它關閉</string>
     <string name="lossless_playback_and_data_saver">「無損播放」和「數據節省」</string>
-    <string name="normalize_volume_or_crossfade_songs">「音量標準化」或「歌曲淡入淡出」</string>
+    <string name="normalize_volume_or_crossfade_songs">「每首歌音量一致」或「歌曲淡入淡出」</string>
     <string name="translate_lyrics">翻譯歌詞</string>
     <string name="pick_a_romanize_lyrics_option_first">請先選擇「羅馬拼音歌詞」選項</string>
     <string name="lyrics_in_the_car">車上的歌詞</string>
@@ -1697,11 +1697,11 @@
     <string name="data_saver">數據節省</string>
     <string name="cellular_low_data">行動數據 低數據用量 省流量</string>
     <string name="sound">聲音</string>
-    <string name="normalize_volume">音量標準化</string>
+    <string name="normalize_volume">每首歌音量一致</string>
     <string name="loudness_lufs_level">響度 lufs 音量</string>
     <string name="level">音量水準</string>
-    <string name="normalize_loudness_lufs_loud_quiet_broadcast">標準化 響度 lufs 大聲 小聲 廣播 -14 -16 -23</string>
-    <string name="normalize_volume_level">音量標準化水準</string>
+    <string name="normalize_loudness_lufs_loud_quiet_broadcast">音量 標準化 響度 lufs 大聲 小聲 廣播 -14 -16 -23</string>
+    <string name="normalize_volume_level">響度等級</string>
     <string name="albums_as_they_are">維持專輯原始音量</string>
     <string name="album_mode_normalize_album_gain">專輯 模式 標準化 專輯增益</string>
     <string name="measure_songs_on_mobile_data">使用行動數據時測量歌曲</string>
@@ -2202,9 +2202,9 @@
     <string name="looked_up_as_each_song_starts">每首歌開始時查詢</string>
     <string name="only_once_you_open_the_lyrics">只在你開啟歌詞時</string>
     <string name="off_prism_doesn_t_look_up">關閉時，使用行動數據的情況下，Prism 要等你開啟歌詞（播放器的歌詞、沉浸模式或來源清單）才會查詢。已儲存在手機上的歌詞仍會顯示，使用 Wi-Fi 時也不受影響。</string>
-    <string name="saved_covers_play_either_way">已儲存的封面無論如何都會播放</string>
-    <string name="otherwise_they_wait_for_wi_fi">否則會等待 Wi-Fi 連線</string>
-    <string name="for_normalize_volume_and_crossfade_1">用於音量標準化和淡入淡出，每首 1–4 MB</string>
+    <string name="saved_covers_play_either_way">無論開關與否，已儲存的封面都會播放。</string>
+    <string name="otherwise_they_wait_for_wi_fi">關閉：它們會等待 Wi-Fi。</string>
+    <string name="for_normalize_volume_and_crossfade_1">用於「每首歌音量一致」和淡入淡出，每首 1–4 MB</string>
     <string name="normalize_volume_and_crossfade_measure_each">音量一致和淡入淡出會測量每首歌一次：響度、音樂開始和結束的方式，以及節拍。手機上的歌曲會直接從手機測量。關閉時，其餘歌曲會等待 Wi-Fi 連線。</string>
     <string name="a_few_mb_a_song">每首幾 MB</string>
     <string name="sing_needs_each_song_whole_on">歡唱需要手機上有完整的歌曲。關閉時，除非歌曲已下載或已完整播放過，否則會等待 Wi-Fi 連線。</string>
@@ -2641,7 +2641,7 @@
     <string name="settings_playback_sound">「設定」→「播放」，以及「設定」→「聲音和音質」。</string>
     <string name="speed_pitch_slowed_sped_up_or">速度和音調：從播放器的 ⋯ 設定慢速版、加速版或任何調</string>
     <string name="how_songs_cross_in_a_crossfade">淡入淡出時歌曲的交疊方式、下一首開始位置的標記，以及會融合的封面</string>
-    <string name="normalize_volume_s_level_and_albums">音量標準化的水準，以及維持專輯原始音量</string>
+    <string name="normalize_volume_s_level_and_albums">音量一致：它的等級，以及維持原樣的專輯</string>
     <string name="your_own_equalizer_presets_shared_as">你自己的等化器預設組合，可用代碼分享，車上和耳機可各用一組</string>
     <string name="fades_for_the_sleep_timer_and">睡眠定時器以及暫停和播放時的淡出淡入</string>
     <string name="liked_how_prism_1_6_looked">喜歡 Prism 1.6 的外觀嗎？現在可以選擇了。</string>
@@ -3865,7 +3865,7 @@
     <string name="off_a_page_changes_at_once">關閉後頁面會立即切換，點按不會落在正在淡出的頁面上。</string>
     <string name="fades_between_screens_keywords">動畫 轉場 淡入淡出 畫面 頁面 分頁</string>
     <string name="hide_status_bar_on_the_player">僅在播放器中隱藏</string>
-    <string name="only_while_the_player_its_lyrics">僅在播放器、歌詞或佇列開啟時</string>
+    <string name="only_while_the_player_its_lyrics">在播放器上隱藏：僅在播放器、歌詞或待播清單開啟時。</string>
     <string name="volume_bar_like_the_progress_bar">音量列與進度列一致</string>
     <string name="same_style_and_thickness">進度列的樣式和粗細</string>
     <string name="handle_at_the_top">頂部把手</string>
@@ -5887,4 +5887,7 @@
     <string name="clear_kept_copies_body">將移除從 YouTube Music 複製到 Prism 的 %1$s。你的 YouTube Music 播放清單不受影響。</string>
     <string name="cleared_kept_copies">已移除 %1$s</string>
     <string name="collection_older_copy">無法載入最新內容。這是%1$s保留的副本。</string>
+    <string name="songs_covers_shape_info">清單和待播清單中的歌曲。音樂影片會保留圓角。</string>
+    <string name="albums_covers_shape_info">專輯和播放清單，在所有顯示其封面的地方。</string>
+    <string name="artists_pictures_shape_info">藝人，在所有顯示其圖片的地方。</string>
 </resources>

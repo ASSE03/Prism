@@ -1347,7 +1347,7 @@
     <string name="lossless_playback">Odtwarzanie bezstratne</string>
     <string name="lossless_playback_always_plays_the_best">Odtwarzanie bezstratne zawsze gra najlepszy dźwięk; wyłącz je, by wybrać jakość</string>
     <string name="lossless_playback_and_data_saver">Odtwarzanie bezstratne i Oszczędzanie danych</string>
-    <string name="normalize_volume_or_crossfade_songs">Normalizuj głośność lub Przenikanie utworów</string>
+    <string name="normalize_volume_or_crossfade_songs">Ta sama głośność dla każdego utworu lub Przenikanie utworów</string>
     <string name="translate_lyrics">Tłumacz tekst</string>
     <string name="pick_a_romanize_lyrics_option_first">Najpierw wybierz opcję Transliteracji tekstu</string>
     <string name="lyrics_in_the_car">Tekst w samochodzie</string>
@@ -1697,11 +1697,11 @@
     <string name="data_saver">Oszczędzanie danych</string>
     <string name="cellular_low_data">dane mobilne komórkowe mało danych</string>
     <string name="sound">Dźwięk</string>
-    <string name="normalize_volume">Normalizuj głośność</string>
+    <string name="normalize_volume">Ta sama głośność dla każdego utworu</string>
     <string name="loudness_lufs_level">głośność lufs poziom</string>
     <string name="level">Poziom</string>
-    <string name="normalize_loudness_lufs_loud_quiet_broadcast">normalizacja głośność lufs głośno cicho broadcast -14 -16 -23</string>
-    <string name="normalize_volume_level">Poziom normalizacji głośności</string>
+    <string name="normalize_loudness_lufs_loud_quiet_broadcast">normalizacja normalizuj wyrównanie głośność lufs głośno cicho broadcast -14 -16 -23</string>
+    <string name="normalize_volume_level">Poziom głośności</string>
     <string name="albums_as_they_are">Albumy bez zmian</string>
     <string name="album_mode_normalize_album_gain">tryb albumu normalizacja wzmocnienie albumu album gain</string>
     <string name="measure_songs_on_mobile_data">Mierz utwory przy danych mobilnych</string>
@@ -2202,9 +2202,9 @@
     <string name="looked_up_as_each_song_starts">Wyszukiwany, gdy zaczyna się każdy utwór</string>
     <string name="only_once_you_open_the_lyrics">Dopiero po otwarciu tekstu</string>
     <string name="off_prism_doesn_t_look_up">Po wyłączeniu Prism nie szuka tekstów przy danych mobilnych, dopóki ich nie otworzysz (tekst w odtwarzaczu, Tryb immersyjny lub lista źródeł). Teksty zapisane na telefonie nadal się pokazują, a przez Wi-Fi nic się nie zmienia.</string>
-    <string name="saved_covers_play_either_way">Zapisane okładki grają tak czy inaczej</string>
-    <string name="otherwise_they_wait_for_wi_fi">Inaczej czekają na Wi-Fi</string>
-    <string name="for_normalize_volume_and_crossfade_1">Do Normalizacji głośności i Przenikania, 1–4 MB na utwór</string>
+    <string name="saved_covers_play_either_way">Zapisane okładki grają tak czy inaczej.</string>
+    <string name="otherwise_they_wait_for_wi_fi">Wył.: czekają na Wi-Fi.</string>
+    <string name="for_normalize_volume_and_crossfade_1">Dla opcji Ta sama głośność dla każdego utworu i Przenikanie, 1–4 MB na utwór</string>
     <string name="normalize_volume_and_crossfade_measure_each">Ta sama głośność i Przenikanie mierzą każdy utwór raz: jego głośność, jak muzyka się zaczyna i kończy, rytm. Utwory na telefonie są mierzone stamtąd. Po wyłączeniu reszta czeka na Wi-Fi.</string>
     <string name="a_few_mb_a_song">Kilka MB na utwór</string>
     <string name="sing_needs_each_song_whole_on">Śpiewaj potrzebuje każdego utworu w całości na telefonie. Po wyłączeniu czeka na Wi-Fi, chyba że utwór jest pobrany lub już odtworzony do końca.</string>
@@ -2641,7 +2641,7 @@
     <string name="settings_playback_sound">Ustawienia → Odtwarzanie oraz Ustawienia → Dźwięk i jakość.</string>
     <string name="speed_pitch_slowed_sped_up_or">Prędkość i wysokość: spowolnione, przyspieszone lub dowolna tonacja, z ⋯ odtwarzacza</string>
     <string name="how_songs_cross_in_a_crossfade">Jak utwory się przenikają, znacznik wejścia następnego i przenikające się okładki</string>
-    <string name="normalize_volume_s_level_and_albums">Poziom Normalizacji głośności i albumy bez zmian</string>
+    <string name="normalize_volume_s_level_and_albums">Ta sama głośność: jej poziom i albumy bez zmian</string>
     <string name="your_own_equalizer_presets_shared_as">Własne ustawienia korektora, udostępniane jako kody, jedno do samochodu, drugie do słuchawek</string>
     <string name="fades_for_the_sleep_timer_and">Wyciszanie przy wyłączniku czasowym oraz przy pauzie i wznawianiu</string>
     <string name="liked_how_prism_1_6_looked">Podobał ci się wygląd Prism 1.6? Wraca, jako opcja.</string>
@@ -4018,7 +4018,7 @@
     <string name="off_a_page_changes_at_once">Wyłączone: strona zmienia się od razu, więc dotknięcie nie trafi w tę, która znika.</string>
     <string name="fades_between_screens_keywords">animacja przejście przenikanie ekran strona karta</string>
     <string name="hide_status_bar_on_the_player">Ukryj ją tylko w odtwarzaczu</string>
-    <string name="only_while_the_player_its_lyrics">Tylko gdy odtwarzacz, tekst lub kolejka są otwarte</string>
+    <string name="only_while_the_player_its_lyrics">Ukryty w odtwarzaczu: tylko gdy odtwarzacz, tekst lub kolejka są otwarte.</string>
     <string name="volume_bar_like_the_progress_bar">Pasek głośności jak pasek postępu</string>
     <string name="same_style_and_thickness">Styl i grubość paska postępu</string>
     <string name="handle_at_the_top">Uchwyt na górze</string>
@@ -6148,4 +6148,7 @@
     <string name="clear_kept_copies_body">Usuwa to, co skopiowano z YouTube Music do Prism: %1$s. Twoje playlisty w YouTube Music pozostaną bez zmian.</string>
     <string name="cleared_kept_copies">Usunięto %1$s</string>
     <string name="collection_older_copy">Nie udało się wczytać najnowszej wersji. To kopia zachowana %1$s.</string>
+    <string name="songs_covers_shape_info">Utwory na listach i w kolejce. Teledysk zachowuje zaokrąglone rogi.</string>
+    <string name="albums_covers_shape_info">Albumy i playlisty, wszędzie tam, gdzie widać ich okładki.</string>
+    <string name="artists_pictures_shape_info">Wykonawcy, wszędzie tam, gdzie widać ich zdjęcia.</string>
 </resources>

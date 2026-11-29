@@ -1347,7 +1347,7 @@
     <string name="lossless_playback">Воспроизведение без потерь</string>
     <string name="lossless_playback_always_plays_the_best">Воспроизведение без потерь всегда включает лучшее качество; выключи его, чтобы выбрать качество</string>
     <string name="lossless_playback_and_data_saver">«Воспроизведение без потерь» и «Экономия трафика»</string>
-    <string name="normalize_volume_or_crossfade_songs">«Выравнивание громкости» или «Плавный переход между песнями»</string>
+    <string name="normalize_volume_or_crossfade_songs">«Одинаковая громкость для всех песен» или «Плавный переход между песнями»</string>
     <string name="translate_lyrics">Переводить текст</string>
     <string name="pick_a_romanize_lyrics_option_first">Сначала выбери вариант «Текст латиницей»</string>
     <string name="lyrics_in_the_car">Текст в машине</string>
@@ -1697,11 +1697,11 @@
     <string name="data_saver">Экономия трафика</string>
     <string name="cellular_low_data">мобильная сеть мало трафика</string>
     <string name="sound">Звук</string>
-    <string name="normalize_volume">Выравнивание громкости</string>
+    <string name="normalize_volume">Одинаковая громкость для всех песен</string>
     <string name="loudness_lufs_level">громкость lufs уровень</string>
     <string name="level">Уровень</string>
-    <string name="normalize_loudness_lufs_loud_quiet_broadcast">выравнивание громкость lufs громко тихо вещание -14 -16 -23</string>
-    <string name="normalize_volume_level">Уровень выравнивания громкости</string>
+    <string name="normalize_loudness_lufs_loud_quiet_broadcast">выравнивание нормализация громкость lufs громко тихо вещание -14 -16 -23</string>
+    <string name="normalize_volume_level">Уровень громкости</string>
     <string name="albums_as_they_are">Альбомы как есть</string>
     <string name="album_mode_normalize_album_gain">режим альбома выравнивание усиление альбома album gain</string>
     <string name="measure_songs_on_mobile_data">Анализировать песни через мобильный интернет</string>
@@ -2202,9 +2202,9 @@
     <string name="looked_up_as_each_song_starts">Ищется, когда начинается каждая песня</string>
     <string name="only_once_you_open_the_lyrics">Только когда ты открываешь текст</string>
     <string name="off_prism_doesn_t_look_up">Если выключено, Prism не ищет тексты через мобильный интернет, пока ты их не откроешь (текст в плеере, режим погружения или список источников). Уже сохранённые на телефоне тексты показываются, а на Wi-Fi ничего не меняется.</string>
-    <string name="saved_covers_play_either_way">Сохранённые обложки играют в любом случае</string>
-    <string name="otherwise_they_wait_for_wi_fi">Иначе ждут Wi-Fi</string>
-    <string name="for_normalize_volume_and_crossfade_1">Для выравнивания громкости и плавного перехода, 1–4 MB на песню</string>
+    <string name="saved_covers_play_either_way">Сохранённые обложки играют в любом случае.</string>
+    <string name="otherwise_they_wait_for_wi_fi">Выкл.: они ждут Wi-Fi.</string>
+    <string name="for_normalize_volume_and_crossfade_1">Для функций «Одинаковая громкость для всех песен» и плавного перехода, 1–4 MB на песню</string>
     <string name="normalize_volume_and_crossfade_measure_each">Одинаковая громкость и плавный переход один раз измеряют каждую песню: громкость, как начинается и заканчивается музыка, бит. Песни на телефоне измеряются оттуда. Если выключено, остальные ждут Wi-Fi.</string>
     <string name="a_few_mb_a_song">Несколько MB на песню</string>
     <string name="sing_needs_each_song_whole_on">«Подпевай» нужна каждая песня целиком на телефоне. Если выключено, он ждёт Wi-Fi, если песня не скачана и не была прослушана до конца.</string>
@@ -2641,7 +2641,7 @@
     <string name="settings_playback_sound">Настройки → Воспроизведение и Настройки → Звук и качество.</string>
     <string name="speed_pitch_slowed_sped_up_or">Скорость и тональность: замедленно, ускоренно или любая тональность — в меню ⋯ плеера</string>
     <string name="how_songs_cross_in_a_crossfade">Как песни пересекаются при плавном переходе, метка, где вступает следующая, и смешивающиеся обложки</string>
-    <string name="normalize_volume_s_level_and_albums">Уровень выравнивания громкости и альбомы как есть</string>
+    <string name="normalize_volume_s_level_and_albums">Одинаковая громкость: её уровень и альбомы как есть</string>
     <string name="your_own_equalizer_presets_shared_as">Свои пресеты эквалайзера, которыми можно делиться кодами, — один для машины, другой для наушников</string>
     <string name="fades_for_the_sleep_timer_and">Затухание для таймера сна, паузы и воспроизведения</string>
     <string name="liked_how_prism_1_6_looked">Нравился вид Prism 1.6? Он вернулся — как вариант на выбор.</string>
@@ -4018,7 +4018,7 @@
     <string name="off_a_page_changes_at_once">Если выключить, страница меняется сразу и нажатие не попадёт на исчезающую.</string>
     <string name="fades_between_screens_keywords">анимация переход затухание экран страница вкладка</string>
     <string name="hide_status_bar_on_the_player">Скрывать только в плеере</string>
-    <string name="only_while_the_player_its_lyrics">Только пока открыт плеер, его текст или очередь</string>
+    <string name="only_while_the_player_its_lyrics">Скрыта в плеере: только пока открыт плеер, его текст или очередь.</string>
     <string name="volume_bar_like_the_progress_bar">Полоса громкости как полоса прогресса</string>
     <string name="same_style_and_thickness">Стиль и толщина полосы прогресса</string>
     <string name="handle_at_the_top">Ручка сверху</string>
@@ -6148,4 +6148,7 @@
     <string name="clear_kept_copies_body">Из Prism будут удалены копии из YouTube Music: %1$s. Твои плейлисты в YouTube Music не изменятся.</string>
     <string name="cleared_kept_copies">Удалено: %1$s</string>
     <string name="collection_older_copy">Не удалось загрузить свежую версию. Это копия, сохранённая %1$s.</string>
+    <string name="songs_covers_shape_info">Песни в списках и очереди. У клипа остаются скруглённые углы.</string>
+    <string name="albums_covers_shape_info">Альбомы и плейлисты, везде, где видны их обложки.</string>
+    <string name="artists_pictures_shape_info">Исполнители, везде, где видны их фото.</string>
 </resources>

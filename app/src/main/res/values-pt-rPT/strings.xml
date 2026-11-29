@@ -1347,7 +1347,7 @@
     <string name="lossless_playback">Reprodução sem perdas</string>
     <string name="lossless_playback_always_plays_the_best">A Reprodução sem perdas toca sempre o melhor áudio; desativa-a para escolheres uma qualidade</string>
     <string name="lossless_playback_and_data_saver">Reprodução sem perdas e Poupança de dados</string>
-    <string name="normalize_volume_or_crossfade_songs">Normalizar o volume ou Crossfade entre músicas</string>
+    <string name="normalize_volume_or_crossfade_songs">O mesmo volume para todas as músicas ou Crossfade entre músicas</string>
     <string name="translate_lyrics">Traduzir a letra</string>
     <string name="pick_a_romanize_lyrics_option_first">Escolhe primeiro uma opção de Romanizar a letra</string>
     <string name="lyrics_in_the_car">Letra no carro</string>
@@ -1697,11 +1697,11 @@
     <string name="data_saver">Poupança de dados</string>
     <string name="cellular_low_data">dados móveis poucos dados</string>
     <string name="sound">Som</string>
-    <string name="normalize_volume">Normalizar o volume</string>
+    <string name="normalize_volume">O mesmo volume para todas as músicas</string>
     <string name="loudness_lufs_level">volume lufs nível</string>
     <string name="level">Nível</string>
-    <string name="normalize_loudness_lufs_loud_quiet_broadcast">normalizar volume lufs alto baixo transmissão -14 -16 -23</string>
-    <string name="normalize_volume_level">Nível de normalização do volume</string>
+    <string name="normalize_loudness_lufs_loud_quiet_broadcast">normalizar volume intensidade sonoridade lufs alto baixo transmissão -14 -16 -23</string>
+    <string name="normalize_volume_level">Nível de volume</string>
     <string name="albums_as_they_are">Álbuns tal como são</string>
     <string name="album_mode_normalize_album_gain">modo álbum normalizar ganho do álbum</string>
     <string name="measure_songs_on_mobile_data">Medir músicas com dados móveis</string>
@@ -2202,9 +2202,9 @@
     <string name="looked_up_as_each_song_starts">Procuradas quando cada música começa</string>
     <string name="only_once_you_open_the_lyrics">Só quando abres a letra</string>
     <string name="off_prism_doesn_t_look_up">Desativado, o Prism não procura letras com dados móveis até as abrires (a letra do leitor, o Modo imersivo ou a lista de fontes). As letras já guardadas no telemóvel continuam a aparecer e, em Wi-Fi, nada muda.</string>
-    <string name="saved_covers_play_either_way">As capas guardadas tocam de qualquer forma</string>
-    <string name="otherwise_they_wait_for_wi_fi">Caso contrário, esperam pelo Wi-Fi</string>
-    <string name="for_normalize_volume_and_crossfade_1">Para Normalizar o volume e Crossfade, 1–4 MB por música</string>
+    <string name="saved_covers_play_either_way">As capas guardadas tocam de qualquer forma.</string>
+    <string name="otherwise_they_wait_for_wi_fi">Desativado: esperam pelo Wi-Fi.</string>
+    <string name="for_normalize_volume_and_crossfade_1">Para O mesmo volume para todas as músicas e Crossfade, 1–4 MB por música</string>
     <string name="normalize_volume_and_crossfade_measure_each">O mesmo volume e Crossfade medem cada música uma vez: o volume, como a música começa e acaba, a batida. As músicas no teu telemóvel são medidas a partir daí. Desativado, as restantes esperam pelo Wi-Fi.</string>
     <string name="a_few_mb_a_song">Alguns MB por música</string>
     <string name="sing_needs_each_song_whole_on">O Cantar precisa de cada música inteira no telemóvel. Desativado, espera pelo Wi-Fi, a não ser que a música esteja transferida ou já tenha sido ouvida até ao fim.</string>
@@ -2641,7 +2641,7 @@
     <string name="settings_playback_sound">Definições → Reprodução, e Definições → Som e qualidade.</string>
     <string name="speed_pitch_slowed_sped_up_or">Velocidade e tom: lento, acelerado ou qualquer tom, no ⋯ do leitor</string>
     <string name="how_songs_cross_in_a_crossfade">Como as músicas se cruzam num crossfade, uma marca onde entra a seguinte e capas que se fundem</string>
-    <string name="normalize_volume_s_level_and_albums">O nível de Normalizar o volume, e álbuns mantidos como são</string>
+    <string name="normalize_volume_s_level_and_albums">O mesmo volume: o nível, e álbuns mantidos como são</string>
     <string name="your_own_equalizer_presets_shared_as">As tuas próprias predefinições de equalizador, partilhadas como códigos, uma para o carro e outra para os auriculares</string>
     <string name="fades_for_the_sleep_timer_and">Desvanecimentos para o temporizador e para pausar e reproduzir</string>
     <string name="liked_how_prism_1_6_looked">Gostavas do aspeto do Prism 1.6? Está de volta, como opção.</string>
@@ -3967,7 +3967,7 @@
     <string name="off_a_page_changes_at_once">Desligado, a página muda de imediato, por isso um toque não cai na que está a desaparecer.</string>
     <string name="fades_between_screens_keywords">animação transição esbater ecrã página separador</string>
     <string name="hide_status_bar_on_the_player">Ocultar só no leitor</string>
-    <string name="only_while_the_player_its_lyrics">Só com o leitor, a letra ou a fila abertos</string>
+    <string name="only_while_the_player_its_lyrics">Oculta no leitor: só com o leitor, a letra ou a fila abertos.</string>
     <string name="volume_bar_like_the_progress_bar">Barra de volume igual à de progresso</string>
     <string name="same_style_and_thickness">O estilo e a espessura da barra de progresso</string>
     <string name="handle_at_the_top">Pega no topo</string>
@@ -6061,4 +6061,7 @@
     <string name="clear_kept_copies_body">Remove do Prism %1$s com cópia do YouTube Music. As tuas playlists do YouTube Music não são alteradas.</string>
     <string name="cleared_kept_copies">Removido: %1$s</string>
     <string name="collection_older_copy">Não foi possível carregar a versão mais recente. Esta é a cópia guardada %1$s.</string>
+    <string name="songs_covers_shape_info">Músicas nas listas e na fila. Um vídeo de música mantém os cantos arredondados.</string>
+    <string name="albums_covers_shape_info">Álbuns e playlists, onde quer que as capas apareçam.</string>
+    <string name="artists_pictures_shape_info">Artistas, onde quer que as fotografias apareçam.</string>
 </resources>

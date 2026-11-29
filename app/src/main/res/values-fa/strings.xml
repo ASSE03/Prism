@@ -1347,7 +1347,7 @@
     <string name="lossless_playback">پخش بی‌اتلاف</string>
     <string name="lossless_playback_always_plays_the_best">پخش بی‌اتلاف همیشه بهترین صدا را پخش می‌کند؛ برای انتخاب کیفیت خاموشش کنید</string>
     <string name="lossless_playback_and_data_saver">پخش بی‌اتلاف و صرفه‌جویی داده</string>
-    <string name="normalize_volume_or_crossfade_songs">یکسان‌سازی صدا یا کراس‌فید آهنگ‌ها</string>
+    <string name="normalize_volume_or_crossfade_songs">بلندی یکسان برای همهٔ آهنگ‌ها یا کراس‌فید آهنگ‌ها</string>
     <string name="translate_lyrics">ترجمه متن آهنگ</string>
     <string name="pick_a_romanize_lyrics_option_first">اول یک گزینه برای لاتین‌نویسی متن انتخاب کنید</string>
     <string name="lyrics_in_the_car">متن آهنگ در ماشین</string>
@@ -1697,11 +1697,11 @@
     <string name="data_saver">صرفه‌جویی داده</string>
     <string name="cellular_low_data">داده موبایل مصرف کم</string>
     <string name="sound">صدا</string>
-    <string name="normalize_volume">یکسان‌سازی صدا</string>
+    <string name="normalize_volume">بلندی یکسان برای همهٔ آهنگ‌ها</string>
     <string name="loudness_lufs_level">بلندی lufs سطح</string>
     <string name="level">سطح</string>
-    <string name="normalize_loudness_lufs_loud_quiet_broadcast">یکسان‌سازی بلندی lufs بلند آرام پخش رادیویی -14 -16 -23</string>
-    <string name="normalize_volume_level">سطح یکسان‌سازی صدا</string>
+    <string name="normalize_loudness_lufs_loud_quiet_broadcast">یکسان‌سازی صدا بلندی lufs بلند آرام پخش رادیویی -14 -16 -23</string>
+    <string name="normalize_volume_level">سطح بلندی صدا</string>
     <string name="albums_as_they_are">آلبوم‌ها همان‌طور که هستند</string>
     <string name="album_mode_normalize_album_gain">حالت آلبوم یکسان‌سازی بهره آلبوم</string>
     <string name="measure_songs_on_mobile_data">اندازه‌گیری آهنگ‌ها با داده تلفن همراه</string>
@@ -2202,9 +2202,9 @@
     <string name="looked_up_as_each_song_starts">با شروع هر آهنگ جستجو می‌شود</string>
     <string name="only_once_you_open_the_lyrics">فقط وقتی متن آهنگ را باز کنید</string>
     <string name="off_prism_doesn_t_look_up">اگر خاموش باشد، Prism با داده تلفن همراه تا وقتی متن آهنگ را باز نکنید (متن پخش‌کننده، حالت تمام‌صفحه یا فهرست منبع‌ها) آن را جستجو نمی‌کند. متن‌های از قبل ذخیره‌شده روی گوشی همچنان نشان داده می‌شوند و با Wi-Fi چیزی تغییر نمی‌کند.</string>
-    <string name="saved_covers_play_either_way">کاورهای ذخیره‌شده در هر صورت پخش می‌شوند</string>
-    <string name="otherwise_they_wait_for_wi_fi">در غیر این صورت منتظر Wi-Fi می‌مانند</string>
-    <string name="for_normalize_volume_and_crossfade_1">برای یکسان‌سازی صدا و کراس‌فید، ۱ تا ۴ MB برای هر آهنگ</string>
+    <string name="saved_covers_play_either_way">کاورهای ذخیره‌شده در هر صورت پخش می‌شوند.</string>
+    <string name="otherwise_they_wait_for_wi_fi">خاموش: منتظر Wi-Fi می‌مانند.</string>
+    <string name="for_normalize_volume_and_crossfade_1">برای بلندی یکسان برای همهٔ آهنگ‌ها و کراس‌فید، ۱ تا ۴ MB برای هر آهنگ</string>
     <string name="normalize_volume_and_crossfade_measure_each">بلندی یکسان و کراس‌فید هر آهنگ را یک بار اندازه می‌گیرند: بلندی‌اش، اینکه موسیقی‌اش چطور شروع و تمام می‌شود، و ضربش. آهنگ‌های روی گوشی از همان‌جا اندازه‌گیری می‌شوند. اگر خاموش باشد، بقیه منتظر Wi-Fi می‌مانند.</string>
     <string name="a_few_mb_a_song">چند MB برای هر آهنگ</string>
     <string name="sing_needs_each_song_whole_on">همخوانی به کل هر آهنگ روی گوشی نیاز دارد. اگر خاموش باشد، منتظر Wi-Fi می‌ماند مگر آهنگ دانلود شده یا قبلاً کامل پخش شده باشد.</string>
@@ -2641,7 +2641,7 @@
     <string name="settings_playback_sound">تنظیمات ← پخش، و تنظیمات ← صدا و کیفیت.</string>
     <string name="speed_pitch_slowed_sped_up_or">سرعت و زیر و بمی: آهسته، تند، یا هر کلیدی، از ⋯ پخش‌کننده</string>
     <string name="how_songs_cross_in_a_crossfade">نحوه ترکیب آهنگ‌ها در کراس‌فید، علامتی جایی که آهنگ بعدی وارد می‌شود، و کاورهایی که در هم محو می‌شوند</string>
-    <string name="normalize_volume_s_level_and_albums">سطح یکسان‌سازی صدا، و آلبوم‌هایی که همان‌طور که هستند می‌مانند</string>
+    <string name="normalize_volume_s_level_and_albums">بلندی یکسان برای همهٔ آهنگ‌ها: سطح آن، و آلبوم‌هایی که همان‌طور که هستند می‌مانند</string>
     <string name="your_own_equalizer_presets_shared_as">پیش‌تنظیم‌های اکولایزر خودتان، قابل اشتراک به‌صورت کد، یکی برای ماشین و یکی برای هندزفری</string>
     <string name="fades_for_the_sleep_timer_and">محو شدن برای تایمر خواب و برای توقف و پخش</string>
     <string name="liked_how_prism_1_6_looked">ظاهر Prism 1.6 را دوست داشتید؟ برگشته، به‌عنوان یک انتخاب.</string>
@@ -3916,7 +3916,7 @@
     <string name="off_a_page_changes_at_once">اگر خاموش باشد، صفحه بی‌درنگ عوض می‌شود تا ضربه روی صفحه‌ای که در حال محوشدن است نیفتد.</string>
     <string name="fades_between_screens_keywords">انیمیشن جابه‌جایی محوشدن صفحه برگه</string>
     <string name="hide_status_bar_on_the_player">فقط در پخش‌کننده پنهان شود</string>
-    <string name="only_while_the_player_its_lyrics">فقط وقتی پخش‌کننده، متن آهنگ یا صف باز است</string>
+    <string name="only_while_the_player_its_lyrics">پنهان در پخش‌کننده: فقط وقتی پخش‌کننده، متن آهنگ یا صف باز است.</string>
     <string name="volume_bar_like_the_progress_bar">نوار صدا مثل نوار پیشرفت</string>
     <string name="same_style_and_thickness">سبک و ضخامت نوار پیشرفت</string>
     <string name="handle_at_the_top">دستگیره در بالا</string>
@@ -5974,4 +5974,7 @@
     <string name="clear_kept_copies_body">%1$s که از YouTube Music در Prism کپی شده بود حذف می‌شود. به فهرست‌های پخش YouTube Music شما دست زده نمی‌شود.</string>
     <string name="cleared_kept_copies">%1$s حذف شد</string>
     <string name="collection_older_copy">بارگیری تازه‌ترین نسخه ممکن نشد. این نسخه‌ای است که %1$s نگه داشته شده.</string>
+    <string name="songs_covers_shape_info">آهنگ‌ها در فهرست‌ها و در صف. موزیک‌ویدیو گوشه‌های گرد خود را نگه می‌دارد.</string>
+    <string name="albums_covers_shape_info">آلبوم‌ها و فهرست‌های پخش، هر جا کاورشان نشان داده شود.</string>
+    <string name="artists_pictures_shape_info">هنرمندان، هر جا تصویرشان نشان داده شود.</string>
 </resources>

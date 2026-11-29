@@ -1347,7 +1347,7 @@
     <string name="lossless_playback">Lossless afspelen</string>
     <string name="lossless_playback_always_plays_the_best">Lossless afspelen speelt altijd de beste audio; zet het uit om een kwaliteit te kiezen</string>
     <string name="lossless_playback_and_data_saver">Lossless afspelen en Databesparing</string>
-    <string name="normalize_volume_or_crossfade_songs">Volume normaliseren of Crossfade tussen nummers</string>
+    <string name="normalize_volume_or_crossfade_songs">Even luid voor elk nummer of Crossfade tussen nummers</string>
     <string name="translate_lyrics">Songteksten vertalen</string>
     <string name="pick_a_romanize_lyrics_option_first">Kies eerst een optie bij Songteksten romaniseren</string>
     <string name="lyrics_in_the_car">Songteksten in de auto</string>
@@ -1697,11 +1697,11 @@
     <string name="data_saver">Databesparing</string>
     <string name="cellular_low_data">mobiel weinig data</string>
     <string name="sound">Geluid</string>
-    <string name="normalize_volume">Volume normaliseren</string>
+    <string name="normalize_volume">Even luid voor elk nummer</string>
     <string name="loudness_lufs_level">luidheid lufs niveau</string>
     <string name="level">Niveau</string>
-    <string name="normalize_loudness_lufs_loud_quiet_broadcast">normaliseren luidheid lufs hard zacht omroep -14 -16 -23</string>
-    <string name="normalize_volume_level">Niveau van volumenormalisatie</string>
+    <string name="normalize_loudness_lufs_loud_quiet_broadcast">volume normaliseren even luid luidheid lufs hard zacht omroep -14 -16 -23</string>
+    <string name="normalize_volume_level">Luidheidsniveau</string>
     <string name="albums_as_they_are">Albums zoals ze zijn</string>
     <string name="album_mode_normalize_album_gain">albummodus normaliseren album gain</string>
     <string name="measure_songs_on_mobile_data">Nummers meten via mobiele data</string>
@@ -2202,9 +2202,9 @@
     <string name="looked_up_as_each_song_starts">Opgezocht zodra elk nummer start</string>
     <string name="only_once_you_open_the_lyrics">Pas als je de songtekst opent</string>
     <string name="off_prism_doesn_t_look_up">Uit: Prism zoekt via mobiele data geen songteksten op tot je ze opent (de songtekst in de speler, Meeslepende modus of de bronnenlijst). Songteksten die al op de telefoon staan, verschijnen nog steeds, en via wifi verandert er niets.</string>
-    <string name="saved_covers_play_either_way">Opgeslagen covers spelen hoe dan ook</string>
-    <string name="otherwise_they_wait_for_wi_fi">Anders wachten ze op wifi</string>
-    <string name="for_normalize_volume_and_crossfade_1">Voor Volume normaliseren en Crossfade, 1–4 MB per nummer</string>
+    <string name="saved_covers_play_either_way">Opgeslagen covers spelen hoe dan ook.</string>
+    <string name="otherwise_they_wait_for_wi_fi">Uit: ze wachten op Wi-Fi.</string>
+    <string name="for_normalize_volume_and_crossfade_1">Voor Even luid voor elk nummer en Crossfade, 1–4 MB per nummer</string>
     <string name="normalize_volume_and_crossfade_measure_each">Even luid en Crossfade meten elk nummer één keer: de luidheid, hoe de muziek begint en eindigt, de beat. Nummers op je telefoon worden daar gemeten. Uit: de rest wacht op wifi.</string>
     <string name="a_few_mb_a_song">Een paar MB per nummer</string>
     <string name="sing_needs_each_song_whole_on">Meezingen heeft elk nummer volledig op de telefoon nodig. Uit: het wacht op wifi, tenzij het nummer gedownload is of al helemaal afgespeeld.</string>
@@ -2641,7 +2641,7 @@
     <string name="settings_playback_sound">Instellingen → Afspelen, en Instellingen → Geluid &amp; kwaliteit.</string>
     <string name="speed_pitch_slowed_sped_up_or">Snelheid &amp; toonhoogte: vertraagd, versneld of elke toonsoort, via ⋯ in de speler</string>
     <string name="how_songs_cross_in_a_crossfade">Hoe nummers overvloeien in een crossfade, een markering waar het volgende begint, en covers die in elkaar overvloeien</string>
-    <string name="normalize_volume_s_level_and_albums">Het niveau van Volume normaliseren, en albums die blijven zoals ze zijn</string>
+    <string name="normalize_volume_s_level_and_albums">Even luid: het niveau, en albums die blijven zoals ze zijn</string>
     <string name="your_own_equalizer_presets_shared_as">Je eigen equalizerpresets, gedeeld als code, één voor de auto en één voor je oordopjes</string>
     <string name="fades_for_the_sleep_timer_and">Fades voor de slaaptimer en voor pauzeren en afspelen</string>
     <string name="liked_how_prism_1_6_looked">Vond je Prism 1.6 mooi? Die stijl is terug, als keuze.</string>
@@ -3916,7 +3916,7 @@
     <string name="off_a_page_changes_at_once">Uit: een pagina wisselt meteen, zodat een tik niet op de verdwijnende pagina terechtkomt.</string>
     <string name="fades_between_screens_keywords">animatie overgang vervagen scherm pagina tabblad</string>
     <string name="hide_status_bar_on_the_player">Alleen in de speler verbergen</string>
-    <string name="only_while_the_player_its_lyrics">Alleen terwijl de speler, de songtekst of de wachtrij open is</string>
+    <string name="only_while_the_player_its_lyrics">Verborgen op de speler: alleen terwijl de speler, de songtekst of de wachtrij open is.</string>
     <string name="volume_bar_like_the_progress_bar">Volumebalk zoals de voortgangsbalk</string>
     <string name="same_style_and_thickness">De stijl en dikte van de voortgangsbalk</string>
     <string name="handle_at_the_top">Greep bovenaan</string>
@@ -5974,4 +5974,7 @@
     <string name="clear_kept_copies_body">Verwijdert wat van YouTube Music naar Prism is gekopieerd: %1$s. Je playlists in YouTube Music blijven zoals ze zijn.</string>
     <string name="cleared_kept_copies">%1$s verwijderd</string>
     <string name="collection_older_copy">Kan de nieuwste versie niet laden. Dit is de kopie die %1$s is bewaard.</string>
+    <string name="songs_covers_shape_info">Nummers in lijsten en de wachtrij. Een muziekvideo houdt zijn afgeronde hoeken.</string>
+    <string name="albums_covers_shape_info">Albums en playlists, overal waar hun covers te zien zijn.</string>
+    <string name="artists_pictures_shape_info">Artiesten, overal waar hun foto\'s te zien zijn.</string>
 </resources>

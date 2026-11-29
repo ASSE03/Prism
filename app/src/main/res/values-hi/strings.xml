@@ -1347,7 +1347,7 @@
     <string name="lossless_playback">लॉसलेस प्लेबैक</string>
     <string name="lossless_playback_always_plays_the_best">लॉसलेस प्लेबैक हमेशा सबसे अच्छा ऑडियो चलाता है; क्वालिटी चुनने के लिए इसे बंद करें</string>
     <string name="lossless_playback_and_data_saver">लॉसलेस प्लेबैक और डेटा सेवर</string>
-    <string name="normalize_volume_or_crossfade_songs">वॉल्यूम एक जैसा करें या गानों में क्रॉसफ़ेड</string>
+    <string name="normalize_volume_or_crossfade_songs">हर गाने की एक जैसी आवाज़ या गानों में क्रॉसफ़ेड</string>
     <string name="translate_lyrics">बोल का अनुवाद करें</string>
     <string name="pick_a_romanize_lyrics_option_first">पहले बोल को रोमन लिपि में दिखाने का कोई विकल्प चुनें</string>
     <string name="lyrics_in_the_car">कार में बोल</string>
@@ -1697,11 +1697,11 @@
     <string name="data_saver">डेटा सेवर</string>
     <string name="cellular_low_data">मोबाइल डेटा कम डेटा</string>
     <string name="sound">साउंड</string>
-    <string name="normalize_volume">वॉल्यूम एक जैसा करें</string>
+    <string name="normalize_volume">हर गाने की एक जैसी आवाज़</string>
     <string name="loudness_lufs_level">लाउडनेस lufs स्तर</string>
     <string name="level">स्तर</string>
-    <string name="normalize_loudness_lufs_loud_quiet_broadcast">नॉर्मलाइज़ लाउडनेस lufs तेज़ धीमा ब्रॉडकास्ट -14 -16 -23</string>
-    <string name="normalize_volume_level">वॉल्यूम एक जैसा करने का स्तर</string>
+    <string name="normalize_loudness_lufs_loud_quiet_broadcast">नॉर्मलाइज़ वॉल्यूम लाउडनेस आवाज़ lufs तेज़ धीमा ब्रॉडकास्ट -14 -16 -23</string>
+    <string name="normalize_volume_level">आवाज़ का स्तर</string>
     <string name="albums_as_they_are">एल्बम जैसे हैं वैसे</string>
     <string name="album_mode_normalize_album_gain">एल्बम मोड नॉर्मलाइज़ एल्बम गेन</string>
     <string name="measure_songs_on_mobile_data">मोबाइल डेटा पर गाने मापें</string>
@@ -2202,9 +2202,9 @@
     <string name="looked_up_as_each_song_starts">हर गाना शुरू होते ही खोजे जाते हैं</string>
     <string name="only_once_you_open_the_lyrics">सिर्फ़ बोल खोलने पर</string>
     <string name="off_prism_doesn_t_look_up">बंद होने पर, Prism मोबाइल डेटा पर बोल तब तक नहीं खोजता जब तक आप उन्हें न खोलें (प्लेयर के बोल, इमर्सिव मोड या सोर्स सूची)। फ़ोन पर पहले से सेव बोल अब भी दिखते हैं, और Wi-Fi पर कुछ नहीं बदलता।</string>
-    <string name="saved_covers_play_either_way">सेव किए कवर दोनों ही हालात में चलते हैं</string>
-    <string name="otherwise_they_wait_for_wi_fi">वरना वे Wi-Fi का इंतज़ार करते हैं</string>
-    <string name="for_normalize_volume_and_crossfade_1">वॉल्यूम एक जैसा करने और क्रॉसफ़ेड के लिए, हर गाना 1–4 MB</string>
+    <string name="saved_covers_play_either_way">सेव किए कवर दोनों ही हालात में चलते हैं।</string>
+    <string name="otherwise_they_wait_for_wi_fi">बंद होने पर: वे Wi-Fi का इंतज़ार करते हैं।</string>
+    <string name="for_normalize_volume_and_crossfade_1">हर गाने की एक जैसी आवाज़ और क्रॉसफ़ेड के लिए, हर गाना 1–4 MB</string>
     <string name="normalize_volume_and_crossfade_measure_each">एक जैसी आवाज़ और क्रॉसफ़ेड हर गाने को एक बार मापते हैं: उसकी आवाज़, उसका संगीत कैसे शुरू और खत्म होता है, उसकी बीट। आपके फ़ोन पर मौजूद गाने वहीं से मापे जाते हैं। बंद होने पर, बाकी Wi-Fi का इंतज़ार करते हैं।</string>
     <string name="a_few_mb_a_song">हर गाना कुछ MB</string>
     <string name="sing_needs_each_song_whole_on">साथ गाएं को हर गाना पूरा फ़ोन पर चाहिए। बंद होने पर, यह Wi-Fi का इंतज़ार करता है, जब तक गाना डाउनलोड न हो या पहले से पूरा न सुना गया हो।</string>
@@ -2641,7 +2641,7 @@
     <string name="settings_playback_sound">सेटिंग → प्लेबैक, और सेटिंग → साउंड &amp; क्वालिटी।</string>
     <string name="speed_pitch_slowed_sped_up_or">स्पीड &amp; पिच: धीमा, तेज़, या कोई भी स्केल, प्लेयर के ⋯ से</string>
     <string name="how_songs_cross_in_a_crossfade">क्रॉसफ़ेड में गाने कैसे मिलें, जहां अगला शुरू होता है वहां एक निशान, और घुलते कवर</string>
-    <string name="normalize_volume_s_level_and_albums">वॉल्यूम एक जैसा करने का स्तर, और एल्बम जैसे हैं वैसे</string>
+    <string name="normalize_volume_s_level_and_albums">हर गाने की एक जैसी आवाज़: उसका स्तर, और एल्बम जैसे हैं वैसे</string>
     <string name="your_own_equalizer_presets_shared_as">आपके अपने इक्वलाइज़र प्रीसेट, कोड के रूप में शेयर किए, एक कार के लिए और एक आपके ईयरबड के लिए</string>
     <string name="fades_for_the_sleep_timer_and">स्लीप टाइमर और रोकने-चलाने के लिए फ़ेड</string>
     <string name="liked_how_prism_1_6_looked">Prism 1.6 का रूप पसंद था? वह वापस आ गया है, एक विकल्प के रूप में।</string>
@@ -3916,7 +3916,7 @@
     <string name="off_a_page_changes_at_once">बंद होने पर पेज तुरंत बदलता है, ताकि टैप ग़ायब होते पेज पर न पड़े।</string>
     <string name="fades_between_screens_keywords">एनिमेशन ट्रांज़िशन फ़ेड स्क्रीन पेज टैब</string>
     <string name="hide_status_bar_on_the_player">सिर्फ़ प्लेयर पर छिपाएँ</string>
-    <string name="only_while_the_player_its_lyrics">सिर्फ़ तब जब प्लेयर, उसके बोल या कतार खुली हो</string>
+    <string name="only_while_the_player_its_lyrics">प्लेयर पर छिपा: सिर्फ़ तब जब प्लेयर, उसके बोल या कतार खुली हो।</string>
     <string name="volume_bar_like_the_progress_bar">वॉल्यूम बार प्रोग्रेस बार जैसा</string>
     <string name="same_style_and_thickness">प्रोग्रेस बार की शैली और मोटाई</string>
     <string name="handle_at_the_top">ऊपर हैंडल</string>
@@ -5974,4 +5974,7 @@
     <string name="clear_kept_copies_body">YouTube Music से Prism में कॉपी की गई %1$s हटा दी जाएंगी। आपकी YouTube Music प्लेलिस्ट में कोई बदलाव नहीं होगा।</string>
     <string name="cleared_kept_copies">%1$s हटाई गईं</string>
     <string name="collection_older_copy">ताज़ा वर्शन लोड नहीं हो सका। यह %1$s रखी गई कॉपी है।</string>
+    <string name="songs_covers_shape_info">सूचियों और कतार में गाने। म्यूज़िक वीडियो के कोने गोल ही रहते हैं।</string>
+    <string name="albums_covers_shape_info">एल्बम और प्लेलिस्ट, जहां भी उनके कवर दिखें।</string>
+    <string name="artists_pictures_shape_info">कलाकार, जहां भी उनकी तस्वीरें दिखें।</string>
 </resources>

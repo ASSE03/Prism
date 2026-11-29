@@ -1347,7 +1347,7 @@
     <string name="lossless_playback">Αναπαραγωγή lossless</string>
     <string name="lossless_playback_always_plays_the_best">Η αναπαραγωγή lossless παίζει πάντα τον καλύτερο ήχο· απενεργοποίησέ την για να διαλέξεις ποιότητα</string>
     <string name="lossless_playback_and_data_saver">Αναπαραγωγή lossless και Εξοικονόμηση δεδομένων</string>
-    <string name="normalize_volume_or_crossfade_songs">Κανονικοποίηση έντασης ή Ομαλή μετάβαση τραγουδιών</string>
+    <string name="normalize_volume_or_crossfade_songs">Ίδια ένταση για κάθε τραγούδι ή Ομαλή μετάβαση τραγουδιών</string>
     <string name="translate_lyrics">Μετάφραση στίχων</string>
     <string name="pick_a_romanize_lyrics_option_first">Διάλεξε πρώτα μια επιλογή Στίχων με λατινικούς χαρακτήρες</string>
     <string name="lyrics_in_the_car">Στίχοι στο αυτοκίνητο</string>
@@ -1697,11 +1697,11 @@
     <string name="data_saver">Εξοικονόμηση δεδομένων</string>
     <string name="cellular_low_data">δεδομένα κινητής λίγα δεδομένα</string>
     <string name="sound">Ήχος</string>
-    <string name="normalize_volume">Κανονικοποίηση έντασης</string>
+    <string name="normalize_volume">Ίδια ένταση για κάθε τραγούδι</string>
     <string name="loudness_lufs_level">ένταση lufs επίπεδο</string>
     <string name="level">Επίπεδο</string>
-    <string name="normalize_loudness_lufs_loud_quiet_broadcast">κανονικοποίηση ένταση lufs δυνατό σιγανό εκπομπή -14 -16 -23</string>
-    <string name="normalize_volume_level">Επίπεδο κανονικοποίησης έντασης</string>
+    <string name="normalize_loudness_lufs_loud_quiet_broadcast">κανονικοποίηση ένταση ηχηρότητα lufs δυνατό σιγανό εκπομπή -14 -16 -23</string>
+    <string name="normalize_volume_level">Επίπεδο έντασης</string>
     <string name="albums_as_they_are">Τα άλμπουμ όπως είναι</string>
     <string name="album_mode_normalize_album_gain">λειτουργία άλμπουμ κανονικοποίηση album gain</string>
     <string name="measure_songs_on_mobile_data">Μέτρηση τραγουδιών με δεδομένα κινητής</string>
@@ -2202,9 +2202,9 @@
     <string name="looked_up_as_each_song_starts">Αναζητούνται καθώς ξεκινά κάθε τραγούδι</string>
     <string name="only_once_you_open_the_lyrics">Μόνο όταν ανοίξεις τους στίχους</string>
     <string name="off_prism_doesn_t_look_up">Όταν είναι ανενεργό, το Prism δεν αναζητά στίχους με δεδομένα κινητής μέχρι να τους ανοίξεις (στίχοι της οθόνης αναπαραγωγής, καθηλωτική λειτουργία ή λίστα πηγών). Οι στίχοι που είναι ήδη αποθηκευμένοι στο τηλέφωνο εμφανίζονται κανονικά και σε Wi-Fi δεν αλλάζει τίποτα.</string>
-    <string name="saved_covers_play_either_way">Τα αποθηκευμένα εξώφυλλα παίζουν σε κάθε περίπτωση</string>
-    <string name="otherwise_they_wait_for_wi_fi">Αλλιώς περιμένουν για Wi-Fi</string>
-    <string name="for_normalize_volume_and_crossfade_1">Για την Κανονικοποίηση έντασης και την Ομαλή μετάβαση, 1–4 MB ανά τραγούδι</string>
+    <string name="saved_covers_play_either_way">Τα αποθηκευμένα εξώφυλλα παίζουν σε κάθε περίπτωση.</string>
+    <string name="otherwise_they_wait_for_wi_fi">Ανενεργό: περιμένουν για Wi-Fi.</string>
+    <string name="for_normalize_volume_and_crossfade_1">Για τις λειτουργίες Ίδια ένταση για κάθε τραγούδι και Ομαλή μετάβαση, 1–4 MB ανά τραγούδι</string>
     <string name="normalize_volume_and_crossfade_measure_each">Η Ίδια ένταση και η Ομαλή μετάβαση μετρούν κάθε τραγούδι μία φορά: την ένταση, πώς ξεκινά και τελειώνει η μουσική του, τον ρυθμό του. Τα τραγούδια στο τηλέφωνό σου μετριούνται από εκεί. Όταν είναι ανενεργό, τα υπόλοιπα περιμένουν για Wi-Fi.</string>
     <string name="a_few_mb_a_song">Μερικά MB ανά τραγούδι</string>
     <string name="sing_needs_each_song_whole_on">Το Τραγούδα χρειάζεται κάθε τραγούδι ολόκληρο στο τηλέφωνο. Όταν είναι ανενεργό, περιμένει για Wi-Fi, εκτός αν το τραγούδι έχει ληφθεί ή έχει ήδη παίξει ολόκληρο.</string>
@@ -2641,7 +2641,7 @@
     <string name="settings_playback_sound">Ρυθμίσεις → Αναπαραγωγή, και Ρυθμίσεις → Ήχος &amp; ποιότητα.</string>
     <string name="speed_pitch_slowed_sped_up_or">Ταχύτητα &amp; τονικότητα: πιο αργό, πιο γρήγορο ή οποιαδήποτε τονικότητα, από το ⋯ της οθόνης αναπαραγωγής</string>
     <string name="how_songs_cross_in_a_crossfade">Πώς περνούν τα τραγούδια στην ομαλή μετάβαση, ένα σημάδι εκεί που μπαίνει το επόμενο και εξώφυλλα που αναμειγνύονται</string>
-    <string name="normalize_volume_s_level_and_albums">Το επίπεδο της Κανονικοποίησης έντασης και άλμπουμ που μένουν όπως είναι</string>
+    <string name="normalize_volume_s_level_and_albums">Ίδια ένταση για κάθε τραγούδι: το επίπεδό της και άλμπουμ που μένουν όπως είναι</string>
     <string name="your_own_equalizer_presets_shared_as">Δικές σου προρυθμίσεις ισοσταθμιστή, κοινοποιημένες ως κωδικοί, μία για το αυτοκίνητο και μία για τα ακουστικά σου</string>
     <string name="fades_for_the_sleep_timer_and">Σβησίματα για τον χρονοδιακόπτη ύπνου και για παύση και αναπαραγωγή</string>
     <string name="liked_how_prism_1_6_looked">Σου άρεσε πώς ήταν το Prism 1.6; Επέστρεψε, ως επιλογή.</string>
@@ -3916,7 +3916,7 @@
     <string name="off_a_page_changes_at_once">Απενεργοποιημένο, η σελίδα αλλάζει αμέσως, ώστε ένα πάτημα να μην πέφτει σε αυτή που σβήνει.</string>
     <string name="fades_between_screens_keywords">κίνηση μετάβαση σβήσιμο οθόνη σελίδα καρτέλα</string>
     <string name="hide_status_bar_on_the_player">Απόκρυψη μόνο στο πρόγραμμα αναπαραγωγής</string>
-    <string name="only_while_the_player_its_lyrics">Μόνο όσο είναι ανοιχτά το πρόγραμμα αναπαραγωγής, οι στίχοι ή η ουρά</string>
+    <string name="only_while_the_player_its_lyrics">Κρυφή στην οθόνη αναπαραγωγής: μόνο όσο είναι ανοιχτά το πρόγραμμα αναπαραγωγής, οι στίχοι ή η ουρά.</string>
     <string name="volume_bar_like_the_progress_bar">Γραμμή έντασης όπως η γραμμή προόδου</string>
     <string name="same_style_and_thickness">Το στυλ και το πάχος της γραμμής προόδου</string>
     <string name="handle_at_the_top">Λαβή στην κορυφή</string>
@@ -5974,4 +5974,7 @@
     <string name="clear_kept_copies_body">Αφαιρούνται από το Prism τα αντίγραφα από το YouTube Music: %1$s. Τα playlist σου στο YouTube Music δεν θα πειραχτούν.</string>
     <string name="cleared_kept_copies">Αφαιρέθηκαν: %1$s</string>
     <string name="collection_older_copy">Δεν ήταν δυνατή η φόρτωση της τελευταίας έκδοσης. Αυτό είναι το αντίγραφο που κρατήθηκε %1$s.</string>
+    <string name="songs_covers_shape_info">Τραγούδια σε λίστες και στην ουρά. Ένα μουσικό βίντεο διατηρεί τις στρογγυλεμένες γωνίες του.</string>
+    <string name="albums_covers_shape_info">Άλμπουμ και playlist, όπου εμφανίζονται τα εξώφυλλά τους.</string>
+    <string name="artists_pictures_shape_info">Καλλιτέχνες, όπου εμφανίζονται οι εικόνες τους.</string>
 </resources>

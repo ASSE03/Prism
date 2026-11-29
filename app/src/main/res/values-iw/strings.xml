@@ -1347,7 +1347,7 @@
     <string name="lossless_playback">השמעה ב-Lossless</string>
     <string name="lossless_playback_always_plays_the_best">השמעה ב-Lossless תמיד משמיעה את האודיו הטוב ביותר; כבה אותה כדי לבחור איכות</string>
     <string name="lossless_playback_and_data_saver">השמעה ב-Lossless וחיסכון בנתונים</string>
-    <string name="normalize_volume_or_crossfade_songs">איזון עוצמת הקול או מעבר הדרגתי בין שירים</string>
+    <string name="normalize_volume_or_crossfade_songs">אותה עוצמה לכל שיר או מעבר הדרגתי בין שירים</string>
     <string name="translate_lyrics">תרגום המילים</string>
     <string name="pick_a_romanize_lyrics_option_first">קודם בחר אפשרות של מילים באותיות לטיניות</string>
     <string name="lyrics_in_the_car">מילים ברכב</string>
@@ -1697,11 +1697,11 @@
     <string name="data_saver">חיסכון בנתונים</string>
     <string name="cellular_low_data">סלולרי מעט נתונים</string>
     <string name="sound">צליל</string>
-    <string name="normalize_volume">איזון עוצמת הקול</string>
+    <string name="normalize_volume">אותה עוצמה לכל שיר</string>
     <string name="loudness_lufs_level">עוצמה lufs רמה</string>
     <string name="level">רמה</string>
-    <string name="normalize_loudness_lufs_loud_quiet_broadcast">איזון עוצמה lufs חזק שקט שידור -14 -16 -23</string>
-    <string name="normalize_volume_level">רמת איזון עוצמת הקול</string>
+    <string name="normalize_loudness_lufs_loud_quiet_broadcast">איזון נרמול עוצמת קול עוצמה lufs חזק שקט שידור -14 -16 -23</string>
+    <string name="normalize_volume_level">רמת העוצמה</string>
     <string name="albums_as_they_are">אלבומים כמו שהם</string>
     <string name="album_mode_normalize_album_gain">מצב אלבום איזון הגברת אלבום</string>
     <string name="measure_songs_on_mobile_data">מדידת שירים בחבילת גלישה</string>
@@ -2202,9 +2202,9 @@
     <string name="looked_up_as_each_song_starts">מחופשות כשכל שיר מתחיל</string>
     <string name="only_once_you_open_the_lyrics">רק אחרי שפותחים את המילים</string>
     <string name="off_prism_doesn_t_look_up">כשזה כבוי, Prism לא מחפש מילים בחבילת גלישה עד שאתה פותח אותן (המילים בנגן, המצב הסוחף או רשימת המקורות). מילים שכבר נשמרו בטלפון עדיין מוצגות, וב-Wi-Fi שום דבר לא משתנה.</string>
-    <string name="saved_covers_play_either_way">עטיפות שמורות מתנגנות בכל מקרה</string>
-    <string name="otherwise_they_wait_for_wi_fi">אחרת הן ממתינות ל-Wi-Fi</string>
-    <string name="for_normalize_volume_and_crossfade_1">לאיזון עוצמת הקול ולמעבר הדרגתי, 1–4 MB לשיר</string>
+    <string name="saved_covers_play_either_way">עטיפות שמורות מתנגנות בכל מקרה.</string>
+    <string name="otherwise_they_wait_for_wi_fi">כבוי: הן ממתינות ל-Wi-Fi.</string>
+    <string name="for_normalize_volume_and_crossfade_1">עבור אותה עוצמה לכל שיר ומעבר הדרגתי, 1–4 MB לשיר</string>
     <string name="normalize_volume_and_crossfade_measure_each">אותה עוצמה והמעבר ההדרגתי מודדים כל שיר פעם אחת: העוצמה שלו, איך המוזיקה שלו מתחילה ונגמרת, הקצב שלו. שירים שבטלפון שלך נמדדים משם. כשזה כבוי, השאר ממתינים ל-Wi-Fi.</string>
     <string name="a_few_mb_a_song">כמה MB לשיר</string>
     <string name="sing_needs_each_song_whole_on">שירה צריכה כל שיר בשלמותו בטלפון. כשזה כבוי, היא ממתינה ל-Wi-Fi, אלא אם השיר הורד או כבר הושמע עד הסוף.</string>
@@ -2641,7 +2641,7 @@
     <string name="settings_playback_sound">הגדרות ← השמעה, והגדרות ← צליל ואיכות.</string>
     <string name="speed_pitch_slowed_sped_up_or">מהירות וגובה צליל: מואט, מואץ או כל סולם, מתפריט ⋯ של הנגן</string>
     <string name="how_songs_cross_in_a_crossfade">איך שירים מתחלפים במעבר הדרגתי, סימון איפה הבא נכנס, ועטיפות שמתמזגות</string>
-    <string name="normalize_volume_s_level_and_albums">הרמה של איזון עוצמת הקול, ואלבומים שנשארים כמו שהם</string>
+    <string name="normalize_volume_s_level_and_albums">אותה עוצמה לכל שיר: הרמה שלה, ואלבומים שנשארים כמו שהם</string>
     <string name="your_own_equalizer_presets_shared_as">הגדרות אקולייזר משלך, משותפות כקודים, אחת לרכב ואחת לאוזניות</string>
     <string name="fades_for_the_sleep_timer_and">דעיכות לטיימר השינה ולהשהיה והפעלה</string>
     <string name="liked_how_prism_1_6_looked">אהבת איך ש-Prism 1.6 נראה? הוא חזר, כאפשרות.</string>
@@ -3967,7 +3967,7 @@
     <string name="off_a_page_changes_at_once">כשהאפשרות כבויה העמוד מתחלף מיד, כך שנגיעה לא תיפול על העמוד שנעלם.</string>
     <string name="fades_between_screens_keywords">אנימציה מעבר עמעום מסך עמוד כרטיסייה</string>
     <string name="hide_status_bar_on_the_player">להסתיר רק בנגן</string>
-    <string name="only_while_the_player_its_lyrics">רק כשהנגן, המילים או התור פתוחים</string>
+    <string name="only_while_the_player_its_lyrics">מוסתרת בנגן: רק כשהנגן, המילים או התור פתוחים.</string>
     <string name="volume_bar_like_the_progress_bar">פס עוצמת קול כמו פס ההתקדמות</string>
     <string name="same_style_and_thickness">הסגנון והעובי של פס ההתקדמות</string>
     <string name="handle_at_the_top">ידית למעלה</string>
@@ -6061,4 +6061,7 @@
     <string name="clear_kept_copies_body">מסיר %1$s שהועתקו מ-YouTube Music אל Prism. לא ייגעו בפלייליסטים שלך ב-YouTube Music.</string>
     <string name="cleared_kept_copies">הוסרו %1$s</string>
     <string name="collection_older_copy">לא ניתן לטעון את הגרסה האחרונה. זה העותק שנשמר %1$s.</string>
+    <string name="songs_covers_shape_info">שירים ברשימות ובתור. קליפ שומר על הפינות המעוגלות שלו.</string>
+    <string name="albums_covers_shape_info">אלבומים ופלייליסטים, בכל מקום שהעטיפות שלהם מופיעות.</string>
+    <string name="artists_pictures_shape_info">אומנים, בכל מקום שהתמונות שלהם מופיעות.</string>
 </resources>

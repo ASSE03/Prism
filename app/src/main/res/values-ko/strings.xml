@@ -1347,7 +1347,7 @@
     <string name="lossless_playback">무손실 재생</string>
     <string name="lossless_playback_always_plays_the_best">무손실 재생은 항상 최고 음질로 재생해요. 음질을 고르려면 끄세요</string>
     <string name="lossless_playback_and_data_saver">무손실 재생 및 데이터 절약</string>
-    <string name="normalize_volume_or_crossfade_songs">볼륨 평준화 또는 곡 크로스페이드</string>
+    <string name="normalize_volume_or_crossfade_songs">모든 곡을 같은 음량으로 또는 곡 크로스페이드</string>
     <string name="translate_lyrics">가사 번역</string>
     <string name="pick_a_romanize_lyrics_option_first">먼저 가사 로마자 표기 옵션을 고르세요</string>
     <string name="lyrics_in_the_car">자동차에서 가사 보기</string>
@@ -1697,11 +1697,11 @@
     <string name="data_saver">데이터 절약</string>
     <string name="cellular_low_data">셀룰러 저용량 데이터</string>
     <string name="sound">사운드</string>
-    <string name="normalize_volume">볼륨 평준화</string>
+    <string name="normalize_volume">모든 곡을 같은 음량으로</string>
     <string name="loudness_lufs_level">라우드니스 lufs 레벨 음량</string>
     <string name="level">레벨</string>
-    <string name="normalize_loudness_lufs_loud_quiet_broadcast">평준화 라우드니스 lufs 크게 작게 방송 -14 -16 -23</string>
-    <string name="normalize_volume_level">볼륨 평준화 레벨</string>
+    <string name="normalize_loudness_lufs_loud_quiet_broadcast">평준화 노멀라이즈 볼륨 음량 라우드니스 lufs 크게 작게 방송 -14 -16 -23</string>
+    <string name="normalize_volume_level">음량 레벨</string>
     <string name="albums_as_they_are">앨범은 원래대로</string>
     <string name="album_mode_normalize_album_gain">앨범 모드 평준화 앨범 게인</string>
     <string name="measure_songs_on_mobile_data">모바일 데이터에서 곡 측정</string>
@@ -2202,9 +2202,9 @@
     <string name="looked_up_as_each_song_starts">각 곡이 시작될 때 찾아요</string>
     <string name="only_once_you_open_the_lyrics">가사를 열었을 때만</string>
     <string name="off_prism_doesn_t_look_up">끄면 모바일 데이터에서는 가사를 열 때까지(플레이어의 가사, 몰입 모드, 소스 목록) 찾지 않아요. 휴대전화에 이미 저장된 가사는 계속 표시되고, Wi-Fi에서는 아무것도 바뀌지 않아요.</string>
-    <string name="saved_covers_play_either_way">저장된 커버는 어느 쪽이든 재생돼요</string>
-    <string name="otherwise_they_wait_for_wi_fi">그 외에는 Wi-Fi를 기다려요</string>
-    <string name="for_normalize_volume_and_crossfade_1">볼륨 평준화와 크로스페이드용, 곡당 1–4MB</string>
+    <string name="saved_covers_play_either_way">저장된 커버는 어느 쪽이든 재생돼요.</string>
+    <string name="otherwise_they_wait_for_wi_fi">끄면: Wi-Fi를 기다려요.</string>
+    <string name="for_normalize_volume_and_crossfade_1">모든 곡을 같은 음량으로 및 크로스페이드용, 곡당 1–4MB</string>
     <string name="normalize_volume_and_crossfade_measure_each">같은 음량과 크로스페이드는 각 곡을 한 번 측정해요: 음량, 음악이 시작하고 끝나는 방식, 비트. 휴대전화에 있는 곡은 거기서 측정해요. 끄면 나머지는 Wi-Fi를 기다려요.</string>
     <string name="a_few_mb_a_song">곡당 몇 MB</string>
     <string name="sing_needs_each_song_whole_on">따라 부르기는 휴대전화에 곡 전체가 있어야 해요. 끄면 곡을 다운로드했거나 이미 끝까지 들은 경우가 아니면 Wi-Fi를 기다려요.</string>
@@ -2641,7 +2641,7 @@
     <string name="settings_playback_sound">설정 → 재생, 그리고 설정 → 사운드 및 음질.</string>
     <string name="speed_pitch_slowed_sped_up_or">속도 및 음높이: 플레이어의 ⋯에서 슬로우, 스피드업, 또는 원하는 키로</string>
     <string name="how_songs_cross_in_a_crossfade">크로스페이드에서 곡이 교차하는 방식, 다음 곡이 들어오는 위치 표시, 함께 전환되는 커버</string>
-    <string name="normalize_volume_s_level_and_albums">볼륨 평준화 레벨, 앨범은 원래대로 유지</string>
+    <string name="normalize_volume_s_level_and_albums">모든 곡을 같은 음량으로: 음량 레벨, 앨범은 원래대로 유지</string>
     <string name="your_own_equalizer_presets_shared_as">코드로 공유하는 나만의 이퀄라이저 프리셋, 자동차용과 이어폰용 따로</string>
     <string name="fades_for_the_sleep_timer_and">취침 타이머와 일시중지·재생 시 페이드</string>
     <string name="liked_how_prism_1_6_looked">Prism 1.6의 모양이 좋았나요? 선택할 수 있게 돌아왔어요.</string>
@@ -3865,7 +3865,7 @@
     <string name="off_a_page_changes_at_once">끄면 페이지가 바로 바뀌어서, 사라지는 페이지를 잘못 누를 일이 없어요.</string>
     <string name="fades_between_screens_keywords">애니메이션 전환 페이드 화면 페이지 탭</string>
     <string name="hide_status_bar_on_the_player">플레이어에서만 숨기기</string>
-    <string name="only_while_the_player_its_lyrics">플레이어, 가사 또는 대기열이 열려 있을 때만</string>
+    <string name="only_while_the_player_its_lyrics">플레이어에서 숨김: 플레이어, 가사 또는 대기열이 열려 있을 때만 숨겨요.</string>
     <string name="volume_bar_like_the_progress_bar">진행 막대와 같은 볼륨 막대</string>
     <string name="same_style_and_thickness">진행 막대의 스타일과 두께</string>
     <string name="handle_at_the_top">상단 핸들</string>
@@ -5887,4 +5887,7 @@
     <string name="clear_kept_copies_body">YouTube Music에서 Prism으로 복사한 %1$s를 삭제해요. YouTube Music 재생목록은 그대로예요.</string>
     <string name="cleared_kept_copies">%1$s 삭제함</string>
     <string name="collection_older_copy">최신 내용을 불러오지 못했어요. %1$s에 보관한 사본이에요.</string>
+    <string name="songs_covers_shape_info">목록과 대기열의 노래. 뮤직비디오는 둥근 모서리를 그대로 유지해요.</string>
+    <string name="albums_covers_shape_info">앨범과 재생목록의 커버가 보이는 모든 곳.</string>
+    <string name="artists_pictures_shape_info">아티스트 사진이 보이는 모든 곳.</string>
 </resources>

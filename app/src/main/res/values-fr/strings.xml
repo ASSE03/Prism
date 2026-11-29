@@ -1347,7 +1347,7 @@
     <string name="lossless_playback">Lecture sans perte</string>
     <string name="lossless_playback_always_plays_the_best">La lecture sans perte joue toujours le meilleur son ; désactivez-la pour choisir une qualité</string>
     <string name="lossless_playback_and_data_saver">Lecture sans perte et Économiseur de données</string>
-    <string name="normalize_volume_or_crossfade_songs">Normaliser le volume ou Fondu enchaîné</string>
+    <string name="normalize_volume_or_crossfade_songs">Même volume pour tous les titres ou Fondu enchaîné</string>
     <string name="translate_lyrics">Traduire les paroles</string>
     <string name="pick_a_romanize_lyrics_option_first">Choisissez d’abord une option de romanisation des paroles</string>
     <string name="lyrics_in_the_car">Paroles en voiture</string>
@@ -1697,11 +1697,11 @@
     <string name="data_saver">Économiseur de données</string>
     <string name="cellular_low_data">données mobiles cellulaire peu de données</string>
     <string name="sound">Son</string>
-    <string name="normalize_volume">Normaliser le volume</string>
+    <string name="normalize_volume">Même volume pour tous les titres</string>
     <string name="loudness_lufs_level">loudness sonie lufs niveau</string>
     <string name="level">Niveau</string>
-    <string name="normalize_loudness_lufs_loud_quiet_broadcast">normaliser loudness sonie lufs fort faible diffusion -14 -16 -23</string>
-    <string name="normalize_volume_level">Niveau de normalisation du volume</string>
+    <string name="normalize_loudness_lufs_loud_quiet_broadcast">normaliser volume loudness sonie lufs fort faible diffusion -14 -16 -23</string>
+    <string name="normalize_volume_level">Niveau sonore</string>
     <string name="albums_as_they_are">Albums tels quels</string>
     <string name="album_mode_normalize_album_gain">mode album normaliser gain d’album</string>
     <string name="measure_songs_on_mobile_data">Mesurer les titres avec les données mobiles</string>
@@ -2202,9 +2202,9 @@
     <string name="looked_up_as_each_song_starts">Recherchées au début de chaque titre</string>
     <string name="only_once_you_open_the_lyrics">Seulement une fois les paroles ouvertes</string>
     <string name="off_prism_doesn_t_look_up">Désactivé, Prism ne recherche pas les paroles avec les données mobiles tant que vous ne les ouvrez pas (les paroles du lecteur, le mode immersif ou la liste des sources). Les paroles déjà enregistrées sur le téléphone s’affichent toujours, et en Wi-Fi rien ne change.</string>
-    <string name="saved_covers_play_either_way">Les pochettes enregistrées sont lues dans tous les cas</string>
-    <string name="otherwise_they_wait_for_wi_fi">Sinon, elles attendent le Wi-Fi</string>
-    <string name="for_normalize_volume_and_crossfade_1">Pour Normaliser le volume et Fondu enchaîné, 1 à 4 MB par titre</string>
+    <string name="saved_covers_play_either_way">Les pochettes enregistrées sont lues dans tous les cas.</string>
+    <string name="otherwise_they_wait_for_wi_fi">Désactivé : elles attendent le Wi-Fi.</string>
+    <string name="for_normalize_volume_and_crossfade_1">Pour Même volume pour tous les titres et Fondu enchaîné, 1 à 4 MB par titre</string>
     <string name="normalize_volume_and_crossfade_measure_each">Même volume et Fondu enchaîné mesurent chaque titre une fois : son volume, la façon dont sa musique commence et se termine, son tempo. Les titres présents sur votre téléphone sont mesurés sur place. Désactivé, les autres attendent le Wi-Fi.</string>
     <string name="a_few_mb_a_song">Quelques MB par titre</string>
     <string name="sing_needs_each_song_whole_on">Chanter a besoin de chaque titre entier sur le téléphone. Désactivé, il attend le Wi-Fi, sauf si le titre est téléchargé ou déjà écouté en entier.</string>
@@ -2641,7 +2641,7 @@
     <string name="settings_playback_sound">Paramètres → Lecture, et Paramètres → Son et qualité.</string>
     <string name="speed_pitch_slowed_sped_up_or">Vitesse et tonalité : ralenti, accéléré, ou n’importe quelle tonalité, depuis ⋯ du lecteur</string>
     <string name="how_songs_cross_in_a_crossfade">La façon dont les titres se croisent dans un fondu enchaîné, un repère là où le suivant arrive, et des pochettes qui se fondent</string>
-    <string name="normalize_volume_s_level_and_albums">Le niveau de Normaliser le volume, et les albums gardés tels quels</string>
+    <string name="normalize_volume_s_level_and_albums">Même volume pour tous les titres : son niveau, et les albums gardés tels quels</string>
     <string name="your_own_equalizer_presets_shared_as">Vos propres préréglages d’égaliseur, partagés en codes, un pour la voiture et un pour vos écouteurs</string>
     <string name="fades_for_the_sleep_timer_and">Des fondus pour le minuteur de mise en veille et pour la pause et la lecture</string>
     <string name="liked_how_prism_1_6_looked">Vous aimiez l’apparence de Prism 1.6 ? Elle revient, en option.</string>
@@ -3967,7 +3967,7 @@
     <string name="off_a_page_changes_at_once">Désactivé, la page change aussitôt : un appui ne peut pas tomber sur celle qui disparaît.</string>
     <string name="fades_between_screens_keywords">animation transition fondu écran page onglet</string>
     <string name="hide_status_bar_on_the_player">La masquer seulement sur le lecteur</string>
-    <string name="only_while_the_player_its_lyrics">Seulement quand le lecteur, ses paroles ou la file d\'attente sont ouverts</string>
+    <string name="only_while_the_player_its_lyrics">Masquée dans le lecteur : seulement quand le lecteur, ses paroles ou la file d\'attente sont ouverts.</string>
     <string name="volume_bar_like_the_progress_bar">Barre de volume comme celle de progression</string>
     <string name="same_style_and_thickness">Le style et l\'épaisseur de la barre de progression</string>
     <string name="handle_at_the_top">Poignée en haut</string>
@@ -6061,4 +6061,7 @@
     <string name="clear_kept_copies_body">Supprime de Prism %1$s (copie venant de YouTube Music). Vos playlists YouTube Music ne seront pas touchées.</string>
     <string name="cleared_kept_copies">Suppression effectuée : %1$s</string>
     <string name="collection_older_copy">Impossible de charger la dernière version. Voici la copie gardée %1$s.</string>
+    <string name="songs_covers_shape_info">Les titres dans les listes et la file d’attente. Un clip garde ses coins arrondis.</string>
+    <string name="albums_covers_shape_info">Les albums et les playlists, partout où leurs pochettes apparaissent.</string>
+    <string name="artists_pictures_shape_info">Les artistes, partout où leurs photos apparaissent.</string>
 </resources>

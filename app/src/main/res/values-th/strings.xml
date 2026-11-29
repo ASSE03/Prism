@@ -1347,7 +1347,7 @@
     <string name="lossless_playback">เล่นแบบไม่สูญเสียคุณภาพ</string>
     <string name="lossless_playback_always_plays_the_best">เล่นแบบไม่สูญเสียคุณภาพจะเล่นเสียงที่ดีที่สุดเสมอ ปิดไว้หากต้องการเลือกคุณภาพเอง</string>
     <string name="lossless_playback_and_data_saver">เล่นแบบไม่สูญเสียคุณภาพ และโปรแกรมประหยัดอินเทอร์เน็ต</string>
-    <string name="normalize_volume_or_crossfade_songs">ปรับระดับเสียงให้เท่ากัน หรือครอสเฟดเพลง</string>
+    <string name="normalize_volume_or_crossfade_songs">ความดังเท่ากันทุกเพลง หรือครอสเฟดเพลง</string>
     <string name="translate_lyrics">แปลเนื้อเพลง</string>
     <string name="pick_a_romanize_lyrics_option_first">เลือกตัวเลือกเนื้อเพลงอักษรโรมันก่อน</string>
     <string name="lyrics_in_the_car">เนื้อเพลงในรถยนต์</string>
@@ -1697,11 +1697,11 @@
     <string name="data_saver">โปรแกรมประหยัดอินเทอร์เน็ต</string>
     <string name="cellular_low_data">เน็ตมือถือ ใช้ข้อมูลน้อย ประหยัดเน็ต</string>
     <string name="sound">เสียง</string>
-    <string name="normalize_volume">ปรับระดับเสียงให้เท่ากัน</string>
+    <string name="normalize_volume">ความดังเท่ากันทุกเพลง</string>
     <string name="loudness_lufs_level">ความดัง lufs ระดับ</string>
     <string name="level">ระดับ</string>
-    <string name="normalize_loudness_lufs_loud_quiet_broadcast">ปรับให้เท่ากัน ความดัง lufs ดัง เบา ออกอากาศ -14 -16 -23</string>
-    <string name="normalize_volume_level">ระดับการปรับเสียงให้เท่ากัน</string>
+    <string name="normalize_loudness_lufs_loud_quiet_broadcast">ปรับให้เท่ากัน ระดับเสียง ความดัง lufs ดัง เบา ออกอากาศ -14 -16 -23</string>
+    <string name="normalize_volume_level">ระดับความดัง</string>
     <string name="albums_as_they_are">อัลบั้มตามต้นฉบับ</string>
     <string name="album_mode_normalize_album_gain">โหมดอัลบั้ม ปรับให้เท่ากัน album gain</string>
     <string name="measure_songs_on_mobile_data">วัดเพลงเมื่อใช้อินเทอร์เน็ตมือถือ</string>
@@ -2203,8 +2203,8 @@
     <string name="only_once_you_open_the_lyrics">เฉพาะเมื่อคุณเปิดเนื้อเพลง</string>
     <string name="off_prism_doesn_t_look_up">เมื่อปิด Prism จะไม่ค้นหาเนื้อเพลงผ่านอินเทอร์เน็ตมือถือจนกว่าคุณจะเปิดดู (เนื้อเพลงในเพลเยอร์ โหมดอิมเมอร์ซีฟ หรือรายการแหล่งที่มา) เนื้อเพลงที่บันทึกไว้ในโทรศัพท์แล้วยังแสดงได้ และเมื่อใช้ Wi-Fi จะไม่มีอะไรเปลี่ยน</string>
     <string name="saved_covers_play_either_way">ปกที่บันทึกไว้เล่นได้ทั้งสองแบบ</string>
-    <string name="otherwise_they_wait_for_wi_fi">ไม่อย่างนั้นจะรอ Wi-Fi</string>
-    <string name="for_normalize_volume_and_crossfade_1">สำหรับปรับระดับเสียงให้เท่ากันและครอสเฟด 1–4 MB ต่อเพลง</string>
+    <string name="otherwise_they_wait_for_wi_fi">ปิด: จะรอ Wi-Fi</string>
+    <string name="for_normalize_volume_and_crossfade_1">สำหรับความดังเท่ากันทุกเพลงและครอสเฟด 1–4 MB ต่อเพลง</string>
     <string name="normalize_volume_and_crossfade_measure_each">ความดังเท่ากันและครอสเฟดจะวัดแต่ละเพลงหนึ่งครั้ง: ความดัง ช่วงเริ่มและจบของดนตรี และจังหวะ เพลงที่อยู่ในโทรศัพท์จะวัดจากในเครื่อง เมื่อปิด เพลงที่เหลือจะรอ Wi-Fi</string>
     <string name="a_few_mb_a_song">ไม่กี่ MB ต่อเพลง</string>
     <string name="sing_needs_each_song_whole_on">ร้องตามต้องมีเพลงทั้งเพลงในโทรศัพท์ เมื่อปิด จะรอ Wi-Fi เว้นแต่เพลงนั้นดาวน์โหลดแล้วหรือเล่นจนจบไปแล้ว</string>
@@ -2641,7 +2641,7 @@
     <string name="settings_playback_sound">การตั้งค่า → การเล่น และ การตั้งค่า → เสียงและคุณภาพ</string>
     <string name="speed_pitch_slowed_sped_up_or">ความเร็วและคีย์: ช้าลง เร่งความเร็ว หรือคีย์ใดก็ได้ จาก ⋯ ของเพลเยอร์</string>
     <string name="how_songs_cross_in_a_crossfade">วิธีเปลี่ยนเพลงในครอสเฟด เครื่องหมายตรงที่เพลงถัดไปเข้ามา และปกที่ผสานกัน</string>
-    <string name="normalize_volume_s_level_and_albums">ระดับของการปรับระดับเสียงให้เท่ากัน และอัลบั้มตามต้นฉบับ</string>
+    <string name="normalize_volume_s_level_and_albums">ความดังเท่ากัน: ระดับของมัน และอัลบั้มตามต้นฉบับ</string>
     <string name="your_own_equalizer_presets_shared_as">พรีเซ็ตอีควอไลเซอร์ของคุณเอง แชร์เป็นรหัสได้ อันหนึ่งสำหรับรถยนต์ อีกอันสำหรับหูฟังของคุณ</string>
     <string name="fades_for_the_sleep_timer_and">การเฟดสำหรับตั้งเวลาปิด และสำหรับหยุดชั่วคราวและเล่น</string>
     <string name="liked_how_prism_1_6_looked">ชอบหน้าตาของ Prism 1.6 ใช่ไหม กลับมาแล้วในฐานะตัวเลือก</string>
@@ -3865,7 +3865,7 @@
     <string name="off_a_page_changes_at_once">ถ้าปิด หน้าจะเปลี่ยนทันที การแตะจึงไม่ไปโดนหน้าที่กำลังจางหาย</string>
     <string name="fades_between_screens_keywords">แอนิเมชัน การเปลี่ยน จาง หน้าจอ หน้า แท็บ</string>
     <string name="hide_status_bar_on_the_player">ซ่อนเฉพาะในเครื่องเล่น</string>
-    <string name="only_while_the_player_its_lyrics">เฉพาะตอนที่เครื่องเล่น เนื้อเพลง หรือคิวเปิดอยู่</string>
+    <string name="only_while_the_player_its_lyrics">ซ่อนบนเพลเยอร์: เฉพาะตอนที่เครื่องเล่น เนื้อเพลง หรือคิวเปิดอยู่</string>
     <string name="volume_bar_like_the_progress_bar">แถบระดับเสียงแบบเดียวกับแถบความคืบหน้า</string>
     <string name="same_style_and_thickness">สไตล์และความหนาของแถบความคืบหน้า</string>
     <string name="handle_at_the_top">ที่จับด้านบน</string>
@@ -5887,4 +5887,7 @@
     <string name="clear_kept_copies_body">จะนำ %1$s ที่คัดลอกจาก YouTube Music มาไว้ใน Prism ออก เพลย์ลิสต์ใน YouTube Music ของคุณจะไม่ถูกแตะต้อง</string>
     <string name="cleared_kept_copies">นำออกแล้ว %1$s</string>
     <string name="collection_older_copy">โหลดเวอร์ชันล่าสุดไม่ได้ นี่คือสำเนาที่เก็บไว้เมื่อ %1$s</string>
+    <string name="songs_covers_shape_info">เพลงในรายการและในคิว มิวสิกวิดีโอยังคงมุมมนไว้</string>
+    <string name="albums_covers_shape_info">อัลบั้มและเพลย์ลิสต์ ทุกที่ที่แสดงปก</string>
+    <string name="artists_pictures_shape_info">ศิลปิน ทุกที่ที่แสดงรูปของศิลปิน</string>
 </resources>

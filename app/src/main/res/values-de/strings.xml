@@ -1347,7 +1347,7 @@
     <string name="lossless_playback">Verlustfreie Wiedergabe</string>
     <string name="lossless_playback_always_plays_the_best">Verlustfreie Wiedergabe spielt immer den besten Ton; schalte sie aus, um eine Qualität zu wählen</string>
     <string name="lossless_playback_and_data_saver">Verlustfreie Wiedergabe und Datensparmodus</string>
-    <string name="normalize_volume_or_crossfade_songs">Lautstärke angleichen oder Songs überblenden</string>
+    <string name="normalize_volume_or_crossfade_songs">Gleiche Lautstärke für jeden Song oder Songs überblenden</string>
     <string name="translate_lyrics">Songtexte übersetzen</string>
     <string name="pick_a_romanize_lyrics_option_first">Wähle zuerst eine Option für romanisierte Songtexte</string>
     <string name="lyrics_in_the_car">Songtexte im Auto</string>
@@ -1697,11 +1697,11 @@
     <string name="data_saver">Datensparmodus</string>
     <string name="cellular_low_data">mobilfunk wenig daten datensparen</string>
     <string name="sound">Klang</string>
-    <string name="normalize_volume">Lautstärke angleichen</string>
+    <string name="normalize_volume">Gleiche Lautstärke für jeden Song</string>
     <string name="loudness_lufs_level">lautheit lufs pegel normalisieren</string>
     <string name="level">Pegel</string>
-    <string name="normalize_loudness_lufs_loud_quiet_broadcast">normalisieren lautheit lufs laut leise rundfunk -14 -16 -23</string>
-    <string name="normalize_volume_level">Pegel für die Lautstärkeangleichung</string>
+    <string name="normalize_loudness_lufs_loud_quiet_broadcast">normalisieren angleichen lautstärke lautheit lufs laut leise rundfunk -14 -16 -23</string>
+    <string name="normalize_volume_level">Lautheitspegel</string>
     <string name="albums_as_they_are">Alben, wie sie sind</string>
     <string name="album_mode_normalize_album_gain">albummodus normalisieren album gain</string>
     <string name="measure_songs_on_mobile_data">Songs über mobile Daten messen</string>
@@ -2202,9 +2202,9 @@
     <string name="looked_up_as_each_song_starts">Wird gesucht, wenn ein Song beginnt</string>
     <string name="only_once_you_open_the_lyrics">Erst, wenn du den Songtext öffnest</string>
     <string name="off_prism_doesn_t_look_up">Aus: Prism sucht über mobile Daten erst nach Songtexten, wenn du sie öffnest (Songtext im Player, immersiver Modus oder die Quellenliste). Bereits auf dem Handy gespeicherte Songtexte erscheinen weiterhin, und im WLAN ändert sich nichts.</string>
-    <string name="saved_covers_play_either_way">Gespeicherte Cover laufen so oder so</string>
-    <string name="otherwise_they_wait_for_wi_fi">Sonst warten sie auf WLAN</string>
-    <string name="for_normalize_volume_and_crossfade_1">Für Lautstärkeangleichung und Crossfade, 1–4 MB pro Song</string>
+    <string name="saved_covers_play_either_way">Gespeicherte Cover laufen so oder so.</string>
+    <string name="otherwise_they_wait_for_wi_fi">Aus: Sie warten auf WLAN.</string>
+    <string name="for_normalize_volume_and_crossfade_1">Für Gleiche Lautstärke für jeden Song und Crossfade, 1–4 MB pro Song</string>
     <string name="normalize_volume_and_crossfade_measure_each">Gleiche Lautstärke und Crossfade messen jeden Song einmal: seine Lautheit, wie seine Musik beginnt und endet, seinen Beat. Songs auf deinem Handy werden direkt dort gemessen. Aus: Der Rest wartet auf WLAN.</string>
     <string name="a_few_mb_a_song">Ein paar MB pro Song</string>
     <string name="sing_needs_each_song_whole_on">Mitsingen braucht jeden Song vollständig auf dem Handy. Aus: Es wartet auf WLAN, außer der Song ist heruntergeladen oder schon einmal ganz gelaufen.</string>
@@ -2641,7 +2641,7 @@
     <string name="settings_playback_sound">Einstellungen → Wiedergabe und Einstellungen → Klang &amp; Qualität.</string>
     <string name="speed_pitch_slowed_sped_up_or">Tempo &amp; Tonhöhe: slowed, sped up oder jede Tonart, im ⋯ des Players</string>
     <string name="how_songs_cross_in_a_crossfade">Wie Songs sich im Crossfade kreuzen, eine Markierung, wo der nächste einsetzt, und Cover, die ineinander übergehen</string>
-    <string name="normalize_volume_s_level_and_albums">Der Pegel der Lautstärkeangleichung und Alben, die bleiben, wie sie sind</string>
+    <string name="normalize_volume_s_level_and_albums">Gleiche Lautstärke für jeden Song: der Pegel, und Alben, die bleiben, wie sie sind</string>
     <string name="your_own_equalizer_presets_shared_as">Eigene Equalizer-Voreinstellungen, als Codes teilbar, eine fürs Auto und eine für deine Ohrhörer</string>
     <string name="fades_for_the_sleep_timer_and">Ausblenden für den Sleep-Timer und für Pause und Play</string>
     <string name="liked_how_prism_1_6_looked">Dir hat gefallen, wie Prism 1.6 aussah? Es ist zurück, als Option.</string>
@@ -3916,7 +3916,7 @@
     <string name="off_a_page_changes_at_once">Aus: Die Seite wechselt sofort, so trifft ein Tippen nicht die, die gerade ausblendet.</string>
     <string name="fades_between_screens_keywords">Animation Übergang Überblenden Bildschirm Seite Tab</string>
     <string name="hide_status_bar_on_the_player">Nur im Player ausblenden</string>
-    <string name="only_while_the_player_its_lyrics">Nur solange der Player, seine Songtexte oder die Warteschlange offen sind</string>
+    <string name="only_while_the_player_its_lyrics">Im Player ausgeblendet: nur solange der Player, seine Songtexte oder die Warteschlange offen sind.</string>
     <string name="volume_bar_like_the_progress_bar">Lautstärkeleiste wie die Fortschrittsleiste</string>
     <string name="same_style_and_thickness">Stil und Dicke der Fortschrittsleiste</string>
     <string name="handle_at_the_top">Griff oben</string>
@@ -5974,4 +5974,7 @@
     <string name="clear_kept_copies_body">Entfernt die Kopien, die aus YouTube Music in Prism übernommen wurden: %1$s. Deine Playlists in YouTube Music bleiben unberührt.</string>
     <string name="cleared_kept_copies">%1$s entfernt</string>
     <string name="collection_older_copy">Der neueste Stand konnte nicht geladen werden. Diese Kopie wurde %1$s gespeichert.</string>
+    <string name="songs_covers_shape_info">Songs in Listen und in der Warteschlange. Ein Musikvideo behält seine abgerundeten Ecken.</string>
+    <string name="albums_covers_shape_info">Alben und Playlists, überall, wo ihre Cover erscheinen.</string>
+    <string name="artists_pictures_shape_info">Künstler, überall, wo ihre Bilder erscheinen.</string>
 </resources>
