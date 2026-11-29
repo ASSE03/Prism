@@ -621,7 +621,7 @@ private fun HeroCard(d: ReplayData, period: Period, notYet: Boolean, loading: Bo
                     Artwork(top.thumbnail, Modifier.size(52.dp), RoundedCornerShape(10.dp), size = 226)
                     Spacer(Modifier.width(12.dp))
                     Column {
-                        Text(tr(R.string.your_1_song), color = Color.White.copy(alpha = 0.75f), style = MaterialTheme.typography.labelMedium)
+                        Text(com.prism.music.localDigits(tr(R.string.your_1_song)), color = Color.White.copy(alpha = 0.75f), style = MaterialTheme.typography.labelMedium)
                         Text(top.title, color = Color.White, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Text("${minutes(top.ms)} · ${top.artistName}", color = Color.White.copy(alpha = 0.75f), style = MaterialTheme.typography.bodySmall, maxLines = 1)
                     }
@@ -854,7 +854,7 @@ internal object ClockGrid {
     fun hourLabel(hour: Int, is24: Boolean, locale: Locale = Locale.getDefault()): String {
         val pattern = runCatching { android.text.format.DateFormat.getBestDateTimePattern(locale, if (is24) "mH" else "ha") }.getOrNull()
             ?.takeIf { it.isNotBlank() } ?: if (is24) return "%02d:00".format(locale, hour) else "h a"
-        return java.time.LocalTime.of(hour, 0).format(java.time.format.DateTimeFormatter.ofPattern(pattern, locale))
+        return java.time.LocalTime.of(hour, 0).format(java.time.format.DateTimeFormatter.ofPattern(pattern, locale).withDecimalStyle(java.time.format.DecimalStyle.of(locale)))
     }
 
     /** A weekday's name ("Wednesday", or "Wed" with [style] SHORT). */

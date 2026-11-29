@@ -2004,7 +2004,6 @@
     <string name="playback_stops_for_a_moment">يتوقف التشغيل للحظة</string>
     <string name="your_launcher_may_take_a_moment">قد تستغرق الشاشة الرئيسية لحظة لتتحدّث.</string>
     <string name="your_font_3">خطك…</string>
-    <string name="each_kind_of_picture_can_have">يمكن أن يكون لكل نوع من الصور شكله الخاص: الأغاني في القوائم، والألبومات وقوائم التشغيل، والفنانون، والغلاف في المشغّل. ويحتفظ الفيديو الموسيقي بزواياه المستديرة.</string>
     <string name="outlined">محدَّد</string>
     <string name="filled">مملوء</string>
     <string name="just_its_outline">إطاره فقط</string>
@@ -2293,7 +2292,7 @@
     <string name="the_same_music_plays_on_this">تُشغَّل الموسيقى نفسها على هذا الهاتف، بالتزامن مع هاتف %1$s. عند الإيقاف: أضف أغانٍ إلى قائمة انتظاره فقط.</string>
     <string name="out_of_step">غير متزامن</string>
     <string name="you_paused_or_played_something_else">أوقفت مؤقتًا أو شغّلت شيئًا آخر هنا. انقر للّحاق بـ %1$s.</string>
-    <string name="up_next">التالي</string>
+    <string name="up_next">قائمة الانتظار</string>
     <string name="and_more_3">…و%1$s أخرى</string>
     <string name="add_songs_from_any_song_s_2">أضف الأغاني من قائمة ⋯ لأي أغنية: تذهب إلى قائمة انتظار %1$s.</string>
     <string name="leave">مغادرة</string>
@@ -5679,7 +5678,14 @@
     <string name="ms_new">إنجاز جديد</string>
     <string name="ms_and_more">(+%1$d أخرى)</string>
     <string name="ms_song_plays">شغّلت %1$s %2$d مرة</string>
-    <string name="ms_hours">%1$d ساعة من الموسيقى</string>
+    <plurals name="ms_hours">
+        <item quantity="zero">%1$d ساعة من الموسيقى</item>
+        <item quantity="one">ساعة واحدة من الموسيقى</item>
+        <item quantity="two">ساعتان من الموسيقى</item>
+        <item quantity="few">%1$d ساعات من الموسيقى</item>
+        <item quantity="many">%1$d ساعة من الموسيقى</item>
+        <item quantity="other">%1$d ساعة من الموسيقى</item>
+    </plurals>
     <string name="ms_songs">%1$d أغنية مختلفة</string>
     <string name="ms_streak">%1$d يومًا متتاليًا</string>
     <string name="ms_top_artist">%1$s هو فنانك الأول في %2$d</string>

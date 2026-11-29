@@ -2004,7 +2004,6 @@
     <string name="playback_stops_for_a_moment">播放会短暂停止</string>
     <string name="your_launcher_may_take_a_moment">启动器可能需要一会儿才会更新。</string>
     <string name="your_font_3">你的字体…</string>
-    <string name="each_kind_of_picture_can_have">每类图片都可以有自己的形状：列表中的歌曲、专辑和播放列表、艺人，以及播放器中的封面。音乐视频保持圆角。</string>
     <string name="outlined">描边</string>
     <string name="filled">填充</string>
     <string name="just_its_outline">只有轮廓</string>
@@ -5299,7 +5298,9 @@
     <string name="ms_new">新</string>
     <string name="ms_and_more">（还有 %1$d 个）</string>
     <string name="ms_song_plays">你已播放《%1$s》%2$d 次</string>
-    <string name="ms_hours">%1$d 小时音乐</string>
+    <plurals name="ms_hours">
+        <item quantity="other">%1$d 小时音乐</item>
+    </plurals>
     <string name="ms_songs">%1$d 首不同的歌曲</string>
     <string name="ms_streak">连续 %1$d 天</string>
     <string name="ms_top_artist">%1$s 是你 %2$d 年最常听的艺人</string>

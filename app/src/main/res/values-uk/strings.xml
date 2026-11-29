@@ -2004,7 +2004,6 @@
     <string name="playback_stops_for_a_moment">Відтворення ненадовго зупиниться</string>
     <string name="your_launcher_may_take_a_moment">Лаунчеру може знадобитися мить, щоб оновитися.</string>
     <string name="your_font_3">Твій шрифт…</string>
-    <string name="each_kind_of_picture_can_have">Кожен вид зображень може мати власну форму: пісні в списках, альбоми й плейлисти, виконавці та обкладинка в плеєрі. Музичне відео зберігає заокруглені кути.</string>
     <string name="outlined">Контурна</string>
     <string name="filled">Заповнена</string>
     <string name="just_its_outline">Лише контур</string>
@@ -5527,7 +5526,12 @@
     <string name="ms_new">Нове</string>
     <string name="ms_and_more">(ще %1$d)</string>
     <string name="ms_song_plays">%1$s: прослухано %2$d разів</string>
-    <string name="ms_hours">Годин музики: %1$d</string>
+    <plurals name="ms_hours">
+        <item quantity="one">Годин музики: %1$d</item>
+        <item quantity="few">Годин музики: %1$d</item>
+        <item quantity="many">Годин музики: %1$d</item>
+        <item quantity="other">Годин музики: %1$d</item>
+    </plurals>
     <string name="ms_songs">Різних пісень: %1$d</string>
     <string name="ms_streak">Днів поспіль: %1$d</string>
     <string name="ms_top_artist">%1$s — ваш топ-виконавець %2$d року</string>

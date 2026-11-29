@@ -2004,7 +2004,6 @@
     <string name="playback_stops_for_a_moment">Воспроизведение ненадолго остановится</string>
     <string name="your_launcher_may_take_a_moment">Лаунчеру может понадобиться немного времени на обновление.</string>
     <string name="your_font_3">Твой шрифт…</string>
-    <string name="each_kind_of_picture_can_have">У каждого вида картинок может быть своя форма: песни в списках, альбомы и плейлисты, исполнители и обложка в плеере. У клипов углы остаются скруглёнными.</string>
     <string name="outlined">Контурная</string>
     <string name="filled">Заполненная</string>
     <string name="just_its_outline">Только контур</string>
@@ -5527,7 +5526,12 @@
     <string name="ms_new">Новое</string>
     <string name="ms_and_more">(ещё %1$d)</string>
     <string name="ms_song_plays">%1$s: прослушано %2$d раз</string>
-    <string name="ms_hours">Часов музыки: %1$d</string>
+    <plurals name="ms_hours">
+        <item quantity="one">Часов музыки: %1$d</item>
+        <item quantity="few">Часов музыки: %1$d</item>
+        <item quantity="many">Часов музыки: %1$d</item>
+        <item quantity="other">Часов музыки: %1$d</item>
+    </plurals>
     <string name="ms_songs">Разных песен: %1$d</string>
     <string name="ms_streak">Дней подряд: %1$d</string>
     <string name="ms_top_artist">%1$s — твой главный исполнитель %2$d года</string>

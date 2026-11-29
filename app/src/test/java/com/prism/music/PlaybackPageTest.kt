@@ -380,6 +380,15 @@ class PlaybackPageTest : ListeningPageHarness(SettingsPageId.PLAYBACK) {
         assertEquals(188_000L, heard)
     }
 
+    /** I80 (1.8.9): "Tapping a song in a list" opens two example cards, as the row above it does. */
+    @Test fun tappingASongHasExampleCards() {
+        show()
+        val title = t(R.string.tap_song_title)
+        assertEquals(SettingsTags.ROW_PICK, typeOf(title))
+        tap(title)
+        assertEquals(2, compose.onAllNodes(hasTestTag("tapSongSample"), useUnmergedTree = true).fetchSemanticsNodes().size)
+    }
+
     /** The rows of the group holding [title], after it, top to bottom. */
     private fun rowsUnder(title: String): List<String> {
         val card = compose.onAllNodes(hasTestTag(SettingsTags.GROUP_CARD)).fetchSemanticsNodes().first { c -> c.children.any { r -> texts(r).contains(title) } }

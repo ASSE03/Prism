@@ -2004,7 +2004,6 @@
     <string name="playback_stops_for_a_moment">ההשמעה נעצרת לרגע</string>
     <string name="your_launcher_may_take_a_moment">ייתכן שייקח למפעיל רגע להתעדכן.</string>
     <string name="your_font_3">הגופן שלך…</string>
-    <string name="each_kind_of_picture_can_have">לכל סוג תמונה יכולה להיות צורה משלו: שירים ברשימות, אלבומים ופלייליסטים, אומנים, והעטיפה בנגן. קליפ שומר על הפינות המעוגלות שלו.</string>
     <string name="outlined">מתאר</string>
     <string name="filled">מלא</string>
     <string name="just_its_outline">רק קו המתאר</string>
@@ -5451,7 +5450,11 @@
     <string name="ms_new">אבן דרך חדשה</string>
     <string name="ms_and_more">(+%1$d נוספות)</string>
     <string name="ms_song_plays">השמעת את %1$s %2$d פעמים</string>
-    <string name="ms_hours">%1$d שעות של מוזיקה</string>
+    <plurals name="ms_hours">
+        <item quantity="one">%1$d שעות של מוזיקה</item>
+        <item quantity="two">%1$d שעות של מוזיקה</item>
+        <item quantity="other">%1$d שעות של מוזיקה</item>
+    </plurals>
     <string name="ms_songs">%1$d שירים שונים</string>
     <string name="ms_streak">%1$d ימים ברצף</string>
     <string name="ms_top_artist">%1$s הוא האמן המוביל שלך ב־%2$d</string>

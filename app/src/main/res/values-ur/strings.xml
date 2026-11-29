@@ -2004,7 +2004,6 @@
     <string name="playback_stops_for_a_moment">پلے بیک ایک لمحے کے لیے رکتا ہے</string>
     <string name="your_launcher_may_take_a_moment">آپ کے لانچر کو اپ ڈیٹ ہونے میں کچھ لمحے لگ سکتے ہیں۔</string>
     <string name="your_font_3">آپ کا فونٹ…</string>
-    <string name="each_kind_of_picture_can_have">ہر قسم کی تصویر کی اپنی شکل ہو سکتی ہے: فہرستوں میں گانے، البمز اور پلے لسٹس، فنکار، اور پلیئر میں کور۔ میوزک ویڈیو اپنے گول کونے رکھتی ہے۔</string>
     <string name="outlined">خاکہ</string>
     <string name="filled">بھرا ہوا</string>
     <string name="just_its_outline">صرف اس کا خاکہ</string>
@@ -5375,7 +5374,10 @@
     <string name="ms_new">نیا</string>
     <string name="ms_and_more">(+%1$d مزید)</string>
     <string name="ms_song_plays">آپ نے %1$s کو %2$d بار چلایا</string>
-    <string name="ms_hours">%1$d گھنٹے موسیقی</string>
+    <plurals name="ms_hours">
+        <item quantity="one">%1$d گھنٹے موسیقی</item>
+        <item quantity="other">%1$d گھنٹے موسیقی</item>
+    </plurals>
     <string name="ms_songs">%1$d مختلف گانے</string>
     <string name="ms_streak">لگاتار %1$d دن</string>
     <string name="ms_top_artist">%1$s %2$d میں آپ کا ٹاپ فنکار ہے</string>

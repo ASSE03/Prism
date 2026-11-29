@@ -2004,7 +2004,6 @@
     <string name="playback_stops_for_a_moment">پخش برای لحظه‌ای متوقف می‌شود</string>
     <string name="your_launcher_may_take_a_moment">ممکن است به‌روز شدن لانچر شما کمی طول بکشد.</string>
     <string name="your_font_3">فونت شما…</string>
-    <string name="each_kind_of_picture_can_have">هر نوع تصویر می‌تواند شکل خودش را داشته باشد: آهنگ‌ها در فهرست‌ها، آلبوم‌ها و فهرست‌های پخش، هنرمندان، و کاور در پخش‌کننده. موزیک‌ویدیو گوشه‌های گردش را نگه می‌دارد.</string>
     <string name="outlined">خطی</string>
     <string name="filled">توپر</string>
     <string name="just_its_outline">فقط خط دورش</string>
@@ -5375,7 +5374,10 @@
     <string name="ms_new">نقطهٔ عطف تازه</string>
     <string name="ms_and_more">(+%1$d مورد دیگر)</string>
     <string name="ms_song_plays">%1$s را %2$d بار پخش کرده‌اید</string>
-    <string name="ms_hours">%1$d ساعت موسیقی</string>
+    <plurals name="ms_hours">
+        <item quantity="one">%1$d ساعت موسیقی</item>
+        <item quantity="other">%1$d ساعت موسیقی</item>
+    </plurals>
     <string name="ms_songs">%1$d آهنگ مختلف</string>
     <string name="ms_streak">%1$d روز پشت سر هم</string>
     <string name="ms_top_artist">%1$s هنرمند برتر شما در %2$d است</string>

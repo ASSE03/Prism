@@ -2004,7 +2004,6 @@
     <string name="playback_stops_for_a_moment">প্লেব্যাক কিছুক্ষণের জন্য থামে</string>
     <string name="your_launcher_may_take_a_moment">আপনার লঞ্চার আপডেট হতে একটু সময় নিতে পারে।</string>
     <string name="your_font_3">আপনার ফন্ট…</string>
-    <string name="each_kind_of_picture_can_have">প্রতিটি ধরনের ছবির নিজস্ব আকৃতি থাকতে পারে: তালিকার গান, অ্যালবাম আর প্লেলিস্ট, শিল্পী, আর প্লেয়ারের কভার। মিউজিক ভিডিও তার গোলাকার কোণ রাখে।</string>
     <string name="outlined">আউটলাইন</string>
     <string name="filled">ভরাট</string>
     <string name="just_its_outline">শুধু এর রেখা</string>
@@ -5375,7 +5374,10 @@
     <string name="ms_new">নতুন মাইলফলক</string>
     <string name="ms_and_more">(+আরও %1$d)</string>
     <string name="ms_song_plays">আপনি %1$s %2$d বার চালিয়েছেন</string>
-    <string name="ms_hours">%1$d ঘণ্টা গান</string>
+    <plurals name="ms_hours">
+        <item quantity="one">%1$d ঘণ্টা গান</item>
+        <item quantity="other">%1$d ঘণ্টা গান</item>
+    </plurals>
     <string name="ms_songs">%1$dটি ভিন্ন গান</string>
     <string name="ms_streak">টানা %1$d দিন</string>
     <string name="ms_top_artist">%1$s %2$d সালে আপনার সেরা শিল্পী</string>

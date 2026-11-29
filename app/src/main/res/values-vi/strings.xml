@@ -2004,7 +2004,6 @@
     <string name="playback_stops_for_a_moment">Việc phát nhạc dừng trong giây lát</string>
     <string name="your_launcher_may_take_a_moment">Trình khởi chạy có thể mất chút thời gian để cập nhật.</string>
     <string name="your_font_3">Phông chữ của bạn…</string>
-    <string name="each_kind_of_picture_can_have">Mỗi loại ảnh có thể có hình dạng riêng: bài hát trong danh sách, album và danh sách phát, nghệ sĩ, và ảnh bìa trong trình phát. Video nhạc vẫn giữ góc bo tròn.</string>
     <string name="outlined">Viền</string>
     <string name="filled">Đặc</string>
     <string name="just_its_outline">Chỉ có đường viền</string>
@@ -5299,7 +5298,9 @@
     <string name="ms_new">Mới</string>
     <string name="ms_and_more">(+%1$d nữa)</string>
     <string name="ms_song_plays">Bạn đã phát %1$s %2$d lần</string>
-    <string name="ms_hours">%1$d giờ nghe nhạc</string>
+    <plurals name="ms_hours">
+        <item quantity="other">%1$d giờ nghe nhạc</item>
+    </plurals>
     <string name="ms_songs">%1$d bài hát khác nhau</string>
     <string name="ms_streak">%1$d ngày liên tiếp</string>
     <string name="ms_top_artist">%1$s là nghệ sĩ hàng đầu của bạn năm %2$d</string>

@@ -2004,7 +2004,6 @@
     <string name="playback_stops_for_a_moment">Redarea se oprește pentru o clipă</string>
     <string name="your_launcher_may_take_a_moment">Lansatorul se poate actualiza după câteva momente.</string>
     <string name="your_font_3">Fontul tău…</string>
-    <string name="each_kind_of_picture_can_have">Fiecare tip de imagine poate avea propria formă: melodiile din liste, albumele și playlisturile, artiștii și coperta din player. Un videoclip muzical își păstrează colțurile rotunjite.</string>
     <string name="outlined">Conturat</string>
     <string name="filled">Plin</string>
     <string name="just_its_outline">Doar conturul</string>
@@ -5451,7 +5450,11 @@
     <string name="ms_new">Reper nou</string>
     <string name="ms_and_more">(încă %1$d)</string>
     <string name="ms_song_plays">Ai redat %1$s de %2$d ori</string>
-    <string name="ms_hours">%1$d ore de muzică</string>
+    <plurals name="ms_hours">
+        <item quantity="one">%1$d ore de muzică</item>
+        <item quantity="few">%1$d ore de muzică</item>
+        <item quantity="other">%1$d ore de muzică</item>
+    </plurals>
     <string name="ms_songs">%1$d melodii diferite</string>
     <string name="ms_streak">%1$d zile la rând</string>
     <string name="ms_top_artist">%1$s e artistul tău de top din %2$d</string>

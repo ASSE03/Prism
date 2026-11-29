@@ -2004,7 +2004,6 @@
     <string name="playback_stops_for_a_moment">播放會短暫停止</string>
     <string name="your_launcher_may_take_a_moment">你的啟動器可能需要一點時間更新。</string>
     <string name="your_font_3">你的字型…</string>
-    <string name="each_kind_of_picture_can_have">每種圖片都可以有自己的形狀：清單中的歌曲、專輯和播放清單、藝人，以及播放器中的封面。音樂影片會保留圓角。</string>
     <string name="outlined">外框</string>
     <string name="filled">實心</string>
     <string name="just_its_outline">只有外框</string>
@@ -5299,7 +5298,9 @@
     <string name="ms_new">新</string>
     <string name="ms_and_more">（還有 %1$d 個）</string>
     <string name="ms_song_plays">你已播放〈%1$s〉%2$d 次</string>
-    <string name="ms_hours">%1$d 小時音樂</string>
+    <plurals name="ms_hours">
+        <item quantity="other">%1$d 小時音樂</item>
+    </plurals>
     <string name="ms_songs">%1$d 首不同的歌曲</string>
     <string name="ms_streak">連續 %1$d 天</string>
     <string name="ms_top_artist">%1$s 是你 %2$d 年最常聽的藝人</string>
