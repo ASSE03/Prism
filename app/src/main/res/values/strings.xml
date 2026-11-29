@@ -5996,4 +5996,9 @@
     <string name="lrclib_share_failed_kept">Your synced lyrics are still saved on this phone.</string>
     <!-- 1.8.9 (I126): Turn off translation when retrying keeps failing -->
     <string name="turn_off_translation">Turn off translation</string>
+    <!-- 1.8.9 (I69, #653): Clear kept playlist copies -->
+    <string name="clear_kept_copies">Clear kept copies</string>
+    <string name="clear_kept_copies_title">Clear kept playlist copies?</string>
+    <string name="clear_kept_copies_body">Removes %1$s that were copied from YouTube Music into Prism. Your YouTube Music playlists won\'t be touched.</string>
+    <string name="cleared_kept_copies">Removed %1$s</string>
 </resources>

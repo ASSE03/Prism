@@ -873,7 +873,12 @@ fun PlaylistPicker(songs: List<Song>, what: String, onDismiss: () -> Unit) {
         return
     }
     // A smart playlist (1.8.3) takes what its rules find, nothing added by hand.
-    val mine = prismLists.filter { it.smart == null }.map { it.item() } +
+    // #653: kept copies brought over from YouTube Music aren't shown a second time while the original is in the account.
+    val accountProfile by c.account.profile.collectAsState()
+    val shadowedCopies = remember(accountProfile, playlists, signedIn) {
+        com.prism.music.data.PrismAccount.shadowedCopies(accountProfile?.brought.orEmpty(), playlists.mapTo(HashSet()) { it.id }, signedIn)
+    }
+    val mine = prismLists.filter { it.smart == null && it.id !in shadowedCopies }.map { it.item() } +
         (if (signedIn) playlists.filterIsInstance<PlaylistItem>().filter { !it.id.startsWith("LM") && !it.isMix } else emptyList())
     val shown = if (query.isBlank()) mine else mine.filter { it.title.contains(query.trim(), ignoreCase = true) }
     // #246 (1.8.1): the playlists that already have it, from what's on the phone (Prism playlists, the kept copies of
