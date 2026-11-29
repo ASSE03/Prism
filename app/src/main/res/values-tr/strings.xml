@@ -2004,7 +2004,6 @@
     <string name="playback_stops_for_a_moment">Oynatma bir anlığına durur</string>
     <string name="your_launcher_may_take_a_moment">Başlatıcının güncellenmesi biraz sürebilir.</string>
     <string name="your_font_3">Yazı tipin…</string>
-    <string name="each_kind_of_picture_can_have">Her resim türünün kendi şekli olabilir: listelerdeki şarkılar, albümler ve çalma listeleri, sanatçılar ve oynatıcıdaki kapak. Müzik videoları yuvarlak köşelerini korur.</string>
     <string name="outlined">Çerçeveli</string>
     <string name="filled">Dolu</string>
     <string name="just_its_outline">Yalnızca dış çizgisi</string>
@@ -5375,7 +5374,10 @@
     <string name="ms_new">Yeni</string>
     <string name="ms_and_more">(+%1$d tane daha)</string>
     <string name="ms_song_plays">%1$s şarkısını %2$d kez çaldın</string>
-    <string name="ms_hours">%1$d saat müzik</string>
+    <plurals name="ms_hours">
+        <item quantity="one">%1$d saat müzik</item>
+        <item quantity="other">%1$d saat müzik</item>
+    </plurals>
     <string name="ms_songs">%1$d farklı şarkı</string>
     <string name="ms_streak">Art arda %1$d gün</string>
     <string name="ms_top_artist">%1$s, %2$d yılında en çok dinlediğin sanatçı</string>

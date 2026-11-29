@@ -2004,7 +2004,6 @@
     <string name="playback_stops_for_a_moment">Η αναπαραγωγή σταματά για λίγο</string>
     <string name="your_launcher_may_take_a_moment">Η αρχική οθόνη σου μπορεί να χρειαστεί λίγο για να ενημερωθεί.</string>
     <string name="your_font_3">Η γραμματοσειρά σου…</string>
-    <string name="each_kind_of_picture_can_have">Κάθε είδος εικόνας μπορεί να έχει το δικό του σχήμα: τραγούδια σε λίστες, άλμπουμ και playlist, καλλιτέχνες και το εξώφυλλο στην οθόνη αναπαραγωγής. Ένα μουσικό βίντεο κρατά τις στρογγυλεμένες γωνίες του.</string>
     <string name="outlined">Περίγραμμα</string>
     <string name="filled">Γεμάτο</string>
     <string name="just_its_outline">Μόνο το περίγραμμά του</string>
@@ -5375,7 +5374,10 @@
     <string name="ms_new">Νέο ορόσημο</string>
     <string name="ms_and_more">(+%1$d ακόμα)</string>
     <string name="ms_song_plays">Έπαιξες το %1$s %2$d φορές</string>
-    <string name="ms_hours">%1$d ώρες μουσικής</string>
+    <plurals name="ms_hours">
+        <item quantity="one">%1$d ώρες μουσικής</item>
+        <item quantity="other">%1$d ώρες μουσικής</item>
+    </plurals>
     <string name="ms_songs">%1$d διαφορετικά τραγούδια</string>
     <string name="ms_streak">%1$d μέρες στη σειρά</string>
     <string name="ms_top_artist">%1$s: ο κορυφαίος καλλιτέχνης σου για το %2$d</string>

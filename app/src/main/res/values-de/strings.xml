@@ -1300,7 +1300,7 @@
     <string name="your_top_album">DEIN TOP-ALBUM</string>
     <string name="of_its_songs_plays">%1$s, %2$s, %3$s.</string>
     <string name="your_biggest_month">DEIN STÄRKSTER MONAT</string>
-    <string name="that_month">%1$s in dem Monat.</string>
+    <string name="that_month">%1$s in diesem Monat.</string>
     <string name="where_it_started">WO ES ANFING</string>
     <string name="your_first_song_of">Dein erster Song %1$s:</string>
     <string name="songs_you_sang">Mitgesungene Songs</string>
@@ -2004,7 +2004,6 @@
     <string name="playback_stops_for_a_moment">Die Wiedergabe stoppt kurz</string>
     <string name="your_launcher_may_take_a_moment">Dein Launcher braucht vielleicht einen Moment, um sich zu aktualisieren.</string>
     <string name="your_font_3">Deine Schrift…</string>
-    <string name="each_kind_of_picture_can_have">Jede Art von Bild kann eine eigene Form haben: Songs in Listen, Alben und Playlists, Künstler und das Cover im Player. Ein Musikvideo behält seine abgerundeten Ecken.</string>
     <string name="outlined">Umrandet</string>
     <string name="filled">Gefüllt</string>
     <string name="just_its_outline">Nur der Umriss</string>
@@ -5375,7 +5374,10 @@
     <string name="ms_new">Neuer Meilenstein</string>
     <string name="ms_and_more">(+%1$d weitere)</string>
     <string name="ms_song_plays">Du hast %1$s %2$d-mal gehört</string>
-    <string name="ms_hours">%1$d Stunden Musik</string>
+    <plurals name="ms_hours">
+        <item quantity="one">%1$d Stunden Musik</item>
+        <item quantity="other">%1$d Stunden Musik</item>
+    </plurals>
     <string name="ms_songs">%1$d verschiedene Songs</string>
     <string name="ms_streak">%1$d Tage am Stück</string>
     <string name="ms_top_artist">%1$s ist dein Top-Künstler %2$d</string>

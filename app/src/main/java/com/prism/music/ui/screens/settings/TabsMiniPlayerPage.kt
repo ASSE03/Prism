@@ -238,7 +238,7 @@ internal fun TabsMiniPlayerMiniRows() {
             ShowOption(MiniButton.PLAY_PAUSE.label, MiniButton.PLAY_PAUSE in buttons) { prefs.setMiniPlayButton(it) },
             ShowOption(MiniButton.NEXT.label, MiniButton.NEXT in buttons) { prefs.setMiniSkipButtons(it) },
         ),
-        info = listOf(R.string.swiping_right_goes_back_too, R.string.swiping_left_skips_too, R.string.the_player_and_your_phone_s_controls_still_have_it).joinToString(" · ") { tr(it) },
+        info = infoWords(tr(R.string.swiping_right_goes_back_too), tr(R.string.swiping_left_skips_too), sentenceEnd(tr(R.string.the_player_and_your_phone_s_controls_still_have_it))),
         changed = buttons != buttonsDefault,
     )
     ChoiceRow(tr(R.string.progress), MiniProgress.entries, s.miniProgress, { it.label }, changed = s.miniProgress != d.miniProgress) { prefs.setMiniProgress(it) }

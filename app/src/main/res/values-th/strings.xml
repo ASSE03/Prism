@@ -2004,7 +2004,6 @@
     <string name="playback_stops_for_a_moment">การเล่นจะหยุดสักครู่</string>
     <string name="your_launcher_may_take_a_moment">ตัวเรียกใช้งานของคุณอาจใช้เวลาสักครู่ในการอัปเดต</string>
     <string name="your_font_3">ฟอนต์ของคุณ…</string>
-    <string name="each_kind_of_picture_can_have">รูปภาพแต่ละประเภทมีรูปทรงของตัวเองได้: เพลงในรายการ อัลบั้มและเพลย์ลิสต์ ศิลปิน และปกในเพลเยอร์ มิวสิกวิดีโอจะใช้มุมมนเหมือนเดิม</string>
     <string name="outlined">เส้นขอบ</string>
     <string name="filled">ทึบ</string>
     <string name="just_its_outline">แค่เส้นขอบ</string>
@@ -5299,7 +5298,9 @@
     <string name="ms_new">ใหม่</string>
     <string name="ms_and_more">(อีก %1$d)</string>
     <string name="ms_song_plays">คุณเล่น %1$s ไปแล้ว %2$d ครั้ง</string>
-    <string name="ms_hours">ฟังเพลง %1$d ชั่วโมง</string>
+    <plurals name="ms_hours">
+        <item quantity="other">ฟังเพลง %1$d ชั่วโมง</item>
+    </plurals>
     <string name="ms_songs">%1$d เพลงที่ไม่ซ้ำกัน</string>
     <string name="ms_streak">%1$d วันติดต่อกัน</string>
     <string name="ms_top_artist">%1$s คือศิลปินยอดนิยมของคุณในปี %2$d</string>

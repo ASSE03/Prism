@@ -1118,7 +1118,7 @@ private fun Genres(s: ReplayStory, modifier: Modifier) {
             Column(Modifier.padding(vertical = 6.dp).reveal(600 + i * 160)) {
                 Row(Modifier.fillMaxWidth()) {
                     Text(com.prism.music.data.meta.Genres.shown(g), style = body.copy(fontSize = 17.sp, fontWeight = FontWeight.Bold), modifier = Modifier.weight(1f))
-                    Text("${(share * 100).toInt()}%", style = body.copy(fontSize = 17.sp))
+                    Text("%d%%".format((share * 100).toInt()), style = body.copy(fontSize = 17.sp))
                 }
                 Box(Modifier.padding(top = 6.dp).fillMaxWidth().height(12.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.18f))) {
                     Box(Modifier.fillMaxHeight().fillMaxWidth(w).clip(CircleShape).background(Color.White.copy(alpha = if (i == 0) 1f else 0.7f)))
@@ -1174,7 +1174,7 @@ private fun TopArtists(s: ReplayStory, modifier: Modifier) {
         Spacer(Modifier.height(20.dp))
         s.artists.take(5).forEachIndexed { i, a ->
             Row(Modifier.padding(vertical = 8.dp).reveal(300 + i * 220), verticalAlignment = Alignment.CenterVertically) {
-                Text("${i + 1}", style = display(52.sp), modifier = Modifier.width(44.dp))
+                Text(com.prism.music.localNumber(i + 1), style = display(52.sp), modifier = Modifier.width(44.dp))
                 AsyncImage(
                     hiRes(lib.artistPhoto(thumbs, a.artistId, a.artistName), 300), null, contentScale = ContentScale.Crop,
                     modifier = Modifier.size(if (i == 0) 76.dp else 62.dp).clip(CircleShape).border(2.dp, Color.White.copy(alpha = 0.5f), CircleShape),
@@ -1198,7 +1198,7 @@ private fun TopSong(s: ReplayStory, modifier: Modifier) {
         // Keeps white text readable over light covers.
         Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.32f)))
         Column(modifier, verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(tr(R.string.your_1_song_2), style = kicker(), modifier = Modifier.reveal(100))
+            Text(com.prism.music.localDigits(tr(R.string.your_1_song_2)), style = kicker(), modifier = Modifier.reveal(100))
             Spacer(Modifier.height(22.dp))
             AsyncImage(
                 hiRes(song.thumbnail, 900), null, contentScale = ContentScale.Crop,
@@ -1231,7 +1231,7 @@ private fun TopSongs(s: ReplayStory, modifier: Modifier) {
         Spacer(Modifier.height(20.dp))
         s.songs.take(5).forEachIndexed { i, song ->
             Row(Modifier.padding(vertical = 7.dp).reveal(300 + i * 220), verticalAlignment = Alignment.CenterVertically) {
-                Text("${i + 1}", style = display(52.sp), modifier = Modifier.width(44.dp))
+                Text(com.prism.music.localNumber(i + 1), style = display(52.sp), modifier = Modifier.width(44.dp))
                 AsyncImage(hiRes(song.thumbnail, 226), null, Modifier.size(64.dp).clip(RoundedCornerShape(10.dp)), contentScale = ContentScale.Crop)
                 Spacer(Modifier.width(16.dp))
                 Column(Modifier.weight(1f)) {
@@ -1489,7 +1489,7 @@ private fun YearCompare(s: ReplayStory, modifier: Modifier) {
     val change = ((s.totalMs - prev) * 100.0 / prev).toInt()
     Column(modifier, verticalArrangement = Arrangement.Center) {
         Text("${year?.minus(1) ?: "LAST YEAR"} → ${s.title}", style = kicker(), modifier = Modifier.reveal(100))
-        FitText(if (change >= 0) "+$change%" else "$change%", display(130.sp), Modifier.reveal(300))
+        FitText((if (change >= 0) "+%d%%" else "%d%%").format(change), display(130.sp), Modifier.reveal(300))
         FitText(if (change >= 0) tr(R.string.more_music) else tr(R.string.less_music), display(44.sp, ArtistTypography.extended), Modifier.reveal(500), oneLine = false)
         Spacer(Modifier.height(26.dp))
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -1603,7 +1603,7 @@ private fun SummaryList(title: String, items: List<String>, modifier: Modifier) 
         Text(title.uppercase(), style = kicker(10.sp).copy(color = Color.White.copy(alpha = 0.75f)))
         Spacer(Modifier.height(4.dp))
         items.forEachIndexed { i, t ->
-            Text("${i + 1}  $t", style = body.copy(fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text("${com.prism.music.localNumber(i + 1)}  $t", style = body.copy(fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold), maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }

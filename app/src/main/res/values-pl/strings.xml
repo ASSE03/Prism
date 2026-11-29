@@ -2004,7 +2004,6 @@
     <string name="playback_stops_for_a_moment">Odtwarzanie na chwilę się zatrzyma</string>
     <string name="your_launcher_may_take_a_moment">Aktualizacja ekranu głównego telefonu może chwilę potrwać.</string>
     <string name="your_font_3">Twoja czcionka…</string>
-    <string name="each_kind_of_picture_can_have">Każdy rodzaj obrazu może mieć własny kształt: utwory na listach, albumy i playlisty, wykonawcy oraz okładka w odtwarzaczu. Teledysk zachowuje zaokrąglone rogi.</string>
     <string name="outlined">Obrys</string>
     <string name="filled">Wypełniony</string>
     <string name="just_its_outline">Tylko obrys</string>
@@ -5527,7 +5526,12 @@
     <string name="ms_new">Nowy kamień milowy</string>
     <string name="ms_and_more">(+%1$d więcej)</string>
     <string name="ms_song_plays">%1$s: odtworzono %2$d razy</string>
-    <string name="ms_hours">%1$d godz. muzyki</string>
+    <plurals name="ms_hours">
+        <item quantity="one">%1$d godz. muzyki</item>
+        <item quantity="few">%1$d godz. muzyki</item>
+        <item quantity="many">%1$d godz. muzyki</item>
+        <item quantity="other">%1$d godz. muzyki</item>
+    </plurals>
     <string name="ms_songs">%1$d różnych utworów</string>
     <string name="ms_streak">%1$d dni z rzędu</string>
     <string name="ms_top_artist">%1$s to Twój najczęstszy wykonawca %2$d roku</string>

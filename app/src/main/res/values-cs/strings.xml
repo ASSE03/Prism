@@ -2004,7 +2004,6 @@
     <string name="playback_stops_for_a_moment">Přehrávání se na chvíli zastaví</string>
     <string name="your_launcher_may_take_a_moment">Spouštěči může chvíli trvat, než se aktualizuje.</string>
     <string name="your_font_3">Tvoje písmo…</string>
-    <string name="each_kind_of_picture_can_have">Každý druh obrázku může mít vlastní tvar: skladby v seznamech, alba a playlisty, interpreti a obal v přehrávači. Hudební video si nechává zaoblené rohy.</string>
     <string name="outlined">Obrysové</string>
     <string name="filled">Vyplněné</string>
     <string name="just_its_outline">Jen obrys</string>
@@ -5527,7 +5526,12 @@
     <string name="ms_new">Nový milník</string>
     <string name="ms_and_more">(+%1$d další)</string>
     <string name="ms_song_plays">%1$s jsi přehrál(a) %2$d×</string>
-    <string name="ms_hours">%1$d hodin hudby</string>
+    <plurals name="ms_hours">
+        <item quantity="one">%1$d hodin hudby</item>
+        <item quantity="few">%1$d hodin hudby</item>
+        <item quantity="many">%1$d hodin hudby</item>
+        <item quantity="other">%1$d hodin hudby</item>
+    </plurals>
     <string name="ms_songs">%1$d různých skladeb</string>
     <string name="ms_streak">%1$d dní v řadě</string>
     <string name="ms_top_artist">%1$s je tvůj top interpret roku %2$d</string>

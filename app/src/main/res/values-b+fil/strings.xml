@@ -2004,7 +2004,6 @@
     <string name="playback_stops_for_a_moment">Sandaling hihinto ang playback</string>
     <string name="your_launcher_may_take_a_moment">Baka matagalan nang kaunti bago mag-update ang launcher mo.</string>
     <string name="your_font_3">Ang font mo…</string>
-    <string name="each_kind_of_picture_can_have">Puwedeng may sariling hugis ang bawat uri ng larawan: mga kanta sa listahan, mga album at playlist, mga artist, at ang cover sa player. Bilugan pa rin ang mga sulok ng music video.</string>
     <string name="outlined">May outline</string>
     <string name="filled">Puno</string>
     <string name="just_its_outline">Outline lang nito</string>
@@ -5375,7 +5374,10 @@
     <string name="ms_new">Bagong milestone</string>
     <string name="ms_and_more">(+%1$d pa)</string>
     <string name="ms_song_plays">Na-play mo ang %1$s nang %2$d beses</string>
-    <string name="ms_hours">%1$d oras ng musika</string>
+    <plurals name="ms_hours">
+        <item quantity="one">%1$d oras ng musika</item>
+        <item quantity="other">%1$d oras ng musika</item>
+    </plurals>
     <string name="ms_songs">%1$d iba\'t ibang kanta</string>
     <string name="ms_streak">%1$d araw nang sunud-sunod</string>
     <string name="ms_top_artist">Si %1$s ang top artist mo ng %2$d</string>

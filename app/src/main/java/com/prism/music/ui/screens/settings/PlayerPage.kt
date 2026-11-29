@@ -128,7 +128,7 @@ internal fun infoWords(vararg parts: String?): String? =
         }.ifBlank { null }
     }
 
-private fun sentenceEnd(p: String): String {
+internal fun sentenceEnd(p: String): String {
     val last = p.last()
     if (!Character.isLetterOrDigit(last) && last != ')' && last != '"' && last != '”') return p
     val script = Character.UnicodeScript.of(last.code)
@@ -714,7 +714,7 @@ val playerIndex: List<SettingEntry> by lazy {
         listOf(
             // Layout
             SettingEntry(page, g.layout, tr(R.string.layout), tr(R.string.player_layout_standard_cover_lyrics_minimal)),
-            SettingEntry(page, g.layout, tr(R.string.tonearm), tr(R.string.vinyl_record_turntable_arm_needle), needs = turnOn(tr(R.string.vinyl_layout)) { it.player.layout == PlayerLayout.VINYL }),
+            SettingEntry(page, g.layout, tr(R.string.tonearm), tr(R.string.vinyl_record_turntable_arm_needle) + " " + tr(R.string.tonearm_classic) + " " + tr(R.string.tonearm_turntable), needs = turnOn(tr(R.string.vinyl_layout)) { it.player.layout == PlayerLayout.VINYL }),
             SettingEntry(page, g.layout, tr(R.string.background), tr(R.string.player_blur_cover_color) + " " + tr(R.string.cover_gradient) + " " + tr(R.string.look)),
             SettingEntry(page, g.layout, tr(R.string.show_background), needs = bg(R.string.blurred_cover, PlayerBackground.BLUR, PlayerBackground.APPEARANCE)),
             SettingEntry(page, g.layout, tr(R.string.gradient_depth), tr(R.string.gradient_depth_info), needs = bg(R.string.cover_gradient, PlayerBackground.GRADIENT)),

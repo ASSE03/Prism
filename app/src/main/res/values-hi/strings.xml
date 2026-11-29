@@ -2004,7 +2004,6 @@
     <string name="playback_stops_for_a_moment">प्लेबैक एक पल के लिए रुकता है</string>
     <string name="your_launcher_may_take_a_moment">आपके लॉन्चर को अपडेट होने में थोड़ा समय लग सकता है।</string>
     <string name="your_font_3">आपका फ़ॉन्ट…</string>
-    <string name="each_kind_of_picture_can_have">हर तरह की तस्वीर का अपना आकार हो सकता है: सूचियों में गाने, एल्बम और प्लेलिस्ट, कलाकार, और प्लेयर में कवर। म्यूज़िक वीडियो के कोने गोल ही रहते हैं।</string>
     <string name="outlined">आउटलाइन</string>
     <string name="filled">भरा हुआ</string>
     <string name="just_its_outline">सिर्फ़ इसकी आउटलाइन</string>
@@ -5375,7 +5374,10 @@
     <string name="ms_new">नया माइलस्टोन</string>
     <string name="ms_and_more">(+%1$d और)</string>
     <string name="ms_song_plays">आपने %1$s को %2$d बार चलाया है</string>
-    <string name="ms_hours">%1$d घंटे संगीत</string>
+    <plurals name="ms_hours">
+        <item quantity="one">%1$d घंटे संगीत</item>
+        <item quantity="other">%1$d घंटे संगीत</item>
+    </plurals>
     <string name="ms_songs">%1$d अलग-अलग गाने</string>
     <string name="ms_streak">लगातार %1$d दिन</string>
     <string name="ms_top_artist">%1$s, %2$d के आपके टॉप कलाकार हैं</string>

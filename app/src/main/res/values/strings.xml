@@ -1453,7 +1453,7 @@
     <string name="lossless_playback">Lossless playback</string>
     <string name="lossless_playback_always_plays_the_best">Lossless playback always plays the best audio; turn it off to pick a quality</string>
     <string name="lossless_playback_and_data_saver">Lossless playback and Data saver</string>
-    <string name="normalize_volume_or_crossfade_songs">Normalize volume or Crossfade songs</string>
+    <string name="normalize_volume_or_crossfade_songs">Same loudness for every song or Crossfade songs</string>
     <string name="translate_lyrics">Translate lyrics</string>
     <string name="pick_a_romanize_lyrics_option_first">Pick a Romanize lyrics option first</string>
     <string name="lyrics_in_the_car">Lyrics in the car</string>
@@ -1894,11 +1894,11 @@
     <string name="data_saver">Data saver</string>
     <string name="cellular_low_data">cellular low data</string>
     <string name="sound">Sound</string>
-    <string name="normalize_volume">Normalize volume</string>
+    <string name="normalize_volume">Same loudness for every song</string>
     <string name="loudness_lufs_level">loudness lufs level</string>
     <string name="level">Level</string>
-    <string name="normalize_loudness_lufs_loud_quiet_broadcast">normalize loudness lufs loud quiet broadcast -14 -16 -23</string>
-    <string name="normalize_volume_level">Normalize volume level</string>
+    <string name="normalize_loudness_lufs_loud_quiet_broadcast">normalize volume loudness lufs loud quiet broadcast -14 -16 -23</string>
+    <string name="normalize_volume_level">Loudness level</string>
     <string name="albums_as_they_are">Albums as they are</string>
     <string name="album_mode_normalize_album_gain">album mode normalize album gain</string>
     <string name="measure_songs_on_mobile_data">Measure songs on mobile data</string>
@@ -2269,7 +2269,9 @@
     <string name="playback_stops_for_a_moment">Playback stops for a moment</string>
     <string name="your_launcher_may_take_a_moment">Your launcher may take a moment to update.</string>
     <string name="your_font_3">Your font…</string>
-    <string name="each_kind_of_picture_can_have">Each kind of picture can have its own shape: songs in lists, albums and playlists, artists, and the cover in the player. A music video keeps its rounded corners.</string>
+    <string name="songs_covers_shape_info">Songs in lists and the queue. A music video keeps its rounded corners.</string>
+    <string name="albums_covers_shape_info">Albums and playlists, wherever their covers show.</string>
+    <string name="artists_pictures_shape_info">Artists, wherever their pictures show.</string>
     <string name="outlined">Outlined</string>
     <string name="filled">Filled</string>
     <string name="just_its_outline">Just its outline</string>
@@ -2470,9 +2472,9 @@
     <string name="looked_up_as_each_song_starts">Looked up as each song starts</string>
     <string name="only_once_you_open_the_lyrics">Only once you open the lyrics</string>
     <string name="off_prism_doesn_t_look_up">Off, Prism doesn\'t look up lyrics on mobile data until you open them (the player\'s lyrics, Immersive mode or the source list). Lyrics already saved on the phone still show, and on Wi-Fi nothing changes.</string>
-    <string name="saved_covers_play_either_way">Saved covers play either way</string>
-    <string name="otherwise_they_wait_for_wi_fi">Otherwise they wait for Wi-Fi</string>
-    <string name="for_normalize_volume_and_crossfade_1">For Normalize volume and Crossfade, 1–4 MB a song</string>
+    <string name="saved_covers_play_either_way">Saved covers play either way.</string>
+    <string name="otherwise_they_wait_for_wi_fi">Off: they wait for Wi-Fi.</string>
+    <string name="for_normalize_volume_and_crossfade_1">For Same loudness for every song and Crossfade, 1–4 MB a song</string>
     <string name="normalize_volume_and_crossfade_measure_each">Same loudness and Crossfade measure each song once: its loudness, how its music starts and ends, its beat. Songs on your phone are measured from there. Off, the rest wait for Wi-Fi.</string>
     <string name="a_few_mb_a_song">A few MB a song</string>
     <string name="sing_needs_each_song_whole_on">Sing needs each song whole on the phone. Off, it waits for Wi-Fi unless the song is downloaded or already played through.</string>
@@ -2910,7 +2912,7 @@
     <string name="settings_playback_sound">Settings → Playback, and Settings → Sound &amp; quality.</string>
     <string name="speed_pitch_slowed_sped_up_or">Speed &amp; pitch: slowed, sped up, or any key, from the player\'s ⋯</string>
     <string name="how_songs_cross_in_a_crossfade">How songs cross in a crossfade, a mark where the next one comes in, and covers that blend</string>
-    <string name="normalize_volume_s_level_and_albums">Normalize volume\'s level, and albums kept as they are</string>
+    <string name="normalize_volume_s_level_and_albums">Same loudness: its level, and albums kept as they are</string>
     <string name="your_own_equalizer_presets_shared_as">Your own equalizer presets, shared as codes, one for the car and one for your earbuds</string>
     <string name="fades_for_the_sleep_timer_and">Fades for the sleep timer and for pause and play</string>
     <string name="liked_how_prism_1_6_looked">Liked how Prism 1.6 looked? It\'s back, as a choice.</string>
@@ -3793,7 +3795,10 @@
     <string name="ms_new">New milestone</string>
     <string name="ms_and_more">(+%1$d more)</string>
     <string name="ms_song_plays">You\'ve played %1$s %2$d times</string>
-    <string name="ms_hours">%1$d hours of music</string>
+    <plurals name="ms_hours">
+        <item quantity="one">%1$d hour of music</item>
+        <item quantity="other">%1$d hours of music</item>
+    </plurals>
     <string name="ms_songs">%1$d different songs</string>
     <string name="ms_streak">%1$d days in a row</string>
     <string name="ms_top_artist">%1$s is your top artist of %2$d</string>
@@ -4366,7 +4371,7 @@
     <string name="off_a_page_changes_at_once">Off, a page changes at once, so a tap can\'t land on the one fading out.</string>
     <string name="fades_between_screens_keywords">animation transition fade screen page tab</string>
     <string name="hide_status_bar_on_the_player">Hide it only on the player</string>
-    <string name="only_while_the_player_its_lyrics">Only while the player, its lyrics or the queue are open</string>
+    <string name="only_while_the_player_its_lyrics">Hidden on the player: only while the player, its lyrics or the queue are open.</string>
     <string name="volume_bar_like_the_progress_bar">Volume bar like the progress bar</string>
     <string name="same_style_and_thickness">The progress bar\'s style and thickness</string>
     <string name="handle_at_the_top">Handle at the top</string>

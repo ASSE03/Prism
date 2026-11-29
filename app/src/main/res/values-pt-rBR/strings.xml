@@ -2004,7 +2004,6 @@
     <string name="playback_stops_for_a_moment">A reprodução para por um instante</string>
     <string name="your_launcher_may_take_a_moment">Seu launcher pode levar um instante para atualizar.</string>
     <string name="your_font_3">Sua fonte…</string>
-    <string name="each_kind_of_picture_can_have">Cada tipo de imagem pode ter uma forma própria: músicas em listas, álbuns e playlists, artistas e a capa no player. Um videoclipe mantém os cantos arredondados.</string>
     <string name="outlined">Contornado</string>
     <string name="filled">Preenchido</string>
     <string name="just_its_outline">Só o contorno</string>
@@ -5451,7 +5450,11 @@
     <string name="ms_new">Novo marco</string>
     <string name="ms_and_more">(+%1$d a mais)</string>
     <string name="ms_song_plays">Você tocou %1$s %2$d vezes</string>
-    <string name="ms_hours">%1$d horas de música</string>
+    <plurals name="ms_hours">
+        <item quantity="one">%1$d horas de música</item>
+        <item quantity="many">%1$d horas de música</item>
+        <item quantity="other">%1$d horas de música</item>
+    </plurals>
     <string name="ms_songs">%1$d músicas diferentes</string>
     <string name="ms_streak">%1$d dias seguidos</string>
     <string name="ms_top_artist">%1$s é seu artista mais tocado de %2$d</string>

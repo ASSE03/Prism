@@ -2004,7 +2004,6 @@
     <string name="playback_stops_for_a_moment">A lejátszás egy pillanatra leáll</string>
     <string name="your_launcher_may_take_a_moment">Az indítónak kis időbe telhet a frissülés.</string>
     <string name="your_font_3">Saját betűtípus…</string>
-    <string name="each_kind_of_picture_can_have">Minden képtípusnak saját formája lehet: dalok a listákban, albumok és lejátszási listák, előadók és a borító a lejátszóban. A zenei videók megtartják a lekerekített sarkukat.</string>
     <string name="outlined">Körvonalas</string>
     <string name="filled">Kitöltött</string>
     <string name="just_its_outline">Csak a körvonala</string>
@@ -5375,7 +5374,10 @@
     <string name="ms_new">Új mérföldkő</string>
     <string name="ms_and_more">(+%1$d további)</string>
     <string name="ms_song_plays">%2$d alkalommal játszottad le: %1$s</string>
-    <string name="ms_hours">%1$d óra zene</string>
+    <plurals name="ms_hours">
+        <item quantity="one">%1$d óra zene</item>
+        <item quantity="other">%1$d óra zene</item>
+    </plurals>
     <string name="ms_songs">%1$d különböző dal</string>
     <string name="ms_streak">%1$d nap egymás után</string>
     <string name="ms_top_artist">%2$d legjobb előadód: %1$s</string>

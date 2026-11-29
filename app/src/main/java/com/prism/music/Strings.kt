@@ -164,5 +164,14 @@ fun localDates(skeleton: String): java.time.format.DateTimeFormatter {
     val locale = java.util.Locale.getDefault()
     val pattern = runCatching { android.text.format.DateFormat.getBestDateTimePattern(locale, skeleton) }.getOrNull()
         ?: skeleton.replace("j", "h")
-    return java.time.format.DateTimeFormatter.ofPattern(pattern, locale)
+    return java.time.format.DateTimeFormatter.ofPattern(pattern, locale).withDecimalStyle(java.time.format.DecimalStyle.of(locale))
+}
+
+/** A number in the digits the language writes (Arabic's own), as a %d in a string comes out. */
+fun localNumber(n: Number): String = "%d".format(n.toLong())
+
+/** [text] with its 0–9 in the language's digits: for words that carry a figure of their own ("your #1"). */
+fun localDigits(text: String): String {
+    val zero = java.text.DecimalFormatSymbols.getInstance(java.util.Locale.getDefault()).zeroDigit
+    return if (zero == '0') text else text.map { if (it in '0'..'9') zero + (it - '0') else it }.joinToString("")
 }
