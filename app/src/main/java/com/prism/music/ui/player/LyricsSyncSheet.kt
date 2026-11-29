@@ -21,8 +21,11 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -53,6 +56,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.prism.music.R
+import com.prism.music.data.lyrics.LrclibPayload
+import com.prism.music.data.lyrics.LrclibPublisher
 import com.prism.music.data.lyrics.LyricsSyncSession
 import com.prism.music.data.model.Song
 import com.prism.music.playback.VideoSyncState
@@ -68,8 +73,11 @@ import com.prism.music.ui.theme.LocalUi
 import com.prism.music.ui.theme.MonoStyle
 import com.prism.music.ui.theme.PrismIcons
 import com.prism.music.ui.theme.rememberHaptics
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import java.text.NumberFormat
 import kotlin.math.abs
 
 private enum class SyncStep { TAP, REVIEW }
@@ -93,6 +101,8 @@ private const val PAUSED_POLL_MS = 100L
 fun LyricsSyncDialog(
     song: Song,
     lyricsState: LyricsState,
+    /** When true ("Report wrong lyrics", S2), opens directly on the adjust step with existing timings kept. */
+    startOnAdjust: Boolean = false,
     onDismiss: () -> Unit,
 ) {
     val c = LocalContainer.current
@@ -100,6 +110,7 @@ fun LyricsSyncDialog(
     val context = LocalContext.current
     val view = LocalView.current
     val scope = rememberCoroutineScope()
+    val publisher = remember(c.http) { LrclibPublisher(c.http) }
     // The song being synced is the one the screen opened on, for as long as it's open (1.8.9 review): when the song
     // ends and the next one starts, the taps so far stay (and are saved to this song); taps and seeks wait until this
     // song plays again, since the playhead would be another song's.
@@ -133,10 +144,12 @@ fun LyricsSyncDialog(
 
     val sourceLines = remember { syncState.lines }
     val hadExistingTimings = remember(sourceLines) { sourceLines.any { !it.isGap && it.timeMs >= 0L } }
-    var session by remember { mutableStateOf(LyricsSyncSession.fromLines(sourceLines, keepTimings = false)) }
-    var step by remember { mutableStateOf(SyncStep.TAP) }
+    var session by remember { mutableStateOf(LyricsSyncSession.fromLines(sourceLines, keepTimings = startOnAdjust)) }
+    var step by remember { mutableStateOf(if (startOnAdjust) SyncStep.REVIEW else SyncStep.TAP) }
     var totalNudgeMs by remember { mutableLongStateOf(0L) }
     var saving by remember { mutableStateOf(false) }
+    // After saving, offer "Share to LRCLIB" on the exact saved payload (never sent until confirmed).
+    var savedPayload by remember { mutableStateOf<LrclibPayload?>(null) }
 
     val durationMs = ((if (here) pc.duration.takeIf { it > 0L } else null) ?: (syncSong.durationSec * 1000L)).coerceAtLeast(1L)
 
@@ -145,91 +158,103 @@ fun LyricsSyncDialog(
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
     ) {
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-            LyricsSyncContent(
-                songTitle = com.prism.music.data.SongVersions.shownOf(syncSong).title,
-                songArtist = com.prism.music.data.SongVersions.shownOf(syncSong).artistText,
-                session = session,
-                step = step,
-                totalNudgeMs = totalNudgeMs,
-                hadExistingTimings = hadExistingTimings,
-                isPlaying = isPlaying,
-                canTap = here,
-                positionMs = positionMs,
-                durationMs = durationMs,
-                saving = saving,
-                onClose = onDismiss,
-                onTogglePlay = { if (here) pc.togglePlay() },
-                onRestart = {
-                    if (here) {
-                        pc.seekTo(videoLagMs.coerceAtLeast(0L))
-                        positionMs = 0L
-                        if (!isPlaying) pc.togglePlay()
-                    }
-                },
-                onSeekBy = { delta ->
-                    if (here) {
-                        pc.seekBy(delta)
-                        positionMs = (positionMs + delta).coerceIn(0L, durationMs)
-                    }
-                },
-                onSeekTo = { target ->
-                    if (here) {
-                        pc.seekTo((target + videoLagMs).coerceAtLeast(0L))
-                        positionMs = target.coerceIn(0L, durationMs)
-                    }
-                },
-                onTapLine = tap@{
-                    if (!here) return@tap
-                    val now = livePositionMs()
-                    val next = session.tap(now)
-                    session = next
-                    if (next.isComplete) step = SyncStep.REVIEW
-                },
-                onUndo = {
-                    session = session.undo()
-                },
-                onOpenReview = {
-                    step = SyncStep.REVIEW
-                },
-                onAdjustExisting = {
-                    session = LyricsSyncSession.fromLines(sourceLines, keepTimings = true)
-                    totalNudgeMs = 0L
-                    step = SyncStep.REVIEW
-                },
-                onBackToTap = {
-                    session = session.reset()
-                    totalNudgeMs = 0L
-                    step = SyncStep.TAP
-                },
-                onNudgeAll = { delta ->
-                    session = session.nudgeAll(delta)
-                    totalNudgeMs += delta
-                },
-                onNudgeLine = { index, delta ->
-                    session = session.nudgeLine(index, delta)
-                },
-                onStampLineNow = { index ->
-                    if (here) session = session.setLineTime(index, livePositionMs())
-                },
-                onSave = {
-                    if (saving || !session.canSave) return@LyricsSyncContent
-                    val lrc = session.toLrc()
-                    if (lrc.isBlank()) return@LyricsSyncContent
-                    saving = true
-                    scope.launch {
-                        val ok = syncState.saveUserSynced(lrc)
-                        if (ok) {
-                            // Clear any old per-song timing offset so the freshly synced timestamps line up as tapped
-                            // (the offset is the playing song's: only when that is still this one).
-                            if (syncTapAllowed(pc.currentSong.value?.id, syncSong.id)) pc.setLyricOffset(0L)
-                            Toast.makeText(context, tr(R.string.sync_lyrics_saved), Toast.LENGTH_SHORT).show()
-                            onDismiss()
-                        } else {
-                            saving = false
+            val payloadToShare = savedPayload
+            if (payloadToShare != null) {
+                ShareToLrclibContent(
+                    payload = payloadToShare,
+                    justSaved = true,
+                    onPublish = { payload, onStep -> publisher.publish(payload, onStep) },
+                    onClose = onDismiss,
+                )
+            } else {
+                LyricsSyncContent(
+                    songTitle = com.prism.music.data.SongVersions.shownOf(syncSong).title,
+                    songArtist = com.prism.music.data.SongVersions.shownOf(syncSong).artistText,
+                    session = session,
+                    step = step,
+                    totalNudgeMs = totalNudgeMs,
+                    hadExistingTimings = hadExistingTimings,
+                    isPlaying = isPlaying,
+                    canTap = here,
+                    positionMs = positionMs,
+                    durationMs = durationMs,
+                    saving = saving,
+                    onClose = onDismiss,
+                    onTogglePlay = { if (here) pc.togglePlay() },
+                    onRestart = {
+                        if (here) {
+                            pc.seekTo(videoLagMs.coerceAtLeast(0L))
+                            positionMs = 0L
+                            if (!isPlaying) pc.togglePlay()
                         }
-                    }
-                },
-            )
+                    },
+                    onSeekBy = { delta ->
+                        if (here) {
+                            pc.seekBy(delta)
+                            positionMs = (positionMs + delta).coerceIn(0L, durationMs)
+                        }
+                    },
+                    onSeekTo = { target ->
+                        if (here) {
+                            pc.seekTo((target + videoLagMs).coerceAtLeast(0L))
+                            positionMs = target.coerceIn(0L, durationMs)
+                        }
+                    },
+                    onTapLine = tap@{
+                        if (!here) return@tap
+                        val now = livePositionMs()
+                        val next = session.tap(now)
+                        session = next
+                        if (next.isComplete) step = SyncStep.REVIEW
+                    },
+                    onUndo = {
+                        session = session.undo()
+                    },
+                    onOpenReview = {
+                        step = SyncStep.REVIEW
+                    },
+                    onAdjustExisting = {
+                        session = LyricsSyncSession.fromLines(sourceLines, keepTimings = true)
+                        totalNudgeMs = 0L
+                        step = SyncStep.REVIEW
+                    },
+                    onBackToTap = {
+                        session = session.reset()
+                        totalNudgeMs = 0L
+                        step = SyncStep.TAP
+                    },
+                    onNudgeAll = { delta ->
+                        session = session.nudgeAll(delta)
+                        totalNudgeMs += delta
+                    },
+                    onNudgeLine = { index, delta ->
+                        session = session.nudgeLine(index, delta)
+                    },
+                    onStampLineNow = { index ->
+                        if (here) session = session.setLineTime(index, livePositionMs())
+                    },
+                    onSave = {
+                        if (saving || !session.canSave) return@LyricsSyncContent
+                        val lrc = session.toLrc()
+                        if (lrc.isBlank()) return@LyricsSyncContent
+                        saving = true
+                        scope.launch {
+                            val ok = syncState.saveUserSynced(lrc)
+                            if (ok) {
+                                // Clear any old per-song timing offset so the freshly synced timestamps line up as tapped
+                                // (the offset is the playing song's: only when that is still this one).
+                                if (syncTapAllowed(pc.currentSong.value?.id, syncSong.id)) pc.setLyricOffset(0L)
+                                Toast.makeText(context, tr(R.string.sync_lyrics_saved), Toast.LENGTH_SHORT).show()
+                                val durSec = (durationMs / 1000L).toInt().takeIf { it > 0 }
+                                savedPayload = LrclibPayload.from(syncSong, lrc, durationSecOverride = durSec)
+                                saving = false
+                            } else {
+                                saving = false
+                            }
+                        }
+                    },
+                )
+            }
         }
     }
 }
@@ -727,5 +752,348 @@ private fun ReviewStepBody(
                 Text(tr(R.string.save), style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold))
             }
         }
+    }
+}
+
+/**
+ * Full-screen confirmation and progress dialog for "Share to LRCLIB" (1.8.9, S2).
+ *
+ * Always asks before sending and shows every field in [LrclibPayload]. Never sends without an
+ * explicit tap on "Share to LRCLIB", supports cancelling during the proof-of-work solve, and
+ * keeps the phone's saved lyrics untouched if sending fails.
+ */
+@Composable
+fun ShareToLrclibDialog(
+    song: Song,
+    syncedLrc: String,
+    durationSecOverride: Int? = null,
+    onDismiss: () -> Unit,
+) {
+    val c = LocalContainer.current
+    val publisher = remember(c.http) { LrclibPublisher(c.http) }
+    val payload = remember(song, syncedLrc, durationSecOverride) {
+        LrclibPayload.from(song, syncedLrc, durationSecOverride)
+    }
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
+    ) {
+        Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+            ShareToLrclibContent(
+                payload = payload,
+                justSaved = false,
+                onPublish = { p, onStep -> publisher.publish(p, onStep) },
+                onClose = onDismiss,
+            )
+        }
+    }
+}
+
+private sealed interface ShareUiState {
+    data object Confirm : ShareUiState
+    data class Sending(val step: LrclibPublisher.Step) : ShareUiState
+    data object Done : ShareUiState
+    data class Failed(val reason: String?) : ShareUiState
+}
+
+@Composable
+internal fun ShareToLrclibContent(
+    payload: LrclibPayload,
+    justSaved: Boolean,
+    onPublish: suspend (LrclibPayload, (LrclibPublisher.Step) -> Unit) -> LrclibPublisher.Result,
+    onClose: () -> Unit,
+) {
+    val scheme = MaterialTheme.colorScheme
+    val ui = LocalUi.current
+    val haptics = rememberHaptics()
+    val scope = rememberCoroutineScope()
+    var state by remember { mutableStateOf<ShareUiState>(ShareUiState.Confirm) }
+    var sendJob by remember { mutableStateOf<Job?>(null) }
+
+    DisposableEffect(Unit) {
+        onDispose { sendJob?.cancel() }
+    }
+
+    fun startSend() {
+        if (!payload.canPublish || state is ShareUiState.Sending) return
+        sendJob?.cancel()
+        state = ShareUiState.Sending(LrclibPublisher.Step.RequestingChallenge)
+        sendJob = scope.launch {
+            val result = try {
+                onPublish(payload) { step ->
+                    state = ShareUiState.Sending(step)
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                LrclibPublisher.Result.Failed(e.message)
+            }
+            state = when (result) {
+                LrclibPublisher.Result.Published -> ShareUiState.Done
+                is LrclibPublisher.Result.Failed -> ShareUiState.Failed(result.reason)
+            }
+        }
+    }
+
+    fun cancelSend() {
+        sendJob?.cancel()
+        sendJob = null
+        state = ShareUiState.Confirm
+    }
+
+    Column(
+        Modifier
+            .fillMaxSize()
+            .statusBarsPadding()
+            .navigationBarsPadding()
+            .testTag("lrclibShareScreen"),
+    ) {
+        // ---- Top bar
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .padding(start = 8.dp, end = 12.dp, top = 6.dp, bottom = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            IconButton(onClick = {
+                sendJob?.cancel()
+                onClose()
+            }) {
+                Icon(PrismIcons.Close, tr(R.string.close), tint = scheme.onSurface)
+            }
+            Text(
+                tr(R.string.share_to_lrclib),
+                style = MaterialTheme.typography.titleMedium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f).padding(horizontal = 4.dp),
+            )
+        }
+
+        HorizontalDivider(color = scheme.onSurface.copy(alpha = 0.08f))
+
+        // ---- Body
+        when (val s = state) {
+            ShareUiState.Confirm -> {
+                Column(
+                    Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
+                        .verticalScroll(rememberScrollState())
+                        .padding(horizontal = 16.dp, vertical = 14.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    if (justSaved) {
+                        Text(
+                            tr(R.string.lrclib_share_saved_note),
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = scheme.onSurface,
+                        )
+                    }
+                    Text(
+                        tr(R.string.lrclib_share_intro),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = scheme.onSurfaceVariant,
+                    )
+                    if (!payload.canPublish) {
+                        Text(
+                            tr(R.string.lrclib_missing_info),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = scheme.error,
+                        )
+                    }
+                    Column(
+                        Modifier
+                            .fillMaxWidth()
+                            .pane(ui.card, scheme.surfaceContainerHigh)
+                            .padding(horizontal = 16.dp, vertical = 14.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        Text(
+                            tr(R.string.lrclib_share_what_sent),
+                            style = MaterialTheme.typography.titleSmall,
+                            color = scheme.onSurface,
+                        )
+                        PayloadRow(tr(R.string.lrclib_field_title), payload.trackName.ifBlank { tr(R.string.none) })
+                        PayloadRow(tr(R.string.lrclib_field_artist), payload.artistName.ifBlank { tr(R.string.none) })
+                        PayloadRow(tr(R.string.lrclib_field_album), payload.albumName.ifBlank { tr(R.string.none) })
+                        PayloadRow(tr(R.string.lrclib_field_length), tr(R.string.lrclib_field_length_sec, payload.duration))
+                        HorizontalDivider(color = scheme.onSurface.copy(alpha = 0.08f))
+                        Text(
+                            tr(R.string.lrclib_field_synced),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = scheme.onSurfaceVariant,
+                        )
+                        Text(
+                            payload.syncedLyrics,
+                            style = MonoStyle,
+                            color = scheme.onSurface,
+                            modifier = Modifier.testTag("lrclibPreviewSynced"),
+                        )
+                        HorizontalDivider(color = scheme.onSurface.copy(alpha = 0.08f))
+                        Text(
+                            tr(R.string.lrclib_field_plain),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = scheme.onSurfaceVariant,
+                        )
+                        Text(
+                            payload.plainLyrics,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = scheme.onSurface,
+                            modifier = Modifier.testTag("lrclibPreviewPlain"),
+                        )
+                    }
+                }
+                HorizontalDivider(color = scheme.onSurface.copy(alpha = 0.08f))
+                Row(
+                    Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    PrismOutlinedButton(
+                        onClick = { haptics.tick(); onClose() },
+                        modifier = Modifier.height(52.dp).testTag("lrclibCancelButton"),
+                    ) {
+                        Text(tr(R.string.not_now))
+                    }
+                    PrismButton(
+                        onClick = { haptics.click(); startSend() },
+                        enabled = payload.canPublish,
+                        modifier = Modifier.weight(1f).height(52.dp).testTag("lrclibConfirmButton"),
+                    ) {
+                        Text(tr(R.string.share_to_lrclib), style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold))
+                    }
+                }
+            }
+
+            is ShareUiState.Sending -> {
+                val progressText = when (val step = s.step) {
+                    LrclibPublisher.Step.RequestingChallenge -> tr(R.string.lrclib_requesting)
+                    is LrclibPublisher.Step.Solving ->
+                        if (step.attempts > 0L) tr(R.string.lrclib_solving_tries, NumberFormat.getIntegerInstance().format(step.attempts))
+                        else tr(R.string.lrclib_solving)
+                    LrclibPublisher.Step.Publishing -> tr(R.string.lrclib_publishing)
+                }
+                Column(
+                    Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
+                        .padding(horizontal = 24.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center,
+                ) {
+                    CircularProgressIndicator(modifier = Modifier.size(36.dp))
+                    Spacer(Modifier.height(16.dp))
+                    Text(
+                        progressText,
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = scheme.onSurface,
+                        modifier = Modifier.testTag("lrclibProgressText"),
+                    )
+                }
+                HorizontalDivider(color = scheme.onSurface.copy(alpha = 0.08f))
+                Row(
+                    Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
+                    horizontalArrangement = Arrangement.End,
+                ) {
+                    PrismOutlinedButton(
+                        onClick = { haptics.tick(); cancelSend() },
+                        modifier = Modifier.fillMaxWidth().height(52.dp).testTag("lrclibStopButton"),
+                    ) {
+                        Text(tr(R.string.cancel))
+                    }
+                }
+            }
+
+            ShareUiState.Done -> {
+                Column(
+                    Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
+                        .padding(horizontal = 24.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center,
+                ) {
+                    Icon(PrismIcons.CheckCircle, null, Modifier.size(44.dp), tint = scheme.primary)
+                    Spacer(Modifier.height(14.dp))
+                    Text(
+                        tr(R.string.lrclib_shared),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = scheme.onSurface,
+                        modifier = Modifier.testTag("lrclibDoneText"),
+                    )
+                }
+                HorizontalDivider(color = scheme.onSurface.copy(alpha = 0.08f))
+                Row(
+                    Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
+                ) {
+                    PrismButton(
+                        onClick = { haptics.tick(); onClose() },
+                        modifier = Modifier.fillMaxWidth().height(52.dp).testTag("lrclibDoneButton"),
+                    ) {
+                        Text(tr(R.string.done))
+                    }
+                }
+            }
+
+            is ShareUiState.Failed -> {
+                Column(
+                    Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
+                        .padding(horizontal = 24.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center,
+                ) {
+                    Text(
+                        tr(R.string.lrclib_share_failed),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = scheme.error,
+                        modifier = Modifier.testTag("lrclibFailedText"),
+                    )
+                    if (!s.reason.isNullOrBlank()) {
+                        Spacer(Modifier.height(6.dp))
+                        Text(
+                            s.reason,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = scheme.onSurfaceVariant,
+                        )
+                    }
+                    Spacer(Modifier.height(10.dp))
+                    Text(
+                        tr(R.string.lrclib_share_failed_kept),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = scheme.onSurface,
+                        modifier = Modifier.testTag("lrclibKeptText"),
+                    )
+                }
+                HorizontalDivider(color = scheme.onSurface.copy(alpha = 0.08f))
+                Row(
+                    Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    PrismOutlinedButton(
+                        onClick = { haptics.tick(); onClose() },
+                        modifier = Modifier.height(52.dp),
+                    ) {
+                        Text(tr(R.string.close))
+                    }
+                    PrismButton(
+                        onClick = { haptics.click(); startSend() },
+                        modifier = Modifier.weight(1f).height(52.dp).testTag("lrclibRetryButton"),
+                    ) {
+                        Text(tr(R.string.try_again))
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PayloadRow(label: String, value: String) {
+    val scheme = MaterialTheme.colorScheme
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Top) {
+        Text(label, style = MaterialTheme.typography.labelMedium, color = scheme.onSurfaceVariant, modifier = Modifier.width(84.dp))
+        Text(value, style = MaterialTheme.typography.bodyMedium, color = scheme.onSurface, modifier = Modifier.weight(1f))
     }
 }

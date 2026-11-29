@@ -164,6 +164,8 @@ fun ImmersivePlayer(
     onLyricsTiming: () -> Unit,
     onLyricsSource: () -> Unit,
     onSyncLyrics: (() -> Unit)? = null,
+    onShareLrclib: (() -> Unit)? = null,
+    onReportWrongLyrics: (() -> Unit)? = null,
     onSongOptions: () -> Unit,
     onCollapse: () -> Unit,
 ) {
@@ -415,23 +417,23 @@ fun ImmersivePlayer(
                 onSyncLyrics?.takeIf { lyricsState.lines.any { l -> !l.isGap && l.text.isNotBlank() } }?.let { sync ->
                     ActionItem(PrismIcons.Sync, tr(R.string.sync_these_lyrics), onClick = sync)
                 },
-                // The same switch as the player's menu (#358, #632 retry on failure).
-                ActionItem(
-                    PrismIcons.Translate, tr(R.string.translate_lyrics),
-                    value = when {
-                        settings.lyrics.translate && lyricsState.translateFailed -> tr(R.string.try_again)
-                        settings.lyrics.translate -> tr(R.string.into, translateTargetName(settings))
-                        else -> tr(R.string.off)
-                    },
-                    active = settings.lyrics.translate && !lyricsState.translateFailed,
-                    keepOpen = !(settings.lyrics.translate && lyricsState.translateFailed),
-                ) {
-                    if (settings.lyrics.translate && lyricsState.translateFailed) lyricsState.retryTranslation()
-                    else {
-                        val turningOn = !settings.lyrics.translate
-                        c.settings.setLyricsTranslate(turningOn)
-                        if (turningOn && (lyricsState.translateFailed || c.translator.hasResting())) lyricsState.retryTranslation()
-                    }
+                onShareLrclib?.takeIf {
+                    lyricsState.source == com.prism.music.data.prefs.LyricsSource.USER &&
+                        lyricsState.lines.any { l -> !l.isGap && l.timeMs >= 0L && l.text.isNotBlank() }
+                }?.let { share ->
+                    ActionItem(PrismIcons.Upload, tr(R.string.share_to_lrclib), onClick = share)
+                },
+                onReportWrongLyrics?.takeIf { lyricsState.lines.any { l -> !l.isGap && l.text.isNotBlank() } }?.let { report ->
+                    ActionItem(PrismIcons.Edit, tr(R.string.report_wrong_lyrics), onClick = report)
+                },
+            ) + translateMenuItems(
+                translating = settings.lyrics.translate,
+                translateFailed = lyricsState.translateFailed,
+                translateInto = translateTargetName(settings),
+                onRetry = { lyricsState.retryTranslation() },
+                onSetTranslate = { turningOn ->
+                    c.settings.setLyricsTranslate(turningOn)
+                    if (turningOn && (lyricsState.translateFailed || c.translator.hasResting())) lyricsState.retryTranslation()
                 },
             ),
         ) { runAction(it, close) }

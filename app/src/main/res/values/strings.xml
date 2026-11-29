@@ -5973,4 +5973,27 @@
     <string name="sync_lyrics_rewind">Back 5 seconds</string>
     <string name="sync_lyrics_forward">Forward 5 seconds</string>
     <string name="sync_lyrics_saved">Synced lyrics saved</string>
+    <!-- 1.8.9 (S2): Share to LRCLIB + Report wrong lyrics -->
+    <string name="share_to_lrclib">Share to LRCLIB</string>
+    <string name="report_wrong_lyrics">Report wrong lyrics</string>
+    <string name="lrclib_share_saved_note">Saved on this phone. Share these synced lyrics to LRCLIB so others get them too?</string>
+    <string name="lrclib_share_intro">Only the fields below are sent to LRCLIB. No account, nothing about you.</string>
+    <string name="lrclib_share_what_sent">What will be sent</string>
+    <string name="lrclib_field_title">Title</string>
+    <string name="lrclib_field_artist">Artist</string>
+    <string name="lrclib_field_album">Album</string>
+    <string name="lrclib_field_length">Length</string>
+    <string name="lrclib_field_length_sec">%1$d s</string>
+    <string name="lrclib_field_synced">Synced lyrics</string>
+    <string name="lrclib_field_plain">Plain lyrics</string>
+    <string name="lrclib_missing_info">This song is missing a title, artist, or length, so it can\'t be shared to LRCLIB.</string>
+    <string name="lrclib_requesting">Asking LRCLIB for a challenge…</string>
+    <string name="lrclib_solving">Solving puzzle…</string>
+    <string name="lrclib_solving_tries">Solving puzzle… %1$s tries</string>
+    <string name="lrclib_publishing">Sending to LRCLIB…</string>
+    <string name="lrclib_shared">Shared to LRCLIB</string>
+    <string name="lrclib_share_failed">Couldn\'t share to LRCLIB</string>
+    <string name="lrclib_share_failed_kept">Your synced lyrics are still saved on this phone.</string>
+    <!-- 1.8.9 (I126): Turn off translation when retrying keeps failing -->
+    <string name="turn_off_translation">Turn off translation</string>
 </resources>
