@@ -955,7 +955,21 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
         startedLoading = if (player.isPlaying) null else song.id to SystemClock.elapsedRealtime()
         RetryKeys.onSongChange(retries) // every once-only retry, "file:"/"cache:" too (1.8.7)
         // A queued song that's playing now isn't "next in queue" any more.
-        if (song.id in c.queue.userQueued.value) c.queue.userQueued.value = c.queue.userQueued.value - song.id
+        if (song.id in c.queue.userQueued.value) {
+            // I111: the list's own copy playing doesn't take the listener's added copy, still to come, out of the queue.
+            var i = player.currentMediaItemIndex
+            var added = false
+            val t = player.currentTimeline
+            if (player.currentMediaItem?.queuedMark != true && i < t.windowCount) {
+                var left = t.windowCount
+                while (!added && left-- > 0) {
+                    i = t.getNextWindowIndex(i, Player.REPEAT_MODE_OFF, player.shuffleModeEnabled)
+                    if (i == C.INDEX_UNSET) break
+                    added = player.getMediaItemAt(i).let { it.mediaId == song.id && it.queuedMark }
+                }
+            }
+            if (!added) c.queue.userQueued.value = c.queue.userQueued.value - song.id
+        }
         if (player.isPlaying) playStartedAt = SystemClock.elapsedRealtime()
         c.nerdStats.value = NerdStats(videoId = song.id, outputDevice = AudioEffects.outputDevice(this))
         c.streamDetails[song.id]?.let { applyStreamStats(song.id) }
@@ -2607,9 +2621,9 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
         if (!c.dj.onNow || player.shuffleModeEnabled) return
         val cur = player.currentMediaItemIndex
         if (cur == C.INDEX_UNSET || cur + 1 >= player.mediaItemCount) return
-        val queued = c.queue.userQueued.value
+        val queued = player.queuedTest(c.queue.userQueued.value, (cur + 1 until player.mediaItemCount).toList())
         var base = cur + 2
-        while (base < player.mediaItemCount && player.getMediaItemAt(base).mediaId in queued) base++
+        while (base < player.mediaItemCount && queued(base)) base++
         // A new set's first song (#374) stays first after the listener's queued songs.
         if (base < player.mediaItemCount && player.getMediaItemAt(base).mediaId == djLead) base++
         // Within the queue's own songs, or within autoplay's, so neither list in the queue gets the other's songs.
@@ -2654,9 +2668,9 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
         if (!c.dj.onNow || player.shuffleModeEnabled) return
         val cur = player.currentMediaItemIndex
         if (cur == C.INDEX_UNSET) return
-        val queued = c.queue.userQueued.value
+        val queued = player.queuedTest(c.queue.userQueued.value, (cur + 1 until player.mediaItemCount).toList())
         var base = cur + 1
-        while (base < player.mediaItemCount && player.getMediaItemAt(base).mediaId in queued) base++
+        while (base < player.mediaItemCount && queued(base)) base++
         val autoplay = c.queue.autoplayStart.value.takeIf { it > 0 } ?: Int.MAX_VALUE
         val limit = if (base < autoplay) minOf(autoplay, player.mediaItemCount) else player.mediaItemCount
         val end = minOf(limit, base + 1 + DJ_WINDOW)

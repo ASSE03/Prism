@@ -412,6 +412,8 @@ data class BehaviorPrefs(
     val addToQueue: AddToQueue = AddToQueue.AT_THE_END,
     /** Q2 (1.8.8.5, #453): a song tapped in a list plays the list from it (as before), or plays now and keeps the queue. */
     val tapSong: TapSong = TapSong.PLAYS_THE_LIST,
+    /** I96 (1.8.9, #668 #671): shuffled, a tap on a song already played starts a new shuffle from it (as before), or keeps the order. */
+    val playedTap: PlayedTap = PlayedTap.NEW_SHUFFLE,
     /** PR #400 (1.8.4): a lyric line too long for the car's title. */
     val carLyricsLines: CarLyricsLines = CarLyricsLines.ONE_LINE,
     /**
@@ -768,6 +770,11 @@ enum class AddToQueue(val label: String) {
 /** Q2 (1.8.8.5, #453): a song tapped in a list plays the list from it (as before), or plays now with the queue kept after it. */
 enum class TapSong(val label: String) {
     PLAYS_THE_LIST(tr(R.string.tap_song_plays_the_list)), KEEPS_THE_QUEUE(tr(R.string.tap_song_keeps_the_queue)),
+}
+
+/** I96 (1.8.9): shuffled, a song already played, tapped: the queue is shuffled afresh from it, or goes on as it was. */
+enum class PlayedTap(val label: String) {
+    NEW_SHUFFLE(tr(R.string.played_tap_new_shuffle)), KEEP_ORDER(tr(R.string.played_tap_keep_order)),
 }
 
 /** PR #400 (1.8.4): a long lyric line on the car's player stays on one line (as before), or wraps onto a second. */
@@ -2543,6 +2550,7 @@ class SettingsRepository(
         val shuffleButton = stringPreferencesKey("shuffle_button")
         val addToQueue = stringPreferencesKey("add_to_queue")
         val tapSong = stringPreferencesKey("tap_song")
+        val playedTap = stringPreferencesKey("played_tap")
         val carLyricsLines = stringPreferencesKey("car_lyrics_lines")
         // 1.8.8.5 (#616, [BehaviorPrefs.carScreenOn]).
         val carScreenOn = booleanPreferencesKey("car_screen_on")
@@ -2714,6 +2722,8 @@ class SettingsRepository(
                 "skip_blend",
                 // 1.8.8.5 (Q1): where Add to queue puts songs.
                 "add_to_queue", "tap_song",
+                // 1.8.9 (I96).
+                "played_tap",
                 // 1.8.8 (plan-mix §3.2): Automix, how songs meet, as the other mix keys.
                 "mix_automix",
                 // 1.8.1 (#216): what plays and shows, not a look.
@@ -3068,6 +3078,7 @@ class SettingsRepository(
                 shuffleButton = p.enum(K.shuffleButton, d.behavior.shuffleButton),
                 addToQueue = p.enum(K.addToQueue, d.behavior.addToQueue),
                 tapSong = p.enum(K.tapSong, d.behavior.tapSong),
+                playedTap = p.enum(K.playedTap, d.behavior.playedTap),
                 carLyricsLines = p.enum(K.carLyricsLines, d.behavior.carLyricsLines),
                 carScreenOn = p[K.carScreenOn] ?: d.behavior.carScreenOn,
                 carDeviceKey = p[K.carDeviceKey] ?: d.behavior.carDeviceKey,
@@ -4028,6 +4039,7 @@ class SettingsRepository(
     fun setShuffleButton(v: ShuffleButton) = edit { it[K.shuffleButton] = v.name }
     fun setAddToQueue(v: AddToQueue) = edit { it[K.addToQueue] = v.name }
     fun setTapSong(v: TapSong) = edit { it[K.tapSong] = v.name }
+    fun setPlayedTap(v: PlayedTap) = edit { it[K.playedTap] = v.name }
     fun setCarLyricsLines(v: CarLyricsLines) = edit { it[K.carLyricsLines] = v.name }
     fun setCarScreenOn(v: Boolean) = edit { it[K.carScreenOn] = v }
     fun setPlayerScreenOn(v: Boolean) = edit { it[K.playerScreenOn] = v }
