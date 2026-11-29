@@ -5892,4 +5892,8 @@
     <string name="artists_pictures_shape_info">아티스트 사진이 보이는 모든 곳.</string>
     <string name="show_only_the_translation">번역만 표시</string>
     <string name="show_only_the_translation_info">플레이어 가사에서 원문 대신 번역을 표시합니다. 번역이 없는 줄은 원문 그대로 유지됩니다.</string>
+    <string name="sleep_timer_hours">시간</string>
+    <string name="sleep_timer_minutes">분</string>
+    <string name="sleep_timer_increase">늘리기</string>
+    <string name="sleep_timer_decrease">줄이기</string>
 </resources>

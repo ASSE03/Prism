@@ -5892,4 +5892,8 @@
     <string name="artists_pictures_shape_info">Nghệ sĩ, ở mọi nơi hiện ảnh của họ.</string>
     <string name="show_only_the_translation">Chỉ hiển thị bản dịch</string>
     <string name="show_only_the_translation_info">Thay thế từng dòng gốc trong lời bài hát ở trình phát bằng bản dịch. Những dòng không có bản dịch vẫn giữ nguyên.</string>
+    <string name="sleep_timer_hours">Giờ</string>
+    <string name="sleep_timer_minutes">Phút</string>
+    <string name="sleep_timer_increase">Tăng</string>
+    <string name="sleep_timer_decrease">Giảm</string>
 </resources>

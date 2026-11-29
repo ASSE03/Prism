@@ -5892,4 +5892,8 @@
     <string name="artists_pictures_shape_info">Artis, di mana-mana sahaja gambar mereka dipaparkan.</string>
     <string name="show_only_the_translation">Tunjukkan terjemahan sahaja</string>
     <string name="show_only_the_translation_info">Menggantikan setiap baris asal dalam lirik pemain dengan terjemahannya. Baris tanpa terjemahan kekal seperti sedia ada.</string>
+    <string name="sleep_timer_hours">Jam</string>
+    <string name="sleep_timer_minutes">Minit</string>
+    <string name="sleep_timer_increase">Tambah</string>
+    <string name="sleep_timer_decrease">Kurangkan</string>
 </resources>

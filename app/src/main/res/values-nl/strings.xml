@@ -5979,4 +5979,8 @@
     <string name="artists_pictures_shape_info">Artiesten, overal waar hun foto\'s te zien zijn.</string>
     <string name="show_only_the_translation">Alleen de vertaling tonen</string>
     <string name="show_only_the_translation_info">Vervangt elke originele regel in de songtekst van de speler door de vertaling. Regels zonder vertaling blijven zoals ze zijn.</string>
+    <string name="sleep_timer_hours">Uren</string>
+    <string name="sleep_timer_minutes">Minuten</string>
+    <string name="sleep_timer_increase">Verhogen</string>
+    <string name="sleep_timer_decrease">Verlagen</string>
 </resources>

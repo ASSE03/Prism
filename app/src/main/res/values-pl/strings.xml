@@ -6153,4 +6153,8 @@
     <string name="artists_pictures_shape_info">Wykonawcy, wszędzie tam, gdzie widać ich zdjęcia.</string>
     <string name="show_only_the_translation">Pokaż tylko tłumaczenie</string>
     <string name="show_only_the_translation_info">Zastępuje każdy oryginalny wers w tekście odtwarzacza jego tłumaczeniem. Wersy bez tłumaczenia pozostają bez zmian.</string>
+    <string name="sleep_timer_hours">Godziny</string>
+    <string name="sleep_timer_minutes">Minuty</string>
+    <string name="sleep_timer_increase">Zwiększ</string>
+    <string name="sleep_timer_decrease">Zmniejsz</string>
 </resources>

@@ -5979,4 +5979,8 @@
     <string name="artists_pictures_shape_info">कलाकार, जहां भी उनकी तस्वीरें दिखें।</string>
     <string name="show_only_the_translation">सिर्फ़ अनुवाद दिखाएं</string>
     <string name="show_only_the_translation_info">प्लेयर के बोल में हर मूल पंक्ति की जगह उसका अनुवाद दिखाता है। जिन पंक्तियों का अनुवाद नहीं है, वे वैसी ही रहती हैं।</string>
+    <string name="sleep_timer_hours">घंटे</string>
+    <string name="sleep_timer_minutes">मिनट</string>
+    <string name="sleep_timer_increase">बढ़ाएं</string>
+    <string name="sleep_timer_decrease">घटाएं</string>
 </resources>

@@ -5892,4 +5892,8 @@
     <string name="artists_pictures_shape_info">アーティスト。写真が表示されるすべての場所に適用されます。</string>
     <string name="show_only_the_translation">翻訳のみ表示</string>
     <string name="show_only_the_translation_info">プレーヤーの歌詞で元の行を翻訳に置き換えます。翻訳がない行はそのまま表示されます。</string>
+    <string name="sleep_timer_hours">時間</string>
+    <string name="sleep_timer_minutes">分</string>
+    <string name="sleep_timer_increase">増やす</string>
+    <string name="sleep_timer_decrease">減らす</string>
 </resources>

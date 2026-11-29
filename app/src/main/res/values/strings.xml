@@ -6037,4 +6037,9 @@
     <string name="collection_older_copy">Couldn\'t load the latest. This is the copy kept %1$s.</string>
     <string name="show_only_the_translation">Show only the translation</string>
     <string name="show_only_the_translation_info">Replaces each original line in the player\'s lyrics with its translation. Lines without a translation stay as they are.</string>
+    <!-- 1.8.9 (I133, #686): Custom sleep timer -->
+    <string name="sleep_timer_hours">Hours</string>
+    <string name="sleep_timer_minutes">Minutes</string>
+    <string name="sleep_timer_increase">Increase</string>
+    <string name="sleep_timer_decrease">Decrease</string>
 </resources>

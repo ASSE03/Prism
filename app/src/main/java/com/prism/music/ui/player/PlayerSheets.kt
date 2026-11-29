@@ -8,6 +8,7 @@ import com.prism.music.ui.components.PrismSlider
 import com.prism.music.ui.components.PrismTextButton
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -16,6 +17,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -26,6 +29,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -33,6 +37,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.rememberScrollState
@@ -45,6 +53,7 @@ import androidx.compose.material3.SliderDefaults
 import com.prism.music.playback.VideoSyncState
 import com.prism.music.ui.theme.LocalContainer
 import com.prism.music.ui.theme.MonoStyle
+import com.prism.music.ui.theme.PrismIcons
 import kotlin.math.roundToInt
 
 /** Plain-language codec name from a codec / mime string ("opus" → "Opus", "mp4a.40.2" → "AAC"). */
@@ -318,29 +327,150 @@ private fun StatTile(label: String, value: String, modifier: Modifier = Modifier
     }
 }
 
+private const val SLEEP_MAX_HOURS = 12
+private const val SLEEP_MAX_MINUTES = SLEEP_MAX_HOURS * 60
+
 @Composable
 fun SleepTimerDialog(onDismiss: () -> Unit) {
     val pc = LocalContainer.current.player
     val sleepAt by pc.sleepAt.collectAsState()
     val endOfSong by pc.sleepEndOfSong.collectAsState()
+    var customOpen by remember { mutableStateOf(false) }
+    var hours by remember { mutableIntStateOf(0) }
+    var minutes by remember { mutableIntStateOf(30) }
+    val totalMinutes = hours * 60 + minutes
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(tr(R.string.sleep_timer)) },
         text = {
-            Column {
-                if (endOfSong) Text(tr(R.string.stops_when_this_song_ends), color = MaterialTheme.colorScheme.primary)
-                else if (sleepAt > 0) Text(tr(R.string.stops_in_min, ((sleepAt - System.currentTimeMillis()) / 60_000).coerceAtLeast(0) + 1), color = MaterialTheme.colorScheme.primary)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilterChip(endOfSong, { pc.setSleepEndOfSong(true); onDismiss() }, { Text(tr(R.string.end_of_song)) })
-                    listOf(5, 10, 15, 30, 45, 60, 90).forEach { m ->
-                        FilterChip(false, { pc.setSleepTimer(m); onDismiss() }, { Text(tr(R.string.min, m)) })
+            if (!customOpen) {
+                Column {
+                    if (endOfSong) Text(tr(R.string.stops_when_this_song_ends), color = MaterialTheme.colorScheme.primary)
+                    else if (sleepAt > 0) Text(tr(R.string.stops_in_min, ((sleepAt - System.currentTimeMillis()) / 60_000).coerceAtLeast(0) + 1), color = MaterialTheme.colorScheme.primary)
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FilterChip(endOfSong, { pc.setSleepEndOfSong(true); onDismiss() }, { Text(tr(R.string.end_of_song)) })
+                        listOf(5, 10, 15, 30, 45, 60, 90).forEach { m ->
+                            FilterChip(false, { pc.setSleepTimer(m); onDismiss() }, { Text(tr(R.string.min, m)) })
+                        }
+                        FilterChip(false, { customOpen = true }, { Text(tr(R.string.custom)) })
+                    }
+                }
+            } else {
+                Row(
+                    Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    DurationColumn(
+                        label = tr(R.string.sleep_timer_hours),
+                        value = hours,
+                        range = 0..SLEEP_MAX_HOURS,
+                        fieldTag = "sleep_hours_input",
+                        upTag = "sleep_hours_up",
+                        downTag = "sleep_hours_down",
+                    ) { h ->
+                        hours = h.coerceIn(0, SLEEP_MAX_HOURS)
+                        if (hours >= SLEEP_MAX_HOURS) minutes = 0
+                    }
+                    Text(
+                        ":",
+                        Modifier.padding(horizontal = 12.dp, vertical = 20.dp),
+                        style = MaterialTheme.typography.headlineMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    DurationColumn(
+                        label = tr(R.string.sleep_timer_minutes),
+                        value = minutes,
+                        range = if (hours >= SLEEP_MAX_HOURS) 0..0 else 0..59,
+                        fieldTag = "sleep_minutes_input",
+                        upTag = "sleep_minutes_up",
+                        downTag = "sleep_minutes_down",
+                    ) { m ->
+                        minutes = if (hours >= SLEEP_MAX_HOURS) 0 else m.coerceIn(0, 59)
                     }
                 }
             }
         },
-        confirmButton = { PrismTextButton(onClick = onDismiss) { Text(tr(R.string.close)) } },
-        dismissButton = if (sleepAt > 0 || endOfSong) ({
+        confirmButton = {
+            if (!customOpen) {
+                PrismTextButton(onClick = onDismiss) { Text(tr(R.string.close)) }
+            } else {
+                PrismTextButton(
+                    onClick = { pc.setSleepTimer(totalMinutes); onDismiss() },
+                    enabled = totalMinutes in 1..SLEEP_MAX_MINUTES,
+                ) { Text(tr(R.string.start)) }
+            }
+        },
+        dismissButton = if (customOpen) ({
+            PrismTextButton(onClick = { customOpen = false }) { Text(tr(R.string.back)) }
+        }) else if (sleepAt > 0 || endOfSong) ({
             PrismTextButton(onClick = { pc.setSleepTimer(0); pc.setSleepEndOfSong(false); onDismiss() }) { Text(tr(R.string.turn_off)) }
         }) else null,
     )
+}
+
+@Composable
+private fun DurationColumn(
+    label: String,
+    value: Int,
+    range: IntRange,
+    fieldTag: String,
+    upTag: String,
+    downTag: String,
+    onChange: (Int) -> Unit,
+) {
+    var text by remember { mutableStateOf(value.toString()) }
+    LaunchedEffect(value) {
+        if (text.isNotEmpty() && text.toIntOrNull() != value) text = value.toString()
+        else if (text.isEmpty() && value != 0) text = value.toString()
+    }
+    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        IconButton(
+            onClick = { onChange((value + 1).coerceIn(range)) },
+            enabled = value < range.last,
+            modifier = Modifier.testTag(upTag),
+        ) {
+            Icon(PrismIcons.ChevronUp, "${tr(R.string.sleep_timer_increase)}: $label")
+        }
+        Box(
+            Modifier
+                .width(76.dp)
+                .height(54.dp)
+                .clip(RoundedCornerShape(16.dp))
+                .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f)),
+            contentAlignment = Alignment.Center,
+        ) {
+            BasicTextField(
+                value = text,
+                onValueChange = { raw ->
+                    val digits = raw.filter(Char::isDigit).take(2)
+                    if (digits.isEmpty()) {
+                        text = ""
+                        onChange(0)
+                    } else {
+                        val clamped = digits.toInt().coerceIn(range)
+                        text = clamped.toString()
+                        onChange(clamped)
+                    }
+                },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                textStyle = MaterialTheme.typography.headlineMedium.copy(
+                    color = MaterialTheme.colorScheme.onSurface,
+                    textAlign = TextAlign.Center,
+                    fontFeatureSettings = "tnum",
+                ),
+                cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                modifier = Modifier.fillMaxWidth().testTag(fieldTag),
+            )
+        }
+        IconButton(
+            onClick = { onChange((value - 1).coerceIn(range)) },
+            enabled = value > range.first,
+            modifier = Modifier.testTag(downTag),
+        ) {
+            Icon(PrismIcons.ChevronDown, "${tr(R.string.sleep_timer_decrease)}: $label")
+        }
+    }
 }
