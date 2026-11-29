@@ -5694,6 +5694,7 @@
     <string name="hold_and_drag_or_the_grip">Hold and drag, or drag the grip</string>
     <!-- 1.8.6 Canvas: the settings row on Player and its sheet, and its mobile-data chip on Downloads & data. -->
     <string name="canvas">Canvas</string>
+    <string name="canvas_loops_from_videos">Loops from music videos</string>
     <string name="canvas_where">Where it shows</string>
     <string name="canvas_use_videos">Use music videos</string>
     <string name="canvas_use_videos_info">When a song has no animated cover, a short silent loop is cut from the song\'s own music video on YouTube. It is fetched once, on Wi-Fi, then plays from the phone: about 5 MB a song in Full screen, about 2 MB on the cover.</string>

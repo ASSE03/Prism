@@ -1486,7 +1486,7 @@ internal fun DeviceRow(
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(
-                subtitle + if (selected) tr(R.string.playing) else "",
+                deviceSubtitle(subtitle, selected, tr(R.string.playing)),
                 style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
         }
@@ -1628,17 +1628,21 @@ fun artistLinkText(
     text: String,
     linked: List<com.prism.music.data.model.ArtistRef>,
     separate: Boolean,
+    color: Color = Color.White.copy(alpha = 0.6f),
     open: (com.prism.music.data.model.ArtistRef) -> Unit,
 ): androidx.compose.ui.text.AnnotatedString {
     val go by androidx.compose.runtime.rememberUpdatedState(open)
-    return remember(text, linked, separate) {
+    return remember(text, linked, separate, color) {
         val spans = if (separate) com.prism.music.ui.components.artistSpans(text, linked) else null
         if (spans == null) androidx.compose.ui.text.AnnotatedString(text)
         else androidx.compose.ui.text.buildAnnotatedString {
             append(text)
+            // #676 (1.8.9): keep the line's own color on clickable artist names instead of Material3's default
+            // colorScheme.primary, which can blend into a Color mesh backdrop.
+            val linkStyle = androidx.compose.ui.text.TextLinkStyles(style = androidx.compose.ui.text.SpanStyle(color = color))
             spans.forEach { (range, a) ->
                 addLink(
-                    androidx.compose.ui.text.LinkAnnotation.Clickable("artist:${a.id ?: a.name}") { go(a) },
+                    androidx.compose.ui.text.LinkAnnotation.Clickable("artist:${a.id ?: a.name}", styles = linkStyle) { go(a) },
                     range.first, range.last + 1,
                 )
             }
@@ -1646,12 +1650,40 @@ fun artistLinkText(
     }
 }
 
+/**
+ * #642 (1.8.9): Play on row subtitle ("Bluetooth · Playing"). Android XML strips the leading space from
+ * `<string name="playing"> · Playing</string>`, which ran the dot against the word ("Bluetooth· Playing").
+ */
+internal fun deviceSubtitle(subtitle: String, selected: Boolean, playingSuffix: String): String {
+    if (!selected) return subtitle
+    val suffix = playingSuffix.trimStart()
+    return if (suffix.isEmpty()) subtitle else "$subtitle $suffix"
+}
+
+/**
+ * Whether [text] contains right-to-left or cursive Arabic script (Arabic, Hebrew, Syriac, Thaana…).
+ * Negative heading `letterSpacing` (e.g. `headlineMedium`'s `-0.015.em`) shrinks the measured advance width of
+ * connected Arabic words like "البخت" below their rendered glyphs, clipping the last letter inside a marquee.
+ */
+internal fun hasRtlOrArabic(text: String): Boolean {
+    for (ch in text) {
+        val dir = Character.getDirectionality(ch)
+        if (dir == Character.DIRECTIONALITY_RIGHT_TO_LEFT || dir == Character.DIRECTIONALITY_RIGHT_TO_LEFT_ARABIC) return true
+    }
+    return false
+}
+
+/** Style for single-line / marquee titles: keeps RTL/Arabic text unclipped with zero letter-spacing and content direction. */
+internal fun marqueeTextStyle(text: String, style: TextStyle): TextStyle =
+    if (hasRtlOrArabic(text)) style.copy(letterSpacing = 0.sp, textDirection = androidx.compose.ui.text.style.TextDirection.Content)
+    else style
+
 /** [PlayerMarquee] for words that carry links (#289: each artist's name opens their page). */
 @Composable
 fun PlayerMarquee(text: androidx.compose.ui.text.AnnotatedString, style: TextStyle, color: Color, enabled: Boolean, modifier: Modifier = Modifier, delayMs: Int = 2500) {
     Text(
         text,
-        style = style,
+        style = marqueeTextStyle(text.text, style),
         color = color,
         maxLines = 1,
         modifier = modifier.then(

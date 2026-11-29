@@ -559,7 +559,13 @@ fun EmptyState(icon: ImageVector, title: String, body: String, modifier: Modifie
 
 @Composable
 fun MarqueeText(text: String, modifier: Modifier = Modifier, style: androidx.compose.ui.text.TextStyle, color: Color = Color.Unspecified) {
-    Text(text, modifier.basicMarquee(iterations = Int.MAX_VALUE, initialDelayMillis = 2500), style = style, color = color, maxLines = 1)
+    Text(
+        text,
+        modifier.basicMarquee(iterations = Int.MAX_VALUE, initialDelayMillis = 2500),
+        style = com.prism.music.ui.player.marqueeTextStyle(text, style),
+        color = color,
+        maxLines = 1,
+    )
 }
 
 /** A search pill for filtering a list in place ("Search in playlist"), as you type. [container] defaults to the theme's. */
