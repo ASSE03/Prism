@@ -1596,24 +1596,37 @@ private fun GapDots(
 
 /** A beamed pair of eighth notes, drawn to fill the area (also the Lyrics settings' example). */
 internal fun androidx.compose.ui.graphics.drawscope.DrawScope.drawNote(color: Color) {
-    val w = size.width
-    val h = size.height
-    val head = w * 0.17f
-    val stem = w * 0.075f
-    val left = Offset(w * 0.24f, h * 0.80f)
-    val right = Offset(w * 0.78f, h * 0.70f)
-    drawOval(color, Offset(left.x - head * 1.15f, left.y - head * 0.85f), androidx.compose.ui.geometry.Size(head * 2.3f, head * 1.7f))
-    drawOval(color, Offset(right.x - head * 1.15f, right.y - head * 0.85f), androidx.compose.ui.geometry.Size(head * 2.3f, head * 1.7f))
-    drawRect(color, Offset(left.x + head * 0.95f, h * 0.18f), androidx.compose.ui.geometry.Size(stem, left.y - h * 0.18f))
-    drawRect(color, Offset(right.x + head * 0.95f, h * 0.08f), androidx.compose.ui.geometry.Size(stem, right.y - h * 0.08f))
-    val beam = androidx.compose.ui.graphics.Path().apply {
-        moveTo(left.x + head * 0.95f, h * 0.18f)
-        lineTo(right.x + head * 0.95f + stem, h * 0.08f)
-        lineTo(right.x + head * 0.95f + stem, h * 0.08f + h * 0.16f)
-        lineTo(left.x + head * 0.95f, h * 0.18f + h * 0.16f)
-        close()
+    val drawParts: (Color) -> Unit = { c ->
+        val w = size.width
+        val h = size.height
+        val head = w * 0.17f
+        val stem = w * 0.075f
+        val left = Offset(w * 0.24f, h * 0.80f)
+        val right = Offset(w * 0.78f, h * 0.70f)
+        drawOval(c, Offset(left.x - head * 1.15f, left.y - head * 0.85f), androidx.compose.ui.geometry.Size(head * 2.3f, head * 1.7f))
+        drawOval(c, Offset(right.x - head * 1.15f, right.y - head * 0.85f), androidx.compose.ui.geometry.Size(head * 2.3f, head * 1.7f))
+        drawRect(c, Offset(left.x + head * 0.95f, h * 0.18f), androidx.compose.ui.geometry.Size(stem, left.y - h * 0.18f))
+        drawRect(c, Offset(right.x + head * 0.95f, h * 0.08f), androidx.compose.ui.geometry.Size(stem, right.y - h * 0.08f))
+        val beam = androidx.compose.ui.graphics.Path().apply {
+            moveTo(left.x + head * 0.95f, h * 0.18f)
+            lineTo(right.x + head * 0.95f + stem, h * 0.08f)
+            lineTo(right.x + head * 0.95f + stem, h * 0.08f + h * 0.16f)
+            lineTo(left.x + head * 0.95f, h * 0.18f + h * 0.16f)
+            close()
+        }
+        drawPath(beam, c)
     }
-    drawPath(beam, color)
+    // #642 (1.8.9): draw semi-transparent notes into one offscreen layer so overlapping heads, stems and beam share
+    // one alpha instead of compounding where shapes meet.
+    if (color.alpha < 1f) {
+        val paint = androidx.compose.ui.graphics.Paint().apply { alpha = color.alpha }
+        val canvas = drawContext.canvas
+        canvas.saveLayer(androidx.compose.ui.geometry.Rect(Offset.Zero, size), paint)
+        drawParts(color.copy(alpha = 1f))
+        canvas.restore()
+    } else {
+        drawParts(color)
+    }
 }
 
 /** "Lyrics from X  Change" — shown above the scrubber while lyrics are open. */

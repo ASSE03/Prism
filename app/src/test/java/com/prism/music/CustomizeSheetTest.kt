@@ -113,7 +113,7 @@ class CustomizeSheetTest : TextTabsPageHarness(SettingsPageId.TABS_MINI_PLAYER) 
     @Test fun thePlayersSheetDrawsThePlayerPagesAndTheLyricsRows() {
         open(CustomizeTarget.PLAYER)
         assertKitRowsOnly(CustomizeTarget.PLAYER)
-        assertEquals(listOf("Layout and controls", "Progress bar and times", "Cover", "On the player", "Visualizer", "Lyrics"), groups().map { it.title })
+        assertEquals(listOf("Layout and controls", "Progress bar and times", "Title", "Cover", "On the player", "Visualizer", "Lyrics"), groups().map { it.title })
         // The merged controls of the page, not the old switches.
         val names = rowNames()
         assertTrue(names.toString(), "Cover › Reaches the screen's edges" in names && "Cover › Cover animation" in names)

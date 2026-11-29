@@ -696,10 +696,10 @@ fun NowPlayingScreen(onCollapse: () -> Unit) {
     // How much of the full-screen canvas is up (0 while it loads, or under a sheet): the album cover goes as it comes.
     var canvasBehindShown by remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
     if (!canvasBehind || canvas == null) canvasBehindShown = 0f
-    // #562: the song's canvas is up (on the cover or behind the player): the next opening fades in, no cover flies.
+    // #562 / #667: the song's full-screen canvas is up behind the player: the next opening fades in, no cover flies.
+    // Cleared when the song changes or when the full-screen canvas goes away for the same song.
     val canvasUp = canvasUp(canvas != null, canvasCover, canvasBehindShown)
-    LaunchedEffect(song.id) { if (CoverFlight.canvasSong != song.id) CoverFlight.canvasSong = null }
-    LaunchedEffect(song.id, canvasUp) { if (canvasUp) CoverFlight.canvasSong = song.id }
+    LaunchedEffect(song.id, canvasUp) { CoverFlight.canvasSong = if (canvasUp) song.id else null }
     var canvasQuiet by remember { mutableStateOf(false) }
     val canvasTouches = remember { kotlinx.coroutines.flow.MutableSharedFlow<Unit>(extraBufferCapacity = 1) }
     LaunchedEffect(canvasFades) {
