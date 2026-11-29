@@ -44,6 +44,20 @@ class PrismDownloadServiceBackgroundTest {
         controller.destroy()
     }
 
+    /**
+     * 1.8.9 review: the service drops what it's sent while Prism is out of sight, so a removal from the background
+     * (Smart Downloads tidying up) mustn't be sent to it, or it's lost. It goes to the manager; on screen, the service.
+     */
+    @Test fun aRemovalOutOfSightDoesntGoThroughTheService() {
+        val shadowApp = Shadows.shadowOf(app)
+        while (shadowApp.nextStartedService != null) Unit
+        app.container.downloads.remove("abcdefghijk", byListener = false)
+        assertNull("out of sight: no service start (it would drop the removal)", shadowApp.nextStartedService)
+        app.container.visible.value = true
+        app.container.downloads.remove("abcdefghijk", byListener = false)
+        assertEquals(PrismDownloadService::class.java.name, shadowApp.nextStartedService?.component?.className)
+    }
+
     @Test fun nonNullIntentWhileNotVisibleStopsWithoutForeground() {
         val intent = Intent(app, PrismDownloadService::class.java)
         val controller = Robolectric.buildService(PrismDownloadService::class.java, intent)

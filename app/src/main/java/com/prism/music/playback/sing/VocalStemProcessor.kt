@@ -30,6 +30,8 @@ import kotlin.math.sqrt
 class VocalStemProcessor(
     private val sing: Source,
     private val allocRing: (Int) -> FloatArray = ::FloatArray,
+    /** Allocates the vocals' read buffers (tests make it run out of memory). */
+    private val allocStem: (Int) -> FloatArray = ::FloatArray,
 ) : BaseAudioProcessor() {
     /** What the processor needs from Sing: whether it's on, how much voice to leave, and the vocals. */
     interface Source {
@@ -58,7 +60,7 @@ class VocalStemProcessor(
                 retryIn = rate / 4
             }
             if (buf.size < frames * 2) {
-                buf = try { FloatArray(frames * 2) } catch (_: OutOfMemoryError) {
+                buf = try { allocStem(frames * 2) } catch (_: OutOfMemoryError) {
                     Log.w(TAG, "out of memory allocating Sing stem buffer for $id")
                     return 0
                 }
@@ -320,6 +322,8 @@ class VocalStemProcessor(
         val blendTarget = if (ownHere) 1f else 0f
         val vf = full.buf
         val vq = quick.buf
+        // A buffer that couldn't grow for this block (out of memory) holds too few frames: nothing is taken out of it.
+        val stemsFit = vf.size >= frames * 2 && vq.size >= frames * 2
         val level = sing.levelNow
         val glide = 1f - exp(-1f / (0.03f * rate))
         val record = haveAny
@@ -341,7 +345,7 @@ class VocalStemProcessor(
                 val x = if (float) input.float else input.short / 32768f
                 sum += x
                 val v = when {
-                    !haveAny || gain < 1e-5f -> 0f
+                    !haveAny || !stemsFit || gain < 1e-5f -> 0f
                     channels == 1 -> (blend * (vf[f * 2] + vf[f * 2 + 1]) + (1 - blend) * (vq[f * 2] + vq[f * 2 + 1])) * 0.5f
                     ch < 2 -> blend * vf[f * 2 + ch] + (1 - blend) * vq[f * 2 + ch]
                     else -> 0f

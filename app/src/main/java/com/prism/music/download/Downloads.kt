@@ -448,7 +448,9 @@ class DownloadRepository(private val context: Context, private val c: AppContain
         mainHandler.post {
             for (d in failed) {
                 streamOf(d)?.let(c.streams::invalidate)
-                runCatching { DownloadService.sendAddDownload(context, PrismDownloadService::class.java, d.request, false) }
+                // Out of sight, the service would drop the intent (#631), so the manager takes it as [add] does.
+                if (c.visible.value) runCatching { DownloadService.sendAddDownload(context, PrismDownloadService::class.java, d.request, false) }
+                else manager.addDownload(d.request)
             }
         }
     }
@@ -704,7 +706,10 @@ class DownloadRepository(private val context: Context, private val c: AppContain
         val id = keptAs(asked)
         if (isLosslessOnly(id)) { c.losslessSync.hide(listOf(id)); return }
         if (byListener) c.keptPlaylists.noteDeleted(setOf(asked, id))
-        DownloadService.sendRemoveDownload(context, PrismDownloadService::class.java, id, false)
+        // Out of sight (Smart Downloads tidying up in a worker, Android Auto), PrismDownloadService drops what it's sent
+        // so it can't be made to start in the background (#631): the manager removes it directly then.
+        if (c.visible.value) DownloadService.sendRemoveDownload(context, PrismDownloadService::class.java, id, false)
+        else mainHandler.post { manager.removeDownload(id) }
         removeVideo(id)
         c.scope.launch(Dispatchers.IO) { c.db.songs().setSmart(id, false); refreshSmartIds() }
     }

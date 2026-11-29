@@ -764,8 +764,9 @@ class Cast(private val app: Application, private val c: AppContainer) : Player.L
             if (gen != loadGen || session !== s) return@launch
             sent.onFailure { e ->
                 Log.w(TAG, "${s.renderer.name} refused ${loaded.format} for ${song.id}: ${e.message}")
-                // #641: check whether the speaker is already playing before refusing or tearing down the cast.
-                val playing = runCatching { onWire { s.ctl.transport().playing } }.getOrDefault(false)
+                // #641: a speaker that answers with an error yet plays what it was sent counts as having taken it. Only
+                // when it plays this song's own link: right after a skip it is still playing the previous song.
+                val playing = onWire { playsAlready(s.ctl) { keyOf(it) == loaded.key } }
                 if (gen != loadGen || session !== s) return@launch
                 if (playing) {
                     loaded.loadedAt = SystemClock.elapsedRealtime()
@@ -797,9 +798,11 @@ class Cast(private val app: Application, private val c: AppContainer) : Player.L
         s.refused += l.format
         val left = listOf(CastFormat.WAV, CastFormat.L16).filterNot { it in s.refused }
         if (left.isEmpty()) {
+            val gen = loadGen
             scope.launch {
-                val playing = runCatching { onWire { s.ctl.transport().playing } }.getOrDefault(false)
-                if (session !== s) return@launch
+                val playing = onWire { playsAlready(s.ctl) { keyOf(it) == l.key } }
+                // Another song sent meanwhile: this answer is about the old one.
+                if (session !== s || gen != loadGen) return@launch
                 if (playing) {
                     l.started = true
                     s.current = l
@@ -1127,6 +1130,18 @@ class Cast(private val app: Application, private val c: AppContainer) : Player.L
             val params = p.trackSelectionParameters
             if ((C.TRACK_TYPE_AUDIO !in params.disabledTrackTypes) == on) return
             p.trackSelectionParameters = params.buildUpon().setTrackTypeDisabled(C.TRACK_TYPE_AUDIO, !on).build()
+        }
+
+        /**
+         * #641: whether [link] is playing and its track is the one [isOurs] names (by the renderer's TrackURI). A
+         * renderer that doesn't say which track it has, or can't be asked, doesn't count: the refusal stands.
+         */
+        internal suspend fun playsAlready(link: RendererLink, isOurs: (String?) -> Boolean): Boolean = try {
+            link.transport().playing && link.position().trackUri.let { it != null && isOurs(it) }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            false
         }
 
         /** #641: prefer IPv4 for a discovered speaker, then non-link-local IPv6, and link-local only as a last resort. */

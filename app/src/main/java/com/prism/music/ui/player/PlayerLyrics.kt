@@ -612,7 +612,7 @@ fun CurrentLyricStrip(state: LyricsState, isPlaying: Boolean, overScrubber: Bool
                         label = "strip",
                     ) { (i, t) ->
                         val line = lines.getOrNull(i)
-                        if (line != null && !line.isGap && (line.isWordSynced || !look.plainWhenLineTimed || look.sung != null)) {
+                        if (line != null && !line.isGap && (line.isWordSynced || !look.plainWhenLineTimed)) {
                             SungLine(line, clock, stripStyle.copy(shadow = look.shadow), look, null, maxLines = rows, strip = true)
                         } else {
                             Text(
@@ -680,7 +680,7 @@ fun CanvasLyricLine(state: LyricsState, isPlaying: Boolean, modifier: Modifier =
             val line = lines.getOrNull(i)
             when {
                 line == null || line.isGap -> Spacer(Modifier.fillMaxWidth().height(1.dp))
-                line.isWordSynced || !look.plainWhenLineTimed || look.sung != null ->
+                line.isWordSynced || !look.plainWhenLineTimed ->
                     SungLine(line, clock, style.copy(shadow = look.shadow), look, null, Modifier.fillMaxWidth(), maxLines = CANVAS_LYRIC_ROWS, strip = true)
                 else -> Text(line.text, style = style, color = Color.White, maxLines = CANVAS_LYRIC_ROWS, overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth())
             }

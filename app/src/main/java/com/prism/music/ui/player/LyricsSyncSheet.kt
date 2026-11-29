@@ -75,6 +75,12 @@ import kotlin.math.abs
 private enum class SyncStep { TAP, REVIEW }
 
 private const val SEEK_STEP_MS = 5_000L
+/**
+ * Whether taps on the sync screen may stamp the playhead (1.8.9 review): only while the song being synced is the one
+ * playing. After it ends and another starts, the playhead is that song's.
+ */
+internal fun syncTapAllowed(playingId: String?, syncedId: String): Boolean = playingId == syncedId
+
 private const val PLAY_POLL_MS = 33L
 private const val PAUSED_POLL_MS = 100L
 
@@ -94,7 +100,15 @@ fun LyricsSyncDialog(
     val context = LocalContext.current
     val view = LocalView.current
     val scope = rememberCoroutineScope()
-    val isPlaying by pc.isPlaying.collectAsState()
+    // The song being synced is the one the screen opened on, for as long as it's open (1.8.9 review): when the song
+    // ends and the next one starts, the taps so far stay (and are saved to this song); taps and seeks wait until this
+    // song plays again, since the playhead would be another song's.
+    val syncSong = remember { song }
+    val syncState = remember { lyricsState }
+    val playingSong by pc.currentSong.collectAsState()
+    val here = syncTapAllowed(playingSong?.id, syncSong.id)
+    val playingNow by pc.isPlaying.collectAsState()
+    val isPlaying = playingNow && here
     val videoSync by pc.videoSync.collectAsState()
     val videoLagMs = (videoSync as? VideoSyncState.Synced)?.lagMs ?: 0L
 
@@ -109,22 +123,22 @@ fun LyricsSyncDialog(
     }
 
     // Smooth playhead readout for the scrubber and live preview highlight.
-    var positionMs by remember(song.id) { mutableLongStateOf(livePositionMs()) }
-    LaunchedEffect(song.id, isPlaying, videoLagMs) {
-        while (true) {
+    var positionMs by remember { mutableLongStateOf(livePositionMs()) }
+    LaunchedEffect(isPlaying, videoLagMs, here) {
+        while (here) {
             positionMs = livePositionMs()
             delay(if (isPlaying) PLAY_POLL_MS else PAUSED_POLL_MS)
         }
     }
 
-    val sourceLines = remember(song.id, lyricsState.lines) { lyricsState.lines }
+    val sourceLines = remember { syncState.lines }
     val hadExistingTimings = remember(sourceLines) { sourceLines.any { !it.isGap && it.timeMs >= 0L } }
-    var session by remember(song.id) { mutableStateOf(LyricsSyncSession.fromLines(sourceLines, keepTimings = false)) }
-    var step by remember(song.id) { mutableStateOf(SyncStep.TAP) }
-    var totalNudgeMs by remember(song.id) { mutableLongStateOf(0L) }
+    var session by remember { mutableStateOf(LyricsSyncSession.fromLines(sourceLines, keepTimings = false)) }
+    var step by remember { mutableStateOf(SyncStep.TAP) }
+    var totalNudgeMs by remember { mutableLongStateOf(0L) }
     var saving by remember { mutableStateOf(false) }
 
-    val durationMs = (pc.duration.takeIf { it > 0L } ?: (song.durationSec * 1000L)).coerceAtLeast(1L)
+    val durationMs = ((if (here) pc.duration.takeIf { it > 0L } else null) ?: (syncSong.durationSec * 1000L)).coerceAtLeast(1L)
 
     Dialog(
         onDismissRequest = onDismiss,
@@ -132,32 +146,40 @@ fun LyricsSyncDialog(
     ) {
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             LyricsSyncContent(
-                songTitle = com.prism.music.data.SongVersions.shownOf(song).title,
-                songArtist = com.prism.music.data.SongVersions.shownOf(song).artistText,
+                songTitle = com.prism.music.data.SongVersions.shownOf(syncSong).title,
+                songArtist = com.prism.music.data.SongVersions.shownOf(syncSong).artistText,
                 session = session,
                 step = step,
                 totalNudgeMs = totalNudgeMs,
                 hadExistingTimings = hadExistingTimings,
                 isPlaying = isPlaying,
+                canTap = here,
                 positionMs = positionMs,
                 durationMs = durationMs,
                 saving = saving,
                 onClose = onDismiss,
-                onTogglePlay = { pc.togglePlay() },
+                onTogglePlay = { if (here) pc.togglePlay() },
                 onRestart = {
-                    pc.seekTo(videoLagMs.coerceAtLeast(0L))
-                    positionMs = 0L
-                    if (!isPlaying) pc.togglePlay()
+                    if (here) {
+                        pc.seekTo(videoLagMs.coerceAtLeast(0L))
+                        positionMs = 0L
+                        if (!isPlaying) pc.togglePlay()
+                    }
                 },
                 onSeekBy = { delta ->
-                    pc.seekBy(delta)
-                    positionMs = (positionMs + delta).coerceIn(0L, durationMs)
+                    if (here) {
+                        pc.seekBy(delta)
+                        positionMs = (positionMs + delta).coerceIn(0L, durationMs)
+                    }
                 },
                 onSeekTo = { target ->
-                    pc.seekTo((target + videoLagMs).coerceAtLeast(0L))
-                    positionMs = target.coerceIn(0L, durationMs)
+                    if (here) {
+                        pc.seekTo((target + videoLagMs).coerceAtLeast(0L))
+                        positionMs = target.coerceIn(0L, durationMs)
+                    }
                 },
-                onTapLine = {
+                onTapLine = tap@{
+                    if (!here) return@tap
                     val now = livePositionMs()
                     val next = session.tap(now)
                     session = next
@@ -187,7 +209,7 @@ fun LyricsSyncDialog(
                     session = session.nudgeLine(index, delta)
                 },
                 onStampLineNow = { index ->
-                    session = session.setLineTime(index, livePositionMs())
+                    if (here) session = session.setLineTime(index, livePositionMs())
                 },
                 onSave = {
                     if (saving || !session.canSave) return@LyricsSyncContent
@@ -195,10 +217,11 @@ fun LyricsSyncDialog(
                     if (lrc.isBlank()) return@LyricsSyncContent
                     saving = true
                     scope.launch {
-                        val ok = lyricsState.saveUserSynced(lrc)
+                        val ok = syncState.saveUserSynced(lrc)
                         if (ok) {
-                            // Clear any old per-song timing offset so the freshly synced timestamps line up as tapped.
-                            pc.setLyricOffset(0L)
+                            // Clear any old per-song timing offset so the freshly synced timestamps line up as tapped
+                            // (the offset is the playing song's: only when that is still this one).
+                            if (syncTapAllowed(pc.currentSong.value?.id, syncSong.id)) pc.setLyricOffset(0L)
                             Toast.makeText(context, tr(R.string.sync_lyrics_saved), Toast.LENGTH_SHORT).show()
                             onDismiss()
                         } else {
@@ -220,6 +243,8 @@ private fun LyricsSyncContent(
     totalNudgeMs: Long,
     hadExistingTimings: Boolean,
     isPlaying: Boolean,
+    /** False while another song plays: taps wait for this song to play again. */
+    canTap: Boolean = true,
     positionMs: Long,
     durationMs: Long,
     saving: Boolean,
@@ -294,6 +319,7 @@ private fun LyricsSyncContent(
         when (step) {
             SyncStep.TAP -> TapStepBody(
                 session = session,
+                canTap = canTap,
                 onTapLine = { haptics.click(); onTapLine() },
                 onUndo = { haptics.tick(); onUndo() },
                 modifier = Modifier.weight(1f).fillMaxWidth(),
@@ -399,6 +425,7 @@ private fun TransportChip(
 @Composable
 private fun TapStepBody(
     session: LyricsSyncSession,
+    canTap: Boolean,
     onTapLine: () -> Unit,
     onUndo: () -> Unit,
     modifier: Modifier = Modifier,
@@ -508,7 +535,7 @@ private fun TapStepBody(
             val isLast = session.cursor == session.lines.lastIndex
             PrismButton(
                 onClick = onTapLine,
-                enabled = !session.isComplete,
+                enabled = canTap && !session.isComplete,
                 modifier = Modifier.weight(1f).height(56.dp).testTag("syncTapButton"),
             ) {
                 Text(
