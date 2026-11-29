@@ -1,5 +1,6 @@
 package com.prism.music
 
+import com.prism.music.ui.components.coveredByPlayer
 import com.prism.music.ui.components.quietGraphicsLayers
 import com.prism.music.ui.components.tabTint
 import com.prism.music.ui.tour.TourAnchor
@@ -91,7 +92,6 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.hideFromAccessibility
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
@@ -655,7 +655,7 @@ private fun PrismRoot(deepLink: MutableStateFlow<Uri?>) {
             // While the full player is open it covers everything else, so TalkBack shouldn't reach the screen, tabs and
             // mini player under it (they're only drawn, not hidden, to keep the player's slide smooth).
             val covered = playerOpen && song != null
-            val underPlayer = if (covered) Modifier.semantics { hideFromAccessibility() } else Modifier
+            val underPlayer = Modifier.coveredByPlayer(covered)
             // "Hide it on the player" (Reddit, 1.7.9.1): the status bar goes as the player opens and comes back as it closes.
             LaunchedEffect(covered, settings.hideStatusBarPlayer) {
                 val bars = com.prism.music.ui.components.SystemBars

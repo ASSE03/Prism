@@ -46,6 +46,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -440,6 +441,7 @@ private fun PinnedPreview(
     val strip by remember(offset, fullPx, stripPx) { derivedStateOf { offset.value.let { it != null && -it >= (fullPx - stripPx) / 2 } } }
     val laidOut by remember(offset) { derivedStateOf { offset.value != null } }
     if (!laidOut) return
+    val showPreview = tr(R.string.settings_show_preview)
     Box(
         Modifier.fillMaxWidth().padding(top = top)
             .offset { IntOffset(0, (offset.value ?: 0).coerceAtLeast(0)) }
@@ -458,7 +460,12 @@ private fun PinnedPreview(
                     layout(p.width, h) { p.place(0, 0) }
                 }
                 .settingsCard(ui.shape(22.dp), SettingsTags.PREVIEW)
-                .clickable(enabled = strip && !expanded, onClickLabel = tr(R.string.settings_show_preview)) { expanded = true },
+                // A button only while it's the strip: a clickable that is merely off is still a control to a screen
+                // reader, and an unnamed one over a sample it can't read.
+                .then(
+                    if (strip && !expanded) Modifier.clickable { expanded = true }.semantics { contentDescription = showPreview }
+                    else Modifier,
+                ),
         ) { content(strip && !expanded) }
     }
 }

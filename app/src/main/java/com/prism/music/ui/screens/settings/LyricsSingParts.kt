@@ -31,7 +31,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
@@ -495,7 +494,7 @@ private fun LsSourceOrder(d: AppSettings) {
                 PrismSwitch(
                     on, { v -> if (src == LyricsSource.EMBEDDED) prefs.setEmbeddedLyrics(v) else prefs.setLyricsOff(if (v) s.lyrics.off - src else s.lyrics.off + src) },
                     enabled = !on || s.lyrics.order.count(s::lyricsSourceOn) > 1,
-                    modifier = Modifier.scale(0.8f).testTag("lyricsSing:source:" + src.name),
+                    drawnAt = 0.8f, modifier = Modifier.testTag("lyricsSing:source:" + src.name),
                 )
                 DragGrip(Modifier.dragHandle().padding(start = 2.dp), tr(R.string.drag, src.label))
             }
