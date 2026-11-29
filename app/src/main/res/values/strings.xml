@@ -5521,6 +5521,11 @@
     <string name="add_to_queue_puts_info">At the end: after everything already coming up. Next, in the order added: the first song you add plays next, the next one after it, and then what was playing carries on. They stay when you start another playlist. Play next still goes first.</string>
     <string name="add_to_queue_keywords">queue order spotify up next after this list playlist</string>
     <string name="playback_queue_and_shuffle">Queue and shuffle</string>
+    <string name="played_tap_title">Tapping a played song while shuffled</string>
+    <string name="played_tap_new_shuffle">New shuffle from it</string>
+    <string name="played_tap_keep_order">Keep the order</string>
+    <string name="played_tap_info">New shuffle from it: the song plays and every other song follows it in a fresh order. Keep the order: the song plays again and the shuffled order carries on from there.</string>
+    <string name="played_tap_keywords">shuffle played again reshuffle tap order previous history</string>
     <string name="tap_song_title">Tapping a song in a list</string>
     <string name="tap_song_plays_the_list">Plays the list from that song</string>
     <string name="tap_song_keeps_the_queue">Plays it now, keeps your queue</string>
