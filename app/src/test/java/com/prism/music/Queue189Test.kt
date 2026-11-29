@@ -13,6 +13,7 @@ import com.prism.music.playback.QueueDrag
 import com.prism.music.playback.QueueEdit
 import com.prism.music.playback.QueueKind
 import com.prism.music.playback.QueueSource
+import com.prism.music.playback.addedCopyComing
 import com.prism.music.playback.queuedMark
 import com.prism.music.playback.queuedTest
 import com.prism.music.playback.replaceKeepingOrder
@@ -188,6 +189,33 @@ class Queue189Test {
         val at = player.mediaItemCount - 1
         player.replaceKeepingOrder(at, list[3].toMediaItem("video3"))
         assertTrue(player.getMediaItemAt(at).queuedMark)
+    }
+
+    /** Review: the first of two added copies starting doesn't take the second out of "Next in queue". */
+    @Test fun i111TheFirstOfTwoAddedCopiesPlayingKeepsTheSecond() {
+        c.player.playQueue(list, 0, playlist)
+        c.player.addToQueue(list[6])
+        c.player.addToQueue(list[6])
+        val copies = (0 until player.mediaItemCount).filter { player.getMediaItemAt(it).let { m -> m.mediaId == "s6" && m.queuedMark } }
+        assertEquals(2, copies.size)
+        player.seekTo(copies[0], 0)
+        assertTrue("the second added copy is still to come", player.addedCopyComing("s6"))
+        player.seekTo(copies[1], 0)
+        assertTrue("the last one playing: none to come", !player.addedCopyComing("s6"))
+    }
+
+    /** Review: an added copy swiped away takes its song out of "Next in queue" (the list's copy stays the list's); Undo puts it back. */
+    @Test fun i111RemovingTheAddedCopyLeavesTheListsCopyTheLists() {
+        choose(AddToQueue.NEXT_IN_ORDER)
+        c.player.playQueue(list, 0, playlist)
+        c.player.addToQueue(list[1])
+        assertEquals(listOf("s1"), sections().first)
+        val added = (0 until player.mediaItemCount).first { player.getMediaItemAt(it).queuedMark }
+        val undo = c.player.removeForUndo(added)!!
+        assertEquals(emptyList<String>(), sections().first)
+        assertEquals(list.drop(1).map { it.id }, sections().second)
+        undo()
+        assertEquals(listOf("s1"), sections().first)
     }
 
     // ---- I113

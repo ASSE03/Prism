@@ -956,19 +956,8 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
         RetryKeys.onSongChange(retries) // every once-only retry, "file:"/"cache:" too (1.8.7)
         // A queued song that's playing now isn't "next in queue" any more.
         if (song.id in c.queue.userQueued.value) {
-            // I111: the list's own copy playing doesn't take the listener's added copy, still to come, out of the queue.
-            var i = player.currentMediaItemIndex
-            var added = false
-            val t = player.currentTimeline
-            if (player.currentMediaItem?.queuedMark != true && i < t.windowCount) {
-                var left = t.windowCount
-                while (!added && left-- > 0) {
-                    i = t.getNextWindowIndex(i, Player.REPEAT_MODE_OFF, player.shuffleModeEnabled)
-                    if (i == C.INDEX_UNSET) break
-                    added = player.getMediaItemAt(i).let { it.mediaId == song.id && it.queuedMark }
-                }
-            }
-            if (!added) c.queue.userQueued.value = c.queue.userQueued.value - song.id
+            // I111: a copy playing (the list's, or one of two added) doesn't take an added copy still to come out of the queue.
+            if (!player.addedCopyComing(song.id)) c.queue.userQueued.value = c.queue.userQueued.value - song.id
         }
         if (player.isPlaying) playStartedAt = SystemClock.elapsedRealtime()
         c.nerdStats.value = NerdStats(videoId = song.id, outputDevice = AudioEffects.outputDevice(this))

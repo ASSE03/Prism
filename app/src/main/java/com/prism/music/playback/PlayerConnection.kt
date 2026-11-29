@@ -1107,6 +1107,11 @@ class PlayerConnection(private val context: Context, private val c: AppContainer
         p.play()
     }
     fun removeAt(index: Int) = withPlayer {
+        // I111 review: an added copy taken out takes its song out of "Next in queue" too (unless another added copy of
+        // it is still there), or the list's own copy of it would show there in its place.
+        val gone = it.getMediaItemAt(index)
+        val othersAdded = gone.queuedMark && (0 until it.mediaItemCount).any { i -> i != index && it.getMediaItemAt(i).let { m -> m.mediaId == gone.mediaId && m.queuedMark } }
+        if (gone.queuedMark && !othersAdded) c.queue.userQueued.value = c.queue.userQueued.value - gone.mediaId
         it.removeMediaItem(index)
         val auto = c.queue.autoplayStart.value
         if (auto > index) c.queue.autoplayStart.value = auto - 1
@@ -1142,6 +1147,8 @@ class PlayerConnection(private val context: Context, private val c: AppContainer
                 // the list and its place in the play order is set below.
                 val at = if (shuffled) index.coerceAtMost(q.mediaItemCount) else now.getOrNull(spot) ?: q.mediaItemCount
                 q.addMediaItem(at, item)
+                // I111 review: an added copy put back is the listener's again.
+                if (item.queuedMark) c.queue.userQueued.value = c.queue.userQueued.value + item.mediaId
                 val auto = c.queue.autoplayStart.value
                 // Back among the songs it was with: before autoplay's suggestions, or one of them.
                 if (auto >= 0 && (auto > at || auto == at && !wasAuto)) c.queue.autoplayStart.value = auto + 1

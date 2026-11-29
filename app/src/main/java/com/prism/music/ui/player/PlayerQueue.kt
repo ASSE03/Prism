@@ -437,7 +437,10 @@ private fun LazyListScope.queueSection(
                 )
                 // Only while the song can go further that way: past its last place the list would scroll it off.
                 if (by == 0f || !neighbour(by > 0).first) continue
-                drag += rows.list.scrollBy(by)
+                val scrolled = rows.list.scrollBy(by)
+                // Let go while it scrolled: the row is back in its place, so nothing more moves it (review).
+                if (!held) break
+                drag += scrolled
                 cross()
             }
         }

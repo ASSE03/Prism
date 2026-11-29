@@ -78,3 +78,19 @@ fun androidx.media3.common.Player.queuedTest(queued: Set<String>, ahead: Collect
     val marked = ahead.map { getMediaItemAt(it) }.filter { it.queuedMark }.mapTo(HashSet()) { it.mediaId }
     return { i -> getMediaItemAt(i).let { QueueEdit.queuedByListener(it.mediaId, it.queuedMark, queued, marked) } }
 }
+
+/**
+ * I111: an added copy of song [id] is still to come after the one playing (in play order, shuffled or not). When the
+ * song starts playing, from the list's copy or from one of two added, it stays in "Next in queue" while one is.
+ */
+fun androidx.media3.common.Player.addedCopyComing(id: String): Boolean {
+    val t = currentTimeline
+    var i = currentMediaItemIndex
+    if (i !in 0 until t.windowCount) return false
+    repeat(t.windowCount) {
+        i = t.getNextWindowIndex(i, androidx.media3.common.Player.REPEAT_MODE_OFF, shuffleModeEnabled)
+        if (i == androidx.media3.common.C.INDEX_UNSET) return false
+        if (getMediaItemAt(i).let { it.mediaId == id && it.queuedMark }) return true
+    }
+    return false
+}
