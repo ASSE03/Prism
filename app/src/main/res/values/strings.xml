@@ -3861,6 +3861,19 @@
     <string name="tour_1885_also_hide">%1$s in a playlist\'s menu, without deleting it</string>
     <string name="tour_1885_also_folders">Hold a folder for %1$s, or tap Folders to see only folders</string>
     <string name="tour_1885_also_likes">Songs you like stay liked while YouTube Music catches up</string>
+    <!-- 1.8.9's What's new: the headline (lyrics you sync yourself) and "Also new". -->
+    <string name="tour_189_lyrics_title">Lyrics, from everyone</string>
+    <string name="tour_189_lyrics_about">A song with only plain lyrics, or synced ones that are off? Sync them yourself.</string>
+    <string name="tour_189_lyrics_point_1">%1$s in the lyrics menu: tap as each line starts</string>
+    <string name="tour_189_lyrics_point_2">Then move them all earlier or later, or fix one line</string>
+    <string name="tour_189_lyrics_point_3">%1$s, so the next person gets them too. It always asks first</string>
+    <string name="tour_189_lyrics_point_4">%1$s when a song\'s lyrics are out of step</string>
+    <string name="tour_189_lyrics_coach">Open the lyrics, then ⋯ and %1$s.</string>
+    <string name="tour_189_also_about">Fixes from your reports, and a few things you asked for.</string>
+    <string name="tour_189_also_drag">Drag songs anywhere in the queue; it scrolls when you hold them at the edge</string>
+    <string name="tour_189_also_shuffle">%1$s: keep the shuffled order, or shuffle again</string>
+    <string name="tour_189_also_episodes">Episodes for later can be rearranged, and episodes taken out</string>
+    <string name="tour_189_also_widget">Widget buttons grow when you make the widget bigger</string>
     <!-- Counts (1.7.9): each language gives its own forms (Polish and Arabic have more than English). -->
     <plurals name="n_songs">
         <item quantity="one">%d song</item>
@@ -6001,9 +6014,9 @@
     <string name="lrclib_field_synced">Synced lyrics</string>
     <string name="lrclib_field_plain">Plain lyrics</string>
     <string name="lrclib_missing_info">This song is missing a title, artist, or length, so it can\'t be shared to LRCLIB.</string>
-    <string name="lrclib_requesting">Asking LRCLIB for a challenge…</string>
-    <string name="lrclib_solving">Solving puzzle…</string>
-    <string name="lrclib_solving_tries">Solving puzzle… %1$s tries</string>
+    <string name="lrclib_requesting">Getting ready to send…</string>
+    <string name="lrclib_solving">Solving LRCLIB\'s check…</string>
+    <string name="lrclib_solving_tries">Solving LRCLIB\'s check… %1$s tries</string>
     <string name="lrclib_publishing">Sending to LRCLIB…</string>
     <string name="lrclib_shared">Shared to LRCLIB</string>
     <string name="lrclib_share_failed">Couldn\'t share to LRCLIB</string>

@@ -130,7 +130,7 @@ internal fun whatsNewShowMe(plan: TourPlan, page: Int, step: TourStep, here: Str
     val coach = step.coach
     val run = if (coach != null && !tv) {
         Coach.start(
-            listOf(CoachStep(coach.anchor, coach.caption, coach.done, prep = { setPlayerOpen(false); go(route) })),
+            listOf(CoachStep(coach.anchor, coach.caption, coach.done, prep = { setPlayerOpen(false); go(route); if (coach.openPlayer) setPlayerOpen(true) })),
             label = tr(R.string.whats_new),
         )
     } else null
