@@ -303,4 +303,18 @@ class LrclibPublishTest {
         assertEquals("Report wrong lyrics", reportLabel)
         compose.onNodeWithTag("syncSaveButton").assertIsDisplayed().assertIsEnabled()
     }
+
+    /** Plain lyrics have no timings to fix: "Report wrong lyrics" starts with tapping instead of an empty adjust step. */
+    @Test fun reportWrongLyricsOnPlainLyricsStartsWithTapping() {
+        val state = LyricsState(c.lyrics, song, c.scope).apply {
+            lyrics = Lyrics(LyricsSource.LRCLIB, false, listOf(LyricLine(-1, "First line"), LyricLine(-1, "Second line")))
+        }
+        compose.setContent {
+            PrismTheme(AppSettings(), artworkColor = null) {
+                CompositionLocalProvider(LocalContainer provides c) { LyricsSyncDialog(song, state, startOnAdjust = true) {} }
+            }
+        }
+        compose.onNodeWithTag("syncTapButton").assertIsDisplayed()
+        compose.onNodeWithTag("syncSaveButton").assertDoesNotExist()
+    }
 }

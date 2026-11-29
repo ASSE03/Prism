@@ -144,8 +144,10 @@ fun LyricsSyncDialog(
 
     val sourceLines = remember { syncState.lines }
     val hadExistingTimings = remember(sourceLines) { sourceLines.any { !it.isGap && it.timeMs >= 0L } }
-    var session by remember { mutableStateOf(LyricsSyncSession.fromLines(sourceLines, keepTimings = startOnAdjust)) }
-    var step by remember { mutableStateOf(if (startOnAdjust) SyncStep.REVIEW else SyncStep.TAP) }
+    // "Report wrong lyrics" fixes the timings it has; plain lyrics have none to fix, so they start with tapping.
+    val adjustFirst = startOnAdjust && hadExistingTimings
+    var session by remember { mutableStateOf(LyricsSyncSession.fromLines(sourceLines, keepTimings = adjustFirst)) }
+    var step by remember { mutableStateOf(if (adjustFirst) SyncStep.REVIEW else SyncStep.TAP) }
     var totalNudgeMs by remember { mutableLongStateOf(0L) }
     var saving by remember { mutableStateOf(false) }
     // After saving, offer "Share to LRCLIB" on the exact saved payload (never sent until confirmed).
