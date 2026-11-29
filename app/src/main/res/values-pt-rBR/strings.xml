@@ -6064,4 +6064,6 @@
     <string name="songs_covers_shape_info">Músicas nas listas e na fila. Um videoclipe mantém os cantos arredondados.</string>
     <string name="albums_covers_shape_info">Álbuns e playlists, onde quer que as capas apareçam.</string>
     <string name="artists_pictures_shape_info">Artistas, onde quer que as fotos apareçam.</string>
+    <string name="show_only_the_translation">Mostrar apenas a tradução</string>
+    <string name="show_only_the_translation_info">Substitui cada linha original na letra do player pela tradução. Linhas sem tradução continuam como estão.</string>
 </resources>

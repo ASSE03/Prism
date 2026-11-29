@@ -5977,4 +5977,6 @@
     <string name="songs_covers_shape_info">Nummers in lijsten en de wachtrij. Een muziekvideo houdt zijn afgeronde hoeken.</string>
     <string name="albums_covers_shape_info">Albums en playlists, overal waar hun covers te zien zijn.</string>
     <string name="artists_pictures_shape_info">Artiesten, overal waar hun foto\'s te zien zijn.</string>
+    <string name="show_only_the_translation">Alleen de vertaling tonen</string>
+    <string name="show_only_the_translation_info">Vervangt elke originele regel in de songtekst van de speler door de vertaling. Regels zonder vertaling blijven zoals ze zijn.</string>
 </resources>

@@ -6151,4 +6151,6 @@
     <string name="songs_covers_shape_info">Песни в списках и очереди. У клипа остаются скруглённые углы.</string>
     <string name="albums_covers_shape_info">Альбомы и плейлисты, везде, где видны их обложки.</string>
     <string name="artists_pictures_shape_info">Исполнители, везде, где видны их фото.</string>
+    <string name="show_only_the_translation">Показывать только перевод</string>
+    <string name="show_only_the_translation_info">Заменяет каждую исходную строку текста в плеере её переводом. Строки без перевода остаются без изменений.</string>
 </resources>

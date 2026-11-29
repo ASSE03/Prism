@@ -6064,4 +6064,6 @@
     <string name="songs_covers_shape_info">Les titres dans les listes et la file d’attente. Un clip garde ses coins arrondis.</string>
     <string name="albums_covers_shape_info">Les albums et les playlists, partout où leurs pochettes apparaissent.</string>
     <string name="artists_pictures_shape_info">Les artistes, partout où leurs photos apparaissent.</string>
+    <string name="show_only_the_translation">Afficher uniquement la traduction</string>
+    <string name="show_only_the_translation_info">Remplace chaque ligne d\'origine des paroles dans le lecteur par sa traduction. Les lignes sans traduction restent inchangées.</string>
 </resources>

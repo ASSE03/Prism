@@ -1231,11 +1231,34 @@ internal fun translateTargetName(settings: com.prism.music.data.prefs.AppSetting
     }
 
 /**
- * What [translation] has to show under the line at [index] reading [text]: nothing for a song already in that language,
+ * What [translation] has to show for the line at [index] reading [text]: nothing for a song already in that language,
  * a line with no translation, or one that comes back the same.
  */
 internal fun translatedLine(translation: com.prism.music.data.lyrics.LyricsTranslator.Translation?, index: Int, text: String): String? =
-    translation?.takeUnless { it.sameLanguage }?.translations?.getOrNull(index)?.takeUnless { it.equals(text.trim(), ignoreCase = true) }
+    translation?.takeUnless { it.sameLanguage }?.translations?.getOrNull(index)?.takeUnless { it.isBlank() || it.equals(text.trim(), ignoreCase = true) }
+
+/**
+ * What a line in [LyricsPanel] shows as its main text and whether it is showing a translation in place of the
+ * original (#552). When [translateOnly] is on and [translated] is present, the translation replaces the original
+ * line (keeping its timings, clearing word timings and background vocals so it highlights as a whole line and no
+ * original text shows). Without a translation, or with [translateOnly] off, the line stays as it was (or its
+ * romanized copy when [romanInstead] is on).
+ */
+internal data class DisplayedLyricLine(val line: LyricLine, val showsTranslationOnly: Boolean)
+
+internal fun displayedLyricLine(
+    line: LyricLine,
+    romanLine: LyricLine?,
+    romanInstead: Boolean,
+    translated: String?,
+    translateOnly: Boolean,
+): DisplayedLyricLine {
+    if (translateOnly && !translated.isNullOrBlank()) {
+        return DisplayedLyricLine(line.copy(text = translated, words = emptyList(), background = emptyList()), showsTranslationOnly = true)
+    }
+    val base = if (romanInstead && romanLine != null) romanLine else line
+    return DisplayedLyricLine(base, showsTranslationOnly = false)
+}
 
 /** Full lyrics inside the player: big tight type, the sung line crisp, the rest falling out of focus. */
 @Composable
@@ -1326,6 +1349,7 @@ fun LyricsPanel(
     // Lyrics in a script the listener can't read, in Latin letters: under each line, or in its place.
     val roman = rememberRomanized(state)
     val romanInstead = romanizeMode(state.song.id) == com.prism.music.data.prefs.RomanizeMode.INSTEAD
+    val translateOnly = settings.lyrics.translate && settings.lyrics.translateOnly
 
     if (lines.isEmpty()) {
         Box(modifier.pointerInput(Unit) { detectTapGestures { onRevealControls() } }, contentAlignment = Alignment.Center) {
@@ -1407,8 +1431,14 @@ fun LyricsPanel(
             }
             val centred = settings.lyrics.align == com.prism.music.data.prefs.LyricsAlign.CENTER
             val romanLine = roman?.getOrNull(index)
-            // "Instead": the line is sung in Latin letters (the original's timings kept); in capitals when that's picked.
-            val shown = remember(line, romanLine, romanInstead, look.uppercase) { look.shown(if (romanInstead && romanLine != null) romanLine else line) }
+            val translated = translatedLine(translation, index, line.text)
+            // "Show only the translation" (#552): replace the original line with its translation (whole-line highlight).
+            // Otherwise, "Instead" sings the romanized line (original timings kept); in capitals when that's picked.
+            val displayed = remember(line, romanLine, romanInstead, translated, translateOnly) {
+                displayedLyricLine(line, romanLine, romanInstead, translated, translateOnly)
+            }
+            val shown = remember(displayed.line, look.uppercase) { look.shown(displayed.line) }
+            val lineLook = if (displayed.showsTranslationOnly) look.copy(wordByWord = false) else look
             // Arabic, Hebrew and the like read right to left: such a line starts at the right (its direction comes from
             // its words; left unset, Compose laid every line out left to right, so Arabic sat on the left).
             val rtl = remember(shown) { isRtl(shown.text) }
@@ -1449,10 +1479,9 @@ fun LyricsPanel(
                 val lineAlpha = if (synced && !isActive) alpha * look.othersAlpha else alpha
                 val extraAlpha = if (isActive) 0.8f else lineAlpha * 0.8f
                 val textAlign = if (rtl && !centred) TextAlign.End else style.textAlign
-                // A translation, as the look sets it.
-                val translated = translatedLine(translation, index, line.text)
+                // A translation, as the look sets it (omitted when the translation already replaced the main line).
                 val translationLine = @Composable { padTop: Boolean ->
-                    translated?.let { t ->
+                    if (!displayed.showsTranslationOnly) translated?.let { t ->
                         Text(
                             t, style = look.extraStyle(style, 0.52f, 0.56f),
                             color = (if (onCard) Color.Black else look.extraColor).copy(alpha = if (onCard) 0.7f else extraAlpha.coerceAtMost(0.75f)),
@@ -1462,7 +1491,7 @@ fun LyricsPanel(
                 }
                 // "Under each line": the line in Latin letters, smaller, lit word by word with it (or over it, as picked).
                 val romanised = @Composable { padTop: Boolean ->
-                    if (!romanInstead && romanLine != null) {
+                    if (!displayed.showsTranslationOnly && !romanInstead && romanLine != null) {
                         val romanStyle = look.extraStyle(style, 0.56f, 0.62f).copy(
                             // Under a right-to-left line it keeps to that line's side.
                             textAlign = textAlign, textDirection = androidx.compose.ui.text.style.TextDirection.Ltr,
@@ -1476,7 +1505,7 @@ fun LyricsPanel(
                 Column(Modifier.fillMaxWidth().padding(vertical = 9.dp * look.spacing, horizontal = 2.dp)) {
                     if (look.extraAbove) { romanised(false); translationLine(false) }
                     LyricLineWords(
-                        shown, line.timeMs, line.endMs, isActive, synced, progress = !browsing, clock, style, look, axisFamily, onCard, lineAlpha,
+                        shown, line.timeMs, line.endMs, isActive, synced, progress = !browsing, clock, style, lineLook, axisFamily, onCard, lineAlpha,
                         origin = when { centred && !line.alignEnd -> 0.5f; line.alignEnd != rtl -> 1f; else -> 0f },
                     )
                     if (!look.extraAbove) romanised(true)

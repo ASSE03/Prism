@@ -5977,4 +5977,6 @@
     <string name="songs_covers_shape_info">Dalok a listákban és a lejátszási sorban. A zenei videó megtartja lekerekített sarkait.</string>
     <string name="albums_covers_shape_info">Albumok és lejátszási listák, bárhol jelennek meg a borítóik.</string>
     <string name="artists_pictures_shape_info">Előadók, bárhol jelennek meg a képeik.</string>
+    <string name="show_only_the_translation">Csak a fordítás megjelenítése</string>
+    <string name="show_only_the_translation_info">A lejátszó dalszövegében minden eredeti sort a fordítására cserél. A fordítás nélküli sorok változatlanok maradnak.</string>
 </resources>

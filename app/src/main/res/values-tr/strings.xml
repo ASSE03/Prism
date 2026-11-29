@@ -5977,4 +5977,6 @@
     <string name="songs_covers_shape_info">Listelerdeki ve sıradaki şarkılar. Müzik videosu yuvarlak köşelerini korur.</string>
     <string name="albums_covers_shape_info">Albümler ve çalma listeleri, kapaklarının göründüğü her yerde.</string>
     <string name="artists_pictures_shape_info">Sanatçılar, resimlerinin göründüğü her yerde.</string>
+    <string name="show_only_the_translation">Yalnızca çeviriyi göster</string>
+    <string name="show_only_the_translation_info">Oynatıcıdaki şarkı sözlerinde her özgün satırı çevirisiyle değiştirir. Çevirisi olmayan satırlar olduğu gibi kalır.</string>
 </resources>

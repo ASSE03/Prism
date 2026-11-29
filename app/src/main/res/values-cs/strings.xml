@@ -6151,4 +6151,6 @@
     <string name="songs_covers_shape_info">Skladby v seznamech a ve frontě. Hudební video si nechává zaoblené rohy.</string>
     <string name="albums_covers_shape_info">Alba a playlisty, všude, kde se zobrazují jejich obaly.</string>
     <string name="artists_pictures_shape_info">Interpreti, všude, kde se zobrazují jejich obrázky.</string>
+    <string name="show_only_the_translation">Zobrazit jen překlad</string>
+    <string name="show_only_the_translation_info">Nahradí každý původní řádek textu v přehrávači jeho překladem. Řádky bez překladu zůstanou beze změny.</string>
 </resources>

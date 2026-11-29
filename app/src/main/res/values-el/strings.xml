@@ -5977,4 +5977,6 @@
     <string name="songs_covers_shape_info">Τραγούδια σε λίστες και στην ουρά. Ένα μουσικό βίντεο διατηρεί τις στρογγυλεμένες γωνίες του.</string>
     <string name="albums_covers_shape_info">Άλμπουμ και playlist, όπου εμφανίζονται τα εξώφυλλά τους.</string>
     <string name="artists_pictures_shape_info">Καλλιτέχνες, όπου εμφανίζονται οι εικόνες τους.</string>
+    <string name="show_only_the_translation">Εμφάνιση μόνο της μετάφρασης</string>
+    <string name="show_only_the_translation_info">Αντικαθιστά κάθε αρχικό στίχο στο πρόγραμμα αναπαραγωγής με τη μετάφρασή του. Οι στίχοι χωρίς μετάφραση παραμένουν ως έχουν.</string>
 </resources>

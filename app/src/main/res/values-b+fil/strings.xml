@@ -5977,4 +5977,6 @@
     <string name="songs_covers_shape_info">Mga kanta sa mga listahan at sa queue. Nananatiling bilugan ang mga sulok ng music video.</string>
     <string name="albums_covers_shape_info">Mga album at playlist, saanman lumabas ang mga cover nila.</string>
     <string name="artists_pictures_shape_info">Mga artist, saanman lumabas ang mga larawan nila.</string>
+    <string name="show_only_the_translation">Ipakita lang ang salin</string>
+    <string name="show_only_the_translation_info">Pinapalitan ng salin ang bawat orihinal na linya sa lyrics ng player. Mananatili kung ano ang mga linyang walang salin.</string>
 </resources>

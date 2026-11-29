@@ -5890,4 +5890,6 @@
     <string name="songs_covers_shape_info">リストとキュー内の曲。ミュージック ビデオは角が丸いままです。</string>
     <string name="albums_covers_shape_info">アルバムとプレイリスト。カバーが表示されるすべての場所に適用されます。</string>
     <string name="artists_pictures_shape_info">アーティスト。写真が表示されるすべての場所に適用されます。</string>
+    <string name="show_only_the_translation">翻訳のみ表示</string>
+    <string name="show_only_the_translation_info">プレーヤーの歌詞で元の行を翻訳に置き換えます。翻訳がない行はそのまま表示されます。</string>
 </resources>

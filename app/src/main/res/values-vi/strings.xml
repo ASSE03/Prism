@@ -5890,4 +5890,6 @@
     <string name="songs_covers_shape_info">Bài hát trong danh sách và danh sách chờ. Video nhạc vẫn giữ góc bo tròn.</string>
     <string name="albums_covers_shape_info">Album và danh sách phát, ở mọi nơi hiện ảnh bìa.</string>
     <string name="artists_pictures_shape_info">Nghệ sĩ, ở mọi nơi hiện ảnh của họ.</string>
+    <string name="show_only_the_translation">Chỉ hiển thị bản dịch</string>
+    <string name="show_only_the_translation_info">Thay thế từng dòng gốc trong lời bài hát ở trình phát bằng bản dịch. Những dòng không có bản dịch vẫn giữ nguyên.</string>
 </resources>

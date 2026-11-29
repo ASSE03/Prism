@@ -5890,4 +5890,6 @@
     <string name="songs_covers_shape_info">Lagu di daftar dan antrean. Video musik tetap bersudut bulat.</string>
     <string name="albums_covers_shape_info">Album dan playlist, di mana pun sampulnya muncul.</string>
     <string name="artists_pictures_shape_info">Artis, di mana pun fotonya muncul.</string>
+    <string name="show_only_the_translation">Tampilkan terjemahan saja</string>
+    <string name="show_only_the_translation_info">Mengganti setiap baris asli di lirik pemutar dengan terjemahannya. Baris tanpa terjemahan tetap seperti semula.</string>
 </resources>

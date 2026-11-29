@@ -6035,4 +6035,6 @@
     <string name="cleared_kept_copies">Removed %1$s</string>
     <!-- 1.8.9 (I79): online, a playlist that won't load shows the copy kept on the phone, and says so -->
     <string name="collection_older_copy">Couldn\'t load the latest. This is the copy kept %1$s.</string>
+    <string name="show_only_the_translation">Show only the translation</string>
+    <string name="show_only_the_translation_info">Replaces each original line in the player\'s lyrics with its translation. Lines without a translation stay as they are.</string>
 </resources>

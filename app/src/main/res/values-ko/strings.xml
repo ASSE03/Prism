@@ -5890,4 +5890,6 @@
     <string name="songs_covers_shape_info">목록과 대기열의 노래. 뮤직비디오는 둥근 모서리를 그대로 유지해요.</string>
     <string name="albums_covers_shape_info">앨범과 재생목록의 커버가 보이는 모든 곳.</string>
     <string name="artists_pictures_shape_info">아티스트 사진이 보이는 모든 곳.</string>
+    <string name="show_only_the_translation">번역만 표시</string>
+    <string name="show_only_the_translation_info">플레이어 가사에서 원문 대신 번역을 표시합니다. 번역이 없는 줄은 원문 그대로 유지됩니다.</string>
 </resources>

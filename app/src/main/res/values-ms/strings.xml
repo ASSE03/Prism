@@ -5890,4 +5890,6 @@
     <string name="songs_covers_shape_info">Lagu dalam senarai dan baris gilir. Video muzik mengekalkan bucu bulatnya.</string>
     <string name="albums_covers_shape_info">Album dan senarai main, di mana-mana sahaja kulitnya dipaparkan.</string>
     <string name="artists_pictures_shape_info">Artis, di mana-mana sahaja gambar mereka dipaparkan.</string>
+    <string name="show_only_the_translation">Tunjukkan terjemahan sahaja</string>
+    <string name="show_only_the_translation_info">Menggantikan setiap baris asal dalam lirik pemain dengan terjemahannya. Baris tanpa terjemahan kekal seperti sedia ada.</string>
 </resources>

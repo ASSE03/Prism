@@ -5977,4 +5977,6 @@
     <string name="songs_covers_shape_info">Låtar i listor och kön. En musikvideo behåller sina rundade hörn.</string>
     <string name="albums_covers_shape_info">Album och spellistor, överallt där deras omslag visas.</string>
     <string name="artists_pictures_shape_info">Artister, överallt där deras bilder visas.</string>
+    <string name="show_only_the_translation">Visa bara översättningen</string>
+    <string name="show_only_the_translation_info">Ersätter varje originalrad i spelarens låttext med dess översättning. Rader utan översättning visas som vanligt.</string>
 </resources>

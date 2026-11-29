@@ -5890,4 +5890,6 @@
     <string name="songs_covers_shape_info">เพลงในรายการและในคิว มิวสิกวิดีโอยังคงมุมมนไว้</string>
     <string name="albums_covers_shape_info">อัลบั้มและเพลย์ลิสต์ ทุกที่ที่แสดงปก</string>
     <string name="artists_pictures_shape_info">ศิลปิน ทุกที่ที่แสดงรูปของศิลปิน</string>
+    <string name="show_only_the_translation">แสดงเฉพาะคำแปล</string>
+    <string name="show_only_the_translation_info">แทนที่เนื้อเพลงต้นฉบับแต่ละบรรทัดในเครื่องเล่นด้วยคำแปล บรรทัดที่ไม่มีคำแปลจะแสดงเหมือนเดิม</string>
 </resources>

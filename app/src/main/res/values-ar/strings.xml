@@ -6325,4 +6325,6 @@
     <string name="songs_covers_shape_info">الأغاني في القوائم وفي قائمة الانتظار. يحتفظ الفيديو الموسيقي بزواياه المستديرة.</string>
     <string name="albums_covers_shape_info">الألبومات وقوائم التشغيل، أينما ظهرت أغلفتها.</string>
     <string name="artists_pictures_shape_info">الفنانون، أينما ظهرت صورهم.</string>
+    <string name="show_only_the_translation">إظهار الترجمة فقط</string>
+    <string name="show_only_the_translation_info">يستبدل كل سطر أصلي في كلمات الأغنية بالمشغّل بترجمته. تبقى السطور التي لا ترجمة لها كما هي.</string>
 </resources>

@@ -5890,4 +5890,6 @@
     <string name="songs_covers_shape_info">列表和队列中的歌曲。音乐视频保留圆角。</string>
     <string name="albums_covers_shape_info">专辑和播放列表，在所有显示其封面的地方。</string>
     <string name="artists_pictures_shape_info">艺人，在所有显示其图片的地方。</string>
+    <string name="show_only_the_translation">仅显示翻译</string>
+    <string name="show_only_the_translation_info">在播放器歌词中用翻译替换每一行原文。没有翻译的行保持原样。</string>
 </resources>

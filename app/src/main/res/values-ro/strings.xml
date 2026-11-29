@@ -6064,4 +6064,6 @@
     <string name="songs_covers_shape_info">Melodiile din liste și din coadă. Un videoclip muzical își păstrează colțurile rotunjite.</string>
     <string name="albums_covers_shape_info">Albumele și playlisturile, oriunde apar copertele lor.</string>
     <string name="artists_pictures_shape_info">Artiștii, oriunde apar pozele lor.</string>
+    <string name="show_only_the_translation">Afișează doar traducerea</string>
+    <string name="show_only_the_translation_info">Înlocuiește fiecare vers original din versurile playerului cu traducerea lui. Versurile fără traducere rămân la fel.</string>
 </resources>

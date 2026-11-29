@@ -5977,4 +5977,6 @@
     <string name="songs_covers_shape_info">Songs in Listen und in der Warteschlange. Ein Musikvideo behält seine abgerundeten Ecken.</string>
     <string name="albums_covers_shape_info">Alben und Playlists, überall, wo ihre Cover erscheinen.</string>
     <string name="artists_pictures_shape_info">Künstler, überall, wo ihre Bilder erscheinen.</string>
+    <string name="show_only_the_translation">Nur die Übersetzung anzeigen</string>
+    <string name="show_only_the_translation_info">Ersetzt jede Originalzeile im Liedtext des Players durch ihre Übersetzung. Zeilen ohne Übersetzung bleiben unverändert.</string>
 </resources>

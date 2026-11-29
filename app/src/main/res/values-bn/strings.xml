@@ -5977,4 +5977,6 @@
     <string name="songs_covers_shape_info">তালিকা আর সারিতে থাকা গান। মিউজিক ভিডিওর কোণা গোলাকারই থাকে।</string>
     <string name="albums_covers_shape_info">অ্যালবাম আর প্লেলিস্ট, যেখানেই তাদের কভার দেখা যায়।</string>
     <string name="artists_pictures_shape_info">শিল্পী, যেখানেই তাদের ছবি দেখা যায়।</string>
+    <string name="show_only_the_translation">শুধু অনুবাদ দেখান</string>
+    <string name="show_only_the_translation_info">প্লেয়ারের গানের কথায় প্রতিটি মূল লাইনের বদলে তার অনুবাদ দেখায়। যেসব লাইনের অনুবাদ নেই সেগুলো আগের মতোই থাকে।</string>
 </resources>

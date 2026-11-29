@@ -5977,4 +5977,6 @@
     <string name="songs_covers_shape_info">فہرستوں اور قطار میں گانے۔ میوزک ویڈیو کے کونے گول ہی رہتے ہیں۔</string>
     <string name="albums_covers_shape_info">البمز اور پلے لسٹس، جہاں بھی ان کے کورز نظر آئیں۔</string>
     <string name="artists_pictures_shape_info">فنکار، جہاں بھی ان کی تصاویر نظر آئیں۔</string>
+    <string name="show_only_the_translation">صرف ترجمہ دکھائیں</string>
+    <string name="show_only_the_translation_info">پلیئر کے بول میں ہر اصل سطر کی جگہ اس کا ترجمہ دکھاتا ہے۔ جن سطروں کا ترجمہ نہ ہو وہ ویسی ہی رہتی ہیں۔</string>
 </resources>

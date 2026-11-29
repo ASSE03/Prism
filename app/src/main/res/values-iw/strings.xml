@@ -6064,4 +6064,6 @@
     <string name="songs_covers_shape_info">שירים ברשימות ובתור. קליפ שומר על הפינות המעוגלות שלו.</string>
     <string name="albums_covers_shape_info">אלבומים ופלייליסטים, בכל מקום שהעטיפות שלהם מופיעות.</string>
     <string name="artists_pictures_shape_info">אומנים, בכל מקום שהתמונות שלהם מופיעות.</string>
+    <string name="show_only_the_translation">הצגת התרגום בלבד</string>
+    <string name="show_only_the_translation_info">מחליף כל שורה מקורית במילות השיר שבנגן בתרגום שלה. שורות ללא תרגום נשארות כפי שהן.</string>
 </resources>

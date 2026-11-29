@@ -6151,4 +6151,6 @@
     <string name="songs_covers_shape_info">Пісні в списках і черзі. Музичне відео зберігає заокруглені кути.</string>
     <string name="albums_covers_shape_info">Альбоми й плейлисти, усюди, де видно їхні обкладинки.</string>
     <string name="artists_pictures_shape_info">Виконавці, усюди, де видно їхні фото.</string>
+    <string name="show_only_the_translation">Показувати лише переклад</string>
+    <string name="show_only_the_translation_info">Замінює кожен оригінальний рядок тексту в плеєрі його перекладом. Рядки без перекладу залишаються без змін.</string>
 </resources>

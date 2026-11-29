@@ -6151,4 +6151,6 @@
     <string name="songs_covers_shape_info">Utwory na listach i w kolejce. Teledysk zachowuje zaokrąglone rogi.</string>
     <string name="albums_covers_shape_info">Albumy i playlisty, wszędzie tam, gdzie widać ich okładki.</string>
     <string name="artists_pictures_shape_info">Wykonawcy, wszędzie tam, gdzie widać ich zdjęcia.</string>
+    <string name="show_only_the_translation">Pokaż tylko tłumaczenie</string>
+    <string name="show_only_the_translation_info">Zastępuje każdy oryginalny wers w tekście odtwarzacza jego tłumaczeniem. Wersy bez tłumaczenia pozostają bez zmian.</string>
 </resources>

@@ -5977,4 +5977,6 @@
     <string name="songs_covers_shape_info">آهنگ‌ها در فهرست‌ها و در صف. موزیک‌ویدیو گوشه‌های گرد خود را نگه می‌دارد.</string>
     <string name="albums_covers_shape_info">آلبوم‌ها و فهرست‌های پخش، هر جا کاورشان نشان داده شود.</string>
     <string name="artists_pictures_shape_info">هنرمندان، هر جا تصویرشان نشان داده شود.</string>
+    <string name="show_only_the_translation">فقط نمایش ترجمه</string>
+    <string name="show_only_the_translation_info">هر خط اصلی در متن آهنگ پخش‌کننده را با ترجمه‌اش جایگزین می‌کند. خط‌های بدون ترجمه همان‌طور می‌مانند.</string>
 </resources>
