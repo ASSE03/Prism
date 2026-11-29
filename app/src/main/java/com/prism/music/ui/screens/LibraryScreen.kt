@@ -73,6 +73,7 @@ import com.prism.music.ui.components.ItemCard
 import com.prism.music.ui.components.LocatePlayingRow
 import com.prism.music.ui.components.locatePulse
 import com.prism.music.ui.components.PagerChips
+import com.prism.music.ui.components.keepsTouchRoom
 import com.prism.music.ui.components.SortBar
 import com.prism.music.ui.components.SongRow
 import com.prism.music.ui.components.featureInk
@@ -739,7 +740,7 @@ fun LibraryScreen(bottomPadding: Dp) {
                             ) else if (myPlaylists.size > 1) SortBar(trp(R.plurals.n_playlists, myPlaylists.size), PlaylistSort.entries, playlistSort, { it.label }) {
                                 c.library.setPlaylistSort(it.name)
                             }
-                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.horizontalScroll(androidx.compose.foundation.rememberScrollState()).padding(start = 8.dp, top = 4.dp, bottom = 4.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.keepsTouchRoom().horizontalScroll(androidx.compose.foundation.rememberScrollState()).padding(start = 8.dp, top = 4.dp, bottom = 4.dp)) {
                                 // A playlist from a link (H7), without YouTube's share menu.
                                 if (!rearranging) com.prism.music.ui.components.PrismChip(false, { openingLink = true }, tr(R.string.open_a_link), icon = PrismIcons.Link)
                                 // A folder with nothing in it yet: until now one could only be made while moving a playlist.
@@ -801,7 +802,7 @@ fun LibraryScreen(bottomPadding: Dp) {
                         val source = com.prism.music.playback.QueueSource(com.prism.music.playback.QueueKind.LIBRARY, if (songsFrom.isDefault) tr(R.string.liked_songs) else tr(R.string.songs))
                         // Where the songs come from (1.8.3, #382): liked songs, and playlists of the listener's choosing.
                         item(span = { GridItemSpan(maxLineSpan) }, key = "songsFrom") {
-                            Row(Modifier.padding(horizontal = 12.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Row(Modifier.keepsTouchRoom().padding(horizontal = 12.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
                                 com.prism.music.ui.components.PrismChip(
                                     !activeSongsFrom.isDefault, { choosingFrom = true }, songsFromLabel(activeSongsFrom),
                                     Modifier.testTag("songsFrom"), icon = PrismIcons.QueueMusic,
@@ -854,7 +855,7 @@ fun LibraryScreen(bottomPadding: Dp) {
                         // Albums or singles and EPs (Reddit, 1.7.9.1: YouTube's library fills with singles), when there are
                         // both; and (#537) only the albums with downloads, when anything is downloaded.
                         if (albums.isNotEmpty() && (albumKinds.size > 1 || anyDownloads)) item(span = { GridItemSpan(maxLineSpan) }) {
-                            Row(Modifier.horizontalScroll(androidx.compose.foundation.rememberScrollState()).padding(horizontal = 12.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Row(Modifier.keepsTouchRoom().horizontalScroll(androidx.compose.foundation.rememberScrollState()).padding(horizontal = 12.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 if (albumKinds.size > 1) for ((kind, label) in listOf(AlbumKind.ALL to tr(R.string.all), AlbumKind.ALBUMS to tr(R.string.albums), AlbumKind.SINGLES to tr(R.string.singles_eps))) {
                                     com.prism.music.ui.components.PrismChip(albumKind == kind, { albumKind = kind; c.library.setSort("library:albums:kind", kind.name) }, label)
                                 }
@@ -877,7 +878,7 @@ fun LibraryScreen(bottomPadding: Dp) {
                     }
                     LibTab.HISTORY -> {
                         if (settings.isLoggedIn) item(span = { GridItemSpan(maxLineSpan) }) {
-                            Row(Modifier.padding(horizontal = 12.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Row(Modifier.keepsTouchRoom().padding(horizontal = 12.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 com.prism.music.ui.components.PrismChip(!fromAccount, { fromAccount = false }, tr(R.string.on_this_phone), icon = PrismIcons.Phone)
                                 com.prism.music.ui.components.PrismChip(fromAccount, { fromAccount = true }, tr(R.string.your_account), icon = PrismIcons.Person)
                             }
