@@ -413,16 +413,15 @@ fun LibraryScreen(bottomPadding: Dp) {
     val knownPlaylistIds = remember(myPlaylists) { myPlaylists.mapTo(HashSet()) { it.id } }
     val syncState by c.library.syncState.collectAsState()
     LaunchedEffect(songsFrom, knownPlaylistIds, syncState) {
-        if (knownPlaylistIds.isNotEmpty() || syncState != com.prism.music.data.SyncState.SYNCING) {
-            val pruned = songsFrom.onlyIn(knownPlaylistIds)
-            if (pruned != songsFrom) {
-                songsFrom = pruned
-                c.library.setSort(com.prism.music.data.SongsFrom.KEY, if (pruned.isDefault) null else pruned.encode())
-            }
+        // Saved only once a sync has read the library this run and its lists are in: offline, or before they load, an
+        // empty or partial list would throw away every pick (review of #666).
+        com.prism.music.data.SongsFrom.prunedToSave(songsFrom, knownPlaylistIds, syncState == com.prism.music.data.SyncState.DONE)?.let { pruned ->
+            songsFrom = pruned
+            c.library.setSort(com.prism.music.data.SongsFrom.KEY, if (pruned.isDefault) null else pruned.encode())
         }
     }
     val activeSongsFrom = remember(songsFrom, knownPlaylistIds, syncState) {
-        if (knownPlaylistIds.isNotEmpty() || syncState != com.prism.music.data.SyncState.SYNCING) songsFrom.onlyIn(knownPlaylistIds) else songsFrom
+        if (knownPlaylistIds.isNotEmpty()) songsFrom.onlyIn(knownPlaylistIds) else songsFrom
     }
     if (choosingFrom) SongsFromSheet(activeSongsFrom, myPlaylists, { choosingFrom = false }) { chosen ->
         // Opened again: a YouTube playlist picked anew is read afresh.

@@ -33,6 +33,15 @@ data class SongsFrom(val liked: Boolean = true, val playlists: List<String> = em
         private const val LIKED = "liked"
         const val KEY = "library:songs:from"
 
+        /**
+         * #666 review: the pruned choice to save, or null to save nothing. Only after a sync read the library this run
+         * ([synced]) and with its lists in: offline or before they load, an empty list would throw every pick away.
+         */
+        fun prunedToSave(current: SongsFrom, known: Set<String>, synced: Boolean): SongsFrom? {
+            if (!synced || known.isEmpty()) return null
+            return current.onlyIn(known).takeIf { it != current }
+        }
+
         fun decode(s: String?): SongsFrom {
             if (s.isNullOrBlank() || '|' !in s) return SongsFrom()
             val (a, b) = s.split('|', limit = 2)
