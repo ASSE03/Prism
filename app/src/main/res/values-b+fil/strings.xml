@@ -5897,4 +5897,6 @@
     <string name="screen_stays_on">Nananatiling bukas</string>
     <string name="screen_sideways_full">Sinasakop nito ang mga nakahigang video</string>
     <string name="screen_sideways_in_player">Nananatili sa player ang mga nakahigang video</string>
+    <string name="show_only_the_translation">Ipakita lang ang salin</string>
+    <string name="show_only_the_translation_info">Pinapalitan ng salin ang bawat orihinal na linya sa lyrics ng player. Mananatili kung ano ang mga linyang walang salin.</string>
 </resources>

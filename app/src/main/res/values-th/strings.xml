@@ -5812,4 +5812,6 @@
     <string name="screen_stays_on">เปิดค้างไว้</string>
     <string name="screen_sideways_full">วิดีโอแนวนอนเต็มหน้าจอ</string>
     <string name="screen_sideways_in_player">วิดีโอแนวนอนอยู่ในเพลเยอร์</string>
+    <string name="show_only_the_translation">แสดงเฉพาะคำแปล</string>
+    <string name="show_only_the_translation_info">แทนที่เนื้อเพลงต้นฉบับแต่ละบรรทัดในเครื่องเล่นด้วยคำแปล บรรทัดที่ไม่มีคำแปลจะแสดงเหมือนเดิม</string>
 </resources>

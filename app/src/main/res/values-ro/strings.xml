@@ -5982,4 +5982,6 @@
     <string name="screen_stays_on">Rămâne aprins</string>
     <string name="screen_sideways_full">Videoclipurile pe orizontală îl umplu</string>
     <string name="screen_sideways_in_player">Videoclipurile pe orizontală rămân în player</string>
+    <string name="show_only_the_translation">Afișează doar traducerea</string>
+    <string name="show_only_the_translation_info">Înlocuiește fiecare vers original din versurile playerului cu traducerea lui. Versurile fără traducere rămân la fel.</string>
 </resources>

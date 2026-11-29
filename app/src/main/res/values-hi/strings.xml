@@ -5897,4 +5897,6 @@
     <string name="screen_stays_on">चालू रहती है</string>
     <string name="screen_sideways_full">आड़े वीडियो इसे भर देते हैं</string>
     <string name="screen_sideways_in_player">आड़े वीडियो प्लेयर में रहते हैं</string>
+    <string name="show_only_the_translation">सिर्फ़ अनुवाद दिखाएं</string>
+    <string name="show_only_the_translation_info">प्लेयर के बोल में हर मूल पंक्ति की जगह उसका अनुवाद दिखाता है। जिन पंक्तियों का अनुवाद नहीं है, वे वैसी ही रहती हैं।</string>
 </resources>

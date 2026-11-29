@@ -5812,4 +5812,6 @@
     <string name="screen_stays_on">保持常亮</string>
     <string name="screen_sideways_full">横屏视频铺满屏幕</string>
     <string name="screen_sideways_in_player">横屏视频留在播放器中</string>
+    <string name="show_only_the_translation">仅显示翻译</string>
+    <string name="show_only_the_translation_info">在播放器歌词中用翻译替换每一行原文。没有翻译的行保持原样。</string>
 </resources>

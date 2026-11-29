@@ -5897,4 +5897,6 @@
     <string name="screen_stays_on">آن رہتی ہے</string>
     <string name="screen_sideways_full">آڑی ویڈیوز پوری اسکرین پر</string>
     <string name="screen_sideways_in_player">آڑی ویڈیوز پلیئر میں رہتی ہیں</string>
+    <string name="show_only_the_translation">صرف ترجمہ دکھائیں</string>
+    <string name="show_only_the_translation_info">پلیئر کے بول میں ہر اصل سطر کی جگہ اس کا ترجمہ دکھاتا ہے۔ جن سطروں کا ترجمہ نہ ہو وہ ویسی ہی رہتی ہیں۔</string>
 </resources>

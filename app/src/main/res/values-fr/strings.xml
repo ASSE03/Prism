@@ -5982,4 +5982,6 @@
     <string name="screen_stays_on">Reste allumé</string>
     <string name="screen_sideways_full">Vidéos horizontales en plein écran</string>
     <string name="screen_sideways_in_player">Vidéos horizontales dans le lecteur</string>
+    <string name="show_only_the_translation">Afficher uniquement la traduction</string>
+    <string name="show_only_the_translation_info">Remplace chaque ligne d\'origine des paroles dans le lecteur par sa traduction. Les lignes sans traduction restent inchangées.</string>
 </resources>

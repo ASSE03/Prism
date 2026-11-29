@@ -5897,4 +5897,6 @@
     <string name="screen_stays_on">Förblir på</string>
     <string name="screen_sideways_full">Videor i sidled fyller den</string>
     <string name="screen_sideways_in_player">Videor i sidled blir kvar i spelaren</string>
+    <string name="show_only_the_translation">Visa bara översättningen</string>
+    <string name="show_only_the_translation_info">Ersätter varje originalrad i spelarens låttext med dess översättning. Rader utan översättning visas som vanligt.</string>
 </resources>

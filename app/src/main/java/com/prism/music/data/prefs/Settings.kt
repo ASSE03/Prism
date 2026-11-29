@@ -634,6 +634,8 @@ data class LyricsPrefs(
     val translate: Boolean = false,
     /** Language code to translate lyrics into; blank means the phone's language. */
     val translateTo: String = "",
+    /** Show each line's translation in place of the original in the player's lyrics (#552), when translations are on. */
+    val translateOnly: Boolean = false,
     /** Lyrics saved into music files keep each word's timing, as enhanced LRC (Reddit, 1.7.9.2; off: lines, as before). */
     val fileWords: Boolean = false,
     /** Lyrics saved into music files carry the translation under each line (Reddit, 1.7.9.2). */
@@ -2211,6 +2213,7 @@ class SettingsRepository(
         val skipCensored = booleanPreferencesKey("skip_censored")
         val lyricsTranslate = booleanPreferencesKey("lyrics_translate")
         val lyricsTranslateTo = stringPreferencesKey("lyrics_translate_to")
+        val lyricsTranslateOnly = booleanPreferencesKey("lyrics_translate_only")
         val lyricsFileWords = booleanPreferencesKey("lyrics_file_words")
         val lyricsFileTranslation = booleanPreferencesKey("lyrics_file_translation")
         val romanize = stringPreferencesKey("romanize_lyrics")
@@ -2681,7 +2684,7 @@ class SettingsRepository(
                 "onboarded", "new_install_look", "cookie", "visitor_data", "data_sync_id", "auth_user", "discord_presence", "account_name", "account_email",
                 "account_avatar", "haptics", "immersive_player", "preload", "preload_cellular", "canvas_enabled", "canvas_on_cellular",
                 "soft_spatial", "soft_spatial_amount", "lyrics_on_player", "lyrics_order", "lyrics_off", "prefer_synced", "skip_censored",
-                "lyrics_translate", "lyrics_translate_to", "romanize_lyrics", "romanize_all", "sing_cellular", "sing_always_ready",
+                "lyrics_translate", "lyrics_translate_to", "lyrics_translate_only", "romanize_lyrics", "romanize_all", "sing_cellular", "sing_always_ready",
                 "sing_cache_mb", "dj_flow", "release_notifications", "rewind_notification", "web_remote", "handoff_available",
                 "car_lyrics", "car_lyrics_style", "car_lyrics_on_phone", "car_lyrics_keep_title", "auto_grid", "nerd_stats",
                 "show_quality", "square_video_covers", "lyrics_on_mobile_data", "best_part_button", "show_video_switch",
@@ -3168,6 +3171,7 @@ class SettingsRepository(
                 off = p[K.lyricsOff]?.split(",")?.mapNotNull { n -> LyricsSource.entries.firstOrNull { it.name == n } }?.toSet() ?: d.lyrics.off,
                 translate = p[K.lyricsTranslate] ?: d.lyrics.translate,
                 translateTo = p[K.lyricsTranslateTo] ?: d.lyrics.translateTo,
+                translateOnly = p[K.lyricsTranslateOnly] ?: d.lyrics.translateOnly,
                 fileWords = p[K.lyricsFileWords] ?: d.lyrics.fileWords,
                 fileTranslation = p[K.lyricsFileTranslation] ?: d.lyrics.fileTranslation,
                 blur = p[K.lyricsBlur] ?: d.lyrics.blur,
@@ -3667,6 +3671,7 @@ class SettingsRepository(
     fun setSkipCensored(v: Boolean) = edit { it[K.skipCensored] = v }
     fun setLyricsTranslate(v: Boolean) = edit { it[K.lyricsTranslate] = v }
     fun setLyricsTranslateTo(v: String) = edit { it[K.lyricsTranslateTo] = v }
+    fun setLyricsTranslateOnly(v: Boolean) = edit { it[K.lyricsTranslateOnly] = v }
     fun setLyricsFileWords(v: Boolean) = edit { it[K.lyricsFileWords] = v }
     fun setLyricsFileTranslation(v: Boolean) = edit { it[K.lyricsFileTranslation] = v }
     fun setRomanize(v: RomanizeMode) = edit { it[K.romanize] = v.name }

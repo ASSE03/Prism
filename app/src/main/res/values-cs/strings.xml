@@ -6067,4 +6067,6 @@
     <string name="screen_stays_on">Zůstává zapnutá</string>
     <string name="screen_sideways_full">Videa naležato ji vyplní</string>
     <string name="screen_sideways_in_player">Videa naležato zůstanou v přehrávači</string>
+    <string name="show_only_the_translation">Zobrazit jen překlad</string>
+    <string name="show_only_the_translation_info">Nahradí každý původní řádek textu v přehrávači jeho překladem. Řádky bez překladu zůstanou beze změny.</string>
 </resources>

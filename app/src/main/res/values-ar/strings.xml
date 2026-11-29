@@ -6237,4 +6237,6 @@
     <string name="screen_stays_on">تبقى مضاءة</string>
     <string name="screen_sideways_full">الفيديوهات الأفقية تملأها</string>
     <string name="screen_sideways_in_player">الفيديوهات الأفقية تبقى في المشغّل</string>
+    <string name="show_only_the_translation">إظهار الترجمة فقط</string>
+    <string name="show_only_the_translation_info">يستبدل كل سطر أصلي في كلمات الأغنية بالمشغّل بترجمته. تبقى السطور التي لا ترجمة لها كما هي.</string>
 </resources>

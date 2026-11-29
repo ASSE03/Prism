@@ -5812,4 +5812,6 @@
     <string name="screen_stays_on">계속 켜짐</string>
     <string name="screen_sideways_full">가로 동영상은 전체 화면</string>
     <string name="screen_sideways_in_player">가로 동영상은 플레이어 안에서</string>
+    <string name="show_only_the_translation">번역만 표시</string>
+    <string name="show_only_the_translation_info">플레이어 가사에서 원문 대신 번역을 표시합니다. 번역이 없는 줄은 원문 그대로 유지됩니다.</string>
 </resources>

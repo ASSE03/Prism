@@ -5897,4 +5897,6 @@
     <string name="screen_stays_on">Μένει αναμμένη</string>
     <string name="screen_sideways_full">Τα πλάγια βίντεο τη γεμίζουν</string>
     <string name="screen_sideways_in_player">Τα πλάγια βίντεο μένουν στο player</string>
+    <string name="show_only_the_translation">Εμφάνιση μόνο της μετάφρασης</string>
+    <string name="show_only_the_translation_info">Αντικαθιστά κάθε αρχικό στίχο στο πρόγραμμα αναπαραγωγής με τη μετάφρασή του. Οι στίχοι χωρίς μετάφραση παραμένουν ως έχουν.</string>
 </resources>

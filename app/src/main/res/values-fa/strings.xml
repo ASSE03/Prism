@@ -5897,4 +5897,6 @@
     <string name="screen_stays_on">روشن می‌ماند</string>
     <string name="screen_sideways_full">ویدیوهای افقی آن را پر می‌کنند</string>
     <string name="screen_sideways_in_player">ویدیوهای افقی در پخش‌کننده می‌مانند</string>
+    <string name="show_only_the_translation">فقط نمایش ترجمه</string>
+    <string name="show_only_the_translation_info">هر خط اصلی در متن آهنگ پخش‌کننده را با ترجمه‌اش جایگزین می‌کند. خط‌های بدون ترجمه همان‌طور می‌مانند.</string>
 </resources>

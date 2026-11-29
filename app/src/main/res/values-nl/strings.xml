@@ -5897,4 +5897,6 @@
     <string name="screen_stays_on">Blijft aan</string>
     <string name="screen_sideways_full">Video\'s in liggende stand vullen het</string>
     <string name="screen_sideways_in_player">Video\'s in liggende stand blijven in de speler</string>
+    <string name="show_only_the_translation">Alleen de vertaling tonen</string>
+    <string name="show_only_the_translation_info">Vervangt elke originele regel in de songtekst van de speler door de vertaling. Regels zonder vertaling blijven zoals ze zijn.</string>
 </resources>

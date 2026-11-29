@@ -5812,4 +5812,6 @@
     <string name="screen_stays_on">Luôn bật</string>
     <string name="screen_sideways_full">Video xoay ngang phủ kín màn hình</string>
     <string name="screen_sideways_in_player">Video xoay ngang ở lại trong trình phát</string>
+    <string name="show_only_the_translation">Chỉ hiển thị bản dịch</string>
+    <string name="show_only_the_translation_info">Thay thế từng dòng gốc trong lời bài hát ở trình phát bằng bản dịch. Những dòng không có bản dịch vẫn giữ nguyên.</string>
 </resources>

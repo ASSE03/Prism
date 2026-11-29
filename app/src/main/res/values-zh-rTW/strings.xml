@@ -5812,4 +5812,6 @@
     <string name="screen_stays_on">保持開啟</string>
     <string name="screen_sideways_full">橫向影片鋪滿螢幕</string>
     <string name="screen_sideways_in_player">橫向影片留在播放器中</string>
+    <string name="show_only_the_translation">僅顯示翻譯</string>
+    <string name="show_only_the_translation_info">在播放器歌詞中以翻譯取代每一行原文。沒有翻譯的行維持原樣。</string>
 </resources>

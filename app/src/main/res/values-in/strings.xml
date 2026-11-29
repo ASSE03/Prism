@@ -5812,4 +5812,6 @@
     <string name="screen_stays_on">Tetap menyala</string>
     <string name="screen_sideways_full">Video miring memenuhi layar</string>
     <string name="screen_sideways_in_player">Video miring tetap di pemutar</string>
+    <string name="show_only_the_translation">Tampilkan terjemahan saja</string>
+    <string name="show_only_the_translation_info">Mengganti setiap baris asli di lirik pemutar dengan terjemahannya. Baris tanpa terjemahan tetap seperti semula.</string>
 </resources>

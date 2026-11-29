@@ -5982,4 +5982,6 @@
     <string name="screen_stays_on">Resta acceso</string>
     <string name="screen_sideways_full">I video orizzontali riempiono lo schermo</string>
     <string name="screen_sideways_in_player">I video orizzontali restano nel player</string>
+    <string name="show_only_the_translation">Mostra solo la traduzione</string>
+    <string name="show_only_the_translation_info">Sostituisce ogni riga originale nei testi del lettore con la sua traduzione. Le righe senza traduzione restano invariate.</string>
 </resources>

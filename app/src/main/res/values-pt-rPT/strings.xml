@@ -5982,4 +5982,6 @@
     <string name="screen_stays_on">Fica ligado</string>
     <string name="screen_sideways_full">Vídeos na horizontal ocupam-no</string>
     <string name="screen_sideways_in_player">Vídeos na horizontal ficam no leitor</string>
+    <string name="show_only_the_translation">Mostrar apenas a tradução</string>
+    <string name="show_only_the_translation_info">Substitui cada linha original na letra do leitor pela sua tradução. As linhas sem tradução mantêm-se como estão.</string>
 </resources>

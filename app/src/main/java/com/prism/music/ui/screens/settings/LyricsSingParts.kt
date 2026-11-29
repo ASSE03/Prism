@@ -377,6 +377,11 @@ internal fun LsLanguageRows(d: AppSettings) {
         changed = translate != translateToMerged(d.lyrics.translate, d.lyrics.translateTo), searchable = true,
         onPick = { code -> if (code == LS_TRANSLATE_OFF) prefs.setLyricsTranslate(false) else { prefs.setLyricsTranslateTo(code); prefs.setLyricsTranslate(true) } },
     )
+    if (s.lyrics.translate) SwitchRow(
+        tr(R.string.show_only_the_translation), s.lyrics.translateOnly,
+        info = tr(R.string.show_only_the_translation_info),
+        changed = s.lyrics.translateOnly != d.lyrics.translateOnly,
+    ) { prefs.setLyricsTranslateOnly(it) }
     val romanize = romanizeToMerged(s.romanize, s.romanizeAll)
     PickListRow(
         tr(R.string.romanize_lyrics), romanizeOptions(s.romanizeAll), romanize, ::romanizeLabel,

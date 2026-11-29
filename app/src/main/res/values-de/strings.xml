@@ -5897,4 +5897,6 @@
     <string name="screen_stays_on">Bleibt an</string>
     <string name="screen_sideways_full">Videos im Querformat füllen ihn</string>
     <string name="screen_sideways_in_player">Videos im Querformat bleiben im Player</string>
+    <string name="show_only_the_translation">Nur die Übersetzung anzeigen</string>
+    <string name="show_only_the_translation_info">Ersetzt jede Originalzeile im Liedtext des Players durch ihre Übersetzung. Zeilen ohne Übersetzung bleiben unverändert.</string>
 </resources>

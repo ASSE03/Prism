@@ -5812,4 +5812,6 @@
     <string name="screen_stays_on">Kekal hidup</string>
     <string name="screen_sideways_full">Video mengiring memenuhinya</string>
     <string name="screen_sideways_in_player">Video mengiring kekal dalam pemain</string>
+    <string name="show_only_the_translation">Tunjukkan terjemahan sahaja</string>
+    <string name="show_only_the_translation_info">Menggantikan setiap baris asal dalam lirik pemain dengan terjemahannya. Baris tanpa terjemahan kekal seperti sedia ada.</string>
 </resources>

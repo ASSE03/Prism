@@ -5982,4 +5982,6 @@
     <string name="screen_stays_on">נשאר דלוק</string>
     <string name="screen_sideways_full">סרטונים לרוחב ממלאים אותו</string>
     <string name="screen_sideways_in_player">סרטונים לרוחב נשארים בנגן</string>
+    <string name="show_only_the_translation">הצגת התרגום בלבד</string>
+    <string name="show_only_the_translation_info">מחליף כל שורה מקורית במילות השיר שבנגן בתרגום שלה. שורות ללא תרגום נשארות כפי שהן.</string>
 </resources>

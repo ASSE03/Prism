@@ -5897,4 +5897,6 @@
     <string name="screen_stays_on">Açık kalır</string>
     <string name="screen_sideways_full">Yan videolar ekranı kaplar</string>
     <string name="screen_sideways_in_player">Yan videolar oynatıcıda kalır</string>
+    <string name="show_only_the_translation">Yalnızca çeviriyi göster</string>
+    <string name="show_only_the_translation_info">Oynatıcıdaki şarkı sözlerinde her özgün satırı çevirisiyle değiştirir. Çevirisi olmayan satırlar olduğu gibi kalır.</string>
 </resources>

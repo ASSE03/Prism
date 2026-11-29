@@ -5897,4 +5897,6 @@
     <string name="screen_stays_on">Bekapcsolva marad</string>
     <string name="screen_sideways_full">A fekvő videók kitöltik</string>
     <string name="screen_sideways_in_player">A fekvő videók a lejátszóban maradnak</string>
+    <string name="show_only_the_translation">Csak a fordítás megjelenítése</string>
+    <string name="show_only_the_translation_info">A lejátszó dalszövegében minden eredeti sort a fordítására cserél. A fordítás nélküli sorok változatlanok maradnak.</string>
 </resources>

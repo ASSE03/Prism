@@ -6067,4 +6067,6 @@
     <string name="screen_stays_on">Nie wygasa</string>
     <string name="screen_sideways_full">Wideo poziome wypełnia go</string>
     <string name="screen_sideways_in_player">Wideo poziome zostaje w odtwarzaczu</string>
+    <string name="show_only_the_translation">Pokaż tylko tłumaczenie</string>
+    <string name="show_only_the_translation_info">Zastępuje każdy oryginalny wers w tekście odtwarzacza jego tłumaczeniem. Wersy bez tłumaczenia pozostają bez zmian.</string>
 </resources>

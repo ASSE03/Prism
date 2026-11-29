@@ -6067,4 +6067,6 @@
     <string name="screen_stays_on">Не гасне</string>
     <string name="screen_sideways_full">Горизонтальні відео займають весь екран</string>
     <string name="screen_sideways_in_player">Горизонтальні відео залишаються в плеєрі</string>
+    <string name="show_only_the_translation">Показувати лише переклад</string>
+    <string name="show_only_the_translation_info">Замінює кожен оригінальний рядок тексту в плеєрі його перекладом. Рядки без перекладу залишаються без змін.</string>
 </resources>

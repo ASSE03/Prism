@@ -5973,4 +5973,6 @@
     <string name="sync_lyrics_rewind">Back 5 seconds</string>
     <string name="sync_lyrics_forward">Forward 5 seconds</string>
     <string name="sync_lyrics_saved">Synced lyrics saved</string>
+    <string name="show_only_the_translation">Show only the translation</string>
+    <string name="show_only_the_translation_info">Replaces each original line in the player\'s lyrics with its translation. Lines without a translation stay as they are.</string>
 </resources>

@@ -5982,4 +5982,6 @@
     <string name="screen_stays_on">Se mantiene encendida</string>
     <string name="screen_sideways_full">Los videos en horizontal la llenan</string>
     <string name="screen_sideways_in_player">Los videos en horizontal se quedan en el reproductor</string>
+    <string name="show_only_the_translation">Mostrar solo la traducción</string>
+    <string name="show_only_the_translation_info">Sustituye cada verso original en la letra del reproductor por su traducción. Los versos sin traducción se quedan igual.</string>
 </resources>

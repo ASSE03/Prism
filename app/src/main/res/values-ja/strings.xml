@@ -5812,4 +5812,6 @@
     <string name="screen_stays_on">点灯したまま</string>
     <string name="screen_sideways_full">横向きのビデオは全画面</string>
     <string name="screen_sideways_in_player">横向きのビデオはプレーヤー内</string>
+    <string name="show_only_the_translation">翻訳のみ表示</string>
+    <string name="show_only_the_translation_info">プレーヤーの歌詞で元の行を翻訳に置き換えます。翻訳がない行はそのまま表示されます。</string>
 </resources>
