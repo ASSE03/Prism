@@ -388,21 +388,45 @@ fun LibraryScreen(bottomPadding: Dp) {
         ?: if (playlistOrder.isEmpty()) PlaylistSort.LIBRARY else PlaylistSort.CUSTOM
     // Signed out, YouTube playlists saved on the phone (H7) sit with Prism's own.
     val savedPlaylists by c.prismLibrary.playlists.collectAsState()
+    // #653: kept copies brought over from YouTube Music stay hidden while the original is in the signed-in account.
+    val accountProfile by c.account.profile.collectAsState()
+    val shadowedCopies = remember(accountProfile, playlists, settings.isLoggedIn) {
+        com.prism.music.data.PrismAccount.shadowedCopies(
+            accountProfile?.brought.orEmpty(),
+            playlists.mapTo(HashSet()) { it.id },
+            settings.isLoggedIn,
+        )
+    }
     // Which playlists are Spotify's and which are still being matched: Library follows both by itself (no refresh).
     val spotifyMirrored by c.spotify.mirroredPlaylists.collectAsState()
     val spotifyFilling by c.spotify.playlistFilling.collectAsState()
     val spotifyBringing by c.spotify.followedBringing.collectAsState()
-    val myPlaylists = remember(playlists, prismLists, savedPlaylists, settings.isLoggedIn, spotifyMirrored, spotifyFilling) {
+    val myPlaylists = remember(playlists, prismLists, savedPlaylists, shadowedCopies, settings.isLoggedIn, spotifyMirrored, spotifyFilling) {
         // A Spotify playlist (1.8.1) says so where Prism's own say "Prism playlist"; one still being matched says how far.
-        prismLists.map { l -> l.item().let {
+        prismLists.filterNot { it.id in shadowedCopies }.map { l -> l.item().let {
             if (!c.spotify.isSpotifyPlaylist(l.id)) it
             else it.copy(subtitle = spotifyFilling[l.id]?.let { f -> tr(R.string.spot_playlist_syncing, f.done, f.total) }
                 ?: tr(R.string.spot_playlist_subtitle, com.prism.music.data.model.songCount(l.songs.size)))
         } } + (if (settings.isLoggedIn) emptyList() else savedPlaylists.map { it.item() }) + playlists.filter { it.id != "LM" }
     }
-    if (choosingFrom) SongsFromSheet(songsFrom, myPlaylists, { choosingFrom = false }) { chosen ->
+    // #666: drop playlist ids from Songs "From" that no longer exist in the listener's library once loaded.
+    val knownPlaylistIds = remember(myPlaylists) { myPlaylists.mapTo(HashSet()) { it.id } }
+    val syncState by c.library.syncState.collectAsState()
+    LaunchedEffect(songsFrom, knownPlaylistIds, syncState) {
+        if (knownPlaylistIds.isNotEmpty() || syncState != com.prism.music.data.SyncState.SYNCING) {
+            val pruned = songsFrom.onlyIn(knownPlaylistIds)
+            if (pruned != songsFrom) {
+                songsFrom = pruned
+                c.library.setSort(com.prism.music.data.SongsFrom.KEY, if (pruned.isDefault) null else pruned.encode())
+            }
+        }
+    }
+    val activeSongsFrom = remember(songsFrom, knownPlaylistIds, syncState) {
+        if (knownPlaylistIds.isNotEmpty() || syncState != com.prism.music.data.SyncState.SYNCING) songsFrom.onlyIn(knownPlaylistIds) else songsFrom
+    }
+    if (choosingFrom) SongsFromSheet(activeSongsFrom, myPlaylists, { choosingFrom = false }) { chosen ->
         // Opened again: a YouTube playlist picked anew is read afresh.
-        chosen.playlists.filter { it !in songsFrom.playlists }.forEach { c.playlistSongs.refresh(it) }
+        chosen.playlists.filter { it !in activeSongsFrom.playlists }.forEach { c.playlistSongs.refresh(it) }
         songsFrom = chosen
         c.library.setSort(com.prism.music.data.SongsFrom.KEY, if (chosen.isDefault) null else chosen.encode())
     }
@@ -780,7 +804,7 @@ fun LibraryScreen(bottomPadding: Dp) {
                         item(span = { GridItemSpan(maxLineSpan) }, key = "songsFrom") {
                             Row(Modifier.padding(horizontal = 12.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
                                 com.prism.music.ui.components.PrismChip(
-                                    !songsFrom.isDefault, { choosingFrom = true }, songsFromLabel(songsFrom),
+                                    !activeSongsFrom.isDefault, { choosingFrom = true }, songsFromLabel(activeSongsFrom),
                                     Modifier.testTag("songsFrom"), icon = PrismIcons.QueueMusic,
                                 )
                                 // #537: only the downloaded ones, in the same order.
@@ -1300,14 +1324,16 @@ internal fun songsFromLabel(from: com.prism.music.data.SongsFrom): String = list
 
 /** Library → Songs → From (1.8.3, #382): liked songs and any of the listener's playlists, ticked. Only a view. */
 @Composable
-private fun SongsFromSheet(
+internal fun SongsFromSheet(
     current: com.prism.music.data.SongsFrom,
     playlists: List<com.prism.music.data.model.BrowseItem>,
     onDismiss: () -> Unit,
     onDone: (com.prism.music.data.SongsFrom) -> Unit,
 ) {
-    var liked by remember { mutableStateOf(current.liked) }
-    val picked = remember { androidx.compose.runtime.mutableStateListOf<String>().apply { addAll(current.playlists) } }
+    val validIds = remember(playlists) { playlists.mapTo(HashSet()) { it.id } }
+    val clean = remember(current, validIds) { current.onlyIn(validIds) }
+    var liked by remember(clean) { mutableStateOf(clean.liked) }
+    val picked = remember(clean) { androidx.compose.runtime.mutableStateListOf<String>().apply { addAll(clean.playlists) } }
     @Composable
     fun Tick(label: String, sub: String?, on: Boolean, tag: String, toggle: () -> Unit) = Row(
         Modifier.fillMaxWidth().clickable(onClick = toggle).padding(horizontal = 12.dp, vertical = 6.dp).testTag(tag),

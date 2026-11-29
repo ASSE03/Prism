@@ -96,9 +96,14 @@ class YouTubeMusic(
 
         /** The account's "New episodes" list (podcasts it follows), which YouTube makes itself; "SE" is "Episodes for later". */
         const val NEW_EPISODES = "RDPN"
+        /** The account's "Episodes for later" list (#646, #672). */
+        const val EPISODES_FOR_LATER = "SE"
+
+        /** Whether [id] is the account's "Episodes for later" list ("SE" / "VLSE"). */
+        fun isEpisodesForLater(id: String) = id.removePrefix("VL") == EPISODES_FOR_LATER
 
         /** One of the account's own lists of podcast episodes, which open as a page of episodes (not a radio). */
-        fun isEpisodeList(id: String) = id.removePrefix("VL").let { it == NEW_EPISODES || it == "SE" }
+        fun isEpisodeList(id: String) = id.removePrefix("VL").let { it == NEW_EPISODES || it == EPISODES_FOR_LATER }
 
         /**
          * A playlist page's rows as songs: song rows, and episode rows (`musicMultiRowListItemRenderer`), which is how
@@ -670,12 +675,36 @@ class YouTubeMusic(
         }
     }
 
-    /** A playlist's songs' setVideoIds (what removing one from an owned playlist needs), by video id. */
-    private fun setVideoIdsIn(node: JsonElement?): Map<String, String> =
-        node.findAll("musicResponsiveListItemRenderer").mapNotNull { r ->
-            val id = r.str("playlistItemData", "videoId") ?: return@mapNotNull null
-            r.str("playlistItemData", "playlistSetVideoId")?.let { id to it }
-        }.toMap()
+    /**
+     * A playlist's songs' or episodes' setVideoIds (what removing or moving one needs), by video id.
+     * Song rows carry `playlistItemData.playlistSetVideoId`; episode rows (`musicMultiRowListItemRenderer`, e.g.
+     * "Episodes for later" #646/#672) may carry it there or inside their menu's `ACTION_REMOVE_VIDEO` endpoint.
+     */
+    internal fun setVideoIdsIn(node: JsonElement?): Map<String, String> {
+        val out = LinkedHashMap<String, String>()
+        fun readRow(r: JsonObject, fallbackVideoId: String?) {
+            val directId = r.str("playlistItemData", "videoId") ?: fallbackVideoId
+            val directSlot = r.str("playlistItemData", "playlistSetVideoId")
+            if (directId != null && !directSlot.isNullOrBlank()) {
+                out.putIfAbsent(directId, directSlot)
+                return
+            }
+            for (ep in r.findAll("playlistEditEndpoint")) {
+                for (action in ep.arr("actions") ?: continue) {
+                    val slot = action.str("setVideoId")?.takeIf { it.isNotBlank() } ?: continue
+                    val vid = action.str("removedVideoId") ?: directId ?: continue
+                    out.putIfAbsent(vid, slot)
+                }
+            }
+        }
+        node.findAll("musicResponsiveListItemRenderer").forEach { r -> readRow(r, null) }
+        node.findAll("musicMultiRowListItemRenderer").forEach { r ->
+            val vid = r.str("onTap", "watchEndpoint", "videoId")
+                ?: r.str("overlay", "musicItemThumbnailOverlayRenderer", "content", "musicPlayButtonRenderer", "playNavigationEndpoint", "watchEndpoint", "videoId")
+            readRow(r, vid)
+        }
+        return out
+    }
 
     suspend fun playlist(playlistId: String): CollectionPage {
         val browseId = if (playlistId.startsWith("VL")) playlistId else "VL$playlistId"
@@ -688,6 +717,7 @@ class YouTubeMusic(
         val shelf = res.findFirst("musicPlaylistShelfRenderer") ?: res.findFirst("musicShelfRenderer")
         val songs = playlistRows(shelf)
         val owned = editable != null && api.signedIn
+        val canEditSlots = owned || (isEpisodesForLater(playlistId) && api.signedIn)
         return CollectionPage(
             id = playlistId.removePrefix("VL"),
             kind = CollectionKind.PLAYLIST,
@@ -697,12 +727,13 @@ class YouTubeMusic(
             description = header.obj("description").findFirst("description").text(),
             thumbnail = header.obj("thumbnail").bestThumbnail(),
             songs = songs,
-            continuation = Parser.continuation(shelf),
+            continuation = Parser.continuation(shelf)
+                ?: res.findAll("continuationItemRenderer").firstOrNull()?.findFirst("continuationCommand").str("token"),
             playlistId = playlistId.removePrefix("VL"),
             owned = owned,
             privacy = if (owned) editable.findFirst("musicPlaylistEditHeaderRenderer").str("privacy") else null,
-            savedToLibrary = if (owned) null else libraryToggle(header),
-            setVideoIds = if (owned) setVideoIdsIn(shelf) else emptyMap(),
+            savedToLibrary = if (owned || isEpisodesForLater(playlistId)) null else libraryToggle(header),
+            setVideoIds = if (canEditSlots) setVideoIdsIn(shelf) else emptyMap(),
         )
     }
 
@@ -710,11 +741,13 @@ class YouTubeMusic(
     class PlaylistChunk(val songs: List<Song>, val next: String?, val setVideoIds: Map<String, String>)
 
     suspend fun playlistPage(token: String): PlaylistChunk {
-        val res = api.post("browse", buildJsonObject { put("continuation", token) })
+        val res = continueBrowse(token)
         val items = res.findAll("musicResponsiveListItemRenderer").mapNotNull { (Parser.responsive(it) as? SongItem)?.song } +
             res.findAll("musicMultiRowListItemRenderer").mapNotNull { Parser.episode(it)?.song }
         val next = res.findAll("continuationItemRenderer").firstOrNull()?.findFirst("continuationCommand").str("token")
-            ?: res.findFirst("musicPlaylistShelfContinuation").let { Parser.continuation(it) }
+            ?: res.findFirst("musicPlaylistShelfContinuation")?.let { Parser.continuation(it) }
+            ?: res.findFirst("musicShelfContinuation")?.let { Parser.continuation(it) }
+            ?: Parser.continuation(res.obj("continuationContents"))
         return PlaylistChunk(items, next, setVideoIdsIn(res))
     }
 
@@ -1424,10 +1457,10 @@ class YouTubeMusic(
         }
     }
 
-    /** Everything in an owned playlist, video id -> setVideoId (its slot, for taking it out). */
+    /** Everything in an owned playlist (or Episodes for later), video id -> setVideoId (its slot, for taking it out). */
     suspend fun playlistSlots(playlistId: String, limit: Int = 10_000): Map<String, String> {
         val first = playlist(playlistId)
-        if (!first.owned) throw java.io.IOException("Not your playlist")
+        if (!first.owned && !isEpisodesForLater(playlistId)) throw java.io.IOException("Not your playlist")
         val slots = LinkedHashMap(first.setVideoIds)
         var token = first.continuation
         while (token != null && slots.size < limit) {
@@ -1477,7 +1510,11 @@ class YouTubeMusic(
      * page was loaded, elsewhere or on another device): then the playlist's current slots are read and it's asked
      * again with the song's slot now, or it's done if the song isn't in the playlist any more.
      */
-    suspend fun removeFromPlaylist(playlistId: String, videoId: String, setVideoId: String) {
+    suspend fun removeFromPlaylist(playlistId: String, videoId: String, setVideoId: String?) {
+        if (setVideoId.isNullOrBlank()) {
+            removeByVideoId(playlistId, videoId)
+            return
+        }
         try {
             removeSlot(playlistId, videoId, setVideoId)
         } catch (e: InnerTubeException) {
@@ -1486,6 +1523,18 @@ class YouTubeMusic(
             if (fresh == setVideoId) throw e
             removeSlot(playlistId, videoId, fresh)
         }
+    }
+
+    private suspend fun removeByVideoId(playlistId: String, videoId: String) {
+        api.post("browse/edit_playlist", buildJsonObject {
+            put("playlistId", playlistId.removePrefix("VL"))
+            putJsonArray("actions") {
+                addJsonObject {
+                    put("action", "ACTION_REMOVE_VIDEO_BY_VIDEO_ID")
+                    put("removedVideoId", videoId)
+                }
+            }
+        })
     }
 
     private suspend fun removeSlot(playlistId: String, videoId: String, setVideoId: String) {
