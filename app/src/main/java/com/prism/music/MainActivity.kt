@@ -610,11 +610,16 @@ private fun PrismRoot(deepLink: MutableStateFlow<Uri?>) {
             // Optional arguments aside ("liked?genre={genre}" is the Liked songs tab).
             val stack = navController.currentBackStack.value.mapNotNull { it.destination.route?.substringBefore('?') }
             val currentTab = stack.drop(1).firstOrNull { it in tabRoutes } ?: root
+            val onSearch = r == Routes.SEARCH && route?.substringBefore('?') == Routes.SEARCH
             when {
                 // The root tab always means its top, from anywhere.
-                r == root -> if (!navController.popBackStack(root, inclusive = false, saveState = true)) goRoot()
-                // Tapping the tab you're in takes you back to its top.
-                r == currentTab -> navController.popBackStack(r, inclusive = false)
+                r == root -> if (!navController.popBackStack(root, inclusive = false, saveState = true)) {
+                    if (onSearch) com.prism.music.ui.screens.SearchTabRetap.trigger() else goRoot()
+                }
+                // Tapping the tab you're in takes you back to its top (or opens the keyboard on Search, #648).
+                r == currentTab -> if (!navController.popBackStack(r, inclusive = false) && onSearch) {
+                    com.prism.music.ui.screens.SearchTabRetap.trigger()
+                }
                 // Every other tab keeps its own pages: leaving Settings on Appearance comes back to Appearance.
                 else -> navController.navigate(r) {
                     popUpTo(root) { saveState = true }

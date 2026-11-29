@@ -844,6 +844,8 @@ data class TvPrefs(
      * Prism as it comes.
      */
     val backdropDim: Int = 0,
+    /** #636 (1.8.9): pure black resting screen on TV (off by default: cover, song and lyrics). */
+    val ambientBlack: Boolean = false,
 ) {
     companion object {
         const val DIM_LIGHTER = -1
@@ -2107,7 +2109,8 @@ data class AppSettings(
                 },
                 immersiveBackground = if (canvas && immersiveBackground == LyricsBackground.CANVAS) LyricsBackground.PLAYER else immersiveBackground,
             ),
-            home = home.copy(header = if (home.header == HomeHeader.PICTURE || home.header == HomeHeader.NOW_PLAYING) HomeHeader.GREETING else home.header),
+            // I119: keep HomeHeader.PICTURE (still photo, cheap like PHOTO backdrops); only drop NOW_PLAYING.
+            home = home.copy(header = if (home.header == HomeHeader.NOW_PLAYING) HomeHeader.GREETING else home.header),
             view = view.copy(crossfadeShape = false, glass = if (glass) GlassLook() else view.glass),
         )
     }
@@ -2476,6 +2479,7 @@ class SettingsRepository(
     val tvWelcomed = booleanPreferencesKey("tv_welcomed")
         val tvHomeLayout = stringPreferencesKey("tv_home_layout")
         val tvBackdropDim = intPreferencesKey("tv_backdrop_dim")
+        val tvAmbientBlack = booleanPreferencesKey("tv_ambient_black")
         val pauseOnMute = booleanPreferencesKey("pause_on_mute")
         val pipMode = stringPreferencesKey("pip_mode")
         val panelSwipes = booleanPreferencesKey("panel_swipes")
@@ -2712,7 +2716,7 @@ class SettingsRepository(
                 "lock_screen_repeat", "lock_screen_up_next",
                 "lock_portrait", "pause_on_mute", "pip_mode", "panel_swipes", "recent_shows", "queue_locked", "scroll_shows_controls", "playlist_genres", "artist_bio", "artist_you", "artist_essentials", "artist_liked", "screen_fades", "player_gestures_everywhere", "page_slide", "tab_bar_position",
                 // 1.8.0 ([TvPrefs]): how Prism behaves on a TV and in desk mode.
-                "tv_ambient_minutes", "desk_mode", "tv_lyrics_scale", "tv_welcomed", "tv_home_layout", "tv_backdrop_dim",
+                "tv_ambient_minutes", "desk_mode", "tv_lyrics_scale", "tv_welcomed", "tv_home_layout", "tv_backdrop_dim", "tv_ambient_black",
                 // 1.7.8 ([SoundPrefs]).
                 "crossfade_curve", "normalize_target", "normalize_albums", "music_speed", "music_pitch",
                 "skip_silence_episodes", "sleep_fade", "pause_fade",
@@ -3219,6 +3223,7 @@ class SettingsRepository(
             welcomed = p[K.tvWelcomed] ?: d.tv.welcomed,
                 homeLayout = p[K.tvHomeLayout]?.let { runCatching { json.decodeFromString<List<HomeSectionConfig>>(it) }.getOrNull() } ?: d.tv.homeLayout,
                 backdropDim = (p[K.tvBackdropDim] ?: d.tv.backdropDim).coerceIn(TvPrefs.DIM_LIGHTER, TvPrefs.DIM_DARKEST),
+                ambientBlack = p[K.tvAmbientBlack] ?: d.tv.ambientBlack,
             ),
             uiDensity = p.enum(K.uiDensity, d.uiDensity),
             titleSize = p.enum(K.titleSize, d.titleSize),
@@ -3919,6 +3924,7 @@ class SettingsRepository(
     fun setDeskMode(v: Boolean) = edit { it[K.deskMode] = v }
     fun setTvLyricsScale(v: Float) = edit { it[K.tvLyricsScale] = v.coerceIn(0.75f, 1.5f) }
     fun setTvBackdropDim(v: Int) = edit { it[K.tvBackdropDim] = v.coerceIn(TvPrefs.DIM_LIGHTER, TvPrefs.DIM_DARKEST) }
+    fun setTvAmbientBlack(v: Boolean) = edit { it[K.tvAmbientBlack] = v }
     fun setTvWelcomed() = edit { it[K.tvWelcomed] = true }
     /** The TV Home's rows ([TvPrefs.homeLayout]); an empty list is Home as it comes (Back to default). */
     fun setTvHomeLayout(v: List<HomeSectionConfig>) = edit {

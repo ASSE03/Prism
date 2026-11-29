@@ -3946,6 +3946,10 @@
         <item quantity="one">Done · %d artist</item>
         <item quantity="other">Done · %d artists</item>
     </plurals>
+    <plurals name="your_n_artists">
+        <item quantity="one">Your %d artist</item>
+        <item quantity="other">Your %d artists</item>
+    </plurals>
     <plurals name="played_it_n_times">
         <item quantity="one">You played it %1$d time, for %2$s.</item>
         <item quantity="other">You played it %1$d times, for %2$s.</item>
@@ -4718,6 +4722,10 @@
     <string name="tv_ambient_screen">Ambient screen</string>
     <string name="tv_ambient_after">After %1$d min without the remote</string>
     <string name="tv_ambient_info">While music plays and the remote is put down, the screen dims to the song and its lyrics, slowly drifting, instead of the TV\'s screensaver.</string>
+    <string name="tv_ambient_style">Resting screen</string>
+    <string name="tv_ambient_cover">Cover and lyrics</string>
+    <string name="tv_ambient_black">Black</string>
+    <string name="tv_ambient_black_info">Turns the screen pure black while music keeps playing, for OLED TVs or a dark room.</string>
     <string name="tv_version">Prism %1$s</string>
     <string name="tv_sing_check">Check if this TV is fast enough</string>
     <string name="tv_sing_checking">Play a song, then check: it takes about a minute</string>
