@@ -176,7 +176,7 @@
     <string name="try_again">Try again</string>
     <string name="failed_tap_to_remove">Failed: tap to remove</string>
     <string name="downloaded">Downloaded</string>
-    <string name="it_counts_towards_your_recommendations_again">It counts towards your recommendations again</string>
+    <string name="it_counts_towards_your_recommendations_again">It counts toward your recommendations again</string>
     <string name="its_plays_won_t_shape_your">Its plays won\'t shape your recommendations</string>
     <string name="adding_to_s_session">Adding to %1$s\'s session</string>
     <string name="added_to">Added to %1$s</string>
@@ -564,7 +564,7 @@
     <string name="sorting">Sorting…</string>
     <string name="loading_more"> · loading more…</string>
     <string name="other_versions">Other versions</string>
-    <string name="its_plays_count_towards_your_recommendations">Its plays count towards your recommendations again</string>
+    <string name="its_plays_count_towards_your_recommendations">Its plays count toward your recommendations again</string>
     <string name="this_album">This album</string>
     <string name="this_playlist">This playlist</string>
     <string name="couldn_t_save">Couldn\'t save: %1$s</string>
@@ -675,7 +675,7 @@
     <string name="a_softer_dusty_one">A softer, dusty one</string>
     <string name="the_color_it_has_most_of">The color it has most of</string>
     <string name="always_colorful">Always colorful</string>
-    <string name="grey_or_black_and_white_covers">Grey or black-and-white covers still give a color</string>
+    <string name="grey_or_black_and_white_covers">Gray or black-and-white covers still give a color</string>
     <string name="between_songs">Between songs</string>
     <string name="the_new_color_appears_the_moment">the new color appears the moment a song starts.</string>
     <string name="the_color_fades_to_the_new">the color fades to the new one over about a second.</string>
@@ -687,17 +687,17 @@
     <string name="plain">Plain</string>
     <string name="accent_tint">Accent tint</string>
     <string name="your_color">Your color</string>
-    <string name="grey_the_frost_in_greys_too">Grey, the frost in greys too</string>
+    <string name="grey_the_frost_in_greys_too">Gray, the frost in grays too</string>
     <string name="the_cover_s_colors_in_the">The cover\'s colors in the frost; a hint of the accent on plain pages</string>
-    <string name="grey_the_frost_loses_its_color">Grey: the frost loses its color too</string>
+    <string name="grey_the_frost_loses_its_color">Gray: the frost loses its color too</string>
     <string name="the_accent_s_color_frost_included">The accent\'s color, frost included (changes with each song)</string>
     <string name="the_accent_s_color_frost_included_2">The accent\'s color, frost included</string>
     <string name="a_color_you_pick_frost_included">A color you pick, frost included</string>
     <string name="background_color">Background color</string>
     <string name="pure_black_under_theme_keeps_dark">Pure black (under Theme) keeps dark pages black; the tint then shows on cards and in light mode</string>
     <string name="text_contrast">Text contrast</string>
-    <string name="how_strong_grey_text_and_lines">How strong grey text and lines are against the page.</string>
-    <string name="soft_grey_text">Soft grey text</string>
+    <string name="how_strong_grey_text_and_lines">How strong gray text and lines are against the page.</string>
+    <string name="soft_grey_text">Soft gray text</string>
     <string name="firmer">Firmer</string>
     <string name="strongest_easiest_to_read">Strongest, easiest to read</string>
     <string name="artist_album_pages">Artist &amp; album pages</string>
@@ -710,7 +710,7 @@
     <string name="light_color">Light color %1$s</string>
     <string name="remove_this_color">Remove this color</string>
     <string name="changes">%1$s\n\nChanges: %2$s</string>
-    <string name="white_black_and_greys_give_prism">White, black and greys give Prism\'s plain look: white on dark pages, black on light ones</string>
+    <string name="white_black_and_greys_give_prism">White, black and grays give Prism\'s plain look: white on dark pages, black on light ones</string>
     <string name="shown_softened_lighter_on_dark_pages">Shown softened (lighter on dark pages, deeper on light ones). Pick \"Exactly as picked\" under Accent to use it as it is</string>
     <string name="made_a_little_lighter_or_darker">Made a little lighter or darker where text in it wouldn\'t read</string>
     <string name="tint_strength">Tint strength</string>
@@ -819,7 +819,7 @@
     <string name="imported">Imported</string>
     <string name="that_file_has_no_parametriceq_filters">That file has no ParametricEQ filters in it</string>
     <string name="headphone_correction">Headphone correction</string>
-    <string name="each_pair_of_headphones_keeps_its">Each pair of headphones keeps its own correction, and the phone\'s speaker and the car never get one. Corrections come from the AutoEq project (Jaakko Pasanen, MIT licence), from measurements by oratory1990, crinacle and others. Only the headphone\'s name is looked up, on GitHub.</string>
+    <string name="each_pair_of_headphones_keeps_its">Each pair of headphones keeps its own correction, and the phone\'s speaker and the car never get one. Corrections come from the AutoEq project (Jaakko Pasanen, MIT license), from measurements by oratory1990, crinacle and others. Only the headphone\'s name is looked up, on GitHub.</string>
     <string name="plug_in_or_connect_your_headphones">Plug in or connect your headphones to pick their correction.</string>
     <string name="not_corrected">%1$s: not corrected</string>
     <string name="pick_these_headphones_from_thousands_measured">Pick these headphones from thousands measured by AutoEq, to make them sound neutral (the Harman target)</string>
@@ -1498,7 +1498,7 @@
     <string name="theme_preset_save_switch_share_style">theme preset save switch share style outfit skin</string>
     <string name="customize_this">Customize this</string>
     <string name="customize_by_tapping">Customize by tapping</string>
-    <string name="edit_mode_customise_tap_long_press">edit mode customise tap long press mini player tab bar player home section</string>
+    <string name="edit_mode_customise_tap_long_press">edit mode customise customize tap long press mini player tab bar player home section</string>
     <string name="theme_preset_paper_midnight_neon_soft">theme preset paper midnight neon soft studio built in</string>
     <string name="saved_theme_preset_save_rename_duplicate">saved theme preset save rename duplicate delete share qr code</string>
     <string name="gallery_github_themes_shared_download_others">gallery github themes shared download others community</string>
@@ -1535,7 +1535,7 @@
     <string name="accent_color_light_theme">accent color light theme</string>
     <string name="cover_color">Cover color</string>
     <string name="song_cover_now_playing_artwork_accent">song cover now playing artwork accent vibrant muted color</string>
-    <string name="song_cover_now_playing_artwork_accent_2">song cover now playing artwork accent saturation grey color lively</string>
+    <string name="song_cover_now_playing_artwork_accent_2">song cover now playing artwork accent saturation grey gray color lively</string>
     <string name="song_cover_now_playing_artwork_accent_3">song cover now playing artwork accent fade album change color</string>
     <string name="tint_surface_page_neutral_plain_color">tint surface page neutral plain color colour background</string>
     <string name="tint_surface_page_color">tint surface page color</string>
@@ -1761,7 +1761,7 @@
     <string name="scrubber_thick_thin_height_bold">scrubber thick thin height bold</string>
     <string name="scrubber_thumb_knob_dot_line_ring">scrubber thumb knob dot line ring handle</string>
     <string name="visualiser_bars_wave_ring_pulse_glow">visualiser bars wave ring pulse glow spectrum music moves beat animation</string>
-    <string name="visualiser_colour_accent_white_cover">visualiser colour accent white cover</string>
+    <string name="visualiser_colour_accent_white_cover">visualiser visualizer colour color accent white cover</string>
     <string name="which_background">Which background</string>
     <string name="player_background_own_design_photo_pattern">player background own design photo pattern same as home</string>
     <string name="fill_the_player">Fill the player</string>
@@ -2087,7 +2087,7 @@
     <string name="handoff_pair_code">handoff pair code</string>
     <string name="handoff_pairing_code">Handoff pairing code</string>
     <string name="your_artists">Your artists</string>
-    <string name="onboarding_pick_artists_favourites_starred_recom">onboarding pick artists favourites starred recommendations</string>
+    <string name="onboarding_pick_artists_favourites_starred_recom">onboarding pick artists favourites favorites starred recommendations</string>
     <string name="new_release_notifications">New release notifications</string>
     <string name="release_radar_new_music_alerts">release radar new music alerts</string>
     <string name="make_my_mixes_again">Make my mixes again</string>
@@ -4251,10 +4251,10 @@
     <string name="and_a_random_id_for_this_all">And a random id for this phone, so a friend\'s phone knows which Blend a new code is for. Nothing else: no history, times or account. Artists you don\'t play and songs and playlists left out of your taste are left out here too.</string>
     <string name="download_again_in_premium_quality_256_all">Download %1$s again in Premium quality (256 kbps)? Each one is fetched whole again; until it\'s back, it plays from the internet rather than from the phone.</string>
     <string name="the_progress_bar_and_play_ring_all">The progress bar and Play ring in the player and mini player, the song that\'s playing in every list (and its bars), switches, the tab and chip you\'re on, Settings\' icons, Home\'s Replay card and Continue line, the Liked songs cover, the lyrics\' progress line and the Best part tag. Home-screen widgets keep Prism\'s own colors.</string>
-    <string name="lights_all_of_these_in_in_all">%1$s lights all of these in %2$s (%3$s in %4$s mode). It also turns the frosted backgrounds and Prism\'s own colored tiles (moods, genres, the Replay card) grey, and greys the home-screen widgets. Covers and photos keep their color, and your accent (②) stays on its own things.</string>
+    <string name="lights_all_of_these_in_in_all">%1$s lights all of these in %2$s (%3$s in %4$s mode). It also turns the frosted backgrounds and Prism\'s own colored tiles (moods, genres, the Replay card) gray, and grays the home-screen widgets. Covers and photos keep their color, and your accent (②) stays on its own things.</string>
     <string name="artist_names_and_links_on_album_all">Artist names and links on album and playlist pages; the star, More and New release on artist pages; ticks and picked rows in lists and menus; Replay\'s top three and its bars; the text cursor; the Simple pattern backgrounds; and the page tint when Page background is Accent tint. Song lists and the player\'s text don\'t use it (the player only does with its Theme or Your background backgrounds, in Player settings).</string>
     <string name="wallpaper_taken_from_your_phone_s_all">Wallpaper: taken from your phone\'s wallpaper, as other apps do, and it changes when you change the wallpaper. With Page background on Automatic, sheets and plain pages take the wallpaper\'s tint too.</string>
-    <string name="the_ambient_frost_behind_home_search_all">The Ambient frost behind Home, Search, Library, Replay and Settings (Automatic keeps the cover\'s colors in it, Plain makes it grey, a tint colors it), those pages when frosted glass is off, and sheets and dialogs. Not the player, nor album, artist and playlist pages, which take their picture\'s colors.</string>
+    <string name="the_ambient_frost_behind_home_search_all">The Ambient frost behind Home, Search, Library, Replay and Settings (Automatic keeps the cover\'s colors in it, Plain makes it gray, a tint colors it), those pages when frosted glass is off, and sheets and dialogs. Not the player, nor album, artist and playlist pages, which take their picture\'s colors.</string>
     <string name="home_has_the_background_glass_backgrounds_all">Home has the %1$s background (Glass &amp; backgrounds), drawn over this color, so it only shows a little there. Pick Ambient there to see it fully</string>
     <string name="secondary_text_artists_times_notes_dividers_all">Secondary text (artists, times, notes), dividers and outlines on pages, sheets and menus. Medium and High also firm up the accent so it reads more easily. The player\'s own white text over the cover stays as it is.</string>
     <string name="the_accent_on_artist_album_and_all">The accent on artist, album and playlist pages, and in the menus you open from a song, album or artist (long press or ⋯). Their frosted backgrounds take the picture\'s colors either way (Glass).</string>
@@ -5215,7 +5215,7 @@
     <string name="tune_familiar_new">Familiar or new</string>
     <string name="tune_familiar">Familiar</string>
     <string name="tune_new">New</string>
-    <string name="tune_familiar_new_info">Goes by your own history on this phone, so it\'s exact: songs you\'ve played against songs you haven\'t. Towards Familiar, your own music joins the radio too.</string>
+    <string name="tune_familiar_new_info">Goes by your own history on this phone, so it\'s exact: songs you\'ve played against songs you haven\'t. Toward Familiar, your own music joins the radio too.</string>
     <string name="tune_hits_deep">Hits or deep cuts</string>
     <string name="tune_hits">Hits</string>
     <string name="tune_deep">Deep cuts</string>
