@@ -288,12 +288,17 @@ fun CollectionScreen(type: CollectionType, id: String, initialGenre: String?, bo
  * Offline, the copy kept from the last time the playlist or album was opened (#55); online, it's loaded as usual, and
  * the kept copy stands in only if that fails.
  */
-private suspend fun orSaved(c: com.prism.music.AppContainer, id: String, load: suspend () -> LiveCollection): LiveCollection {
+internal suspend fun orSaved(c: com.prism.music.AppContainer, id: String, load: suspend () -> LiveCollection): LiveCollection {
     // No copy of an album: its songs on the phone (1.8.2; an artist's page and Downloads list such albums).
-    suspend fun saved() = c.offline.page(id)?.let { LiveCollection(it, c.scope, null, offline = true) }
+    suspend fun saved(couldntLoad: Boolean = false) = c.offline.page(id)?.let { LiveCollection(it, c.scope, null, offline = true, keptAt = c.offline.savedAt(id).takeIf { t -> couldntLoad && t > 0 }) }
         ?: c.albumFromPhone(id)?.let { LiveCollection(it, c.scope, null, offline = true, fromPhone = true) }
     if (!c.network.isOnline()) saved()?.let { return it }
-    return try { load() } catch (e: Exception) { saved() ?: throw e }
+    return try { load() } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) {
+        // I79 (1.8.9): online, a page that won't load shows the copy kept from the last visit, and now says so (it used
+        // to stand in silently, so changes made elsewhere never seemed to arrive); why goes into the diagnostics.
+        com.prism.music.playback.AudioDiagnostics.log("library", "couldn't load $id (${e.javaClass.simpleName}): showing the copy kept on the phone")
+        saved(couldntLoad = true) ?: throw e
+    }
 }
 
 /** A collection whose songs keep arriving (continuation pages load in the background). */
@@ -308,6 +313,11 @@ class LiveCollection(
     /** A smart playlist's songs its Sound rules can't see yet (1.8.3). */
     val unmeasured: Int = 0,
     retryDelayMs: Long = 400L,
+    /**
+     * I79 (1.8.9): online, the page didn't load and this is the copy kept on the phone, from then (ms since 1970); null
+     * when it loaded, or when the phone is offline (the offline line says so then).
+     */
+    val keptAt: Long? = null,
 ) {
     val songs = kotlinx.coroutines.flow.MutableStateFlow(page.songs.distinctBy { it.id })
     /** Each song's slot in an owned playlist, for taking it out again. */
@@ -944,6 +954,22 @@ internal fun CollectionContent(type: CollectionType, live: LiveCollection, initi
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center,
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 6.dp),
                     )
+                }
+                // I79 (1.8.9): online, the latest didn't load: what's shown is the kept copy, with a way to try again.
+                val keptAt = live.keptAt
+                if (keptAt != null && ready == null) item("olderCopy") {
+                    Row(
+                        Modifier.fillMaxWidth().padding(start = 24.dp, end = 12.dp, top = 2.dp, bottom = 2.dp).testTag("olderCopy"),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        val ago = android.text.format.DateUtils.getRelativeTimeSpanString(keptAt, System.currentTimeMillis(), android.text.format.DateUtils.MINUTE_IN_MILLIS).toString()
+                        Text(
+                            tr(R.string.collection_older_copy, ago),
+                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.weight(1f),
+                        )
+                        PrismTextButton(onClick = reload) { Text(tr(R.string.try_again)) }
+                    }
                 }
                 if (!sideBySide && !emptyDownloads) item("play") { playRow() }
                 // Songs a smart playlist's Sound rules can't see yet, and Measure now (1.8.3).
@@ -1756,6 +1782,9 @@ private class LazyReorder(val listState: androidx.compose.foundation.lazy.LazyLi
         val from = order.indexOfFirst { it.id == id }
         val to = order.indexOfFirst { rowKey(it.id) == over.key }
         if (from < 0 || to < 0) return
+        // I116 (1.8.9, #678): the list stays where it is while rows trade places. It follows its first row's key
+        // otherwise, so carrying the top row up took it off the screen and the drag stopped short.
+        listState.requestScrollToItem(listState.firstVisibleItemIndex, listState.firstVisibleItemScrollOffset)
         order = order.toMutableList().apply { add(to, removeAt(from)) }
         // It now lays out in the other row's place: keep it under the finger.
         offset += cur.offset - over.offset

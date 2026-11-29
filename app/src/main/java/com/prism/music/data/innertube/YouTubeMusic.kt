@@ -784,10 +784,15 @@ class YouTubeMusic(
         val first = playlist(playlistId)
         val songs = first.songs.toMutableList()
         var token = first.continuation
-        while (token != null && songs.size < limit) {
+        // I79/I108 (1.8.9): a token seen before, or a page with nothing new, ends it (it went on to [limit] songs).
+        val seenTokens = HashSet<String>()
+        val ids = songs.mapTo(HashSet()) { it.id }
+        while (token != null && songs.size < limit && seenTokens.add(token)) {
             val (more, next) = runCatching { playlistContinuation(token!!) }.getOrNull() ?: break
             if (more.isEmpty()) break
-            songs += more
+            val fresh = more.filter { ids.add(it.id) }
+            if (fresh.isEmpty()) break
+            songs += fresh
             token = next
         }
         if (token != null) notAll()

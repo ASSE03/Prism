@@ -6006,4 +6006,6 @@
     <string name="clear_kept_copies_title">Clear kept playlist copies?</string>
     <string name="clear_kept_copies_body">Removes %1$s that were copied from YouTube Music into Prism. Your YouTube Music playlists won\'t be touched.</string>
     <string name="cleared_kept_copies">Removed %1$s</string>
+    <!-- 1.8.9 (I79): online, a playlist that won't load shows the copy kept on the phone, and says so -->
+    <string name="collection_older_copy">Couldn\'t load the latest. This is the copy kept %1$s.</string>
 </resources>
