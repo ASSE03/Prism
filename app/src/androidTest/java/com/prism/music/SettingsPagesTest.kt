@@ -38,6 +38,7 @@ class SettingsPagesTest {
     @Test fun everySettingsPageOpensAndScrolls() {
         Fixture.ready()
         Fixture.launch()
+        compose.enablePrismAccessibilityChecks()
         compose.openSettings()
         assertEquals("the map's 17 pages", 17, everyPage().size)
         walk(everyPage())
