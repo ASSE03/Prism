@@ -363,6 +363,8 @@ fun NowPlayingScreen(onCollapse: () -> Unit) {
     var showSleep by remember { mutableStateOf(false) }
     var showTiming by remember { mutableStateOf(false) }
     var showSyncLyrics by remember { mutableStateOf(false) }
+    var syncStartOnAdjust by remember { mutableStateOf(false) }
+    var showShareLrclib by remember { mutableStateOf(false) }
     var showSing by remember { mutableStateOf(false) }
     // Opened from the player's own buttons (1.7.4): where the sound goes, a playlist to add to, sharing.
     var showOutputs by remember { mutableStateOf(false) }
@@ -375,7 +377,7 @@ fun NowPlayingScreen(onCollapse: () -> Unit) {
     // A sheet over the player (⋯, lyrics source, sleep timer): what moves underneath it every frame (the animated
     // cover, the word sweep, the title marquee) holds still, since both windows draw on the same thread and dragging
     // the sheet stuttered. The timing sheet isn't counted: the lyrics are what's being lined up there.
-    val covered = showActions || showProviders || showSleep || showSing || showOutputs || showPlaylists || showShare || showSpeed || showSyncLyrics
+    val covered = showActions || showProviders || showSleep || showSing || showOutputs || showPlaylists || showShare || showSpeed || showSyncLyrics || showShareLrclib
     // Where the lyrics are on show (the lyrics view, immersive mode, the source sheet): with "Lyrics on mobile data"
     // off, that's when they're looked up on mobile data (#95).
     // Settings → Player → Layout (1.7.4); a wide player (tablet, landscape) keeps its own.
@@ -833,7 +835,11 @@ fun NowPlayingScreen(onCollapse: () -> Unit) {
             onLyricsTiming = { showTiming = true },
             onRedownloadLyrics = { lyricsState.redownload() },
             canSyncLyrics = lyricsState.lines.any { !it.isGap && it.text.isNotBlank() },
-            onSyncLyrics = { showSyncLyrics = true },
+            onSyncLyrics = { syncStartOnAdjust = false; showSyncLyrics = true },
+            canShareLrclib = lyricsState.source == com.prism.music.data.prefs.LyricsSource.USER &&
+                c.userLyrics.get(song.id) != null,
+            onShareLrclib = { showShareLrclib = true },
+            onReportWrongLyrics = { syncStartOnAdjust = true; showSyncLyrics = true },
             onToggleStats = { toggleStats() },
             onSleepTimer = { showSleep = true },
             onSpeedPitch = { showSpeed = true },
@@ -847,7 +853,16 @@ fun NowPlayingScreen(onCollapse: () -> Unit) {
         ) { showActions = false }
         if (showSleep) SleepTimerDialog { showSleep = false }
         if (showTiming) LyricsTimingSheet { showTiming = false }
-        if (showSyncLyrics) LyricsSyncDialog(song, lyricsState) { showSyncLyrics = false }
+        if (showSyncLyrics) LyricsSyncDialog(song, lyricsState, startOnAdjust = syncStartOnAdjust) { showSyncLyrics = false }
+        if (showShareLrclib) {
+            val lrc = c.userLyrics.get(song.id)
+            if (lrc != null) {
+                val durSec = (pc.duration.takeIf { it > 0L }?.div(1000L))?.toInt()
+                ShareToLrclibDialog(song, lrc, durationSecOverride = durSec) { showShareLrclib = false }
+            } else {
+                showShareLrclib = false
+            }
+        }
         if (showSing) SingSheet(song) { showSing = false }
         // Held Best part button, or ⋯ → Your best part.
         if (BestPartEditor.open) BestPartSheet { BestPartEditor.open = false }
@@ -897,7 +912,9 @@ fun NowPlayingScreen(onCollapse: () -> Unit) {
             onExit = { c.settings.setImmersivePlayer(false) },
             onLyricsTiming = { showTiming = true },
             onLyricsSource = { showProviders = true },
-            onSyncLyrics = { showSyncLyrics = true },
+            onSyncLyrics = { syncStartOnAdjust = false; showSyncLyrics = true },
+            onShareLrclib = { showShareLrclib = true },
+            onReportWrongLyrics = { syncStartOnAdjust = true; showSyncLyrics = true },
             onSongOptions = { showActions = true },
             onCollapse = onCollapse,
         )
