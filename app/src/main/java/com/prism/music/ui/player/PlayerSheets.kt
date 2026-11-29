@@ -240,6 +240,9 @@ fun LyricsTimingSheet(onDismiss: () -> Unit) {
  * part, or where the song is now); pick it on the bar, nudge it, hear it, save it. Saved, it's what the Best part button,
  * "Play from the best part", Rewind and Blend previews use for this song. Times are in the song's own (lyrics') timeline.
  */
+/** Clamps a "Your best part" timestamp to a valid range even for 0-length or sub-second songs (#643). */
+internal fun clampBestPartMs(ms: Long, durationMs: Long): Long = ms.coerceIn(0L, (durationMs - 1_000L).coerceAtLeast(0L))
+
 @Composable
 fun BestPartSheet(onDismiss: () -> Unit) {
     val c = LocalContainer.current
@@ -249,15 +252,15 @@ fun BestPartSheet(onDismiss: () -> Unit) {
     val current by c.bestParts.current.collectAsState()
     val scheme = MaterialTheme.colorScheme
     val scope = androidx.compose.runtime.rememberCoroutineScope()
-    val duration = (s.durationSec * 1000L).coerceAtLeast(1L)
+    val duration = (s.durationSec * 1000L).takeIf { it > 0L } ?: pc.duration.takeIf { it > 0L } ?: 1L
     val mine = remember(s.id) { c.bestParts.mine(s.id) }
     var auto by remember(s.id) { mutableStateOf<Long?>(null) }
     LaunchedEffect(s.id) { auto = c.bestParts.automaticMs(s) }
     var at by remember(s.id) {
-        mutableStateOf((mine ?: current?.takeIf { it.songId == s.id }?.startMs ?: pc.lyricPosition).coerceIn(0L, duration))
+        mutableStateOf(clampBestPartMs(mine ?: current?.takeIf { it.songId == s.id }?.startMs ?: pc.lyricPosition, duration))
     }
     fun fmt(ms: Long) = "%d:%02d".format(ms / 60_000, ms / 1000 % 60)
-    fun set(ms: Long) { at = ms.coerceIn(0L, duration - 1_000L) }
+    fun set(ms: Long) { at = clampBestPartMs(ms, duration) }
     com.prism.music.ui.components.ActionSheet(s.thumbnail, onDismiss) {
         Column(Modifier.padding(start = 24.dp, end = 24.dp, bottom = 10.dp)) {
             Text(tr(R.string.your_best_part), style = MaterialTheme.typography.titleLarge)

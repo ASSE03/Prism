@@ -40,7 +40,25 @@ import kotlinx.coroutines.launch
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 
-const val DOWNLOAD_CHANNEL = "downloads"
+const val DOWNLOAD_CHANNEL = "downloads_quiet"
+private const val LEGACY_DOWNLOAD_CHANNEL = "downloads"
+
+/**
+ * Ensures the download notification channel uses [NotificationManagerCompat.IMPORTANCE_MIN] and silent presentation
+ * so active playback controls stay prominent above downloading progress (I109).
+ */
+internal fun ensureDownloadChannel(context: Context) {
+    val nm = NotificationManagerCompat.from(context)
+    nm.deleteNotificationChannel(LEGACY_DOWNLOAD_CHANNEL)
+    nm.createNotificationChannel(
+        NotificationChannelCompat.Builder(DOWNLOAD_CHANNEL, NotificationManagerCompat.IMPORTANCE_MIN)
+            .setName(tr(R.string.downloads))
+            .setSound(null, null)
+            .setVibrationEnabled(false)
+            .setShowBadge(false)
+            .build()
+    )
+}
 
 /**
  * [lossless]: a file on the phone that lossless sync matched to this song (see [LosslessSync]): a lossless one, or with
@@ -239,10 +257,7 @@ class DownloadRepository(private val context: Context, private val c: AppContain
     private val progressSeen = HashMap<String, Pair<Long, Int>>()
 
     init {
-        NotificationManagerCompat.from(context).createNotificationChannel(
-            NotificationChannelCompat.Builder(DOWNLOAD_CHANNEL, NotificationManagerCompat.IMPORTANCE_LOW)
-                .setName(tr(R.string.downloads)).build()
-        )
+        ensureDownloadChannel(context)
         scope.launch(Dispatchers.IO) {
             val map = mutableMapOf<String, DownloadInfo>()
             val parts = mutableMapOf<String, Download>()
@@ -812,9 +827,10 @@ class DownloadRepository(private val context: Context, private val c: AppContain
 
 @OptIn(UnstableApi::class)
 class PrismDownloadService : DownloadService(
-    1001, DEFAULT_FOREGROUND_NOTIFICATION_UPDATE_INTERVAL, DOWNLOAD_CHANNEL, R.string.downloads, 0,
+    1001, DEFAULT_FOREGROUND_NOTIFICATION_UPDATE_INTERVAL, null, 0, 0,
 ) {
     override fun onCreate() {
+        ensureDownloadChannel(this)
         if (!container.visible.value) container.downloads.holdInBackgroundNow()
         super.onCreate()
     }
@@ -870,6 +886,9 @@ class PrismDownloadService : DownloadService(
             .setOnlyAlertOnce(true)
             .setShowWhen(false)
             .setSilent(true)
+            .setPriority(androidx.core.app.NotificationCompat.PRIORITY_MIN)
+            .setCategory(androidx.core.app.NotificationCompat.CATEGORY_PROGRESS)
+            .setForegroundServiceBehavior(androidx.core.app.NotificationCompat.FOREGROUND_SERVICE_DEFERRED)
             .apply { if (open != null) setContentIntent(open) }
             .addAction(0, tr(R.string.cancel), cancel)
             .build()

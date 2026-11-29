@@ -406,6 +406,10 @@ private fun onDark(c: Color): Color {
 fun PlayheadScrubber(position: androidx.compose.runtime.State<Long>, durationMs: Long, centerLabel: @Composable BoxScope.() -> Unit = {}) =
     PlayerScrubber(position.value, durationMs, centerLabel)
 
+/** The waveform points to draw for [style]: the song's [scanned] outline, or a calm placeholder while scanning (#635). */
+internal fun waveformFor(style: ScrubberStyle, scanned: FloatArray?): FloatArray? =
+    if (style == ScrubberStyle.WAVE) scanned ?: com.prism.music.data.SongWaves.CALM else null
+
 /** Seek bar with elapsed / remaining under it and a centre label between them. */
 @Composable
 fun PlayerScrubber(positionMs: Long, durationMs: Long, centerLabel: @Composable BoxScope.() -> Unit = {}) {
@@ -449,12 +453,13 @@ fun PlayerScrubber(positionMs: Long, durationMs: Long, centerLabel: @Composable 
         ?.let { (it.startMs.toFloat() / duration).takeIf { f -> f in 0.01f..0.99f } }
     val times = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum")
     val fill = scrubberFill(settings.scrubberColor, current?.let { com.prism.music.data.PlaylistCovers.artOf(it) })
-    // Waveform: the song's outline from its scan (a plain bar until there is one).
+    // Waveform: the song's outline from its scan, or a calm placeholder while it's being scanned (#635).
     val waveStamp by c.waves.stamp.collectAsState()
-    val wave by androidx.compose.runtime.produceState<FloatArray?>(null, style, current?.id, waveStamp) {
+    val scannedWave by androidx.compose.runtime.produceState<FloatArray?>(null, style, current?.id, waveStamp) {
         val id = current?.id
         value = if (style != ScrubberStyle.WAVE || id == null) null else kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { c.waves.get(id) }
     }
+    val wave = waveformFor(style, scannedWave)
     val waved = wave != null
     // Thickness (1.7.4): the style's own heights, scaled; the waveform keeps its room.
     val thick = if (waved) 1f else settings.scrubberThickness

@@ -78,6 +78,7 @@ import com.prism.music.ui.components.Artwork
 import com.prism.music.ui.components.EmptyState
 import com.prism.music.ui.components.LoadingState
 import com.prism.music.ui.components.SectionHeader
+import com.prism.music.ui.components.SwipeToQueue
 import com.prism.music.ui.theme.LocalAppSettings
 import com.prism.music.ui.theme.LocalContainer
 import androidx.compose.runtime.ReadOnlyComposable
@@ -549,7 +550,9 @@ internal fun ReplayContent(
         val listed = allSongs ?: d.songs
         itemsIndexed(listed, key = { _, s -> s.songId }) { i, s ->
             val songs = remember(listed) { listed.map { it.toSong() } }
-            ReplaySongRow(i, s) { c.player.playTapped(songs, i, QueueSource(QueueKind.REPLAY, tr(R.string.replay_2))) }
+            SwipeToQueue(s.toSong()) {
+                ReplaySongRow(i, s) { c.player.playTapped(songs, i, QueueSource(QueueKind.REPLAY, tr(R.string.replay_2))) }
+            }
         }
         if (listed === d.songs && ReplaySections.hasMoreSongs(d.songs.size, d.songCount)) item(key = "show_all_songs") {
             Box(Modifier.fillMaxWidth().padding(8.dp), contentAlignment = Alignment.Center) {
@@ -1152,7 +1155,11 @@ private fun HourSongs(period: Period, d: ClockData, hour: Int, is24: Boolean, lo
             else -> {
                 val queue = remember(list) { list.map { it.toSong() } }
                 val source = QueueSource(QueueKind.REPLAY, tr(R.string.replay_2))
-                list.forEachIndexed { i, s -> ReplaySongRow(i, s, Modifier.testTag(ReplayTags.CLOCK_SONG)) { c.player.playTapped(queue, i, source) } }
+                list.forEachIndexed { i, s ->
+                    SwipeToQueue(s.toSong()) {
+                        ReplaySongRow(i, s, Modifier.testTag(ReplayTags.CLOCK_SONG)) { c.player.playTapped(queue, i, source) }
+                    }
+                }
             }
         }
     }
