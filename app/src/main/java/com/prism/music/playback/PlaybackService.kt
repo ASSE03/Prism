@@ -81,24 +81,36 @@ internal data class SavedQueue(
     val songs: List<Song>, val index: Int, val positionMs: Long, val title: String,
     // Shuffle (with its order) and repeat, so a restart keeps them (#101: shuffle was off again after Prism restarted).
     val shuffle: Boolean = false, val shuffleOrder: List<Int> = emptyList(), val repeat: Int = Player.REPEAT_MODE_OFF,
+    // I147 (#699): where Autoplay's songs begin and which the listener added ([marked]: the added copies' indices,
+    // [queued]: their ids). Without these a restart listed them all as "Next from", and the next add went in front.
+    val autoplayStart: Int = -1, val marked: List<Int> = emptyList(), val queued: List<String> = emptyList(),
 )
 
 /**
  * queue.json's text from what the player holds: each lined-up item's stored song ([songJson], as [toMediaItem] put it in
  * the item; null or unreadable ones are left out), where playback is, and shuffle ([order]: the play order by index,
- * kept only when every item made it into the list) and repeat. 1.8.7: the songs are read and written again here, off the
+ * kept only when every item made it into the list) and repeat; [autoplayStart], [marked] (item indices) and [queued]
+ * as [SavedQueue] holds them. 1.8.7: the songs are read and written again here, off the
  * main thread (with 1,100 songs lined up it held the main thread for up to 200 ms after every song change on the A16).
  */
 internal fun savedQueueText(
     songJson: List<String?>, index: Int, positionMs: Long, title: String, shuffle: Boolean, order: List<Int>, repeat: Int,
+    autoplayStart: Int = -1, marked: Set<Int> = emptySet(), queued: Collection<String> = emptyList(),
 ): String {
-    val songs = songJson.mapNotNull { s -> s?.let { runCatching { InnerTube.json.decodeFromString(Song.serializer(), it) }.getOrNull() } }
-    val q = SavedQueue(songs, index, positionMs, title, shuffle = shuffle, shuffleOrder = if (shuffle && songs.size == songJson.size) order else emptyList(), repeat = repeat)
+    val read = songJson.map { s -> s?.let { runCatching { InnerTube.json.decodeFromString(Song.serializer(), it) }.getOrNull() } }
+    val songs = read.filterNotNull()
+    // The items' own indices of the songs kept: one left out moves those after it up.
+    val kept = read.indices.filter { read[it] != null }
+    val q = SavedQueue(
+        songs, index, positionMs, title, shuffle = shuffle, shuffleOrder = if (shuffle && songs.size == songJson.size) order else emptyList(), repeat = repeat,
+        autoplayStart = if (autoplayStart < 0) -1 else kept.count { it < autoplayStart },
+        marked = kept.indices.filter { kept[it] in marked }, queued = queued.toList(),
+    )
     return InnerTube.json.encodeToString(SavedQueue.serializer(), q)
 }
 
 /** What a resumed Prism plays ([resumptionOf]): the saved queue's songs, from [index] at [positionMs]. */
-internal data class Resumption(val songs: List<Song>, val index: Int, val positionMs: Long, val title: String)
+internal data class Resumption(val songs: List<Song>, val index: Int, val positionMs: Long, val title: String, val marked: Set<Int> = emptySet())
 
 /**
  * What a headset button or the system's resume card starts after Prism was closed or killed (#388): the saved queue
@@ -109,7 +121,7 @@ internal fun resumptionOf(queueText: String?, place: QueuePlace?): Resumption? {
     val q = queueText?.let { runCatching { InnerTube.json.decodeFromString(SavedQueue.serializer(), it) }.getOrNull() } ?: return null
     if (q.songs.isEmpty()) return null
     val (index, position) = PlaceKeeper.start(q.songs.map { it.id }, q.index, q.positionMs, place, placeIsNewer = true)
-    return Resumption(q.songs, index.coerceIn(0, q.songs.lastIndex), position.coerceAtLeast(0), q.title)
+    return Resumption(q.songs, index.coerceIn(0, q.songs.lastIndex), position.coerceAtLeast(0), q.title, q.marked.toSet())
 }
 
 @OptIn(UnstableApi::class)
@@ -2080,11 +2092,42 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
                 }
                 if (!c.network.online.value && !c.availableOffline(song.id)) return@launch
                 val at = queued() ?: return@launch
-                player.replaceKeepingOrder(at, song.toMediaItem())
+                swapForSong(at, song)
             } finally {
                 findingSongs.remove(video.id)
             }
         }
+    }
+
+    /**
+     * The video at [at] gives way to [song], which has another id. I147 (#699): one the listener added stays theirs.
+     * [QueueState.userQueued] holds ids, so it dropped out of "Next in queue" and took every song added after it along:
+     * the next add went in front of them all.
+     */
+    private fun swapForSong(at: Int, song: Song) {
+        val video = player.getMediaItemAt(at).mediaId
+        val ahead = upcomingIndices()
+        if (at !in ahead || !player.queuedTest(c.queue.userQueued.value, ahead)(at)) {
+            player.replaceKeepingOrder(at, song.toMediaItem())
+            return
+        }
+        c.queue.userQueued.value = c.queue.userQueued.value + song.id
+        player.replaceKeepingOrder(at, song.toMediaItem().withQueuedMark(true))
+        if (!player.addedCopyComing(video)) c.queue.userQueued.value = c.queue.userQueued.value - video
+    }
+
+    /** The queue indices still to come, in the order they play. */
+    private fun upcomingIndices(): List<Int> {
+        val tl = player.currentTimeline
+        val out = ArrayList<Int>()
+        var i = player.currentMediaItemIndex
+        if (i !in 0 until tl.windowCount) return out
+        while (out.size < tl.windowCount) {
+            i = tl.getNextWindowIndex(i, Player.REPEAT_MODE_OFF, player.shuffleModeEnabled)
+            if (i == C.INDEX_UNSET) break
+            out += i
+        }
+        return out
     }
 
     /**
@@ -2491,12 +2534,15 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
             // Own songs since the last pick, counting the one playing.
             var run = if (player.getMediaItemAt(i).mediaId in picks) 0 else 1
             val anchors = ArrayList<Int>()
+            // I147: the songs the listener added aren't the list's: no pick among them (it cut "Next in queue" in two).
+            val mine = player.queuedTest(c.queue.userQueued.value, upcomingIndices())
             var seen = 0
             while (seen < SMART_LOOK_AHEAD && anchors.size < 2) {
                 val next = tl.getNextWindowIndex(i, Player.REPEAT_MODE_OFF, true)
                 if (next == C.INDEX_UNSET) break
                 seen++
                 if (player.getMediaItemAt(next).mediaId in picks) { run = 0; i = next; continue }
+                if (mine(next)) { i = next; continue }
                 run++
                 // Three or four own songs between picks, alternately.
                 val gap = 3 + (picks.size + anchors.size) % 2
@@ -2954,7 +3000,9 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
         } else emptyList()
         val index = player.currentMediaItemIndex; val position = player.currentPosition
         val title = c.queue.source.value.title; val repeat = player.repeatMode
-        val text = { savedQueueText(songJson, index, position, title, shuffle, order, repeat) }
+        val autoplayStart = c.queue.autoplayStart.value; val queued = c.queue.userQueued.value
+        val marked = (0 until count).filterTo(HashSet()) { player.getMediaItemAt(it).queuedMark }
+        val text = { savedQueueText(songJson, index, position, title, shuffle, order, repeat, autoplayStart, marked, queued) }
         placeKeeper.saved(currentPlace())
         if (now) writeQueue(text()) else scope.launch(queueWriter) { writeQueue(text()) }
     }
@@ -2965,6 +3013,10 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
         runCatching { writeAtomically(queueFile, text) }
     }
 
+    /** A saved queue's songs as the player's items, the listener's added copies marked again. */
+    private fun queueItems(songs: List<Song>, marked: Set<Int>) =
+        songs.mapIndexed { i, s -> s.toMediaItem().let { if (i in marked) it.withQueuedMark(true) else it } }
+
     private fun restoreQueue() {
         val q = runCatching { InnerTube.json.decodeFromString(SavedQueue.serializer(), queueFile.readText()) }.getOrNull() ?: return
         // Repeat and shuffle are how the listener listens, kept with nothing lined up too (#241: the song swiped away from
@@ -2974,9 +3026,15 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
             if (q.shuffle) player.shuffleModeEnabled = true
             return
         }
+        // A queue started while the player was still coming up has set its own bookkeeping already: that stays.
+        val untouched = c.queue.source.value == QueueSource(QueueKind.OTHER, "")
         c.queue.source.value = QueueSource(QueueKind.OTHER, q.title)
+        if (untouched) {
+            c.queue.autoplayStart.value = q.autoplayStart.takeIf { it in 0..q.songs.size } ?: -1
+            c.queue.userQueued.value = q.queued.toSet()
+        }
         val (index, position) = PlaceKeeper.start(q.songs.map { it.id }, q.index, q.positionMs, keptPlace(), placeIsNewer = true)
-        player.setMediaItems(q.songs.map { it.toMediaItem() }, index.coerceIn(0, q.songs.lastIndex), position)
+        player.setMediaItems(queueItems(q.songs, q.marked.toSet()), index.coerceIn(0, q.songs.lastIndex), position)
         // Shuffle and repeat as they were, in the same order.
         if (q.shuffle) {
             if (q.shuffleOrder.size == q.songs.size && q.shuffleOrder.sorted() == q.songs.indices.toList()) {
@@ -3300,7 +3358,7 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
                 MediaSession.MediaItemsWithStartPosition(emptyList(), 0, C.TIME_UNSET)
             } else {
                 c.queue.source.value = QueueSource(QueueKind.OTHER, r.title)
-                MediaSession.MediaItemsWithStartPosition(r.songs.map { it.toMediaItem() }, r.index, r.positionMs)
+                MediaSession.MediaItemsWithStartPosition(queueItems(r.songs, r.marked), r.index, r.positionMs)
             }
         }
     }
