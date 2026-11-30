@@ -22,8 +22,13 @@ import com.prism.music.data.model.Shelf
 import com.prism.music.data.model.Song
 import com.prism.music.data.model.SongItem
 import com.prism.music.data.model.hiRes
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import okhttp3.Request
 import java.io.File
@@ -55,6 +60,14 @@ class MediaTree(private val c: AppContainer) {
         const val PRISM_LIST = "pp:"
         /** A holiday mix's folder ("hm:" + its "season:…" id). */
         const val HOLIDAY = "hm:"
+        /** Library's Albums and Artists folders. */
+        /** Library's "Recent searches" (#556): the phone's own, each a folder ("sq:" + the search) of what it finds. */
+        const val RECENT_SEARCHES = "searches"
+        const val SEARCHED = "sq:"
+        /** How many recent searches the car lists. */
+        private const val SEARCHES_SHOWN = 8
+        /** How many albums or artists Library's folders list in the car. */
+        private const val LIBRARY_EACH = 100
         /** How many of each Home section's items show as tiles in the car. */
         private const val HOME_TILES = 8
         /** The songs a search found, as a folder (a song tapped in the results plays them on from there). */
@@ -172,40 +185,26 @@ class MediaTree(private val c: AppContainer) {
         parentId == LIKED -> songList(parentId, tr(R.string.liked_songs), c.library.likedShown.value)
         parentId == RECENT -> songList(parentId, tr(R.string.recently_played), c.library.recent.value)
         parentId == DOWNLOADS -> songList(parentId, tr(R.string.downloads), c.downloads.completedSongs())
-        parentId == LIBRARY -> listOf(
-            folder(LIKED, tr(R.string.liked_songs), art = c.covers.custom("liked"), type = MediaMetadata.MEDIA_TYPE_PLAYLIST, fallback = "ic_auto_liked"),
-            folder(DOWNLOADS, tr(R.string.downloads), type = MediaMetadata.MEDIA_TYPE_PLAYLIST, fallback = "ic_auto_downloads"),
-            // Playlists, Artists and Albums, as the app's Library tabs (each a folder of its own).
-            folder(PLAYLISTS, tr(R.string.playlists), type = MediaMetadata.MEDIA_TYPE_FOLDER_PLAYLISTS, fallback = "ic_auto_playlists",
-                extras = styled(browsableGrid = true, playableGrid = false)),
-            folder(ARTISTS, tr(R.string.artists), type = MediaMetadata.MEDIA_TYPE_FOLDER_ARTISTS, fallback = "ic_auto_artists",
-                extras = styled(browsableGrid = true, playableGrid = false)),
-            folder(ALBUMS, tr(R.string.albums), type = MediaMetadata.MEDIA_TYPE_FOLDER_ALBUMS, fallback = "ic_auto_albums",
-                extras = styled(browsableGrid = true, playableGrid = false)),
-        )
+        parentId == LIBRARY -> libraryTop()
+        // Fork ASSE03 : les playlists dans un dossier à elles, comme l'onglet Playlists de la Bibliothèque de l'appli.
         parentId == PLAYLISTS -> {
             var playlists = c.library.playlists.value
             if (playlists.isEmpty() && c.settings.current.isLoggedIn) playlists = runCatching { c.ytm.libraryPlaylists() }.getOrDefault(emptyList())
-            // Prism's own playlists (kept on the phone), as in the app's Library.
-            c.prismLibrary.lists.value.map { l ->
-                val item = l.item()
-                folder(PRISM_LIST + l.id, l.title, item.subtitle, c.covers.art(item), MediaMetadata.MEDIA_TYPE_PLAYLIST)
-            } +
-                // YouTube playlists saved on the phone without an account (H7), as the app's Library shows them signed out.
-                (if (c.settings.current.isLoggedIn) emptyList() else c.prismLibrary.playlists.value.map { s ->
-                    val item = s.item()
-                    folder(mixOrPlaylistId(item), item.title, item.subtitle, c.covers.art(item), MediaMetadata.MEDIA_TYPE_PLAYLIST)
-                }) +
-                playlists.filterIsInstance<PlaylistItem>().filter { it.id != "LM" }.map {
-                    folder(mixOrPlaylistId(it), it.title, it.subtitle, c.covers.art(it), MediaMetadata.MEDIA_TYPE_PLAYLIST)
-                }
+            libraryLists(playlists).map { (folderId, it) ->
+                folder(folderId, it.title, it.subtitle, c.covers.art(it), MediaMetadata.MEDIA_TYPE_PLAYLIST)
+            }
         }
+        // The app's Library's Albums and Artists (Reddit 1.8.8: "my library isn't showing up on Android Auto").
+        parentId == ALBUMS -> libraryAlbums().map { folder("al:${it.id}", it.title, it.subtitle, c.covers.art(it), MediaMetadata.MEDIA_TYPE_ALBUM) }
         parentId == ARTISTS -> libraryArtists().map { a ->
-            folder("ar:${a.id}", a.title, a.subtitle.ifBlank { null }, a.thumbnail, MediaMetadata.MEDIA_TYPE_ARTIST)
+            val art = c.covers.custom(c.covers.artistKey(a.id)) ?: a.thumbnail ?: c.library.artistThumbs.value[a.id]
+            folder("ar:${a.id}", a.title, a.subtitle, art, MediaMetadata.MEDIA_TYPE_ARTIST)
         }
-        parentId == ALBUMS -> libraryAlbums().map { a ->
-            folder("al:${a.id}", a.title, a.subtitle.ifBlank { null }, a.thumbnail, MediaMetadata.MEDIA_TYPE_ALBUM)
+        parentId == RECENT_SEARCHES -> recentSearches().map { q ->
+            folder(SEARCHED + q, q, art = null, type = MediaMetadata.MEDIA_TYPE_FOLDER_MIXED, fallback = "ic_auto_search")
         }
+        // A recent search, run again as the car's own search runs.
+        parentId.startsWith(SEARCHED) -> searchItems(parentId.removePrefix(SEARCHED))
         parentId.startsWith(PRISM_LIST) -> c.prismLibrary.list(parentId.removePrefix(PRISM_LIST))?.let { songList(parentId, it.title, it.songs) } ?: emptyList()
         parentId.startsWith("pl:") -> runCatching { c.ytm.playlistAll(parentId.removePrefix("pl:"), 200) }.getOrNull()
             ?.let { songList(parentId, it.title, it.songs) } ?: emptyList()
@@ -236,6 +235,91 @@ class MediaTree(private val c: AppContainer) {
         is ArtistItem -> folder("ar:${item.id}", item.title, item.subtitle, item.thumbnail, MediaMetadata.MEDIA_TYPE_ARTIST, extras)
         else -> null
     }
+
+    /** Library's fixed folders: Liked songs, Downloads, Albums, Artists, and Recent searches when there are any. */
+    private fun libraryTop() = listOfNotNull(
+        folder(LIKED, tr(R.string.liked_songs), art = c.covers.custom("liked"), type = MediaMetadata.MEDIA_TYPE_PLAYLIST, fallback = "ic_auto_liked"),
+        folder(DOWNLOADS, tr(R.string.downloads), type = MediaMetadata.MEDIA_TYPE_PLAYLIST, fallback = "ic_auto_downloads"),
+        // Fork ASSE03 : Playlists, Artistes et Albums, chacun avec sa tuile (orange, violette, bleue).
+        folder(PLAYLISTS, tr(R.string.playlists), type = MediaMetadata.MEDIA_TYPE_FOLDER_PLAYLISTS, fallback = "ic_auto_playlists",
+            extras = styled(browsableGrid = true, playableGrid = false)),
+        folder(ARTISTS, tr(R.string.artists), type = MediaMetadata.MEDIA_TYPE_FOLDER_ARTISTS, fallback = "ic_auto_artists",
+            extras = styled(browsableGrid = true, playableGrid = false)),
+        folder(ALBUMS, tr(R.string.albums), type = MediaMetadata.MEDIA_TYPE_FOLDER_ALBUMS, fallback = "ic_auto_albums",
+            extras = styled(browsableGrid = true, playableGrid = false)),
+        if (recentSearches().isEmpty()) null
+        else folder(RECENT_SEARCHES, tr(R.string.recent_searches), type = MediaMetadata.MEDIA_TYPE_FOLDER_MIXED, fallback = "ic_auto_search"),
+    )
+
+    /**
+     * The searches made on the phone, newest first (#556): none while history is paused (a private session keeps no
+     * searches, and shows none of the ones before it either).
+     */
+    internal fun recentSearches(): List<String> =
+        if (com.prism.music.data.HistoryPause.paused(c.settings.current.behavior)) emptyList()
+        else com.prism.music.ui.screens.RecentSearches.read(c.app).take(SEARCHES_SHOWN)
+
+    /**
+     * Library's playlists as the app's Library lists them, with their folder ids: Prism's own, then (signed out) the
+     * YouTube playlists saved on the phone, then the account's; those hidden from Library (L7) left out.
+     */
+    private fun libraryLists(account: List<com.prism.music.data.model.BrowseItem> = c.library.playlists.value): List<Pair<String, PlaylistItem>> {
+        val own = c.prismLibrary.lists.value.map { l -> (PRISM_LIST + l.id) to l.item() }
+        val saved = if (c.settings.current.isLoggedIn) emptyList()
+            else c.prismLibrary.playlists.value.map { s -> s.item().let { mixOrPlaylistId(it) to it } }
+        val yours = account.filterIsInstance<PlaylistItem>().filter { it.id != "LM" }.map { mixOrPlaylistId(it) to it }
+        val hidden = c.library.hiddenPlaylists.value
+        return (own + saved + yours).filter { (_, it) -> it.id.removePrefix("VL") !in hidden }.distinctBy { it.first }
+    }
+
+    /** Library's albums: those saved in Prism, then the account's (as many as a car list holds well). */
+    private fun libraryAlbums(): List<com.prism.music.data.model.BrowseItem> =
+        (c.prismLibrary.albums.value.map { it.item() } + c.library.albums.value +
+            // Fork ASSE03 : sans compte, aussi les albums des titres likés et téléchargés, comme la Bibliothèque de l'appli.
+            if (c.settings.current.isLoggedIn) emptyList() else com.prism.music.data.LibraryRepository.albumsFrom(mine()))
+            .distinctBy { it.id }.take(LIBRARY_EACH)
+
+    /** Library's artists: the starred ones first, then the account's. */
+    private fun libraryArtists(): List<com.prism.music.data.model.BrowseItem> =
+        (c.artistPrefs.favorites.value.map { f -> ArtistItem(f.id, f.name, tr(R.string.favorite), f.thumbnail) } + c.library.artists.value +
+            // Fork ASSE03 : aussi les artistes des titres likés et téléchargés, comme l'onglet Artistes de l'appli.
+            com.prism.music.data.LibraryRepository.artistsFrom(mine()))
+            .distinctBy { it.id }.take(LIBRARY_EACH)
+
+    /** How many items a car finds in the Library folder [id] now, without going to the network. */
+    private fun countOf(id: String): Int = when (id) {
+        LIBRARY -> libraryTop().size
+        PLAYLISTS -> libraryLists().size
+        ALBUMS -> libraryAlbums().size
+        ARTISTS -> libraryArtists().size
+        LIKED -> c.library.likedShown.value.size.let { if (it > 1) it + 2 else it }
+        else -> 0
+    }
+
+    /**
+     * The Library folders whose contents changed, each once a change has settled: a car that opened Library or Liked
+     * songs before the library had loaded is told to read it again, so it fills in. Only real changes (not the lists as
+     * they are when this starts).
+     */
+    @OptIn(kotlinx.coroutines.FlowPreview::class)
+    internal fun libraryChanges(settle: Long = 400L): kotlinx.coroutines.flow.Flow<String> {
+        fun <T> kotlinx.coroutines.flow.Flow<T>.changes(id: String) =
+            distinctUntilChanged().drop(1).debounce(settle).map { id }
+        return kotlinx.coroutines.flow.merge(
+            combine(
+                c.library.playlists, c.prismLibrary.lists, c.prismLibrary.playlists, c.library.hiddenPlaylists,
+                c.settings.flow.map { it.isLoggedIn }.distinctUntilChanged(),
+            ) { a, b, s, h, signedIn -> listOf(a, b, s, h, signedIn) }.changes(PLAYLISTS),
+            // Fork ASSE03 : Artistes et Albums suivent aussi les titres likés (ils en sont tirés).
+            combine(c.library.albums, c.prismLibrary.albums, c.library.likedShown) { a, b, l -> Triple(a, b, l.size) }.changes(ALBUMS),
+            combine(c.library.artists, c.artistPrefs.favorites, c.library.likedShown) { a, b, l -> Triple(a, b, l.size) }.changes(ARTISTS),
+            c.library.likedShown.changes(LIKED),
+        )
+    }
+
+    /** Calls [notify] with each Library folder that changed and its item count, in [scope] (the session's), until it ends. */
+    fun watchLibrary(scope: kotlinx.coroutines.CoroutineScope, settle: Long = 400L, notify: (parentId: String, count: Int) -> Unit) =
+        scope.launch { libraryChanges(settle).collect { id -> runCatching { notify(id, countOf(id)) } } }
 
     private fun songList(id: String, title: String, list: List<Song>): List<MediaItem> {
         folders[id] = title to list
@@ -312,30 +396,6 @@ class MediaTree(private val c: AppContainer) {
 
     /** Liked and downloaded songs, once each: what the app's Library takes its albums and artists from. */
     private fun mine(): List<Song> = (c.library.likedShown.value + c.downloads.completedSongs()).distinctBy { it.id }
-
-    /** The app's Library → Artists: starred ones first (marked so), the account's, then those of liked and downloaded songs. */
-    private fun libraryArtists(): List<ArtistItem> {
-        val thumbs = c.library.artistThumbs.value
-        val starred = c.artistPrefs.favorites.value.map { f -> ArtistItem(f.id, f.name, tr(R.string.favorite), f.thumbnail) }
-        return (starred + c.library.artists.value.filterIsInstance<ArtistItem>() + com.prism.music.data.LibraryRepository.artistsFrom(mine()))
-            .distinctBy { it.id }
-            .map { a ->
-                val own = c.covers.custom(c.covers.artistKey(a.id))
-                when {
-                    own != null -> a.copy(thumbnail = own)
-                    a.thumbnail == null -> a.copy(thumbnail = thumbs[a.id])
-                    else -> a
-                }
-            }
-    }
-
-    /** The app's Library → Albums: saved ones, the account's, and (signed out) those of liked and downloaded songs. */
-    private fun libraryAlbums(): List<AlbumItem> {
-        val signedIn = c.settings.current.isLoggedIn
-        return (c.prismLibrary.albums.value.map { it.item() } + c.library.albums.value.filterIsInstance<AlbumItem>() +
-            if (signedIn) emptyList() else com.prism.music.data.LibraryRepository.albumsFrom(mine()))
-            .distinctBy { it.id }
-    }
 
     /** A playlist of the listener's own, for the car: Prism's, then their YouTube library's. */
     private data class OwnList(val folderId: String, val title: String, val subtitle: String?, val art: String?)
