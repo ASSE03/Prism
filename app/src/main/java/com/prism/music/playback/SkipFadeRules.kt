@@ -315,7 +315,11 @@ class SkipFadeRules(private val curve: () -> CrossfadeCurve = { CrossfadeCurve.E
                         abs(err) <= LAST_CHANCE_MS -> handover(s, r, SLOW_HANDOVER_MS, "slow hand-over ($err ms apart after $tries tries)", err, clean = false)
                         else -> handover(s, r, DIP_MS, "dip ($err ms apart after $tries tries)", err, clean = false)
                     }
-                    abs(err) > SEEK_OVER_MS && seeks < MAX_SEEKS -> {
+                    // 1.8.9: also when speed can't close the gap before the limit (the main player's restart after the
+                    // move far slower than the lead: the mid emulator's output ran 1.15 s behind late in the suite). It
+                    // used to nudge for 5.75 s and end in a dip at the limit; the main player is silent, so the one seek,
+                    // sent ahead by the lead just learned, costs nothing heard.
+                    seeks < MAX_SEEKS && (abs(err) > SEEK_OVER_MS || seekRatherThanNudge(err, r.speed, LIMIT_MS - FINAL_MS - age)) -> {
                         seeks++; tries++
                         s.seekMs = r.headPos + (seekLeadMs * r.speed).toLong()
                         lastWasMove = true
@@ -457,6 +461,14 @@ class SkipFadeRules(private val curve: () -> CrossfadeCurve = { CrossfadeCurve.E
         fun nudgeMs(err: Long, rate: Float, speed: Float): Long = (abs(err) / (rate * speed)).toLong().coerceAtLeast(1)
 
         /**
+         * 1.8.9: [err] ms apart (not near step) with [leftMs] real ms before the limit's last stretch: a nudge closing it,
+         * its settle and a window of readings wouldn't end in time, but a seek's settle and window would. Then the seek.
+         */
+        fun seekRatherThanNudge(err: Long, speed: Float, leftMs: Long): Boolean =
+            abs(err) > NEAR_STEP_MS && leftMs >= SETTLE_SEEK_MS + WINDOW_MS &&
+                nudgeMs(err, nudgeRate(err), speed) + SETTLE_NUDGE_MS + WINDOW_MS > leftMs
+
+        /**
          * The head's level match at the fade's start (a share of full volume): the song left's level over the chosen one's,
          * never louder than full, never below [MAX_MATCH_DB] down. Not known: the song left's level unknown, no match (1);
          * the chosen song's unknown yet, the lowest (it's measured within its first 0.15 s, while the fade is near silent).
@@ -509,7 +521,7 @@ class SkipFadeRules(private val curve: () -> CrossfadeCurve = { CrossfadeCurve.E
         const val LAST_CHANCE_MS = 250L
         const val DIP_MS = 60L
         const val MAX_TRIES = 3
-        /** Only this far off is a seek worth its restart. */
+        /** Only this far off is a seek worth its restart (or closer, when speed can't close it in time: [seekRatherThanNudge]). */
         const val SEEK_OVER_MS = 1_500L
         const val MAX_SEEKS = 1
         const val WINDOW_MS = 450L
