@@ -256,7 +256,7 @@ fun LibraryScreen(bottomPadding: Dp) {
     var newFolder by remember { mutableStateOf(false) }
     foldering?.let { p -> MoveToFolderSheet(p) { foldering = null } }
     if (newFolder) FolderNameDialog(tr(R.string.new_folder), "", { newFolder = false }) { c.prismLibrary.createFolder(it); newFolder = false }
-    val onSong: (SongItem) -> Unit = { c.player.playSingle(it.song) }
+    val onSong: (SongItem) -> Unit = { c.player.playTappedSingle(it.song) }
     // A long press on a playlist offers play / shuffle / delete; the one it asked to delete.
     var menuFor by remember { mutableStateOf<com.prism.music.data.model.BrowseItem?>(null) }
     var deleting by remember { mutableStateOf<com.prism.music.data.model.BrowseItem?>(null) }
@@ -920,7 +920,7 @@ fun LibraryScreen(bottomPadding: Dp) {
                                 else -> sections.forEachIndexed { si, (title, songs) ->
                                     if (title.isNotBlank()) item(key = "ah$si", span = { GridItemSpan(maxLineSpan) }) { HistoryHeading(title) }
                                     items(songs.size, key = { "a$si-$it" }, span = { GridItemSpan(maxLineSpan) }) { i ->
-                                        SongRow(songs[i], position = i) { c.player.playSingle(songs[i]) }
+                                        SongRow(songs[i], position = i) { c.player.playTappedSingle(songs[i]) }
                                     }
                                 }
                             }
@@ -943,7 +943,7 @@ fun LibraryScreen(bottomPadding: Dp) {
                                         e.song, trailingInfo = if (e.times > 1) "$at · ${e.times}×" else at,
                                         extraActions = listOf(com.prism.music.ui.components.SheetItem(PrismIcons.Delete, tr(R.string.remove_from_history)) { removePlays(e.ids) }),
                                         position = i,
-                                    ) { c.player.playSingle(e.song) }
+                                    ) { c.player.playTappedSingle(e.song) }
                                 }
                             }
                             if (count >= historyLimit) item(span = { GridItemSpan(maxLineSpan) }) {
