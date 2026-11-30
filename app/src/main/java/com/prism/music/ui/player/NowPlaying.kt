@@ -121,6 +121,8 @@ import androidx.core.view.WindowInsetsControllerCompat
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.currentStateAsState
 import coil3.compose.AsyncImage
 import coil3.compose.AsyncImagePainter
 import com.prism.music.R
@@ -139,6 +141,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.ensureActive
 import kotlin.math.roundToInt
 
 private val THUMB_SIZE = 54.dp
@@ -883,10 +886,10 @@ fun NowPlayingScreen(onCollapse: () -> Unit) {
     val immersiveChoice = canvasPrefs.immersiveSource
     val immersiveLooks = settings.immersivePlayer && !videoMode && com.prism.music.data.canvas.immersiveLooksUp(immersiveChoice, canvas) &&
         com.prism.music.data.canvas.immersiveKindOn(immersiveChoice, settings, spotifyCanvas)
-    val immersiveOwn by produceState<CanvasArtwork?>(null, song.id, immersiveChoice, immersiveLooks, spotifyHidden, coverHidden, loopHidden, spotifyNet, metered) {
-        value = null
-        if (!immersiveLooks) return@produceState
-        value = runCatching {
+    // Looked up only while the player is on screen, like the player's own ([rememberSongCanvas]).
+    val immersiveOwn = rememberSongCanvas(song.id, null, immersiveChoice, immersiveLooks, spotifyHidden, coverHidden, loopHidden, spotifyNet, metered) { _, show ->
+        if (!immersiveLooks) return@rememberSongCanvas
+        val found = runCatching {
             when (immersiveChoice) {
                 com.prism.music.data.prefs.ImmersiveCanvasSource.SPOTIFY ->
                     if (spotifyNet && !spotifyHidden) c.canvas.canvasFor(song, spotifyOk = true, prismOk = false)?.takeIf { it.spotify } else null
@@ -901,7 +904,8 @@ fun NowPlayingScreen(onCollapse: () -> Unit) {
                     ) else null
                 com.prism.music.data.prefs.ImmersiveCanvasSource.SAME -> null
             }
-        }.getOrNull()
+        }.onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }.getOrNull()
+        show(found)
     }
     val immersiveCanvas = com.prism.music.data.canvas.immersiveCanvas(immersiveChoice, canvas, immersiveOwn)
     // A music video playing leaves it for the normal player, unless immersive's "Show the video" is on (#170).
@@ -2013,6 +2017,12 @@ internal fun playerHeaderHeight(
 /**
  * I89: resets the Canvas artwork to the new song's cached canvas (or null) the moment [songId] changes, so the
  * previous song's loop or animated cover never lingers under the new title while async lookup runs.
+ *
+ * [load] runs only while Prism is on screen. Compose goes on recomposing with the activity stopped (another app in front,
+ * the screen off), so each skip from the notification looked up, downloaded and decoded a loop nobody saw (1.8.9, most
+ * of Prism's battery on mobile data). Off screen a new song gets no canvas, not even a cached one (the player would start
+ * a decoder for it); the song already up keeps its own, paused. Back on screen the song is looked up as usual, unless
+ * that was already done for it, so a loop that was up stays up.
  */
 @Composable
 internal fun rememberSongCanvas(
@@ -2021,9 +2031,22 @@ internal fun rememberSongCanvas(
     vararg keys: Any?,
     load: suspend kotlinx.coroutines.CoroutineScope.(shown: () -> CanvasArtwork?, show: (CanvasArtwork?) -> Unit) -> Unit,
 ): CanvasArtwork? {
-    val produced by produceState(songId to cached, songId, *keys) {
+    val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle.currentStateAsState()
+    val onScreen by remember(lifecycle) { derivedStateOf { lifecycle.value.isAtLeast(Lifecycle.State.STARTED) } }
+    val asked = listOf(songId, *keys)
+    // What the last finished [load] was for.
+    val loaded = remember { arrayOfNulls<List<Any?>>(1) }
+    val produced by produceState(songId to cached.takeIf { onScreen }, songId, *keys, onScreen) {
+        if (!onScreen) {
+            if (value.first != songId) { value = songId to null; loaded[0] = null }
+            return@produceState
+        }
+        if (loaded[0] == asked) return@produceState
         value = songId to cached
         load({ value.second }, { value = songId to it })
+        // Cut off by leaving the screen: not done, so it's asked again on the way back.
+        ensureActive()
+        loaded[0] = asked
     }
-    return if (produced.first == songId) produced.second else cached
+    return if (produced.first == songId) produced.second else cached.takeIf { onScreen }
 }
