@@ -765,9 +765,9 @@ class DownloadRepository(private val context: Context, private val c: AppContain
      * Makes sure a downloaded song has the best lyrics going. Songs without karaoke lyrics are
      * looked at again every few days (sources keep adding them); [force] skips that wait.
      */
-    private suspend fun ensureLyrics(song: Song, force: Boolean = false) {
-        val have = runCatching { c.lyrics.savedLevel(song) }.getOrDefault(0)
-        _lyricLevels.update { it + (song.id to have) }
+    private suspend fun ensureLyrics(song: Song, force: Boolean = false, known: Int? = null) {
+        val have = known ?: runCatching { c.lyrics.savedLevel(song) }.getOrDefault(0)
+            .also { level -> _lyricLevels.update { it + (song.id to level) } }
         if (have >= 3 || !online()) return
         val last = lyricTries.getLong(song.id, 0L)
         if (!force && System.currentTimeMillis() - last < 3 * 86_400_000L) return
@@ -786,13 +786,13 @@ class DownloadRepository(private val context: Context, private val c: AppContain
     /** Fills in lyrics for every downloaded song that's missing them (or only has them line by line). */
     fun backfillLyrics(force: Boolean = false) {
         c.scope.launch(Dispatchers.IO) {
+            val songs = completedSongs()
+            // What's saved already, first (this runs at every start): kept answers, handed over in batches (I122, #679).
+            val have = c.lyrics.savedLevels(songs, fresh = force) { found -> _lyricLevels.update { it + found } }
             // Same rule as the downloads themselves: no mobile data when they're set to Wi-Fi only.
             val metered = context.getSystemService(android.net.ConnectivityManager::class.java)?.isActiveNetworkMetered != false
-            if (metered && c.settings.current.downloadWifiOnly && !force) {
-                completedSongs().forEach { s -> _lyricLevels.update { it + (s.id to runCatching { c.lyrics.savedLevel(s) }.getOrDefault(0)) } }
-                return@launch
-            }
-            for (song in completedSongs()) ensureLyrics(song, force)
+            if (metered && c.settings.current.downloadWifiOnly && !force) return@launch
+            for (song in songs) ensureLyrics(song, force, have[song.id])
         }
     }
 

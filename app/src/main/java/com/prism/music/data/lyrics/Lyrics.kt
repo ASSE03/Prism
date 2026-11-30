@@ -2,6 +2,7 @@ package com.prism.music.data.lyrics
 
 import com.prism.music.data.db.LyricsDao
 import com.prism.music.data.db.LyricsEntity
+import com.prism.music.data.db.LyricsStamp
 import com.prism.music.data.innertube.InnerTube
 import com.prism.music.data.innertube.YouTubeMusic
 import com.prism.music.data.innertube.str
@@ -10,6 +11,7 @@ import com.prism.music.data.prefs.AppSettings
 import com.prism.music.data.prefs.LyricsSource
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonArray
@@ -1103,6 +1105,9 @@ class LyricsRepository(
     }
 
     private companion object {
+        /** [savedLevels]: how many freshly read songs are handed over at a time, and the breath after each one. */
+        const val LEVEL_BATCH = 25
+        const val LEVEL_PAUSE_MS = 30L
         /** When NetEase and KuGou started returning word-by-word lyrics (Oct 2026). */
         const val WORDS_SINCE = 1_791_080_000_000L
         /** [wordShifts]' mark for word lyrics found to be another song's (6.1). */
@@ -1244,6 +1249,64 @@ class LyricsRepository(
 
     /** The best lyrics saved on the phone for [song], as a [level]. */
     suspend fun savedLevel(song: Song): Int = level(saved(song))
+
+    /** [savedLevels]' answers, kept between starts: song id -> "<level>;<stamp of what it was worked out from>". */
+    var levelCache: android.content.SharedPreferences? = null
+
+    /** Every song's saved-lyrics stamp, in one query ([com.prism.music.data.db.LyricsStampDao]). */
+    var rowStamps: (suspend () -> List<LyricsStamp>)? = null
+
+    /**
+     * [savedLevel] for a whole list (Downloads' count), light enough to run while the listener scrolls (I122, #679): a
+     * song's saved lyrics are read and parsed once, and again only when something its level is worked out from changes
+     * (or with [fresh]). The kept answers come first and all at once; the rest are worked out one by one with [pauseMs]
+     * between them, handed to [found] in batches. All off the main thread.
+     */
+    suspend fun savedLevels(
+        songs: List<Song>,
+        fresh: Boolean = false,
+        pauseMs: Long = LEVEL_PAUSE_MS,
+        found: (Map<String, Int>) -> Unit,
+    ): Map<String, Int> = withContext(Dispatchers.IO) {
+        val cache = levelCache
+        val rows = rowStamps?.let { query -> runCatching { query() }.getOrNull() }?.associateBy { it.songId }
+        val s = settings()
+        val all = HashMap<String, Int>()
+        val unread = ArrayList<Pair<Song, String?>>()
+        for (song in songs) {
+            val stamp = rows?.let { levelStamp(song, it[song.id], s) }
+            val kept = if (fresh || stamp == null) null
+            else cache?.getString(song.id, null)?.takeIf { it.substringAfter(';') == stamp }?.substringBefore(';')?.toIntOrNull()
+            if (kept != null) all[song.id] = kept else unread += song to stamp
+        }
+        if (all.isNotEmpty()) found(HashMap(all))
+        val batch = HashMap<String, Int>()
+        val keep = cache?.edit()
+        fun hand() {
+            if (batch.isEmpty()) return
+            keep?.apply()
+            found(HashMap(batch))
+            batch.clear()
+        }
+        for ((song, stamp) in unread) {
+            // A song that couldn't be read counts as none, and isn't kept: it's tried again next time.
+            val level = try { savedLevel(song) } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { null }
+            if (level != null && stamp != null) keep?.putString(song.id, "$level;$stamp")
+            batch[song.id] = level ?: 0
+            all[song.id] = level ?: 0
+            if (batch.size >= LEVEL_BATCH) hand()
+            delay(pauseMs)
+        }
+        hand()
+        all
+    }
+
+    /** Everything [saved] goes by, short of the lyrics themselves (a new version of Prism may read them differently). */
+    private fun levelStamp(song: Song, row: LyricsStamp?, s: AppSettings): String = listOf(
+        com.prism.music.BuildConfig.VERSION_CODE, s.lyricsSources.joinToString(",") { it.name }, s.skipCensored, s.preferSynced,
+        s.behavior.embeddedLyrics, row?.rowCount, row?.latest, chosen(song)?.name, userLyrics?.get(song.id)?.hashCode(),
+        s.lyricsSources.filter { isOtherSong(song, it) }.joinToString(",") { it.name },
+    ).joinToString("|")
 
     /** Lyrics already on the phone (the source picked for the song first), with no lyric service asked (#95). */
     suspend fun savedOnly(song: Song): Lyrics? {
