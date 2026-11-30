@@ -5430,7 +5430,7 @@
     <string name="canvas_lyrics_keywords">dalszöveg sor szavak teljes képernyő vezérlők elrejtve karaoke</string>
     <!-- 1.8.7 It just plays -->
     <string name="smooth_scrolling">Simább görgetés</string>
-    <string name="smooth_scrolling_info">Kéri a képernyőtől a legmagasabb frissítési gyakoriságot, amíg a Prism nyitva van. A görgetés simábbnak látszik a 90 vagy 120 Hz-es képernyőkön, és több akkumulátort használ. 60 Hz-es képernyőn semmi nem változik.</string>
+    <string name="smooth_scrolling_info">Kéri a képernyőtől a legmagasabb frissítési gyakoriságot, amíg a Prism nyitva van. A görgetés simábbnak látszik a 90 vagy 120 Hz-es képernyőkön, és több akkumulátort használ. 60 Hz-es képernyőn semmi nem változik. A Teljesítmény mód és az akkumulátorkímélő mód kikapcsolja, amíg be vannak kapcsolva.</string>
     <string name="smooth_scrolling_keywords">120 hz 90 hz fps frissítési gyakoriság képfrissítés görgetés sima képernyő gyors</string>
     <string name="saved_copy_plays_its_format">A telefonra mentett másolat abban a formátumban szól, amelyben mentették: %1$s</string>
     <string name="premium_held_back_by_mobile_quality">A Premium legjobb minőségét a mobiladat-minőséged korlátozza (%1$s); Wi-Fin lejátssza</string>

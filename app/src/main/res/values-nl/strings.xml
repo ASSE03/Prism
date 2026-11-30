@@ -5430,7 +5430,7 @@
     <string name="canvas_lyrics_keywords">songtekst regel woorden volledig scherm bediening verborgen karaoke</string>
     <!-- 1.8.7 It just plays -->
     <string name="smooth_scrolling">Vloeiender scrollen</string>
-    <string name="smooth_scrolling_info">Vraagt het scherm om de hoogste verversingssnelheid zolang Prism open is. Scrollen ziet er vloeiender uit op schermen met 90 of 120 Hz en kost meer batterij. Op een scherm van 60 Hz verandert er niets.</string>
+    <string name="smooth_scrolling_info">Vraagt het scherm om de hoogste verversingssnelheid zolang Prism open is. Scrollen ziet er vloeiender uit op schermen met 90 of 120 Hz en kost meer batterij. Op een scherm van 60 Hz verandert er niets. Prestatiemodus en Batterijbesparing zetten het uit zolang ze aanstaan.</string>
     <string name="smooth_scrolling_keywords">120 hz 90 hz fps verversingssnelheid vloeiend scrollen scherm display snel haperen</string>
     <string name="saved_copy_plays_its_format">De kopie die op deze telefoon is opgeslagen, wordt afgespeeld in het formaat waarin ze is opgeslagen: %1$s</string>
     <string name="premium_held_back_by_mobile_quality">Het beste van Premium wordt tegengehouden door je kwaliteit via mobiele data (%1$s); via Wi-Fi wordt het afgespeeld</string>

@@ -5507,7 +5507,7 @@
     <string name="canvas_lyrics_keywords">letra linha palavras ecrã inteiro controlos ocultos karaoke</string>
     <!-- 1.8.7 It just plays -->
     <string name="smooth_scrolling">Deslocação mais suave</string>
-    <string name="smooth_scrolling_info">Pede ao ecrã a taxa de atualização mais alta enquanto o Prism está aberto. A deslocação fica mais suave em ecrãs de 90 ou 120 Hz e gasta mais bateria. Nada muda num ecrã de 60 Hz.</string>
+    <string name="smooth_scrolling_info">Pede ao ecrã a taxa de atualização mais alta enquanto o Prism está aberto. A deslocação fica mais suave em ecrãs de 90 ou 120 Hz e gasta mais bateria. Nada muda num ecrã de 60 Hz. O Modo de desempenho e a Poupança de bateria desativam-na enquanto estiverem ativos.</string>
     <string name="smooth_scrolling_keywords">120 hz 90 hz fps taxa de atualização deslocação suave fluida ecrã rápida</string>
     <string name="saved_copy_plays_its_format">A cópia guardada neste telemóvel é reproduzida no formato em que foi guardada: %1$s</string>
     <string name="premium_held_back_by_mobile_quality">O melhor do Premium está limitado pela qualidade dos seus dados móveis (%1$s); em Wi-Fi é reproduzido</string>

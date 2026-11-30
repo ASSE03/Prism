@@ -5507,7 +5507,7 @@
     <string name="canvas_lyrics_keywords">paroles ligne mots plein écran commandes masquées karaoké</string>
     <!-- 1.8.7 It just plays -->
     <string name="smooth_scrolling">Défilement plus fluide</string>
-    <string name="smooth_scrolling_info">Demande à l\'écran sa fréquence de rafraîchissement la plus élevée tant que Prism est ouvert. Le défilement paraît plus fluide sur les écrans 90 ou 120 Hz, mais consomme plus de batterie. Rien ne change sur un écran 60 Hz.</string>
+    <string name="smooth_scrolling_info">Demande à l\'écran sa fréquence de rafraîchissement la plus élevée tant que Prism est ouvert. Le défilement paraît plus fluide sur les écrans 90 ou 120 Hz, mais consomme plus de batterie. Rien ne change sur un écran 60 Hz. Le mode Performance et l\'économiseur de batterie le désactivent tant qu\'ils sont activés.</string>
     <string name="smooth_scrolling_keywords">120 hz 90 hz fps fréquence de rafraîchissement fluide défilement scroll écran rapide images par seconde</string>
     <string name="saved_copy_plays_its_format">La copie enregistrée sur ce téléphone est lue, dans le format où elle a été enregistrée : %1$s</string>
     <string name="premium_held_back_by_mobile_quality">Le meilleur son de Premium est limité par la qualité de vos données mobiles (%1$s) ; en Wi-Fi, il est lu</string>

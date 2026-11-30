@@ -5430,7 +5430,7 @@
     <string name="canvas_lyrics_keywords">songtext zeile worte vollbild steuerung ausgeblendet karaoke</string>
     <!-- 1.8.7 It just plays -->
     <string name="smooth_scrolling">Flüssigeres Scrollen</string>
-    <string name="smooth_scrolling_info">Fordert vom Display die höchste Bildwiederholrate an, solange Prism geöffnet ist. Scrollen wirkt auf Displays mit 90 oder 120 Hz flüssiger und braucht mehr Akku. Auf einem 60-Hz-Display ändert sich nichts.</string>
+    <string name="smooth_scrolling_info">Fordert vom Display die höchste Bildwiederholrate an, solange Prism geöffnet ist. Scrollen wirkt auf Displays mit 90 oder 120 Hz flüssiger und braucht mehr Akku. Auf einem 60-Hz-Display ändert sich nichts. Leistungsmodus und Energiesparmodus schalten es aus, solange sie aktiv sind.</string>
     <string name="smooth_scrolling_keywords">120 hz 90 hz fps bildwiederholrate flüssig scrollen display bildschirm schnell ruckeln</string>
     <string name="saved_copy_plays_its_format">Die auf diesem Handy gespeicherte Kopie wird in dem Format abgespielt, in dem sie gespeichert wurde: %1$s</string>
     <string name="premium_held_back_by_mobile_quality">Das Beste von Premium wird durch deine Qualität im Mobilfunk gebremst (%1$s); im WLAN wird es abgespielt</string>

@@ -5507,7 +5507,7 @@
     <string name="canvas_lyrics_keywords">letra linha palavras tela cheia controles escondidos karaokê</string>
     <!-- 1.8.7 It just plays -->
     <string name="smooth_scrolling">Rolagem mais suave</string>
-    <string name="smooth_scrolling_info">Pede à tela a taxa de atualização mais alta enquanto o Prism está aberto. A rolagem fica mais suave em telas de 90 ou 120 Hz e gasta mais bateria. Nada muda em uma tela de 60 Hz.</string>
+    <string name="smooth_scrolling_info">Pede à tela a taxa de atualização mais alta enquanto o Prism está aberto. A rolagem fica mais suave em telas de 90 ou 120 Hz e gasta mais bateria. Nada muda em uma tela de 60 Hz. O Modo desempenho e a Economia de bateria desativam o recurso enquanto estão ativados.</string>
     <string name="smooth_scrolling_keywords">120 hz 90 hz fps taxa de atualização rolagem suave fluida tela display rápida</string>
     <string name="saved_copy_plays_its_format">A cópia salva neste celular toca no formato em que foi salva: %1$s</string>
     <string name="premium_held_back_by_mobile_quality">O melhor do Premium está limitado pela qualidade dos seus dados móveis (%1$s); no Wi-Fi ele toca</string>

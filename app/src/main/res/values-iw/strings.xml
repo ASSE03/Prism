@@ -5507,7 +5507,7 @@
     <string name="canvas_lyrics_keywords">מילים שורה מסך מלא פקדים מוסתרים הסתרה קראוקי</string>
     <!-- 1.8.7 It just plays -->
     <string name="smooth_scrolling">גלילה חלקה יותר</string>
-    <string name="smooth_scrolling_info">מבקש מהמסך את קצב הרענון הגבוה ביותר שלו בזמן ש-Prism פתוח. הגלילה נראית חלקה יותר במסכים שתומכים ב-90 או 120 Hz, ומשתמשת ביותר סוללה. במסך של 60 Hz שום דבר לא משתנה.</string>
+    <string name="smooth_scrolling_info">מבקש מהמסך את קצב הרענון הגבוה ביותר שלו בזמן ש-Prism פתוח. הגלילה נראית חלקה יותר במסכים שתומכים ב-90 או 120 Hz, ומשתמשת ביותר סוללה. במסך של 60 Hz שום דבר לא משתנה. מצב ביצועים וחוסך הסוללה מכבים את זה כל עוד הם פועלים.</string>
     <string name="smooth_scrolling_keywords">120 hz 90 hz fps קצב רענון גלילה חלקה חלק מסך תצוגה מהיר פריימים</string>
     <string name="saved_copy_plays_its_format">העותק ששמור בטלפון הזה מושמע בפורמט שבו הוא נשמר: %1$s</string>
     <string name="premium_held_back_by_mobile_quality">האיכות הטובה ביותר של Premium מוגבלת על ידי איכות הנתונים הניידים שלך (%1$s); ב-Wi-Fi היא מושמעת</string>
