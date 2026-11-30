@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -731,14 +732,16 @@ private fun Stat(value: String, label: String) {
 
 /** A song in one of Replay's lists: its place, cover, title, artist, time and plays. */
 @Composable
-private fun ReplaySongRow(i: Int, s: SongPlays, modifier: Modifier = Modifier, onClick: () -> Unit) {
+internal fun ReplaySongRow(i: Int, s: SongPlays, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val ui = com.prism.music.ui.theme.LocalUi.current
     Row(
         modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = ui.gap(6.dp)),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
-            "${i + 1}", Modifier.width(36.dp), style = MaterialTheme.typography.titleLarge,
+            // I136 (#692): room for two digits, wider for more; never a second line.
+            "${i + 1}", Modifier.widthIn(min = 36.dp).padding(end = 6.dp), style = MaterialTheme.typography.titleLarge,
+            maxLines = 1, softWrap = false,
             color = if (i < 3) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = FontWeight.Medium,
         )
         Artwork(s.thumbnail, Modifier.size(52.dp), ui.smallArt, size = 226)
