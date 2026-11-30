@@ -390,6 +390,9 @@ class AppContainer(val app: Application) {
         searchNames = app.getSharedPreferences("lyrics_search_as", android.content.Context.MODE_PRIVATE)
         wordShifts = app.getSharedPreferences("lyrics_word_shift", android.content.Context.MODE_PRIVATE)
         userLyrics = this@AppContainer.userLyrics
+        // I122: Downloads' lyric counts, worked out once per song and kept.
+        levelCache = app.getSharedPreferences("lyrics_level", android.content.Context.MODE_PRIVATE)
+        rowStamps = { db.lyricsStamps().all() }
         online = { network.isOnline() }
         // #344: the same files "Save lyrics into your music files" writes to, read only once they're switched on.
         val files = com.prism.music.data.local.EmbeddedLyricsFiles(app) { s ->

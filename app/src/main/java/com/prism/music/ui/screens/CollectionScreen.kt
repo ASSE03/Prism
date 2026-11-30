@@ -2001,10 +2001,12 @@ private fun DownloadsInfo(songs: List<Song>, ask: (String, () -> Unit) -> Unit) 
             tr(R.string.n_from_your_own_song_files, ownFiles),
             style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant,
         )
-        val ids = songs.map { it.id }
-        if (ids.any { it in levels }) {
-            val withLyrics = ids.count { (levels[it] ?: 0) > 0 }
-            val karaoke = ids.count { (levels[it] ?: 0) >= 3 }
+        // Counted when the songs or their levels change, not on every recomposition (I122).
+        val counts = remember(songs, levels) {
+            if (songs.none { it.id in levels }) null
+            else songs.count { (levels[it.id] ?: 0) > 0 } to songs.count { (levels[it.id] ?: 0) >= 3 }
+        }
+        counts?.let { (withLyrics, karaoke) ->
             Text(
                 tr(R.string.lyrics_for_karaoke, withLyrics, karaoke) + if (working > 0) tr(R.string.getting_more) else "",
                 style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant,
