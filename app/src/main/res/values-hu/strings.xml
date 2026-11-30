@@ -5983,4 +5983,9 @@
     <string name="sleep_timer_minutes">Perc</string>
     <string name="sleep_timer_increase">Növelés</string>
     <string name="sleep_timer_decrease">Csökkentés</string>
+    <string name="mini_player_large_cover">Nagyobb borító a minilejátszóban</string>
+    <string name="larger_cover">Nagyobb borító</string>
+    <string name="larger_cover_info">Kicsit nagyobb albumborító a Kártya stílusú minilejátszóban.</string>
+    <string name="larger_cover_keywords">minilejátszó mini lejátszó nagyobb nagyítás borító borítókép albumborító kártya cover</string>
+    <string name="larger_cover_needs">Kártya stílus</string>
 </resources>

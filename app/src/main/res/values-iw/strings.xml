@@ -6070,4 +6070,9 @@
     <string name="sleep_timer_minutes">דקות</string>
     <string name="sleep_timer_increase">הגדלה</string>
     <string name="sleep_timer_decrease">הקטנה</string>
+    <string name="mini_player_large_cover">עטיפה גדולה יותר במיני-נגן</string>
+    <string name="larger_cover">עטיפה גדולה יותר</string>
+    <string name="larger_cover_info">עטיפת אלבום קצת יותר גדולה במיני-נגן בסגנון „כרטיס”.</string>
+    <string name="larger_cover_keywords">מיני-נגן מיני נגן גדול יותר הגדלה עטיפה תמונה אלבום כרטיס mini player cover</string>
+    <string name="larger_cover_needs">סגנון „כרטיס”</string>
 </resources>

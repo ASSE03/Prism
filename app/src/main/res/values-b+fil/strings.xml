@@ -5983,4 +5983,9 @@
     <string name="sleep_timer_minutes">Minuto</string>
     <string name="sleep_timer_increase">Dagdagan</string>
     <string name="sleep_timer_decrease">Bawasan</string>
+    <string name="mini_player_large_cover">Mas malaking cover sa mini player</string>
+    <string name="larger_cover">Mas malaking cover</string>
+    <string name="larger_cover_info">Bahagyang mas malaking album cover sa mini player na Card ang istilo.</string>
+    <string name="larger_cover_keywords">mini player mas malaki palakihin larger bigger cover artwork album art card</string>
+    <string name="larger_cover_needs">Istilong Card</string>
 </resources>

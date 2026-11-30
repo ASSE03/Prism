@@ -6157,4 +6157,9 @@
     <string name="sleep_timer_minutes">Minuty</string>
     <string name="sleep_timer_increase">Zvýšit</string>
     <string name="sleep_timer_decrease">Snížit</string>
+    <string name="mini_player_large_cover">Větší obal v minipřehrávači</string>
+    <string name="larger_cover">Větší obal</string>
+    <string name="larger_cover_info">O něco větší obal alba v minipřehrávači ve stylu Karta.</string>
+    <string name="larger_cover_keywords">minipřehrávač větší zvětšit obal obrázek obal alba karta mini player cover</string>
+    <string name="larger_cover_needs">Styl Karta</string>
 </resources>

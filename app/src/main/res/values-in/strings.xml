@@ -5896,4 +5896,9 @@
     <string name="sleep_timer_minutes">Menit</string>
     <string name="sleep_timer_increase">Tambah</string>
     <string name="sleep_timer_decrease">Kurangi</string>
+    <string name="mini_player_large_cover">Sampul pemutar mini lebih besar</string>
+    <string name="larger_cover">Sampul lebih besar</string>
+    <string name="larger_cover_info">Sampul album sedikit lebih besar di pemutar mini bergaya Kartu.</string>
+    <string name="larger_cover_keywords">pemutar mini mini player lebih besar perbesar sampul cover artwork gambar album kartu</string>
+    <string name="larger_cover_needs">Gaya Kartu</string>
 </resources>

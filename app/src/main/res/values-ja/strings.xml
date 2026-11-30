@@ -5896,4 +5896,9 @@
     <string name="sleep_timer_minutes">分</string>
     <string name="sleep_timer_increase">増やす</string>
     <string name="sleep_timer_decrease">減らす</string>
+    <string name="mini_player_large_cover">ミニプレーヤーのジャケットを大きく</string>
+    <string name="larger_cover">大きいジャケット</string>
+    <string name="larger_cover_info">「カード」スタイルのミニプレーヤーで、アルバムのジャケットが少し大きくなります。</string>
+    <string name="larger_cover_keywords">ミニプレーヤー 大きい 大きく 拡大 ジャケット カバー アートワーク アルバムアート カード mini player cover</string>
+    <string name="larger_cover_needs">カードスタイル</string>
 </resources>

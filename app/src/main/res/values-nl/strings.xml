@@ -5983,4 +5983,9 @@
     <string name="sleep_timer_minutes">Minuten</string>
     <string name="sleep_timer_increase">Verhogen</string>
     <string name="sleep_timer_decrease">Verlagen</string>
+    <string name="mini_player_large_cover">Grotere cover in de minispeler</string>
+    <string name="larger_cover">Grotere cover</string>
+    <string name="larger_cover_info">Een iets grotere albumcover in de minispeler met de stijl Kaart.</string>
+    <string name="larger_cover_keywords">minispeler mini player groter vergroten cover hoes albumhoes artwork kaart</string>
+    <string name="larger_cover_needs">Stijl Kaart</string>
 </resources>

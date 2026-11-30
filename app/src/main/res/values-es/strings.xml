@@ -6070,4 +6070,9 @@
     <string name="sleep_timer_minutes">Minutos</string>
     <string name="sleep_timer_increase">Aumentar</string>
     <string name="sleep_timer_decrease">Reducir</string>
+    <string name="mini_player_large_cover">Portada más grande en el minirreproductor</string>
+    <string name="larger_cover">Portada más grande</string>
+    <string name="larger_cover_info">Una portada del álbum un poco más grande en el minirreproductor con estilo Tarjeta.</string>
+    <string name="larger_cover_keywords">minirreproductor mini reproductor más grande agrandar portada carátula imagen álbum tarjeta cover</string>
+    <string name="larger_cover_needs">Estilo Tarjeta</string>
 </resources>

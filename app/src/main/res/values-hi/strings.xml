@@ -5983,4 +5983,9 @@
     <string name="sleep_timer_minutes">मिनट</string>
     <string name="sleep_timer_increase">बढ़ाएं</string>
     <string name="sleep_timer_decrease">घटाएं</string>
+    <string name="mini_player_large_cover">मिनी प्लेयर में बड़ा कवर</string>
+    <string name="larger_cover">बड़ा कवर</string>
+    <string name="larger_cover_info">कार्ड मिनी प्लेयर पर एल्बम कवर थोड़ा बड़ा दिखता है।</string>
+    <string name="larger_cover_keywords">मिनी प्लेयर बड़ा और बड़ा कवर आर्टवर्क एल्बम आर्ट कार्ड mini player cover</string>
+    <string name="larger_cover_needs">कार्ड स्टाइल</string>
 </resources>

@@ -5896,4 +5896,9 @@
     <string name="sleep_timer_minutes">분</string>
     <string name="sleep_timer_increase">늘리기</string>
     <string name="sleep_timer_decrease">줄이기</string>
+    <string name="mini_player_large_cover">미니 플레이어 커버 크게</string>
+    <string name="larger_cover">더 큰 커버</string>
+    <string name="larger_cover_info">카드 스타일 미니 플레이어에서 앨범 커버를 조금 더 크게 보여줘요.</string>
+    <string name="larger_cover_keywords">미니 플레이어 크게 더 큰 확대 커버 아트워크 앨범 아트 카드 mini player cover</string>
+    <string name="larger_cover_needs">카드 스타일</string>
 </resources>

@@ -5983,4 +5983,9 @@
     <string name="sleep_timer_minutes">Minuter</string>
     <string name="sleep_timer_increase">Öka</string>
     <string name="sleep_timer_decrease">Minska</string>
+    <string name="mini_player_large_cover">Större omslag i minispelaren</string>
+    <string name="larger_cover">Större omslag</string>
+    <string name="larger_cover_info">Ett lite större albumomslag i minispelaren med stilen Kort.</string>
+    <string name="larger_cover_keywords">minispelare mini player större förstora omslag bild albumomslag kort cover</string>
+    <string name="larger_cover_needs">Stilen Kort</string>
 </resources>

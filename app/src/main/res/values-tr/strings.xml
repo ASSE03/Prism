@@ -5983,4 +5983,9 @@
     <string name="sleep_timer_minutes">Dakika</string>
     <string name="sleep_timer_increase">Artır</string>
     <string name="sleep_timer_decrease">Azalt</string>
+    <string name="mini_player_large_cover">Mini oynatıcıda daha büyük kapak</string>
+    <string name="larger_cover">Daha büyük kapak</string>
+    <string name="larger_cover_info">Kart stilindeki mini oynatıcıda biraz daha büyük bir albüm kapağı.</string>
+    <string name="larger_cover_keywords">mini oynatıcı mini player daha büyük büyütme kapak kapak resmi albüm kart cover</string>
+    <string name="larger_cover_needs">Kart stili</string>
 </resources>

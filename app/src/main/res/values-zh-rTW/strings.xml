@@ -5896,4 +5896,9 @@
     <string name="sleep_timer_minutes">分鐘</string>
     <string name="sleep_timer_increase">增加</string>
     <string name="sleep_timer_decrease">減少</string>
+    <string name="mini_player_large_cover">迷你播放器大封面</string>
+    <string name="larger_cover">較大的封面</string>
+    <string name="larger_cover_info">在「卡片」樣式的迷你播放器上顯示稍大一些的專輯封面。</string>
+    <string name="larger_cover_keywords">迷你播放器 更大 較大 放大 封面 封面圖片 專輯封面 卡片 mini player cover</string>
+    <string name="larger_cover_needs">卡片樣式</string>
 </resources>

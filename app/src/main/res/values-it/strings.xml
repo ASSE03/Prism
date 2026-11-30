@@ -6070,4 +6070,9 @@
     <string name="sleep_timer_minutes">Minuti</string>
     <string name="sleep_timer_increase">Aumenta</string>
     <string name="sleep_timer_decrease">Riduci</string>
+    <string name="mini_player_large_cover">Copertina più grande nel mini player</string>
+    <string name="larger_cover">Copertina più grande</string>
+    <string name="larger_cover_info">Una copertina dell’album un po’ più grande nel mini player in stile Scheda.</string>
+    <string name="larger_cover_keywords">mini player più grande ingrandire copertina cover immagine album scheda</string>
+    <string name="larger_cover_needs">Stile Scheda</string>
 </resources>

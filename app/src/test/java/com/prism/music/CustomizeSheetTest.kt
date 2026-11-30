@@ -88,7 +88,8 @@ class CustomizeSheetTest : TextTabsPageHarness(SettingsPageId.TABS_MINI_PLAYER) 
         // The page's merged control, not the three old switches.
         assertEquals(
             // 1.8.8.5 (#601): "Tint with the cover's color" joined the page's group, so the sheet shows it too.
-            listOf("Mini player › Style", "Mini player › Joined to the tab bar", "Mini player › Mini player buttons", "Mini player › Progress", "Mini player › Mini player progress color", "Mini player › Tint with the cover's color"),
+            // 1.8.9 (#601): "Larger cover" (the Card style's) under the style it belongs to.
+            listOf("Mini player › Style", "Mini player › Larger cover", "Mini player › Joined to the tab bar", "Mini player › Mini player buttons", "Mini player › Progress", "Mini player › Mini player progress color", "Mini player › Tint with the cover's color"),
             rowNames(),
         )
         chip("Mini player", "Style", "Slim")

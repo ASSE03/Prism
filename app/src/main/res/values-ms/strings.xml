@@ -5896,4 +5896,9 @@
     <string name="sleep_timer_minutes">Minit</string>
     <string name="sleep_timer_increase">Tambah</string>
     <string name="sleep_timer_decrease">Kurangkan</string>
+    <string name="mini_player_large_cover">Kulit pemain mini lebih besar</string>
+    <string name="larger_cover">Kulit lebih besar</string>
+    <string name="larger_cover_info">Kulit album yang sedikit lebih besar pada pemain mini bergaya Kad.</string>
+    <string name="larger_cover_keywords">pemain mini mini player lebih besar besarkan kulit cover karya seni gambar album kad</string>
+    <string name="larger_cover_needs">Gaya Kad</string>
 </resources>

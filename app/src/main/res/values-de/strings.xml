@@ -5983,4 +5983,9 @@
     <string name="sleep_timer_minutes">Minuten</string>
     <string name="sleep_timer_increase">Erhöhen</string>
     <string name="sleep_timer_decrease">Verringern</string>
+    <string name="mini_player_large_cover">Größeres Cover im Miniplayer</string>
+    <string name="larger_cover">Größeres Cover</string>
+    <string name="larger_cover_info">Ein etwas größeres Albumcover im Miniplayer im Stil „Karte“.</string>
+    <string name="larger_cover_keywords">miniplayer mini player größer groß vergrößern cover bild albumcover karte artwork</string>
+    <string name="larger_cover_needs">Stil „Karte“</string>
 </resources>

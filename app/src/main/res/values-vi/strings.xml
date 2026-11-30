@@ -5896,4 +5896,9 @@
     <string name="sleep_timer_minutes">Phút</string>
     <string name="sleep_timer_increase">Tăng</string>
     <string name="sleep_timer_decrease">Giảm</string>
+    <string name="mini_player_large_cover">Ảnh bìa lớn hơn trên trình phát thu nhỏ</string>
+    <string name="larger_cover">Ảnh bìa lớn hơn</string>
+    <string name="larger_cover_info">Ảnh bìa album lớn hơn một chút trên trình phát thu nhỏ kiểu Thẻ.</string>
+    <string name="larger_cover_keywords">trình phát thu nhỏ mini player lớn hơn to hơn phóng to ảnh bìa album thẻ cover</string>
+    <string name="larger_cover_needs">Kiểu Thẻ</string>
 </resources>

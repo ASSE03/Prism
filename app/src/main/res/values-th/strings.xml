@@ -5896,4 +5896,9 @@
     <string name="sleep_timer_minutes">นาที</string>
     <string name="sleep_timer_increase">เพิ่ม</string>
     <string name="sleep_timer_decrease">ลด</string>
+    <string name="mini_player_large_cover">ปกในมินิเพลเยอร์ใหญ่ขึ้น</string>
+    <string name="larger_cover">ปกใหญ่ขึ้น</string>
+    <string name="larger_cover_info">แสดงปกอัลบั้มใหญ่ขึ้นเล็กน้อยในมินิเพลเยอร์สไตล์การ์ด</string>
+    <string name="larger_cover_keywords">มินิเพลเยอร์ ใหญ่ขึ้น ขยาย ปก ภาพปก ปกอัลบั้ม การ์ด mini player cover</string>
+    <string name="larger_cover_needs">สไตล์การ์ด</string>
 </resources>

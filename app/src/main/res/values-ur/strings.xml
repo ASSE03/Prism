@@ -5983,4 +5983,9 @@
     <string name="sleep_timer_minutes">منٹ</string>
     <string name="sleep_timer_increase">بڑھائیں</string>
     <string name="sleep_timer_decrease">کم کریں</string>
+    <string name="mini_player_large_cover">منی پلیئر میں بڑا کور</string>
+    <string name="larger_cover">بڑا کور</string>
+    <string name="larger_cover_info">کارڈ منی پلیئر پر البم کور تھوڑا بڑا دکھائی دیتا ہے۔</string>
+    <string name="larger_cover_keywords">منی پلیئر بڑا مزید بڑا کور آرٹ ورک البم آرٹ کارڈ mini player cover</string>
+    <string name="larger_cover_needs">کارڈ انداز</string>
 </resources>
