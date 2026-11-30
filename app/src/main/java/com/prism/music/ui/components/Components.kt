@@ -68,6 +68,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.graphics.Shape
@@ -267,6 +268,7 @@ fun SongRowLayout(
     position: Int? = null,
 ) {
     val scheme = MaterialTheme.colorScheme
+    val lightPage = scheme.background.luminance() > 0.5f
     val ui = com.prism.music.ui.theme.LocalUi.current
     val art = ui.songArt
     // #328: shown as the version picked to play in its place, if any.
@@ -328,7 +330,8 @@ fun SongRowLayout(
         }
         if (playing) PlayingBars(
             Modifier.padding(start = 8.dp).size(13.dp, 14.dp).then(if (pageMark != null) Modifier.testTag("pageColorBars") else Modifier),
-            color = pageMark ?: Color.White, spectrum = pageMark == null,
+            // I142 (#695): on a light page white bars all but vanish: dark ones, and the spectrum in deeper tones.
+            color = pageMark ?: songRowBarColor(lightPage, scheme.onSurface), spectrum = pageMark == null, deep = lightPage,
         )
         if (pick == null) IconButton(onClick = onMore) { Icon(PrismIcons.More, tr(R.string.more), Modifier.size(20.dp), tint = scheme.ink3) }
         else Box(Modifier.size(48.dp).testTag("pick"), contentAlignment = Alignment.Center) {
@@ -365,9 +368,9 @@ internal const val LIST_STRIPE_ALPHA = 0.06f
  * instead of [color]. Still with reduced motion, and while the music is paused ([playing], #302: they bounced on).
  */
 @Composable
-fun PlayingBars(modifier: Modifier = Modifier, color: Color = Color.White, spectrum: Boolean = false, playing: Boolean = LocalMusicPlaying.current()) {
+fun PlayingBars(modifier: Modifier = Modifier, color: Color = Color.White, spectrum: Boolean = false, playing: Boolean = LocalMusicPlaying.current(), deep: Boolean = false) {
     val still = com.prism.music.ui.theme.LocalUi.current.reduceMotion || !playing
-    val colors = if (spectrum && !com.prism.music.ui.theme.PrismTokens.white) listOf(Color(0xFFFF6B5E), Color(0xFF3DDC97), Color(0xFF7C8CFF)) else listOf(color, color, color)
+    val colors = playingBarColors(color, spectrum && !com.prism.music.ui.theme.PrismTokens.white, deep)
     // With reduced motion there's no animation running at all (it used to tick every frame and just not show it); nor
     // while the full player hides the list it's in, nor while the song is paused.
     val hidden = LocalHiddenByPlayer.current()
@@ -388,6 +391,16 @@ fun PlayingBars(modifier: Modifier = Modifier, color: Color = Color.White, spect
         }
     }
 }
+
+/** The three bars' colors: [color] for each, or the spectrum's three hues (I142: deeper on a light page, over 3:1 on white). */
+internal fun playingBarColors(color: Color, spectrum: Boolean, deep: Boolean): List<Color> = when {
+    !spectrum -> listOf(color, color, color)
+    deep -> listOf(Color(0xFFC62828), Color(0xFF00796B), Color(0xFF3949AB))
+    else -> listOf(Color(0xFFFF6B5E), Color(0xFF3DDC97), Color(0xFF7C8CFF))
+}
+
+/** The color a song row's bars take without a page color: white on a dark page, the page's ink on a light one (I142). */
+internal fun songRowBarColor(lightPage: Boolean, onSurface: Color): Color = if (lightPage) onSurface else Color.White
 
 private val STILL_BARS: List<androidx.compose.runtime.State<Float>> = listOf(0.6f, 1f, 0.75f).map { androidx.compose.runtime.mutableFloatStateOf(it) }
 
