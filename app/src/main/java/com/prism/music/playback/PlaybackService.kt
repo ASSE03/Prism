@@ -499,6 +499,12 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
             onSettled = ::restoreMusicSpeed,
         )
         sessionPlayer.skipHook = { index, command -> sessionSkipKind(command)?.let { skipFade.press(it, index) } == true }
+        // I92: the session shows the chosen song from the press; the heart follows it.
+        var heartFor: String? = null
+        sessionPlayer.follow(skipFade) {
+            val id = songShown()?.mediaId
+            if (id != heartFor) { heartFor = id; updateButtons() }
+        }
         if (com.prism.music.BuildConfig.DEBUG) PlaybackServices.skipFadeForTest = skipFade
         mix = MixEngine(
             main = player,
@@ -572,6 +578,9 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
 
     private lateinit var mix: MixEngine
     private lateinit var skipFade: SkipFade
+
+    /** The song the notification shows, and its buttons act on: the chosen one during a skip-blend (I92). */
+    private fun songShown(): MediaItem? = (if (::skipFade.isInitialized) skipFade.shown?.item else null) ?: player.currentMediaItem
 
     /** How a skip asked through the session player goes ([LyricsOverlayPlayer.skipHook]); null for a move inside the song. */
     private fun sessionSkipKind(command: Int): SkipKind? = when (command) {
@@ -2733,7 +2742,7 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
      */
     private fun updateButtons() {
         if (!::session.isInitialized) return
-        val id = player.currentMediaItem?.mediaId
+        val id = songShown()?.mediaId
         val liked = id != null && id in c.library.likedIds.value
         fun button(icon: Int, name: String, command: SessionCommand) =
             CommandButton.Builder(icon).setDisplayName(name).setSessionCommand(command).setSlots(CommandButton.SLOT_OVERFLOW).build()
@@ -3058,7 +3067,7 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
             args: Bundle,
         ): ListenableFuture<SessionResult> {
             when (customCommand.customAction) {
-                likeCommand.customAction -> player.currentMediaItem?.toSong()?.let { c.library.toggleLike(it) }
+                likeCommand.customAction -> songShown()?.toSong()?.let { c.library.toggleLike(it) }
                 shuffleCommand.customAction -> {
                     if (!player.shuffleModeEnabled) reshuffle()
                     player.shuffleModeEnabled = !player.shuffleModeEnabled
@@ -3070,12 +3079,16 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
                 }
                 lyricsCommand.customAction -> carLyrics.toggle()
                 radioCommand.customAction -> startRadio()
-                dislikeCommand.customAction -> player.currentMediaItem?.toSong()?.let { song ->
+                dislikeCommand.customAction -> songShown()?.toSong()?.let { song ->
                     c.library.setDisliked(song, true)
-                    if (player.hasNextMediaItem()) player.seekToNextMediaItem()
+                    // In a skip-blend: on from the song shown, as a second Next.
+                    if (::skipFade.isInitialized && skipFade.shown != null) skipBlend(SkipKind.NEXT)
+                    else if (player.hasNextMediaItem()) player.seekToNextMediaItem()
                 }
-                back10Command.customAction -> player.seekTo((player.currentPosition - 10_000).coerceAtLeast(0))
-                ahead30Command.customAction -> {
+                back10Command.customAction -> if (!blendSeek { pos, _ -> (pos - 10_000).coerceAtLeast(0) }) {
+                    player.seekTo((player.currentPosition - 10_000).coerceAtLeast(0))
+                }
+                ahead30Command.customAction -> if (!blendSeek { pos, _ -> pos + 30_000 }) {
                     val end = player.duration.takeIf { it != C.TIME_UNSET } ?: Long.MAX_VALUE
                     player.seekTo((player.currentPosition + 30_000).coerceAtMost((end - 1_000).coerceAtLeast(0)))
                 }
