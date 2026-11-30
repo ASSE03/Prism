@@ -1,9 +1,13 @@
 package com.prism.music.playback
 
+import android.os.Bundle
 import android.os.Looper
 import androidx.media3.common.C
+import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.session.MediaLibraryService
+import androidx.media3.session.MediaSession
 import androidx.test.core.app.ApplicationProvider
 import com.prism.music.PrismApp
 import com.prism.music.data.meta.PairSource
@@ -204,6 +208,63 @@ class QueueAddRunTest {
         c.player.addToQueue(added[6])
         assertEquals(added.map { it.id }, sections(p).first)
         assertEquals(auto.map { it.id }, sections(p).third)
+    }
+
+    /**
+     * The list's copy of a song playing, an added copy of it later in shuffle order but earlier in item order: restoring
+     * looked for it before shuffle was back, so it left "Next in queue" with the songs added after it.
+     */
+    @Test fun aRestartWithShuffleKeepsAnAddedCopyThatComesLaterOnlyInShuffleOrder() {
+        choose(AddToQueue.NEXT_IN_ORDER)
+        // Items: the added copy of list1, an added song, then the list's list0 and list1 (playing).
+        val saved = SavedQueue(
+            listOf(list[1], added[0], list[0], list[1]), index = 3, positionMs = 0, title = "A playlist",
+            shuffle = true, shuffleOrder = listOf(3, 0, 1, 2), marked = listOf(0, 1), queued = listOf(list[1].id, added[0].id),
+        )
+        java.io.File(app.filesDir, "queue.json").writeText(com.prism.music.data.innertube.InnerTube.json.encodeToString(SavedQueue.serializer(), saved))
+        val p = startService().player
+        assertEquals(3, p.currentMediaItemIndex)
+        assertEquals(listOf(list[1].id, added[0].id), sections(p).first)
+    }
+
+    private fun item(id: String) = MediaItem.Builder().setMediaId(id).build()
+
+    /** A queue started from the car or by voice forgets the old one's added songs, as one started on the phone does. */
+    @Test fun aQueueStartedByTheCarOrVoiceForgetsTheOldOnesAddedSongs() {
+        val s = startService()
+        val controller = MediaSession.ControllerInfo.createTestOnlyControllerInfo("com.example.car", 1, 1, 0, 0, false, Bundle.EMPTY, true)
+        val session = s.onGetSession(controller)!!
+        val callback = Class.forName(PlaybackService::class.java.name + "\$LibraryCallback")
+            .getDeclaredConstructor(PlaybackService::class.java).apply { isAccessible = true }
+            .newInstance(s) as MediaLibraryService.MediaLibrarySession.Callback
+        // What the car has browsed, so nothing is asked of YouTube.
+        val tree = (PlaybackService::class.java.getDeclaredField("tree\$delegate").apply { isAccessible = true }.get(s) as Lazy<*>).value as MediaTree
+        @Suppress("UNCHECKED_CAST")
+        fun map(name: String) = MediaTree::class.java.getDeclaredField(name).apply { isAccessible = true }.get(tree) as MutableMap<String, Any>
+        map("folders")["mine"] = "Mine" to list
+        map("songs")[added[0].id] = added[0]
+        c.library.toggleLike(auto[0])
+        waitFor("the liked song") { c.library.likedShown.value.isNotEmpty() }
+
+        val spoken = MediaItem.Builder().setRequestMetadata(MediaItem.RequestMetadata.Builder().setSearchQuery("liked songs").build()).build()
+        val starts = mapOf(
+            "Shuffle play" to listOf(item(MediaTree.SHUFFLE + "mine")),
+            "DJ set" to listOf(item(MediaTree.DJ + "mine")),
+            "a song in a list" to listOf(item(list[2].id)),
+            "a single song" to listOf(item(added[0].id)),
+            "several songs" to list.map { it.toMediaItem() },
+            "voice" to listOf(spoken),
+        )
+        // Every one of them is checked, so a failure names each start that kept the old queue's.
+        val kept = starts.mapNotNull { (what, items) ->
+            c.queue.autoplayStart.value = 2
+            c.queue.userQueued.value = setOf(list[1].id)
+            val started = callback.onSetMediaItems(session, controller, items, 0, 0)
+            waitFor(what) { started.isDone }
+            assertTrue("$what: songs", started.get().mediaItems.isNotEmpty())
+            what.takeIf { c.queue.userQueued.value.isNotEmpty() || c.queue.autoplayStart.value != -1 }
+        }
+        assertEquals(emptyList<String>(), kept)
     }
 
     /** A list started as the service comes up keeps its own bookkeeping, not the saved queue's. */
