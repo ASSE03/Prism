@@ -55,6 +55,53 @@ class YouTubeMusic(
     private val onPairs: (List<Pair<Song, String>>) -> Unit = {},
 ) {
     companion object {
+        private val headerSep = Regex("\\s*[•·]\\s*")
+
+        /**
+         * Reads a playlist page's header from a YouTube Music `browse` response.
+         * Keeps the full `secondSubtitle` length (including days, e.g. "3 days, 57 minutes") and strips the duplicate
+         * privacy label from `subtitle` when `privacy` is already shown on the details line (#659).
+         */
+        internal fun parsePlaylistHeader(res: JsonObject, playlistId: String, signedIn: Boolean = false): CollectionPage {
+            // The account's own playlists come with an edit header (and their visibility in it).
+            val editable = res.findFirst("musicEditablePlaylistDetailHeaderRenderer")
+            val header = res.findFirst("musicResponsiveHeaderRenderer")
+                ?: editable.findFirst("musicResponsiveHeaderRenderer")
+                ?: res.findFirst("musicDetailHeaderRenderer")
+            val owned = editable != null && signedIn
+            val privacy = if (owned) editable.findFirst("musicPlaylistEditHeaderRenderer").str("privacy") else null
+            val strapline = header.obj("straplineTextOne").text()
+            val rawSubtitle = strapline ?: header.obj("subtitle").text() ?: ""
+            val subtitle = if (strapline != null) rawSubtitle else cleanPlaylistSubtitle(rawSubtitle, privacy)
+            return CollectionPage(
+                id = playlistId.removePrefix("VL"),
+                kind = CollectionKind.PLAYLIST,
+                title = header.obj("title").text() ?: "Playlist",
+                subtitle = subtitle,
+                secondSubtitle = header.obj("secondSubtitle").text() ?: "",
+                description = header.obj("description").findFirst("description").text(),
+                thumbnail = header.obj("thumbnail").bestThumbnail(),
+                songs = emptyList(),
+                playlistId = playlistId.removePrefix("VL"),
+                owned = owned,
+                privacy = privacy,
+            )
+        }
+
+        internal fun cleanPlaylistSubtitle(subtitle: String, privacy: String?): String {
+            if (subtitle.isBlank() || privacy == null) return subtitle
+            val drop = when (privacy.uppercase()) {
+                "PRIVATE" -> "private"
+                "UNLISTED" -> "unlisted"
+                "PUBLIC" -> "public"
+                else -> return subtitle
+            }
+            return subtitle.split(headerSep)
+                .map { it.trim() }
+                .filter { it.isNotEmpty() && !it.equals("playlist", ignoreCase = true) && !it.equals(drop, ignoreCase = true) }
+                .joinToString(" • ")
+        }
+
         /**
          * L2 (1.8.8.5, #605): what of [ids] can go in a YouTube playlist: video ids (11 letters, digits, - and _), once
          * each, in order. A local file's, a feed episode's or any other id stays out of the request.
@@ -709,30 +756,19 @@ class YouTubeMusic(
     suspend fun playlist(playlistId: String): CollectionPage {
         val browseId = if (playlistId.startsWith("VL")) playlistId else "VL$playlistId"
         val res = browse(browseId)
-        // The account's own playlists come with an edit header (and their visibility in it).
         val editable = res.findFirst("musicEditablePlaylistDetailHeaderRenderer")
         val header = res.findFirst("musicResponsiveHeaderRenderer")
             ?: editable.findFirst("musicResponsiveHeaderRenderer")
             ?: res.findFirst("musicDetailHeaderRenderer")
         val shelf = res.findFirst("musicPlaylistShelfRenderer") ?: res.findFirst("musicShelfRenderer")
         val songs = playlistRows(shelf)
-        val owned = editable != null && api.signedIn
-        val canEditSlots = owned || (isEpisodesForLater(playlistId) && api.signedIn)
-        return CollectionPage(
-            id = playlistId.removePrefix("VL"),
-            kind = CollectionKind.PLAYLIST,
-            title = header.obj("title").text() ?: "Playlist",
-            subtitle = header.obj("straplineTextOne").text() ?: header.obj("subtitle").text() ?: "",
-            secondSubtitle = header.obj("secondSubtitle").text() ?: "",
-            description = header.obj("description").findFirst("description").text(),
-            thumbnail = header.obj("thumbnail").bestThumbnail(),
+        val base = parsePlaylistHeader(res, playlistId, signedIn = api.signedIn)
+        val canEditSlots = base.owned || (isEpisodesForLater(playlistId) && api.signedIn)
+        return base.copy(
             songs = songs,
             continuation = Parser.continuation(shelf)
                 ?: res.findAll("continuationItemRenderer").firstOrNull()?.findFirst("continuationCommand").str("token"),
-            playlistId = playlistId.removePrefix("VL"),
-            owned = owned,
-            privacy = if (owned) editable.findFirst("musicPlaylistEditHeaderRenderer").str("privacy") else null,
-            savedToLibrary = if (owned || isEpisodesForLater(playlistId)) null else libraryToggle(header),
+            savedToLibrary = if (base.owned || isEpisodesForLater(playlistId)) null else libraryToggle(header),
             setVideoIds = if (canEditSlots) setVideoIdsIn(shelf) else emptyMap(),
         )
     }

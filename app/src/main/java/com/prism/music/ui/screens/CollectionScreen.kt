@@ -1114,7 +1114,7 @@ internal fun CollectionContent(type: CollectionType, live: LiveCollection, initi
                 if (type == CollectionType.ALBUM) {
                     if (live.page.otherVersions.isNotEmpty()) item("versions") {
                         SectionHeader(tr(R.string.other_versions))
-                        ItemCarousel(rememberTellApart(live.page.otherVersions), { nav.open(it) { s -> c.player.playSingle(s.song) } })
+                        ItemCarousel(rememberTellApart(live.page.otherVersions), { nav.open(it) { s -> c.player.playTappedSingle(s.song) } })
                     }
                     live.page.artists.firstOrNull { it.id != null }?.let { a -> item("moreby") { MoreBy(a.name, a.id!!, page.id) } }
                 }
@@ -1468,6 +1468,7 @@ private fun HeaderDetails(page: CollectionPage, centred: Boolean, privacy: Strin
         Modifier.fillMaxWidth().padding(horizontal = if (centred) 24.dp else 20.dp, vertical = 2.dp),
         horizontalAlignment = if (centred) Alignment.CenterHorizontally else Alignment.Start,
     ) {
+        val privacyLabel = when (privacy) { "PRIVATE" -> tr(R.string.private_text); "UNLISTED" -> tr(R.string.unlisted); "PUBLIC" -> tr(R.string.public_text); else -> null }
         val linked = page.artists.filter { it.id != null }
         if (linked.isNotEmpty()) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1483,10 +1484,16 @@ private fun HeaderDetails(page: CollectionPage, centred: Boolean, privacy: Strin
                     )
                 }
             }
-        } else if (page.subtitle.isNotBlank()) Text(
-            page.subtitle.removePrefix("Playlist • "), style = MaterialTheme.typography.titleSmall, color = scheme.primary,
-            fontWeight = FontWeight.Medium, textAlign = align, maxLines = 2, overflow = TextOverflow.Ellipsis,
-        )
+        } else {
+            val cleanedSubtitle = page.subtitle.removePrefix("Playlist • ").let { sub ->
+                if (privacyLabel == null) sub
+                else sub.split(" • ", " · ").map { it.trim() }.filter { it.isNotEmpty() && !it.equals(privacyLabel, ignoreCase = true) }.joinToString(" · ")
+            }
+            if (cleanedSubtitle.isNotBlank()) Text(
+                cleanedSubtitle, style = MaterialTheme.typography.titleSmall, color = scheme.primary,
+                fontWeight = FontWeight.Medium, textAlign = align, maxLines = 2, overflow = TextOverflow.Ellipsis,
+            )
+        }
         val facts = buildList {
             if (page.kind == CollectionKind.ALBUM) {
                 page.releaseKind?.let(::add)
@@ -1494,7 +1501,6 @@ private fun HeaderDetails(page: CollectionPage, centred: Boolean, privacy: Strin
                 if (page.explicit) add(tr(R.string.explicit))
             } else if (page.secondSubtitle.isNotBlank()) add(page.secondSubtitle.replace(" • ", " · "))
         }
-        val privacyLabel = when (privacy) { "PRIVATE" -> tr(R.string.private_text); "UNLISTED" -> tr(R.string.unlisted); "PUBLIC" -> tr(R.string.public_text); else -> null }
         if (facts.isNotEmpty() || privacyLabel != null) Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 2.dp)) {
             if (privacyLabel != null) {
                 Icon(if (privacy == "PUBLIC") PrismIcons.Globe else if (privacy == "UNLISTED") PrismIcons.Link else PrismIcons.Lock, null, Modifier.size(14.dp), tint = scheme.onSurfaceVariant)

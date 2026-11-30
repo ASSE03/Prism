@@ -438,7 +438,7 @@ fun HomeScreen(bottomPadding: androidx.compose.ui.unit.Dp) {
         if (!online) value = runCatching { c.yourMusic.offlinePicks() }.getOrDefault(emptyList())
     }
 
-    val onSong: (SongItem) -> Unit = { c.player.playSingle(it.song) }
+    val onSong: (SongItem) -> Unit = { c.player.playTappedSingle(it.song) }
     val openItem: (BrowseItem) -> Unit = { nav.open(it, onSong) }
 
     val list = rememberLazyListState()
@@ -539,19 +539,21 @@ fun HomeScreen(bottomPadding: androidx.compose.ui.unit.Dp) {
                         }
                         // Your own (1.7.6): a pinned album, playlist, artist or mix, or a rule over your listening.
                         else -> if (cfg.tile && OwnSections.canTile(cfg.key)) {
-                            // A pin as one tile (1.8.3, D48): opens its page; Play loads and plays it.
+                            // A pin as one tile (1.8.3, D48; Shuffle #659, 1.8.9): opens its page; Play / Shuffle loads and plays it.
                             val scope = androidx.compose.runtime.rememberCoroutineScope()
                             val context = androidx.compose.ui.platform.LocalContext.current
+                            fun startTile(shuffle: Boolean) {
+                                scope.launch {
+                                    val songs = OwnSections.songs(c, cfg.key).filter(offline)
+                                    if (songs.isEmpty()) android.widget.Toast.makeText(context, tr(R.string.couldn_t_load, cfg.titled()), android.widget.Toast.LENGTH_SHORT).show()
+                                    else c.player.playQueue(songs, 0, QueueSource(QueueKind.OTHER, cfg.titled()), shuffle = shuffle)
+                                }
+                            }
                             PinnedTile(
                                 cfg.titled(), OwnSections.kindOf(cfg.key), cfg.art,
                                 onOpen = { OwnSections.pageOf(cfg.key)?.let { nav.go(it) } },
-                                onPlay = {
-                                    scope.launch {
-                                        val songs = OwnSections.songs(c, cfg.key).filter(offline)
-                                        if (songs.isEmpty()) android.widget.Toast.makeText(context, tr(R.string.couldn_t_load, cfg.titled()), android.widget.Toast.LENGTH_SHORT).show()
-                                        else c.player.playQueue(songs, 0, QueueSource(QueueKind.OTHER, cfg.titled()))
-                                    }
-                                },
+                                onPlay = { startTile(shuffle = false) },
+                                onShuffle = { startTile(shuffle = true) },
                                 modifier = Modifier.testTag("pinTile:${cfg.key}"),
                             )
                         } else if (OwnSections.isOwn(cfg.key)) {
@@ -933,9 +935,9 @@ private fun GreetingSection(cfg: HomeSectionConfig, recent: List<Song>) {
                         s.isLocal && s.album?.title != null -> {
                             val songs = c.localMusic.tracks.value.map { it.song }.filter { it.album?.title == s.album.title && it.primaryArtist == s.primaryArtist }
                             if (songs.size > 1) c.player.playQueue(songs, songs.indexOfFirst { it.id == s.id }.coerceAtLeast(0), com.prism.music.playback.QueueSource(com.prism.music.playback.QueueKind.ALBUM, s.album.title))
-                            else c.player.playSingle(s)
+                            else c.player.playTappedSingle(s)
                         }
-                        else -> c.player.playSingle(s)
+                        else -> c.player.playTappedSingle(s)
                     }
                 })
             }

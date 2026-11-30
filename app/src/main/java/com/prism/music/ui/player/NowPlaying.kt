@@ -598,16 +598,17 @@ fun NowPlayingScreen(onCollapse: () -> Unit) {
     // The song's "Spotify canvas" switch, apart from its "Animated cover" (owner, 2026-11-16).
     val spotifyHidden = song.id in c.canvas.hiddenSpotify.collectAsState().value
     val coverWanted = com.prism.music.data.canvas.canvasCoverWanted(settings, coverHidden, spotify = spotifyCanvas, spotifyHidden = spotifyHidden)
-    val songCanvas by produceState<CanvasArtwork?>(
-        if (coverWanted) c.canvas.cached(song, spotifyOk = spotifyNet && !spotifyHidden, prismOk = !coverHidden) else null, song.id, song.album?.title, settings.behavior.canvas.enabled,
+    val cachedCanvas = if (coverWanted) c.canvas.cached(song, spotifyOk = spotifyNet && !spotifyHidden, prismOk = !coverHidden) else null
+    val songCanvas = rememberSongCanvas(
+        song.id, cachedCanvas, song.album?.title, settings.behavior.canvas.enabled,
         canvasPrefs.covers, canvasPrefs.useVideos, canvasPrefs.videoFirst, canvasPrefs.lighter, settings.behavior.canvas.fillsBackground,
         spotifyCanvas,
         // The song's own choices from the ⋯ menu (another part, "Use:", "Not this video"): looked at again.
         c.canvasClips.changes.collectAsState().value,
         coverHidden, loopHidden, spotifyHidden,
-    ) {
+    ) { shown, show ->
         // 1.8.7.6: Spotify's canvas plays with Prism's own Canvas off too (its own switch alone decides it).
-        if (!settings.behavior.canvas.enabled && !spotifyCanvas) { value = null; return@produceState }
+        if (!settings.behavior.canvas.enabled && !spotifyCanvas) { show(null); return@rememberSongCanvas }
         // Loops from music videos only while Canvas itself is on (both of Prism's switches off keeps their flags).
         val useVideos = settings.behavior.canvas.enabled && canvasPrefs.useVideos
         // 1.8.7: the wait for the loop, step by step, from here to its first frame drawn ([CanvasTimes]).
@@ -645,8 +646,8 @@ fun NowPlayingScreen(onCollapse: () -> Unit) {
                     else { loopWait?.endNotAsked(want.notAsked?.text); null }
                 }
             },
-            shown = { value },
-            show = { value = it },
+            shown = shown,
+            show = show,
             spotifyHidden = spotifyHidden,
         )
     }
@@ -2007,4 +2008,22 @@ internal fun playerHeaderHeight(
         with(density) { (line(title, titleStyle) + line(artist, artistStyle)).toDp() }
     }
     return maxOf(HEADER_HEIGHT, needed)
+}
+
+/**
+ * I89: resets the Canvas artwork to the new song's cached canvas (or null) the moment [songId] changes, so the
+ * previous song's loop or animated cover never lingers under the new title while async lookup runs.
+ */
+@Composable
+internal fun rememberSongCanvas(
+    songId: String,
+    cached: CanvasArtwork?,
+    vararg keys: Any?,
+    load: suspend kotlinx.coroutines.CoroutineScope.(shown: () -> CanvasArtwork?, show: (CanvasArtwork?) -> Unit) -> Unit,
+): CanvasArtwork? {
+    val produced by produceState(songId to cached, songId, *keys) {
+        value = songId to cached
+        load({ value.second }, { value = songId to it })
+    }
+    return if (produced.first == songId) produced.second else cached
 }
