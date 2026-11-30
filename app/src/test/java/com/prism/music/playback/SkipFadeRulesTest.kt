@@ -315,9 +315,15 @@ class SkipFadeRulesTest {
         // 1150 ms at 20 %: 5.75 s, plus its settle and window.
         assertTrue(SkipFadeRules.seekRatherThanNudge(-1_150, 1f, 4_000))
         assertFalse("the nudge fits", SkipFadeRules.seekRatherThanNudge(-1_150, 1f, 7_000))
-        // 100 ms at 5 %: 2 s, plus 0.95 s.
-        assertFalse(SkipFadeRules.seekRatherThanNudge(100, 1f, 3_000))
-        assertTrue(SkipFadeRules.seekRatherThanNudge(100, 1f, 2_000))
+        // 600 ms at 20 %: 3 s, plus 0.95 s.
+        assertFalse(SkipFadeRules.seekRatherThanNudge(600, 1f, 4_500))
+        assertTrue(SkipFadeRules.seekRatherThanNudge(600, 1f, 3_000))
+        // At twice the speed the nudge takes half as long: it fits.
+        assertFalse(SkipFadeRules.seekRatherThanNudge(600, 2f, 3_000))
+        // Within a quarter second the limit's slow hand-over is fine: never a seek, however little time is left.
+        assertFalse(SkipFadeRules.seekRatherThanNudge(100, 1f, 2_000))
+        assertFalse(SkipFadeRules.seekRatherThanNudge(-250, 1f, 1_500))
+        assertTrue(SkipFadeRules.seekRatherThanNudge(-260, 1f, 1_500))
         // Too late for a seek to settle and be read: the limit hands over as it stands.
         assertFalse(SkipFadeRules.seekRatherThanNudge(-1_150, 1f, 1_000))
         // Near step is never worth a seek.
