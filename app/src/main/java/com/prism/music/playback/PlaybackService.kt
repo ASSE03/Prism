@@ -500,11 +500,9 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
         )
         sessionPlayer.skipHook = { index, command -> sessionSkipKind(command)?.let { skipFade.press(it, index) } == true }
         // I92: the session shows the chosen song from the press; the heart follows it.
-        var heartFor: String? = null
-        sessionPlayer.follow(skipFade) {
-            val id = songShown()?.mediaId
-            if (id != heartFor) { heartFor = id; updateButtons() }
-        }
+        // (Every change of the song shown, or of the blend's phase: tellShown already skips repeats. A cache of the id
+        // here went stale across normal song changes, so a blend back to a song kept the last one's heart.)
+        sessionPlayer.follow(skipFade) { updateButtons() }
         if (com.prism.music.BuildConfig.DEBUG) PlaybackServices.skipFadeForTest = skipFade
         mix = MixEngine(
             main = player,
@@ -607,6 +605,9 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
     }
 
     /** 1.8.8.5 check: a seek asked for in Prism during a skip-blend lands in the chosen song ([SkipFade.seekChosen]). */
+    /** After [index] in the queue, as Player's own Next counts (repeat one moves on as if off): is there a song? */
+    internal fun hasNextAfter(index: Int): Boolean = hasNextAfter(player.currentTimeline, index, player.repeatMode, player.shuffleModeEnabled)
+
     internal fun blendSeek(to: (positionMs: Long, durationMs: Long) -> Long): Boolean =
         ::skipFade.isInitialized && skipFade.seekChosen(to)
 
@@ -3082,15 +3083,16 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
                 dislikeCommand.customAction -> songShown()?.toSong()?.let { song ->
                     c.library.setDisliked(song, true)
                     // In a skip-blend: on from the song shown, as a second Next.
-                    if (::skipFade.isInitialized && skipFade.shown != null) skipBlend(SkipKind.NEXT)
+                    // The last song in the queue, repeat off: nothing after it (a Next there would restart this song).
+                    val shown = if (::skipFade.isInitialized) skipFade.shown else null
+                    if (shown != null) { if (hasNextAfter(shown.index)) skipBlend(SkipKind.NEXT) }
                     else if (player.hasNextMediaItem()) player.seekToNextMediaItem()
                 }
                 back10Command.customAction -> if (!blendSeek { pos, _ -> (pos - 10_000).coerceAtLeast(0) }) {
                     player.seekTo((player.currentPosition - 10_000).coerceAtLeast(0))
                 }
-                ahead30Command.customAction -> if (!blendSeek { pos, _ -> pos + 30_000 }) {
-                    val end = player.duration.takeIf { it != C.TIME_UNSET } ?: Long.MAX_VALUE
-                    player.seekTo((player.currentPosition + 30_000).coerceAtMost((end - 1_000).coerceAtLeast(0)))
+                ahead30Command.customAction -> if (!blendSeek { pos, dur -> ahead30(pos, dur) }) {
+                    player.seekTo(ahead30(player.currentPosition, player.duration))
                 }
             }
             return Futures.immediateFuture(SessionResult(SessionResult.RESULT_SUCCESS))
@@ -3568,3 +3570,16 @@ private const val SMART_LOOK_AHEAD = 12
 private const val QUEUE_AHEAD = 3
 /** How far ahead the player loads: a whole song (and the start of the next, near its end). */
 private const val WHOLE_SONG_MS = 300_000
+
+/** The notification's "ahead 30 s": 30 s on, but never past a second before the song's end ([durationMs] unknown: no end). */
+internal fun ahead30(positionMs: Long, durationMs: Long): Long {
+    val end = durationMs.takeIf { it != C.TIME_UNSET && it > 0 } ?: Long.MAX_VALUE
+    return (positionMs + 30_000).coerceAtMost((end - 1_000).coerceAtLeast(0))
+}
+
+/** After [index] in [tl], as Player's own Next counts (repeat one moves on as if it were off): is there a song? */
+internal fun hasNextAfter(tl: androidx.media3.common.Timeline, index: Int, repeatMode: Int, shuffle: Boolean): Boolean {
+    if (index !in 0 until tl.windowCount) return false
+    val repeat = if (repeatMode == Player.REPEAT_MODE_ONE) Player.REPEAT_MODE_OFF else repeatMode
+    return tl.getNextWindowIndex(index, repeat, shuffle) != C.INDEX_UNSET
+}
