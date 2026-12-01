@@ -3838,6 +3838,11 @@
         <item quantity="many">Download di %s brani</item>
         <item quantity="other">Download di %s brani</item>
     </plurals>
+    <plurals name="removing_n_downloads">
+        <item quantity="one">Rimozione di un download</item>
+        <item quantity="many">Rimozione di %s download</item>
+        <item quantity="other">Rimozione di %s download</item>
+    </plurals>
     <string name="kind_song">Brano</string>
     <string name="kind_video">Video</string>
     <string name="kind_album">Album</string>

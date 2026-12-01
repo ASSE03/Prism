@@ -3789,6 +3789,10 @@
         <item quantity="one">Egy dal letöltése</item>
         <item quantity="other">%s dal letöltése</item>
     </plurals>
+    <plurals name="removing_n_downloads">
+        <item quantity="one">Egy letöltés eltávolítása</item>
+        <item quantity="other">%s letöltés eltávolítása</item>
+    </plurals>
     <string name="kind_song">Dal</string>
     <string name="kind_video">Videó</string>
     <string name="kind_album">Album</string>

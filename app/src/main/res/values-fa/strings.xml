@@ -3789,6 +3789,10 @@
         <item quantity="one">در حال دانلود %s آهنگ</item>
         <item quantity="other">در حال دانلود %s آهنگ</item>
     </plurals>
+    <plurals name="removing_n_downloads">
+        <item quantity="one">در حال حذف %s دانلود</item>
+        <item quantity="other">در حال حذف %s دانلود</item>
+    </plurals>
     <string name="kind_song">آهنگ</string>
     <string name="kind_video">ویدیو</string>
     <string name="kind_album">آلبوم</string>

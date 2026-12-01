@@ -3740,6 +3740,9 @@
     <plurals name="downloading_n_songs">
         <item quantity="other">%s곡 다운로드 중</item>
     </plurals>
+    <plurals name="removing_n_downloads">
+        <item quantity="other">다운로드 %s개 삭제 중</item>
+    </plurals>
     <string name="kind_song">노래</string>
     <string name="kind_video">동영상</string>
     <string name="kind_album">앨범</string>

@@ -3838,6 +3838,11 @@
         <item quantity="two">מוריד שני שירים</item>
         <item quantity="other">מוריד %s שירים</item>
     </plurals>
+    <plurals name="removing_n_downloads">
+        <item quantity="one">מסיר הורדה</item>
+        <item quantity="two">מסיר שתי הורדות</item>
+        <item quantity="other">מסיר %s הורדות</item>
+    </plurals>
     <string name="kind_song">שיר</string>
     <string name="kind_video">סרטון</string>
     <string name="kind_album">אלבום</string>

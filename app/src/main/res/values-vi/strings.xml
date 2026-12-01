@@ -3740,6 +3740,9 @@
     <plurals name="downloading_n_songs">
         <item quantity="other">Đang tải xuống %s bài hát</item>
     </plurals>
+    <plurals name="removing_n_downloads">
+        <item quantity="other">Đang xóa %s nội dung tải xuống</item>
+    </plurals>
     <string name="kind_song">Bài hát</string>
     <string name="kind_video">Video</string>
     <string name="kind_album">Album</string>

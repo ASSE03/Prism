@@ -3789,6 +3789,10 @@
         <item quantity="one">ایک گانا ڈاؤن لوڈ ہو رہا ہے</item>
         <item quantity="other">%s گانے ڈاؤن لوڈ ہو رہے ہیں</item>
     </plurals>
+    <plurals name="removing_n_downloads">
+        <item quantity="one">ایک ڈاؤن لوڈ ہٹایا جا رہا ہے</item>
+        <item quantity="other">%s ڈاؤن لوڈز ہٹائے جا رہے ہیں</item>
+    </plurals>
     <string name="kind_song">گانا</string>
     <string name="kind_video">ویڈیو</string>
     <string name="kind_album">البم</string>

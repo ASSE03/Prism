@@ -3789,6 +3789,10 @@
         <item quantity="one">Bir şarkı indiriliyor</item>
         <item quantity="other">%s şarkı indiriliyor</item>
     </plurals>
+    <plurals name="removing_n_downloads">
+        <item quantity="one">Bir indirme kaldırılıyor</item>
+        <item quantity="other">%s indirme kaldırılıyor</item>
+    </plurals>
     <string name="kind_song">Şarkı</string>
     <string name="kind_video">Video</string>
     <string name="kind_album">Albüm</string>

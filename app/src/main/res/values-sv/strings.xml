@@ -3789,6 +3789,10 @@
         <item quantity="one">Laddar ned en låt</item>
         <item quantity="other">Laddar ned %s låtar</item>
     </plurals>
+    <plurals name="removing_n_downloads">
+        <item quantity="one">Tar bort en nedladdning</item>
+        <item quantity="other">Tar bort %s nedladdningar</item>
+    </plurals>
     <string name="kind_song">Låt</string>
     <string name="kind_video">Video</string>
     <string name="kind_album">Album</string>

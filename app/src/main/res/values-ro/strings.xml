@@ -3838,6 +3838,11 @@
         <item quantity="few">Se descarcă %s melodii</item>
         <item quantity="other">Se descarcă %s de melodii</item>
     </plurals>
+    <plurals name="removing_n_downloads">
+        <item quantity="one">Se elimină o descărcare</item>
+        <item quantity="few">Se elimină %s descărcări</item>
+        <item quantity="other">Se elimină %s de descărcări</item>
+    </plurals>
     <string name="kind_song">Melodie</string>
     <string name="kind_video">Videoclip</string>
     <string name="kind_album">Album</string>

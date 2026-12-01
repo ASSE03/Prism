@@ -3838,6 +3838,11 @@
         <item quantity="many">Baixando %s músicas</item>
         <item quantity="other">Baixando %s músicas</item>
     </plurals>
+    <plurals name="removing_n_downloads">
+        <item quantity="one">Removendo um download</item>
+        <item quantity="many">Removendo %s downloads</item>
+        <item quantity="other">Removendo %s downloads</item>
+    </plurals>
     <string name="kind_song">Música</string>
     <string name="kind_video">Vídeo</string>
     <string name="kind_album">Álbum</string>

@@ -3740,6 +3740,9 @@
     <plurals name="downloading_n_songs">
         <item quantity="other">正在下載 %s 首歌曲</item>
     </plurals>
+    <plurals name="removing_n_downloads">
+        <item quantity="other">正在移除 %s 項下載內容</item>
+    </plurals>
     <string name="kind_song">歌曲</string>
     <string name="kind_video">影片</string>
     <string name="kind_album">專輯</string>

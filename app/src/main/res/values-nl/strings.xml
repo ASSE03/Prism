@@ -3789,6 +3789,10 @@
         <item quantity="one">Een nummer downloaden</item>
         <item quantity="other">%s nummers downloaden</item>
     </plurals>
+    <plurals name="removing_n_downloads">
+        <item quantity="one">Een download verwijderen</item>
+        <item quantity="other">%s downloads verwijderen</item>
+    </plurals>
     <string name="kind_song">Nummer</string>
     <string name="kind_video">Video</string>
     <string name="kind_album">Album</string>

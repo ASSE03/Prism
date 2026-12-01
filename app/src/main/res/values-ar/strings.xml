@@ -3985,6 +3985,14 @@
         <item quantity="many">جارٍ تنزيل %s أغنية</item>
         <item quantity="other">جارٍ تنزيل %s أغنية</item>
     </plurals>
+    <plurals name="removing_n_downloads">
+        <item quantity="zero">جارٍ إزالة %s تنزيل</item>
+        <item quantity="one">جارٍ إزالة تنزيل</item>
+        <item quantity="two">جارٍ إزالة تنزيلين</item>
+        <item quantity="few">جارٍ إزالة %s تنزيلات</item>
+        <item quantity="many">جارٍ إزالة %s تنزيلًا</item>
+        <item quantity="other">جارٍ إزالة %s تنزيل</item>
+    </plurals>
     <string name="kind_song">أغنية</string>
     <string name="kind_video">فيديو</string>
     <string name="kind_album">ألبوم</string>

@@ -3789,6 +3789,10 @@
         <item quantity="one">Λήψη ενός τραγουδιού</item>
         <item quantity="other">Λήψη %s τραγουδιών</item>
     </plurals>
+    <plurals name="removing_n_downloads">
+        <item quantity="one">Αφαίρεση μίας λήψης</item>
+        <item quantity="other">Αφαίρεση %s λήψεων</item>
+    </plurals>
     <string name="kind_song">Τραγούδι</string>
     <string name="kind_video">Βίντεο</string>
     <string name="kind_album">Άλμπουμ</string>

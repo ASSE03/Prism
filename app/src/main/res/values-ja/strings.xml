@@ -3740,6 +3740,9 @@
     <plurals name="downloading_n_songs">
         <item quantity="other">%s 曲をダウンロード中</item>
     </plurals>
+    <plurals name="removing_n_downloads">
+        <item quantity="other">%s 件のダウンロードを削除中</item>
+    </plurals>
     <string name="kind_song">曲</string>
     <string name="kind_video">動画</string>
     <string name="kind_album">アルバム</string>

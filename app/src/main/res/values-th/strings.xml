@@ -3740,6 +3740,9 @@
     <plurals name="downloading_n_songs">
         <item quantity="other">กำลังดาวน์โหลด %s เพลง</item>
     </plurals>
+    <plurals name="removing_n_downloads">
+        <item quantity="other">กำลังนำรายการดาวน์โหลดออก %s รายการ</item>
+    </plurals>
     <string name="kind_song">เพลง</string>
     <string name="kind_video">วิดีโอ</string>
     <string name="kind_album">อัลบั้ม</string>

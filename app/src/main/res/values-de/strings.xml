@@ -3789,6 +3789,10 @@
         <item quantity="one">Ein Song wird heruntergeladen</item>
         <item quantity="other">%s Songs werden heruntergeladen</item>
     </plurals>
+    <plurals name="removing_n_downloads">
+        <item quantity="one">Ein Download wird entfernt</item>
+        <item quantity="other">%s Downloads werden entfernt</item>
+    </plurals>
     <string name="kind_song">Song</string>
     <string name="kind_video">Video</string>
     <string name="kind_album">Album</string>

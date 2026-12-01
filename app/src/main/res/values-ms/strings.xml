@@ -3740,6 +3740,9 @@
     <plurals name="downloading_n_songs">
         <item quantity="other">Memuat turun %s lagu</item>
     </plurals>
+    <plurals name="removing_n_downloads">
+        <item quantity="other">Mengalih keluar %s muat turun</item>
+    </plurals>
     <string name="kind_song">Lagu</string>
     <string name="kind_video">Video</string>
     <string name="kind_album">Album</string>

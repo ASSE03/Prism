@@ -3887,6 +3887,12 @@
         <item quantity="many">Завантаження %s пісень</item>
         <item quantity="other">Завантаження %s пісні</item>
     </plurals>
+    <plurals name="removing_n_downloads">
+        <item quantity="one">Видалення %s завантаження</item>
+        <item quantity="few">Видалення %s завантажень</item>
+        <item quantity="many">Видалення %s завантажень</item>
+        <item quantity="other">Видалення %s завантаження</item>
+    </plurals>
     <string name="kind_song">Пісня</string>
     <string name="kind_video">Відео</string>
     <string name="kind_album">Альбом</string>

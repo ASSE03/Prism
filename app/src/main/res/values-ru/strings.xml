@@ -3887,6 +3887,12 @@
         <item quantity="many">Скачивается %s песен</item>
         <item quantity="other">Скачивается %s песни</item>
     </plurals>
+    <plurals name="removing_n_downloads">
+        <item quantity="one">Удаляется %s загрузка</item>
+        <item quantity="few">Удаляются %s загрузки</item>
+        <item quantity="many">Удаляется %s загрузок</item>
+        <item quantity="other">Удаляется %s загрузки</item>
+    </plurals>
     <string name="kind_song">Песня</string>
     <string name="kind_video">Видео</string>
     <string name="kind_album">Альбом</string>
