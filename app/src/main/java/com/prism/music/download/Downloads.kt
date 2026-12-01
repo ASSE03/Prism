@@ -825,9 +825,17 @@ class DownloadRepository(private val context: Context, private val c: AppContain
     val totalBytes: Long get() = _downloads.value.values.sumOf { it.bytes } + _videos.value.values.sumOf { it.bytes }
 }
 
+/**
+ * The downloads notification's own id (I157). It was 1001, which is also the media notification's (Media3's
+ * DefaultMediaNotificationProvider): the two shared one slot, so downloading replaced the playback controls, and when
+ * the download service stopped with music loaded, its last "Downloading a song / Getting ready…" stayed, now held up
+ * by the playback service.
+ */
+internal const val DOWNLOAD_NOTIFICATION_ID = 1157
+
 @OptIn(UnstableApi::class)
 class PrismDownloadService : DownloadService(
-    1001, DEFAULT_FOREGROUND_NOTIFICATION_UPDATE_INTERVAL, null, 0, 0,
+    DOWNLOAD_NOTIFICATION_ID, DEFAULT_FOREGROUND_NOTIFICATION_UPDATE_INTERVAL, null, 0, 0,
 ) {
     override fun onCreate() {
         ensureDownloadChannel(this)
@@ -853,17 +861,30 @@ class PrismDownloadService : DownloadService(
 
     /**
      * How many songs are coming down, the one now and how far they've got, with Cancel (#149, R14: Media3's own said
-     * neither how many nor offered a way to stop them). Cancel takes out only what hasn't finished.
+     * neither how many nor offered a way to stop them). Cancel takes out only what hasn't finished. I157: it says only
+     * what is going on. A music video's parts count as their song; with only removals it says so; with neither it
+     * doesn't claim a download (Media3 asks once more after the last one has gone).
      */
     override fun getForegroundNotification(downloads: MutableList<Download>, notMetRequirements: Int): Notification {
-        // The songs: a music video's picture and sound come down as parts of their song.
+        // By song: a music video's picture and sound come down as parts of their song.
+        fun Download.songId() = if (isVideoPart(request.id)) partSongId(request.id) else request.id
         val active = downloads.filter {
-            (it.state == Download.STATE_DOWNLOADING || it.state == Download.STATE_QUEUED || it.state == Download.STATE_RESTARTING) &&
-                !it.request.id.startsWith("vpic:") && !it.request.id.startsWith("vaud:")
+            it.state == Download.STATE_DOWNLOADING || it.state == Download.STATE_QUEUED || it.state == Download.STATE_RESTARTING
         }
+        val songs = active.groupBy { it.songId() }
+        val removing = downloads.filter { it.state == Download.STATE_REMOVING }.map { it.songId() }.distinct().size
         val now = active.firstOrNull { it.state == Download.STATE_DOWNLOADING } ?: active.firstOrNull()
-        val title = now?.let { d -> runCatching { InnerTube.json.decodeFromString(Song.serializer(), String(d.request.data)).title }.getOrNull() }
-        val known = active.map { it.percentDownloaded }.filter { it >= 0f }
+        val title = now?.let { d ->
+            runCatching {
+                val data = String(d.request.data)
+                if (isVideoPart(d.request.id)) InnerTube.json.decodeFromString(VideoPart.serializer(), data).song.title
+                else InnerTube.json.decodeFromString(Song.serializer(), data).title
+            }.getOrNull()
+        }
+        // Each song's own progress first (its parts together), then all the songs'.
+        val known = songs.values.mapNotNull { parts ->
+            parts.map { it.percentDownloaded }.filter { it >= 0f }.takeIf { it.isNotEmpty() }?.average()
+        }
         val percent = if (known.isEmpty()) -1 else known.average().roundToInt()
         val waiting = when {
             notMetRequirements == 0 -> null
@@ -879,9 +900,21 @@ class PrismDownloadService : DownloadService(
         }
         return androidx.core.app.NotificationCompat.Builder(this, DOWNLOAD_CHANNEL)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle(com.prism.music.trp(R.plurals.downloading_n_songs, active.size.coerceAtLeast(1)))
-            .setContentText(waiting ?: title ?: tr(R.string.getting_ready))
-            .setProgress(100, percent.coerceAtLeast(0), percent < 0 && waiting == null)
+            .apply {
+                when {
+                    songs.isNotEmpty() -> {
+                        setContentTitle(com.prism.music.trp(R.plurals.downloading_n_songs, songs.size))
+                        setContentText(waiting ?: title ?: tr(R.string.getting_ready))
+                        setProgress(100, percent.coerceAtLeast(0), percent < 0 && waiting == null)
+                        addAction(0, tr(R.string.cancel), cancel)
+                    }
+                    removing > 0 -> {
+                        setContentTitle(com.prism.music.trp(R.plurals.removing_n_downloads, removing))
+                        setProgress(0, 0, true)
+                    }
+                    else -> setContentTitle(tr(R.string.downloads))
+                }
+            }
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setShowWhen(false)
@@ -890,7 +923,6 @@ class PrismDownloadService : DownloadService(
             .setCategory(androidx.core.app.NotificationCompat.CATEGORY_PROGRESS)
             .setForegroundServiceBehavior(androidx.core.app.NotificationCompat.FOREGROUND_SERVICE_DEFERRED)
             .apply { if (open != null) setContentIntent(open) }
-            .addAction(0, tr(R.string.cancel), cancel)
             .build()
     }
 }
