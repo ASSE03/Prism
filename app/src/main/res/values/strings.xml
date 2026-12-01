@@ -4233,6 +4233,10 @@
         <item quantity="one">Downloading a song</item>
         <item quantity="other">Downloading %s songs</item>
     </plurals>
+    <plurals name="removing_n_downloads">
+        <item quantity="one">Removing a download</item>
+        <item quantity="other">Removing %s downloads</item>
+    </plurals>
     <!-- YouTube's kinds of item, first in a subtitle ("Album • Artist • 2024"). -->
     <string name="kind_song">Song</string>
     <string name="kind_video">Video</string>
