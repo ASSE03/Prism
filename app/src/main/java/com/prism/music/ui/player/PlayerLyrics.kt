@@ -32,6 +32,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -109,6 +110,7 @@ import com.prism.music.ui.components.pane
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.prism.music.data.lyrics.LyricLine
@@ -979,6 +981,16 @@ internal fun LyricLineWords(
     }
 }
 
+/**
+ * Where a line of [words] (each with its trailing space) wraps in [maxPx] with every word at [style]'s own (light) weight:
+ * the index of each space the line breaks at. [WeightSweptLine] turns those into newlines so growing words can't move them.
+ */
+internal fun restBreaks(measurer: androidx.compose.ui.text.TextMeasurer, words: List<String>, style: TextStyle, maxPx: Int): Set<Int> {
+    val rest = words.joinToString("")
+    val r = measurer.measure(rest, style, constraints = Constraints(maxWidth = maxPx))
+    return (1 until r.lineCount).map { r.getLineStart(it) - 1 }.filter { it >= 0 && rest[it].isWhitespace() }.toSet()
+}
+
 /** Weights of [WeightSweptLine]: words still to come, and sung ones; the word being sung moves between them. */
 private const val LIGHT_WEIGHT = 300
 private const val SUNG_WEIGHT = 500
@@ -994,9 +1006,11 @@ internal fun weightSpacing(
     light: Int = LIGHT_WEIGHT, steps: Int = WEIGHT_STEPS,
 ): FloatArray {
     if (word.isEmpty()) return FloatArray(steps + 1)
-    fun width(weight: Int) = measurer.measure(word, style.copy(fontWeight = FontWeight(weight), letterSpacing = 0.em)).size.width
+    // The exact width, not the pixel-rounded size: a rounding error per word added up across a line, enough to wrap a
+    // line that had just fitted once its words were bolder.
+    fun width(weight: Int): Float = measurer.measure(word, style.copy(fontWeight = FontWeight(weight), letterSpacing = 0.em)).let { it.getLineRight(0) - it.getLineLeft(0) }
     val base = width(light)
-    return FloatArray(steps + 1) { k -> if (k == 0) 0f else (base - width(light + k * WEIGHT_STEP)).toFloat() / word.length / fontPx }
+    return FloatArray(steps + 1) { k -> if (k == 0) 0f else (base - width(light + k * WEIGHT_STEP)) / word.length / fontPx }
 }
 
 /**
@@ -1034,24 +1048,34 @@ fun WeightSweptLine(
             }
         }
     }
-    val text = androidx.compose.ui.text.buildAnnotatedString {
-        line.words.forEachIndexed { i, w ->
-            val (step, lit) = marks[i]
-            val a = dimAlpha + (1f - dimAlpha) * lit / 10f
-            val core = w.text.trimEnd()
-            val weight = FontWeight(lightWeight + step * WEIGHT_STEP)
-            val ls = (spacing[i].getOrElse(step) { 0f }).em
-            // A colored fill comes in as the word is sung; until then the word is dim white.
-            pushStyle(
-                if (litBrush != null && lit > 0) androidx.compose.ui.text.SpanStyle(brush = litBrush, alpha = a, fontWeight = weight, letterSpacing = ls)
-                else androidx.compose.ui.text.SpanStyle(color = Color.White.copy(alpha = a), fontWeight = weight, letterSpacing = ls),
-            )
-            append(core)
-            pop()
-            append(w.text.substring(core.length))
+    // Bold words never change where the line wraps: it breaks where it does at rest (every word at its light weight),
+    // each break fixed as a newline in the place of the space there. Otherwise a line that only just fitted wrapped
+    // differently once its words grew, and the words jumped to the next row mid-song.
+    BoxWithConstraints(modifier, propagateMinConstraints = true) {
+        val maxPx = constraints.maxWidth
+        val breaks = remember(line, axisStyle, maxPx) {
+            if (maxPx == Constraints.Infinity) emptySet() else restBreaks(measurer, line.words.map { it.text }, axisStyle, maxPx)
         }
+        val text = androidx.compose.ui.text.buildAnnotatedString {
+            line.words.forEachIndexed { i, w ->
+                val (step, lit) = marks[i]
+                val a = dimAlpha + (1f - dimAlpha) * lit / 10f
+                val core = w.text.trimEnd()
+                val weight = FontWeight(lightWeight + step * WEIGHT_STEP)
+                val ls = (spacing[i].getOrElse(step) { 0f }).em
+                // A colored fill comes in as the word is sung; until then the word is dim white.
+                val at = length
+                pushStyle(
+                    if (litBrush != null && lit > 0) androidx.compose.ui.text.SpanStyle(brush = litBrush, alpha = a, fontWeight = weight, letterSpacing = ls)
+                    else androidx.compose.ui.text.SpanStyle(color = Color.White.copy(alpha = a), fontWeight = weight, letterSpacing = ls),
+                )
+                append(core)
+                pop()
+                w.text.substring(core.length).forEachIndexed { j, c -> append(if (at + core.length + j in breaks) '\n' else c) }
+            }
+        }
+        Text(text, style = axisStyle)
     }
-    Text(text, modifier, style = axisStyle)
 }
 
 /**
