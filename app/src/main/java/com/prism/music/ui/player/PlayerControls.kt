@@ -1683,6 +1683,12 @@ internal fun marqueeTextStyle(text: String, style: TextStyle): TextStyle =
     if (hasRtlOrArabic(text)) style.copy(letterSpacing = 0.sp, textDirection = androidx.compose.ui.text.style.TextDirection.Content)
     else style
 
+/** Measures a one-line text at its own height whatever room is left, and reports that height (a squeezed [Text] clips its last line). */
+private fun Modifier.fullHeightLine(): Modifier = layout { measurable, constraints ->
+    val p = measurable.measure(constraints.copy(minHeight = 0, maxHeight = androidx.compose.ui.unit.Constraints.Infinity))
+    layout(p.width, p.height) { p.place(0, 0) }
+}
+
 /** [PlayerMarquee] for words that carry links (#289: each artist's name opens their page). */
 @Composable
 fun PlayerMarquee(text: androidx.compose.ui.text.AnnotatedString, style: TextStyle, color: Color, enabled: Boolean, modifier: Modifier = Modifier, delayMs: Int = 2500) {
@@ -1691,7 +1697,9 @@ fun PlayerMarquee(text: androidx.compose.ui.text.AnnotatedString, style: TextSty
         style = marqueeTextStyle(text.text, style),
         color = color,
         maxLines = 1,
-        modifier = modifier.then(
+        // A line is never squeezed to what its neighbor leaves in a fixed-height row: the artist line lost its
+        // descenders ("Wegz" read "Weqz") under a title that came out taller than the room counted for it (1.8.9, A16).
+        modifier = modifier.fullHeightLine().then(
             if (enabled) Modifier.basicMarquee(iterations = Int.MAX_VALUE, initialDelayMillis = delayMs, repeatDelayMillis = 5000, velocity = 26.dp)
             else Modifier
         ),

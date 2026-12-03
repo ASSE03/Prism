@@ -290,12 +290,7 @@ fun SearchScreen(bottomPadding: Dp) {
     @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
     val imeUp = WindowInsets.isImeVisible
     val windowFocused = androidx.compose.ui.platform.LocalWindowInfo.current.isWindowFocused
-    var imeWasUp by remember { mutableStateOf(false) }
-    LaunchedEffect(imeUp, focused, windowFocused) {
-        val step = SearchKeyboard.step(focused, imeUp, imeWasUp, windowFocused)
-        imeWasUp = step.imeWasUp
-        if (step.showResults) focus.clearFocus()
-    }
+    KeyboardShowsResults(focused, imeUp, windowFocused) { focus.clearFocus() }
 
     val ui = com.prism.music.ui.theme.LocalUi.current
     Column(Modifier.fillMaxSize()) {
