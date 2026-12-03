@@ -753,6 +753,11 @@ androidComponents {
 tasks.withType<Test>().configureEach {
     // Conscrypt (the phone's TLS, made the JVM's default by Robolectric) reads InetAddress's internals for its handshake.
     jvmArgs("--add-opens=java.base/java.net=ALL-UNNAMED")
+    // 1.8.9 check run 1: with ~680 classes in one JVM, Robolectric's per-SDK class loaders and the render tests'
+    // bitmaps filled Gradle's default 512 MB test heap and three late tests failed with OutOfMemoryError (each passes
+    // alone). A larger heap plus a fresh JVM every 150 classes keeps a full run inside it.
+    maxHeapSize = "2g"
+    setForkEvery(150)
     // Unit tests that reach real services are @Category(LiveNetwork::class) (app/src/test/.../LiveNetwork.kt): left out
     // of normal runs; -Plive runs everything, -PliveOnly only them. -PnoNetwork sends the test JVM's HTTP(S) through a
     // dead proxy, which shows any test that reaches the network without the mark.
