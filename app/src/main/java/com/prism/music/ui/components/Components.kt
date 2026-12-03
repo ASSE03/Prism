@@ -55,7 +55,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -615,6 +617,24 @@ fun SearchField(query: String, hint: String, onChange: (String) -> Unit, modifie
 // ---------------------------------------------------------------- Sheets
 
 /**
+ * How many sheets and dialogs of Prism's own are up: each one's window takes the focus and the keyboard from the screen
+ * under it, which Search must not read as "the keyboard was put away" (see KeyboardShowsResults).
+ */
+object OpenWindows {
+    var count by mutableIntStateOf(0)
+        internal set
+}
+
+/** Counts the calling sheet or dialog in [OpenWindows] while it's in the composition. */
+@Composable
+internal fun CountsAsOpenWindow() {
+    DisposableEffect(Unit) {
+        OpenWindows.count++
+        onDispose { OpenWindows.count-- }
+    }
+}
+
+/**
  * A bottom sheet that always lets go. Material's sheet could be left half-dismissed (blocking the
  * screen) when flicked or tapped away while it was still opening; this watches where the sheet
  * actually lands and finishes the dismissal itself, exactly once. [content] gets a `close { … }`
@@ -629,6 +649,7 @@ fun PrismSheet(
     dragHandle: (@Composable () -> Unit)? = { androidx.compose.material3.BottomSheetDefaults.DragHandle() },
     content: @Composable androidx.compose.foundation.layout.ColumnScope.(close: (then: () -> Unit) -> Unit) -> Unit,
 ) {
+    CountsAsOpenWindow()
     val state = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val scope = rememberCoroutineScope()
     val dismiss by androidx.compose.runtime.rememberUpdatedState(onDismiss)
@@ -1109,6 +1130,7 @@ internal fun addedMessage(result: com.prism.music.data.innertube.YouTubeMusic.Pl
 /** Name a new playlist: a YouTube Music one (and who can open it), or with [local] a Prism one kept on this phone. */
 @Composable
 fun NewPlaylistDialog(onDismiss: () -> Unit, local: Boolean = false, onCreate: (name: String, privacy: String) -> Unit) {
+    CountsAsOpenWindow()
     var name by remember { mutableStateOf("") }
     var privacy by remember { mutableStateOf("PRIVATE") }
     AlertDialog(
