@@ -4,6 +4,7 @@ import com.prism.music.data.innertube.InnerTube
 import kotlinx.serialization.builtins.MapSerializer
 import kotlinx.serialization.builtins.serializer
 import java.io.File
+import java.io.IOException
 import java.util.Locale
 
 /** One line in a lyrics syncing session; [timeMs] is null until stamped. */
@@ -25,6 +26,8 @@ data class LyricsSyncSession(
 ) {
     val total: Int get() = lines.size
     val stampedCount: Int get() = lines.count { it.timeMs != null }
+    val untimedCount: Int get() = lines.count { it.timeMs == null }
+    val allTimed: Boolean get() = lines.isNotEmpty() && lines.all { it.timeMs != null }
     val isComplete: Boolean get() = lines.isNotEmpty() && cursor >= lines.size
     val canUndo: Boolean get() = cursor > 0
     val canSave: Boolean get() = lines.any { it.timeMs != null }
@@ -77,13 +80,40 @@ data class LyricsSyncSession(
     fun reset(): LyricsSyncSession = copy(lines = lines.map { it.copy(timeMs = null) }, cursor = 0)
 
     /**
-     * Renders stamped lines as standard LRC (`[mm:ss.xx]line`), ordered by timestamp with Western digits
-     * regardless of device locale.
+     * Renders every line as standard LRC (`[mm:ss.xx]line`) with Western digits regardless of device
+     * locale. Untimed lines are kept in place by interpolating between their timed neighbors (lines
+     * before the first timed line use the first timed line's time; lines after the last timed line
+     * use the last timed line's time). Returns empty if no line has been timed.
      */
-    fun toLrc(): String = lines
-        .filter { it.timeMs != null }
-        .sortedBy { it.timeMs }
-        .joinToString("\n") { line -> "[${formatLrcTimestamp(line.timeMs!!)}]${line.text}" }
+    fun toLrc(): String {
+        val timedIndices = lines.indices.filter { lines[it].timeMs != null }
+        if (timedIndices.isEmpty()) return ""
+        var nextPos = 0
+        val resolved = lines.indices.map { i ->
+            val explicit = lines[i].timeMs
+            val timeMs = if (explicit != null) {
+                while (nextPos < timedIndices.size && timedIndices[nextPos] <= i) nextPos++
+                explicit
+            } else {
+                val prevIdx = if (nextPos > 0) timedIndices[nextPos - 1] else -1
+                val nextIdx = if (nextPos < timedIndices.size) timedIndices[nextPos] else -1
+                when {
+                    prevIdx == -1 -> lines[nextIdx].timeMs!!
+                    nextIdx == -1 -> lines[prevIdx].timeMs!!
+                    else -> {
+                        val tPrev = lines[prevIdx].timeMs!!
+                        val tNext = lines[nextIdx].timeMs!!
+                        val span = nextIdx - prevIdx
+                        tPrev + ((tNext - tPrev) * (i - prevIdx)) / span
+                    }
+                }
+            }
+            timeMs to lines[i].text
+        }
+        return resolved
+            .sortedBy { it.first }
+            .joinToString("\n") { (timeMs, text) -> "[${formatLrcTimestamp(timeMs)}]$text" }
+    }
 
     companion object {
         /** Section headers in plain lyrics (e.g. Genius's `[Verse 1]`, `[Chorus]`), skipped when syncing. */
@@ -138,10 +168,25 @@ class UserLyricsStore(private val dir: File) {
         val map = if (file.isFile) {
             runCatching {
                 InnerTube.json.decodeFromString(MAP_SERIALIZER, file.readText(Charsets.UTF_8)).toMutableMap()
-            }.getOrDefault(mutableMapOf())
+            }.getOrElse {
+                quarantineCorruptFileLocked()
+                mutableMapOf()
+            }
         } else mutableMapOf()
         cache = map
         return map
+    }
+
+    /** Moves an unreadable [file] aside to [BAD_FILE_NAME] (keeping the newest bad copy) so its bytes survive. */
+    private fun quarantineCorruptFileLocked() {
+        val bad = File(dir, BAD_FILE_NAME)
+        runCatching {
+            if (bad.exists()) bad.delete()
+            if (!file.renameTo(bad)) {
+                file.copyTo(bad, overwrite = true)
+                file.delete()
+            }
+        }
     }
 
     private fun persistLocked(map: Map<String, String>) {
@@ -158,8 +203,14 @@ class UserLyricsStore(private val dir: File) {
 
     fun put(songId: String, lrc: String) = synchronized(lock) {
         val map = loadLocked()
+        val prev = map[songId]
         if (lrc.isBlank()) map.remove(songId) else map[songId] = lrc
-        persistLocked(map)
+        try {
+            persistLocked(map)
+        } catch (e: IOException) {
+            if (prev == null) map.remove(songId) else map[songId] = prev
+            throw e
+        }
     }
 
     fun remove(songId: String) = synchronized(lock) {
@@ -175,6 +226,7 @@ class UserLyricsStore(private val dir: File) {
     companion object {
         const val DIR = "user_lyrics"
         const val FILE_NAME = "synced.json"
+        const val BAD_FILE_NAME = "$FILE_NAME.bad"
         private val MAP_SERIALIZER = MapSerializer(String.serializer(), String.serializer())
     }
 }

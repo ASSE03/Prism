@@ -5952,6 +5952,14 @@
     <string name="sync_lyrics_rewind">5 Sekunden zurück</string>
     <string name="sync_lyrics_forward">5 Sekunden vor</string>
     <string name="sync_lyrics_saved">Synchronisierter Songtext gespeichert</string>
+    <string name="sync_lyrics_save_failed">Speichern fehlgeschlagen</string>
+    <plurals name="sync_lyrics_untimed_lines">
+        <item quantity="one">%1$d Zeile noch nicht getaktet</item>
+        <item quantity="other">%1$d Zeilen noch nicht getaktet</item>
+    </plurals>
+    <string name="sync_lyrics_discard_title">Zeitpunkte verwerfen?</string>
+    <string name="sync_lyrics_discard">Verwerfen</string>
+    <string name="sync_lyrics_keep_timing">Weiter takten</string>
     <string name="share_to_lrclib">Mit LRCLIB teilen</string>
     <string name="report_wrong_lyrics">Falschen Songtext melden</string>
     <string name="lrclib_share_saved_note">Auf diesem Handy gespeichert. Diesen synchronisierten Songtext mit LRCLIB teilen, damit andere ihn auch bekommen?</string>

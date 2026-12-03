@@ -5864,6 +5864,13 @@
     <string name="sync_lyrics_rewind">倒轉 5 秒</string>
     <string name="sync_lyrics_forward">快轉 5 秒</string>
     <string name="sync_lyrics_saved">已儲存同步歌詞</string>
+    <string name="sync_lyrics_save_failed">無法儲存</string>
+    <plurals name="sync_lyrics_untimed_lines">
+        <item quantity="other">還有 %1$d 行尚未設定時間</item>
+    </plurals>
+    <string name="sync_lyrics_discard_title">捨棄你的時間軸？</string>
+    <string name="sync_lyrics_discard">捨棄</string>
+    <string name="sync_lyrics_keep_timing">繼續對時</string>
     <string name="share_to_lrclib">分享到 LRCLIB</string>
     <string name="report_wrong_lyrics">回報歌詞錯誤</string>
     <string name="lrclib_share_saved_note">已儲存在這支手機上。要把這份同步歌詞分享到 LRCLIB，讓其他人也能用到嗎？</string>

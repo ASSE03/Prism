@@ -5952,6 +5952,14 @@
     <string name="sync_lyrics_rewind">৫ সেকেন্ড পিছনে</string>
     <string name="sync_lyrics_forward">৫ সেকেন্ড সামনে</string>
     <string name="sync_lyrics_saved">সিঙ্ক করা লিরিক্স সেভ হয়েছে</string>
+    <string name="sync_lyrics_save_failed">সেভ করা যায়নি</string>
+    <plurals name="sync_lyrics_untimed_lines">
+        <item quantity="one">%1$dটি লাইনে এখনো সময় দেওয়া হয়নি</item>
+        <item quantity="other">%1$dটি লাইনে এখনো সময় দেওয়া হয়নি</item>
+    </plurals>
+    <string name="sync_lyrics_discard_title">আপনার টাইমিং বাদ দেবেন?</string>
+    <string name="sync_lyrics_discard">বাদ দিন</string>
+    <string name="sync_lyrics_keep_timing">টাইমিং চালিয়ে যান</string>
     <string name="share_to_lrclib">LRCLIB-এ শেয়ার করুন</string>
     <string name="report_wrong_lyrics">ভুল লিরিক্স রিপোর্ট করুন</string>
     <string name="lrclib_share_saved_note">এই ফোনে সেভ হয়েছে। অন্যরাও যাতে পান, তাই এই সিঙ্ক করা লিরিক্স LRCLIB-এ শেয়ার করবেন?</string>

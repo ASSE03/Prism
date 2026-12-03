@@ -6128,6 +6128,16 @@
     <string name="sync_lyrics_rewind">O 5 sekund zpět</string>
     <string name="sync_lyrics_forward">O 5 sekund vpřed</string>
     <string name="sync_lyrics_saved">Synchronizovaný text uložen</string>
+    <string name="sync_lyrics_save_failed">Nepodařilo se uložit</string>
+    <plurals name="sync_lyrics_untimed_lines">
+        <item quantity="one">%1$d řádek ještě nemá časování</item>
+        <item quantity="few">%1$d řádky ještě nemají časování</item>
+        <item quantity="many">%1$d řádku ještě nemá časování</item>
+        <item quantity="other">%1$d řádků ještě nemá časování</item>
+    </plurals>
+    <string name="sync_lyrics_discard_title">Zahodit časování?</string>
+    <string name="sync_lyrics_discard">Zahodit</string>
+    <string name="sync_lyrics_keep_timing">Pokračovat v časování</string>
     <string name="share_to_lrclib">Sdílet na LRCLIB</string>
     <string name="report_wrong_lyrics">Nahlásit špatný text</string>
     <string name="lrclib_share_saved_note">Uloženo v tomto telefonu. Sdílet tento synchronizovaný text na LRCLIB, ať ho mají i ostatní?</string>

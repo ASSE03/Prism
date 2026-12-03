@@ -6040,6 +6040,15 @@
     <string name="sync_lyrics_rewind">Înapoi 5 secunde</string>
     <string name="sync_lyrics_forward">Înainte 5 secunde</string>
     <string name="sync_lyrics_saved">Versurile sincronizate au fost salvate</string>
+    <string name="sync_lyrics_save_failed">Nu s-a putut salva</string>
+    <plurals name="sync_lyrics_untimed_lines">
+        <item quantity="one">%1$d vers încă nesincronizat</item>
+        <item quantity="few">%1$d versuri încă nesincronizate</item>
+        <item quantity="other">%1$d de versuri încă nesincronizate</item>
+    </plurals>
+    <string name="sync_lyrics_discard_title">Renunți la sincronizările tale?</string>
+    <string name="sync_lyrics_discard">Renunță</string>
+    <string name="sync_lyrics_keep_timing">Continuă sincronizarea</string>
     <string name="share_to_lrclib">Distribuie pe LRCLIB</string>
     <string name="report_wrong_lyrics">Raportează versuri greșite</string>
     <string name="lrclib_share_saved_note">Salvate pe acest telefon. Distribui aceste versuri sincronizate pe LRCLIB ca să le primească și alții?</string>

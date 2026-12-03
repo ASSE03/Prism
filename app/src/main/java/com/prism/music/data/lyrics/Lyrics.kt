@@ -1160,7 +1160,11 @@ class LyricsRepository(
      */
     suspend fun saveUserLyrics(song: Song, lrc: String): Lyrics? = withContext(Dispatchers.IO) {
         val built = build(LyricsSource.USER, lrc) ?: return@withContext null
-        userLyrics?.put(song.id, lrc)
+        try {
+            userLyrics?.put(song.id, lrc)
+        } catch (_: java.io.IOException) {
+            return@withContext null
+        }
         dao.put(LyricsEntity(song.id, LyricsSource.USER.name, built.synced, lrc, System.currentTimeMillis()))
         choose(song, LyricsSource.USER)
         built

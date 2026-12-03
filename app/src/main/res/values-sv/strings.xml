@@ -5952,6 +5952,14 @@
     <string name="sync_lyrics_rewind">5 sekunder bakåt</string>
     <string name="sync_lyrics_forward">5 sekunder framåt</string>
     <string name="sync_lyrics_saved">Synkad låttext sparad</string>
+    <string name="sync_lyrics_save_failed">Kunde inte spara</string>
+    <plurals name="sync_lyrics_untimed_lines">
+        <item quantity="one">%1$d rad är inte tidsatt ännu</item>
+        <item quantity="other">%1$d rader är inte tidsatta ännu</item>
+    </plurals>
+    <string name="sync_lyrics_discard_title">Kasta dina tidpunkter?</string>
+    <string name="sync_lyrics_discard">Kasta</string>
+    <string name="sync_lyrics_keep_timing">Fortsätt tidsätta</string>
     <string name="share_to_lrclib">Dela till LRCLIB</string>
     <string name="report_wrong_lyrics">Rapportera fel låttext</string>
     <string name="lrclib_share_saved_note">Sparad på den här telefonen. Dela den synkade låttexten till LRCLIB så att andra också får den?</string>

@@ -30,6 +30,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -67,6 +68,7 @@ import com.prism.music.data.lyrics.LyricsSyncSession
 import com.prism.music.data.model.Song
 import com.prism.music.playback.VideoSyncState
 import com.prism.music.tr
+import com.prism.music.trp
 import com.prism.music.ui.components.PrismButton
 import com.prism.music.ui.components.PrismOutlinedButton
 import com.prism.music.ui.components.PrismSlider
@@ -79,9 +81,11 @@ import com.prism.music.ui.theme.MonoStyle
 import com.prism.music.ui.theme.PrismIcons
 import com.prism.music.ui.theme.rememberHaptics
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.text.NumberFormat
 import kotlin.math.abs
 
@@ -93,6 +97,10 @@ private const val SEEK_STEP_MS = 5_000L
  * playing. After it ends and another starts, the playhead is that song's.
  */
 internal fun syncTapAllowed(playingId: String?, syncedId: String): Boolean = playingId == syncedId
+
+/** Whether closing the sync sheet would lose unsaved timings (1.8.9). */
+internal fun hasUnsavedTaps(session: LyricsSyncSession, hasUnsavedChanges: Boolean): Boolean =
+    hasUnsavedChanges && session.stampedCount > 0
 
 private const val PLAY_POLL_MS = 33L
 private const val PAUSED_POLL_MS = 100L
@@ -155,13 +163,23 @@ fun LyricsSyncDialog(
     var step by remember { mutableStateOf(if (adjustFirst) SyncStep.REVIEW else SyncStep.TAP) }
     var totalNudgeMs by remember { mutableLongStateOf(0L) }
     var saving by remember { mutableStateOf(false) }
+    var dirty by remember { mutableStateOf(false) }
+    var confirmDiscard by remember { mutableStateOf(false) }
     // After saving, offer "Share to LRCLIB" on the exact saved payload (never sent until confirmed).
     var savedPayload by remember { mutableStateOf<LrclibPayload?>(null) }
 
     val durationMs = ((if (here) pc.duration.takeIf { it > 0L } else null) ?: (syncSong.durationSec * 1000L)).coerceAtLeast(1L)
 
+    fun requestClose() {
+        if (savedPayload == null && hasUnsavedTaps(session, dirty)) {
+            confirmDiscard = true
+        } else {
+            onDismiss()
+        }
+    }
+
     Dialog(
-        onDismissRequest = onDismiss,
+        onDismissRequest = ::requestClose,
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
     ) {
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
@@ -186,7 +204,7 @@ fun LyricsSyncDialog(
                     positionMs = positionMs,
                     durationMs = durationMs,
                     saving = saving,
-                    onClose = onDismiss,
+                    onClose = ::requestClose,
                     onTogglePlay = { if (here) pc.togglePlay() },
                     onRestart = {
                         if (here) {
@@ -212,10 +230,13 @@ fun LyricsSyncDialog(
                         val now = livePositionMs()
                         val next = session.tap(now)
                         session = next
+                        dirty = true
                         if (next.isComplete) step = SyncStep.REVIEW
                     },
                     onUndo = {
-                        session = session.undo()
+                        val next = session.undo()
+                        session = next
+                        if (next.stampedCount == 0) dirty = false
                     },
                     onOpenReview = {
                         step = SyncStep.REVIEW
@@ -223,45 +244,77 @@ fun LyricsSyncDialog(
                     onAdjustExisting = {
                         session = LyricsSyncSession.fromLines(sourceLines, keepTimings = true)
                         totalNudgeMs = 0L
+                        dirty = false
                         step = SyncStep.REVIEW
                     },
                     onBackToTap = {
                         session = session.reset()
                         totalNudgeMs = 0L
+                        dirty = false
                         step = SyncStep.TAP
                     },
                     onNudgeAll = { delta ->
                         session = session.nudgeAll(delta)
                         totalNudgeMs += delta
+                        dirty = true
                     },
                     onNudgeLine = { index, delta ->
                         session = session.nudgeLine(index, delta)
+                        dirty = true
                     },
                     onStampLineNow = { index ->
-                        if (here) session = session.setLineTime(index, livePositionMs())
+                        if (here) {
+                            session = session.setLineTime(index, livePositionMs())
+                            dirty = true
+                        }
                     },
                     onSave = {
                         if (saving || !session.canSave) return@LyricsSyncContent
-                        val lrc = session.toLrc()
+                        val snap = session
+                        val lrc = snap.toLrc()
                         if (lrc.isBlank()) return@LyricsSyncContent
                         saving = true
                         scope.launch {
                             val ok = syncState.saveUserSynced(lrc)
-                            if (ok) {
-                                // Clear any old per-song timing offset so the freshly synced timestamps line up as tapped
-                                // (the offset is the playing song's: only when that is still this one).
-                                if (syncTapAllowed(pc.currentSong.value?.id, syncSong.id)) pc.setLyricOffset(0L)
-                                Toast.makeText(context, tr(R.string.sync_lyrics_saved), Toast.LENGTH_SHORT).show()
-                                val durSec = (durationMs / 1000L).toInt().takeIf { it > 0 }
-                                savedPayload = LrclibPayload.from(syncSong, lrc, durationSecOverride = durSec)
-                                saving = false
-                            } else {
-                                saving = false
+                            withContext(Dispatchers.Main) {
+                                if (ok) {
+                                    dirty = false
+                                    // Clear any old per-song timing offset so the freshly synced timestamps line up as tapped
+                                    // (the offset is the playing song's: only when that is still this one).
+                                    if (syncTapAllowed(pc.currentSong.value?.id, syncSong.id)) pc.setLyricOffset(0L)
+                                    Toast.makeText(context, tr(R.string.sync_lyrics_saved), Toast.LENGTH_SHORT).show()
+                                    val durSec = (durationMs / 1000L).toInt().takeIf { it > 0 }
+                                    if (snap.allTimed) {
+                                        savedPayload = LrclibPayload.from(syncSong, lrc, durationSecOverride = durSec)
+                                        saving = false
+                                    } else {
+                                        saving = false
+                                        onDismiss()
+                                    }
+                                } else {
+                                    Toast.makeText(context, tr(R.string.sync_lyrics_save_failed), Toast.LENGTH_SHORT).show()
+                                    saving = false
+                                }
                             }
                         }
                     },
                 )
             }
+        }
+        if (confirmDiscard) {
+            AlertDialog(
+                onDismissRequest = { confirmDiscard = false },
+                title = { Text(tr(R.string.sync_lyrics_discard_title)) },
+                confirmButton = {
+                    PrismTextButton(onClick = {
+                        confirmDiscard = false
+                        onDismiss()
+                    }) { Text(tr(R.string.sync_lyrics_discard)) }
+                },
+                dismissButton = {
+                    PrismTextButton(onClick = { confirmDiscard = false }) { Text(tr(R.string.sync_lyrics_keep_timing)) }
+                },
+            )
         }
     }
 }
@@ -653,6 +706,17 @@ private fun ReviewStepBody(
                 Text(tr(R.string.earlier), style = MaterialTheme.typography.labelSmall, color = scheme.onSurfaceVariant, modifier = Modifier.weight(1f))
                 Text(tr(R.string.later), style = MaterialTheme.typography.labelSmall, color = scheme.onSurfaceVariant)
             }
+        }
+
+        if (session.untimedCount > 0) {
+            Text(
+                trp(R.plurals.sync_lyrics_untimed_lines, session.untimedCount),
+                style = MaterialTheme.typography.bodySmall,
+                color = scheme.primary,
+                modifier = Modifier
+                    .padding(horizontal = 20.dp, vertical = 4.dp)
+                    .testTag("syncUntimedNotice"),
+            )
         }
 
         Text(

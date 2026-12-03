@@ -5864,6 +5864,13 @@
     <string name="sync_lyrics_rewind">ย้อนกลับ 5 วินาที</string>
     <string name="sync_lyrics_forward">ไปข้างหน้า 5 วินาที</string>
     <string name="sync_lyrics_saved">บันทึกเนื้อเพลงแบบซิงค์แล้ว</string>
+    <string name="sync_lyrics_save_failed">บันทึกไม่ได้</string>
+    <plurals name="sync_lyrics_untimed_lines">
+        <item quantity="other">ยังไม่ได้กำหนดเวลาอีก %1$d บรรทัด</item>
+    </plurals>
+    <string name="sync_lyrics_discard_title">ละทิ้งเวลาที่ตั้งไว้ไหม?</string>
+    <string name="sync_lyrics_discard">ละทิ้ง</string>
+    <string name="sync_lyrics_keep_timing">ตั้งเวลาต่อ</string>
     <string name="share_to_lrclib">แชร์ไปยัง LRCLIB</string>
     <string name="report_wrong_lyrics">รายงานเนื้อเพลงผิด</string>
     <string name="lrclib_share_saved_note">บันทึกบนโทรศัพท์เครื่องนี้แล้ว ต้องการแชร์เนื้อเพลงแบบซิงค์นี้ไปยัง LRCLIB ให้คนอื่นได้ใช้ด้วยไหม</string>

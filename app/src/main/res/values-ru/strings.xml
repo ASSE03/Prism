@@ -6128,6 +6128,16 @@
     <string name="sync_lyrics_rewind">Назад на 5 секунд</string>
     <string name="sync_lyrics_forward">Вперёд на 5 секунд</string>
     <string name="sync_lyrics_saved">Синхронизированный текст сохранён</string>
+    <string name="sync_lyrics_save_failed">Не удалось сохранить</string>
+    <plurals name="sync_lyrics_untimed_lines">
+        <item quantity="one">%1$d строка ещё без времени</item>
+        <item quantity="few">%1$d строки ещё без времени</item>
+        <item quantity="many">%1$d строк ещё без времени</item>
+        <item quantity="other">%1$d строки ещё без времени</item>
+    </plurals>
+    <string name="sync_lyrics_discard_title">Отменить расставленное время?</string>
+    <string name="sync_lyrics_discard">Отменить</string>
+    <string name="sync_lyrics_keep_timing">Продолжить</string>
     <string name="share_to_lrclib">Поделиться в LRCLIB</string>
     <string name="report_wrong_lyrics">Сообщить о неверном тексте</string>
     <string name="lrclib_share_saved_note">Сохранено на этом телефоне. Поделиться синхронизированным текстом в LRCLIB, чтобы он достался и другим?</string>

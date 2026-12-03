@@ -6128,6 +6128,16 @@
     <string name="sync_lyrics_rewind">Cofnij o 5 sekund</string>
     <string name="sync_lyrics_forward">Do przodu o 5 sekund</string>
     <string name="sync_lyrics_saved">Zapisano zsynchronizowany tekst</string>
+    <string name="sync_lyrics_save_failed">Nie udało się zapisać</string>
+    <plurals name="sync_lyrics_untimed_lines">
+        <item quantity="one">%1$d wers nie ma jeszcze czasu</item>
+        <item quantity="few">%1$d wersy nie mają jeszcze czasu</item>
+        <item quantity="many">%1$d wersów nie ma jeszcze czasu</item>
+        <item quantity="other">%1$d wersu nie ma jeszcze czasu</item>
+    </plurals>
+    <string name="sync_lyrics_discard_title">Odrzucić Twoje czasy?</string>
+    <string name="sync_lyrics_discard">Odrzuć</string>
+    <string name="sync_lyrics_keep_timing">Kontynuuj synchronizację</string>
     <string name="share_to_lrclib">Udostępnij w LRCLIB</string>
     <string name="report_wrong_lyrics">Zgłoś błędny tekst</string>
     <string name="lrclib_share_saved_note">Zapisano na tym telefonie. Udostępnić ten zsynchronizowany tekst w LRCLIB, by inni też go mieli?</string>

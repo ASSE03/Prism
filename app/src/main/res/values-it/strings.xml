@@ -6040,6 +6040,15 @@
     <string name="sync_lyrics_rewind">Indietro di 5 secondi</string>
     <string name="sync_lyrics_forward">Avanti di 5 secondi</string>
     <string name="sync_lyrics_saved">Testo sincronizzato salvato</string>
+    <string name="sync_lyrics_save_failed">Impossibile salvare</string>
+    <plurals name="sync_lyrics_untimed_lines">
+        <item quantity="one">%1$d riga non ancora sincronizzata</item>
+        <item quantity="many">%1$d righe non ancora sincronizzate</item>
+        <item quantity="other">%1$d righe non ancora sincronizzate</item>
+    </plurals>
+    <string name="sync_lyrics_discard_title">Scartare i tuoi tempi?</string>
+    <string name="sync_lyrics_discard">Scarta</string>
+    <string name="sync_lyrics_keep_timing">Continua a sincronizzare</string>
     <string name="share_to_lrclib">Condividi su LRCLIB</string>
     <string name="report_wrong_lyrics">Segnala testo errato</string>
     <string name="lrclib_share_saved_note">Salvato su questo telefono. Condividere questo testo sincronizzato su LRCLIB così lo hanno anche altri?</string>
