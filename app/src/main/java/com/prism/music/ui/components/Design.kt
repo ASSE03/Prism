@@ -285,7 +285,7 @@ fun <T> Segmented(options: List<T>, selected: T, label: (T) -> String, modifier:
     val scheme = MaterialTheme.colorScheme
     val lifted = glassFill(3f)
     Row(
-        modifier.fillMaxWidth().height(44.dp).clip(CircleShape).background(glassFill(1.2f)).border(1.dp, glassEdge(), CircleShape).padding(3.dp),
+        modifier.fillMaxWidth().height(48.dp).clip(CircleShape).background(glassFill(1.2f)).border(1.dp, glassEdge(), CircleShape).padding(3.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         options.forEach { o ->
