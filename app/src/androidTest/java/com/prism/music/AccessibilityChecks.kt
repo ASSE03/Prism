@@ -81,9 +81,19 @@ private val partlyOutOfView = object : TypeSafeMatcher<AccessibilityViewCheckRes
                 generateSequence(list) { it.parent }.none { it.id == other.id } &&
                 overlap(other.drawn(), reach(drawn)) > 0
         }
-        val out = drawingCut || underAPinnedBar
+        // 1.8.9 (Test Lab, Pixel 10 Pro XL): the drawing shows whole but its 48 dp touch area runs past the list's own
+        // edge (under the page header): the check sees 45 dp. Only the list's edge counts here, so a control crowded by
+        // its neighbors inside the list still fails, and so does a small control with no wider touch area of its own
+        // (what the check sees is then no bigger than its drawing).
+        val widerTouch = shown.height() > drawn.height() + 1 || shown.width() > drawn.width() + 1
+        val touchPastTheList = list != null && widerTouch && !list.drawn().apply { inset(-1, -1) }.contains(reach(drawn))
+        val out = drawingCut || underAPinnedBar || touchPastTheList
         if (result.type == AccessibilityCheckResult.AccessibilityCheckResultType.ERROR) {
-            android.util.Log.d("PrismA11y", "${if (out) "left out" else "kept"}: ${result.sourceCheckClass.simpleName} showing $shown of $drawn")
+            // The control's words and its list's edges, so a kept result names what to fix (1.8.9: I93 wasn't findable).
+            val words = (control.config.getOrElseNullable(SemanticsProperties.Text) { null }?.joinToString()
+                ?: control.config.getOrElseNullable(SemanticsProperties.ContentDescription) { null }?.joinToString()
+                ?: control.children.firstNotNullOfOrNull { ch -> ch.config.getOrElseNullable(SemanticsProperties.Text) { null }?.joinToString() })
+            android.util.Log.d("PrismA11y", "${if (out) "left out" else "kept"}: ${result.sourceCheckClass.simpleName} showing $shown of $drawn \"${words ?: "?"}\" list ${list?.drawn()}")
         }
         return out
     }

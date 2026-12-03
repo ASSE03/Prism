@@ -102,8 +102,10 @@ class SettingsPagesTest {
                 scrollToEnd()
                 back()
             }
-            // Back on the root (kept where it was scrolled; the next page's row is scrolled to when opened).
-            back()
+            // Back on the root (kept where it was scrolled; the next page's row is scrolled to when opened). On a wide
+            // window (an unfolded Fold, a tablet) the page opens beside the root, which stays on screen, and Back would
+            // leave Settings: the next row is tapped from there instead (1.8.9, Test Lab's Pixel Fold ran unfolded).
+            if (compose.onAllNodes(settingsRootRow(page)).fetchSemanticsNodes().isEmpty()) back()
             compose.waitUntil(10_000) { compose.onAllNodes(settingsRootRow(page)).fetchSemanticsNodes().isNotEmpty() }
         }
     }
