@@ -33,8 +33,10 @@ import com.prism.music.ui.components.PrismSwitch
 import com.prism.music.ui.components.coveredByPlayer
 import com.prism.music.ui.components.keepsTouchRoom
 import com.prism.music.ui.screens.InfoMark
+import com.prism.music.ui.screens.settings.ChoiceRow
 import com.prism.music.ui.theme.PrismTheme
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -134,5 +136,25 @@ class A11yTest {
         val title = compose.onNodeWithTag("title").getUnclippedBoundsInRoot()
         assertEquals(28f, (title.bottom - title.top).value, 0.5f)
         assertEquals(34f, (title.right - title.left).value, 0.5f)
+    }
+
+    /** I93: ChoiceRow's Segmented control keeps a full 48 dp touch target even beneath an ⓘ InfoMark. */
+    @Test fun choiceRowSegmentedKeeps48dpTouchAreaUnderInfoMark() {
+        show {
+            Column(Modifier.padding(16.dp)) {
+                ChoiceRow(
+                    title = "Theme",
+                    options = listOf("Light", "Dark", "System"),
+                    selected = "Dark",
+                    label = { it },
+                    info = "Pick light, dark, or match the phone.",
+                    onSelect = {},
+                )
+            }
+        }
+        listOf("Light", "Dark", "System").forEach { option ->
+            val (_, height) = touch(compose.onAllNodesWithText(option)[0])
+            assertTrue("Expected >= 48 dp touch height for $option, got $height", height >= 47.5f)
+        }
     }
 }

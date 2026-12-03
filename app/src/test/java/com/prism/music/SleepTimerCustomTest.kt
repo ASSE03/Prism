@@ -2,6 +2,7 @@ package com.prism.music
 
 import android.app.Application
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -97,5 +98,15 @@ class SleepTimerCustomTest {
         assertTrue("Expected 12 h (720 min) cap, diff was ${diffMin}ms", diffMin < 5_000L)
         assertEquals(false, c.player.sleepEndOfSong.value)
         c.player.setSleepTimer(0)
+    }
+
+    /** C47: Hours and Minutes number fields expose TalkBack labels via contentDescription. */
+    @Test fun customDurationFieldsHaveTalkBackLabels() {
+        openDialog()
+        compose.onNodeWithText("Custom").performClick()
+        compose.waitForIdle()
+
+        compose.onNodeWithTag("sleep_hours_input").assertContentDescriptionEquals("Hours")
+        compose.onNodeWithTag("sleep_minutes_input").assertContentDescriptionEquals("Minutes")
     }
 }

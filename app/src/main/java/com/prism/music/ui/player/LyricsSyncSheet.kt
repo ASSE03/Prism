@@ -7,17 +7,22 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -436,13 +441,14 @@ private fun TransportChip(
     val scheme = MaterialTheme.colorScheme
     Row(
         Modifier
-            .height(40.dp)
+            .heightIn(min = 48.dp)
+            .widthIn(min = 48.dp)
             .clip(CircleShape)
             .background(quietFill())
             .clickable(onClickLabel = description, onClick = onClick)
             .padding(horizontal = if (label == null) 12.dp else 14.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(5.dp),
+        horizontalArrangement = Arrangement.spacedBy(5.dp, Alignment.CenterHorizontally),
     ) {
         Icon(icon, description, Modifier.size(18.dp), tint = scheme.onSurface)
         if (label != null) Text(label, style = MaterialTheme.typography.labelLarge, color = scheme.onSurface)
@@ -574,6 +580,7 @@ private fun TapStepBody(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ReviewStepBody(
     session: LyricsSyncSession,
@@ -631,6 +638,7 @@ private fun ReviewStepBody(
                     Box(
                         Modifier
                             .weight(1f)
+                            .heightIn(min = 48.dp)
                             .clip(RoundedCornerShape(50))
                             .background(quietFill())
                             .clickable { onNudgeAll(delta) }
@@ -667,6 +675,7 @@ private fun ReviewStepBody(
                 Column(
                     Modifier
                         .fillMaxWidth()
+                        .heightIn(min = 48.dp)
                         .clip(shape)
                         .background(
                             when {
@@ -700,7 +709,7 @@ private fun ReviewStepBody(
                         if (line.timeMs != null) {
                             IconButton(
                                 onClick = { onPlayLine(line.timeMs) },
-                                modifier = Modifier.size(34.dp),
+                                modifier = Modifier.size(48.dp),
                             ) {
                                 Icon(PrismIcons.Play, tr(R.string.sync_lyrics_play_line), Modifier.size(16.dp), tint = scheme.onSurfaceVariant)
                             }
@@ -708,29 +717,32 @@ private fun ReviewStepBody(
                     }
                     if (isSelected) {
                         Spacer(Modifier.height(8.dp))
-                        Row(
+                        FlowRow(
                             Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(6.dp),
-                            verticalAlignment = Alignment.CenterVertically,
+                            verticalArrangement = Arrangement.spacedBy(6.dp),
                         ) {
                             listOf(-250L to "−0.25", -100L to "−0.1", 100L to "+0.1", 250L to "+0.25").forEach { (delta, label) ->
                                 Box(
                                     Modifier
+                                        .sizeIn(minWidth = 48.dp, minHeight = 48.dp)
                                         .clip(RoundedCornerShape(50))
                                         .background(quietFill())
                                         .clickable { onNudgeLine(index, delta) }
                                         .padding(horizontal = 10.dp, vertical = 7.dp),
+                                    contentAlignment = Alignment.Center,
                                 ) {
                                     Text(label, style = MaterialTheme.typography.labelMedium, color = scheme.onSurface)
                                 }
                             }
-                            Spacer(Modifier.weight(1f))
                             Box(
                                 Modifier
+                                    .sizeIn(minWidth = 48.dp, minHeight = 48.dp)
                                     .clip(RoundedCornerShape(50))
                                     .background(scheme.primary.copy(alpha = 0.2f))
                                     .clickable { onStampLineNow(index) }
                                     .padding(horizontal = 12.dp, vertical = 7.dp),
+                                contentAlignment = Alignment.Center,
                             ) {
                                 Text(tr(R.string.sync_lyrics_stamp_now), style = MaterialTheme.typography.labelMedium, color = scheme.primary)
                             }
@@ -927,7 +939,7 @@ internal fun ShareToLrclibContent(
                             color = scheme.onSurfaceVariant,
                         )
                         Text(
-                            payload.syncedLyrics,
+                            formatLrclibPreview(payload.syncedLyrics),
                             style = MonoStyle,
                             color = scheme.onSurface,
                             modifier = Modifier.testTag("lrclibPreviewSynced"),
@@ -1090,6 +1102,18 @@ internal fun ShareToLrclibContent(
         }
     }
 }
+
+private val LRC_PREVIEW_LINE = Regex("""^(\[\d{2,}:\d{2}(?:\.\d{1,3})?\])(.*)$""")
+
+/**
+ * Formats synced LRC text for display in the Share to LRCLIB preview so leading `[mm:ss.xx]` timestamps stay at the
+ * start of each line even when the lyric text is right-to-left (Arabic, Hebrew). Never used for the published payload.
+ */
+internal fun formatLrclibPreview(syncedLrc: String): String =
+    syncedLrc.lineSequence().joinToString("\n") { line ->
+        val m = LRC_PREVIEW_LINE.matchEntire(line) ?: return@joinToString line
+        "\u200E\u2066${m.groupValues[1]}\u2069${m.groupValues[2]}"
+    }
 
 @Composable
 private fun PayloadRow(label: String, value: String) {

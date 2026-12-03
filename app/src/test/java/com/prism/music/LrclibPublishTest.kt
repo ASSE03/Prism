@@ -24,6 +24,7 @@ import com.prism.music.data.prefs.MenuGroup
 import com.prism.music.ui.player.LyricsState
 import com.prism.music.ui.player.LyricsSyncDialog
 import com.prism.music.ui.player.ShareToLrclibContent
+import com.prism.music.ui.player.formatLrclibPreview
 import com.prism.music.ui.player.menuIcon
 import com.prism.music.ui.player.menuLabel
 import com.prism.music.ui.theme.LocalContainer
@@ -316,5 +317,18 @@ class LrclibPublishTest {
         }
         compose.onNodeWithTag("syncTapButton").assertIsDisplayed()
         compose.onNodeWithTag("syncSaveButton").assertDoesNotExist()
+    }
+
+    /** M3: Arabic (RTL) lyric lines keep their LRC timestamp isolated at the start in the preview, while payload stays raw. */
+    @Test fun previewIsolatesLrcTimestampsForRtlLines() {
+        val arabicLrc = "[00:01.25]مرحبا بالعالم\n[00:04.50]سطر ثاني\nPlain line"
+        val formatted = formatLrclibPreview(arabicLrc)
+        assertEquals(
+            "\u200E\u2066[00:01.25]\u2069مرحبا بالعالم\n\u200E\u2066[00:04.50]\u2069سطر ثاني\nPlain line",
+            formatted,
+        )
+        // Published payload remains raw LRC without bidi control characters.
+        val payload = LrclibPayload.from(song, arabicLrc)
+        assertEquals(arabicLrc, payload.syncedLyrics)
     }
 }

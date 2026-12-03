@@ -79,6 +79,7 @@ import com.prism.music.ui.components.PrismTextButton
 import com.prism.music.ui.components.RoundAction
 import com.prism.music.ui.components.SUBPAGE_MAX_WIDTH
 import com.prism.music.ui.components.TopScrollEdge
+import com.prism.music.ui.components.keepsTouchRoom
 import com.prism.music.ui.components.pageTitleStyle
 import com.prism.music.ui.theme.LocalUi
 import com.prism.music.ui.theme.PrismIcons
@@ -292,7 +293,7 @@ fun SettingsPageScaffold(
             if (showJump) item(key = JUMP_KEY) {
                 val chipScroll = rememberScrollState()
                 Row(
-                    Modifier.padding(bottom = 14.dp).fadeEndWhile { chipScroll.canScrollForward }
+                    Modifier.keepsTouchRoom().padding(bottom = 14.dp).fadeEndWhile { chipScroll.canScrollForward }
                         .horizontalScroll(chipScroll).testTag(SettingsTags.JUMP_CHIPS),
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
