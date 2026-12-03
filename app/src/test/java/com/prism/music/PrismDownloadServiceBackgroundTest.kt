@@ -69,4 +69,36 @@ class PrismDownloadServiceBackgroundTest {
         assertNull("must not call startForeground while app isn't visible", shadow.lastForegroundNotification)
         controller.destroy()
     }
+
+    /** N3: an add sent while Prism was on screen, reaching the service after it left, still gets to the manager. */
+    @Test fun anAddIntentAfterLeavingTheScreenStillReachesTheManager() {
+        val request = androidx.media3.exoplayer.offline.DownloadRequest.Builder("n3-add", android.net.Uri.parse("https://example.invalid/n3.mp3")).build()
+        val intent = androidx.media3.exoplayer.offline.DownloadService.buildAddDownloadIntent(app, PrismDownloadService::class.java, request, false)
+        val controller = Robolectric.buildService(PrismDownloadService::class.java, intent)
+        val service = controller.create().get()
+        try {
+            service.onStartCommand(intent, 0, 3)
+            val manager = app.container.downloads.manager
+            val end = System.currentTimeMillis() + 5_000
+            while (System.currentTimeMillis() < end && manager.currentDownloads.none { it.request.id == "n3-add" }) {
+                Shadows.shadowOf(android.os.Looper.getMainLooper()).idle()
+                Thread.sleep(20)
+            }
+            assertTrue("the request reached the manager", manager.currentDownloads.any { it.request.id == "n3-add" })
+            assertNull(Shadows.shadowOf(service).lastForegroundNotification)
+        } finally {
+            controller.destroy()
+        }
+    }
+
+    /** N3: holding at once (the service starting out of sight) leaves a running download alone; with none running it holds. */
+    @Test fun holdingNowLeavesARunningDownloadAlone() {
+        val repo = app.container.downloads
+        val running = androidx.media3.exoplayer.offline.Download.STATE_DOWNLOADING
+        val queued = androidx.media3.exoplayer.offline.Download.STATE_QUEUED
+        assertTrue("nothing running: hold", repo.shouldHold(false, emptyList()))
+        assertTrue("only queued ones: hold", repo.shouldHold(false, listOf(queued)))
+        assertTrue("one is downloading: don't pause it", !repo.shouldHold(false, listOf(queued, running)))
+        assertTrue("already held: nothing more to do", !repo.shouldHold(true, emptyList()))
+    }
 }

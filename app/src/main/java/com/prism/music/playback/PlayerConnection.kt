@@ -1107,11 +1107,13 @@ class PlayerConnection(private val context: Context, private val c: AppContainer
         p.play()
     }
     fun removeAt(index: Int) = withPlayer {
+        // N1: a stale index (the web remote, a held skip-blend queue) is a no-op, as removeMediaItem's own was before 1.8.9.
+        if (index !in 0 until it.mediaItemCount) return@withPlayer
         // I111 review: an added copy taken out takes its song out of "Next in queue" too (unless another added copy of
-        // it is still there), or the list's own copy of it would show there in its place.
+        // it is still to come: N2, a played one's mark doesn't count), or the list's own copy of it would show there in
+        // its place.
         val gone = it.getMediaItemAt(index)
-        val othersAdded = gone.queuedMark && (0 until it.mediaItemCount).any { i -> i != index && it.getMediaItemAt(i).let { m -> m.mediaId == gone.mediaId && m.queuedMark } }
-        if (gone.queuedMark && !othersAdded) c.queue.userQueued.value = c.queue.userQueued.value - gone.mediaId
+        if (gone.queuedMark && !copyComing(it, index)) c.queue.userQueued.value = c.queue.userQueued.value - gone.mediaId
         it.removeMediaItem(index)
         val auto = c.queue.autoplayStart.value
         if (auto > index) c.queue.autoplayStart.value = auto - 1
@@ -1189,10 +1191,17 @@ class PlayerConnection(private val context: Context, private val c: AppContainer
         }
     }
 
-    /** I111: a song made "queued" where an added copy of it is coming too needs the mark, or it would read as the list's. */
+    /** I111: a song made "queued" where another copy of it is coming too needs the mark, or it would read as the list's. */
     private fun markIfCopied(p: ExoPlayer, index: Int) {
         val item = p.getMediaItemAt(index)
-        if (!item.queuedMark && index != p.currentMediaItemIndex && copyComing(p, index)) p.replaceKeepingOrder(index, item.withQueuedMark(true))
+        if (!item.queuedMark && index != p.currentMediaItemIndex && copyAhead(p, index)) p.replaceKeepingOrder(index, item.withQueuedMark(true))
+    }
+
+    /** N4: another copy of the song at [index], marked or not, is still to come (the id alone can't tell the two apart). */
+    private fun copyAhead(p: ExoPlayer, index: Int): Boolean {
+        val id = p.getMediaItemAt(index).mediaId
+        val order = playOrder(p)
+        return order.drop(order.indexOf(p.currentMediaItemIndex) + 1).any { i -> i != index && p.getMediaItemAt(i).mediaId == id }
     }
 
     /** I113 (1.8.9): the song at [index], dragged across "Next in queue"'s edge, joins it ([on]) or leaves it. */

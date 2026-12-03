@@ -388,19 +388,42 @@ class DownloadRepository(private val context: Context, private val c: AppContain
             return
         }
         if (android.os.Build.VERSION.SDK_INT < 31) return
-        if (!heldInBackground && manager.currentDownloads.none { it.state == Download.STATE_DOWNLOADING }) {
+        if (shouldHold(heldInBackground, manager.currentDownloads.map { it.state })) {
             heldInBackground = true
             manager.pauseDownloads()
         }
     }
 
+    /** Hold only when not held yet and nothing is downloading (a running one has its notification up already). */
+    internal fun shouldHold(held: Boolean, states: Collection<Int>) = !held && states.none { it == Download.STATE_DOWNLOADING }
+
     /** Holds downloads while Prism isn't visible so Android 12+ doesn't reject a background foreground-service start (#631). */
     internal fun holdInBackgroundNow() {
         if (c.visible.value) return
-        if (!heldInBackground) {
+        // N3: one that's running carries on ([holdInBackground]'s rule: its notification is up already).
+        if (shouldHold(heldInBackground, manager.currentDownloads.map { it.state })) {
             heldInBackground = true
             manager.pauseDownloads()
         }
+    }
+
+    /**
+     * N3: an add/remove intent sent while Prism was on screen can reach [PrismDownloadService] after it has left. The
+     * service doesn't start in the background (#631), so the request goes to the manager directly, as [add] and
+     * [remove] do out of sight. True when [intent] was one of those and has been handed over. Main thread.
+     */
+    internal fun handBackgroundIntent(intent: Intent): Boolean {
+        when (intent.action) {
+            DownloadService.ACTION_ADD_DOWNLOAD -> {
+                val request = androidx.core.content.IntentCompat.getParcelableExtra(
+                    intent, DownloadService.KEY_DOWNLOAD_REQUEST, DownloadRequest::class.java,
+                ) ?: return false
+                manager.addDownload(request)
+            }
+            DownloadService.ACTION_REMOVE_DOWNLOAD -> manager.removeDownload(intent.getStringExtra(DownloadService.KEY_CONTENT_ID) ?: return false)
+            else -> return false
+        }
+        return true
     }
 
     /**
@@ -847,7 +870,7 @@ class PrismDownloadService : DownloadService(
         // #631: Android 12+ throws ForegroundServiceStartNotAllowedException if the system restarts or starts the
         // download service while Prism is in the background. Hold downloads until Prism opens and stop cleanly.
         if (intent == null || !container.visible.value) {
-            if (!container.visible.value) container.downloads.holdInBackgroundNow()
+            if (!container.visible.value && !(intent != null && container.downloads.handBackgroundIntent(intent))) container.downloads.holdInBackgroundNow()
             stopSelf(startId)
             return START_NOT_STICKY
         }
