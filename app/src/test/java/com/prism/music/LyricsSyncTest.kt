@@ -104,10 +104,10 @@ class LyricsSyncTest {
         val earlier = partial.nudgeAll(-250L)
         assertEquals(listOf(0L, 1_250L, 4_750L, null), earlier.lines.map { it.timeMs })
 
-        // Later by 500 ms: every stamped line shifts +500 ms.
+        // Later by 500 ms: every stamped line shifts +500 ms; untimed trailing line keeps the last timed line's time.
         val later = earlier.nudgeAll(500L)
         assertEquals(listOf(500L, 1_750L, 5_250L, null), later.lines.map { it.timeMs })
-        assertEquals("[00:00.50]One\n[00:01.75]Two\n[00:05.25]Three", later.toLrc())
+        assertEquals("[00:00.50]One\n[00:01.75]Two\n[00:05.25]Three\n[00:05.25]Four", later.toLrc())
     }
 
     @Test fun singleLineAdjustmentUpdatesOnlyThatLine() {
@@ -233,5 +233,51 @@ class LyricsSyncTest {
         assertFalse(LyricsSource.USER in defaultLyricsOrder)
         assertFalse(LyricsSource.USER in settings.lyricsSources)
         assertFalse(settings.lyricsSourceOn(LyricsSource.USER))
+    }
+
+    @Test fun corruptSyncedJsonIsMovedToBadFileOnPut() {
+        val dir = tmp.newFolder("corrupt_user_lyrics")
+        val corruptBytes = "{not valid json at all".toByteArray(Charsets.UTF_8)
+        java.io.File(dir, UserLyricsStore.FILE_NAME).writeBytes(corruptBytes)
+
+        val store = UserLyricsStore(dir)
+        store.put("songNew", "[00:01.00]Fresh line")
+
+        val bad = java.io.File(dir, "${UserLyricsStore.FILE_NAME}.bad")
+        assertTrue("Corrupt synced.json must be preserved in synced.json.bad", bad.isFile)
+        assertTrue("synced.json.bad must keep the original bytes", bad.readBytes().contentEquals(corruptBytes))
+        assertEquals("[00:01.00]Fresh line", store.get("songNew"))
+    }
+
+    @Test fun saveUserLyricsReturnsNullWhenPersistThrowsIoException() = runBlocking {
+        // Pointing UserLyricsStore at a regular file forces persistLocked to fail with IOException.
+        val blockedDir = tmp.newFile("blocked_user_lyrics")
+        val store = UserLyricsStore(blockedDir)
+        val settings = AppSettings()
+        val http = OkHttpClient()
+        val repo = LyricsRepository(http, fakeDao(), YouTubeMusic(InnerTube(http, { settings })), { settings }).apply {
+            userLyrics = store
+        }
+
+        val saved = repo.saveUserLyrics(song, "[00:01.00]Line one")
+        assertNull("saveUserLyrics must return null instead of throwing on IOException", saved)
+    }
+
+    @Test fun partialTapsToLrcKeepsAllLinesInOrderWithNonDecreasingTimes() {
+        val session = LyricsSyncSession.fromPlainText("Intro\nVerse 1\nVerse 2\nVerse 3\nChorus\nOutro")
+            .setLineTime(1, 2_000L)
+            .setLineTime(4, 8_000L)
+
+        val lrc = session.toLrc()
+        val parsed = Lrc.parse(lrc).filter { !it.isGap }
+        assertEquals(
+            listOf("Intro", "Verse 1", "Verse 2", "Verse 3", "Chorus", "Outro"),
+            parsed.map { it.text },
+        )
+        val times = parsed.map { it.timeMs }
+        assertEquals(listOf(2_000L, 2_000L, 4_000L, 6_000L, 8_000L, 8_000L), times)
+        for (i in 1 until times.size) {
+            assertTrue("Times must be non-decreasing: $times", times[i] >= times[i - 1])
+        }
     }
 }

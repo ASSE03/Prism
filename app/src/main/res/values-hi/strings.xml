@@ -5952,6 +5952,14 @@
     <string name="sync_lyrics_rewind">5 सेकंड पीछे</string>
     <string name="sync_lyrics_forward">5 सेकंड आगे</string>
     <string name="sync_lyrics_saved">सिंक वाले बोल सेव हो गए</string>
+    <string name="sync_lyrics_save_failed">सेव नहीं हो सका</string>
+    <plurals name="sync_lyrics_untimed_lines">
+        <item quantity="one">%1$d पंक्ति का समय अभी सेट नहीं है</item>
+        <item quantity="other">%1$d पंक्तियों का समय अभी सेट नहीं है</item>
+    </plurals>
+    <string name="sync_lyrics_discard_title">अपनी टाइमिंग हटाएँ?</string>
+    <string name="sync_lyrics_discard">हटाएँ</string>
+    <string name="sync_lyrics_keep_timing">टाइमिंग जारी रखें</string>
     <string name="share_to_lrclib">LRCLIB पर शेयर करें</string>
     <string name="report_wrong_lyrics">गलत बोल की रिपोर्ट करें</string>
     <string name="lrclib_share_saved_note">इस फ़ोन पर सेव हो गए। ये सिंक वाले बोल LRCLIB पर शेयर करें, ताकि दूसरों को भी मिलें?</string>

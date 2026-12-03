@@ -3,19 +3,24 @@ package com.prism.music
 import android.app.Application
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.prism.music.data.lyrics.LyricLine
 import com.prism.music.data.lyrics.Lyrics
+import com.prism.music.data.lyrics.LyricsSyncSession
 import com.prism.music.data.model.ArtistRef
 import com.prism.music.data.model.Song
 import com.prism.music.data.prefs.AppSettings
 import com.prism.music.data.prefs.LyricsSource
 import com.prism.music.ui.player.LyricsState
 import com.prism.music.ui.player.LyricsSyncDialog
+import com.prism.music.ui.player.hasUnsavedTaps
 import com.prism.music.ui.player.syncTapAllowed
 import com.prism.music.ui.theme.LocalContainer
 import com.prism.music.ui.theme.PrismTheme
@@ -90,5 +95,86 @@ class LyricsSyncSongChangeTest {
         assertTrue(syncTapAllowed("a", "a"))
         assertFalse(syncTapAllowed("b", "a"))
         assertFalse(syncTapAllowed(null, "a"))
+    }
+
+    @Test fun partialSaveDoesNotOfferShareToLrclibAndFullSaveDoes() {
+        playing(first)
+        var dismissed = false
+        compose.setContent {
+            PrismTheme(AppSettings(), artworkColor = null) {
+                CompositionLocalProvider(LocalContainer provides c) {
+                    LyricsSyncDialog(first, stateFor(first, "one", "two")) { dismissed = true }
+                }
+            }
+        }
+        // Tap only 1 of 2 lines, go to Review, see untimed notice, and Save.
+        compose.onNodeWithTag("syncTapButton").performClick()
+        compose.onNodeWithText("Review").performClick()
+        compose.onNodeWithTag("syncUntimedNotice").assertIsDisplayed()
+        compose.onNodeWithTag("syncSaveButton").performClick()
+        compose.waitUntil(5_000L) {
+            org.robolectric.shadows.ShadowLooper.idleMainLooper()
+            dismissed
+        }
+        compose.onNodeWithTag("lrclibShareScreen").assertDoesNotExist()
+    }
+
+    @Test fun hasUnsavedTapsDecisionLogic() {
+        val fresh = LyricsSyncSession.fromPlainText("one\ntwo")
+        assertFalse(hasUnsavedTaps(fresh, hasUnsavedChanges = false))
+        assertFalse(hasUnsavedTaps(fresh, hasUnsavedChanges = true))
+
+        val tapped = fresh.tap(1_000L)
+        assertTrue(hasUnsavedTaps(tapped, hasUnsavedChanges = true))
+        assertFalse(hasUnsavedTaps(tapped, hasUnsavedChanges = false))
+
+        val undone = tapped.undo()
+        assertFalse(hasUnsavedTaps(undone, hasUnsavedChanges = true))
+    }
+
+    @Test fun fullSaveOffersShareToLrclib() {
+        playing(first)
+        compose.setContent {
+            PrismTheme(AppSettings(), artworkColor = null) {
+                CompositionLocalProvider(LocalContainer provides c) {
+                    LyricsSyncDialog(first, stateFor(first, "one", "two")) {}
+                }
+            }
+        }
+        compose.onNodeWithTag("syncTapButton").performClick()
+        compose.onNodeWithTag("syncTapButton").performClick()
+        compose.onNodeWithTag("syncSaveButton").performClick()
+        compose.waitUntil(5_000L) {
+            runCatching { compose.onNodeWithTag("lrclibShareScreen").assertIsDisplayed(); true }.getOrDefault(false)
+        }
+    }
+
+    @Test fun closingWithUnsavedTapsAsksForConfirmation() {
+        playing(first)
+        var dismissed = false
+        compose.setContent {
+            PrismTheme(AppSettings(), artworkColor = null) {
+                CompositionLocalProvider(LocalContainer provides c) {
+                    LyricsSyncDialog(first, stateFor(first, "one", "two", "three")) { dismissed = true }
+                }
+            }
+        }
+        // Tap one line so there are unsaved timings, then press X.
+        compose.onNodeWithTag("syncTapButton").performClick()
+        compose.onNodeWithContentDescription("Close").performClick()
+        compose.waitForIdle()
+        assertFalse("Closing with unsaved taps must ask before dismissing", dismissed)
+        compose.onNodeWithText("Discard your timings?").assertIsDisplayed()
+
+        // Keeping timings dismisses the dialog and keeps the sheet open.
+        compose.onNodeWithText("Keep timing").performClick()
+        compose.waitForIdle()
+        assertFalse(dismissed)
+
+        // Pressing X again and confirming Discard closes the sheet.
+        compose.onNodeWithContentDescription("Close").performClick()
+        compose.onNodeWithText("Discard").performClick()
+        compose.waitForIdle()
+        assertTrue(dismissed)
     }
 }

@@ -5864,6 +5864,13 @@
     <string name="sync_lyrics_rewind">5 秒戻る</string>
     <string name="sync_lyrics_forward">5 秒進む</string>
     <string name="sync_lyrics_saved">同期歌詞を保存しました</string>
+    <string name="sync_lyrics_save_failed">保存できませんでした</string>
+    <plurals name="sync_lyrics_untimed_lines">
+        <item quantity="other">まだタイミング未設定の行が %1$d 行あります</item>
+    </plurals>
+    <string name="sync_lyrics_discard_title">設定したタイミングを破棄しますか？</string>
+    <string name="sync_lyrics_discard">破棄</string>
+    <string name="sync_lyrics_keep_timing">タイミング設定を続ける</string>
     <string name="share_to_lrclib">LRCLIB に共有</string>
     <string name="report_wrong_lyrics">間違った歌詞を報告</string>
     <string name="lrclib_share_saved_note">このスマホに保存しました。この同期歌詞を LRCLIB に共有して、ほかの人も使えるようにしますか？</string>

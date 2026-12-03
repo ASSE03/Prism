@@ -5864,6 +5864,13 @@
     <string name="sync_lyrics_rewind">5초 뒤로</string>
     <string name="sync_lyrics_forward">5초 앞으로</string>
     <string name="sync_lyrics_saved">싱크 가사를 저장했어요</string>
+    <string name="sync_lyrics_save_failed">저장할 수 없습니다</string>
+    <plurals name="sync_lyrics_untimed_lines">
+        <item quantity="other">%1$d줄의 타이밍이 아직 설정되지 않았습니다</item>
+    </plurals>
+    <string name="sync_lyrics_discard_title">설정한 타이밍을 버릴까요?</string>
+    <string name="sync_lyrics_discard">버리기</string>
+    <string name="sync_lyrics_keep_timing">계속 맞추기</string>
     <string name="share_to_lrclib">LRCLIB에 공유</string>
     <string name="report_wrong_lyrics">잘못된 가사 신고</string>
     <string name="lrclib_share_saved_note">이 휴대전화에 저장했어요. 다른 사람도 받을 수 있게 이 싱크 가사를 LRCLIB에 공유할까요?</string>

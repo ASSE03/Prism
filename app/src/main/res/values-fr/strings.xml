@@ -6040,6 +6040,15 @@
     <string name="sync_lyrics_rewind">Reculer de 5 secondes</string>
     <string name="sync_lyrics_forward">Avancer de 5 secondes</string>
     <string name="sync_lyrics_saved">Paroles synchronisées enregistrées</string>
+    <string name="sync_lyrics_save_failed">Impossible d\'enregistrer</string>
+    <plurals name="sync_lyrics_untimed_lines">
+        <item quantity="one">%1$d ligne pas encore synchronisée</item>
+        <item quantity="many">%1$d lignes pas encore synchronisées</item>
+        <item quantity="other">%1$d lignes pas encore synchronisées</item>
+    </plurals>
+    <string name="sync_lyrics_discard_title">Ignorer tes repères de temps ?</string>
+    <string name="sync_lyrics_discard">Ignorer</string>
+    <string name="sync_lyrics_keep_timing">Continuer</string>
     <string name="share_to_lrclib">Partager sur LRCLIB</string>
     <string name="report_wrong_lyrics">Signaler des paroles erronées</string>
     <string name="lrclib_share_saved_note">Enregistrées sur ce téléphone. Partager ces paroles synchronisées sur LRCLIB pour que d’autres les aient aussi ?</string>

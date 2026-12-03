@@ -5952,6 +5952,14 @@
     <string name="sync_lyrics_rewind">5 δευτερόλεπτα πίσω</string>
     <string name="sync_lyrics_forward">5 δευτερόλεπτα μπροστά</string>
     <string name="sync_lyrics_saved">Οι συγχρονισμένοι στίχοι αποθηκεύτηκαν</string>
+    <string name="sync_lyrics_save_failed">Αδυναμία αποθήκευσης</string>
+    <plurals name="sync_lyrics_untimed_lines">
+        <item quantity="one">%1$d στίχος δεν έχει συγχρονιστεί ακόμη</item>
+        <item quantity="other">%1$d στίχοι δεν έχουν συγχρονιστεί ακόμη</item>
+    </plurals>
+    <string name="sync_lyrics_discard_title">Απόρριψη των χρονισμών σου;</string>
+    <string name="sync_lyrics_discard">Απόρριψη</string>
+    <string name="sync_lyrics_keep_timing">Συνέχεια χρονισμού</string>
     <string name="share_to_lrclib">Κοινοποίηση στο LRCLIB</string>
     <string name="report_wrong_lyrics">Αναφορά λάθος στίχων</string>
     <string name="lrclib_share_saved_note">Αποθηκεύτηκαν σε αυτό το τηλέφωνο. Να κοινοποιηθούν αυτοί οι συγχρονισμένοι στίχοι στο LRCLIB για να τους έχουν και άλλοι;</string>

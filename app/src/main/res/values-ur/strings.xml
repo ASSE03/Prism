@@ -5952,6 +5952,14 @@
     <string name="sync_lyrics_rewind">5 سیکنڈ پیچھے</string>
     <string name="sync_lyrics_forward">5 سیکنڈ آگے</string>
     <string name="sync_lyrics_saved">ہم وقت بول محفوظ ہو گئے</string>
+    <string name="sync_lyrics_save_failed">محفوظ نہیں ہو سکا</string>
+    <plurals name="sync_lyrics_untimed_lines">
+        <item quantity="one">%1$d سطر کا وقت ابھی مقرر نہیں ہوا</item>
+        <item quantity="other">%1$d سطروں کا وقت ابھی مقرر نہیں ہوا</item>
+    </plurals>
+    <string name="sync_lyrics_discard_title">کیا آپ اپنی ٹائمنگ ترک کرنا چاہتے ہیں؟</string>
+    <string name="sync_lyrics_discard">ترک کریں</string>
+    <string name="sync_lyrics_keep_timing">ٹائمنگ جاری رکھیں</string>
     <string name="share_to_lrclib">LRCLIB پر شیئر کریں</string>
     <string name="report_wrong_lyrics">غلط بولوں کی اطلاع دیں</string>
     <string name="lrclib_share_saved_note">اس فون پر محفوظ ہو گئے۔ یہ ہم وقت بول LRCLIB پر شیئر کریں تاکہ دوسروں کو بھی ملیں؟</string>

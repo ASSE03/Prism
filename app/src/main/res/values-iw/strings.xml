@@ -6040,6 +6040,15 @@
     <string name="sync_lyrics_rewind">5 שניות אחורה</string>
     <string name="sync_lyrics_forward">5 שניות קדימה</string>
     <string name="sync_lyrics_saved">המילים המסונכרנות נשמרו</string>
+    <string name="sync_lyrics_save_failed">לא ניתן לשמור</string>
+    <plurals name="sync_lyrics_untimed_lines">
+        <item quantity="one">שורה %1$d עדיין לא תוזמנה</item>
+        <item quantity="two">%1$d שורות עדיין לא תוזמנו</item>
+        <item quantity="other">%1$d שורות עדיין לא תוזמנו</item>
+    </plurals>
+    <string name="sync_lyrics_discard_title">למחוק את התזמונים שלך?</string>
+    <string name="sync_lyrics_discard">מחק</string>
+    <string name="sync_lyrics_keep_timing">המשך לתזמן</string>
     <string name="share_to_lrclib">שיתוף ל-LRCLIB</string>
     <string name="report_wrong_lyrics">דיווח על מילים שגויות</string>
     <string name="lrclib_share_saved_note">נשמר בטלפון הזה. לשתף את המילים המסונכרנות ל-LRCLIB כדי שגם אחרים יקבלו אותן?</string>
