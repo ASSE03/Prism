@@ -2,6 +2,110 @@
 
 What changed in each release. Older releases are described on the [Releases page](https://github.com/Yigder/Prism/releases).
 
+## 1.8.9
+
+### Lyrics, from everyone
+
+- **Sync lyrics yourself.** For a song with plain lyrics, or synced lyrics that are off, "Sync these lyrics" in the lyrics menu lets you play the song and tap as each line starts. Then move all the lines earlier or later, or fix one line. The result is saved on your phone as that song's own lyrics, comes first the next time the song plays, and is kept in your backups. Save works before every line has a time: the lines you haven't tapped keep their place between the ones you did, and the review says how many are left. Closing with timings you haven't saved asks first.
+- **Share your synced lyrics to LRCLIB.** Once every line has a time, "Share to LRCLIB" sends the song's lyrics to LRCLIB, the free, open lyrics library, so the next person gets them too. It asks every time and shows exactly what is sent (title, artist, album, length and the lyrics). Nothing about you is sent and there is no account. If sending fails, your synced lyrics stay on your phone.
+- **Report wrong lyrics.** In the lyrics menu, "Report wrong lyrics" opens the same screen on its adjust step, so you can fix the timing and send the fix to LRCLIB. Plain lyrics have no timings to adjust, so for those it starts with tapping.
+- **Show only the translation.** Settings, Lyrics & Sing, Language: with "Translate lyrics" on, the player's lyrics show each line's translation in place of the original. Lines without a translation stay as they are. Off until you turn it on (#552).
+- **Your lyrics order is respected.** A copy Prism saved on its own no longer beats a source you ranked higher. A song's own pick still wins (#633).
+- **Try translating again.** After a failed or refused translation, the player's and Immersive's lyrics menus offer "Try again", and "Turn off translation" when it keeps failing (#632).
+- Lyrics colors follow the song when it changes with the player open.
+- On TV, the lyrics keep following the song after you pick a line.
+- The lyric line shown in the player is centered in its box, with even space above and below (#651).
+- A word-sung lyric line keeps where it wraps while it is sung, so the words no longer jump between lines (thanks to NeeL21YT, PR #706).
+- In the LRCLIB preview, Arabic and other right-to-left lines keep their times at the start.
+- Lyrics sources' switches and the lyrics screens read better with a screen reader and are easier to tap.
+
+### Queue and player
+
+- **Songs you add stay under "Next in queue".** They keep their place when a video is swapped for its song, after a restart (shuffled too), and with Smart Shuffle. Songs queued from the car or by voice no longer leave old added songs behind. An added copy of a song that is already coming no longer pulls the list's own copy under "Next in queue", and an added copy you swipe away takes its song out of it, even when an earlier copy already played. "Play next" or a drag on one of two copies of a song moves only that one.
+- **Drag songs across the "Next from" heading** between "Next in queue" and the list's songs (#677). The queue also scrolls while you hold a song at its top or bottom edge, and the drag no longer stops short (#678).
+- **Tapping a played song while shuffled.** Settings, Playback, Queue and shuffle: "Tapping a played song while shuffled" can start a new shuffle from it (as before) or keep the shuffled order and carry on from there (#668, #671).
+- **A custom sleep timer.** The sleep timer has a Custom choice for any time from 1 minute to 12 hours, set in hours and minutes (#686).
+- **The notification follows a skip-blend.** When you pick a song and Prism blends into it, the notification, lock screen, car and watch show that song from the press, with its own time and length, and its heart, not-for-me and seeks work on it.
+- **A larger cover for the Card mini player.** Settings, Tabs & mini player, Mini player: "Larger cover" (Card style). Off until you turn it on (#601).
+- Songs playing in a list show their bars in dark ink on light pages (#695).
+- "Select many" and the Undo bar take taps again after a small finger move.
+- The Blend when I skip fade ends cleanly when the playing song can't catch up in time.
+- Tapping a single song in a list or card keeps your queue when "Tapping a song in a list" is set that way.
+- Replay's long list keeps 3- and 4-digit ranks on one line (#692).
+- Replay's "Finish the lyric" card no longer freezes the screen for a moment when you scroll to it.
+- Your best part in Replay no longer breaks on a very short song (#643).
+- The cover over a Canvas loop goes back to normal when the song changes or the Canvas hides, and a Canvas crops right after the player rotates or resizes (#667).
+- A song's artist links keep their color, and the player's settings sheet lists the Title group (#676).
+- Arabic and other right-to-left titles read correctly in the player and mini player.
+- A song with only an instrumental note shows it in one clean layer, and "Play on" has a space before its dot (#642).
+- The sheet for Canvas names its switch "Loops from music videos", and Settings search finds it (#650).
+- No Canvas is looked up, downloaded or decoded while Prism is off screen.
+- The player's format label shows the codec and bitrate for downloaded songs (#634).
+- The Smoother scrolling row says Paused while Performance mode is on, and its ⓘ says that Performance mode and battery saver turn it off (#688).
+- A calm placeholder waveform is drawn while a song is being scanned (#635).
+
+### Library
+
+- **Library's playlists load more reliably.** Online, a playlist that won't load shows the copy kept on your phone and says so, with Try again. A sync no longer stays stuck on "syncing". A playlist whose pages keep repeating stops reading instead of going on (#678).
+- **Long playlists load in full.** All pages of a long playlist load by themselves, retrying when needed.
+- **Clear kept copies.** Playlists kept on your phone while they are still in your account are no longer shown twice, and "Clear kept copies" removes the copies Prism made from YouTube Music. Your YouTube Music playlists are not touched (#653).
+- **Episodes for later** can be rearranged and episodes taken out (#646, #672).
+- A Shuffle button beside Play on the pinned tiles on Home, and a playlist's header keeps its full length and shows its privacy once (#659).
+- In Library's Songs, "Songs from" forgets playlists you removed, and its count is right (#666).
+- The artist picker has a "Your artists" strip at the top, where you can tap to remove a pick (#629).
+- Tapping Search's box a second time opens the keyboard (#648).
+- Tapping a playlist's search box scrolls it to the top.
+- Removing a song from a playlist keeps going if you leave the screen, and never shows a cancellation message.
+- Rearranging a playlist keeps its place as rows trade places, so a song you carry to the top keeps going.
+- "Add to N playlists" stays on screen on a phone that isn't tall, with its button in reach (Reddit report from 1.8.8.5).
+- The Replay tab's song list and hour songs swipe to the queue (thanks to Sashy-1221, PR #656).
+- Start-up no longer reads every downloaded song's saved lyrics again each time (#679).
+- An empty Downloads page shows "Nothing here yet" above the mini player.
+
+### Downloads
+
+- The downloads notification no longer sticks after a download or removal. It has its own place, so it no longer replaces the playback controls, says only what is going on ("Removing a download" for removals, a plain "Downloads" when idle), and has no Cancel when it can't cancel anything.
+- Downloads started while Prism is in the background are held until you open it, instead of being dropped (#631). A download you start or remove just as you leave Prism still goes through, and one already running carries on.
+- The downloads notification is silent, so Now Playing stays on top.
+
+### Casting
+
+- Casting no longer makes the phone read ahead. While a speaker or TV plays, the phone decodes nothing and loads only the current and next songs, and Mix stops scanning songs ahead.
+- A music video handed to a TV keeps its place.
+- Cast links avoid unusable addresses, speakers on your network are found over IPv4 first, and a failed load doesn't tear down the connection (#641).
+- After a speaker refuses a song, "already playing" checks that it really is the new song, and a late answer from an older load is ignored.
+
+### Widgets
+
+- Widget playback buttons grow in proportion when you make the widget bigger (#645).
+
+### TV
+
+- TV settings, Ambient screen, Resting screen: "Black" turns the screen pure black while music keeps playing. Off until you turn it on (#636).
+
+### Settings and accounts
+
+- Settings, Accounts & sharing, Spotify: "Also on mobile data" re-reads your Spotify playlists and Liked Songs once a day on mobile data too. Off until you turn it on.
+- A song's loudness is never lifted above its own level before Prism has measured it (#628).
+- Videos from the artist's own channel can run up to 3 minutes longer than the song and still match (#670).
+- The 10-band equalizer's playback diagnostics now say which sound effects Prism made, so a silent equalizer can be traced.
+- The playback diagnostics also note each Discord try and why it closed, never your sign-in (#597).
+- Small wording fixes: Status bar, Mini player buttons and "Use mobile data for" read as sentences, each cover shape has its own ⓘ, "classic" finds Tonearm, and "Tapping a song in a list" shows example cards. Page titles shrink before they are cut, the Arabic queue button has its own label, and Rewind uses your language's digits.
+- Settings is easier to use with a screen reader: the page under the open player is hidden from it, and the ⓘ, chips, switches and choice bars have bigger touch areas, and the sleep timer's hours and minutes are named.
+- Reopening "What's new" with Back after Show me returns to the card you were on.
+
+### Fixes
+
+- Prism no longer runs out of memory a few seconds into a Blend on phones that give apps little memory (seen on Android 10).
+- Sing no longer runs out of memory on phones with little memory. It turns off for that song instead of crashing.
+- Home's Rewind card in December shows its whole headline and the line under it.
+- The player's artist line no longer cuts off the bottom of letters like g and y.
+- "New playlist" from a song's menu in Search no longer closes when you tap its name.
+- Mix's blends recover when the playing song's position stalls for a moment after a seek.
+- Home's header picture stays in Performance mode.
+- New text in all 31 languages.
+- Thanks to Seerafimm and ViKun, new on the Supporters list.
+
 ## 1.8.8.5
 
 ### Your queue
