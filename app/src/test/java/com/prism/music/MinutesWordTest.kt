@@ -31,6 +31,17 @@ class MinutesWordTest {
         assertEquals("Minute", minutesTotal(60_000L).unit)
     }
 
+    /** Joined scripts lose the display type's tracking (the A16 cut "دقيقة" to "دقيق"); Latin and CJK keep it. */
+    @Test fun joinedScriptsTakeNoLetterSpacing() {
+        val tight = androidx.compose.ui.text.TextStyle(letterSpacing = androidx.compose.ui.unit.TextUnit(-0.02f, androidx.compose.ui.unit.TextUnitType.Em))
+        assertEquals(0f, com.prism.music.ui.screens.spacedFor("دقيقة", tight).letterSpacing.value, 0f)
+        assertEquals(0f, com.prism.music.ui.screens.spacedFor("मिनट", tight).letterSpacing.value, 0f)
+        assertEquals(0f, com.prism.music.ui.screens.spacedFor("นาที", tight).letterSpacing.value, 0f)
+        assertEquals(tight, com.prism.music.ui.screens.spacedFor("MINUTEN", tight))
+        assertEquals(tight, com.prism.music.ui.screens.spacedFor("分钟", tight))
+        assertEquals(tight, com.prism.music.ui.screens.spacedFor("1,267", tight))
+    }
+
     @Test @Config(qualifiers = "ar-rEG") fun arabicIsNotEnglish() {
         assertNotEquals("minutes", minutesTotal(1_204 * 60_000L).unit)
     }
