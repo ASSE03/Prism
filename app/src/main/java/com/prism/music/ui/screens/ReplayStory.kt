@@ -694,10 +694,12 @@ private fun FitText(text: String, style: TextStyle, modifier: Modifier = Modifie
             } * Math.pow(0.94, steps.toDouble()).toFloat()
         }
         val scale = size / style.fontSize.value
+        val words = remember(text) { text.split(Regex("\\s+")).count { it.isNotEmpty() }.coerceAtLeast(1) }
         Text(
             text, style = style.copy(fontSize = size.sp, lineHeight = style.lineHeight * scale),
             maxLines = if (oneLine) 1 else Int.MAX_VALUE, softWrap = !oneLine,
-            onTextLayout = { if (it.didOverflowWidth && steps < 12 && size > FIT_MIN_SP) steps++ },
+            // Overflowing, or (wrapping) more lines than words: a word broke inside itself.
+            onTextLayout = { if ((it.didOverflowWidth || (!oneLine && it.lineCount > words)) && steps < 12 && size > FIT_MIN_SP) steps++ },
         )
     }
 }
@@ -1079,7 +1081,10 @@ private fun Minutes(s: ReplayStory, modifier: Modifier) {
         val final = total.text(total.value)
         val longest = final.length
         FitText(text, display(if (longest > 8) 72.sp else if (longest > 6) 96.sp else 130.sp), Modifier.reveal(200), widest = final)
-        FitText(total.unit.ifEmpty { tr(R.string.of_music) }.uppercase(), display(46.sp, ArtistTypography.extended), Modifier.reveal(400), oneLine = false)
+        // One word ("MINUTES", "دقيقة") stays on one line and shrinks if it must: on the A16 the Arabic word wrapped
+        // inside itself ("دقيق" over "ة") though it measured as fitting (1.8.9's check). Words with spaces may wrap.
+        val unit = total.unit.ifEmpty { tr(R.string.of_music) }.uppercase()
+        FitText(unit, display(46.sp, ArtistTypography.extended), Modifier.reveal(400), oneLine = unit.trim().none { it.isWhitespace() })
         Spacer(Modifier.height(28.dp))
         val hours = s.totalMs / 3_600_000.0
         Text(

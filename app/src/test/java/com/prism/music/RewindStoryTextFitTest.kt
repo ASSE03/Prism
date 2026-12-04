@@ -63,9 +63,9 @@ class RewindStoryTextFitTest {
 
     private val hours123 = (123 * 60 + 59) * 60_000L
 
-    private fun check(kind: StoryPart, widthDp: Int, s: ReplayStory): List<Pair<String, TextLayoutResult>> {
+    private fun check(kind: StoryPart, widthDp: Int, s: ReplayStory, hours: Boolean = true): List<Pair<String, TextLayoutResult>> {
         compose.setContent {
-            PrismTheme(AppSettings(themeMode = ThemeMode.DARK, reduceMotion = true, replayHours = true), artworkColor = null) {
+            PrismTheme(AppSettings(themeMode = ThemeMode.DARK, reduceMotion = true, replayHours = hours), artworkColor = null) {
                 val d = LocalDensity.current
                 CompositionLocalProvider(LocalDensity provides Density(d.density, 1f)) {
                     Box(Modifier.size(widthDp.dp, 780.dp).background(Color.Black)) { StorySlide(kind, s) }
@@ -137,6 +137,23 @@ class RewindStoryTextFitTest {
     @Test @Config(qualifiers = "de-w1000dp-h900dp-xhdpi") fun figureGerman360() = minutes("de360", 360)
     @Test @Config(qualifiers = "de-w1000dp-h900dp-xhdpi") fun figureGerman411() = minutes("de411", 411)
     @Test @Config(qualifiers = "ar-ldrtl-w1000dp-h900dp-xhdpi") fun figureArabic360() = minutes("ar360", 360)
+
+    /**
+     * The word under the figure when Replay counts in minutes (1.8.9's check, A16 in Arabic: "دقيقة" broke inside the
+     * word, "دقيق" over "ة"). One word stays whole on one line, shrinking if it must.
+     */
+    private fun minutesWord(name: String, w: Int) {
+        val texts = check(StoryPart.MINUTES, w, story(hours123, hours123 / 2, 12_345), hours = false)
+        val unit = com.prism.music.ui.screens.minutesTotal(hours123).unit.uppercase()
+        val word = texts.firstOrNull { it.first == unit } ?: throw AssertionError("$name: no \"$unit\" on the slide: ${texts.map { it.first }}")
+        assertEquals("$name: \"${word.first}\" on one line", 1, word.second.lineCount)
+        noOverflow(name, listOf(word), strict = true)
+    }
+
+    @Test fun minutesWordEnglish360() = minutesWord("en360", 360)
+    @Test @Config(qualifiers = "de-w1000dp-h900dp-xhdpi") fun minutesWordGerman360() = minutesWord("de360", 360)
+    @Test @Config(qualifiers = "ar-ldrtl-w1000dp-h900dp-xhdpi") fun minutesWordArabic360() = minutesWord("ar360", 360)
+    @Test @Config(qualifiers = "ar-ldrtl-w1000dp-h900dp-xhdpi") fun minutesWordArabic411() = minutesWord("ar411", 411)
 
     @Test fun statsEnglish360() = topArtist("en360", 360)
     @Test @Config(qualifiers = "de-w1000dp-h900dp-xhdpi") fun statsGerman360() = topArtist("de360", 360)
