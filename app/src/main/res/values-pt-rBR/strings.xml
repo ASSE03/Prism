@@ -123,7 +123,7 @@
     <string name="your_background_photos_go_in_the">Suas fotos de fundo vão no arquivo</string>
     <string name="include_its_font">Incluir a fonte</string>
     <string name="only_if_the_font_s_license">Só se a licença da fonte permitir compartilhar</string>
-    <string name="it_looks_just_like_yours_now">Está igualzinho ao seu agora. </string>
+    <string name="it_looks_just_like_yours_now">"Está igualzinho ao seu agora. "</string>
     <string name="a_look_only_changes_how_prism">Um Look só muda o visual do Prism, nada mais, e Desfazer traz o seu de volta.</string>
     <string name="saved_to_your_looks">Salvo nos seus Looks</string>
     <string name="use_it">Usar</string>
@@ -343,7 +343,7 @@
     <string name="gentle_motion">Movimento suave</string>
     <string name="color_fields_drift_waves_roll_and">Campos de cor flutuam, ondas rolam e ondulações se espalham, devagar</string>
     <string name="reset_all_to_ambient">Redefinir tudo para Ambiente</string>
-    <string name="prism_backup">Backup do Prism </string>
+    <string name="prism_backup">"Backup do Prism "</string>
     <string name="t_1f_gb" formatted="false">%.1f GB</string>
     <string name="t_0f_mb" formatted="false">%.0f MB</string>
     <string name="backup_failed">Falha no backup: %1$s</string>
@@ -351,7 +351,7 @@
     <string name="back_up_prism">Fazer backup do Prism</string>
     <string name="pick_what_goes_into_the_file">Escolha o que vai no arquivo.</string>
     <string name="about_2">Cerca de %1$s.</string>
-    <string name="keep_it_private_it_can_sign"> Guarde em segredo: ele pode entrar na sua conta.</string>
+    <string name="keep_it_private_it_can_sign">" Guarde em segredo: ele pode entrar na sua conta."</string>
     <string name="choose_where">Escolher onde</string>
     <string name="backing_up">Fazendo backup…</string>
     <string name="restore_this_backup">Restaurar este backup?</string>
@@ -507,7 +507,7 @@
     <string name="couldn_t_move_it_here_open">Não foi possível mover para cá. Abra a playlist de novo e tente outra vez</string>
     <string name="couldn_t_move_it">Não foi possível mover: %1$s</string>
     <string name="mix_2">Mix</string>
-    <string name="as_it_was_when_you_last"> · como estava quando você abriu pela última vez</string>
+    <string name="as_it_was_when_you_last">" · como estava quando você abriu pela última vez"</string>
     <string name="search_in_album">Buscar no álbum</string>
     <string name="search_in">Buscar em %1$s</string>
     <string name="group_by_genre">Agrupar por gênero</string>
@@ -516,7 +516,7 @@
     <string name="add_songs_from_any_song_s">Adicione músicas pelo menu de qualquer música (⋯ ou tocando e segurando) → Adicionar à playlist.</string>
     <string name="songs_you_add_will_show_up">As músicas que você adicionar vão aparecer aqui.</string>
     <string name="sorting">Ordenando…</string>
-    <string name="loading_more"> · carregando mais…</string>
+    <string name="loading_more">" · carregando mais…"</string>
     <string name="other_versions">Outras versões</string>
     <string name="its_plays_count_towards_your_recommendations">As reproduções voltam a contar para suas recomendações</string>
     <string name="this_album">Este álbum</string>
@@ -552,11 +552,11 @@
     <string name="recently_added">Adicionadas recentemente</string>
     <string name="newest_first">Mais recentes primeiro</string>
     <string name="reverse_order">Ordem inversa</string>
-    <string name="with_videos"> (%1$s com vídeos)</string>
-    <string name="downloading_3"> · %1$s baixando</string>
+    <string name="with_videos">" (%1$s com vídeos)"</string>
+    <string name="downloading_3">" · %1$s baixando"</string>
     <string name="lossless_from_your_phone_s_music">%1$s sem perdas dos arquivos de música do seu celular</string>
     <string name="lyrics_for_karaoke">Letras para %1$s · %2$s em karaokê</string>
-    <string name="getting_more"> · buscando mais…</string>
+    <string name="getting_more">" · buscando mais…"</string>
     <string name="downloading_4">Baixando %1$s…</string>
     <string name="failed">Falhou</string>
     <string name="waiting_for_wi_fi">Aguardando Wi-Fi</string>
@@ -575,7 +575,7 @@
     <string name="try_all_again">Tentar tudo de novo</string>
     <string name="delete_the_smart_downloads_added_they">Excluir os %1$s downloads inteligentes adicionados? Eles podem voltar depois se os Downloads inteligentes continuarem ativados.</string>
     <string name="delete_the_saved_music_videos_the">Excluir os %1$s videoclipes salvos? As músicas continuam baixadas.</string>
-    <string name="your_lossless_files_stay_on_the"> Seus %1$s arquivos sem perdas continuam no celular; eles só saem dos Downloads.</string>
+    <string name="your_lossless_files_stay_on_the">" Seus %1$s arquivos sem perdas continuam no celular; eles só saem dos Downloads."</string>
     <string name="light">Luz</string>
     <string name="progress_and_play_the_playing_song">Progresso e Tocar, a música tocando, chaves</string>
     <string name="accent">Destaque</string>
@@ -875,7 +875,7 @@
     <string name="your_playlists_at_the_top_the">Suas playlists no topo, os blocos depois</string>
     <string name="the_tiles_at_the_top_your">Os blocos no topo, suas playlists abaixo</string>
     <string name="t_1f_mb_used" formatted="false">%.1f MB usados</string>
-    <string name="in_progress"> · %1$s em andamento</string>
+    <string name="in_progress">" · %1$s em andamento"</string>
     <string name="open_downloads">Abrir downloads →</string>
     <string name="open_a_playlist_link">Abrir o link de uma playlist</string>
     <string name="youtube_com_playlist_list">youtube.com/playlist?list=…</string>
@@ -1020,7 +1020,7 @@
     <string name="every_color_finds_its_way">Cada cor encontra seu caminho</string>
     <string name="we_follow_the_line_of_the">Seguimos a linha do som</string>
     <string name="into_the_bright_of_the_day">Rumo à luz do dia</string>
-    <string name="every">Cada </string>
+    <string name="every">"Cada "</string>
     <string name="paper_planes">Paper Planes</string>
     <string name="slow_tide">Slow Tide</string>
     <string name="made_for_you">Feito para você</string>
@@ -1085,8 +1085,8 @@
     <string name="on_the_line_above_the_progress">Ativado, a linha acima da barra de progresso e o modo imersivo mostram a letra no estilo, cores, peso e maiúsculas escolhidos aqui. Desativado, eles mantêm o visual do próprio Prism.</string>
     <string name="moods_genres">Momentos e gêneros</string>
     <string name="best_fits_for_you_first">Os que mais combinam com você primeiro</string>
-    <string name="minimal_swipe_the_cover_for_the">Mínimo: deslize a capa para a próxima música ou a anterior, e toque duas vezes nela para avançar ou voltar (Gestos, abaixo). </string>
-    <string name="cover_tap_the_cover_for_the">Capa: toque na capa para ver os controles; eles se escondem de novo depois de alguns segundos. </string>
+    <string name="minimal_swipe_the_cover_for_the">"Mínimo: deslize a capa para a próxima música ou a anterior, e toque duas vezes nela para avançar ou voltar (Gestos, abaixo). "</string>
+    <string name="cover_tap_the_cover_for_the">"Capa: toque na capa para ver os controles; eles se escondem de novo depois de alguns segundos. "</string>
     <string name="tablets_and_phones_turned_sideways_keep">Tablets e celulares na horizontal mantêm o player lado a lado.</string>
     <string name="layout">Layout</string>
     <string name="tonearm">Braço da agulha</string>
@@ -1259,8 +1259,8 @@
     <string name="the_30_days_before">os 30 dias anteriores</string>
     <string name="this_time_yesterday">ontem a esta hora</string>
     <string name="the_same_time_last_week">o mesmo período da semana passada</string>
-    <string name="rewind_2">Rewind · </string>
-    <string name="replay_4">Replay · </string>
+    <string name="rewind_2">"Rewind · "</string>
+    <string name="replay_4">"Replay · "</string>
     <string name="rewind_3">Rewind</string>
     <string name="my_prism">Meu Prism %1$s · %2$s</string>
     <string name="share_this_slide">Compartilhar este slide</string>
@@ -2187,7 +2187,7 @@
     <string name="songs_you_ll_likely_play_ready">Músicas que você provavelmente vai ouvir, prontas offline</string>
     <string name="one_space_for_music_on_your">Um espaço só para música no seu celular: as músicas que você ouve por streaming ficam, então repetir começa na hora e não gasta dados, e as que você mais provavelmente vai ouvir em seguida são baixadas antes, um pouco de cada vez. Quando enche, as músicas com menos chance de você voltar a ouvir abrem espaço. Aprendido no seu celular a partir do que você ouve, termina, pula e curte. Desativado, só guarda as músicas que você já ouviu.</string>
     <string name="space_to_use_2">Espaço a usar: %1$s</string>
-    <string name="it_stops_when_storage_runs_low"> (para quando o armazenamento estiver acabando)</string>
+    <string name="it_stops_when_storage_runs_low">" (para quando o armazenamento estiver acabando)"</string>
     <string name="your_own_downloads_stay">Seus próprios downloads continuam</string>
     <string name="removes_the_songs_it_downloaded_ahead">Remove as músicas baixadas antecipadamente e as guardadas do streaming.</string>
     <string name="downloaded_songs_keep_theirs">Músicas baixadas mantêm as delas</string>
@@ -2221,7 +2221,7 @@
     <string name="this_copy_of_prism_was_built">Esta cópia do Prism foi feita sem o Last.fm.</string>
     <string name="opens_last_fm_to_let_prism">Abre o Last.fm para permitir que o Prism faça scrobble</string>
     <string name="connected_as">Conectado como %1$s</string>
-    <string name="waiting_to_send"> · %1$s aguardando envio</string>
+    <string name="waiting_to_send">" · %1$s aguardando envio"</string>
     <string name="a_b_c_goes_to_last">\"A, B e C\" vai para o Last.fm como A</string>
     <string name="last_fm_matches_one_artist_per">O Last.fm reconhece um artista por música; uma música com convidados muitas vezes só é reconhecida quando enviada só com o artista principal.</string>
     <string name="liking_here_loves_it_on_last">Curtir aqui dá love no Last.fm</string>
@@ -2278,7 +2278,7 @@
     <string name="join_2">Entrar</string>
     <string name="joining">Entrando em %1$s…</string>
     <string name="friends_open_listen_together_in_prism">Os amigos abrem o Ouvir juntos no Prism no mesmo Wi-Fi, tocam na sua sessão e digitam este código.</string>
-    <string name="not_showing_up_for_them_they">Não aparece para eles? Eles podem entrar com </string>
+    <string name="not_showing_up_for_them_they">"Não aparece para eles? Eles podem entrar com "</string>
     <string name="play_something_and_everyone_hears_it">Toque algo e todo mundo ouve</string>
     <string name="everyone_in_the_session_hears_this">Todo mundo na sessão ouve isto</string>
     <string name="listening_2">Ouvindo (%1$s)</string>
@@ -2287,7 +2287,7 @@
     <string name="play_pause_and_skip_from_their">Tocar, pausar e pular pelos celulares deles também. Eles sempre podem adicionar músicas.</string>
     <string name="end_session">Encerrar sessão</string>
     <string name="s_session">Sessão de %1$s</string>
-    <string name="listening_3"> · %1$s ouvindo</string>
+    <string name="listening_3">" · %1$s ouvindo"</string>
     <string name="play_here_too">Tocar aqui também</string>
     <string name="the_same_music_plays_on_this">A mesma música toca neste celular, sincronizada com a de %1$s. Desativado: só adiciona músicas à fila da pessoa.</string>
     <string name="out_of_step">Fora de sincronia</string>
@@ -2353,10 +2353,10 @@
     <string name="phone_speaker">Alto-falante do celular</string>
     <string name="bluetooth">Bluetooth</string>
     <string name="wired">Com fio</string>
-    <string name="playing"> · Tocando</string>
+    <string name="playing">" · Tocando"</string>
     <string name="prism_devices">Dispositivos Prism</string>
     <string name="bring_here">Trazer para cá</string>
-    <string name="connecting"> · Conectando…</string>
+    <string name="connecting">" · Conectando…"</string>
     <string name="none_found_they_show_here_when">Nenhum encontrado. Eles aparecem aqui quando estão neste Wi-Fi com Google Cast (Chromecast, Google TV) ou DLNA / UPnP (muitas vezes chamado de compartilhamento de mídia).</string>
     <string name="translation_unavailable_right_now_prism_will">Tradução indisponível no momento. O Prism vai tentar de novo daqui a pouco.</string>
     <string name="open_lyrics">Abrir a letra</string>
@@ -2369,7 +2369,7 @@
     <string name="no_lyrics_for_this_track">Sem letra para esta faixa</string>
     <string name="change_lyrics_source">Mudar a fonte da letra</string>
     <string name="lyrics_from">Letra de %1$s</string>
-    <string name="karaoke"> · Karaokê</string>
+    <string name="karaoke">" · Karaokê"</string>
     <string name="downloading_japanese_kanji_readings">Baixando as leituras de kanji em japonês… %1$s%%</string>
     <string name="couldn_t_download_the_japanese_kanji">Não foi possível baixar as leituras de kanji em japonês. Toque para tentar de novo</string>
     <string name="better_romaji_for_japanese_tap_to">Romaji melhor para japonês: toque para baixar os dados de leitura (13 MB)</string>
@@ -2383,7 +2383,7 @@
     <string name="time_synced_lines">Linhas sincronizadas</string>
     <string name="plain_text">Texto simples</string>
     <string name="not_available_for_this_song">Indisponível para esta música</string>
-    <string name="censored"> · Censurada</string>
+    <string name="censored">" · Censurada"</string>
     <string name="search_with_another_title">Buscar com outro título</string>
     <string name="looking_up">Buscando \"%1$s\"</string>
     <string name="when_the_lyrics_are_listed_under">Quando a letra está listada com outro nome</string>
@@ -2416,17 +2416,17 @@
     <string name="source">Fonte</string>
     <string name="video_id">ID do vídeo</string>
     <string name="stream">Stream</string>
-    <string name="t_2f_mb" formatted="false"> · %.2f MB</string>
+    <string name="t_2f_mb" formatted="false">" · %.2f MB"</string>
     <string name="format">Formato</string>
     <string name="hz_ch">%1$s Hz · %2$s canais</string>
     <string name="output">Saída</string>
     <string name="hz">%1$s a %2$s Hz</string>
-    <string name="offload"> · offload</string>
+    <string name="offload">" · offload"</string>
     <string name="device">Dispositivo</string>
     <string name="spatializer">Espacializador</string>
     <string name="t_1f_lufs" formatted="false">%.1f LUFS</string>
     <string name="t_1f_db_youtube" formatted="false">%.1f dB (YouTube)</string>
-    <string name="gain_1f_db" formatted="false"> · ganho %.1f dB</string>
+    <string name="gain_1f_db" formatted="false">" · ganho %.1f dB"</string>
     <string name="effects">Efeitos</string>
     <string name="buffer">Buffer</string>
     <string name="t_1f_s_d_kbps_est" formatted="false">%.1f s · %d kbps est.</string>
@@ -2701,7 +2701,7 @@
     <string name="sort">Ordenar</string>
     <string name="no_matches">Nenhum resultado</string>
     <string name="nothing_in_matches">Nada em %1$s corresponde a \"%2$s\"</string>
-    <string name="yet_more_songs_are_still_loading"> ainda — mais músicas estão carregando.</string>
+    <string name="yet_more_songs_are_still_loading">" ainda — mais músicas estão carregando."</string>
     <string name="no_songs">Nenhuma música de %1$s</string>
     <string name="nothing_here_yet">Nada aqui ainda</string>
     <string name="start_radio">Iniciar rádio</string>
@@ -2827,7 +2827,7 @@
     <string name="ones_that_aren_t_connected_yet">Os que ainda não estão conectados</string>
     <string name="one_moment">Um momento…</string>
     <string name="move_the_music_there">Passar a música para lá</string>
-    <string name="pairs_the_first_time"> · pareia na primeira vez</string>
+    <string name="pairs_the_first_time">" · pareia na primeira vez"</string>
     <string name="stop_casting">Parar de transmitir</string>
     <string name="the_music_pauses_pick_this_phone">A música pausa; escolha este celular para continuar aqui</string>
     <string name="looking_on_this_wi_fi">Procurando neste Wi-Fi…</string>
@@ -2897,10 +2897,10 @@
     <string name="couldn_t_start">Não foi possível iniciar %1$s</string>
     <string name="point_at_a_prism_look_s">Aponte para o código de um Look do Prism</string>
     <string name="hosting_code">Hospedando · código %1$s</string>
-    <string name="t_1_listening"> · 1 ouvindo</string>
+    <string name="t_1_listening">" · 1 ouvindo"</string>
     <string name="with">Com %1$s</string>
-    <string name="adding_songs"> · adicionando músicas</string>
-    <string name="out_of_step_2"> · fora de sincronia</string>
+    <string name="adding_songs">" · adicionando músicas"</string>
+    <string name="out_of_step_2">" · fora de sincronia"</string>
     <string name="open_listen_together">Abrir o Ouvir juntos</string>
     <string name="connected_to_last_fm_as">Conectado ao Last.fm como %1$s</string>
     <string name="last_fm_didn_t_connect_try">O Last.fm não conectou. Tente de novo pelas Configurações.</string>
@@ -2947,7 +2947,7 @@
     <string name="wouldn_t_play">não tocou</string>
     <string name="min">%1$s min</string>
     <string name="downloaded_2">%1$s baixadas</string>
-    <string name="pages_2">%1$s páginas: </string>
+    <string name="pages_2">"%1$s páginas: "</string>
     <string name="offline">%1$s offline</string>
     <string name="copy_2">Cópia de %1$s</string>
     <string name="hr">%1$s h</string>
@@ -2958,7 +2958,7 @@
     <string name="light_2">Luz %1$s</string>
     <string name="dp">%1$s dp</string>
     <string name="kbps">%1$s %2$s kbps</string>
-    <string name="by"> de %1$s</string>
+    <string name="by">" de %1$s"</string>
     <string name="kbps_2">%1$s kbps</string>
     <string name="itag">itag %1$s</string>
     <string name="client">cliente %1$s</string>
@@ -3609,9 +3609,9 @@
         <item quantity="other">Buscando letras para %s arquivos…</item>
     </plurals>
     <plurals name="n_playlists_couldn_t_be_read">
-        <item quantity="one"> (não foi possível ler %s playlist)</item>
-        <item quantity="many"> (não foi possível ler %s playlists)</item>
-        <item quantity="other"> (não foi possível ler %s playlists)</item>
+        <item quantity="one">" (não foi possível ler %s playlist)"</item>
+        <item quantity="many">" (não foi possível ler %s playlists)"</item>
+        <item quantity="other">" (não foi possível ler %s playlists)"</item>
     </plurals>
     <plurals name="taste_match_n_songs">
         <item quantity="one">%1$s%% de gosto em comum · %2$s música</item>
@@ -3944,9 +3944,9 @@
     <string name="lyrics_earlier">%1$s · letra adiantada</string>
     <string name="lyrics_later">%1$s · letra atrasada</string>
     <plurals name="on_n_screens">
-        <item quantity="one"> em %s tela</item>
-        <item quantity="many"> em %s telas</item>
-        <item quantity="other"> em %s telas</item>
+        <item quantity="one">" em %s tela"</item>
+        <item quantity="many">" em %s telas"</item>
+        <item quantity="other">" em %s telas"</item>
     </plurals>
     <string name="on_discord">No Discord</string>
     <string name="it_didn_t_load">não carregou</string>
@@ -4303,7 +4303,7 @@
     <string name="own_files_keywords">mp3 aac m4a ogg opus local meus arquivos músicas no lugar do stream celular</string>
     <string name="x_from_your_file">%1$s, do seu arquivo</string>
     <string name="n_from_your_own_song_files">%1$s dos seus arquivos de música</string>
-    <string name="your_own_song_files_stay"> Seus %1$s arquivos de música também continuam no celular.</string>
+    <string name="your_own_song_files_stay">" Seus %1$s arquivos de música também continuam no celular."</string>
     <string name="mini_player_s_play_pause">Reproduzir/pausar do miniplayer</string>
     <string name="play_pause_button">Botão reproduzir/pausar</string>
     <string name="the_player_and_your_phone_s_controls_still_have_it">O player e os controles do celular continuam com ele</string>

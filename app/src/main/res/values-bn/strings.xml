@@ -123,7 +123,7 @@
     <string name="your_background_photos_go_in_the">আপনার ব্যাকগ্রাউন্ডের ছবিগুলো ফাইলে যাবে</string>
     <string name="include_its_font">এর ফন্ট রাখুন</string>
     <string name="only_if_the_font_s_license">শুধু যদি ফন্টের লাইসেন্স শেয়ার করার অনুমতি দেয়</string>
-    <string name="it_looks_just_like_yours_now">এটি এখন হুবহু আপনারটার মতোই দেখতে। </string>
+    <string name="it_looks_just_like_yours_now">"এটি এখন হুবহু আপনারটার মতোই দেখতে। "</string>
     <string name="a_look_only_changes_how_prism">একটি লুক শুধু Prism দেখতে কেমন তা বদলায়, আর কিছু নয়, আর পূর্বাবস্থায় ফিরুন চাপলে আপনারটা ফিরে আসে।</string>
     <string name="saved_to_your_looks">আপনার লুকে সেভ হয়েছে</string>
     <string name="use_it">ব্যবহার করুন</string>
@@ -343,7 +343,7 @@
     <string name="gentle_motion">মৃদু নড়াচড়া</string>
     <string name="color_fields_drift_waves_roll_and">রঙের ক্ষেত্র ভেসে বেড়ায়, ঢেউ গড়ায় আর তরঙ্গ ছড়ায়, ধীরে ধীরে</string>
     <string name="reset_all_to_ambient">সব অ্যাম্বিয়েন্টে রিসেট করুন</string>
-    <string name="prism_backup">Prism ব্যাকআপ </string>
+    <string name="prism_backup">"Prism ব্যাকআপ "</string>
     <string name="t_1f_gb" formatted="false">%.1f GB</string>
     <string name="t_0f_mb" formatted="false">%.0f MB</string>
     <string name="backup_failed">ব্যাকআপ ব্যর্থ: %1$s</string>
@@ -351,7 +351,7 @@
     <string name="back_up_prism">Prism ব্যাকআপ করুন</string>
     <string name="pick_what_goes_into_the_file">ফাইলে কী যাবে বেছে নিন।</string>
     <string name="about_2">প্রায় %1$s।</string>
-    <string name="keep_it_private_it_can_sign"> এটি গোপন রাখুন: এটি দিয়ে আপনার হয়ে সাইন ইন করা যায়।</string>
+    <string name="keep_it_private_it_can_sign">" এটি গোপন রাখুন: এটি দিয়ে আপনার হয়ে সাইন ইন করা যায়।"</string>
     <string name="choose_where">কোথায় তা বাছুন</string>
     <string name="backing_up">ব্যাকআপ হচ্ছে…</string>
     <string name="restore_this_backup">এই ব্যাকআপ রিস্টোর করবেন?</string>
@@ -507,7 +507,7 @@
     <string name="couldn_t_move_it_here_open">এখানে সরানো যায়নি। প্লেলিস্টটি আবার খুলে চেষ্টা করুন</string>
     <string name="couldn_t_move_it">সরানো যায়নি: %1$s</string>
     <string name="mix_2">মিক্স</string>
-    <string name="as_it_was_when_you_last"> · শেষবার খোলার সময় যেমন ছিল</string>
+    <string name="as_it_was_when_you_last">" · শেষবার খোলার সময় যেমন ছিল"</string>
     <string name="search_in_album">অ্যালবামে সার্চ করুন</string>
     <string name="search_in">%1$s-এ সার্চ করুন</string>
     <string name="group_by_genre">ঘরানা অনুযায়ী সাজান</string>
@@ -516,7 +516,7 @@
     <string name="add_songs_from_any_song_s">যেকোনো গানের মেনু (⋯ বা টিপে ধরে রাখুন) → প্লেলিস্টে যোগ করুন থেকে গান যোগ করুন।</string>
     <string name="songs_you_add_will_show_up">আপনার যোগ করা গান এখানে দেখা যাবে।</string>
     <string name="sorting">সাজানো হচ্ছে…</string>
-    <string name="loading_more"> · আরও লোড হচ্ছে…</string>
+    <string name="loading_more">" · আরও লোড হচ্ছে…"</string>
     <string name="other_versions">অন্য সংস্করণ</string>
     <string name="its_plays_count_towards_your_recommendations">এটি চালানো আবার আপনার সাজেশনে গণনা হবে</string>
     <string name="this_album">এই অ্যালবাম</string>
@@ -552,11 +552,11 @@
     <string name="recently_added">সম্প্রতি যোগ করা</string>
     <string name="newest_first">নতুনগুলো আগে</string>
     <string name="reverse_order">উল্টো ক্রম</string>
-    <string name="with_videos"> (%1$sটি ভিডিওসহ)</string>
-    <string name="downloading_3"> · %1$sটি ডাউনলোড হচ্ছে</string>
+    <string name="with_videos">" (%1$sটি ভিডিওসহ)"</string>
+    <string name="downloading_3">" · %1$sটি ডাউনলোড হচ্ছে"</string>
     <string name="lossless_from_your_phone_s_music">আপনার ফোনের মিউজিক ফাইল থেকে %1$sটি লসলেস</string>
     <string name="lyrics_for_karaoke">%1$sটির লিরিক্স · %2$sটি কারাওকে</string>
-    <string name="getting_more"> · আরও আনা হচ্ছে…</string>
+    <string name="getting_more">" · আরও আনা হচ্ছে…"</string>
     <string name="downloading_4">%1$s ডাউনলোড হচ্ছে…</string>
     <string name="failed">ব্যর্থ</string>
     <string name="waiting_for_wi_fi">Wi-Fi-এর অপেক্ষায়</string>
@@ -575,7 +575,7 @@
     <string name="try_all_again">সব আবার চেষ্টা করুন</string>
     <string name="delete_the_smart_downloads_added_they">যোগ হওয়া %1$sটি স্মার্ট ডাউনলোড মুছবেন? স্মার্ট ডাউনলোড চালু থাকলে পরে আবার আসতে পারে।</string>
     <string name="delete_the_saved_music_videos_the">সেভ করা %1$sটি মিউজিক ভিডিও মুছবেন? গানগুলো ডাউনলোড করাই থাকবে।</string>
-    <string name="your_lossless_files_stay_on_the"> আপনার %1$sটি লসলেস ফাইল ফোনেই থাকবে; শুধু ডাউনলোড থেকে সরে যাবে।</string>
+    <string name="your_lossless_files_stay_on_the">" আপনার %1$sটি লসলেস ফাইল ফোনেই থাকবে; শুধু ডাউনলোড থেকে সরে যাবে।"</string>
     <string name="light">আলো</string>
     <string name="progress_and_play_the_playing_song">অগ্রগতি আর প্লে, যে গান চলছে, সুইচ</string>
     <string name="accent">অ্যাকসেন্ট</string>
@@ -875,7 +875,7 @@
     <string name="your_playlists_at_the_top_the">ওপরে আপনার প্লেলিস্ট, তার পরে টাইল</string>
     <string name="the_tiles_at_the_top_your">ওপরে টাইল, নিচে আপনার প্লেলিস্ট</string>
     <string name="t_1f_mb_used" formatted="false">%.1f MB ব্যবহৃত</string>
-    <string name="in_progress"> · %1$sটি চলছে</string>
+    <string name="in_progress">" · %1$sটি চলছে"</string>
     <string name="open_downloads">ডাউনলোড খুলুন →</string>
     <string name="open_a_playlist_link">প্লেলিস্টের লিঙ্ক খুলুন</string>
     <string name="youtube_com_playlist_list">youtube.com/playlist?list=…</string>
@@ -1020,7 +1020,7 @@
     <string name="every_color_finds_its_way">প্রতিটি রং তার পথ খুঁজে নেয়</string>
     <string name="we_follow_the_line_of_the">আমরা সুরের রেখা ধরে চলি</string>
     <string name="into_the_bright_of_the_day">দিনের উজ্জ্বলতার দিকে</string>
-    <string name="every">প্রতিটি </string>
+    <string name="every">"প্রতিটি "</string>
     <string name="paper_planes">Paper Planes</string>
     <string name="slow_tide">Slow Tide</string>
     <string name="made_for_you">আপনার জন্য তৈরি</string>
@@ -1085,8 +1085,8 @@
     <string name="on_the_line_above_the_progress">চালু থাকলে, অগ্রগতি বারের ওপরের লাইন আর ইমারসিভ মোড এখানে বাছা স্টাইল, রং, পুরুত্ব আর বড় হাতের অক্ষরে লিরিক্স দেখায়। বন্ধ থাকলে, সেগুলো Prism-এর নিজের চেহারা রাখে।</string>
     <string name="moods_genres">মুড ও ঘরানা</string>
     <string name="best_fits_for_you_first">আপনার জন্য সবচেয়ে মানানসইগুলো আগে</string>
-    <string name="minimal_swipe_the_cover_for_the">মিনিমাল: পরের বা আগের গানের জন্য কভার সোয়াইপ করুন, আর এগোতে বা পেছাতে ডাবল-ট্যাপ করুন (নিচে জেসচার)। </string>
-    <string name="cover_tap_the_cover_for_the">কভার: কন্ট্রোলের জন্য কভারে ট্যাপ করুন; কয়েক সেকেন্ড পরে আবার লুকিয়ে যায়। </string>
+    <string name="minimal_swipe_the_cover_for_the">"মিনিমাল: পরের বা আগের গানের জন্য কভার সোয়াইপ করুন, আর এগোতে বা পেছাতে ডাবল-ট্যাপ করুন (নিচে জেসচার)। "</string>
+    <string name="cover_tap_the_cover_for_the">"কভার: কন্ট্রোলের জন্য কভারে ট্যাপ করুন; কয়েক সেকেন্ড পরে আবার লুকিয়ে যায়। "</string>
     <string name="tablets_and_phones_turned_sideways_keep">ট্যাবলেট আর আড়াআড়ি রাখা ফোনে পাশাপাশি প্লেয়ারই থাকে।</string>
     <string name="layout">লেআউট</string>
     <string name="tonearm">টোনআর্ম</string>
@@ -1259,8 +1259,8 @@
     <string name="the_30_days_before">তার আগের ৩০ দিনের</string>
     <string name="this_time_yesterday">গতকাল এই সময়ের</string>
     <string name="the_same_time_last_week">গত সপ্তাহের একই সময়ের</string>
-    <string name="rewind_2">Rewind · </string>
-    <string name="replay_4">Replay · </string>
+    <string name="rewind_2">"Rewind · "</string>
+    <string name="replay_4">"Replay · "</string>
     <string name="rewind_3">Rewind</string>
     <string name="my_prism">আমার Prism %1$s · %2$s</string>
     <string name="share_this_slide">এই স্লাইড শেয়ার করুন</string>
@@ -2187,7 +2187,7 @@
     <string name="songs_you_ll_likely_play_ready">যে গান সম্ভবত চালাবেন, অফলাইনের জন্য তৈরি</string>
     <string name="one_space_for_music_on_your">আপনার ফোনে গানের জন্য একটিই জায়গা: যে গান স্ট্রিম করেন তা থেকে যায়, তাই আবার চালালে সাথে সাথে শুরু হয় আর ডেটা লাগে না, আর যে গানগুলো সম্ভবত এরপর চালাবেন সেগুলো আগে থেকে একটু একটু করে ডাউনলোড হয়। ভরে গেলে, যে গানগুলোতে ফেরার সম্ভাবনা সবচেয়ে কম সেগুলো জায়গা ছেড়ে দেয়। আপনি যা চালান, শেষ করেন, স্কিপ করেন আর পছন্দ করেন তা থেকে আপনার ফোনেই শেখে। বন্ধ থাকলে শুধু আপনার চালানো গান রাখে।</string>
     <string name="space_to_use_2">ব্যবহারের জায়গা: %1$s</string>
-    <string name="it_stops_when_storage_runs_low"> (স্টোরেজ কমে গেলে থেমে যায়)</string>
+    <string name="it_stops_when_storage_runs_low">" (স্টোরেজ কমে গেলে থেমে যায়)"</string>
     <string name="your_own_downloads_stay">আপনার নিজের ডাউনলোড থাকবে</string>
     <string name="removes_the_songs_it_downloaded_ahead">আগে থেকে ডাউনলোড করা গান আর স্ট্রিমিং থেকে রাখা গানগুলো সরিয়ে দেয়।</string>
     <string name="downloaded_songs_keep_theirs">ডাউনলোড করা গান নিজেদেরটা রাখে</string>
@@ -2221,7 +2221,7 @@
     <string name="this_copy_of_prism_was_built">Prism-এর এই কপিটি Last.fm ছাড়া তৈরি।</string>
     <string name="opens_last_fm_to_let_prism">Prism-কে স্ক্রবল করতে দিতে Last.fm খোলে</string>
     <string name="connected_as">%1$s হিসেবে কানেক্ট করা</string>
-    <string name="waiting_to_send"> · %1$sটি পাঠানোর অপেক্ষায়</string>
+    <string name="waiting_to_send">" · %1$sটি পাঠানোর অপেক্ষায়"</string>
     <string name="a_b_c_goes_to_last">\"A, B ও C\" Last.fm-এ যায় A হিসেবে</string>
     <string name="last_fm_matches_one_artist_per">Last.fm প্রতি গানে একজন শিল্পী মেলায়; অতিথি শিল্পীসহ গান প্রায়ই মেলে না যতক্ষণ না শুধু মূল শিল্পীর নামে পাঠানো হয়।</string>
     <string name="liking_here_loves_it_on_last">এখানে পছন্দ করলে Last.fm-এ Love হয়</string>
@@ -2278,7 +2278,7 @@
     <string name="join_2">যোগ দিন</string>
     <string name="joining">%1$s-এ যোগ দেওয়া হচ্ছে…</string>
     <string name="friends_open_listen_together_in_prism">বন্ধুরা একই Wi-Fi-তে Prism-এ একসাথে শুনুন খুলে, আপনার সেশনে ট্যাপ করে এই কোডটি লিখবেন।</string>
-    <string name="not_showing_up_for_them_they">তাঁদের কাছে দেখাচ্ছে না? তাঁরা যোগ দিতে পারেন এটি দিয়ে: </string>
+    <string name="not_showing_up_for_them_they">"তাঁদের কাছে দেখাচ্ছে না? তাঁরা যোগ দিতে পারেন এটি দিয়ে: "</string>
     <string name="play_something_and_everyone_hears_it">কিছু চালান, সবাই শুনবে</string>
     <string name="everyone_in_the_session_hears_this">সেশনের সবাই এটি শুনছেন</string>
     <string name="listening_2">শুনছেন (%1$s)</string>
@@ -2287,7 +2287,7 @@
     <string name="play_pause_and_skip_from_their">তাঁদের ফোন থেকেও চালানো, বিরতি আর স্কিপ। তাঁরা সবসময় গান যোগ করতে পারেন।</string>
     <string name="end_session">সেশন শেষ করুন</string>
     <string name="s_session">%1$s-এর সেশন</string>
-    <string name="listening_3"> · %1$s জন শুনছেন</string>
+    <string name="listening_3">" · %1$s জন শুনছেন"</string>
     <string name="play_here_too">এখানেও চালান</string>
     <string name="the_same_music_plays_on_this">একই গান এই ফোনে চলে, %1$s-এর সাথে তাল মিলিয়ে। বন্ধ: শুধু তাঁদের সারিতে গান যোগ করুন।</string>
     <string name="out_of_step">তাল কেটে গেছে</string>
@@ -2353,10 +2353,10 @@
     <string name="phone_speaker">ফোনের স্পিকার</string>
     <string name="bluetooth">Bluetooth</string>
     <string name="wired">তারযুক্ত</string>
-    <string name="playing"> · চলছে</string>
+    <string name="playing">" · চলছে"</string>
     <string name="prism_devices">Prism ডিভাইস</string>
     <string name="bring_here">এখানে আনুন</string>
-    <string name="connecting"> · কানেক্ট হচ্ছে…</string>
+    <string name="connecting">" · কানেক্ট হচ্ছে…"</string>
     <string name="none_found_they_show_here_when">কিছু পাওয়া যায়নি। Google Cast (Chromecast, Google TV) বা DLNA / UPnP (প্রায়ই মিডিয়া শেয়ারিং বলা হয়) সহ এই Wi-Fi-তে থাকলে এখানে দেখা যায়।</string>
     <string name="translation_unavailable_right_now_prism_will">এখন অনুবাদ পাওয়া যাচ্ছে না। Prism কিছুক্ষণ পরে আবার চেষ্টা করবে।</string>
     <string name="open_lyrics">লিরিক্স খুলুন</string>
@@ -2369,7 +2369,7 @@
     <string name="no_lyrics_for_this_track">এই ট্র্যাকের কোনো লিরিক্স নেই</string>
     <string name="change_lyrics_source">লিরিক্সের সোর্স বদলান</string>
     <string name="lyrics_from">%1$s থেকে লিরিক্স</string>
-    <string name="karaoke"> · কারাওকে</string>
+    <string name="karaoke">" · কারাওকে"</string>
     <string name="downloading_japanese_kanji_readings">জাপানি কাঞ্জির উচ্চারণ ডাউনলোড হচ্ছে… %1$s%%</string>
     <string name="couldn_t_download_the_japanese_kanji">জাপানি কাঞ্জির উচ্চারণ ডাউনলোড করা যায়নি। আবার চেষ্টা করতে ট্যাপ করুন</string>
     <string name="better_romaji_for_japanese_tap_to">জাপানির জন্য আরও ভালো রোমাজি: উচ্চারণের ডেটা ডাউনলোড করতে ট্যাপ করুন (13 MB)</string>
@@ -2383,7 +2383,7 @@
     <string name="time_synced_lines">সময় মেলানো লাইন</string>
     <string name="plain_text">সাধারণ লেখা</string>
     <string name="not_available_for_this_song">এই গানের জন্য পাওয়া যায় না</string>
-    <string name="censored"> · সেন্সর করা</string>
+    <string name="censored">" · সেন্সর করা"</string>
     <string name="search_with_another_title">অন্য শিরোনাম দিয়ে সার্চ করুন</string>
     <string name="looking_up">\"%1$s\" খোঁজা হচ্ছে</string>
     <string name="when_the_lyrics_are_listed_under">যখন লিরিক্স অন্য নামে তালিকাভুক্ত থাকে</string>
@@ -2416,17 +2416,17 @@
     <string name="source">সোর্স</string>
     <string name="video_id">ভিডিও আইডি</string>
     <string name="stream">স্ট্রিম</string>
-    <string name="t_2f_mb" formatted="false"> · %.2f MB</string>
+    <string name="t_2f_mb" formatted="false">" · %.2f MB"</string>
     <string name="format">ফরম্যাট</string>
     <string name="hz_ch">%1$s Hz · %2$s চ্যানেল</string>
     <string name="output">আউটপুট</string>
     <string name="hz">%1$s @ %2$s Hz</string>
-    <string name="offload"> · অফলোড</string>
+    <string name="offload">" · অফলোড"</string>
     <string name="device">ডিভাইস</string>
     <string name="spatializer">স্প্যাশিয়ালাইজার</string>
     <string name="t_1f_lufs" formatted="false">%.1f LUFS</string>
     <string name="t_1f_db_youtube" formatted="false">%.1f dB (YouTube)</string>
-    <string name="gain_1f_db" formatted="false"> · গেইন %.1f dB</string>
+    <string name="gain_1f_db" formatted="false">" · গেইন %.1f dB"</string>
     <string name="effects">ইফেক্ট</string>
     <string name="buffer">বাফার</string>
     <string name="t_1f_s_d_kbps_est" formatted="false">%.1f সে. · আনুমানিক %d kbps</string>
@@ -2701,7 +2701,7 @@
     <string name="sort">সাজান</string>
     <string name="no_matches">কিছু মেলেনি</string>
     <string name="nothing_in_matches">%1$s-এ \"%2$s\"-এর সাথে কিছু মেলেনি</string>
-    <string name="yet_more_songs_are_still_loading"> এখনও — আরও গান লোড হচ্ছে।</string>
+    <string name="yet_more_songs_are_still_loading">" এখনও — আরও গান লোড হচ্ছে।"</string>
     <string name="no_songs">কোনো %1$s গান নেই</string>
     <string name="nothing_here_yet">এখানে এখনও কিছু নেই</string>
     <string name="start_radio">রেডিও শুরু করুন</string>
@@ -2827,7 +2827,7 @@
     <string name="ones_that_aren_t_connected_yet">যেগুলো এখনও কানেক্ট হয়নি</string>
     <string name="one_moment">এক মুহূর্ত…</string>
     <string name="move_the_music_there">গান সেখানে সরান</string>
-    <string name="pairs_the_first_time"> · প্রথমবার পেয়ার হয়</string>
+    <string name="pairs_the_first_time">" · প্রথমবার পেয়ার হয়"</string>
     <string name="stop_casting">কাস্টিং থামান</string>
     <string name="the_music_pauses_pick_this_phone">গান থেমে যায়; এখানে চালিয়ে যেতে এই ফোন বাছুন</string>
     <string name="looking_on_this_wi_fi">এই Wi-Fi-তে খোঁজা হচ্ছে…</string>
@@ -2897,10 +2897,10 @@
     <string name="couldn_t_start">%1$s শুরু করা যায়নি</string>
     <string name="point_at_a_prism_look_s">Prism লুকের কোডের দিকে ধরুন</string>
     <string name="hosting_code">হোস্ট করছেন · কোড %1$s</string>
-    <string name="t_1_listening"> · ১ জন শুনছেন</string>
+    <string name="t_1_listening">" · ১ জন শুনছেন"</string>
     <string name="with">%1$s-এর সাথে</string>
-    <string name="adding_songs"> · গান যোগ হচ্ছে</string>
-    <string name="out_of_step_2"> · তাল কেটে গেছে</string>
+    <string name="adding_songs">" · গান যোগ হচ্ছে"</string>
+    <string name="out_of_step_2">" · তাল কেটে গেছে"</string>
     <string name="open_listen_together">একসাথে শুনুন খুলুন</string>
     <string name="connected_to_last_fm_as">Last.fm-এ %1$s হিসেবে কানেক্ট হয়েছে</string>
     <string name="last_fm_didn_t_connect_try">Last.fm কানেক্ট হয়নি। সেটিংস থেকে আবার চেষ্টা করুন।</string>
@@ -2947,7 +2947,7 @@
     <string name="wouldn_t_play">চলেনি</string>
     <string name="min">%1$s মিনিট</string>
     <string name="downloaded_2">%1$s ডাউনলোড করা</string>
-    <string name="pages_2">%1$sটি পেজ: </string>
+    <string name="pages_2">"%1$sটি পেজ: "</string>
     <string name="offline">%1$s অফলাইন</string>
     <string name="copy_2">%1$s কপি</string>
     <string name="hr">%1$s ঘণ্টা</string>
@@ -2958,7 +2958,7 @@
     <string name="light_2">%1$s আলো</string>
     <string name="dp">%1$s dp</string>
     <string name="kbps">%1$s %2$s kbps</string>
-    <string name="by"> %1$s-এর</string>
+    <string name="by">" %1$s-এর"</string>
     <string name="kbps_2">%1$s kbps</string>
     <string name="itag">itag %1$s</string>
     <string name="client">ক্লায়েন্ট %1$s</string>
@@ -3579,8 +3579,8 @@
         <item quantity="other">%sটি ফাইলের লিরিক্স আনা হচ্ছে…</item>
     </plurals>
     <plurals name="n_playlists_couldn_t_be_read">
-        <item quantity="one"> (%sটি প্লেলিস্ট পড়া যায়নি)</item>
-        <item quantity="other"> (%sটি প্লেলিস্ট পড়া যায়নি)</item>
+        <item quantity="one">" (%sটি প্লেলিস্ট পড়া যায়নি)"</item>
+        <item quantity="other">" (%sটি প্লেলিস্ট পড়া যায়নি)"</item>
     </plurals>
     <plurals name="taste_match_n_songs">
         <item quantity="one">%1$s%% রুচির মিল · %2$sটি গান</item>
@@ -3893,8 +3893,8 @@
     <string name="lyrics_earlier">%1$s · লিরিক্স আগে</string>
     <string name="lyrics_later">%1$s · লিরিক্স পরে</string>
     <plurals name="on_n_screens">
-        <item quantity="one"> %sটি স্ক্রিনে</item>
-        <item quantity="other"> %sটি স্ক্রিনে</item>
+        <item quantity="one">" %sটি স্ক্রিনে"</item>
+        <item quantity="other">" %sটি স্ক্রিনে"</item>
     </plurals>
     <string name="on_discord">Discord-এ চালু</string>
     <string name="it_didn_t_load">লোড হয়নি</string>
@@ -4251,7 +4251,7 @@
     <string name="own_files_keywords">mp3 aac m4a ogg opus লোকাল নিজের ফাইল গানের ফাইল মিউজিক স্ট্রিমের বদলে অফলাইন</string>
     <string name="x_from_your_file">%1$s, আপনার ফাইল থেকে</string>
     <string name="n_from_your_own_song_files">আপনার নিজের গানের ফাইল থেকে %1$sটি</string>
-    <string name="your_own_song_files_stay"> আপনার নিজের %1$sটি গানের ফাইলও ফোনে থেকে যায়।</string>
+    <string name="your_own_song_files_stay">" আপনার নিজের %1$sটি গানের ফাইলও ফোনে থেকে যায়।"</string>
     <string name="mini_player_s_play_pause">মিনি প্লেয়ারের চালান/বিরতি</string>
     <string name="play_pause_button">চালান/বিরতি বোতাম</string>
     <string name="the_player_and_your_phone_s_controls_still_have_it">প্লেয়ার আর আপনার ফোনের কন্ট্রোলে এটি থেকেই যায়</string>

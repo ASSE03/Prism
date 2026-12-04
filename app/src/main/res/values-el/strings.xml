@@ -123,7 +123,7 @@
     <string name="your_background_photos_go_in_the">Οι φωτογραφίες φόντου σου μπαίνουν στο αρχείο</string>
     <string name="include_its_font">Να περιλαμβάνεται η γραμματοσειρά του</string>
     <string name="only_if_the_font_s_license">Μόνο αν η άδεια της γραμματοσειράς επιτρέπει να τη μοιραστείς</string>
-    <string name="it_looks_just_like_yours_now">Φαίνεται ακριβώς όπως το δικό σου τώρα. </string>
+    <string name="it_looks_just_like_yours_now">"Φαίνεται ακριβώς όπως το δικό σου τώρα. "</string>
     <string name="a_look_only_changes_how_prism">Ένα στυλ αλλάζει μόνο την εμφάνιση του Prism, τίποτα άλλο, και η Αναίρεση επαναφέρει το δικό σου.</string>
     <string name="saved_to_your_looks">Αποθηκεύτηκε στα στυλ σου</string>
     <string name="use_it">Χρήση</string>
@@ -343,7 +343,7 @@
     <string name="gentle_motion">Απαλή κίνηση</string>
     <string name="color_fields_drift_waves_roll_and">Χρώματα που ταξιδεύουν, κύματα που κυλούν και κυματισμοί που απλώνονται, αργά</string>
     <string name="reset_all_to_ambient">Επαναφορά όλων σε Ατμοσφαιρικό</string>
-    <string name="prism_backup">Αντίγραφο ασφαλείας Prism </string>
+    <string name="prism_backup">"Αντίγραφο ασφαλείας Prism "</string>
     <string name="t_1f_gb" formatted="false">%.1f GB</string>
     <string name="t_0f_mb" formatted="false">%.0f MB</string>
     <string name="backup_failed">Η δημιουργία αντιγράφου απέτυχε: %1$s</string>
@@ -351,7 +351,7 @@
     <string name="back_up_prism">Αντίγραφο ασφαλείας του Prism</string>
     <string name="pick_what_goes_into_the_file">Διάλεξε τι μπαίνει στο αρχείο.</string>
     <string name="about_2">Περίπου %1$s.</string>
-    <string name="keep_it_private_it_can_sign"> Κράτα το ιδιωτικό: μπορεί να συνδεθεί ως εσύ.</string>
+    <string name="keep_it_private_it_can_sign">" Κράτα το ιδιωτικό: μπορεί να συνδεθεί ως εσύ."</string>
     <string name="choose_where">Διάλεξε πού</string>
     <string name="backing_up">Δημιουργία αντιγράφου…</string>
     <string name="restore_this_backup">Επαναφορά αυτού του αντιγράφου ασφαλείας;</string>
@@ -507,7 +507,7 @@
     <string name="couldn_t_move_it_here_open">Δεν ήταν δυνατή η μετακίνηση εδώ. Άνοιξε ξανά την playlist και δοκίμασε πάλι</string>
     <string name="couldn_t_move_it">Δεν ήταν δυνατή η μετακίνηση: %1$s</string>
     <string name="mix_2">Μίξη</string>
-    <string name="as_it_was_when_you_last"> · όπως ήταν όταν το άνοιξες τελευταία φορά</string>
+    <string name="as_it_was_when_you_last">" · όπως ήταν όταν το άνοιξες τελευταία φορά"</string>
     <string name="search_in_album">Αναζήτηση στο άλμπουμ</string>
     <string name="search_in">Αναζήτηση σε %1$s</string>
     <string name="group_by_genre">Ομαδοποίηση ανά είδος</string>
@@ -516,7 +516,7 @@
     <string name="add_songs_from_any_song_s">Πρόσθεσε τραγούδια από το μενού οποιουδήποτε τραγουδιού (⋯ ή παρατεταμένο πάτημα) → Προσθήκη σε playlist.</string>
     <string name="songs_you_add_will_show_up">Τα τραγούδια που προσθέτεις θα εμφανιστούν εδώ.</string>
     <string name="sorting">Ταξινόμηση…</string>
-    <string name="loading_more"> · φόρτωση περισσότερων…</string>
+    <string name="loading_more">" · φόρτωση περισσότερων…"</string>
     <string name="other_versions">Άλλες εκδοχές</string>
     <string name="its_plays_count_towards_your_recommendations">Οι αναπαραγωγές του μετράνε ξανά στις προτάσεις σου</string>
     <string name="this_album">Αυτό το άλμπουμ</string>
@@ -552,11 +552,11 @@
     <string name="recently_added">Προστέθηκαν πρόσφατα</string>
     <string name="newest_first">Τα νεότερα πρώτα</string>
     <string name="reverse_order">Αντίστροφη σειρά</string>
-    <string name="with_videos"> (%1$s με βίντεο)</string>
-    <string name="downloading_3"> · %1$s σε λήψη</string>
+    <string name="with_videos">" (%1$s με βίντεο)"</string>
+    <string name="downloading_3">" · %1$s σε λήψη"</string>
     <string name="lossless_from_your_phone_s_music">%1$s lossless από τα αρχεία μουσικής του τηλεφώνου σου</string>
     <string name="lyrics_for_karaoke">Στίχοι για %1$s · %2$s καραόκε</string>
-    <string name="getting_more"> · λήψη περισσότερων…</string>
+    <string name="getting_more">" · λήψη περισσότερων…"</string>
     <string name="downloading_4">Λήψη %1$s…</string>
     <string name="failed">Απέτυχε</string>
     <string name="waiting_for_wi_fi">Αναμονή για Wi-Fi</string>
@@ -575,7 +575,7 @@
     <string name="try_all_again">Ξαναδοκίμασε όλα</string>
     <string name="delete_the_smart_downloads_added_they">Διαγραφή των %1$s έξυπνων λήψεων που προστέθηκαν; Μπορεί να επιστρέψουν αργότερα αν οι Έξυπνες λήψεις μείνουν ενεργές.</string>
     <string name="delete_the_saved_music_videos_the">Διαγραφή των %1$s αποθηκευμένων μουσικών βίντεο; Τα τραγούδια παραμένουν στις λήψεις.</string>
-    <string name="your_lossless_files_stay_on_the"> Τα %1$s αρχεία lossless σου μένουν στο τηλέφωνο· απλώς φεύγουν από τις Λήψεις.</string>
+    <string name="your_lossless_files_stay_on_the">" Τα %1$s αρχεία lossless σου μένουν στο τηλέφωνο· απλώς φεύγουν από τις Λήψεις."</string>
     <string name="light">Φως</string>
     <string name="progress_and_play_the_playing_song">Πρόοδος και Αναπαραγωγή, το τραγούδι που παίζει, διακόπτες</string>
     <string name="accent">Έμφαση</string>
@@ -875,7 +875,7 @@
     <string name="your_playlists_at_the_top_the">Οι playlist σου στην κορυφή, τα πλακίδια μετά</string>
     <string name="the_tiles_at_the_top_your">Τα πλακίδια στην κορυφή, οι playlist σου από κάτω</string>
     <string name="t_1f_mb_used" formatted="false">%.1f MB σε χρήση</string>
-    <string name="in_progress"> · %1$s σε εξέλιξη</string>
+    <string name="in_progress">" · %1$s σε εξέλιξη"</string>
     <string name="open_downloads">Άνοιγμα λήψεων →</string>
     <string name="open_a_playlist_link">Άνοιγμα συνδέσμου playlist</string>
     <string name="youtube_com_playlist_list">youtube.com/playlist?list=…</string>
@@ -1020,7 +1020,7 @@
     <string name="every_color_finds_its_way">Κάθε χρώμα βρίσκει τον δρόμο του</string>
     <string name="we_follow_the_line_of_the">Ακολουθούμε τη γραμμή του ήχου</string>
     <string name="into_the_bright_of_the_day">Μέσα στο φως της μέρας</string>
-    <string name="every">Κάθε </string>
+    <string name="every">"Κάθε "</string>
     <string name="paper_planes">Χάρτινα αεροπλάνα</string>
     <string name="slow_tide">Αργή παλίρροια</string>
     <string name="made_for_you">Φτιαγμένα για σένα</string>
@@ -1085,8 +1085,8 @@
     <string name="on_the_line_above_the_progress">Όταν είναι ενεργό, η γραμμή πάνω από τη γραμμή προόδου και η καθηλωτική λειτουργία δείχνουν τους στίχους με το στυλ, τα χρώματα, το πάχος και τα κεφαλαία που διαλέγεις εδώ. Όταν είναι ανενεργό, κρατούν την εμφάνιση του Prism.</string>
     <string name="moods_genres">Διαθέσεις &amp; είδη</string>
     <string name="best_fits_for_you_first">Πρώτα όσα σου ταιριάζουν περισσότερο</string>
-    <string name="minimal_swipe_the_cover_for_the">Μινιμαλιστική: σύρε το εξώφυλλο για το επόμενο ή το προηγούμενο τραγούδι και πάτα το δύο φορές για να πας μπροστά ή πίσω (Κινήσεις, παρακάτω). </string>
-    <string name="cover_tap_the_cover_for_the">Εξώφυλλο: πάτα το εξώφυλλο για τα χειριστήρια· κρύβονται ξανά μετά από λίγα δευτερόλεπτα. </string>
+    <string name="minimal_swipe_the_cover_for_the">"Μινιμαλιστική: σύρε το εξώφυλλο για το επόμενο ή το προηγούμενο τραγούδι και πάτα το δύο φορές για να πας μπροστά ή πίσω (Κινήσεις, παρακάτω). "</string>
+    <string name="cover_tap_the_cover_for_the">"Εξώφυλλο: πάτα το εξώφυλλο για τα χειριστήρια· κρύβονται ξανά μετά από λίγα δευτερόλεπτα. "</string>
     <string name="tablets_and_phones_turned_sideways_keep">Τα tablet και τα τηλέφωνα σε οριζόντια θέση κρατούν την οθόνη αναπαραγωγής δίπλα-δίπλα.</string>
     <string name="layout">Διάταξη</string>
     <string name="tonearm">Βραχίονας</string>
@@ -1259,8 +1259,8 @@
     <string name="the_30_days_before">τις 30 προηγούμενες ημέρες</string>
     <string name="this_time_yesterday">την ίδια ώρα χθες</string>
     <string name="the_same_time_last_week">την ίδια περίοδο την προηγούμενη εβδομάδα</string>
-    <string name="rewind_2">Rewind · </string>
-    <string name="replay_4">Replay · </string>
+    <string name="rewind_2">"Rewind · "</string>
+    <string name="replay_4">"Replay · "</string>
     <string name="rewind_3">Rewind</string>
     <string name="my_prism">Το Prism μου %1$s · %2$s</string>
     <string name="share_this_slide">Κοινοποίηση αυτής της διαφάνειας</string>
@@ -2187,7 +2187,7 @@
     <string name="songs_you_ll_likely_play_ready">Τραγούδια που μάλλον θα παίξεις, έτοιμα εκτός σύνδεσης</string>
     <string name="one_space_for_music_on_your">Ένας χώρος για μουσική στο τηλέφωνό σου: τα τραγούδια που ακούς μέσω ροής μένουν, ώστε οι επαναλήψεις να ξεκινούν αμέσως χωρίς δεδομένα, και τα τραγούδια που μάλλον θα παίξεις μετά κατεβαίνουν από πριν, λίγα λίγα. Όταν γεμίσει, τα τραγούδια στα οποία είναι λιγότερο πιθανό να επιστρέψεις κάνουν χώρο. Μαθαίνει στο τηλέφωνό σου από ό,τι παίζεις, τελειώνεις, παραλείπεις και σου αρέσει. Όταν είναι ανενεργό, κρατά μόνο τραγούδια που έχεις παίξει.</string>
     <string name="space_to_use_2">Χώρος προς χρήση: %1$s</string>
-    <string name="it_stops_when_storage_runs_low"> (σταματά όταν ο αποθηκευτικός χώρος λιγοστεύει)</string>
+    <string name="it_stops_when_storage_runs_low">" (σταματά όταν ο αποθηκευτικός χώρος λιγοστεύει)"</string>
     <string name="your_own_downloads_stay">Οι δικές σου λήψεις μένουν</string>
     <string name="removes_the_songs_it_downloaded_ahead">Αφαιρεί τα τραγούδια που κατέβασε από πριν και αυτά που κράτησε από τη ροή.</string>
     <string name="downloaded_songs_keep_theirs">Τα τραγούδια σε λήψη κρατούν το δικό τους</string>
@@ -2221,7 +2221,7 @@
     <string name="this_copy_of_prism_was_built">Αυτό το αντίγραφο του Prism φτιάχτηκε χωρίς Last.fm.</string>
     <string name="opens_last_fm_to_let_prism">Ανοίγει το Last.fm για να επιτρέψεις στο Prism να κάνει scrobble</string>
     <string name="connected_as">Συνδεδεμένος ως %1$s</string>
-    <string name="waiting_to_send"> · %1$s σε αναμονή αποστολής</string>
+    <string name="waiting_to_send">" · %1$s σε αναμονή αποστολής"</string>
     <string name="a_b_c_goes_to_last">Το «A, B &amp; C» πηγαίνει στο Last.fm ως A</string>
     <string name="last_fm_matches_one_artist_per">Το Last.fm αντιστοιχίζει έναν καλλιτέχνη ανά τραγούδι· ένα τραγούδι με καλεσμένους συχνά δεν αντιστοιχίζεται μέχρι να σταλεί μόνο με τον κύριο καλλιτέχνη του.</string>
     <string name="liking_here_loves_it_on_last">Το «μου αρέσει» εδώ κάνει love στο Last.fm</string>
@@ -2278,7 +2278,7 @@
     <string name="join_2">Συμμετοχή</string>
     <string name="joining">Σύνδεση σε %1$s…</string>
     <string name="friends_open_listen_together_in_prism">Οι φίλοι ανοίγουν το Ακούμε μαζί στο Prism στο ίδιο Wi-Fi, πατούν τη συνεδρία σου και βάζουν αυτόν τον κωδικό.</string>
-    <string name="not_showing_up_for_them_they">Δεν τους εμφανίζεται; Μπορούν να μπουν με </string>
+    <string name="not_showing_up_for_them_they">"Δεν τους εμφανίζεται; Μπορούν να μπουν με "</string>
     <string name="play_something_and_everyone_hears_it">Παίξε κάτι και το ακούνε όλοι</string>
     <string name="everyone_in_the_session_hears_this">Όλοι στη συνεδρία ακούνε αυτό</string>
     <string name="listening_2">Ακούνε (%1$s)</string>
@@ -2287,7 +2287,7 @@
     <string name="play_pause_and_skip_from_their">Αναπαραγωγή, παύση και παράλειψη και από τα δικά τους τηλέφωνα. Μπορούν πάντα να προσθέτουν τραγούδια.</string>
     <string name="end_session">Τέλος συνεδρίας</string>
     <string name="s_session">Συνεδρία του χρήστη %1$s</string>
-    <string name="listening_3"> · %1$s ακούνε</string>
+    <string name="listening_3">" · %1$s ακούνε"</string>
     <string name="play_here_too">Αναπαραγωγή και εδώ</string>
     <string name="the_same_music_plays_on_this">Η ίδια μουσική παίζει σε αυτό το τηλέφωνο, συγχρονισμένη με του χρήστη %1$s. Όταν είναι ανενεργό: απλώς προσθέτεις τραγούδια στην ουρά του.</string>
     <string name="out_of_step">Εκτός συγχρονισμού</string>
@@ -2353,10 +2353,10 @@
     <string name="phone_speaker">Ηχείο τηλεφώνου</string>
     <string name="bluetooth">Bluetooth</string>
     <string name="wired">Ενσύρματα</string>
-    <string name="playing"> · Παίζει</string>
+    <string name="playing">" · Παίζει"</string>
     <string name="prism_devices">Συσκευές Prism</string>
     <string name="bring_here">Φέρ\' το εδώ</string>
-    <string name="connecting"> · Σύνδεση…</string>
+    <string name="connecting">" · Σύνδεση…"</string>
     <string name="none_found_they_show_here_when">Δεν βρέθηκε καμία. Εμφανίζονται εδώ όταν βρίσκονται σε αυτό το Wi-Fi με Google Cast (Chromecast, Google TV) ή DLNA / UPnP (συχνά λέγεται κοινή χρήση πολυμέσων).</string>
     <string name="translation_unavailable_right_now_prism_will">Η μετάφραση δεν είναι διαθέσιμη αυτή τη στιγμή. Το Prism θα ξαναδοκιμάσει σε λίγο.</string>
     <string name="open_lyrics">Άνοιγμα στίχων</string>
@@ -2369,7 +2369,7 @@
     <string name="no_lyrics_for_this_track">Δεν υπάρχουν στίχοι για αυτό το κομμάτι</string>
     <string name="change_lyrics_source">Αλλαγή πηγής στίχων</string>
     <string name="lyrics_from">Στίχοι από %1$s</string>
-    <string name="karaoke"> · Καραόκε</string>
+    <string name="karaoke">" · Καραόκε"</string>
     <string name="downloading_japanese_kanji_readings">Λήψη αναγνώσεων ιαπωνικών kanji… %1$s%%</string>
     <string name="couldn_t_download_the_japanese_kanji">Δεν ήταν δυνατή η λήψη των αναγνώσεων ιαπωνικών kanji. Πάτα για να ξαναδοκιμάσεις</string>
     <string name="better_romaji_for_japanese_tap_to">Καλύτερα romaji για τα ιαπωνικά: πάτα για λήψη των δεδομένων ανάγνωσης (13 MB)</string>
@@ -2383,7 +2383,7 @@
     <string name="time_synced_lines">Συγχρονισμένες γραμμές</string>
     <string name="plain_text">Απλό κείμενο</string>
     <string name="not_available_for_this_song">Δεν είναι διαθέσιμο για αυτό το τραγούδι</string>
-    <string name="censored"> · Λογοκριμένο</string>
+    <string name="censored">" · Λογοκριμένο"</string>
     <string name="search_with_another_title">Αναζήτηση με άλλο τίτλο</string>
     <string name="looking_up">Αναζήτηση «%1$s»</string>
     <string name="when_the_lyrics_are_listed_under">Όταν οι στίχοι είναι καταχωρημένοι με άλλο όνομα</string>
@@ -2416,17 +2416,17 @@
     <string name="source">Πηγή</string>
     <string name="video_id">Αναγνωριστικό βίντεο</string>
     <string name="stream">Ροή</string>
-    <string name="t_2f_mb" formatted="false"> · %.2f MB</string>
+    <string name="t_2f_mb" formatted="false">" · %.2f MB"</string>
     <string name="format">Μορφή</string>
     <string name="hz_ch">%1$s Hz · %2$s κανάλια</string>
     <string name="output">Έξοδος</string>
     <string name="hz">%1$s @ %2$s Hz</string>
-    <string name="offload"> · offload</string>
+    <string name="offload">" · offload"</string>
     <string name="device">Συσκευή</string>
     <string name="spatializer">Spatializer</string>
     <string name="t_1f_lufs" formatted="false">%.1f LUFS</string>
     <string name="t_1f_db_youtube" formatted="false">%.1f dB (YouTube)</string>
-    <string name="gain_1f_db" formatted="false"> · ενίσχυση %.1f dB</string>
+    <string name="gain_1f_db" formatted="false">" · ενίσχυση %.1f dB"</string>
     <string name="effects">Εφέ</string>
     <string name="buffer">Buffer</string>
     <string name="t_1f_s_d_kbps_est" formatted="false">%.1f δευτ. · περίπου %d kbps</string>
@@ -2701,7 +2701,7 @@
     <string name="sort">Ταξινόμηση</string>
     <string name="no_matches">Κανένα αποτέλεσμα</string>
     <string name="nothing_in_matches">Τίποτα στο %1$s δεν ταιριάζει με «%2$s»</string>
-    <string name="yet_more_songs_are_still_loading"> ακόμα — φορτώνουν κι άλλα τραγούδια.</string>
+    <string name="yet_more_songs_are_still_loading">" ακόμα — φορτώνουν κι άλλα τραγούδια."</string>
     <string name="no_songs">Κανένα τραγούδι: %1$s</string>
     <string name="nothing_here_yet">Τίποτα εδώ ακόμα</string>
     <string name="start_radio">Έναρξη ραδιοφώνου</string>
@@ -2827,7 +2827,7 @@
     <string name="ones_that_aren_t_connected_yet">Όσες δεν έχουν συνδεθεί ακόμα</string>
     <string name="one_moment">Μια στιγμή…</string>
     <string name="move_the_music_there">Μετάφερε τη μουσική εκεί</string>
-    <string name="pairs_the_first_time"> · σύζευξη την πρώτη φορά</string>
+    <string name="pairs_the_first_time">" · σύζευξη την πρώτη φορά"</string>
     <string name="stop_casting">Διακοπή μετάδοσης</string>
     <string name="the_music_pauses_pick_this_phone">Η μουσική κάνει παύση· διάλεξε αυτό το τηλέφωνο για να συνεχίσει εδώ</string>
     <string name="looking_on_this_wi_fi">Αναζήτηση σε αυτό το Wi-Fi…</string>
@@ -2897,10 +2897,10 @@
     <string name="couldn_t_start">Δεν ήταν δυνατή η έναρξη: %1$s</string>
     <string name="point_at_a_prism_look_s">Στόχευσε τον κωδικό ενός στυλ του Prism</string>
     <string name="hosting_code">Φιλοξενία · κωδικός %1$s</string>
-    <string name="t_1_listening"> · 1 ακούει</string>
+    <string name="t_1_listening">" · 1 ακούει"</string>
     <string name="with">Με %1$s</string>
-    <string name="adding_songs"> · προσθήκη τραγουδιών</string>
-    <string name="out_of_step_2"> · εκτός συγχρονισμού</string>
+    <string name="adding_songs">" · προσθήκη τραγουδιών"</string>
+    <string name="out_of_step_2">" · εκτός συγχρονισμού"</string>
     <string name="open_listen_together">Άνοιγμα του Ακούμε μαζί</string>
     <string name="connected_to_last_fm_as">Συνδέθηκες στο Last.fm ως %1$s</string>
     <string name="last_fm_didn_t_connect_try">Η σύνδεση με το Last.fm απέτυχε. Δοκίμασε ξανά από τις Ρυθμίσεις.</string>
@@ -2947,7 +2947,7 @@
     <string name="wouldn_t_play">δεν έπαιζε</string>
     <string name="min">%1$s λεπ.</string>
     <string name="downloaded_2">%1$s σε λήψη</string>
-    <string name="pages_2">%1$s σελίδες: </string>
+    <string name="pages_2">"%1$s σελίδες: "</string>
     <string name="offline">%1$s εκτός σύνδεσης</string>
     <string name="copy_2">%1$s αντίγραφο</string>
     <string name="hr">%1$s ώρ.</string>
@@ -2958,7 +2958,7 @@
     <string name="light_2">%1$s φως</string>
     <string name="dp">%1$s dp</string>
     <string name="kbps">%1$s %2$s kbps</string>
-    <string name="by"> από %1$s</string>
+    <string name="by">" από %1$s"</string>
     <string name="kbps_2">%1$s kbps</string>
     <string name="itag">itag %1$s</string>
     <string name="client">client %1$s</string>
@@ -3579,8 +3579,8 @@
         <item quantity="other">Λήψη στίχων για %s αρχεία…</item>
     </plurals>
     <plurals name="n_playlists_couldn_t_be_read">
-        <item quantity="one"> (δεν ήταν δυνατή η ανάγνωση %s playlist)</item>
-        <item quantity="other"> (δεν ήταν δυνατή η ανάγνωση %s playlist)</item>
+        <item quantity="one">" (δεν ήταν δυνατή η ανάγνωση %s playlist)"</item>
+        <item quantity="other">" (δεν ήταν δυνατή η ανάγνωση %s playlist)"</item>
     </plurals>
     <plurals name="taste_match_n_songs">
         <item quantity="one">%1$s%% ταίριασμα γούστων · %2$s τραγούδι</item>
@@ -3893,8 +3893,8 @@
     <string name="lyrics_earlier">%1$s · στίχοι νωρίτερα</string>
     <string name="lyrics_later">%1$s · στίχοι αργότερα</string>
     <plurals name="on_n_screens">
-        <item quantity="one"> σε %s οθόνη</item>
-        <item quantity="other"> σε %s οθόνες</item>
+        <item quantity="one">" σε %s οθόνη"</item>
+        <item quantity="other">" σε %s οθόνες"</item>
     </plurals>
     <string name="on_discord">Στο Discord</string>
     <string name="it_didn_t_load">δεν φορτώθηκε</string>
@@ -4251,7 +4251,7 @@
     <string name="own_files_keywords">mp3 aac m4a ogg opus τοπικά δικά μου αρχεία μουσική αντί για ροή stream offline</string>
     <string name="x_from_your_file">%1$s, από το αρχείο σου</string>
     <string name="n_from_your_own_song_files">%1$s από τα δικά σου αρχεία τραγουδιών</string>
-    <string name="your_own_song_files_stay"> Τα %1$s δικά σου αρχεία τραγουδιών μένουν επίσης στο τηλέφωνο.</string>
+    <string name="your_own_song_files_stay">" Τα %1$s δικά σου αρχεία τραγουδιών μένουν επίσης στο τηλέφωνο."</string>
     <string name="mini_player_s_play_pause">Αναπαραγωγή/παύση στο μίνι player</string>
     <string name="play_pause_button">Κουμπί αναπαραγωγής/παύσης</string>
     <string name="the_player_and_your_phone_s_controls_still_have_it">Η οθόνη αναπαραγωγής και τα χειριστήρια του τηλεφώνου σου το έχουν ακόμα</string>

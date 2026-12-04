@@ -123,7 +123,7 @@
     <string name="your_background_photos_go_in_the">Fotografiile tale de fundal intră în fișier</string>
     <string name="include_its_font">Include fontul</string>
     <string name="only_if_the_font_s_license">Doar dacă licența fontului îți permite să-l distribui</string>
-    <string name="it_looks_just_like_yours_now">Arată exact ca al tău acum. </string>
+    <string name="it_looks_just_like_yours_now">"Arată exact ca al tău acum. "</string>
     <string name="a_look_only_changes_how_prism">Un Look schimbă doar cum arată Prism, nimic altceva, iar Anulează îl pune la loc pe al tău.</string>
     <string name="saved_to_your_looks">Salvat în Look-urile tale</string>
     <string name="use_it">Folosește-l</string>
@@ -343,7 +343,7 @@
     <string name="gentle_motion">Mișcare lină</string>
     <string name="color_fields_drift_waves_roll_and">Câmpurile de culoare plutesc, valurile se rostogolesc și undele se întind, încet</string>
     <string name="reset_all_to_ambient">Resetează tot la Ambiental</string>
-    <string name="prism_backup">Backup Prism </string>
+    <string name="prism_backup">"Backup Prism "</string>
     <string name="t_1f_gb" formatted="false">%.1f GB</string>
     <string name="t_0f_mb" formatted="false">%.0f MB</string>
     <string name="backup_failed">Backupul a eșuat: %1$s</string>
@@ -351,7 +351,7 @@
     <string name="back_up_prism">Fă backup la Prism</string>
     <string name="pick_what_goes_into_the_file">Alege ce intră în fișier.</string>
     <string name="about_2">Aproximativ %1$s.</string>
-    <string name="keep_it_private_it_can_sign"> Păstrează-l privat: cu el se poate conecta cineva în numele tău.</string>
+    <string name="keep_it_private_it_can_sign">" Păstrează-l privat: cu el se poate conecta cineva în numele tău."</string>
     <string name="choose_where">Alege unde</string>
     <string name="backing_up">Se face backup…</string>
     <string name="restore_this_backup">Restaurezi acest backup?</string>
@@ -507,7 +507,7 @@
     <string name="couldn_t_move_it_here_open">Nu s-a putut muta aici. Deschide din nou playlistul și reîncearcă</string>
     <string name="couldn_t_move_it">Nu s-a putut muta: %1$s</string>
     <string name="mix_2">Mix</string>
-    <string name="as_it_was_when_you_last"> · cum era ultima dată când l-ai deschis</string>
+    <string name="as_it_was_when_you_last">" · cum era ultima dată când l-ai deschis"</string>
     <string name="search_in_album">Caută în album</string>
     <string name="search_in">Caută în %1$s</string>
     <string name="group_by_genre">Grupează după gen</string>
@@ -516,7 +516,7 @@
     <string name="add_songs_from_any_song_s">Adaugă melodii din meniul oricărei melodii (⋯ sau apăsare lungă) → Adaugă în playlist.</string>
     <string name="songs_you_add_will_show_up">Melodiile pe care le adaugi vor apărea aici.</string>
     <string name="sorting">Se sortează…</string>
-    <string name="loading_more"> · se încarcă mai multe…</string>
+    <string name="loading_more">" · se încarcă mai multe…"</string>
     <string name="other_versions">Alte versiuni</string>
     <string name="its_plays_count_towards_your_recommendations">Redările lui contează din nou pentru recomandările tale</string>
     <string name="this_album">Acest album</string>
@@ -552,11 +552,11 @@
     <string name="recently_added">Adăugate recent</string>
     <string name="newest_first">Cele mai noi întâi</string>
     <string name="reverse_order">Ordine inversă</string>
-    <string name="with_videos"> (%1$s cu videoclipuri)</string>
-    <string name="downloading_3"> · %1$s în descărcare</string>
+    <string name="with_videos">" (%1$s cu videoclipuri)"</string>
+    <string name="downloading_3">" · %1$s în descărcare"</string>
     <string name="lossless_from_your_phone_s_music">%1$s fără pierderi, din fișierele de muzică de pe telefon</string>
     <string name="lyrics_for_karaoke">Versuri pentru %1$s · %2$s karaoke</string>
-    <string name="getting_more"> · se aduc mai multe…</string>
+    <string name="getting_more">" · se aduc mai multe…"</string>
     <string name="downloading_4">Se descarcă %1$s…</string>
     <string name="failed">Eșuat</string>
     <string name="waiting_for_wi_fi">Se așteaptă Wi-Fi</string>
@@ -575,7 +575,7 @@
     <string name="try_all_again">Reîncearcă tot</string>
     <string name="delete_the_smart_downloads_added_they">Ștergi cele %1$s adăugate de Descărcări inteligente? S-ar putea să revină mai târziu dacă Descărcări inteligente rămâne pornit.</string>
     <string name="delete_the_saved_music_videos_the">Ștergi cele %1$s videoclipuri muzicale salvate? Melodiile rămân descărcate.</string>
-    <string name="your_lossless_files_stay_on_the"> Cele %1$s fișiere fără pierderi rămân pe telefon; doar ies din Descărcări.</string>
+    <string name="your_lossless_files_stay_on_the">" Cele %1$s fișiere fără pierderi rămân pe telefon; doar ies din Descărcări."</string>
     <string name="light">Lumina</string>
     <string name="progress_and_play_the_playing_song">Progresul și Redă, melodia în redare, comutatoarele</string>
     <string name="accent">Accent</string>
@@ -875,7 +875,7 @@
     <string name="your_playlists_at_the_top_the">Playlisturile tale sus, plăcile după ele</string>
     <string name="the_tiles_at_the_top_your">Plăcile sus, playlisturile tale dedesubt</string>
     <string name="t_1f_mb_used" formatted="false">%.1f MB folosiți</string>
-    <string name="in_progress"> · %1$s în curs</string>
+    <string name="in_progress">" · %1$s în curs"</string>
     <string name="open_downloads">Deschide descărcările →</string>
     <string name="open_a_playlist_link">Deschide linkul unui playlist</string>
     <string name="youtube_com_playlist_list">youtube.com/playlist?list=…</string>
@@ -1020,7 +1020,7 @@
     <string name="every_color_finds_its_way">Every color finds its way</string>
     <string name="we_follow_the_line_of_the">We follow the line of the sound</string>
     <string name="into_the_bright_of_the_day">Into the bright of the day</string>
-    <string name="every">Every </string>
+    <string name="every">"Every "</string>
     <string name="paper_planes">Paper Planes</string>
     <string name="slow_tide">Slow Tide</string>
     <string name="made_for_you">Creat pentru tine</string>
@@ -1085,8 +1085,8 @@
     <string name="on_the_line_above_the_progress">Pornit, rândul de deasupra barei de progres și modul imersiv desenează versurile cu stilul, culorile, grosimea și majusculele alese aici. Oprit, păstrează aspectul propriu Prism.</string>
     <string name="moods_genres">Stări și genuri</string>
     <string name="best_fits_for_you_first">Cele mai potrivite pentru tine întâi</string>
-    <string name="minimal_swipe_the_cover_for_the">Minimal: glisează pe copertă pentru melodia următoare sau anterioară și atinge-o de două ori ca să sari înainte sau înapoi (Gesturi, mai jos). </string>
-    <string name="cover_tap_the_cover_for_the">Copertă: atinge coperta pentru controale; se ascund din nou după câteva secunde. </string>
+    <string name="minimal_swipe_the_cover_for_the">"Minimal: glisează pe copertă pentru melodia următoare sau anterioară și atinge-o de două ori ca să sari înainte sau înapoi (Gesturi, mai jos). "</string>
+    <string name="cover_tap_the_cover_for_the">"Copertă: atinge coperta pentru controale; se ascund din nou după câteva secunde. "</string>
     <string name="tablets_and_phones_turned_sideways_keep">Tabletele și telefoanele ținute orizontal păstrează playerul cu panouri alăturate.</string>
     <string name="layout">Aranjament</string>
     <string name="tonearm">Braț de pick-up</string>
@@ -1259,8 +1259,8 @@
     <string name="the_30_days_before">cele 30 de zile dinainte</string>
     <string name="this_time_yesterday">ieri la aceeași oră</string>
     <string name="the_same_time_last_week">aceeași perioadă de săptămâna trecută</string>
-    <string name="rewind_2">Rewind · </string>
-    <string name="replay_4">Replay · </string>
+    <string name="rewind_2">"Rewind · "</string>
+    <string name="replay_4">"Replay · "</string>
     <string name="rewind_3">Rewind</string>
     <string name="my_prism">Prism-ul meu %1$s · %2$s</string>
     <string name="share_this_slide">Distribuie acest diapozitiv</string>
@@ -2187,7 +2187,7 @@
     <string name="songs_you_ll_likely_play_ready">Melodii pe care probabil le vei asculta, gata offline</string>
     <string name="one_space_for_music_on_your">Un singur spațiu pentru muzică pe telefon: melodiile ascultate în streaming rămân, ca reascultările să pornească imediat fără date, iar melodiile pe care probabil le vei asculta în continuare se descarcă în avans, puțin câte puțin. Când se umple, fac loc melodiile la care e cel mai puțin probabil să revii. Învățat pe telefonul tău din ce asculți, termini, sari și apreciezi. Oprit, păstrează doar melodiile pe care le-ai ascultat.</string>
     <string name="space_to_use_2">Spațiu de folosit: %1$s</string>
-    <string name="it_stops_when_storage_runs_low"> (se oprește când spațiul de stocare e pe terminate)</string>
+    <string name="it_stops_when_storage_runs_low">" (se oprește când spațiul de stocare e pe terminate)"</string>
     <string name="your_own_downloads_stay">Descărcările tale rămân</string>
     <string name="removes_the_songs_it_downloaded_ahead">Elimină melodiile descărcate în avans și pe cele păstrate din streaming.</string>
     <string name="downloaded_songs_keep_theirs">Melodiile descărcate o păstrează pe a lor</string>
@@ -2221,7 +2221,7 @@
     <string name="this_copy_of_prism_was_built">Această copie Prism a fost construită fără Last.fm.</string>
     <string name="opens_last_fm_to_let_prism">Deschide Last.fm ca să-i permiți lui Prism să facă scrobble</string>
     <string name="connected_as">Conectat ca %1$s</string>
-    <string name="waiting_to_send"> · %1$s așteaptă să fie trimise</string>
+    <string name="waiting_to_send">" · %1$s așteaptă să fie trimise"</string>
     <string name="a_b_c_goes_to_last">„A, B și C” ajunge pe Last.fm ca A</string>
     <string name="last_fm_matches_one_artist_per">Last.fm potrivește un singur artist pe melodie; o melodie cu invitați adesea nu se potrivește până nu e trimisă doar cu artistul principal.</string>
     <string name="liking_here_loves_it_on_last">Aprecierea de aici îi dă Love pe Last.fm</string>
@@ -2278,7 +2278,7 @@
     <string name="join_2">Intră</string>
     <string name="joining">Se intră în %1$s…</string>
     <string name="friends_open_listen_together_in_prism">Prietenii deschid Ascultați împreună în Prism, pe același Wi-Fi, ating sesiunea ta și introduc acest cod.</string>
-    <string name="not_showing_up_for_them_they">Nu le apare? Pot intra cu </string>
+    <string name="not_showing_up_for_them_they">"Nu le apare? Pot intra cu "</string>
     <string name="play_something_and_everyone_hears_it">Redă ceva și toată lumea aude</string>
     <string name="everyone_in_the_session_hears_this">Toată lumea din sesiune aude asta</string>
     <string name="listening_2">Ascultă (%1$s)</string>
@@ -2287,7 +2287,7 @@
     <string name="play_pause_and_skip_from_their">Redare, pauză și salt și de pe telefoanele lor. Melodii pot adăuga oricând.</string>
     <string name="end_session">Încheie sesiunea</string>
     <string name="s_session">Sesiunea lui %1$s</string>
-    <string name="listening_3"> · %1$s ascultă</string>
+    <string name="listening_3">" · %1$s ascultă"</string>
     <string name="play_here_too">Redă și aici</string>
     <string name="the_same_music_plays_on_this">Aceeași muzică se redă pe acest telefon, sincronizată cu a lui %1$s. Oprit: doar adaugi melodii în coada lui.</string>
     <string name="out_of_step">Desincronizat</string>
@@ -2353,10 +2353,10 @@
     <string name="phone_speaker">Difuzorul telefonului</string>
     <string name="bluetooth">Bluetooth</string>
     <string name="wired">Cu fir</string>
-    <string name="playing"> · Se redă</string>
+    <string name="playing">" · Se redă"</string>
     <string name="prism_devices">Dispozitive Prism</string>
     <string name="bring_here">Adu aici</string>
-    <string name="connecting"> · Se conectează…</string>
+    <string name="connecting">" · Se conectează…"</string>
     <string name="none_found_they_show_here_when">Nu s-a găsit niciunul. Apar aici când sunt în acest Wi-Fi cu Google Cast (Chromecast, Google TV) sau DLNA / UPnP (numit adesea partajare media).</string>
     <string name="translation_unavailable_right_now_prism_will">Traducerea nu e disponibilă acum. Prism va încerca din nou peste puțin timp.</string>
     <string name="open_lyrics">Deschide versurile</string>
@@ -2369,7 +2369,7 @@
     <string name="no_lyrics_for_this_track">Nu există versuri pentru această piesă</string>
     <string name="change_lyrics_source">Schimbă sursa versurilor</string>
     <string name="lyrics_from">Versuri de la %1$s</string>
-    <string name="karaoke"> · Karaoke</string>
+    <string name="karaoke">" · Karaoke"</string>
     <string name="downloading_japanese_kanji_readings">Se descarcă citirile kanji japoneze… %1$s%%</string>
     <string name="couldn_t_download_the_japanese_kanji">Citirile kanji japoneze nu s-au putut descărca. Atinge ca să încerci din nou</string>
     <string name="better_romaji_for_japanese_tap_to">Romaji mai bun pentru japoneză: atinge ca să descarci datele de citire (13 MB)</string>
@@ -2383,7 +2383,7 @@
     <string name="time_synced_lines">Rânduri sincronizate</string>
     <string name="plain_text">Text simplu</string>
     <string name="not_available_for_this_song">Indisponibil pentru această melodie</string>
-    <string name="censored"> · Cenzurat</string>
+    <string name="censored">" · Cenzurat"</string>
     <string name="search_with_another_title">Caută cu alt titlu</string>
     <string name="looking_up">Se caută „%1$s”</string>
     <string name="when_the_lyrics_are_listed_under">Când versurile apar sub alt nume</string>
@@ -2416,17 +2416,17 @@
     <string name="source">Sursă</string>
     <string name="video_id">ID videoclip</string>
     <string name="stream">Stream</string>
-    <string name="t_2f_mb" formatted="false"> · %.2f MB</string>
+    <string name="t_2f_mb" formatted="false">" · %.2f MB"</string>
     <string name="format">Format</string>
     <string name="hz_ch">%1$s Hz · %2$s canale</string>
     <string name="output">Ieșire</string>
     <string name="hz">%1$s la %2$s Hz</string>
-    <string name="offload"> · offload</string>
+    <string name="offload">" · offload"</string>
     <string name="device">Dispozitiv</string>
     <string name="spatializer">Spațializator</string>
     <string name="t_1f_lufs" formatted="false">%.1f LUFS</string>
     <string name="t_1f_db_youtube" formatted="false">%.1f dB (YouTube)</string>
-    <string name="gain_1f_db" formatted="false"> · câștig %.1f dB</string>
+    <string name="gain_1f_db" formatted="false">" · câștig %.1f dB"</string>
     <string name="effects">Efecte</string>
     <string name="buffer">Buffer</string>
     <string name="t_1f_s_d_kbps_est" formatted="false">%.1f s · ~%d kbps</string>
@@ -2701,7 +2701,7 @@
     <string name="sort">Sortează</string>
     <string name="no_matches">Nicio potrivire</string>
     <string name="nothing_in_matches">Nimic din %1$s nu se potrivește cu „%2$s”</string>
-    <string name="yet_more_songs_are_still_loading"> încă — se mai încarcă melodii.</string>
+    <string name="yet_more_songs_are_still_loading">" încă — se mai încarcă melodii."</string>
     <string name="no_songs">Nicio melodie %1$s</string>
     <string name="nothing_here_yet">Încă nu e nimic aici</string>
     <string name="start_radio">Pornește radioul</string>
@@ -2827,7 +2827,7 @@
     <string name="ones_that_aren_t_connected_yet">Cele care nu sunt încă conectate</string>
     <string name="one_moment">O clipă…</string>
     <string name="move_the_music_there">Mută muzica acolo</string>
-    <string name="pairs_the_first_time"> · se asociază prima dată</string>
+    <string name="pairs_the_first_time">" · se asociază prima dată"</string>
     <string name="stop_casting">Oprește proiectarea</string>
     <string name="the_music_pauses_pick_this_phone">Muzica se întrerupe; alege acest telefon ca să continui aici</string>
     <string name="looking_on_this_wi_fi">Se caută în acest Wi-Fi…</string>
@@ -2897,10 +2897,10 @@
     <string name="couldn_t_start">%1$s nu a putut porni</string>
     <string name="point_at_a_prism_look_s">Îndreaptă camera spre codul unui Look Prism</string>
     <string name="hosting_code">Gazdă · cod %1$s</string>
-    <string name="t_1_listening"> · 1 ascultă</string>
+    <string name="t_1_listening">" · 1 ascultă"</string>
     <string name="with">Cu %1$s</string>
-    <string name="adding_songs"> · adaugă melodii</string>
-    <string name="out_of_step_2"> · desincronizat</string>
+    <string name="adding_songs">" · adaugă melodii"</string>
+    <string name="out_of_step_2">" · desincronizat"</string>
     <string name="open_listen_together">Deschide Ascultați împreună</string>
     <string name="connected_to_last_fm_as">Conectat la Last.fm ca %1$s</string>
     <string name="last_fm_didn_t_connect_try">Last.fm nu s-a conectat. Încearcă din nou din Setări.</string>
@@ -2947,7 +2947,7 @@
     <string name="wouldn_t_play">nu a putut fi redată</string>
     <string name="min">%1$s min</string>
     <string name="downloaded_2">%1$s descărcate</string>
-    <string name="pages_2">%1$s pagini: </string>
+    <string name="pages_2">"%1$s pagini: "</string>
     <string name="offline">%1$s offline</string>
     <string name="copy_2">copie %1$s</string>
     <string name="hr">%1$s h</string>
@@ -2958,7 +2958,7 @@
     <string name="light_2">Lumina %1$s</string>
     <string name="dp">%1$s dp</string>
     <string name="kbps">%1$s %2$s kbps</string>
-    <string name="by"> de %1$s</string>
+    <string name="by">" de %1$s"</string>
     <string name="kbps_2">%1$s kbps</string>
     <string name="itag">itag %1$s</string>
     <string name="client">client %1$s</string>
@@ -3609,9 +3609,9 @@
         <item quantity="other">Se aduc versurile pentru %s de fișiere…</item>
     </plurals>
     <plurals name="n_playlists_couldn_t_be_read">
-        <item quantity="one"> (%s playlist nu a putut fi citit)</item>
-        <item quantity="few"> (%s playlisturi nu au putut fi citite)</item>
-        <item quantity="other"> (%s de playlisturi nu au putut fi citite)</item>
+        <item quantity="one">" (%s playlist nu a putut fi citit)"</item>
+        <item quantity="few">" (%s playlisturi nu au putut fi citite)"</item>
+        <item quantity="other">" (%s de playlisturi nu au putut fi citite)"</item>
     </plurals>
     <plurals name="taste_match_n_songs">
         <item quantity="one">Gusturi potrivite %1$s%% · %2$s melodie</item>
@@ -3944,9 +3944,9 @@
     <string name="lyrics_earlier">%1$s · versuri mai devreme</string>
     <string name="lyrics_later">%1$s · versuri mai târziu</string>
     <plurals name="on_n_screens">
-        <item quantity="one"> pe %s ecran</item>
-        <item quantity="few"> pe %s ecrane</item>
-        <item quantity="other"> pe %s de ecrane</item>
+        <item quantity="one">" pe %s ecran"</item>
+        <item quantity="few">" pe %s ecrane"</item>
+        <item quantity="other">" pe %s de ecrane"</item>
     </plurals>
     <string name="on_discord">Pe Discord</string>
     <string name="it_didn_t_load">nu s-a încărcat</string>
@@ -4303,7 +4303,7 @@
     <string name="own_files_keywords">mp3 aac m4a ogg opus local fișierele mele proprii muzică în loc de stream</string>
     <string name="x_from_your_file">%1$s, din fișierul tău</string>
     <string name="n_from_your_own_song_files">%1$s din fișierele tale de muzică</string>
-    <string name="your_own_song_files_stay"> Și fișierele tale de muzică (%1$s) rămân pe telefon.</string>
+    <string name="your_own_song_files_stay">" Și fișierele tale de muzică (%1$s) rămân pe telefon."</string>
     <string name="mini_player_s_play_pause">Redare/pauză în mini player</string>
     <string name="play_pause_button">Butonul Redare/pauză</string>
     <string name="the_player_and_your_phone_s_controls_still_have_it">Playerul și comenzile telefonului îl au în continuare</string>

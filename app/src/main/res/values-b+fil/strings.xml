@@ -123,7 +123,7 @@
     <string name="your_background_photos_go_in_the">Isasama sa file ang mga background na larawan mo</string>
     <string name="include_its_font">Isama ang font nito</string>
     <string name="only_if_the_font_s_license">Kung pinapayagan lang ng lisensya ng font na i-share ito</string>
-    <string name="it_looks_just_like_yours_now">Kamukhang-kamukha na ito ng sa iyo ngayon. </string>
+    <string name="it_looks_just_like_yours_now">"Kamukhang-kamukha na ito ng sa iyo ngayon. "</string>
     <string name="a_look_only_changes_how_prism">Itsura lang ng Prism ang binabago ng isang Look, wala nang iba, at ibinabalik ng I-undo ang sa iyo.</string>
     <string name="saved_to_your_looks">Na-save sa mga Look mo</string>
     <string name="use_it">Gamitin ito</string>
@@ -343,7 +343,7 @@
     <string name="gentle_motion">Banayad na galaw</string>
     <string name="color_fields_drift_waves_roll_and">Dahan-dahang gumagalaw ang mga kulay, umaalon ang mga alon at kumakalat ang mga ripple</string>
     <string name="reset_all_to_ambient">Ibalik lahat sa Ambient</string>
-    <string name="prism_backup">Prism backup </string>
+    <string name="prism_backup">"Prism backup "</string>
     <string name="t_1f_gb" formatted="false">%.1f GB</string>
     <string name="t_0f_mb" formatted="false">%.0f MB</string>
     <string name="backup_failed">Nabigo ang backup: %1$s</string>
@@ -351,7 +351,7 @@
     <string name="back_up_prism">I-back up ang Prism</string>
     <string name="pick_what_goes_into_the_file">Piliin kung ano ang isasama sa file.</string>
     <string name="about_2">Mga %1$s.</string>
-    <string name="keep_it_private_it_can_sign"> Panatilihin itong pribado: kaya nitong mag-sign in bilang ikaw.</string>
+    <string name="keep_it_private_it_can_sign">" Panatilihin itong pribado: kaya nitong mag-sign in bilang ikaw."</string>
     <string name="choose_where">Piliin kung saan</string>
     <string name="backing_up">Nagba-back up…</string>
     <string name="restore_this_backup">I-restore ang backup na ito?</string>
@@ -507,7 +507,7 @@
     <string name="couldn_t_move_it_here_open">Hindi ito mailipat dito. Buksan ulit ang playlist at subukan ulit</string>
     <string name="couldn_t_move_it">Hindi ito mailipat: %1$s</string>
     <string name="mix_2">Mix</string>
-    <string name="as_it_was_when_you_last"> · gaya noong huli mo itong binuksan</string>
+    <string name="as_it_was_when_you_last">" · gaya noong huli mo itong binuksan"</string>
     <string name="search_in_album">Maghanap sa album</string>
     <string name="search_in">Maghanap sa %1$s</string>
     <string name="group_by_genre">I-grupo ayon sa genre</string>
@@ -516,7 +516,7 @@
     <string name="add_songs_from_any_song_s">Magdagdag ng kanta mula sa menu ng kahit anong kanta (⋯ o pindot nang matagal) → Idagdag sa playlist.</string>
     <string name="songs_you_add_will_show_up">Dito lalabas ang mga kantang idadagdag mo.</string>
     <string name="sorting">Inaayos…</string>
-    <string name="loading_more"> · naglo-load pa…</string>
+    <string name="loading_more">" · naglo-load pa…"</string>
     <string name="other_versions">Ibang bersyon</string>
     <string name="its_plays_count_towards_your_recommendations">Binibilang na ulit ang mga play nito sa mga rekomendasyon mo</string>
     <string name="this_album">Ang album na ito</string>
@@ -552,11 +552,11 @@
     <string name="recently_added">Kamakailang idinagdag</string>
     <string name="newest_first">Pinakabago muna</string>
     <string name="reverse_order">Baligtad na ayos</string>
-    <string name="with_videos"> (%1$s may video)</string>
-    <string name="downloading_3"> · %1$s dina-download</string>
+    <string name="with_videos">" (%1$s may video)"</string>
+    <string name="downloading_3">" · %1$s dina-download"</string>
     <string name="lossless_from_your_phone_s_music">%1$s lossless mula sa mga music file sa phone mo</string>
     <string name="lyrics_for_karaoke">Lyrics para sa %1$s · %2$s karaoke</string>
-    <string name="getting_more"> · kumukuha pa…</string>
+    <string name="getting_more">" · kumukuha pa…"</string>
     <string name="downloading_4">Dina-download ang %1$s…</string>
     <string name="failed">Nabigo</string>
     <string name="waiting_for_wi_fi">Naghihintay ng Wi-Fi</string>
@@ -575,7 +575,7 @@
     <string name="try_all_again">Subukan ulit lahat</string>
     <string name="delete_the_smart_downloads_added_they">Burahin ang %1$s na idinagdag ng Smart Downloads? Baka bumalik sila mamaya kung naka-on pa rin ang Smart Downloads.</string>
     <string name="delete_the_saved_music_videos_the">Burahin ang %1$s na naka-save na music video? Mananatiling naka-download ang mga kanta.</string>
-    <string name="your_lossless_files_stay_on_the"> Mananatili sa phone ang %1$s lossless file mo; aalis lang sila sa Mga Download.</string>
+    <string name="your_lossless_files_stay_on_the">" Mananatili sa phone ang %1$s lossless file mo; aalis lang sila sa Mga Download."</string>
     <string name="light">Liwanag</string>
     <string name="progress_and_play_the_playing_song">Progress at Play, ang nagpe-play na kanta, mga switch</string>
     <string name="accent">Accent</string>
@@ -875,7 +875,7 @@
     <string name="your_playlists_at_the_top_the">Ang mga playlist mo sa itaas, ang mga tile pagkatapos</string>
     <string name="the_tiles_at_the_top_your">Ang mga tile sa itaas, ang mga playlist mo sa ibaba</string>
     <string name="t_1f_mb_used" formatted="false">%.1f MB ang nagamit</string>
-    <string name="in_progress"> · %1$s ginagawa</string>
+    <string name="in_progress">" · %1$s ginagawa"</string>
     <string name="open_downloads">Buksan ang mga download →</string>
     <string name="open_a_playlist_link">Magbukas ng link ng playlist</string>
     <string name="youtube_com_playlist_list">youtube.com/playlist?list=…</string>
@@ -1020,7 +1020,7 @@
     <string name="every_color_finds_its_way">Bawat kulay ay nakakahanap ng daan</string>
     <string name="we_follow_the_line_of_the">Sinusundan natin ang guhit ng tunog</string>
     <string name="into_the_bright_of_the_day">Papasok sa liwanag ng araw</string>
-    <string name="every">Bawat </string>
+    <string name="every">"Bawat "</string>
     <string name="paper_planes">Paper Planes</string>
     <string name="slow_tide">Slow Tide</string>
     <string name="made_for_you">Ginawa para sa iyo</string>
@@ -1085,8 +1085,8 @@
     <string name="on_the_line_above_the_progress">Kapag on, iguguhit ng linya sa itaas ng progress bar at ng immersive mode ang lyrics sa istilo, kulay, kapal at malalaking titik na pinili dito. Kapag off, mananatili ang sariling itsura ng Prism.</string>
     <string name="moods_genres">Mga mood at genre</string>
     <string name="best_fits_for_you_first">Pinakabagay sa iyo muna</string>
-    <string name="minimal_swipe_the_cover_for_the">Minimal: i-swipe ang cover para sa susunod o nakaraang kanta, at i-double tap ito para lumaktaw pasulong o pabalik (Mga galaw, sa ibaba). </string>
-    <string name="cover_tap_the_cover_for_the">Cover: i-tap ang cover para sa mga kontrol; nagtatago ulit sila pagkalipas ng ilang segundo. </string>
+    <string name="minimal_swipe_the_cover_for_the">"Minimal: i-swipe ang cover para sa susunod o nakaraang kanta, at i-double tap ito para lumaktaw pasulong o pabalik (Mga galaw, sa ibaba). "</string>
+    <string name="cover_tap_the_cover_for_the">"Cover: i-tap ang cover para sa mga kontrol; nagtatago ulit sila pagkalipas ng ilang segundo. "</string>
     <string name="tablets_and_phones_turned_sideways_keep">Ang mga tablet at phone na nakatagilid ay may magkatabing player pa rin.</string>
     <string name="layout">Layout</string>
     <string name="tonearm">Tonearm</string>
@@ -1259,8 +1259,8 @@
     <string name="the_30_days_before">sa 30 araw bago nito</string>
     <string name="this_time_yesterday">sa ganitong oras kahapon</string>
     <string name="the_same_time_last_week">sa parehong panahon noong nakaraang linggo</string>
-    <string name="rewind_2">Rewind · </string>
-    <string name="replay_4">Replay · </string>
+    <string name="rewind_2">"Rewind · "</string>
+    <string name="replay_4">"Replay · "</string>
     <string name="rewind_3">Rewind</string>
     <string name="my_prism">Ang Prism ko %1$s · %2$s</string>
     <string name="share_this_slide">I-share ang slide na ito</string>
@@ -2187,7 +2187,7 @@
     <string name="songs_you_ll_likely_play_ready">Mga kantang malamang na pakikinggan mo, handa offline</string>
     <string name="one_space_for_music_on_your">Iisang puwang para sa musika sa phone mo: nananatili ang mga kantang ini-stream mo, kaya agad nagsisimula ang mga replay at walang nagagamit na data, at ang mga kantang malamang na susunod mong pakikinggan ay dina-download nang maaga, unti-unti. Kapag puno na, magbibigay-daan ang mga kantang malamang na hindi mo na babalikan. Natututo sa phone mo mula sa mga pinapakinggan, tinatapos, nilalaktawan at nila-like mo. Kapag off, mga kantang napakinggan mo lang ang itinatago nito.</string>
     <string name="space_to_use_2">Puwang na gagamitin: %1$s</string>
-    <string name="it_stops_when_storage_runs_low"> (humihinto ito kapag paubos na ang storage)</string>
+    <string name="it_stops_when_storage_runs_low">" (humihinto ito kapag paubos na ang storage)"</string>
     <string name="your_own_downloads_stay">Mananatili ang sarili mong mga download</string>
     <string name="removes_the_songs_it_downloaded_ahead">Inaalis ang mga kantang na-download nito nang maaga at ang mga itinago mula sa pag-stream.</string>
     <string name="downloaded_songs_keep_theirs">Itinatago ng mga na-download na kanta ang sa kanila</string>
@@ -2221,7 +2221,7 @@
     <string name="this_copy_of_prism_was_built">Ginawa ang kopyang ito ng Prism nang walang Last.fm.</string>
     <string name="opens_last_fm_to_let_prism">Binubuksan ang Last.fm para payagan ang Prism na mag-scrobble</string>
     <string name="connected_as">Nakakonekta bilang %1$s</string>
-    <string name="waiting_to_send"> · %1$s naghihintay maipadala</string>
+    <string name="waiting_to_send">" · %1$s naghihintay maipadala"</string>
     <string name="a_b_c_goes_to_last">Ang \"A, B at C\" ay ipinapadala sa Last.fm bilang A</string>
     <string name="last_fm_matches_one_artist_per">Isang artist lang bawat kanta ang itinutugma ng Last.fm; ang kantang may guest ay kadalasang hindi tumutugma hangga\'t hindi ipinapadala bilang pangunahing artist lang.</string>
     <string name="liking_here_loves_it_on_last">Ang pag-like dito ay nagla-love dito sa Last.fm</string>
@@ -2278,7 +2278,7 @@
     <string name="join_2">Sumali</string>
     <string name="joining">Sumasali sa %1$s…</string>
     <string name="friends_open_listen_together_in_prism">Bubuksan ng mga kaibigan ang Sabay na Makinig sa Prism sa iisang Wi-Fi, ita-tap ang session mo at ilalagay ang code na ito.</string>
-    <string name="not_showing_up_for_them_they">Hindi lumalabas sa kanila? Puwede silang sumali gamit ang </string>
+    <string name="not_showing_up_for_them_they">"Hindi lumalabas sa kanila? Puwede silang sumali gamit ang "</string>
     <string name="play_something_and_everyone_hears_it">Mag-play ng kahit ano at maririnig ito ng lahat</string>
     <string name="everyone_in_the_session_hears_this">Naririnig ito ng lahat sa session</string>
     <string name="listening_2">Nakikinig (%1$s)</string>
@@ -2287,7 +2287,7 @@
     <string name="play_pause_and_skip_from_their">Mag-play, mag-pause at lumaktaw mula rin sa phone nila. Laging puwede silang magdagdag ng kanta.</string>
     <string name="end_session">Tapusin ang session</string>
     <string name="s_session">Session ni %1$s</string>
-    <string name="listening_3"> · %1$s nakikinig</string>
+    <string name="listening_3">" · %1$s nakikinig"</string>
     <string name="play_here_too">I-play din dito</string>
     <string name="the_same_music_plays_on_this">Parehong musika ang tumutugtog sa phone na ito, kasabay ng kay %1$s. Off: magdagdag lang ng kanta sa queue nila.</string>
     <string name="out_of_step">Hindi kasabay</string>
@@ -2353,10 +2353,10 @@
     <string name="phone_speaker">Speaker ng phone</string>
     <string name="bluetooth">Bluetooth</string>
     <string name="wired">May wire</string>
-    <string name="playing"> · Nagpe-play</string>
+    <string name="playing">" · Nagpe-play"</string>
     <string name="prism_devices">Mga Prism device</string>
     <string name="bring_here">Dalhin dito</string>
-    <string name="connecting"> · Kumokonekta…</string>
+    <string name="connecting">" · Kumokonekta…"</string>
     <string name="none_found_they_show_here_when">Walang nahanap. Lalabas sila dito kapag nasa Wi-Fi na ito sila na may Google Cast (Chromecast, Google TV) o DLNA / UPnP (kadalasang tinatawag na media sharing).</string>
     <string name="translation_unavailable_right_now_prism_will">Hindi available ang salin ngayon. Susubukan ulit ng Prism mamaya.</string>
     <string name="open_lyrics">Buksan ang lyrics</string>
@@ -2369,7 +2369,7 @@
     <string name="no_lyrics_for_this_track">Walang lyrics ang track na ito</string>
     <string name="change_lyrics_source">Palitan ang source ng lyrics</string>
     <string name="lyrics_from">Lyrics mula sa %1$s</string>
-    <string name="karaoke"> · Karaoke</string>
+    <string name="karaoke">" · Karaoke"</string>
     <string name="downloading_japanese_kanji_readings">Dina-download ang mga pagbasa ng Japanese kanji… %1$s%%</string>
     <string name="couldn_t_download_the_japanese_kanji">Hindi ma-download ang mga pagbasa ng Japanese kanji. I-tap para subukan ulit</string>
     <string name="better_romaji_for_japanese_tap_to">Mas magandang romaji para sa Japanese: i-tap para i-download ang data ng pagbasa (13 MB)</string>
@@ -2383,7 +2383,7 @@
     <string name="time_synced_lines">Mga linyang naka-sync sa oras</string>
     <string name="plain_text">Simpleng text</string>
     <string name="not_available_for_this_song">Hindi available para sa kantang ito</string>
-    <string name="censored"> · May censor</string>
+    <string name="censored">" · May censor"</string>
     <string name="search_with_another_title">Maghanap gamit ang ibang pamagat</string>
     <string name="looking_up">Hinahanap ang \"%1$s\"</string>
     <string name="when_the_lyrics_are_listed_under">Kapag nakalista ang lyrics sa ibang pangalan</string>
@@ -2416,17 +2416,17 @@
     <string name="source">Source</string>
     <string name="video_id">Video ID</string>
     <string name="stream">Stream</string>
-    <string name="t_2f_mb" formatted="false"> · %.2f MB</string>
+    <string name="t_2f_mb" formatted="false">" · %.2f MB"</string>
     <string name="format">Format</string>
     <string name="hz_ch">%1$s Hz · %2$s ch</string>
     <string name="output">Output</string>
     <string name="hz">%1$s @ %2$s Hz</string>
-    <string name="offload"> · offload</string>
+    <string name="offload">" · offload"</string>
     <string name="device">Device</string>
     <string name="spatializer">Spatializer</string>
     <string name="t_1f_lufs" formatted="false">%.1f LUFS</string>
     <string name="t_1f_db_youtube" formatted="false">%.1f dB (YouTube)</string>
-    <string name="gain_1f_db" formatted="false"> · gain %.1f dB</string>
+    <string name="gain_1f_db" formatted="false">" · gain %.1f dB"</string>
     <string name="effects">Mga effect</string>
     <string name="buffer">Buffer</string>
     <string name="t_1f_s_d_kbps_est" formatted="false">%.1f s · %d kbps tantya</string>
@@ -2701,7 +2701,7 @@
     <string name="sort">Ayusin</string>
     <string name="no_matches">Walang tugma</string>
     <string name="nothing_in_matches">Walang tumutugma sa \"%2$s\" sa %1$s</string>
-    <string name="yet_more_songs_are_still_loading"> pa — naglo-load pa ang ibang kanta.</string>
+    <string name="yet_more_songs_are_still_loading">" pa — naglo-load pa ang ibang kanta."</string>
     <string name="no_songs">Walang %1$s na kanta</string>
     <string name="nothing_here_yet">Wala pang laman dito</string>
     <string name="start_radio">Simulan ang radio</string>
@@ -2827,7 +2827,7 @@
     <string name="ones_that_aren_t_connected_yet">Mga hindi pa nakakonekta</string>
     <string name="one_moment">Sandali lang…</string>
     <string name="move_the_music_there">Ilipat doon ang musika</string>
-    <string name="pairs_the_first_time"> · magpe-pair sa unang beses</string>
+    <string name="pairs_the_first_time">" · magpe-pair sa unang beses"</string>
     <string name="stop_casting">Ihinto ang pag-cast</string>
     <string name="the_music_pauses_pick_this_phone">Magpa-pause ang musika; piliin ang phone na ito para ituloy dito</string>
     <string name="looking_on_this_wi_fi">Naghahanap sa Wi-Fi na ito…</string>
@@ -2897,10 +2897,10 @@
     <string name="couldn_t_start">Hindi masimulan ang %1$s</string>
     <string name="point_at_a_prism_look_s">Itutok sa code ng isang Prism Look</string>
     <string name="hosting_code">Nagho-host · code %1$s</string>
-    <string name="t_1_listening"> · 1 nakikinig</string>
+    <string name="t_1_listening">" · 1 nakikinig"</string>
     <string name="with">Kasama si %1$s</string>
-    <string name="adding_songs"> · nagdadagdag ng kanta</string>
-    <string name="out_of_step_2"> · hindi kasabay</string>
+    <string name="adding_songs">" · nagdadagdag ng kanta"</string>
+    <string name="out_of_step_2">" · hindi kasabay"</string>
     <string name="open_listen_together">Buksan ang Sabay na Makinig</string>
     <string name="connected_to_last_fm_as">Nakakonekta sa Last.fm bilang %1$s</string>
     <string name="last_fm_didn_t_connect_try">Hindi nakakonekta ang Last.fm. Subukan ulit mula sa Mga Setting.</string>
@@ -2947,7 +2947,7 @@
     <string name="wouldn_t_play">ay ayaw mag-play</string>
     <string name="min">%1$s min</string>
     <string name="downloaded_2">%1$s na-download</string>
-    <string name="pages_2">%1$s page: </string>
+    <string name="pages_2">"%1$s page: "</string>
     <string name="offline">%1$s offline</string>
     <string name="copy_2">%1$s kopya</string>
     <string name="hr">%1$s oras</string>
@@ -2958,7 +2958,7 @@
     <string name="light_2">%1$s na liwanag</string>
     <string name="dp">%1$s dp</string>
     <string name="kbps">%1$s %2$s kbps</string>
-    <string name="by"> ni %1$s</string>
+    <string name="by">" ni %1$s"</string>
     <string name="kbps_2">%1$s kbps</string>
     <string name="itag">itag %1$s</string>
     <string name="client">client %1$s</string>
@@ -3579,8 +3579,8 @@
         <item quantity="other">Kinukuha ang lyrics para sa %s file…</item>
     </plurals>
     <plurals name="n_playlists_couldn_t_be_read">
-        <item quantity="one"> (%s playlist ang hindi mabasa)</item>
-        <item quantity="other"> (%s playlist ang hindi mabasa)</item>
+        <item quantity="one">" (%s playlist ang hindi mabasa)"</item>
+        <item quantity="other">" (%s playlist ang hindi mabasa)"</item>
     </plurals>
     <plurals name="taste_match_n_songs">
         <item quantity="one">%1$s%% magkatugma ang panlasa · %2$s kanta</item>
@@ -3893,8 +3893,8 @@
     <string name="lyrics_earlier">%1$s · mas maaga ang lyrics</string>
     <string name="lyrics_later">%1$s · mas huli ang lyrics</string>
     <plurals name="on_n_screens">
-        <item quantity="one"> sa %s screen</item>
-        <item quantity="other"> sa %s screen</item>
+        <item quantity="one">" sa %s screen"</item>
+        <item quantity="other">" sa %s screen"</item>
     </plurals>
     <string name="on_discord">Nasa Discord</string>
     <string name="it_didn_t_load">hindi ito nag-load</string>
@@ -4251,7 +4251,7 @@
     <string name="own_files_keywords">mp3 aac m4a ogg opus local sariling file ko musika sa halip na stream streaming</string>
     <string name="x_from_your_file">%1$s, mula sa file mo</string>
     <string name="n_from_your_own_song_files">%1$s mula sa sarili mong mga song file</string>
-    <string name="your_own_song_files_stay"> Nananatili rin sa telepono ang %1$s sarili mong song file.</string>
+    <string name="your_own_song_files_stay">" Nananatili rin sa telepono ang %1$s sarili mong song file."</string>
     <string name="mini_player_s_play_pause">I-play/i-pause ng mini player</string>
     <string name="play_pause_button">Button na I-play/i-pause</string>
     <string name="the_player_and_your_phone_s_controls_still_have_it">Mayroon pa rin nito ang player at ang mga control ng telepono mo</string>

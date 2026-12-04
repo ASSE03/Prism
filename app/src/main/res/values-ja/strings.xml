@@ -123,7 +123,7 @@
     <string name="your_background_photos_go_in_the">背景の写真をファイルに含めます</string>
     <string name="include_its_font">フォントを含める</string>
     <string name="only_if_the_font_s_license">フォントのライセンスで共有が許可されている場合のみ</string>
-    <string name="it_looks_just_like_yours_now">今のあなたの見た目とまったく同じです。 </string>
+    <string name="it_looks_just_like_yours_now">"今のあなたの見た目とまったく同じです。 "</string>
     <string name="a_look_only_changes_how_prism">ルックが変えるのは Prism の見た目だけです。元に戻すで今の見た目に戻せます。</string>
     <string name="saved_to_your_looks">あなたのルックに保存しました</string>
     <string name="use_it">使う</string>
@@ -343,7 +343,7 @@
     <string name="gentle_motion">ゆるやかな動き</string>
     <string name="color_fields_drift_waves_roll_and">色が漂い、波がうねり、波紋がゆっくり広がります</string>
     <string name="reset_all_to_ambient">すべてアンビエントに戻す</string>
-    <string name="prism_backup">Prism バックアップ </string>
+    <string name="prism_backup">"Prism バックアップ "</string>
     <string name="t_1f_gb" formatted="false">%.1f GB</string>
     <string name="t_0f_mb" formatted="false">%.0f MB</string>
     <string name="backup_failed">バックアップに失敗しました：%1$s</string>
@@ -351,7 +351,7 @@
     <string name="back_up_prism">Prism をバックアップ</string>
     <string name="pick_what_goes_into_the_file">ファイルに含めるものを選んでください。</string>
     <string name="about_2">約 %1$s。</string>
-    <string name="keep_it_private_it_can_sign"> 他人に渡さないでください。あなたとしてログインできてしまいます。</string>
+    <string name="keep_it_private_it_can_sign">" 他人に渡さないでください。あなたとしてログインできてしまいます。"</string>
     <string name="choose_where">保存先を選択</string>
     <string name="backing_up">バックアップ中…</string>
     <string name="restore_this_backup">このバックアップを復元しますか？</string>
@@ -507,7 +507,7 @@
     <string name="couldn_t_move_it_here_open">ここに移動できませんでした。プレイリストを開き直して再試行してください</string>
     <string name="couldn_t_move_it">移動できませんでした：%1$s</string>
     <string name="mix_2">ミックス</string>
-    <string name="as_it_was_when_you_last"> · 前回開いたときの状態</string>
+    <string name="as_it_was_when_you_last">" · 前回開いたときの状態"</string>
     <string name="search_in_album">アルバム内を検索</string>
     <string name="search_in">%1$s 内を検索</string>
     <string name="group_by_genre">ジャンルでグループ化</string>
@@ -516,7 +516,7 @@
     <string name="add_songs_from_any_song_s">曲のメニュー（⋯ または長押し）→「プレイリストに追加」で曲を追加できます。</string>
     <string name="songs_you_add_will_show_up">追加した曲がここに表示されます。</string>
     <string name="sorting">並べ替え中…</string>
-    <string name="loading_more"> · さらに読み込み中…</string>
+    <string name="loading_more">" · さらに読み込み中…"</string>
     <string name="other_versions">その他のバージョン</string>
     <string name="its_plays_count_towards_your_recommendations">再生が再びおすすめに反映されます</string>
     <string name="this_album">このアルバム</string>
@@ -553,10 +553,10 @@
     <string name="newest_first">新しい順</string>
     <string name="reverse_order">逆順</string>
     <string name="with_videos">（%1$s は動画付き）</string>
-    <string name="downloading_3"> · %1$s をダウンロード中</string>
+    <string name="downloading_3">" · %1$s をダウンロード中"</string>
     <string name="lossless_from_your_phone_s_music">スマホの音楽ファイルからロスレス %1$s</string>
     <string name="lyrics_for_karaoke">%1$s の歌詞 · カラオケ %2$s</string>
-    <string name="getting_more"> · さらに取得中…</string>
+    <string name="getting_more">" · さらに取得中…"</string>
     <string name="downloading_4">%1$s をダウンロード中…</string>
     <string name="failed">失敗</string>
     <string name="waiting_for_wi_fi">Wi-Fi を待機中</string>
@@ -575,7 +575,7 @@
     <string name="try_all_again">すべて再試行</string>
     <string name="delete_the_smart_downloads_added_they">追加された %1$s 件のスマートダウンロードを削除しますか？ スマートダウンロードがオンのままなら、後でまた追加されることがあります。</string>
     <string name="delete_the_saved_music_videos_the">保存した %1$s 件のミュージック ビデオを削除しますか？ 曲はダウンロードされたまま残ります。</string>
-    <string name="your_lossless_files_stay_on_the"> %1$s 件のロスレス ファイルはスマホに残り、ダウンロードから外れるだけです。</string>
+    <string name="your_lossless_files_stay_on_the">" %1$s 件のロスレス ファイルはスマホに残り、ダウンロードから外れるだけです。"</string>
     <string name="light">光</string>
     <string name="progress_and_play_the_playing_song">再生位置と再生ボタン、再生中の曲、スイッチ</string>
     <string name="accent">アクセント</string>
@@ -875,7 +875,7 @@
     <string name="your_playlists_at_the_top_the">プレイリストが上、その下にタイル</string>
     <string name="the_tiles_at_the_top_your">タイルが上、その下にプレイリスト</string>
     <string name="t_1f_mb_used" formatted="false">%.1f MB 使用中</string>
-    <string name="in_progress"> · %1$s 件処理中</string>
+    <string name="in_progress">" · %1$s 件処理中"</string>
     <string name="open_downloads">ダウンロードを開く →</string>
     <string name="open_a_playlist_link">プレイリストのリンクを開く</string>
     <string name="youtube_com_playlist_list">youtube.com/playlist?list=…</string>
@@ -1020,7 +1020,7 @@
     <string name="every_color_finds_its_way">Every color finds its way</string>
     <string name="we_follow_the_line_of_the">We follow the line of the sound</string>
     <string name="into_the_bright_of_the_day">Into the bright of the day</string>
-    <string name="every">Every </string>
+    <string name="every">"Every "</string>
     <string name="paper_planes">Paper Planes</string>
     <string name="slow_tide">Slow Tide</string>
     <string name="made_for_you">あなた向け</string>
@@ -1085,8 +1085,8 @@
     <string name="on_the_line_above_the_progress">オンにすると、プログレスバーの上の行と没入モードの歌詞が、ここで選んだスタイル、色、太さ、大文字で表示されます。オフにすると Prism 独自の見た目のままです。</string>
     <string name="moods_genres">ムードとジャンル</string>
     <string name="best_fits_for_you_first">あなたに合うものから順に</string>
-    <string name="minimal_swipe_the_cover_for_the">ミニマル：ジャケットをスワイプで次または前の曲へ、ダブルタップで早送りまたは巻き戻し（下の「ジェスチャー」）。 </string>
-    <string name="cover_tap_the_cover_for_the">ジャケット：ジャケットをタップするとコントロールが表示され、数秒後にまた隠れます。 </string>
+    <string name="minimal_swipe_the_cover_for_the">"ミニマル：ジャケットをスワイプで次または前の曲へ、ダブルタップで早送りまたは巻き戻し（下の「ジェスチャー」）。 "</string>
+    <string name="cover_tap_the_cover_for_the">"ジャケット：ジャケットをタップするとコントロールが表示され、数秒後にまた隠れます。 "</string>
     <string name="tablets_and_phones_turned_sideways_keep">タブレットや横向きのスマホでは、左右に並んだプレーヤーのままです。</string>
     <string name="layout">レイアウト</string>
     <string name="tonearm">トーンアーム</string>
@@ -1259,8 +1259,8 @@
     <string name="the_30_days_before">その前の 30 日間</string>
     <string name="this_time_yesterday">昨日の同じ時間</string>
     <string name="the_same_time_last_week">先週の同じ時期</string>
-    <string name="rewind_2">Rewind · </string>
-    <string name="replay_4">Replay · </string>
+    <string name="rewind_2">"Rewind · "</string>
+    <string name="replay_4">"Replay · "</string>
     <string name="rewind_3">Rewind</string>
     <string name="my_prism">私の Prism %1$s · %2$s</string>
     <string name="share_this_slide">このスライドを共有</string>
@@ -2221,7 +2221,7 @@
     <string name="this_copy_of_prism_was_built">この Prism は Last.fm なしでビルドされています。</string>
     <string name="opens_last_fm_to_let_prism">Last.fm を開いて Prism のスクロブルを許可します</string>
     <string name="connected_as">%1$s として接続中</string>
-    <string name="waiting_to_send"> · %1$s 件送信待ち</string>
+    <string name="waiting_to_send">" · %1$s 件送信待ち"</string>
     <string name="a_b_c_goes_to_last">「A, B &amp; C」を A として Last.fm に送信</string>
     <string name="last_fm_matches_one_artist_per">Last.fm は 1 曲につき 1 アーティストで照合します。ゲスト参加の曲は、メイン アーティストだけで送らないと一致しないことがよくあります。</string>
     <string name="liking_here_loves_it_on_last">ここでいいねすると Last.fm で Love します</string>
@@ -2278,7 +2278,7 @@
     <string name="join_2">参加</string>
     <string name="joining">%1$s に参加中…</string>
     <string name="friends_open_listen_together_in_prism">友達が同じ Wi-Fi で Prism の「一緒に聴く」を開き、あなたのセッションをタップしてこのコードを入力します。</string>
-    <string name="not_showing_up_for_them_they">相手に表示されない場合は、次で参加できます： </string>
+    <string name="not_showing_up_for_them_they">"相手に表示されない場合は、次で参加できます： "</string>
     <string name="play_something_and_everyone_hears_it">何か再生すると全員に聞こえます</string>
     <string name="everyone_in_the_session_hears_this">セッションの全員にこれが聞こえています</string>
     <string name="listening_2">聴いている人（%1$s）</string>
@@ -2287,7 +2287,7 @@
     <string name="play_pause_and_skip_from_their">ゲストのスマホからも再生、一時停止、スキップができます。曲の追加はいつでもできます。</string>
     <string name="end_session">セッションを終了</string>
     <string name="s_session">%1$s のセッション</string>
-    <string name="listening_3"> · %1$s 人が聴いています</string>
+    <string name="listening_3">" · %1$s 人が聴いています"</string>
     <string name="play_here_too">このスマホでも再生</string>
     <string name="the_same_music_plays_on_this">%1$s と同じ音楽が、このスマホでも同期して流れます。オフ：相手のキューに曲を追加するだけ。</string>
     <string name="out_of_step">ずれています</string>
@@ -2353,10 +2353,10 @@
     <string name="phone_speaker">スマホのスピーカー</string>
     <string name="bluetooth">Bluetooth</string>
     <string name="wired">有線</string>
-    <string name="playing"> · 再生中</string>
+    <string name="playing">" · 再生中"</string>
     <string name="prism_devices">Prism デバイス</string>
     <string name="bring_here">ここで再生</string>
-    <string name="connecting"> · 接続中…</string>
+    <string name="connecting">" · 接続中…"</string>
     <string name="none_found_they_show_here_when">見つかりませんでした。この Wi-Fi 上で Google Cast（Chromecast、Google TV）または DLNA / UPnP（メディア共有とも呼ばれます）に対応した機器がここに表示されます。</string>
     <string name="translation_unavailable_right_now_prism_will">現在翻訳を利用できません。しばらくしてから Prism が再試行します。</string>
     <string name="open_lyrics">歌詞を開く</string>
@@ -2369,7 +2369,7 @@
     <string name="no_lyrics_for_this_track">この曲の歌詞はありません</string>
     <string name="change_lyrics_source">歌詞のソースを変更</string>
     <string name="lyrics_from">歌詞の提供元：%1$s</string>
-    <string name="karaoke"> · カラオケ</string>
+    <string name="karaoke">" · カラオケ"</string>
     <string name="downloading_japanese_kanji_readings">日本語の漢字の読みをダウンロード中… %1$s%%</string>
     <string name="couldn_t_download_the_japanese_kanji">日本語の漢字の読みをダウンロードできませんでした。タップして再試行</string>
     <string name="better_romaji_for_japanese_tap_to">日本語のローマ字をより正確に：タップして読みデータ（13 MB）をダウンロード</string>
@@ -2383,7 +2383,7 @@
     <string name="time_synced_lines">時間同期の行</string>
     <string name="plain_text">テキストのみ</string>
     <string name="not_available_for_this_song">この曲では利用できません</string>
-    <string name="censored"> · 伏せ字あり</string>
+    <string name="censored">" · 伏せ字あり"</string>
     <string name="search_with_another_title">別のタイトルで検索</string>
     <string name="looking_up">「%1$s」を検索中</string>
     <string name="when_the_lyrics_are_listed_under">歌詞が別の名前で登録されている場合</string>
@@ -2416,17 +2416,17 @@
     <string name="source">ソース</string>
     <string name="video_id">動画 ID</string>
     <string name="stream">ストリーム</string>
-    <string name="t_2f_mb" formatted="false"> · %.2f MB</string>
+    <string name="t_2f_mb" formatted="false">" · %.2f MB"</string>
     <string name="format">フォーマット</string>
     <string name="hz_ch">%1$s Hz · %2$s ch</string>
     <string name="output">出力</string>
     <string name="hz">%1$s @ %2$s Hz</string>
-    <string name="offload"> · オフロード</string>
+    <string name="offload">" · オフロード"</string>
     <string name="device">デバイス</string>
     <string name="spatializer">空間化</string>
     <string name="t_1f_lufs" formatted="false">%.1f LUFS</string>
     <string name="t_1f_db_youtube" formatted="false">%.1f dB（YouTube）</string>
-    <string name="gain_1f_db" formatted="false"> · ゲイン %.1f dB</string>
+    <string name="gain_1f_db" formatted="false">" · ゲイン %.1f dB"</string>
     <string name="effects">エフェクト</string>
     <string name="buffer">バッファ</string>
     <string name="t_1f_s_d_kbps_est" formatted="false">%.1f 秒 · 推定 %d kbps</string>
@@ -2701,7 +2701,7 @@
     <string name="sort">並べ替え</string>
     <string name="no_matches">一致するものがありません</string>
     <string name="nothing_in_matches">%1$s には「%2$s」に一致するものがありません</string>
-    <string name="yet_more_songs_are_still_loading"> — 曲をまだ読み込み中です。</string>
+    <string name="yet_more_songs_are_still_loading">" — 曲をまだ読み込み中です。"</string>
     <string name="no_songs">%1$s の曲はありません</string>
     <string name="nothing_here_yet">まだ何もありません</string>
     <string name="start_radio">ラジオを開始</string>
@@ -2827,7 +2827,7 @@
     <string name="ones_that_aren_t_connected_yet">まだ接続されていないデバイス</string>
     <string name="one_moment">少々お待ちください…</string>
     <string name="move_the_music_there">音楽をそちらに移す</string>
-    <string name="pairs_the_first_time"> · 初回はペア設定</string>
+    <string name="pairs_the_first_time">" · 初回はペア設定"</string>
     <string name="stop_casting">キャストを停止</string>
     <string name="the_music_pauses_pick_this_phone">音楽が一時停止します。続きをここで聴くにはこのスマホを選んでください</string>
     <string name="looking_on_this_wi_fi">この Wi-Fi で探しています…</string>
@@ -2897,10 +2897,10 @@
     <string name="couldn_t_start">%1$s を開始できませんでした</string>
     <string name="point_at_a_prism_look_s">Prism のルックのコードにカメラを向けてください</string>
     <string name="hosting_code">ホスト中 · コード %1$s</string>
-    <string name="t_1_listening"> · 1 人が聴いています</string>
+    <string name="t_1_listening">" · 1 人が聴いています"</string>
     <string name="with">%1$s と</string>
-    <string name="adding_songs"> · 曲を追加中</string>
-    <string name="out_of_step_2"> · ずれています</string>
+    <string name="adding_songs">" · 曲を追加中"</string>
+    <string name="out_of_step_2">" · ずれています"</string>
     <string name="open_listen_together">一緒に聴くを開く</string>
     <string name="connected_to_last_fm_as">%1$s として Last.fm に接続しました</string>
     <string name="last_fm_didn_t_connect_try">Last.fm に接続できませんでした。設定からもう一度お試しください。</string>
@@ -2947,7 +2947,7 @@
     <string name="wouldn_t_play">再生できなかった</string>
     <string name="min">%1$s 分</string>
     <string name="downloaded_2">%1$s ダウンロード済み</string>
-    <string name="pages_2">%1$s ページ： </string>
+    <string name="pages_2">"%1$s ページ： "</string>
     <string name="offline">オフラインで %1$s</string>
     <string name="copy_2">%1$s のコピー</string>
     <string name="hr">%1$s 時間</string>
@@ -2958,7 +2958,7 @@
     <string name="light_2">%1$s の光</string>
     <string name="dp">%1$s dp</string>
     <string name="kbps">%1$s %2$s kbps</string>
-    <string name="by"> · %1$s</string>
+    <string name="by">" · %1$s"</string>
     <string name="kbps_2">%1$s kbps</string>
     <string name="itag">itag %1$s</string>
     <string name="client">クライアント %1$s</string>
@@ -3842,7 +3842,7 @@
     <string name="lyrics_earlier">%1$s · 歌詞を早く</string>
     <string name="lyrics_later">%1$s · 歌詞を遅く</string>
     <plurals name="on_n_screens">
-        <item quantity="other"> （%s 画面）</item>
+        <item quantity="other">" （%s 画面）"</item>
     </plurals>
     <string name="on_discord">Discord でオン</string>
     <string name="it_didn_t_load">読み込めませんでした</string>
@@ -4199,7 +4199,7 @@
     <string name="own_files_keywords">mp3 aac m4a ogg opus ローカル 自分のファイル 端末内 音楽ファイル ストリームの代わり</string>
     <string name="x_from_your_file">%1$s、自分のファイルから</string>
     <string name="n_from_your_own_song_files">自分の音楽ファイルから %1$s</string>
-    <string name="your_own_song_files_stay"> 自分の音楽ファイル %1$s 個もスマホに残ります。</string>
+    <string name="your_own_song_files_stay">" 自分の音楽ファイル %1$s 個もスマホに残ります。"</string>
     <string name="mini_player_s_play_pause">ミニプレーヤーの再生 / 一時停止</string>
     <string name="play_pause_button">再生 / 一時停止ボタン</string>
     <string name="the_player_and_your_phone_s_controls_still_have_it">プレーヤーとスマホのコントロールには引き続き表示されます</string>
