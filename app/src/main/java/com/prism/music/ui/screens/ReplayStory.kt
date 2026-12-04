@@ -678,7 +678,8 @@ private val body = TextStyle(fontSize = 19.sp, lineHeight = 26.sp, fontWeight = 
  * (a figure counting up): the size stays put meanwhile.
  */
 @Composable
-private fun FitText(text: String, style: TextStyle, modifier: Modifier = Modifier, widest: String = text, oneLine: Boolean = true) {
+private fun FitText(text: String, givenStyle: TextStyle, modifier: Modifier = Modifier, widest: String = text, oneLine: Boolean = true) {
+    val style = remember(text, givenStyle) { spacedFor(text, givenStyle) }
     val measurer = androidx.compose.ui.text.rememberTextMeasurer()
     androidx.compose.foundation.layout.BoxWithConstraints(modifier) {
         val room = constraints.maxWidth
@@ -703,6 +704,25 @@ private fun FitText(text: String, style: TextStyle, modifier: Modifier = Modifie
         )
     }
 }
+
+/**
+ * Joined scripts (Arabic, the Indic ones, Thai...) take no letter-spacing: the phone draws them without it, so a display
+ * type's tight tracking made "دقيقة" measure narrower than it drew and lose its last letter on the A16 (1.8.9's check).
+ */
+internal fun spacedFor(text: String, style: TextStyle): TextStyle =
+    if (style.letterSpacing != androidx.compose.ui.unit.TextUnit.Unspecified && style.letterSpacing.value != 0f && text.any { joins(it) })
+        style.copy(letterSpacing = 0.sp) else style
+
+private val JOINED = setOf(
+    Character.UnicodeScript.ARABIC, Character.UnicodeScript.SYRIAC, Character.UnicodeScript.THAANA, Character.UnicodeScript.NKO,
+    Character.UnicodeScript.MONGOLIAN, Character.UnicodeScript.DEVANAGARI, Character.UnicodeScript.BENGALI,
+    Character.UnicodeScript.GURMUKHI, Character.UnicodeScript.GUJARATI, Character.UnicodeScript.ORIYA, Character.UnicodeScript.TAMIL,
+    Character.UnicodeScript.TELUGU, Character.UnicodeScript.KANNADA, Character.UnicodeScript.MALAYALAM, Character.UnicodeScript.SINHALA,
+    Character.UnicodeScript.THAI, Character.UnicodeScript.LAO, Character.UnicodeScript.KHMER, Character.UnicodeScript.MYANMAR,
+    Character.UnicodeScript.TIBETAN,
+)
+
+private fun joins(c: Char): Boolean = c.isLetter() && runCatching { Character.UnicodeScript.of(c.code) in JOINED }.getOrDefault(false)
 
 /** The biggest size up to [start] at which [width] fits in [room]. Type's width goes almost in step with its size. */
 internal fun fittedSize(start: Float, room: Int, width: (Float) -> Int): Float {
