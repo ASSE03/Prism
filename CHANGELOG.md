@@ -101,6 +101,7 @@ What changed in each release. Older releases are described on the [Releases page
 - Home's Rewind card in December shows its whole headline and the line under it.
 - In Rewind, the time you listened is never cut off at the edge, and the top artist's figures no longer squeeze their words onto several lines in German and other long languages.
 - Small pieces of text joined to the words beside them keep the space between them again, in every language (for example in Downloads' space line and the Rewind and Replay titles).
+- Rewind and Replay say "minutes" in your language, not in English.
 - The player's artist line no longer cuts off the bottom of letters like g and y.
 - "New playlist" from a song's menu in Search no longer closes when you tap its name.
 - Mix's blends recover when the playing song's position stalls for a moment after a seek.
