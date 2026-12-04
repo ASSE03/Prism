@@ -9,7 +9,7 @@ What changed in each release. Older releases are described on the [Releases page
 - **Sync lyrics yourself.** For a song with plain lyrics, or synced lyrics that are off, "Sync these lyrics" in the lyrics menu lets you play the song and tap as each line starts. Then move all the lines earlier or later, or fix one line. The result is saved on your phone as that song's own lyrics, comes first the next time the song plays, and is kept in your backups. Save works before every line has a time: the lines you haven't tapped keep their place between the ones you did, and the review says how many are left. Closing with timings you haven't saved asks first.
 - **Share your synced lyrics to LRCLIB.** Once every line has a time, "Share to LRCLIB" sends the song's lyrics to LRCLIB, the free, open lyrics library, so the next person gets them too. It asks every time and shows exactly what is sent (title, artist, album, length and the lyrics). Nothing about you is sent and there is no account. If sending fails, your synced lyrics stay on your phone.
 - **Report wrong lyrics.** In the lyrics menu, "Report wrong lyrics" opens the same screen on its adjust step, so you can fix the timing and send the fix to LRCLIB. Plain lyrics have no timings to adjust, so for those it starts with tapping.
-- **Show only the translation.** Settings, Lyrics & Sing, Language: with "Translate lyrics" on, the player's lyrics show each line's translation in place of the original. Lines without a translation stay as they are. Off until you turn it on (#552).
+- **Show only the translation.** Settings, Lyrics & Sing, Language and translations: while lyrics are translated, the player's lyrics show each line's translation in place of the original. Lines without a translation stay as they are. Off until you turn it on (#552).
 - **Your lyrics order is respected.** A copy Prism saved on its own no longer beats a source you ranked higher. A song's own pick still wins (#633).
 - **Try translating again.** After a failed or refused translation, the player's and Immersive's lyrics menus offer "Try again", and "Turn off translation" when it keeps failing (#632).
 - Lyrics colors follow the song when it changes with the player open.
@@ -92,7 +92,7 @@ What changed in each release. Older releases are described on the [Releases page
 - The playback diagnostics also note each Discord try and why it closed, never your sign-in (#597).
 - Small wording fixes: Status bar, Mini player buttons and "Use mobile data for" read as sentences, each cover shape has its own ⓘ, "classic" finds Tonearm, and "Tapping a song in a list" shows example cards. Page titles shrink before they are cut, the Arabic queue button has its own label, and Rewind uses your language's digits.
 - Settings is easier to use with a screen reader: the page under the open player is hidden from it, and the ⓘ, chips, switches and choice bars have bigger touch areas, and the sleep timer's hours and minutes are named.
-- Reopening "What's new" with Back after Show me returns to the card you were on.
+- After Show me, pressing Back brings "What's new" back at its next card.
 
 ### Fixes
 
