@@ -3550,6 +3550,10 @@
         <item quantity="one">αναπαραγωγή</item>
         <item quantity="other">αναπαραγωγές</item>
     </plurals>
+    <plurals name="minutes_word">
+        <item quantity="one">λεπτό</item>
+        <item quantity="other">λεπτά</item>
+    </plurals>
     <plurals name="songs_word">
         <item quantity="one">τραγούδι</item>
         <item quantity="other">τραγούδια</item>

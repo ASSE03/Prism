@@ -3550,6 +3550,10 @@
         <item quantity="one">Wiedergabe</item>
         <item quantity="other">Wiedergaben</item>
     </plurals>
+    <plurals name="minutes_word">
+        <item quantity="one">Minute</item>
+        <item quantity="other">Minuten</item>
+    </plurals>
     <plurals name="songs_word">
         <item quantity="one">Song</item>
         <item quantity="other">Songs</item>

@@ -3573,6 +3573,11 @@
         <item quantity="many">écoutes</item>
         <item quantity="other">écoutes</item>
     </plurals>
+    <plurals name="minutes_word">
+        <item quantity="one">minute</item>
+        <item quantity="many">minutes</item>
+        <item quantity="other">minutes</item>
+    </plurals>
     <plurals name="songs_word">
         <item quantity="one">titre</item>
         <item quantity="many">titres</item>

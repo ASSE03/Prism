@@ -3550,6 +3550,10 @@
         <item quantity="one">پلے</item>
         <item quantity="other">پلے</item>
     </plurals>
+    <plurals name="minutes_word">
+        <item quantity="one">منٹ</item>
+        <item quantity="other">منٹ</item>
+    </plurals>
     <plurals name="songs_word">
         <item quantity="one">گانا</item>
         <item quantity="other">گانے</item>

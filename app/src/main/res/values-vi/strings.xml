@@ -3527,6 +3527,9 @@
     <plurals name="plays_word">
         <item quantity="other">lượt nghe</item>
     </plurals>
+    <plurals name="minutes_word">
+        <item quantity="other">phút</item>
+    </plurals>
     <plurals name="songs_word">
         <item quantity="other">bài hát</item>
     </plurals>

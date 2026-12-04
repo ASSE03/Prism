@@ -3596,6 +3596,12 @@
         <item quantity="many">přehrání</item>
         <item quantity="other">přehrání</item>
     </plurals>
+    <plurals name="minutes_word">
+        <item quantity="one">minuta</item>
+        <item quantity="few">minuty</item>
+        <item quantity="many">minuty</item>
+        <item quantity="other">minut</item>
+    </plurals>
     <plurals name="songs_word">
         <item quantity="one">skladba</item>
         <item quantity="few">skladby</item>

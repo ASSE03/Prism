@@ -3527,6 +3527,9 @@
     <plurals name="plays_word">
         <item quantity="other">kali dimainkan</item>
     </plurals>
+    <plurals name="minutes_word">
+        <item quantity="other">minit</item>
+    </plurals>
     <plurals name="songs_word">
         <item quantity="other">lagu</item>
     </plurals>

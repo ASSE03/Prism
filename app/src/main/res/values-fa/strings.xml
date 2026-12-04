@@ -3550,6 +3550,10 @@
         <item quantity="one">پخش</item>
         <item quantity="other">پخش</item>
     </plurals>
+    <plurals name="minutes_word">
+        <item quantity="one">دقیقه</item>
+        <item quantity="other">دقیقه</item>
+    </plurals>
     <plurals name="songs_word">
         <item quantity="one">آهنگ</item>
         <item quantity="other">آهنگ</item>

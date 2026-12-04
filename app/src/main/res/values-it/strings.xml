@@ -3573,6 +3573,11 @@
         <item quantity="many">ascolti</item>
         <item quantity="other">ascolti</item>
     </plurals>
+    <plurals name="minutes_word">
+        <item quantity="one">minuto</item>
+        <item quantity="many">minuti</item>
+        <item quantity="other">minuti</item>
+    </plurals>
     <plurals name="songs_word">
         <item quantity="one">brano</item>
         <item quantity="many">brani</item>

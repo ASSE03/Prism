@@ -3550,6 +3550,10 @@
         <item quantity="one">प्ले</item>
         <item quantity="other">प्ले</item>
     </plurals>
+    <plurals name="minutes_word">
+        <item quantity="one">मिनट</item>
+        <item quantity="other">मिनट</item>
+    </plurals>
     <plurals name="songs_word">
         <item quantity="one">गाना</item>
         <item quantity="other">गाने</item>
