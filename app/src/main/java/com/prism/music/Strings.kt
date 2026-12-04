@@ -134,9 +134,8 @@ object Strings {
 
     private fun stringsFile() = listOf("src/main/res/values/strings.xml", "app/src/main/res/values/strings.xml").map { java.io.File(it) }.firstOrNull { it.isFile }
 
-    private fun unescape(s: String) = s.replace("&lt;", "<").replace("&gt;", ">").replace("&amp;", "&")
-        .replace("\\'", "'").replace("\\\"", "\"").replace("\\n", "\n").replace("\\t", "\t").replace("\\@", "@").replace("\\?", "?")
-        .replace("\\\\", "\\")
+    // As aapt2 reads it ([compile]): "quoted" text keeps its edge spaces and loses its quote marks (1.8.9).
+    private fun unescape(s: String) = compile(s.replace("&lt;", "<").replace("&gt;", ">").replace("&amp;", "&"))
 
     private val englishXml: Map<String, String> by lazy {
         val xml = stringsFile()?.readText() ?: return@lazy emptyMap<String, String>()

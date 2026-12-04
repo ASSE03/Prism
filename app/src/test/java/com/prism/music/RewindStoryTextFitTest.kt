@@ -49,6 +49,7 @@ class RewindStoryTextFitTest {
     @get:Rule val compose = createComposeRule()
 
     @Before fun freshLanguage() { Strings.resources = null }
+    @org.junit.After fun forgetLanguage() { Strings.resources = null }
 
     private fun story(totalMs: Long, artistMs: Long, plays: Int) = ReplayStory(
         period = Period.year(2026), title = "2026", totalMs = totalMs, previousMs = null, previousLabel = null, plays = plays,

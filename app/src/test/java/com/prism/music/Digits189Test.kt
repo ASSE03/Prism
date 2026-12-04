@@ -41,7 +41,7 @@ class Digits189Test {
         before = java.util.Locale.getDefault()
         java.util.Locale.setDefault(java.util.Locale.forLanguageTag("ar-EG"))
     }
-    @After fun back() { before?.let { java.util.Locale.setDefault(it) } }
+    @After fun back() { before?.let { java.util.Locale.setDefault(it) }; Strings.resources = null }
 
     private val western = Regex("[0-9]")
 
