@@ -123,7 +123,7 @@
     <string name="your_background_photos_go_in_the">Foto latar belakang anda dimasukkan ke dalam fail</string>
     <string name="include_its_font">Sertakan fonnya</string>
     <string name="only_if_the_font_s_license">Hanya jika lesen fon membenarkan anda berkongsinya</string>
-    <string name="it_looks_just_like_yours_now">Rupanya sama seperti anda sekarang. </string>
+    <string name="it_looks_just_like_yours_now">"Rupanya sama seperti anda sekarang. "</string>
     <string name="a_look_only_changes_how_prism">Gaya hanya mengubah rupa Prism, tiada yang lain, dan Buat asal mengembalikan gaya anda.</string>
     <string name="saved_to_your_looks">Disimpan ke Gaya Anda</string>
     <string name="use_it">Gunakannya</string>
@@ -343,7 +343,7 @@
     <string name="gentle_motion">Gerakan lembut</string>
     <string name="color_fields_drift_waves_roll_and">Medan warna hanyut, ombak bergulung dan riak merebak, perlahan-lahan</string>
     <string name="reset_all_to_ambient">Tetapkan semula semua kepada Ambien</string>
-    <string name="prism_backup">Sandaran Prism </string>
+    <string name="prism_backup">"Sandaran Prism "</string>
     <string name="t_1f_gb" formatted="false">%.1f GB</string>
     <string name="t_0f_mb" formatted="false">%.0f MB</string>
     <string name="backup_failed">Sandaran gagal: %1$s</string>
@@ -351,7 +351,7 @@
     <string name="back_up_prism">Sandarkan Prism</string>
     <string name="pick_what_goes_into_the_file">Pilih apa yang dimasukkan ke dalam fail.</string>
     <string name="about_2">Kira-kira %1$s.</string>
-    <string name="keep_it_private_it_can_sign"> Rahsiakannya: ia boleh log masuk sebagai anda.</string>
+    <string name="keep_it_private_it_can_sign">" Rahsiakannya: ia boleh log masuk sebagai anda."</string>
     <string name="choose_where">Pilih lokasi</string>
     <string name="backing_up">Menyandarkan…</string>
     <string name="restore_this_backup">Pulihkan sandaran ini?</string>
@@ -507,7 +507,7 @@
     <string name="couldn_t_move_it_here_open">Tidak dapat mengalihkannya ke sini. Buka senarai main sekali lagi dan cuba semula</string>
     <string name="couldn_t_move_it">Tidak dapat mengalihkannya: %1$s</string>
     <string name="mix_2">Campuran</string>
-    <string name="as_it_was_when_you_last"> · seperti kali terakhir anda membukanya</string>
+    <string name="as_it_was_when_you_last">" · seperti kali terakhir anda membukanya"</string>
     <string name="search_in_album">Cari dalam album</string>
     <string name="search_in">Cari dalam %1$s</string>
     <string name="group_by_genre">Kumpulkan mengikut genre</string>
@@ -516,7 +516,7 @@
     <string name="add_songs_from_any_song_s">Tambah lagu daripada menu mana-mana lagu (⋯ atau tekan lama) → Tambah ke senarai main.</string>
     <string name="songs_you_add_will_show_up">Lagu yang anda tambah akan dipaparkan di sini.</string>
     <string name="sorting">Mengisih…</string>
-    <string name="loading_more"> · memuatkan lagi…</string>
+    <string name="loading_more">" · memuatkan lagi…"</string>
     <string name="other_versions">Versi lain</string>
     <string name="its_plays_count_towards_your_recommendations">Main balik lagu ini dikira semula dalam cadangan anda</string>
     <string name="this_album">Album ini</string>
@@ -552,11 +552,11 @@
     <string name="recently_added">Ditambah baru-baru ini</string>
     <string name="newest_first">Terbaharu dahulu</string>
     <string name="reverse_order">Urutan terbalik</string>
-    <string name="with_videos"> (%1$s dengan video)</string>
-    <string name="downloading_3"> · %1$s sedang dimuat turun</string>
+    <string name="with_videos">" (%1$s dengan video)"</string>
+    <string name="downloading_3">" · %1$s sedang dimuat turun"</string>
     <string name="lossless_from_your_phone_s_music">%1$s tanpa kehilangan daripada fail muzik telefon anda</string>
     <string name="lyrics_for_karaoke">Lirik untuk %1$s · %2$s karaoke</string>
-    <string name="getting_more"> · mendapatkan lagi…</string>
+    <string name="getting_more">" · mendapatkan lagi…"</string>
     <string name="downloading_4">Memuat turun %1$s…</string>
     <string name="failed">Gagal</string>
     <string name="waiting_for_wi_fi">Menunggu Wi-Fi</string>
@@ -575,7 +575,7 @@
     <string name="try_all_again">Cuba semua lagi</string>
     <string name="delete_the_smart_downloads_added_they">Padam %1$s Muat Turun Pintar yang ditambah? Ia mungkin kembali kemudian jika Muat Turun Pintar kekal hidup.</string>
     <string name="delete_the_saved_music_videos_the">Padam %1$s video muzik yang disimpan? Lagu-lagunya kekal dimuat turun.</string>
-    <string name="your_lossless_files_stay_on_the"> %1$s fail tanpa kehilangan anda kekal pada telefon; ia cuma keluar daripada Muat turun.</string>
+    <string name="your_lossless_files_stay_on_the">" %1$s fail tanpa kehilangan anda kekal pada telefon; ia cuma keluar daripada Muat turun."</string>
     <string name="light">Cahaya</string>
     <string name="progress_and_play_the_playing_song">Kemajuan dan Main, lagu yang dimainkan, suis</string>
     <string name="accent">Aksen</string>
@@ -875,7 +875,7 @@
     <string name="your_playlists_at_the_top_the">Senarai main anda di atas, jubin selepasnya</string>
     <string name="the_tiles_at_the_top_your">Jubin di atas, senarai main anda di bawah</string>
     <string name="t_1f_mb_used" formatted="false">%.1f MB digunakan</string>
-    <string name="in_progress"> · %1$s sedang berjalan</string>
+    <string name="in_progress">" · %1$s sedang berjalan"</string>
     <string name="open_downloads">Buka muat turun →</string>
     <string name="open_a_playlist_link">Buka pautan senarai main</string>
     <string name="youtube_com_playlist_list">youtube.com/playlist?list=…</string>
@@ -1020,7 +1020,7 @@
     <string name="every_color_finds_its_way">Setiap warna menemui jalannya</string>
     <string name="we_follow_the_line_of_the">Kita ikut garis bunyi</string>
     <string name="into_the_bright_of_the_day">Ke dalam terang siang</string>
-    <string name="every">Setiap </string>
+    <string name="every">"Setiap "</string>
     <string name="paper_planes">Kapal Terbang Kertas</string>
     <string name="slow_tide">Pasang Perlahan</string>
     <string name="made_for_you">Dibuat untuk anda</string>
@@ -1085,8 +1085,8 @@
     <string name="on_the_line_above_the_progress">Jika hidup, baris di atas bar kemajuan dan mod imersif melukis lirik dalam gaya tulisan, warna, ketebalan dan huruf besar yang dipilih di sini. Jika mati, ia mengekalkan rupa Prism sendiri.</string>
     <string name="moods_genres">Mood &amp; genre</string>
     <string name="best_fits_for_you_first">Paling sesuai untuk anda dahulu</string>
-    <string name="minimal_swipe_the_cover_for_the">Minimal: leret kulit album untuk lagu seterusnya atau sebelumnya, dan ketik dua kali untuk melompat ke depan atau ke belakang (Gerak isyarat, di bawah). </string>
-    <string name="cover_tap_the_cover_for_the">Kulit: ketik kulit album untuk kawalan; ia tersembunyi semula selepas beberapa saat. </string>
+    <string name="minimal_swipe_the_cover_for_the">"Minimal: leret kulit album untuk lagu seterusnya atau sebelumnya, dan ketik dua kali untuk melompat ke depan atau ke belakang (Gerak isyarat, di bawah). "</string>
+    <string name="cover_tap_the_cover_for_the">"Kulit: ketik kulit album untuk kawalan; ia tersembunyi semula selepas beberapa saat. "</string>
     <string name="tablets_and_phones_turned_sideways_keep">Tablet dan telefon dalam keadaan melintang mengekalkan pemain bersebelahan.</string>
     <string name="layout">Reka letak</string>
     <string name="tonearm">Lengan jarum</string>
@@ -1259,8 +1259,8 @@
     <string name="the_30_days_before">30 hari sebelumnya</string>
     <string name="this_time_yesterday">masa yang sama semalam</string>
     <string name="the_same_time_last_week">masa yang sama minggu lalu</string>
-    <string name="rewind_2">Rewind · </string>
-    <string name="replay_4">Replay · </string>
+    <string name="rewind_2">"Rewind · "</string>
+    <string name="replay_4">"Replay · "</string>
     <string name="rewind_3">Rewind</string>
     <string name="my_prism">Prism Saya %1$s · %2$s</string>
     <string name="share_this_slide">Kongsi slaid ini</string>
@@ -2187,7 +2187,7 @@
     <string name="songs_you_ll_likely_play_ready">Lagu yang mungkin anda mainkan, sedia di luar talian</string>
     <string name="one_space_for_music_on_your">Satu ruang untuk muzik pada telefon anda: lagu yang anda strim kekal, jadi main semula bermula serta-merta tanpa menggunakan data, dan lagu yang paling mungkin anda mainkan seterusnya dimuat turun lebih awal, sedikit demi sedikit. Apabila penuh, lagu yang paling kecil kemungkinan anda kembali kepadanya memberi ruang. Dipelajari pada telefon anda daripada apa yang anda mainkan, habiskan, langkau dan suka. Jika mati, ia hanya menyimpan lagu yang telah anda mainkan.</string>
     <string name="space_to_use_2">Ruang untuk digunakan: %1$s</string>
-    <string name="it_stops_when_storage_runs_low"> (ia berhenti apabila storan hampir penuh)</string>
+    <string name="it_stops_when_storage_runs_low">" (ia berhenti apabila storan hampir penuh)"</string>
     <string name="your_own_downloads_stay">Muat turun anda sendiri kekal</string>
     <string name="removes_the_songs_it_downloaded_ahead">Mengalih keluar lagu yang dimuat turun lebih awal dan yang disimpan daripada penstriman.</string>
     <string name="downloaded_songs_keep_theirs">Lagu yang dimuat turun mengekalkan kulitnya</string>
@@ -2221,7 +2221,7 @@
     <string name="this_copy_of_prism_was_built">Salinan Prism ini dibina tanpa Last.fm.</string>
     <string name="opens_last_fm_to_let_prism">Membuka Last.fm untuk membenarkan Prism membuat scrobble</string>
     <string name="connected_as">Disambungkan sebagai %1$s</string>
-    <string name="waiting_to_send"> · %1$s menunggu untuk dihantar</string>
+    <string name="waiting_to_send">" · %1$s menunggu untuk dihantar"</string>
     <string name="a_b_c_goes_to_last">\"A, B &amp; C\" dihantar ke Last.fm sebagai A</string>
     <string name="last_fm_matches_one_artist_per">Last.fm memadankan satu artis bagi setiap lagu; lagu dengan artis jemputan selalunya tidak sepadan sehingga ia dihantar dengan artis utamanya sahaja.</string>
     <string name="liking_here_loves_it_on_last">Suka di sini memberi love di Last.fm</string>
@@ -2278,7 +2278,7 @@
     <string name="join_2">Sertai</string>
     <string name="joining">Menyertai %1$s…</string>
     <string name="friends_open_listen_together_in_prism">Rakan membuka Dengar Bersama dalam Prism pada Wi-Fi yang sama, ketik sesi anda dan masukkan kod ini.</string>
-    <string name="not_showing_up_for_them_they">Tidak muncul untuk mereka? Mereka boleh menyertai dengan </string>
+    <string name="not_showing_up_for_them_they">"Tidak muncul untuk mereka? Mereka boleh menyertai dengan "</string>
     <string name="play_something_and_everyone_hears_it">Mainkan sesuatu dan semua orang mendengarnya</string>
     <string name="everyone_in_the_session_hears_this">Semua orang dalam sesi mendengar ini</string>
     <string name="listening_2">Mendengar (%1$s)</string>
@@ -2287,7 +2287,7 @@
     <string name="play_pause_and_skip_from_their">Main, jeda dan langkau dari telefon mereka juga. Mereka sentiasa boleh menambah lagu.</string>
     <string name="end_session">Tamatkan sesi</string>
     <string name="s_session">Sesi %1$s</string>
-    <string name="listening_3"> · %1$s mendengar</string>
+    <string name="listening_3">" · %1$s mendengar"</string>
     <string name="play_here_too">Main di sini juga</string>
     <string name="the_same_music_plays_on_this">Muzik yang sama dimainkan pada telefon ini, seiring dengan %1$s. Mati: hanya tambah lagu ke baris gilirnya.</string>
     <string name="out_of_step">Tidak seiring</string>
@@ -2353,10 +2353,10 @@
     <string name="phone_speaker">Pembesar suara telefon</string>
     <string name="bluetooth">Bluetooth</string>
     <string name="wired">Berwayar</string>
-    <string name="playing"> · Sedang dimainkan</string>
+    <string name="playing">" · Sedang dimainkan"</string>
     <string name="prism_devices">Peranti Prism</string>
     <string name="bring_here">Bawa ke sini</string>
-    <string name="connecting"> · Menyambung…</string>
+    <string name="connecting">" · Menyambung…"</string>
     <string name="none_found_they_show_here_when">Tiada yang ditemui. Ia dipaparkan di sini apabila berada pada Wi-Fi ini dengan Google Cast (Chromecast, Google TV) atau DLNA / UPnP (selalunya dipanggil perkongsian media).</string>
     <string name="translation_unavailable_right_now_prism_will">Terjemahan tidak tersedia sekarang. Prism akan mencuba lagi sebentar nanti.</string>
     <string name="open_lyrics">Buka lirik</string>
@@ -2369,7 +2369,7 @@
     <string name="no_lyrics_for_this_track">Tiada lirik untuk lagu ini</string>
     <string name="change_lyrics_source">Tukar sumber lirik</string>
     <string name="lyrics_from">Lirik daripada %1$s</string>
-    <string name="karaoke"> · Karaoke</string>
+    <string name="karaoke">" · Karaoke"</string>
     <string name="downloading_japanese_kanji_readings">Memuat turun bacaan kanji Jepun… %1$s%%</string>
     <string name="couldn_t_download_the_japanese_kanji">Tidak dapat memuat turun bacaan kanji Jepun. Ketik untuk mencuba lagi</string>
     <string name="better_romaji_for_japanese_tap_to">Romaji lebih baik untuk bahasa Jepun: ketik untuk memuat turun data bacaan (13 MB)</string>
@@ -2383,7 +2383,7 @@
     <string name="time_synced_lines">Baris disegerakkan masa</string>
     <string name="plain_text">Teks biasa</string>
     <string name="not_available_for_this_song">Tidak tersedia untuk lagu ini</string>
-    <string name="censored"> · Ditapis</string>
+    <string name="censored">" · Ditapis"</string>
     <string name="search_with_another_title">Cari dengan tajuk lain</string>
     <string name="looking_up">Mencari \"%1$s\"</string>
     <string name="when_the_lyrics_are_listed_under">Apabila lirik disenaraikan di bawah nama yang berbeza</string>
@@ -2416,17 +2416,17 @@
     <string name="source">Sumber</string>
     <string name="video_id">ID video</string>
     <string name="stream">Strim</string>
-    <string name="t_2f_mb" formatted="false"> · %.2f MB</string>
+    <string name="t_2f_mb" formatted="false">" · %.2f MB"</string>
     <string name="format">Format</string>
     <string name="hz_ch">%1$s Hz · %2$s sal</string>
     <string name="output">Output</string>
     <string name="hz">%1$s @ %2$s Hz</string>
-    <string name="offload"> · offload</string>
+    <string name="offload">" · offload"</string>
     <string name="device">Peranti</string>
     <string name="spatializer">Spatializer</string>
     <string name="t_1f_lufs" formatted="false">%.1f LUFS</string>
     <string name="t_1f_db_youtube" formatted="false">%.1f dB (YouTube)</string>
-    <string name="gain_1f_db" formatted="false"> · gandaan %.1f dB</string>
+    <string name="gain_1f_db" formatted="false">" · gandaan %.1f dB"</string>
     <string name="effects">Kesan</string>
     <string name="buffer">Penimbal</string>
     <string name="t_1f_s_d_kbps_est" formatted="false">%.1f s · anggaran %d kbps</string>
@@ -2701,7 +2701,7 @@
     <string name="sort">Isih</string>
     <string name="no_matches">Tiada padanan</string>
     <string name="nothing_in_matches">Tiada apa-apa dalam %1$s yang sepadan dengan \"%2$s\"</string>
-    <string name="yet_more_songs_are_still_loading"> setakat ini — lebih banyak lagu masih dimuatkan.</string>
+    <string name="yet_more_songs_are_still_loading">" setakat ini — lebih banyak lagu masih dimuatkan."</string>
     <string name="no_songs">Tiada lagu %1$s</string>
     <string name="nothing_here_yet">Belum ada apa-apa di sini</string>
     <string name="start_radio">Mulakan radio</string>
@@ -2827,7 +2827,7 @@
     <string name="ones_that_aren_t_connected_yet">Yang belum disambungkan</string>
     <string name="one_moment">Sebentar…</string>
     <string name="move_the_music_there">Alihkan muzik ke sana</string>
-    <string name="pairs_the_first_time"> · bergandingan pada kali pertama</string>
+    <string name="pairs_the_first_time">" · bergandingan pada kali pertama"</string>
     <string name="stop_casting">Berhenti menghantar</string>
     <string name="the_music_pauses_pick_this_phone">Muzik dijeda; pilih telefon ini untuk meneruskan di sini</string>
     <string name="looking_on_this_wi_fi">Mencari pada Wi-Fi ini…</string>
@@ -2897,10 +2897,10 @@
     <string name="couldn_t_start">Tidak dapat memulakan %1$s</string>
     <string name="point_at_a_prism_look_s">Halakan ke kod Gaya Prism</string>
     <string name="hosting_code">Menjadi hos · kod %1$s</string>
-    <string name="t_1_listening"> · 1 mendengar</string>
+    <string name="t_1_listening">" · 1 mendengar"</string>
     <string name="with">Dengan %1$s</string>
-    <string name="adding_songs"> · menambah lagu</string>
-    <string name="out_of_step_2"> · tidak seiring</string>
+    <string name="adding_songs">" · menambah lagu"</string>
+    <string name="out_of_step_2">" · tidak seiring"</string>
     <string name="open_listen_together">Buka Dengar Bersama</string>
     <string name="connected_to_last_fm_as">Disambungkan ke Last.fm sebagai %1$s</string>
     <string name="last_fm_didn_t_connect_try">Last.fm tidak bersambung. Cuba lagi daripada Tetapan.</string>
@@ -2947,7 +2947,7 @@
     <string name="wouldn_t_play">tidak mahu dimainkan</string>
     <string name="min">%1$s min</string>
     <string name="downloaded_2">%1$s dimuat turun</string>
-    <string name="pages_2">%1$s halaman: </string>
+    <string name="pages_2">"%1$s halaman: "</string>
     <string name="offline">%1$s di luar talian</string>
     <string name="copy_2">%1$s salinan</string>
     <string name="hr">%1$s jam</string>
@@ -2958,7 +2958,7 @@
     <string name="light_2">Cahaya %1$s</string>
     <string name="dp">%1$s dp</string>
     <string name="kbps">%1$s %2$s kbps</string>
-    <string name="by"> oleh %1$s</string>
+    <string name="by">" oleh %1$s"</string>
     <string name="kbps_2">%1$s kbps</string>
     <string name="itag">itag %1$s</string>
     <string name="client">klien %1$s</string>
@@ -3549,7 +3549,7 @@
         <item quantity="other">Mendapatkan lirik untuk %s fail…</item>
     </plurals>
     <plurals name="n_playlists_couldn_t_be_read">
-        <item quantity="other"> (%s senarai main tidak dapat dibaca)</item>
+        <item quantity="other">" (%s senarai main tidak dapat dibaca)"</item>
     </plurals>
     <plurals name="taste_match_n_songs">
         <item quantity="other">%1$s%% padanan citarasa · %2$s lagu</item>
@@ -3842,7 +3842,7 @@
     <string name="lyrics_earlier">%1$s · lirik lebih awal</string>
     <string name="lyrics_later">%1$s · lirik lebih lewat</string>
     <plurals name="on_n_screens">
-        <item quantity="other"> pada %s skrin</item>
+        <item quantity="other">" pada %s skrin"</item>
     </plurals>
     <string name="on_discord">Di Discord</string>
     <string name="it_didn_t_load">ia tidak dimuatkan</string>
@@ -4199,7 +4199,7 @@
     <string name="own_files_keywords">mp3 aac m4a ogg opus setempat fail sendiri muzik bukannya strim telefon</string>
     <string name="x_from_your_file">%1$s, daripada fail anda</string>
     <string name="n_from_your_own_song_files">%1$s daripada fail lagu anda sendiri</string>
-    <string name="your_own_song_files_stay"> %1$s fail lagu anda sendiri juga kekal pada telefon.</string>
+    <string name="your_own_song_files_stay">" %1$s fail lagu anda sendiri juga kekal pada telefon."</string>
     <string name="mini_player_s_play_pause">Main/jeda pemain mini</string>
     <string name="play_pause_button">Butang main/jeda</string>
     <string name="the_player_and_your_phone_s_controls_still_have_it">Pemain dan kawalan telefon anda masih ada butang ini</string>

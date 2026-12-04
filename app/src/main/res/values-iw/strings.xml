@@ -123,7 +123,7 @@
     <string name="your_background_photos_go_in_the">תמונות הרקע שלך ייכנסו לקובץ</string>
     <string name="include_its_font">כולל הגופן שלו</string>
     <string name="only_if_the_font_s_license">רק אם הרישיון של הגופן מתיר לשתף אותו</string>
-    <string name="it_looks_just_like_yours_now">הוא נראה בדיוק כמו שלך עכשיו. </string>
+    <string name="it_looks_just_like_yours_now">"הוא נראה בדיוק כמו שלך עכשיו. "</string>
     <string name="a_look_only_changes_how_prism">מראה משנה רק את המראה של Prism, שום דבר אחר, ו״בטל״ מחזיר את שלך.</string>
     <string name="saved_to_your_looks">נשמר במראות שלך</string>
     <string name="use_it">שימוש</string>
@@ -343,7 +343,7 @@
     <string name="gentle_motion">תנועה עדינה</string>
     <string name="color_fields_drift_waves_roll_and">כתמי צבע נסחפים, גלים מתגלגלים ואדוות מתפשטות, לאט</string>
     <string name="reset_all_to_ambient">איפוס הכול לאווירה</string>
-    <string name="prism_backup">גיבוי Prism </string>
+    <string name="prism_backup">"גיבוי Prism "</string>
     <string name="t_1f_gb" formatted="false">%.1f GB</string>
     <string name="t_0f_mb" formatted="false">%.0f MB</string>
     <string name="backup_failed">הגיבוי נכשל: %1$s</string>
@@ -351,7 +351,7 @@
     <string name="back_up_prism">גיבוי Prism</string>
     <string name="pick_what_goes_into_the_file">בחר מה ייכנס לקובץ.</string>
     <string name="about_2">בערך %1$s.</string>
-    <string name="keep_it_private_it_can_sign"> שמור אותו בפרטיות: אפשר להיכנס איתו לחשבון שלך.</string>
+    <string name="keep_it_private_it_can_sign">" שמור אותו בפרטיות: אפשר להיכנס איתו לחשבון שלך."</string>
     <string name="choose_where">בחירת מיקום</string>
     <string name="backing_up">מגבה…</string>
     <string name="restore_this_backup">לשחזר את הגיבוי הזה?</string>
@@ -507,7 +507,7 @@
     <string name="couldn_t_move_it_here_open">לא ניתן להזיז לכאן. פתח שוב את הפלייליסט ונסה שוב</string>
     <string name="couldn_t_move_it">לא ניתן להזיז: %1$s</string>
     <string name="mix_2">מיקס</string>
-    <string name="as_it_was_when_you_last"> · כפי שהיה כשפתחת אותו לאחרונה</string>
+    <string name="as_it_was_when_you_last">" · כפי שהיה כשפתחת אותו לאחרונה"</string>
     <string name="search_in_album">חיפוש באלבום</string>
     <string name="search_in">חיפוש ב-%1$s</string>
     <string name="group_by_genre">קיבוץ לפי ז׳אנר</string>
@@ -516,7 +516,7 @@
     <string name="add_songs_from_any_song_s">הוסף שירים מהתפריט של כל שיר (⋯ או לחיצה ארוכה) ← הוספה לפלייליסט.</string>
     <string name="songs_you_add_will_show_up">שירים שתוסיף יופיעו כאן.</string>
     <string name="sorting">ממיין…</string>
-    <string name="loading_more"> · טוען עוד…</string>
+    <string name="loading_more">" · טוען עוד…"</string>
     <string name="other_versions">גרסאות אחרות</string>
     <string name="its_plays_count_towards_your_recommendations">ההשמעות שלו שוב נלקחות בחשבון בהמלצות שלך</string>
     <string name="this_album">האלבום הזה</string>
@@ -552,11 +552,11 @@
     <string name="recently_added">נוספו לאחרונה</string>
     <string name="newest_first">החדשים קודם</string>
     <string name="reverse_order">סדר הפוך</string>
-    <string name="with_videos"> (%1$s עם סרטונים)</string>
-    <string name="downloading_3"> · %1$s בהורדה</string>
+    <string name="with_videos">" (%1$s עם סרטונים)"</string>
+    <string name="downloading_3">" · %1$s בהורדה"</string>
     <string name="lossless_from_your_phone_s_music">%1$s באיכות Lossless מקובצי המוזיקה בטלפון שלך</string>
     <string name="lyrics_for_karaoke">מילים ל-%1$s · %2$s קריוקי</string>
-    <string name="getting_more"> · מביא עוד…</string>
+    <string name="getting_more">" · מביא עוד…"</string>
     <string name="downloading_4">מוריד את %1$s…</string>
     <string name="failed">נכשל</string>
     <string name="waiting_for_wi_fi">ממתין ל-Wi-Fi</string>
@@ -575,7 +575,7 @@
     <string name="try_all_again">ניסיון חוזר לכולם</string>
     <string name="delete_the_smart_downloads_added_they">למחוק את %1$s ההורדות החכמות שנוספו? הן עשויות לחזור בהמשך אם ההורדות החכמות נשארות מופעלות.</string>
     <string name="delete_the_saved_music_videos_the">למחוק את %1$s הקליפים השמורים? השירים נשארים מורדים.</string>
-    <string name="your_lossless_files_stay_on_the"> %1$s קובצי ה-Lossless שלך נשארים בטלפון; הם רק יוצאים מההורדות.</string>
+    <string name="your_lossless_files_stay_on_the">" %1$s קובצי ה-Lossless שלך נשארים בטלפון; הם רק יוצאים מההורדות."</string>
     <string name="light">אור</string>
     <string name="progress_and_play_the_playing_song">התקדמות והפעלה, השיר שמתנגן, מתגים</string>
     <string name="accent">הדגשה</string>
@@ -875,7 +875,7 @@
     <string name="your_playlists_at_the_top_the">הפלייליסטים שלך למעלה, האריחים אחריהם</string>
     <string name="the_tiles_at_the_top_your">האריחים למעלה, הפלייליסטים שלך מתחתם</string>
     <string name="t_1f_mb_used" formatted="false">%.1f MB בשימוש</string>
-    <string name="in_progress"> · %1$s בתהליך</string>
+    <string name="in_progress">" · %1$s בתהליך"</string>
     <string name="open_downloads">פתיחת ההורדות ←</string>
     <string name="open_a_playlist_link">פתיחת קישור לפלייליסט</string>
     <string name="youtube_com_playlist_list">youtube.com/playlist?list=…</string>
@@ -1020,7 +1020,7 @@
     <string name="every_color_finds_its_way">כל צבע מוצא את דרכו</string>
     <string name="we_follow_the_line_of_the">אנחנו הולכים בעקבות הצליל</string>
     <string name="into_the_bright_of_the_day">אל תוך אור היום</string>
-    <string name="every">כל </string>
+    <string name="every">"כל "</string>
     <string name="paper_planes">Paper Planes</string>
     <string name="slow_tide">Slow Tide</string>
     <string name="made_for_you">נוצר בשבילך</string>
@@ -1085,8 +1085,8 @@
     <string name="on_the_line_above_the_progress">כשזה מופעל, השורה מעל סרגל ההתקדמות והמצב הסוחף מציגים את המילים בסגנון, בצבעים, בעובי ובאותיות שנבחרו כאן. כשזה כבוי, הם שומרים על המראה של Prism.</string>
     <string name="moods_genres">מצבי רוח וז׳אנרים</string>
     <string name="best_fits_for_you_first">המתאימים לך ביותר קודם</string>
-    <string name="minimal_swipe_the_cover_for_the">מינימלי: החלק על העטיפה לשיר הבא או הקודם, והקש עליה פעמיים כדי לדלג קדימה או אחורה (מחוות, למטה). </string>
-    <string name="cover_tap_the_cover_for_the">עטיפה: הקש על העטיפה כדי לראות את הפקדים; הם נעלמים שוב אחרי כמה שניות. </string>
+    <string name="minimal_swipe_the_cover_for_the">"מינימלי: החלק על העטיפה לשיר הבא או הקודם, והקש עליה פעמיים כדי לדלג קדימה או אחורה (מחוות, למטה). "</string>
+    <string name="cover_tap_the_cover_for_the">"עטיפה: הקש על העטיפה כדי לראות את הפקדים; הם נעלמים שוב אחרי כמה שניות. "</string>
     <string name="tablets_and_phones_turned_sideways_keep">בטאבלטים ובטלפונים במצב לרוחב נשאר הנגן הצדדי.</string>
     <string name="layout">פריסה</string>
     <string name="tonearm">זרוע הפטיפון</string>
@@ -1259,8 +1259,8 @@
     <string name="the_30_days_before">30 הימים שלפני</string>
     <string name="this_time_yesterday">אותו זמן אתמול</string>
     <string name="the_same_time_last_week">אותו זמן בשבוע שעבר</string>
-    <string name="rewind_2">Rewind · </string>
-    <string name="replay_4">Replay · </string>
+    <string name="rewind_2">"Rewind · "</string>
+    <string name="replay_4">"Replay · "</string>
     <string name="rewind_3">Rewind</string>
     <string name="my_prism">ה-Prism שלי %1$s · %2$s</string>
     <string name="share_this_slide">שיתוף השקופית הזו</string>
@@ -2187,7 +2187,7 @@
     <string name="songs_you_ll_likely_play_ready">שירים שסביר שתשמיע, מוכנים אופליין</string>
     <string name="one_space_for_music_on_your">מקום אחד למוזיקה בטלפון שלך: שירים שאתה שומע בסטרימינג נשארים, כך שהשמעות חוזרות מתחילות מיד ולא צורכות נתונים, והשירים שהכי סביר שתשמיע בהמשך מורדים מראש, קצת בכל פעם. כשהמקום מתמלא, השירים שהכי פחות סביר שתחזור אליהם מפנים מקום. נלמד בטלפון שלך ממה שאתה משמיע, מסיים, מדלג ואוהב. כשזה כבוי, נשמרים רק שירים שכבר השמעת.</string>
     <string name="space_to_use_2">מקום לשימוש: %1$s</string>
-    <string name="it_stops_when_storage_runs_low"> (נעצר כשהאחסון עומד להיגמר)</string>
+    <string name="it_stops_when_storage_runs_low">" (נעצר כשהאחסון עומד להיגמר)"</string>
     <string name="your_own_downloads_stay">ההורדות שלך נשארות</string>
     <string name="removes_the_songs_it_downloaded_ahead">מסיר את השירים שהורדו מראש ואת אלה שנשמרו מהסטרימינג.</string>
     <string name="downloaded_songs_keep_theirs">שירים שהורדו שומרים על שלהם</string>
@@ -2221,7 +2221,7 @@
     <string name="this_copy_of_prism_was_built">העותק הזה של Prism נבנה בלי Last.fm.</string>
     <string name="opens_last_fm_to_let_prism">פותח את Last.fm כדי לאפשר ל-Prism לבצע סקרובלינג</string>
     <string name="connected_as">מחובר בתור %1$s</string>
-    <string name="waiting_to_send"> · %1$s ממתינים לשליחה</string>
+    <string name="waiting_to_send">" · %1$s ממתינים לשליחה"</string>
     <string name="a_b_c_goes_to_last">״A, B ו-C״ נשלח ל-Last.fm בתור A</string>
     <string name="last_fm_matches_one_artist_per">Last.fm מתאים אומן אחד לכל שיר; שיר עם אומנים אורחים לרוב לא מותאם עד שהוא נשלח עם האומן הראשי בלבד.</string>
     <string name="liking_here_loves_it_on_last">לייק כאן הוא Love ב-Last.fm</string>
@@ -2278,7 +2278,7 @@
     <string name="join_2">הצטרפות</string>
     <string name="joining">מצטרף אל %1$s…</string>
     <string name="friends_open_listen_together_in_prism">החברים פותחים ״האזנה משותפת״ ב-Prism באותה רשת Wi-Fi, מקישים על הסשן שלך ומזינים את הקוד הזה.</string>
-    <string name="not_showing_up_for_them_they">לא מופיע אצלם? הם יכולים להצטרף עם </string>
+    <string name="not_showing_up_for_them_they">"לא מופיע אצלם? הם יכולים להצטרף עם "</string>
     <string name="play_something_and_everyone_hears_it">השמע משהו וכולם ישמעו אותו</string>
     <string name="everyone_in_the_session_hears_this">כל מי שבסשן שומע את זה</string>
     <string name="listening_2">מאזינים (%1$s)</string>
@@ -2287,7 +2287,7 @@
     <string name="play_pause_and_skip_from_their">הפעלה, השהיה ודילוג גם מהטלפונים שלהם. הם תמיד יכולים להוסיף שירים.</string>
     <string name="end_session">סיום הסשן</string>
     <string name="s_session">הסשן של %1$s</string>
-    <string name="listening_3"> · %1$s מאזינים</string>
+    <string name="listening_3">" · %1$s מאזינים"</string>
     <string name="play_here_too">השמעה גם כאן</string>
     <string name="the_same_music_plays_on_this">אותה מוזיקה מתנגנת בטלפון הזה, בסנכרון עם זה של %1$s. כשזה כבוי: רק הוספת שירים לתור שלו.</string>
     <string name="out_of_step">לא מסונכרן</string>
@@ -2353,10 +2353,10 @@
     <string name="phone_speaker">רמקול הטלפון</string>
     <string name="bluetooth">Bluetooth</string>
     <string name="wired">חוטי</string>
-    <string name="playing"> · מתנגן</string>
+    <string name="playing">" · מתנגן"</string>
     <string name="prism_devices">מכשירי Prism</string>
     <string name="bring_here">הבאה לכאן</string>
-    <string name="connecting"> · מתחבר…</string>
+    <string name="connecting">" · מתחבר…"</string>
     <string name="none_found_they_show_here_when">לא נמצאו. הם מופיעים כאן כשהם ברשת ה-Wi-Fi הזו עם Google Cast ‏(Chromecast, Google TV) או DLNA / UPnP (שנקרא לעיתים קרובות שיתוף מדיה).</string>
     <string name="translation_unavailable_right_now_prism_will">התרגום לא זמין כרגע. Prism ינסה שוב בעוד זמן מה.</string>
     <string name="open_lyrics">פתיחת המילים</string>
@@ -2369,7 +2369,7 @@
     <string name="no_lyrics_for_this_track">אין מילים לרצועה הזו</string>
     <string name="change_lyrics_source">החלפת מקור המילים</string>
     <string name="lyrics_from">מילים מ-%1$s</string>
-    <string name="karaoke"> · קריוקי</string>
+    <string name="karaoke">" · קריוקי"</string>
     <string name="downloading_japanese_kanji_readings">מוריד הגייה של קאנג׳י יפני… %1$s%%</string>
     <string name="couldn_t_download_the_japanese_kanji">לא ניתן להוריד את ההגייה של קאנג׳י יפני. הקש כדי לנסות שוב</string>
     <string name="better_romaji_for_japanese_tap_to">רומאג׳י טוב יותר ליפנית: הקש כדי להוריד את נתוני ההגייה (13 MB)</string>
@@ -2383,7 +2383,7 @@
     <string name="time_synced_lines">שורות מסונכרנות</string>
     <string name="plain_text">טקסט פשוט</string>
     <string name="not_available_for_this_song">לא זמין לשיר הזה</string>
-    <string name="censored"> · מצונזר</string>
+    <string name="censored">" · מצונזר"</string>
     <string name="search_with_another_title">חיפוש בשם אחר</string>
     <string name="looking_up">מחפש את ״%1$s״</string>
     <string name="when_the_lyrics_are_listed_under">כשהמילים רשומות תחת שם אחר</string>
@@ -2416,17 +2416,17 @@
     <string name="source">מקור</string>
     <string name="video_id">מזהה סרטון</string>
     <string name="stream">זרם</string>
-    <string name="t_2f_mb" formatted="false"> · %.2f MB</string>
+    <string name="t_2f_mb" formatted="false">" · %.2f MB"</string>
     <string name="format">פורמט</string>
     <string name="hz_ch">%1$s Hz · %2$s ערוצים</string>
     <string name="output">פלט</string>
     <string name="hz">%1$s @ %2$s Hz</string>
-    <string name="offload"> · offload</string>
+    <string name="offload">" · offload"</string>
     <string name="device">מכשיר</string>
     <string name="spatializer">Spatializer</string>
     <string name="t_1f_lufs" formatted="false">%.1f LUFS</string>
     <string name="t_1f_db_youtube" formatted="false">%.1f dB ‏(YouTube)</string>
-    <string name="gain_1f_db" formatted="false"> · הגבר %.1f dB</string>
+    <string name="gain_1f_db" formatted="false">" · הגבר %.1f dB"</string>
     <string name="effects">אפקטים</string>
     <string name="buffer">באפר</string>
     <string name="t_1f_s_d_kbps_est" formatted="false">%.1f שנ׳ · כ-%d kbps</string>
@@ -2701,7 +2701,7 @@
     <string name="sort">מיון</string>
     <string name="no_matches">אין התאמות</string>
     <string name="nothing_in_matches">שום דבר ב-%1$s לא מתאים ל-״%2$s״</string>
-    <string name="yet_more_songs_are_still_loading"> בינתיים — עוד שירים נטענים.</string>
+    <string name="yet_more_songs_are_still_loading">" בינתיים — עוד שירים נטענים."</string>
     <string name="no_songs">אין שירי %1$s</string>
     <string name="nothing_here_yet">עדיין אין כאן כלום</string>
     <string name="start_radio">הפעלת רדיו</string>
@@ -2827,7 +2827,7 @@
     <string name="ones_that_aren_t_connected_yet">כאלה שעדיין לא מחוברים</string>
     <string name="one_moment">רק רגע…</string>
     <string name="move_the_music_there">העברת המוזיקה לשם</string>
-    <string name="pairs_the_first_time"> · התאמה בפעם הראשונה</string>
+    <string name="pairs_the_first_time">" · התאמה בפעם הראשונה"</string>
     <string name="stop_casting">הפסקת ההעברה</string>
     <string name="the_music_pauses_pick_this_phone">המוזיקה מושהית; בחר את הטלפון הזה כדי להמשיך כאן</string>
     <string name="looking_on_this_wi_fi">מחפש ברשת ה-Wi-Fi הזו…</string>
@@ -2897,10 +2897,10 @@
     <string name="couldn_t_start">לא ניתן להפעיל את %1$s</string>
     <string name="point_at_a_prism_look_s">כוון אל קוד של מראה של Prism</string>
     <string name="hosting_code">מארח · קוד %1$s</string>
-    <string name="t_1_listening"> · מאזין אחד</string>
+    <string name="t_1_listening">" · מאזין אחד"</string>
     <string name="with">עם %1$s</string>
-    <string name="adding_songs"> · מוסיף שירים</string>
-    <string name="out_of_step_2"> · לא מסונכרן</string>
+    <string name="adding_songs">" · מוסיף שירים"</string>
+    <string name="out_of_step_2">" · לא מסונכרן"</string>
     <string name="open_listen_together">פתיחת ״האזנה משותפת״</string>
     <string name="connected_to_last_fm_as">מחובר ל-Last.fm בתור %1$s</string>
     <string name="last_fm_didn_t_connect_try">Last.fm לא התחבר. נסה שוב מההגדרות.</string>
@@ -2947,7 +2947,7 @@
     <string name="wouldn_t_play">לא התנגן</string>
     <string name="min">%1$s דק׳</string>
     <string name="downloaded_2">%1$s הורדו</string>
-    <string name="pages_2">%1$s דפים: </string>
+    <string name="pages_2">"%1$s דפים: "</string>
     <string name="offline">%1$s אופליין</string>
     <string name="copy_2">עותק של %1$s</string>
     <string name="hr">%1$s שע׳</string>
@@ -2958,7 +2958,7 @@
     <string name="light_2">אור %1$s</string>
     <string name="dp">%1$s dp</string>
     <string name="kbps">%1$s %2$s kbps</string>
-    <string name="by"> מאת %1$s</string>
+    <string name="by">" מאת %1$s"</string>
     <string name="kbps_2">%1$s kbps</string>
     <string name="itag">itag %1$s</string>
     <string name="client">לקוח %1$s</string>
@@ -3609,9 +3609,9 @@
         <item quantity="other">מביא מילים ל-%s קבצים…</item>
     </plurals>
     <plurals name="n_playlists_couldn_t_be_read">
-        <item quantity="one"> (לא ניתן לקרוא פלייליסט אחד)</item>
-        <item quantity="two"> (לא ניתן לקרוא %s פלייליסטים)</item>
-        <item quantity="other"> (לא ניתן לקרוא %s פלייליסטים)</item>
+        <item quantity="one">" (לא ניתן לקרוא פלייליסט אחד)"</item>
+        <item quantity="two">" (לא ניתן לקרוא %s פלייליסטים)"</item>
+        <item quantity="other">" (לא ניתן לקרוא %s פלייליסטים)"</item>
     </plurals>
     <plurals name="taste_match_n_songs">
         <item quantity="one">%1$s%% התאמה בטעם · שיר אחד</item>
@@ -3944,9 +3944,9 @@
     <string name="lyrics_earlier">%1$s · מילים מוקדם יותר</string>
     <string name="lyrics_later">%1$s · מילים מאוחר יותר</string>
     <plurals name="on_n_screens">
-        <item quantity="one"> במסך אחד</item>
-        <item quantity="two"> בשני מסכים</item>
-        <item quantity="other"> ב-%s מסכים</item>
+        <item quantity="one">" במסך אחד"</item>
+        <item quantity="two">" בשני מסכים"</item>
+        <item quantity="other">" ב-%s מסכים"</item>
     </plurals>
     <string name="on_discord">מופעל ב-Discord</string>
     <string name="it_didn_t_load">זה לא נטען</string>
@@ -4303,7 +4303,7 @@
     <string name="own_files_keywords">mp3 aac m4a ogg opus מקומי הקבצים שלי קבצים משלי מוזיקה במקום סטרימינג</string>
     <string name="x_from_your_file">%1$s, מהקובץ שלך</string>
     <string name="n_from_your_own_song_files">%1$s מקובצי השירים שלך</string>
-    <string name="your_own_song_files_stay"> גם %1$s קובצי השירים שלך נשארים בטלפון.</string>
+    <string name="your_own_song_files_stay">" גם %1$s קובצי השירים שלך נשארים בטלפון."</string>
     <string name="mini_player_s_play_pause">הפעלה/השהיה במיני-נגן</string>
     <string name="play_pause_button">לחצן הפעלה/השהיה</string>
     <string name="the_player_and_your_phone_s_controls_still_have_it">בנגן ובפקדים של הטלפון הוא עדיין קיים</string>

@@ -123,7 +123,7 @@
     <string name="your_background_photos_go_in_the">Tvoje fotky na pozadí budou v souboru</string>
     <string name="include_its_font">Přiložit písmo</string>
     <string name="only_if_the_font_s_license">Jen pokud licence písma dovoluje jeho sdílení</string>
-    <string name="it_looks_just_like_yours_now">Teď vypadá úplně stejně jako tvůj. </string>
+    <string name="it_looks_just_like_yours_now">"Teď vypadá úplně stejně jako tvůj. "</string>
     <string name="a_look_only_changes_how_prism">Vzhled mění jen to, jak Prism vypadá, nic jiného, a Zpět vrátí ten tvůj.</string>
     <string name="saved_to_your_looks">Uloženo do tvých vzhledů</string>
     <string name="use_it">Použít</string>
@@ -343,7 +343,7 @@
     <string name="gentle_motion">Jemný pohyb</string>
     <string name="color_fields_drift_waves_roll_and">Barevné plochy plují, vlny se valí a vlnky se pomalu šíří</string>
     <string name="reset_all_to_ambient">Vše obnovit na Ambient</string>
-    <string name="prism_backup">Záloha Prismu </string>
+    <string name="prism_backup">"Záloha Prismu "</string>
     <string name="t_1f_gb" formatted="false">%.1f GB</string>
     <string name="t_0f_mb" formatted="false">%.0f MB</string>
     <string name="backup_failed">Zálohování selhalo: %1$s</string>
@@ -351,7 +351,7 @@
     <string name="back_up_prism">Zálohovat Prism</string>
     <string name="pick_what_goes_into_the_file">Vyber, co půjde do souboru.</string>
     <string name="about_2">Asi %1$s.</string>
-    <string name="keep_it_private_it_can_sign"> Nikomu ji nedávej: dá se s ní přihlásit za tebe.</string>
+    <string name="keep_it_private_it_can_sign">" Nikomu ji nedávej: dá se s ní přihlásit za tebe."</string>
     <string name="choose_where">Vybrat umístění</string>
     <string name="backing_up">Zálohování…</string>
     <string name="restore_this_backup">Obnovit tuto zálohu?</string>
@@ -507,7 +507,7 @@
     <string name="couldn_t_move_it_here_open">Sem se to nepodařilo přesunout. Otevři playlist znovu a zkus to ještě jednou</string>
     <string name="couldn_t_move_it">Nepodařilo se přesunout: %1$s</string>
     <string name="mix_2">Mix</string>
-    <string name="as_it_was_when_you_last"> · jak to bylo, když jsi to naposledy otevřel(a)</string>
+    <string name="as_it_was_when_you_last">" · jak to bylo, když jsi to naposledy otevřel(a)"</string>
     <string name="search_in_album">Hledat v albu</string>
     <string name="search_in">Hledat v: %1$s</string>
     <string name="group_by_genre">Seskupit podle žánru</string>
@@ -516,7 +516,7 @@
     <string name="add_songs_from_any_song_s">Přidávej skladby z nabídky kterékoli skladby (⋯ nebo dlouhé podržení) → Přidat do playlistu.</string>
     <string name="songs_you_add_will_show_up">Skladby, které přidáš, se objeví tady.</string>
     <string name="sorting">Řazení…</string>
-    <string name="loading_more"> · načítání dalších…</string>
+    <string name="loading_more">" · načítání dalších…"</string>
     <string name="other_versions">Další verze</string>
     <string name="its_plays_count_towards_your_recommendations">Jeho přehrání se znovu započítávají do tvých doporučení</string>
     <string name="this_album">Toto album</string>
@@ -552,11 +552,11 @@
     <string name="recently_added">Nedávno přidané</string>
     <string name="newest_first">Nejnovější první</string>
     <string name="reverse_order">Obrácené pořadí</string>
-    <string name="with_videos"> (%1$s s videi)</string>
-    <string name="downloading_3"> · stahování: %1$s</string>
+    <string name="with_videos">" (%1$s s videi)"</string>
+    <string name="downloading_3">" · stahování: %1$s"</string>
     <string name="lossless_from_your_phone_s_music">%1$s bezztrátově z hudebních souborů v telefonu</string>
     <string name="lyrics_for_karaoke">Texty pro %1$s · karaoke %2$s</string>
-    <string name="getting_more"> · získávání dalších…</string>
+    <string name="getting_more">" · získávání dalších…"</string>
     <string name="downloading_4">Stahování: %1$s…</string>
     <string name="failed">Nezdařilo se</string>
     <string name="waiting_for_wi_fi">Čeká na Wi-Fi</string>
@@ -575,7 +575,7 @@
     <string name="try_all_again">Zkusit vše znovu</string>
     <string name="delete_the_smart_downloads_added_they">Smazat %1$s přidaných chytrých stažení? Pokud Chytré stahování zůstane zapnuté, můžou se později vrátit.</string>
     <string name="delete_the_saved_music_videos_the">Smazat %1$s uložených hudebních videí? Skladby zůstanou stažené.</string>
-    <string name="your_lossless_files_stay_on_the"> Tvých %1$s bezztrátových souborů zůstane v telefonu; jen zmizí ze Stažených.</string>
+    <string name="your_lossless_files_stay_on_the">" Tvých %1$s bezztrátových souborů zůstane v telefonu; jen zmizí ze Stažených."</string>
     <string name="light">Světlo</string>
     <string name="progress_and_play_the_playing_song">Průběh a Přehrát, hrající skladba, přepínače</string>
     <string name="accent">Zvýraznění</string>
@@ -875,7 +875,7 @@
     <string name="your_playlists_at_the_top_the">Tvoje playlisty nahoře, dlaždice za nimi</string>
     <string name="the_tiles_at_the_top_your">Dlaždice nahoře, tvoje playlisty pod nimi</string>
     <string name="t_1f_mb_used" formatted="false">Využito %.1f MB</string>
-    <string name="in_progress"> · probíhá: %1$s</string>
+    <string name="in_progress">" · probíhá: %1$s"</string>
     <string name="open_downloads">Otevřít stažené →</string>
     <string name="open_a_playlist_link">Otevřít odkaz na playlist</string>
     <string name="youtube_com_playlist_list">youtube.com/playlist?list=…</string>
@@ -1020,7 +1020,7 @@
     <string name="every_color_finds_its_way">Každá barva si najde cestu</string>
     <string name="we_follow_the_line_of_the">Jdeme za linkou zvuku</string>
     <string name="into_the_bright_of_the_day">Do jasu nového dne</string>
-    <string name="every">Každá </string>
+    <string name="every">"Každá "</string>
     <string name="paper_planes">Paper Planes</string>
     <string name="slow_tide">Slow Tide</string>
     <string name="made_for_you">Vytvořeno pro tebe</string>
@@ -1085,8 +1085,8 @@
     <string name="on_the_line_above_the_progress">Když je zapnuto, řádek nad lištou průběhu a pohlcující režim kreslí texty ve stylu, barvách, tloušťce a velkých písmenech vybraných tady. Když je vypnuto, mají vlastní vzhled Prismu.</string>
     <string name="moods_genres">Nálady a žánry</string>
     <string name="best_fits_for_you_first">Nejvhodnější pro tebe první</string>
-    <string name="minimal_swipe_the_cover_for_the">Minimální: přejetím po obalu přejdeš na další nebo předchozí skladbu a dvojitým klepnutím přetočíš dopředu nebo zpět (Gesta, níže). </string>
-    <string name="cover_tap_the_cover_for_the">Obal: klepnutím na obal zobrazíš ovládání; po pár sekundách se zase schová. </string>
+    <string name="minimal_swipe_the_cover_for_the">"Minimální: přejetím po obalu přejdeš na další nebo předchozí skladbu a dvojitým klepnutím přetočíš dopředu nebo zpět (Gesta, níže). "</string>
+    <string name="cover_tap_the_cover_for_the">"Obal: klepnutím na obal zobrazíš ovládání; po pár sekundách se zase schová. "</string>
     <string name="tablets_and_phones_turned_sideways_keep">Tablety a telefony otočené na šířku si nechávají přehrávač vedle sebe.</string>
     <string name="layout">Rozložení</string>
     <string name="tonearm">Přenoska</string>
@@ -1259,8 +1259,8 @@
     <string name="the_30_days_before">předchozích 30 dní</string>
     <string name="this_time_yesterday">včera touto dobou</string>
     <string name="the_same_time_last_week">stejné období minulý týden</string>
-    <string name="rewind_2">Rewind · </string>
-    <string name="replay_4">Replay · </string>
+    <string name="rewind_2">"Rewind · "</string>
+    <string name="replay_4">"Replay · "</string>
     <string name="rewind_3">Rewind</string>
     <string name="my_prism">Můj Prism %1$s · %2$s</string>
     <string name="share_this_slide">Sdílet tento snímek</string>
@@ -2187,7 +2187,7 @@
     <string name="songs_you_ll_likely_play_ready">Skladby, které nejspíš pustíš, připravené offline</string>
     <string name="one_space_for_music_on_your">Jedno místo pro hudbu v telefonu: streamované skladby zůstanou, takže opakované přehrání začne hned a nespotřebuje data, a skladby, které nejspíš pustíš příště, se stahují dopředu, po troškách. Když je místo plné, uvolní ho skladby, ke kterým se nejméně pravděpodobně vrátíš. Učí se v tvém telefonu z toho, co hraješ, dohraješ, přeskočíš a máš rád(a). Když je vypnuto, uchovává jen skladby, které jsi hrál(a).</string>
     <string name="space_to_use_2">Místo k použití: %1$s</string>
-    <string name="it_stops_when_storage_runs_low"> (zastaví se, když dochází úložiště)</string>
+    <string name="it_stops_when_storage_runs_low">" (zastaví se, když dochází úložiště)"</string>
     <string name="your_own_downloads_stay">Tvoje vlastní stažené zůstanou</string>
     <string name="removes_the_songs_it_downloaded_ahead">Odebere skladby stažené dopředu i ty uchované ze streamování.</string>
     <string name="downloaded_songs_keep_theirs">Stažené skladby si nechají svoje</string>
@@ -2221,7 +2221,7 @@
     <string name="this_copy_of_prism_was_built">Tato kopie Prismu byla sestavena bez Last.fm.</string>
     <string name="opens_last_fm_to_let_prism">Otevře Last.fm, abys Prismu povolil(a) scrobblovat</string>
     <string name="connected_as">Připojeno jako %1$s</string>
-    <string name="waiting_to_send"> · čeká na odeslání: %1$s</string>
+    <string name="waiting_to_send">" · čeká na odeslání: %1$s"</string>
     <string name="a_b_c_goes_to_last">„A, B a C“ jde na Last.fm jako A</string>
     <string name="last_fm_matches_one_artist_per">Last.fm přiřazuje ke skladbě jednoho interpreta; skladba s hosty se často nespáruje, dokud se nepošle jen s hlavním interpretem.</string>
     <string name="liking_here_loves_it_on_last">Označení jako oblíbené tady dá Love na Last.fm</string>
@@ -2278,7 +2278,7 @@
     <string name="join_2">Připojit se</string>
     <string name="joining">Připojování: %1$s…</string>
     <string name="friends_open_listen_together_in_prism">Kamarádi otevřou Poslech společně v Prismu na stejné Wi-Fi, klepnou na tvoji relaci a zadají tento kód.</string>
-    <string name="not_showing_up_for_them_they">Nezobrazuje se jim? Můžou se připojit přes </string>
+    <string name="not_showing_up_for_them_they">"Nezobrazuje se jim? Můžou se připojit přes "</string>
     <string name="play_something_and_everyone_hears_it">Pusť něco a uslyší to všichni</string>
     <string name="everyone_in_the_session_hears_this">Tohle slyší všichni v relaci</string>
     <string name="listening_2">Poslouchají (%1$s)</string>
@@ -2287,7 +2287,7 @@
     <string name="play_pause_and_skip_from_their">Přehrávat, pozastavovat a přeskakovat i ze svých telefonů. Přidávat skladby můžou vždy.</string>
     <string name="end_session">Ukončit relaci</string>
     <string name="s_session">Relace: %1$s</string>
-    <string name="listening_3"> · poslouchá: %1$s</string>
+    <string name="listening_3">" · poslouchá: %1$s"</string>
     <string name="play_here_too">Hrát i tady</string>
     <string name="the_same_music_plays_on_this">Na tomto telefonu hraje stejná hudba, synchronně s %1$s. Vypnuto: jen přidávej skladby do jejich fronty.</string>
     <string name="out_of_step">Mimo synchronizaci</string>
@@ -2353,10 +2353,10 @@
     <string name="phone_speaker">Reproduktor telefonu</string>
     <string name="bluetooth">Bluetooth</string>
     <string name="wired">Kabelem</string>
-    <string name="playing"> · Hraje</string>
+    <string name="playing">" · Hraje"</string>
     <string name="prism_devices">Zařízení s Prismem</string>
     <string name="bring_here">Přenést sem</string>
-    <string name="connecting"> · Připojování…</string>
+    <string name="connecting">" · Připojování…"</string>
     <string name="none_found_they_show_here_when">Nic nenalezeno. Zařízení se tu zobrazí, když jsou na této Wi-Fi s Google Cast (Chromecast, Google TV) nebo DLNA / UPnP (často nazývané sdílení médií).</string>
     <string name="translation_unavailable_right_now_prism_will">Překlad teď není k dispozici. Prism to za chvíli zkusí znovu.</string>
     <string name="open_lyrics">Otevřít texty</string>
@@ -2369,7 +2369,7 @@
     <string name="no_lyrics_for_this_track">K této skladbě nejsou texty</string>
     <string name="change_lyrics_source">Změnit zdroj textů</string>
     <string name="lyrics_from">Texty z: %1$s</string>
-    <string name="karaoke"> · Karaoke</string>
+    <string name="karaoke">" · Karaoke"</string>
     <string name="downloading_japanese_kanji_readings">Stahování čtení japonských kandži… %1$s%%</string>
     <string name="couldn_t_download_the_japanese_kanji">Čtení japonských kandži se nepodařilo stáhnout. Klepni a zkus to znovu</string>
     <string name="better_romaji_for_japanese_tap_to">Lepší romaji pro japonštinu: klepni a stáhni data čtení (13 MB)</string>
@@ -2383,7 +2383,7 @@
     <string name="time_synced_lines">Časově synchronizované řádky</string>
     <string name="plain_text">Prostý text</string>
     <string name="not_available_for_this_song">Pro tuto skladbu není k dispozici</string>
-    <string name="censored"> · Cenzurováno</string>
+    <string name="censored">" · Cenzurováno"</string>
     <string name="search_with_another_title">Hledat pod jiným názvem</string>
     <string name="looking_up">Hledání „%1$s“</string>
     <string name="when_the_lyrics_are_listed_under">Když jsou texty uvedené pod jiným názvem</string>
@@ -2416,17 +2416,17 @@
     <string name="source">Zdroj</string>
     <string name="video_id">ID videa</string>
     <string name="stream">Stream</string>
-    <string name="t_2f_mb" formatted="false"> · %.2f MB</string>
+    <string name="t_2f_mb" formatted="false">" · %.2f MB"</string>
     <string name="format">Formát</string>
     <string name="hz_ch">%1$s Hz · %2$s kan.</string>
     <string name="output">Výstup</string>
     <string name="hz">%1$s @ %2$s Hz</string>
-    <string name="offload"> · offload</string>
+    <string name="offload">" · offload"</string>
     <string name="device">Zařízení</string>
     <string name="spatializer">Spatializer</string>
     <string name="t_1f_lufs" formatted="false">%.1f LUFS</string>
     <string name="t_1f_db_youtube" formatted="false">%.1f dB (YouTube)</string>
-    <string name="gain_1f_db" formatted="false"> · zesílení %.1f dB</string>
+    <string name="gain_1f_db" formatted="false">" · zesílení %.1f dB"</string>
     <string name="effects">Efekty</string>
     <string name="buffer">Vyrovnávací paměť</string>
     <string name="t_1f_s_d_kbps_est" formatted="false">%.1f s · odhad %d kbps</string>
@@ -2701,7 +2701,7 @@
     <string name="sort">Řadit</string>
     <string name="no_matches">Žádné shody</string>
     <string name="nothing_in_matches">V %1$s nic neodpovídá výrazu „%2$s“</string>
-    <string name="yet_more_songs_are_still_loading"> zatím — další skladby se ještě načítají.</string>
+    <string name="yet_more_songs_are_still_loading">" zatím — další skladby se ještě načítají."</string>
     <string name="no_songs">Žádné skladby: %1$s</string>
     <string name="nothing_here_yet">Zatím tu nic není</string>
     <string name="start_radio">Spustit rádio</string>
@@ -2827,7 +2827,7 @@
     <string name="ones_that_aren_t_connected_yet">Ta, která ještě nejsou připojená</string>
     <string name="one_moment">Okamžik…</string>
     <string name="move_the_music_there">Přesunout hudbu tam</string>
-    <string name="pairs_the_first_time"> · poprvé se spáruje</string>
+    <string name="pairs_the_first_time">" · poprvé se spáruje"</string>
     <string name="stop_casting">Zastavit odesílání</string>
     <string name="the_music_pauses_pick_this_phone">Hudba se pozastaví; pro pokračování tady vyber tento telefon</string>
     <string name="looking_on_this_wi_fi">Hledání na této Wi-Fi…</string>
@@ -2897,10 +2897,10 @@
     <string name="couldn_t_start">Nepodařilo se spustit: %1$s</string>
     <string name="point_at_a_prism_look_s">Namiř na kód vzhledu Prismu</string>
     <string name="hosting_code">Hostíš · kód %1$s</string>
-    <string name="t_1_listening"> · 1 posluchač</string>
+    <string name="t_1_listening">" · 1 posluchač"</string>
     <string name="with">S %1$s</string>
-    <string name="adding_songs"> · přidávání skladeb</string>
-    <string name="out_of_step_2"> · mimo synchronizaci</string>
+    <string name="adding_songs">" · přidávání skladeb"</string>
+    <string name="out_of_step_2">" · mimo synchronizaci"</string>
     <string name="open_listen_together">Otevřít Poslech společně</string>
     <string name="connected_to_last_fm_as">Připojeno k Last.fm jako %1$s</string>
     <string name="last_fm_didn_t_connect_try">Last.fm se nepřipojil. Zkus to znovu v Nastavení.</string>
@@ -2947,7 +2947,7 @@
     <string name="wouldn_t_play">nešla přehrát</string>
     <string name="min">%1$s min</string>
     <string name="downloaded_2">Staženo: %1$s</string>
-    <string name="pages_2">Stránky (%1$s): </string>
+    <string name="pages_2">"Stránky (%1$s): "</string>
     <string name="offline">Offline: %1$s</string>
     <string name="copy_2">Kopie: %1$s</string>
     <string name="hr">%1$s h</string>
@@ -2958,7 +2958,7 @@
     <string name="light_2">Světlo %1$s</string>
     <string name="dp">%1$s dp</string>
     <string name="kbps">%1$s %2$s kbps</string>
-    <string name="by"> od %1$s</string>
+    <string name="by">" od %1$s"</string>
     <string name="kbps_2">%1$s kbps</string>
     <string name="itag">itag %1$s</string>
     <string name="client">klient %1$s</string>
@@ -3639,10 +3639,10 @@
         <item quantity="other">Získávání textů pro %s souborů…</item>
     </plurals>
     <plurals name="n_playlists_couldn_t_be_read">
-        <item quantity="one"> (%s playlist nešel přečíst)</item>
-        <item quantity="few"> (%s playlisty nešly přečíst)</item>
-        <item quantity="many"> (%s playlistu nešlo přečíst)</item>
-        <item quantity="other"> (%s playlistů nešlo přečíst)</item>
+        <item quantity="one">" (%s playlist nešel přečíst)"</item>
+        <item quantity="few">" (%s playlisty nešly přečíst)"</item>
+        <item quantity="many">" (%s playlistu nešlo přečíst)"</item>
+        <item quantity="other">" (%s playlistů nešlo přečíst)"</item>
     </plurals>
     <plurals name="taste_match_n_songs">
         <item quantity="one">Shoda vkusu %1$s%% · %2$s skladba</item>
@@ -3995,10 +3995,10 @@
     <string name="lyrics_earlier">%1$s · text dříve</string>
     <string name="lyrics_later">%1$s · text později</string>
     <plurals name="on_n_screens">
-        <item quantity="one"> na %s obrazovce</item>
-        <item quantity="few"> na %s obrazovkách</item>
-        <item quantity="many"> na %s obrazovky</item>
-        <item quantity="other"> na %s obrazovkách</item>
+        <item quantity="one">" na %s obrazovce"</item>
+        <item quantity="few">" na %s obrazovkách"</item>
+        <item quantity="many">" na %s obrazovky"</item>
+        <item quantity="other">" na %s obrazovkách"</item>
     </plurals>
     <string name="on_discord">Na Discordu</string>
     <string name="it_didn_t_load">nenačetlo se</string>
@@ -4355,7 +4355,7 @@
     <string name="own_files_keywords">mp3 aac m4a ogg opus místní lokální vlastní soubory hudba místo streamu offline</string>
     <string name="x_from_your_file">%1$s, z tvého souboru</string>
     <string name="n_from_your_own_song_files">%1$s z tvých vlastních souborů skladeb</string>
-    <string name="your_own_song_files_stay"> Tvoje vlastní soubory skladeb (%1$s) v telefonu také zůstanou.</string>
+    <string name="your_own_song_files_stay">" Tvoje vlastní soubory skladeb (%1$s) v telefonu také zůstanou."</string>
     <string name="mini_player_s_play_pause">Přehrát/pozastavit v minipřehrávači</string>
     <string name="play_pause_button">Tlačítko Přehrát/pozastavit</string>
     <string name="the_player_and_your_phone_s_controls_still_have_it">Přehrávač a ovládání v telefonu ho mají dál</string>

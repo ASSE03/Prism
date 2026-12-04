@@ -123,7 +123,7 @@
     <string name="your_background_photos_go_in_the">Je achtergrondfoto\'s gaan mee in het bestand</string>
     <string name="include_its_font">Lettertype meesturen</string>
     <string name="only_if_the_font_s_license">Alleen als de licentie van het lettertype delen toestaat</string>
-    <string name="it_looks_just_like_yours_now">Het ziet er nu precies zo uit als bij jou. </string>
+    <string name="it_looks_just_like_yours_now">"Het ziet er nu precies zo uit als bij jou. "</string>
     <string name="a_look_only_changes_how_prism">Een Look verandert alleen hoe Prism eruitziet, niets anders, en Ongedaan maken zet de jouwe terug.</string>
     <string name="saved_to_your_looks">Opgeslagen in Jouw Looks</string>
     <string name="use_it">Gebruiken</string>
@@ -343,7 +343,7 @@
     <string name="gentle_motion">Zachte beweging</string>
     <string name="color_fields_drift_waves_roll_and">Kleurvlakken drijven, golven rollen en rimpelingen verspreiden zich, langzaam</string>
     <string name="reset_all_to_ambient">Alles terugzetten naar Sfeer</string>
-    <string name="prism_backup">Prism-back-up </string>
+    <string name="prism_backup">"Prism-back-up "</string>
     <string name="t_1f_gb" formatted="false">%.1f GB</string>
     <string name="t_0f_mb" formatted="false">%.0f MB</string>
     <string name="backup_failed">Back-up mislukt: %1$s</string>
@@ -351,7 +351,7 @@
     <string name="back_up_prism">Back-up van Prism maken</string>
     <string name="pick_what_goes_into_the_file">Kies wat er in het bestand gaat.</string>
     <string name="about_2">Ongeveer %1$s.</string>
-    <string name="keep_it_private_it_can_sign"> Houd het privé: hiermee kan iemand als jou inloggen.</string>
+    <string name="keep_it_private_it_can_sign">" Houd het privé: hiermee kan iemand als jou inloggen."</string>
     <string name="choose_where">Kies waar</string>
     <string name="backing_up">Back-up maken…</string>
     <string name="restore_this_backup">Deze back-up terugzetten?</string>
@@ -507,7 +507,7 @@
     <string name="couldn_t_move_it_here_open">Kan het niet hierheen verplaatsen. Open de playlist opnieuw en probeer het nog eens</string>
     <string name="couldn_t_move_it">Kan het niet verplaatsen: %1$s</string>
     <string name="mix_2">Mix</string>
-    <string name="as_it_was_when_you_last"> · zoals hij was toen je hem laatst opende</string>
+    <string name="as_it_was_when_you_last">" · zoals hij was toen je hem laatst opende"</string>
     <string name="search_in_album">Zoeken in album</string>
     <string name="search_in">Zoeken in %1$s</string>
     <string name="group_by_genre">Groeperen op genre</string>
@@ -516,7 +516,7 @@
     <string name="add_songs_from_any_song_s">Voeg nummers toe via het menu van een nummer (⋯ of lang indrukken) → Toevoegen aan playlist.</string>
     <string name="songs_you_add_will_show_up">Nummers die je toevoegt, verschijnen hier.</string>
     <string name="sorting">Sorteren…</string>
-    <string name="loading_more"> · meer laden…</string>
+    <string name="loading_more">" · meer laden…"</string>
     <string name="other_versions">Andere versies</string>
     <string name="its_plays_count_towards_your_recommendations">Hoe vaak je het afspeelt, telt weer mee voor je aanbevelingen</string>
     <string name="this_album">Dit album</string>
@@ -552,11 +552,11 @@
     <string name="recently_added">Onlangs toegevoegd</string>
     <string name="newest_first">Nieuwste eerst</string>
     <string name="reverse_order">Omgekeerde volgorde</string>
-    <string name="with_videos"> (%1$s met video\'s)</string>
-    <string name="downloading_3"> · %1$s worden gedownload</string>
+    <string name="with_videos">" (%1$s met video\'s)"</string>
+    <string name="downloading_3">" · %1$s worden gedownload"</string>
     <string name="lossless_from_your_phone_s_music">%1$s lossless uit de muziekbestanden op je telefoon</string>
     <string name="lyrics_for_karaoke">Songteksten voor %1$s · %2$s karaoke</string>
-    <string name="getting_more"> · meer ophalen…</string>
+    <string name="getting_more">" · meer ophalen…"</string>
     <string name="downloading_4">%1$s downloaden…</string>
     <string name="failed">Mislukt</string>
     <string name="waiting_for_wi_fi">Wachten op wifi</string>
@@ -575,7 +575,7 @@
     <string name="try_all_again">Alles opnieuw proberen</string>
     <string name="delete_the_smart_downloads_added_they">De %1$s toegevoegde slimme downloads verwijderen? Ze kunnen later terugkomen als Slimme downloads aan blijft.</string>
     <string name="delete_the_saved_music_videos_the">De %1$s opgeslagen muziekvideo\'s verwijderen? De nummers blijven gedownload.</string>
-    <string name="your_lossless_files_stay_on_the"> Je %1$s lossless bestanden blijven op de telefoon; ze verdwijnen alleen uit Downloads.</string>
+    <string name="your_lossless_files_stay_on_the">" Je %1$s lossless bestanden blijven op de telefoon; ze verdwijnen alleen uit Downloads."</string>
     <string name="light">Licht</string>
     <string name="progress_and_play_the_playing_song">Voortgang en Afspelen, het nummer dat speelt, schakelaars</string>
     <string name="accent">Accent</string>
@@ -875,7 +875,7 @@
     <string name="your_playlists_at_the_top_the">Je playlists bovenaan, de tegels erna</string>
     <string name="the_tiles_at_the_top_your">De tegels bovenaan, je playlists eronder</string>
     <string name="t_1f_mb_used" formatted="false">%.1f MB gebruikt</string>
-    <string name="in_progress"> · %1$s bezig</string>
+    <string name="in_progress">" · %1$s bezig"</string>
     <string name="open_downloads">Downloads openen →</string>
     <string name="open_a_playlist_link">Een playlistlink openen</string>
     <string name="youtube_com_playlist_list">youtube.com/playlist?list=…</string>
@@ -1020,7 +1020,7 @@
     <string name="every_color_finds_its_way">Every color finds its way</string>
     <string name="we_follow_the_line_of_the">We follow the line of the sound</string>
     <string name="into_the_bright_of_the_day">Into the bright of the day</string>
-    <string name="every">Every </string>
+    <string name="every">"Every "</string>
     <string name="paper_planes">Paper Planes</string>
     <string name="slow_tide">Slow Tide</string>
     <string name="made_for_you">Voor jou gemaakt</string>
@@ -1085,8 +1085,8 @@
     <string name="on_the_line_above_the_progress">Aan: de regel boven de voortgangsbalk en de meeslepende modus tonen de songtekst in de stijl, kleuren, dikte en hoofdletters die je hier kiest. Uit: ze houden de eigen stijl van Prism.</string>
     <string name="moods_genres">Stemmingen &amp; genres</string>
     <string name="best_fits_for_you_first">Wat het best bij je past eerst</string>
-    <string name="minimal_swipe_the_cover_for_the">Minimaal: veeg over de cover voor het volgende of vorige nummer, en dubbeltik erop om vooruit of terug te spoelen (Gebaren, hieronder). </string>
-    <string name="cover_tap_the_cover_for_the">Cover: tik op de cover voor de bediening; die verdwijnt na een paar seconden weer. </string>
+    <string name="minimal_swipe_the_cover_for_the">"Minimaal: veeg over de cover voor het volgende of vorige nummer, en dubbeltik erop om vooruit of terug te spoelen (Gebaren, hieronder). "</string>
+    <string name="cover_tap_the_cover_for_the">"Cover: tik op de cover voor de bediening; die verdwijnt na een paar seconden weer. "</string>
     <string name="tablets_and_phones_turned_sideways_keep">Tablets en gedraaide telefoons houden hun speler naast elkaar.</string>
     <string name="layout">Indeling</string>
     <string name="tonearm">Toonarm</string>
@@ -1259,8 +1259,8 @@
     <string name="the_30_days_before">de 30 dagen ervoor</string>
     <string name="this_time_yesterday">gisteren rond deze tijd</string>
     <string name="the_same_time_last_week">dezelfde periode vorige week</string>
-    <string name="rewind_2">Rewind · </string>
-    <string name="replay_4">Replay · </string>
+    <string name="rewind_2">"Rewind · "</string>
+    <string name="replay_4">"Replay · "</string>
     <string name="rewind_3">Rewind</string>
     <string name="my_prism">Mijn Prism %1$s · %2$s</string>
     <string name="share_this_slide">Deze dia delen</string>
@@ -2187,7 +2187,7 @@
     <string name="songs_you_ll_likely_play_ready">Nummers die je waarschijnlijk afspeelt, offline klaar</string>
     <string name="one_space_for_music_on_your">Eén ruimte voor muziek op je telefoon: nummers die je streamt, blijven bewaard, zodat ze bij opnieuw afspelen meteen starten en geen data gebruiken, en de nummers die je waarschijnlijk als volgende afspeelt, worden vooraf gedownload, steeds een beetje. Als hij vol is, maken de nummers waar je het minst waarschijnlijk naar terugkeert plaats. Op je telefoon geleerd uit wat je afspeelt, uitluistert, overslaat en liket. Uit: hij bewaart alleen nummers die je hebt afgespeeld.</string>
     <string name="space_to_use_2">Te gebruiken ruimte: %1$s</string>
-    <string name="it_stops_when_storage_runs_low"> (stopt als de opslag bijna vol is)</string>
+    <string name="it_stops_when_storage_runs_low">" (stopt als de opslag bijna vol is)"</string>
     <string name="your_own_downloads_stay">Je eigen downloads blijven</string>
     <string name="removes_the_songs_it_downloaded_ahead">Verwijdert de nummers die vooraf zijn gedownload en die bewaard zijn van het streamen.</string>
     <string name="downloaded_songs_keep_theirs">Gedownloade nummers houden die van hen</string>
@@ -2221,7 +2221,7 @@
     <string name="this_copy_of_prism_was_built">Deze versie van Prism is gebouwd zonder Last.fm.</string>
     <string name="opens_last_fm_to_let_prism">Opent Last.fm zodat Prism kan scrobbelen</string>
     <string name="connected_as">Verbonden als %1$s</string>
-    <string name="waiting_to_send"> · %1$s wachten op verzenden</string>
+    <string name="waiting_to_send">" · %1$s wachten op verzenden"</string>
     <string name="a_b_c_goes_to_last">\"A, B &amp; C\" gaat naar Last.fm als A</string>
     <string name="last_fm_matches_one_artist_per">Last.fm koppelt één artiest per nummer; een nummer met gasten wordt vaak pas herkend als het alleen onder de hoofdartiest wordt verstuurd.</string>
     <string name="liking_here_loves_it_on_last">Hier liken geeft het een love op Last.fm</string>
@@ -2278,7 +2278,7 @@
     <string name="join_2">Meedoen</string>
     <string name="joining">Meedoen met %1$s…</string>
     <string name="friends_open_listen_together_in_prism">Vrienden openen Samen luisteren in Prism op dezelfde wifi, tikken op je sessie en voeren deze code in.</string>
-    <string name="not_showing_up_for_them_they">Zien ze hem niet? Ze kunnen meedoen met </string>
+    <string name="not_showing_up_for_them_they">"Zien ze hem niet? Ze kunnen meedoen met "</string>
     <string name="play_something_and_everyone_hears_it">Speel iets af en iedereen hoort het</string>
     <string name="everyone_in_the_session_hears_this">Iedereen in de sessie hoort dit</string>
     <string name="listening_2">Luisteren (%1$s)</string>
@@ -2287,7 +2287,7 @@
     <string name="play_pause_and_skip_from_their">Afspelen, pauzeren en overslaan ook vanaf hun telefoon. Nummers toevoegen kunnen ze altijd.</string>
     <string name="end_session">Sessie beëindigen</string>
     <string name="s_session">Sessie van %1$s</string>
-    <string name="listening_3"> · %1$s luisteren mee</string>
+    <string name="listening_3">" · %1$s luisteren mee"</string>
     <string name="play_here_too">Ook hier afspelen</string>
     <string name="the_same_music_plays_on_this">Dezelfde muziek speelt op deze telefoon, gelijk met die van %1$s. Uit: alleen nummers aan hun wachtrij toevoegen.</string>
     <string name="out_of_step">Niet gelijk</string>
@@ -2353,10 +2353,10 @@
     <string name="phone_speaker">Telefoonspeaker</string>
     <string name="bluetooth">Bluetooth</string>
     <string name="wired">Bedraad</string>
-    <string name="playing"> · Speelt af</string>
+    <string name="playing">" · Speelt af"</string>
     <string name="prism_devices">Prism-apparaten</string>
     <string name="bring_here">Hierheen halen</string>
-    <string name="connecting"> · Verbinden…</string>
+    <string name="connecting">" · Verbinden…"</string>
     <string name="none_found_they_show_here_when">Niets gevonden. Apparaten verschijnen hier als ze op deze wifi zijn met Google Cast (Chromecast, Google TV) of DLNA / UPnP (vaak media delen genoemd).</string>
     <string name="translation_unavailable_right_now_prism_will">Vertaling is nu niet beschikbaar. Prism probeert het over een tijdje opnieuw.</string>
     <string name="open_lyrics">Songtekst openen</string>
@@ -2369,7 +2369,7 @@
     <string name="no_lyrics_for_this_track">Geen songtekst voor dit nummer</string>
     <string name="change_lyrics_source">Bron van songtekst wijzigen</string>
     <string name="lyrics_from">Songtekst van %1$s</string>
-    <string name="karaoke"> · Karaoke</string>
+    <string name="karaoke">" · Karaoke"</string>
     <string name="downloading_japanese_kanji_readings">Uitspraak van Japanse kanji downloaden… %1$s%%</string>
     <string name="couldn_t_download_the_japanese_kanji">Kan de uitspraak van Japanse kanji niet downloaden. Tik om het opnieuw te proberen</string>
     <string name="better_romaji_for_japanese_tap_to">Betere romaji voor Japans: tik om de uitspraakgegevens te downloaden (13 MB)</string>
@@ -2383,7 +2383,7 @@
     <string name="time_synced_lines">Op tijd gesynchroniseerde regels</string>
     <string name="plain_text">Gewone tekst</string>
     <string name="not_available_for_this_song">Niet beschikbaar voor dit nummer</string>
-    <string name="censored"> · Gecensureerd</string>
+    <string name="censored">" · Gecensureerd"</string>
     <string name="search_with_another_title">Zoeken met een andere titel</string>
     <string name="looking_up">\"%1$s\" opzoeken</string>
     <string name="when_the_lyrics_are_listed_under">Als de songtekst onder een andere naam staat</string>
@@ -2416,17 +2416,17 @@
     <string name="source">Bron</string>
     <string name="video_id">Video-ID</string>
     <string name="stream">Stream</string>
-    <string name="t_2f_mb" formatted="false"> · %.2f MB</string>
+    <string name="t_2f_mb" formatted="false">" · %.2f MB"</string>
     <string name="format">Indeling</string>
     <string name="hz_ch">%1$s Hz · %2$s kan.</string>
     <string name="output">Uitvoer</string>
     <string name="hz">%1$s @ %2$s Hz</string>
-    <string name="offload"> · offload</string>
+    <string name="offload">" · offload"</string>
     <string name="device">Apparaat</string>
     <string name="spatializer">Spatializer</string>
     <string name="t_1f_lufs" formatted="false">%.1f LUFS</string>
     <string name="t_1f_db_youtube" formatted="false">%.1f dB (YouTube)</string>
-    <string name="gain_1f_db" formatted="false"> · versterking %.1f dB</string>
+    <string name="gain_1f_db" formatted="false">" · versterking %.1f dB"</string>
     <string name="effects">Effecten</string>
     <string name="buffer">Buffer</string>
     <string name="t_1f_s_d_kbps_est" formatted="false">%.1f s · ca. %d kbps</string>
@@ -2701,7 +2701,7 @@
     <string name="sort">Sorteren</string>
     <string name="no_matches">Geen resultaten</string>
     <string name="nothing_in_matches">Niets in %1$s komt overeen met \"%2$s\"</string>
-    <string name="yet_more_songs_are_still_loading"> — er worden nog meer nummers geladen.</string>
+    <string name="yet_more_songs_are_still_loading">" — er worden nog meer nummers geladen."</string>
     <string name="no_songs">Geen nummers in %1$s</string>
     <string name="nothing_here_yet">Hier staat nog niets</string>
     <string name="start_radio">Radio starten</string>
@@ -2827,7 +2827,7 @@
     <string name="ones_that_aren_t_connected_yet">Apparaten die nog niet verbonden zijn</string>
     <string name="one_moment">Even geduld…</string>
     <string name="move_the_music_there">De muziek daarheen verplaatsen</string>
-    <string name="pairs_the_first_time"> · koppelt de eerste keer</string>
+    <string name="pairs_the_first_time">" · koppelt de eerste keer"</string>
     <string name="stop_casting">Casten stoppen</string>
     <string name="the_music_pauses_pick_this_phone">De muziek pauzeert; kies deze telefoon om hier verder te gaan</string>
     <string name="looking_on_this_wi_fi">Zoeken op deze wifi…</string>
@@ -2897,10 +2897,10 @@
     <string name="couldn_t_start">Kan %1$s niet starten</string>
     <string name="point_at_a_prism_look_s">Richt op de code van een Prism-Look</string>
     <string name="hosting_code">Host · code %1$s</string>
-    <string name="t_1_listening"> · 1 luistert mee</string>
+    <string name="t_1_listening">" · 1 luistert mee"</string>
     <string name="with">Met %1$s</string>
-    <string name="adding_songs"> · nummers toevoegen</string>
-    <string name="out_of_step_2"> · niet gelijk</string>
+    <string name="adding_songs">" · nummers toevoegen"</string>
+    <string name="out_of_step_2">" · niet gelijk"</string>
     <string name="open_listen_together">Samen luisteren openen</string>
     <string name="connected_to_last_fm_as">Verbonden met Last.fm als %1$s</string>
     <string name="last_fm_didn_t_connect_try">Last.fm is niet verbonden. Probeer het opnieuw via Instellingen.</string>
@@ -2947,7 +2947,7 @@
     <string name="wouldn_t_play">wilde niet afspelen</string>
     <string name="min">%1$s min</string>
     <string name="downloaded_2">%1$s gedownload</string>
-    <string name="pages_2">%1$s pagina\'s: </string>
+    <string name="pages_2">"%1$s pagina\'s: "</string>
     <string name="offline">%1$s offline</string>
     <string name="copy_2">%1$s kopie</string>
     <string name="hr">%1$s u</string>
@@ -2958,7 +2958,7 @@
     <string name="light_2">%1$s licht</string>
     <string name="dp">%1$s dp</string>
     <string name="kbps">%1$s %2$s kbps</string>
-    <string name="by"> door %1$s</string>
+    <string name="by">" door %1$s"</string>
     <string name="kbps_2">%1$s kbps</string>
     <string name="itag">itag %1$s</string>
     <string name="client">client %1$s</string>
@@ -3579,8 +3579,8 @@
         <item quantity="other">Songteksten ophalen voor %s bestanden…</item>
     </plurals>
     <plurals name="n_playlists_couldn_t_be_read">
-        <item quantity="one"> (%s playlist kon niet worden gelezen)</item>
-        <item quantity="other"> (%s playlists konden niet worden gelezen)</item>
+        <item quantity="one">" (%s playlist kon niet worden gelezen)"</item>
+        <item quantity="other">" (%s playlists konden niet worden gelezen)"</item>
     </plurals>
     <plurals name="taste_match_n_songs">
         <item quantity="one">%1$s%% smaakmatch · %2$s nummer</item>
@@ -3893,8 +3893,8 @@
     <string name="lyrics_earlier">%1$s · songtekst eerder</string>
     <string name="lyrics_later">%1$s · songtekst later</string>
     <plurals name="on_n_screens">
-        <item quantity="one"> op %s scherm</item>
-        <item quantity="other"> op %s schermen</item>
+        <item quantity="one">" op %s scherm"</item>
+        <item quantity="other">" op %s schermen"</item>
     </plurals>
     <string name="on_discord">Op Discord</string>
     <string name="it_didn_t_load">laden mislukt</string>
@@ -4251,7 +4251,7 @@
     <string name="own_files_keywords">mp3 aac m4a ogg opus lokaal eigen bestanden muziek in plaats van stream telefoon</string>
     <string name="x_from_your_file">%1$s, uit je bestand</string>
     <string name="n_from_your_own_song_files">%1$s uit je eigen muziekbestanden</string>
-    <string name="your_own_song_files_stay"> Je %1$s eigen muziekbestanden blijven ook op de telefoon.</string>
+    <string name="your_own_song_files_stay">" Je %1$s eigen muziekbestanden blijven ook op de telefoon."</string>
     <string name="mini_player_s_play_pause">Afspelen/pauzeren in de minispeler</string>
     <string name="play_pause_button">Knop Afspelen/pauzeren</string>
     <string name="the_player_and_your_phone_s_controls_still_have_it">De speler en de bediening van je telefoon hebben hem nog wel</string>

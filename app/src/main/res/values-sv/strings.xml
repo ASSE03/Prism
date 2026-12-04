@@ -123,7 +123,7 @@
     <string name="your_background_photos_go_in_the">Dina bakgrundsfoton läggs i filen</string>
     <string name="include_its_font">Ta med dess typsnitt</string>
     <string name="only_if_the_font_s_license">Bara om typsnittets licens tillåter att du delar det</string>
-    <string name="it_looks_just_like_yours_now">Den ser ut precis som din nu. </string>
+    <string name="it_looks_just_like_yours_now">"Den ser ut precis som din nu. "</string>
     <string name="a_look_only_changes_how_prism">En Look ändrar bara hur Prism ser ut, inget annat, och Ångra återställer din.</string>
     <string name="saved_to_your_looks">Sparad i Dina Looks</string>
     <string name="use_it">Använd den</string>
@@ -343,7 +343,7 @@
     <string name="gentle_motion">Lugn rörelse</string>
     <string name="color_fields_drift_waves_roll_and">Färgfält glider, vågor rullar och krusningar sprider sig, långsamt</string>
     <string name="reset_all_to_ambient">Återställ alla till Ambient</string>
-    <string name="prism_backup">Prism-säkerhetskopia </string>
+    <string name="prism_backup">"Prism-säkerhetskopia "</string>
     <string name="t_1f_gb" formatted="false">%.1f GB</string>
     <string name="t_0f_mb" formatted="false">%.0f MB</string>
     <string name="backup_failed">Säkerhetskopieringen misslyckades: %1$s</string>
@@ -351,7 +351,7 @@
     <string name="back_up_prism">Säkerhetskopiera Prism</string>
     <string name="pick_what_goes_into_the_file">Välj vad som ska med i filen.</string>
     <string name="about_2">Ungefär %1$s.</string>
-    <string name="keep_it_private_it_can_sign"> Håll den privat: den kan logga in som du.</string>
+    <string name="keep_it_private_it_can_sign">" Håll den privat: den kan logga in som du."</string>
     <string name="choose_where">Välj var</string>
     <string name="backing_up">Säkerhetskopierar…</string>
     <string name="restore_this_backup">Återställa den här säkerhetskopian?</string>
@@ -507,7 +507,7 @@
     <string name="couldn_t_move_it_here_open">Det gick inte att flytta den hit. Öppna spellistan igen och försök på nytt</string>
     <string name="couldn_t_move_it">Det gick inte att flytta den: %1$s</string>
     <string name="mix_2">Mix</string>
-    <string name="as_it_was_when_you_last"> · som den var när du senast öppnade den</string>
+    <string name="as_it_was_when_you_last">" · som den var när du senast öppnade den"</string>
     <string name="search_in_album">Sök i albumet</string>
     <string name="search_in">Sök i %1$s</string>
     <string name="group_by_genre">Gruppera efter genre</string>
@@ -516,7 +516,7 @@
     <string name="add_songs_from_any_song_s">Lägg till låtar från valfri låts meny (⋯ eller ett långt tryck) → Lägg till i spellista.</string>
     <string name="songs_you_add_will_show_up">Låtar du lägger till visas här.</string>
     <string name="sorting">Sorterar…</string>
-    <string name="loading_more"> · läser in fler…</string>
+    <string name="loading_more">" · läser in fler…"</string>
     <string name="other_versions">Andra versioner</string>
     <string name="its_plays_count_towards_your_recommendations">Dess spelningar räknas in i dina rekommendationer igen</string>
     <string name="this_album">Det här albumet</string>
@@ -552,11 +552,11 @@
     <string name="recently_added">Nyligen tillagda</string>
     <string name="newest_first">Nyast först</string>
     <string name="reverse_order">Omvänd ordning</string>
-    <string name="with_videos"> (%1$s med videor)</string>
-    <string name="downloading_3"> · %1$s laddas ned</string>
+    <string name="with_videos">" (%1$s med videor)"</string>
+    <string name="downloading_3">" · %1$s laddas ned"</string>
     <string name="lossless_from_your_phone_s_music">%1$s förlustfria från telefonens musikfiler</string>
     <string name="lyrics_for_karaoke">Låttexter för %1$s · %2$s karaoke</string>
-    <string name="getting_more"> · hämtar fler…</string>
+    <string name="getting_more">" · hämtar fler…"</string>
     <string name="downloading_4">Laddar ned %1$s…</string>
     <string name="failed">Misslyckades</string>
     <string name="waiting_for_wi_fi">Väntar på Wi-Fi</string>
@@ -575,7 +575,7 @@
     <string name="try_all_again">Försök med alla igen</string>
     <string name="delete_the_smart_downloads_added_they">Radera de %1$s smarta nedladdningarna som lagts till? De kan komma tillbaka senare om Smarta nedladdningar är på.</string>
     <string name="delete_the_saved_music_videos_the">Radera de %1$s sparade musikvideorna? Låtarna förblir nedladdade.</string>
-    <string name="your_lossless_files_stay_on_the"> Dina %1$s förlustfria filer blir kvar på telefonen; de försvinner bara från Nedladdningar.</string>
+    <string name="your_lossless_files_stay_on_the">" Dina %1$s förlustfria filer blir kvar på telefonen; de försvinner bara från Nedladdningar."</string>
     <string name="light">Ljus</string>
     <string name="progress_and_play_the_playing_song">Förlopp och Spela, låten som spelas, reglage</string>
     <string name="accent">Accent</string>
@@ -875,7 +875,7 @@
     <string name="your_playlists_at_the_top_the">Dina spellistor överst, rutorna efter dem</string>
     <string name="the_tiles_at_the_top_your">Rutorna överst, dina spellistor nedanför</string>
     <string name="t_1f_mb_used" formatted="false">%.1f MB används</string>
-    <string name="in_progress"> · %1$s pågår</string>
+    <string name="in_progress">" · %1$s pågår"</string>
     <string name="open_downloads">Öppna nedladdningar →</string>
     <string name="open_a_playlist_link">Öppna en spellistlänk</string>
     <string name="youtube_com_playlist_list">youtube.com/playlist?list=…</string>
@@ -1020,7 +1020,7 @@
     <string name="every_color_finds_its_way">Varje färg hittar sin väg</string>
     <string name="we_follow_the_line_of_the">Vi följer ljudets linje</string>
     <string name="into_the_bright_of_the_day">In i dagens ljus</string>
-    <string name="every">Varje </string>
+    <string name="every">"Varje "</string>
     <string name="paper_planes">Paper Planes</string>
     <string name="slow_tide">Slow Tide</string>
     <string name="made_for_you">Skapat för dig</string>
@@ -1085,8 +1085,8 @@
     <string name="on_the_line_above_the_progress">På: raden ovanför förloppsfältet och uppslukande läge visar låttexten i stilen, färgerna, vikten och versalerna som valts här. Av: de behåller Prisms eget utseende.</string>
     <string name="moods_genres">Stämningar &amp; genrer</string>
     <string name="best_fits_for_you_first">Bäst för dig först</string>
-    <string name="minimal_swipe_the_cover_for_the">Minimal: svep på omslaget för nästa eller föregående låt, och dubbeltryck för att hoppa framåt eller bakåt (Gester, nedan). </string>
-    <string name="cover_tap_the_cover_for_the">Omslag: tryck på omslaget för att visa kontrollerna; de döljs igen efter några sekunder. </string>
+    <string name="minimal_swipe_the_cover_for_the">"Minimal: svep på omslaget för nästa eller föregående låt, och dubbeltryck för att hoppa framåt eller bakåt (Gester, nedan). "</string>
+    <string name="cover_tap_the_cover_for_the">"Omslag: tryck på omslaget för att visa kontrollerna; de döljs igen efter några sekunder. "</string>
     <string name="tablets_and_phones_turned_sideways_keep">Surfplattor och telefoner som vänds på sidan behåller sin spelare sida vid sida.</string>
     <string name="layout">Layout</string>
     <string name="tonearm">Tonarm</string>
@@ -1259,8 +1259,8 @@
     <string name="the_30_days_before">de 30 dagarna innan</string>
     <string name="this_time_yesterday">den här tiden i går</string>
     <string name="the_same_time_last_week">samma tid förra veckan</string>
-    <string name="rewind_2">Rewind · </string>
-    <string name="replay_4">Replay · </string>
+    <string name="rewind_2">"Rewind · "</string>
+    <string name="replay_4">"Replay · "</string>
     <string name="rewind_3">Rewind</string>
     <string name="my_prism">Mitt Prism %1$s · %2$s</string>
     <string name="share_this_slide">Dela den här bilden</string>
@@ -2187,7 +2187,7 @@
     <string name="songs_you_ll_likely_play_ready">Låtar du troligen spelar, redo offline</string>
     <string name="one_space_for_music_on_your">Ett utrymme för musik på telefonen: låtar du strömmar sparas, så att omspelningar startar direkt och inte drar data, och de låtar du troligast spelar härnäst laddas ned i förväg, lite i taget. När det är fullt får de låtar du minst troligt återvänder till ge plats. Det lär sig på telefonen av vad du spelar, spelar klart, hoppar över och gillar. Av: det sparar bara låtar du har spelat.</string>
     <string name="space_to_use_2">Utrymme att använda: %1$s</string>
-    <string name="it_stops_when_storage_runs_low"> (det slutar när lagringen börjar ta slut)</string>
+    <string name="it_stops_when_storage_runs_low">" (det slutar när lagringen börjar ta slut)"</string>
     <string name="your_own_downloads_stay">Dina egna nedladdningar finns kvar</string>
     <string name="removes_the_songs_it_downloaded_ahead">Tar bort låtarna som laddats ned i förväg och de som sparats från strömning.</string>
     <string name="downloaded_songs_keep_theirs">Nedladdade låtar behåller sina</string>
@@ -2221,7 +2221,7 @@
     <string name="this_copy_of_prism_was_built">Den här versionen av Prism byggdes utan Last.fm.</string>
     <string name="opens_last_fm_to_let_prism">Öppnar Last.fm så att Prism får scrobbla</string>
     <string name="connected_as">Ansluten som %1$s</string>
-    <string name="waiting_to_send"> · %1$s väntar på att skickas</string>
+    <string name="waiting_to_send">" · %1$s väntar på att skickas"</string>
     <string name="a_b_c_goes_to_last">\"A, B &amp; C\" skickas till Last.fm som A</string>
     <string name="last_fm_matches_one_artist_per">Last.fm matchar en artist per låt; en låt med gäster matchar ofta inte förrän den skickas med bara huvudartisten.</string>
     <string name="liking_here_loves_it_on_last">Att gilla här ger en Love på Last.fm</string>
@@ -2278,7 +2278,7 @@
     <string name="join_2">Gå med</string>
     <string name="joining">Går med i %1$s…</string>
     <string name="friends_open_listen_together_in_prism">Vänner öppnar Lyssna tillsammans i Prism på samma Wi-Fi, trycker på din session och anger den här koden.</string>
-    <string name="not_showing_up_for_them_they">Syns den inte för dem? De kan gå med via </string>
+    <string name="not_showing_up_for_them_they">"Syns den inte för dem? De kan gå med via "</string>
     <string name="play_something_and_everyone_hears_it">Spela något så hör alla det</string>
     <string name="everyone_in_the_session_hears_this">Alla i sessionen hör det här</string>
     <string name="listening_2">Lyssnar (%1$s)</string>
@@ -2287,7 +2287,7 @@
     <string name="play_pause_and_skip_from_their">Spela, pausa och hoppa över från sina telefoner också. De kan alltid lägga till låtar.</string>
     <string name="end_session">Avsluta session</string>
     <string name="s_session">Session med %1$s</string>
-    <string name="listening_3"> · %1$s lyssnar</string>
+    <string name="listening_3">" · %1$s lyssnar"</string>
     <string name="play_here_too">Spela här också</string>
     <string name="the_same_music_plays_on_this">Samma musik spelas på den här telefonen, i takt med telefonen hos %1$s. Av: lägg bara till låtar i deras kö.</string>
     <string name="out_of_step">Ur takt</string>
@@ -2353,10 +2353,10 @@
     <string name="phone_speaker">Telefonens högtalare</string>
     <string name="bluetooth">Bluetooth</string>
     <string name="wired">Trådbunden</string>
-    <string name="playing"> · Spelar</string>
+    <string name="playing">" · Spelar"</string>
     <string name="prism_devices">Prism-enheter</string>
     <string name="bring_here">Ta hit</string>
-    <string name="connecting"> · Ansluter…</string>
+    <string name="connecting">" · Ansluter…"</string>
     <string name="none_found_they_show_here_when">Inga hittades. De visas här när de är på det här Wi-Fi-nätet med Google Cast (Chromecast, Google TV) eller DLNA / UPnP (kallas ofta mediedelning).</string>
     <string name="translation_unavailable_right_now_prism_will">Översättningen är inte tillgänglig just nu. Prism försöker igen om en stund.</string>
     <string name="open_lyrics">Öppna låttext</string>
@@ -2369,7 +2369,7 @@
     <string name="no_lyrics_for_this_track">Ingen låttext för det här spåret</string>
     <string name="change_lyrics_source">Byt källa för låttext</string>
     <string name="lyrics_from">Låttext från %1$s</string>
-    <string name="karaoke"> · Karaoke</string>
+    <string name="karaoke">" · Karaoke"</string>
     <string name="downloading_japanese_kanji_readings">Laddar ned läsningar av japanska kanji… %1$s%%</string>
     <string name="couldn_t_download_the_japanese_kanji">Det gick inte att ladda ned läsningarna av japanska kanji. Tryck för att försöka igen</string>
     <string name="better_romaji_for_japanese_tap_to">Bättre romaji för japanska: tryck för att ladda ned läsdata (13 MB)</string>
@@ -2383,7 +2383,7 @@
     <string name="time_synced_lines">Tidssynkade rader</string>
     <string name="plain_text">Vanlig text</string>
     <string name="not_available_for_this_song">Inte tillgänglig för den här låten</string>
-    <string name="censored"> · Censurerad</string>
+    <string name="censored">" · Censurerad"</string>
     <string name="search_with_another_title">Sök med en annan titel</string>
     <string name="looking_up">Slår upp \"%1$s\"</string>
     <string name="when_the_lyrics_are_listed_under">När låttexten finns under ett annat namn</string>
@@ -2416,17 +2416,17 @@
     <string name="source">Källa</string>
     <string name="video_id">Video-ID</string>
     <string name="stream">Ström</string>
-    <string name="t_2f_mb" formatted="false"> · %.2f MB</string>
+    <string name="t_2f_mb" formatted="false">" · %.2f MB"</string>
     <string name="format">Format</string>
     <string name="hz_ch">%1$s Hz · %2$s kan</string>
     <string name="output">Utgång</string>
     <string name="hz">%1$s @ %2$s Hz</string>
-    <string name="offload"> · offload</string>
+    <string name="offload">" · offload"</string>
     <string name="device">Enhet</string>
     <string name="spatializer">Spatializer</string>
     <string name="t_1f_lufs" formatted="false">%.1f LUFS</string>
     <string name="t_1f_db_youtube" formatted="false">%.1f dB (YouTube)</string>
-    <string name="gain_1f_db" formatted="false"> · förstärkning %.1f dB</string>
+    <string name="gain_1f_db" formatted="false">" · förstärkning %.1f dB"</string>
     <string name="effects">Effekter</string>
     <string name="buffer">Buffert</string>
     <string name="t_1f_s_d_kbps_est" formatted="false">%.1f s · cirka %d kbps</string>
@@ -2701,7 +2701,7 @@
     <string name="sort">Sortera</string>
     <string name="no_matches">Inga träffar</string>
     <string name="nothing_in_matches">Inget i %1$s matchar \"%2$s\"</string>
-    <string name="yet_more_songs_are_still_loading"> än — fler låtar läses fortfarande in.</string>
+    <string name="yet_more_songs_are_still_loading">" än — fler låtar läses fortfarande in."</string>
     <string name="no_songs">Inga %1$s-låtar</string>
     <string name="nothing_here_yet">Inget här än</string>
     <string name="start_radio">Starta radio</string>
@@ -2827,7 +2827,7 @@
     <string name="ones_that_aren_t_connected_yet">De som inte är anslutna än</string>
     <string name="one_moment">Ett ögonblick…</string>
     <string name="move_the_music_there">Flytta musiken dit</string>
-    <string name="pairs_the_first_time"> · parkopplas första gången</string>
+    <string name="pairs_the_first_time">" · parkopplas första gången"</string>
     <string name="stop_casting">Sluta casta</string>
     <string name="the_music_pauses_pick_this_phone">Musiken pausas; välj den här telefonen för att fortsätta här</string>
     <string name="looking_on_this_wi_fi">Letar på det här Wi-Fi-nätet…</string>
@@ -2897,10 +2897,10 @@
     <string name="couldn_t_start">Det gick inte att starta %1$s</string>
     <string name="point_at_a_prism_look_s">Rikta mot en Prism-Looks kod</string>
     <string name="hosting_code">Värd · kod %1$s</string>
-    <string name="t_1_listening"> · 1 lyssnar</string>
+    <string name="t_1_listening">" · 1 lyssnar"</string>
     <string name="with">Med %1$s</string>
-    <string name="adding_songs"> · lägger till låtar</string>
-    <string name="out_of_step_2"> · ur takt</string>
+    <string name="adding_songs">" · lägger till låtar"</string>
+    <string name="out_of_step_2">" · ur takt"</string>
     <string name="open_listen_together">Öppna Lyssna tillsammans</string>
     <string name="connected_to_last_fm_as">Ansluten till Last.fm som %1$s</string>
     <string name="last_fm_didn_t_connect_try">Last.fm anslöts inte. Försök igen från Inställningar.</string>
@@ -2947,7 +2947,7 @@
     <string name="wouldn_t_play">gick inte att spela</string>
     <string name="min">%1$s min</string>
     <string name="downloaded_2">%1$s nedladdade</string>
-    <string name="pages_2">%1$s sidor: </string>
+    <string name="pages_2">"%1$s sidor: "</string>
     <string name="offline">%1$s offline</string>
     <string name="copy_2">%1$s kopia</string>
     <string name="hr">%1$s tim</string>
@@ -2958,7 +2958,7 @@
     <string name="light_2">%1$s-ljus</string>
     <string name="dp">%1$s dp</string>
     <string name="kbps">%1$s %2$s kbps</string>
-    <string name="by"> av %1$s</string>
+    <string name="by">" av %1$s"</string>
     <string name="kbps_2">%1$s kbps</string>
     <string name="itag">itag %1$s</string>
     <string name="client">klient %1$s</string>
@@ -3579,8 +3579,8 @@
         <item quantity="other">Hämtar låttexter för %s filer…</item>
     </plurals>
     <plurals name="n_playlists_couldn_t_be_read">
-        <item quantity="one"> (%s spellista gick inte att läsa)</item>
-        <item quantity="other"> (%s spellistor gick inte att läsa)</item>
+        <item quantity="one">" (%s spellista gick inte att läsa)"</item>
+        <item quantity="other">" (%s spellistor gick inte att läsa)"</item>
     </plurals>
     <plurals name="taste_match_n_songs">
         <item quantity="one">%1$s%% smakmatchning · %2$s låt</item>
@@ -3893,8 +3893,8 @@
     <string name="lyrics_earlier">%1$s · låttext tidigare</string>
     <string name="lyrics_later">%1$s · låttext senare</string>
     <plurals name="on_n_screens">
-        <item quantity="one"> på %s skärm</item>
-        <item quantity="other"> på %s skärmar</item>
+        <item quantity="one">" på %s skärm"</item>
+        <item quantity="other">" på %s skärmar"</item>
     </plurals>
     <string name="on_discord">På Discord</string>
     <string name="it_didn_t_load">inläsningen misslyckades</string>
@@ -4251,7 +4251,7 @@
     <string name="own_files_keywords">mp3 aac m4a ogg opus lokala mina egna filer musik i stället för strömning</string>
     <string name="x_from_your_file">%1$s, från din fil</string>
     <string name="n_from_your_own_song_files">%1$s från dina egna låtfiler</string>
-    <string name="your_own_song_files_stay"> Dina %1$s egna låtfiler stannar också på telefonen.</string>
+    <string name="your_own_song_files_stay">" Dina %1$s egna låtfiler stannar också på telefonen."</string>
     <string name="mini_player_s_play_pause">Minispelarens Spela/pausa</string>
     <string name="play_pause_button">Spela/pausa-knapp</string>
     <string name="the_player_and_your_phone_s_controls_still_have_it">Spelaren och telefonens kontroller har den kvar</string>

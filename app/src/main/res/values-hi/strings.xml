@@ -123,7 +123,7 @@
     <string name="your_background_photos_go_in_the">आपकी बैकग्राउंड फ़ोटो फ़ाइल में जाती हैं</string>
     <string name="include_its_font">इसका फ़ॉन्ट शामिल करें</string>
     <string name="only_if_the_font_s_license">सिर्फ़ तभी जब फ़ॉन्ट का लाइसेंस शेयर करने देता हो</string>
-    <string name="it_looks_just_like_yours_now">यह अभी बिल्कुल आपके जैसा दिखता है। </string>
+    <string name="it_looks_just_like_yours_now">"यह अभी बिल्कुल आपके जैसा दिखता है। "</string>
     <string name="a_look_only_changes_how_prism">लुक सिर्फ़ यह बदलता है कि Prism कैसा दिखे, और कुछ नहीं, और पहले जैसा करें से आपका वापस आ जाता है।</string>
     <string name="saved_to_your_looks">आपके लुक में सेव किया गया</string>
     <string name="use_it">इस्तेमाल करें</string>
@@ -343,7 +343,7 @@
     <string name="gentle_motion">हल्की हलचल</string>
     <string name="color_fields_drift_waves_roll_and">रंग धीरे-धीरे बहते हैं, लहरें उठती हैं और तरंगें फैलती हैं</string>
     <string name="reset_all_to_ambient">सबको Ambient पर रीसेट करें</string>
-    <string name="prism_backup">Prism बैकअप </string>
+    <string name="prism_backup">"Prism बैकअप "</string>
     <string name="t_1f_gb" formatted="false">%.1f GB</string>
     <string name="t_0f_mb" formatted="false">%.0f MB</string>
     <string name="backup_failed">बैकअप नहीं हुआ: %1$s</string>
@@ -351,7 +351,7 @@
     <string name="back_up_prism">Prism का बैकअप लें</string>
     <string name="pick_what_goes_into_the_file">चुनें कि फ़ाइल में क्या जाए।</string>
     <string name="about_2">लगभग %1$s।</string>
-    <string name="keep_it_private_it_can_sign"> इसे निजी रखें: इससे आपके नाम से साइन इन हो सकता है।</string>
+    <string name="keep_it_private_it_can_sign">" इसे निजी रखें: इससे आपके नाम से साइन इन हो सकता है।"</string>
     <string name="choose_where">जगह चुनें</string>
     <string name="backing_up">बैकअप हो रहा है…</string>
     <string name="restore_this_backup">यह बैकअप रीस्टोर करें?</string>
@@ -507,7 +507,7 @@
     <string name="couldn_t_move_it_here_open">इसे यहां नहीं ले जा सके। प्लेलिस्ट फिर से खोलें और दोबारा कोशिश करें</string>
     <string name="couldn_t_move_it">इसे नहीं ले जा सके: %1$s</string>
     <string name="mix_2">मिक्स</string>
-    <string name="as_it_was_when_you_last"> · जैसा पिछली बार खोलने पर था</string>
+    <string name="as_it_was_when_you_last">" · जैसा पिछली बार खोलने पर था"</string>
     <string name="search_in_album">एल्बम में खोजें</string>
     <string name="search_in">%1$s में खोजें</string>
     <string name="group_by_genre">शैली के हिसाब से समूह</string>
@@ -516,7 +516,7 @@
     <string name="add_songs_from_any_song_s">किसी भी गाने के मेन्यू (⋯ या दबाकर रखें) → प्लेलिस्ट में जोड़ें से गाने जोड़ें।</string>
     <string name="songs_you_add_will_show_up">आपके जोड़े गाने यहां दिखेंगे।</string>
     <string name="sorting">क्रम लगाया जा रहा है…</string>
-    <string name="loading_more"> · और लोड हो रहे हैं…</string>
+    <string name="loading_more">" · और लोड हो रहे हैं…"</string>
     <string name="other_versions">दूसरे वर्शन</string>
     <string name="its_plays_count_towards_your_recommendations">इसके प्ले फिर से आपके सुझावों में गिने जाएंगे</string>
     <string name="this_album">यह एल्बम</string>
@@ -552,11 +552,11 @@
     <string name="recently_added">हाल ही में जोड़े गए</string>
     <string name="newest_first">पहले सबसे नए</string>
     <string name="reverse_order">उल्टा क्रम</string>
-    <string name="with_videos"> (%1$s वीडियो के साथ)</string>
-    <string name="downloading_3"> · %1$s डाउनलोड हो रहे हैं</string>
+    <string name="with_videos">" (%1$s वीडियो के साथ)"</string>
+    <string name="downloading_3">" · %1$s डाउनलोड हो रहे हैं"</string>
     <string name="lossless_from_your_phone_s_music">आपके फ़ोन की म्यूज़िक फ़ाइलों से %1$s लॉसलेस</string>
     <string name="lyrics_for_karaoke">%1$s के बोल · %2$s कराओके</string>
-    <string name="getting_more"> · और लाए जा रहे हैं…</string>
+    <string name="getting_more">" · और लाए जा रहे हैं…"</string>
     <string name="downloading_4">%1$s डाउनलोड हो रहा है…</string>
     <string name="failed">नहीं हुआ</string>
     <string name="waiting_for_wi_fi">Wi-Fi का इंतज़ार</string>
@@ -575,7 +575,7 @@
     <string name="try_all_again">सभी फिर से आज़माएं</string>
     <string name="delete_the_smart_downloads_added_they">जोड़े गए %1$s स्मार्ट डाउनलोड मिटाएं? स्मार्ट डाउनलोड चालू रहे तो वे बाद में वापस आ सकते हैं।</string>
     <string name="delete_the_saved_music_videos_the">सेव किए गए %1$s म्यूज़िक वीडियो मिटाएं? गाने डाउनलोड रहेंगे।</string>
-    <string name="your_lossless_files_stay_on_the"> आपकी %1$s लॉसलेस फ़ाइलें फ़ोन पर रहती हैं; वे बस डाउनलोड से हट जाती हैं।</string>
+    <string name="your_lossless_files_stay_on_the">" आपकी %1$s लॉसलेस फ़ाइलें फ़ोन पर रहती हैं; वे बस डाउनलोड से हट जाती हैं।"</string>
     <string name="light">रोशनी</string>
     <string name="progress_and_play_the_playing_song">प्रोग्रेस और प्ले, चल रहा गाना, स्विच</string>
     <string name="accent">एक्सेंट</string>
@@ -875,7 +875,7 @@
     <string name="your_playlists_at_the_top_the">आपकी प्लेलिस्ट ऊपर, टाइलें उनके बाद</string>
     <string name="the_tiles_at_the_top_your">टाइलें ऊपर, आपकी प्लेलिस्ट नीचे</string>
     <string name="t_1f_mb_used" formatted="false">%.1f MB इस्तेमाल हुआ</string>
-    <string name="in_progress"> · %1$s चल रहे हैं</string>
+    <string name="in_progress">" · %1$s चल रहे हैं"</string>
     <string name="open_downloads">डाउनलोड खोलें →</string>
     <string name="open_a_playlist_link">प्लेलिस्ट लिंक खोलें</string>
     <string name="youtube_com_playlist_list">youtube.com/playlist?list=…</string>
@@ -1020,7 +1020,7 @@
     <string name="every_color_finds_its_way">हर रंग अपना रास्ता ढूंढ लेता है</string>
     <string name="we_follow_the_line_of_the">हम आवाज़ की लकीर के पीछे चलते हैं</string>
     <string name="into_the_bright_of_the_day">दिन के उजाले की ओर</string>
-    <string name="every">हर </string>
+    <string name="every">"हर "</string>
     <string name="paper_planes">Paper Planes</string>
     <string name="slow_tide">Slow Tide</string>
     <string name="made_for_you">आपके लिए बनाया गया</string>
@@ -1085,8 +1085,8 @@
     <string name="on_the_line_above_the_progress">चालू होने पर, प्रोग्रेस बार के ऊपर की लाइन और इमर्सिव मोड बोल को यहां चुनी स्टाइल, रंग, मोटाई और कैपिटल अक्षरों में दिखाते हैं। बंद होने पर, वे Prism का अपना रूप रखते हैं।</string>
     <string name="moods_genres">मूड &amp; शैलियां</string>
     <string name="best_fits_for_you_first">पहले आपके लिए सबसे सही</string>
-    <string name="minimal_swipe_the_cover_for_the">मिनिमल: अगले या पिछले गाने के लिए कवर स्वाइप करें, और आगे या पीछे जाने के लिए उस पर दो बार टैप करें (नीचे, जेस्चर)। </string>
-    <string name="cover_tap_the_cover_for_the">कवर: कंट्रोल के लिए कवर पर टैप करें; कुछ सेकंड बाद वे फिर छिप जाते हैं। </string>
+    <string name="minimal_swipe_the_cover_for_the">"मिनिमल: अगले या पिछले गाने के लिए कवर स्वाइप करें, और आगे या पीछे जाने के लिए उस पर दो बार टैप करें (नीचे, जेस्चर)। "</string>
+    <string name="cover_tap_the_cover_for_the">"कवर: कंट्रोल के लिए कवर पर टैप करें; कुछ सेकंड बाद वे फिर छिप जाते हैं। "</string>
     <string name="tablets_and_phones_turned_sideways_keep">टैबलेट और आड़े किए गए फ़ोन अपना साथ-साथ वाला प्लेयर रखते हैं।</string>
     <string name="layout">लेआउट</string>
     <string name="tonearm">टोनआर्म</string>
@@ -1259,8 +1259,8 @@
     <string name="the_30_days_before">उससे पहले के 30 दिन</string>
     <string name="this_time_yesterday">कल इसी समय</string>
     <string name="the_same_time_last_week">पिछले हफ़्ते इसी समय</string>
-    <string name="rewind_2">Rewind · </string>
-    <string name="replay_4">Replay · </string>
+    <string name="rewind_2">"Rewind · "</string>
+    <string name="replay_4">"Replay · "</string>
     <string name="rewind_3">Rewind</string>
     <string name="my_prism">मेरा Prism %1$s · %2$s</string>
     <string name="share_this_slide">यह स्लाइड शेयर करें</string>
@@ -2187,7 +2187,7 @@
     <string name="songs_you_ll_likely_play_ready">जो गाने आप शायद सुनेंगे, ऑफ़लाइन तैयार</string>
     <string name="one_space_for_music_on_your">आपके फ़ोन पर संगीत के लिए एक जगह: आपके स्ट्रीम किए गाने रहते हैं, ताकि दोबारा सुनने पर तुरंत शुरू हों और डेटा न लगे, और जो गाने आप आगे सबसे ज़्यादा सुन सकते हैं वे थोड़ा-थोड़ा करके पहले से डाउनलोड होते हैं। भर जाने पर, जिन गानों पर आपके लौटने की सबसे कम संभावना है वे जगह खाली करते हैं। आपके फ़ोन पर ही, आप जो सुनते, पूरा करते, स्किप करते और पसंद करते हैं उससे सीखा जाता है। बंद होने पर, यह सिर्फ़ आपके सुने गाने रखता है।</string>
     <string name="space_to_use_2">इस्तेमाल के लिए जगह: %1$s</string>
-    <string name="it_stops_when_storage_runs_low"> (स्टोरेज कम होने पर यह रुक जाता है)</string>
+    <string name="it_stops_when_storage_runs_low">" (स्टोरेज कम होने पर यह रुक जाता है)"</string>
     <string name="your_own_downloads_stay">आपके अपने डाउनलोड बने रहते हैं</string>
     <string name="removes_the_songs_it_downloaded_ahead">पहले से डाउनलोड किए गाने और स्ट्रीमिंग से रखे गाने हटाता है।</string>
     <string name="downloaded_songs_keep_theirs">डाउनलोड किए गाने अपने कवर रखते हैं</string>
@@ -2221,7 +2221,7 @@
     <string name="this_copy_of_prism_was_built">Prism की यह कॉपी Last.fm के बिना बनाई गई थी।</string>
     <string name="opens_last_fm_to_let_prism">Prism को स्क्रॉबल करने देने के लिए Last.fm खोलता है</string>
     <string name="connected_as">%1$s के रूप में कनेक्ट है</string>
-    <string name="waiting_to_send"> · %1$s भेजे जाने का इंतज़ार</string>
+    <string name="waiting_to_send">" · %1$s भेजे जाने का इंतज़ार"</string>
     <string name="a_b_c_goes_to_last">\"A, B &amp; C\" Last.fm पर A के रूप में जाता है</string>
     <string name="last_fm_matches_one_artist_per">Last.fm हर गाने के लिए एक कलाकार मिलाता है; मेहमान कलाकारों वाला गाना अक्सर तब तक मेल नहीं खाता जब तक उसे सिर्फ़ मुख्य कलाकार के साथ न भेजा जाए।</string>
     <string name="liking_here_loves_it_on_last">यहां पसंद करने पर Last.fm पर Love होता है</string>
@@ -2278,7 +2278,7 @@
     <string name="join_2">जुड़ें</string>
     <string name="joining">%1$s से जुड़ रहे हैं…</string>
     <string name="friends_open_listen_together_in_prism">दोस्त उसी Wi-Fi पर Prism में साथ में सुनें खोलें, आपके सेशन पर टैप करें और यह कोड डालें।</string>
-    <string name="not_showing_up_for_them_they">उन्हें नहीं दिख रहा? वे इससे जुड़ सकते हैं: </string>
+    <string name="not_showing_up_for_them_they">"उन्हें नहीं दिख रहा? वे इससे जुड़ सकते हैं: "</string>
     <string name="play_something_and_everyone_hears_it">कुछ चलाएं और सब उसे सुनेंगे</string>
     <string name="everyone_in_the_session_hears_this">सेशन में सभी यह सुनते हैं</string>
     <string name="listening_2">सुन रहे हैं (%1$s)</string>
@@ -2287,7 +2287,7 @@
     <string name="play_pause_and_skip_from_their">अपने फ़ोन से भी चलाएं, रोकें और स्किप करें। गाने वे हमेशा जोड़ सकते हैं।</string>
     <string name="end_session">सेशन खत्म करें</string>
     <string name="s_session">%1$s का सेशन</string>
-    <string name="listening_3"> · %1$s सुन रहे हैं</string>
+    <string name="listening_3">" · %1$s सुन रहे हैं"</string>
     <string name="play_here_too">यहां भी चलाएं</string>
     <string name="the_same_music_plays_on_this">यही संगीत इस फ़ोन पर, %1$s के फ़ोन के साथ-साथ चलता है। बंद: सिर्फ़ उनकी कतार में गाने जोड़ें।</string>
     <string name="out_of_step">साथ नहीं</string>
@@ -2353,10 +2353,10 @@
     <string name="phone_speaker">फ़ोन का स्पीकर</string>
     <string name="bluetooth">Bluetooth</string>
     <string name="wired">तार वाला</string>
-    <string name="playing"> · चल रहा है</string>
+    <string name="playing">" · चल रहा है"</string>
     <string name="prism_devices">Prism डिवाइस</string>
     <string name="bring_here">यहां लाएं</string>
-    <string name="connecting"> · कनेक्ट हो रहा है…</string>
+    <string name="connecting">" · कनेक्ट हो रहा है…"</string>
     <string name="none_found_they_show_here_when">कोई नहीं मिला। ये यहां तब दिखते हैं जब इसी Wi-Fi पर Google Cast (Chromecast, Google TV) या DLNA / UPnP (अक्सर मीडिया शेयरिंग कहलाता है) के साथ हों।</string>
     <string name="translation_unavailable_right_now_prism_will">अनुवाद अभी उपलब्ध नहीं है। Prism थोड़ी देर में फिर कोशिश करेगा।</string>
     <string name="open_lyrics">बोल खोलें</string>
@@ -2369,7 +2369,7 @@
     <string name="no_lyrics_for_this_track">इस ट्रैक के बोल नहीं हैं</string>
     <string name="change_lyrics_source">बोल का सोर्स बदलें</string>
     <string name="lyrics_from">बोल %1$s से</string>
-    <string name="karaoke"> · कराओके</string>
+    <string name="karaoke">" · कराओके"</string>
     <string name="downloading_japanese_kanji_readings">जापानी कांजी के उच्चारण डाउनलोड हो रहे हैं… %1$s%%</string>
     <string name="couldn_t_download_the_japanese_kanji">जापानी कांजी के उच्चारण डाउनलोड नहीं हो सके। फिर से कोशिश करने के लिए टैप करें</string>
     <string name="better_romaji_for_japanese_tap_to">जापानी के लिए बेहतर romaji: उच्चारण डेटा (13 MB) डाउनलोड करने के लिए टैप करें</string>
@@ -2383,7 +2383,7 @@
     <string name="time_synced_lines">समय से सिंक लाइनें</string>
     <string name="plain_text">सादा टेक्स्ट</string>
     <string name="not_available_for_this_song">इस गाने के लिए उपलब्ध नहीं</string>
-    <string name="censored"> · सेंसर किया गया</string>
+    <string name="censored">" · सेंसर किया गया"</string>
     <string name="search_with_another_title">दूसरे टाइटल से खोजें</string>
     <string name="looking_up">\"%1$s\" खोजा जा रहा है</string>
     <string name="when_the_lyrics_are_listed_under">जब बोल किसी दूसरे नाम से दर्ज हों</string>
@@ -2416,17 +2416,17 @@
     <string name="source">सोर्स</string>
     <string name="video_id">वीडियो ID</string>
     <string name="stream">स्ट्रीम</string>
-    <string name="t_2f_mb" formatted="false"> · %.2f MB</string>
+    <string name="t_2f_mb" formatted="false">" · %.2f MB"</string>
     <string name="format">फ़ॉर्मैट</string>
     <string name="hz_ch">%1$s Hz · %2$s चैनल</string>
     <string name="output">आउटपुट</string>
     <string name="hz">%1$s @ %2$s Hz</string>
-    <string name="offload"> · ऑफ़लोड</string>
+    <string name="offload">" · ऑफ़लोड"</string>
     <string name="device">डिवाइस</string>
     <string name="spatializer">स्पेशियलाइज़र</string>
     <string name="t_1f_lufs" formatted="false">%.1f LUFS</string>
     <string name="t_1f_db_youtube" formatted="false">%.1f dB (YouTube)</string>
-    <string name="gain_1f_db" formatted="false"> · गेन %.1f dB</string>
+    <string name="gain_1f_db" formatted="false">" · गेन %.1f dB"</string>
     <string name="effects">इफ़ेक्ट</string>
     <string name="buffer">बफ़र</string>
     <string name="t_1f_s_d_kbps_est" formatted="false">%.1f सेकंड · %d kbps अनुमानित</string>
@@ -2701,7 +2701,7 @@
     <string name="sort">क्रम लगाएं</string>
     <string name="no_matches">कोई मेल नहीं</string>
     <string name="nothing_in_matches">%1$s में \"%2$s\" से कुछ मेल नहीं खाता</string>
-    <string name="yet_more_songs_are_still_loading"> अभी तक — और गाने अभी भी लोड हो रहे हैं।</string>
+    <string name="yet_more_songs_are_still_loading">" अभी तक — और गाने अभी भी लोड हो रहे हैं।"</string>
     <string name="no_songs">कोई %1$s गाना नहीं</string>
     <string name="nothing_here_yet">यहां अभी कुछ नहीं है</string>
     <string name="start_radio">रेडियो शुरू करें</string>
@@ -2827,7 +2827,7 @@
     <string name="ones_that_aren_t_connected_yet">जो अभी कनेक्ट नहीं हैं</string>
     <string name="one_moment">एक पल…</string>
     <string name="move_the_music_there">संगीत वहां ले जाएं</string>
-    <string name="pairs_the_first_time"> · पहली बार पेयर होता है</string>
+    <string name="pairs_the_first_time">" · पहली बार पेयर होता है"</string>
     <string name="stop_casting">कास्ट करना बंद करें</string>
     <string name="the_music_pauses_pick_this_phone">संगीत रुक जाता है; यहां जारी रखने के लिए यह फ़ोन चुनें</string>
     <string name="looking_on_this_wi_fi">इस Wi-Fi पर ढूंढा जा रहा है…</string>
@@ -2897,10 +2897,10 @@
     <string name="couldn_t_start">%1$s शुरू नहीं हो सका</string>
     <string name="point_at_a_prism_look_s">Prism लुक के कोड की ओर कैमरा करें</string>
     <string name="hosting_code">होस्ट कर रहे हैं · कोड %1$s</string>
-    <string name="t_1_listening"> · 1 सुन रहा है</string>
+    <string name="t_1_listening">" · 1 सुन रहा है"</string>
     <string name="with">%1$s के साथ</string>
-    <string name="adding_songs"> · गाने जोड़ रहे हैं</string>
-    <string name="out_of_step_2"> · साथ नहीं</string>
+    <string name="adding_songs">" · गाने जोड़ रहे हैं"</string>
+    <string name="out_of_step_2">" · साथ नहीं"</string>
     <string name="open_listen_together">साथ में सुनें खोलें</string>
     <string name="connected_to_last_fm_as">Last.fm से %1$s के रूप में कनेक्ट है</string>
     <string name="last_fm_didn_t_connect_try">Last.fm कनेक्ट नहीं हुआ। सेटिंग से फिर से कोशिश करें।</string>
@@ -2947,7 +2947,7 @@
     <string name="wouldn_t_play">नहीं चला</string>
     <string name="min">%1$s मि</string>
     <string name="downloaded_2">%1$s डाउनलोड किए गए</string>
-    <string name="pages_2">%1$s पेज: </string>
+    <string name="pages_2">"%1$s पेज: "</string>
     <string name="offline">%1$s ऑफ़लाइन</string>
     <string name="copy_2">%1$s कॉपी</string>
     <string name="hr">%1$s घं</string>
@@ -2958,7 +2958,7 @@
     <string name="light_2">%1$s रोशनी</string>
     <string name="dp">%1$s dp</string>
     <string name="kbps">%1$s %2$s kbps</string>
-    <string name="by"> %1$s द्वारा</string>
+    <string name="by">" %1$s द्वारा"</string>
     <string name="kbps_2">%1$s kbps</string>
     <string name="itag">itag %1$s</string>
     <string name="client">क्लाइंट %1$s</string>
@@ -3579,8 +3579,8 @@
         <item quantity="other">%s फ़ाइलों के लिए बोल लाए जा रहे हैं…</item>
     </plurals>
     <plurals name="n_playlists_couldn_t_be_read">
-        <item quantity="one"> (%s प्लेलिस्ट पढ़ी नहीं जा सकी)</item>
-        <item quantity="other"> (%s प्लेलिस्ट पढ़ी नहीं जा सकीं)</item>
+        <item quantity="one">" (%s प्लेलिस्ट पढ़ी नहीं जा सकी)"</item>
+        <item quantity="other">" (%s प्लेलिस्ट पढ़ी नहीं जा सकीं)"</item>
     </plurals>
     <plurals name="taste_match_n_songs">
         <item quantity="one">%1$s%% पसंद मेल खाती है · %2$s गाना</item>
@@ -3893,8 +3893,8 @@
     <string name="lyrics_earlier">%1$s · बोल पहले</string>
     <string name="lyrics_later">%1$s · बोल बाद में</string>
     <plurals name="on_n_screens">
-        <item quantity="one"> %s स्क्रीन पर</item>
-        <item quantity="other"> %s स्क्रीन पर</item>
+        <item quantity="one">" %s स्क्रीन पर"</item>
+        <item quantity="other">" %s स्क्रीन पर"</item>
     </plurals>
     <string name="on_discord">Discord पर चालू</string>
     <string name="it_didn_t_load">यह लोड नहीं हुआ</string>
@@ -4251,7 +4251,7 @@
     <string name="own_files_keywords">mp3 aac m4a ogg opus लोकल अपनी फ़ाइलें मेरी फ़ाइलें फ़ोन का संगीत स्ट्रीम के बजाय</string>
     <string name="x_from_your_file">%1$s, आपकी फ़ाइल से</string>
     <string name="n_from_your_own_song_files">आपकी अपनी गाने की फ़ाइलों से %1$s</string>
-    <string name="your_own_song_files_stay"> आपकी अपनी %1$s गाने की फ़ाइलें भी फ़ोन पर रहती हैं।</string>
+    <string name="your_own_song_files_stay">" आपकी अपनी %1$s गाने की फ़ाइलें भी फ़ोन पर रहती हैं।"</string>
     <string name="mini_player_s_play_pause">मिनी प्लेयर का चलाएं/रोकें</string>
     <string name="play_pause_button">चलाएं/रोकें बटन</string>
     <string name="the_player_and_your_phone_s_controls_still_have_it">प्लेयर और आपके फ़ोन के कंट्रोल में यह फिर भी रहता है</string>

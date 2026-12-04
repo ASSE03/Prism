@@ -123,7 +123,7 @@
     <string name="your_background_photos_go_in_the">Ảnh hình nền của bạn sẽ nằm trong tệp</string>
     <string name="include_its_font">Kèm phông chữ</string>
     <string name="only_if_the_font_s_license">Chỉ khi giấy phép của phông chữ cho phép chia sẻ</string>
-    <string name="it_looks_just_like_yours_now">Giờ nó trông giống hệt của bạn. </string>
+    <string name="it_looks_just_like_yours_now">"Giờ nó trông giống hệt của bạn. "</string>
     <string name="a_look_only_changes_how_prism">Phong cách chỉ thay đổi giao diện của Prism, không gì khác, và Hoàn tác sẽ trả lại của bạn.</string>
     <string name="saved_to_your_looks">Đã lưu vào Phong cách của bạn</string>
     <string name="use_it">Dùng</string>
@@ -343,7 +343,7 @@
     <string name="gentle_motion">Chuyển động nhẹ</string>
     <string name="color_fields_drift_waves_roll_and">Mảng màu trôi, sóng cuộn và gợn lan ra, thật chậm</string>
     <string name="reset_all_to_ambient">Đặt lại tất cả về Môi trường</string>
-    <string name="prism_backup">Bản sao lưu Prism </string>
+    <string name="prism_backup">"Bản sao lưu Prism "</string>
     <string name="t_1f_gb" formatted="false">%.1f GB</string>
     <string name="t_0f_mb" formatted="false">%.0f MB</string>
     <string name="backup_failed">Sao lưu thất bại: %1$s</string>
@@ -351,7 +351,7 @@
     <string name="back_up_prism">Sao lưu Prism</string>
     <string name="pick_what_goes_into_the_file">Chọn những gì đưa vào tệp.</string>
     <string name="about_2">Khoảng %1$s.</string>
-    <string name="keep_it_private_it_can_sign"> Hãy giữ kín: tệp này có thể đăng nhập với tư cách bạn.</string>
+    <string name="keep_it_private_it_can_sign">" Hãy giữ kín: tệp này có thể đăng nhập với tư cách bạn."</string>
     <string name="choose_where">Chọn nơi lưu</string>
     <string name="backing_up">Đang sao lưu…</string>
     <string name="restore_this_backup">Khôi phục bản sao lưu này?</string>
@@ -507,7 +507,7 @@
     <string name="couldn_t_move_it_here_open">Không di chuyển được tới đây. Hãy mở lại danh sách phát và thử lại</string>
     <string name="couldn_t_move_it">Không di chuyển được: %1$s</string>
     <string name="mix_2">Mix</string>
-    <string name="as_it_was_when_you_last"> · như lần cuối bạn mở</string>
+    <string name="as_it_was_when_you_last">" · như lần cuối bạn mở"</string>
     <string name="search_in_album">Tìm trong album</string>
     <string name="search_in">Tìm trong %1$s</string>
     <string name="group_by_genre">Nhóm theo thể loại</string>
@@ -516,7 +516,7 @@
     <string name="add_songs_from_any_song_s">Thêm bài hát từ trình đơn của bất kỳ bài nào (⋯ hoặc nhấn giữ) → Thêm vào danh sách phát.</string>
     <string name="songs_you_add_will_show_up">Bài hát bạn thêm sẽ hiện ở đây.</string>
     <string name="sorting">Đang sắp xếp…</string>
-    <string name="loading_more"> · đang tải thêm…</string>
+    <string name="loading_more">" · đang tải thêm…"</string>
     <string name="other_versions">Phiên bản khác</string>
     <string name="its_plays_count_towards_your_recommendations">Lượt nghe của nó lại được tính vào đề xuất cho bạn</string>
     <string name="this_album">Album này</string>
@@ -552,11 +552,11 @@
     <string name="recently_added">Đã thêm gần đây</string>
     <string name="newest_first">Mới nhất trước</string>
     <string name="reverse_order">Đảo thứ tự</string>
-    <string name="with_videos"> (%1$s có video)</string>
-    <string name="downloading_3"> · %1$s đang tải xuống</string>
+    <string name="with_videos">" (%1$s có video)"</string>
+    <string name="downloading_3">" · %1$s đang tải xuống"</string>
     <string name="lossless_from_your_phone_s_music">%1$s lossless từ tệp nhạc trên điện thoại</string>
     <string name="lyrics_for_karaoke">Lời bài hát cho %1$s · %2$s karaoke</string>
-    <string name="getting_more"> · đang lấy thêm…</string>
+    <string name="getting_more">" · đang lấy thêm…"</string>
     <string name="downloading_4">Đang tải xuống %1$s…</string>
     <string name="failed">Thất bại</string>
     <string name="waiting_for_wi_fi">Đang chờ Wi-Fi</string>
@@ -575,7 +575,7 @@
     <string name="try_all_again">Thử lại tất cả</string>
     <string name="delete_the_smart_downloads_added_they">Xóa %1$s bài Tải xuống thông minh đã thêm? Chúng có thể quay lại sau nếu Tải xuống thông minh vẫn bật.</string>
     <string name="delete_the_saved_music_videos_the">Xóa %1$s video nhạc đã lưu? Các bài hát vẫn được giữ tải xuống.</string>
-    <string name="your_lossless_files_stay_on_the"> %1$s tệp lossless của bạn vẫn ở trên điện thoại; chúng chỉ rời khỏi Nội dung tải xuống.</string>
+    <string name="your_lossless_files_stay_on_the">" %1$s tệp lossless của bạn vẫn ở trên điện thoại; chúng chỉ rời khỏi Nội dung tải xuống."</string>
     <string name="light">Dải sáng</string>
     <string name="progress_and_play_the_playing_song">Tiến trình và nút Phát, bài đang phát, công tắc</string>
     <string name="accent">Màu nhấn</string>
@@ -875,7 +875,7 @@
     <string name="your_playlists_at_the_top_the">Danh sách phát ở trên cùng, các ô ở sau</string>
     <string name="the_tiles_at_the_top_your">Các ô ở trên cùng, danh sách phát ở dưới</string>
     <string name="t_1f_mb_used" formatted="false">Đã dùng %.1f MB</string>
-    <string name="in_progress"> · %1$s đang thực hiện</string>
+    <string name="in_progress">" · %1$s đang thực hiện"</string>
     <string name="open_downloads">Mở nội dung tải xuống →</string>
     <string name="open_a_playlist_link">Mở đường liên kết danh sách phát</string>
     <string name="youtube_com_playlist_list">youtube.com/playlist?list=…</string>
@@ -1020,7 +1020,7 @@
     <string name="every_color_finds_its_way">Mỗi sắc màu đều tìm thấy lối đi</string>
     <string name="we_follow_the_line_of_the">Ta đi theo dòng chảy của âm thanh</string>
     <string name="into_the_bright_of_the_day">Vào nơi ngày sáng rực rỡ</string>
-    <string name="every">Mỗi </string>
+    <string name="every">"Mỗi "</string>
     <string name="paper_planes">Paper Planes</string>
     <string name="slow_tide">Slow Tide</string>
     <string name="made_for_you">Dành riêng cho bạn</string>
@@ -1085,8 +1085,8 @@
     <string name="on_the_line_above_the_progress">Khi bật, dòng phía trên thanh tiến trình và chế độ toàn màn hình hiển thị lời theo kiểu, màu, độ đậm và chữ in hoa chọn ở đây. Khi tắt, chúng giữ giao diện riêng của Prism.</string>
     <string name="moods_genres">Tâm trạng &amp; thể loại</string>
     <string name="best_fits_for_you_first">Phù hợp nhất với bạn trước</string>
-    <string name="minimal_swipe_the_cover_for_the">Tối giản: vuốt ảnh bìa để sang bài tiếp hoặc bài trước, và nhấn đúp để tua tới hoặc lui (Cử chỉ, bên dưới). </string>
-    <string name="cover_tap_the_cover_for_the">Ảnh bìa: nhấn ảnh bìa để hiện nút điều khiển; chúng tự ẩn sau vài giây. </string>
+    <string name="minimal_swipe_the_cover_for_the">"Tối giản: vuốt ảnh bìa để sang bài tiếp hoặc bài trước, và nhấn đúp để tua tới hoặc lui (Cử chỉ, bên dưới). "</string>
+    <string name="cover_tap_the_cover_for_the">"Ảnh bìa: nhấn ảnh bìa để hiện nút điều khiển; chúng tự ẩn sau vài giây. "</string>
     <string name="tablets_and_phones_turned_sideways_keep">Máy tính bảng và điện thoại xoay ngang vẫn giữ trình phát dạng hai cột.</string>
     <string name="layout">Bố cục</string>
     <string name="tonearm">Cần đĩa</string>
@@ -1259,8 +1259,8 @@
     <string name="the_30_days_before">30 ngày trước đó</string>
     <string name="this_time_yesterday">giờ này hôm qua</string>
     <string name="the_same_time_last_week">cùng kỳ tuần trước</string>
-    <string name="rewind_2">Rewind · </string>
-    <string name="replay_4">Replay · </string>
+    <string name="rewind_2">"Rewind · "</string>
+    <string name="replay_4">"Replay · "</string>
     <string name="rewind_3">Rewind</string>
     <string name="my_prism">Prism của tôi %1$s · %2$s</string>
     <string name="share_this_slide">Chia sẻ trang này</string>
@@ -2187,7 +2187,7 @@
     <string name="songs_you_ll_likely_play_ready">Những bài bạn có thể sẽ nghe, sẵn sàng ngoại tuyến</string>
     <string name="one_space_for_music_on_your">Một không gian cho nhạc trên điện thoại: bài bạn phát trực tuyến được giữ lại, nên nghe lại sẽ bắt đầu ngay và không tốn dữ liệu, còn những bài bạn có khả năng nghe tiếp nhất được tải trước, từng chút một. Khi đầy, những bài bạn ít có khả năng nghe lại nhất sẽ nhường chỗ. Được học ngay trên điện thoại từ những gì bạn nghe, nghe hết, bỏ qua và thích. Khi tắt, nó chỉ giữ những bài bạn đã nghe.</string>
     <string name="space_to_use_2">Dung lượng sử dụng: %1$s</string>
-    <string name="it_stops_when_storage_runs_low"> (sẽ dừng khi bộ nhớ sắp đầy)</string>
+    <string name="it_stops_when_storage_runs_low">" (sẽ dừng khi bộ nhớ sắp đầy)"</string>
     <string name="your_own_downloads_stay">Nội dung bạn tự tải xuống vẫn giữ nguyên</string>
     <string name="removes_the_songs_it_downloaded_ahead">Xóa các bài đã tải trước và các bài được giữ lại từ lúc phát trực tuyến.</string>
     <string name="downloaded_songs_keep_theirs">Bài hát đã tải xuống giữ ảnh bìa động của chúng</string>
@@ -2221,7 +2221,7 @@
     <string name="this_copy_of_prism_was_built">Bản Prism này được xây dựng không có Last.fm.</string>
     <string name="opens_last_fm_to_let_prism">Mở Last.fm để cho phép Prism scrobble</string>
     <string name="connected_as">Đã kết nối với tên %1$s</string>
-    <string name="waiting_to_send"> · %1$s đang chờ gửi</string>
+    <string name="waiting_to_send">" · %1$s đang chờ gửi"</string>
     <string name="a_b_c_goes_to_last">\"A, B &amp; C\" được gửi tới Last.fm là A</string>
     <string name="last_fm_matches_one_artist_per">Last.fm khớp một nghệ sĩ mỗi bài; bài có khách mời thường không khớp cho đến khi được gửi chỉ với nghệ sĩ chính.</string>
     <string name="liking_here_loves_it_on_last">Thích ở đây sẽ Love trên Last.fm</string>
@@ -2278,7 +2278,7 @@
     <string name="join_2">Tham gia</string>
     <string name="joining">Đang tham gia %1$s…</string>
     <string name="friends_open_listen_together_in_prism">Bạn bè mở Nghe cùng nhau trong Prism trên cùng Wi-Fi, nhấn vào phiên của bạn và nhập mã này.</string>
-    <string name="not_showing_up_for_them_they">Họ không thấy phiên? Họ có thể tham gia bằng </string>
+    <string name="not_showing_up_for_them_they">"Họ không thấy phiên? Họ có thể tham gia bằng "</string>
     <string name="play_something_and_everyone_hears_it">Phát gì đó và mọi người cùng nghe</string>
     <string name="everyone_in_the_session_hears_this">Mọi người trong phiên đều nghe bài này</string>
     <string name="listening_2">Đang nghe (%1$s)</string>
@@ -2287,7 +2287,7 @@
     <string name="play_pause_and_skip_from_their">Phát, tạm dừng và bỏ qua từ điện thoại của họ. Họ luôn có thể thêm bài hát.</string>
     <string name="end_session">Kết thúc phiên</string>
     <string name="s_session">Phiên của %1$s</string>
-    <string name="listening_3"> · %1$s đang nghe</string>
+    <string name="listening_3">" · %1$s đang nghe"</string>
     <string name="play_here_too">Cũng phát ở đây</string>
     <string name="the_same_music_plays_on_this">Cùng một bản nhạc phát trên điện thoại này, đồng bộ với điện thoại của %1$s. Tắt: chỉ thêm bài vào danh sách chờ của họ.</string>
     <string name="out_of_step">Lệch nhịp</string>
@@ -2353,10 +2353,10 @@
     <string name="phone_speaker">Loa điện thoại</string>
     <string name="bluetooth">Bluetooth</string>
     <string name="wired">Có dây</string>
-    <string name="playing"> · Đang phát</string>
+    <string name="playing">" · Đang phát"</string>
     <string name="prism_devices">Thiết bị Prism</string>
     <string name="bring_here">Đưa về đây</string>
-    <string name="connecting"> · Đang kết nối…</string>
+    <string name="connecting">" · Đang kết nối…"</string>
     <string name="none_found_they_show_here_when">Không tìm thấy thiết bị nào. Chúng sẽ hiện ở đây khi ở trên Wi-Fi này với Google Cast (Chromecast, Google TV) hoặc DLNA / UPnP (thường gọi là chia sẻ phương tiện).</string>
     <string name="translation_unavailable_right_now_prism_will">Hiện không dịch được. Prism sẽ thử lại sau một lúc.</string>
     <string name="open_lyrics">Mở lời bài hát</string>
@@ -2369,7 +2369,7 @@
     <string name="no_lyrics_for_this_track">Bài này không có lời</string>
     <string name="change_lyrics_source">Đổi nguồn lời bài hát</string>
     <string name="lyrics_from">Lời bài hát từ %1$s</string>
-    <string name="karaoke"> · Karaoke</string>
+    <string name="karaoke">" · Karaoke"</string>
     <string name="downloading_japanese_kanji_readings">Đang tải cách đọc kanji tiếng Nhật… %1$s%%</string>
     <string name="couldn_t_download_the_japanese_kanji">Không tải được cách đọc kanji tiếng Nhật. Nhấn để thử lại</string>
     <string name="better_romaji_for_japanese_tap_to">Romaji tốt hơn cho tiếng Nhật: nhấn để tải dữ liệu cách đọc (13 MB)</string>
@@ -2383,7 +2383,7 @@
     <string name="time_synced_lines">Dòng đồng bộ thời gian</string>
     <string name="plain_text">Văn bản thường</string>
     <string name="not_available_for_this_song">Không có cho bài hát này</string>
-    <string name="censored"> · Bị kiểm duyệt</string>
+    <string name="censored">" · Bị kiểm duyệt"</string>
     <string name="search_with_another_title">Tìm bằng tên khác</string>
     <string name="looking_up">Đang tra cứu \"%1$s\"</string>
     <string name="when_the_lyrics_are_listed_under">Khi lời bài hát được đăng dưới một tên khác</string>
@@ -2416,17 +2416,17 @@
     <string name="source">Nguồn</string>
     <string name="video_id">ID video</string>
     <string name="stream">Luồng</string>
-    <string name="t_2f_mb" formatted="false"> · %.2f MB</string>
+    <string name="t_2f_mb" formatted="false">" · %.2f MB"</string>
     <string name="format">Định dạng</string>
     <string name="hz_ch">%1$s Hz · %2$s kênh</string>
     <string name="output">Đầu ra</string>
     <string name="hz">%1$s @ %2$s Hz</string>
-    <string name="offload"> · offload</string>
+    <string name="offload">" · offload"</string>
     <string name="device">Thiết bị</string>
     <string name="spatializer">Bộ không gian hóa</string>
     <string name="t_1f_lufs" formatted="false">%.1f LUFS</string>
     <string name="t_1f_db_youtube" formatted="false">%.1f dB (YouTube)</string>
-    <string name="gain_1f_db" formatted="false"> · độ lợi %.1f dB</string>
+    <string name="gain_1f_db" formatted="false">" · độ lợi %.1f dB"</string>
     <string name="effects">Hiệu ứng</string>
     <string name="buffer">Bộ đệm</string>
     <string name="t_1f_s_d_kbps_est" formatted="false">%.1f giây · ước tính %d kbps</string>
@@ -2701,7 +2701,7 @@
     <string name="sort">Sắp xếp</string>
     <string name="no_matches">Không có kết quả khớp</string>
     <string name="nothing_in_matches">Không có gì trong %1$s khớp với \"%2$s\"</string>
-    <string name="yet_more_songs_are_still_loading"> lúc này — vẫn đang tải thêm bài hát.</string>
+    <string name="yet_more_songs_are_still_loading">" lúc này — vẫn đang tải thêm bài hát."</string>
     <string name="no_songs">Không có bài hát %1$s</string>
     <string name="nothing_here_yet">Chưa có gì ở đây</string>
     <string name="start_radio">Bắt đầu đài phát</string>
@@ -2827,7 +2827,7 @@
     <string name="ones_that_aren_t_connected_yet">Những thiết bị chưa kết nối</string>
     <string name="one_moment">Chờ một chút…</string>
     <string name="move_the_music_there">Chuyển nhạc sang đó</string>
-    <string name="pairs_the_first_time"> · ghép nối lần đầu</string>
+    <string name="pairs_the_first_time">" · ghép nối lần đầu"</string>
     <string name="stop_casting">Dừng truyền</string>
     <string name="the_music_pauses_pick_this_phone">Nhạc sẽ tạm dừng; chọn điện thoại này để nghe tiếp ở đây</string>
     <string name="looking_on_this_wi_fi">Đang tìm trên Wi-Fi này…</string>
@@ -2897,10 +2897,10 @@
     <string name="couldn_t_start">Không bắt đầu được %1$s</string>
     <string name="point_at_a_prism_look_s">Hướng vào mã của một Phong cách Prism</string>
     <string name="hosting_code">Đang chủ trì · mã %1$s</string>
-    <string name="t_1_listening"> · 1 người đang nghe</string>
+    <string name="t_1_listening">" · 1 người đang nghe"</string>
     <string name="with">Với %1$s</string>
-    <string name="adding_songs"> · đang thêm bài hát</string>
-    <string name="out_of_step_2"> · lệch nhịp</string>
+    <string name="adding_songs">" · đang thêm bài hát"</string>
+    <string name="out_of_step_2">" · lệch nhịp"</string>
     <string name="open_listen_together">Mở Nghe cùng nhau</string>
     <string name="connected_to_last_fm_as">Đã kết nối Last.fm với tên %1$s</string>
     <string name="last_fm_didn_t_connect_try">Không kết nối được Last.fm. Hãy thử lại từ Cài đặt.</string>
@@ -2947,7 +2947,7 @@
     <string name="wouldn_t_play">không phát được</string>
     <string name="min">%1$s phút</string>
     <string name="downloaded_2">Đã tải xuống %1$s</string>
-    <string name="pages_2">%1$s trang: </string>
+    <string name="pages_2">"%1$s trang: "</string>
     <string name="offline">%1$s ngoại tuyến</string>
     <string name="copy_2">%1$s bản sao</string>
     <string name="hr">%1$s giờ</string>
@@ -2958,7 +2958,7 @@
     <string name="light_2">Dải sáng %1$s</string>
     <string name="dp">%1$s dp</string>
     <string name="kbps">%1$s %2$s kbps</string>
-    <string name="by"> của %1$s</string>
+    <string name="by">" của %1$s"</string>
     <string name="kbps_2">%1$s kbps</string>
     <string name="itag">itag %1$s</string>
     <string name="client">client %1$s</string>
@@ -3549,7 +3549,7 @@
         <item quantity="other">Đang lấy lời bài hát cho %s tệp…</item>
     </plurals>
     <plurals name="n_playlists_couldn_t_be_read">
-        <item quantity="other"> (không đọc được %s danh sách phát)</item>
+        <item quantity="other">" (không đọc được %s danh sách phát)"</item>
     </plurals>
     <plurals name="taste_match_n_songs">
         <item quantity="other">Hợp gu %1$s%% · %2$s bài hát</item>
@@ -3842,7 +3842,7 @@
     <string name="lyrics_earlier">%1$s · lời sớm hơn</string>
     <string name="lyrics_later">%1$s · lời muộn hơn</string>
     <plurals name="on_n_screens">
-        <item quantity="other"> trên %s màn hình</item>
+        <item quantity="other">" trên %s màn hình"</item>
     </plurals>
     <string name="on_discord">Đang bật trên Discord</string>
     <string name="it_didn_t_load">không tải được</string>
@@ -4199,7 +4199,7 @@
     <string name="own_files_keywords">mp3 aac m4a ogg opus cục bộ tệp của tôi tệp riêng nhạc thay cho luồng phát</string>
     <string name="x_from_your_file">%1$s, từ tệp của bạn</string>
     <string name="n_from_your_own_song_files">%1$s từ tệp bài hát của riêng bạn</string>
-    <string name="your_own_song_files_stay"> %1$s tệp bài hát của riêng bạn cũng vẫn ở trên điện thoại.</string>
+    <string name="your_own_song_files_stay">" %1$s tệp bài hát của riêng bạn cũng vẫn ở trên điện thoại."</string>
     <string name="mini_player_s_play_pause">Nút Phát/tạm dừng của trình phát thu nhỏ</string>
     <string name="play_pause_button">Nút Phát/tạm dừng</string>
     <string name="the_player_and_your_phone_s_controls_still_have_it">Trình phát và các nút điều khiển của điện thoại vẫn có nút này</string>
