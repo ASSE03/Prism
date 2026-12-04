@@ -682,17 +682,22 @@ private fun FitText(text: String, style: TextStyle, modifier: Modifier = Modifie
     val measurer = androidx.compose.ui.text.rememberTextMeasurer()
     androidx.compose.foundation.layout.BoxWithConstraints(modifier) {
         val room = constraints.maxWidth
-        val size = remember(widest, style, room, oneLine) {
-            fittedSize(style.fontSize.value, room) { s ->
+        // A step down each time the drawn text still ran past its box (a glyph's overhang, letter-spacing at the end, the
+        // font drawing a hair wider than it measured: the A16's "82h 50m" lost its "m"); a little slack in the first place.
+        var steps by remember(widest, style, room, oneLine) { androidx.compose.runtime.mutableIntStateOf(0) }
+        val size = remember(widest, style, room, oneLine, steps) {
+            val slack = if (room == androidx.compose.ui.unit.Constraints.Infinity) room else (room * 0.97f).toInt()
+            fittedSize(style.fontSize.value, slack) { s ->
                 val sized = style.copy(fontSize = s.sp)
                 (if (oneLine) listOf(widest) else widest.split(Regex("\\s+")).filter { it.isNotEmpty() })
                     .maxOfOrNull { measurer.measure(it, sized, maxLines = 1, softWrap = false).size.width } ?: 0
-            }
+            } * Math.pow(0.94, steps.toDouble()).toFloat()
         }
         val scale = size / style.fontSize.value
         Text(
             text, style = style.copy(fontSize = size.sp, lineHeight = style.lineHeight * scale),
             maxLines = if (oneLine) 1 else Int.MAX_VALUE, softWrap = !oneLine,
+            onTextLayout = { if (it.didOverflowWidth && steps < 12 && size > FIT_MIN_SP) steps++ },
         )
     }
 }
@@ -1089,19 +1094,45 @@ private fun Minutes(s: ReplayStory, modifier: Modifier) {
                 Text(if (change >= 0) tr(R.string.more_than, change, s.previousLabel) else tr(R.string.less_than, -change, s.previousLabel), style = body)
             }
         }
-        Row(Modifier.reveal(3_600).padding(top = 22.dp), horizontalArrangement = Arrangement.spacedBy(22.dp)) {
-            Stat(fmt(s.songCount.toLong()), trp(R.plurals.songs_word, s.songCount))
-            Stat(fmt(s.artistCount.toLong()), trp(R.plurals.artists_word, s.artistCount))
-            Stat(fmt(s.activeDays.toLong()), trp(R.plurals.days_word, s.activeDays))
+        StatRow(
+            listOf(
+                fmt(s.songCount.toLong()) to trp(R.plurals.songs_word, s.songCount),
+                fmt(s.artistCount.toLong()) to trp(R.plurals.artists_word, s.artistCount),
+                fmt(s.activeDays.toLong()) to trp(R.plurals.days_word, s.activeDays),
+            ),
+            Modifier.reveal(3_600).padding(top = 22.dp),
+        )
+    }
+}
+
+/**
+ * A row of figures with their labels. Each keeps its natural width and the row wraps to a second line when they don't all
+ * fit (German: "12 Std. 39 Min." beside "227 Wiedergaben" squeezed the labels into "Wiederga/ben"); a label is never broken
+ * inside a word (one line, an ellipsis as the last resort) and a figure wider than the row alone is set smaller.
+ */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+internal fun StatRow(stats: List<Pair<String, String>>, modifier: Modifier = Modifier, gap: androidx.compose.ui.unit.Dp = 22.dp) {
+    val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+    val style = display(40.sp)
+    androidx.compose.foundation.layout.BoxWithConstraints(modifier) {
+        val room = constraints.maxWidth
+        val size = remember(stats, style, room) {
+            stats.minOfOrNull { (value, _) ->
+                fittedSize(40f, (room * 0.97f).toInt()) { s -> measurer.measure(value, style.copy(fontSize = s.sp), maxLines = 1, softWrap = false).size.width }
+            } ?: 40f
+        }
+        androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(gap), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            stats.forEach { (value, label) -> Stat(value, label, size) }
         }
     }
 }
 
 @Composable
-private fun Stat(value: String, label: String) {
+private fun Stat(value: String, label: String, size: Float = 40f) {
     Column {
-        Text(value, style = display(40.sp))
-        Text(label, style = body.copy(fontSize = 14.sp, color = Color.White.copy(alpha = 0.75f)))
+        Text(value, style = display(size.sp), maxLines = 1, softWrap = false)
+        Text(label, style = body.copy(fontSize = 14.sp, color = Color.White.copy(alpha = 0.75f)), maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -1153,12 +1184,16 @@ private fun TopArtist(s: ReplayStory, modifier: Modifier) {
                 maxLines = 3, modifier = Modifier.reveal(600),
             )
             Spacer(Modifier.height(18.dp))
-            Row(Modifier.reveal(1_200), horizontalArrangement = Arrangement.spacedBy(26.dp)) {
-                listenTotal(a.ms).let { t -> Stat(t.text(t.value), t.unit.ifEmpty { tr(R.string.listened).lowercase() }) }
-                Stat(fmt(a.plays.toLong()), trp(R.plurals.plays_word, a.plays))
-                val theirs = s.songs.count { it.mainArtist == a.artistName }
-                Stat(fmt(theirs.toLong()), trp(R.plurals.songs_word, theirs))
-            }
+            val theirs = s.songs.count { it.mainArtist == a.artistName }
+            val total = listenTotal(a.ms)
+            StatRow(
+                listOf(
+                    total.text(total.value) to total.unit.ifEmpty { tr(R.string.listened).lowercase() },
+                    fmt(a.plays.toLong()) to trp(R.plurals.plays_word, a.plays),
+                    fmt(theirs.toLong()) to trp(R.plurals.songs_word, theirs),
+                ),
+                Modifier.reveal(1_200), gap = 26.dp,
+            )
             val share = (a.ms * 100.0 / s.totalMs.coerceAtLeast(1)).toInt()
             Text(tr(R.string.of_everything_you_played_was_them, share), style = body, modifier = Modifier.reveal(1_800).padding(top = 16.dp))
         }
