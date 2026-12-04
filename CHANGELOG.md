@@ -99,6 +99,7 @@ What changed in each release. Older releases are described on the [Releases page
 - Prism no longer runs out of memory a few seconds into a Blend on phones that give apps little memory (seen on Android 10).
 - Sing no longer runs out of memory on phones with little memory. It turns off for that song instead of crashing.
 - Home's Rewind card in December shows its whole headline and the line under it.
+- In Rewind, the time you listened is never cut off at the edge, and the top artist's figures no longer squeeze their words onto several lines in German and other long languages.
 - The player's artist line no longer cuts off the bottom of letters like g and y.
 - "New playlist" from a song's menu in Search no longer closes when you tap its name.
 - Mix's blends recover when the playing song's position stalls for a moment after a seek.
