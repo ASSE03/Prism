@@ -687,7 +687,7 @@ fun Modifier.toggleListenUnit(): Modifier {
  */
 class ListenTotal(val value: Long, val unit: String, val text: (Long) -> String) {
     /** The whole thing on one line: "1,204 minutes" / "20h 4m". */
-    val full: String get() = (text(value) + " " + if (value == 1L && unit == "minutes") "minute" else unit).trim()
+    val full: String get() = (text(value) + " " + unit).trim()
 }
 
 @Composable
@@ -695,7 +695,11 @@ class ListenTotal(val value: Long, val unit: String, val text: (Long) -> String)
 fun listenTotal(ms: Long): ListenTotal =
     // Under an hour stays in minutes, so the hours view never shows "0h".
     if (LocalAppSettings.current.replayHours && ms >= 3_600_000) ListenTotal(ms / 60_000, "", ::hoursAndMinutes)
-    else ListenTotal(ms / 60_000, "minutes") { "%,d".format(it) }
+    else minutesTotal(ms)
+
+/** The total in minutes, the word in the listener's language (1.8.9: "minutes" was English in every language). */
+internal fun minutesTotal(ms: Long): ListenTotal =
+    (ms / 60_000).let { m -> ListenTotal(m, trp(R.plurals.minutes_word, m.coerceAtMost(Int.MAX_VALUE.toLong()).toInt())) { "%,d".format(it) } }
 
 /** Replay's own colors, or the theme's when "Use theme colors" is on — always dark enough for white text. */
 @Composable

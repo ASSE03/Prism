@@ -3550,6 +3550,10 @@
         <item quantity="one">বার চালানো</item>
         <item quantity="other">বার চালানো</item>
     </plurals>
+    <plurals name="minutes_word">
+        <item quantity="one">মিনিট</item>
+        <item quantity="other">মিনিট</item>
+    </plurals>
     <plurals name="songs_word">
         <item quantity="one">গান</item>
         <item quantity="other">গান</item>

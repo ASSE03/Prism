@@ -3573,6 +3573,11 @@
         <item quantity="few">redări</item>
         <item quantity="other">de redări</item>
     </plurals>
+    <plurals name="minutes_word">
+        <item quantity="one">minut</item>
+        <item quantity="few">minute</item>
+        <item quantity="other">minute</item>
+    </plurals>
     <plurals name="songs_word">
         <item quantity="one">melodie</item>
         <item quantity="few">melodii</item>

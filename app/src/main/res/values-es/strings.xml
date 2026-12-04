@@ -3573,6 +3573,11 @@
         <item quantity="many">reproducciones</item>
         <item quantity="other">reproducciones</item>
     </plurals>
+    <plurals name="minutes_word">
+        <item quantity="one">minuto</item>
+        <item quantity="many">minutos</item>
+        <item quantity="other">minutos</item>
+    </plurals>
     <plurals name="songs_word">
         <item quantity="one">canción</item>
         <item quantity="many">canciones</item>

@@ -3550,6 +3550,10 @@
         <item quantity="one">dinlenme</item>
         <item quantity="other">dinlenme</item>
     </plurals>
+    <plurals name="minutes_word">
+        <item quantity="one">dakika</item>
+        <item quantity="other">dakika</item>
+    </plurals>
     <plurals name="songs_word">
         <item quantity="one">şarkı</item>
         <item quantity="other">şarkı</item>

@@ -3596,6 +3596,12 @@
         <item quantity="many">прослушиваний</item>
         <item quantity="other">прослушивания</item>
     </plurals>
+    <plurals name="minutes_word">
+        <item quantity="one">минута</item>
+        <item quantity="few">минуты</item>
+        <item quantity="many">минут</item>
+        <item quantity="other">минуты</item>
+    </plurals>
     <plurals name="songs_word">
         <item quantity="one">песня</item>
         <item quantity="few">песни</item>

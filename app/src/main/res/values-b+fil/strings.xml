@@ -3550,6 +3550,10 @@
         <item quantity="one">play</item>
         <item quantity="other">play</item>
     </plurals>
+    <plurals name="minutes_word">
+        <item quantity="one">minuto</item>
+        <item quantity="other">minuto</item>
+    </plurals>
     <plurals name="songs_word">
         <item quantity="one">kanta</item>
         <item quantity="other">kanta</item>

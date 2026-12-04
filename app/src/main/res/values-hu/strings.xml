@@ -3550,6 +3550,10 @@
         <item quantity="one">lejátszás</item>
         <item quantity="other">lejátszás</item>
     </plurals>
+    <plurals name="minutes_word">
+        <item quantity="one">perc</item>
+        <item quantity="other">perc</item>
+    </plurals>
     <plurals name="songs_word">
         <item quantity="one">dal</item>
         <item quantity="other">dal</item>

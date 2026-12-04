@@ -3573,6 +3573,11 @@
         <item quantity="two">השמעות</item>
         <item quantity="other">השמעות</item>
     </plurals>
+    <plurals name="minutes_word">
+        <item quantity="one">דקה</item>
+        <item quantity="two">דקות</item>
+        <item quantity="other">דקות</item>
+    </plurals>
     <plurals name="songs_word">
         <item quantity="one">שיר</item>
         <item quantity="two">שירים</item>

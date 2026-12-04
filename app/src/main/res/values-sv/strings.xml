@@ -3550,6 +3550,10 @@
         <item quantity="one">spelning</item>
         <item quantity="other">spelningar</item>
     </plurals>
+    <plurals name="minutes_word">
+        <item quantity="one">minut</item>
+        <item quantity="other">minuter</item>
+    </plurals>
     <plurals name="songs_word">
         <item quantity="one">låt</item>
         <item quantity="other">låtar</item>

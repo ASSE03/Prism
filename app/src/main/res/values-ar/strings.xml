@@ -3642,6 +3642,14 @@
         <item quantity="many">مرة تشغيل</item>
         <item quantity="other">مرة تشغيل</item>
     </plurals>
+    <plurals name="minutes_word">
+        <item quantity="zero">دقيقة</item>
+        <item quantity="one">دقيقة</item>
+        <item quantity="two">دقيقتان</item>
+        <item quantity="few">دقائق</item>
+        <item quantity="many">دقيقة</item>
+        <item quantity="other">دقيقة</item>
+    </plurals>
     <plurals name="songs_word">
         <item quantity="zero">أغنية</item>
         <item quantity="one">أغنية</item>

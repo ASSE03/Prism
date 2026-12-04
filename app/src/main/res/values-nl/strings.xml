@@ -3550,6 +3550,10 @@
         <item quantity="one">keer afgespeeld</item>
         <item quantity="other">keer afgespeeld</item>
     </plurals>
+    <plurals name="minutes_word">
+        <item quantity="one">minuut</item>
+        <item quantity="other">minuten</item>
+    </plurals>
     <plurals name="songs_word">
         <item quantity="one">nummer</item>
         <item quantity="other">nummers</item>

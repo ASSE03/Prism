@@ -3596,6 +3596,12 @@
         <item quantity="many">прослуховувань</item>
         <item quantity="other">прослуховування</item>
     </plurals>
+    <plurals name="minutes_word">
+        <item quantity="one">хвилина</item>
+        <item quantity="few">хвилини</item>
+        <item quantity="many">хвилин</item>
+        <item quantity="other">хвилини</item>
+    </plurals>
     <plurals name="songs_word">
         <item quantity="one">пісня</item>
         <item quantity="few">пісні</item>
