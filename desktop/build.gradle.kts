@@ -1,0 +1,118 @@
+import org.jetbrains.compose.desktop.application.dsl.TargetFormat
+
+plugins {
+    kotlin("jvm") version "2.4.20"
+    kotlin("plugin.serialization") version "2.4.20"
+    kotlin("plugin.compose") version "2.4.20"
+    id("org.jetbrains.compose") version "1.13.0"
+}
+
+kotlin { jvmToolchain(17) }
+
+// The engine files the desktop app shares with Android, copied as they are from the app (nothing under app/ is changed)
+// into build/shared-src, so the desktop's own stand-ins (src/main/kotlin) can sit in the same packages.
+val sharedSrc = layout.buildDirectory.dir("shared-src")
+val copyShared by tasks.registering(Sync::class) {
+    from("../app/src/main/java") {
+        include(
+            "com/prism/music/data/innertube/**",
+            "com/prism/music/data/model/**",
+            "com/prism/music/data/stream/StreamResolver.kt",
+            "com/prism/music/data/stream/AudioPick.kt",
+            "com/prism/music/data/stream/CachedFormat.kt",
+            "com/prism/music/data/stream/NetPath.kt",
+            "com/prism/music/data/lyrics/Lyrics.kt",
+            "com/prism/music/data/lyrics/SongMatch.kt",
+            "com/prism/music/data/lyrics/WordTiming.kt",
+            "com/prism/music/data/lyrics/roman/**",
+            "com/prism/music/data/lyrics/HanForms.kt",
+            "com/prism/music/data/lyrics/LyricsSync.kt",
+            "com/prism/music/data/MoodsCache.kt",
+            "com/prism/music/data/BestPart.kt",
+        )
+    }
+    into(sharedSrc)
+}
+sourceSets.main {
+    kotlin.srcDir(copyShared)
+}
+tasks.processResources {
+    from("../app/src/main/assets") { include("ejs/**") }
+    from("../app/src/main/res/values") { include("strings.xml"); into("values") }
+}
+
+val graalSpike by configurations.creating
+
+dependencies {
+    implementation(compose.desktop.currentOs)
+    implementation(compose.material3)
+    implementation("com.squareup.okhttp3:okhttp:5.5.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.11.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.11.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-swing:1.11.0")
+    implementation("com.github.TeamNewPipe:NewPipeExtractor:v0.26.5")
+    implementation("org.jsoup:jsoup:1.23.2")
+    implementation("org.mozilla:rhino:1.9.2")
+    // GraalJS: compared in the spike only, not shipped (V8 through Javet won).
+    compileOnly("org.graalvm.polyglot:polyglot:23.1.2")
+    graalSpike("org.graalvm.polyglot:polyglot:23.1.2")
+    graalSpike("org.graalvm.polyglot:js-community:23.1.2")
+    implementation("com.caoccao.javet:javet:6.0.4")
+    implementation("com.caoccao.javet:javet-v8-windows-x86_64:6.0.4")
+    // Japanese readings: downloaded on first use, as on Android (ModelStore), so not packed.
+    compileOnly("com.atilika.kuromoji:kuromoji-ipadic:0.9.0")
+    graalSpike("com.atilika.kuromoji:kuromoji-ipadic:0.9.0")
+    testImplementation(kotlin("test"))
+}
+
+compose.desktop {
+    application {
+        mainClass = "desktop.MainKt"
+        nativeDistributions {
+            targetFormats(TargetFormat.Msi, TargetFormat.Exe)
+            packageName = "Prism"
+            packageVersion = "1.9.0"
+            vendor = "Yigder"
+            description = "Prism for desktop (spike)"
+            licenseFile.set(file("../LICENSE"))
+            modules("java.instrument", "java.management", "java.net.http", "jdk.dynalink", "jdk.unsupported", "java.naming", "jdk.crypto.ec", "java.sql")
+            windows { menuGroup = "Prism"; upgradeUuid = "6f1b8c1e-3d0a-4c55-9a77-2b0b3f8e9a10"; shortcut = true }
+        }
+    }
+}
+
+tasks.register<JavaExec>("spike") {
+    group = "spike"
+    classpath = sourceSets.main.get().runtimeClasspath + graalSpike
+    mainClass.set(providers.gradleProperty("main").orElse("desktop.SpikeKt"))
+    args = (providers.gradleProperty("args").orNull ?: "").split(" ").filter { it.isNotBlank() }
+    workingDir = projectDir
+    providers.gradleProperty("js").orNull?.let { systemProperty("prism.js", it) }
+    providers.gradleProperty("rhinoVersion").orNull?.let { systemProperty("prism.rhinoVersion", it) }
+    jvmArgs("-Xss16m")
+}
+
+// Prism's own words on the desktop: R.string ids generated from the app's values/strings.xml (31 languages live beside
+// it in values-*/), so shared code that calls tr(R.string.x) compiles and shows the same text as on Android.
+val genStrings by tasks.registering {
+    val xml = file("../app/src/main/res/values/strings.xml")
+    val out = layout.buildDirectory.dir("gen-strings")
+    inputs.file(xml)
+    outputs.dir(out)
+    doLast {
+        val text = xml.readText()
+        val names = Regex("<string name=\"([^\"]+)\"").findAll(text).map { it.groupValues[1] }.distinct().toList()
+        val plurals = Regex("<plurals name=\"([^\"]+)\"").findAll(text).map { it.groupValues[1] }.distinct().toList()
+        val sb = StringBuilder("package com.prism.music\n\n@Suppress(\"ClassName\", \"ObjectPropertyName\")\nobject R {\n    object string {\n")
+        names.forEachIndexed { i, n -> sb.append("        const val $n = ${0x7f100000 + i}\n") }
+        sb.append("    }\n    object plurals {\n")
+        plurals.forEachIndexed { i, n -> sb.append("        const val $n = ${0x7f110000 + i}\n") }
+        sb.append("    }\n}\n\ninternal val STRING_NAMES: Array<String> = arrayOf(\n")
+        // Chunked so no single method gets too big.
+        names.forEach { sb.append("    \"$it\",\n") }
+        sb.append(")\n")
+        val dir = out.get().asFile.resolve("com/prism/music").apply { mkdirs() }
+        dir.resolve("R.kt").writeText(sb.toString())
+    }
+}
+sourceSets.main { kotlin.srcDir(genStrings) }
