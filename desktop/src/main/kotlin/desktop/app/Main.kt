@@ -104,7 +104,7 @@ fun main() {
             val moodsCache = remember(dataDir) { MoodsCache(dataDir) }
             val musicSource = remember(ytm, moodsCache) { YouTubeMusicSource(ytm, moodsCache) }
             // The kept sign-in (sealed for this Windows user) goes into the settings before anything asks YouTube.
-            val signIn = remember { createSignIn(settingsRepo, inner, ytm) }
+            val signIn = remember { createSignIn(settingsRepo, inner, ytm).also { c -> shutdown.signIn.set(AutoCloseable { c.close() }) } }
             // Home and Library follow the account: a sign-in or sign-out drops the feed kept for this session.
             val signedInAccount by signIn.account.collectAsState()
             LaunchedEffect(signedInAccount) { musicSource.clearHomeCache() }

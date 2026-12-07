@@ -17,14 +17,15 @@ class AppShutdownTest {
     @get:Rule val tmp = TemporaryFolder()
 
     @Test
-    fun theOrderIsPlayerHistoryDatabaseThenTheLock() {
+    fun theOrderIsSignInPlayerHistoryDatabaseThenTheLock() {
         val done = mutableListOf<String>()
         val s = AppShutdown(database = { done += "database" }, lock = { done += "lock" }, log = {})
+        s.signIn.set { done += "sign-in" }
         s.player.set { done += "player" }
         s.history.set { done += "history" }
         s.run()
         s.run() // once only (the shutdown hook comes after)
-        assertEquals(listOf("player", "history", "database", "lock"), done)
+        assertEquals(listOf("sign-in", "player", "history", "database", "lock"), done)
     }
 
     @Test

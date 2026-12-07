@@ -53,7 +53,7 @@ class ConnectSignInTest {
         settings = SettingsRepository(AppSettings())
         store = SignInStore(settings, dir)
         pairings = PairingStore(dir)
-        receiver = ConnectReceiver(store, pairings, name = "Prism on TEST-PC", handshakeMs = 10_000, pairWaitMs = 10_000)
+        receiver = ConnectReceiver(store, pairings, name = "Prism on TEST-PC", handshakeMs = 10_000, pairWaitMs = 10_000, allowLoopback = true)
         port = receiver.start(InetAddress.getLoopbackAddress(), 0)!!
     }
 

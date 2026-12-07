@@ -4,6 +4,9 @@ import desktop.signin.Dpapi
 import desktop.signin.Protector
 import desktop.signin.SealedFile
 import desktop.signin.SignInPaths
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import java.io.File
@@ -30,6 +33,10 @@ class PairingStore(
         ?.takeIf { it.me.isNotBlank() }
         ?: Data(UUID.randomUUID().toString()).also { fresh -> runCatching { sealed.write(json.encodeToString(Data.serializer(), fresh).toByteArray()) } }
 
+    private val _phones = MutableStateFlow(data.pairs.mapValues { it.value.name })
+    /** Paired phones (id → name) as they change, for the sign-in page's list. */
+    val phones: StateFlow<Map<String, String>> = _phones.asStateFlow()
+
     /** This computer's id on the link ([com.prism.music.connect.HMsg.Challenge.device]). */
     val device: String get() = data.me
 
@@ -45,12 +52,23 @@ class PairingStore(
         write()
     }
 
+    /** Forgets one phone: it has to pair again (with a code shown here) before it can send a sign-in. */
     @Synchronized fun forget(device: String) {
         data = data.copy(pairs = data.pairs - device)
         write()
     }
 
-    private fun write() = sealed.write(json.encodeToString(Data.serializer(), data).toByteArray())
+    /** Forgets every phone. */
+    @Synchronized fun forgetAll() {
+        data = data.copy(pairs = emptyMap())
+        write()
+    }
+
+    /** Kept sealed; the list shown follows what's in force even when the file couldn't be written. */
+    private fun write() {
+        _phones.value = data.pairs.mapValues { it.value.name }
+        sealed.write(json.encodeToString(Data.serializer(), data).toByteArray())
+    }
 
     companion object {
         const val FILE = "connect-pairings.bin"

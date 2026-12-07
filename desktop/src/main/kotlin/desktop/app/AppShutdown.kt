@@ -16,6 +16,8 @@ internal class AppShutdown(
     private val lock: AutoCloseable,
     private val log: (String) -> Unit = { System.err.println(it) },
 ) {
+    /** The sign-in's phone listener (its connections, its pairing code): closed first, nothing waits on it. */
+    val signIn = AtomicReference<AutoCloseable?>()
     val player = AtomicReference<AutoCloseable?>()
     val history = AtomicReference<AutoCloseable?>()
     private var done = false
@@ -24,6 +26,7 @@ internal class AppShutdown(
     fun run() {
         if (done) return
         done = true
+        step("stop listening for the phone") { signIn.getAndSet(null)?.close() }
         step("stop the player") { player.getAndSet(null)?.close() }
         step("save the play history") { history.getAndSet(null)?.close() }
         step("close the database") { database?.close() }

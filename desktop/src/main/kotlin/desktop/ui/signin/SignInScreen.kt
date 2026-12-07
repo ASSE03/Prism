@@ -51,6 +51,7 @@ import desktop.signin.SignInController
 import desktop.signin.SignInResult
 import desktop.signin.SignInStrings
 import desktop.signin.connect.ConnectNote
+import desktop.signin.connect.PendingSwitch
 import desktop.signin.connect.QrModules
 import desktop.ui.components.LocalDesktopImageLoader
 import desktop.ui.theme.PrismDesktopTheme
@@ -77,18 +78,29 @@ fun SignInScreen(
             verticalArrangement = Arrangement.spacedBy(22.dp),
         ) {
             val a = account
+            val phones by controller.phones.collectAsState()
+            val switch by controller.switch.collectAsState()
+            val signOutProblem by controller.signOutProblem.collectAsState()
+            switch?.let { SwitchAsk(it, onAnswer = controller::answerSwitch) }
             if (a != null) {
-                SignedIn(a, onSignOut = { controller.signOut() })
+                SignedIn(
+                    a, hasPhones = phones.isNotEmpty(),
+                    onSignOut = { forget -> controller.signOut(forgetPhones = forget) },
+                )
             } else {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(SignInStrings.TITLE, style = MaterialTheme.typography.headlineLarge, color = colors.material.onSurface)
                     Text(SignInStrings.INTRO, style = MaterialTheme.typography.bodyMedium, color = colors.material.onSurfaceVariant)
+                    signOutProblem?.let {
+                        Text(it, style = MaterialTheme.typography.bodyMedium, color = colors.material.error, modifier = Modifier.testTag("signin_sign_out_problem"))
+                    }
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(18.dp)) {
                     FromPhone(controller, Modifier.weight(1f))
                     FromBackup(controller, Modifier.weight(1f))
                 }
             }
+            if (phones.isNotEmpty()) PairedPhones(phones, onForget = { controller.forget(it) })
         }
     }
 }
@@ -184,7 +196,7 @@ private fun FromBackup(controller: SignInController, modifier: Modifier) {
 }
 
 @Composable
-private fun SignedIn(account: Account, onSignOut: () -> Unit) {
+private fun SignedIn(account: Account, hasPhones: Boolean, onSignOut: (forgetPhones: Boolean) -> Unit) {
     val colors = PrismDesktopTheme.colors
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(SignInStrings.ACCOUNT, style = MaterialTheme.typography.headlineLarge, color = colors.material.onSurface)
@@ -204,7 +216,52 @@ private fun SignedIn(account: Account, onSignOut: () -> Unit) {
             }
         }
         Small(SignInStrings.SIGN_OUT_NOTE)
-        OutlinedButton(onClick = onSignOut, modifier = Modifier.testTag("signin_sign_out")) { Text(SignInStrings.SIGN_OUT) }
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            OutlinedButton(onClick = { onSignOut(false) }, modifier = Modifier.testTag("signin_sign_out")) { Text(SignInStrings.SIGN_OUT) }
+            if (hasPhones) {
+                OutlinedButton(onClick = { onSignOut(true) }, modifier = Modifier.testTag("signin_sign_out_forget")) {
+                    Text(SignInStrings.SIGN_OUT_AND_FORGET)
+                }
+            }
+        }
+    }
+}
+
+/** Phones paired with this computer, each with Forget (a phone sold or lent can't send a sign-in here any more). */
+@Composable
+private fun PairedPhones(phones: Map<String, String>, onForget: (String) -> Unit) {
+    val colors = PrismDesktopTheme.colors
+    Card("signin_paired") {
+        Text(SignInStrings.PAIRED_PHONES, style = MaterialTheme.typography.titleMedium, color = colors.material.onSurface)
+        Body(SignInStrings.PAIRED_PHONES_NOTE)
+        phones.entries.sortedBy { it.value.lowercase() }.forEach { (id, phone) ->
+            Row(
+                Modifier.fillMaxWidth().testTag("signin_paired_phone"),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Text(
+                    phone, style = MaterialTheme.typography.bodyMedium, color = colors.material.onSurface,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
+                )
+                OutlinedButton(onClick = { onForget(id) }, modifier = Modifier.testTag("signin_forget_$id")) { Text(SignInStrings.FORGET) }
+            }
+        }
+    }
+}
+
+/** A paired phone's sign-in to another account: nothing changes here until this is answered. */
+@Composable
+private fun SwitchAsk(ask: PendingSwitch, onAnswer: (Boolean) -> Unit) {
+    val colors = PrismDesktopTheme.colors
+    fun who(a: Account) = a.email.ifBlank { a.name }.ifBlank { SignInStrings.ANOTHER_ACCOUNT }
+    Card("signin_switch") {
+        Text(SignInStrings.SWITCH_TITLE, style = MaterialTheme.typography.titleMedium, color = colors.material.onSurface)
+        Body(SignInStrings.SWITCH_ASK.format(ask.from, who(ask.incoming), who(ask.current)))
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Button(onClick = { onAnswer(true) }, modifier = Modifier.testTag("signin_switch_yes")) { Text(SignInStrings.SWITCH_YES) }
+            OutlinedButton(onClick = { onAnswer(false) }, modifier = Modifier.testTag("signin_switch_no")) { Text(SignInStrings.SWITCH_NO) }
+        }
     }
 }
 

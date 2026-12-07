@@ -33,13 +33,22 @@ import androidx.compose.ui.unit.dp
 import desktop.ui.theme.PrismDesktopTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import okhttp3.HttpUrl
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.OkHttpClient
+import okio.Buffer
+import okio.BufferedSource
 import okhttp3.Request
 import org.jetbrains.skia.Image as SkiaImage
 import java.util.Collections
 
-/** Simple in-memory remote image loader backed by OkHttp + Skia. Null in headless/offline tests. */
-class DesktopImageLoader(private val http: OkHttpClient) {
+/**
+ * Simple in-memory remote image loader backed by OkHttp + Skia. Null in headless/offline tests.
+ * A picture is at most [maxBytes] as read (after gzip is undone), and a redirect is followed only to https on the same
+ * host (a few hops), so a picture link from a backup or a phone can't send the computer elsewhere or fill its memory.
+ */
+class DesktopImageLoader(http: OkHttpClient, private val maxBytes: Long = MAX_BYTES) {
+    private val http: OkHttpClient = http.newBuilder().followRedirects(false).followSslRedirects(false).build()
     private val cache: MutableMap<String, ImageBitmap> = Collections.synchronizedMap(
         object : LinkedHashMap<String, ImageBitmap>(64, 0.75f, true) {
             override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, ImageBitmap>?): Boolean = size > 120
@@ -50,13 +59,46 @@ class DesktopImageLoader(private val http: OkHttpClient) {
         cache[url]?.let { return it }
         return withContext(Dispatchers.IO) {
             runCatching {
-                val req = Request.Builder().url(url).build()
-                http.newCall(req).execute().use { resp ->
-                    if (!resp.isSuccessful) return@use null
-                    val bytes = resp.body.bytes()
-                    SkiaImage.makeFromEncoded(bytes).toComposeImageBitmap().also { cache[url] = it }
-                }
+                val bytes = fetch(url) ?: return@runCatching null
+                SkiaImage.makeFromEncoded(bytes).toComposeImageBitmap().also { cache[url] = it }
             }.getOrNull()
+        }
+    }
+
+    /** The picture's bytes, or null (not found, too big, a redirect elsewhere, not reachable). Blocking. */
+    internal fun fetch(url: String): ByteArray? {
+        var target = url.toHttpUrlOrNull() ?: return null
+        repeat(MAX_REDIRECTS + 1) {
+            http.newCall(Request.Builder().url(target).build()).execute().use { resp ->
+                if (resp.isRedirect) {
+                    val next = resp.header("Location")?.let(target::resolve)
+                    if (next == null || !redirectAllowed(target, next)) return null
+                    target = next
+                } else {
+                    if (!resp.isSuccessful) return null
+                    if (resp.body.contentLength() > maxBytes) return null
+                    return readAtMost(resp.body.source(), maxBytes)
+                }
+            }
+        }
+        return null
+    }
+
+    companion object {
+        /** Far over any cover or avatar YouTube serves. */
+        const val MAX_BYTES = 5L * 1024 * 1024
+        private const val MAX_REDIRECTS = 3
+
+        /** A redirect is followed only to https, on the same host. */
+        fun redirectAllowed(from: HttpUrl, to: HttpUrl): Boolean = to.isHttps && to.host.equals(from.host, ignoreCase = true)
+
+        /** All of [source] if it's at most [max] bytes, else null (reading stops just past [max]). */
+        internal fun readAtMost(source: BufferedSource, max: Long): ByteArray? {
+            val buf = Buffer()
+            while (buf.size <= max) {
+                if (source.read(buf, 64 * 1024) == -1L) return buf.readByteArray()
+            }
+            return null
         }
     }
 }
