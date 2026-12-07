@@ -52,6 +52,10 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-swing:1.11.0")
     implementation("com.github.TeamNewPipe:NewPipeExtractor:v0.26.5")
     implementation("org.jsoup:jsoup:1.23.2")
+    // Prism's glass (Liquid and Frosted), the same library and version as on the phone; Apache-2.0.
+    implementation("dev.chrisbanes.haze:haze:2.0.1")
+    implementation("dev.chrisbanes.haze:haze-blur:2.0.1")
+    implementation("dev.chrisbanes.haze:haze-glass:2.0.1")
     implementation("org.mozilla:rhino:1.9.2")
     // GraalJS: compared in the spike only, not shipped (V8 through Javet won).
     compileOnly("org.graalvm.polyglot:polyglot:23.1.2")
