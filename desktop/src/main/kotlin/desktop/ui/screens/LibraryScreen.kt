@@ -35,6 +35,7 @@ import desktop.ui.components.ScreenErrorState
 import desktop.ui.components.ScreenLoadingState
 import desktop.ui.components.SecondaryActionButton
 import desktop.ui.components.ShelfSection
+import desktop.ui.components.SongActions
 import desktop.ui.components.TrackRow
 import desktop.ui.state.Route
 import desktop.ui.theme.PrismDesktopTheme
@@ -62,6 +63,9 @@ fun LibraryScreen(
     onPlaySongs: (List<Song>, Int) -> Unit,
     onNavigate: (Route) -> Unit,
     onSignIn: () -> Unit = {},
+    songActions: SongActions = SongActions.None,
+    playlistsVersion: Int = 0,
+    onNewPlaylist: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
     val colors = PrismDesktopTheme.colors
@@ -71,7 +75,7 @@ fun LibraryScreen(
     var retryTick by remember { mutableIntStateOf(0) }
     var uiState by remember(isLoggedIn, musicSource) { mutableStateOf<LibraryUiState>(LibraryUiState.Loading) }
 
-    LaunchedEffect(isLoggedIn, musicSource, retryTick) {
+    LaunchedEffect(isLoggedIn, musicSource, retryTick, playlistsVersion) {
         if (!isLoggedIn) return@LaunchedEffect
         uiState = LibraryUiState.Loading
         uiState = runCatching { musicSource.library() }
@@ -87,11 +91,25 @@ fun LibraryScreen(
             .padding(horizontal = spacing.xl, vertical = spacing.md)
             .testTag("screen_library"),
     ) {
-        Text(
-            text = "Library",
-            style = MaterialTheme.typography.displaySmall,
-            color = colors.material.onSurface,
-        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Text(
+                text = "Library",
+                style = MaterialTheme.typography.displaySmall,
+                color = colors.material.onSurface,
+            )
+            if (isLoggedIn && onNewPlaylist != null) {
+                SecondaryActionButton(
+                    label = "New playlist",
+                    icon = PrismIcons.Plus,
+                    onClick = onNewPlaylist,
+                    tag = "library_new_playlist",
+                )
+            }
+        }
 
         if (!isLoggedIn) {
             ScreenEmptyState(
@@ -243,6 +261,7 @@ fun LibraryScreen(
                                                     onNavigate(Route.Artist(aid, ref.name))
                                                 }
                                             },
+                                            songActions = songActions,
                                             modifier = Modifier.testTag("library_song_${song.id}"),
                                         )
                                     }

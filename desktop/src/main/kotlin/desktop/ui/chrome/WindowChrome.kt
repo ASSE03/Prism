@@ -383,6 +383,7 @@ fun BottomPlayerBar(
     onOpenLyrics: () -> Unit,
     onOpenQueue: () -> Unit,
     onOpenFullPlayer: () -> Unit,
+    signedIn: Boolean = true,
     modifier: Modifier = Modifier,
 ) {
     val colors = PrismDesktopTheme.colors
@@ -447,7 +448,7 @@ fun BottomPlayerBar(
                 ) {
                     Icon(
                         imageVector = if (liked) PrismIcons.HeartFilled else PrismIcons.HeartOutline,
-                        contentDescription = if (liked) "Unlike" else "Like",
+                        contentDescription = if (!signedIn) "Sign in to like" else if (liked) "Unlike" else "Like",
                         tint = if (liked) colors.likeActive else colors.material.onSurfaceVariant,
                         modifier = Modifier.size(18.dp),
                     )

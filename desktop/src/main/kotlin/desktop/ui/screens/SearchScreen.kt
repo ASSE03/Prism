@@ -42,6 +42,9 @@ import com.prism.music.data.model.PlaylistItem
 import com.prism.music.data.model.Song
 import com.prism.music.data.model.formatDuration
 import desktop.ui.components.CoverArt
+import desktop.ui.components.SongActions
+import desktop.ui.components.SongMenuButton
+import desktop.ui.components.onSecondaryClick
 import desktop.ui.state.Route
 import desktop.ui.state.SearchSections
 import desktop.ui.state.SearchSource
@@ -69,6 +72,7 @@ fun SearchScreen(
     searchSource: SearchSource,
     onPlaySongs: (List<Song>, Int) -> Unit,
     onNavigate: (Route) -> Unit = {},
+    songActions: SongActions = SongActions.None,
     modifier: Modifier = Modifier,
 ) {
     val colors = PrismDesktopTheme.colors
@@ -210,6 +214,7 @@ fun SearchScreen(
                                 SearchSongRow(
                                     song = song,
                                     onClick = { onPlaySongs(sections.songs, idx) },
+                                    songActions = songActions,
                                     modifier = Modifier.testTag("search_song_${song.id}"),
                                 )
                             }
@@ -261,16 +266,23 @@ private fun SectionHeading(title: String) {
 private fun SearchSongRow(
     song: Song,
     onClick: () -> Unit,
+    songActions: SongActions = SongActions.None,
     modifier: Modifier = Modifier,
 ) {
     val colors = PrismDesktopTheme.colors
     val shapes = PrismDesktopTheme.shapes
+    var menuExpanded by remember(song.id) { mutableStateOf(false) }
     Row(
         modifier = modifier
             .fillMaxWidth()
             .clip(shapes.rounded(12.dp))
             .background(colors.tileSurface)
             .clickable(onClick = onClick)
+            .then(
+                if (songActions.enabled && !song.unavailable) {
+                    Modifier.onSecondaryClick { menuExpanded = true }
+                } else Modifier,
+            )
             .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -304,6 +316,14 @@ private fun SearchSongRow(
                 text = dur,
                 style = MaterialTheme.typography.labelMedium,
                 color = colors.material.onSurfaceVariant,
+            )
+        }
+        if (songActions.enabled && !song.unavailable) {
+            SongMenuButton(
+                song = song,
+                actions = songActions,
+                expanded = menuExpanded,
+                onExpandedChange = { menuExpanded = it },
             )
         }
     }
