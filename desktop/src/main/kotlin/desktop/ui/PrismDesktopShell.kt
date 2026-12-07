@@ -28,6 +28,7 @@ import desktop.ui.chrome.DesktopSidebar
 import desktop.ui.chrome.DesktopTitleBar
 import desktop.ui.input.ShortcutActions
 import desktop.ui.input.handleDesktopKeyEvent
+import desktop.ui.lyrics.LyricsLoader
 import desktop.ui.screens.FullPlayerView
 import desktop.ui.screens.HomeScreen
 import desktop.ui.screens.PlaceholderSectionScreen
@@ -46,6 +47,7 @@ import desktop.ui.theme.PrismDesktopTheme
 fun PrismDesktopShell(
     player: PlayerController,
     searchSource: SearchSource,
+    lyricsLoader: LyricsLoader = LyricsLoader.None,
     navigator: DesktopNavigator = remember { DesktopNavigator() },
     darkTheme: Boolean = false,
     onToggleTheme: () -> Unit = {},
@@ -187,6 +189,8 @@ fun PrismDesktopShell(
                 onSkipTo = { player.skipTo(it) },
                 onRemoveAt = { player.removeAt(it) },
                 onMove = { from, to -> player.move(from, to) },
+                lyricsLoader = lyricsLoader,
+                positionNow = { player.positionNow() },
                 modifier = Modifier.weight(1f),
             )
         } else {
