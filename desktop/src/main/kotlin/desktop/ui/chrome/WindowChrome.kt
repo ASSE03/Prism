@@ -72,6 +72,8 @@ fun DesktopTitleBar(
     onClose: () -> Unit,
     onDarkSurface: Boolean = false,
     modifier: Modifier = Modifier,
+    /** The theme menu (mode, Look code, reset); null keeps the plain light/dark toggle ([onToggleTheme]). */
+    themeMenu: ThemeMenuActions? = null,
 ) {
     val colors = PrismDesktopTheme.colors
     val spacing = PrismDesktopTheme.spacing
@@ -119,7 +121,8 @@ fun DesktopTitleBar(
             onClick = onToggleMiniPlayer,
             tag = "title_mini_player",
         )
-        TitleIconButton(
+        if (themeMenu != null) ThemeMenuButton(themeMenu, isDark, fg)
+        else TitleIconButton(
             icon = if (isDark) PrismIcons.ThemeSun else PrismIcons.ThemeMoon,
             description = if (isDark) "Switch to light theme" else "Switch to dark theme",
             tint = fg,
