@@ -48,11 +48,8 @@ object SingleInstance {
         }
     }
 
-    fun defaultDataDir(): File {
-        val appData = System.getenv("APPDATA")?.takeIf { it.isNotBlank() }
-            ?: System.getProperty("user.home", ".")
-        return File(appData, "Prism").apply { mkdirs() }
-    }
+    /** One data folder for the whole app ([desktop.data.DesktopPaths]: %LOCALAPPDATA%\Prism, or `-Dprism.data`). */
+    fun defaultDataDir(): File = desktop.data.DesktopPaths.dataDir
 
     fun acquire(
         dataDir: File = defaultDataDir(),

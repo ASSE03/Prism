@@ -5,9 +5,15 @@ plugins {
     kotlin("plugin.serialization") version "2.4.20"
     kotlin("plugin.compose") version "2.4.20"
     id("org.jetbrains.compose") version "1.13.0"
+    // The database (Room on the JVM, the phone's version): KSP generates the code, the plugin exports the schema.
+    id("com.google.devtools.ksp") version "2.3.12"
+    id("androidx.room") version "2.8.5"
 }
 
 kotlin { jvmToolchain(17) }
+
+// The desktop's exported schema (desktop/schemas), checked against the phone's app/schemas by DatabaseSchemaTest.
+room { schemaDirectory("$projectDir/schemas") }
 
 /** The app's version: the installer's version and the one the About page shows (desktop.app.BuildInfo.VERSION). */
 val prismVersion = "1.9.0"
@@ -32,6 +38,8 @@ val copyShared by tasks.registering(Sync::class) {
             "com/prism/music/data/lyrics/LyricsSync.kt",
             "com/prism/music/data/MoodsCache.kt",
             "com/prism/music/data/BestPart.kt",
+            // What counts as a play, and pausing history: the phone's own rules (desktop.data.PlayHistory).
+            "com/prism/music/data/HistoryRules.kt",
         )
     }
     into(sharedSrc)
@@ -81,6 +89,11 @@ dependencies {
     // Japanese readings: downloaded on first use, as on Android (ModelStore), so not packed.
     compileOnly("com.atilika.kuromoji:kuromoji-ipadic:0.9.0")
     graalSpike("com.atilika.kuromoji:kuromoji-ipadic:0.9.0")
+    // The database: Room with SQLite built in (the phone's Room version; Apache-2.0, SQLite itself public domain).
+    implementation("androidx.room:room-runtime:2.8.5")
+    implementation("androidx.sqlite:sqlite-bundled:2.6.2")
+    ksp("androidx.room:room-compiler:2.8.5")
+    testImplementation("androidx.room:room-testing:2.8.5")
     testImplementation(kotlin("test"))
     testImplementation("junit:junit:4.13.2")
     @OptIn(org.jetbrains.compose.ExperimentalComposeLibrary::class)
@@ -173,6 +186,8 @@ tasks.test {
         }
     }
     jvmArgs("-Xss16m")
+    // Tests never touch the real data folder (%LOCALAPPDATA%\Prism): desktop.data.DesktopPaths reads this first.
+    systemProperty("prism.data", layout.buildDirectory.dir("test-data").get().asFile.absolutePath)
 }
 
 // The About page's license list must cover everything the packaged app ships. This writes the resolved runtime

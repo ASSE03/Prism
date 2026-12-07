@@ -71,6 +71,11 @@ fun main() {
         return
     }
     val primaryHandle = instance as SingleInstance.AcquireResult.Primary
+    // The database (%LOCALAPPDATA%\Prism\prism.db): opened once here, closed at exit. Without it (a file from a newer
+    // Prism, a broken file) Prism still plays, keeping nothing.
+    val database = runCatching { desktop.data.DesktopDatabase.open() }
+        .onFailure { System.err.println("database not opened: ${it.message}") }.getOrNull()
+    var history: desktop.data.PlayHistory? = null
 
     try {
         application {
@@ -81,12 +86,17 @@ fun main() {
             val moodsCache = remember(dataDir) { MoodsCache(dataDir) }
             val musicSource = remember(ytm, moodsCache) { YouTubeMusicSource(ytm, moodsCache) }
             val searchSource = remember { YouTubeMusicSearchSource(ytm) }
-            val lyricsDao: LyricsDao = remember { MemoryLyricsDao() }
+            // The lyrics cache lives in the database; without one (a newer file, a broken disk) it is kept in memory.
+            val lyricsDao: LyricsDao = remember { database?.lyrics ?: MemoryLyricsDao() }
             val lyricsLoader = remember {
                 RepositoryLyricsLoader(LyricsRepository(net.http, lyricsDao, ytm, { settingsRepo.current }))
             }
             val imageLoader = remember { DesktopImageLoader(net.http) }
             val player = remember { createPlayerController(net, settingsRepo, inner) }
+            // Plays kept the phone's way (desktop.data.PlayHistory), from the player's state.
+            LaunchedEffect(player) {
+                if (database != null) history = desktop.data.PlayHistory({ database.db }, { settingsRepo.current.behavior }).also { it.watch(player, this) }
+            }
             val navigator = remember { DesktopNavigator() }
 
             var shellSettings by remember { mutableStateOf(DesktopShellSettings()) }
@@ -220,6 +230,8 @@ fun main() {
             }
         }
     } finally {
+        history?.close()
+        database?.close()
         primaryHandle.close()
     }
 }
