@@ -1,0 +1,330 @@
+package desktop.ui.screens
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import com.prism.music.data.model.CollectionKind
+import com.prism.music.data.model.CollectionPage
+import com.prism.music.data.model.Shelf
+import com.prism.music.data.model.Song
+import desktop.data.MusicSource
+import desktop.ui.components.CoverArt
+import desktop.ui.components.PrimaryActionButton
+import desktop.ui.components.ScreenEmptyState
+import desktop.ui.components.ScreenErrorState
+import desktop.ui.components.ScreenLoadingState
+import desktop.ui.components.SecondaryActionButton
+import desktop.ui.components.ShelfSection
+import desktop.ui.components.TrackRow
+import desktop.ui.state.Route
+import desktop.ui.theme.PrismDesktopTheme
+import desktop.ui.theme.PrismIcons
+
+private sealed interface CollectionUiState {
+    data object Loading : CollectionUiState
+    data class Ready(val page: CollectionPage) : CollectionUiState
+    data class Error(val message: String) : CollectionUiState
+}
+
+@Composable
+fun AlbumScreen(
+    albumId: String,
+    initialTitle: String = "",
+    musicSource: MusicSource,
+    onPlaySongs: (List<Song>, Int) -> Unit,
+    onNavigate: (Route) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    CollectionDetailScreen(
+        kind = CollectionKind.ALBUM,
+        id = albumId,
+        initialTitle = initialTitle,
+        tagPrefix = "album",
+        load = { musicSource.album(albumId) },
+        musicSource = musicSource,
+        onPlaySongs = onPlaySongs,
+        onNavigate = onNavigate,
+        modifier = modifier,
+    )
+}
+
+@Composable
+fun PlaylistScreen(
+    playlistId: String,
+    initialTitle: String = "",
+    musicSource: MusicSource,
+    onPlaySongs: (List<Song>, Int) -> Unit,
+    onNavigate: (Route) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    CollectionDetailScreen(
+        kind = CollectionKind.PLAYLIST,
+        id = playlistId,
+        initialTitle = initialTitle,
+        tagPrefix = "playlist",
+        load = { musicSource.playlist(playlistId) },
+        musicSource = musicSource,
+        onPlaySongs = onPlaySongs,
+        onNavigate = onNavigate,
+        modifier = modifier,
+    )
+}
+
+@Composable
+private fun CollectionDetailScreen(
+    kind: CollectionKind,
+    id: String,
+    initialTitle: String,
+    tagPrefix: String,
+    load: suspend () -> CollectionPage,
+    musicSource: MusicSource,
+    onPlaySongs: (List<Song>, Int) -> Unit,
+    onNavigate: (Route) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colors = PrismDesktopTheme.colors
+    val shapes = PrismDesktopTheme.shapes
+    val spacing = PrismDesktopTheme.spacing
+
+    var retryTick by remember { mutableIntStateOf(0) }
+    var uiState by remember(id, kind, musicSource) { mutableStateOf<CollectionUiState>(CollectionUiState.Loading) }
+
+    LaunchedEffect(id, kind, musicSource, retryTick) {
+        uiState = CollectionUiState.Loading
+        uiState = runCatching { load() }
+            .fold(
+                onSuccess = { CollectionUiState.Ready(it) },
+                onFailure = { CollectionUiState.Error(it.message ?: "Could not load ${kind.name.lowercase()}") },
+            )
+    }
+
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .padding(horizontal = spacing.xl, vertical = spacing.md)
+            .testTag("screen_$tagPrefix"),
+    ) {
+        when (val state = uiState) {
+            CollectionUiState.Loading -> {
+                ScreenLoadingState(
+                    label = if (initialTitle.isNotBlank()) "Loading $initialTitle…" else "Loading…",
+                    tag = "${tagPrefix}_loading",
+                    modifier = Modifier.weight(1f),
+                )
+            }
+
+            is CollectionUiState.Error -> {
+                ScreenErrorState(
+                    title = if (kind == CollectionKind.ALBUM) "Couldn't load album" else "Couldn't load playlist",
+                    message = state.message,
+                    onRetry = { retryTick++ },
+                    tag = "${tagPrefix}_error",
+                    retryTag = "${tagPrefix}_retry",
+                    modifier = Modifier.weight(1f),
+                )
+            }
+
+            is CollectionUiState.Ready -> {
+                val page = state.page
+                val playable = remember(page.songs) { page.songs.filter { !it.unavailable } }
+
+                if (page.songs.isEmpty() && page.title.isBlank()) {
+                    ScreenEmptyState(
+                        title = if (kind == CollectionKind.ALBUM) "Album not found" else "Playlist is empty",
+                        tag = "${tagPrefix}_empty",
+                        modifier = Modifier.weight(1f),
+                    )
+                    return@Column
+                }
+
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
+                        .verticalScroll(rememberScrollState()),
+                ) {
+                    // Header
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(24.dp),
+                        verticalAlignment = Alignment.Bottom,
+                    ) {
+                        CoverArt(
+                            thumbnail = page.thumbnail,
+                            seedKey = page.id.ifBlank { page.title },
+                            shape = shapes.card,
+                            modifier = Modifier.size(188.dp),
+                            contentDescription = page.title,
+                        )
+
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            val eyebrow = when (kind) {
+                                CollectionKind.ALBUM -> (page.releaseKind ?: "Album").uppercase()
+                                CollectionKind.PLAYLIST -> "PLAYLIST"
+                            }
+                            Text(
+                                text = eyebrow,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = colors.sectionEyebrow,
+                            )
+                            Text(
+                                text = page.title.ifBlank { initialTitle },
+                                style = MaterialTheme.typography.displaySmall,
+                                color = colors.material.onSurface,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.testTag("${tagPrefix}_title"),
+                            )
+
+                            if (kind == CollectionKind.ALBUM && page.artists.isNotEmpty()) {
+                                Row(
+                                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    page.artists.forEachIndexed { idx, artist ->
+                                        val label = if (idx < page.artists.lastIndex) "${artist.name}," else artist.name
+                                        val artistId = artist.id
+                                        Text(
+                                            text = label,
+                                            style = MaterialTheme.typography.titleMedium,
+                                            color = if (!artistId.isNullOrBlank()) colors.material.primary else colors.material.onSurfaceVariant,
+                                            modifier = if (!artistId.isNullOrBlank()) {
+                                                Modifier
+                                                    .clickable { onNavigate(Route.Artist(artistId, artist.name)) }
+                                                    .testTag("${tagPrefix}_artist_$artistId")
+                                            } else Modifier,
+                                        )
+                                    }
+                                }
+                            } else if (page.subtitle.isNotBlank()) {
+                                Text(
+                                    text = page.subtitle,
+                                    style = MaterialTheme.typography.titleMedium,
+                                    color = colors.material.onSurfaceVariant,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+
+                            val metaParts = buildList {
+                                if (page.secondSubtitle.isNotBlank()) add(page.secondSubtitle)
+                                if (page.songs.isNotEmpty() && !page.secondSubtitle.contains("song", ignoreCase = true)) {
+                                    val countText = if (page.songs.size == 1) "1 song" else "${page.songs.size} songs"
+                                    add(countText)
+                                }
+                            }
+                            if (metaParts.isNotEmpty()) {
+                                Text(
+                                    text = metaParts.joinToString(" · "),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = colors.material.onSurfaceVariant,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+
+                            val description = page.description
+                            if (!description.isNullOrBlank()) {
+                                Text(
+                                    text = description,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = colors.material.onSurfaceVariant,
+                                    maxLines = 3,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+
+                            Spacer(Modifier.height(6.dp))
+
+                            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                PrimaryActionButton(
+                                    label = "Play",
+                                    icon = PrismIcons.Play,
+                                    enabled = playable.isNotEmpty(),
+                                    onClick = { onPlaySongs(playable, 0) },
+                                    tag = "${tagPrefix}_play",
+                                )
+                                SecondaryActionButton(
+                                    label = "Shuffle",
+                                    icon = PrismIcons.Shuffle,
+                                    enabled = playable.isNotEmpty(),
+                                    onClick = { onPlaySongs(playable.shuffled(), 0) },
+                                    tag = "${tagPrefix}_shuffle",
+                                )
+                            }
+                        }
+                    }
+
+                    Spacer(Modifier.height(spacing.lg))
+
+                    if (page.songs.isEmpty()) {
+                        ScreenEmptyState(
+                            title = if (kind == CollectionKind.ALBUM) "No tracks listed" else "No tracks in this playlist",
+                            tag = "${tagPrefix}_empty",
+                            modifier = Modifier.fillMaxWidth().height(180.dp),
+                        )
+                    } else {
+                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            page.songs.forEachIndexed { idx, song ->
+                                TrackRow(
+                                    index = idx,
+                                    song = song,
+                                    showIndex = true,
+                                    showCover = kind == CollectionKind.PLAYLIST,
+                                    onClick = {
+                                        val playIdx = playable.indexOfFirst { it.id == song.id }
+                                        if (playIdx >= 0) onPlaySongs(playable, playIdx)
+                                    },
+                                    onArtistClick = { ref ->
+                                        ref.id?.takeIf { it.isNotBlank() }?.let { aid ->
+                                            onNavigate(Route.Artist(aid, ref.name))
+                                        }
+                                    },
+                                    modifier = Modifier.testTag("${tagPrefix}_track_${song.id}"),
+                                )
+                            }
+                        }
+                    }
+
+                    if (page.otherVersions.isNotEmpty()) {
+                        Spacer(Modifier.height(spacing.lg))
+                        ShelfSection(
+                            shelf = Shelf(title = "Other versions", items = page.otherVersions),
+                            tagPrefix = "${tagPrefix}_other",
+                            onPlaySongs = onPlaySongs,
+                            onNavigate = onNavigate,
+                        )
+                    }
+
+                    Spacer(Modifier.height(spacing.lg))
+                }
+            }
+        }
+    }
+}

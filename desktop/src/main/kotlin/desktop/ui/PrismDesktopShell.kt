@@ -20,6 +20,9 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.input.key.onPreviewKeyEvent
+import com.prism.music.data.model.PlaylistItem
+import desktop.data.EmptyMusicSource
+import desktop.data.MusicSource
 import desktop.player.PlayerController
 import desktop.player.RepeatMode
 import desktop.ui.about.AboutScreen
@@ -29,9 +32,15 @@ import desktop.ui.chrome.DesktopTitleBar
 import desktop.ui.input.ShortcutActions
 import desktop.ui.input.handleDesktopKeyEvent
 import desktop.ui.lyrics.LyricsLoader
+import desktop.ui.screens.AlbumScreen
+import desktop.ui.screens.ArtistScreen
+import desktop.ui.screens.ExploreScreen
 import desktop.ui.screens.FullPlayerView
 import desktop.ui.screens.HomeScreen
+import desktop.ui.screens.LibraryScreen
+import desktop.ui.screens.MoodScreen
 import desktop.ui.screens.PlaceholderSectionScreen
+import desktop.ui.screens.PlaylistScreen
 import desktop.ui.screens.SearchScreen
 import desktop.ui.state.DesktopNavigator
 import desktop.ui.state.FullPlayerTab
@@ -48,6 +57,9 @@ fun PrismDesktopShell(
     player: PlayerController,
     searchSource: SearchSource,
     lyricsLoader: LyricsLoader = LyricsLoader.None,
+    musicSource: MusicSource = EmptyMusicSource,
+    isLoggedIn: Boolean = false,
+    onSignIn: () -> Unit = {},
     navigator: DesktopNavigator = remember { DesktopNavigator() },
     darkTheme: Boolean = false,
     onToggleTheme: () -> Unit = {},
@@ -71,6 +83,15 @@ fun PrismDesktopShell(
     var fullPlayerTab by remember { mutableStateOf(FullPlayerTab.UP_NEXT) }
     var likedIds by remember { mutableStateOf(setOf<String>()) }
     var volumeBeforeMute by remember { mutableFloatStateOf(0.65f) }
+    var sidebarPlaylists by remember { mutableStateOf<List<PlaylistItem>>(emptyList()) }
+
+    LaunchedEffect(isLoggedIn, musicSource) {
+        sidebarPlaylists = if (isLoggedIn) {
+            runCatching { musicSource.library().playlists }.getOrDefault(emptyList())
+        } else {
+            emptyList()
+        }
+    }
 
     val currentId = playerState.current?.id
     val isCurrentLiked = currentId != null && currentId in likedIds
@@ -212,23 +233,27 @@ fun PrismDesktopShell(
                     onNavigate = { route ->
                         navigator.navigate(route)
                     },
+                    playlists = sidebarPlaylists,
                 )
 
                 Box(Modifier.weight(1f).fillMaxHeight()) {
                     when (val route = navigator.current) {
                         Route.Home -> HomeScreen(
+                            musicSource = musicSource,
                             onPlaySongs = { songs, startIndex -> player.playQueue(songs, startIndex) },
                             onNavigate = { navigator.navigate(it) },
                         )
-                        Route.Explore -> PlaceholderSectionScreen(
-                            title = "Explore",
-                            subtitle = "Charts, moods, and new releases",
-                            tag = "screen_explore",
+                        Route.Explore -> ExploreScreen(
+                            musicSource = musicSource,
+                            onPlaySongs = { songs, startIndex -> player.playQueue(songs, startIndex) },
+                            onNavigate = { navigator.navigate(it) },
                         )
-                        Route.Library -> PlaceholderSectionScreen(
-                            title = "Library",
-                            subtitle = "Your liked songs, playlists, albums, and artists",
-                            tag = "screen_library",
+                        Route.Library -> LibraryScreen(
+                            isLoggedIn = isLoggedIn,
+                            musicSource = musicSource,
+                            onPlaySongs = { songs, startIndex -> player.playQueue(songs, startIndex) },
+                            onNavigate = { navigator.navigate(it) },
+                            onSignIn = onSignIn,
                         )
                         Route.Replay -> PlaceholderSectionScreen(
                             title = "Replay",
@@ -239,11 +264,36 @@ fun PrismDesktopShell(
                             query = route.query.ifEmpty { searchQuery },
                             searchSource = searchSource,
                             onPlaySongs = { songs, startIndex -> player.playQueue(songs, startIndex) },
+                            onNavigate = { navigator.navigate(it) },
                         )
-                        is Route.Playlist -> PlaceholderSectionScreen(
-                            title = route.name,
-                            subtitle = "Playlist placeholder",
-                            tag = "screen_playlist",
+                        is Route.Album -> AlbumScreen(
+                            albumId = route.id,
+                            initialTitle = route.title,
+                            musicSource = musicSource,
+                            onPlaySongs = { songs, startIndex -> player.playQueue(songs, startIndex) },
+                            onNavigate = { navigator.navigate(it) },
+                        )
+                        is Route.Artist -> ArtistScreen(
+                            artistId = route.id,
+                            initialTitle = route.title,
+                            musicSource = musicSource,
+                            onPlaySongs = { songs, startIndex -> player.playQueue(songs, startIndex) },
+                            onNavigate = { navigator.navigate(it) },
+                        )
+                        is Route.PlaylistPage -> PlaylistScreen(
+                            playlistId = route.id,
+                            initialTitle = route.title,
+                            musicSource = musicSource,
+                            onPlaySongs = { songs, startIndex -> player.playQueue(songs, startIndex) },
+                            onNavigate = { navigator.navigate(it) },
+                        )
+                        is Route.Mood -> MoodScreen(
+                            browseId = route.browseId,
+                            params = route.params,
+                            title = route.title,
+                            musicSource = musicSource,
+                            onPlaySongs = { songs, startIndex -> player.playQueue(songs, startIndex) },
+                            onNavigate = { navigator.navigate(it) },
                         )
                         Route.About -> AboutScreen()
                     }

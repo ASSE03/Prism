@@ -1,0 +1,258 @@
+package desktop.ui.screens
+
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.dp
+import com.prism.music.data.model.Shelf
+import com.prism.music.data.model.Song
+import desktop.data.LibraryData
+import desktop.data.MusicSource
+import desktop.ui.components.FilterPill
+import desktop.ui.components.PrimaryActionButton
+import desktop.ui.components.ScreenEmptyState
+import desktop.ui.components.ScreenErrorState
+import desktop.ui.components.ScreenLoadingState
+import desktop.ui.components.SecondaryActionButton
+import desktop.ui.components.ShelfSection
+import desktop.ui.components.TrackRow
+import desktop.ui.state.Route
+import desktop.ui.theme.PrismDesktopTheme
+import desktop.ui.theme.PrismIcons
+
+private enum class LibraryTab(val label: String) {
+    ALL("All"),
+    PLAYLISTS("Playlists"),
+    ALBUMS("Albums"),
+    ARTISTS("Artists"),
+    LIKED("Liked songs"),
+}
+
+private sealed interface LibraryUiState {
+    data object Loading : LibraryUiState
+    data class Ready(val data: LibraryData) : LibraryUiState
+    data class Error(val message: String) : LibraryUiState
+}
+
+/** Library screen: signed-out prompt or account playlists, albums, artists, and liked songs. */
+@Composable
+fun LibraryScreen(
+    isLoggedIn: Boolean,
+    musicSource: MusicSource,
+    onPlaySongs: (List<Song>, Int) -> Unit,
+    onNavigate: (Route) -> Unit,
+    onSignIn: () -> Unit = {},
+    modifier: Modifier = Modifier,
+) {
+    val colors = PrismDesktopTheme.colors
+    val spacing = PrismDesktopTheme.spacing
+
+    var selectedTab by remember { mutableStateOf(LibraryTab.ALL) }
+    var retryTick by remember { mutableIntStateOf(0) }
+    var uiState by remember(isLoggedIn, musicSource) { mutableStateOf<LibraryUiState>(LibraryUiState.Loading) }
+
+    LaunchedEffect(isLoggedIn, musicSource, retryTick) {
+        if (!isLoggedIn) return@LaunchedEffect
+        uiState = LibraryUiState.Loading
+        uiState = runCatching { musicSource.library() }
+            .fold(
+                onSuccess = { LibraryUiState.Ready(it) },
+                onFailure = { LibraryUiState.Error(it.message ?: "Could not load library") },
+            )
+    }
+
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .padding(horizontal = spacing.xl, vertical = spacing.md)
+            .testTag("screen_library"),
+    ) {
+        Text(
+            text = "Library",
+            style = MaterialTheme.typography.displaySmall,
+            color = colors.material.onSurface,
+        )
+
+        if (!isLoggedIn) {
+            ScreenEmptyState(
+                title = "Sign in to see your library",
+                subtitle = "Your playlists, albums, artists, and liked songs appear here once you sign in.",
+                tag = "library_signed_out",
+                actionLabel = "Sign in",
+                onAction = onSignIn,
+                actionTag = "library_sign_in",
+                modifier = Modifier.weight(1f),
+            )
+            return@Column
+        }
+
+        Spacer(Modifier.height(10.dp))
+
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.horizontalScroll(rememberScrollState()),
+        ) {
+            LibraryTab.entries.forEach { tab ->
+                FilterPill(
+                    label = tab.label,
+                    active = selectedTab == tab,
+                    onClick = { selectedTab = tab },
+                    tag = "library_tab_${tab.name.lowercase()}",
+                )
+            }
+        }
+
+        Spacer(Modifier.height(spacing.md))
+
+        when (val state = uiState) {
+            LibraryUiState.Loading -> {
+                ScreenLoadingState(
+                    label = "Loading your library…",
+                    tag = "library_loading",
+                    modifier = Modifier.weight(1f),
+                )
+            }
+
+            is LibraryUiState.Error -> {
+                ScreenErrorState(
+                    title = "Couldn't load library",
+                    message = state.message,
+                    onRetry = { retryTick++ },
+                    tag = "library_error",
+                    retryTag = "library_retry",
+                    modifier = Modifier.weight(1f),
+                )
+            }
+
+            is LibraryUiState.Ready -> {
+                val data = state.data
+                if (data.isEmpty) {
+                    ScreenEmptyState(
+                        title = "Your library is empty",
+                        subtitle = "Like songs or save albums and playlists to see them here.",
+                        tag = "library_empty",
+                        modifier = Modifier.weight(1f),
+                    )
+                } else {
+                    val showPlaylists = (selectedTab == LibraryTab.ALL || selectedTab == LibraryTab.PLAYLISTS) && data.playlists.isNotEmpty()
+                    val showAlbums = (selectedTab == LibraryTab.ALL || selectedTab == LibraryTab.ALBUMS) && data.albums.isNotEmpty()
+                    val showArtists = (selectedTab == LibraryTab.ALL || selectedTab == LibraryTab.ARTISTS) && data.artists.isNotEmpty()
+                    val showLiked = (selectedTab == LibraryTab.ALL || selectedTab == LibraryTab.LIKED) && data.likedSongs.isNotEmpty()
+
+                    if (!showPlaylists && !showAlbums && !showArtists && !showLiked) {
+                        ScreenEmptyState(
+                            title = "Nothing in ${selectedTab.label.lowercase()}",
+                            tag = "library_empty",
+                            modifier = Modifier.weight(1f),
+                        )
+                    } else {
+                        Column(
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxWidth()
+                                .verticalScroll(rememberScrollState()),
+                            verticalArrangement = Arrangement.spacedBy(spacing.lg),
+                        ) {
+                            if (showPlaylists) {
+                                ShelfSection(
+                                    shelf = Shelf(title = "Playlists", items = data.playlists),
+                                    tagPrefix = "library_playlists",
+                                    onPlaySongs = onPlaySongs,
+                                    onNavigate = onNavigate,
+                                )
+                            }
+                            if (showAlbums) {
+                                ShelfSection(
+                                    shelf = Shelf(title = "Albums", items = data.albums),
+                                    tagPrefix = "library_albums",
+                                    onPlaySongs = onPlaySongs,
+                                    onNavigate = onNavigate,
+                                )
+                            }
+                            if (showArtists) {
+                                ShelfSection(
+                                    shelf = Shelf(title = "Artists", items = data.artists),
+                                    tagPrefix = "library_artists",
+                                    onPlaySongs = onPlaySongs,
+                                    onNavigate = onNavigate,
+                                )
+                            }
+                            if (showLiked) {
+                                val playableLiked = remember(data.likedSongs) { data.likedSongs.filter { !it.unavailable } }
+                                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                    ) {
+                                        Text(
+                                            text = "Liked songs",
+                                            style = MaterialTheme.typography.headlineSmall,
+                                            color = colors.material.onSurface,
+                                        )
+                                        if (playableLiked.isNotEmpty()) {
+                                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                                PrimaryActionButton(
+                                                    label = "Play",
+                                                    icon = PrismIcons.Play,
+                                                    onClick = { onPlaySongs(playableLiked, 0) },
+                                                    tag = "library_liked_play",
+                                                )
+                                                SecondaryActionButton(
+                                                    label = "Shuffle",
+                                                    icon = PrismIcons.Shuffle,
+                                                    onClick = { onPlaySongs(playableLiked.shuffled(), 0) },
+                                                    tag = "library_liked_shuffle",
+                                                )
+                                            }
+                                        }
+                                    }
+                                    val visibleLiked = if (selectedTab == LibraryTab.ALL) data.likedSongs.take(10) else data.likedSongs
+                                    visibleLiked.forEachIndexed { idx, song ->
+                                        TrackRow(
+                                            index = idx,
+                                            song = song,
+                                            showIndex = true,
+                                            showCover = true,
+                                            onClick = {
+                                                val playIdx = playableLiked.indexOfFirst { it.id == song.id }
+                                                if (playIdx >= 0) onPlaySongs(playableLiked, playIdx)
+                                            },
+                                            onArtistClick = { ref ->
+                                                ref.id?.takeIf { it.isNotBlank() }?.let { aid ->
+                                                    onNavigate(Route.Artist(aid, ref.name))
+                                                }
+                                            },
+                                            modifier = Modifier.testTag("library_song_${song.id}"),
+                                        )
+                                    }
+                                }
+                            }
+                            Spacer(Modifier.height(spacing.lg))
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

@@ -43,6 +43,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.prism.music.data.model.PlaylistItem
 import desktop.player.PlayerState
 import desktop.player.RepeatMode
 import desktop.ui.about.AboutStrings
@@ -169,14 +170,6 @@ private fun CaptionButton(
     }
 }
 
-private val PlaceholderPlaylists = listOf(
-    "Liked songs" to true,
-    "Late drive" to false,
-    "Sunday kitchen" to false,
-    "Focus, no words" to false,
-    "Gym set" to false,
-)
-
 /** Left navigation sidebar matching mockup-home. */
 @Composable
 fun DesktopSidebar(
@@ -187,6 +180,7 @@ fun DesktopSidebar(
     onSearchSubmit: (String) -> Unit,
     onSearchFocusChanged: (Boolean) -> Unit,
     onNavigate: (Route) -> Unit,
+    playlists: List<PlaylistItem> = emptyList(),
     modifier: Modifier = Modifier,
 ) {
     val colors = PrismDesktopTheme.colors
@@ -270,40 +264,42 @@ fun DesktopSidebar(
                 SidebarNavItem("Library", PrismIcons.Library, currentRoute is Route.Library, "nav_library") { onNavigate(Route.Library) }
                 SidebarNavItem("Replay", PrismIcons.Replay, currentRoute is Route.Replay, "nav_replay") { onNavigate(Route.Replay) }
 
-                Text(
-                    text = "PLAYLISTS",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = colors.sectionEyebrow,
-                    modifier = Modifier.padding(start = 10.dp, top = 18.dp, bottom = 6.dp),
-                )
+                if (playlists.isNotEmpty()) {
+                    Text(
+                        text = "PLAYLISTS",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = colors.sectionEyebrow,
+                        modifier = Modifier.padding(start = 10.dp, top = 18.dp, bottom = 6.dp),
+                    )
 
-                PlaceholderPlaylists.forEach { (name, isSpectrum) ->
-                    val selected = currentRoute is Route.Playlist && currentRoute.name == name
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(shapes.rounded(9.dp))
-                            .then(if (selected) Modifier.background(colors.navActiveBg) else Modifier)
-                            .clickable { onNavigate(Route.Playlist(name)) }
-                            .padding(horizontal = 10.dp, vertical = 6.dp)
-                            .testTag("playlist_$name"),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    ) {
-                        CoverArt(
-                            thumbnail = null,
-                            seedKey = name,
-                            shape = shapes.playlistArt,
-                            useSpectrumSwatch = isSpectrum,
-                            modifier = Modifier.size(30.dp),
-                        )
-                        Text(
-                            text = name,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = if (selected) colors.navActiveText else colors.navText,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
+                    playlists.forEach { playlist ->
+                        val selected = currentRoute is Route.PlaylistPage && currentRoute.id == playlist.id
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(shapes.rounded(9.dp))
+                                .then(if (selected) Modifier.background(colors.navActiveBg) else Modifier)
+                                .clickable { onNavigate(Route.PlaylistPage(playlist.id, playlist.title)) }
+                                .padding(horizontal = 10.dp, vertical = 6.dp)
+                                .testTag("sidebar_playlist_${playlist.id}"),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
+                            CoverArt(
+                                thumbnail = playlist.thumbnail,
+                                seedKey = playlist.id.ifBlank { playlist.title },
+                                shape = shapes.playlistArt,
+                                useSpectrumSwatch = playlist.id == "LM",
+                                modifier = Modifier.size(30.dp),
+                            )
+                            Text(
+                                text = playlist.title,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = if (selected) colors.navActiveText else colors.navText,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
                     }
                 }
             }
