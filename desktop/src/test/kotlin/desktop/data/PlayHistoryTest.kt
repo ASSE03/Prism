@@ -34,7 +34,7 @@ class PlayHistoryTest {
     private fun open() {
         file = File(tmp.root, "prism.db")
         db = DesktopDatabase.open(file)
-        history = PlayHistory({ db.db }, { prefs }, elapsedMs = { clock }, now = { wall })
+        history = PlayHistory(db, { prefs }, elapsedMs = { clock }, now = { wall })
     }
 
     @After fun closeAll() {
@@ -42,9 +42,10 @@ class PlayHistoryTest {
         if (::db.isInitialized) db.close()
     }
 
-    private fun state(index: Int, playing: Boolean = true, positionMs: Long = 0, buffering: Boolean = false, q: List<Song> = queue, repeat: RepeatMode = RepeatMode.OFF) =
+    private fun state(index: Int, playing: Boolean = true, positionMs: Long = 0, buffering: Boolean = false, q: List<Song> = queue,
+                      repeat: RepeatMode = RepeatMode.OFF, key: Long = 0, skipping: Boolean = false) =
         PlayerState(queue = q, index = index, playing = playing, buffering = buffering, positionMs = positionMs,
-            durationMs = q.getOrNull(index)?.let { it.durationSec * 1000L } ?: 0, repeat = repeat)
+            durationMs = q.getOrNull(index)?.let { it.durationSec * 1000L } ?: 0, repeat = repeat, playKey = key, skipping = skipping)
 
     /** [ms] of listening go by. */
     private fun pass(ms: Long) { clock += ms; wall += ms }
@@ -131,24 +132,95 @@ class PlayHistoryTest {
         history.close()
         db.close()
         db = DesktopDatabase.open(file)
-        history = PlayHistory({ db.db }, { prefs }, elapsedMs = { clock }, now = { wall })
+        history = PlayHistory(db, { prefs }, elapsedMs = { clock }, now = { wall })
         assertEquals(listOf("songA" to 30_000L, "songB" to 12_000L), plays().map { it.songId to it.playedMs })
         val historyRows = runBlocking { db.db.plays().historyFlow(10, 0).first() }
         assertEquals(listOf("Made-up B", "Made-up A"), historyRows.map { it.song.title })
     }
 
+    /** Each time Repeat one comes round is a new listen (the player's play key), as on the phone. */
     @Test
     fun repeatOneCountsEachTimeRound() {
         open()
-        history.onState(state(0, repeat = RepeatMode.ONE))
+        history.onState(state(0, repeat = RepeatMode.ONE, key = 1))
         pass(199_000)
-        history.onState(state(0, positionMs = 199_000, repeat = RepeatMode.ONE))
+        history.onState(state(0, positionMs = 199_000, repeat = RepeatMode.ONE, key = 1))
         pass(1_000)
-        history.onState(state(0, positionMs = 200, repeat = RepeatMode.ONE)) // round again
+        history.onState(state(0, positionMs = 200, repeat = RepeatMode.ONE, key = 2)) // round again
         pass(50_000)
-        history.onState(state(1))
+        history.onState(state(1, key = 3))
         history.awaitWrites()
         assertEquals(listOf(200_000L, 50_000L), plays().map { it.playedMs })
+    }
+
+    /**
+     * States can be skipped (the flow keeps only the latest): a round of Repeat one is still seen when the state at the
+     * song's end never arrives, because the key moved on.
+     */
+    @Test
+    fun aRoundIsSeenEvenWhenItsEndWasNeverSeen() {
+        open()
+        history.onState(state(0, positionMs = 120_000, repeat = RepeatMode.ONE, key = 1))
+        pass(80_000)
+        history.onState(state(0, positionMs = 60_000, repeat = RepeatMode.ONE, key = 2))
+        pass(10_000)
+        history.close()
+        assertEquals(listOf(80_000L, 10_000L), plays().map { it.playedMs })
+    }
+
+    /** The same song picked again (a new key) is a new play; the same key is the same listen, whatever the position does. */
+    @Test
+    fun thePlayKeyDecidesWhatIsANewListen() {
+        open()
+        history.onState(state(0, key = 5)); pass(12_000)
+        history.onState(state(0, positionMs = 199_000, key = 5)); pass(500)
+        history.onState(state(0, positionMs = 0, key = 5)); pass(12_000) // Previous back to the start: the same listen
+        history.onState(state(0, positionMs = 0, key = 6)); pass(11_000)  // picked again
+        history.close()
+        assertEquals(listOf(24_500L, 11_000L), plays().map { it.playedMs })
+    }
+
+    /** A song that won't play, waiting to be skipped, isn't heard. */
+    @Test
+    fun aFailedSongWaitingToBeSkippedIsNotHeard() {
+        open()
+        history.onState(state(0, key = 1)); pass(8_000)
+        history.onState(state(0, positionMs = 8_000, key = 1, skipping = true)); pass(5_000)
+        history.onState(state(1, key = 2))
+        history.awaitWrites()
+        assertEquals(emptyList<Any>(), plays())
+    }
+
+    /** A play is one transaction: its song row and its play both, or (if anything fails) neither. */
+    @Test
+    fun eachWriteIsOneTransaction() {
+        open()
+        try {
+            db.write { d ->
+                d.songs().upsert(com.prism.music.data.db.SongEntity("half", "Made-up half", "X", null, null, null, 10, null))
+                error("the disk went away")
+            }
+        } catch (_: IllegalStateException) {
+        }
+        assertEquals(null, runBlocking { db.db.songs().get("half") })
+    }
+
+    /** Writes during a phone library's swap wait for it and land in the new database: none is dropped. */
+    @Test
+    fun aPlayDuringASwapWaitsAndLandsInTheNewDatabase() {
+        open()
+        val prepared = TestDatabases.phoneBuilt(File(tmp.newFolder(), "prism.db"))
+        val swapping = java.util.concurrent.CountDownLatch(1)
+        val release = java.util.concurrent.CountDownLatch(1)
+        db.onStep = { if (it == ReplaceStep.KEPT) { swapping.countDown(); release.await() } }
+        val swap = Thread { db.replaceWith(prepared, File(tmp.root, "kept")) }.apply { start() }
+        swapping.await()
+        history.onState(state(0)); pass(15_000); history.onState(state(1))
+        Thread.sleep(300) // the play is waiting on the swap
+        release.countDown()
+        swap.join(20_000)
+        history.awaitWrites()
+        assertEquals(listOf("base", "songA"), plays().map { it.songId })
     }
 
     /** Taking a song out before the one playing moves it up the queue; it's still the same listen. */
@@ -163,6 +235,31 @@ class PlayHistoryTest {
         history.onState(state(1, q = listOf(a, b)))
         history.awaitWrites()
         assertEquals(listOf("songA" to 40_000L), plays().map { it.songId to it.playedMs })
+    }
+
+    /** Scrubbing back to the start from near the end is the same listen, as on the phone (only a new song starts a play). */
+    @Test
+    fun scrubbingBackFromTheEndIsNotANewPlay() {
+        open()
+        history.onState(state(0)); pass(15_000)
+        history.onState(state(0, positionMs = 198_500)); pass(1_000)
+        history.onState(state(0, positionMs = 1_000)); pass(5_000)
+        history.onState(state(1))
+        history.awaitWrites()
+        assertEquals(listOf("songA" to 21_000L), plays().map { it.songId to it.playedMs })
+    }
+
+    /** A song of three seconds or less is one play, not one for every state the player sends. */
+    @Test
+    fun aVeryShortSongIsOnePlay() {
+        open()
+        prefs = BehaviorPrefs(playCountSeconds = 0)
+        val tiny = Song(id = "tiny", title = "Made-up jingle", artists = emptyList(), durationSec = 3)
+        val q = listOf(tiny, a)
+        for (pos in 0L until 3_000L step 200) { history.onState(state(0, positionMs = pos, q = q)); pass(200) }
+        history.onState(state(1, q = q))
+        history.awaitWrites()
+        assertEquals(listOf("tiny" to 3_000L), plays().map { it.songId to it.playedMs })
     }
 
     @Test

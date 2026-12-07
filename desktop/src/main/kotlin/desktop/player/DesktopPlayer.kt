@@ -96,6 +96,8 @@ class DesktopPlayer(
     private var durationMs = 0L
     private var format: String? = null
     private var error: String? = null
+    /** [PlayerState.playKey]: one more for each new listen. */
+    private var playKey = 0L
 
     private class Prepared(val uid: Long, val key: Long) { var track: Track? = null; var failed = false }
     private var prepared: Prepared? = null
@@ -184,7 +186,7 @@ class DesktopPlayer(
         when {
             ended -> { ended = false; startCurrent(0, play = true) }
             // Stopped after a song failed (or before one opened): Play opens it again where it stood, afresh.
-            currentTrack == null && !opening -> { retries.clear(); failuresInARow = 0; startCurrent(positionMs, play = true) }
+            currentTrack == null && !opening -> { retries.clear(); failuresInARow = 0; startCurrent(positionMs, play = true, newPlay = false) }
             else -> engine.play()
         }
         publish()
@@ -275,10 +277,14 @@ class DesktopPlayer(
 
     private fun newKey(uid: Long): Long = keySeq.getAndIncrement().also { keyUid[it] = uid }
 
-    /** Starts the queue's current song at [startMs] (the old sound stops at once). */
-    private fun startCurrent(startMs: Long, play: Boolean) {
+    /**
+     * Starts the queue's current song at [startMs] (the old sound stops at once). [newPlay] false: the same listen goes on
+     * (a retry, a seek that had to open the song again, the output reopening), unless it is another song.
+     */
+    private fun startCurrent(startMs: Long, play: Boolean, newPlay: Boolean = true) {
         val e = queue.current ?: return stopAll()
         val myToken = ++token
+        if (newPlay || e.uid != currentUid) playKey++
         if (e.uid != currentUid) retries.clear()
         failing = null; ended = false; recovering = false
         playWhenReady = play
@@ -358,7 +364,7 @@ class DesktopPlayer(
             if (e !is LinkChangedException) opener.forget(entry.song, refused = code == 403, unavailable = code != null && code in 500..599)
             diag("trying $uid again from $atMs ms (${tries + 1} of $limit)")
             if (!midSong) {
-                if (uid == currentUid) startCurrent(atMs, playWhenReady)
+                if (uid == currentUid) startCurrent(atMs, playWhenReady, newPlay = false)
                 return
             }
             recovering = true
@@ -417,7 +423,7 @@ class DesktopPlayer(
         val t = currentTrack
         seekNs = System.nanoTime(); seekMs = null
         ended = false
-        if (t == null || deck.currentKey != currentKey) { startCurrent(target, playWhenReady); return }
+        if (t == null || deck.currentKey != currentKey) { startCurrent(target, playWhenReady, newPlay = false); return }
         positionMs = target
         deck.seek(target * t.decoder.sampleRate / 1000)
         engine.flush(currentKey, target * 1000.0)
@@ -474,7 +480,7 @@ class DesktopPlayer(
         if (deck.currentKey == currentKey) {
             deck.seek((at.second * t.decoder.sampleRate / 1e6).toLong())
             engine.flush(currentKey, at.second)
-        } else startCurrent((at.second / 1000).toLong(), playWhenReady)
+        } else startCurrent((at.second / 1000).toLong(), playWhenReady, newPlay = false)
     }
 
     private fun positionNowLocked(): Long {
@@ -510,6 +516,7 @@ class DesktopPlayer(
         if (i < 0) return
         queue.moveTo(i)
         if (uid != currentUid) retries.clear()
+        playKey++ // the next song, or Repeat one coming round
         currentUid = uid; currentKey = key
         currentTrack = p?.track
         prepared = null
@@ -557,6 +564,8 @@ class DesktopPlayer(
             repeat = queue.repeat,
             error = error,
             format = format,
+            playKey = playKey,
+            skipping = failing != null,
         )
         resumeInfo = ResumeInfo(queue.entries.map { it.song }, queue.index, positionMs, queue.shuffle, queue.playOrder(), queue.repeat, engine.volume)
     }

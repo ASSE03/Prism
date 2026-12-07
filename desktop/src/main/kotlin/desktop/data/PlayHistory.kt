@@ -9,28 +9,31 @@ import com.prism.music.data.prefs.BehaviorPrefs
 import desktop.player.PlayerController
 import desktop.player.PlayerState
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 
 /**
- * Keeps the play history the way the phone does (PlaybackService.flushPlayTime), from the player's state alone, so the
- * player itself is unchanged:
- * - a song's time is counted while it is heard (playing and not waiting for data), by the clock, as on the phone;
- * - when the song changes (or the same song starts over from its end: Repeat one, or the same song twice in a row),
- *   and when Prism closes, the song that was on is written to `play_events` if the phone's rule keeps it
+ * Keeps the play history the way the phone does (PlaybackService.flushPlayTime), from the player's state alone:
+ * - a song's time is counted while it is heard (playing, not waiting for data, not a failed song waiting to be
+ *   skipped), by the clock, as on the phone;
+ * - when a new listen starts ([PlayerState.playKey]: another song, or the same one again by Repeat one, picked again
+ *   or played again after the end; not a seek or Previous back to its start, which the phone counts as the same
+ *   listen too), and when Prism closes, the song that was on is written to `play_events` if the phone's rule keeps it
  *   ([HistoryPause.keepsPlay]: heard at least the "counts as played" time, 10 s unless changed, history not paused,
  *   not a podcast episode), with the time it ended and how long it was heard;
  * - as each song starts (history not paused) it is saved in `songs` with its "last played" time, as the phone's
  *   LibraryRepository.recordPlayed does, so History can show it.
  * Not yet on the desktop: the queue kind as the play's `source` (null here) and taste exclusions (`excluded` false).
  *
- * Writes go one at a time on a thread of their own; [close] writes the song still on and waits for every write.
+ * Writes go one at a time on a thread of their own, each one transaction ([DesktopDatabase.write]); while a phone's
+ * library is being swapped in they wait and then go to the new database. [close] writes the song still on and waits
+ * for every write.
  */
 class PlayHistory(
-    private val database: () -> PrismDatabase,
+    private val database: DesktopDatabase,
     private val prefs: () -> BehaviorPrefs = { BehaviorPrefs() },
     /** A clock that only goes forward, in ms (heard time). */
     private val elapsedMs: () -> Long = { System.nanoTime() / 1_000_000 },
@@ -40,15 +43,14 @@ class PlayHistory(
     private val writer = Executors.newSingleThreadExecutor { r -> Thread(r, "prism-history").apply { isDaemon = true } }
 
     private var tracked: Song? = null
+    private var trackedKey = 0L
     private var heardMs = 0L
     /** When the song started being heard (elapsed clock), or -1 while it isn't. */
     private var heardSince = -1L
-    private var lastPositionMs = 0L
-    private var lastDurationMs = 0L
     private var closed = false
 
-    /** Follows [player]'s state in [scope] until the scope ends. */
-    fun watch(player: PlayerController, scope: CoroutineScope): Job = scope.launch { player.state.collect { onState(it) } }
+    /** Follows [player]'s state in [scope] until the scope ends, off the UI thread. */
+    fun watch(player: PlayerController, scope: CoroutineScope): Job = scope.launch(Dispatchers.Default) { player.state.collect { onState(it) } }
 
     /** One state of the player. */
     @Synchronized
@@ -59,19 +61,14 @@ class PlayHistory(
         if (heardSince >= 0) heardMs += t - heardSince
         heardSince = -1
         val song = s.current
-        val startedOver = song != null && song.id == tracked?.id && endedBefore() && s.positionMs < NEAR_MS
-        if (song?.id != tracked?.id || startedOver) {
+        if (song?.id != tracked?.id || (song != null && s.playKey != trackedKey)) {
             flush()
             tracked = song
+            trackedKey = s.playKey
             if (song != null) started(song)
         }
-        if (song != null && s.playing && !s.buffering) heardSince = t
-        lastPositionMs = s.positionMs
-        lastDurationMs = s.durationMs
+        if (song != null && s.playing && !s.buffering && !s.skipping) heardSince = t
     }
-
-    /** The last state seen was at (or past) the song's end. */
-    private fun endedBefore(): Boolean = lastDurationMs > 0 && lastPositionMs >= lastDurationMs - NEAR_MS
 
     /** Writes the song that was on, if the phone's rule keeps it, and starts counting from nothing. */
     private fun flush() {
@@ -96,7 +93,7 @@ class PlayHistory(
 
     private fun write(what: String, block: suspend (PrismDatabase) -> Unit) {
         writer.execute {
-            runCatching { runBlocking { block(database()) } }
+            runCatching { database.write(block) }
                 .onFailure { System.err.println("history: couldn't save the $what: $it") }
         }
     }
@@ -118,10 +115,5 @@ class PlayHistory(
         }
         writer.shutdown()
         writer.awaitTermination(10, TimeUnit.SECONDS)
-    }
-
-    private companion object {
-        /** How near a song's end and start a jump back has to be to count as starting over. */
-        const val NEAR_MS = 3_000L
     }
 }

@@ -66,6 +66,23 @@ class DatabaseSchemaTest {
         assertTrue(changed { (table(it, "releases")["indices"] as MutableList<Any?>).clear() }.any { "releases" in it && "index" in it })
         assertTrue(changed { (it["entities"] as MutableList<Any?>).removeAt(0) }.any { "songs" in it })
         assertTrue(changed { (it["views"] as MutableList<Any?>).clear() }.any { "counted_plays" in it })
+        // The phone's version 13 has no foreign keys: one added on either side is a difference.
+        val fk = mutableMapOf<String, Any?>("table" to "songs", "onDelete" to "CASCADE", "onUpdate" to "NO ACTION",
+            "columns" to mutableListOf<Any?>("songId"), "referencedColumns" to mutableListOf<Any?>("id"))
+        assertTrue(changed { table(it, "play_events")["foreignKeys"] = mutableListOf<Any?>(fk) }.any { "play_events" in it && "foreign key" in it })
+        assertTrue(changed { (it["setupQueries"] as MutableList<Any?>).removeLast() }.any { "setup quer" in it })
+        assertTrue(changed { it.remove("setupQueries") }.any { "setup quer" in it })
+    }
+
+    /** The comparison looks at foreign keys and setup queries on purpose (Room checks the first when it opens a file). */
+    @Test
+    fun foreignKeysAndSetupQueriesAreCompared() {
+        val phone = database(File(phoneDir, "${PrismDatabase.VERSION}.json"))
+        val desktop = database(File(desktopDir, "${PrismDatabase.VERSION}.json"))
+        assertEquals(SchemaDiff.setupQueries(phone), SchemaDiff.setupQueries(desktop))
+        assertTrue("the setup queries are read", SchemaDiff.setupQueries(phone).isNotEmpty())
+        val tables = (phone["entities"] as JsonArray).map { it.jsonObject["tableName"]!!.jsonPrimitive.content }
+        for (t in tables) assertEquals(t, SchemaDiff.foreignKeys(phone, t), SchemaDiff.foreignKeys(desktop, t))
     }
 
     private fun toPlain(e: JsonElement): Any? = when (e) {
@@ -124,7 +141,12 @@ object SchemaDiff {
             (ei.keys - ai.keys).forEach { out += "$name: index $it missing" }
             (ai.keys - ei.keys).forEach { out += "$name: index $it extra" }
             for (i in ei.keys.intersect(ai.keys)) if (ei[i] != ai[i]) out += "$name: index $i differs: ${ei[i]} vs ${ai[i]}"
+            val efk = foreignKeys(expected, name)
+            val afk = foreignKeys(actual, name)
+            (efk - afk).forEach { out += "$name: foreign key $it missing" }
+            (afk - efk).forEach { out += "$name: foreign key $it extra" }
         }
+        if (setupQueries(expected) != setupQueries(actual)) out += "setup queries differ: ${setupQueries(expected)} vs ${setupQueries(actual)}"
         val ev = byName(expected, "views", "viewName")
         val av = byName(actual, "views", "viewName")
         (ev.keys - av.keys).forEach { out += "view $it: missing" }
@@ -132,4 +154,12 @@ object SchemaDiff {
         for (v in ev.keys.intersect(av.keys)) if (s(ev[v]!!, "createSql") != s(av[v]!!, "createSql")) out += "view $v: SQL differs"
         return out
     }
+
+    /** A table's foreign keys (none when the export leaves them out), each as one comparable value. */
+    fun foreignKeys(db: JsonObject, table: String): Set<JsonElement> =
+        (db["entities"] as? JsonArray).orEmpty().map { it.jsonObject }.firstOrNull { it["tableName"]?.jsonPrimitive?.content == table }
+            ?.let { (it["foreignKeys"] as? JsonArray).orEmpty().toSet() }.orEmpty()
+
+    /** The statements Room runs on a new database (its master table and identity hash). */
+    fun setupQueries(db: JsonObject): List<String> = (db["setupQueries"] as? JsonArray).orEmpty().map { it.jsonPrimitive.content }
 }
