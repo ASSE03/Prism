@@ -99,7 +99,12 @@ class DesktopNavigator(initial: Route = Route.Home) {
     val canGoBack: Boolean get() = backStack.isNotEmpty()
     val canGoForward: Boolean get() = forwardStack.isNotEmpty()
 
+    /** Counts every [navigate] call, the page already shown included, so the shell can bring the page to the front. */
+    var navigations: Int by mutableStateOf(0)
+        private set
+
     fun navigate(route: Route) {
+        navigations++
         if (route == current) return
         backStack.add(current)
         forwardStack.clear()

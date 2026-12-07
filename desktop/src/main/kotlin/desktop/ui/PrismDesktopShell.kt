@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -94,6 +95,10 @@ fun PrismDesktopShell(
             player.setVolume(volumeBeforeMute.coerceAtLeast(0.25f))
         }
     }
+
+    // Any page asked for (the sidebar, a link, the tray's "About Prism") shows that page, not the full player over it.
+    val navigations = navigator.navigations
+    LaunchedEffect(navigations) { if (navigations > 0) fullPlayerOpen = false }
 
     fun focusSearch() {
         fullPlayerOpen = false
