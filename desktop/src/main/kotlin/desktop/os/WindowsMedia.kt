@@ -10,6 +10,7 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 import javax.swing.JFrame
 import javax.swing.SwingUtilities
 
@@ -25,13 +26,18 @@ import javax.swing.SwingUtilities
 class WindowsMedia private constructor(private val player: PlayerController) : AutoCloseable {
     private val thread = Executors.newSingleThreadExecutor { r -> Thread(r, "prism-media-session").apply { isDaemon = true } }
     private val scope = CoroutineScope(SupervisorJob() + thread.asCoroutineDispatcher())
-    private var frame: JFrame? = null
+    @Volatile private var closed = false
+    // Made and let go on the media thread ([frame] is made on the UI thread while the media thread waits for it).
+    @Volatile private var frame: JFrame? = null
+    private var smtc: Smtc? = null
+    private var roInitialized = false
 
     private fun begin() = scope.launch {
         val hr = WinRt.roInitialize()
         if (hr < 0 && hr != WinRt.RPC_E_CHANGED_MODE) throw ComException("RoInitialize", hr)
-        val hwnd = sessionWindow()
-        val smtc = Smtc.forWindow(hwnd)
+        roInitialized = hr == WinRt.S_OK || hr == WinRt.S_FALSE
+        val hwnd = sessionWindow() ?: return@launch // closed meanwhile
+        val smtc = Smtc.forWindow(hwnd).also { this@WindowsMedia.smtc = it }
         smtc.onButton { player.onMediaButton(it) }
         smtc.onSeek { player.seekTo(it) }
         val sync = MediaSessionSync(smtc)
@@ -44,10 +50,11 @@ class WindowsMedia private constructor(private val player: PlayerController) : A
         }
     }.invokeOnCompletion { t -> if (t != null && t !is kotlinx.coroutines.CancellationException) logOnce("start", t) }
 
-    /** A never-shown frame: displayable (so it has an HWND) but not visible. */
-    private fun sessionWindow(): Pointer {
+    /** A never-shown frame: displayable (so it has an HWND) but not visible; null once closed. */
+    private fun sessionWindow(): Pointer? {
         var hwnd: Pointer? = null
         SwingUtilities.invokeAndWait {
+            if (closed) return@invokeAndWait
             val f = JFrame("Prism").apply {
                 isUndecorated = true
                 type = java.awt.Window.Type.UTILITY
@@ -56,13 +63,28 @@ class WindowsMedia private constructor(private val player: PlayerController) : A
             frame = f
             hwnd = Native.getComponentPointer(f)
         }
-        return hwnd ?: error("no window handle")
+        return hwnd ?: if (closed) null else error("no window handle")
     }
 
+    /**
+     * Ends the session (at the app's exit, on the UI thread). The handlers come off, the interfaces are let go and the
+     * window goes, in that order, on the media thread; this waits for that at most a second (the media thread may be
+     * waiting for the UI thread to make the window, and then finds it closed).
+     */
     override fun close() {
+        if (closed) return
+        closed = true
         scope.cancel()
+        val done = runCatching { thread.submit { cleanUp() } }.getOrNull()
         thread.shutdown()
-        frame?.let { f -> SwingUtilities.invokeLater { f.dispose() } }
+        runCatching { done?.get(1, TimeUnit.SECONDS) }
+    }
+
+    /** On the media thread, after everything else there. */
+    private fun cleanUp() {
+        smtc?.let { s -> smtc = null; runCatching { s.close() }.onFailure { logOnce("close", it) } }
+        if (roInitialized) { roInitialized = false; runCatching { WinRt.roUninitialize() } }
+        frame?.let { f -> frame = null; SwingUtilities.invokeLater { f.dispose() } }
     }
 
     companion object {

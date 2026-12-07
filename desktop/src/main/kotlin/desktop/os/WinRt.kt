@@ -12,6 +12,8 @@ import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.security.MessageDigest
 import java.util.UUID
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.AtomicInteger
 
 /**
  * Just enough WinRT for the media flyout, called through COM vtables with JNA (no C/C++/.NET toolchain, no native
@@ -29,6 +31,9 @@ internal object WinRt {
     private fun fn(name: String): Function = combase.getFunction(name)
 
     fun roInitialize(type: Int = RO_INIT_MULTITHREADED): Int = fn("RoInitialize").invokeInt(arrayOf(type))
+
+    /** Balances a [roInitialize] that returned [S_OK] or [S_FALSE], on the same thread, once its COM objects are let go. */
+    fun roUninitialize() { fn("RoUninitialize").invokeVoid(arrayOf()) }
 
     /** An HSTRING for [s] (null for ""); the caller deletes it with [deleteString]. */
     fun createString(s: String): Pointer? {
@@ -167,8 +172,10 @@ internal data class Guid(val uuid: UUID) {
 }
 
 /**
- * A COM object of our own that WinRT can call: a TypedEventHandler (IUnknown + Invoke). It lives as long as the
- * process (the event source holds it), so Release never frees it; the JNA callbacks are kept reachable here.
+ * A COM object of our own that WinRT can call: a TypedEventHandler (IUnknown + Invoke). Its JNA callbacks and vtable
+ * are freed by the garbage collector once it's unreachable, so every handler stays in a process-wide set until its
+ * count reaches 0: Windows has let it go (after the remove_ call) and so have we ([dispose]). One whose removal
+ * failed simply stays (a few hundred bytes), so Windows can never call into freed memory.
  */
 internal class ComEventHandler(
     private val iid: Guid,
@@ -178,13 +185,16 @@ internal class ComEventHandler(
     @Suppress("unused") interface Ref : Callback { fun invoke(self: Pointer): Int }
     @Suppress("unused") interface Inv : Callback { fun invoke(self: Pointer, sender: Pointer?, args: Pointer?): Int }
 
-    @Volatile private var refs = 1
+    /** Ours (until [dispose]) plus Windows'. Agile: AddRef and Release come from several threads at once. */
+    private val refs = AtomicInteger(1)
+
+    init { alive.add(this) }
 
     private val qi = object : QI {
         override fun invoke(self: Pointer, riid: Pointer, ppv: Pointer): Int {
             val asked = Guid.read(riid)
             return if (asked == iid || asked == IID_IUNKNOWN || asked == IID_IAGILE) {
-                refs++
+                refs.incrementAndGet()
                 ppv.setPointer(0, self)
                 WinRt.S_OK
             } else {
@@ -193,8 +203,8 @@ internal class ComEventHandler(
             }
         }
     }
-    private val addRef = object : Ref { override fun invoke(self: Pointer): Int = ++refs }
-    private val release = object : Ref { override fun invoke(self: Pointer): Int = (--refs).coerceAtLeast(1) }
+    private val addRef = object : Ref { override fun invoke(self: Pointer): Int = refs.incrementAndGet() }
+    private val release = object : Ref { override fun invoke(self: Pointer): Int = drop() }
     private val inv = object : Inv {
         override fun invoke(self: Pointer, sender: Pointer?, args: Pointer?): Int {
             runCatching { onInvoke(sender, args) }.onFailure { WindowsMedia.logOnce("handler", it) }
@@ -212,7 +222,21 @@ internal class ComEventHandler(
     /** The object itself: its first field points at the vtable. */
     val pointer: Memory = Memory(Native.POINTER_SIZE.toLong()).apply { setPointer(0, vtable) }
 
+    /** Lets go of our own reference (once the event source no longer has it, or never got it). */
+    fun dispose() { if (!disposed) { disposed = true; drop() } }
+    @Volatile private var disposed = false
+
+    private fun drop(): Int {
+        val n = refs.decrementAndGet()
+        if (n <= 0) alive.remove(this)
+        return n.coerceAtLeast(0)
+    }
+
     companion object {
+        private val alive = ConcurrentHashMap.newKeySet<ComEventHandler>()
+        /** Handlers that something (Windows or we) still holds (tests). */
+        val liveCount: Int get() = alive.size
+
         val IID_IUNKNOWN = Guid("00000000-0000-0000-c000-000000000046")
         /** IAgileObject: callable from any apartment, so WinRT never marshals calls to it. */
         val IID_IAGILE = Guid("94ea2b94-e9cc-49e0-c0ff-ee64ca8f5b90")
