@@ -316,6 +316,9 @@ fun DesktopSidebar(
                 SidebarNavItem(accountName?.ifBlank { null } ?: SignInStrings.SIGN_IN, SignInIcons.Person, currentRoute is Route.SignIn, "nav_signin") {
                     onNavigate(Route.SignIn)
                 }
+                SidebarNavItem(com.prism.music.tr(com.prism.music.R.string.settings), com.prism.music.ui.theme.PrismIcons.Settings, currentRoute is Route.Settings, "nav_settings") {
+                    onNavigate(Route.Settings())
+                }
                 SidebarNavItem(AboutStrings.ABOUT, PrismIcons.Info, currentRoute is Route.About, "nav_about") { onNavigate(Route.About) }
             }
         }

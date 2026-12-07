@@ -327,3 +327,16 @@ fun SheetOfRows(title: String, onDismiss: () -> Unit, info: String? = null, cont
 /** Provides the group a search result opens a page at. */
 @Composable
 fun FindingGroup(find: String?, content: @Composable () -> Unit) = CompositionLocalProvider(LocalSettingsFind provides find, content = content)
+
+/** The system clipboard, for Look codes (copy and paste). */
+object DesktopClipboard {
+    fun copy(text: String) {
+        runCatching {
+            java.awt.Toolkit.getDefaultToolkit().systemClipboard.setContents(java.awt.datatransfer.StringSelection(text), null)
+        }
+    }
+
+    fun paste(): String? = runCatching {
+        java.awt.Toolkit.getDefaultToolkit().systemClipboard.getData(java.awt.datatransfer.DataFlavor.stringFlavor) as? String
+    }.getOrNull()
+}

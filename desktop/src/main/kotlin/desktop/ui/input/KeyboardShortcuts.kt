@@ -20,6 +20,7 @@ data class ShortcutActions(
     val onBack: () -> Unit = {},
     val onForward: () -> Unit = {},
     val onEscape: () -> Boolean = { false },
+    val onOpenSettings: () -> Unit = {},
 )
 
 /**
@@ -46,6 +47,7 @@ fun handleDesktopKey(
             Key.L -> { actions.onToggleLyrics(); true }
             Key.M -> { actions.onToggleMiniPlayer(); true }
             Key.K -> { actions.onFocusSearch(); true }
+            Key.Comma -> { actions.onOpenSettings(); true }
             else -> false
         }
     }
