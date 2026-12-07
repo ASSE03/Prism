@@ -8,7 +8,7 @@ import desktop.ui.settings.SettingsPageFrame
 
 /** Each page of Settings, by its place in the map. */
 fun pageSpec(page: SettingsPage): PageSpec = when (page) {
-    SettingsPage.LOOKS -> Todo(page)
+    SettingsPage.LOOKS -> LooksPage
     SettingsPage.THEME_COLORS -> ThemeColorsPage
     SettingsPage.TEXT_ICONS -> TextIconsPage
     SettingsPage.PLAYER -> PlayerPage
