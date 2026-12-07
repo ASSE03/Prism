@@ -1,0 +1,524 @@
+package desktop.ui.screens
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.zIndex
+import com.prism.music.data.model.Song
+import desktop.player.PlayerState
+import desktop.ui.components.CoverArt
+import desktop.ui.components.InteractiveBar
+import desktop.ui.components.formatTimeMs
+import desktop.ui.state.FullPlayerTab
+import desktop.ui.theme.PrismDesktopTheme
+import desktop.ui.theme.PrismIcons
+import kotlin.math.roundToInt
+
+/** Made-up placeholder lyric lines (no real lyrics text anywhere). */
+private val PlaceholderLyricLines = listOf(
+    "Placeholder line one of the verse",
+    "A second made-up line goes here",
+    "Words light up as they're sung, one by one",
+    "The next line waits below",
+    "Sample text for the mockup only",
+    "No real lyrics in this picture",
+)
+
+/** Full-window atmospheric player view matching mockup-player. */
+@Composable
+fun FullPlayerView(
+    state: PlayerState,
+    liked: Boolean,
+    activeTab: FullPlayerTab,
+    onSelectTab: (FullPlayerTab) -> Unit,
+    onClose: () -> Unit,
+    onToggleLike: () -> Unit,
+    onToggleShuffle: () -> Unit,
+    onPrevious: () -> Unit,
+    onTogglePlay: () -> Unit,
+    onNext: () -> Unit,
+    onSeek: (Long) -> Unit,
+    onSkipTo: (Int) -> Unit,
+    onRemoveAt: (Int) -> Unit,
+    onMove: (Int, Int) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colors = PrismDesktopTheme.colors
+    val shapes = PrismDesktopTheme.shapes
+    val song = state.current
+
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .background(colors.fullPlayerBg)
+            .drawBehind {
+                drawRect(
+                    brush = Brush.radialGradient(
+                        colors = listOf(colors.fullPlayerGlowWarm, Color.Transparent),
+                        center = Offset(size.width * 0.2f, size.height * 0.3f),
+                        radius = size.maxDimension * 0.65f,
+                    )
+                )
+                drawRect(
+                    brush = Brush.radialGradient(
+                        colors = listOf(colors.fullPlayerGlowCool, Color.Transparent),
+                        center = Offset(size.width * 0.9f, size.height * 0.9f),
+                        radius = size.maxDimension * 0.6f,
+                    )
+                )
+            }
+            .testTag("full_player_view"),
+    ) {
+        Row(Modifier.fillMaxSize()) {
+            // Left column: cover, title, seek, transport
+            Column(
+                modifier = Modifier
+                    .width(420.dp)
+                    .fillMaxHeight()
+                    .padding(start = 52.dp, top = 64.dp, end = 24.dp, bottom = 24.dp),
+            ) {
+                CoverArt(
+                    thumbnail = song?.thumbnail,
+                    seedKey = song?.title ?: "prism-full",
+                    shape = shapes.card,
+                    modifier = Modifier
+                        .size(340.dp)
+                        .shadow(24.dp, shapes.card, ambientColor = Color.Black.copy(alpha = 0.5f)),
+                    contentDescription = song?.title ?: "Cover",
+                )
+                Spacer(Modifier.height(22.dp))
+                Text(
+                    text = song?.title ?: "Nothing playing",
+                    style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Medium),
+                    color = colors.fullPlayerOnBg,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.testTag("full_player_title"),
+                )
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    text = listOfNotNull(song?.artistText, song?.album?.title).joinToString(" · ").ifBlank { "Queue a song from Search" },
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = colors.fullPlayerMuted,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Spacer(Modifier.height(16.dp))
+
+                val progress = if (state.durationMs > 0) {
+                    (state.positionMs.toFloat() / state.durationMs.toFloat()).coerceIn(0f, 1f)
+                } else 0f
+
+                Row(
+                    modifier = Modifier.width(340.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    Text(
+                        text = formatTimeMs(state.positionMs),
+                        style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 0.sp),
+                        color = colors.fullPlayerMuted,
+                    )
+                    InteractiveBar(
+                        fraction = progress,
+                        onChange = { frac -> if (state.durationMs > 0) onSeek((frac * state.durationMs).toLong()) },
+                        trackColor = colors.fullPlayerOnBg.copy(alpha = 0.18f),
+                        fillColor = colors.fullPlayerOnBg,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Text(
+                        text = formatTimeMs(state.durationMs),
+                        style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 0.sp),
+                        color = colors.fullPlayerMuted,
+                    )
+                }
+
+                Spacer(Modifier.height(14.dp))
+
+                Row(
+                    modifier = Modifier.width(340.dp),
+                    horizontalArrangement = Arrangement.spacedBy(24.dp, Alignment.CenterHorizontally),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    PlayerIcon(
+                        icon = PrismIcons.Shuffle,
+                        description = "Shuffle",
+                        tint = if (state.shuffle) colors.spectrum.first() else colors.fullPlayerOnBg,
+                        onClick = onToggleShuffle,
+                    )
+                    PlayerIcon(
+                        icon = PrismIcons.SkipPrevious,
+                        description = "Previous",
+                        tint = colors.fullPlayerOnBg,
+                        onClick = onPrevious,
+                    )
+                    Box(
+                        modifier = Modifier
+                            .size(56.dp)
+                            .clip(shapes.pill)
+                            .background(colors.fullPlayerButtonBg)
+                            .clickable(onClick = onTogglePlay)
+                            .testTag("full_player_play_pause"),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            imageVector = if (state.playing) PrismIcons.Pause else PrismIcons.Play,
+                            contentDescription = if (state.playing) "Pause" else "Play",
+                            tint = colors.fullPlayerButtonIcon,
+                            modifier = Modifier.size(22.dp),
+                        )
+                    }
+                    PlayerIcon(
+                        icon = PrismIcons.SkipNext,
+                        description = "Next",
+                        tint = colors.fullPlayerOnBg,
+                        onClick = onNext,
+                    )
+                    PlayerIcon(
+                        icon = if (liked) PrismIcons.HeartFilled else PrismIcons.HeartOutline,
+                        description = if (liked) "Unlike" else "Like",
+                        tint = if (liked) colors.likeActive else colors.fullPlayerOnBg,
+                        onClick = onToggleLike,
+                    )
+                }
+            }
+
+            // Center column: Placeholder lyrics
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
+                    .padding(start = 16.dp, top = 88.dp, end = 24.dp, bottom = 24.dp),
+            ) {
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(18.dp),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    PlaceholderLyricLines.forEachIndexed { i, line ->
+                        val lineColor = when {
+                            i < 2 -> colors.fullPlayerOnBg.copy(alpha = 0.45f)
+                            i == 2 -> colors.fullPlayerOnBg
+                            else -> colors.fullPlayerSubtle
+                        }
+                        Column {
+                            Text(
+                                text = line,
+                                style = MaterialTheme.typography.headlineMedium.copy(
+                                    fontSize = 30.sp,
+                                    lineHeight = 38.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                ),
+                                color = lineColor,
+                            )
+                            if (i == 2) {
+                                Spacer(Modifier.height(8.dp))
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth(0.62f)
+                                        .height(3.dp)
+                                        .clip(shapes.pill)
+                                        .background(PrismDesktopTheme.spectrumBrush(colors)),
+                                )
+                            }
+                        }
+                    }
+                }
+                Text(
+                    text = "Word-synced · Placeholder lyrics (milestone 2 connects live lyrics)",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.fullPlayerOnBg.copy(alpha = 0.5f),
+                    modifier = Modifier.align(Alignment.BottomCenter),
+                )
+            }
+
+            // Right column: Up next / Related / About panel
+            Row(Modifier.width(310.dp).fillMaxHeight()) {
+                Box(Modifier.width(1.dp).fillMaxHeight().background(colors.fullPlayerPanelBorder))
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight()
+                        .background(colors.fullPlayerPanelBg)
+                        .padding(start = 16.dp, end = 16.dp, top = 56.dp, bottom = 16.dp),
+                ) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FullPlayerTab.entries.forEach { tab ->
+                            val selected = activeTab == tab
+                            Box(
+                                modifier = Modifier
+                                    .clip(shapes.pill)
+                                    .then(
+                                        if (selected) Modifier.background(colors.fullPlayerButtonBg)
+                                        else Modifier.border(1.dp, colors.fullPlayerOnBg.copy(alpha = 0.22f), shapes.pill)
+                                    )
+                                    .clickable { onSelectTab(tab) }
+                                    .padding(horizontal = 12.dp, vertical = 5.dp)
+                                    .testTag("queue_tab_${tab.name.lowercase()}"),
+                            ) {
+                                Text(
+                                    text = tab.label,
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = if (selected) colors.fullPlayerButtonIcon else colors.fullPlayerOnBg,
+                                )
+                            }
+                        }
+                    }
+
+                    Spacer(Modifier.height(14.dp))
+
+                    when (activeTab) {
+                        FullPlayerTab.UP_NEXT -> {
+                            Text(
+                                text = "UP NEXT · ${state.queue.size}",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = colors.fullPlayerMuted,
+                            )
+                            Spacer(Modifier.height(10.dp))
+                            QueueList(
+                                queue = state.queue,
+                                currentIndex = state.index,
+                                onSkipTo = onSkipTo,
+                                onRemoveAt = onRemoveAt,
+                                onMove = onMove,
+                                modifier = Modifier.weight(1f),
+                            )
+                        }
+                        FullPlayerTab.RELATED -> {
+                            Text(
+                                text = "Related tracks and similar artists appear here in milestone 2.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = colors.fullPlayerMuted,
+                            )
+                        }
+                        FullPlayerTab.ABOUT -> {
+                            Text(
+                                text = song?.let { "${it.title}\n${it.artistText}\n${it.album?.title.orEmpty()}".trim() }
+                                    ?: "No track selected.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = colors.fullPlayerMuted,
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        // Top-left Esc pill button
+        Row(
+            modifier = Modifier
+                .align(Alignment.TopStart)
+                .padding(start = 20.dp, top = 14.dp)
+                .clip(shapes.pill)
+                .border(1.dp, colors.fullPlayerOnBg.copy(alpha = 0.2f), shapes.pill)
+                .clickable(onClick = onClose)
+                .padding(horizontal = 12.dp, vertical = 6.dp)
+                .testTag("full_player_close"),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Icon(
+                imageVector = PrismIcons.ChevronDown,
+                contentDescription = "Close player",
+                tint = colors.fullPlayerMuted,
+                modifier = Modifier.size(14.dp),
+            )
+            Text(
+                text = "Esc",
+                style = MaterialTheme.typography.labelMedium,
+                color = colors.fullPlayerMuted,
+            )
+        }
+    }
+}
+
+@Composable
+private fun QueueList(
+    queue: List<Song>,
+    currentIndex: Int,
+    onSkipTo: (Int) -> Unit,
+    onRemoveAt: (Int) -> Unit,
+    onMove: (Int, Int) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colors = PrismDesktopTheme.colors
+    val shapes = PrismDesktopTheme.shapes
+    val rowHeightPx = with(LocalDensity.current) { 58.dp.toPx() }
+    var draggingIndex by remember { mutableStateOf<Int?>(null) }
+    var dragOffsetY by remember { mutableFloatStateOf(0f) }
+
+    if (queue.isEmpty()) {
+        Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            Text(
+                text = "Queue is empty",
+                style = MaterialTheme.typography.bodySmall,
+                color = colors.fullPlayerMuted,
+            )
+        }
+        return
+    }
+
+    LazyColumn(
+        modifier = modifier.fillMaxSize().testTag("queue_list"),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        itemsIndexed(queue, key = { idx, s -> "${s.id}_$idx" }) { index, song ->
+            val isCurrent = index == currentIndex
+            val isDragging = draggingIndex == index
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .zIndex(if (isDragging) 1f else 0f)
+                    .graphicsLayer { translationY = if (isDragging) dragOffsetY else 0f }
+                    .clip(shapes.smallArt)
+                    .background(
+                        when {
+                            isDragging -> colors.fullPlayerActiveRow.copy(alpha = 0.28f)
+                            isCurrent -> colors.fullPlayerActiveRow
+                            else -> Color.Transparent
+                        }
+                    )
+                    .clickable { onSkipTo(index) }
+                    .padding(horizontal = 6.dp, vertical = 6.dp)
+                    .testTag("queue_item_$index"),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(24.dp)
+                        .pointerInput(index, queue.size) {
+                            detectDragGestures(
+                                onDragStart = {
+                                    draggingIndex = index
+                                    dragOffsetY = 0f
+                                },
+                                onDragEnd = {
+                                    val from = draggingIndex
+                                    if (from != null) {
+                                        val deltaRows = (dragOffsetY / rowHeightPx).roundToInt()
+                                        val target = (from + deltaRows).coerceIn(0, queue.lastIndex)
+                                        if (target != from) onMove(from, target)
+                                    }
+                                    draggingIndex = null
+                                    dragOffsetY = 0f
+                                },
+                                onDragCancel = {
+                                    draggingIndex = null
+                                    dragOffsetY = 0f
+                                },
+                                onDrag = { change, dragAmount ->
+                                    change.consume()
+                                    dragOffsetY += dragAmount.y
+                                },
+                            )
+                        }
+                        .testTag("queue_drag_$index"),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        imageVector = PrismIcons.DragHandle,
+                        contentDescription = "Drag to reorder",
+                        tint = colors.fullPlayerMuted,
+                        modifier = Modifier.size(14.dp),
+                    )
+                }
+                CoverArt(
+                    thumbnail = song.thumbnail,
+                    seedKey = song.id,
+                    shape = shapes.rounded(8.dp),
+                    modifier = Modifier.size(40.dp),
+                )
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        text = song.title,
+                        style = MaterialTheme.typography.titleSmall,
+                        color = colors.fullPlayerOnBg,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Text(
+                        text = song.artistText,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = colors.fullPlayerMuted,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                Box(
+                    modifier = Modifier
+                        .size(24.dp)
+                        .clip(shapes.pill)
+                        .clickable { onRemoveAt(index) }
+                        .testTag("queue_remove_$index"),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        imageVector = PrismIcons.Close,
+                        contentDescription = "Remove from queue",
+                        tint = colors.fullPlayerMuted,
+                        modifier = Modifier.size(13.dp),
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PlayerIcon(
+    icon: ImageVector,
+    description: String,
+    tint: Color,
+    onClick: () -> Unit,
+) {
+    Box(
+        modifier = Modifier
+            .size(34.dp)
+            .clip(PrismDesktopTheme.shapes.pill)
+            .clickable(onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(icon, contentDescription = description, tint = tint, modifier = Modifier.size(20.dp))
+    }
+}

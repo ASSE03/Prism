@@ -39,6 +39,7 @@ sourceSets.main {
 tasks.processResources {
     from("../app/src/main/assets") { include("ejs/**") }
     from("../app/src/main/res/values") { include("strings.xml"); into("values") }
+    from("../app/src/main/res/font") { include("outfit.ttf"); into("fonts") }
 }
 
 val graalSpike by configurations.creating

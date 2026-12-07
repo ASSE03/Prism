@@ -1,0 +1,121 @@
+package desktop.ui.state
+
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import com.prism.music.data.innertube.SearchFilter
+import com.prism.music.data.innertube.YouTubeMusic
+import com.prism.music.data.model.AlbumItem
+import com.prism.music.data.model.ArtistItem
+import com.prism.music.data.model.PlaylistItem
+import com.prism.music.data.model.Song
+import com.prism.music.data.model.SongItem
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
+
+sealed interface Route {
+    data object Home : Route
+    data object Explore : Route
+    data object Library : Route
+    data object Replay : Route
+    data class Search(val query: String = "") : Route
+    data class Playlist(val name: String) : Route
+}
+
+enum class FullPlayerTab(val label: String) {
+    UP_NEXT("Up next"),
+    RELATED("Related"),
+    ABOUT("About"),
+}
+
+data class DesktopShellSettings(
+    val darkTheme: Boolean = false,
+    /** Closing the main window quits by default; when true, it minimizes to the tray instead. */
+    val keepPlayingInTray: Boolean = false,
+)
+
+@Immutable
+data class SearchSections(
+    val songs: List<Song> = emptyList(),
+    val albums: List<AlbumItem> = emptyList(),
+    val artists: List<ArtistItem> = emptyList(),
+    val playlists: List<PlaylistItem> = emptyList(),
+) {
+    val isEmpty: Boolean
+        get() = songs.isEmpty() && albums.isEmpty() && artists.isEmpty() && playlists.isEmpty()
+}
+
+fun interface SearchSource {
+    suspend fun search(query: String): SearchSections
+}
+
+/** Live search backed by Prism's own [YouTubeMusic.search]. */
+class YouTubeMusicSearchSource(private val ytm: YouTubeMusic) : SearchSource {
+    override suspend fun search(query: String): SearchSections = coroutineScope {
+        val songsJob = async {
+            runCatching { ytm.search(query, SearchFilter.SONGS).items.filterIsInstance<SongItem>().map { it.song } }
+        }
+        val albumsJob = async {
+            runCatching { ytm.search(query, SearchFilter.ALBUMS).items.filterIsInstance<AlbumItem>() }
+        }
+        val artistsJob = async {
+            runCatching { ytm.search(query, SearchFilter.ARTISTS).items.filterIsInstance<ArtistItem>() }
+        }
+        val playlistsJob = async {
+            runCatching { ytm.search(query, SearchFilter.PLAYLISTS).items.filterIsInstance<PlaylistItem>() }
+        }
+
+        val songsRes = songsJob.await()
+        val albumsRes = albumsJob.await()
+        val artistsRes = artistsJob.await()
+        val playlistsRes = playlistsJob.await()
+
+        val allFailed = listOf(songsRes, albumsRes, artistsRes, playlistsRes).all { it.isFailure }
+        if (allFailed) {
+            throw songsRes.exceptionOrNull() ?: IllegalStateException("Search failed")
+        }
+
+        SearchSections(
+            songs = songsRes.getOrDefault(emptyList()),
+            albums = albumsRes.getOrDefault(emptyList()),
+            artists = artistsRes.getOrDefault(emptyList()),
+            playlists = playlistsRes.getOrDefault(emptyList()),
+        )
+    }
+}
+
+/** Simple page navigator with back/forward history (for mouse back/forward and Alt+Left/Right). */
+@Stable
+class DesktopNavigator(initial: Route = Route.Home) {
+    private val backStack = mutableStateListOf<Route>()
+    private val forwardStack = mutableStateListOf<Route>()
+    var current: Route by mutableStateOf(initial)
+        private set
+
+    val canGoBack: Boolean get() = backStack.isNotEmpty()
+    val canGoForward: Boolean get() = forwardStack.isNotEmpty()
+
+    fun navigate(route: Route) {
+        if (route == current) return
+        backStack.add(current)
+        forwardStack.clear()
+        current = route
+    }
+
+    fun back(): Boolean {
+        if (backStack.isEmpty()) return false
+        forwardStack.add(current)
+        current = backStack.removeAt(backStack.lastIndex)
+        return true
+    }
+
+    fun forward(): Boolean {
+        if (forwardStack.isEmpty()) return false
+        backStack.add(current)
+        current = forwardStack.removeAt(forwardStack.lastIndex)
+        return true
+    }
+}
