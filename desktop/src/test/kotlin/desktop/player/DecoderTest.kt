@@ -99,13 +99,13 @@ class DecoderTest {
 
     /**
      * JAAD's floats are always on the 16-bit scale. The spike guessed the scale from the first frame: with a quiet intro
-     * (no sample above 2.0 in 16-bit units) it took them as -1..1 already and played everything 32768 times too loud.
+     * (a first frame of near-silence: no sample above 2.0 in 16-bit units) it took them as -1..1 already and played everything 32768 times too loud.
      */
     @Test fun aacScaleIsRightWithAQuietIntro() {
         TestMedia.open(TestMedia.quietIntroM4a()).use { d ->
             val (pcm, _) = TestMedia.decodeAll(d)
             val r = d.sampleRate
-            val quiet = Signal.rms(pcm, (0.1 * r).toInt(), (0.9 * r).toInt())
+            val quiet = Signal.rms(pcm, (0.6 * r).toInt(), (0.95 * r).toInt())
             val loud = Signal.peak(pcm, (1.2 * r).toInt(), (2.8 * r).toInt())
             println("quiet intro: rms ${"%.6f".format(quiet)} (want ~0.000707), loud peak $loud (want ~0.5)")
             assertEquals(0.001 / Math.sqrt(2.0), quiet, 0.0003)

@@ -4,6 +4,14 @@ import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.locks.ReentrantLock
 import kotlin.concurrent.withLock
 
+/**
+ * A step on the mixed sound, in place, before the taps and the volume: where the equalizer, volume leveling and the like
+ * go. (Speed and pitch change a song's length, so they belong on each deck before the mix.)
+ */
+fun interface SoundStage {
+    fun process(data: FloatArray, frames: Int, rate: Int)
+}
+
 /** Hears the mixed sound before the player's volume (the visualizer, and tests that check samples). */
 fun interface SoundTap {
     fun onSound(data: FloatArray, frames: Int, rate: Int)
@@ -23,8 +31,9 @@ interface EngineListener {
 }
 
 /**
- * The sound chain: two decks → mixing step (each deck's gain; later EQ, crossfade, speed and pitch go here) → taps
- * (visualizer) → the player's volume → soft limiter → one long-lived output. A render thread pulls [blockFrames] at a
+ * The sound chain: two decks (each its song, resampled to the output rate) → mixing step (each deck's gain, for a later
+ * crossfade) → [stages] (the equalizer later) → [taps] (the visualizer) → the player's volume → soft limiter → one
+ * long-lived output. A render thread pulls [blockFrames] at a
  * time and writes them to the output, which paces it.
  *
  * Every written piece is noted with its song and content time, so the position is exact to the frame the device is
@@ -43,6 +52,8 @@ class AudioEngine(
 
     @Volatile var listener: EngineListener? = null
     val taps = CopyOnWriteArrayList<SoundTap>()
+    /** Steps on the mix, in order (the equalizer later). */
+    val stages = CopyOnWriteArrayList<SoundStage>()
 
     /** The player's own volume, 0..1 (the system's is never touched). Changes ramp over one block. */
     @Volatile var volume: Float = 1f
@@ -228,6 +239,7 @@ class AudioEngine(
             } finally { lock.unlock() }
 
             pieces.firstOrNull()?.let { blockKey = it.key; blockStartUs = it.startUs }
+            for (st in stages) runCatching { st.process(mix, frames, rate) }
             for (t in taps) runCatching { t.onSound(mix, frames, rate) }
             // The player's volume, ramped across the block, then the limiter.
             val target = volume.coerceIn(0f, 1f)

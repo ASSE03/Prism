@@ -84,8 +84,8 @@ object TestMedia {
         else file("$name.m4a", *src(expr, rate, seconds), "-c:a", "aac", "-b:a", "192k")
     }
 
-    /** One second at 0.001 (-60 dBFS), then two at 0.5: a quiet intro. */
-    fun quietIntroM4a() = file("quiet_intro.m4a", *src("if(lt(t,1),0.001,0.5)*sin(2*PI*1000*t)", 44100, 3.0), "-c:a", "aac", "-b:a", "128k")
+    /** Half a second of digital silence (as most songs start), half at 0.001 (-60 dBFS), then two at 0.5. */
+    fun quietIntroM4a() = file("quiet_intro2.m4a", *src("if(lt(t,0.5),0,if(lt(t,1),0.001,0.5))*sin(2*PI*1000*t)", 44100, 3.0), "-c:a", "aac", "-b:a", "128k")
 
     /** Everything [d] gives, from where it stands, as one interleaved stereo array. */
     fun decodeAll(d: Decoder): Pair<FloatArray, Long> {

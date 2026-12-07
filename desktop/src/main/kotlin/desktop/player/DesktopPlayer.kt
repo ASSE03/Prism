@@ -272,8 +272,10 @@ class DesktopPlayer(
         playWhenReady = play
         val key = newKey(e.uid)
         // Next pressed (or the song ended) while the next song was already open: it plays at once.
-        val reuse = prepared?.takeIf { it.uid == e.uid && it.track != null && !it.taken && startMs == 0L }
-        if (reuse != null) { prepared = null; deck.detachNext() }
+        // Taken back off the deck in one step, so a deck that just took it as its next song keeps it.
+        val reuse = prepared?.takeIf { it.uid == e.uid && it.track != null && startMs == 0L }
+            ?.takeIf { p -> deck.detachNext()?.let { t -> if (t === p.track) true else { deck.setNext(t); false } } == true }
+        if (reuse != null) prepared = null
         cancelPrepared()
         currentUid = e.uid; currentKey = key
         currentTrack = null
@@ -406,7 +408,9 @@ class DesktopPlayer(
     private fun cancelPrepared() {
         val p = prepared ?: return
         prepared = null
-        if (!p.taken) { deck.setNext(null); p.track?.close() }
+        val t = p.track ?: return // still opening: its result is dropped when it comes
+        // Taken off the deck in one step; one the deck already took (decoding it now) is the deck's to close.
+        if (deck.detachNext() === t || deck.currentKey != p.key) t.close()
     }
 
     /** After the queue changed: a prepared next song that isn't next any more is let go. */

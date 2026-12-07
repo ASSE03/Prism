@@ -57,4 +57,20 @@ class EngineTest {
             assertTrue("written ahead of played", out.written > played)
         } finally { engine.close() }
     }
+
+    /** A stage on the mix (the equalizer's place) changes what the taps hear, before the volume. */
+    @Test fun aStageWorksOnTheMix() {
+        val engine = AudioEngine(NullOutput(paced = false)).apply { volume = 0f }
+        var peak = 0f
+        try {
+            engine.stages += SoundStage { d, n, _ -> for (i in 0 until n * 2) d[i] *= 0.5f }
+            engine.taps += SoundTap { d, n, _ -> peak = maxOf(peak, Signal.peak(d, 0, n)) }
+            engine.flush(1, 0.0)
+            engine.decks[0].load(Track(1, StallingDecoder(24000, stallMs = 0)))
+            engine.play()
+            val until = System.currentTimeMillis() + 5_000
+            while (engine.framesRendered < 24000 && System.currentTimeMillis() < until) Thread.sleep(10)
+            assertEquals(0.125, peak.toDouble(), 0.005)
+        } finally { engine.close() }
+    }
 }
