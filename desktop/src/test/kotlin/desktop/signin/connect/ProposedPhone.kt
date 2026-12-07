@@ -37,6 +37,15 @@ internal class ProposedPhone(val name: String = "Test Pixel", val device: String
         data object Unpaired : Result
     }
 
+    /** Tests: after pairing, prove a wrong key instead of the new one. */
+    var badProofAfterPairing = false
+
+    /**
+     * Tests: called once the receiver accepted the proof and the line is sealed, before the request goes. False ends
+     * the call there ("stopped").
+     */
+    var afterAuth: ((HLink, Socket) -> Boolean)? = null
+
     /** What the receiver last said in its challenge. */
     var lastChallengeTv: Boolean? = null
     var lastChallengeKind: String? = null
@@ -85,6 +94,10 @@ internal class ProposedPhone(val name: String = "Test Pixel", val device: String
             }
             pairingKey = LinkKeys.pairingKey(shared, t)
             keys[ch.device] = LinkKeys.hex(pairingKey)
+            if (badProofAfterPairing) {
+                link.send(HMsg.Auth(LinkKeys.proof(ByteArray(32) { 7 }, "c", t)))
+                return Result.Failed(if (link.read() == null) "no answer" else "answered")
+            }
         }
         link.send(HMsg.Auth(LinkKeys.proof(pairingKey, "c", t)))
         when (val r = link.read()) {
@@ -94,6 +107,7 @@ internal class ProposedPhone(val name: String = "Test Pixel", val device: String
         }
         val (toReceiver, toCaller) = LinkKeys.sessionKeys(shared, pairingKey, t)
         link.channel = SealedChannel(sendKey = toReceiver, receiveKey = toCaller)
+        afterAuth?.let { if (!it(link, s)) return Result.Failed("stopped") }
         val msg = when (ask) {
             Ask.Pair -> { link.send(HMsg.Ok); return Result.Done(ch.device, ch.tv, theirKind) }
             is Ask.SignIn -> HMsg.SignIn(ask.values, "listener@example.com")

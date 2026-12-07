@@ -29,6 +29,14 @@ data class AppSettings(
     ),
 ) {
     val isLoggedIn: Boolean get() = cookie.contains("SAPISID")
+
+    /** The sign-in's values (the cookie above all: a key to the whole Google account) never show; only their lengths. */
+    override fun toString(): String =
+        "AppSettings(cookie=<${cookie.length} chars>, visitorData=<${visitorData.length} chars>, " +
+            "dataSyncId=<${dataSyncId.length} chars>, authUser=$authUser, preferSynced=$preferSynced, behavior=$behavior, " +
+            "audioQuality=$audioQuality, cellularQuality=$cellularQuality, premiumStream=$premiumStream, " +
+            "dataSaver=$dataSaver, lossless=$lossless, videoMaxHeight=$videoMaxHeight, contentCountry=$contentCountry, " +
+            "skipCensored=$skipCensored, lyricsSources=$lyricsSources)"
 }
 
 class SettingsRepository(initial: AppSettings = AppSettings()) {

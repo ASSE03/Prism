@@ -1,7 +1,6 @@
 package desktop.signin.connect
 
 import com.prism.music.R
-import com.prism.music.connect.HLink
 import com.prism.music.connect.HMsg
 import com.prism.music.connect.HWire
 import com.prism.music.connect.Handoff
@@ -15,6 +14,7 @@ import com.prism.music.connect.SealedChannel
 import com.prism.music.connect.X25519
 import com.prism.music.tr
 import desktop.signin.Account
+import desktop.signin.SignIn
 import desktop.signin.SignInResult
 import desktop.signin.SignInStore
 import desktop.signin.SignInStrings
@@ -27,9 +27,14 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import java.io.InputStream
 import java.net.InetAddress
+import java.net.NetworkInterface
 import java.net.ServerSocket
 import java.net.Socket
 import java.net.URLEncoder
+import java.util.concurrent.CompletableFuture
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
 
 /** What happened on the link lately, for the sign-in page. */
 sealed interface ConnectNote {
@@ -41,18 +46,30 @@ sealed interface ConnectNote {
 }
 
 /**
+ * A paired phone wants to sign this computer in to another account than the one it's signed in to: the page asks
+ * ([ConnectReceiver.answerSwitch]) before anything is replaced.
+ */
+class PendingSwitch(val from: String, val current: Account, val incoming: Account) {
+    internal val answer = CompletableFuture<Boolean>()
+}
+
+/**
  * The computer's side of Prism Connect, for signing in from the phone (plan D5). While the sign-in page is open it
  * listens on the Connect port and takes, from a phone on this network:
- * - a pairing, with the six-digit code shown here (in the QR link too), checked in the protocol's twenty rounds;
+ * - a pairing, with the six-digit code shown here (in the QR link too), checked in the protocol's twenty rounds; one
+ *   at a time;
  * - then the phone's sign-in, only from a phone that proved its pairing, every line sealed (the shared link code:
- *   [HLink], [LinkKeys], [Passkey], [SealedChannel], [X25519]).
+ *   [LinkKeys], [Passkey], [SealedChannel], [X25519]; the connection itself is the desktop's own [DesktopLink]).
  * Nothing else: a move, a remote's button, a Look, "Bring your Prism" are all turned down.
  *
  * It never says it is a TV. Its challenge carries `"kind":"computer"`, a field today's phones skip (their JSON ignores
  * unknown keys), and it asks the phone for its own kind: a phone that sends none has a Prism that can't send a sign-in
- * to a computer, and is told to update ([SignInStrings.PHONE_TOO_OLD]) instead of pairing to no end. When both sides
- * say a kind, the kinds are bound into the handshake's transcript (see [transcript]), the way the TV flags are.
- * The phone-side change this needs is in the branch's report (HandoffProtocol, HandoffPeer, Handoff).
+ * to a computer, and is told to update ([SignInStrings.PHONE_TOO_OLD]) instead of pairing to no end; anything but a
+ * phone is turned away. When both sides say a kind, the kinds are bound into the handshake's transcript (see
+ * [transcript]), the way the TV flags are.
+ *
+ * [stop] ends everything: the listener, every connection being served, a question on the page. A sign-in that
+ * arrives after it is not taken. Every connection has a deadline, also after the phone proved its pairing.
  */
 class ConnectReceiver(
     private val store: SignInStore,
@@ -64,6 +81,16 @@ class ConnectReceiver(
     private val clock: () -> Long = System::currentTimeMillis,
     /** A fresh sign-in arrived and was kept (the page then fills in what the phone didn't send). */
     private val onSignedIn: (Account) -> Unit = {},
+    /** How long a paired phone has, once proved, to send its sign-in. */
+    private val signedMs: Long = SIGNED_MS,
+    /** How long the page's "Switch account?" waits for an answer. */
+    private val switchWaitMs: Long = SWITCH_WAIT_MS,
+    /** Connections from this computer itself: only tests take them. */
+    private val allowLoopback: Boolean = false,
+    /** Listening stopped on its own (the network went away under it): why, in words for the page. */
+    private val onFailed: (String) -> Unit = {},
+    private val openServer: (port: Int, bind: InetAddress?) -> ServerSocket = { p, b -> ServerSocket(p, 50, b) },
+    private val acceptRetryMs: Long = 200,
 ) {
     private val code = PairingCode()
     /** The code a phone types (or reads from the QR link) to pair; null when not taking pairings. */
@@ -72,35 +99,67 @@ class ConnectReceiver(
     private val _note = MutableStateFlow<ConnectNote?>(null)
     val note: StateFlow<ConnectNote?> = _note.asStateFlow()
 
+    private val _switch = MutableStateFlow<PendingSwitch?>(null)
+    /** A paired phone's sign-in to another account, waiting for the page's answer. */
+    val switch: StateFlow<PendingSwitch?> = _switch.asStateFlow()
+
     @Volatile private var server: ServerSocket? = null
+    @Volatile private var running = false
+    /** The networks a phone may call from (the bound address's own), or null to fall back to the local-network check. */
+    @Volatile private var admitted: List<Pair<InetAddress, Int>>? = null
     private val links = LinkGate(MAX_LINKS, MAX_LINKS_PER_ADDRESS) { s -> serve(s) }
+    private val live: MutableSet<DesktopLink> = ConcurrentHashMap.newKeySet()
+    private val pairing = AtomicBoolean(false)
     private val pairAsks = HashMap<String, java.util.ArrayDeque<Long>>()
+    private var tooOldAt: Long? = null
 
     /** The port it listens on, or null when it isn't. */
     val port: Int? get() = server?.localPort
 
+    /** The address it listens on, or null when it isn't. */
+    val boundAddress: InetAddress? get() = server?.inetAddress
+
     /**
-     * Starts listening on [port] (the Connect port; any free one when that's taken) at [bind] (null: every address;
-     * tests pass 127.0.0.1) and opens a pairing code. The port, or null when it couldn't listen.
+     * Starts listening on [port] (the Connect port; any free one when that's taken) at [bind] (the computer's address
+     * on the home network; tests pass 127.0.0.1; null: every address) and opens a pairing code. The port, or null
+     * when it couldn't listen.
      */
     @Synchronized fun start(bind: InetAddress? = null, port: Int = Handoff.PORT): Int? {
         server?.let { reopen(); return it.localPort }
-        val ss = runCatching { ServerSocket(port, 50, bind) }.getOrNull()
-            ?: runCatching { ServerSocket(0, 50, bind) }.getOrNull()
+        val ss = runCatching { openServer(port, bind) }.getOrNull()
+            ?: runCatching { openServer(0, bind) }.getOrNull()
             ?: return null
         server = ss
+        admitted = bind?.takeUnless { it.isAnyLocalAddress || it.isLoopbackAddress }?.let(::networksOf)
+        running = true
         code.open()
         _note.value = null
-        Thread({
-            while (!ss.isClosed) {
-                val s = runCatching { ss.accept() }.getOrNull() ?: break
-                // Only the local network (as the phone's own server): a home network's private addresses, or this PC's own networks.
-                val from = s.inetAddress
-                if (from == null || (!Lan.isLocal(from) && !Lan.sameNetwork(from, Lan.ownNetworks()))) { runCatching { s.close() }; continue }
-                links.take(s)
-            }
-        }, "prism-connect-accept").apply { isDaemon = true }.start()
+        Thread({ acceptLoop(ss) }, "prism-connect-accept").apply { isDaemon = true }.start()
         return ss.localPort
+    }
+
+    private fun acceptLoop(ss: ServerSocket) {
+        var failures = 0
+        while (true) {
+            val s = try {
+                ss.accept()
+            } catch (_: Exception) {
+                if (ss.isClosed || server !== ss) return
+                // A passing error (the network blinking): try again shortly; one that stays ends listening, said on the page.
+                if (++failures >= MAX_ACCEPT_FAILURES) { failed(ss); return }
+                runCatching { Thread.sleep(acceptRetryMs * failures) }
+                continue
+            }
+            failures = 0
+            if (!admits(s.inetAddress, admitted, allowLoopback)) { runCatching { s.close() }; continue }
+            links.take(s)
+        }
+    }
+
+    @Synchronized private fun failed(ss: ServerSocket) {
+        if (server !== ss) return
+        stop()
+        onFailed(SignInStrings.LINK_STOPPED)
     }
 
     /** A fresh code (to pair another phone, or after one paired). */
@@ -109,49 +168,59 @@ class ConnectReceiver(
     /** Takes no more pairings, but still listens for a paired phone's sign-in. */
     fun closePairing() = code.close()
 
-    /** Stops listening and puts the code away; connections being served end on their own deadlines. */
+    /** Stops listening, puts the code away and ends every connection being served; a question on the page says no. */
     @Synchronized fun stop() {
+        running = false
         code.close()
         runCatching { server?.close() }
         server = null
+        _switch.value?.answer?.complete(false)
+        live.toList().forEach { it.close() }
+    }
+
+    /** The page's answer to [switch]: yes replaces the account signed in here. */
+    fun answerSwitch(yes: Boolean) {
+        _switch.value?.answer?.complete(yes)
     }
 
     /** One connection, blocking (the accept loop runs it on a thread of its own). */
     fun serve(socket: Socket) {
         runCatching { socket.tcpNoDelay = true }
-        val link = HLink(socket)
+        val link = DesktopLink(socket, SEALED_MAX_LINE)
+        live.add(link)
         try {
-            serve(socket, link)
+            // Stopped meanwhile (stop() ends what it finds in [live]; this one came after).
+            if (running) serve(link)
         } catch (_: Exception) {
             // A dropped or junk connection: nothing to do.
         } finally {
+            live.remove(link)
             link.close()
         }
     }
 
-    private fun serve(socket: Socket, link: HLink) {
+    private fun serve(link: DesktopLink) {
         link.deadline(handshakeMs)
         link.timeout(8_000)
-        // The hello is read as it came (HLink would drop the fields it doesn't know, the phone's kind among them).
-        // Nothing else is on the way until the challenge goes back, so HLink's own reader starts after it.
-        val helloLine = readRawLine(socket.getInputStream(), HLink.PLAIN_MAX_LINE) ?: return
+        val helloLine = link.readLine() ?: return
         val hello = HWire.decode(helloLine) as? HMsg.Hello ?: return
         val theirKind = kindOf(helloLine)
         val theirKey = LinkKeys.unhex(hello.key)
-        if (hello.version != Handoff.VERSION || theirKey?.size != 32 || hello.nonce.length != 32) {
+        if (hello.version != Handoff.VERSION || theirKey?.size != 32 || !isNonce(hello.nonce) || !isDevice(hello.device)) {
             link.send(HMsg.Denied(tr(R.string.both_devices_need_the_latest_prism))); return
         }
-        val them = hello.name.trim().take(60).ifBlank { tr(R.string.another_device) }
+        val them = hello.name.filterNot { it.isISOControl() }.trim().take(60).ifBlank { tr(R.string.another_device) }
         if (theirKind.isEmpty()) {
             link.send(HMsg.Denied(SignInStrings.PHONE_TOO_OLD))
-            _note.value = ConnectNote.PhoneTooOld(them)
+            noteTooOld(them)
             return
         }
+        if (theirKind != PHONE) { link.send(HMsg.Denied(SignInStrings.ONLY_PHONE)); return }
         val mine = X25519.newPrivateKey()
         val myKey = LinkKeys.hex(X25519.publicKey(mine))
         val nonce = LinkKeys.hex(LinkKeys.nonce())
         val me = pairings.device
-        sendRaw(socket, challengeLine(me, nonce, myKey))
+        link.sendRaw(challengeLine(me, nonce, myKey))
         val shared = X25519.shared(mine, theirKey) ?: return
         val t = transcript(hello.device, me, hello.key, myKey, hello.nonce, nonce, hello.tv, false, theirKind, KIND)
 
@@ -165,59 +234,120 @@ class ConnectReceiver(
                 }
                 key
             }
-            HMsg.PairRequest -> {
-                val closed = HMsg.Denied(SignInStrings.NOT_PAIRING.format(name))
-                val c = code.value.value ?: run { link.send(closed); return }
-                if (!pairAllowed(link.remote)) { link.send(HMsg.Denied(SignInStrings.TOO_MANY_TRIES)); return }
-                var ended = false
-                try {
-                    link.send(HMsg.EnterCode)
-                    link.deadline(pairWaitMs + handshakeMs)
-                    link.timeout(pairWaitMs)
-                    val matched = confirmCode(link, c, own = X25519.publicKey(mine), other = theirKey)
-                    ended = true
-                    if (!code.ended(c, matched)) {
-                        Thread.sleep(700)
-                        link.send(HMsg.Denied(SignInStrings.CODE_DIDNT_MATCH))
-                        return
-                    }
-                    val key = LinkKeys.pairingKey(shared, t)
-                    pairings.save(hello.device, them, LinkKeys.hex(key))
-                    link.send(HMsg.Paired)
-                    link.deadline(handshakeMs)
-                    link.timeout(10_000)
-                    // The phone now proves the new key, as on any later connection.
-                    val proof = link.read() as? HMsg.Auth ?: return
-                    if (!LinkKeys.same(LinkKeys.proof(key, "c", t).toByteArray(), proof.mac.toByteArray())) return
-                    key
-                } finally {
-                    if (!ended) code.ended(c, false)
-                }
-            }
+            HMsg.PairRequest -> pair(link, hello.device, them, t, shared, mine, theirKey) ?: return
             else -> return
         }
-        // Proved: a paired phone, no longer a stranger on a deadline.
-        link.deadline(0)
+        // Proved: a paired phone. It still has only so long to send its sign-in.
+        link.deadline(signedMs)
         link.send(HMsg.AuthOk(LinkKeys.proof(pairingKey, "s", t)))
         val (toReceiver, toCaller) = LinkKeys.sessionKeys(shared, pairingKey, t)
         link.channel = SealedChannel(sendKey = toCaller, receiveKey = toReceiver)
         link.timeout(20_000)
         when (val cmd = link.read()) {
-            is HMsg.SignIn -> when (val r = store.signInFromTagged(cmd.values)) {
-                is SignInResult.Done -> {
-                    link.send(HMsg.Ok)
-                    _note.value = ConnectNote.SignedIn(them, r.account)
-                    onSignedIn(r.account)
-                }
-                is SignInResult.Refused -> {
-                    link.send(HMsg.Denied(r.reason))
-                    _note.value = ConnectNote.Refused(them, r.reason)
-                }
-            }
+            is HMsg.SignIn -> takeSignIn(link, them, cmd.values)
             // Pairing only (the phone then sends its sign-in on a connection of its own).
             HMsg.Ok -> _note.value = ConnectNote.Paired(them)
             null -> Unit
             else -> link.send(HMsg.Denied(SignInStrings.ONLY_SIGN_IN))
+        }
+    }
+
+    /**
+     * A pairing: one at a time, within the tries allowed, with the code's rounds; kept only once the phone proved the
+     * new key. The key, or null when it didn't pair (a code that matched but was never proved is replaced by a fresh one).
+     */
+    private fun pair(
+        link: DesktopLink, device: String, them: String, t: String, shared: ByteArray, mine: ByteArray, theirKey: ByteArray,
+    ): ByteArray? {
+        val c = code.value.value ?: run { link.send(HMsg.Denied(SignInStrings.NOT_PAIRING.format(name))); return null }
+        if (!pairAllowed(link.remote)) { link.send(HMsg.Denied(SignInStrings.TOO_MANY_TRIES)); return null }
+        if (!pairing.compareAndSet(false, true)) { link.send(HMsg.Denied(SignInStrings.PAIRING_BUSY)); return null }
+        var ended = false
+        var proved = false
+        try {
+            link.send(HMsg.EnterCode)
+            link.deadline(pairWaitMs + handshakeMs)
+            link.timeout(pairWaitMs)
+            val matched = confirmCode(link, c, own = X25519.publicKey(mine), other = theirKey)
+            ended = true
+            if (!code.ended(c, matched)) {
+                // The slot is free again before the pause that slows guessing.
+                pairing.set(false)
+                Thread.sleep(700)
+                link.send(HMsg.Denied(SignInStrings.CODE_DIDNT_MATCH))
+                return null
+            }
+            val key = LinkKeys.pairingKey(shared, t)
+            link.send(HMsg.Paired)
+            link.deadline(handshakeMs)
+            link.timeout(10_000)
+            // The phone now proves the new key, as on any later connection; only then is the pairing kept.
+            val proof = link.read() as? HMsg.Auth ?: return null
+            if (!LinkKeys.same(LinkKeys.proof(key, "c", t).toByteArray(), proof.mac.toByteArray())) return null
+            pairings.save(device, them, LinkKeys.hex(key))
+            proved = true
+            return key
+        } finally {
+            if (!ended) code.ended(c, false)
+            // The code was used up by a phone that never proved its key: a fresh one, so the page isn't left waiting.
+            else if (!proved && running && code.value.value == null) code.open()
+            pairing.set(false)
+        }
+    }
+
+    /** A paired phone's sign-in: checked, asked about when it's another account, then kept (unless stopped meanwhile). */
+    private fun takeSignIn(link: DesktopLink, them: String, values: Map<String, String>) {
+        fun refuse(reason: String) {
+            link.send(HMsg.Denied(reason))
+            _note.value = ConnectNote.Refused(them, reason)
+        }
+        val incoming = SignIn.from(SignIn.untag(values)) ?: return refuse(SignInStrings.NO_SIGN_IN)
+        val current = store.current()
+        if (current != null && !SignIn.sameAccount(current, incoming)) {
+            link.deadline(switchWaitMs + signedMs)
+            if (!askSwitch(them, current.account, incoming.account)) return refuse(SignInStrings.SWITCH_DECLINED)
+        }
+        // Atomic with stop(): once it has run, nothing more is taken.
+        val r = synchronized(this) { if (running && !link.closed) store.signIn(incoming) else null } ?: return
+        when (r) {
+            is SignInResult.Done -> {
+                link.send(HMsg.Ok)
+                _note.value = ConnectNote.SignedIn(them, r.account)
+                onSignedIn(r.account)
+            }
+            is SignInResult.Refused -> refuse(r.reason)
+        }
+    }
+
+    private fun askSwitch(from: String, current: Account, incoming: Account): Boolean {
+        val p = PendingSwitch(from, current, incoming)
+        synchronized(this) {
+            if (!running) return false
+            _switch.value?.answer?.complete(false)
+            _switch.value = p
+        }
+        return try {
+            p.answer.get(switchWaitMs, TimeUnit.MILLISECONDS)
+        } catch (_: Exception) {
+            false
+        } finally {
+            _switch.compareAndSet(p, null)
+        }
+    }
+
+    /**
+     * "Update Prism on your phone", from a hello anyone could send: it never covers what a proved phone did (Paired,
+     * Signed in, Refused), and comes at most once every [TOO_OLD_NOTE_MS].
+     */
+    private fun noteTooOld(them: String) {
+        synchronized(_note) {
+            val shown = _note.value
+            if (shown != null && shown !is ConnectNote.PhoneTooOld) return
+            val now = clock()
+            val last = tooOldAt
+            if (last != null && now - last in 0L until TOO_OLD_NOTE_MS) return
+            tooOldAt = now
+            _note.value = ConnectNote.PhoneTooOld(them)
         }
     }
 
@@ -228,7 +358,7 @@ class ConnectReceiver(
     }
 
     /** The receiving half of the code's twenty rounds (HandoffPeer.confirmCode with caller = false). */
-    private fun confirmCode(link: HLink, code: String, own: ByteArray, other: ByteArray): Boolean {
+    private fun confirmCode(link: DesktopLink, code: String, own: ByteArray, other: ByteArray): Boolean {
         for (round in 0 until Passkey.ROUNDS) {
             val bit = Passkey.bit(code, round)
             val n = LinkKeys.nonce()
@@ -271,6 +401,15 @@ class ConnectReceiver(
     companion object {
         /** What this side says it is in its challenge. */
         const val KIND = "computer"
+        /** The only kind that may pair and send a sign-in. */
+        const val PHONE = "phone"
+        /** A sealed line's most: a sign-in is a few kilobytes (the phone's own links allow 4 MB, for whole queues). */
+        const val SEALED_MAX_LINE = 64 * 1024
+        const val SIGNED_MS = 30_000L
+        const val SWITCH_WAIT_MS = 90_000L
+        const val TOO_OLD_NOTE_MS = 10_000L
+        const val MAX_DEVICE = 64
+        private const val MAX_ACCEPT_FAILURES = 5
         private const val MAX_LINKS = 6
         private const val MAX_LINKS_PER_ADDRESS = 3
 
@@ -279,6 +418,32 @@ class ConnectReceiver(
                 ?: runCatching { InetAddress.getLocalHost().hostName }.getOrNull()?.trim()?.takeIf { it.isNotEmpty() }
             return if (pc != null) "Prism on $pc" else "Prism on this computer"
         }
+
+        /**
+         * Whether a connection from [from] is served: never from this computer itself unless [allowLoopback] (tests);
+         * from the bound address's own network ([nets]) when it listens on one address; otherwise (every address) from
+         * the local network, as the phone's own server.
+         */
+        internal fun admits(from: InetAddress?, nets: List<Pair<InetAddress, Int>>?, allowLoopback: Boolean): Boolean {
+            from ?: return false
+            if (from.isLoopbackAddress) return allowLoopback
+            if (nets != null) return Lan.sameNetwork(from, nets)
+            return Lan.isLocal(from) || Lan.sameNetwork(from, Lan.ownNetworks())
+        }
+
+        /** [bind]'s own network (address and prefix length), or null when it can't be told. */
+        private fun networksOf(bind: InetAddress): List<Pair<InetAddress, Int>>? = runCatching {
+            NetworkInterface.getByInetAddress(bind)?.interfaceAddresses
+                ?.filter { it.address == bind && it.networkPrefixLength > 0 }
+                ?.map { it.address to it.networkPrefixLength.toInt() }
+                ?.takeIf { it.isNotEmpty() }
+        }.getOrNull()
+
+        /** A hello's nonce: 16 bytes in hex. */
+        internal fun isNonce(s: String): Boolean = s.length == 32 && s.all { it in '0'..'9' || it in 'a'..'f' || it in 'A'..'F' }
+
+        /** A hello's device id: there, not too long, and nothing that could shift the transcript's fields. */
+        internal fun isDevice(s: String): Boolean = s.isNotBlank() && s.length <= MAX_DEVICE && s.none { it == '|' || it.isISOControl() }
 
         /**
          * Everything both sides said, which every key and proof is bound to: the phone's transcript (HandoffPeer), and
@@ -309,12 +474,6 @@ class ConnectReceiver(
                 out.write(b)
                 if (out.size() > max) return null
             }
-        }
-
-        private fun sendRaw(socket: Socket, line: String) {
-            val out = socket.getOutputStream()
-            out.write((line + "\n").toByteArray(Charsets.UTF_8))
-            out.flush()
         }
 
         private fun enc(s: String) = URLEncoder.encode(s, Charsets.UTF_8).replace("+", "%20")

@@ -36,26 +36,67 @@ data class SignIn(
 
         /**
          * A sign-in from the phone's keys ([values]: plain values by the phone's setting names), checked the way the
-         * phone's TV side does (Handoff.signIn): only the sign-in keys are read, the cookie is required. On top of that
-         * the cookie must hold a YouTube session (SAPISID, as the phone's own sign-in looks for) and can't carry a line
-         * break; everything is cut to a sensible length. Null when it isn't a sign-in.
+         * phone's TV side does (Handoff.signIn): only the sign-in keys are read, the cookie is required. On top of that:
+         * - the cookie must hold a YouTube session (a `SAPISID=` or `__Secure-3PAPISID=` pair with a value, as the
+         *   phone's own sign-in looks for) and only characters a request header takes ([headerSafe]), or it's refused;
+         * - the visitor id and data sync id go into headers too: one that isn't header-safe is dropped;
+         * - the picture is kept only from Google's own image servers ([googleImage]);
+         * - everything is cut to a sensible length.
+         * Null when it isn't a sign-in.
          */
         fun from(values: Map<String, String>): SignIn? {
             val v = values.filterKeys { it in Handoff.SIGN_IN_KEYS }
             val cookie = v["cookie"]?.trim().orEmpty()
-            if (cookie.isEmpty() || cookie.length > MAX_COOKIE || !cookie.contains("SAPISID")) return null
-            if (cookie.any { it == '\r' || it == '\n' || it == '\u0000' }) return null
+            if (cookie.isEmpty() || cookie.length > MAX_COOKIE || !headerSafe(cookie) || !hasSession(cookie)) return null
             fun text(key: String) = v[key].orEmpty().filterNot { it.isISOControl() }.trim().take(MAX_TEXT)
+            fun header(key: String) = v[key].orEmpty().trim().takeIf { it.length <= MAX_TEXT && headerSafe(it) }.orEmpty()
             return SignIn(
                 cookie = cookie,
-                visitorData = text("visitor_data"),
-                dataSyncId = text("data_sync_id"),
+                visitorData = header("visitor_data"),
+                dataSyncId = header("data_sync_id"),
                 authUser = v["auth_user"]?.trim()?.toIntOrNull()?.takeIf { it in 0..99 } ?: 0,
                 accountName = text("account_name").take(200),
                 accountEmail = text("account_email").take(320),
-                accountAvatar = text("account_avatar").takeIf { it.startsWith("https://") }.orEmpty(),
+                accountAvatar = text("account_avatar").takeIf(::googleImage).orEmpty(),
             )
         }
+
+        /** What OkHttp takes in a header value: a tab and printable ASCII, nothing else. */
+        fun headerSafe(s: String): Boolean = s.all { it == '\t' || it in ' '..'~' }
+
+        /** The cookie holds a YouTube session: a `SAPISID` or `__Secure-3PAPISID` pair with a value. */
+        fun hasSession(cookie: String): Boolean = cookie.split(';').any { part ->
+            val eq = part.indexOf('=')
+            eq > 0 && part.substring(0, eq).trim() in SESSION_NAMES && part.substring(eq + 1).trim().isNotEmpty()
+        }
+
+        /**
+         * A picture link from Google's own image servers (the hosts the phone allows a peer's pictures from,
+         * Song.fromPeer): https, one of those hosts, no user or odd port. Anything else would have the computer fetch
+         * whatever a tampered backup or phone named.
+         */
+        fun googleImage(url: String): Boolean {
+            val u = runCatching { java.net.URI(url) }.getOrNull() ?: return false
+            val host = u.host?.lowercase() ?: return false
+            return u.scheme.equals("https", ignoreCase = true) && u.rawUserInfo == null && (u.port == -1 || u.port == 443) &&
+                IMAGE_HOSTS.any { host.endsWith(it) }
+        }
+
+        /**
+         * Whether [a] and [b] are the same Google account (and the same channel in it): by email when both have one,
+         * else by the data sync id when both have one. Not knowing counts as different.
+         */
+        fun sameAccount(a: SignIn, b: SignIn): Boolean {
+            val emails = a.accountEmail.isNotBlank() && b.accountEmail.isNotBlank()
+            val syncs = a.dataSyncId.isNotBlank() && b.dataSyncId.isNotBlank()
+            if (!emails && !syncs) return false
+            if (emails && !a.accountEmail.equals(b.accountEmail, ignoreCase = true)) return false
+            if (syncs && a.dataSyncId != b.dataSyncId) return false
+            return true
+        }
+
+        private val SESSION_NAMES = setOf("SAPISID", "__Secure-3PAPISID")
+        private val IMAGE_HOSTS = listOf(".googleusercontent.com", ".ggpht.com", ".ytimg.com")
 
         /**
          * The phone's values as it sends and backs them up: each with its kind in front ("s:…" text, "i:3" a number;
@@ -117,6 +158,9 @@ class SignInStore(
         }.getOrElse { SignInResult.Refused(SignInStrings.COULD_NOT_SAVE) }
     }
 
+    /** Signs in with [s] (checked again on the way in, as [signInFrom]). */
+    fun signIn(s: SignIn): SignInResult = signInFrom(s.asValues())
+
     /** The same from values as the phone sends and backs them up ("s:…", "i:…"). */
     fun signInFromTagged(tagged: Map<String, String>): SignInResult = signInFrom(SignIn.untag(tagged))
 
@@ -160,7 +204,8 @@ class SignInStore(
 
     @Volatile private var kept: SignIn? = null
 
-    private fun current(): SignIn? = kept
+    /** The sign-in in force here, or null. Never shown or logged (it holds the cookie). */
+    internal fun current(): SignIn? = kept
 
     private fun apply(s: SignIn?) {
         kept = s

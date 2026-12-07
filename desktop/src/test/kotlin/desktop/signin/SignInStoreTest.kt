@@ -172,6 +172,64 @@ class SignInStoreTest {
         assertTrue(settings.current.isLoggedIn)
     }
 
+    @Test fun refusesWhatARequestHeaderCannotCarry() {
+        val s = store()
+        fun refused(cookie: String) = assertEquals(cookie, SignInResult.Refused(SignInStrings.NO_SIGN_IN), s.signInFrom(FakeSignIn.plain + ("cookie" to cookie)))
+        refused("SAPISID=caf\u00e9")
+        refused("SAPISID=a\u0001b")
+        refused("SAPISID=a\u007fb")
+        refused("SAPISID=a\u2028b")
+        // "SAPISID" somewhere isn't a session: it takes a real pair with a value.
+        refused("XSAPISID=abc; PREF=f6=4")
+        refused("PREF=SAPISID")
+        refused("SAPISID=; SID=x")
+        refused("SAPISID")
+        assertFalse(s.file.exists())
+
+        // The newer session cookie alone will do, and a tab is fine; whatever is taken, OkHttp takes as a header.
+        for (ok in listOf("__Secure-3PAPISID=test-3p", "SID=x;\tSAPISID=test")) {
+            assertTrue(ok, s.signInFrom(FakeSignIn.plain + ("cookie" to ok)) is SignInResult.Done)
+            okhttp3.Headers.Builder().add("Cookie", settings.current.cookie)
+        }
+
+        // A visitor id or data sync id a header can't carry is dropped; the sign-in still goes through.
+        val r = s.signInFrom(FakeSignIn.plain + ("visitor_data" to "Cg\u00e9") + ("data_sync_id" to "12\u0001||"))
+        assertTrue(r is SignInResult.Done)
+        assertEquals("", settings.current.visitorData)
+        assertEquals("", settings.current.dataSyncId)
+        assertEquals(FakeSignIn.COOKIE, settings.current.cookie)
+        okhttp3.Headers.Builder().add("X-Goog-Visitor-Id", "CgtUZXN0VmlzaXRvcg%3D%3D")
+    }
+
+    @Test fun keepsAPictureOnlyFromGooglesImageServers() {
+        val s = store()
+        fun avatar(url: String): String {
+            assertTrue(s.signInFrom(FakeSignIn.plain + ("account_avatar" to url)) is SignInResult.Done)
+            return s.account.value!!.avatar
+        }
+        for (good in listOf("https://yt3.ggpht.com/test-avatar", "https://lh3.googleusercontent.com/a/test=s120", "https://i.ytimg.com/vi/test/hq.jpg")) {
+            assertEquals(good, avatar(good))
+        }
+        for (bad in listOf(
+            "https://evil.example/a.png", "https://yt3.ggpht.com.evil.example/a", "https://notggpht.com/a",
+            "http://yt3.ggpht.com/a", "https://user@yt3.ggpht.com/a", "https://yt3.ggpht.com:8443/a",
+            "https://192.168.1.1/a", "file:///C:/Windows/win.ini", "https://yt3.ggpht.com/a b",
+        )) assertEquals(bad, "", avatar(bad))
+        // Kept files are checked again when they're read back.
+        assertTrue(SignIn.googleImage("https://YT3.GGPHT.COM/x"))
+    }
+
+    @Test fun tellsAccountsApart() {
+        val a = SignIn.from(FakeSignIn.plain)!!
+        assertTrue(SignIn.sameAccount(a, a.copy(accountName = "Renamed", authUser = 2)))
+        assertTrue(SignIn.sameAccount(a, a.copy(accountEmail = "LISTENER@example.com")))
+        assertFalse(SignIn.sameAccount(a, a.copy(accountEmail = "other@example.com")))
+        assertFalse("another channel of the account", SignIn.sameAccount(a, a.copy(dataSyncId = "999||")))
+        assertTrue(SignIn.sameAccount(a.copy(accountEmail = ""), a.copy(accountEmail = "")))
+        // Nothing to go on counts as another account.
+        assertFalse(SignIn.sameAccount(a.copy(accountEmail = "", dataSyncId = ""), a.copy(accountEmail = "", dataSyncId = "")))
+    }
+
     @Test fun theCookieNeverShowsInToString() {
         val s = SignIn.from(FakeSignIn.plain)!!
         assertFalse(s.toString().contains("SAPISID"))

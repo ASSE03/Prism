@@ -66,7 +66,7 @@ class SignInPageUiTest {
         val controller = SignInController(
             SignInStore(settings, dir), PairingStore(dir),
             bind = InetAddress.getLoopbackAddress(), port = 0, address = { "192.168.1.20" }, name = "Prism on TEST-PC",
-            pickBackup = { picks.removeFirstOrNull() },
+            pickBackup = { picks.removeFirstOrNull() }, allowLoopback = true,
         )
 
         rule.setContent {
