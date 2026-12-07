@@ -35,10 +35,14 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.prism.music.data.model.AlbumItem
+import com.prism.music.data.model.ArtistItem
 import com.prism.music.data.model.BrowseItem
+import com.prism.music.data.model.PlaylistItem
 import com.prism.music.data.model.Song
 import com.prism.music.data.model.formatDuration
 import desktop.ui.components.CoverArt
+import desktop.ui.state.Route
 import desktop.ui.state.SearchSections
 import desktop.ui.state.SearchSource
 import desktop.ui.theme.PrismDesktopTheme
@@ -64,6 +68,7 @@ fun SearchScreen(
     query: String,
     searchSource: SearchSource,
     onPlaySongs: (List<Song>, Int) -> Unit,
+    onNavigate: (Route) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val colors = PrismDesktopTheme.colors
@@ -214,7 +219,7 @@ fun SearchScreen(
                             item("hdr_albums") {
                                 Spacer(Modifier.height(8.dp))
                                 SectionHeading("Albums")
-                                BrowseCardsRow(sections.albums, circular = false)
+                                BrowseCardsRow(sections.albums, circular = false, onNavigate = onNavigate)
                             }
                         }
 
@@ -222,7 +227,7 @@ fun SearchScreen(
                             item("hdr_artists") {
                                 Spacer(Modifier.height(8.dp))
                                 SectionHeading("Artists")
-                                BrowseCardsRow(sections.artists, circular = true)
+                                BrowseCardsRow(sections.artists, circular = true, onNavigate = onNavigate)
                             }
                         }
 
@@ -230,7 +235,7 @@ fun SearchScreen(
                             item("hdr_playlists") {
                                 Spacer(Modifier.height(8.dp))
                                 SectionHeading("Playlists")
-                                BrowseCardsRow(sections.playlists, circular = false)
+                                BrowseCardsRow(sections.playlists, circular = false, onNavigate = onNavigate)
                             }
                         }
 
@@ -308,6 +313,7 @@ private fun SearchSongRow(
 private fun BrowseCardsRow(
     items: List<BrowseItem>,
     circular: Boolean,
+    onNavigate: (Route) -> Unit,
 ) {
     val colors = PrismDesktopTheme.colors
     val shapes = PrismDesktopTheme.shapes
@@ -320,7 +326,18 @@ private fun BrowseCardsRow(
         horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         items.take(12).forEach { item ->
-            Column(Modifier.width(140.dp)) {
+            Column(
+                modifier = Modifier
+                    .width(140.dp)
+                    .clickable {
+                        when (item) {
+                            is AlbumItem -> onNavigate(Route.Album(item.id, item.title))
+                            is ArtistItem -> onNavigate(Route.Artist(item.id, item.title))
+                            is PlaylistItem -> onNavigate(Route.PlaylistPage(item.id, item.title))
+                            else -> Unit
+                        }
+                    },
+            ) {
                 CoverArt(
                     thumbnail = item.thumbnail,
                     seedKey = item.id,

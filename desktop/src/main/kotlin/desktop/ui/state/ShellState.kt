@@ -22,7 +22,10 @@ sealed interface Route {
     data object Library : Route
     data object Replay : Route
     data class Search(val query: String = "") : Route
-    data class Playlist(val name: String) : Route
+    data class Album(val id: String, val title: String = "") : Route
+    data class Artist(val id: String, val title: String = "") : Route
+    data class PlaylistPage(val id: String, val title: String = "") : Route
+    data class Mood(val browseId: String, val params: String? = null, val title: String = "") : Route
     data object About : Route
 }
 

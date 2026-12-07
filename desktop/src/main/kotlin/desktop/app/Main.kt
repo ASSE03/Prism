@@ -17,10 +17,12 @@ import androidx.compose.ui.window.WindowPlacement
 import androidx.compose.ui.window.WindowPosition
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
+import com.prism.music.data.MoodsCache
 import com.prism.music.data.innertube.InnerTube
 import com.prism.music.data.innertube.YouTubeMusic
 import com.prism.music.data.prefs.AppSettings
 import com.prism.music.data.prefs.SettingsRepository
+import desktop.data.YouTubeMusicSource
 import desktop.net.StreamHttp
 import desktop.os.WindowsMedia
 import desktop.player.PlayerController
@@ -72,6 +74,8 @@ fun main() {
             val settingsRepo = remember { SettingsRepository(AppSettings()) }
             val inner = remember { InnerTube(net.http, { settingsRepo.current }) }
             val ytm = remember { YouTubeMusic(inner) }
+            val moodsCache = remember(dataDir) { MoodsCache(dataDir) }
+            val musicSource = remember(ytm, moodsCache) { YouTubeMusicSource(ytm, moodsCache) }
             val searchSource = remember { YouTubeMusicSearchSource(ytm) }
             val imageLoader = remember { DesktopImageLoader(net.http) }
             val player = remember { createPlayerController(net, settingsRepo, inner) }
@@ -169,6 +173,8 @@ fun main() {
                             PrismDesktopShell(
                                 player = player,
                                 searchSource = searchSource,
+                                musicSource = musicSource,
+                                isLoggedIn = settingsRepo.current.isLoggedIn,
                                 navigator = navigator,
                                 darkTheme = shellSettings.darkTheme,
                                 onToggleTheme = { shellSettings = shellSettings.copy(darkTheme = !shellSettings.darkTheme) },
