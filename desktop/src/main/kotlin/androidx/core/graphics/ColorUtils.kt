@@ -10,6 +10,13 @@ import kotlin.math.roundToInt
  * same formulas (AndroidX Core, Apache-2.0), so a color's HSL and the schemes built from it match the phone's exactly.
  */
 object ColorUtils {
+    /** [color]'s relative luminance, 0..1 (AndroidX's: the Y of its XYZ, from sRGB made linear). */
+    @JvmStatic
+    fun calculateLuminance(color: Int): Double {
+        fun lin(c: Int): Double = (c / 255.0).let { if (it < 0.04045) it / 12.92 else Math.pow((it + 0.055) / 1.055, 2.4) }
+        return 0.2126 * lin((color shr 16) and 0xFF) + 0.7152 * lin((color shr 8) and 0xFF) + 0.0722 * lin(color and 0xFF)
+    }
+
     /** [color] (ARGB) as hue 0..360, saturation 0..1, lightness 0..1 in [outHsl]. */
     @JvmStatic
     fun colorToHSL(color: Int, outHsl: FloatArray) = RGBToHSL((color shr 16) and 0xFF, (color shr 8) and 0xFF, color and 0xFF, outHsl)

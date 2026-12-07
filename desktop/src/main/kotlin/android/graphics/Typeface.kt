@@ -18,9 +18,16 @@ class Typeface private constructor() {
     }
 }
 
-/** Desktop stand-in: the desktop lists no installed fonts yet ([android.graphics.fonts.SystemFonts] is empty). */
+/**
+ * Desktop stand-in for Android's Paint: the desktop lists no installed fonts yet ([android.graphics.fonts.SystemFonts] is
+ * empty), and the shared lyrics' sweep measures its rows' letters with [getTextBounds], which leaves the box empty here, so
+ * the rows split at their line bounds (the phone's own fallback for a box it can't measure).
+ */
 class Paint {
     var typeface: Typeface? = null
+    var textSize: Float = 0f
     @Suppress("UNUSED_PARAMETER", "FunctionOnlyReturningConstant")
     fun hasGlyph(text: String): Boolean = false
+    @Suppress("UNUSED_PARAMETER")
+    fun getTextBounds(text: String, start: Int, end: Int, bounds: Rect) { bounds.setEmpty() }
 }

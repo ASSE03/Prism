@@ -358,9 +358,14 @@ fun PrismDesktopTheme(
     val density = LocalDensity.current
     // Prism's own text size on top of Windows' scaling, as on the phone.
     val scaled = remember(density, settings.textScale) { Density(density.density, density.fontScale * settings.textScale) }
-    val configuration = remember(systemDark) {
+    // The window's size in dp, for the phone's code that reads the screen's (pick sheets, the window's shape, the lyrics).
+    val windowPx = androidx.compose.ui.platform.LocalWindowInfo.current.containerSize
+    val windowDp = with(scaled) { androidx.compose.ui.unit.IntSize(windowPx.width.toDp().value.toInt(), windowPx.height.toDp().value.toInt()) }
+    val configuration = remember(systemDark, windowDp) {
         android.content.res.Configuration(
             if (systemDark) android.content.res.Configuration.UI_MODE_NIGHT_YES else android.content.res.Configuration.UI_MODE_NIGHT_NO,
+            screenHeightDp = windowDp.height.takeIf { it > 0 } ?: 800,
+            screenWidthDp = windowDp.width.takeIf { it > 0 } ?: 1280,
         )
     }
 

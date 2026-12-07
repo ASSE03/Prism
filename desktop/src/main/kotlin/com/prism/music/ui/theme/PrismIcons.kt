@@ -55,6 +55,8 @@ object PrismIcons {
     val Groups get() = named("Groups")
     val Globe get() = named("Globe")
     val Settings get() = named("Settings")
+    // The shared lyrics' strip and source sheet.
+    val Song get() = named("Song")
 
     private fun num(v: Double): String = java.math.BigDecimal(v).setScale(4, java.math.RoundingMode.HALF_UP).stripTrailingZeros().toPlainString()
 

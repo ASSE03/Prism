@@ -8,6 +8,7 @@ import com.prism.music.data.model.AlbumItem
 import com.prism.music.data.model.Shelf
 import com.prism.music.data.model.SongItem
 import com.prism.music.data.prefs.AppSettings
+import com.prism.music.data.prefs.PlayerBackground
 import com.prism.music.data.prefs.ThemeMode
 import desktop.data.EmptyMusicSource
 import desktop.data.MusicSource
@@ -89,8 +90,11 @@ class ThemeShotsTest {
                 }
             }
         }
-        val players = looks.mapValues { (name, s) ->
+        // The full player draws the phone's player background: by default it comes from the cover, the same in every
+        // Look (as on the phone), so these pictures use its "Theme" background, the one that follows the Look.
+        val players = looks.mapValues { (name, look) ->
             val player = FakePlayer.withDemoQueue().apply { play() }
+            val s = look.copy(player = look.player.copy(background = PlayerBackground.THEME))
             render("player-$name") {
                 PrismDesktopTheme(settings = s, systemDark = false) {
                     PrismDesktopShell(player = player, searchSource = search, initialFullPlayerOpen = true, darkTheme = isDesktopDark(s, false))

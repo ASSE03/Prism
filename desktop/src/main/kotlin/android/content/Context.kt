@@ -17,9 +17,14 @@ open class Context(val dataDir: java.io.File = java.io.File(System.getProperty("
         android.net.ConnectivityManager::class.java -> android.net.ConnectivityManager() as T
         else -> null
     }
+    /** The memory callbacks the shared seasonal backgrounds register (a computer never asks to trim memory). */
+    @Suppress("UNUSED_PARAMETER") open fun registerComponentCallbacks(callbacks: ComponentCallbacks2) {}
+    @Suppress("UNUSED_PARAMETER") open fun unregisterComponentCallbacks(callbacks: ComponentCallbacks2) {}
     open fun getSharedPreferences(name: String, mode: Int): SharedPreferences = MemoryPrefs()
     /** The app's packed files (the phone's assets/): read from the desktop's resources, under `assets/`. */
     open val assets: AssetManager get() = AssetManager
+    /** The screen's size, for the shared player's cover decode size (a large desktop screen; the window may be any size). */
+    open val resources: Resources get() = Resources
     companion object { const val MODE_PRIVATE = 0 }
 }
 
@@ -84,4 +89,18 @@ class Cursor(private val row: List<String>) : java.io.Closeable {
 object AssetManager {
     fun open(name: String): java.io.InputStream =
         AssetManager::class.java.getResourceAsStream("/assets/$name") ?: throw java.io.FileNotFoundException(name)
+}
+
+/** Desktop stand-in for Android's Resources: only the screen's size the shared player reads. */
+object Resources {
+    class DisplayMetrics(@JvmField val widthPixels: Int, @JvmField val heightPixels: Int)
+    val displayMetrics = DisplayMetrics(1920, 1080)
+}
+
+/** Desktop stand-in for Android's memory callbacks (the shared seasonal backgrounds let their picture go on these). */
+interface ComponentCallbacks2 {
+    fun onTrimMemory(level: Int)
+    fun onConfigurationChanged(newConfig: android.content.res.Configuration)
+    fun onLowMemory()
+    companion object { const val TRIM_MEMORY_UI_HIDDEN = 20 }
 }
