@@ -286,7 +286,10 @@ object PlayerPage : PageSpec {
                     tr(R.string.cover_corners), s.player.artCorners.toFloat(), 0f..32f, { artCornerWords(it.roundToInt()) }, steps = 7,
                     changed = s.player.artCorners != d.player.artCorners,
                 ) { prefs.setPlayerArtCorners(it.roundToInt()) }
-                CoverShapeRow(ctx, tr(R.string.settings_player_cover_shape), "player", s.shapes.player, d.shapes.player)
+                PickCardsRow(
+                    tr(R.string.settings_player_cover_shape), com.prism.music.data.prefs.CoverShape.entries, s.shapes.player, { it.label },
+                    changed = s.shapes.player != d.shapes.player, columns = 3, onPick = { prefs.setCoverShape("player", it) },
+                ) { CoverShapeExample(it, round = false) }
                 SwitchRow(
                     tr(R.string.settings_player_edge_to_edge), s.fullBleedArtwork, info = tr(R.string.the_cover_runs_to_the_screen),
                     changed = s.fullBleedArtwork != d.fullBleedArtwork,
