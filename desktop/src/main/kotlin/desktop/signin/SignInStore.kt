@@ -219,7 +219,8 @@ class SignInStore(
     private fun apply(s: SignIn?) {
         val before = kept
         kept = s
-        if (before != s) listeners.forEach { l -> runCatching { l(before, s) }.onFailure { System.err.println("sign-in change: $it") } }
+        // A listener that fails doesn't stop the sign-in (nothing is printed here: the sign-in code never prints).
+        if (before != s) listeners.forEach { l -> runCatching { l(before, s) } }
         settings.current = settings.current.copy(
             cookie = s?.cookie.orEmpty(),
             visitorData = s?.visitorData.orEmpty(),
