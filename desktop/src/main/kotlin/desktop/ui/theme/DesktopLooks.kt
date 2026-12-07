@@ -20,8 +20,14 @@ class DesktopLooks(private val settings: SettingsRepository) {
         data object NotALook : Result
     }
 
+    /**
+     * Puts the Look in [text] in place. A code pasted after another one (a field that still held a code that couldn't
+     * be read) is found too: the last code in the text is tried when the first can't be read.
+     */
     suspend fun applyCode(text: String): Result {
-        val look = LookCode.decode(text, settings.lookKinds) ?: return Result.NotALook
+        val look = LookCode.decode(text, settings.lookKinds)
+            ?: text.lastIndexOf(LookCode.PREFIX).takeIf { it > 0 }?.let { LookCode.decode(text.substring(it), settings.lookKinds) }
+            ?: return Result.NotALook
         settings.applyLook(look.values)
         return Result.Applied(look.name)
     }
