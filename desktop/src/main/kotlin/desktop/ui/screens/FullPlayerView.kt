@@ -77,6 +77,8 @@ fun FullPlayerView(
     lyricsLoader: LyricsLoader = LyricsLoader.None,
     positionNow: () -> Long = { state.positionMs },
     modifier: Modifier = Modifier,
+    /** "Start radio" from the song playing (Up next's header); null hides it. */
+    onStartRadio: (() -> Unit)? = null,
 ) {
     val colors = PrismDesktopTheme.colors
     val shapes = PrismDesktopTheme.shapes
@@ -270,11 +272,23 @@ fun FullPlayerView(
 
                     when (activeTab) {
                         FullPlayerTab.UP_NEXT -> {
-                            Text(
-                                text = "UP NEXT · ${state.queue.size}",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = colors.fullPlayerMuted,
-                            )
+                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                Text(
+                                    text = "UP NEXT · ${state.queue.size}",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = colors.fullPlayerMuted,
+                                    modifier = Modifier.weight(1f),
+                                )
+                                if (onStartRadio != null && song != null) {
+                                    Text(
+                                        text = com.prism.music.tr(com.prism.music.R.string.start_radio),
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = colors.fullPlayerOnBg,
+                                        modifier = Modifier.clip(shapes.pill).clickable(onClick = onStartRadio)
+                                            .padding(horizontal = 10.dp, vertical = 4.dp).testTag("start_radio"),
+                                    )
+                                }
+                            }
                             Spacer(Modifier.height(10.dp))
                             QueueList(
                                 queue = state.queue,

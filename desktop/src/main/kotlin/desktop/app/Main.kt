@@ -56,6 +56,7 @@ import java.awt.event.MouseEvent
 import java.io.File
 import javax.swing.SwingUtilities
 import kotlin.system.exitProcess
+import kotlinx.coroutines.launch
 import com.prism.music.data.stream.StreamResolver
 
 /**
@@ -118,7 +119,8 @@ fun main() {
             // Home and Library follow the account: a sign-in or sign-out drops the feed kept for this session.
             val signedInAccount by signIn.account.collectAsState()
             LaunchedEffect(signedInAccount) { musicSource.clearHomeCache() }
-            val appScope = rememberCoroutineScope()
+            // Prism's background work for this run (likes, mixes, radio, library import, updates), off the UI thread.
+            val appScope = remember { kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Default) }
             val libraryActions = remember(ytm, database, signIn) {
                 YouTubeLibraryActions(
                     remote = YouTubeLibraryRemote(ytm),
@@ -139,6 +141,10 @@ fun main() {
             // Plays kept the phone's way (desktop.data.PlayHistory), from the player's state.
             LaunchedEffect(player) {
                 if (database != null) desktop.data.PlayHistory(database, { settingsRepo.current.behavior }).also { shutdown.history.set(it); it.watch(player, this) }
+            }
+            // Made for you and radio (desktop.foryou): mixes from this computer's plays, radio when the queue ends.
+            val forYou = remember(player) {
+                database?.let { desktop.foryou.ForYouService.create(it, ytm, net.http, { settingsRepo.current }, player, appScope) }
             }
             val navigator = remember { DesktopNavigator() }
             // A phone backup's library brought into this computer's database (the account page).
@@ -271,6 +277,8 @@ fun main() {
                                 updates = updates,
                                 onQuit = { quitApp() },
                                 libraryActions = libraryActions,
+                                forYou = forYou ?: desktop.foryou.ForYouHome.None,
+                                onStartRadio = forYou?.let { f -> { song -> appScope.launch { f.startRadio(song) } } },
                             )
                         }
                     }

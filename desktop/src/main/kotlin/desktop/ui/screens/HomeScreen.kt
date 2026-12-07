@@ -16,6 +16,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -59,10 +60,17 @@ fun HomeScreen(
     onPlaySongs: (List<Song>, Int) -> Unit,
     onNavigate: (Route) -> Unit,
     modifier: Modifier = Modifier,
+    /** Made for you (Prism's own mixes from this computer's plays); none shows nothing. */
+    forYou: desktop.foryou.ForYouHome = desktop.foryou.ForYouHome.None,
 ) {
     val colors = PrismDesktopTheme.colors
     val shapes = PrismDesktopTheme.shapes
     val spacing = PrismDesktopTheme.spacing
+
+    // Made for you is made (or brought up to date) each time Home opens, off the UI thread.
+    LaunchedEffect(forYou) { forYou.onHomeShown() }
+    val ownMixes by forYou.mixes.collectAsState()
+    val hasOwnMixes = !ownMixes.isNullOrEmpty()
 
     val dateLabel = remember {
         LocalDate.now()
@@ -148,7 +156,7 @@ fun HomeScreen(
             }
 
             is HomeUiState.Ready -> {
-                if (state.shelves.isEmpty()) {
+                if (state.shelves.isEmpty() && !hasOwnMixes) {
                     ScreenEmptyState(
                         title = "Nothing on Home yet",
                         subtitle = "Try Explore or Search to find music.",
@@ -163,6 +171,7 @@ fun HomeScreen(
                             .verticalScroll(rememberScrollState()),
                         verticalArrangement = Arrangement.spacedBy(spacing.lg),
                     ) {
+                        ForYouSections(forYou, onNavigate)
                         state.shelves.forEachIndexed { idx, shelf ->
                             ShelfSection(
                                 shelf = shelf,
