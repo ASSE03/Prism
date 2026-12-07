@@ -8,6 +8,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.unit.DpSize
@@ -89,8 +90,14 @@ fun main() {
     val primaryHandle = instance as SingleInstance.AcquireResult.Primary
     // The database (%LOCALAPPDATA%\Prism\prism.db): opened once here, closed at exit. Without it (a file from a newer
     // Prism, a broken file) Prism still plays, keeping nothing.
-    val database = runCatching { desktop.data.DesktopDatabase.open() }
-        .onFailure { System.err.println("database not opened: ${it.message}") }.getOrNull()
+    val opened = runCatching { desktop.data.DesktopDatabase.open() }
+        .onFailure { System.err.println("database not opened: ${it.message}") }
+    val database = opened.getOrNull()
+    // Said on screen too (desktop.ui.signin.StartupNotice): Prism plays, but keeps nothing until the library opens.
+    val startupNotice = opened.exceptionOrNull()?.let { e ->
+        if (e is desktop.data.DatabaseTooNewException) desktop.data.backup.BringLibraryStrings.TOO_NEW
+        else desktop.data.backup.BringLibraryStrings.UNREADABLE
+    }
     // Quitting in order (desktop.app.AppShutdown): player, history, database, then the lock.
     val shutdown = AppShutdown(database, primaryHandle).apply { runAtJvmExit() }
 
@@ -121,6 +128,9 @@ fun main() {
                 if (database != null) desktop.data.PlayHistory(database, { settingsRepo.current.behavior }).also { shutdown.history.set(it); it.watch(player, this) }
             }
             val navigator = remember { DesktopNavigator() }
+            // A phone backup's library brought into this computer's database (the account page).
+            val appScope = rememberCoroutineScope()
+            val libraryImporter = remember { database?.let { desktop.data.backup.LibraryImporter(it, appScope) } }
 
             var shellSettings by remember { mutableStateOf(DesktopShellSettings()) }
             var mainVisible by remember { mutableStateOf(true) }
@@ -231,6 +241,8 @@ fun main() {
                                 onClose = ::closeMainWindow,
                                 titleBarWrapper = { content -> WindowDraggableArea { content() } },
                                 signIn = signIn,
+                                libraryImporter = libraryImporter,
+                                startupNotice = startupNotice,
                             )
                         }
                     }

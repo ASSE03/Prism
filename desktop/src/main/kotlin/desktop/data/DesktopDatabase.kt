@@ -10,6 +10,14 @@ import com.prism.music.data.db.LyricsDao
 import com.prism.music.data.db.LyricsEntity
 import com.prism.music.data.db.PrismDatabase
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.runBlocking
 import java.io.File
 import java.io.FileOutputStream
@@ -49,6 +57,22 @@ class DesktopDatabase private constructor(val file: File, @Volatile private var 
     /** Writes ([write]) share it; a swap ([replaceWith]) and [close] take it alone, after the writes in progress. */
     private val gate = ReentrantReadWriteLock()
     @Volatile private var closed = false
+
+    /**
+     * The database flows may be read from: the current one, or null while a library is being swapped in and after
+     * [close]. Screens read through [live], so they follow a phone's library the moment it is in place.
+     */
+    private val current = MutableStateFlow<PrismDatabase?>(room)
+    val currentDb: StateFlow<PrismDatabase?> = current.asStateFlow()
+
+    /**
+     * [query]'s flow on the current database, started again on the new one after a swap ([replaceWith]). A flow on a
+     * database that was swapped out or closed ends quietly instead of failing its screen.
+     */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    fun <T> live(query: (PrismDatabase) -> Flow<T>): Flow<T> = current.flatMapLatest { r ->
+        if (r == null) emptyFlow() else query(r).catch { e -> if (current.value === r) throw e }
+    }
 
     /** Tests: called at each step of [replaceWith]. */
     internal var onStep: (ReplaceStep) -> Unit = {}
@@ -97,6 +121,7 @@ class DesktopDatabase private constructor(val file: File, @Volatile private var 
         val staged = File(file.path + STAGED)
         val kept = keptName(keepIn)
         var moved = false
+        current.value = null
         room.close()
         try {
             onStep(ReplaceStep.CLOSED)
@@ -124,11 +149,13 @@ class DesktopDatabase private constructor(val file: File, @Volatile private var 
                 throw e
             }
             room = candidate
+            current.value = candidate
             return kept
         } catch (e: Throwable) {
             runCatching { staged.delete() }
             if (moved) runCatching { restore(kept) }.onFailure { e.addSuppressed(it) }
             room = build(file).also { r -> runCatching { forceOpen(r) }.onFailure { e.addSuppressed(it) } }
+            current.value = room
             throw e
         }
     }
@@ -173,6 +200,7 @@ class DesktopDatabase private constructor(val file: File, @Volatile private var 
         gate.write {
             if (closed) return
             closed = true
+            current.value = null
             room.close()
         }
     }

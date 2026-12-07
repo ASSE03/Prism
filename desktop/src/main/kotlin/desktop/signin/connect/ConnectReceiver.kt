@@ -175,7 +175,7 @@ class ConnectReceiver(
         runCatching { server?.close() }
         server = null
         _switch.value?.answer?.complete(false)
-        live.toList().forEach { it.close() }
+        closeAll(live)
     }
 
     /** The page's answer to [switch]: yes replaces the account signed in here. */
@@ -399,6 +399,14 @@ class ConnectReceiver(
     }
 
     companion object {
+        /**
+         * Closes each of [links], read as the set is now: a link that ends on its own meanwhile is skipped, never a crash
+         * (a copy with toList() could count one link and then find none), and one that fails to close doesn't stop the rest.
+         */
+        internal fun closeAll(links: Iterable<java.io.Closeable>) {
+            for (l in links) runCatching { l.close() }
+        }
+
         /** What this side says it is in its challenge. */
         const val KIND = "computer"
         /** The only kind that may pair and send a sign-in. */
