@@ -29,6 +29,8 @@ import desktop.signin.SignInController
 import desktop.signin.SignInStrings
 import desktop.ui.about.AboutScreen
 import desktop.ui.chrome.BottomPlayerBar
+import desktop.ui.chrome.UpdateBanner
+import desktop.app.DesktopUpdates
 import desktop.ui.chrome.DesktopSidebar
 import desktop.ui.chrome.DesktopTitleBar
 import desktop.ui.input.ShortcutActions
@@ -83,6 +85,10 @@ fun PrismDesktopShell(
     libraryImporter: LibraryImporter? = null,
     /** A line across the top at start: the library couldn't be opened (from a newer Prism, or unreadable). */
     startupNotice: String? = null,
+    /** GitHub's latest release, offered across the top when it is newer; null in tests and checks. */
+    updates: DesktopUpdates? = null,
+    /** Quits Prism (the update's installer is open and needs Prism's files). */
+    onQuit: () -> Unit = {},
 ) {
     val playerState by player.state.collectAsState()
     val account = signIn?.account?.collectAsState()?.value
@@ -208,6 +214,19 @@ fun PrismDesktopShell(
                 onDarkSurface = fullPlayerOpen,
                 modifier = if (fullPlayerOpen) Modifier.background(colors.fullPlayerBg) else Modifier,
             )
+        }
+
+        if (updates != null && !fullPlayerOpen) {
+            val update by updates.available.collectAsState()
+            val progress by updates.progress.collectAsState()
+            update?.let { u ->
+                UpdateBanner(
+                    u, progress,
+                    onUpdate = { updates.install(u, onHandedOver = onQuit) },
+                    onWhatsNew = { updates.openPage(u) },
+                    onNotNow = { updates.dismiss() },
+                )
+            }
         }
 
         var noticeShown by remember(startupNotice) { mutableStateOf(startupNotice != null) }
