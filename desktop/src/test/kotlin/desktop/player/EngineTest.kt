@@ -137,4 +137,28 @@ class EngineTest {
             assertTrue(engine.allPlayed())
         } finally { engine.close() }
     }
+
+    /**
+     * The render thread takes the last block off the deck and only then marks it in flight: [AudioEngine.allPlayed]
+     * read in between said everything was played while the last block hadn't been written (the end cut it off). A
+     * thread asking all the time (so it waits on the deck's lock while the block is taken) hits that gap.
+     */
+    @Test fun allPlayedNeverRunsAheadOfTheLastBlock() {
+        val out = NullOutput(paced = false)
+        val engine = AudioEngine(out).apply { volume = 0f }
+        val frames = 12_000 // over the 200 ms gathered after a flush, so each round starts at once
+        var early = 0
+        try {
+            engine.play()
+            for (i in 1..300L) {
+                val base = out.written
+                engine.flush(i, 0.0)
+                engine.decks[0].load(Track(i, StallingDecoder(frames.toLong(), stallMs = 0)))
+                val until = System.currentTimeMillis() + 5_000
+                while (!engine.allPlayed()) check(System.currentTimeMillis() < until) { "round $i never ended" }
+                if (out.written - base < frames) early++
+            }
+            assertEquals("rounds that said all played before the last block was written", 0, early)
+        } finally { engine.close() }
+    }
 }
