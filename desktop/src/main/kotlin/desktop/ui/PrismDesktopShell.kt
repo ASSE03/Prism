@@ -45,6 +45,9 @@ import desktop.ui.screens.PlaceholderSectionScreen
 import desktop.ui.screens.PlaylistScreen
 import desktop.ui.screens.SearchScreen
 import desktop.ui.signin.SignInScreen
+import desktop.ui.signin.BringLibraryCard
+import desktop.ui.signin.StartupNotice
+import desktop.data.backup.LibraryImporter
 import desktop.ui.state.DesktopNavigator
 import desktop.ui.state.FullPlayerTab
 import desktop.ui.state.Route
@@ -76,6 +79,10 @@ fun PrismDesktopShell(
     modifier: Modifier = Modifier,
     /** The sign-in (from the phone or a backup); null shows the sign-in page as a placeholder. */
     signIn: SignInController? = null,
+    /** Brings a phone backup's library into this computer's database; null when there is no database this run. */
+    libraryImporter: LibraryImporter? = null,
+    /** A line across the top at start: the library couldn't be opened (from a newer Prism, or unreadable). */
+    startupNotice: String? = null,
 ) {
     val playerState by player.state.collectAsState()
     val account = signIn?.account?.collectAsState()?.value
@@ -203,6 +210,11 @@ fun PrismDesktopShell(
             )
         }
 
+        var noticeShown by remember(startupNotice) { mutableStateOf(startupNotice != null) }
+        if (startupNotice != null && noticeShown && !fullPlayerOpen) {
+            StartupNotice(startupNotice, onDismiss = { noticeShown = false })
+        }
+
         if (fullPlayerOpen) {
             FullPlayerView(
                 state = playerState,
@@ -306,7 +318,9 @@ fun PrismDesktopShell(
                             onNavigate = { navigator.navigate(it) },
                         )
                         Route.About -> AboutScreen()
-                        Route.SignIn -> if (signIn != null) SignInScreen(signIn) else PlaceholderSectionScreen(
+                        Route.SignIn -> if (signIn != null) SignInScreen(signIn, extra = {
+                            if (libraryImporter != null || startupNotice != null) BringLibraryCard(libraryImporter, signIn.pickBackup)
+                        }) else PlaceholderSectionScreen(
                             title = SignInStrings.SIGN_IN,
                             subtitle = SignInStrings.TITLE,
                             tag = "screen_signin",

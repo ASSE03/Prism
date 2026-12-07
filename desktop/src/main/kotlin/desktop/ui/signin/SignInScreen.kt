@@ -67,6 +67,8 @@ import kotlinx.coroutines.withContext
 fun SignInScreen(
     controller: SignInController,
     modifier: Modifier = Modifier,
+    /** More of the account page below sign-in (bringing a phone's library over). */
+    extra: @Composable () -> Unit = {},
 ) {
     val colors = PrismDesktopTheme.colors
     val spacing = PrismDesktopTheme.spacing
@@ -101,6 +103,7 @@ fun SignInScreen(
                 }
             }
             if (phones.isNotEmpty()) PairedPhones(phones, onForget = { controller.forget(it) })
+            extra()
         }
     }
 }
