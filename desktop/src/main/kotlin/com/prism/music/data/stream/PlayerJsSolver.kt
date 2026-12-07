@@ -98,7 +98,7 @@ class PlayerJsSolver(private val context: Context, private val http: OkHttpClien
     }
 
     private fun newEngine(): JsEngine {
-        val e = JsEngine.create(System.getProperty("prism.js", "rhino"))
+        val e = JsEngine.create(System.getProperty("prism.js", "v8"))
         js = e
         loadedId = null
         fun res(n: String) = PlayerJsSolver::class.java.getResourceAsStream("/ejs/$n")!!.readBytes().decodeToString()

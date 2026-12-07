@@ -46,8 +46,8 @@ class EngineLiveTest {
         }
     }
 
-    @Test fun solvesThePlayerJsOnV8() {
-        System.setProperty("prism.js", "v8")
+    @Test fun solvesThePlayerJsWithTheDefaultEngine() {
+        System.clearProperty("prism.js") // the shipped default (V8) must solve on its own
         val solver = PlayerJsSolver(Context(), net.http)
         val (id, _) = solver.currentPlayer()
         val (sig, n) = solver.solve(id, "A".repeat(100), "ZdZIqFPQK-Ty8wId")
