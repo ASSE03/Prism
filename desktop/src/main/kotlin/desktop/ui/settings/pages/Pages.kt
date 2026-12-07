@@ -10,7 +10,7 @@ import desktop.ui.settings.SettingsPageFrame
 fun pageSpec(page: SettingsPage): PageSpec = when (page) {
     SettingsPage.LOOKS -> Todo(page)
     SettingsPage.THEME_COLORS -> ThemeColorsPage
-    SettingsPage.TEXT_ICONS -> Todo(page)
+    SettingsPage.TEXT_ICONS -> TextIconsPage
     SettingsPage.PLAYER -> Todo(page)
     SettingsPage.LYRICS_SING -> Todo(page)
     SettingsPage.HOME_LIBRARY -> Todo(page)
