@@ -30,6 +30,7 @@ import desktop.ui.components.LocalDesktopImageLoader
 import desktop.ui.debug.FakePlayer
 import desktop.ui.mini.MiniPlayerWindow
 import desktop.ui.state.DesktopNavigator
+import desktop.ui.state.Route
 import desktop.ui.state.DesktopShellSettings
 import desktop.ui.state.YouTubeMusicSearchSource
 import desktop.ui.theme.PrismDesktopTheme
@@ -121,6 +122,11 @@ fun main() {
                     bringToFront?.invoke()
                 },
                 onToggleMiniPlayer = { miniPlayerOpen = !miniPlayerOpen },
+                onOpenAbout = {
+                    navigator.navigate(Route.About)
+                    mainVisible = true
+                    bringToFront?.invoke()
+                },
                 onQuit = ::quitApp,
             )
 

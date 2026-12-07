@@ -294,6 +294,40 @@ object PrismIcons {
         }
     }
 
+    val Info: ImageVector by lazy {
+        icon("Info") {
+            path(stroke = stroke, strokeLineWidth = 1.8f, strokeLineCap = StrokeCap.Round) {
+                moveTo(12f, 3f)
+                arcToRelative(9f, 9f, 0f, true, true, 0f, 18f)
+                arcToRelative(9f, 9f, 0f, true, true, 0f, -18f)
+                moveTo(12f, 11f)
+                verticalLineTo(16.5f)
+                moveTo(12f, 7.6f)
+                verticalLineTo(7.7f)
+            }
+        }
+    }
+
+    val OpenInNew: ImageVector by lazy {
+        icon("OpenInNew") {
+            path(stroke = stroke, strokeLineWidth = 1.8f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
+                moveTo(13f, 4f)
+                horizontalLineTo(20f)
+                verticalLineTo(11f)
+                moveTo(20f, 4f)
+                lineTo(11f, 13f)
+                moveTo(18f, 14.5f)
+                verticalLineTo(18.5f)
+                arcToRelative(1.5f, 1.5f, 0f, false, true, -1.5f, 1.5f)
+                horizontalLineTo(5.5f)
+                arcTo(1.5f, 1.5f, 0f, false, true, 4f, 18.5f)
+                verticalLineTo(7.5f)
+                arcTo(1.5f, 1.5f, 0f, false, true, 5.5f, 6f)
+                horizontalLineTo(9.5f)
+            }
+        }
+    }
+
     val Close: ImageVector by lazy {
         icon("Close") {
             path(stroke = stroke, strokeLineWidth = 1.8f, strokeLineCap = StrokeCap.Round) {

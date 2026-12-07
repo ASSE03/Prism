@@ -21,6 +21,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import desktop.player.PlayerController
 import desktop.player.RepeatMode
+import desktop.ui.about.AboutScreen
 import desktop.ui.chrome.BottomPlayerBar
 import desktop.ui.chrome.DesktopSidebar
 import desktop.ui.chrome.DesktopTitleBar
@@ -235,6 +236,7 @@ fun PrismDesktopShell(
                             subtitle = "Playlist placeholder",
                             tag = "screen_playlist",
                         )
+                        Route.About -> AboutScreen()
                     }
                 }
             }

@@ -23,6 +23,7 @@ sealed interface Route {
     data object Replay : Route
     data class Search(val query: String = "") : Route
     data class Playlist(val name: String) : Route
+    data object About : Route
 }
 
 enum class FullPlayerTab(val label: String) {

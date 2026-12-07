@@ -11,6 +11,7 @@ import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.window.ApplicationScope
 import androidx.compose.ui.window.Tray
 import desktop.player.PlayerState
+import desktop.ui.about.AboutStrings
 import java.awt.SystemTray
 
 /** Prism spectrum icon painter for the Windows system tray. */
@@ -40,6 +41,7 @@ fun ApplicationScope.DesktopTray(
     onNext: () -> Unit,
     onOpenMain: () -> Unit,
     onToggleMiniPlayer: () -> Unit,
+    onOpenAbout: () -> Unit,
     onQuit: () -> Unit,
 ) {
     if (!runCatching { SystemTray.isSupported() }.getOrDefault(false)) return
@@ -58,6 +60,7 @@ fun ApplicationScope.DesktopTray(
             Separator()
             Item("Open Prism", onClick = onOpenMain)
             Item("Mini player", onClick = onToggleMiniPlayer)
+            Item(AboutStrings.ABOUT_PRISM, onClick = onOpenAbout)
             Separator()
             Item("Quit", onClick = onQuit)
         },

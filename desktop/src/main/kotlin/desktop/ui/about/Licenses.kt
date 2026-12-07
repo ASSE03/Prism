@@ -1,0 +1,101 @@
+package desktop.ui.about
+
+/**
+ * What the packaged desktop app ships, for the About page. [modules] are the rules that tie the runtime classpath's
+ * jars to a row: "group:name" (one module), "group" (every module in that group) or "group.*" (that group and the
+ * groups under it). A row with no rules is something bundled another way (inside another jar, a resource, the Java
+ * runtime). LicensesTest fails, naming the module, when a shipped jar matches no rule.
+ *
+ * [texts] name files under resources `licenses/` (shown one after the other): the phone's own texts are copied there
+ * from app/src/main/assets/licenses at build time, the desktop-only ones live in desktop/src/main/resources/licenses.
+ */
+class Library(
+    val name: String,
+    val by: String,
+    val license: String,
+    val texts: List<String>,
+    val url: String,
+    val modules: List<String> = emptyList(),
+)
+
+object Licenses {
+    const val SOURCE_URL = "https://github.com/Yigder/Prism"
+    const val PRISM_TEXT = "gpl-3.0"
+
+    val libraries: List<Library> = listOf(
+        Library("NewPipe Extractor", "Team NewPipe", "GPL-3.0-or-later", listOf("gpl-3.0"),
+            "https://github.com/TeamNewPipe/NewPipeExtractor", listOf("com.github.TeamNewPipe:NewPipeExtractor")),
+        Library("nanojson", "Matt Mastracci, Team NewPipe", "MIT or Apache-2.0", listOf("apache-2.0"),
+            "https://github.com/TeamNewPipe/nanojson", listOf("com.github.TeamNewPipe:nanojson")),
+        Library("Protocol Buffers (lite)", "Google", "BSD-3-Clause", listOf("protobuf"),
+            "https://github.com/protocolbuffers/protobuf", listOf("com.google.protobuf")),
+        Library("jsoup", "Jonathan Hedley", "MIT", listOf("jsoup"), "https://jsoup.org", listOf("org.jsoup")),
+        Library("Rhino", "Mozilla", "MPL-2.0", listOf("mpl-2.0"), "https://github.com/mozilla/rhino", listOf("org.mozilla")),
+        Library("EJS", "yt-dlp", "Unlicense", listOf("ejs"), "https://github.com/yt-dlp/ejs"),
+        Library("meriyah (inside EJS)", "KFlash and others", "ISC", listOf("meriyah"), "https://github.com/meriyah/meriyah"),
+        Library("astring (inside EJS)", "David Bonnet", "MIT", listOf("astring"), "https://github.com/davidbonnet/astring"),
+        Library("Javet", "Sam Cao", "Apache-2.0", listOf("apache-2.0"), "https://github.com/caoccao/Javet",
+            listOf("com.caoccao.javet:javet")),
+        Library("V8 (inside Javet)", "The V8 project authors", "BSD-3-Clause", listOf("v8"), "https://v8.dev",
+            listOf("com.caoccao.javet:javet-v8-windows-x86_64")),
+        Library("Concentus (Opus decoder)", "Logan Stromberg, the Opus authors", "BSD-3-Clause", listOf("concentus"),
+            "https://github.com/lostromb/concentus", listOf("io.github.jaredmdobson:concentus")),
+        // The POM says Apache-2.0; the decoder it was forked from (JAAD by in-somnia) was given to the public domain.
+        Library("JAAD (AAC decoder)", "in-somnia, Karstian Lee", "Apache-2.0", listOf("apache-2.0", "jaad-public-domain"),
+            "https://github.com/DV8FromTheWorld/JAADec", listOf("com.tianscar.javasound:jaad")),
+        // Dual licensed; Prism uses it under Apache-2.0.
+        Library("Java Native Access (JNA)", "Timothy Wall, Matthias Bläsing and others", "Apache-2.0 (or LGPL-2.1)",
+            listOf("jna", "apache-2.0"), "https://github.com/java-native-access/jna", listOf("net.java.dev.jna")),
+        Library("OkHttp, Okio", "Square", "Apache-2.0", listOf("apache-2.0"), "https://square.github.io/okhttp",
+            listOf("com.squareup.okhttp3", "com.squareup.okio")),
+        Library("Kotlin, kotlinx coroutines, serialization, datetime, atomicfu", "JetBrains", "Apache-2.0",
+            listOf("apache-2.0"), "https://kotlinlang.org", listOf("org.jetbrains.kotlin", "org.jetbrains.kotlinx")),
+        Library("Compose Multiplatform", "JetBrains, the Android Open Source Project", "Apache-2.0", listOf("apache-2.0"),
+            "https://github.com/JetBrains/compose-multiplatform",
+            listOf("org.jetbrains.compose.*", "org.jetbrains.androidx.*")),
+        Library("Material 3 for Compose", "JetBrains, the Android Open Source Project", "Apache-2.0", listOf("apache-2.0"),
+            "https://github.com/JetBrains/compose-multiplatform", listOf("org.jetbrains.compose.material3")),
+        Library("AndroidX (Compose runtime, lifecycle, collection)", "The Android Open Source Project", "Apache-2.0",
+            listOf("apache-2.0"), "https://developer.android.com/jetpack/androidx", listOf("androidx.*")),
+        Library("Skiko", "JetBrains", "Apache-2.0", listOf("apache-2.0", "skiko-notice"), "https://github.com/JetBrains/skiko",
+            listOf("org.jetbrains.skiko")),
+        Library("Skia (inside Skiko)", "Google", "BSD-3-Clause", listOf("skia"), "https://skia.org"),
+        Library("JetBrains annotations, JBR API", "JetBrains", "Apache-2.0", listOf("apache-2.0"),
+            "https://github.com/JetBrains/java-annotations", listOf("org.jetbrains:annotations", "org.jetbrains.runtime")),
+        Library("Haze", "Chris Banes", "Apache-2.0", listOf("apache-2.0"), "https://github.com/chrisbanes/haze",
+            listOf("dev.chrisbanes.haze")),
+        Library("JSR 305 and JSpecify annotations", "FindBugs, the JSpecify authors", "Apache-2.0", listOf("apache-2.0"),
+            "https://jspecify.dev", listOf("com.google.code.findbugs:jsr305", "org.jspecify")),
+        Library("Outfit (Prism's typeface)", "The Outfit Project Authors", "SIL Open Font License 1.1", listOf("outfit"),
+            "https://github.com/Outfitio/Outfit-Fonts"),
+        // jpackage bundles a trimmed copy of the JDK the build runs on (Eclipse Temurin 17); its third-party notices
+        // stay in the installed app's runtime/legal folder.
+        Library("Java runtime (OpenJDK)", "Oracle and others, built by Eclipse Adoptium", "GPL-2.0 with the Classpath Exception",
+            listOf("openjdk", "openjdk-classpath-exception", "openjdk-additional-info"), "https://adoptium.net"),
+    )
+
+    /** The row a module (group:name) belongs to: an exact group:name rule wins over a group rule, which wins over group.*. */
+    fun libraryFor(module: String): Library? {
+        val group = module.substringBefore(':')
+        fun score(rule: String): Int = when {
+            rule.contains(':') -> if (rule == module) 3 else 0
+            rule.endsWith(".*") -> rule.removeSuffix(".*").let { if (group == it || group.startsWith("$it.")) 1 else 0 }
+            else -> if (rule == group) 2 else 0
+        }
+        return libraries
+            .map { lib -> lib to (lib.modules.maxOfOrNull(::score) ?: 0) }
+            .filter { it.second > 0 }
+            .maxByOrNull { it.second }
+            ?.first
+    }
+
+    /** A license file's text from resources `licenses/<name>.txt`, or null when it is missing. */
+    fun readText(name: String): String? =
+        Licenses::class.java.classLoader.getResourceAsStream("licenses/$name.txt")?.use { it.readBytes().decodeToString() }
+
+    /** License files are wrapped at ~80 columns; join each paragraph's lines so they wrap to the window instead. */
+    fun reflow(text: String): String =
+        text.replace("\r\n", "\n").split(Regex("\\n\\s*\\n"))
+            .joinToString("\n\n") { para -> para.lines().joinToString(" ") { it.trim() }.trim() }
+            .trim()
+}

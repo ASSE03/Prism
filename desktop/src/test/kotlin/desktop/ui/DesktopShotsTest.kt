@@ -110,7 +110,13 @@ class DesktopShotsTest {
             }
         }
 
-        listOf(homeLight, homeDark, searchShot, fullPlayer, miniPlayer).forEach { file ->
+        val about = renderPng("about.png", 1200, 900) {
+            PrismDesktopTheme(darkTheme = false) {
+                PrismDesktopShell(player = player, searchSource = sampleSearch, navigator = DesktopNavigator(Route.About))
+            }
+        }
+
+        listOf(homeLight, homeDark, searchShot, fullPlayer, miniPlayer, about).forEach { file ->
             assertTrue("Expected non-empty screenshot ${file.path}", file.isFile && file.length() > 1000)
         }
     }

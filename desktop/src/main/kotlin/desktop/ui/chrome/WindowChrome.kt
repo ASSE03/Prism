@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import desktop.player.PlayerState
 import desktop.player.RepeatMode
+import desktop.ui.about.AboutStrings
 import desktop.ui.components.CoverArt
 import desktop.ui.components.InteractiveBar
 import desktop.ui.components.PrismLogo
@@ -193,116 +194,122 @@ fun DesktopSidebar(
     val spacing = PrismDesktopTheme.spacing
 
     Row(modifier.width(spacing.sidebarWidth).fillMaxHeight()) {
-        Column(
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxHeight()
-                .verticalScroll(rememberScrollState())
-                .padding(start = 14.dp, end = 14.dp, top = 6.dp, bottom = 14.dp),
-            verticalArrangement = Arrangement.spacedBy(2.dp),
-        ) {
-            // Search input box with Ctrl K badge
-            Row(
+        Column(Modifier.weight(1f).fillMaxHeight()) {
+            Column(
                 modifier = Modifier
+                    .weight(1f)
                     .fillMaxWidth()
-                    .padding(bottom = 10.dp)
-                    .clip(shapes.searchBox)
-                    .background(colors.searchFieldBg)
-                    .border(1.dp, colors.sidebarBorder, shapes.searchBox)
-                    .padding(horizontal = 12.dp, vertical = 9.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    .verticalScroll(rememberScrollState())
+                    .padding(start = 14.dp, end = 14.dp, top = 6.dp, bottom = 14.dp),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
-                Icon(
-                    imageVector = PrismIcons.Search,
-                    contentDescription = "Search",
-                    tint = colors.searchPlaceholder,
-                    modifier = Modifier.size(16.dp),
-                )
-                Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
-                    if (searchQuery.isEmpty()) {
-                        Text(
-                            text = "Search",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = colors.searchPlaceholder,
-                            maxLines = 1,
-                        )
-                    }
-                    BasicTextField(
-                        value = searchQuery,
-                        onValueChange = { value ->
-                            onSearchQueryChange(value)
-                            if (value.isNotBlank() && currentRoute !is Route.Search) {
-                                onNavigate(Route.Search(value))
-                            }
-                        },
-                        singleLine = true,
-                        textStyle = MaterialTheme.typography.bodyMedium.copy(color = colors.material.onSurface),
-                        cursorBrush = SolidColor(colors.material.primary),
-                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                        keyboardActions = KeyboardActions(onSearch = { onSearchSubmit(searchQuery) }),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .focusRequester(searchFocusRequester)
-                            .onFocusChanged { onSearchFocusChanged(it.isFocused) }
-                            .testTag("sidebar_search_input"),
-                    )
-                }
-                Box(
-                    modifier = Modifier
-                        .clip(shapes.keycap)
-                        .border(1.dp, colors.keycapBorder, shapes.keycap)
-                        .padding(horizontal = 5.dp, vertical = 1.dp),
-                ) {
-                    Text(
-                        text = "Ctrl K",
-                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp, letterSpacing = 0.sp),
-                        color = colors.keycapText,
-                        maxLines = 1,
-                    )
-                }
-            }
-
-            SidebarNavItem("Home", PrismIcons.Home, currentRoute is Route.Home, "nav_home") { onNavigate(Route.Home) }
-            SidebarNavItem("Explore", PrismIcons.Explore, currentRoute is Route.Explore, "nav_explore") { onNavigate(Route.Explore) }
-            SidebarNavItem("Library", PrismIcons.Library, currentRoute is Route.Library, "nav_library") { onNavigate(Route.Library) }
-            SidebarNavItem("Replay", PrismIcons.Replay, currentRoute is Route.Replay, "nav_replay") { onNavigate(Route.Replay) }
-
-            Text(
-                text = "PLAYLISTS",
-                style = MaterialTheme.typography.labelSmall,
-                color = colors.sectionEyebrow,
-                modifier = Modifier.padding(start = 10.dp, top = 18.dp, bottom = 6.dp),
-            )
-
-            PlaceholderPlaylists.forEach { (name, isSpectrum) ->
-                val selected = currentRoute is Route.Playlist && currentRoute.name == name
+                // Search input box with Ctrl K badge
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(shapes.rounded(9.dp))
-                        .then(if (selected) Modifier.background(colors.navActiveBg) else Modifier)
-                        .clickable { onNavigate(Route.Playlist(name)) }
-                        .padding(horizontal = 10.dp, vertical = 6.dp)
-                        .testTag("playlist_$name"),
+                        .padding(bottom = 10.dp)
+                        .clip(shapes.searchBox)
+                        .background(colors.searchFieldBg)
+                        .border(1.dp, colors.sidebarBorder, shapes.searchBox)
+                        .padding(horizontal = 12.dp, vertical = 9.dp),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    CoverArt(
-                        thumbnail = null,
-                        seedKey = name,
-                        shape = shapes.playlistArt,
-                        useSpectrumSwatch = isSpectrum,
-                        modifier = Modifier.size(30.dp),
+                    Icon(
+                        imageVector = PrismIcons.Search,
+                        contentDescription = "Search",
+                        tint = colors.searchPlaceholder,
+                        modifier = Modifier.size(16.dp),
                     )
-                    Text(
-                        text = name,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = if (selected) colors.navActiveText else colors.navText,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
+                    Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
+                        if (searchQuery.isEmpty()) {
+                            Text(
+                                text = "Search",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = colors.searchPlaceholder,
+                                maxLines = 1,
+                            )
+                        }
+                        BasicTextField(
+                            value = searchQuery,
+                            onValueChange = { value ->
+                                onSearchQueryChange(value)
+                                if (value.isNotBlank() && currentRoute !is Route.Search) {
+                                    onNavigate(Route.Search(value))
+                                }
+                            },
+                            singleLine = true,
+                            textStyle = MaterialTheme.typography.bodyMedium.copy(color = colors.material.onSurface),
+                            cursorBrush = SolidColor(colors.material.primary),
+                            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                            keyboardActions = KeyboardActions(onSearch = { onSearchSubmit(searchQuery) }),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .focusRequester(searchFocusRequester)
+                                .onFocusChanged { onSearchFocusChanged(it.isFocused) }
+                                .testTag("sidebar_search_input"),
+                        )
+                    }
+                    Box(
+                        modifier = Modifier
+                            .clip(shapes.keycap)
+                            .border(1.dp, colors.keycapBorder, shapes.keycap)
+                            .padding(horizontal = 5.dp, vertical = 1.dp),
+                    ) {
+                        Text(
+                            text = "Ctrl K",
+                            style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp, letterSpacing = 0.sp),
+                            color = colors.keycapText,
+                            maxLines = 1,
+                        )
+                    }
                 }
+
+                SidebarNavItem("Home", PrismIcons.Home, currentRoute is Route.Home, "nav_home") { onNavigate(Route.Home) }
+                SidebarNavItem("Explore", PrismIcons.Explore, currentRoute is Route.Explore, "nav_explore") { onNavigate(Route.Explore) }
+                SidebarNavItem("Library", PrismIcons.Library, currentRoute is Route.Library, "nav_library") { onNavigate(Route.Library) }
+                SidebarNavItem("Replay", PrismIcons.Replay, currentRoute is Route.Replay, "nav_replay") { onNavigate(Route.Replay) }
+
+                Text(
+                    text = "PLAYLISTS",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = colors.sectionEyebrow,
+                    modifier = Modifier.padding(start = 10.dp, top = 18.dp, bottom = 6.dp),
+                )
+
+                PlaceholderPlaylists.forEach { (name, isSpectrum) ->
+                    val selected = currentRoute is Route.Playlist && currentRoute.name == name
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(shapes.rounded(9.dp))
+                            .then(if (selected) Modifier.background(colors.navActiveBg) else Modifier)
+                            .clickable { onNavigate(Route.Playlist(name)) }
+                            .padding(horizontal = 10.dp, vertical = 6.dp)
+                            .testTag("playlist_$name"),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        CoverArt(
+                            thumbnail = null,
+                            seedKey = name,
+                            shape = shapes.playlistArt,
+                            useSpectrumSwatch = isSpectrum,
+                            modifier = Modifier.size(30.dp),
+                        )
+                        Text(
+                            text = name,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = if (selected) colors.navActiveText else colors.navText,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
+            }
+            // A secondary item, kept at the foot of the sidebar: About (version and open-source licenses).
+            Box(Modifier.padding(start = 14.dp, end = 14.dp, bottom = 10.dp)) {
+                SidebarNavItem(AboutStrings.ABOUT, PrismIcons.Info, currentRoute is Route.About, "nav_about") { onNavigate(Route.About) }
             }
         }
         // Subtle right hairline divider
