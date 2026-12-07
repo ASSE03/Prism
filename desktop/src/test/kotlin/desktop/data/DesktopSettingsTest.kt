@@ -6,6 +6,7 @@ import com.prism.music.data.looks.Look
 import com.prism.music.data.looks.LookCode
 import com.prism.music.data.prefs.AppSettings
 import com.prism.music.data.prefs.LyricsStyle
+import com.prism.music.data.prefs.NewInstall
 import com.prism.music.data.prefs.SettingsRepository
 import com.prism.music.data.prefs.ThemeMode
 import desktop.signin.FakeSignIn
@@ -176,6 +177,43 @@ class DesktopSettingsTest {
         assertEquals("", repo.current.cookie)
         assertEquals("", repo.current.dataSyncId)
         assertEquals(0, repo.current.authUser)
+    }
+
+    @Test fun firstRunAppliesNewInstallDefaultsOnceAndKeepsStoredValuesWhenAlreadyOnboarded() {
+        val freshDir = TestSettings.newDir()
+        val fresh = DesktopSettings.open(freshDir)
+        assertFalse(fresh.current.onboarded)
+        assertFalse(fresh.current.behavior.canvas.useVideos)
+        assertFalse(fresh.current.behavior.newInstallLook)
+
+        desktop.app.applyFirstRunDefaults(fresh)
+        fresh.landed()
+
+        val afterFirstRun = DesktopSettings.open(copiedFrom(freshDir))
+        assertTrue(afterFirstRun.current.onboarded)
+        assertTrue(afterFirstRun.current.behavior.canvas.useVideos)
+        assertTrue(afterFirstRun.current.behavior.newInstallLook)
+        val stored = storedIn(freshDir)
+        for (name in NewInstall.on + NewInstall.motion) {
+            assertEquals("new-install key $name should be true", true, stored[name])
+        }
+
+        // An already-onboarded folder keeps its stored values (even when turned off by the listener).
+        val onboardedDir = TestSettings.newDir()
+        val existing = DesktopSettings.open(onboardedDir)
+        existing.setOnboarded(true)
+        existing.setCanvasUseVideos(false)
+        existing.setPauseFade(false)
+        existing.landed()
+
+        val reopened = DesktopSettings.open(copiedFrom(onboardedDir))
+        assertTrue(reopened.current.onboarded)
+        assertFalse(reopened.current.behavior.canvas.useVideos)
+        assertFalse(reopened.current.sound.pauseFade)
+        desktop.app.applyFirstRunDefaults(reopened)
+        reopened.landed()
+        assertFalse(reopened.current.behavior.canvas.useVideos)
+        assertFalse(reopened.current.sound.pauseFade)
     }
 
     /** Not Windows' protection: these tests check the settings file, not the sealing (SignInStoreTest does that). */

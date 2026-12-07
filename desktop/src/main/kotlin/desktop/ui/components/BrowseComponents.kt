@@ -359,7 +359,6 @@ fun BrowseCard(
     Column(
         modifier = modifier
             .width(158.dp)
-            .clip(shapes.tile)
             .clickable(onClick = onClick)
             .padding(bottom = 4.dp),
         horizontalAlignment = if (isArtist) Alignment.CenterHorizontally else Alignment.Start,
@@ -387,7 +386,7 @@ fun BrowseCard(
                 text = item.subtitle,
                 style = MaterialTheme.typography.bodySmall,
                 color = colors.material.onSurfaceVariant,
-                maxLines = 2,
+                maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 textAlign = if (isArtist) TextAlign.Center else TextAlign.Start,
                 modifier = Modifier.fillMaxWidth(),
