@@ -50,20 +50,12 @@ import desktop.player.PlayerState
 import desktop.ui.components.CoverArt
 import desktop.ui.components.InteractiveBar
 import desktop.ui.components.formatTimeMs
+import desktop.ui.lyrics.FullPlayerLyricsPane
+import desktop.ui.lyrics.LyricsLoader
 import desktop.ui.state.FullPlayerTab
 import desktop.ui.theme.PrismDesktopTheme
 import desktop.ui.theme.PrismIcons
 import kotlin.math.roundToInt
-
-/** Made-up placeholder lyric lines (no real lyrics text anywhere). */
-private val PlaceholderLyricLines = listOf(
-    "Placeholder line one of the verse",
-    "A second made-up line goes here",
-    "Words light up as they're sung, one by one",
-    "The next line waits below",
-    "Sample text for the mockup only",
-    "No real lyrics in this picture",
-)
 
 /** Full-window atmospheric player view matching mockup-player. */
 @Composable
@@ -82,6 +74,8 @@ fun FullPlayerView(
     onSkipTo: (Int) -> Unit,
     onRemoveAt: (Int) -> Unit,
     onMove: (Int, Int) -> Unit,
+    lyricsLoader: LyricsLoader = LyricsLoader.None,
+    positionNow: () -> Long = { state.positionMs },
     modifier: Modifier = Modifier,
 ) {
     val colors = PrismDesktopTheme.colors
@@ -224,53 +218,19 @@ fun FullPlayerView(
                 }
             }
 
-            // Center column: Placeholder lyrics
-            Box(
+            // Center column: Real lyrics
+            FullPlayerLyricsPane(
+                song = song,
+                positionMs = state.positionMs,
+                playing = state.playing,
+                positionNow = positionNow,
+                lyricsLoader = lyricsLoader,
+                onSeek = onSeek,
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxHeight()
-                    .padding(start = 16.dp, top = 88.dp, end = 24.dp, bottom = 24.dp),
-            ) {
-                Column(
-                    verticalArrangement = Arrangement.spacedBy(18.dp),
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    PlaceholderLyricLines.forEachIndexed { i, line ->
-                        val lineColor = when {
-                            i < 2 -> colors.fullPlayerOnBg.copy(alpha = 0.45f)
-                            i == 2 -> colors.fullPlayerOnBg
-                            else -> colors.fullPlayerSubtle
-                        }
-                        Column {
-                            Text(
-                                text = line,
-                                style = MaterialTheme.typography.headlineMedium.copy(
-                                    fontSize = 30.sp,
-                                    lineHeight = 38.sp,
-                                    fontWeight = FontWeight.SemiBold,
-                                ),
-                                color = lineColor,
-                            )
-                            if (i == 2) {
-                                Spacer(Modifier.height(8.dp))
-                                Box(
-                                    modifier = Modifier
-                                        .fillMaxWidth(0.62f)
-                                        .height(3.dp)
-                                        .clip(shapes.pill)
-                                        .background(PrismDesktopTheme.spectrumBrush(colors)),
-                                )
-                            }
-                        }
-                    }
-                }
-                Text(
-                    text = "Word-synced · Placeholder lyrics (milestone 2 connects live lyrics)",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = colors.fullPlayerOnBg.copy(alpha = 0.5f),
-                    modifier = Modifier.align(Alignment.BottomCenter),
-                )
-            }
+                    .padding(start = 16.dp, top = 52.dp, end = 24.dp, bottom = 24.dp),
+            )
 
             // Right column: Up next / Related / About panel
             Row(Modifier.width(310.dp).fillMaxHeight()) {

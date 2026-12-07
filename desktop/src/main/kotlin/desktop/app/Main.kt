@@ -17,8 +17,11 @@ import androidx.compose.ui.window.WindowPlacement
 import androidx.compose.ui.window.WindowPosition
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
+import com.prism.music.data.db.LyricsDao
+import com.prism.music.data.db.MemoryLyricsDao
 import com.prism.music.data.innertube.InnerTube
 import com.prism.music.data.innertube.YouTubeMusic
+import com.prism.music.data.lyrics.LyricsRepository
 import com.prism.music.data.prefs.AppSettings
 import com.prism.music.data.prefs.SettingsRepository
 import desktop.net.StreamHttp
@@ -28,6 +31,7 @@ import desktop.ui.PrismDesktopShell
 import desktop.ui.components.DesktopImageLoader
 import desktop.ui.components.LocalDesktopImageLoader
 import desktop.ui.debug.FakePlayer
+import desktop.ui.lyrics.RepositoryLyricsLoader
 import desktop.ui.mini.MiniPlayerWindow
 import desktop.ui.state.DesktopNavigator
 import desktop.ui.state.Route
@@ -73,6 +77,10 @@ fun main() {
             val inner = remember { InnerTube(net.http, { settingsRepo.current }) }
             val ytm = remember { YouTubeMusic(inner) }
             val searchSource = remember { YouTubeMusicSearchSource(ytm) }
+            val lyricsDao: LyricsDao = remember { MemoryLyricsDao() }
+            val lyricsLoader = remember {
+                RepositoryLyricsLoader(LyricsRepository(net.http, lyricsDao, ytm, { settingsRepo.current }))
+            }
             val imageLoader = remember { DesktopImageLoader(net.http) }
             val player = remember { createPlayerController(net, settingsRepo, inner) }
             val navigator = remember { DesktopNavigator() }
@@ -169,6 +177,7 @@ fun main() {
                             PrismDesktopShell(
                                 player = player,
                                 searchSource = searchSource,
+                                lyricsLoader = lyricsLoader,
                                 navigator = navigator,
                                 darkTheme = shellSettings.darkTheme,
                                 onToggleTheme = { shellSettings = shellSettings.copy(darkTheme = !shellSettings.darkTheme) },
