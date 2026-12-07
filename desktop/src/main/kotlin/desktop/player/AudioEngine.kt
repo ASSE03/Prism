@@ -57,8 +57,12 @@ class AudioEngine(
 
     /** The player's own volume, 0..1 (the system's is never touched). Changes ramp over one block. */
     @Volatile var volume: Float = 1f
-    /** The gain the last block ended at; the first block starts at the volume itself (never ramps down from full). */
+    /**
+     * The gain the last block ended at. After a start, Play or a flush it's unset, so the first block is at the volume
+     * itself (volume 0 is silent from the first sample; nothing ramps down from an old volume).
+     */
     private var gainNow = Float.NaN
+    @Volatile private var resetGain = true
 
     private val lock = ReentrantLock()
     private val changed = lock.newCondition()
@@ -73,6 +77,8 @@ class AudioEngine(
     private val timeline = ArrayDeque<Piece>()
     private val timelineLock = Any()
     @Volatile private var written = 0L
+    /** Frames of the block being written now (counted as not played until the write is done). */
+    @Volatile private var inFlight = 0
     private var lastPiece: Piece? = null
 
     // Stats
@@ -102,6 +108,7 @@ class AudioEngine(
             if (reopen) reopenOutput("the sound output was closed while paused") else openOutput()
         }
         output.resume()
+        if (!playing) resetGain = true
         playing = true
         changed.signalAll()
     }
@@ -121,6 +128,7 @@ class AudioEngine(
     fun flush(key: Long, us: Double) = lock.withLock {
         pending = key to us
         pendingFlush = true
+        resetGain = true
         // While paused the render thread may be blocked in a write; flushing here frees it.
         if (!playing) runCatching { output.flush() }
         changed.signalAll()
@@ -142,7 +150,12 @@ class AudioEngine(
     fun outputLatencyMs(): Double = (output.queuedFrames() + blockFrames) * 1000.0 / rate
 
     /** Whether everything written has been played and no deck has more to give. */
-    fun allPlayed(): Boolean = pending == null && decks.all { it.drained } && output.framesPlayed() >= written
+    fun allPlayed(): Boolean {
+        if (pending != null || !decks.all { it.drained }) return false
+        // The block on its way first: read after the write ends, [written] already has it.
+        val f = inFlight
+        return output.framesPlayed() >= written + f
+    }
 
     /** Reopens the device (after it went away or the default device changed); queued sound is dropped by the caller. */
     fun reopenOutput(reason: String) = lock.withLock {
@@ -223,6 +236,8 @@ class AudioEngine(
                     if (frames == 0) frames = n
                 }
                 if (frames == 0) {
+                    // A seek to the end (or past it): the song ended with no sound after the flush. It's over.
+                    if (pending != null && decks.all { it.drained } && decks.any { it.finished }) pending = null
                     // Nothing ready: the device runs dry (it plays silence and its position stops). Wait for a deck.
                     // An underrun is counted once, and only mid-sound (not while a song is still opening).
                     if (!dry && pending == null && decks.any { !it.drained }) {
@@ -235,6 +250,7 @@ class AudioEngine(
                     continue
                 }
                 dry = false
+                inFlight = frames
                 if (pieces.isNotEmpty() && pending != null) { pending = null; soundStartNs = System.nanoTime() }
             } finally { lock.unlock() }
 
@@ -243,6 +259,7 @@ class AudioEngine(
             for (t in taps) runCatching { t.onSound(mix, frames, rate) }
             // The player's volume, ramped across the block, then the limiter.
             val target = volume.coerceIn(0f, 1f)
+            if (resetGain) { resetGain = false; gainNow = Float.NaN }
             if (gainNow.isNaN()) gainNow = target
             val step = (target - gainNow) / frames
             for (i in 0 until frames) {
@@ -253,12 +270,13 @@ class AudioEngine(
             gainNow = target
 
             try {
-                inWrite = true; lastWriteStartNs = System.nanoTime()
+                // The start time first: the watch reads inWrite, then the time.
+                lastWriteStartNs = System.nanoTime(); inWrite = true
                 if (firstWriteNs == 0L) firstWriteNs = lastWriteStartNs
                 output.write(mix, frames)
                 failures = 0
             } catch (e: Exception) {
-                inWrite = false
+                inWrite = false; inFlight = 0
                 if (!running) return
                 // Paused meanwhile: Play opens it again.
                 if (!playing) continue
@@ -276,6 +294,7 @@ class AudioEngine(
                 pieces.lastOrNull()?.let { lastPiece = it }
             }
             written += frames
+            inFlight = 0
             framesRendered += frames
         }
     }

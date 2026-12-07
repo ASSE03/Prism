@@ -12,6 +12,8 @@ import com.prism.music.data.stream.StreamResolver
 import desktop.net.StreamHttp
 import desktop.test.LiveNetwork
 import kotlinx.coroutines.runBlocking
+import net.sourceforge.jaad.aac.Decoder as Jaad
+import net.sourceforge.jaad.aac.Receiver
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -104,6 +106,46 @@ class PlayerLiveTest {
             while (true) { val c = d.read() ?: break; frames += c.frames }
             println("whole ${song.id}: $frames frames (${frames / 48.0} ms), stated ${d.durationFrames} (${d.durationUs / 1000} ms), DiscardPadding ${if (d.sawDiscardPadding) "given" else "not given"}")
             assertEquals(d.durationFrames.toDouble(), frames.toDouble(), 0.03 * 48000)
+        } finally { t.close() }
+    }
+
+    /**
+     * HE-AAC (itag 139, SBR over a 22.05 kHz core): the rate the decoder reports at open (JAAD's, from the file's header,
+     * before any frame) must be the rate every frame comes out at. YouTube says SBR in the header (explicit, AOT 5), so
+     * it is; were it only found in the frames (implicit), the header would give the core rate and the song would play at
+     * half speed. JAAD drops some frames of these streams ("stream overrun" in its SBR parsing; the frames around them
+     * decode, so the sample boundaries are right): those are counted and printed, not failed on (Prism picks Opus over
+     * 139 whenever a song has it).
+     */
+    @Test fun aRealHeAacSongPlaysAtItsTrueRate() {
+        val song = firstSong("Daft Punk Get Lucky")
+        val t = NewPipeOpener(net.streamHttp, 139).open(song, 0, 1)
+        try {
+            val d = t.decoder as Mp4AacDecoder
+            var expect = -1L; var frames = 0L; var overlaps = 0; var dropped = 0
+            while (frames < 10L * d.sampleRate) {
+                val c = d.read() ?: break
+                if (expect >= 0 && c.startFrame < expect) overlaps++
+                if (expect >= 0 && c.startFrame > expect) dropped++
+                expect = c.startFrame + c.frames; frames += c.frames
+            }
+            // The frames' own rate, from JAAD itself, on the same stream from its start.
+            val rates = HashSet<Int>()
+            val dmx = Mp4Demuxer(HttpSource(net.streamHttp, object : LinkSource {
+                val l = NewPipeOpener.linkFor(song.id, 139)
+                override fun current() = l
+                override fun refresh(code: Int) = l
+            }))
+            val jaad = Jaad.create(dmx.asc)
+            val atOpen = jaad.config.outputFrequency.frequency
+            dmx.start()
+            repeat(100) { val (_, data) = dmx.nextSample() ?: return@repeat; jaad.decodeFrame(data, Receiver { _, _, r -> rates += r }) }
+            println("itag 139 ${song.id}: header ${dmx.asc.take(4).joinToString(" ") { "%02x".format(it) }}, rate at open $atOpen, frames' rates $rates; " +
+                "decoder ${d.sampleRate} Hz, overlapping chunks $overlaps, frames JAAD dropped $dropped in 10 s, length ${d.durationUs / 1000} ms")
+            assertEquals("the rate at open is the frames' rate", setOf(atOpen), rates)
+            assertEquals(44100, d.sampleRate)
+            assertEquals("chunks overlapping (a wrong rate)", 0, overlaps)
+            assertEquals(369_626.0, d.durationUs / 1000.0, 100.0)
         } finally { t.close() }
     }
 }

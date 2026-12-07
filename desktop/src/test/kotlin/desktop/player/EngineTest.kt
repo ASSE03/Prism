@@ -73,4 +73,68 @@ class EngineTest {
             assertEquals(0.125, peak.toDouble(), 0.005)
         } finally { engine.close() }
     }
+
+    /**
+     * Paused at some volume, the volume set to 0, Play: the first block used to ramp down from the old volume, so
+     * 10 ms leaked out. (The only test that sets a volume above 0, into an output with no device behind it.)
+     */
+    @Test fun volumeZeroAfterAPauseIsSilentFromTheFirstSample() {
+        val out = NullOutput(paced = true, keep = true)
+        val engine = AudioEngine(out).apply { volume = 1f }
+        try {
+            engine.flush(1, 0.0)
+            engine.decks[0].load(Track(1, StallingDecoder(48000 * 5L, stallMs = 0)))
+            engine.play()
+            val until = System.currentTimeMillis() + 5_000
+            while (engine.framesRendered < 9600 && System.currentTimeMillis() < until) Thread.sleep(5)
+            engine.pause()
+            Thread.sleep(50)
+            val from = synchronized(out.kept) { out.kept.size }
+            engine.volume = 0f
+            engine.play()
+            val more = engine.framesRendered + 9600
+            while (engine.framesRendered < more && System.currentTimeMillis() < until + 5_000) Thread.sleep(5)
+            engine.pause()
+            val after = synchronized(out.kept) { out.kept.toArray().copyOfRange(from, out.kept.size) }
+            assertTrue(after.size >= 9600)
+            assertEquals("peak after Play at volume 0", 0f, Signal.peak(after), 0f)
+        } finally { engine.close() }
+    }
+
+    /** An output whose writes wait for [release]; played = what finished writing. */
+    class GatedOutput : AudioOutput {
+        override val rate = 48000
+        override var isOpen = false
+        val gate = java.util.concurrent.Semaphore(0)
+        @Volatile var inWrite = false
+        @Volatile private var done = 0L
+        override val deviceName = "gated"
+        override fun open() { isOpen = true }
+        override fun write(data: FloatArray, frames: Int) { inWrite = true; gate.acquire(); done += frames; inWrite = false }
+        override fun framesPlayed() = done
+        override fun queuedFrames() = 0
+        override fun flush() {}
+        override fun pause() {}
+        override fun resume() {}
+        override fun close() { isOpen = false; gate.release(100) }
+    }
+
+    /** The last block is on its way to the device: everything isn't played yet (the end mustn't cut it). */
+    @Test fun theLastBlockInFlightIsNotPlayedYet() {
+        val out = GatedOutput()
+        val engine = AudioEngine(out).apply { volume = 0f }
+        try {
+            engine.flush(1, 0.0)
+            engine.decks[0].load(Track(1, StallingDecoder(480, stallMs = 0)))
+            engine.play()
+            val until = System.currentTimeMillis() + 5_000
+            while (!out.inWrite && System.currentTimeMillis() < until) Thread.sleep(2)
+            assertTrue(out.inWrite)
+            assertTrue("the deck gave everything", engine.decks[0].drained)
+            assertTrue("all played while the last block is still being written", !engine.allPlayed())
+            out.gate.release()
+            while (!engine.allPlayed() && System.currentTimeMillis() < until) Thread.sleep(2)
+            assertTrue(engine.allPlayed())
+        } finally { engine.close() }
+    }
 }

@@ -65,7 +65,10 @@ class Deck(val name: String, val outRate: Int = 48000, private val capacityFrame
     private val segments = ArrayList<Segment>()
     /** Content frame the next decoded chunk of the current song should start at (a gap in it starts a segment). */
     private var expectFrame = Long.MIN_VALUE
-    private var decodedEndFrame = 0L
+    /** Where decoding of the current song has got to (its own rate); -1: not known yet (a song loaded part-way in). */
+    private var decodedEndFrame = -1L
+    /** A song the deck took as its next one that mustn't be heard after all ([stopBefore]). */
+    private var fenced: Long? = null
     /** A seek of the current song the decode thread still has to do. */
     private var pendingSeek: Long? = null
     @Volatile private var running = true
@@ -78,16 +81,23 @@ class Deck(val name: String, val outRate: Int = 48000, private val capacityFrame
     val currentTrack: Track? get() = lock.withLock { current }
 
     /** Nothing more will come: the last song was decoded to its end (or failed) and all of it was taken. */
-    val drained: Boolean get() = lock.withLock { (current == null || (currentEnded || failed) && next == null) && blocks.isEmpty() }
+    val drained: Boolean get() = lock.withLock {
+        if (fenced != null) blocks.all { it.key == fenced }
+        else (current == null || (currentEnded || failed) && next == null) && blocks.isEmpty()
+    }
+
+    /** The current song was decoded to its end, nothing follows, and all of it was taken (not just an empty deck). */
+    val finished: Boolean get() = lock.withLock { current != null && currentEnded && next == null && blocks.isEmpty() }
 
     /** Frames ready for the mixer. */
-    val readyFrames: Int get() = lock.withLock { queued }
+    val readyFrames: Int get() = lock.withLock { if (fenced == null) queued else blocks.filter { it.key != fenced }.sumOf { it.frames - it.read } }
 
     /** Plays [track] from where its decoder stands, dropping everything else on this deck. */
     fun load(track: Track) = command {
         current?.close(); next?.close()
         current = track; next = null
         restart()
+        decodedEndFrame = -1
     }
 
     /** The song to carry on with when the current one ends (null: none). An earlier next is closed. */
@@ -112,6 +122,18 @@ class Deck(val name: String, val outRate: Int = 48000, private val capacityFrame
     fun seek(frame: Long) = command {
         restart()
         pendingSeek = frame
+        decodedEndFrame = frame
+    }
+
+    /**
+     * The deck already took [key] as its next song (it's decoding it behind the current one), and it isn't next any
+     * more: the current song's sound is let out, and [key]'s isn't. The deck then reads as drained, and the player
+     * starts what is next now.
+     */
+    fun stopBefore(key: Long) = lock.withLock {
+        if (current?.key != key) return
+        fenced = key
+        changed.signalAll()
     }
 
     /**
@@ -138,7 +160,7 @@ class Deck(val name: String, val outRate: Int = 48000, private val capacityFrame
     /** Where decoding of the current song has got to, in microseconds. */
     fun decodedUs(): Long = lock.withLock {
         val r = current?.decoder?.sampleRate ?: return 0
-        decodedEndFrame * 1_000_000L / r
+        if (decodedEndFrame < 0) -1 else decodedEndFrame * 1_000_000L / r
     }
 
     /**
@@ -150,6 +172,7 @@ class Deck(val name: String, val outRate: Int = 48000, private val capacityFrame
             var got = 0
             while (got < frames && blocks.isNotEmpty()) {
                 val b = blocks.first()
+                if (b.key == fenced) break
                 val n = minOf(frames - got, b.frames - b.read)
                 System.arraycopy(b.data, b.read * 2, dst, (offset + got) * 2, n * 2)
                 onPiece(b.key, b.startUs + b.read * 1e6 / outRate, n)
@@ -182,6 +205,7 @@ class Deck(val name: String, val outRate: Int = 48000, private val capacityFrame
         currentEnded = false; failed = false
         resampler = null; segments.clear()
         expectFrame = Long.MIN_VALUE
+        fenced = null
         gen++
         changed.signalAll()
     }
@@ -192,6 +216,7 @@ class Deck(val name: String, val outRate: Int = 48000, private val capacityFrame
         current = n; next = null
         currentEnded = false; failed = false; pendingSeek = null
         expectFrame = Long.MIN_VALUE
+        decodedEndFrame = 0
         if (old !== n) old?.close()
         val r = resampler
         if (r != null && r.inRate != n.decoder.sampleRate) { push(r.flush()); resampler = null; segments.clear() }
@@ -232,7 +257,7 @@ class Deck(val name: String, val outRate: Int = 48000, private val capacityFrame
             var seekTo: Long?
             lock.lock()
             try {
-                while (running && (current == null || currentEnded || failed || queued >= capacityFrames)) {
+                while (running && (current == null || currentEnded || failed || queued >= capacityFrames || current?.key == fenced)) {
                     try { changed.await() } catch (_: InterruptedException) {}
                 }
                 if (!running) return
@@ -254,7 +279,7 @@ class Deck(val name: String, val outRate: Int = 48000, private val capacityFrame
                 lock.withLock {
                     if (gen != myGen) return@withLock
                     failed = true
-                    val at = decodedEndFrame * 1_000_000L / track.decoder.sampleRate
+                    val at = if (decodedEndFrame < 0) -1 else decodedEndFrame * 1_000_000L / track.decoder.sampleRate
                     listener?.let { l -> runCatching { l.onDecodeError(this, track.key, e, at) } }
                 }
                 continue

@@ -59,6 +59,8 @@ class JavaSoundOutput(
     private val bufferMs: Int = 120,
     /** A device by its mixer name; null: the system's default. */
     private val deviceNameWanted: String? = null,
+    /** Makes the line (tests give a stand-in; null: Java's own for the device). */
+    private val lineFactory: ((AudioFormat) -> SourceDataLine)? = null,
 ) : AudioOutput {
     private val format = AudioFormat(rate.toFloat(), 16, 2, true, false)
     @Volatile private var line: SourceDataLine? = null
@@ -67,6 +69,9 @@ class JavaSoundOutput(
     private var playedBefore = 0L
     private var dropped = 0L
     @Volatile private var paused = false
+    /** Guards a paused write against a flush; woken by Play, a flush and a close. */
+    private val gate = Object()
+    @Volatile private var flushes = 0L
     override var deviceName: String = "default"; private set
 
     override val isOpen get() = line?.isOpen == true
@@ -75,7 +80,8 @@ class JavaSoundOutput(
     override fun open() {
         line?.let { playedBefore = framesPlayedLocked(); runCatching { it.stop(); it.close() } }
         val mixer = deviceNameWanted?.let { n -> AudioSystem.getMixerInfo().firstOrNull { it.name == n } }
-        val l = if (mixer != null) AudioSystem.getSourceDataLine(format, mixer) else AudioSystem.getSourceDataLine(format)
+        val l = lineFactory?.invoke(format)
+            ?: if (mixer != null) AudioSystem.getSourceDataLine(format, mixer) else AudioSystem.getSourceDataLine(format)
         l.open(format, rate * 4 * bufferMs / 1000)
         if (!paused) l.start()
         dropped = 0
@@ -91,26 +97,36 @@ class JavaSoundOutput(
             val s = Math.round(data[i] * 32767f).coerceIn(-32768, 32767)
             bytes[2 * i] = s.toByte(); bytes[2 * i + 1] = (s shr 8).toByte()
         }
+        // Paused, the line is stopped and a write only puts in what fits (0 when full): wait for Play, a flush or a close
+        // instead of calling it again in a loop. A flush drops the block (the engine then goes back for the new sound).
+        val gen = flushes
         var off = 0
         while (off < n * 2) {
             if (!l.isOpen) throw IllegalStateException("the sound output was closed")
-            val w = l.write(bytes, off, n * 2 - off)
-            if (w <= 0 && !l.isOpen) throw IllegalStateException("the sound output was closed")
-            off += w
+            val w = if (paused) synchronized(gate) {
+                if (flushes != gen) return
+                l.write(bytes, off, n * 2 - off)
+            } else l.write(bytes, off, n * 2 - off)
+            off += maxOf(0, w)
+            if (off >= n * 2) break
+            if (!l.isOpen) throw IllegalStateException("the sound output was closed")
+            if (flushes != gen) return
+            if (w <= 0) synchronized(gate) { if (flushes == gen && l.isOpen) gate.wait(if (paused) 50 else 2) }
         }
     }
 
     @Synchronized private fun framesPlayedLocked(): Long = playedBefore + (line?.longFramePosition ?: 0L)
     override fun framesPlayed(): Long = framesPlayedLocked()
     override fun queuedFrames(): Int = line?.let { (it.bufferSize - it.available()) / 4 } ?: 0
-    override fun flush() { line?.flush() }
+    override fun flush() = synchronized(gate) { flushes++; line?.flush(); gate.notifyAll() }
     override fun pause() { paused = true; line?.stop() }
-    override fun resume() { paused = false; line?.start() }
+    override fun resume() { paused = false; line?.start(); synchronized(gate) { gate.notifyAll() } }
 
     @Synchronized
     override fun close() {
         line?.let { playedBefore = framesPlayedLocked(); runCatching { it.stop(); it.close() } }
         line = null
+        synchronized(gate) { gate.notifyAll() }
     }
 }
 
