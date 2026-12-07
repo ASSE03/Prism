@@ -7,9 +7,7 @@ import com.prism.music.data.innertube.SearchFilter
 import com.prism.music.data.innertube.YouTubeMusic
 import com.prism.music.data.lyrics.LyricsRepository
 import com.prism.music.data.model.SongItem
-import com.prism.music.data.prefs.AppSettings
 import com.prism.music.data.prefs.LyricsSource
-import com.prism.music.data.prefs.SettingsRepository
 import com.prism.music.data.stream.PlayerJsSolver
 import com.prism.music.data.stream.StreamResolver
 import desktop.net.StreamHttp
@@ -25,7 +23,7 @@ import org.junit.experimental.categories.Category
 @Category(LiveNetwork::class)
 class EngineLiveTest {
     private val net = StreamHttp()
-    private val settings = SettingsRepository(AppSettings())
+    private val settings = TestSettings.fresh()
     private val inner = InnerTube(net.http, { settings.current })
     private val ytm = YouTubeMusic(inner)
 

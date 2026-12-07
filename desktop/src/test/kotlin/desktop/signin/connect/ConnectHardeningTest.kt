@@ -1,12 +1,12 @@
 package desktop.signin.connect
 
+import desktop.test.TestSettings
 import com.prism.music.connect.HLink
 import com.prism.music.connect.HMsg
 import com.prism.music.connect.HWire
 import com.prism.music.connect.Handoff
 import com.prism.music.connect.LinkKeys
 import com.prism.music.connect.X25519
-import com.prism.music.data.prefs.AppSettings
 import com.prism.music.data.prefs.SettingsRepository
 import desktop.signin.FakeSignIn
 import desktop.signin.SignInController
@@ -55,7 +55,7 @@ class ConnectHardeningTest {
     @Before fun setUp() {
         assumeTrue("DPAPI is Windows only", System.getProperty("os.name").startsWith("Windows"))
         dir = tmp.newFolder("data")
-        settings = SettingsRepository(AppSettings())
+        settings = TestSettings.fresh()
         store = SignInStore(settings, dir)
         pairings = PairingStore(dir)
     }

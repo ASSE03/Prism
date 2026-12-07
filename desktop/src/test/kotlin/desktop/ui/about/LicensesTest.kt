@@ -54,6 +54,7 @@ class LicensesTest {
     fun theDatabaseLibrariesHaveTheirOwnRows() {
         assertEquals("Room", Licenses.libraryFor("androidx.room:room-runtime-jvm")?.name)
         assertEquals("AndroidX SQLite (with SQLite built in)", Licenses.libraryFor("androidx.sqlite:sqlite-bundled-jvm")?.name)
+        assertEquals("DataStore", Licenses.libraryFor("androidx.datastore:datastore-preferences-core-jvm")?.name)
         assertTrue("SQLite (inside AndroidX SQLite)" in Licenses.libraries.map { it.name })
     }
 

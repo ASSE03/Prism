@@ -1,6 +1,6 @@
 package desktop.signin
 
-import com.prism.music.data.prefs.AppSettings
+import desktop.test.TestSettings
 import com.prism.music.data.prefs.SettingsRepository
 import desktop.signin.connect.PairingStore
 import kotlinx.serialization.builtins.MapSerializer
@@ -27,7 +27,7 @@ class BackupSignInTest {
     @Before fun setUp() {
         assumeTrue("DPAPI is Windows only", System.getProperty("os.name").startsWith("Windows"))
         val dir = tmp.newFolder("data")
-        settings = SettingsRepository(AppSettings())
+        settings = TestSettings.fresh()
         controller = SignInController(SignInStore(settings, dir), PairingStore(dir), name = "Prism on TEST-PC")
     }
 

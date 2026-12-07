@@ -1,6 +1,6 @@
 package desktop.signin
 
-import com.prism.music.data.prefs.AppSettings
+import desktop.test.TestSettings
 import com.prism.music.data.prefs.SettingsRepository
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -39,7 +39,7 @@ class SignInStoreTest {
     @Before fun setUp() {
         assumeTrue("DPAPI is Windows only", System.getProperty("os.name").startsWith("Windows"))
         dir = tmp.newFolder("data")
-        settings = SettingsRepository(AppSettings())
+        settings = TestSettings.fresh()
     }
 
     private fun store(s: SettingsRepository = settings) = SignInStore(s, dir)
@@ -49,7 +49,7 @@ class SignInStoreTest {
         assertEquals(SignInResult.Done(Account("Test Listener", "listener@example.com", "https://yt3.ggpht.com/test-avatar")), r)
 
         // A fresh start: the kept sign-in goes into the settings the shared InnerTube code reads.
-        val fresh = SettingsRepository(AppSettings())
+        val fresh = TestSettings.fresh()
         val again = store(fresh)
         assertTrue(again.load())
         assertEquals(FakeSignIn.COOKIE, fresh.current.cookie)
@@ -81,7 +81,7 @@ class SignInStoreTest {
 
         fun refused(bytes: ByteArray, what: String) {
             s.file.writeBytes(bytes)
-            val fresh = SettingsRepository(AppSettings())
+            val fresh = TestSettings.fresh()
             val st = store(fresh)
             assertFalse("$what was taken", st.load())
             assertNull(what, st.account.value)
@@ -113,7 +113,7 @@ class SignInStoreTest {
         assertEquals("", settings.current.dataSyncId)
         assertEquals(0, settings.current.authUser)
         assertFalse(settings.current.isLoggedIn)
-        assertFalse(store(SettingsRepository(AppSettings())).load())
+        assertFalse(store(TestSettings.fresh()).load())
     }
 
     @Test fun checksWhatComesInAsThePhonesTvDoes() {
@@ -158,7 +158,7 @@ class SignInStoreTest {
         assertEquals("sync-from-page", settings.current.dataSyncId)
         assertEquals("Filled Name", s.account.value?.name)
         // Kept: a fresh start has it.
-        val fresh = SettingsRepository(AppSettings())
+        val fresh = TestSettings.fresh()
         store(fresh).load()
         assertEquals("visitor-from-page", fresh.current.visitorData)
 

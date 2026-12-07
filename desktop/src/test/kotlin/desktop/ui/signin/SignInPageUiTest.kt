@@ -1,5 +1,6 @@
 package desktop.ui.signin
 
+import desktop.test.TestSettings
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
@@ -9,8 +10,6 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import com.prism.music.data.prefs.AppSettings
-import com.prism.music.data.prefs.SettingsRepository
 import desktop.signin.FakeSignIn
 import desktop.signin.SignInController
 import desktop.signin.SignInStore
@@ -58,7 +57,7 @@ class SignInPageUiTest {
     fun signsInFromABackupFromTheSidebarAndSignsOut() {
         assumeTrue("DPAPI is Windows only", System.getProperty("os.name").startsWith("Windows"))
         val dir = tmp.newFolder("data")
-        val settings = SettingsRepository(AppSettings())
+        val settings = TestSettings.fresh()
         val picks = ArrayDeque(listOf(
             backup("settings-only.zip", listOf("SETTINGS"), mapOf("dark_theme" to "b:true")),
             backup("with-accounts.zip", listOf("SETTINGS", "ACCOUNTS"), FakeSignIn.tagged),

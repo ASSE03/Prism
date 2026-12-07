@@ -1,5 +1,6 @@
 package desktop.ui.signin
 
+import desktop.test.TestSettings
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasAnyAncestor
@@ -8,8 +9,6 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
-import com.prism.music.data.prefs.AppSettings
-import com.prism.music.data.prefs.SettingsRepository
 import desktop.signin.SignInController
 import desktop.signin.SignInStore
 import desktop.signin.connect.PairingStore
@@ -33,7 +32,7 @@ class LibrarySignInUiTest {
     fun librarysSignInButtonOpensTheSignInPage() {
         val dir = tmp.newFolder("data")
         val controller = SignInController(
-            SignInStore(SettingsRepository(AppSettings()), dir), PairingStore(dir),
+            SignInStore(TestSettings.fresh(), dir), PairingStore(dir),
             bind = InetAddress.getLoopbackAddress(), port = 0, address = { "192.168.1.20" }, name = "Prism on TEST-PC",
             pickBackup = { null },
         )

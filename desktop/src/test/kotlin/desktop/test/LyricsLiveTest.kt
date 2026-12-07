@@ -6,8 +6,6 @@ import com.prism.music.data.innertube.SearchFilter
 import com.prism.music.data.innertube.YouTubeMusic
 import com.prism.music.data.lyrics.LyricsRepository
 import com.prism.music.data.model.SongItem
-import com.prism.music.data.prefs.AppSettings
-import com.prism.music.data.prefs.SettingsRepository
 import desktop.net.StreamHttp
 import desktop.ui.lyrics.RepositoryLyricsLoader
 import kotlinx.coroutines.runBlocking
@@ -25,7 +23,7 @@ class LyricsLiveTest {
     @Test
     fun fetchesTimedLyricsForWellKnownSong() = runBlocking {
         val net = StreamHttp()
-        val settings = SettingsRepository(AppSettings())
+        val settings = TestSettings.fresh()
         val inner = InnerTube(net.http, { settings.current })
         val ytm = YouTubeMusic(inner)
         val song = ytm.search("Dua Lipa Levitating", SearchFilter.SONGS)

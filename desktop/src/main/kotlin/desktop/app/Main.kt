@@ -24,7 +24,6 @@ import com.prism.music.data.MoodsCache
 import com.prism.music.data.innertube.InnerTube
 import com.prism.music.data.innertube.YouTubeMusic
 import com.prism.music.data.lyrics.LyricsRepository
-import com.prism.music.data.prefs.AppSettings
 import com.prism.music.data.prefs.SettingsRepository
 import desktop.data.YouTubeLibraryActions
 import desktop.data.YouTubeLibraryRemote
@@ -109,7 +108,7 @@ fun main() {
         // Not exitProcessOnExit: that would end the process before the history and the database are closed below.
         application(exitProcessOnExit = false) {
             val net = remember { StreamHttp() }
-            val settingsRepo = remember { SettingsRepository(AppSettings()) }
+            val settingsRepo = remember { desktop.data.DesktopSettings.open() }
             val inner = remember { InnerTube(net.http, { settingsRepo.current }) }
             val ytm = remember { YouTubeMusic(inner) }
             val moodsCache = remember(dataDir) { MoodsCache(dataDir) }

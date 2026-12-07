@@ -1,7 +1,12 @@
 package desktop.signin
 
 import com.prism.music.connect.Handoff
+import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
 import com.prism.music.data.prefs.SettingsRepository
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -207,14 +212,32 @@ class SignInStore(
     /** The sign-in in force here, or null. Never shown or logged (it holds the cookie). */
     internal fun current(): SignIn? = kept
 
+    /**
+     * Puts [s] into [settings] under the phone's own key names (or takes the sign-in out of them), and waits until the
+     * settings read it, so a request right after is signed in (or not). The settings' store keeps these keys in memory
+     * only, never in its file (androidx.datastore.preferences.SecretKeys): this sealed file is where they live.
+     */
     private fun apply(s: SignIn?) {
         kept = s
-        settings.current = settings.current.copy(
-            cookie = s?.cookie.orEmpty(),
-            visitorData = s?.visitorData.orEmpty(),
-            dataSyncId = s?.dataSyncId.orEmpty(),
-            authUser = s?.authUser ?: 0,
-        )
+        runBlocking {
+            settings.editNow { p ->
+                if (s == null) {
+                    SIGN_IN_KEYS.forEach { p.remove(it) }
+                    p.remove(AUTH_USER)
+                } else {
+                    p[COOKIE] = s.cookie
+                    p[VISITOR_DATA] = s.visitorData
+                    p[DATA_SYNC_ID] = s.dataSyncId
+                    p[AUTH_USER] = s.authUser
+                    p[ACCOUNT_NAME] = s.accountName
+                    p[ACCOUNT_EMAIL] = s.accountEmail
+                    p[ACCOUNT_AVATAR] = s.accountAvatar
+                }
+            }
+            withTimeoutOrNull(LANDS_MS) {
+                settings.flow.first { it.cookie == s?.cookie.orEmpty() && it.authUser == (s?.authUser ?: 0) && it.dataSyncId == s?.dataSyncId.orEmpty() }
+            }
+        }
         _account.value = s?.account
     }
 
@@ -226,6 +249,18 @@ class SignInStore(
     companion object {
         const val FILE = "sign-in.bin"
         private const val MAGIC = "PRSI"
+        /** How long a sign-in waits for the settings to read it back (they do in a moment; a stopped app never). */
+        private const val LANDS_MS = 5_000L
+
+        // The phone's setting names for the sign-in (Settings.kt's K; Handoff.SIGN_IN_KEYS).
+        private val COOKIE = stringPreferencesKey("cookie")
+        private val VISITOR_DATA = stringPreferencesKey("visitor_data")
+        private val DATA_SYNC_ID = stringPreferencesKey("data_sync_id")
+        private val AUTH_USER = intPreferencesKey("auth_user")
+        private val ACCOUNT_NAME = stringPreferencesKey("account_name")
+        private val ACCOUNT_EMAIL = stringPreferencesKey("account_email")
+        private val ACCOUNT_AVATAR = stringPreferencesKey("account_avatar")
+        private val SIGN_IN_KEYS = listOf(COOKIE, VISITOR_DATA, DATA_SYNC_ID, ACCOUNT_NAME, ACCOUNT_EMAIL, ACCOUNT_AVATAR)
         private val json = Json { ignoreUnknownKeys = true }
     }
 }
