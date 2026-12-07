@@ -1,4 +1,4 @@
-package desktop
+package desktop.spike
 
 import android.content.Context
 import com.prism.music.data.db.MemoryLyricsDao

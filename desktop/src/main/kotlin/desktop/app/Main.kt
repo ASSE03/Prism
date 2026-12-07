@@ -1,4 +1,4 @@
-package desktop
+package desktop.app
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*

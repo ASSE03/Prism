@@ -63,11 +63,15 @@ dependencies {
     compileOnly("com.atilika.kuromoji:kuromoji-ipadic:0.9.0")
     graalSpike("com.atilika.kuromoji:kuromoji-ipadic:0.9.0")
     testImplementation(kotlin("test"))
+    testImplementation("junit:junit:4.13.2")
+    @OptIn(org.jetbrains.compose.ExperimentalComposeLibrary::class)
+    testImplementation(compose.uiTest)
+    testImplementation(compose.desktop.uiTestJUnit4)
 }
 
 compose.desktop {
     application {
-        mainClass = "desktop.MainKt"
+        mainClass = "desktop.app.MainKt"
         nativeDistributions {
             targetFormats(TargetFormat.Msi, TargetFormat.Exe)
             packageName = "Prism"
@@ -84,7 +88,7 @@ compose.desktop {
 tasks.register<JavaExec>("spike") {
     group = "spike"
     classpath = sourceSets.main.get().runtimeClasspath + graalSpike
-    mainClass.set(providers.gradleProperty("main").orElse("desktop.SpikeKt"))
+    mainClass.set(providers.gradleProperty("main").orElse("desktop.spike.SpikeKt"))
     args = (providers.gradleProperty("args").orNull ?: "").split(" ").filter { it.isNotBlank() }
     workingDir = projectDir
     providers.gradleProperty("js").orNull?.let { systemProperty("prism.js", it) }
@@ -116,3 +120,16 @@ val genStrings by tasks.registering {
     }
 }
 sourceSets.main { kotlin.srcDir(genStrings) }
+
+// As on Android: tests that reach real services carry @Category(LiveNetwork::class) and are left out unless -Plive
+// (everything) or -PliveOnly (only them).
+tasks.test {
+    useJUnit {
+        when {
+            project.hasProperty("liveOnly") -> includeCategories("desktop.test.LiveNetwork")
+            project.hasProperty("live") -> {}
+            else -> excludeCategories("desktop.test.LiveNetwork")
+        }
+    }
+    jvmArgs("-Xss16m")
+}
