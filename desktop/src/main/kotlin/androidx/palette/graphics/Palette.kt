@@ -144,6 +144,13 @@ class Palette private constructor(val swatches: List<Swatch>, private val target
             return from(px, image.width, image.height)
         }
 
+        /** Android's Bitmap (the desktop's), as the shared frost and cover colors pass it. */
+        fun from(bitmap: android.graphics.Bitmap): Builder {
+            val px = IntArray(bitmap.width * bitmap.height)
+            bitmap.getPixels(px, 0, bitmap.width, 0, 0, bitmap.width, bitmap.height)
+            return from(px, bitmap.width, bitmap.height)
+        }
+
         private const val BLACK_MAX_LIGHTNESS = 0.05f
         private const val WHITE_MIN_LIGHTNESS = 0.95f
 

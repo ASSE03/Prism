@@ -3,7 +3,11 @@ package desktop.ui.lyrics
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isNotSelected
+import androidx.compose.ui.test.isSelected
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
@@ -16,7 +20,9 @@ import com.prism.music.data.lyrics.LyricWord
 import com.prism.music.data.lyrics.Lyrics
 import com.prism.music.data.model.ArtistRef
 import com.prism.music.data.model.Song
+import com.prism.music.data.prefs.AppSettings
 import com.prism.music.data.prefs.LyricsSource
+import com.prism.music.data.prefs.RomanizeMode
 import desktop.player.PlayerState
 import desktop.ui.PrismDesktopShell
 import desktop.ui.debug.FakePlayer
@@ -97,10 +103,11 @@ class FullPlayerLyricsUiTest {
         rule.onNodeWithTag("lyrics_plain").assertIsDisplayed()
         rule.onNodeWithText("First made-up line").assertIsDisplayed()
         rule.onNodeWithText("Second made-up line").assertIsDisplayed()
-        rule.onNodeWithTag("lyrics_source").assertTextContains("Plain · Genius")
+        // The phone's renderer says where the lyrics are from at their end.
+        rule.onNodeWithText("Lyrics from Genius", substring = true).assertExists()
         rule.onNodeWithTag("lyrics_romanize_toggle").assertDoesNotExist()
 
-        rule.onNodeWithTag("lyric_line_1").performClick()
+        rule.onNodeWithText("Second made-up line").performClick()
         rule.waitForIdle()
         assertEquals(12_000L, player.state.value.positionMs)
     }
@@ -150,11 +157,13 @@ class FullPlayerLyricsUiTest {
         rule.waitForIdle()
 
         rule.onNodeWithTag("lyrics_synced").assertIsDisplayed()
-        rule.onNodeWithTag("lyric_active_bar", useUnmergedTree = true).assertIsDisplayed()
-        rule.onNodeWithTag("lyrics_source").assertTextContains("Word-synced · LyricsPlus")
+        // The line being sung reads as selected (the phone's renderer marks it so); the next one doesn't.
+        rule.onAllNodes(isSelected()).assertCountEquals(1)
+        rule.onNode(hasText("Second made-up line") and isNotSelected()).assertExists()
+        rule.onNodeWithText("Lyrics from LyricsPlus · Karaoke", substring = true).assertExists()
 
         // Clicking the second line seeks the player to its timestamp.
-        rule.onNodeWithTag("lyric_line_1").performClick()
+        rule.onNodeWithText("Second made-up line").performClick()
         rule.waitForIdle()
         assertEquals(15_000L, player.state.value.positionMs)
     }
@@ -197,58 +206,72 @@ class FullPlayerLyricsUiTest {
 
         rule.onNodeWithTag("lyrics_loading").assertIsDisplayed()
 
-        rule.runOnIdle { player.next() }
+        // Paused after the skip: playing, the phone's lyric clock asks for every frame, so the test rule never sees idle.
+        rule.runOnIdle { player.next(); player.pause() }
         rule.waitForIdle()
 
         assertTrue("In-flight fetch for previous song must be cancelled", cancelledA)
         rule.onNodeWithText("Line for second made-up song").assertIsDisplayed()
-        rule.onNodeWithTag("lyrics_source").assertTextContains("Synced · LRCLIB")
+        rule.onNodeWithText("Lyrics from LRCLIB", substring = true).assertExists()
     }
 
     @Test
-    fun romanizationToggleIsOffByDefaultAndShowsRomanizedLinesWhenEnabled() {
+    fun romanizedLinesFollowTheSettingAndTheToggleTurnsThemOffForTheSong() {
         val player = FakePlayer(
             PlayerState(queue = listOf(songA), index = 0, positionMs = 2_000L, durationMs = 200_000L)
         )
-        val lyrics = Lyrics(
-            source = LyricsSource.LRCLIB,
-            synced = true,
-            lines = listOf(
-                LyricLine(1_000L, "안녕하세요"),
-                LyricLine(5_000L, "こんにちは"),
-            ),
-        )
-        val loader = LyricsLoader { lyrics }
+        val korean = LyricLine(1_000L, "안녕하세요")
+        val lyrics = Lyrics(source = LyricsSource.LRCLIB, synced = true, lines = listOf(korean, LyricLine(5_000L, "こんにちは")))
+        val roman = DesktopRomanizer.romanizeLine(korean)!!.text
 
         rule.setContent {
             PrismDesktopTheme {
                 PrismDesktopShell(
                     player = player,
                     searchSource = emptySearch,
-                    lyricsLoader = loader,
+                    lyricsLoader = LyricsLoader { lyrics },
+                    initialFullPlayerOpen = true,
+                )
+            }
+        }
+        // Settings → Lyrics' default (Under each line, as on the phone): the Latin letters show under the line.
+        rule.waitUntil(timeoutMillis = 3_000L) { rule.onAllNodesWithText(roman).fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithTag("lyrics_romanize_toggle").assertIsDisplayed()
+
+        // The toggle is the phone's per-song pick: off for this song.
+        rule.onNodeWithTag("lyrics_romanize_toggle").performClick()
+        rule.waitUntil(timeoutMillis = 3_000L) { rule.onAllNodesWithText(roman).fetchSemanticsNodes().isEmpty() }
+    }
+
+    @Test
+    fun romanizingOffInSettingsShowsNoLatinLettersUntilAskedForTheSong() {
+        val player = FakePlayer(
+            PlayerState(queue = listOf(songA), index = 0, positionMs = 2_000L, durationMs = 200_000L)
+        )
+        val korean = LyricLine(1_000L, "안녕하세요")
+        val lyrics = Lyrics(source = LyricsSource.LRCLIB, synced = true, lines = listOf(korean, LyricLine(5_000L, "こんにちは")))
+        val roman = DesktopRomanizer.romanizeLine(korean)!!.text
+        val off = AppSettings().copy(romanize = RomanizeMode.OFF)
+
+        rule.setContent {
+            PrismDesktopTheme(settings = off) {
+                PrismDesktopShell(
+                    player = player,
+                    searchSource = emptySearch,
+                    lyricsLoader = LyricsLoader { lyrics },
                     initialFullPlayerOpen = true,
                 )
             }
         }
         rule.waitForIdle()
-
-        rule.onNodeWithTag("lyrics_romanize_toggle").assertIsDisplayed()
-        rule.onNodeWithTag("lyric_roman_0", useUnmergedTree = true).assertDoesNotExist()
+        rule.onNodeWithText(roman).assertDoesNotExist()
 
         rule.onNodeWithTag("lyrics_romanize_toggle").performClick()
-        rule.waitUntil(timeoutMillis = 3_000L) {
-            rule.onAllNodesWithTag("lyric_roman_0", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
-        }
-
-        rule.onNodeWithTag("lyric_roman_0", useUnmergedTree = true).assertIsDisplayed()
-        rule.onNodeWithTag("lyric_roman_1", useUnmergedTree = true).assertIsDisplayed()
+        rule.waitUntil(timeoutMillis = 3_000L) { rule.onAllNodesWithText(roman).fetchSemanticsNodes().isNotEmpty() }
     }
 
     @Test
     fun lyricsDoNotStealShellKeyboardShortcuts() {
-        val player = FakePlayer(
-            PlayerState(queue = listOf(songA), index = 0, playing = false, positionMs = 1_000L, durationMs = 200_000L)
-        )
         val synced = Lyrics(
             source = LyricsSource.LRCLIB,
             synced = true,
@@ -257,8 +280,7 @@ class FullPlayerLyricsUiTest {
                 LyricLine(8_000L, "Second made-up line"),
             ),
         )
-
-        rule.setContent {
+        fun open(player: FakePlayer) = rule.setContent {
             PrismDesktopTheme {
                 PrismDesktopShell(
                     player = player,
@@ -268,24 +290,25 @@ class FullPlayerLyricsUiTest {
                 )
             }
         }
+        val player = FakePlayer(
+            PlayerState(queue = listOf(songA), index = 0, playing = false, positionMs = 1_000L, durationMs = 200_000L)
+        )
+        open(player)
         rule.waitForIdle()
 
-        // Click a lyric line first, then verify Space and Esc still reach the shell.
-        rule.onNodeWithTag("lyric_line_1").performClick()
+        // Click a lyric line first, then verify Esc and Space still reach the shell.
+        rule.onNodeWithText("Second made-up line").performClick()
         rule.waitForIdle()
         assertEquals(8_000L, player.state.value.positionMs)
 
         assertFalse(player.state.value.playing)
-        rule.onNodeWithTag("lyric_line_1").performKeyInput {
-            pressKey(Key.Spacebar)
-        }
-        rule.waitForIdle()
+        // Once playing, the phone's lyric clock asks for every frame: the clock is driven by hand from here on.
+        rule.mainClock.autoAdvance = false
+        rule.onNodeWithText("Second made-up line").performKeyInput { pressKey(Key.Spacebar) }
         assertTrue("Space must still toggle playback when lyrics are shown", player.state.value.playing)
 
-        rule.onNodeWithTag("lyric_line_1").performKeyInput {
-            pressKey(Key.Escape)
-        }
-        rule.waitForIdle()
+        rule.onNodeWithText("Second made-up line").performKeyInput { pressKey(Key.Escape) }
+        rule.mainClock.advanceTimeByFrame()
         rule.onNodeWithTag("full_player_view").assertDoesNotExist()
     }
 }

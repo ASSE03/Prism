@@ -64,8 +64,44 @@ import desktop.ui.state.FullPlayerTab
 import desktop.ui.theme.PrismDesktopTheme
 import desktop.ui.theme.PrismIcons
 import kotlin.math.roundToInt
+import androidx.compose.foundation.focusable
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.Dp
+import coil3.request.ImageRequest
+import com.prism.music.data.model.hiRes
+import com.prism.music.data.prefs.CoverShape
+import com.prism.music.data.prefs.PlayerLayout
+import com.prism.music.data.prefs.TonearmStyle
+import com.prism.music.data.prefs.VisualizerStyle
+import com.prism.music.ui.player.CassetteTape
+import com.prism.music.ui.player.LocalVisualizer
+import com.prism.music.ui.player.PlayerFallbackBackdrop
+import com.prism.music.ui.player.VinylRecord
+import com.prism.music.ui.player.VisualizerBars
+import com.prism.music.ui.player.VisualizerGlow
+import com.prism.music.ui.player.VisualizerRing
+import com.prism.music.ui.player.VisualizerState
+import com.prism.music.ui.player.VisualizerWave
+import com.prism.music.ui.player.rememberVisualizer
+import com.prism.music.ui.player.scrubberFill
+import com.prism.music.ui.theme.CoverShapes
+import com.prism.music.ui.theme.PrismTokens
+import desktop.ui.shared.PlayerBackground
+import desktop.ui.shared.SharedDrawing
 
-/** Full-window atmospheric player view matching mockup-player. */
+/**
+ * The full-window player. Its drawing is the phone's, shared (milestone 3, plan §3a): the background per Settings →
+ * Player → Background (the cover's color mesh, the blurred cover, your background, the theme, black...), the cover per
+ * Player → Layout (a record that turns for Vinyl, a tape for Cassette, the cover in its picked shape, big for Cover, small
+ * for Lyrics, none for Minimal), the visualizer per Player → Visualizer (from the desktop's own sound), and the lyrics by
+ * the phone's renderer in the middle. The arrangement (cover and controls, lyrics, Up next side by side) is the desktop's.
+ */
 @Composable
 fun FullPlayerView(
     state: PlayerState,
@@ -88,6 +124,9 @@ fun FullPlayerView(
     /** "Start radio" from the song playing (Up next's header); null hides it. */
     onStartRadio: (() -> Unit)? = null,
 ) {
+    // A lyric line clicked keeps the keyboard with the player (Space, Esc and the rest reach the window's shortcuts).
+    val keys = remember { FocusRequester() }
+    SharedDrawing(state, positionNow, onSeek = { onSeek(it); runCatching { keys.requestFocus() } }) {
     val colors = PrismDesktopTheme.colors
     val shapes = PrismDesktopTheme.shapes
     val song = state.current
@@ -97,71 +136,61 @@ fun FullPlayerView(
     // GlassSurface over this backdrop, which it samples only when some glass is on.
     val haze = rememberHazeState()
     val glassOn = glassSamplesThePage(android.os.Build.VERSION.SDK_INT, settings.liquidGlass, settings.frostedGlass)
+    val layout = settings.player.layout
 
-    Box(modifier = modifier.fillMaxSize().testTag("full_player_view")) {
-        // The backdrop: the cover, blurred (the phone's "Now playing" background), under the accent's glows.
-        Box(Modifier.fillMaxSize().glassSource(haze, glassOn, colors.fullPlayerBg).background(colors.fullPlayerBg)) {
-            CoverArt(
-                thumbnail = song?.thumbnail,
-                seedKey = song?.title ?: "prism-full",
-                shape = RectangleShape,
-                modifier = Modifier.fillMaxSize().blur(70.dp).graphicsLayer { alpha = 0.5f }.testTag("full_player_backdrop"),
-            )
-            Box(
-                Modifier.fillMaxSize().drawBehind {
-                    drawRect(
-                        brush = Brush.radialGradient(
-                            colors = listOf(colors.fullPlayerGlowWarm.copy(alpha = 0.85f), Color.Transparent),
-                            center = Offset(size.width * 0.2f, size.height * 0.3f),
-                            radius = size.maxDimension * 0.65f,
-                        )
-                    )
-                    drawRect(
-                        brush = Brush.radialGradient(
-                            colors = listOf(colors.fullPlayerGlowCool.copy(alpha = 0.85f), Color.Transparent),
-                            center = Offset(size.width * 0.9f, size.height * 0.9f),
-                            radius = size.maxDimension * 0.6f,
-                        )
-                    )
-                    // Keeps white text readable over a bright cover.
-                    drawRect(Color.Black.copy(alpha = 0.25f))
-                },
-            )
+    // The visualizer (Settings → Player → Visualizer, off by default): runs only while picked, playing and motion is on.
+    val vizStyle = settings.visualizer
+    val viz = rememberVisualizer(vizStyle != VisualizerStyle.OFF && !settings.reduceMotion && state.playing)
+    val vizBrush: Brush = if (viz == null) SolidColor(Color.White) else
+        scrubberFill(settings.visualizerColor, song?.thumbnail)
+            ?: Brush.horizontalGradient(*PrismTokens.spectrumColors(true).toTypedArray())
+    val vizColor: Color = (vizBrush as? SolidColor)?.value ?: PrismTokens.spectrumColors(true).let { it[it.size / 2].second }
+
+    CompositionLocalProvider(LocalVisualizer provides viz) {
+    Box(modifier = modifier.fillMaxSize().focusRequester(keys).focusable().testTag("full_player_view")) {
+        // The backdrop: the phone's, per Settings → Player → Background.
+        Box(Modifier.fillMaxSize().glassSource(haze, glassOn, PlayerFallbackBackdrop).testTag("full_player_backdrop")) {
+            PlayerBackground(song?.thumbnail)
+            if (viz != null && vizStyle == VisualizerStyle.GLOW) VisualizerGlow(viz, vizColor, Modifier.fillMaxSize())
         }
+        if (viz != null && vizStyle == VisualizerStyle.BARS) VisualizerBars(
+            viz, vizBrush, Modifier.align(Alignment.BottomCenter).fillMaxWidth().fillMaxHeight(0.2f).padding(horizontal = 12.dp).testTag("full_player_viz_bars"),
+        )
         Row(Modifier.fillMaxSize()) {
             // Left column: cover, title, seek, transport
+            val coverSize = when (layout) {
+                PlayerLayout.COVER -> 420.dp
+                PlayerLayout.LYRICS -> 96.dp
+                PlayerLayout.MINIMAL -> 0.dp
+                else -> 340.dp
+            }
+            val columnWidth = when (layout) {
+                PlayerLayout.COVER -> 500.dp
+                PlayerLayout.LYRICS, PlayerLayout.MINIMAL -> 400.dp
+                else -> 420.dp
+            }
             Column(
                 modifier = Modifier
-                    .width(420.dp)
+                    .width(columnWidth)
                     .fillMaxHeight()
                     .padding(start = 52.dp, top = 64.dp, end = 24.dp, bottom = 24.dp),
+                verticalArrangement = if (layout == PlayerLayout.MINIMAL) Arrangement.Center else Arrangement.Top,
             ) {
-                CoverArt(
-                    thumbnail = song?.thumbnail,
-                    seedKey = song?.title ?: "prism-full",
-                    shape = shapes.card,
-                    modifier = Modifier
-                        .size(340.dp)
-                        .shadow(24.dp, shapes.card, ambientColor = Color.Black.copy(alpha = 0.5f)),
-                    contentDescription = song?.title ?: "Cover",
-                )
-                Spacer(Modifier.height(22.dp))
-                Text(
-                    text = song?.title ?: "Nothing playing",
-                    style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Medium),
-                    color = colors.fullPlayerOnBg,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.testTag("full_player_title"),
-                )
-                Spacer(Modifier.height(2.dp))
-                Text(
-                    text = listOfNotNull(song?.artistText, song?.album?.title).joinToString(" · ").ifBlank { "Queue a song from Search" },
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = colors.fullPlayerMuted,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
+                val wide = columnWidth - 76.dp
+                if (layout == PlayerLayout.LYRICS) {
+                    // Lyrics first: a small cover beside the title, the room going to the lyrics.
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        PlayerCover(song, layout, coverSize, state.playing, viz, vizStyle, vizBrush)
+                        Spacer(Modifier.width(16.dp))
+                        Column(Modifier.weight(1f)) { TitleLines(song, viz, vizStyle, vizBrush) }
+                    }
+                } else {
+                    if (layout != PlayerLayout.MINIMAL) {
+                        PlayerCover(song, layout, coverSize, state.playing, viz, vizStyle, vizBrush)
+                        Spacer(Modifier.height(22.dp))
+                    }
+                    TitleLines(song, viz, vizStyle, vizBrush)
+                }
                 Spacer(Modifier.height(16.dp))
 
                 val progress = if (state.durationMs > 0) {
@@ -169,7 +198,7 @@ fun FullPlayerView(
                 } else 0f
 
                 Row(
-                    modifier = Modifier.width(340.dp),
+                    modifier = Modifier.width(wide),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
@@ -195,7 +224,7 @@ fun FullPlayerView(
                 Spacer(Modifier.height(14.dp))
 
                 Row(
-                    modifier = Modifier.width(340.dp),
+                    modifier = Modifier.width(wide),
                     horizontalArrangement = Arrangement.spacedBy(24.dp, Alignment.CenterHorizontally),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -243,14 +272,11 @@ fun FullPlayerView(
                 }
             }
 
-            // Center column: Real lyrics
+            // Center column: the lyrics, drawn by the phone's renderer.
             FullPlayerLyricsPane(
                 song = song,
-                positionMs = state.positionMs,
                 playing = state.playing,
-                positionNow = positionNow,
                 lyricsLoader = lyricsLoader,
-                onSeek = onSeek,
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxHeight()
@@ -370,6 +396,80 @@ fun FullPlayerView(
                 text = "Esc",
                 style = MaterialTheme.typography.labelMedium,
                 color = colors.fullPlayerMuted,
+            )
+        }
+    }
+    }
+}
+
+}
+
+/** The song's title and artist, a soft wave behind them with the Wave visualizer. */
+@Composable
+private fun TitleLines(song: Song?, viz: VisualizerState?, vizStyle: VisualizerStyle, vizBrush: Brush) {
+    val colors = PrismDesktopTheme.colors
+    Box {
+        if (viz != null && vizStyle == VisualizerStyle.WAVE) VisualizerWave(viz, vizBrush, Modifier.matchParentSize().testTag("full_player_viz_wave"))
+        Column {
+            Text(
+                text = song?.title ?: "Nothing playing",
+                style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Medium),
+                color = colors.fullPlayerOnBg,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.testTag("full_player_title"),
+            )
+            Spacer(Modifier.height(2.dp))
+            Text(
+                text = listOfNotNull(song?.artistText, song?.album?.title).joinToString(" · ").ifBlank { "Queue a song from Search" },
+                style = MaterialTheme.typography.bodyLarge,
+                color = colors.fullPlayerMuted,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
+/**
+ * The cover as Player → Layout draws it: the phone's turning record (Vinyl, with its tonearm as picked) or tape
+ * (Cassette), else the cover in Player → Cover shape; the Ring visualizer around it.
+ */
+@Composable
+private fun PlayerCover(
+    song: Song?, layout: PlayerLayout, size: Dp, playing: Boolean,
+    viz: VisualizerState?, vizStyle: VisualizerStyle, vizBrush: Brush,
+) {
+    val settings = PrismDesktopTheme.settings
+    val context = LocalContext.current
+    val art = song?.thumbnail?.let { hiRes(it, 544) ?: it }
+    val request = remember(art) { ImageRequest.Builder(context).data(art).build() }
+    val corners = settings.player.artCorners.dp
+    val shape: Shape = when {
+        layout == PlayerLayout.VINYL -> CircleShape
+        settings.shapes.player != CoverShape.ROUNDED && layout != PlayerLayout.CASSETTE -> CoverShapes.of(settings.shapes.player, corners)
+        else -> RoundedCornerShape(corners)
+    }
+    Box(Modifier.size(size).testTag("full_player_cover_${layout.name.lowercase()}")) {
+        if (viz != null && vizStyle == VisualizerStyle.RING) {
+            val cornerPx = with(LocalDensity.current) { corners.toPx() }
+            VisualizerRing(
+                viz, vizBrush, round = layout == PlayerLayout.VINYL, cornerPx = cornerPx, modifier = Modifier.matchParentSize().testTag("full_player_viz_ring"),
+                aspect = if (layout == PlayerLayout.CASSETTE) 0.64f else 1f,
+            )
+        }
+        when (layout) {
+            PlayerLayout.VINYL -> VinylRecord(
+                request, playing, settings.vinylTonearm, Modifier.fillMaxSize(),
+                turntable = settings.player.tonearm == TonearmStyle.TURNTABLE,
+            )
+            PlayerLayout.CASSETTE -> CassetteTape(request, playing, Modifier.fillMaxSize())
+            else -> CoverArt(
+                thumbnail = song?.thumbnail,
+                seedKey = song?.title ?: "prism-full",
+                shape = shape,
+                modifier = Modifier.fillMaxSize().shadow(24.dp, shape, ambientColor = Color.Black.copy(alpha = 0.5f)),
+                contentDescription = song?.title ?: "Cover",
             )
         }
     }

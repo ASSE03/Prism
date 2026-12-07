@@ -94,6 +94,24 @@ val copyShared by tasks.registering(Sync::class) {
             // The settings' merged choices (glass, changing screens; Home's).
             "com/prism/music/ui/screens/LookChoices.kt",
             "com/prism/music/ui/screens/HomeChoices.kt",
+            // The player's and the lyrics' drawing, as on the phone (milestone 3, §3a point 2): the lyric renderer and its
+            // styles, the player's backgrounds, the record and the tape, the visualizer and its ear, the pages'
+            // backgrounds and the ambient frost. Their Android pieces have desktop stand-ins in the same packages
+            // (src/main/kotlin: android.graphics.Bitmap, coil3, the container, the player's clock, PlayerParts.kt).
+            "com/prism/music/ui/player/PlayerLyrics.kt",
+            "com/prism/music/ui/player/LyricStyles.kt",
+            "com/prism/music/ui/player/Backdrop.kt",
+            "com/prism/music/ui/player/Vinyl.kt",
+            "com/prism/music/ui/player/Cassette.kt",
+            "com/prism/music/ui/player/VisualizerViews.kt",
+            "com/prism/music/playback/Visualizer.kt",
+            "com/prism/music/data/lyrics/LyricsTranslator.kt",
+            "com/prism/music/ui/theme/Backdrops.kt",
+            "com/prism/music/ui/theme/Designs.kt",
+            "com/prism/music/ui/theme/SeasonalDesigns.kt",
+            "com/prism/music/ui/theme/Blur.kt",
+            "com/prism/music/ui/components/Frosted.kt",
+            "com/prism/music/ui/components/OnScreen.kt",
         )
     }
     into(sharedSrc)
