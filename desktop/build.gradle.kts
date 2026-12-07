@@ -67,6 +67,10 @@ dependencies {
     // The player's decoders, pure Java (plan D3): Opus (BSD-3) and AAC (Apache-2.0; not FDK-AAC).
     implementation("io.github.jaredmdobson:concentus:1.0.2")
     implementation("com.tianscar.javasound:jaad:0.9.4")
+    // Windows' media flyout and media keys (desktop.os.WindowsMedia): WinRT through COM, no native code of our own.
+    // Apache-2.0 / LGPL-2.1 dual license (used under Apache-2.0).
+    implementation("net.java.dev.jna:jna:5.17.0")
+    implementation("net.java.dev.jna:jna-platform:5.17.0")
     // Japanese readings: downloaded on first use, as on Android (ModelStore), so not packed.
     compileOnly("com.atilika.kuromoji:kuromoji-ipadic:0.9.0")
     graalSpike("com.atilika.kuromoji:kuromoji-ipadic:0.9.0")
@@ -90,6 +94,14 @@ compose.desktop {
             modules("java.instrument", "java.management", "java.net.http", "jdk.dynalink", "jdk.unsupported", "java.naming", "jdk.crypto.ec", "java.sql")
             windows { menuGroup = "Prism"; upgradeUuid = "6f1b8c1e-3d0a-4c55-9a77-2b0b3f8e9a10"; shortcut = true }
         }
+    }
+}
+
+// Checks pass the app's switches through Gradle: `-Pprism.volume=0 -Pprism.autoplay="query"` reach `run` as
+// -Dprism.volume / -Dprism.autoplay (only for `run`; nothing is baked into the packaged app).
+afterEvaluate {
+    tasks.withType<JavaExec>().matching { it.name == "run" }.configureEach {
+        project.properties.filterKeys { it.startsWith("prism.") }.forEach { (k, v) -> systemProperty(k, v.toString()) }
     }
 }
 

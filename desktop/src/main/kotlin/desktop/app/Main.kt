@@ -22,6 +22,7 @@ import com.prism.music.data.innertube.YouTubeMusic
 import com.prism.music.data.prefs.AppSettings
 import com.prism.music.data.prefs.SettingsRepository
 import desktop.net.StreamHttp
+import desktop.os.WindowsMedia
 import desktop.player.PlayerController
 import desktop.ui.PrismDesktopShell
 import desktop.ui.components.DesktopImageLoader
@@ -85,6 +86,18 @@ fun main() {
             )
             val playerState by player.state.collectAsState()
             val miniPositionFile = remember(dataDir) { File(dataDir, "window-state.properties") }
+
+            // Windows' media flyout, lock screen and media keys (no-op elsewhere or if Windows says no).
+            DisposableEffect(player) {
+                val media = WindowsMedia.start(player)
+                onDispose { media?.close() }
+            }
+            // Checks: `-Dprism.autoplay="query"` plays the first song search finds, as a click on it would.
+            LaunchedEffect(Unit) {
+                val query = System.getProperty("prism.autoplay")?.takeIf { it.isNotBlank() } ?: return@LaunchedEffect
+                val songs = runCatching { searchSource.search(query).songs }.getOrDefault(emptyList())
+                if (songs.isNotEmpty()) player.playQueue(songs, 0) else System.err.println("prism.autoplay: nothing for \"$query\"")
+            }
 
             fun quitApp() {
                 primaryHandle.close()
