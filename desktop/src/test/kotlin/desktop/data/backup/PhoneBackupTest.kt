@@ -8,6 +8,8 @@ import com.prism.music.data.db.PlayEventEntity
 import com.prism.music.data.db.PrismDatabase
 import com.prism.music.data.db.SongEntity
 import desktop.data.DesktopDatabase
+import desktop.data.TestDatabases
+import desktop.data.TestDatabases.songIds
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
@@ -111,7 +113,143 @@ class PhoneBackupTest {
             "databases/prism.db-wal" to ByteArray(0), "databases/prism.db-shm" to ByteArray(32))
         PhoneBackup.read(f, work).use { b ->
             assertNotNull(b.database!!.wal)
-            assertEquals(32L, b.database!!.shm!!.length())
+            // The shared-memory index isn't needed (SQLite builds it again), so it isn't unpacked.
+            assertFalse(File(b.database!!.db.parentFile, "prism.db-shm").exists())
+        }
+    }
+
+    /** Copies of the same entry: the phone's reader takes the last, Java's ZipFile some other one, so neither is trusted. */
+    @Test
+    fun aBackupWithTwoCopiesOfAnEntryIsRefused() {
+        fun twice(name: String, first: String, second: String): File {
+            val stand = name.dropLast(1) + "~"
+            val start = if (name == "prism-backup.json") emptyList() else listOf(text("prism-backup.json", manifest()))
+            val f = zip(*(start + listOf(text(name, first), text(stand, second))).toTypedArray())
+            val bytes = f.readBytes()
+            val from = stand.toByteArray()
+            val to = name.toByteArray()
+            var i = 0
+            while (i <= bytes.size - from.size) {
+                if ((from.indices).all { bytes[i + it] == from[it] }) { to.copyInto(bytes, i); i += from.size } else i++
+            }
+            return f.apply { writeBytes(bytes) }
+        }
+        for (f in listOf(
+            twice("settings.json", "{\"cookie\":\"s:A=1\"}", "{\"cookie\":\"s:B=2\"}"),
+            twice("prism-backup.json", manifest(), manifest(app = "com.prism.music.dev")),
+        )) {
+            try {
+                PhoneBackup.read(f, work).close()
+                fail("read a backup with an entry twice")
+            } catch (e: PhoneBackupException) {
+                assertEquals("That file isn't a Prism backup", e.message)
+            }
+            assertEquals(emptyList<String>(), work.list()?.toList().orEmpty())
+        }
+    }
+
+    /** A damaged entry (its compressed data broken) is the plain "isn't a Prism backup", never a raw zip error. */
+    @Test
+    fun aDamagedEntryIsRefusedInPlainWords() {
+        val f = backupWith(phoneDb())
+        val bytes = f.readBytes()
+        val name = "databases/prism.db".toByteArray()
+        val at = (0..bytes.size - name.size).first { i -> name.indices.all { bytes[i + it] == name[it] } } - 30
+        fun u16(o: Int) = (bytes[o].toInt() and 0xff) or ((bytes[o + 1].toInt() and 0xff) shl 8)
+        val data = at + 30 + u16(at + 26) + u16(at + 28)
+        for (i in data until data + 64) bytes[i] = 0xFF.toByte() // a deflate block of the reserved type
+        f.writeBytes(bytes)
+        try {
+            PhoneBackup.read(f, work).close()
+            fail("read a damaged backup")
+        } catch (e: PhoneBackupException) {
+            assertEquals("That file isn't a Prism backup", e.message)
+        }
+        assertEquals(emptyList<String>(), work.list()?.toList().orEmpty())
+    }
+
+    /** When the folder to unpack into can't be made, the backup file isn't left open (Windows would lock it). */
+    @Test
+    fun theBackupIsClosedWhenTheWorkFolderCantBeMade() {
+        val f = backupWith(phoneDb())
+        val notAFolder = tmp.newFile("work-is-a-file")
+        try {
+            PhoneBackup.read(f, notAFolder).close()
+            fail("unpacked into a file")
+        } catch (_: java.io.IOException) {
+        }
+        assertTrue("the backup is still open", f.delete())
+    }
+
+    /** A backup taken mid-use: the rows still in the phone's write-ahead log come in too. */
+    @Test
+    fun rowsInThePhonesLogComeIn() {
+        val base = TestDatabases.phoneBuilt(File(tmp.newFolder(), "prism.db"))
+        val db = TestDatabases.withRowsInTheLog(base, File(tmp.newFolder(), "prism.db")) {
+            execSQL(TestDatabases.songSql("inlog", "Made-up song in the log"))
+            execSQL(TestDatabases.playSql("inlog", 2))
+        }
+        val f = zip(text("prism-backup.json", manifest()), "databases/prism.db" to db.readBytes(),
+            "databases/prism.db-wal" to File(db.path + "-wal").readBytes())
+        val desktopFile = File(tmp.newFolder("desktop"), "prism.db")
+        DesktopDatabase.open(desktopFile).use { desktop ->
+            val done = PhoneBackup.read(f, work).use { importLibrary(it, desktop, keepIn = File(tmp.root, "kept")) } as LibraryImport.Imported
+            assertEquals(2, done.songs)
+            assertEquals(2, done.plays)
+            assertEquals("Made-up song in the log", runBlocking { desktop.db.songs().get("inlog") }?.title)
+        }
+        // One self-contained file: nothing of the phone's log beside it.
+        assertEquals(listOf("base", "inlog"), TestDatabases.peek(desktopFile) { songIds() })
+    }
+
+    /** Version 14 only in the phone's log is still a newer database. */
+    @Test
+    fun aNewerVersionOnlyInThePhonesLogIsRefused() {
+        val base = TestDatabases.phoneBuilt(File(tmp.newFolder(), "prism.db"))
+        val db = TestDatabases.withRowsInTheLog(base, File(tmp.newFolder(), "prism.db")) { execSQL("PRAGMA user_version = 14") }
+        val f = zip(text("prism-backup.json", manifest()), "databases/prism.db" to db.readBytes(),
+            "databases/prism.db-wal" to File(db.path + "-wal").readBytes())
+        DesktopDatabase.open(File(tmp.newFolder("desktop"), "prism.db")).use { desktop ->
+            try {
+                PhoneBackup.read(f, work).use { importLibrary(it, desktop, keepIn = File(tmp.root, "kept")) }
+                fail("a version 14 database came in")
+            } catch (e: PhoneBackupException) {
+                assertEquals("That backup is from a newer Prism; update first", e.message)
+            }
+            assertEquals(0, runBlocking { desktop.db.desktopLibrary().songCount() })
+        }
+    }
+
+    /** A log that's junk (not SQLite's) is ignored as SQLite ignores it: what the main file holds comes in. */
+    @Test
+    fun aJunkLogIsIgnored() {
+        val db = TestDatabases.phoneBuilt(File(tmp.newFolder(), "prism.db"))
+        val f = zip(text("prism-backup.json", manifest()), "databases/prism.db" to db.readBytes(),
+            "databases/prism.db-wal" to ByteArray(8192) { (it * 31).toByte() })
+        DesktopDatabase.open(File(tmp.newFolder("desktop"), "prism.db")).use { desktop ->
+            val done = PhoneBackup.read(f, work).use { importLibrary(it, desktop, keepIn = File(tmp.root, "kept")) } as LibraryImport.Imported
+            assertEquals(1, done.songs)
+        }
+    }
+
+    /** A database whose pages are broken past a good header: SQLite's own error becomes the plain words. */
+    @Test
+    fun aBrokenDatabaseWithALogIsRefusedInPlainWords() {
+        val good = TestDatabases.phoneBuilt(File(tmp.newFolder(), "prism.db"))
+        val base = TestDatabases.withRowsInTheLog(good, File(tmp.newFolder(), "prism.db")) { execSQL(TestDatabases.songSql("x", "Made-up x")) }
+        val broken = base.readBytes().also { b -> for (i in 100 until b.size) b[i] = (i * 7).toByte() }
+        val f = zip(text("prism-backup.json", manifest()), "databases/prism.db" to broken,
+            "databases/prism.db-wal" to File(base.path + "-wal").readBytes().also { w -> for (i in 32 until w.size) w[i] = (i * 13).toByte() })
+        val desktopFile = File(tmp.newFolder("desktop"), "prism.db")
+        DesktopDatabase.open(desktopFile).use { desktop ->
+            runBlocking { desktop.lyrics.put(LyricsEntity("d1", "LRCLIB", true, "[00:02.00] desktop line", 2)) }
+            try {
+                PhoneBackup.read(f, work).use { importLibrary(it, desktop, keepIn = File(tmp.root, "kept")) }
+                fail("a broken database came in")
+            } catch (e: PhoneBackupException) {
+                assertEquals("That file isn't a Prism backup", e.message)
+            }
+            assertEquals("[00:02.00] desktop line", runBlocking { desktop.lyrics.get("d1", "LRCLIB") }?.content)
         }
     }
 

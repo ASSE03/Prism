@@ -52,6 +52,14 @@ data class PlayerState(
     val error: String? = null,
     /** What is playing, for Stats for nerds: "itag 251 opus 160 kbps 48 kHz", or null. */
     val format: String? = null,
+    /**
+     * Goes up each time a song starts as a new listen: another song, or the same one again (Repeat one coming round,
+     * picked again, played again after the queue ended). Not on a seek, Previous back to the start, a retry or the
+     * output reopening: those are the same listen, as on the phone (a new play there is a media item transition).
+     */
+    val playKey: Long = 0,
+    /** A song that won't play is waiting to be skipped: nothing is heard meanwhile. */
+    val skipping: Boolean = false,
 ) {
     val current: Song? get() = queue.getOrNull(index)
 }

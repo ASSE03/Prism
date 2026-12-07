@@ -51,6 +51,7 @@ import java.awt.event.AWTEventListener
 import java.awt.event.MouseEvent
 import java.io.File
 import javax.swing.SwingUtilities
+import kotlin.system.exitProcess
 import com.prism.music.data.stream.StreamResolver
 
 /**
@@ -90,10 +91,12 @@ fun main() {
     // Prism, a broken file) Prism still plays, keeping nothing.
     val database = runCatching { desktop.data.DesktopDatabase.open() }
         .onFailure { System.err.println("database not opened: ${it.message}") }.getOrNull()
-    var history: desktop.data.PlayHistory? = null
+    // Quitting in order (desktop.app.AppShutdown): player, history, database, then the lock.
+    val shutdown = AppShutdown(database, primaryHandle).apply { runAtJvmExit() }
 
     try {
-        application {
+        // Not exitProcessOnExit: that would end the process before the history and the database are closed below.
+        application(exitProcessOnExit = false) {
             val net = remember { StreamHttp() }
             val settingsRepo = remember { SettingsRepository(AppSettings()) }
             val inner = remember { InnerTube(net.http, { settingsRepo.current }) }
@@ -112,10 +115,10 @@ fun main() {
                 RepositoryLyricsLoader(LyricsRepository(net.http, lyricsDao, ytm, { settingsRepo.current }))
             }
             val imageLoader = remember { DesktopImageLoader(net.http) }
-            val player = remember { createPlayerController(net, settingsRepo, inner) }
+            val player = remember { createPlayerController(net, settingsRepo, inner).also { shutdown.player.set(it as? AutoCloseable) } }
             // Plays kept the phone's way (desktop.data.PlayHistory), from the player's state.
             LaunchedEffect(player) {
-                if (database != null) history = desktop.data.PlayHistory({ database.db }, { settingsRepo.current.behavior }).also { it.watch(player, this) }
+                if (database != null) desktop.data.PlayHistory(database, { settingsRepo.current.behavior }).also { shutdown.history.set(it); it.watch(player, this) }
             }
             val navigator = remember { DesktopNavigator() }
 
@@ -142,10 +145,8 @@ fun main() {
                 if (songs.isNotEmpty()) player.playQueue(songs, 0) else System.err.println("prism.autoplay: nothing for \"$query\"")
             }
 
-            fun quitApp() {
-                primaryHandle.close()
-                exitApplication()
-            }
+            // The lock is let go by the shutdown, after the database is closed.
+            fun quitApp() = exitApplication()
 
             fun closeMainWindow() {
                 if (shellSettings.keepPlayingInTray) {
@@ -250,8 +251,8 @@ fun main() {
             }
         }
     } finally {
-        history?.close()
-        database?.close()
-        primaryHandle.close()
+        shutdown.run()
     }
+    // Nothing may keep the process alive with no window (a non-daemon thread of AWT's or a library's).
+    exitProcess(0)
 }

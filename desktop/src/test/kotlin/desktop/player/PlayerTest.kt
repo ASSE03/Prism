@@ -155,6 +155,37 @@ class PlayerTest {
         assertTrue("plays: $keys", keys.size >= 3)
     }
 
+    /**
+     * The play key (what the play history counts a new listen by, as the phone's media item transitions): one more for
+     * another song, a song picked again and each round of Repeat one; the same for a seek or Previous back to the start.
+     */
+    @Test fun thePlayKeyMarksEachNewListen() {
+        val c = TestMedia.chirpWebm()
+        val p = player(FileOpener(mapOf("a" to c, "b" to c)))
+        p.playQueue(listOf(song("a", 20), song("b", 20)))
+        await("4 s in") { p.positionNow() > 4000 }
+        val first = p.state.value.playKey
+        p.previous()
+        await("restarted") { p.positionNow() < 1500 && p.state.value.positionMs < 1500 }
+        p.seekTo(2_500)
+        await("seeked") { p.state.value.positionMs >= 2_500 }
+        assertEquals("a seek or Previous to the start is the same listen", first, p.state.value.playKey)
+        p.next()
+        await("b") { p.state.value.index == 1 }
+        assertEquals(first + 1, p.state.value.playKey)
+        p.skipTo(1)
+        await("b picked again") { p.state.value.playKey == first + 2 }
+
+        val one = TestMedia.sine("key_a", 48000, 0.0, 1.0, "opus")
+        val r = player(FileOpener(mapOf("a" to one)))
+        r.setRepeat(RepeatMode.ONE)
+        r.playQueue(listOf(song("a", 1)))
+        await("playing") { r.state.value.playing && r.positionNow() > 100 }
+        val round1 = r.state.value.playKey
+        await("two more rounds") { r.state.value.playKey >= round1 + 2 }
+        assertEquals(0, r.state.value.index)
+    }
+
     @Test fun nextAndTheEndOfTheQueue() {
         val a = TestMedia.sine("end_a", 48000, 0.0, 1.0, "opus")
         val p = player(FileOpener(mapOf("a" to a, "b" to a)))

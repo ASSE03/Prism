@@ -32,7 +32,8 @@ class PhoneBackupException(message: String, cause: Throwable? = null) : IOExcept
  * uses into a folder of its own; [close] deletes that folder.
  *
  * The zip is never trusted: only the few entries named here are read, each by its exact name and never as a path, each
- * held to a size limit however big it says it is ([Limits]).
+ * held to a size limit however big it says it is ([Limits]). A zip with two copies of one of them is refused (the
+ * phone's reader would take the last, this one another), and so is one whose data doesn't unpack.
  */
 class PhoneBackup private constructor(
     val manifest: Manifest,
@@ -61,8 +62,11 @@ class PhoneBackup private constructor(
         val bring: Boolean = false,
     )
 
-    /** The phone's `prism.db` and, when they were in the backup, its write-ahead log and shared-memory file. */
-    class DatabaseFiles(val db: File, val wal: File?, val shm: File?)
+    /**
+     * The phone's `prism.db` and, when it was in the backup, its write-ahead log (its shared-memory index isn't needed:
+     * SQLite builds it again).
+     */
+    class DatabaseFiles(val db: File, val wal: File?)
 
     /** How big each entry may be once unpacked. */
     data class Limits(
@@ -70,7 +74,6 @@ class PhoneBackup private constructor(
         val settings: Long = 16L shl 20,
         val database: Long = 4L shl 30,
         val wal: Long = 1L shl 30,
-        val shm: Long = 64L shl 20,
     )
 
     override fun close() {
@@ -83,6 +86,10 @@ class PhoneBackup private constructor(
         const val MANIFEST = "prism-backup.json"
         const val SETTINGS_ENTRY = "settings.json"
         const val DB_ENTRY = "databases/prism.db"
+        const val WAL_ENTRY = "$DB_ENTRY-wal"
+
+        /** The entries read: each must be there at most once. */
+        private val READ = setOf(MANIFEST, SETTINGS_ENTRY, DB_ENTRY, WAL_ENTRY)
 
         private val json = Json { ignoreUnknownKeys = true; isLenient = true }
 
@@ -99,10 +106,17 @@ class PhoneBackup private constructor(
             } catch (e: IOException) {
                 throw PhoneBackupException(tr(R.string.couldn_t_open_that_file), e)
             }
-            workRoot.mkdirs()
-            val work = Files.createTempDirectory(workRoot.toPath(), "backup").toFile()
+            val work = try {
+                workRoot.mkdirs()
+                Files.createTempDirectory(workRoot.toPath(), "backup").toFile()
+            } catch (e: Throwable) {
+                zf.close()
+                throw e
+            }
             try {
                 zf.use { z ->
+                    val names = z.entries().asSequence().map { it.name }.filter { it in READ }.toList()
+                    if (names.size != names.toSet().size) throw PhoneBackupException(tr(R.string.that_file_isn_t_a_prism_2))
                     val manifestText = z.entry(MANIFEST)?.let { z.readText(it, limits.manifest) }
                         ?: throw PhoneBackupException(tr(R.string.that_file_isn_t_a_prism_2))
                     val m = runCatching { json.decodeFromString(Manifest.serializer(), manifestText) }
@@ -121,9 +135,8 @@ class PhoneBackup private constructor(
                     val database = z.entry(DB_ENTRY)?.takeIf { withDatabase }?.let { e ->
                         val dbDir = File(work, "databases").apply { mkdirs() }
                         val db = File(dbDir, "prism.db").also { z.unpack(e, it, limits.database) }
-                        val wal = z.entry("$DB_ENTRY-wal")?.let { z.unpack(it, File(dbDir, "prism.db-wal"), limits.wal) }
-                        val shm = z.entry("$DB_ENTRY-shm")?.let { z.unpack(it, File(dbDir, "prism.db-shm"), limits.shm) }
-                        DatabaseFiles(db, wal, shm)
+                        val wal = z.entry(WAL_ENTRY)?.let { z.unpack(it, File(dbDir, "prism.db-wal"), limits.wal) }
+                        DatabaseFiles(db, wal)
                     }
                     return PhoneBackup(m, parts, settings, database, work)
                 }
@@ -159,21 +172,35 @@ class PhoneBackup private constructor(
 
         private fun ZipFile.readText(e: ZipEntry, max: Long): String {
             val out = java.io.ByteArrayOutputStream()
-            getInputStream(e).use { copyLimited(it, out, max, e.name) }
+            entryStream(e).use { copyLimited(it, out, max, e.name) }
             return out.toString(Charsets.UTF_8)
         }
 
         private fun ZipFile.unpack(e: ZipEntry, to: File, max: Long): File {
-            to.outputStream().buffered().use { out -> getInputStream(e).use { copyLimited(it, out, max, e.name) } }
+            to.outputStream().buffered().use { out -> entryStream(e).use { copyLimited(it, out, max, e.name) } }
             return to
         }
 
-        /** Copies at most [max] bytes, whatever the entry claims; more than that and the backup is refused. */
+        /** An entry's data; a zip that can't give it (an unknown method, a broken header) isn't a backup to read. */
+        private fun ZipFile.entryStream(e: ZipEntry): InputStream = try {
+            getInputStream(e)
+        } catch (x: IOException) {
+            throw PhoneBackupException(tr(R.string.that_file_isn_t_a_prism_2), x)
+        }
+
+        /**
+         * Copies at most [max] bytes, whatever the entry claims; more than that and the backup is refused. Data that
+         * doesn't unpack (broken compression) is refused in the same words; trouble writing is the desktop's and is left as it is.
+         */
         private fun copyLimited(input: InputStream, out: java.io.OutputStream, max: Long, name: String) {
             val buf = ByteArray(64 * 1024)
             var total = 0L
             while (true) {
-                val n = input.read(buf)
+                val n = try {
+                    input.read(buf)
+                } catch (x: IOException) {
+                    throw PhoneBackupException(tr(R.string.that_file_isn_t_a_prism_2), x)
+                }
                 if (n < 0) break
                 total += n
                 if (total > max) throw PhoneBackupException(tr(R.string.that_file_isn_t_a_prism_2), IOException("$name is over $max bytes"))
@@ -198,9 +225,10 @@ sealed interface LibraryImport {
 /**
  * Puts [backup]'s database in place of [into]'s: an older one is migrated to this version first, on a copy, and only a
  * copy that opened and checked out replaces anything. Refused, with nothing changed, when the desktop already has a
- * library and [replace] is false. The desktop's file is kept in [keepIn] before it's replaced. Blocking (file work and
- * a migration): call it off the UI thread. Throws [PhoneBackupException] when the backup's database is from a newer
- * Prism or isn't Prism's.
+ * library and [replace] is false (checked again inside the swap, so plays written during the migration count). The
+ * desktop's file is kept in [keepIn] before it's replaced. Blocking (file work and a migration): call it off the UI
+ * thread. Throws [PhoneBackupException] when the backup's database is from a newer Prism or isn't Prism's (SQLite's own
+ * errors about it included).
  */
 fun importLibrary(backup: PhoneBackup, into: DesktopDatabase, replace: Boolean = false, keepIn: File = DesktopPaths.keptDir): LibraryImport {
     val files = backup.database ?: return LibraryImport.NoLibraryInBackup
@@ -211,31 +239,43 @@ fun importLibrary(backup: PhoneBackup, into: DesktopDatabase, replace: Boolean =
         val copy = File(dir, "prism.db")
         files.db.copyTo(copy)
         files.wal?.copyTo(DesktopDatabase.sidecar(copy, "-wal"))
-        val version = try {
-            DesktopDatabase.versionOf(copy) ?: throw PhoneBackupException(tr(R.string.that_file_isn_t_a_prism_2))
-        } catch (e: NotADatabaseException) {
-            throw PhoneBackupException(tr(R.string.that_file_isn_t_a_prism_2), e)
-        }
-        if (version > PrismDatabase.VERSION) throw PhoneBackupException(tr(R.string.that_backup_is_from_a_newer))
-        if (version < 1) throw PhoneBackupException(tr(R.string.that_file_isn_t_a_prism_2))
-        // Migrated (and checked by Room against this schema) on the copy, then made one self-contained file.
-        val counts = try {
-            DesktopDatabase.build(copy).let { room ->
-                try {
-                    DesktopDatabase.forceOpen(room)
-                    runBlocking { room.desktopLibrary().songCount() to room.desktopLibrary().playCount() }
-                } finally {
-                    room.close()
-                }
-            }
+        val (version, counts) = try {
+            prepare(copy, dir)
+        } catch (e: PhoneBackupException) {
+            throw e
         } catch (e: Exception) {
+            // SQLite or Room on the backup's file (broken pages, a log that won't fold): the phone's file, not the desktop.
             throw PhoneBackupException(tr(R.string.that_file_isn_t_a_prism_2), e)
         }
-        DesktopDatabase.foldLog(copy)
-        DesktopDatabase.sidecar(copy, "-shm").delete()
-        val kept = into.replaceWith(copy, keepIn)
+        val kept = into.replaceWith(copy, keepIn, keepIfLibrary = !replace) ?: return LibraryImport.DesktopHasLibrary
         return LibraryImport.Imported(version, counts.first, counts.second, kept)
     } finally {
         dir.deleteRecursively()
     }
+}
+
+/**
+ * Gets [copy] of the phone's database ready: its version checked, migrated (and checked by Room against this schema),
+ * then made one self-contained file. Returns the version it was and its (songs, plays).
+ */
+private fun prepare(copy: File, work: File): Pair<Int, Pair<Int, Int>> {
+    val version = try {
+        DesktopDatabase.versionOf(copy, work) ?: throw PhoneBackupException(tr(R.string.that_file_isn_t_a_prism_2))
+    } catch (e: NotADatabaseException) {
+        throw PhoneBackupException(tr(R.string.that_file_isn_t_a_prism_2), e)
+    }
+    if (version > PrismDatabase.VERSION) throw PhoneBackupException(tr(R.string.that_backup_is_from_a_newer))
+    // Version 0 is nobody's Prism database: Room never gets to open it (it would make one of it).
+    if (version < 1) throw PhoneBackupException(tr(R.string.that_file_isn_t_a_prism_2))
+    val counts = DesktopDatabase.build(copy).let { room ->
+        try {
+            DesktopDatabase.forceOpen(room)
+            runBlocking { room.desktopLibrary().songCount() to room.desktopLibrary().playCount() }
+        } finally {
+            room.close()
+        }
+    }
+    DesktopDatabase.foldLog(copy)
+    DesktopDatabase.sidecar(copy, "-shm").delete()
+    return version to counts
 }
