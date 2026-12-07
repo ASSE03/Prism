@@ -94,10 +94,10 @@ compose.desktop {
             packageName = "Prism"
             packageVersion = prismVersion
             vendor = "Yigder"
-            description = "Prism for desktop (spike)"
+            description = "Prism"
             licenseFile.set(file("../LICENSE"))
             modules("java.instrument", "java.management", "java.net.http", "jdk.dynalink", "jdk.unsupported", "java.naming", "jdk.crypto.ec", "java.sql")
-            windows { menuGroup = "Prism"; upgradeUuid = "6f1b8c1e-3d0a-4c55-9a77-2b0b3f8e9a10"; shortcut = true }
+            windows { menuGroup = "Prism"; upgradeUuid = "6f1b8c1e-3d0a-4c55-9a77-2b0b3f8e9a10"; shortcut = true; perUserInstall = true }
         }
     }
 }
