@@ -35,4 +35,12 @@ class SettingsRepository(initial: AppSettings = AppSettings()) {
     @Volatile var current: AppSettings = initial
 }
 
-data class BehaviorPrefs(val embeddedLyrics: Boolean = false)
+data class BehaviorPrefs(
+    val embeddedLyrics: Boolean = false,
+    /** History paused until this time (0: not paused); the phone's HistoryPause reads it. */
+    val historyPausedUntil: Long = 0L,
+    /** How long a song is heard before it counts as a play (the phone's PlayCount; 10 s by default). */
+    val playCountSeconds: Int = 10,
+    /** YouTube Music's history told only once a play counts (the phone's PlayCount.accountAfterMs). */
+    val playCountOnAccount: Boolean = false,
+)

@@ -51,6 +51,13 @@ class LicensesTest {
     }
 
     @Test
+    fun theDatabaseLibrariesHaveTheirOwnRows() {
+        assertEquals("Room", Licenses.libraryFor("androidx.room:room-runtime-jvm")?.name)
+        assertEquals("AndroidX SQLite (with SQLite built in)", Licenses.libraryFor("androidx.sqlite:sqlite-bundled-jvm")?.name)
+        assertTrue("SQLite (inside AndroidX SQLite)" in Licenses.libraries.map { it.name })
+    }
+
+    @Test
     fun reflowJoinsWrappedLinesButKeepsParagraphs() {
         assertEquals("one two\n\nthree", Licenses.reflow("one\n  two\n\nthree\n"))
     }

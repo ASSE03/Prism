@@ -65,6 +65,11 @@ fun main() {
         return
     }
     val primaryHandle = instance as SingleInstance.AcquireResult.Primary
+    // The database (%LOCALAPPDATA%\Prism\prism.db): opened once here, closed at exit. Without it (a file from a newer
+    // Prism, a broken file) Prism still plays, keeping nothing.
+    val database = runCatching { desktop.data.DesktopDatabase.open() }
+        .onFailure { System.err.println("database not opened: ${it.message}") }.getOrNull()
+    var history: desktop.data.PlayHistory? = null
 
     try {
         application {
@@ -75,6 +80,10 @@ fun main() {
             val searchSource = remember { YouTubeMusicSearchSource(ytm) }
             val imageLoader = remember { DesktopImageLoader(net.http) }
             val player = remember { createPlayerController(net, settingsRepo, inner) }
+            // Plays kept the phone's way (desktop.data.PlayHistory), from the player's state.
+            LaunchedEffect(player) {
+                if (database != null) history = desktop.data.PlayHistory({ database.db }, { settingsRepo.current.behavior }).also { it.watch(player, this) }
+            }
             val navigator = remember { DesktopNavigator() }
 
             var shellSettings by remember { mutableStateOf(DesktopShellSettings()) }
@@ -204,6 +213,8 @@ fun main() {
             }
         }
     } finally {
+        history?.close()
+        database?.close()
         primaryHandle.close()
     }
 }
