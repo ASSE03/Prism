@@ -80,6 +80,23 @@ object Licenses {
             "https://jspecify.dev", listOf("com.google.code.findbugs:jsr305", "org.jspecify")),
         Library("Outfit (Prism's typeface)", "The Outfit Project Authors", "SIL Open Font License 1.1", listOf("outfit"),
             "https://github.com/Outfitio/Outfit-Fonts"),
+        // The phone's other typefaces (Text → Font), the same files (app/src/main/res/font).
+        Library("Manrope (the clean font)", "The Manrope Project Authors", "SIL Open Font License 1.1", listOf("manrope"),
+            "https://github.com/googlefonts/manrope"),
+        Library("Plus Jakarta Sans (the geometric font)", "The Plus Jakarta Sans Project Authors", "SIL Open Font License 1.1",
+            listOf("plus_jakarta_sans"), "https://github.com/tokotype/PlusJakartaSans"),
+        Library("Urbanist (the airy font)", "The Urbanist Project Authors", "SIL Open Font License 1.1", listOf("urbanist"),
+            "https://github.com/coreyhu/Urbanist"),
+        Library("Nunito (the rounded font)", "The Nunito Project Authors", "SIL Open Font License 1.1", listOf("nunito"),
+            "https://github.com/googlefonts/nunito"),
+        Library("Fraunces (the editorial font)", "The Fraunces Project Authors", "SIL Open Font License 1.1", listOf("fraunces"),
+            "https://github.com/undercasetype/Fraunces"),
+        Library("Geist Mono (the mono font)", "The Geist Project Authors", "SIL Open Font License 1.1", listOf("geist_mono"),
+            "https://github.com/vercel/geist-font"),
+        Library("Atkinson Hyperlegible Next (the legible font)", "The Atkinson Hyperlegible Next Project Authors",
+            "SIL Open Font License 1.1", listOf("atkinson_hyperlegible_next"), "https://github.com/googlefonts/atkinson-hyperlegible-next"),
+        Library("OpenDyslexic (the dyslexia-friendly font)", "Abbie Gonzalez", "SIL Open Font License 1.1", listOf("opendyslexic"),
+            "https://github.com/antijingoist/opendyslexic"),
         // jpackage bundles a trimmed copy of the JDK the build runs on (Eclipse Temurin 17); its third-party notices
         // stay in the installed app's runtime/legal folder.
         Library("Java runtime (OpenJDK)", "Oracle and others, built by Eclipse Adoptium", "GPL-2.0 with the Classpath Exception",

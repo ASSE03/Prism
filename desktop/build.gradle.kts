@@ -70,6 +70,16 @@ val copyShared by tasks.registering(Sync::class) {
             "com/prism/music/data/looks/Seasons.kt",
             "com/prism/music/data/AutoplayLength.kt",
             "com/prism/music/ui/theme/Spectrum.kt",
+            // Prism's theme, as on the phone (milestone 3): the color schemes from the accent, the cover's color, the
+            // type and fonts, shapes and cover shapes, glass, icons. Their few Android pieces have desktop stand-ins
+            // in the same packages (src/main/kotlin: android.*, androidx.core, androidx.palette, ui.text.font).
+            "com/prism/music/ui/theme/Theme.kt",
+            "com/prism/music/ui/theme/Tokens.kt",
+            "com/prism/music/ui/theme/ColorMath.kt",
+            "com/prism/music/ui/theme/CoverShapes.kt",
+            "com/prism/music/ui/theme/Glass.kt",
+            "com/prism/music/ui/theme/ArtistType.kt",
+            "com/prism/music/ui/theme/PrismAvatars.kt",
         )
     }
     into(sharedSrc)
@@ -80,7 +90,8 @@ sourceSets.main {
 tasks.processResources {
     from("../app/src/main/assets") { include("ejs/**") }
     from("../app/src/main/res/values") { include("strings.xml"); into("values") }
-    from("../app/src/main/res/font") { include("outfit.ttf"); into("fonts") }
+    // The phone's typefaces (Text → Font), read by the shared AppFonts through R.font (fonts/<name>.ttf|otf).
+    from("../app/src/main/res/font") { include("*.ttf", "*.otf"); into("fonts") }
     // License texts the phone already ships (read only); the desktop's own are in src/main/resources/licenses.
     from("../app/src/main/assets/licenses") { into("licenses") }
     // Prism's icon for the windows and the tray (the .ico goes to the installer; see desktop/icons).
@@ -174,8 +185,10 @@ tasks.register<JavaExec>("spike") {
 // it in values-*/), so shared code that calls tr(R.string.x) compiles and shows the same text as on Android.
 val genStrings by tasks.registering {
     val xml = file("../app/src/main/res/values/strings.xml")
+    val fontDir = file("../app/src/main/res/font")
     val out = layout.buildDirectory.dir("gen-strings")
     inputs.file(xml)
+    inputs.dir(fontDir)
     outputs.dir(out)
     doLast {
         val text = xml.readText()
@@ -185,7 +198,12 @@ val genStrings by tasks.registering {
         names.forEachIndexed { i, n -> sb.append("        const val $n = ${0x7f100000 + i}\n") }
         sb.append("    }\n    object plurals {\n")
         plurals.forEachIndexed { i, n -> sb.append("        const val $n = ${0x7f110000 + i}\n") }
-        sb.append("    }\n}\n\ninternal val STRING_NAMES: Array<String> = arrayOf(\n")
+        // R.font: the phone's typefaces, by file name (FONT_FILES, read by the desktop's Font(resId) stand-in).
+        val fonts = fontDir.listFiles().orEmpty().map { it.name }.filter { it.endsWith(".ttf") || it.endsWith(".otf") }.sorted()
+        sb.append("    }\n    object font {\n")
+        fonts.forEachIndexed { i, n -> sb.append("        const val ${n.substringBeforeLast('.')} = ${0x7f120000 + i}\n") }
+        sb.append("    }\n}\n\ninternal val FONT_FILES: Array<String> = arrayOf(${fonts.joinToString { "\"$it\"" }})\n")
+        sb.append("\ninternal val STRING_NAMES: Array<String> = arrayOf(\n")
         // Chunked so no single method gets too big.
         names.forEach { sb.append("    \"$it\",\n") }
         sb.append(")\n")
