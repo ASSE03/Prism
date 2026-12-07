@@ -80,6 +80,18 @@ val copyShared by tasks.registering(Sync::class) {
             "com/prism/music/ui/theme/Glass.kt",
             "com/prism/music/ui/theme/ArtistType.kt",
             "com/prism/music/ui/theme/PrismAvatars.kt",
+            // The settings kit, as on the phone (milestone 3): the five row types, the group cards, the pick sheets and
+            // their ⓘ, with Prism's switch, slider, chips and segmented control. The desktop's stand-ins (src/main/kotlin)
+            // give them a window's dialog for a sheet, the phone's icon drawings, and the few pieces of Components.kt
+            // they reach. The pages themselves are the desktop's (desktop.ui.settings).
+            "com/prism/music/ui/components/Controls.kt",
+            "com/prism/music/ui/screens/SettingsKit.kt",
+            "com/prism/music/ui/screens/settings/SettingsRows.kt",
+            "com/prism/music/ui/screens/settings/SettingsGroup.kt",
+            "com/prism/music/ui/screens/settings/PickSheet.kt",
+            // The settings' merged choices (glass, changing screens; Home's).
+            "com/prism/music/ui/screens/LookChoices.kt",
+            "com/prism/music/ui/screens/HomeChoices.kt",
         )
     }
     into(sharedSrc)
@@ -96,6 +108,8 @@ tasks.processResources {
     from("../app/src/main/assets/licenses") { into("licenses") }
     // Prism's icon for the windows and the tray (the .ico goes to the installer; see desktop/icons).
     from("icons") { include("prism.png"); into("icons") }
+    // Prism's icon drawings, read by the desktop's PrismIcons (com.prism.music.ui.theme) as the phone's generator reads them.
+    from("../design/icons") { include("*.svg"); into("icons/prism") }
 }
 
 val graalSpike by configurations.creating
