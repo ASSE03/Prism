@@ -82,6 +82,11 @@ internal fun createSignIn(settings: SettingsRepository, inner: InnerTube, ytm: Y
     })
 }
 
+/** First run gets the phone's new-install defaults; once onboarded is stored, nothing is overwritten. */
+internal fun applyFirstRunDefaults(settings: SettingsRepository) {
+    if (!settings.current.onboarded) settings.setOnboarded(true)
+}
+
 fun main() {
     val dataDir = SingleInstance.defaultDataDir()
     var bringToFront: (() -> Unit)? = null
@@ -110,7 +115,7 @@ fun main() {
         // Not exitProcessOnExit: that would end the process before the history and the database are closed below.
         application(exitProcessOnExit = false) {
             val net = remember { StreamHttp() }
-            val settingsRepo = remember { desktop.data.DesktopSettings.open() }
+            val settingsRepo = remember { desktop.data.DesktopSettings.open().also(::applyFirstRunDefaults) }
             val inner = remember { InnerTube(net.http, { settingsRepo.current }) }
             val ytm = remember { YouTubeMusic(inner) }
             val moodsCache = remember(dataDir) { MoodsCache(dataDir) }

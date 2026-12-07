@@ -40,7 +40,6 @@ enum class FullPlayerTab(val label: String) {
 }
 
 data class DesktopShellSettings(
-    val darkTheme: Boolean = false,
     /** Closing the main window quits by default; when true, it minimizes to the tray instead. */
     val keepPlayingInTray: Boolean = false,
 )

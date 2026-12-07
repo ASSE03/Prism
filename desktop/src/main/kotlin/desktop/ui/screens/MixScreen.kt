@@ -80,9 +80,8 @@ fun MixShelf(
 @Composable
 fun MixCard(mix: Mix, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val colors = PrismDesktopTheme.colors
-    val shapes = PrismDesktopTheme.shapes
     Column(
-        modifier = modifier.width(158.dp).clip(shapes.tile).clickable(onClick = onClick).padding(bottom = 4.dp),
+        modifier = modifier.width(158.dp).clickable(onClick = onClick).padding(bottom = 4.dp),
     ) {
         MixCover(mix, Modifier.size(158.dp))
         Spacer(Modifier.height(8.dp))
