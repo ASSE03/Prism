@@ -22,6 +22,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.LongState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -98,17 +100,18 @@ fun FullPlayerLyricsPane(
 
     // Track exact playback position while playing so word-by-word highlighting stays smooth,
     // without triggering recompositions when the position hasn't changed (safe for Compose UI tests).
-    var livePositionMs by remember(song?.id) { mutableLongStateOf(positionMs) }
+    // Read only by the playing line (its words and its bar), so the other lines don't redraw every frame.
+    val livePosition = remember(song?.id) { mutableLongStateOf(positionMs) }
     LaunchedEffect(positionMs) {
-        livePositionMs = positionMs
+        livePosition.longValue = positionMs
     }
     LaunchedEffect(playing, song?.id) {
         if (!playing) return@LaunchedEffect
         while (true) {
             delay(16L)
             val current = positionNow()
-            if (current != livePositionMs) {
-                livePositionMs = current
+            if (current != livePosition.longValue) {
+                livePosition.longValue = current
             }
         }
     }
@@ -171,7 +174,7 @@ fun FullPlayerLyricsPane(
                         SyncedLyricsList(
                             lyrics = lyrics,
                             romanizedLines = romanizedLines,
-                            positionMs = livePositionMs,
+                            position = livePosition,
                             onSeek = onSeek,
                             modifier = Modifier.weight(1f).fillMaxWidth(),
                         )
@@ -231,14 +234,14 @@ fun FullPlayerLyricsPane(
 private fun SyncedLyricsList(
     lyrics: Lyrics,
     romanizedLines: List<LyricLine?>?,
-    positionMs: Long,
+    position: LongState,
     onSeek: (Long) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val colors = PrismDesktopTheme.colors
     val shapes = PrismDesktopTheme.shapes
     val listState = rememberLazyListState()
-    val activeIdx = activeLineIndex(lyrics.lines, positionMs)
+    val activeIdx by remember(lyrics, position) { derivedStateOf { activeLineIndex(lyrics.lines, position.longValue) } }
 
     LaunchedEffect(activeIdx) {
         if (activeIdx >= 0 && activeIdx < lyrics.lines.size) {
@@ -311,7 +314,7 @@ private fun SyncedLyricsList(
                     if (isActive && line.isWordSynced) {
                         WordSyncedText(
                             words = line.words,
-                            positionMs = positionMs,
+                            position = position,
                             sungColor = colors.fullPlayerOnBg,
                             unsungColor = colors.fullPlayerOnBg.copy(alpha = 0.35f),
                             style = lineStyle,
@@ -333,7 +336,7 @@ private fun SyncedLyricsList(
                         if (isActive && romanLine.isWordSynced) {
                             WordSyncedText(
                                 words = romanLine.words,
-                                positionMs = positionMs,
+                                position = position,
                                 sungColor = colors.fullPlayerOnBg.copy(alpha = 0.85f),
                                 unsungColor = colors.fullPlayerOnBg.copy(alpha = 0.32f),
                                 style = romanStyle,
@@ -357,7 +360,7 @@ private fun SyncedLyricsList(
                         if (isActive && bgLine.isWordSynced) {
                             WordSyncedText(
                                 words = bgLine.words,
-                                positionMs = positionMs,
+                                position = position,
                                 sungColor = colors.fullPlayerOnBg.copy(alpha = 0.8f),
                                 unsungColor = colors.fullPlayerOnBg.copy(alpha = 0.3f),
                                 style = bgVocalStyle,
@@ -376,16 +379,8 @@ private fun SyncedLyricsList(
                     }
 
                     if (isActive) {
-                        val progress = lineProgress(lyrics.lines, index, positionMs).coerceIn(0.06f, 1f)
                         Spacer(Modifier.height(8.dp))
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth(progress)
-                                .height(3.dp)
-                                .clip(shapes.pill)
-                                .background(PrismDesktopTheme.spectrumBrush(colors))
-                                .testTag("lyric_active_bar"),
-                        )
+                        ActiveLineBar(lyrics.lines, index, position)
                     }
                 }
             }
@@ -448,10 +443,25 @@ private fun PlainLyricsList(
     }
 }
 
+/** The playing line's progress bar; it alone reads the position, so only it redraws as the song plays. */
+@Composable
+private fun ActiveLineBar(lines: List<LyricLine>, index: Int, position: LongState) {
+    val colors = PrismDesktopTheme.colors
+    val progress = lineProgress(lines, index, position.longValue).coerceIn(0.06f, 1f)
+    Box(
+        modifier = Modifier
+            .fillMaxWidth(progress)
+            .height(3.dp)
+            .clip(PrismDesktopTheme.shapes.pill)
+            .background(PrismDesktopTheme.spectrumBrush(colors))
+            .testTag("lyric_active_bar"),
+    )
+}
+
 @Composable
 private fun WordSyncedText(
     words: List<LyricWord>,
-    positionMs: Long,
+    position: LongState,
     sungColor: Color,
     unsungColor: Color,
     style: TextStyle,
@@ -460,7 +470,7 @@ private fun WordSyncedText(
 ) {
     val annotated = buildAnnotatedString {
         for (word in words) {
-            val progress = wordProgress(word, positionMs)
+            val progress = wordProgress(word, position.longValue)
             val color = lerp(unsungColor, sungColor, progress)
             withStyle(SpanStyle(color = color)) {
                 append(word.text)
