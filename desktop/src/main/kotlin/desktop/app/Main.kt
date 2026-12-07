@@ -131,6 +131,11 @@ fun main() {
             // A phone backup's library brought into this computer's database (the account page).
             val appScope = rememberCoroutineScope()
             val libraryImporter = remember { database?.let { desktop.data.backup.LibraryImporter(it, appScope) } }
+            // GitHub's latest release, checked at start and once a day (never in checks: -Dprism.updates=false).
+            val updates = remember {
+                if (System.getProperty("prism.updates") == "false") null
+                else DesktopUpdates(DesktopUpdates.GitHub(net.http), appScope).also { it.start() }
+            }
 
             var shellSettings by remember { mutableStateOf(DesktopShellSettings()) }
             var mainVisible by remember { mutableStateOf(true) }
@@ -243,6 +248,8 @@ fun main() {
                                 signIn = signIn,
                                 libraryImporter = libraryImporter,
                                 startupNotice = startupNotice,
+                                updates = updates,
+                                onQuit = { quitApp() },
                             )
                         }
                     }
