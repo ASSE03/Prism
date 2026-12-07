@@ -59,6 +59,9 @@ dependencies {
     graalSpike("org.graalvm.polyglot:js-community:23.1.2")
     implementation("com.caoccao.javet:javet:6.0.4")
     implementation("com.caoccao.javet:javet-v8-windows-x86_64:6.0.4")
+    // The player's decoders, pure Java (plan D3): Opus (BSD-3) and AAC (Apache-2.0; not FDK-AAC).
+    implementation("io.github.jaredmdobson:concentus:1.0.2")
+    implementation("com.tianscar.javasound:jaad:0.9.4")
     // Japanese readings: downloaded on first use, as on Android (ModelStore), so not packed.
     compileOnly("com.atilika.kuromoji:kuromoji-ipadic:0.9.0")
     graalSpike("com.atilika.kuromoji:kuromoji-ipadic:0.9.0")
