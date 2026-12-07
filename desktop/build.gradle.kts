@@ -61,6 +61,15 @@ val copyShared by tasks.registering(Sync::class) {
             "com/prism/music/data/imports/ImportKeys.kt",
             "com/prism/music/data/meta/MetaRepository.kt",
             "com/prism/music/data/seasonal/HolidayMixes.kt",
+            // The settings model (AppSettings, its groups, the keys, SettingsRepository) and Looks, as on the phone;
+            // DataStore runs on the JVM, its file in the data folder (androidx.datastore.preferences, the stand-in).
+            "com/prism/music/data/prefs/Settings.kt",
+            "com/prism/music/data/prefs/LookValue.kt",
+            "com/prism/music/data/prefs/BackupValue.kt",
+            "com/prism/music/data/looks/Looks.kt",
+            "com/prism/music/data/looks/Seasons.kt",
+            "com/prism/music/data/AutoplayLength.kt",
+            "com/prism/music/ui/theme/Spectrum.kt",
         )
     }
     into(sharedSrc)
@@ -87,6 +96,8 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.11.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.11.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-swing:1.11.0")
+    // The settings' store, the phone's DataStore version (Preferences, on the JVM); Apache-2.0.
+    implementation("androidx.datastore:datastore-preferences-core:1.2.1")
     implementation("com.github.TeamNewPipe:NewPipeExtractor:v0.26.5")
     implementation("org.jsoup:jsoup:1.23.2")
     // Prism's glass (Liquid and Frosted), the same library and version as on the phone; Apache-2.0.

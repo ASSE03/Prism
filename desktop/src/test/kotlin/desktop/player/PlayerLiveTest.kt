@@ -1,13 +1,12 @@
 package desktop.player
 
+import desktop.test.TestSettings
 import android.content.Context
 import com.prism.music.data.innertube.InnerTube
 import com.prism.music.data.innertube.SearchFilter
 import com.prism.music.data.innertube.YouTubeMusic
 import com.prism.music.data.model.Song
 import com.prism.music.data.model.SongItem
-import com.prism.music.data.prefs.AppSettings
-import com.prism.music.data.prefs.SettingsRepository
 import com.prism.music.data.stream.StreamResolver
 import desktop.net.StreamHttp
 import desktop.test.LiveNetwork
@@ -28,7 +27,7 @@ import org.junit.experimental.categories.Category
 @Category(LiveNetwork::class)
 class PlayerLiveTest {
     private val net = StreamHttp()
-    private val settings = SettingsRepository(AppSettings())
+    private val settings = TestSettings.fresh()
     private val inner = InnerTube(net.http, { settings.current })
     private val resolver = StreamResolver(Context(), net.http, settings, inner).also { net.resolver = it }
 

@@ -1,5 +1,6 @@
 package desktop.ui.signin
 
+import desktop.test.TestSettings
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasTestTag
@@ -10,7 +11,6 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
-import com.prism.music.data.prefs.AppSettings
 import com.prism.music.data.prefs.SettingsRepository
 import desktop.signin.FakeSignIn
 import desktop.signin.SignInController
@@ -48,7 +48,7 @@ class SignInPhonesUiTest {
     @Before fun setUp() {
         assumeTrue("DPAPI is Windows only", System.getProperty("os.name").startsWith("Windows"))
         dir = tmp.newFolder("data")
-        settings = SettingsRepository(AppSettings())
+        settings = TestSettings.fresh()
         pairings = PairingStore(dir)
         controller = SignInController(
             SignInStore(settings, dir), pairings,

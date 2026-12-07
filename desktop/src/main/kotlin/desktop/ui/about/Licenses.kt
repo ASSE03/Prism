@@ -64,6 +64,9 @@ object Licenses {
             "https://developer.android.com/jetpack/androidx/releases/room", listOf("androidx.room")),
         Library("AndroidX SQLite (with SQLite built in)", "The Android Open Source Project", "Apache-2.0", listOf("apache-2.0"),
             "https://developer.android.com/jetpack/androidx/releases/sqlite", listOf("androidx.sqlite")),
+        // The settings' store, the phone's version (Preferences DataStore on the JVM, its protobuf inside).
+        Library("DataStore", "The Android Open Source Project", "Apache-2.0", listOf("apache-2.0"),
+            "https://developer.android.com/jetpack/androidx/releases/datastore", listOf("androidx.datastore")),
         Library("SQLite (inside AndroidX SQLite)", "D. Richard Hipp and the SQLite developers", "Public domain", listOf("sqlite"),
             "https://sqlite.org"),
         Library("Skiko", "JetBrains", "Apache-2.0", listOf("apache-2.0", "skiko-notice"), "https://github.com/JetBrains/skiko",

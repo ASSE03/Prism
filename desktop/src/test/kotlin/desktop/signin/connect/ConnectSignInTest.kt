@@ -1,5 +1,6 @@
 package desktop.signin.connect
 
+import desktop.test.TestSettings
 import com.google.zxing.BinaryBitmap
 import com.google.zxing.RGBLuminanceSource
 import com.google.zxing.common.HybridBinarizer
@@ -11,7 +12,6 @@ import com.prism.music.connect.HandoffPeer
 import com.prism.music.connect.HandoffRequest
 import com.prism.music.connect.HandoffResult
 import com.prism.music.connect.HandoffSnapshot
-import com.prism.music.data.prefs.AppSettings
 import com.prism.music.data.prefs.SettingsRepository
 import desktop.signin.FakeSignIn
 import desktop.signin.SignInStore
@@ -50,7 +50,7 @@ class ConnectSignInTest {
     @Before fun setUp() {
         assumeTrue("DPAPI is Windows only", System.getProperty("os.name").startsWith("Windows"))
         dir = tmp.newFolder("data")
-        settings = SettingsRepository(AppSettings())
+        settings = TestSettings.fresh()
         store = SignInStore(settings, dir)
         pairings = PairingStore(dir)
         receiver = ConnectReceiver(store, pairings, name = "Prism on TEST-PC", handshakeMs = 10_000, pairWaitMs = 10_000, allowLoopback = true)

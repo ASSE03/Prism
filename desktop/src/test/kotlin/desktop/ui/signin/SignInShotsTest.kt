@@ -1,9 +1,8 @@
 package desktop.ui.signin
 
+import desktop.test.TestSettings
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.unit.Density
-import com.prism.music.data.prefs.AppSettings
-import com.prism.music.data.prefs.SettingsRepository
 import desktop.signin.FakeSignIn
 import desktop.signin.SignInController
 import desktop.signin.SignInStore
@@ -51,7 +50,7 @@ class SignInShotsTest {
         assumeTrue("DPAPI is Windows only", System.getProperty("os.name").startsWith("Windows"))
         val dir = tmp.newFolder("data")
         val controller = SignInController(
-            SignInStore(SettingsRepository(AppSettings()), dir), PairingStore(dir),
+            SignInStore(TestSettings.fresh(), dir), PairingStore(dir),
             bind = InetAddress.getLoopbackAddress(), port = 0, address = { "192.168.1.20" }, name = "Prism on TEST-PC",
         )
         try {

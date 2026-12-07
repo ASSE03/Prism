@@ -2,8 +2,6 @@ package desktop.test
 
 import com.prism.music.data.innertube.InnerTube
 import com.prism.music.data.innertube.YouTubeMusic
-import com.prism.music.data.prefs.AppSettings
-import com.prism.music.data.prefs.SettingsRepository
 import desktop.foryou.YouTubeRadio
 import desktop.net.StreamHttp
 import kotlinx.coroutines.runBlocking
@@ -16,7 +14,7 @@ import org.junit.experimental.categories.Category
 @Category(LiveNetwork::class)
 class RadioLiveTest {
     private val net = StreamHttp()
-    private val settings = SettingsRepository(AppSettings())
+    private val settings = TestSettings.fresh()
     private val ytm = YouTubeMusic(InnerTube(net.http, { settings.current }))
 
     @Test

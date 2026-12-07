@@ -7,9 +7,7 @@ import com.prism.music.data.innertube.SearchFilter
 import com.prism.music.data.innertube.YouTubeMusic
 import com.prism.music.data.lyrics.LyricsRepository
 import com.prism.music.data.model.SongItem
-import com.prism.music.data.prefs.AppSettings
 import com.prism.music.data.prefs.LyricsSource
-import com.prism.music.data.prefs.SettingsRepository
 import com.prism.music.data.stream.PlayerJsSolver
 import com.prism.music.data.stream.StreamResolver
 import kotlinx.coroutines.runBlocking
@@ -28,7 +26,8 @@ fun main(args: Array<String>) {
     val what = args.firstOrNull() ?: "all"
     val arg = args.drop(1).joinToString(" ").ifBlank { "Daft Punk Get Lucky" }
     val http = OkHttpClient.Builder().connectTimeout(15, TimeUnit.SECONDS).readTimeout(30, TimeUnit.SECONDS).build()
-    val settings = SettingsRepository(AppSettings())
+    // Prism's defaults, in a folder of its own (never the app's settings, which a running Prism holds open).
+    val settings = desktop.data.DesktopSettings.open(java.nio.file.Files.createTempDirectory("prism-cli").toFile())
     val inner = InnerTube(http, { settings.current })
     val ytm = YouTubeMusic(inner)
     val ctx = Context()

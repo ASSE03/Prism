@@ -6,8 +6,6 @@ import com.prism.music.data.innertube.SearchFilter
 import com.prism.music.data.innertube.YouTubeMusic
 import com.prism.music.data.model.Song
 import com.prism.music.data.model.SongItem
-import com.prism.music.data.prefs.AppSettings
-import com.prism.music.data.prefs.SettingsRepository
 import com.prism.music.data.stream.StreamResolver
 import desktop.net.StreamHttp
 import kotlinx.coroutines.runBlocking
@@ -37,7 +35,8 @@ fun main(args: Array<String>) {
     val volume = opts["volume"]?.toFloat() ?: 0f
 
     val net = StreamHttp()
-    val settings = SettingsRepository(AppSettings())
+    // Prism's defaults, in a folder of its own (never the app's settings, which a running Prism holds open).
+    val settings = desktop.data.DesktopSettings.open(java.nio.file.Files.createTempDirectory("prism-cli").toFile())
     val inner = InnerTube(net.http, { settings.current })
     val resolver = StreamResolver(Context(), net.http, settings, inner).also { net.resolver = it }
     val t0 = System.nanoTime()

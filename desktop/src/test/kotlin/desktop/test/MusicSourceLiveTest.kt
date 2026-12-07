@@ -6,8 +6,6 @@ import com.prism.music.data.innertube.YouTubeMusic
 import com.prism.music.data.model.AlbumItem
 import com.prism.music.data.model.ArtistItem
 import com.prism.music.data.model.PlaylistItem
-import com.prism.music.data.prefs.AppSettings
-import com.prism.music.data.prefs.SettingsRepository
 import desktop.data.YouTubeMusicSource
 import desktop.net.StreamHttp
 import kotlinx.coroutines.runBlocking
@@ -20,7 +18,7 @@ import org.junit.experimental.categories.Category
 @Category(LiveNetwork::class)
 class MusicSourceLiveTest {
     private val net = StreamHttp()
-    private val settings = SettingsRepository(AppSettings())
+    private val settings = TestSettings.fresh()
     private val inner = InnerTube(net.http, { settings.current })
     private val ytm = YouTubeMusic(inner)
     private val source = YouTubeMusicSource(ytm)
