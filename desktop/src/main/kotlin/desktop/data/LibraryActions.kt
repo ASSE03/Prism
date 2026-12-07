@@ -1,0 +1,344 @@
+package desktop.data
+
+import com.prism.music.data.LikeWaiting
+import com.prism.music.data.WaitingLike
+import com.prism.music.data.db.toEntity
+import com.prism.music.data.innertube.YouTubeMusic
+import com.prism.music.data.model.Song
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.builtins.MapSerializer
+import kotlinx.serialization.builtins.serializer
+import kotlinx.serialization.json.Json
+import java.io.File
+
+/** Outcome of a library edit action (like, playlist add/remove/create/rename/delete). */
+sealed interface LibraryActionResult {
+    data class Done(val message: String? = null) : LibraryActionResult
+    data class Created(val playlistId: String, val message: String? = null) : LibraryActionResult
+    data object SignInRequired : LibraryActionResult
+    data class Failed(val message: String) : LibraryActionResult
+}
+
+/**
+ * Write endpoints on YouTube Music used by [YouTubeLibraryActions].
+ * Split into an interface so unit tests can drive the real optimistic-update / rollback logic
+ * against a fake remote without touching the network.
+ */
+interface LibraryRemote {
+    suspend fun like(videoId: String, liked: Boolean)
+    /** The account's liked songs, newest first, and whether the list was read to its end. */
+    suspend fun likedSongs(): YouTubeMusic.LikedRead = YouTubeMusic.LikedRead(emptyList(), complete = false)
+    suspend fun addToPlaylist(playlistId: String, videoId: String): Boolean
+    suspend fun createPlaylist(title: String, videoIds: List<String>): String?
+    suspend fun editPlaylist(playlistId: String, title: String)
+    suspend fun removeFromPlaylist(playlistId: String, videoId: String, setVideoId: String?)
+    suspend fun deletePlaylist(playlistId: String)
+}
+
+/** Live [LibraryRemote] backed by Prism's shared [YouTubeMusic] InnerTube client. */
+class YouTubeLibraryRemote(private val ytm: YouTubeMusic) : LibraryRemote {
+    override suspend fun like(videoId: String, liked: Boolean) = ytm.like(videoId, liked)
+    override suspend fun likedSongs(): YouTubeMusic.LikedRead = ytm.likedSongs()
+    override suspend fun addToPlaylist(playlistId: String, videoId: String): Boolean = ytm.addToPlaylist(playlistId, videoId)
+    override suspend fun createPlaylist(title: String, videoIds: List<String>): String? = ytm.createPlaylist(title, videoIds)
+    override suspend fun editPlaylist(playlistId: String, title: String) = ytm.editPlaylist(playlistId, title = title)
+    override suspend fun removeFromPlaylist(playlistId: String, videoId: String, setVideoId: String?) =
+        ytm.removeFromPlaylist(playlistId, videoId, setVideoId)
+    override suspend fun deletePlaylist(playlistId: String) = ytm.deletePlaylist(playlistId)
+}
+
+/**
+ * Desktop library editing contract: likes and playlists backed by YouTube Music as shared truth
+ * and the local Room database for instant live liked state.
+ */
+interface LibraryActions {
+    /** Live set of liked song IDs (from the local database). */
+    val likedIds: StateFlow<Set<String>>
+
+    /** Increments whenever a playlist is created, renamed, or deleted so sidebar and Library refresh. */
+    val playlistsVersion: StateFlow<Int>
+
+    suspend fun setLiked(song: Song, liked: Boolean): LibraryActionResult
+    suspend fun toggleLike(song: Song): LibraryActionResult = setLiked(song, song.id !in likedIds.value)
+    suspend fun addToPlaylist(playlistId: String, song: Song): LibraryActionResult
+    suspend fun createPlaylist(title: String, firstSong: Song? = null): LibraryActionResult
+    suspend fun removeFromPlaylist(playlistId: String, song: Song, setVideoId: String?): LibraryActionResult
+    suspend fun renamePlaylist(playlistId: String, title: String): LibraryActionResult
+    suspend fun deletePlaylist(playlistId: String): LibraryActionResult
+
+    /**
+     * Brings likes in line with the account (signed in only), the phone's way: the account's likes come in, likes it no
+     * longer has go, except likes and unlikes made here that haven't landed yet (sent again, three times at most).
+     * Returns a line for the listener when some never landed, else null.
+     */
+    suspend fun syncLiked(): String? = null
+}
+
+/**
+ * Real [LibraryActions], with the phone's rules (LibraryRepository):
+ * - A like is Prism's first: it is kept in the database at once, signed in or not, and sent to YouTube when signed
+ *   in. If YouTube doesn't take it, it stays liked here and waits ([LikeWaiting]): the next [syncLiked] sends it again
+ *   rather than taking it away. The listener is told the sync failed.
+ * - Playlist edits need sign-in ([LibraryActionResult.SignInRequired]); create/rename/delete bump [playlistsVersion].
+ * - Liked ids are read through [DesktopDatabase.live], so they follow a phone library brought in.
+ */
+class YouTubeLibraryActions(
+    private val remote: LibraryRemote,
+    private val database: DesktopDatabase?,
+    private val isSignedIn: () -> Boolean,
+    scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO),
+    private val now: () -> Long = System::currentTimeMillis,
+    /** Likes sent that no sync has seen land yet (the phone keeps them in "like_waiting"). */
+    private val waitingFile: File? = database?.let { File(DesktopPaths.dataDir, "like-waiting.json") },
+) : LibraryActions {
+
+    override val likedIds: StateFlow<Set<String>> =
+        (database?.live { it.songs().likedIdsFlow() }?.map { it.toSet() } ?: MutableStateFlow(emptyList<String>()).map { emptySet() })
+            .stateIn(scope, SharingStarted.Eagerly, emptySet())
+
+    private val _playlistsVersion = MutableStateFlow(0)
+    override val playlistsVersion: StateFlow<Int> = _playlistsVersion.asStateFlow()
+
+    private val songs get() = database?.db?.songs()
+    private val waitingLock = Any()
+    private val waitingJson = Json { ignoreUnknownKeys = true }
+    private val waitingSerializer = MapSerializer(String.serializer(), WaitingLike.serializer())
+    @Volatile private var syncing = false
+
+    internal fun waitingLikes(): Map<String, WaitingLike> = synchronized(waitingLock) {
+        val f = waitingFile ?: return emptyMap()
+        runCatching { waitingJson.decodeFromString(waitingSerializer, f.readText()) }.getOrDefault(emptyMap())
+    }
+
+    private fun changeWaiting(change: (Map<String, WaitingLike>) -> Map<String, WaitingLike>) = synchronized(waitingLock) {
+        val f = waitingFile ?: return
+        val next = change(waitingLikes())
+        f.parentFile?.mkdirs()
+        val tmp = File(f.path + ".tmp")
+        tmp.writeText(waitingJson.encodeToString(waitingSerializer, next))
+        if (!tmp.renameTo(f)) { f.delete(); tmp.renameTo(f) }
+    }
+
+    override suspend fun setLiked(song: Song, liked: Boolean): LibraryActionResult {
+        // An episode from a feed: nothing Liked songs or the account could do anything with.
+        if (song.isRss) return LibraryActionResult.Done()
+        withContext(Dispatchers.IO) {
+            val dao = songs
+            if (dao != null) {
+                val existing = dao.get(song.id)
+                dao.upsert(song.toEntity(existing).copy(liked = liked, likedAt = if (liked) now() else 0L))
+            }
+        }
+        // A file on this computer is liked in Prism only; signed out, the account hears of it at the next sign-in sync.
+        if (song.isLocal || !isSignedIn()) return LibraryActionResult.Done()
+        changeWaiting { it + (song.id to WaitingLike(liked, now())) }
+        return try {
+            withContext(Dispatchers.IO) { remote.like(song.id, liked) }
+            LibraryActionResult.Done()
+        } catch (e: Exception) {
+            LibraryActionResult.Failed(LibraryStrings.COULDNT_SYNC_LIKE.format(e.message ?: e.javaClass.simpleName))
+        }
+    }
+
+    override suspend fun syncLiked(): String? = withContext(Dispatchers.IO) {
+        val dao = songs ?: return@withContext null
+        if (!isSignedIn() || syncing) return@withContext null
+        syncing = true
+        try {
+            val read = remote.likedSongs()
+            val fetched = read.songs
+            val before = dao.liked().map { it.id }.toSet()
+            val t = now()
+            val asked = waitingLikes()
+            val settled = LikeWaiting.settle(asked, fetched.mapTo(HashSet()) { it.id }, t, read.complete)
+            // A like or unlike made while this sync ran is kept as it was made.
+            changeWaiting { current -> settled.still + current.filter { (id, w) -> asked[id] != w } }
+            val unlikedHere = LikeWaiting.keepUnliked(settled.still)
+            val remoteSongs = fetched.filter { it.id !in unlikedHere }
+            val existing = remoteSongs.map { it.id }.chunked(500).flatMap { dao.getAll(it) }.associateBy { it.id }
+            // YouTube's order, newest like first.
+            dao.upsertAll(remoteSongs.mapIndexed { i, s -> s.toEntity(existing[s.id]).copy(liked = true, likedAt = t - i) })
+            if (fetched.isNotEmpty()) {
+                likesToDrop(before, fetched.map { it.id }.toSet(), LikeWaiting.keepLiked(settled.still), read.complete)
+                    .forEach { dao.setLiked(it, false, 0) }
+            }
+            settled.resend.forEach { (id, liked) -> runCatching { remote.like(id, liked) } }
+            if (settled.givenUp.isNotEmpty()) LibraryStrings.NOT_ON_YOUTUBE.format(settled.givenUp.size) else null
+        } finally {
+            syncing = false
+        }
+    }
+
+    companion object {
+        /**
+         * Likes a sync takes away: liked here before, not on the account, and not kept (waiting to land, or a file on this
+         * computer). Nothing when the account's list wasn't read to its end. The phone's rule (LibraryRepository).
+         */
+        internal fun likesToDrop(before: Set<String>, remote: Set<String>, kept: Set<String>, complete: Boolean = true): List<String> =
+            if (!complete) emptyList() else (before - remote).filterNot { it.startsWith(Song.LOCAL_PREFIX) || it in kept }
+    }
+
+    override suspend fun addToPlaylist(playlistId: String, song: Song): LibraryActionResult {
+        if (!isSignedIn()) return LibraryActionResult.SignInRequired
+        return try {
+            val added = withContext(Dispatchers.IO) { remote.addToPlaylist(playlistId, song.id) }
+            LibraryActionResult.Done(if (added) "Added to playlist" else "Already in playlist")
+        } catch (e: Exception) {
+            LibraryActionResult.Failed("Couldn't add to playlist")
+        }
+    }
+
+    override suspend fun createPlaylist(title: String, firstSong: Song?): LibraryActionResult {
+        if (!isSignedIn()) return LibraryActionResult.SignInRequired
+        val trimmed = title.trim()
+        if (trimmed.isEmpty()) return LibraryActionResult.Failed("Enter a playlist name")
+        return try {
+            val ids = listOfNotNull(firstSong?.id)
+            val createdId = withContext(Dispatchers.IO) { remote.createPlaylist(trimmed, ids) }
+            if (createdId.isNullOrBlank()) {
+                LibraryActionResult.Failed("Couldn't create playlist")
+            } else {
+                _playlistsVersion.update { it + 1 }
+                LibraryActionResult.Created(createdId, "Playlist created")
+            }
+        } catch (e: Exception) {
+            LibraryActionResult.Failed("Couldn't create playlist")
+        }
+    }
+
+    override suspend fun removeFromPlaylist(playlistId: String, song: Song, setVideoId: String?): LibraryActionResult {
+        if (!isSignedIn()) return LibraryActionResult.SignInRequired
+        return try {
+            withContext(Dispatchers.IO) { remote.removeFromPlaylist(playlistId, song.id, setVideoId) }
+            LibraryActionResult.Done("Removed from playlist")
+        } catch (e: Exception) {
+            LibraryActionResult.Failed("Couldn't remove from playlist")
+        }
+    }
+
+    override suspend fun renamePlaylist(playlistId: String, title: String): LibraryActionResult {
+        if (!isSignedIn()) return LibraryActionResult.SignInRequired
+        val trimmed = title.trim()
+        if (trimmed.isEmpty()) return LibraryActionResult.Failed("Enter a playlist name")
+        return try {
+            withContext(Dispatchers.IO) { remote.editPlaylist(playlistId, trimmed) }
+            _playlistsVersion.update { it + 1 }
+            LibraryActionResult.Done("Playlist renamed")
+        } catch (e: Exception) {
+            LibraryActionResult.Failed("Couldn't rename playlist")
+        }
+    }
+
+    override suspend fun deletePlaylist(playlistId: String): LibraryActionResult {
+        if (!isSignedIn()) return LibraryActionResult.SignInRequired
+        return try {
+            withContext(Dispatchers.IO) { remote.deletePlaylist(playlistId) }
+            _playlistsVersion.update { it + 1 }
+            LibraryActionResult.Done("Playlist deleted")
+        } catch (e: Exception) {
+            LibraryActionResult.Failed("Couldn't delete playlist")
+        }
+    }
+}
+
+/** Words for library edits (English for now; they join the translated strings with the settings). */
+object LibraryStrings {
+    const val COULDNT_SYNC_LIKE = "Couldn't sync like: %1\$s"
+    const val NOT_ON_YOUTUBE = "%1\$d likes still aren't on YouTube Music. They stay liked in Prism."
+}
+
+/**
+ * In-memory fake [LibraryActions] for UI tests and previews. Never touches the network.
+ */
+class FakeLibraryActions(
+    var signedIn: Boolean = true,
+    initialLikedIds: Set<String> = emptySet(),
+    var failMessage: String? = null,
+    private val onCreated: ((id: String, title: String, firstSong: Song?) -> Unit)? = null,
+    private val onRenamed: ((id: String, title: String) -> Unit)? = null,
+    private val onDeleted: ((id: String) -> Unit)? = null,
+) : LibraryActions {
+
+    private val _likedIds = MutableStateFlow(initialLikedIds)
+    override val likedIds: StateFlow<Set<String>> = _likedIds.asStateFlow()
+
+    private val _playlistsVersion = MutableStateFlow(0)
+    override val playlistsVersion: StateFlow<Int> = _playlistsVersion.asStateFlow()
+
+    val likeCalls = mutableListOf<Pair<String, Boolean>>()
+    val addCalls = mutableListOf<Pair<String, String>>()
+    val createCalls = mutableListOf<Pair<String, String?>>()
+    val removeCalls = mutableListOf<Triple<String, String, String?>>()
+    val renameCalls = mutableListOf<Pair<String, String>>()
+    val deleteCalls = mutableListOf<String>()
+
+    private var nextPlaylistNum = 1
+
+    fun setExternalLikedIds(ids: Set<String>) {
+        _likedIds.value = ids
+    }
+
+    override suspend fun setLiked(song: Song, liked: Boolean): LibraryActionResult {
+        failMessage?.let { return LibraryActionResult.Failed(it) }
+        likeCalls += song.id to liked
+        _likedIds.update { if (liked) it + song.id else it - song.id }
+        return LibraryActionResult.Done()
+    }
+
+    override suspend fun addToPlaylist(playlistId: String, song: Song): LibraryActionResult {
+        if (!signedIn) return LibraryActionResult.SignInRequired
+        failMessage?.let { return LibraryActionResult.Failed(it) }
+        addCalls += playlistId to song.id
+        return LibraryActionResult.Done("Added to playlist")
+    }
+
+    override suspend fun createPlaylist(title: String, firstSong: Song?): LibraryActionResult {
+        if (!signedIn) return LibraryActionResult.SignInRequired
+        val trimmed = title.trim()
+        if (trimmed.isEmpty()) return LibraryActionResult.Failed("Enter a playlist name")
+        failMessage?.let { return LibraryActionResult.Failed(it) }
+        val id = "PL_FAKE_${nextPlaylistNum++}"
+        createCalls += trimmed to firstSong?.id
+        onCreated?.invoke(id, trimmed, firstSong)
+        _playlistsVersion.update { it + 1 }
+        return LibraryActionResult.Created(id, "Playlist created")
+    }
+
+    override suspend fun removeFromPlaylist(playlistId: String, song: Song, setVideoId: String?): LibraryActionResult {
+        if (!signedIn) return LibraryActionResult.SignInRequired
+        failMessage?.let { return LibraryActionResult.Failed(it) }
+        removeCalls += Triple(playlistId, song.id, setVideoId)
+        return LibraryActionResult.Done("Removed from playlist")
+    }
+
+    override suspend fun renamePlaylist(playlistId: String, title: String): LibraryActionResult {
+        if (!signedIn) return LibraryActionResult.SignInRequired
+        val trimmed = title.trim()
+        if (trimmed.isEmpty()) return LibraryActionResult.Failed("Enter a playlist name")
+        failMessage?.let { return LibraryActionResult.Failed(it) }
+        renameCalls += playlistId to trimmed
+        onRenamed?.invoke(playlistId, trimmed)
+        _playlistsVersion.update { it + 1 }
+        return LibraryActionResult.Done("Playlist renamed")
+    }
+
+    override suspend fun deletePlaylist(playlistId: String): LibraryActionResult {
+        if (!signedIn) return LibraryActionResult.SignInRequired
+        failMessage?.let { return LibraryActionResult.Failed(it) }
+        deleteCalls += playlistId
+        onDeleted?.invoke(playlistId)
+        _playlistsVersion.update { it + 1 }
+        return LibraryActionResult.Done("Playlist deleted")
+    }
+}

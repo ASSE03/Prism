@@ -26,7 +26,10 @@ import com.prism.music.data.innertube.YouTubeMusic
 import com.prism.music.data.lyrics.LyricsRepository
 import com.prism.music.data.prefs.AppSettings
 import com.prism.music.data.prefs.SettingsRepository
+import desktop.data.YouTubeLibraryActions
+import desktop.data.YouTubeLibraryRemote
 import desktop.data.YouTubeMusicSource
+import kotlinx.coroutines.launch
 import desktop.net.StreamHttp
 import desktop.os.WindowsMedia
 import desktop.signin.Account
@@ -115,6 +118,16 @@ fun main() {
             // Home and Library follow the account: a sign-in or sign-out drops the feed kept for this session.
             val signedInAccount by signIn.account.collectAsState()
             LaunchedEffect(signedInAccount) { musicSource.clearHomeCache() }
+            val appScope = rememberCoroutineScope()
+            val libraryActions = remember(ytm, database, signIn) {
+                YouTubeLibraryActions(
+                    remote = YouTubeLibraryRemote(ytm),
+                    database = database,
+                    isSignedIn = { signIn.account.value != null },
+                    scope = appScope,
+                )
+            }
+            val likedIds by libraryActions.likedIds.collectAsState()
             val searchSource = remember { YouTubeMusicSearchSource(ytm) }
             // The lyrics cache lives in the database; without one (a newer file, a broken disk) it is kept in memory.
             val lyricsDao: LyricsDao = remember { database?.lyrics ?: MemoryLyricsDao() }
@@ -129,7 +142,6 @@ fun main() {
             }
             val navigator = remember { DesktopNavigator() }
             // A phone backup's library brought into this computer's database (the account page).
-            val appScope = rememberCoroutineScope()
             val libraryImporter = remember { database?.let { desktop.data.backup.LibraryImporter(it, appScope) } }
             // GitHub's latest release, checked at start and once a day (never in checks: -Dprism.updates=false).
             val updates = remember {
@@ -171,10 +183,18 @@ fun main() {
                 }
             }
 
+            val currentLiked = playerState.current?.id?.let { it in likedIds } ?: false
+            fun toggleCurrentLikeFromChrome() {
+                val song = playerState.current ?: return
+                appScope.launch { libraryActions.toggleLike(song) }
+            }
+
             DesktopTray(
                 state = playerState,
+                liked = currentLiked,
                 onTogglePlay = { player.togglePlay() },
                 onNext = { player.next() },
+                onToggleLike = ::toggleCurrentLikeFromChrome,
                 onOpenMain = {
                     mainVisible = true
                     bringToFront?.invoke()
@@ -250,6 +270,7 @@ fun main() {
                                 startupNotice = startupNotice,
                                 updates = updates,
                                 onQuit = { quitApp() },
+                                libraryActions = libraryActions,
                             )
                         }
                     }
@@ -257,12 +278,12 @@ fun main() {
                     if (miniPlayerOpen) {
                         MiniPlayerWindow(
                             state = playerState,
-                            liked = false,
+                            liked = currentLiked,
                             positionFile = miniPositionFile,
                             onPrevious = { player.previous() },
                             onTogglePlay = { player.togglePlay() },
                             onNext = { player.next() },
-                            onToggleLike = {},
+                            onToggleLike = ::toggleCurrentLikeFromChrome,
                             onClose = { miniPlayerOpen = false },
                         )
                     }

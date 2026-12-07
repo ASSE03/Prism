@@ -6,6 +6,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -13,15 +17,23 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.dp
 import com.prism.music.data.model.PlaylistItem
+import com.prism.music.data.model.Song
 import desktop.data.EmptyMusicSource
+import desktop.data.FakeLibraryActions
+import desktop.data.LibraryActionResult
+import desktop.data.LibraryActions
 import desktop.data.MusicSource
 import desktop.player.PlayerController
 import desktop.player.RepeatMode
@@ -33,6 +45,12 @@ import desktop.ui.chrome.UpdateBanner
 import desktop.app.DesktopUpdates
 import desktop.ui.chrome.DesktopSidebar
 import desktop.ui.chrome.DesktopTitleBar
+import desktop.ui.components.AddToPlaylistDialog
+import desktop.ui.components.DeletePlaylistDialog
+import desktop.ui.components.PlaylistNameDialog
+import desktop.ui.components.SongActions
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import desktop.ui.input.ShortcutActions
 import desktop.ui.input.handleDesktopKeyEvent
 import desktop.ui.lyrics.LyricsLoader
@@ -89,6 +107,8 @@ fun PrismDesktopShell(
     updates: DesktopUpdates? = null,
     /** Quits Prism (the update's installer is open and needs Prism's files). */
     onQuit: () -> Unit = {},
+    /** Library write actions (likes, playlists); defaults to an in-memory fake for tests without a DB. */
+    libraryActions: LibraryActions? = null,
 ) {
     val playerState by player.state.collectAsState()
     val account = signIn?.account?.collectAsState()?.value
@@ -96,6 +116,11 @@ fun PrismDesktopShell(
     val signedIn = if (signIn != null) account != null else isLoggedIn
     val openSignIn: () -> Unit = if (signIn != null) ({ navigator.navigate(Route.SignIn) }) else onSignIn
     val colors = PrismDesktopTheme.colors
+    val scope = rememberCoroutineScope()
+
+    val fallbackActions = remember { FakeLibraryActions(signedIn = signedIn) }
+    fallbackActions.signedIn = signedIn
+    val actions = libraryActions ?: fallbackActions
 
     var searchQuery by remember { mutableStateOf("") }
     var isSearchFocused by remember { mutableStateOf(false) }
@@ -103,25 +128,76 @@ fun PrismDesktopShell(
 
     var fullPlayerOpen by remember { mutableStateOf(initialFullPlayerOpen) }
     var fullPlayerTab by remember { mutableStateOf(FullPlayerTab.UP_NEXT) }
-    var likedIds by remember { mutableStateOf(setOf<String>()) }
+    val likedIds by actions.likedIds.collectAsState()
+    val playlistsVersion by actions.playlistsVersion.collectAsState()
     var volumeBeforeMute by remember { mutableFloatStateOf(0.65f) }
     var sidebarPlaylists by remember { mutableStateOf<List<PlaylistItem>>(emptyList()) }
 
-    LaunchedEffect(signedIn, account, musicSource) {
-        sidebarPlaylists = if (signedIn) {
-            runCatching { musicSource.library().playlists }.getOrDefault(emptyList())
+    var statusMessage by remember { mutableStateOf<String?>(null) }
+    var addToPlaylistSong by remember { mutableStateOf<Song?>(null) }
+    var newPlaylistOpen by remember { mutableStateOf(false) }
+    var newPlaylistFirstSong by remember { mutableStateOf<Song?>(null) }
+    var renameTarget by remember { mutableStateOf<Pair<String, String>?>(null) }
+    var deleteTarget by remember { mutableStateOf<Pair<String, String>?>(null) }
+
+    LaunchedEffect(statusMessage) {
+        if (statusMessage != null) {
+            delay(3_500)
+            statusMessage = null
+        }
+    }
+
+    LaunchedEffect(signedIn, account, musicSource, playlistsVersion) {
+        if (signedIn) {
+            val lib = runCatching { musicSource.library() }.getOrNull()
+            sidebarPlaylists = lib?.playlists.orEmpty()
+            // Likes in line with the account, the phone's way (likes made here and not landed yet stay).
+            runCatching { actions.syncLiked() }.getOrNull()?.let { statusMessage = it }
         } else {
-            emptyList()
+            sidebarPlaylists = emptyList()
         }
     }
 
     val currentId = playerState.current?.id
     val isCurrentLiked = currentId != null && currentId in likedIds
 
-    fun toggleLike() {
-        val id = playerState.current?.id ?: return
-        likedIds = if (id in likedIds) likedIds - id else likedIds + id
+    fun handleResult(res: LibraryActionResult, onSuccess: () -> Unit = {}) {
+        when (res) {
+            LibraryActionResult.SignInRequired -> openSignIn()
+            is LibraryActionResult.Failed -> statusMessage = res.message
+            is LibraryActionResult.Done -> {
+                res.message?.let { statusMessage = it }
+                onSuccess()
+            }
+            is LibraryActionResult.Created -> {
+                res.message?.let { statusMessage = it }
+                onSuccess()
+            }
+        }
     }
+
+    // As on the phone, a like works signed out too: it is kept here and reaches the account after signing in.
+    fun toggleLikeFor(song: Song) {
+        scope.launch { handleResult(actions.toggleLike(song)) }
+    }
+
+    fun toggleLike() {
+        val song = playerState.current ?: return
+        toggleLikeFor(song)
+    }
+
+    val songActions = SongActions(
+        enabled = true,
+        signedIn = signedIn,
+        likedIds = likedIds,
+        onPlayNext = { player.playNext(listOf(it)) },
+        onAddToQueue = { player.addToQueue(listOf(it)) },
+        onToggleLike = ::toggleLikeFor,
+        onAddToPlaylist = { song ->
+            if (signedIn) addToPlaylistSong = song else openSignIn()
+        },
+        onSignIn = openSignIn,
+    )
 
     fun cycleRepeat() {
         val next = when (playerState.repeat) {
@@ -295,6 +371,16 @@ fun PrismDesktopShell(
                             onPlaySongs = { songs, startIndex -> player.playQueue(songs, startIndex) },
                             onNavigate = { navigator.navigate(it) },
                             onSignIn = openSignIn,
+                            songActions = songActions,
+                            playlistsVersion = playlistsVersion,
+                            onNewPlaylist = {
+                                if (signedIn) {
+                                    newPlaylistFirstSong = null
+                                    newPlaylistOpen = true
+                                } else {
+                                    openSignIn()
+                                }
+                            },
                         )
                         Route.Replay -> PlaceholderSectionScreen(
                             title = "Replay",
@@ -306,6 +392,7 @@ fun PrismDesktopShell(
                             searchSource = searchSource,
                             onPlaySongs = { songs, startIndex -> player.playQueue(songs, startIndex) },
                             onNavigate = { navigator.navigate(it) },
+                            songActions = songActions,
                         )
                         is Route.Album -> AlbumScreen(
                             albumId = route.id,
@@ -313,6 +400,7 @@ fun PrismDesktopShell(
                             musicSource = musicSource,
                             onPlaySongs = { songs, startIndex -> player.playQueue(songs, startIndex) },
                             onNavigate = { navigator.navigate(it) },
+                            songActions = songActions,
                         )
                         is Route.Artist -> ArtistScreen(
                             artistId = route.id,
@@ -320,6 +408,7 @@ fun PrismDesktopShell(
                             musicSource = musicSource,
                             onPlaySongs = { songs, startIndex -> player.playQueue(songs, startIndex) },
                             onNavigate = { navigator.navigate(it) },
+                            songActions = songActions,
                         )
                         is Route.PlaylistPage -> PlaylistScreen(
                             playlistId = route.id,
@@ -327,6 +416,21 @@ fun PrismDesktopShell(
                             musicSource = musicSource,
                             onPlaySongs = { songs, startIndex -> player.playQueue(songs, startIndex) },
                             onNavigate = { navigator.navigate(it) },
+                            songActions = songActions,
+                            playlistsVersion = playlistsVersion,
+                            onRemoveFromPlaylist = { playlistId, song, setVideoId, onRemoved ->
+                                scope.launch {
+                                    handleResult(actions.removeFromPlaylist(playlistId, song, setVideoId)) {
+                                        onRemoved()
+                                    }
+                                }
+                            },
+                            onRenamePlaylist = { playlistId, currentTitle ->
+                                if (signedIn) renameTarget = playlistId to currentTitle else openSignIn()
+                            },
+                            onDeletePlaylist = { playlistId, currentTitle ->
+                                if (signedIn) deleteTarget = playlistId to currentTitle else openSignIn()
+                            },
                         )
                         is Route.Mood -> MoodScreen(
                             browseId = route.browseId,
@@ -344,6 +448,26 @@ fun PrismDesktopShell(
                             subtitle = SignInStrings.TITLE,
                             tag = "screen_signin",
                         )
+                    }
+
+                    val toast = statusMessage
+                    if (toast != null) {
+                        Surface(
+                            shape = PrismDesktopTheme.shapes.pill,
+                            color = colors.chipActiveBg,
+                            contentColor = colors.chipActiveText,
+                            shadowElevation = 6.dp,
+                            modifier = Modifier
+                                .align(Alignment.BottomCenter)
+                                .padding(bottom = 16.dp)
+                                .testTag("library_status_message"),
+                        ) {
+                            Text(
+                                text = toast,
+                                style = MaterialTheme.typography.labelLarge,
+                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                            )
+                        }
                     }
                 }
             }
@@ -373,5 +497,70 @@ fun PrismDesktopShell(
                 onOpenFullPlayer = { fullPlayerOpen = true },
             )
         }
+    }
+
+    addToPlaylistSong?.let { song ->
+        AddToPlaylistDialog(
+            song = song,
+            playlists = sidebarPlaylists,
+            onSelectPlaylist = { playlist ->
+                addToPlaylistSong = null
+                scope.launch { handleResult(actions.addToPlaylist(playlist.id, song)) }
+            },
+            onNewPlaylist = {
+                addToPlaylistSong = null
+                newPlaylistFirstSong = song
+                newPlaylistOpen = true
+            },
+            onDismiss = { addToPlaylistSong = null },
+        )
+    }
+
+    if (newPlaylistOpen) {
+        val firstSong = newPlaylistFirstSong
+        PlaylistNameDialog(
+            title = "New playlist",
+            confirmLabel = "Create",
+            subtitle = firstSong?.let { "Adds \"${it.title}\"" },
+            onConfirm = { name ->
+                newPlaylistOpen = false
+                newPlaylistFirstSong = null
+                scope.launch { handleResult(actions.createPlaylist(name, firstSong)) }
+            },
+            onDismiss = {
+                newPlaylistOpen = false
+                newPlaylistFirstSong = null
+            },
+        )
+    }
+
+    renameTarget?.let { (playlistId, currentTitle) ->
+        PlaylistNameDialog(
+            title = "Rename playlist",
+            confirmLabel = "Save",
+            initialName = currentTitle,
+            onConfirm = { newTitle ->
+                renameTarget = null
+                scope.launch { handleResult(actions.renamePlaylist(playlistId, newTitle)) }
+            },
+            onDismiss = { renameTarget = null },
+        )
+    }
+
+    deleteTarget?.let { (playlistId, currentTitle) ->
+        DeletePlaylistDialog(
+            playlistTitle = currentTitle,
+            onConfirm = {
+                deleteTarget = null
+                scope.launch {
+                    handleResult(actions.deletePlaylist(playlistId)) {
+                        if (navigator.current is Route.PlaylistPage) {
+                            if (!navigator.back()) navigator.navigate(Route.Library)
+                        }
+                    }
+                }
+            },
+            onDismiss = { deleteTarget = null },
+        )
     }
 }

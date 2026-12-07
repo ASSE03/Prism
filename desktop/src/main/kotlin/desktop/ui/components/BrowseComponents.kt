@@ -22,7 +22,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -441,10 +444,13 @@ fun TrackRow(
     showCover: Boolean = true,
     onClick: () -> Unit,
     onArtistClick: ((ArtistRef) -> Unit)? = null,
+    songActions: SongActions = SongActions.None,
+    onRemoveFromPlaylist: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
     val colors = PrismDesktopTheme.colors
     val shapes = PrismDesktopTheme.shapes
+    var menuExpanded by remember(song.id) { mutableStateOf(false) }
 
     Row(
         modifier = modifier
@@ -452,6 +458,11 @@ fun TrackRow(
             .clip(shapes.rounded(12.dp))
             .background(colors.tileSurface)
             .then(if (!song.unavailable) Modifier.clickable(onClick = onClick) else Modifier)
+            .then(
+                if (songActions.enabled && !song.unavailable) {
+                    Modifier.onSecondaryClick { menuExpanded = true }
+                } else Modifier,
+            )
             .alpha(if (song.unavailable) 0.45f else 1f)
             .padding(horizontal = 14.dp, vertical = 9.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -521,6 +532,15 @@ fun TrackRow(
                 text = dur,
                 style = MaterialTheme.typography.labelMedium,
                 color = colors.material.onSurfaceVariant,
+            )
+        }
+        if (songActions.enabled && !song.unavailable) {
+            SongMenuButton(
+                song = song,
+                actions = songActions,
+                expanded = menuExpanded,
+                onExpandedChange = { menuExpanded = it },
+                onRemoveFromPlaylist = onRemoveFromPlaylist,
             )
         }
     }

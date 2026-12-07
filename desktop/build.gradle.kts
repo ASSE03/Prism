@@ -40,6 +40,8 @@ val copyShared by tasks.registering(Sync::class) {
             "com/prism/music/data/BestPart.kt",
             // What counts as a play, and pausing history: the phone's own rules (desktop.data.PlayHistory).
             "com/prism/music/data/HistoryRules.kt",
+            // Likes sent to YouTube that no sync has seen land yet (the phone's L1 rules, desktop.data.LibraryActions).
+            "com/prism/music/data/LikeWaiting.kt",
             // Prism Connect's link (pairing, sealed lines, the sign-in message) for signing in from the phone.
             "com/prism/music/connect/HandoffProtocol.kt",
             "com/prism/music/connect/HandoffPeer.kt",

@@ -214,6 +214,7 @@ fun FullPlayerView(
                         description = if (liked) "Unlike" else "Like",
                         tint = if (liked) colors.likeActive else colors.fullPlayerOnBg,
                         onClick = onToggleLike,
+                        modifier = Modifier.testTag("full_player_like"),
                     )
                 }
             }
@@ -471,9 +472,10 @@ private fun PlayerIcon(
     description: String,
     tint: Color,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     Box(
-        modifier = Modifier
+        modifier = modifier
             .size(34.dp)
             .clip(PrismDesktopTheme.shapes.pill)
             .clickable(onClick = onClick),

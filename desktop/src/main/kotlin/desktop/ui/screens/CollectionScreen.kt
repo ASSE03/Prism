@@ -1,7 +1,10 @@
 package desktop.ui.screens
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -12,6 +15,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -23,6 +29,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -38,6 +45,7 @@ import desktop.ui.components.ScreenErrorState
 import desktop.ui.components.ScreenLoadingState
 import desktop.ui.components.SecondaryActionButton
 import desktop.ui.components.ShelfSection
+import desktop.ui.components.SongActions
 import desktop.ui.components.TrackRow
 import desktop.ui.state.Route
 import desktop.ui.theme.PrismDesktopTheme
@@ -56,6 +64,7 @@ fun AlbumScreen(
     musicSource: MusicSource,
     onPlaySongs: (List<Song>, Int) -> Unit,
     onNavigate: (Route) -> Unit,
+    songActions: SongActions = SongActions.None,
     modifier: Modifier = Modifier,
 ) {
     CollectionDetailScreen(
@@ -67,6 +76,7 @@ fun AlbumScreen(
         musicSource = musicSource,
         onPlaySongs = onPlaySongs,
         onNavigate = onNavigate,
+        songActions = songActions,
         modifier = modifier,
     )
 }
@@ -78,6 +88,11 @@ fun PlaylistScreen(
     musicSource: MusicSource,
     onPlaySongs: (List<Song>, Int) -> Unit,
     onNavigate: (Route) -> Unit,
+    songActions: SongActions = SongActions.None,
+    playlistsVersion: Int = 0,
+    onRemoveFromPlaylist: ((playlistId: String, song: Song, setVideoId: String?, onRemoved: () -> Unit) -> Unit)? = null,
+    onRenamePlaylist: ((playlistId: String, currentTitle: String) -> Unit)? = null,
+    onDeletePlaylist: ((playlistId: String, currentTitle: String) -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
     CollectionDetailScreen(
@@ -89,6 +104,11 @@ fun PlaylistScreen(
         musicSource = musicSource,
         onPlaySongs = onPlaySongs,
         onNavigate = onNavigate,
+        songActions = songActions,
+        playlistsVersion = playlistsVersion,
+        onRemoveFromPlaylist = onRemoveFromPlaylist,
+        onRenamePlaylist = onRenamePlaylist,
+        onDeletePlaylist = onDeletePlaylist,
         modifier = modifier,
     )
 }
@@ -103,6 +123,11 @@ private fun CollectionDetailScreen(
     musicSource: MusicSource,
     onPlaySongs: (List<Song>, Int) -> Unit,
     onNavigate: (Route) -> Unit,
+    songActions: SongActions = SongActions.None,
+    playlistsVersion: Int = 0,
+    onRemoveFromPlaylist: ((playlistId: String, song: Song, setVideoId: String?, onRemoved: () -> Unit) -> Unit)? = null,
+    onRenamePlaylist: ((playlistId: String, currentTitle: String) -> Unit)? = null,
+    onDeletePlaylist: ((playlistId: String, currentTitle: String) -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
     val colors = PrismDesktopTheme.colors
@@ -112,7 +137,7 @@ private fun CollectionDetailScreen(
     var retryTick by remember { mutableIntStateOf(0) }
     var uiState by remember(id, kind, musicSource) { mutableStateOf<CollectionUiState>(CollectionUiState.Loading) }
 
-    LaunchedEffect(id, kind, musicSource, retryTick) {
+    LaunchedEffect(id, kind, musicSource, retryTick, playlistsVersion) {
         uiState = CollectionUiState.Loading
         uiState = runCatching { load() }
             .fold(
@@ -262,7 +287,10 @@ private fun CollectionDetailScreen(
 
                             Spacer(Modifier.height(6.dp))
 
-                            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
                                 PrimaryActionButton(
                                     label = "Play",
                                     icon = PrismIcons.Play,
@@ -277,6 +305,66 @@ private fun CollectionDetailScreen(
                                     onClick = { onPlaySongs(playable.shuffled(), 0) },
                                     tag = "${tagPrefix}_shuffle",
                                 )
+                                if (kind == CollectionKind.PLAYLIST && page.owned && (onRenamePlaylist != null || onDeletePlaylist != null)) {
+                                    var playlistMenuOpen by remember { mutableStateOf(false) }
+                                    Box {
+                                        Box(
+                                            modifier = Modifier
+                                                .size(38.dp)
+                                                .clip(shapes.pill)
+                                                .border(1.dp, colors.chipBorder, shapes.pill)
+                                                .background(colors.tileSurface)
+                                                .clickable { playlistMenuOpen = true }
+                                                .testTag("playlist_menu"),
+                                            contentAlignment = Alignment.Center,
+                                        ) {
+                                            Icon(
+                                                imageVector = PrismIcons.MoreVert,
+                                                contentDescription = "Playlist options",
+                                                tint = colors.material.onSurface,
+                                                modifier = Modifier.size(18.dp),
+                                            )
+                                        }
+                                        DropdownMenu(
+                                            expanded = playlistMenuOpen,
+                                            onDismissRequest = { playlistMenuOpen = false },
+                                            modifier = Modifier.testTag("playlist_menu_popup"),
+                                        ) {
+                                            if (onRenamePlaylist != null) {
+                                                DropdownMenuItem(
+                                                    text = {
+                                                        Text(if (songActions.signedIn) "Rename" else "Sign in to rename")
+                                                    },
+                                                    onClick = {
+                                                        playlistMenuOpen = false
+                                                        if (songActions.signedIn) {
+                                                            onRenamePlaylist(page.id.ifBlank { id }, page.title.ifBlank { initialTitle })
+                                                        } else {
+                                                            songActions.onSignIn()
+                                                        }
+                                                    },
+                                                    modifier = Modifier.testTag("playlist_menu_rename"),
+                                                )
+                                            }
+                                            if (onDeletePlaylist != null) {
+                                                DropdownMenuItem(
+                                                    text = {
+                                                        Text(if (songActions.signedIn) "Delete" else "Sign in to delete")
+                                                    },
+                                                    onClick = {
+                                                        playlistMenuOpen = false
+                                                        if (songActions.signedIn) {
+                                                            onDeletePlaylist(page.id.ifBlank { id }, page.title.ifBlank { initialTitle })
+                                                        } else {
+                                                            songActions.onSignIn()
+                                                        }
+                                                    },
+                                                    modifier = Modifier.testTag("playlist_menu_delete"),
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
                             }
                         }
                     }
@@ -292,6 +380,15 @@ private fun CollectionDetailScreen(
                     } else {
                         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             page.songs.forEachIndexed { idx, song ->
+                                val removeAction: (() -> Unit)? =
+                                    if (kind == CollectionKind.PLAYLIST && page.owned && onRemoveFromPlaylist != null) {
+                                        {
+                                            val targetPlaylistId = page.playlistId?.ifBlank { null } ?: page.id.ifBlank { id }
+                                            onRemoveFromPlaylist(targetPlaylistId, song, page.setVideoIds[song.id]) {
+                                                retryTick++
+                                            }
+                                        }
+                                    } else null
                                 TrackRow(
                                     index = idx,
                                     song = song,
@@ -306,6 +403,8 @@ private fun CollectionDetailScreen(
                                             onNavigate(Route.Artist(aid, ref.name))
                                         }
                                     },
+                                    songActions = songActions,
+                                    onRemoveFromPlaylist = removeAction,
                                     modifier = Modifier.testTag("${tagPrefix}_track_${song.id}"),
                                 )
                             }

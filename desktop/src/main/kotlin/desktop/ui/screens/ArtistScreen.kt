@@ -36,6 +36,7 @@ import desktop.ui.components.ScreenErrorState
 import desktop.ui.components.ScreenLoadingState
 import desktop.ui.components.SecondaryActionButton
 import desktop.ui.components.ShelfSection
+import desktop.ui.components.SongActions
 import desktop.ui.components.TrackRow
 import desktop.ui.state.Route
 import desktop.ui.theme.PrismDesktopTheme
@@ -55,6 +56,7 @@ fun ArtistScreen(
     musicSource: MusicSource,
     onPlaySongs: (List<Song>, Int) -> Unit,
     onNavigate: (Route) -> Unit,
+    songActions: SongActions = SongActions.None,
     modifier: Modifier = Modifier,
 ) {
     val colors = PrismDesktopTheme.colors
@@ -227,6 +229,7 @@ fun ArtistScreen(
                                             showIndex = true,
                                             showCover = true,
                                             onClick = { onPlaySongs(topSongs, idx) },
+                                            songActions = songActions,
                                             modifier = Modifier.testTag("artist_song_${song.id}"),
                                         )
                                     }
