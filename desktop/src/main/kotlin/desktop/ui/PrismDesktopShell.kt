@@ -114,6 +114,8 @@ fun PrismDesktopShell(
     forYou: desktop.foryou.ForYouHome = desktop.foryou.ForYouHome.None,
     /** "Start radio" for the song playing (in the full player's Up next); null hides it. */
     onStartRadio: ((com.prism.music.data.model.Song) -> Unit)? = null,
+    /** The title bar's theme menu (theme mode, Look code, reset); null keeps the plain toggle. */
+    themeMenu: desktop.ui.chrome.ThemeMenuActions? = null,
 ) {
     val playerState by player.state.collectAsState()
     val account = signIn?.account?.collectAsState()?.value
@@ -294,6 +296,7 @@ fun PrismDesktopShell(
                 onClose = onClose,
                 onDarkSurface = fullPlayerOpen,
                 modifier = if (fullPlayerOpen) Modifier.background(colors.fullPlayerBg) else Modifier,
+                themeMenu = themeMenu,
             )
         }
 

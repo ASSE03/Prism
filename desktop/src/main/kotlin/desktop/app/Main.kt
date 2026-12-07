@@ -25,6 +25,7 @@ import com.prism.music.data.innertube.InnerTube
 import com.prism.music.data.innertube.YouTubeMusic
 import com.prism.music.data.lyrics.LyricsRepository
 import com.prism.music.data.prefs.SettingsRepository
+import com.prism.music.data.prefs.ThemeMode
 import desktop.data.YouTubeLibraryActions
 import desktop.signin.followLikes
 import desktop.data.YouTubeLibraryRemote
@@ -159,6 +160,9 @@ fun main() {
             }
 
             var shellSettings by remember { mutableStateOf(DesktopShellSettings()) }
+            // Prism's settings, live: the theme follows them (the theme menu, a Look code, later the settings pages).
+            val appSettings by settingsRepo.flow.collectAsState()
+            val looks = remember(settingsRepo) { desktop.ui.theme.DesktopLooks(settingsRepo) }
             var mainVisible by remember { mutableStateOf(true) }
             var miniPlayerOpen by remember { mutableStateOf(false) }
 
@@ -167,6 +171,10 @@ fun main() {
                 position = WindowPosition(Alignment.Center),
             )
             val playerState by player.state.collectAsState()
+            // The playing cover's color, for an accent that follows the artwork (and the light "From the cover").
+            val artworkColor = desktop.ui.theme.rememberArtworkColor(playerState.current, appSettings, imageLoader)
+            val systemDark = androidx.compose.foundation.isSystemInDarkTheme()
+            val dark = desktop.ui.theme.isDesktopDark(appSettings, systemDark)
             val miniPositionFile = remember(dataDir) { File(dataDir, "window-state.properties") }
 
             // Windows' media flyout, lock screen and media keys (no-op elsewhere or if Windows says no).
@@ -218,7 +226,7 @@ fun main() {
             )
 
             CompositionLocalProvider(LocalDesktopImageLoader provides imageLoader) {
-                PrismDesktopTheme(darkTheme = shellSettings.darkTheme) {
+                PrismDesktopTheme(settings = appSettings, artworkColor = artworkColor, systemDark = systemDark) {
                     if (mainVisible) {
                         Window(
                             onCloseRequest = ::closeMainWindow,
@@ -260,8 +268,9 @@ fun main() {
                                 lyricsLoader = lyricsLoader,
                                 musicSource = musicSource,
                                 navigator = navigator,
-                                darkTheme = shellSettings.darkTheme,
-                                onToggleTheme = { shellSettings = shellSettings.copy(darkTheme = !shellSettings.darkTheme) },
+                                darkTheme = dark,
+                                onToggleTheme = { settingsRepo.setThemeMode(if (dark) ThemeMode.LIGHT else ThemeMode.DARK) },
+                                themeMenu = desktop.ui.chrome.ThemeMenuActions(appSettings.themeMode, settingsRepo::setThemeMode, looks),
                                 miniPlayerOpen = miniPlayerOpen,
                                 onToggleMiniPlayer = { miniPlayerOpen = !miniPlayerOpen },
                                 onMinimize = { windowState.isMinimized = true },

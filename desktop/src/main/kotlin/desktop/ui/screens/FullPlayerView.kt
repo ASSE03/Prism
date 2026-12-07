@@ -29,7 +29,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.RectangleShape
+import com.prism.music.ui.theme.GlassSurface
+import com.prism.music.ui.theme.LocalHazeState
+import com.prism.music.ui.theme.glassSamplesThePage
+import com.prism.music.ui.theme.glassSource
+import dev.chrisbanes.haze.rememberHazeState
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
@@ -84,28 +92,42 @@ fun FullPlayerView(
     val shapes = PrismDesktopTheme.shapes
     val song = state.current
 
-    Box(
-        modifier = modifier
-            .fillMaxSize()
-            .background(colors.fullPlayerBg)
-            .drawBehind {
-                drawRect(
-                    brush = Brush.radialGradient(
-                        colors = listOf(colors.fullPlayerGlowWarm, Color.Transparent),
-                        center = Offset(size.width * 0.2f, size.height * 0.3f),
-                        radius = size.maxDimension * 0.65f,
+    val settings = PrismDesktopTheme.settings
+    // Glass as on the phone's player (Settings → Glass: Liquid, Frosted, or none): the side panel is the phone's own
+    // GlassSurface over this backdrop, which it samples only when some glass is on.
+    val haze = rememberHazeState()
+    val glassOn = glassSamplesThePage(android.os.Build.VERSION.SDK_INT, settings.liquidGlass, settings.frostedGlass)
+
+    Box(modifier = modifier.fillMaxSize().testTag("full_player_view")) {
+        // The backdrop: the cover, blurred (the phone's "Now playing" background), under the accent's glows.
+        Box(Modifier.fillMaxSize().glassSource(haze, glassOn, colors.fullPlayerBg).background(colors.fullPlayerBg)) {
+            CoverArt(
+                thumbnail = song?.thumbnail,
+                seedKey = song?.title ?: "prism-full",
+                shape = RectangleShape,
+                modifier = Modifier.fillMaxSize().blur(70.dp).graphicsLayer { alpha = 0.5f }.testTag("full_player_backdrop"),
+            )
+            Box(
+                Modifier.fillMaxSize().drawBehind {
+                    drawRect(
+                        brush = Brush.radialGradient(
+                            colors = listOf(colors.fullPlayerGlowWarm.copy(alpha = 0.85f), Color.Transparent),
+                            center = Offset(size.width * 0.2f, size.height * 0.3f),
+                            radius = size.maxDimension * 0.65f,
+                        )
                     )
-                )
-                drawRect(
-                    brush = Brush.radialGradient(
-                        colors = listOf(colors.fullPlayerGlowCool, Color.Transparent),
-                        center = Offset(size.width * 0.9f, size.height * 0.9f),
-                        radius = size.maxDimension * 0.6f,
+                    drawRect(
+                        brush = Brush.radialGradient(
+                            colors = listOf(colors.fullPlayerGlowCool.copy(alpha = 0.85f), Color.Transparent),
+                            center = Offset(size.width * 0.9f, size.height * 0.9f),
+                            radius = size.maxDimension * 0.6f,
+                        )
                     )
-                )
-            }
-            .testTag("full_player_view"),
-    ) {
+                    // Keeps white text readable over a bright cover.
+                    drawRect(Color.Black.copy(alpha = 0.25f))
+                },
+            )
+        }
         Row(Modifier.fillMaxSize()) {
             // Left column: cover, title, seek, transport
             Column(
@@ -236,83 +258,89 @@ fun FullPlayerView(
             )
 
             // Right column: Up next / Related / About panel
-            Row(Modifier.width(310.dp).fillMaxHeight()) {
-                Box(Modifier.width(1.dp).fillMaxHeight().background(colors.fullPlayerPanelBorder))
-                Column(
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxHeight()
-                        .background(colors.fullPlayerPanelBg)
-                        .padding(start = 16.dp, end = 16.dp, top = 56.dp, bottom = 16.dp),
+            CompositionLocalProvider(LocalHazeState provides haze) {
+                GlassSurface(
+                    modifier = Modifier.width(310.dp).fillMaxHeight().padding(top = 44.dp, end = 12.dp, bottom = 12.dp)
+                        .testTag("full_player_panel"),
+                    shape = shapes.card,
+                    onMedia = true,
+                    elevation = 8.dp,
                 ) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        FullPlayerTab.entries.forEach { tab ->
-                            val selected = activeTab == tab
-                            Box(
-                                modifier = Modifier
-                                    .clip(shapes.pill)
-                                    .then(
-                                        if (selected) Modifier.background(colors.fullPlayerButtonBg)
-                                        else Modifier.border(1.dp, colors.fullPlayerOnBg.copy(alpha = 0.22f), shapes.pill)
-                                    )
-                                    .clickable { onSelectTab(tab) }
-                                    .padding(horizontal = 12.dp, vertical = 5.dp)
-                                    .testTag("queue_tab_${tab.name.lowercase()}"),
-                            ) {
-                                Text(
-                                    text = tab.label,
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = if (selected) colors.fullPlayerButtonIcon else colors.fullPlayerOnBg,
-                                )
-                            }
-                        }
-                    }
-
-                    Spacer(Modifier.height(14.dp))
-
-                    when (activeTab) {
-                        FullPlayerTab.UP_NEXT -> {
-                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                                Text(
-                                    text = "UP NEXT · ${state.queue.size}",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = colors.fullPlayerMuted,
-                                    modifier = Modifier.weight(1f),
-                                )
-                                if (onStartRadio != null && song != null) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .background(colors.fullPlayerPanelBg)
+                            .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 16.dp),
+                    ) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            FullPlayerTab.entries.forEach { tab ->
+                                val selected = activeTab == tab
+                                Box(
+                                    modifier = Modifier
+                                        .clip(shapes.pill)
+                                        .then(
+                                            if (selected) Modifier.background(colors.fullPlayerButtonBg)
+                                            else Modifier.border(1.dp, colors.fullPlayerOnBg.copy(alpha = 0.22f), shapes.pill)
+                                        )
+                                        .clickable { onSelectTab(tab) }
+                                        .padding(horizontal = 12.dp, vertical = 5.dp)
+                                        .testTag("queue_tab_${tab.name.lowercase()}"),
+                                ) {
                                     Text(
-                                        text = com.prism.music.tr(com.prism.music.R.string.start_radio),
+                                        text = tab.label,
                                         style = MaterialTheme.typography.labelMedium,
-                                        color = colors.fullPlayerOnBg,
-                                        modifier = Modifier.clip(shapes.pill).clickable(onClick = onStartRadio)
-                                            .padding(horizontal = 10.dp, vertical = 4.dp).testTag("start_radio"),
+                                        color = if (selected) colors.fullPlayerButtonIcon else colors.fullPlayerOnBg,
                                     )
                                 }
                             }
-                            Spacer(Modifier.height(10.dp))
-                            QueueList(
-                                queue = state.queue,
-                                currentIndex = state.index,
-                                onSkipTo = onSkipTo,
-                                onRemoveAt = onRemoveAt,
-                                onMove = onMove,
-                                modifier = Modifier.weight(1f),
-                            )
                         }
-                        FullPlayerTab.RELATED -> {
-                            Text(
-                                text = "Related tracks and similar artists appear here in milestone 2.",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = colors.fullPlayerMuted,
-                            )
-                        }
-                        FullPlayerTab.ABOUT -> {
-                            Text(
-                                text = song?.let { "${it.title}\n${it.artistText}\n${it.album?.title.orEmpty()}".trim() }
-                                    ?: "No track selected.",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = colors.fullPlayerMuted,
-                            )
+
+                        Spacer(Modifier.height(14.dp))
+
+                        when (activeTab) {
+                            FullPlayerTab.UP_NEXT -> {
+                                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                    Text(
+                                        text = "UP NEXT · ${state.queue.size}",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = colors.fullPlayerMuted,
+                                        modifier = Modifier.weight(1f),
+                                    )
+                                    if (onStartRadio != null && song != null) {
+                                        Text(
+                                            text = com.prism.music.tr(com.prism.music.R.string.start_radio),
+                                            style = MaterialTheme.typography.labelMedium,
+                                            color = colors.fullPlayerOnBg,
+                                            modifier = Modifier.clip(shapes.pill).clickable(onClick = onStartRadio)
+                                                .padding(horizontal = 10.dp, vertical = 4.dp).testTag("start_radio"),
+                                        )
+                                    }
+                                }
+                                Spacer(Modifier.height(10.dp))
+                                QueueList(
+                                    queue = state.queue,
+                                    currentIndex = state.index,
+                                    onSkipTo = onSkipTo,
+                                    onRemoveAt = onRemoveAt,
+                                    onMove = onMove,
+                                    modifier = Modifier.weight(1f),
+                                )
+                            }
+                            FullPlayerTab.RELATED -> {
+                                Text(
+                                    text = "Related tracks and similar artists appear here in milestone 2.",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = colors.fullPlayerMuted,
+                                )
+                            }
+                            FullPlayerTab.ABOUT -> {
+                                Text(
+                                    text = song?.let { "${it.title}\n${it.artistText}\n${it.album?.title.orEmpty()}".trim() }
+                                        ?: "No track selected.",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = colors.fullPlayerMuted,
+                                )
+                            }
                         }
                     }
                 }
