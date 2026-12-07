@@ -285,7 +285,7 @@ Playback	autoplay	A		Autoplay when queue ends
 Playback	autoplay_source	A		Your music, radio or both	
 Playback	radio_songs_only	A		Radios play songs, not videos	
 Playback	songs_everywhere	A		Songs instead of videos everywhere	
-Playback	stop_on_swipe_away	B		Swiping app away stops music	Close button: quit or keep in tray
+Playback	stop_on_swipe_away	C		Swiping app away stops music	Close button: quit or keep in tray
 Playback	video_continues	D		Next song stays on video	Video picture
 Playback	mix	D		Crossfade on	Mix
 Playback	mix_seconds	D		Crossfade length	Mix

@@ -6,6 +6,8 @@ import com.prism.music.data.prefs.SettingsRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.runBlocking
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import java.io.File
 
 /**
@@ -27,4 +29,17 @@ object DesktopSettings {
 
     /** The settings' file in [dataDir]. */
     fun file(dataDir: File = DesktopPaths.dataDir): File = DesktopDataStores.fileOf(dataDir, STORE)
+
+    /**
+     * The desktop's own choices, in the same file under `desktop_` names (the phone ignores them). "Keep playing in the
+     * tray" is one: the phone's "stop when swiped away" means something else (on the phone, off keeps playing), so it
+     * keeps its own meaning and stays the phone's.
+     */
+    val keepPlayingInTray = booleanPreferencesKey("desktop_keep_playing_in_tray")
 }
+
+/** Closing the main window keeps Prism playing in the tray (off by default: closing quits). */
+val SettingsRepository.keepPlayingInTray: Boolean get() = prefsNow.value[DesktopSettings.keepPlayingInTray] == true
+
+/** Writes "Keep playing in the tray" (waits for it to land). */
+fun SettingsRepository.setKeepPlayingInTray(on: Boolean) = runBlocking { editNow { it[DesktopSettings.keepPlayingInTray] = on } }

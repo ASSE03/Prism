@@ -1,5 +1,6 @@
 package desktop.app
 
+import desktop.data.keepPlayingInTray
 import androidx.compose.foundation.window.WindowDraggableArea
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -94,8 +95,8 @@ internal enum class WindowCloseAction { QUIT, HIDE_TO_TRAY }
  * On the desktop, close-to-tray is off by default (`stopOnSwipeAway == false` -> [WindowCloseAction.QUIT]); turning on
  * "Keep playing in the tray" sets it to `true` -> [WindowCloseAction.HIDE_TO_TRAY].
  */
-internal fun windowCloseAction(settings: com.prism.music.data.prefs.AppSettings): WindowCloseAction =
-    if (settings.stopOnSwipeAway) WindowCloseAction.HIDE_TO_TRAY else WindowCloseAction.QUIT
+internal fun windowCloseAction(keepPlayingInTray: Boolean): WindowCloseAction =
+    if (keepPlayingInTray) WindowCloseAction.HIDE_TO_TRAY else WindowCloseAction.QUIT
 
 fun main() {
     val dataDir = SingleInstance.defaultDataDir()
@@ -211,7 +212,7 @@ fun main() {
             fun quitApp() = exitApplication()
 
             fun closeMainWindow() {
-                when (windowCloseAction(appSettings)) {
+                when (windowCloseAction(settingsRepo.keepPlayingInTray)) {
                     WindowCloseAction.HIDE_TO_TRAY -> mainVisible = false
                     WindowCloseAction.QUIT -> quitApp()
                 }

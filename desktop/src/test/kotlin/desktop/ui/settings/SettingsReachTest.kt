@@ -151,7 +151,8 @@ class SettingsReachTest {
 
     @Test fun theMapAndTheCodeAreReadWhole() {
         assertEquals("rows in the map", 430, map.size)
-        assertEquals("A and B settings in the map", 282, reachable.size)
+        // 281: "stop when swiped away" is C on a computer (the close button has the desktop's own key, 7 Dec).
+        assertEquals("A and B settings in the map", 281, reachable.size)
         assertTrue("setters read from Settings.kt: ${setters.size}", setters.size > 300)
         // Looks holds no setting of its own (a Look is all of the look settings): the map has no rows for it.
         assertEquals("every page of the map is known", phonePages.keys - "Looks", map.map { it.page }.toSet() - "Not on a page")

@@ -1,5 +1,8 @@
 package desktop.ui.settings.pages
 
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import desktop.data.setKeepPlayingInTray
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -90,14 +93,14 @@ internal fun pitchText(semitones: Int): String = when {
 /**
  * Settings → Playback, as on the phone: What plays next · Queue and shuffle · Speed and pitch · Stopping and pausing.
  * Crossfade and its rows (Song to song) wait for the desktop's mixer; Keep playing videos, Pause on navigation and
- * Face down are phone-only. "Stop when swiped away" is the window's close button here; "Pause when muted" is Windows'
+ * Face down are phone-only. "Stop when swiped away" has no meaning here; the close button has the desktop's own "Keep playing in the tray"; "Pause when muted" is Windows'
  * mute.
  */
 object PlaybackPage : PageSpec {
     override val keys = listOf(
         "autoplay", "autoplay_source", "own_in_mix", "autoplay_no_repeats", "autoplay_max_minutes", "radio_songs_only", "songs_everywhere",
         "explicit_content", "add_to_queue", "tap_song", "played_tap", "queue_tap_skips", "shuffle_button", "keep_shuffle",
-        "music_speed", "music_pitch", "sleep_fade", "pause_fade", "stop_on_swipe_away", "pause_on_mute",
+        "music_speed", "music_pitch", "sleep_fade", "pause_fade", "pause_on_mute",
     )
 
     override fun value(s: AppSettings): String = listOfNotNull(
@@ -188,10 +191,12 @@ object PlaybackPage : PageSpec {
                     tr(R.string.fade_on_pause_and_play), s.sound.pauseFade, info = tr(R.string.d_override_pause_fade_info),
                     changed = s.sound.pauseFade != d.sound.pauseFade,
                 ) { prefs.setPauseFade(it) }
+                // The desktop's own key (desktop.data.DesktopSettings.keepPlayingInTray), not the phone's swipe-away one.
+                val raw by prefs.prefsNow.collectAsState()
+                val inTray = raw[desktop.data.DesktopSettings.keepPlayingInTray] == true
                 SwitchRow(
-                    DesktopWords.CLOSE_BUTTON, s.stopOnSwipeAway, info = DesktopWords.CLOSE_BUTTON_INFO,
-                    changed = s.stopOnSwipeAway != d.stopOnSwipeAway,
-                ) { prefs.setStopOnSwipeAway(it) }
+                    DesktopWords.CLOSE_BUTTON, inTray, info = DesktopWords.CLOSE_BUTTON_INFO, changed = inTray,
+                ) { prefs.setKeepPlayingInTray(it) }
                 SwitchRow(
                     DesktopWords.PAUSE_ON_MUTE, s.behavior.pauseOnMute, changed = s.behavior.pauseOnMute != d.behavior.pauseOnMute,
                 ) { prefs.setPauseOnMute(it) }

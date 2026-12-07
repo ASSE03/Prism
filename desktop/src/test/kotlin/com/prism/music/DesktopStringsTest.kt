@@ -3,6 +3,8 @@ package com.prism.music
 import com.prism.music.data.prefs.AppSettings
 import desktop.app.WindowCloseAction
 import desktop.app.windowCloseAction
+import desktop.data.keepPlayingInTray
+import desktop.data.setKeepPlayingInTray
 import desktop.data.LibraryStrings
 import desktop.data.backup.BringLibraryStrings
 import desktop.signin.SignInStrings
@@ -123,11 +125,15 @@ class DesktopStringsTest {
     }
 
     @Test
-    fun windowCloseActionFollowsStopOnSwipeAway() {
-        // Default AppSettings has stopOnSwipeAway == false -> desktop close-to-tray is off (closing quits).
-        val defaults = AppSettings()
-        assertEquals(WindowCloseAction.QUIT, windowCloseAction(defaults))
-        assertEquals(WindowCloseAction.HIDE_TO_TRAY, windowCloseAction(defaults.copy(stopOnSwipeAway = true)))
-        assertEquals(WindowCloseAction.QUIT, windowCloseAction(defaults.copy(stopOnSwipeAway = false)))
+    fun closingTheWindowFollowsTheDesktopsOwnKeepPlayingInTray() {
+        // The desktop's own "Keep playing in the tray", off by default: closing quits. The phone's swipe-away key plays no part.
+        val settings = desktop.test.TestSettings.fresh()
+        assertEquals(WindowCloseAction.QUIT, windowCloseAction(settings.keepPlayingInTray))
+        settings.setStopOnSwipeAway(true)
+        assertEquals("the phone's key doesn't decide", WindowCloseAction.QUIT, windowCloseAction(settings.keepPlayingInTray))
+        settings.setKeepPlayingInTray(true)
+        assertEquals(WindowCloseAction.HIDE_TO_TRAY, windowCloseAction(settings.keepPlayingInTray))
+        settings.setKeepPlayingInTray(false)
+        assertEquals(WindowCloseAction.QUIT, windowCloseAction(settings.keepPlayingInTray))
     }
 }
