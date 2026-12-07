@@ -326,6 +326,72 @@ interface PlayEventDao {
     /** How many times [songId] was played up to [to]. */
     @Query("SELECT COUNT(*) FROM play_events WHERE songId = :songId AND timestamp <= :to")
     suspend fun playsOf(songId: String, to: Long): Int
+
+    /** Plays that count towards the listener's taste (not from anything they excluded from it), oldest first. */
+    @Query("SELECT * FROM play_events WHERE timestamp > :since AND excluded = 0 ORDER BY timestamp")
+    suspend fun tasteEventsSince(since: Long): List<PlayEventEntity>
+}
+
+/** Prism's mixes (Daily Mixes, the time-of-day mix, New to you, Deep cuts), as the phone keeps them. */
+@Dao
+interface MixDao {
+    @Query("SELECT * FROM mixes ORDER BY id")
+    fun allFlow(): Flow<List<MixEntity>>
+
+    @Query("SELECT * FROM mixes ORDER BY id")
+    suspend fun all(): List<MixEntity>
+
+    @Query("SELECT * FROM mixes WHERE id = :id")
+    suspend fun get(id: String): MixEntity?
+
+    @Upsert
+    suspend fun put(m: MixEntity)
+
+    @Query("DELETE FROM mixes WHERE id LIKE :pattern AND id NOT IN (:keep)")
+    suspend fun deleteOthers(pattern: String, keep: List<String>)
+}
+
+/** A song's id and name, to tell what the listener has heard (1.8.2). */
+data class HeardSong(val id: String, val title: String, val primaryArtist: String, val artistName: String)
+
+/** An imported play's song by its name, and what it was matched to. */
+data class ImportedSong(val title: String, val artist: String, val matchedId: String?)
+
+/** Everything ever heard, for New to you and Deep cuts (the phone's DiscoverDao). */
+@Dao
+interface DiscoverDao {
+    @Query("SELECT DISTINCT songId FROM play_events")
+    suspend fun playedIds(): List<String>
+
+    /** Songs played, started (a song skipped at once never reaches [PlayEventEntity]) or liked. */
+    @Query("SELECT id, title, primaryArtist, artistName FROM songs WHERE lastPlayed > 0 OR liked = 1 OR id IN (SELECT songId FROM play_events)")
+    suspend fun heardSongs(): List<HeardSong>
+
+    @Query("SELECT DISTINCT title, artist, matchedId FROM imported_plays")
+    suspend fun importedSongs(): List<ImportedSong>
+}
+
+/** Genre lookups kept for good (the phone's MetaDao), for the time-of-day mix's name and the Daily Mixes' groups. */
+@Dao
+interface MetaDao {
+    @Query("SELECT * FROM genres WHERE `key` = :key")
+    suspend fun genre(key: String): GenreEntity?
+
+    @Query("SELECT * FROM genres WHERE `key` IN (:keys)")
+    suspend fun genres(keys: List<String>): List<GenreEntity>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun putGenre(e: GenreEntity)
+
+    /** Forgets genre results saved before [before]; Deezer's per-album genres and iTunes' answers are facts and stay. */
+    @Query("DELETE FROM genres WHERE fetchedAt < :before AND `key` NOT LIKE 'dzalbum:%' AND `key` NOT LIKE 'it1:%' AND `key` NOT LIKE 'artist3:%' AND `key` NOT LIKE 'song3:%'")
+    suspend fun clearGenresBefore(before: Long)
+
+    @Query("SELECT * FROM motion_art WHERE `key` = :key")
+    suspend fun motion(key: String): MotionArtEntity?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun putMotion(e: MotionArtEntity)
 }
 
 /**
@@ -386,6 +452,9 @@ abstract class PrismDatabase : RoomDatabase() {
     abstract fun lyrics(): LyricsDao
     abstract fun lyricsStamps(): LyricsStampDao
     abstract fun desktopLibrary(): DesktopLibraryDao
+    abstract fun mixes(): MixDao
+    abstract fun discover(): DiscoverDao
+    abstract fun meta(): MetaDao
 
     companion object {
         /** The schema version this build reads and writes (the phone's newest exported schema). */

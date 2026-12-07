@@ -39,6 +39,7 @@ import desktop.ui.screens.ArtistScreen
 import desktop.ui.screens.ExploreScreen
 import desktop.ui.screens.FullPlayerView
 import desktop.ui.screens.HomeScreen
+import desktop.ui.screens.MixScreen
 import desktop.ui.screens.LibraryScreen
 import desktop.ui.screens.MoodScreen
 import desktop.ui.screens.PlaceholderSectionScreen
@@ -76,6 +77,10 @@ fun PrismDesktopShell(
     modifier: Modifier = Modifier,
     /** The sign-in (from the phone or a backup); null shows the sign-in page as a placeholder. */
     signIn: SignInController? = null,
+    /** Made for you on Home and its mix pages (desktop.foryou). */
+    forYou: desktop.foryou.ForYouHome = desktop.foryou.ForYouHome.None,
+    /** "Start radio" for the song playing (in the full player's Up next); null hides it. */
+    onStartRadio: ((com.prism.music.data.model.Song) -> Unit)? = null,
 ) {
     val playerState by player.state.collectAsState()
     val account = signIn?.account?.collectAsState()?.value
@@ -222,6 +227,7 @@ fun PrismDesktopShell(
                 lyricsLoader = lyricsLoader,
                 positionNow = { player.positionNow() },
                 modifier = Modifier.weight(1f),
+                onStartRadio = onStartRadio?.let { start -> { playerState.current?.let(start) } },
             )
         } else {
             Row(Modifier.weight(1f)) {
@@ -250,6 +256,14 @@ fun PrismDesktopShell(
                     when (val route = navigator.current) {
                         Route.Home -> HomeScreen(
                             musicSource = musicSource,
+                            onPlaySongs = { songs, startIndex -> player.playQueue(songs, startIndex) },
+                            onNavigate = { navigator.navigate(it) },
+                            forYou = forYou,
+                        )
+                        is Route.Mix -> MixScreen(
+                            mixId = route.id,
+                            initialTitle = route.title,
+                            forYou = forYou,
                             onPlaySongs = { songs, startIndex -> player.playQueue(songs, startIndex) },
                             onNavigate = { navigator.navigate(it) },
                         )

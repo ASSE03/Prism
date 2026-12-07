@@ -20,4 +20,8 @@ fun tr(id: Int, vararg args: Any?): String = Strings.get(id, args)
 /** Spike: English plural, "other" form only. */
 fun trp(id: Int, n: Int, vararg args: Any?): String = if (args.isEmpty()) "$n" else args.joinToString(" ")
 
-object BuildConfig { const val VERSION_CODE = 90; const val VERSION_NAME = "1.9.0-desktop-spike"; const val DEBUG = true }
+object BuildConfig {
+    const val VERSION_CODE = 90; const val VERSION_NAME = "1.9.0-desktop-spike"; const val DEBUG = true
+    /** No Last.fm key on the desktop (the phone reads one from local.properties): its extra genre tags are skipped, as on a phone built without one. */
+    const val LASTFM_API_KEY = ""
+}

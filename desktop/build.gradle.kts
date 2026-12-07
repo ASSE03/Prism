@@ -47,6 +47,18 @@ val copyShared by tasks.registering(Sync::class) {
             "com/prism/music/connect/BringTransfer.kt",
             "com/prism/music/connect/HttpServer.kt",
             "com/prism/music/playback/together/Protocol.kt",
+            // Made for you and radio: the phone's own mixing, as it is (desktop.foryou drives it from this computer's plays).
+            "com/prism/music/data/foryou/MixMaker.kt",
+            "com/prism/music/data/foryou/Variety.kt",
+            "com/prism/music/data/foryou/LocalRadio.kt",
+            "com/prism/music/data/foryou/RadioTopUp.kt",
+            "com/prism/music/data/foryou/Discovery.kt",
+            "com/prism/music/data/foryou/MadeForYou.kt",
+            "com/prism/music/data/foryou/RecFeedback.kt",
+            "com/prism/music/data/foryou/Exclusions.kt",
+            "com/prism/music/data/imports/ImportKeys.kt",
+            "com/prism/music/data/meta/MetaRepository.kt",
+            "com/prism/music/data/seasonal/HolidayMixes.kt",
         )
     }
     into(sharedSrc)

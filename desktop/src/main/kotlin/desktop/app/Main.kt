@@ -52,6 +52,7 @@ import java.awt.event.MouseEvent
 import java.io.File
 import javax.swing.SwingUtilities
 import kotlin.system.exitProcess
+import kotlinx.coroutines.launch
 import com.prism.music.data.stream.StreamResolver
 
 /**
@@ -119,6 +120,11 @@ fun main() {
             // Plays kept the phone's way (desktop.data.PlayHistory), from the player's state.
             LaunchedEffect(player) {
                 if (database != null) desktop.data.PlayHistory(database, { settingsRepo.current.behavior }).also { shutdown.history.set(it); it.watch(player, this) }
+            }
+            // Made for you and radio (desktop.foryou): mixes from this computer's plays, radio when the queue ends.
+            val appScope = remember { kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Default) }
+            val forYou = remember(player) {
+                database?.let { desktop.foryou.ForYouService.create(it, ytm, net.http, { settingsRepo.current }, player, appScope) }
             }
             val navigator = remember { DesktopNavigator() }
 
@@ -231,6 +237,8 @@ fun main() {
                                 onClose = ::closeMainWindow,
                                 titleBarWrapper = { content -> WindowDraggableArea { content() } },
                                 signIn = signIn,
+                                forYou = forYou ?: desktop.foryou.ForYouHome.None,
+                                onStartRadio = forYou?.let { f -> { song -> appScope.launch { f.startRadio(song) } } },
                             )
                         }
                     }

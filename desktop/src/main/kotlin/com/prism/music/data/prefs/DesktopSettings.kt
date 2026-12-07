@@ -23,6 +23,10 @@ data class AppSettings(
     val videoMaxHeight: Int = 1080,
     val contentCountry: String = "",
     val skipCensored: Boolean = true,
+    /** Radio when the queue ends (the phone's Autoplay; on by default there, so here too). */
+    val autoplay: Boolean = true,
+    /** Radios play songs rather than their music videos (the phone's "Radio: songs only"; on by default there). */
+    val radioSongsOnly: Boolean = true,
     val lyricsSources: List<LyricsSource> = listOf(
         LyricsSource.APPLE, LyricsSource.LYRICSPLUS, LyricsSource.BINI, LyricsSource.QQ, LyricsSource.LRCLIB,
         LyricsSource.NETEASE, LyricsSource.KUGOU, LyricsSource.UNISON, LyricsSource.YTMUSIC, LyricsSource.GENIUS,
@@ -36,7 +40,7 @@ data class AppSettings(
             "dataSyncId=<${dataSyncId.length} chars>, authUser=$authUser, preferSynced=$preferSynced, behavior=$behavior, " +
             "audioQuality=$audioQuality, cellularQuality=$cellularQuality, premiumStream=$premiumStream, " +
             "dataSaver=$dataSaver, lossless=$lossless, videoMaxHeight=$videoMaxHeight, contentCountry=$contentCountry, " +
-            "skipCensored=$skipCensored, lyricsSources=$lyricsSources)"
+            "skipCensored=$skipCensored, autoplay=$autoplay, radioSongsOnly=$radioSongsOnly, lyricsSources=$lyricsSources)"
 }
 
 class SettingsRepository(initial: AppSettings = AppSettings()) {
