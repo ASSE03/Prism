@@ -12,7 +12,7 @@ fun pageSpec(page: SettingsPage): PageSpec = when (page) {
     SettingsPage.THEME_COLORS -> ThemeColorsPage
     SettingsPage.TEXT_ICONS -> TextIconsPage
     SettingsPage.PLAYER -> Todo(page)
-    SettingsPage.LYRICS_SING -> Todo(page)
+    SettingsPage.LYRICS_SING -> LyricsSingPage
     SettingsPage.HOME_LIBRARY -> HomeLibraryPage
     SettingsPage.SIDEBAR_PLAYER_BAR -> SidebarPlayerBarPage
     SettingsPage.PLAYBACK -> PlaybackPage

@@ -62,6 +62,7 @@ object DesktopWords {
     const val ITEM_NAMES = "Names in the sidebar"
     const val PLAYER_BAR_PROGRESS_COLOR = "Player bar progress color"
     const val EVERY_TAB = "Every tab"
+    const val ALWAYS_ON_TOP_LYRICS_INFO = "A small window with the line being sung, kept over your other windows."
     const val HUE = "Hue"
     const val LIGHTNESS = "Lightness"
 }
