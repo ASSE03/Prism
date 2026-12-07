@@ -22,14 +22,30 @@ class PlayerTest {
         val opens = CopyOnWriteArrayList<String>()
         val forgets = CopyOnWriteArrayList<String>()
         @Volatile var failing: Set<String> = emptySet()
+        /** Wraps each opened decoder (song id, how many times that song was opened before): a network drop and the like. */
+        @Volatile var wrap: (String, Int, Decoder) -> Decoder = { _, _, d -> d }
         override fun open(song: Song, startMs: Long, key: Long): Track {
+            val before = opens.count { it.startsWith("${song.id}@") }
             opens += "${song.id}@$startMs"
             if (song.id in failing) throw StreamException("This song isn't available")
             val d = Decoders.open(FileSource(files.getValue(song.id)))
             if (startMs > 0) d.seek(startMs * d.sampleRate / 1000)
-            return Track(key, d, "test ${d.codec}")
+            val w = wrap(song.id, before, d)
+            return Track(key, w, "test ${d.codec}")
         }
         override fun forget(song: Song, refused: Boolean, unavailable: Boolean) { forgets += song.id }
+    }
+
+    /** Fails like a dropped connection: once a read would go past frame [failAfter], or on the first read after a seek. */
+    class FailingDecoder(private val inner: Decoder, private val failAfter: Long = Long.MAX_VALUE, private val failAfterSeek: Boolean = false) : Decoder by inner {
+        private var seeked = false
+        override fun seek(frame: Long) { inner.seek(frame); seeked = true }
+        override fun read(): PcmChunk? {
+            if (failAfterSeek && seeked) throw java.io.IOException("connection reset")
+            val c = inner.read() ?: return null
+            if (c.startFrame + c.frames > failAfter) throw java.io.IOException("connection reset")
+            return c
+        }
     }
 
     /** Keeps every mixed frame, and which song and content time each block was. */
@@ -260,5 +276,96 @@ class PlayerTest {
         assertEquals(info.positionMs.toDouble(), q.state.value.positionMs.toDouble(), 50.0)
         q.play()
         await("plays from there") { q.positionNow() > info.positionMs + 300 }
+    }
+
+    /** Repeat all and every song refused: it stops with the reason after one round, not round and round forever. */
+    @Test fun repeatAllStopsWhenEverySongFails() {
+        val opener = FileOpener(emptyMap()).apply { failing = setOf("x", "y") }
+        val p = player(opener)
+        p.setRepeat(RepeatMode.ALL)
+        p.playQueue(listOf(song("x"), song("y")))
+        await("stopped", 10_000) { !p.state.value.playing && p.state.value.error != null }
+        assertTrue(p.state.value.error!!.endsWith("There's nothing after it in the queue."))
+        val opens = opener.opens.size
+        Thread.sleep(1000)
+        println("repeat all, all refused: opens ${opener.opens}")
+        assertEquals("nothing opened after it stopped", opens, opener.opens.size)
+        assertEquals(6, opens) // each song once and tried twice more
+    }
+
+    /** One song on repeat all that won't play: it doesn't reopen itself every 1.5 s. */
+    @Test fun repeatAllOfOneFailingSongStops() {
+        val opener = FileOpener(emptyMap()).apply { failing = setOf("x") }
+        val p = player(opener)
+        p.setRepeat(RepeatMode.ALL)
+        p.playQueue(listOf(song("x")))
+        await("stopped", 10_000) { !p.state.value.playing && p.state.value.error != null }
+        Thread.sleep(1000)
+        assertEquals(3, opener.opens.size)
+    }
+
+    /** A seek to the very end (or past it) ends the song like playing to the end does. */
+    @Test fun aSeekToTheEndEndsTheSong() {
+        val a = TestMedia.sine("seekend_a", 48000, 0.0, 3.0, "opus")
+        val p = player(FileOpener(mapOf("a" to a)))
+        p.playQueue(listOf(song("a")))
+        await("playing") { p.positionNow() > 300 }
+        p.seekTo(60_000)
+        await("ended", 5_000) { !p.state.value.playing }
+        assertEquals(0, p.state.value.index)
+    }
+
+    /** The last song drops mid-way and every try fails: it stops there, and Play opens it again from that point. */
+    @Test fun playAfterTheLastSongFailedMidSongOpensItAgain() {
+        val opener = FileOpener(mapOf("c" to TestMedia.chirpWebm()))
+        val broken = java.util.concurrent.atomic.AtomicBoolean(true)
+        opener.wrap = { _, _, d -> if (broken.get()) FailingDecoder(d, failAfter = 2 * 48000L) else d }
+        val p = player(opener)
+        p.playQueue(listOf(song("c", 20)))
+        await("stopped", 10_000) { !p.state.value.playing && p.state.value.error != null }
+        assertTrue(p.state.value.error!!.endsWith("There's nothing after it in the queue."))
+        // Stopped at once: where it stands is what was heard (decoding had got further ahead).
+        val at = p.state.value.positionMs
+        println("stopped at $at ms; opens ${opener.opens}")
+        assertTrue("stopped before the drop: $at", at in 1..2000)
+        broken.set(false)
+        p.play()
+        await("plays on from there", 10_000) { p.state.value.playing && p.positionNow() > at + 500 }
+        val last = opener.opens.last()
+        assertEquals("opened again where it stopped: $last", at.toDouble(), last.substringAfter('@').toDouble(), 100.0)
+    }
+
+    /** A drop right after a seek: it's tried again from the seek's point, not from where decoding was before. */
+    @Test fun aFailureRightAfterASeekRetriesFromTheSeek() {
+        val opener = FileOpener(mapOf("c" to TestMedia.chirpWebm()))
+        opener.wrap = { _, before, d -> if (before == 0) FailingDecoder(d, failAfterSeek = true) else d }
+        val p = player(opener)
+        p.playQueue(listOf(song("c", 20)))
+        await("playing") { p.positionNow() > 1000 }
+        p.seekTo(12_000)
+        await("opened again") { opener.opens.size >= 2 }
+        println("opens after a seek and a drop: ${opener.opens}")
+        assertEquals("c@12000", opener.opens[1])
+        await("plays on after 12 s") { p.positionNow() in 12_300..19_000 }
+    }
+
+    /**
+     * The next song is already decoding behind the playing one (gapless) and is taken out of the queue: it isn't heard,
+     * and the song after it plays.
+     */
+    @Test fun removingTheNextSongAfterTheDeckTookItSkipsIt() {
+        val a = TestMedia.sine("rm_a", 48000, 0.0, 3.0, "opus")
+        val p = player(FileOpener(mapOf("a" to a, "b" to a, "c" to a)))
+        val cap = Capture(p.engine).also { p.engine.taps += it }
+        p.playQueue(listOf(song("a"), song("b"), song("c")))
+        await("a playing") { p.engine.decks[0].currentKey != null }
+        val aKey = p.engine.decks[0].currentKey
+        await("the deck took b") { p.engine.decks[0].currentKey.let { it != null && it != aKey } }
+        assertEquals("a", p.state.value.current?.id)
+        p.removeAt(1)
+        await("c plays") { p.state.value.current?.id == "c" && p.positionNow() > 300 }
+        val keys = synchronized(cap) { cap.blocks.map { it.second }.distinct() }
+        println("heard keys $keys; queue ${p.state.value.queue.map { it.id }}")
+        assertEquals("only a and c were heard", 2, keys.size)
     }
 }

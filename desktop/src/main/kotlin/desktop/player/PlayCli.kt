@@ -104,11 +104,16 @@ class TimingOpener(private val inner: TrackOpener) : TrackOpener {
  * [StreamResolver] does that).
  */
 class NewPipeOpener(private val streamHttp: OkHttpClient, private val itag: Int) : TrackOpener {
-    private fun link(id: String): StreamLink {
-        val info = StreamInfo.getInfo(ServiceList.YouTube, "https://www.youtube.com/watch?v=$id")
-        val a = info.audioStreams.firstOrNull { it.itag == itag && it.isUrl } ?: error("no itag $itag for $id (has ${info.audioStreams.map { it.itag }})")
-        return StreamLink(a.content, a.itagItem?.contentLength ?: -1, "itag $itag")
+    companion object {
+        /** [id]'s link for [itag], as NewPipe gives it. */
+        fun linkFor(id: String, itag: Int): StreamLink {
+            val info = StreamInfo.getInfo(ServiceList.YouTube, "https://www.youtube.com/watch?v=$id")
+            val a = info.audioStreams.firstOrNull { it.itag == itag && it.isUrl } ?: error("no itag $itag for $id (has ${info.audioStreams.map { it.itag }})")
+            return StreamLink(a.content, a.itagItem?.contentLength ?: -1, "itag $itag")
+        }
     }
+
+    private fun link(id: String) = linkFor(id, itag)
 
     override fun open(song: Song, startMs: Long, key: Long): Track {
         val first = link(song.id)

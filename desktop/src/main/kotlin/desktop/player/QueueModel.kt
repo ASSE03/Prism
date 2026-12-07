@@ -10,7 +10,8 @@ class QueueEntry(val uid: Long, val song: Song)
  * The queue and its play order, with the Android app's rules (HistoryShuffleOrder, Media3's next/previous):
  * - Shuffled, what's been heard stays behind the playing song, so Previous goes back to the song played last.
  * - Play next goes straight after the playing song in the play order; Add to queue goes at the end of it.
- * - Jumping to a song makes it the next one played (the songs passed over go behind), so Previous comes back.
+ * - Jumping to a song not heard yet makes it the next one played, so Previous comes back and the songs it passed still
+ *   follow; jumping to one already heard starts a fresh shuffle from it (Android's defaults, PlayerConnection.skipTo).
  * - Dragging a song keeps its place in the play order.
  * - Repeat one replays a song when it ends by itself; Next and Previous still move on, as on Android.
  * - Repeat all wraps around both ways.
@@ -87,24 +88,16 @@ class QueueModel(private val random: Random = Random.Default) {
     fun moveTo(i: Int) { if (i in list.indices) index = i }
 
     /**
-     * The listener picked queue index [i] to play now: shuffled, it becomes the song right after the playing one in the
-     * play order, and the songs that were between them go behind it (heard, as far as the order is concerned).
+     * The listener picked queue index [i] to play now. Shuffled, as Android with its default settings: a song not heard
+     * yet moves to right after the playing one in the play order (HistoryShuffleOrder.playingNext), so Previous comes
+     * back and the songs it was behind still play after it; a song already heard (before the playing one in the order)
+     * starts a fresh shuffle with it first ("Played songs: a new shuffle", Q3, #604).
      */
     fun skipTo(i: Int) {
         if (i !in list.indices) return
         if (shuffle && index >= 0 && i != index) {
-            val l = order.toMutableList()
-            val a = l.indexOf(index); val b = l.indexOf(i)
-            if (b > a) {
-                val passed = l.subList(a + 1, b).toList()
-                val result = l.subList(0, a).toMutableList()
-                result += passed; result += index; result += i
-                result += l.subList(b + 1, l.size)
-                order = result.toIntArray()
-            } else {
-                l.remove(i); l.add(l.indexOf(index) + 1, i)
-                order = l.toIntArray()
-            }
+            order = if (pos(i) < pos(index)) shuffled(list.size, i)
+            else order.filter { it != i }.toMutableList().apply { add(indexOf(index) + 1, i) }.toIntArray()
         }
         index = i
     }

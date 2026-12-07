@@ -87,12 +87,14 @@ class DesktopPlayer(
     private var recovering = false
     private var failing: Long? = null
     private val retries = HashMap<Long, Int>()
+    /** Songs skipped for failing since sound last played: once it's the whole queue, it stops (repeat all would loop). */
+    private var failuresInARow = 0
     private var positionMs = 0L
     private var durationMs = 0L
     private var format: String? = null
     private var error: String? = null
 
-    private class Prepared(val uid: Long, val key: Long) { var track: Track? = null; var failed = false; var taken = false }
+    private class Prepared(val uid: Long, val key: Long) { var track: Track? = null; var failed = false }
     private var prepared: Prepared? = null
 
     // Metrics
@@ -123,7 +125,7 @@ class DesktopPlayer(
             }
         }
         deck.listener = object : DeckListener {
-            override fun onNextTaken(deck: Deck, key: Long) = post { prepared?.takeIf { it.key == key }?.taken = true }
+            override fun onNextTaken(deck: Deck, key: Long) = post { diag("decoding the next song (key $key)") }
             override fun onDecodeError(deck: Deck, key: Long, error: Exception, decodedUs: Long) = post { decodeFailed(key, error, decodedUs) }
         }
         ticker = control.scheduleWithFixedDelay({ runCatching { tick() }.onFailure { diag("tick: $it") } }, tickMs, tickMs, TimeUnit.MILLISECONDS)
@@ -174,7 +176,8 @@ class DesktopPlayer(
         playWhenReady = true
         when {
             ended -> { ended = false; startCurrent(0, play = true) }
-            currentTrack == null && !opening -> startCurrent(positionMs, play = true)
+            // Stopped after a song failed (or before one opened): Play opens it again where it stood, afresh.
+            currentTrack == null && !opening -> { retries.clear(); failuresInARow = 0; startCurrent(positionMs, play = true) }
             else -> engine.play()
         }
         publish()
@@ -325,8 +328,10 @@ class DesktopPlayer(
     private fun decodeFailed(key: Long, e: Exception, decodedUs: Long) {
         val uid = keyUid[key] ?: return
         if (deck.currentKey != key) return
-        diag("song $uid failed at ${decodedUs / 1000} ms: $e")
-        tryAgainOrSkip(uid, key, e, decodedUs / 1000, midSong = true)
+        // Not known when it failed before decoding anything of a song opened part-way in: where it was to start.
+        val atMs = if (decodedUs >= 0) decodedUs / 1000 else positionMs
+        diag("song $uid failed at $atMs ms: $e")
+        tryAgainOrSkip(uid, key, e, atMs, midSong = true)
     }
 
     /**
@@ -371,7 +376,10 @@ class DesktopPlayer(
         val title = entry.song.title
         diag("${entry.song.id} won't play: $e")
         if (entry.uid != currentUid) return // the song after this one; its turn opens it again
-        val hasNext = queue.nextIndex(auto = false) != null
+        failuresInARow++
+        // Repeat all wraps: a whole round of songs failing (or a lone song) stops instead of going round forever.
+        val next = queue.nextIndex(auto = false)
+        val hasNext = next != null && next != queue.index && failuresInARow < queue.size
         if (hasNext) {
             error = tr(R.string.moving_on_after_refusal, title, why)
             failing = entry.uid
@@ -384,8 +392,12 @@ class DesktopPlayer(
             }, skipAfterFailureMs, TimeUnit.MILLISECONDS)
         } else {
             error = tr(R.string.stopped_after_refusal, title, why)
+            // Stopped where it was heard; the failed song is let go, so Play opens it again from there.
+            positionMs = positionNowLocked()
             playWhenReady = false
             engine.pause()
+            currentTrack = null
+            deck.clear()
         }
         publish()
     }
@@ -409,15 +421,23 @@ class DesktopPlayer(
         val p = prepared ?: return
         prepared = null
         val t = p.track ?: return // still opening: its result is dropped when it comes
-        // Taken off the deck in one step; one the deck already took (decoding it now) is the deck's to close.
-        if (deck.detachNext() === t || deck.currentKey != p.key) t.close()
+        // Taken off the deck in one step. One the deck already took (decoding it behind the playing song) is the
+        // deck's to close; it's stopped before, so it isn't heard, and the song's end starts what is next now.
+        when {
+            deck.detachNext() === t -> t.close()
+            deck.currentKey == p.key -> deck.stopBefore(p.key)
+            else -> t.close()
+        }
     }
 
-    /** After the queue changed: a prepared next song that isn't next any more is let go. */
+    /**
+     * After the queue changed: a prepared next song that isn't next any more is let go, also when the deck already took
+     * it (onNextTaken arrives later than the deck takes it, so the deck itself is asked).
+     */
     private fun refreshNext() {
         val p = prepared ?: return
         val wanted = queue.nextIndex(auto = true)?.let { queue.entries[it].uid }
-        if (p.uid != wanted && !p.taken) cancelPrepared()
+        if (p.uid != wanted) cancelPrepared()
     }
 
     private fun prepareNext() {
@@ -464,6 +484,9 @@ class DesktopPlayer(
         val soundAt = engine.soundStartNs
         if (firstSoundMs == null && startNs > 0 && soundAt > startNs) firstSoundMs = (soundAt - startNs) / 1e6 + engine.outputLatencyMs()
         if (seekMs == null && seekNs > 0 && soundAt > seekNs) seekMs = (soundAt - seekNs) / 1e6 + engine.outputLatencyMs()
+
+        // Sound of the current song went out: songs failing in a row start counting again.
+        if (p != null && p.first == currentKey && soundAt > startNs) failuresInARow = 0
 
         val t = currentTrack
         if (t != null && !recovering && failing == null && !ended && playWhenReady && engine.allPlayed() && deck.currentKey != null) onEnded()

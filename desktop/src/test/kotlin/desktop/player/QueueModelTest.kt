@@ -76,7 +76,10 @@ class QueueModelTest {
         }
     }
 
-    /** I231: jumping ahead makes the song next after the one playing, so Previous comes back; the skipped ones go behind. */
+    /**
+     * As Android with its default settings (PlayerConnection.skipTo; "Tapping ahead skips the songs above it" off): a song
+     * not heard yet plays next in the order, so Previous comes back, and the songs between stay to come after it.
+     */
     @Test fun shuffledSkipToComesBackWithPrevious() {
         val q = QueueModel(Random(5)).apply { set(songs("a", "b", "c", "d", "e", "f"), 0); setShuffle(true) }
         val order = q.orderIds()
@@ -84,8 +87,19 @@ class QueueModelTest {
         q.skipTo(q.ids().indexOf(target))
         assertEquals(target, q.currentId())
         assertEquals("a", q.entries[q.previousIndex()!!].song.id)
-        // What came after the target still comes after it.
-        assertEquals(order[5], q.entries[q.nextIndex(auto = false)!!].song.id)
+        assertEquals(listOf("a", target) + order.drop(1).filter { it != target }, q.orderIds())
+    }
+
+    /** Android (Q3, #604, "Played songs: a new shuffle" by default): a song already heard starts a fresh shuffle from it. */
+    @Test fun shuffledSkipToAPlayedSongStartsAFreshShuffleFromIt() {
+        val q = QueueModel(Random(11)).apply { set(songs("a", "b", "c", "d", "e", "f"), 0); setShuffle(true) }
+        repeat(3) { q.moveTo(q.nextIndex(auto = true)!!) }
+        val heard = q.orderIds()[1]
+        q.skipTo(q.ids().indexOf(heard))
+        assertEquals(heard, q.currentId())
+        assertEquals(heard, q.orderIds().first())
+        assertNull("a fresh start: nothing before it", q.previousIndex())
+        assertEquals(6, q.orderIds().toSet().size)
     }
 
     @Test fun dragKeepsThePlayOrderAndThePlayingSong() {
