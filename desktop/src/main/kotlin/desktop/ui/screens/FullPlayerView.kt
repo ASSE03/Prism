@@ -143,11 +143,11 @@ fun FullPlayerView(
                     modifier = Modifier
                         .size(340.dp)
                         .shadow(24.dp, shapes.card, ambientColor = Color.Black.copy(alpha = 0.5f)),
-                    contentDescription = song?.title ?: "Cover",
+                    contentDescription = song?.title ?: com.prism.music.tr(com.prism.music.R.string.d_cover),
                 )
                 Spacer(Modifier.height(22.dp))
                 Text(
-                    text = song?.title ?: "Nothing playing",
+                    text = song?.title ?: com.prism.music.tr(com.prism.music.R.string.widget_nothing),
                     style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Medium),
                     color = colors.fullPlayerOnBg,
                     maxLines = 1,
@@ -156,7 +156,7 @@ fun FullPlayerView(
                 )
                 Spacer(Modifier.height(2.dp))
                 Text(
-                    text = listOfNotNull(song?.artistText, song?.album?.title).joinToString(" · ").ifBlank { "Queue a song from Search" },
+                    text = listOfNotNull(song?.artistText, song?.album?.title).joinToString(" · ").ifBlank { com.prism.music.tr(com.prism.music.R.string.d_player_queue_hint) },
                     style = MaterialTheme.typography.bodyLarge,
                     color = colors.fullPlayerMuted,
                     maxLines = 1,
@@ -201,13 +201,13 @@ fun FullPlayerView(
                 ) {
                     PlayerIcon(
                         icon = PrismIcons.Shuffle,
-                        description = "Shuffle",
+                        description = com.prism.music.tr(com.prism.music.R.string.shuffle),
                         tint = if (state.shuffle) colors.spectrum.first() else colors.fullPlayerOnBg,
                         onClick = onToggleShuffle,
                     )
                     PlayerIcon(
                         icon = PrismIcons.SkipPrevious,
-                        description = "Previous",
+                        description = com.prism.music.tr(com.prism.music.R.string.widget_previous),
                         tint = colors.fullPlayerOnBg,
                         onClick = onPrevious,
                     )
@@ -222,20 +222,20 @@ fun FullPlayerView(
                     ) {
                         Icon(
                             imageVector = if (state.playing) PrismIcons.Pause else PrismIcons.Play,
-                            contentDescription = if (state.playing) "Pause" else "Play",
+                            contentDescription = if (state.playing) com.prism.music.tr(com.prism.music.R.string.widget_pause) else com.prism.music.tr(com.prism.music.R.string.widget_play),
                             tint = colors.fullPlayerButtonIcon,
                             modifier = Modifier.size(22.dp),
                         )
                     }
                     PlayerIcon(
                         icon = PrismIcons.SkipNext,
-                        description = "Next",
+                        description = com.prism.music.tr(com.prism.music.R.string.widget_next),
                         tint = colors.fullPlayerOnBg,
                         onClick = onNext,
                     )
                     PlayerIcon(
                         icon = if (liked) PrismIcons.HeartFilled else PrismIcons.HeartOutline,
-                        description = if (liked) "Unlike" else "Like",
+                        description = if (liked) com.prism.music.tr(com.prism.music.R.string.unlike) else com.prism.music.tr(com.prism.music.R.string.widget_like),
                         tint = if (liked) colors.likeActive else colors.fullPlayerOnBg,
                         onClick = onToggleLike,
                         modifier = Modifier.testTag("full_player_like"),
@@ -301,7 +301,7 @@ fun FullPlayerView(
                             FullPlayerTab.UP_NEXT -> {
                                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                                     Text(
-                                        text = "UP NEXT · ${state.queue.size}",
+                                        text = com.prism.music.tr(com.prism.music.R.string.d_player_up_next_count, state.queue.size),
                                         style = MaterialTheme.typography.labelSmall,
                                         color = colors.fullPlayerMuted,
                                         modifier = Modifier.weight(1f),
@@ -328,7 +328,7 @@ fun FullPlayerView(
                             }
                             FullPlayerTab.RELATED -> {
                                 Text(
-                                    text = "Related tracks and similar artists appear here in milestone 2.",
+                                    text = com.prism.music.tr(com.prism.music.R.string.d_player_related_placeholder),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = colors.fullPlayerMuted,
                                 )
@@ -336,7 +336,7 @@ fun FullPlayerView(
                             FullPlayerTab.ABOUT -> {
                                 Text(
                                     text = song?.let { "${it.title}\n${it.artistText}\n${it.album?.title.orEmpty()}".trim() }
-                                        ?: "No track selected.",
+                                        ?: com.prism.music.tr(com.prism.music.R.string.d_player_no_track),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = colors.fullPlayerMuted,
                                 )
@@ -362,7 +362,7 @@ fun FullPlayerView(
         ) {
             Icon(
                 imageVector = PrismIcons.ChevronDown,
-                contentDescription = "Close player",
+                contentDescription = com.prism.music.tr(com.prism.music.R.string.d_close_player),
                 tint = colors.fullPlayerMuted,
                 modifier = Modifier.size(14.dp),
             )
@@ -393,7 +393,7 @@ private fun QueueList(
     if (queue.isEmpty()) {
         Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             Text(
-                text = "Queue is empty",
+                text = com.prism.music.tr(com.prism.music.R.string.d_player_queue_empty),
                 style = MaterialTheme.typography.bodySmall,
                 color = colors.fullPlayerMuted,
             )
@@ -461,7 +461,7 @@ private fun QueueList(
                 ) {
                     Icon(
                         imageVector = PrismIcons.DragHandle,
-                        contentDescription = "Drag to reorder",
+                        contentDescription = com.prism.music.tr(com.prism.music.R.string.d_player_drag_reorder),
                         tint = colors.fullPlayerMuted,
                         modifier = Modifier.size(14.dp),
                     )
@@ -498,7 +498,7 @@ private fun QueueList(
                 ) {
                     Icon(
                         imageVector = PrismIcons.Close,
-                        contentDescription = "Remove from queue",
+                        contentDescription = com.prism.music.tr(com.prism.music.R.string.d_player_remove_from_queue),
                         tint = colors.fullPlayerMuted,
                         modifier = Modifier.size(13.dp),
                     )

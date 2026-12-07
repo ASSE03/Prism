@@ -48,16 +48,16 @@ fun LyricsSource.displayLabel(): String = when (this) {
     LyricsSource.UNISON -> "Unison"
     LyricsSource.YTMUSIC -> "YouTube Music"
     LyricsSource.GENIUS -> "Genius"
-    LyricsSource.EMBEDDED -> "Embedded"
-    LyricsSource.USER -> "Synced by you"
+    LyricsSource.EMBEDDED -> com.prism.music.tr(com.prism.music.R.string.d_lyrics_embedded)
+    LyricsSource.USER -> com.prism.music.tr(com.prism.music.R.string.d_lyrics_synced_by_you)
 }
 
 /** Footer summary shown small at the bottom of the lyrics pane. */
 fun lyricsFooterLabel(lyrics: Lyrics): String {
     val kind = when {
-        lyrics.wordSynced -> "Word-synced"
-        lyrics.synced -> "Synced"
-        else -> "Plain"
+        lyrics.wordSynced -> com.prism.music.tr(com.prism.music.R.string.d_lyrics_word_synced)
+        lyrics.synced -> com.prism.music.tr(com.prism.music.R.string.d_lyrics_synced)
+        else -> com.prism.music.tr(com.prism.music.R.string.d_lyrics_plain)
     }
     return "$kind · ${lyrics.source.displayLabel()}"
 }

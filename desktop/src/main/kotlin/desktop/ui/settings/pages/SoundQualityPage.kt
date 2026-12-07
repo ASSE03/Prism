@@ -91,7 +91,7 @@ object SoundQualityPage : PageSpec {
         SettingsPageFrame(SettingsPage.SOUND_QUALITY, ctx, keys) {
             Group(tr(R.string.quality)) {
                 SwitchRow(
-                    tr(R.string.lossless_playback), s.lossless, info = tr(R.string.always_plays_the_best_audio_there), changed = s.lossless != d.lossless,
+                    tr(R.string.lossless_playback), s.lossless, info = tr(R.string.d_override_lossless_info), changed = s.lossless != d.lossless,
                 ) { prefs.setLossless(it) }
                 if (!s.lossless) ChoiceRow(
                     tr(R.string.sound_streaming_quality), AudioQuality.entries, s.audioQuality, { it.label }, changed = s.audioQuality != d.audioQuality,
@@ -105,7 +105,7 @@ object SoundQualityPage : PageSpec {
             Group(tr(R.string.sound)) {
                 PickCardsRow(
                     tr(R.string.same_loudness_for_every_song), Loudness.options, loudness, { Loudness.label(it) },
-                    info = tr(R.string.each_song_is_measured_on_your) + " " + tr(R.string.how_loud_normalize_volume_makes_every),
+                    info = tr(R.string.d_override_volume_leveling_info) + " " + tr(R.string.how_loud_normalize_volume_makes_every),
                     changed = loudness != Loudness.of(d), exampleScale = 1f,
                     onPick = { Loudness.set(prefs, it) },
                 ) { LoudnessSample(it) }

@@ -82,7 +82,7 @@ private fun artCornerWords(v: Int): String = when {
     else -> tr(R.string.extra)
 }
 
-private fun artistLinksWords(separate: Boolean) = if (separate) tr(R.string.each_name_opens_its_artist) else tr(R.string.one_tap_asks_which)
+private fun artistLinksWords(separate: Boolean) = if (separate) tr(R.string.each_name_opens_its_artist) else tr(R.string.d_override_one_click_asks)
 private fun immersiveBackgroundWords(b: LyricsBackground) = if (b == LyricsBackground.PLAYER) tr(R.string.the_cover) else b.label
 
 /** The Vinyl layout's tonearm as one choice (the phone's TonearmChoice). */
@@ -212,7 +212,7 @@ object PlayerPage : PageSpec {
                 ) { setTonearm(prefs, it) }
                 PickListRow(
                     tr(R.string.background), PlayerBackground.entries, s.player.background, { it.label },
-                    info = tr(R.string.player_background_white_info) + " " + tr(R.string.cover_gradient_info), changed = s.player.background != d.player.background,
+                    info = tr(R.string.d_override_player_bg_white_info) + " " + tr(R.string.cover_gradient_info), changed = s.player.background != d.player.background,
                 ) { prefs.setPlayerBackground(it) }
                 when (s.player.background) {
                     PlayerBackground.MESH -> SliderRow(
@@ -262,7 +262,7 @@ object PlayerPage : PageSpec {
                 ChoiceRow(tr(R.string.times), PlayerTimes.entries, s.player.times, { it.label }, changed = s.player.times != d.player.times) { prefs.setPlayerTimes(it) }
                 ChoiceRow(
                     tr(R.string.settings_player_right_hand_time), listOf(false, true), s.showTrackLength, { if (it) tr(R.string.song_length) else tr(R.string.time_left) },
-                    info = tr(R.string.settings_player_right_hand_time_info), changed = s.showTrackLength != d.showTrackLength,
+                    info = tr(R.string.d_override_right_hand_time_info), changed = s.showTrackLength != d.showTrackLength,
                 ) { prefs.setShowTrackLength(it) }
             }
             Group(tr(R.string.title)) {
@@ -276,7 +276,7 @@ object PlayerPage : PageSpec {
                     tr(R.string.scrolling_titles), s.player.titleScroll, info = tr(R.string.a_long_title_scrolls_across_off), changed = s.player.titleScroll != d.player.titleScroll,
                 ) { prefs.setPlayerTitleScroll(it) }
                 ChoiceRow(
-                    tr(R.string.each_artist_its_own_link), listOf(false, true), s.view.artistLinks, ::artistLinksWords, info = tr(R.string.each_artist_its_own_link_info),
+                    tr(R.string.each_artist_its_own_link), listOf(false, true), s.view.artistLinks, ::artistLinksWords, info = tr(R.string.d_override_artist_link_info),
                     changed = s.view.artistLinks != d.view.artistLinks,
                 ) { prefs.setArtistLinks(it) }
             }
@@ -349,7 +349,7 @@ object PlayerPage : PageSpec {
             }
             Group(tr(R.string.settings_player_modes)) {
                 ChoiceRow(
-                    tr(R.string.visualizer), VisualizerStyle.entries, s.visualizer, { it.label }, info = tr(R.string.it_listens_to_prism_s_own),
+                    tr(R.string.visualizer), VisualizerStyle.entries, s.visualizer, { it.label }, info = tr(R.string.d_override_visualizer_info),
                     changed = s.visualizer != d.visualizer,
                 ) { prefs.setVisualizer(it) }
                 if (s.visualizer != VisualizerStyle.OFF) ChoiceRow(

@@ -110,7 +110,7 @@ fun ScreenErrorState(
             }
             Spacer(Modifier.height(4.dp))
             Button(onClick = onRetry, modifier = Modifier.testTag(retryTag)) {
-                Text("Retry")
+                Text(com.prism.music.tr(com.prism.music.R.string.d_retry))
             }
         }
     }

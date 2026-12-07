@@ -120,7 +120,7 @@ object ThemeColorsPage : PageSpec {
 
             Group(tr(R.string.tl_theme_and_motion)) {
                 ChoiceRow(
-                    tr(R.string.theme), ThemeChoice.entries, themeOf(s), { it.label }, info = tr(R.string.tl_theme_info),
+                    tr(R.string.theme), ThemeChoice.entries, themeOf(s), { it.label }, info = tr(R.string.d_override_theme_info),
                     changed = s.themeMode != d.themeMode || s.pureBlack != d.pureBlack,
                 ) { picked ->
                     when (picked) {
@@ -232,13 +232,13 @@ object ThemeColorsPage : PageSpec {
                 val choice = LookChoices.glass(s)
                 val look = s.view.glass
                 PickCardsRow(
-                    tr(R.string.glass), GlassChoice.entries, choice, { it.label }, info = tr(R.string.glass_kinds_what_differs),
+                    tr(R.string.glass), GlassChoice.entries, choice, { it.label }, info = tr(R.string.d_override_glass_kinds_info),
                     changed = choice != LookChoices.glass(d), exampleScale = 1f,
                     onPick = { LookChoices.setGlass(prefs, it) },
                 ) { GlassSample(it) }
                 if (choice != GlassChoice.OFF) {
                     if (choice != GlassChoice.LIQUID_CLEAR) SliderRow(
-                        tr(R.string.glass_blur), look.blur, GlassLook.BLUR_RANGE, ::glassText, info = tr(R.string.glass_blur_info),
+                        tr(R.string.glass_blur), look.blur, GlassLook.BLUR_RANGE, ::glassText, info = tr(R.string.d_override_glass_blur_info),
                         changed = look.blur != d.view.glass.blur,
                     ) { prefs.setGlassBlur(glassSnap(it)) }
                     SliderRow(
@@ -254,7 +254,7 @@ object ThemeColorsPage : PageSpec {
                             if (part == GlassAlso.MORE) prefs.setGlassMore(on) else prefs.setFrostedPages(on)
                         }
                     },
-                    info = GlassAlso.MORE.label + ": " + tr(R.string.glass_on_more_of_the_screen_detail) + "\n\n" + GlassAlso.PAGES.label + ": " + tr(R.string.artist_album_and_playlist_pages_sit),
+                    info = GlassAlso.MORE.label + ": " + tr(R.string.d_override_glass_more_detail) + "\n\n" + GlassAlso.PAGES.label + ": " + tr(R.string.artist_album_and_playlist_pages_sit),
                     changed = look.more != d.view.glass.more || s.frostedPages != d.frostedPages,
                 )
             }

@@ -1,21 +1,21 @@
 package desktop.ui.about
 
+import com.prism.music.R
+import com.prism.music.tr
+
 /**
- * The About page's words, in one place so they can move to strings.xml when the desktop gets translations. Most match
- * the phone's own strings (Settings → About → Open-source licenses).
+ * The About page's words, resolved from `desktop_strings.xml` and the phone's `strings.xml`.
  */
 object AboutStrings {
-    const val ABOUT = "About"
-    const val ABOUT_PRISM = "About Prism"
+    val ABOUT: String get() = tr(R.string.about_3)
+    val ABOUT_PRISM: String get() = tr(R.string.d_about_prism)
     const val APP_NAME = "Prism"
-    const val VERSION = "Version %s"
-    const val FREE_SOFTWARE =
-        "Prism is free software under the GNU General Public License, version 3 or later. You can use, study, share and " +
-            "change it; copies and changed versions have to stay under the same license, with their source."
-    const val SOURCE_CODE = "Source code"
-    const val GPL_3 = "GNU GPL 3.0"
-    const val PRISMS_LICENSE = "Prism's license"
-    const val BUILT_WITH = "Built with"
-    const val TAP_ONE = "Click one to read its license."
-    const val PROJECT_PAGE = "Project page"
+    val VERSION: String get() = tr(R.string.d_about_version)
+    val FREE_SOFTWARE: String get() = tr(R.string.d_about_free_software)
+    val SOURCE_CODE: String get() = tr(R.string.d_about_source_code)
+    val GPL_3: String get() = tr(R.string.d_about_gpl_3)
+    val PRISMS_LICENSE: String get() = tr(R.string.d_about_prisms_license)
+    val BUILT_WITH: String get() = tr(R.string.d_about_built_with)
+    val TAP_ONE: String get() = tr(R.string.d_about_click_one)
+    val PROJECT_PAGE: String get() = tr(R.string.d_about_project_page)
 }

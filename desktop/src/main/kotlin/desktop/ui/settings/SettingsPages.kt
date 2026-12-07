@@ -9,54 +9,54 @@ import com.prism.music.ui.theme.PrismIcons
 
 /**
  * Words the phone has no string for: a desktop version of a phone setting (the sidebar for the tab bar, keys and mouse
- * for gestures) or something only a window has. English for now; they join the translations with the next batch.
+ * for gestures) or something only a window has. Resolved through `desktop_strings.xml` (`d_*` ids).
  */
 object DesktopWords {
-    const val SIDEBAR_PLAYER_BAR = "Sidebar & player bar"
-    const val KEYS_MOUSE = "Keys & mouse"
-    const val SIDEBAR = "Sidebar"
-    const val PLAYER_BAR = "Player bar"
-    const val SIDEBAR_STYLE = "Sidebar style"
-    const val SIDEBAR_LABELS = "Sidebar labels"
-    const val SIDEBAR_ITEMS = "Sidebar items"
-    const val SIDEBAR_SIZE = "Sidebar size"
-    const val SIDEBAR_FILL = "Sidebar fill"
-    const val SIDEBAR_TINT = "Sidebar in accent color"
-    const val SIDEBAR_ICON_COLOR = "Sidebar icon color"
-    const val SIDEBAR_MARK_HIDDEN = "Hide the mark beside the open page"
-    const val JOINED = "Sidebar and player bar as one"
-    const val PLAYER_BAR_STYLE = "Player bar style"
-    const val PLAYER_BAR_BUTTONS = "Player bar buttons"
-    const val PLAYER_BAR_PROGRESS = "Player bar progress"
-    const val PLAYER_BAR_COVER = "Larger cover in the player bar"
-    const val COVER_CLICK = "Click on the cover"
-    const val COVER_DOUBLE_CLICK = "Double-click on the cover"
-    const val COVER_RIGHT_CLICK = "Right-click on the cover"
-    const val SCROLL_ON_COVER = "Scroll on the cover"
-    const val SIDE_SCROLL_LEFT = "Scroll left on the cover"
-    const val SIDE_SCROLL_RIGHT = "Scroll right on the cover"
-    const val BAR_SCROLL_LEFT = "Scroll left on the player bar"
-    const val BAR_SCROLL_RIGHT = "Scroll right on the player bar"
-    const val BAR_SCROLL_UP = "Scroll up on the player bar"
-    const val BAR_SCROLL_DOWN = "Scroll down on the player bar"
-    const val MEDIA_BUTTONS = "Tray and mini player buttons"
-    const val HOVER_ADD = "Add to queue button on hover"
-    const val WHOLE_PLAYER = "Cover's mouse actions over the whole player"
-    const val COVER_BESIDE_LYRICS = "Click the small cover beside the lyrics to play or pause"
-    const val CLOSE_BUTTON = "Closing the window stops the music"
-    const val CLOSE_BUTTON_INFO = "Off: Prism keeps playing in the tray when the window is closed."
-    const val PAUSE_ON_MUTE = "Pause when Windows is muted"
-    const val WINDOWS_NOTIFICATION = "Windows notifications for new releases"
-    const val FULL_WINDOW_VIEW = "Full window view"
-    const val KEEP_SCREEN_ON = "Keep the screen awake in full window"
-    const val LYRICS_WINDOW = "Lyrics in a window on top"
-    const val COPY_LOOK_CODE = "Copy the Look code"
-    const val ITEM_NAMES = "Names in the sidebar"
-    const val PLAYER_BAR_PROGRESS_COLOR = "Player bar progress color"
-    const val EVERY_TAB = "Every tab"
-    const val ALWAYS_ON_TOP_LYRICS_INFO = "A small window with the line being sung, kept over your other windows."
-    const val HUE = "Hue"
-    const val LIGHTNESS = "Lightness"
+    val SIDEBAR_PLAYER_BAR: String get() = tr(R.string.d_sidebar_player_bar)
+    val KEYS_MOUSE: String get() = tr(R.string.d_keys_mouse)
+    val SIDEBAR: String get() = tr(R.string.d_sidebar)
+    val PLAYER_BAR: String get() = tr(R.string.d_player_bar)
+    val SIDEBAR_STYLE: String get() = tr(R.string.d_sidebar_style)
+    val SIDEBAR_LABELS: String get() = tr(R.string.d_sidebar_labels)
+    val SIDEBAR_ITEMS: String get() = tr(R.string.d_sidebar_items)
+    val SIDEBAR_SIZE: String get() = tr(R.string.d_sidebar_size)
+    val SIDEBAR_FILL: String get() = tr(R.string.d_sidebar_fill)
+    val SIDEBAR_TINT: String get() = tr(R.string.d_sidebar_tint)
+    val SIDEBAR_ICON_COLOR: String get() = tr(R.string.d_sidebar_icon_color)
+    val SIDEBAR_MARK_HIDDEN: String get() = tr(R.string.d_sidebar_mark_hidden)
+    val JOINED: String get() = tr(R.string.d_joined)
+    val PLAYER_BAR_STYLE: String get() = tr(R.string.d_player_bar_style)
+    val PLAYER_BAR_BUTTONS: String get() = tr(R.string.d_player_bar_buttons)
+    val PLAYER_BAR_PROGRESS: String get() = tr(R.string.d_player_bar_progress)
+    val PLAYER_BAR_COVER: String get() = tr(R.string.d_player_bar_cover)
+    val COVER_CLICK: String get() = tr(R.string.d_cover_click)
+    val COVER_DOUBLE_CLICK: String get() = tr(R.string.d_cover_double_click)
+    val COVER_RIGHT_CLICK: String get() = tr(R.string.d_cover_right_click)
+    val SCROLL_ON_COVER: String get() = tr(R.string.d_scroll_on_cover)
+    val SIDE_SCROLL_LEFT: String get() = tr(R.string.d_side_scroll_left)
+    val SIDE_SCROLL_RIGHT: String get() = tr(R.string.d_side_scroll_right)
+    val BAR_SCROLL_LEFT: String get() = tr(R.string.d_bar_scroll_left)
+    val BAR_SCROLL_RIGHT: String get() = tr(R.string.d_bar_scroll_right)
+    val BAR_SCROLL_UP: String get() = tr(R.string.d_bar_scroll_up)
+    val BAR_SCROLL_DOWN: String get() = tr(R.string.d_bar_scroll_down)
+    val MEDIA_BUTTONS: String get() = tr(R.string.d_media_buttons)
+    val HOVER_ADD: String get() = tr(R.string.d_hover_add)
+    val WHOLE_PLAYER: String get() = tr(R.string.d_whole_player)
+    val COVER_BESIDE_LYRICS: String get() = tr(R.string.d_cover_beside_lyrics)
+    val CLOSE_BUTTON: String get() = tr(R.string.d_keep_playing_in_tray)
+    val CLOSE_BUTTON_INFO: String get() = tr(R.string.d_keep_playing_in_tray_info)
+    val PAUSE_ON_MUTE: String get() = tr(R.string.d_pause_on_mute)
+    val WINDOWS_NOTIFICATION: String get() = tr(R.string.d_windows_notification)
+    val FULL_WINDOW_VIEW: String get() = tr(R.string.d_full_window_view)
+    val KEEP_SCREEN_ON: String get() = tr(R.string.d_keep_screen_on)
+    val LYRICS_WINDOW: String get() = tr(R.string.d_lyrics_window)
+    val COPY_LOOK_CODE: String get() = tr(R.string.d_copy_look_code)
+    val ITEM_NAMES: String get() = tr(R.string.d_item_names)
+    val PLAYER_BAR_PROGRESS_COLOR: String get() = tr(R.string.d_player_bar_progress_color)
+    val EVERY_TAB: String get() = tr(R.string.d_every_tab)
+    val ALWAYS_ON_TOP_LYRICS_INFO: String get() = tr(R.string.d_always_on_top_lyrics_info)
+    val HUE: String get() = tr(R.string.d_hue)
+    val LIGHTNESS: String get() = tr(R.string.d_lightness)
 }
 
 /** The Settings root's groups, top to bottom: the phone's five (SettingsMap.kt's SettingsRootGroup). */

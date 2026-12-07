@@ -103,7 +103,7 @@ fun SongMenuButton(
         ) {
             Icon(
                 imageVector = PrismIcons.MoreVert,
-                contentDescription = "More options for ${song.title}",
+                contentDescription = com.prism.music.tr(com.prism.music.R.string.d_song_menu_more_options, song.title),
                 tint = colors.material.onSurfaceVariant,
                 modifier = Modifier.size(16.dp),
             )
@@ -115,7 +115,7 @@ fun SongMenuButton(
             modifier = Modifier.testTag("song_menu_popup_${song.id}"),
         ) {
             DropdownMenuItem(
-                text = { Text("Play next") },
+                text = { Text(com.prism.music.tr(com.prism.music.R.string.play_next)) },
                 onClick = {
                     onExpandedChange(false)
                     actions.onPlayNext(song)
@@ -123,7 +123,7 @@ fun SongMenuButton(
                 modifier = Modifier.testTag("song_menu_play_next"),
             )
             DropdownMenuItem(
-                text = { Text("Add to queue") },
+                text = { Text(com.prism.music.tr(com.prism.music.R.string.add_to_queue)) },
                 onClick = {
                     onExpandedChange(false)
                     actions.onAddToQueue(song)
@@ -135,8 +135,8 @@ fun SongMenuButton(
                 text = {
                     Text(
                         when {
-                            isLiked -> "Unlike"
-                            else -> "Like"
+                            isLiked -> com.prism.music.tr(com.prism.music.R.string.unlike)
+                            else -> com.prism.music.tr(com.prism.music.R.string.widget_like)
                         },
                     )
                 },
@@ -148,7 +148,7 @@ fun SongMenuButton(
             )
             DropdownMenuItem(
                 text = {
-                    Text(if (actions.signedIn) "Add to playlist…" else "Sign in to add to playlist")
+                    Text(if (actions.signedIn) com.prism.music.tr(com.prism.music.R.string.d_song_menu_add_to_playlist_ellipsis) else com.prism.music.tr(com.prism.music.R.string.d_song_menu_sign_in_to_add))
                 },
                 onClick = {
                     onExpandedChange(false)
@@ -159,7 +159,7 @@ fun SongMenuButton(
             if (onRemoveFromPlaylist != null) {
                 DropdownMenuItem(
                     text = {
-                        Text(if (actions.signedIn) "Remove from this playlist" else "Sign in to remove")
+                        Text(if (actions.signedIn) com.prism.music.tr(com.prism.music.R.string.d_song_menu_remove_from_playlist) else com.prism.music.tr(com.prism.music.R.string.d_song_menu_sign_in_to_remove))
                     },
                     onClick = {
                         onExpandedChange(false)
@@ -192,7 +192,7 @@ fun AddToPlaylistDialog(
         modifier = Modifier.testTag("dialog_add_to_playlist"),
         title = {
             Text(
-                text = "Add to playlist",
+                text = com.prism.music.tr(com.prism.music.R.string.add_to_playlist),
                 style = MaterialTheme.typography.titleLarge,
             )
         },
@@ -230,7 +230,7 @@ fun AddToPlaylistDialog(
                         modifier = Modifier.size(18.dp),
                     )
                     Text(
-                        text = "New playlist",
+                        text = com.prism.music.tr(com.prism.music.R.string.new_playlist),
                         style = MaterialTheme.typography.titleSmall,
                         color = colors.material.primary,
                     )
@@ -238,7 +238,7 @@ fun AddToPlaylistDialog(
 
                 if (editablePlaylists.isEmpty()) {
                     Text(
-                        text = "No playlists yet.",
+                        text = com.prism.music.tr(com.prism.music.R.string.d_playlist_no_playlists_yet),
                         style = MaterialTheme.typography.bodySmall,
                         color = colors.material.onSurfaceVariant,
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
@@ -287,7 +287,7 @@ fun AddToPlaylistDialog(
         },
         confirmButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancel")
+                Text(com.prism.music.tr(com.prism.music.R.string.cancel))
             }
         },
     )
@@ -326,7 +326,7 @@ fun PlaylistNameDialog(
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
-                    label = { Text("Playlist name") },
+                    label = { Text(com.prism.music.tr(com.prism.music.R.string.d_playlist_name_label)) },
                     singleLine = true,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -345,7 +345,7 @@ fun PlaylistNameDialog(
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancel")
+                Text(com.prism.music.tr(com.prism.music.R.string.cancel))
             }
         },
     )
@@ -362,11 +362,11 @@ fun DeletePlaylistDialog(
         onDismissRequest = onDismiss,
         modifier = Modifier.testTag("dialog_delete_playlist"),
         title = {
-            Text(text = "Delete playlist?", style = MaterialTheme.typography.titleLarge)
+            Text(text = com.prism.music.tr(com.prism.music.R.string.delete_playlist), style = MaterialTheme.typography.titleLarge)
         },
         text = {
             Text(
-                text = "Delete \"$playlistTitle\" from your YouTube Music library? This can't be undone.",
+                text = com.prism.music.tr(com.prism.music.R.string.d_playlist_delete_confirm, playlistTitle),
                 style = MaterialTheme.typography.bodyMedium,
             )
         },
@@ -379,12 +379,12 @@ fun DeletePlaylistDialog(
                 ),
                 modifier = Modifier.testTag("dialog_delete_playlist_confirm"),
             ) {
-                Text("Delete")
+                Text(com.prism.music.tr(com.prism.music.R.string.delete))
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancel")
+                Text(com.prism.music.tr(com.prism.music.R.string.cancel))
             }
         },
     )

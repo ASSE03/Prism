@@ -126,7 +126,7 @@ class DesktopPlayer(
                 diag("sound ran out at ${at?.let { (it.second / 1000).toLong() }} ms (ready ${deck.readyFrames} frames)")
             }
             override fun onOutputFailed(error: Exception) = post {
-                this@DesktopPlayer.error = tr(R.string.sound_output_not_responding); diag("sound output: ${error.message}"); publish()
+                this@DesktopPlayer.error = tr(R.string.d_override_sound_output_not_responding); diag("sound output: ${error.message}"); publish()
             }
         }
         deck.listener = object : DeckListener {

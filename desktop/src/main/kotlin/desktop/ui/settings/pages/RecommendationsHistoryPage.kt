@@ -69,11 +69,11 @@ object RecommendationsHistoryPage : PageSpec {
                     info = tr(R.string.when_a_starred_artist_puts_out), changed = s.releaseNotifications != d.releaseNotifications,
                 ) { prefs.setReleaseNotifications(it) }
             }
-            Group(tr(R.string.tune_radios), info = tr(R.string.tune_radios_info)) {
+            Group(tr(R.string.tune_radios), info = tr(R.string.d_override_tune_radios_info)) {
                 val asItComes = d.behavior.radioTune
                 SliderRow(
                     tr(R.string.tune_familiar_new), tune.newness, -1f..1f, { tuneText(it, tr(R.string.tune_familiar), tr(R.string.tune_new)) }, steps = 7,
-                    info = tr(R.string.tune_familiar_new_info), changed = tune.newness != asItComes.newness,
+                    info = tr(R.string.d_override_tune_familiar_new_info), changed = tune.newness != asItComes.newness,
                 ) { prefs.setRadioTune(tune.copy(newness = tuneSnap(it))) }
                 SliderRow(
                     tr(R.string.tune_hits_deep), tune.depth, -1f..1f, { tuneText(it, tr(R.string.tune_hits), tr(R.string.tune_deep)) }, steps = 7,
@@ -84,7 +84,7 @@ object RecommendationsHistoryPage : PageSpec {
                     info = tr(R.string.tune_calm_energetic_info), changed = tune.energy != asItComes.energy,
                 ) { prefs.setRadioTune(tune.copy(energy = tuneSnap(it))) }
             }
-            Group(tr(R.string.hist_title), info = tr(R.string.hist_info)) {
+            Group(tr(R.string.hist_title), info = tr(R.string.d_override_hist_info)) {
                 val pauseChoice = HistoryPause.choiceOf(b.historyPausedUntil)
                 PickListRow(
                     tr(R.string.hist_pause), HistoryPause.Choice.entries, pauseChoice, { it.label },

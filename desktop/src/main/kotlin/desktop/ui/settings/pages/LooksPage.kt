@@ -179,7 +179,7 @@ private fun LooksBody(ctx: PageContext, looks: LookStore) {
                 },
                 style = MaterialTheme.typography.titleMedium,
             )
-            Text(tr(R.string.a_look_keeps_colors_type_icons), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(tr(R.string.d_override_look_keeps), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 val e = edited
                 if (e != null) {
@@ -236,7 +236,7 @@ private fun LooksBody(ctx: PageContext, looks: LookStore) {
             val at = java.time.Instant.ofEpochMilli(step.at).atZone(java.time.ZoneId.systemDefault()).toLocalTime()
                 .format(java.time.format.DateTimeFormatter.ofLocalizedTime(java.time.format.FormatStyle.SHORT))
             LinkRow(
-                step.label, value = if (i == 0) tr(R.string.look_step_tap_to_undo, at) else tr(R.string.look_step_tap_to_go_back, at),
+                step.label, value = if (i == 0) tr(R.string.d_override_look_step_undo, at) else tr(R.string.d_override_look_step_go_back, at),
                 icon = PrismIcons.Undo, action = true,
             ) { looks.goBack(i) }
         }

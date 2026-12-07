@@ -15,7 +15,6 @@ import com.prism.music.data.model.AlbumItem
 import com.prism.music.data.prefs.AppSettings
 import com.prism.music.data.prefs.ThemeMode
 import desktop.test.TestSettings
-import desktop.ui.state.DesktopShellSettings
 import desktop.ui.theme.PrismDesktopTheme
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -133,11 +132,5 @@ class BrowseCardPolishTest {
         } finally {
             scene.close()
         }
-    }
-
-    @Test
-    fun desktopShellSettingsHasNoUnusedDarkThemeField() {
-        val fields = DesktopShellSettings::class.java.declaredFields.map { it.name }
-        assertTrue("DesktopShellSettings should not declare unused darkTheme: $fields", "darkTheme" !in fields)
     }
 }

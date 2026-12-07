@@ -134,11 +134,11 @@ object PlaybackPage : PageSpec {
                 ) { prefs.setAutoplayMaxMinutes(it.roundToInt()) }
                 ChoiceRow(
                     tr(R.string.music_videos_label), VideoPolicy.entries, videos, { it.label },
-                    info = tr(R.string.music_videos_label_info), changed = videos != VideoPolicy.of(d),
+                    info = tr(R.string.d_override_music_videos_info), changed = videos != VideoPolicy.of(d),
                 ) { VideoPolicy.set(prefs, it) }
                 ChoiceRow(
                     tr(R.string.explicit_songs), ExplicitContent.entries, s.behavior.explicitContent, { it.label },
-                    info = tr(R.string.explicit_songs_info), changed = s.behavior.explicitContent != d.behavior.explicitContent,
+                    info = tr(R.string.d_override_explicit_songs_info), changed = s.behavior.explicitContent != d.behavior.explicitContent,
                 ) { prefs.setExplicitContent(it) }
             }
             Group(tr(R.string.playback_queue_and_shuffle)) {
@@ -148,24 +148,24 @@ object PlaybackPage : PageSpec {
                     onPick = { prefs.setAddToQueue(it) },
                 ) { QueueSample(addToQueueRows(it)) }
                 PickCardsRow(
-                    tr(R.string.tap_song_title), TapSong.entries, s.behavior.tapSong, { it.label },
+                    tr(R.string.d_override_click_song_title), TapSong.entries, s.behavior.tapSong, { it.label },
                     info = tr(R.string.tap_song_info), changed = s.behavior.tapSong != d.behavior.tapSong, exampleScale = 1f,
                     onPick = { prefs.setTapSong(it) },
                 ) { QueueSample(List(5) { _ -> it == TapSong.PLAYS_THE_LIST }) }
                 PickListRow(
-                    tr(R.string.played_tap_title), PlayedTap.entries, s.behavior.playedTap, { it.label },
+                    tr(R.string.d_override_played_click_title), PlayedTap.entries, s.behavior.playedTap, { it.label },
                     info = tr(R.string.played_tap_info), changed = s.behavior.playedTap != d.behavior.playedTap,
                 ) { prefs.setPlayedTap(it) }
                 SwitchRow(
-                    tr(R.string.queue_tap_skips_title), s.behavior.queueTapSkips, info = tr(R.string.queue_tap_skips_info),
+                    tr(R.string.d_override_queue_click_skips_title), s.behavior.queueTapSkips, info = tr(R.string.d_override_queue_click_skips_info),
                     changed = s.behavior.queueTapSkips != d.behavior.queueTapSkips,
                 ) { prefs.setQueueTapSkips(it) }
                 ChoiceRow(
                     tr(R.string.playback_shuffle_button), ShuffleButton.entries, s.behavior.shuffleButton, { it.label },
-                    info = tr(R.string.playback_shuffle_button_info), changed = s.behavior.shuffleButton != d.behavior.shuffleButton,
+                    info = tr(R.string.d_override_shuffle_button_info), changed = s.behavior.shuffleButton != d.behavior.shuffleButton,
                 ) { prefs.setShuffleButton(it) }
                 SwitchRow(
-                    tr(R.string.playback_keep_shuffle), s.behavior.keepShuffle, info = tr(R.string.playback_keep_shuffle_info),
+                    tr(R.string.playback_keep_shuffle), s.behavior.keepShuffle, info = tr(R.string.d_override_keep_shuffle_info),
                     changed = s.behavior.keepShuffle != d.behavior.keepShuffle,
                 ) { prefs.setKeepShuffle(it) }
             }
@@ -185,7 +185,7 @@ object PlaybackPage : PageSpec {
                     info = tr(R.string.the_music_fades_out_over_the), changed = s.sound.sleepFadeSeconds != d.sound.sleepFadeSeconds,
                 ) { prefs.setSleepFade(it.roundToInt()) }
                 SwitchRow(
-                    tr(R.string.fade_on_pause_and_play), s.sound.pauseFade, info = tr(R.string.pausing_fades_the_sound_out_over),
+                    tr(R.string.fade_on_pause_and_play), s.sound.pauseFade, info = tr(R.string.d_override_pause_fade_info),
                     changed = s.sound.pauseFade != d.sound.pauseFade,
                 ) { prefs.setPauseFade(it) }
                 SwitchRow(
