@@ -39,12 +39,18 @@ import java.awt.event.AWTEventListener
 import java.awt.event.MouseEvent
 import java.io.File
 import javax.swing.SwingUtilities
+import com.prism.music.data.stream.StreamResolver
 
 /**
- * Single swap-in point for the real desktop audio player once merged on `desktop/player`.
- * Until then, returns [FakePlayer] so every screen works silently without playing audio.
+ * The player: Prism's own [StreamResolver] picks each song's stream and [DesktopPlayer] plays it. `-Dprism.fakePlayer`
+ * runs the screens on the silent [FakePlayer] instead; `-Dprism.volume=0` starts the real one silent (checks, tests).
  */
-internal fun createPlayerController(): PlayerController = FakePlayer.withDemoQueue()
+internal fun createPlayerController(net: StreamHttp, settings: SettingsRepository, inner: InnerTube): PlayerController {
+    if (System.getProperty("prism.fakePlayer") != null) return FakePlayer.withDemoQueue()
+    val resolver = StreamResolver(android.content.Context(), net.http, settings, inner).also { net.resolver = it }
+    val volume = System.getProperty("prism.volume")?.toFloatOrNull()?.coerceIn(0f, 1f) ?: 1f
+    return desktop.player.DesktopPlayer(desktop.player.StreamTrackOpener(resolver, net.streamHttp), initialVolume = volume)
+}
 
 fun main() {
     val dataDir = SingleInstance.defaultDataDir()
@@ -66,7 +72,7 @@ fun main() {
             val ytm = remember { YouTubeMusic(inner) }
             val searchSource = remember { YouTubeMusicSearchSource(ytm) }
             val imageLoader = remember { DesktopImageLoader(net.http) }
-            val player = remember { createPlayerController() }
+            val player = remember { createPlayerController(net, settingsRepo, inner) }
             val navigator = remember { DesktopNavigator() }
 
             var shellSettings by remember { mutableStateOf(DesktopShellSettings()) }
