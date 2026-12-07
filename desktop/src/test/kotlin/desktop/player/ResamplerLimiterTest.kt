@@ -115,6 +115,9 @@ class ResamplerLimiterTest {
             val a = TestMedia.sine("lim_a", 48000, 0.0, 1.0, "opus")
             engine.decks[0].load(Track(1, TestMedia.open(a)))
             engine.decks[1].load(Track(2, TestMedia.open(a)))
+            // Both ready before the mix starts, so the two tones line up sample for sample.
+            val ready = System.currentTimeMillis() + 5_000
+            while (engine.decks.any { it.readyFrames < 24000 } && System.currentTimeMillis() < ready) Thread.sleep(5)
             engine.play()
             val until = System.currentTimeMillis() + 10_000
             while (engine.framesRendered < 40000 && System.currentTimeMillis() < until) Thread.sleep(10)

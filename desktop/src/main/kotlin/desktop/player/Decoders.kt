@@ -67,7 +67,7 @@ class WebmOpusDecoder(private val src: ByteSource) : Decoder {
     private val pcm = ShortArray(5760 * 2)
 
     /** Samples at the start that aren't the song (Opus pre-skip / Matroska CodecDelay). */
-    private val delay: Long = if (dmx.codecDelayNs > 0) Math.round(dmx.codecDelayNs * 48000.0 / 1e9) else dmx.opusHeadPreSkip.toLong()
+    val delay: Long = if (dmx.codecDelayNs > 0) Math.round(dmx.codecDelayNs * 48000.0 / 1e9) else dmx.opusHeadPreSkip.toLong()
     /** 80 ms of pre-roll before a seek target, so the decoder has settled (Matroska's SeekPreRoll, or Opus' advice). */
     private val preRoll: Long = if (dmx.seekPreRollNs > 0) Math.round(dmx.seekPreRollNs * 48000.0 / 1e9) else 3840
 
@@ -76,6 +76,8 @@ class WebmOpusDecoder(private val src: ByteSource) : Decoder {
 
     /** Content frame of the next decoded sample; unknown (MIN) until a frame with a time comes after a seek. */
     private var next = Long.MIN_VALUE
+    /** The end padding was given (DiscardPadding), so the end was cut exactly (known once the end is reached). */
+    @Volatile var sawDiscardPadding = false; private set
     private var dropUntil = 0L
     private var ended = false
 
@@ -105,7 +107,7 @@ class WebmOpusDecoder(private val src: ByteSource) : Decoder {
             next += n
             val keepFrom = maxOf(0L, dropUntil - start).toInt().coerceAtMost(n)
             var keepTo = n
-            if (f.discardPaddingNs > 0) keepTo -= Math.round(f.discardPaddingNs * 48000.0 / 1e9).toInt().coerceIn(0, n)
+            if (f.discardPaddingNs > 0) { sawDiscardPadding = true; keepTo -= Math.round(f.discardPaddingNs * 48000.0 / 1e9).toInt().coerceIn(0, n) }
             if (durationFrames > 0 && start + keepTo > durationFrames) keepTo = (durationFrames - start).toInt().coerceAtLeast(0)
             if (durationFrames > 0 && start >= durationFrames) { ended = true; return null }
             if (keepTo <= keepFrom) continue
@@ -143,7 +145,10 @@ class Mp4AacDecoder(private val src: ByteSource) : Decoder {
     private val ratio = sampleRate.toDouble() / dmx.timescale
 
     private fun toFrames(ticks: Long) = Math.round(ticks * ratio)
-    private val priming = toFrames(dmx.editMediaTime)
+    /** The encoder's priming cut at the start (the edit list's media time); 0 when the file has no edit list. */
+    val priming = toFrames(dmx.editMediaTime)
+    /** Whether the file says where the song really ends (an edit list), so its end padding is cut exactly. */
+    val exactEnd: Boolean get() = dmx.editDurationTicks > 0
     override val durationFrames: Long = when {
         dmx.editDurationTicks > 0 -> toFrames(dmx.editDurationTicks)
         dmx.durationTicks > 0 -> toFrames(dmx.durationTicks) - priming

@@ -36,7 +36,8 @@ class LinkChangedException(message: String) : IOException(message)
  * desktop always StreamHttp.streamHttp, so googlevideo links go through Prism's YouTubeStreamInterceptor).
  *
  * Bytes are kept in 64 KB pages. After a seek (a read of a page that isn't here and isn't next in line) the first range
- * is small ([firstPages]) so sound starts fast, then ranges grow to [maxPages]. A 403, or a 5xx after the
+ * is small ([firstPages], 128 KB: one round trip covers the cue point's cluster start and a few seconds after it) so
+ * sound starts fast, then ranges grow to [maxPages]. A 403, or a 5xx after the
  * interceptor's own quick retries, asks [links] for a fresh link and carries on from the same byte when it's the same
  * file; network errors are tried again after [retryPausesMs]. Only when all that fails does a read waiting for the
  * missing bytes throw; everything already fetched stays readable.
@@ -44,7 +45,7 @@ class LinkChangedException(message: String) : IOException(message)
 class HttpSource(
     private val client: OkHttpClient,
     private val links: LinkSource,
-    private val firstPages: Int = 1,
+    private val firstPages: Int = 2,
     private val maxPages: Int = 16,
     /** How far ahead of the reader to fetch. */
     private val aheadBytes: Long = 8L shl 20,
@@ -174,6 +175,7 @@ class HttpSource(
             val (first, wantCount) = range
             streak = if (first == lastEnd) streak + 1 else 0
             val count = minOf(wantCount, when (streak) { 0 -> firstPages; 1 -> maxOf(firstPages, 4); else -> maxPages })
+                .coerceAtLeast(1)
             try {
                 val end = fetch(first, count)
                 lastEnd = end

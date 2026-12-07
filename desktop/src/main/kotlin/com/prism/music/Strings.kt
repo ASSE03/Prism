@@ -5,7 +5,7 @@ object Strings {
     private val english: Map<String, String> by lazy {
         val xml = Strings::class.java.getResourceAsStream("/values/strings.xml")?.readBytes()?.decodeToString().orEmpty()
         Regex("<string name=\"([^\"]+)\"[^>]*>(.*?)</string>", RegexOption.DOT_MATCHES_ALL).findAll(xml)
-            .associate { m -> m.groupValues[1] to m.groupValues[2].replace("\'", "'").replace("\\\"", "\"").replace("&amp;", "&").trim('"') }
+            .associate { m -> m.groupValues[1] to m.groupValues[2].replace("\\'", "'").replace("\\\"", "\"").replace("&amp;", "&").trim('"') }
     }
     fun get(id: Int, args: Array<out Any?> = emptyArray()): String {
         val name = STRING_NAMES.getOrNull(id - 0x7f100000) ?: return "#$id"

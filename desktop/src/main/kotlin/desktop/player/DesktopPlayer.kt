@@ -115,6 +115,9 @@ class DesktopPlayer(
         engine.volume = initialVolume
         engine.listener = object : EngineListener {
             override fun onOutputReopened(reason: String, at: Pair<Long, Double>?) = post { outputReopened(reason, at) }
+            override fun onUnderrun(at: Pair<Long, Double>?) = post {
+                diag("sound ran out at ${at?.let { (it.second / 1000).toLong() }} ms (ready ${deck.readyFrames} frames)")
+            }
             override fun onOutputFailed(error: Exception) = post {
                 this@DesktopPlayer.error = tr(R.string.sound_output_not_responding); diag("sound output: ${error.message}"); publish()
             }
@@ -487,7 +490,9 @@ class DesktopPlayer(
         ended = true
         playWhenReady = false
         engine.pause()
-        positionMs = durationMs
+        // Where the sound really ended (a WebM's stated length is rounded; its end padding is what's exact).
+        positionMs = engine.position()?.takeIf { it.first == currentKey }?.let { (it.second / 1000).toLong() } ?: durationMs
+        durationMs = positionMs
         diag("end of the queue")
     }
 

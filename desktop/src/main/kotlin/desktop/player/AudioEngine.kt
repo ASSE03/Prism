@@ -18,6 +18,8 @@ interface EngineListener {
     fun onOutputReopened(reason: String, at: Pair<Long, Double>?) {}
     /** The device can't be opened at all right now. */
     fun onOutputFailed(error: Exception) {}
+    /** Sound ran out mid-song (the decks had nothing ready); [at] is what was being heard. */
+    fun onUnderrun(at: Pair<Long, Double>?) {}
 }
 
 /**
@@ -32,6 +34,8 @@ class AudioEngine(
     val output: AudioOutput,
     val rate: Int = 48000,
     private val blockFrames: Int = 480,
+    /** Sound gathered after a flush before it starts (200 ms). */
+    private val prebufferFrames: Int = 9600,
 ) {
     val decks = arrayOf(Deck("A", rate), Deck("B", rate))
     /** Each deck's gain in the mix (crossfade later); deck B is silent until something uses it. */
@@ -166,6 +170,7 @@ class AudioEngine(
     private fun runRender() {
         var failures = 0
         var dry = false
+        var prebufferSinceNs = 0L
         while (running) {
             var frames: Int
             val pieces = ArrayList<Piece>(4)
@@ -178,6 +183,20 @@ class AudioEngine(
                     runCatching { output.flush() }
                     written = output.framesPlayed()
                     synchronized(timelineLock) { timeline.clear(); lastPiece = null }
+                }
+                // After a flush (a new song, a seek), a little sound is gathered first, so the first range's end
+                // doesn't make it stutter: [prebufferFrames] ready, or the song has no more, or a second has passed.
+                if (pending != null) {
+                    val d0 = decks[0]
+                    val ready = d0.readyFrames
+                    if (ready == 0) prebufferSinceNs = 0
+                    else if (ready < prebufferFrames && !d0.drained) {
+                        if (prebufferSinceNs == 0L) prebufferSinceNs = System.nanoTime()
+                        if (System.nanoTime() - prebufferSinceNs < 1_000_000_000L) {
+                            try { changed.awaitNanos(5_000_000) } catch (_: InterruptedException) {}
+                            continue
+                        }
+                    }
                 }
                 // Mix: each deck's frames times its gain. The block is as long as the shortest deck that has sound.
                 java.util.Arrays.fill(mix, 0f)
@@ -195,7 +214,11 @@ class AudioEngine(
                 if (frames == 0) {
                     // Nothing ready: the device runs dry (it plays silence and its position stops). Wait for a deck.
                     // An underrun is counted once, and only mid-sound (not while a song is still opening).
-                    if (!dry && pending == null && decks.any { !it.drained }) underruns++
+                    if (!dry && pending == null && decks.any { !it.drained }) {
+                        underruns++
+                        val at = lastPiece?.let { it.key to it.startUs + it.frames * 1e6 / rate }
+                        listener?.let { l -> runCatching { l.onUnderrun(at) } }
+                    }
                     dry = true
                     try { changed.awaitNanos(5_000_000) } catch (_: InterruptedException) {}
                     continue
@@ -225,6 +248,8 @@ class AudioEngine(
             } catch (e: Exception) {
                 inWrite = false
                 if (!running) return
+                // Paused meanwhile: Play opens it again.
+                if (!playing) continue
                 // The device went away (unplugged, default changed, woke from sleep): open it again and carry on.
                 failures++
                 val ok = runCatching { reopenOutput("the sound output stopped (${e.message})") }

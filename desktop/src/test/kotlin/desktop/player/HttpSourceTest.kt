@@ -51,7 +51,7 @@ class HttpSourceTest {
         }
     }
 
-    /** After a seek the first range is one 64 KB page, so sound starts after one quick request. */
+    /** After a seek the first range is two 64 KB pages, so sound starts after one quick request. */
     @Test fun aSeekStartsWithASmallRange() {
         // Read-ahead of 256 KB, so the far part isn't fetched before the jump.
         HttpSource(http, Links(), aheadBytes = 256L shl 10).use { src ->
@@ -63,7 +63,7 @@ class HttpSourceTest {
             assertArrayEquals(bytes.copyOfRange(far.toInt(), far.toInt() + 5000), src.readFully(far, 5000))
             val after = server.requests.drop(before).filter { it.start >= far - HttpSource.PAGE }
             assertTrue("requests after the seek: ${after.map { it.start to it.end }}", after.isNotEmpty())
-            assertEquals("the first range after the seek", HttpSource.PAGE.toLong(), after.first().end - after.first().start + 1)
+            assertEquals("the first range after the seek", 2L * HttpSource.PAGE, after.first().end - after.first().start + 1)
         }
     }
 
