@@ -14,10 +14,10 @@ fun pageSpec(page: SettingsPage): PageSpec = when (page) {
     SettingsPage.PLAYER -> Todo(page)
     SettingsPage.LYRICS_SING -> Todo(page)
     SettingsPage.HOME_LIBRARY -> Todo(page)
-    SettingsPage.SIDEBAR_PLAYER_BAR -> Todo(page)
+    SettingsPage.SIDEBAR_PLAYER_BAR -> SidebarPlayerBarPage
     SettingsPage.PLAYBACK -> PlaybackPage
     SettingsPage.SOUND_QUALITY -> SoundQualityPage
-    SettingsPage.KEYS_MOUSE -> Todo(page)
+    SettingsPage.KEYS_MOUSE -> KeysMousePage
     SettingsPage.DOWNLOADS_DATA -> DownloadsDataPage
     SettingsPage.RECOMMENDATIONS_HISTORY -> RecommendationsHistoryPage
     SettingsPage.CAR, SettingsPage.SPEAKERS_TVS_BROWSER -> Todo(page)

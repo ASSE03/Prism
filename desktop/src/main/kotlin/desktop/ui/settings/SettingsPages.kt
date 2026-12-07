@@ -59,6 +59,8 @@ object DesktopWords {
     const val RESET_PAGE_CONFIRM = "Reset"
     const val LOOK_COPIED = "Look code copied"
     const val COPY_LOOK_CODE = "Copy the Look code"
+    const val ITEM_NAMES = "Names in the sidebar"
+    const val PLAYER_BAR_PROGRESS_COLOR = "Player bar progress color"
     const val HUE = "Hue"
     const val LIGHTNESS = "Lightness"
 }
