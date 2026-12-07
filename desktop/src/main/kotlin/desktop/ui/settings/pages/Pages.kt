@@ -15,15 +15,15 @@ fun pageSpec(page: SettingsPage): PageSpec = when (page) {
     SettingsPage.LYRICS_SING -> Todo(page)
     SettingsPage.HOME_LIBRARY -> Todo(page)
     SettingsPage.SIDEBAR_PLAYER_BAR -> Todo(page)
-    SettingsPage.PLAYBACK -> Todo(page)
-    SettingsPage.SOUND_QUALITY -> Todo(page)
+    SettingsPage.PLAYBACK -> PlaybackPage
+    SettingsPage.SOUND_QUALITY -> SoundQualityPage
     SettingsPage.KEYS_MOUSE -> Todo(page)
-    SettingsPage.DOWNLOADS_DATA -> Todo(page)
-    SettingsPage.RECOMMENDATIONS_HISTORY -> Todo(page)
+    SettingsPage.DOWNLOADS_DATA -> DownloadsDataPage
+    SettingsPage.RECOMMENDATIONS_HISTORY -> RecommendationsHistoryPage
     SettingsPage.CAR, SettingsPage.SPEAKERS_TVS_BROWSER -> Todo(page)
-    SettingsPage.ACCOUNTS_SHARING -> Todo(page)
-    SettingsPage.LANGUAGE_REGION -> Todo(page)
-    SettingsPage.BACKUP_ABOUT -> Todo(page)
+    SettingsPage.ACCOUNTS_SHARING -> AccountsSharingPage
+    SettingsPage.LANGUAGE_REGION -> LanguageRegionPage
+    SettingsPage.BACKUP_ABOUT -> BackupAboutPage
 }
 
 private class Todo(val page: SettingsPage) : PageSpec {
