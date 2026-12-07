@@ -87,7 +87,10 @@ class DesktopPlayer(
     private var recovering = false
     private var failing: Long? = null
     private val retries = HashMap<Long, Int>()
-    /** Songs skipped for failing since sound last played: once it's the whole queue, it stops (repeat all would loop). */
+    /**
+     * Songs skipped for failing since sound last played: once it's the whole queue, it stops (repeat all would loop).
+     * Starts again at 0 when the listener picks songs (a new queue, a skip, Next, Previous, a restore).
+     */
     private var failuresInARow = 0
     private var positionMs = 0L
     private var durationMs = 0L
@@ -139,18 +142,21 @@ class DesktopPlayer(
     // ---------------------------------------------------------------- PlayerController
 
     override fun playQueue(songs: List<Song>, startIndex: Int, startMs: Long) = post {
+        failuresInARow = 0
         queue.set(songs, startIndex)
         if (queue.current == null) stopAll() else startCurrent(startMs, play = true)
     }
 
     override fun playNext(songs: List<Song>) = post {
         val wasEmpty = queue.current == null
+        if (wasEmpty) failuresInARow = 0
         queue.insertNext(songs)
         if (wasEmpty && queue.current != null) startCurrent(0, play = true) else { refreshNext(); publish() }
     }
 
     override fun addToQueue(songs: List<Song>) = post {
         val wasEmpty = queue.current == null
+        if (wasEmpty) failuresInARow = 0
         queue.add(songs)
         if (wasEmpty && queue.current != null) startCurrent(0, play = true) else { refreshNext(); publish() }
     }
@@ -158,7 +164,7 @@ class DesktopPlayer(
     override fun removeAt(index: Int) = post {
         when (queue.removeAt(index)) {
             QueueModel.Removed.NOT_PLAYING -> { refreshNext(); publish() }
-            QueueModel.Removed.PLAYING_MOVED_ON -> startCurrent(0, play = playWhenReady)
+            QueueModel.Removed.PLAYING_MOVED_ON -> { failuresInARow = 0; startCurrent(0, play = playWhenReady) }
             QueueModel.Removed.PLAYING_WAS_LAST -> if (queue.current == null) stopAll() else startCurrent(0, play = false)
         }
     }
@@ -168,6 +174,7 @@ class DesktopPlayer(
     override fun skipTo(index: Int) = post {
         if (index !in 0 until queue.size) return@post
         queue.skipTo(index)
+        failuresInARow = 0
         startCurrent(0, play = true)
     }
 
@@ -192,6 +199,7 @@ class DesktopPlayer(
     override fun next() = post {
         val i = queue.nextIndex(auto = false) ?: return@post
         queue.moveTo(i)
+        failuresInARow = 0
         startCurrent(0, play = playWhenReady)
     }
 
@@ -199,7 +207,7 @@ class DesktopPlayer(
         val pos = positionNowLocked()
         val before = queue.previousIndex()
         if (pos > restartAfterMs || before == null) seekLocked(0)
-        else { queue.moveTo(before); startCurrent(0, play = playWhenReady) }
+        else { queue.moveTo(before); failuresInARow = 0; startCurrent(0, play = playWhenReady) }
     }
 
     override fun seekTo(ms: Long) = post { seekLocked(ms) }
@@ -228,6 +236,7 @@ class DesktopPlayer(
     fun restore(info: ResumeInfo) = post {
         queue.restore(info.songs, info.index, info.shuffle, info.order)
         queue.repeat = info.repeat
+        failuresInARow = 0
         engine.volume = info.volume.coerceIn(0f, 1f)
         if (queue.current == null) stopAll() else startCurrent(info.positionMs, play = false)
     }

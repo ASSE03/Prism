@@ -18,8 +18,10 @@ internal class Smtc private constructor(private val smtc: ComPtr) : MediaSession
     private val uris: ComPtr? = runCatching {
         WinRt.activationFactory("Windows.Foundation.Uri", IID_URI_FACTORY)
     }.onFailure { WindowsMedia.logOnce("uri factory", it) }.getOrNull()
-    /** Kept so the event source's pointers to them stay good for the life of the app. */
-    private val handlers = mutableListOf<ComEventHandler>()
+    /** An event handler Windows holds, and how to take it back off ([close]). */
+    private class Registration(val source: ComPtr, val removeSlot: Int, val what: String, val token: Long, val handler: ComEventHandler)
+    private val registrations = mutableListOf<Registration>()
+    private var closed = false
 
     init {
         smtc.invoke(SMTC_PUT_IS_ENABLED, "put_IsEnabled", 1)
@@ -30,27 +32,58 @@ internal class Smtc private constructor(private val smtc: ComPtr) : MediaSession
     }
 
     fun onButton(handler: (MediaButton) -> Unit) {
+        if (closed) return
         val h = ComEventHandler(IID_BUTTON_HANDLER) { _, args ->
             val button = ComPtr(args ?: return@ComEventHandler).getInt(FIRST, "get_Button")
             MediaButton.fromWin(button)?.let(handler)
         }
-        handlers += h
-        smtc.invoke(SMTC_ADD_BUTTON_PRESSED, "add_ButtonPressed", h.pointer, LongByReference())
+        register(smtc, SMTC_ADD_BUTTON_PRESSED, SMTC_REMOVE_BUTTON_PRESSED, "ButtonPressed", h)
     }
 
     /** Seeks asked for by Windows (a timeline drag where the shell offers one). */
     fun onSeek(handler: (positionMs: Long) -> Unit) {
         val s2 = smtc2 ?: return
+        if (closed) return
         val h = ComEventHandler(IID_SEEK_HANDLER) { _, args ->
             val out = LongByReference()
             ComPtr(args ?: return@ComEventHandler).invoke(FIRST, "get_RequestedPlaybackPosition", out)
             handler(out.value / TICKS_PER_MS)
         }
-        handlers += h
-        s2.invoke(SMTC2_ADD_POSITION_CHANGE, "add_PlaybackPositionChangeRequested", h.pointer, LongByReference())
+        register(s2, SMTC2_ADD_POSITION_CHANGE, SMTC2_REMOVE_POSITION_CHANGE, "PlaybackPositionChangeRequested", h)
+    }
+
+    private fun register(source: ComPtr, addSlot: Int, removeSlot: Int, event: String, h: ComEventHandler) {
+        val token = LongByReference()
+        try {
+            source.invoke(addSlot, "add_$event", h.pointer, token)
+        } catch (t: Throwable) {
+            h.dispose() // ours goes; a reference Windows may have taken keeps it alive
+            throw t
+        }
+        registrations += Registration(source, removeSlot, "remove_$event", token.value, h)
+    }
+
+    /**
+     * Takes the handlers back off (Windows stops calling them and lets them go) and lets go of every interface. After
+     * this every call is ignored. On the same thread as everything else here.
+     */
+    fun close() {
+        if (closed) return
+        closed = true
+        for (r in registrations) {
+            // The token (an EventRegistrationToken: one Int64) goes by value.
+            runCatching { r.source.invoke(r.removeSlot, r.what, r.token) }
+                .onSuccess { r.handler.dispose() }
+                .onFailure { WindowsMedia.logOnce(r.what, it) } // stays alive for good: Windows may still call it
+        }
+        registrations.clear()
+        runCatching { smtc.invoke(SMTC_PUT_IS_ENABLED, "put_IsEnabled", 0) }
+        music?.let { m -> music = null; runCatching { m.release() } }
+        for (p in listOfNotNull(smtc2, streamRefs, uris, updater, smtc)) runCatching { p.release() }
     }
 
     override fun setInfo(info: MediaInfo?) {
+        if (closed) return
         if (info == null) {
             music?.release()
             music = null
@@ -59,7 +92,9 @@ internal class Smtc private constructor(private val smtc: ComPtr) : MediaSession
             return
         }
         updater.invoke(UPDATER_PUT_TYPE, "put_Type", MEDIA_TYPE_MUSIC)
+        // Let go and forgotten at once: if the getter below fails, a later call mustn't release it a second time.
         music?.release()
+        music = null
         val music = updater.getObject(UPDATER_GET_MUSIC, "get_MusicProperties").also { music = it }
         music.putString(MUSIC_PUT_TITLE, "put_Title", info.title)
         music.putString(MUSIC_PUT_ARTIST, "put_Artist", info.artist)
@@ -94,11 +129,13 @@ internal class Smtc private constructor(private val smtc: ComPtr) : MediaSession
     }
 
     override fun setStatus(status: MediaStatus) {
+        if (closed) return
         smtc.invoke(SMTC_PUT_PLAYBACK_STATUS, "put_PlaybackStatus", status.winValue)
     }
 
     override fun setTimeline(positionMs: Long, durationMs: Long) {
         val s2 = smtc2 ?: return
+        if (closed) return
         val tl = WinRt.activateInstance("Windows.Media.SystemMediaTransportControlsTimelineProperties")
         try {
             val props = tl.queryInterface(IID_TIMELINE)
@@ -115,9 +152,9 @@ internal class Smtc private constructor(private val smtc: ComPtr) : MediaSession
     }
 
     /** Read back through the same interfaces (the Windows check uses it). */
-    fun readTitle(): String = music?.getString(FIRST, "get_Title").orEmpty()
-    fun readArtist(): String = music?.getString(MUSIC_PUT_ARTIST - 1, "get_Artist").orEmpty()
-    fun readStatus(): Int = smtc.getInt(FIRST, "get_PlaybackStatus")
+    fun readTitle(): String = if (closed) "" else music?.getString(FIRST, "get_Title").orEmpty()
+    fun readArtist(): String = if (closed) "" else music?.getString(MUSIC_PUT_ARTIST - 1, "get_Artist").orEmpty()
+    fun readStatus(): Int = if (closed) -1 else smtc.getInt(FIRST, "get_PlaybackStatus")
 
     companion object {
         private const val FIRST = ComPtr.FIRST
@@ -154,9 +191,11 @@ internal class Smtc private constructor(private val smtc: ComPtr) : MediaSession
         private const val SMTC_PUT_PREVIOUS = 25
         private const val SMTC_PUT_NEXT = 27
         private const val SMTC_ADD_BUTTON_PRESSED = 32
+        private const val SMTC_REMOVE_BUTTON_PRESSED = 33
         // ISystemMediaTransportControls2
         private const val SMTC2_UPDATE_TIMELINE = 12
         private const val SMTC2_ADD_POSITION_CHANGE = 13
+        private const val SMTC2_REMOVE_POSITION_CHANGE = 14
         // ISystemMediaTransportControlsDisplayUpdater
         private const val UPDATER_PUT_TYPE = 7
         private const val UPDATER_PUT_THUMBNAIL = 11

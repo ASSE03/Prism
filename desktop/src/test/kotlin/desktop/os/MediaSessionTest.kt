@@ -158,10 +158,12 @@ class MediaSessionTest {
         javax.swing.SwingUtilities.invokeAndWait {
             frame = javax.swing.JFrame("Prism test").apply { isUndecorated = true; addNotify() }
         }
+        val handlersBefore = ComEventHandler.liveCount
         try {
             val smtc = Smtc.forWindow(com.sun.jna.Native.getComponentPointer(frame))
             smtc.onButton {}
             smtc.onSeek {}
+            assertEquals("handlers registered", handlersBefore + 2, ComEventHandler.liveCount)
             smtc.setInfo(MediaInfo("Neon Harbor", "Lumen Bay", "Glass Hours", null))
             assertEquals("Neon Harbor", smtc.readTitle())
             assertEquals("Lumen Bay", smtc.readArtist())
@@ -172,8 +174,73 @@ class MediaSessionTest {
             assertEquals("Paper Moons", smtc.readTitle())
             smtc.setInfo(null)
             smtc.setStatus(MediaStatus.CLOSED)
+            // Closed: Windows takes the handlers back and lets them go, and every later call is ignored.
+            smtc.close()
+            awaitHandlers(handlersBefore)
+            smtc.setInfo(MediaInfo("After", "Close", "", null))
+            smtc.setStatus(MediaStatus.PLAYING)
+            smtc.setTimeline(1_000, 2_000)
+            assertEquals("", smtc.readTitle())
+            smtc.close()
         } finally {
             javax.swing.SwingUtilities.invokeAndWait { frame?.dispose() }
         }
+    }
+
+    /**
+     * Windows calls a handler's AddRef/Release from several threads at once (it says it's agile): the count mustn't
+     * lose any. Called here through the handler's own vtable, as Windows does.
+     */
+    @Test
+    fun handlerRefCountIsExactFromManyThreads() {
+        org.junit.Assume.assumeTrue(WindowsMedia.isWindows)
+        val h = ComEventHandler(Smtc.IID_BUTTON_HANDLER) { _, _ -> }
+        val obj = ComPtr(h.pointer)
+        val threads = (1..8).map {
+            Thread {
+                repeat(20_000) { obj.call(1); obj.call(2) }
+            }
+        }
+        threads.forEach { it.start() }
+        threads.forEach { it.join() }
+        // One AddRef more: the count is our own reference plus that one.
+        assertEquals(2, obj.call(1))
+        assertEquals(1, obj.call(2))
+        h.dispose()
+    }
+
+    /**
+     * Windows only: sessions started and closed (as the app does at exit), then the garbage collector runs. Windows
+     * mustn't be left holding handlers whose code was freed (it would crash the process when it lets them go or a
+     * media key fires), and nothing of the session may be left behind.
+     */
+    @Test
+    fun closedSessionsLeaveNothingBehind() {
+        org.junit.Assume.assumeTrue(WindowsMedia.isWindows && !java.awt.GraphicsEnvironment.isHeadless())
+        val handlersBefore = ComEventHandler.liveCount
+        repeat(3) {
+            val media = WindowsMedia.start(FakePlayer())!!
+            val until = System.currentTimeMillis() + 5_000
+            while (ComEventHandler.liveCount < handlersBefore + 2 && System.currentTimeMillis() < until) Thread.sleep(10)
+            assertEquals("the session's handlers", handlersBefore + 2, ComEventHandler.liveCount)
+            media.close()
+        }
+        // Closed at once, while the session is still starting (it used to leave its window behind).
+        repeat(5) { WindowsMedia.start(FakePlayer())!!.close() }
+        repeat(5) { System.gc(); ByteArray(64 shl 20).also { it[it.size - 1] = 1 }; Thread.sleep(200) }
+        awaitHandlers(handlersBefore)
+        val until = System.currentTimeMillis() + 5_000
+        while (sessionFrames().isNotEmpty() && System.currentTimeMillis() < until) Thread.sleep(20)
+        assertEquals("session windows left", emptyList<String>(), sessionFrames())
+        repeat(3) { System.gc(); Thread.sleep(200) }
+    }
+
+    private fun sessionFrames() = java.awt.Frame.getFrames().filter { it.isDisplayable && it.title == "Prism" }.map { it.title }
+
+    /** Windows lets go of removed handlers (maybe a little later, from its own thread). */
+    private fun awaitHandlers(count: Int) {
+        val until = System.currentTimeMillis() + 5_000
+        while (ComEventHandler.liveCount != count && System.currentTimeMillis() < until) Thread.sleep(10)
+        assertEquals("handlers still held", count, ComEventHandler.liveCount)
     }
 }

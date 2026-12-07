@@ -149,12 +149,16 @@ class AudioEngine(
     /** Frames written and not played yet: the output latency, as an estimate in ms. */
     fun outputLatencyMs(): Double = (output.queuedFrames() + blockFrames) * 1000.0 / rate
 
-    /** Whether everything written has been played and no deck has more to give. */
-    fun allPlayed(): Boolean {
+    /**
+     * Whether everything written has been played and no deck has more to give. Read under the engine's lock: the render
+     * thread takes a block off a deck and marks it [inFlight] in one hold of it, so the last block is never between
+     * the two (taken, so the deck reads as drained, but not counted yet). Lock order engine → deck, as the render thread.
+     */
+    fun allPlayed(): Boolean = lock.withLock {
         if (pending != null || !decks.all { it.drained }) return false
         // The block on its way first: read after the write ends, [written] already has it.
         val f = inFlight
-        return output.framesPlayed() >= written + f
+        output.framesPlayed() >= written + f
     }
 
     /** Reopens the device (after it went away or the default device changed); queued sound is dropped by the caller. */

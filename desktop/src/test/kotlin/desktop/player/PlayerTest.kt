@@ -368,4 +368,37 @@ class PlayerTest {
         println("heard keys $keys; queue ${p.state.value.queue.map { it.id }}")
         assertEquals("only a and c were heard", 2, keys.size)
     }
+
+    /**
+     * The deck took a short next song and decoded all of it; it's then taken out of the queue, and the song after it is
+     * prepared. That one used to be taken behind the let-go song's sound, so the end of the playing song never came.
+     */
+    @Test fun removingAShortNextSongTheDeckFinishedStillPlaysOn() {
+        val a = TestMedia.sine("rm2_a", 48000, 0.0, 3.0, "opus")
+        val b = TestMedia.sine("rm2_b", 48000, 0.0, 0.3, "opus")
+        val p = player(FileOpener(mapOf("a" to a, "b" to b, "c" to a)), NullOutput(paced = true, speed = 1.0))
+        val cap = Capture(p.engine).also { p.engine.taps += it }
+        p.playQueue(listOf(song("a"), song("b", 1), song("c")))
+        await("a playing") { p.engine.decks[0].currentKey != null }
+        val aKey = p.engine.decks[0].currentKey
+        await("the deck took b") { p.engine.decks[0].currentKey.let { it != null && it != aKey } }
+        // The deck decodes 1.5 s ahead: b is decoded to its end once 0.3 s more of a has played.
+        Thread.sleep(600)
+        assertEquals("a", p.state.value.current?.id)
+        p.removeAt(1)
+        await("c plays", 10_000) { p.state.value.current?.id == "c" && p.positionNow() > 300 }
+        val keys = synchronized(cap) { cap.blocks.map { it.second }.distinct() }
+        assertEquals("only a and c were heard", 2, keys.size)
+    }
+
+    /** A queue where every song failed stopped; a new queue starts counting afresh and gets to its good song. */
+    @Test fun aNewQueueAfterEverySongFailedTriesItsSongs() {
+        val a = TestMedia.sine("fresh_a", 48000, 0.0, 2.0, "opus")
+        val opener = FileOpener(mapOf("good" to a)).apply { failing = setOf("x", "y", "bad") }
+        val p = player(opener)
+        p.playQueue(listOf(song("x"), song("y")))
+        await("stopped", 10_000) { !p.state.value.playing && p.state.value.error != null }
+        p.playQueue(listOf(song("bad"), song("good")))
+        await("the good song plays", 10_000) { p.state.value.current?.id == "good" && p.positionNow() > 300 }
+    }
 }

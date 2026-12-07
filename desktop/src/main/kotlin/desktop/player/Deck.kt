@@ -105,8 +105,9 @@ class Deck(val name: String, val outRate: Int = 48000, private val capacityFrame
         if (next === track) return
         next?.close()
         next = track
-        if (track != null && current != null && currentEnded && !failed) {
-            // Late: the current one already ended; take it now (the mixer was waiting).
+        if (track != null && current != null && currentEnded && !failed && fenced == null) {
+            // Late: the current one already ended; take it now (the mixer was waiting). Not behind a song that was let
+            // go ([stopBefore]): its sound stays fenced, so this one stays next and the player starts it from there.
             takeNext()
         }
         changed.signalAll()
@@ -289,7 +290,8 @@ class Deck(val name: String, val outRate: Int = 48000, private val capacityFrame
                 if (chunk == null) {
                     currentEnded = true
                     listener?.let { l -> runCatching { l.onDecodedToEnd(this, track.key) } }
-                    if (next != null) takeNext()
+                    // A let-go song's end doesn't take the next one either (see [setNext]).
+                    if (next != null && fenced == null) takeNext()
                     else resampler?.let { push(it.flush()); resampler = null; segments.clear() }
                     return@withLock
                 }
