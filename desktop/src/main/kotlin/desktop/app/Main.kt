@@ -28,6 +28,10 @@ import com.prism.music.data.prefs.SettingsRepository
 import desktop.data.YouTubeMusicSource
 import desktop.net.StreamHttp
 import desktop.os.WindowsMedia
+import desktop.signin.Account
+import desktop.signin.SignInController
+import desktop.signin.SignInStore
+import desktop.signin.connect.PairingStore
 import desktop.player.PlayerController
 import desktop.ui.PrismDesktopShell
 import desktop.ui.components.DesktopImageLoader
@@ -60,6 +64,17 @@ internal fun createPlayerController(net: StreamHttp, settings: SettingsRepositor
     return desktop.player.DesktopPlayer(desktop.player.StreamTrackOpener(resolver, net.streamHttp), initialVolume = volume)
 }
 
+/** The sign-in: loaded from disk at start; after a fresh one, what the phone fills in after its own sign-in. */
+internal fun createSignIn(settings: SettingsRepository, inner: InnerTube, ytm: YouTubeMusic): SignInController {
+    val store = SignInStore(settings).apply { load() }
+    return SignInController(store, PairingStore(), fillIn = { s ->
+        s.fillIn(
+            sessionInfo = { cookie -> inner.sessionInfo(cookie) },
+            accountInfo = { ytm.accountInfo()?.let { Account(it.name, it.email.orEmpty(), it.avatar.orEmpty()) } },
+        )
+    })
+}
+
 fun main() {
     val dataDir = SingleInstance.defaultDataDir()
     var bringToFront: (() -> Unit)? = null
@@ -85,6 +100,11 @@ fun main() {
             val ytm = remember { YouTubeMusic(inner) }
             val moodsCache = remember(dataDir) { MoodsCache(dataDir) }
             val musicSource = remember(ytm, moodsCache) { YouTubeMusicSource(ytm, moodsCache) }
+            // The kept sign-in (sealed for this Windows user) goes into the settings before anything asks YouTube.
+            val signIn = remember { createSignIn(settingsRepo, inner, ytm) }
+            // Home and Library follow the account: a sign-in or sign-out drops the feed kept for this session.
+            val signedInAccount by signIn.account.collectAsState()
+            LaunchedEffect(signedInAccount) { musicSource.clearHomeCache() }
             val searchSource = remember { YouTubeMusicSearchSource(ytm) }
             // The lyrics cache lives in the database; without one (a newer file, a broken disk) it is kept in memory.
             val lyricsDao: LyricsDao = remember { database?.lyrics ?: MemoryLyricsDao() }
@@ -194,7 +214,6 @@ fun main() {
                                 searchSource = searchSource,
                                 lyricsLoader = lyricsLoader,
                                 musicSource = musicSource,
-                                isLoggedIn = settingsRepo.current.isLoggedIn,
                                 navigator = navigator,
                                 darkTheme = shellSettings.darkTheme,
                                 onToggleTheme = { shellSettings = shellSettings.copy(darkTheme = !shellSettings.darkTheme) },
@@ -210,6 +229,7 @@ fun main() {
                                 },
                                 onClose = ::closeMainWindow,
                                 titleBarWrapper = { content -> WindowDraggableArea { content() } },
+                                signIn = signIn,
                             )
                         }
                     }

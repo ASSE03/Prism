@@ -27,6 +27,8 @@ sealed interface Route {
     data class PlaylistPage(val id: String, val title: String = "") : Route
     data class Mood(val browseId: String, val params: String? = null, val title: String = "") : Route
     data object About : Route
+    /** Sign in (from the phone or a backup file), or the account and Sign out once signed in. */
+    data object SignIn : Route
 }
 
 enum class FullPlayerTab(val label: String) {

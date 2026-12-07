@@ -25,6 +25,8 @@ import desktop.data.EmptyMusicSource
 import desktop.data.MusicSource
 import desktop.player.PlayerController
 import desktop.player.RepeatMode
+import desktop.signin.SignInController
+import desktop.signin.SignInStrings
 import desktop.ui.about.AboutScreen
 import desktop.ui.chrome.BottomPlayerBar
 import desktop.ui.chrome.DesktopSidebar
@@ -42,6 +44,7 @@ import desktop.ui.screens.MoodScreen
 import desktop.ui.screens.PlaceholderSectionScreen
 import desktop.ui.screens.PlaylistScreen
 import desktop.ui.screens.SearchScreen
+import desktop.ui.signin.SignInScreen
 import desktop.ui.state.DesktopNavigator
 import desktop.ui.state.FullPlayerTab
 import desktop.ui.state.Route
@@ -71,8 +74,14 @@ fun PrismDesktopShell(
     initialFullPlayerOpen: Boolean = false,
     titleBarWrapper: @Composable (@Composable () -> Unit) -> Unit = { it() },
     modifier: Modifier = Modifier,
+    /** The sign-in (from the phone or a backup); null shows the sign-in page as a placeholder. */
+    signIn: SignInController? = null,
 ) {
     val playerState by player.state.collectAsState()
+    val account = signIn?.account?.collectAsState()?.value
+    // With a sign-in controller the account decides: Library, the sidebar's playlists and every "Sign in" follow it.
+    val signedIn = if (signIn != null) account != null else isLoggedIn
+    val openSignIn: () -> Unit = if (signIn != null) ({ navigator.navigate(Route.SignIn) }) else onSignIn
     val colors = PrismDesktopTheme.colors
 
     var searchQuery by remember { mutableStateOf("") }
@@ -85,8 +94,8 @@ fun PrismDesktopShell(
     var volumeBeforeMute by remember { mutableFloatStateOf(0.65f) }
     var sidebarPlaylists by remember { mutableStateOf<List<PlaylistItem>>(emptyList()) }
 
-    LaunchedEffect(isLoggedIn, musicSource) {
-        sidebarPlaylists = if (isLoggedIn) {
+    LaunchedEffect(signedIn, account, musicSource) {
+        sidebarPlaylists = if (signedIn) {
             runCatching { musicSource.library().playlists }.getOrDefault(emptyList())
         } else {
             emptyList()
@@ -234,6 +243,7 @@ fun PrismDesktopShell(
                         navigator.navigate(route)
                     },
                     playlists = sidebarPlaylists,
+                    accountName = account?.let { it.name.ifBlank { SignInStrings.SIGNED_IN } },
                 )
 
                 Box(Modifier.weight(1f).fillMaxHeight()) {
@@ -249,11 +259,11 @@ fun PrismDesktopShell(
                             onNavigate = { navigator.navigate(it) },
                         )
                         Route.Library -> LibraryScreen(
-                            isLoggedIn = isLoggedIn,
+                            isLoggedIn = signedIn,
                             musicSource = musicSource,
                             onPlaySongs = { songs, startIndex -> player.playQueue(songs, startIndex) },
                             onNavigate = { navigator.navigate(it) },
-                            onSignIn = onSignIn,
+                            onSignIn = openSignIn,
                         )
                         Route.Replay -> PlaceholderSectionScreen(
                             title = "Replay",
@@ -296,6 +306,11 @@ fun PrismDesktopShell(
                             onNavigate = { navigator.navigate(it) },
                         )
                         Route.About -> AboutScreen()
+                        Route.SignIn -> if (signIn != null) SignInScreen(signIn) else PlaceholderSectionScreen(
+                            title = SignInStrings.SIGN_IN,
+                            subtitle = SignInStrings.TITLE,
+                            tag = "screen_signin",
+                        )
                     }
                 }
             }

@@ -40,6 +40,13 @@ val copyShared by tasks.registering(Sync::class) {
             "com/prism/music/data/BestPart.kt",
             // What counts as a play, and pausing history: the phone's own rules (desktop.data.PlayHistory).
             "com/prism/music/data/HistoryRules.kt",
+            // Prism Connect's link (pairing, sealed lines, the sign-in message) for signing in from the phone.
+            "com/prism/music/connect/HandoffProtocol.kt",
+            "com/prism/music/connect/HandoffPeer.kt",
+            "com/prism/music/connect/LinkCrypto.kt",
+            "com/prism/music/connect/BringTransfer.kt",
+            "com/prism/music/connect/HttpServer.kt",
+            "com/prism/music/playback/together/Protocol.kt",
         )
     }
     into(sharedSrc)
@@ -86,6 +93,8 @@ dependencies {
     // Apache-2.0 / LGPL-2.1 dual license (used under Apache-2.0).
     implementation("net.java.dev.jna:jna:5.17.0")
     implementation("net.java.dev.jna:jna-platform:5.17.0")
+    // The sign-in page's pairing QR code, the same library and version as on the phone; Apache-2.0.
+    implementation("com.google.zxing:core:3.5.3")
     // Japanese readings: downloaded on first use, as on Android (ModelStore), so not packed.
     compileOnly("com.atilika.kuromoji:kuromoji-ipadic:0.9.0")
     graalSpike("com.atilika.kuromoji:kuromoji-ipadic:0.9.0")

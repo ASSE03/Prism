@@ -88,9 +88,10 @@ class PhoneBackup private constructor(
 
         /**
          * Reads the backup at [zip], unpacking into a new folder inside [workRoot]. Throws [PhoneBackupException] when
-         * it isn't one of Prism's, is from a newer Prism, or holds an entry too big to be real.
+         * it isn't one of Prism's, is from a newer Prism, or holds an entry too big to be real. [withDatabase] false leaves
+         * the database packed (a sign-in reads only the settings).
          */
-        fun read(zip: File, workRoot: File = DesktopPaths.workDir, limits: Limits = Limits()): PhoneBackup {
+        fun read(zip: File, workRoot: File = DesktopPaths.workDir, limits: Limits = Limits(), withDatabase: Boolean = true): PhoneBackup {
             val zf = try {
                 ZipFile(zip)
             } catch (e: ZipException) {
@@ -117,7 +118,7 @@ class PhoneBackup private constructor(
                             .getOrElse { throw PhoneBackupException(tr(R.string.that_file_isn_t_a_prism_2), it) }
                         raw.mapNotNull { (k, v) -> decodeValue(v)?.let { k to it } }.toMap()
                     }.orEmpty()
-                    val database = z.entry(DB_ENTRY)?.let { e ->
+                    val database = z.entry(DB_ENTRY)?.takeIf { withDatabase }?.let { e ->
                         val dbDir = File(work, "databases").apply { mkdirs() }
                         val db = File(dbDir, "prism.db").also { z.unpack(e, it, limits.database) }
                         val wal = z.entry("$DB_ENTRY-wal")?.let { z.unpack(it, File(dbDir, "prism.db-wal"), limits.wal) }

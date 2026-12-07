@@ -46,10 +46,12 @@ import androidx.compose.ui.unit.sp
 import com.prism.music.data.model.PlaylistItem
 import desktop.player.PlayerState
 import desktop.player.RepeatMode
+import desktop.signin.SignInStrings
 import desktop.ui.about.AboutStrings
 import desktop.ui.components.CoverArt
 import desktop.ui.components.InteractiveBar
 import desktop.ui.components.PrismLogo
+import desktop.ui.signin.SignInIcons
 import desktop.ui.components.formatTimeMs
 import desktop.ui.state.Route
 import desktop.ui.theme.PrismDesktopTheme
@@ -182,6 +184,8 @@ fun DesktopSidebar(
     onNavigate: (Route) -> Unit,
     playlists: List<PlaylistItem> = emptyList(),
     modifier: Modifier = Modifier,
+    /** The account signed in (its name), or null: the foot's account item says "Sign in" then. */
+    accountName: String? = null,
 ) {
     val colors = PrismDesktopTheme.colors
     val shapes = PrismDesktopTheme.shapes
@@ -304,7 +308,11 @@ fun DesktopSidebar(
                 }
             }
             // A secondary item, kept at the foot of the sidebar: About (version and open-source licenses).
-            Box(Modifier.padding(start = 14.dp, end = 14.dp, bottom = 10.dp)) {
+            Column(Modifier.padding(start = 14.dp, end = 14.dp, bottom = 10.dp)) {
+                // The account area: sign in, or the account signed in (its page has Sign out).
+                SidebarNavItem(accountName?.ifBlank { null } ?: SignInStrings.SIGN_IN, SignInIcons.Person, currentRoute is Route.SignIn, "nav_signin") {
+                    onNavigate(Route.SignIn)
+                }
                 SidebarNavItem(AboutStrings.ABOUT, PrismIcons.Info, currentRoute is Route.About, "nav_about") { onNavigate(Route.About) }
             }
         }
