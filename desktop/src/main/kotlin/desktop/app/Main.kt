@@ -23,6 +23,10 @@ import com.prism.music.data.prefs.AppSettings
 import com.prism.music.data.prefs.SettingsRepository
 import desktop.net.StreamHttp
 import desktop.os.WindowsMedia
+import desktop.signin.Account
+import desktop.signin.SignInController
+import desktop.signin.SignInStore
+import desktop.signin.connect.PairingStore
 import desktop.player.PlayerController
 import desktop.ui.PrismDesktopShell
 import desktop.ui.components.DesktopImageLoader
@@ -54,6 +58,17 @@ internal fun createPlayerController(net: StreamHttp, settings: SettingsRepositor
     return desktop.player.DesktopPlayer(desktop.player.StreamTrackOpener(resolver, net.streamHttp), initialVolume = volume)
 }
 
+/** The sign-in: loaded from disk at start; after a fresh one, what the phone fills in after its own sign-in. */
+internal fun createSignIn(settings: SettingsRepository, inner: InnerTube, ytm: YouTubeMusic): SignInController {
+    val store = SignInStore(settings).apply { load() }
+    return SignInController(store, PairingStore(), fillIn = { s ->
+        s.fillIn(
+            sessionInfo = { cookie -> inner.sessionInfo(cookie) },
+            accountInfo = { ytm.accountInfo()?.let { Account(it.name, it.email.orEmpty(), it.avatar.orEmpty()) } },
+        )
+    })
+}
+
 fun main() {
     val dataDir = SingleInstance.defaultDataDir()
     var bringToFront: (() -> Unit)? = null
@@ -72,6 +87,8 @@ fun main() {
             val settingsRepo = remember { SettingsRepository(AppSettings()) }
             val inner = remember { InnerTube(net.http, { settingsRepo.current }) }
             val ytm = remember { YouTubeMusic(inner) }
+            // The kept sign-in (sealed for this Windows user) goes into the settings before anything asks YouTube.
+            val signIn = remember { createSignIn(settingsRepo, inner, ytm) }
             val searchSource = remember { YouTubeMusicSearchSource(ytm) }
             val imageLoader = remember { DesktopImageLoader(net.http) }
             val player = remember { createPlayerController(net, settingsRepo, inner) }
@@ -184,6 +201,7 @@ fun main() {
                                 },
                                 onClose = ::closeMainWindow,
                                 titleBarWrapper = { content -> WindowDraggableArea { content() } },
+                                signIn = signIn,
                             )
                         }
                     }

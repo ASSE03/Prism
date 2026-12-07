@@ -22,6 +22,8 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import desktop.player.PlayerController
 import desktop.player.RepeatMode
+import desktop.signin.SignInController
+import desktop.signin.SignInStrings
 import desktop.ui.about.AboutScreen
 import desktop.ui.chrome.BottomPlayerBar
 import desktop.ui.chrome.DesktopSidebar
@@ -32,6 +34,7 @@ import desktop.ui.screens.FullPlayerView
 import desktop.ui.screens.HomeScreen
 import desktop.ui.screens.PlaceholderSectionScreen
 import desktop.ui.screens.SearchScreen
+import desktop.ui.signin.SignInScreen
 import desktop.ui.state.DesktopNavigator
 import desktop.ui.state.FullPlayerTab
 import desktop.ui.state.Route
@@ -57,8 +60,11 @@ fun PrismDesktopShell(
     initialFullPlayerOpen: Boolean = false,
     titleBarWrapper: @Composable (@Composable () -> Unit) -> Unit = { it() },
     modifier: Modifier = Modifier,
+    /** The sign-in (from the phone or a backup); null shows the sign-in page as a placeholder. */
+    signIn: SignInController? = null,
 ) {
     val playerState by player.state.collectAsState()
+    val account = signIn?.account?.collectAsState()?.value
     val colors = PrismDesktopTheme.colors
 
     var searchQuery by remember { mutableStateOf("") }
@@ -208,6 +214,7 @@ fun PrismDesktopShell(
                     onNavigate = { route ->
                         navigator.navigate(route)
                     },
+                    accountName = account?.let { it.name.ifBlank { SignInStrings.SIGNED_IN } },
                 )
 
                 Box(Modifier.weight(1f).fillMaxHeight()) {
@@ -242,6 +249,11 @@ fun PrismDesktopShell(
                             tag = "screen_playlist",
                         )
                         Route.About -> AboutScreen()
+                        Route.SignIn -> if (signIn != null) SignInScreen(signIn) else PlaceholderSectionScreen(
+                            title = SignInStrings.SIGN_IN,
+                            subtitle = SignInStrings.TITLE,
+                            tag = "screen_signin",
+                        )
                     }
                 }
             }

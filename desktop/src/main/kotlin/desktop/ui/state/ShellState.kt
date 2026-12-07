@@ -24,6 +24,8 @@ sealed interface Route {
     data class Search(val query: String = "") : Route
     data class Playlist(val name: String) : Route
     data object About : Route
+    /** Sign in (from the phone or a backup file), or the account and Sign out once signed in. */
+    data object SignIn : Route
 }
 
 enum class FullPlayerTab(val label: String) {
