@@ -1,71 +1,184 @@
 package desktop.app
 
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
-import androidx.compose.ui.Modifier
+import androidx.compose.foundation.window.WindowDraggableArea
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Window
+import androidx.compose.ui.window.WindowPlacement
+import androidx.compose.ui.window.WindowPosition
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
 import com.prism.music.data.innertube.InnerTube
-import com.prism.music.data.innertube.SearchFilter
 import com.prism.music.data.innertube.YouTubeMusic
-import com.prism.music.data.model.Song
-import com.prism.music.data.model.SongItem
 import com.prism.music.data.prefs.AppSettings
 import com.prism.music.data.prefs.SettingsRepository
-import com.prism.music.data.stream.StreamResolver
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
-import okhttp3.OkHttpClient
+import desktop.net.StreamHttp
+import desktop.player.PlayerController
+import desktop.ui.PrismDesktopShell
+import desktop.ui.components.DesktopImageLoader
+import desktop.ui.components.LocalDesktopImageLoader
+import desktop.ui.debug.FakePlayer
+import desktop.ui.mini.MiniPlayerWindow
+import desktop.ui.state.DesktopNavigator
+import desktop.ui.state.DesktopShellSettings
+import desktop.ui.state.YouTubeMusicSearchSource
+import desktop.ui.theme.PrismDesktopTheme
+import java.awt.AWTEvent
+import java.awt.Frame
+import java.awt.Toolkit
+import java.awt.event.AWTEventListener
+import java.awt.event.MouseEvent
+import java.io.File
+import javax.swing.SwingUtilities
 
-/** The spike's window: search with Prism's own engine, and resolve a song's stream (no playback yet). */
-fun main() = application {
-    val http = remember { OkHttpClient() }
-    val settings = remember { SettingsRepository(AppSettings()) }
-    val inner = remember { InnerTube(http, { settings.current }) }
-    val ytm = remember { YouTubeMusic(inner) }
-    val resolver = remember { StreamResolver(android.content.Context(), http, settings, inner) }
-    Window(onCloseRequest = ::exitApplication, title = "Prism (desktop spike)", state = rememberWindowState(width = 900.dp, height = 640.dp)) {
-        MaterialTheme(colorScheme = darkColorScheme()) {
-            Surface(Modifier.fillMaxSize()) {
-                var query by remember { mutableStateOf("") }
-                var songs by remember { mutableStateOf(emptyList<Song>()) }
-                var status by remember { mutableStateOf("Search YouTube Music") }
-                val scope = rememberCoroutineScope()
-                Column(Modifier.padding(16.dp)) {
-                    OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth(), label = { Text("Search") }, singleLine = true)
-                    Button(onClick = {
-                        scope.launch {
-                            status = "Searching..."
-                            songs = runCatching { ytm.search(query, SearchFilter.SONGS).items.filterIsInstance<SongItem>().map { it.song } }.getOrDefault(emptyList())
-                            status = "${songs.size} songs"
-                        }
-                    }, Modifier.padding(vertical = 8.dp)) { Text("Search") }
-                    Text(status, style = MaterialTheme.typography.bodySmall)
-                    LazyColumn {
-                        items(songs) { s ->
-                            ListItem(
-                                headlineContent = { Text(s.title) },
-                                supportingContent = { Text(s.artistText) },
-                                modifier = Modifier.clickable {
-                                    scope.launch {
-                                        status = "Finding ${s.title}..."
-                                        val t0 = System.nanoTime()
-                                        status = withContext(Dispatchers.IO) { runCatching { resolver.resolve(s.id) } }
-                                            .fold({ "${s.title}: itag ${it.itag} ${it.codec} ${it.bitrate} kbps in ${(System.nanoTime() - t0) / 1_000_000} ms" }, { "Failed: $it" })
+/**
+ * Single swap-in point for the real desktop audio player once merged on `desktop/player`.
+ * Until then, returns [FakePlayer] so every screen works silently without playing audio.
+ */
+internal fun createPlayerController(): PlayerController = FakePlayer.withDemoQueue()
+
+fun main() {
+    val dataDir = SingleInstance.defaultDataDir()
+    var bringToFront: (() -> Unit)? = null
+
+    val instance = SingleInstance.acquire(dataDir) {
+        SwingUtilities.invokeLater { bringToFront?.invoke() }
+    }
+    if (instance is SingleInstance.AcquireResult.Secondary) {
+        return
+    }
+    val primaryHandle = instance as SingleInstance.AcquireResult.Primary
+
+    try {
+        application {
+            val net = remember { StreamHttp() }
+            val settingsRepo = remember { SettingsRepository(AppSettings()) }
+            val inner = remember { InnerTube(net.http, { settingsRepo.current }) }
+            val ytm = remember { YouTubeMusic(inner) }
+            val searchSource = remember { YouTubeMusicSearchSource(ytm) }
+            val imageLoader = remember { DesktopImageLoader(net.http) }
+            val player = remember { createPlayerController() }
+            val navigator = remember { DesktopNavigator() }
+
+            var shellSettings by remember { mutableStateOf(DesktopShellSettings()) }
+            var mainVisible by remember { mutableStateOf(true) }
+            var miniPlayerOpen by remember { mutableStateOf(false) }
+
+            val windowState = rememberWindowState(
+                size = DpSize(1200.dp, 760.dp),
+                position = WindowPosition(Alignment.Center),
+            )
+            val playerState by player.state.collectAsState()
+            val miniPositionFile = remember(dataDir) { File(dataDir, "window-state.properties") }
+
+            fun quitApp() {
+                primaryHandle.close()
+                exitApplication()
+            }
+
+            fun closeMainWindow() {
+                if (shellSettings.keepPlayingInTray) {
+                    mainVisible = false
+                } else {
+                    quitApp()
+                }
+            }
+
+            DesktopTray(
+                state = playerState,
+                onTogglePlay = { player.togglePlay() },
+                onNext = { player.next() },
+                onOpenMain = {
+                    mainVisible = true
+                    bringToFront?.invoke()
+                },
+                onToggleMiniPlayer = { miniPlayerOpen = !miniPlayerOpen },
+                onQuit = ::quitApp,
+            )
+
+            CompositionLocalProvider(LocalDesktopImageLoader provides imageLoader) {
+                PrismDesktopTheme(darkTheme = shellSettings.darkTheme) {
+                    if (mainVisible) {
+                        Window(
+                            onCloseRequest = ::closeMainWindow,
+                            title = "Prism",
+                            state = windowState,
+                            undecorated = true,
+                            resizable = true,
+                        ) {
+                            LaunchedEffect(window) {
+                                bringToFront = {
+                                    mainVisible = true
+                                    window.isMinimized = false
+                                    window.extendedState = window.extendedState and Frame.ICONIFIED.inv()
+                                    window.toFront()
+                                    window.requestFocus()
+                                }
+                            }
+
+                            // Support hardware mouse Back (button 4) and Forward (button 5)
+                            DisposableEffect(window, navigator) {
+                                val listener = AWTEventListener { evt ->
+                                    if (evt is MouseEvent && evt.id == MouseEvent.MOUSE_PRESSED) {
+                                        when (evt.button) {
+                                            4 -> SwingUtilities.invokeLater { navigator.back() }
+                                            5 -> SwingUtilities.invokeLater { navigator.forward() }
+                                        }
+                                    }
+                                }
+                                Toolkit.getDefaultToolkit().addAWTEventListener(listener, AWTEvent.MOUSE_EVENT_MASK)
+                                onDispose {
+                                    Toolkit.getDefaultToolkit().removeAWTEventListener(listener)
+                                }
+                            }
+
+                            PrismDesktopShell(
+                                player = player,
+                                searchSource = searchSource,
+                                navigator = navigator,
+                                darkTheme = shellSettings.darkTheme,
+                                onToggleTheme = { shellSettings = shellSettings.copy(darkTheme = !shellSettings.darkTheme) },
+                                miniPlayerOpen = miniPlayerOpen,
+                                onToggleMiniPlayer = { miniPlayerOpen = !miniPlayerOpen },
+                                onMinimize = { windowState.isMinimized = true },
+                                onToggleMaximize = {
+                                    windowState.placement = if (windowState.placement == WindowPlacement.Maximized) {
+                                        WindowPlacement.Floating
+                                    } else {
+                                        WindowPlacement.Maximized
                                     }
                                 },
+                                onClose = ::closeMainWindow,
+                                titleBarWrapper = { content -> WindowDraggableArea { content() } },
                             )
                         }
+                    }
+
+                    if (miniPlayerOpen) {
+                        MiniPlayerWindow(
+                            state = playerState,
+                            liked = false,
+                            positionFile = miniPositionFile,
+                            onPrevious = { player.previous() },
+                            onTogglePlay = { player.togglePlay() },
+                            onNext = { player.next() },
+                            onToggleLike = {},
+                            onClose = { miniPlayerOpen = false },
+                        )
                     }
                 }
             }
         }
+    } finally {
+        primaryHandle.close()
     }
 }
