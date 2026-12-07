@@ -27,6 +27,7 @@ import com.prism.music.data.lyrics.LyricsRepository
 import com.prism.music.data.prefs.AppSettings
 import com.prism.music.data.prefs.SettingsRepository
 import desktop.data.YouTubeLibraryActions
+import desktop.signin.followLikes
 import desktop.data.YouTubeLibraryRemote
 import desktop.data.YouTubeMusicSource
 import kotlinx.coroutines.launch
@@ -120,14 +121,17 @@ fun main() {
             val signedInAccount by signIn.account.collectAsState()
             LaunchedEffect(signedInAccount) { musicSource.clearHomeCache() }
             // Prism's background work for this run (likes, mixes, radio, library import, updates), off the UI thread.
-            val appScope = remember { kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Default) }
+            val appScope = remember {
+                kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Default)
+                    .also { shutdown.background.set(AppShutdown.stopScope(it)) }
+            }
             val libraryActions = remember(ytm, database, signIn) {
                 YouTubeLibraryActions(
                     remote = YouTubeLibraryRemote(ytm),
                     database = database,
                     isSignedIn = { signIn.account.value != null },
                     scope = appScope,
-                )
+                ).also { signIn.followLikes(it) }
             }
             val likedIds by libraryActions.likedIds.collectAsState()
             val searchSource = remember { YouTubeMusicSearchSource(ytm) }

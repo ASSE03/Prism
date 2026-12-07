@@ -65,6 +65,9 @@ class QueueModel(private val random: Random = Random.Default) {
 
     private fun pos(i: Int) = order.indexOf(i)
 
+    /** Songs left in play order, the playing one included (0 with nothing playing). */
+    fun remaining(): Int = if (index < 0) 0 else pos(index).let { p -> if (p < 0) 0 else order.size - p }
+
     /**
      * The song after the playing one. [auto]: the song ended by itself (repeat one replays it); otherwise the listener
      * pressed Next (repeat one moves on, and stops at the end like repeat off, as Media3 does).

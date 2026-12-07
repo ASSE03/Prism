@@ -207,8 +207,19 @@ class SignInStore(
     /** The sign-in in force here, or null. Never shown or logged (it holds the cookie). */
     internal fun current(): SignIn? = kept
 
+    private val listeners = java.util.concurrent.CopyOnWriteArrayList<(SignIn?, SignIn?) -> Unit>()
+
+    /**
+     * Calls [listener] with each change of the sign-in (before, after), in order, as it happens and before [account]
+     * shows it: none is skipped, so a sign-out between two sign-ins is always seen. Called with this store held: keep it
+     * short, and don't sign in or out from it.
+     */
+    fun onChange(listener: (previous: SignIn?, now: SignIn?) -> Unit) { listeners += listener }
+
     private fun apply(s: SignIn?) {
+        val before = kept
         kept = s
+        if (before != s) listeners.forEach { l -> runCatching { l(before, s) }.onFailure { System.err.println("sign-in change: $it") } }
         settings.current = settings.current.copy(
             cookie = s?.cookie.orEmpty(),
             visitorData = s?.visitorData.orEmpty(),

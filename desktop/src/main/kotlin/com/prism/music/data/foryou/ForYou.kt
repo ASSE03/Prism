@@ -101,12 +101,12 @@ class ForYou(
 
     /** Reads the saved mixes again into [mixes] and [discovered]. */
     suspend fun reload() {
-        val all = withContext(Dispatchers.IO) { database.db.mixes().all() }
+        val all = withContext(Dispatchers.IO) { database.read { it.mixes().all() } }
         _mixes.value = all.filterNot { Discover.isDiscover(it.id) }.map(::toMix).sortedBy(::order)
         _discovered.value = all.filter { Discover.isDiscover(it.id) }.map(::toMix).associateBy { it.id }
     }
 
-    suspend fun mix(id: String): Mix? = withContext(Dispatchers.IO) { database.db.mixes().get(id) }?.let(::toMix)
+    suspend fun mix(id: String): Mix? = withContext(Dispatchers.IO) { database.read { it.mixes().get(id) } }?.let(::toMix)
 
     private fun toMix(e: MixEntity) = Mix(
         e.id, e.title, e.subtitle, e.seedArtists.split('|').filter { it.isNotBlank() }, e.color, e.createdAt,
@@ -168,9 +168,10 @@ class ForYou(
         val played90 = events.map { it.songId }.toSet()
     }
 
-    private suspend fun load(): Listening? {
+    private suspend fun load(): Listening? = database.read { db -> load(db) }
+
+    private suspend fun load(db: com.prism.music.data.db.PrismDatabase): Listening? {
         val now = now()
-        val db = database.db
         val events = db.plays().tasteEventsSince(now - 90 * DAY)
         val liked = db.songs().liked().map { it.toSong() }
         if (events.isEmpty() && liked.isEmpty()) return null
@@ -273,7 +274,7 @@ class ForYou(
 
     /** The time-of-day mix named again from what's known of its songs' genres now (the phone's retitleTimeMix). */
     private suspend fun retitleTimeMix() {
-        val e = withContext(Dispatchers.IO) { database.db.mixes().get(MadeForYou.TIME) } ?: return
+        val e = withContext(Dispatchers.IO) { database.read { it.mixes().get(MadeForYou.TIME) } } ?: return
         val made = Instant.ofEpochMilli(e.createdAt).atZone(zone())
         val bucket = MadeForYou.TimeBucket.of(made.hour)
         val title = MadeForYou.timeTitle(made.dayOfWeek.getDisplayName(TextStyle.FULL, Locale.getDefault()), bucket, timeGenre(toMix(e).songs))

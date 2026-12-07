@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.builtins.MapSerializer
 import kotlinx.serialization.builtins.serializer
@@ -83,15 +84,31 @@ interface LibraryActions {
      * Returns a line for the listener when some never landed, else null.
      */
     suspend fun syncLiked(): String? = null
+
+    /**
+     * Signed out (the phone's LibraryRepository.forgetAccount): likes waiting to land were the last account's, so they
+     * are never sent to, or kept against, the next one. The likes themselves stay here.
+     */
+    fun forgetAccount() {}
+
+    /**
+     * Signed in to another account straight from this one (the phone's switchAccount): the last account's likes go
+     * (files' likes are Prism's own and stay) and its waiting likes with them; the next [syncLiked] brings the new
+     * account's.
+     */
+    fun switchAccount() {}
 }
 
 /**
  * Real [LibraryActions], with the phone's rules (LibraryRepository):
- * - A like is Prism's first: it is kept in the database at once, signed in or not, and sent to YouTube when signed
- *   in. If YouTube doesn't take it, it stays liked here and waits ([LikeWaiting]): the next [syncLiked] sends it again
- *   rather than taking it away. The listener is told the sync failed.
+ * - A like is Prism's first: it is kept in the database at once, signed in or not, and waits ([LikeWaiting]) until a
+ *   sync sees it on the account. Signed in, it is sent at once; signed out, the first sync after signing in sends it
+ *   (rather than taking it away). If YouTube doesn't take it, it stays liked here and the next [syncLiked] sends it
+ *   again. The listener is told the sync failed.
  * - Playlist edits need sign-in ([LibraryActionResult.SignInRequired]); create/rename/delete bump [playlistsVersion].
- * - Liked ids are read through [DesktopDatabase.live], so they follow a phone library brought in.
+ * - Liked ids are read through [DesktopDatabase.live], so they follow a phone library brought in; writes go through
+ *   [DesktopDatabase.write] and queries through [DesktopDatabase.read], so a library being swapped in never closes the
+ *   database under them.
  */
 class YouTubeLibraryActions(
     private val remote: LibraryRemote,
@@ -110,39 +127,45 @@ class YouTubeLibraryActions(
     private val _playlistsVersion = MutableStateFlow(0)
     override val playlistsVersion: StateFlow<Int> = _playlistsVersion.asStateFlow()
 
-    private val songs get() = database?.db?.songs()
+    /** Guards the waiting file and [account]. */
     private val waitingLock = Any()
     private val waitingJson = Json { ignoreUnknownKeys = true }
     private val waitingSerializer = MapSerializer(String.serializer(), WaitingLike.serializer())
-    @Volatile private var syncing = false
+    /** One sync at a time; one asked for while another runs is left out. */
+    private val syncing = Mutex()
+    /** Goes up when the account goes ([forgetAccount], [switchAccount]): a sync started before then keeps nothing. */
+    private var account = 0
 
     internal fun waitingLikes(): Map<String, WaitingLike> = synchronized(waitingLock) {
         val f = waitingFile ?: return emptyMap()
+        if (!f.exists()) return emptyMap()
         runCatching { waitingJson.decodeFromString(waitingSerializer, f.readText()) }.getOrDefault(emptyMap())
     }
 
-    private fun changeWaiting(change: (Map<String, WaitingLike>) -> Map<String, WaitingLike>) = synchronized(waitingLock) {
-        val f = waitingFile ?: return
+    /** Changes the waiting likes and returns them as they are now. */
+    private fun changeWaiting(change: (Map<String, WaitingLike>) -> Map<String, WaitingLike>): Map<String, WaitingLike> = synchronized(waitingLock) {
+        val f = waitingFile ?: return emptyMap()
         val next = change(waitingLikes())
-        f.parentFile?.mkdirs()
-        val tmp = File(f.path + ".tmp")
-        tmp.writeText(waitingJson.encodeToString(waitingSerializer, next))
-        if (!tmp.renameTo(f)) { f.delete(); tmp.renameTo(f) }
+        writeWhole(f, waitingJson.encodeToString(waitingSerializer, next))
+        next
     }
 
     override suspend fun setLiked(song: Song, liked: Boolean): LibraryActionResult {
         // An episode from a feed: nothing Liked songs or the account could do anything with.
         if (song.isRss) return LibraryActionResult.Done()
+        // A file on this computer is liked in Prism only. Anything else waits to land on the account, signed in or not
+        // (signed out, the first sync after signing in sends it). Kept before the database has it, so a sync running
+        // meanwhile never takes it away.
+        val forAccount = !song.isLocal
+        val signedIn = isSignedIn()
+        if (forAccount) changeWaiting { it + (song.id to WaitingLike(liked, now(), tries = if (signedIn) 1 else 0)) }
         withContext(Dispatchers.IO) {
-            val dao = songs
-            if (dao != null) {
-                val existing = dao.get(song.id)
-                dao.upsert(song.toEntity(existing).copy(liked = liked, likedAt = if (liked) now() else 0L))
+            database?.write { db ->
+                val dao = db.songs()
+                dao.upsert(song.toEntity(dao.get(song.id)).copy(liked = liked, likedAt = if (liked) now() else 0L))
             }
         }
-        // A file on this computer is liked in Prism only; signed out, the account hears of it at the next sign-in sync.
-        if (song.isLocal || !isSignedIn()) return LibraryActionResult.Done()
-        changeWaiting { it + (song.id to WaitingLike(liked, now())) }
+        if (!forAccount || !signedIn) return LibraryActionResult.Done()
         return try {
             withContext(Dispatchers.IO) { remote.like(song.id, liked) }
             LibraryActionResult.Done()
@@ -152,31 +175,56 @@ class YouTubeLibraryActions(
     }
 
     override suspend fun syncLiked(): String? = withContext(Dispatchers.IO) {
-        val dao = songs ?: return@withContext null
-        if (!isSignedIn() || syncing) return@withContext null
-        syncing = true
+        val database = database ?: return@withContext null
+        if (!isSignedIn() || !syncing.tryLock()) return@withContext null
         try {
+            val startedFor = synchronized(waitingLock) { account }
+            // The network first, with no database part held (a phone's library may be swapped in meanwhile).
             val read = remote.likedSongs()
             val fetched = read.songs
-            val before = dao.liked().map { it.id }.toSet()
+            val fetchedIds = fetched.mapTo(HashSet()) { it.id }
             val t = now()
             val asked = waitingLikes()
-            val settled = LikeWaiting.settle(asked, fetched.mapTo(HashSet()) { it.id }, t, read.complete)
-            // A like or unlike made while this sync ran is kept as it was made.
-            changeWaiting { current -> settled.still + current.filter { (id, w) -> asked[id] != w } }
-            val unlikedHere = LikeWaiting.keepUnliked(settled.still)
-            val remoteSongs = fetched.filter { it.id !in unlikedHere }
-            val existing = remoteSongs.map { it.id }.chunked(500).flatMap { dao.getAll(it) }.associateBy { it.id }
-            // YouTube's order, newest like first.
-            dao.upsertAll(remoteSongs.mapIndexed { i, s -> s.toEntity(existing[s.id]).copy(liked = true, likedAt = t - i) })
-            if (fetched.isNotEmpty()) {
-                likesToDrop(before, fetched.map { it.id }.toSet(), LikeWaiting.keepLiked(settled.still), read.complete)
-                    .forEach { dao.setLiked(it, false, 0) }
+            val settled = LikeWaiting.settle(asked, fetchedIds, t, read.complete)
+            val kept = database.write { db ->
+                // A like or unlike made while this sync ran is kept as it was made; signed out or switched meanwhile,
+                // this sync was the last account's and keeps nothing.
+                val waiting = synchronized(waitingLock) {
+                    if (account != startedFor) null
+                    else changeWaiting { current -> settled.still + current.filter { (id, w) -> asked[id] != w } }
+                } ?: return@write false
+                val dao = db.songs()
+                val before = dao.liked().mapTo(HashSet()) { it.id }
+                val unlikedHere = LikeWaiting.keepUnliked(waiting)
+                val remoteSongs = fetched.filter { it.id !in unlikedHere }
+                val existing = remoteSongs.map { it.id }.chunked(500).flatMap { dao.getAll(it) }.associateBy { it.id }
+                // YouTube's order, newest like first.
+                dao.upsertAll(remoteSongs.mapIndexed { i, s -> s.toEntity(existing[s.id]).copy(liked = true, likedAt = t - i) })
+                if (fetched.isNotEmpty()) {
+                    likesToDrop(before, fetchedIds, LikeWaiting.keepLiked(waiting), read.complete).forEach { dao.setLiked(it, false, 0) }
+                }
+                true
             }
+            if (!kept) return@withContext null
             settled.resend.forEach { (id, liked) -> runCatching { remote.like(id, liked) } }
             if (settled.givenUp.isNotEmpty()) LibraryStrings.NOT_ON_YOUTUBE.format(settled.givenUp.size) else null
         } finally {
-            syncing = false
+            syncing.unlock()
+        }
+    }
+
+    override fun forgetAccount() {
+        synchronized(waitingLock) {
+            account++
+            changeWaiting { emptyMap() }
+        }
+    }
+
+    override fun switchAccount() {
+        forgetAccount()
+        database?.write { db ->
+            val dao = db.songs()
+            dao.liked().filterNot { it.id.startsWith(Song.LOCAL_PREFIX) }.forEach { dao.setLiked(it.id, false, 0) }
         }
     }
 

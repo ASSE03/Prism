@@ -10,12 +10,14 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.io.File
@@ -76,6 +78,7 @@ class DesktopUpdates(
     }
 
     private val stateFile = File(dir, "updates.properties")
+    /** Read and written from the check (IO) and the page (UI): every use holds it, and [save] writes under it. */
     private val props = Properties().apply { runCatching { stateFile.inputStream().use { load(it) } } }
     private val _available = MutableStateFlow(saved())
     /** The update to offer, or null when Prism is current, the check is off, or this version was put off. */
@@ -86,10 +89,12 @@ class DesktopUpdates(
 
     /** On unless turned off (as on the phone). */
     var checkEnabled: Boolean
-        get() = props.getProperty("check", "true").toBoolean()
+        get() = synchronized(props) { props.getProperty("check", "true").toBoolean() }
         set(value) {
-            props.setProperty("check", value.toString()); save()
-            _available.value = saved()
+            synchronized(props) {
+                props.setProperty("check", value.toString()); save()
+                _available.value = saved()
+            }
         }
 
     init {
@@ -100,25 +105,35 @@ class DesktopUpdates(
         }
     }
 
-    private fun saved(): DesktopUpdate? {
+    /**
+     * The update kept in updates.properties, checked as GitHub's answer is ([valid]): a file changed by hand never
+     * opens anything but Prism's own release page, nor downloads from anywhere else.
+     */
+    private fun saved(): DesktopUpdate? = synchronized(props) {
         if (!checkEnabled) return null
-        val v = props.getProperty("latest_version") ?: return null
-        val page = props.getProperty("latest_page") ?: return null
-        return DesktopUpdate(v, page, props.getProperty("latest_installer"), props.getProperty("latest_sha256"))
-            .takeIf { isNewer(v, current) && v != props.getProperty("dismissed") }
+        val u = valid(
+            props.getProperty("latest_version") ?: return null, props.getProperty("latest_page") ?: return null,
+            props.getProperty("latest_installer"), props.getProperty("latest_sha256"),
+        ) ?: return null
+        u.takeIf { isNewer(u.version, current) && u.version != props.getProperty("dismissed") }
     }
 
-    private fun save() {
+    /** Under [props]: one writer at a time, through a file of its own, put in place with one rename. */
+    private fun save() = synchronized(props) {
         dir.mkdirs()
-        val tmp = File(dir, "updates.properties.tmp")
-        tmp.outputStream().use { props.store(it, null) }
-        if (!tmp.renameTo(stateFile)) { stateFile.delete(); tmp.renameTo(stateFile) }
+        val tmp = File.createTempFile("updates.properties.", ".tmp", dir)
+        try {
+            tmp.outputStream().use { props.store(it, null) }
+            desktop.data.moveIntoPlace(tmp, stateFile)
+        } finally {
+            tmp.delete()
+        }
     }
 
     /** Checks now if a day has passed since the last check, then once a day while Prism is open. */
     fun start(): Job = scope.launch(Dispatchers.IO) {
         while (isActive) {
-            if (checkEnabled && dueToCheck(now(), props.getProperty("checked_at")?.toLongOrNull() ?: 0L)) {
+            if (checkEnabled && dueToCheck(now(), synchronized(props) { props.getProperty("checked_at") }?.toLongOrNull() ?: 0L)) {
                 runCatching { fetch() }.onFailure { System.err.println("update check: $it") }
             }
             delay(CHECK_EVERY_MS / 4)
@@ -127,14 +142,18 @@ class DesktopUpdates(
 
     /** Asks GitHub right away (About's "Check for updates"): a version put off is offered again. */
     suspend fun checkNow(): DesktopUpdate? = withContext(Dispatchers.IO) {
-        props.remove("dismissed")
+        synchronized(props) { props.remove("dismissed") }
         fetch()
         _available.value
     }
 
     internal fun fetch() {
-        val etag = props.getProperty("etag")?.takeIf { props.containsKey("latest_version") }
+        val etag = synchronized(props) { props.getProperty("etag")?.takeIf { props.containsKey("latest_version") } }
         val answer = net.latest(etag)
+        synchronized(props) { keep(answer) }
+    }
+
+    private fun keep(answer: Pair<String, String?>?) {
         if (answer != null) {
             val (body, newEtag) = answer
             parse(body)?.let { u ->
@@ -158,13 +177,13 @@ class DesktopUpdates(
 
     /** "Not now": hides it until a newer version than this one comes out. */
     fun dismiss() {
-        _available.value?.let { props.setProperty("dismissed", it.version); save() }
+        _available.value?.let { synchronized(props) { props.setProperty("dismissed", it.version); save() } }
         _available.value = null
         _progress.value = DesktopUpdateProgress.Idle
     }
 
     /** The release page ("What's new"). */
-    fun openPage(update: DesktopUpdate) = runCatching { launcher.open(update.page) }
+    fun openPage(update: DesktopUpdate) = runCatching { launcher.open(update.page.takeIf { releaseUrl(it, download = false) } ?: LATEST_PAGE) }
 
     /**
      * Downloads the installer, checks it, and opens it. One at a time: a second press while it downloads does nothing.
@@ -177,7 +196,9 @@ class DesktopUpdates(
         _progress.value = DesktopUpdateProgress.Downloading(null)
         job = scope.launch(Dispatchers.IO) {
             val result = runCatching {
-                val msi = download(update)
+                val msi = download(update) { ensureActive() }
+                // Prism quitting meanwhile (its background work is stopped at exit): Windows Installer isn't opened.
+                ensureActive()
                 _progress.value = DesktopUpdateProgress.Installing
                 launcher.install(msi)
             }
@@ -186,21 +207,25 @@ class DesktopUpdates(
         }
     }
 
-    private fun download(update: DesktopUpdate): File {
+    private fun download(update: DesktopUpdate, stillWanted: () -> Unit): File {
+        // Checked again here: nothing but a checked update reaches the disk or the network.
+        val u = valid(update.version, update.page, update.installer, update.sha256)?.takeIf { it.canInstall }
+            ?: throw java.io.IOException("not an update Prism can check")
         dir.mkdirs()
-        val file = File(dir, "Prism-${update.version}.msi")
+        val file = installerFile(dir, u.version) ?: throw java.io.IOException("not a name for an installer: ${u.version}")
         // One already here is used only if it is still the file GitHub lists.
-        if (file.isFile && sha256(file) == update.sha256) return file
+        if (file.isFile && sha256(file).equals(u.sha256, ignoreCase = true)) return file
         val part = File(dir, file.name + ".part")
         part.delete()
         try {
-            val (input, length) = net.download(update.installer!!)
+            val (input, length) = net.download(u.installer!!)
             val digest = MessageDigest.getInstance("SHA-256")
             input.use { ins ->
                 part.outputStream().use { out ->
                     val buf = ByteArray(64 * 1024)
                     var done = 0L
                     while (true) {
+                        stillWanted()
                         val n = ins.read(buf)
                         if (n < 0) break
                         out.write(buf, 0, n)
@@ -212,9 +237,8 @@ class DesktopUpdates(
                 }
             }
             val got = digest.digest().joinToString("") { "%02x".format(it) }
-            if (!got.equals(update.sha256, ignoreCase = true)) throw java.io.IOException("the installer isn't the file GitHub lists (SHA-256 $got)")
-            file.delete()
-            if (!part.renameTo(file)) throw java.io.IOException("couldn't keep the installer")
+            if (!got.equals(u.sha256, ignoreCase = true)) throw java.io.IOException("the installer isn't the file GitHub lists (SHA-256 $got)")
+            desktop.data.moveIntoPlace(part, file)
             return file
         } finally {
             part.delete()
@@ -237,13 +261,56 @@ class DesktopUpdates(
             val json = InnerTube.json.parseToJsonElement(body)
             val o = json as? kotlinx.serialization.json.JsonObject ?: return null
             if (o["prerelease"]?.toString() == "true" || o["draft"]?.toString() == "true") return null
-            val version = json.str("tag_name")?.removePrefix("v")?.trim()?.takeIf { it.isNotEmpty() && it.first().isDigit() } ?: return null
-            val page = json.str("html_url")?.takeIf { it.startsWith("https://github.com/$REPO/") } ?: "https://github.com/$REPO/releases/latest"
+            val version = json.str("tag_name")?.removePrefix("v")?.trim() ?: return null
             val msi = json.arr("assets")?.firstOrNull { it.str("name")?.endsWith(".msi", ignoreCase = true) == true }
-            val url = msi?.str("browser_download_url")?.takeIf { it.startsWith("https://github.com/$REPO/releases/download/") }
-            val sha = msi?.str("digest")?.takeIf { it.startsWith("sha256:") }?.removePrefix("sha256:")?.takeIf { it.length == 64 && it.all { c -> c.isLetterOrDigit() } }
-            DesktopUpdate(version, page, url, sha)
+            val sha = msi?.str("digest")?.takeIf { it.startsWith("sha256:") }?.removePrefix("sha256:")
+            valid(version, json.str("html_url") ?: LATEST_PAGE, msi?.str("browser_download_url"), sha)
         }.getOrNull()
+
+        /** GitHub's page for the latest release, the page offered when a release's own isn't Prism's. */
+        const val LATEST_PAGE = "https://github.com/$REPO/releases/latest"
+        /** A version Prism takes: digits and dots, and a "-suffix" of letters, digits and dots ("1.9.1", "2.0.0-rc.1"). */
+        private val VERSION = Regex("[0-9]{1,6}(\\.[0-9]{1,6}){0,5}(-[A-Za-z0-9.]{1,40})?")
+        private val SHA256 = Regex("[0-9a-fA-F]{64}")
+
+        /**
+         * [version], [page], [installer] and [sha256] as Prism keeps them, or null when the version isn't one ([VERSION]).
+         * A page that isn't one of Prism's release pages is [LATEST_PAGE]; an installer that isn't a Prism release
+         * download, or a checksum that isn't 64 hex digits, drops both (an installer is only offered with its checksum).
+         * The checksum is kept lowercase.
+         */
+        fun valid(version: String, page: String, installer: String?, sha256: String?): DesktopUpdate? {
+            if (!VERSION.matches(version)) return null
+            val p = page.takeIf { releaseUrl(it, download = false) } ?: LATEST_PAGE
+            val url = installer?.takeIf { releaseUrl(it, download = true) }
+            val sha = sha256?.takeIf { SHA256.matches(it) }?.lowercase()
+            return if (url != null && sha != null) DesktopUpdate(version, p, url, sha) else DesktopUpdate(version, p)
+        }
+
+        /**
+         * A link on Prism's own releases: https, github.com exactly, no user, port, query or fragment, nothing encoded or
+         * dotted in its path (only its plain written form), and the path under Yigder/Prism/releases: for an installer,
+         * releases/download/<tag>/<name>.msi.
+         */
+        internal fun releaseUrl(url: String, download: Boolean): Boolean {
+            val u = url.toHttpUrlOrNull() ?: return false
+            if (u.scheme != "https" || u.host != "github.com" || u.port != 443) return false
+            if (u.username.isNotEmpty() || u.password.isNotEmpty() || u.query != null || u.fragment != null) return false
+            // Only the plain form: no %-escapes, backslashes or dot segments that the parser would have changed.
+            if (u.toString() != url || '%' in url || '\\' in url) return false
+            val seg = u.pathSegments
+            if (seg.any { it.isEmpty() || it == "." || it == ".." }) return false
+            if (seg.size < 3 || seg.subList(0, 3) != REPO.split('/') + "releases") return false
+            return if (download) seg.size == 6 && seg[3] == "download" && seg[5].endsWith(".msi", ignoreCase = true) else true
+        }
+
+        /** Where version [version]'s installer is kept: in [dir] itself, never anywhere else. */
+        internal fun installerFile(dir: File, version: String): File? {
+            if (!VERSION.matches(version)) return null
+            val file = File(dir, "Prism-$version.msi")
+            val inside = file.toPath().toAbsolutePath().normalize()
+            return file.takeIf { inside.parent == dir.toPath().toAbsolutePath().normalize() }
+        }
 
         fun isNewer(candidate: String, current: String): Boolean {
             fun parts(v: String) = v.substringBefore('-').split('.').map { it.filter(Char::isDigit).toIntOrNull() ?: 0 }

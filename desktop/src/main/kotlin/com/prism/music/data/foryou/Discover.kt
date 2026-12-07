@@ -47,7 +47,7 @@ class Discover(
     suspend fun refresh(id: String) {
         lock.withLock {
             val week = Discovery.weekOf(Instant.ofEpochMilli(now()).atZone(zone()).toLocalDate())
-            if (prefs.getString(WEEK + id, null) == week && withContext(Dispatchers.IO) { database.db.mixes().get(id) } != null) return@withLock
+            if (prefs.getString(WEEK + id, null) == week && withContext(Dispatchers.IO) { database.read { it.mixes().get(id) } } != null) return@withLock
             val now = now()
             // Asked each time Home opens: it doesn't try again for a while after a try that came to nothing.
             if (now - (prefs.getString(TRIED + id, null)?.toLongOrNull() ?: 0L) < RETRY_MS) return@withLock
@@ -85,9 +85,10 @@ class Discover(
         prefs.edit().putString(OFFERED + id, json.encodeToString(offered, kept)).apply()
     }
 
-    private suspend fun listener(id: String): Discovery.Listener? {
+    private suspend fun listener(id: String): Discovery.Listener? = database.read { db -> listener(db, id) }
+
+    private suspend fun listener(db: com.prism.music.data.db.PrismDatabase, id: String): Discovery.Listener? {
         val now = now()
-        val db = database.db
         val events = db.plays().tasteEventsSince(now - YEAR)
         val liked = db.songs().liked().map { it.toSong() }
         if (events.isEmpty() && liked.isEmpty()) return null
@@ -97,7 +98,7 @@ class Discover(
         val ex = forYou.exclusions
         val dislikes = disliked()
         return Discovery.Listener(
-            favorites, Discovery.lovedArtists(favorites, emptyList()), heard(),
+            favorites, Discovery.lovedArtists(favorites, emptyList()), heard(db),
             refused = { s -> s.id in dislikes || ex.blocks(s) || ex.isSongExcluded(s.id) || fb.turnedDown(s.id, known = false) },
             artistDoubt = fb::artistDoubt,
             servedDaysAgo = fb::servedDaysAgo,
@@ -107,8 +108,8 @@ class Discover(
     }
 
     /** All the listener has ever heard on this computer, played, started, liked or imported ([Heard]). */
-    private suspend fun heard(): Heard {
-        val d = database.db.discover()
+    private suspend fun heard(db: com.prism.music.data.db.PrismDatabase): Heard {
+        val d = db.discover()
         val rows = d.heardSongs()
         val imported = d.importedSongs()
         return Heard.of(
