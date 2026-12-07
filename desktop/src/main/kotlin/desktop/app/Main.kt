@@ -136,6 +136,7 @@ fun main() {
                         Window(
                             onCloseRequest = ::closeMainWindow,
                             title = "Prism",
+                            icon = AppIcon.painter,
                             state = windowState,
                             undecorated = true,
                             resizable = true,

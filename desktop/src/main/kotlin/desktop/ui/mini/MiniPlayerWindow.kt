@@ -76,6 +76,7 @@ fun MiniPlayerWindow(
         onCloseRequest = onClose,
         state = windowState,
         title = "Prism Mini Player",
+        icon = desktop.app.AppIcon.painter,
         undecorated = true,
         transparent = true,
         resizable = false,

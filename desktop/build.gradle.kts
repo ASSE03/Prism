@@ -45,6 +45,8 @@ tasks.processResources {
     from("../app/src/main/res/font") { include("outfit.ttf"); into("fonts") }
     // License texts the phone already ships (read only); the desktop's own are in src/main/resources/licenses.
     from("../app/src/main/assets/licenses") { into("licenses") }
+    // Prism's icon for the windows and the tray (the .ico goes to the installer; see desktop/icons).
+    from("icons") { include("prism.png"); into("icons") }
 }
 
 val graalSpike by configurations.creating
@@ -97,7 +99,7 @@ compose.desktop {
             description = "Prism"
             licenseFile.set(file("../LICENSE"))
             modules("java.instrument", "java.management", "java.net.http", "jdk.dynalink", "jdk.unsupported", "java.naming", "jdk.crypto.ec", "java.sql")
-            windows { menuGroup = "Prism"; upgradeUuid = "6f1b8c1e-3d0a-4c55-9a77-2b0b3f8e9a10"; shortcut = true; perUserInstall = true }
+            windows { iconFile.set(file("icons/prism.ico")); menuGroup = "Prism"; upgradeUuid = "6f1b8c1e-3d0a-4c55-9a77-2b0b3f8e9a10"; shortcut = true; perUserInstall = true }
         }
     }
 }
