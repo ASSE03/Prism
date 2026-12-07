@@ -168,6 +168,10 @@ fun main() {
             // Prism's settings, live: the theme follows them (the theme menu, a Look code, later the settings pages).
             val appSettings by settingsRepo.flow.collectAsState()
             val looks = remember(settingsRepo) { desktop.ui.theme.DesktopLooks(settingsRepo) }
+            // Saved Looks, history and day/night (the phone's LookStore), kept in <data>\looks.
+            val lookStore = remember(settingsRepo) {
+                com.prism.music.data.looks.LookStore(android.content.FilePrefsContext(File(dataDir, "looks")), settingsRepo, appScope)
+            }
             var mainVisible by remember { mutableStateOf(true) }
             var miniPlayerOpen by remember { mutableStateOf(false) }
 
@@ -296,6 +300,22 @@ fun main() {
                                 libraryActions = libraryActions,
                                 forYou = forYou ?: desktop.foryou.ForYouHome.None,
                                 onStartRadio = forYou?.let { f -> { song -> appScope.launch { f.startRadio(song) } } },
+                                settingsContent = { page, onPage ->
+                                    desktop.ui.settings.SettingsScreen(
+                                        prefs = settingsRepo,
+                                        page = desktop.ui.settings.SettingsPage.of(page) ?: desktop.ui.settings.SettingsPage.LOOKS,
+                                        onPage = { onPage(it.key) },
+                                        looks = lookStore,
+                                        actions = desktop.ui.settings.SettingsActions(
+                                            openAbout = { navigator.navigate(desktop.ui.state.Route.About) },
+                                            openSignIn = { navigator.navigate(desktop.ui.state.Route.SignIn) },
+                                            signedIn = signedInAccount != null,
+                                            accountName = signedInAccount?.name,
+                                            copy = desktop.ui.settings.DesktopClipboard::copy,
+                                            paste = desktop.ui.settings.DesktopClipboard::paste,
+                                        ),
+                                    )
+                                },
                             )
                         }
                     }

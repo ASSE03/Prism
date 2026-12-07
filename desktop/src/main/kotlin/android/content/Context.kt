@@ -18,6 +18,8 @@ open class Context(val dataDir: java.io.File = java.io.File(System.getProperty("
         else -> null
     }
     open fun getSharedPreferences(name: String, mode: Int): SharedPreferences = MemoryPrefs()
+    /** The app's packed files (the phone's assets/): read from the desktop's resources, under `assets/`. */
+    open val assets: AssetManager get() = AssetManager
     companion object { const val MODE_PRIVATE = 0 }
 }
 
@@ -25,12 +27,21 @@ interface SharedPreferences {
     fun getString(key: String, def: String?): String?
     val all: Map<String, *>
     fun edit(): Editor
+
+    // Booleans and sets of strings are kept as text ("true", a JSON list) in the same map.
+    fun getBoolean(key: String, def: Boolean): Boolean = getString(key, null)?.toBooleanStrictOrNull() ?: def
+    fun getStringSet(key: String, def: Set<String>?): Set<String>? =
+        getString(key, null)?.let { runCatching { kotlinx.serialization.json.Json.decodeFromString<List<String>>(it).toSet() }.getOrNull() } ?: def
+
     interface Editor {
         fun putString(key: String, value: String?): Editor
         fun remove(key: String): Editor
         fun clear(): Editor
         fun apply()
         fun commit(): Boolean
+        fun putBoolean(key: String, value: Boolean): Editor = putString(key, value.toString())
+        fun putStringSet(key: String, value: Set<String>?): Editor =
+            putString(key, value?.let { kotlinx.serialization.json.Json.encodeToString(it.toList()) })
     }
 }
 
@@ -67,4 +78,10 @@ class Cursor(private val row: List<String>) : java.io.Closeable {
     fun moveToFirst(): Boolean = row.isNotEmpty()
     fun getString(column: Int): String? = row.getOrNull(column)
     override fun close() {}
+}
+
+/** Desktop stand-in for Android's AssetManager: the phone's assets the desktop packs (resources under `assets/`). */
+object AssetManager {
+    fun open(name: String): java.io.InputStream =
+        AssetManager::class.java.getResourceAsStream("/assets/$name") ?: throw java.io.FileNotFoundException(name)
 }

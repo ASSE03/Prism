@@ -31,6 +31,8 @@ sealed interface Route {
     data object About : Route
     /** Sign in (from the phone or a backup file), or the account and Sign out once signed in. */
     data object SignIn : Route
+    /** Settings, on one of its pages (the phone's page key, such as "theme_colors"); null opens the first page. */
+    data class Settings(val page: String? = null) : Route
 }
 
 enum class FullPlayerTab(val label: String) {

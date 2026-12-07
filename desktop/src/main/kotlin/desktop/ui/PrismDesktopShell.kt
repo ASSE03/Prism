@@ -116,6 +116,8 @@ fun PrismDesktopShell(
     onStartRadio: ((com.prism.music.data.model.Song) -> Unit)? = null,
     /** The title bar's theme menu (theme mode, Look code, reset); null keeps the plain toggle. */
     themeMenu: desktop.ui.chrome.ThemeMenuActions? = null,
+    /** Settings (desktop.ui.settings): draws the page with this key (null: the first) and opens another; null shows a placeholder. */
+    settingsContent: (@Composable (page: String?, onPage: (String) -> Unit) -> Unit)? = null,
 ) {
     val playerState by player.state.collectAsState()
     val account = signIn?.account?.collectAsState()?.value
@@ -253,6 +255,10 @@ fun PrismDesktopShell(
             },
             onForward = {
                 if (!fullPlayerOpen) navigator.forward()
+            },
+            onOpenSettings = {
+                fullPlayerOpen = false
+                if (navigator.current !is Route.Settings) navigator.navigate(Route.Settings())
             },
             onEscape = {
                 if (fullPlayerOpen) {
@@ -458,6 +464,9 @@ fun PrismDesktopShell(
                             onNavigate = { navigator.navigate(it) },
                         )
                         Route.About -> AboutScreen()
+                        is Route.Settings -> if (settingsContent != null) {
+                            settingsContent(route.page) { navigator.navigate(Route.Settings(it)) }
+                        } else PlaceholderSectionScreen(title = "Settings", subtitle = "", tag = "screen_settings")
                         Route.SignIn -> if (signIn != null) SignInScreen(signIn, extra = {
                             if (libraryImporter != null || startupNotice != null) BringLibraryCard(libraryImporter, signIn.pickBackup)
                         }) else PlaceholderSectionScreen(
