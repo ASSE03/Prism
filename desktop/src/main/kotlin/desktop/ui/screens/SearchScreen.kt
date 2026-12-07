@@ -47,15 +47,19 @@ import desktop.ui.components.SongMenuButton
 import desktop.ui.components.onSecondaryClick
 import desktop.ui.state.Route
 import desktop.ui.state.SearchSections
+import com.prism.music.R
+import com.prism.music.tr
 import desktop.ui.state.SearchSource
 import desktop.ui.theme.PrismDesktopTheme
 
-private enum class SearchTab(val label: String) {
-    ALL("All"),
-    SONGS("Songs"),
-    ALBUMS("Albums"),
-    ARTISTS("Artists"),
-    PLAYLISTS("Playlists"),
+private enum class SearchTab(private val labelId: Int) {
+    ALL(R.string.all),
+    SONGS(R.string.songs),
+    ALBUMS(R.string.albums),
+    ARTISTS(R.string.artists),
+    PLAYLISTS(R.string.playlists);
+
+    val label: String get() = tr(labelId)
 }
 
 private sealed interface SearchUiState {
@@ -93,7 +97,7 @@ fun SearchScreen(
         uiState = runCatching { searchSource.search(trimmed) }
             .fold(
                 onSuccess = { SearchUiState.Ready(it) },
-                onFailure = { SearchUiState.Error(it.message ?: "Could not reach YouTube Music") },
+                onFailure = { SearchUiState.Error(it.message ?: tr(R.string.d_search_unreachable)) },
             )
     }
 
@@ -104,7 +108,7 @@ fun SearchScreen(
             .testTag("screen_search"),
     ) {
         Text(
-            text = if (query.isBlank()) "Search" else "Results for \"$query\"",
+            text = if (query.isBlank()) tr(R.string.search) else tr(R.string.d_search_results_for, query),
             style = MaterialTheme.typography.headlineMedium,
             color = colors.material.onSurface,
             maxLines = 1,
@@ -145,7 +149,7 @@ fun SearchScreen(
             SearchUiState.Idle -> {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Text(
-                        text = "Type in the sidebar search box (Ctrl K) to search songs, albums, artists, and playlists.",
+                        text = tr(R.string.d_search_hint),
                         style = MaterialTheme.typography.bodyMedium,
                         color = colors.material.onSurfaceVariant,
                     )
@@ -157,7 +161,7 @@ fun SearchScreen(
                     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         CircularProgressIndicator(color = colors.material.primary)
                         Text(
-                            text = "Searching YouTube Music…",
+                            text = tr(R.string.d_search_searching),
                             style = MaterialTheme.typography.bodyMedium,
                             color = colors.material.onSurfaceVariant,
                         )
@@ -169,7 +173,7 @@ fun SearchScreen(
                 Box(Modifier.fillMaxSize().testTag("search_error"), contentAlignment = Alignment.Center) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Text(
-                            text = "Search failed",
+                            text = tr(R.string.d_search_failed),
                             style = MaterialTheme.typography.titleMedium,
                             color = colors.material.onSurface,
                         )
@@ -179,7 +183,7 @@ fun SearchScreen(
                             color = colors.material.onSurfaceVariant,
                         )
                         Button(onClick = { retryTick++ }, modifier = Modifier.testTag("search_retry")) {
-                            Text("Retry")
+                            Text(tr(R.string.d_retry))
                         }
                     }
                 }
@@ -190,7 +194,7 @@ fun SearchScreen(
                 if (sections.isEmpty) {
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         Text(
-                            text = "No results found.",
+                            text = tr(R.string.d_search_no_results),
                             style = MaterialTheme.typography.bodyMedium,
                             color = colors.material.onSurfaceVariant,
                         )
@@ -207,7 +211,7 @@ fun SearchScreen(
 
                         if (showSongs) {
                             item("hdr_songs") {
-                                SectionHeading("Songs")
+                                SectionHeading(tr(R.string.songs))
                             }
                             val visibleSongs = if (selectedTab == SearchTab.ALL) sections.songs.take(8) else sections.songs
                             itemsIndexed(visibleSongs, key = { idx, s -> "song_${s.id}_$idx" }) { idx, song ->
@@ -223,7 +227,7 @@ fun SearchScreen(
                         if (showAlbums) {
                             item("hdr_albums") {
                                 Spacer(Modifier.height(8.dp))
-                                SectionHeading("Albums")
+                                SectionHeading(tr(R.string.albums))
                                 BrowseCardsRow(sections.albums, circular = false, onNavigate = onNavigate)
                             }
                         }
@@ -231,7 +235,7 @@ fun SearchScreen(
                         if (showArtists) {
                             item("hdr_artists") {
                                 Spacer(Modifier.height(8.dp))
-                                SectionHeading("Artists")
+                                SectionHeading(tr(R.string.artists))
                                 BrowseCardsRow(sections.artists, circular = true, onNavigate = onNavigate)
                             }
                         }
@@ -239,7 +243,7 @@ fun SearchScreen(
                         if (showPlaylists) {
                             item("hdr_playlists") {
                                 Spacer(Modifier.height(8.dp))
-                                SectionHeading("Playlists")
+                                SectionHeading(tr(R.string.playlists))
                                 BrowseCardsRow(sections.playlists, circular = false, onNavigate = onNavigate)
                             }
                         }

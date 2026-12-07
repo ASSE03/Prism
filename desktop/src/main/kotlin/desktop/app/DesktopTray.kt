@@ -24,8 +24,8 @@ fun ApplicationScope.DesktopTray(
     val header = state.current?.let { "${it.title} · ${it.artistText}" } ?: "Prism"
     val hasTrack = state.current != null
     val likeLabel = when {
-        liked -> "Unlike"
-        else -> "Like"
+        liked -> com.prism.music.tr(com.prism.music.R.string.unlike)
+        else -> com.prism.music.tr(com.prism.music.R.string.widget_like)
     }
 
     Tray(
@@ -35,15 +35,15 @@ fun ApplicationScope.DesktopTray(
         menu = {
             Item(header, enabled = false, onClick = {})
             Separator()
-            Item(if (state.playing) "Pause" else "Play", onClick = onTogglePlay)
-            Item("Next", onClick = onNext)
+            Item(if (state.playing) com.prism.music.tr(com.prism.music.R.string.widget_pause) else com.prism.music.tr(com.prism.music.R.string.widget_play), onClick = onTogglePlay)
+            Item(com.prism.music.tr(com.prism.music.R.string.widget_next), onClick = onNext)
             Item(likeLabel, enabled = hasTrack, onClick = onToggleLike)
             Separator()
-            Item("Open Prism", onClick = onOpenMain)
-            Item("Mini player", onClick = onToggleMiniPlayer)
+            Item(com.prism.music.tr(com.prism.music.R.string.d_open_prism), onClick = onOpenMain)
+            Item(com.prism.music.tr(com.prism.music.R.string.d_mini_player), onClick = onToggleMiniPlayer)
             Item(AboutStrings.ABOUT_PRISM, onClick = onOpenAbout)
             Separator()
-            Item("Quit", onClick = onQuit)
+            Item(com.prism.music.tr(com.prism.music.R.string.d_quit), onClick = onQuit)
         },
     )
 }

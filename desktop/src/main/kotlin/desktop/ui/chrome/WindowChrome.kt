@@ -43,7 +43,9 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.prism.music.R
 import com.prism.music.data.model.PlaylistItem
+import com.prism.music.tr
 import desktop.player.PlayerState
 import desktop.player.RepeatMode
 import desktop.signin.SignInStrings
@@ -99,7 +101,7 @@ fun DesktopTitleBar(
         Spacer(Modifier.width(12.dp))
         TitleIconButton(
             icon = PrismIcons.Back,
-            description = "Back",
+            description = tr(R.string.back),
             tint = if (canGoBack) fg else fg.copy(alpha = 0.3f),
             enabled = canGoBack,
             onClick = onBack,
@@ -107,7 +109,7 @@ fun DesktopTitleBar(
         )
         TitleIconButton(
             icon = PrismIcons.Forward,
-            description = "Forward",
+            description = tr(R.string.d_forward),
             tint = if (canGoForward) fg else fg.copy(alpha = 0.3f),
             enabled = canGoForward,
             onClick = onForward,
@@ -116,7 +118,7 @@ fun DesktopTitleBar(
         Spacer(Modifier.weight(1f))
         TitleIconButton(
             icon = PrismIcons.MiniWindow,
-            description = "Mini player",
+            description = tr(R.string.d_mini_player),
             tint = fg,
             onClick = onToggleMiniPlayer,
             tag = "title_mini_player",
@@ -124,15 +126,15 @@ fun DesktopTitleBar(
         if (themeMenu != null) ThemeMenuButton(themeMenu, isDark, fg)
         else TitleIconButton(
             icon = if (isDark) PrismIcons.ThemeSun else PrismIcons.ThemeMoon,
-            description = if (isDark) "Switch to light theme" else "Switch to dark theme",
+            description = if (isDark) tr(R.string.d_switch_to_light) else tr(R.string.d_switch_to_dark),
             tint = fg,
             onClick = onToggleTheme,
             tag = "title_theme_toggle",
         )
         Spacer(Modifier.width(6.dp))
-        CaptionButton(PrismIcons.Minimize, "Minimize", fg, onMinimize)
-        CaptionButton(PrismIcons.Maximize, "Maximize", fg, onToggleMaximize)
-        CaptionButton(PrismIcons.Close, "Close", fg, onClose)
+        CaptionButton(PrismIcons.Minimize, tr(R.string.d_minimize), fg, onMinimize)
+        CaptionButton(PrismIcons.Maximize, tr(R.string.d_maximize), fg, onToggleMaximize)
+        CaptionButton(PrismIcons.Close, tr(R.string.close), fg, onClose)
     }
 }
 
@@ -218,14 +220,14 @@ fun DesktopSidebar(
                 ) {
                     Icon(
                         imageVector = PrismIcons.Search,
-                        contentDescription = "Search",
+                        contentDescription = tr(R.string.search),
                         tint = colors.searchPlaceholder,
                         modifier = Modifier.size(16.dp),
                     )
                     Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
                         if (searchQuery.isEmpty()) {
                             Text(
-                                text = "Search",
+                                text = tr(R.string.search),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = colors.searchPlaceholder,
                                 maxLines = 1,
@@ -266,14 +268,14 @@ fun DesktopSidebar(
                     }
                 }
 
-                SidebarNavItem("Home", PrismIcons.Home, currentRoute is Route.Home, "nav_home") { onNavigate(Route.Home) }
-                SidebarNavItem("Explore", PrismIcons.Explore, currentRoute is Route.Explore, "nav_explore") { onNavigate(Route.Explore) }
-                SidebarNavItem("Library", PrismIcons.Library, currentRoute is Route.Library, "nav_library") { onNavigate(Route.Library) }
-                SidebarNavItem("Replay", PrismIcons.Replay, currentRoute is Route.Replay, "nav_replay") { onNavigate(Route.Replay) }
+                SidebarNavItem(tr(R.string.home), PrismIcons.Home, currentRoute is Route.Home, "nav_home") { onNavigate(Route.Home) }
+                SidebarNavItem(tr(R.string.explore), PrismIcons.Explore, currentRoute is Route.Explore, "nav_explore") { onNavigate(Route.Explore) }
+                SidebarNavItem(tr(R.string.library), PrismIcons.Library, currentRoute is Route.Library, "nav_library") { onNavigate(Route.Library) }
+                SidebarNavItem(tr(R.string.replay_2), PrismIcons.Replay, currentRoute is Route.Replay, "nav_replay") { onNavigate(Route.Replay) }
 
                 if (playlists.isNotEmpty()) {
                     Text(
-                        text = "PLAYLISTS",
+                        text = tr(R.string.playlists).uppercase(),
                         style = MaterialTheme.typography.labelSmall,
                         color = colors.sectionEyebrow,
                         modifier = Modifier.padding(start = 10.dp, top = 18.dp, bottom = 6.dp),
@@ -419,7 +421,7 @@ fun BottomPlayerBar(
                         .size(52.dp)
                         .clickable(onClick = onOpenFullPlayer)
                         .testTag("player_bar_cover"),
-                    contentDescription = song?.title ?: "Album cover",
+                    contentDescription = song?.title ?: tr(R.string.d_album_cover),
                 )
                 Column(
                     modifier = Modifier
@@ -427,7 +429,7 @@ fun BottomPlayerBar(
                         .clickable(onClick = onOpenFullPlayer),
                 ) {
                     Text(
-                        text = song?.title ?: "Nothing playing",
+                        text = song?.title ?: tr(R.string.widget_nothing),
                         style = MaterialTheme.typography.titleSmall,
                         color = colors.material.onSurface,
                         maxLines = 1,
@@ -435,7 +437,7 @@ fun BottomPlayerBar(
                         modifier = Modifier.testTag("player_bar_title"),
                     )
                     Text(
-                        text = song?.artistText ?: "Pick a song to play",
+                        text = song?.artistText ?: tr(R.string.d_pick_a_song_to_play),
                         style = MaterialTheme.typography.bodySmall,
                         color = colors.material.onSurfaceVariant,
                         maxLines = 1,
@@ -453,7 +455,7 @@ fun BottomPlayerBar(
                 ) {
                     Icon(
                         imageVector = if (liked) PrismIcons.HeartFilled else PrismIcons.HeartOutline,
-                        contentDescription = if (liked) "Unlike" else "Like",
+                        contentDescription = if (liked) tr(R.string.unlike) else tr(R.string.widget_like),
                         tint = if (liked) colors.likeActive else colors.material.onSurfaceVariant,
                         modifier = Modifier.size(18.dp),
                     )
@@ -472,14 +474,14 @@ fun BottomPlayerBar(
                 ) {
                     TransportIconButton(
                         icon = PrismIcons.Shuffle,
-                        description = "Shuffle",
+                        description = tr(R.string.shuffle),
                         tint = if (state.shuffle) colors.material.primary else colors.navText,
                         onClick = onToggleShuffle,
                         tag = "player_bar_shuffle",
                     )
                     TransportIconButton(
                         icon = PrismIcons.SkipPrevious,
-                        description = "Previous",
+                        description = tr(R.string.widget_previous),
                         tint = colors.navText,
                         onClick = onPrevious,
                         tag = "player_bar_prev",
@@ -490,20 +492,20 @@ fun BottomPlayerBar(
                             .clip(shapes.pill)
                             .background(colors.playButtonBg)
                             .clickable(onClick = onTogglePlay)
-                            .semantics { contentDescription = if (state.playing) "Pause" else "Play" }
+                            .semantics { contentDescription = if (state.playing) tr(R.string.widget_pause) else tr(R.string.widget_play) }
                             .testTag("player_bar_play_pause"),
                         contentAlignment = Alignment.Center,
                     ) {
                         Icon(
                             imageVector = if (state.playing) PrismIcons.Pause else PrismIcons.Play,
-                            contentDescription = if (state.playing) "Pause" else "Play",
+                            contentDescription = if (state.playing) tr(R.string.widget_pause) else tr(R.string.widget_play),
                             tint = colors.playButtonIcon,
                             modifier = Modifier.size(18.dp),
                         )
                     }
                     TransportIconButton(
                         icon = PrismIcons.SkipNext,
-                        description = "Next",
+                        description = tr(R.string.widget_next),
                         tint = colors.navText,
                         onClick = onNext,
                         tag = "player_bar_next",
@@ -511,7 +513,7 @@ fun BottomPlayerBar(
                     Box(contentAlignment = Alignment.Center) {
                         TransportIconButton(
                             icon = PrismIcons.Repeat,
-                            description = "Repeat ${state.repeat.name.lowercase()}",
+                            description = tr(R.string.d_repeat_state, state.repeat.name.lowercase()),
                             tint = if (state.repeat != RepeatMode.OFF) colors.material.primary else colors.navText,
                             onClick = onCycleRepeat,
                             tag = "player_bar_repeat",
@@ -564,13 +566,13 @@ fun BottomPlayerBar(
                 horizontalArrangement = Arrangement.End,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                BarPillChip("Lyrics", lyricsActive, onOpenLyrics, "player_bar_lyrics")
+                BarPillChip(tr(R.string.lyrics), lyricsActive, onOpenLyrics, "player_bar_lyrics")
                 Spacer(Modifier.width(8.dp))
-                BarPillChip("Queue", queueActive, onOpenQueue, "player_bar_queue")
+                BarPillChip(tr(R.string.queue), queueActive, onOpenQueue, "player_bar_queue")
                 Spacer(Modifier.width(12.dp))
                 TransportIconButton(
                     icon = if (state.volume <= 0.001f) PrismIcons.VolumeOff else PrismIcons.VolumeUp,
-                    description = if (state.volume <= 0.001f) "Unmute" else "Mute",
+                    description = if (state.volume <= 0.001f) tr(R.string.unmute) else tr(R.string.mute),
                     tint = colors.navText,
                     onClick = onToggleMute,
                     tag = "player_bar_mute",

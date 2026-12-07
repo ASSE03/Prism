@@ -241,27 +241,27 @@ class YouTubeLibraryActions(
         if (!isSignedIn()) return LibraryActionResult.SignInRequired
         return try {
             val added = withContext(Dispatchers.IO) { remote.addToPlaylist(playlistId, song.id) }
-            LibraryActionResult.Done(if (added) "Added to playlist" else "Already in playlist")
+            LibraryActionResult.Done(if (added) LibraryStrings.ADDED_TO_PLAYLIST else LibraryStrings.ALREADY_IN_PLAYLIST)
         } catch (e: Exception) {
-            LibraryActionResult.Failed("Couldn't add to playlist")
+            LibraryActionResult.Failed(LibraryStrings.COULDNT_ADD_TO_PLAYLIST)
         }
     }
 
     override suspend fun createPlaylist(title: String, firstSong: Song?): LibraryActionResult {
         if (!isSignedIn()) return LibraryActionResult.SignInRequired
         val trimmed = title.trim()
-        if (trimmed.isEmpty()) return LibraryActionResult.Failed("Enter a playlist name")
+        if (trimmed.isEmpty()) return LibraryActionResult.Failed(LibraryStrings.ENTER_PLAYLIST_NAME)
         return try {
             val ids = listOfNotNull(firstSong?.id)
             val createdId = withContext(Dispatchers.IO) { remote.createPlaylist(trimmed, ids) }
             if (createdId.isNullOrBlank()) {
-                LibraryActionResult.Failed("Couldn't create playlist")
+                LibraryActionResult.Failed(LibraryStrings.COULDNT_CREATE_PLAYLIST)
             } else {
                 _playlistsVersion.update { it + 1 }
-                LibraryActionResult.Created(createdId, "Playlist created")
+                LibraryActionResult.Created(createdId, LibraryStrings.PLAYLIST_CREATED)
             }
         } catch (e: Exception) {
-            LibraryActionResult.Failed("Couldn't create playlist")
+            LibraryActionResult.Failed(LibraryStrings.COULDNT_CREATE_PLAYLIST)
         }
     }
 
@@ -269,22 +269,22 @@ class YouTubeLibraryActions(
         if (!isSignedIn()) return LibraryActionResult.SignInRequired
         return try {
             withContext(Dispatchers.IO) { remote.removeFromPlaylist(playlistId, song.id, setVideoId) }
-            LibraryActionResult.Done("Removed from playlist")
+            LibraryActionResult.Done(LibraryStrings.REMOVED_FROM_PLAYLIST)
         } catch (e: Exception) {
-            LibraryActionResult.Failed("Couldn't remove from playlist")
+            LibraryActionResult.Failed(LibraryStrings.COULDNT_REMOVE_FROM_PLAYLIST)
         }
     }
 
     override suspend fun renamePlaylist(playlistId: String, title: String): LibraryActionResult {
         if (!isSignedIn()) return LibraryActionResult.SignInRequired
         val trimmed = title.trim()
-        if (trimmed.isEmpty()) return LibraryActionResult.Failed("Enter a playlist name")
+        if (trimmed.isEmpty()) return LibraryActionResult.Failed(LibraryStrings.ENTER_PLAYLIST_NAME)
         return try {
             withContext(Dispatchers.IO) { remote.editPlaylist(playlistId, trimmed) }
             _playlistsVersion.update { it + 1 }
-            LibraryActionResult.Done("Playlist renamed")
+            LibraryActionResult.Done(LibraryStrings.PLAYLIST_RENAMED)
         } catch (e: Exception) {
-            LibraryActionResult.Failed("Couldn't rename playlist")
+            LibraryActionResult.Failed(LibraryStrings.COULDNT_RENAME_PLAYLIST)
         }
     }
 
@@ -293,17 +293,29 @@ class YouTubeLibraryActions(
         return try {
             withContext(Dispatchers.IO) { remote.deletePlaylist(playlistId) }
             _playlistsVersion.update { it + 1 }
-            LibraryActionResult.Done("Playlist deleted")
+            LibraryActionResult.Done(LibraryStrings.PLAYLIST_DELETED)
         } catch (e: Exception) {
-            LibraryActionResult.Failed("Couldn't delete playlist")
+            LibraryActionResult.Failed(LibraryStrings.COULDNT_DELETE_PLAYLIST)
         }
     }
 }
 
-/** Words for library edits (English for now; they join the translated strings with the settings). */
+/** Words for library edits, resolved from `desktop_strings.xml`. */
 object LibraryStrings {
-    const val COULDNT_SYNC_LIKE = "Couldn't sync like: %1\$s"
-    const val NOT_ON_YOUTUBE = "%1\$d likes still aren't on YouTube Music. They stay liked in Prism."
+    val COULDNT_SYNC_LIKE: String get() = com.prism.music.tr(com.prism.music.R.string.d_lib_couldnt_sync_like)
+    val NOT_ON_YOUTUBE: String get() = com.prism.music.tr(com.prism.music.R.string.d_lib_not_on_youtube)
+    val ADDED_TO_PLAYLIST: String get() = com.prism.music.tr(com.prism.music.R.string.d_lib_added_to_playlist)
+    val ALREADY_IN_PLAYLIST: String get() = com.prism.music.tr(com.prism.music.R.string.d_lib_already_in_playlist)
+    val COULDNT_ADD_TO_PLAYLIST: String get() = com.prism.music.tr(com.prism.music.R.string.d_lib_couldnt_add_to_playlist)
+    val ENTER_PLAYLIST_NAME: String get() = com.prism.music.tr(com.prism.music.R.string.d_lib_enter_playlist_name)
+    val PLAYLIST_CREATED: String get() = com.prism.music.tr(com.prism.music.R.string.d_lib_playlist_created)
+    val COULDNT_CREATE_PLAYLIST: String get() = com.prism.music.tr(com.prism.music.R.string.d_lib_couldnt_create_playlist)
+    val REMOVED_FROM_PLAYLIST: String get() = com.prism.music.tr(com.prism.music.R.string.d_lib_removed_from_playlist)
+    val COULDNT_REMOVE_FROM_PLAYLIST: String get() = com.prism.music.tr(com.prism.music.R.string.d_lib_couldnt_remove_from_playlist)
+    val PLAYLIST_RENAMED: String get() = com.prism.music.tr(com.prism.music.R.string.d_lib_playlist_renamed)
+    val COULDNT_RENAME_PLAYLIST: String get() = com.prism.music.tr(com.prism.music.R.string.d_lib_couldnt_rename_playlist)
+    val PLAYLIST_DELETED: String get() = com.prism.music.tr(com.prism.music.R.string.d_lib_playlist_deleted)
+    val COULDNT_DELETE_PLAYLIST: String get() = com.prism.music.tr(com.prism.music.R.string.d_lib_couldnt_delete_playlist)
 }
 
 /**

@@ -18,15 +18,15 @@ import desktop.app.DesktopUpdate
 import desktop.app.DesktopUpdateProgress
 import desktop.ui.theme.PrismDesktopTheme
 
-/** The words of the update line (English for now; they join the translated strings with the settings). */
+/** The words of the update line (resolved from `desktop_strings.xml` / phone `strings.xml`). */
 object UpdateStrings {
-    const val IS_OUT = "Prism %1\$s is out"
-    const val UPDATE = "Update"
-    const val WHATS_NEW = "What's new"
-    const val NOT_NOW = "Not now"
-    const val DOWNLOADING = "Downloading Prism %1\$s…"
-    const val DOWNLOADING_PERCENT = "Downloading Prism %1\$s… %2\$d%%"
-    const val INSTALLING = "Opening the installer. Prism closes so it can update."
+    val IS_OUT: String get() = com.prism.music.tr(com.prism.music.R.string.d_update_is_out)
+    val UPDATE: String get() = com.prism.music.tr(com.prism.music.R.string.update)
+    val WHATS_NEW: String get() = com.prism.music.tr(com.prism.music.R.string.whats_new)
+    val NOT_NOW: String get() = com.prism.music.tr(com.prism.music.R.string.not_now)
+    val DOWNLOADING: String get() = com.prism.music.tr(com.prism.music.R.string.d_update_downloading)
+    val DOWNLOADING_PERCENT: String get() = com.prism.music.tr(com.prism.music.R.string.d_update_downloading_percent)
+    val INSTALLING: String get() = com.prism.music.tr(com.prism.music.R.string.d_update_installing)
 }
 
 /** "Prism 1.9.1 is out" across the top, with Update, What's new and Not now (plan-desktop.md §6). */

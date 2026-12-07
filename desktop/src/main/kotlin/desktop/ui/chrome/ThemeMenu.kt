@@ -53,13 +53,13 @@ class ThemeMenuActions(
 object ThemeMenuStrings {
     val LIGHT get() = tr(R.string.light)
     val DARK get() = tr(R.string.dark)
-    const val SAME_AS_WINDOWS = "Same as Windows"
+    val SAME_AS_WINDOWS get() = tr(R.string.d_same_as_windows)
     val PASTE_LOOK get() = tr(R.string.paste_a_look_code)
-    const val RESET_LOOK = "Reset look"
-    const val APPLY = "Apply"
+    val RESET_LOOK get() = tr(R.string.d_reset_look)
+    val APPLY get() = tr(R.string.d_apply)
     val CANCEL get() = tr(R.string.cancel)
     val NOT_A_LOOK get() = tr(R.string.that_look_code_couldn_t_be)
-    const val THEME = "Theme and Looks"
+    val THEME get() = tr(R.string.d_theme_and_looks)
 }
 
 /** The title bar's theme button with its menu; [tint] is the title bar's ink. */

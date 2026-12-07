@@ -132,7 +132,7 @@ fun FullPlayerLyricsPane(
                         modifier = Modifier.size(24.dp),
                     )
                     Text(
-                        text = "Loading lyrics...",
+                        text = com.prism.music.tr(com.prism.music.R.string.d_lyrics_loading),
                         style = MaterialTheme.typography.bodyMedium,
                         color = colors.fullPlayerMuted,
                     )
@@ -147,7 +147,7 @@ fun FullPlayerLyricsPane(
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(
-                        text = "No lyrics for this song",
+                        text = com.prism.music.tr(com.prism.music.R.string.d_lyrics_none),
                         style = MaterialTheme.typography.titleMedium,
                         color = colors.fullPlayerMuted,
                     )
@@ -217,7 +217,7 @@ fun FullPlayerLyricsPane(
                                     .testTag("lyrics_romanize_toggle"),
                             ) {
                                 Text(
-                                    text = "Romanize",
+                                    text = com.prism.music.tr(com.prism.music.R.string.d_lyrics_romanize),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = if (romanize) colors.fullPlayerButtonIcon else colors.fullPlayerOnBg.copy(alpha = 0.78f),
                                 )

@@ -1,67 +1,67 @@
 package desktop.signin
 
+import com.prism.music.R
+import com.prism.music.tr
+
 /**
- * The sign-in page's words, in one place so they can move to strings.xml when the desktop gets translations (as
- * AboutStrings). Some are also said to the phone over Prism Connect: those show on the phone as they are.
+ * The sign-in page's words, resolved from `desktop_strings.xml` and the phone's `strings.xml`.
+ * Some are also said to the phone over Prism Connect: those show on the phone as they are.
  */
 object SignInStrings {
-    const val SIGN_IN = "Sign in"
-    const val TITLE = "Bring your YouTube Music"
-    const val INTRO = "Your likes, playlists and history. The sign-in stays on this computer, sealed for your Windows " +
-        "account; Prism has no server."
+    val SIGN_IN: String get() = tr(R.string.sign_in)
+    val TITLE: String get() = tr(R.string.d_signin_title)
+    val INTRO: String get() = tr(R.string.d_signin_intro)
 
-    const val FROM_PHONE = "From your phone"
-    const val FROM_PHONE_HOW = "Scan this with your phone's camera and open it in Prism, then say yes to sending the sign-in."
-    const val OR_ENTER = "Code %s"
-    const val LINK = "Or open this link on the phone:"
-    const val COPY_LINK = "Copy link"
-    const val COPIED = "Copied"
-    const val PHONE_VERSION = "Your phone needs a Prism version that can send its sign-in to a computer."
-    const val NO_NETWORK = "This computer isn't on a network the phone can reach. Use a backup file instead."
-    const val PORT_BUSY = "Prism couldn't listen for the phone here. Use a backup file instead."
-    const val WAITING = "Waiting for your phone…"
-    const val PAIRED_WITH = "Paired with %s. Waiting for the sign-in…"
+    val FROM_PHONE: String get() = tr(R.string.d_signin_from_phone)
+    val FROM_PHONE_HOW: String get() = tr(R.string.d_signin_from_phone_how)
+    val OR_ENTER: String get() = tr(R.string.d_signin_or_enter)
+    val LINK: String get() = tr(R.string.d_signin_link)
+    val COPY_LINK: String get() = tr(R.string.copy_link)
+    val COPIED: String get() = tr(R.string.copied)
+    val PHONE_VERSION: String get() = tr(R.string.d_signin_phone_version)
+    val NO_NETWORK: String get() = tr(R.string.d_signin_no_network)
+    val PORT_BUSY: String get() = tr(R.string.d_signin_port_busy)
+    val WAITING: String get() = tr(R.string.d_signin_waiting)
+    val PAIRED_WITH: String get() = tr(R.string.d_signin_paired_with)
 
-    const val FROM_BACKUP = "From a backup file"
-    const val FROM_BACKUP_HOW = "Pick a backup made on your phone (Settings › Backup & about, with Accounts ticked). " +
-        "Only its sign-in is used."
-    const val CHOOSE_FILE = "Choose file"
-    const val PICK_TITLE = "Pick a Prism backup"
-    const val NO_SIGN_IN = "This backup has no sign-in in it"
-    const val NOT_A_BACKUP = "That isn't a Prism backup"
-    const val COULD_NOT_SAVE = "Prism couldn't keep the sign-in on this computer"
+    val FROM_BACKUP: String get() = tr(R.string.d_signin_from_backup)
+    val FROM_BACKUP_HOW: String get() = tr(R.string.d_signin_from_backup_how)
+    val CHOOSE_FILE: String get() = tr(R.string.d_signin_choose_file)
+    val PICK_TITLE: String get() = tr(R.string.d_signin_pick_title)
+    val NO_SIGN_IN: String get() = tr(R.string.d_signin_no_sign_in)
+    val NOT_A_BACKUP: String get() = tr(R.string.d_signin_not_a_backup)
+    val COULD_NOT_SAVE: String get() = tr(R.string.d_signin_could_not_save)
 
-    const val SIGNED_IN = "Signed in"
-    const val SIGNED_IN_AS = "Signed in as %s"
-    const val SIGN_OUT = "Sign out"
-    const val SIGN_OUT_NOTE = "Signing out removes the sign-in from this computer."
-    const val ACCOUNT = "Your account"
-    const val SIGN_OUT_AND_FORGET = "Sign out and forget phones"
-    const val SIGN_OUT_FAILED = "Prism couldn't delete the sign-in file, so it will be signed in again next time. " +
-        "Restart Prism and sign out again."
-    const val LINK_STOPPED = "Prism stopped listening for the phone. Open Sign in again, or use a backup file."
+    val SIGNED_IN: String get() = tr(R.string.d_signin_signed_in)
+    val SIGNED_IN_AS: String get() = tr(R.string.d_signin_signed_in_as)
+    val SIGN_OUT: String get() = tr(R.string.sign_out)
+    val SIGN_OUT_NOTE: String get() = tr(R.string.d_signin_sign_out_note)
+    val ACCOUNT: String get() = tr(R.string.your_account)
+    val SIGN_OUT_AND_FORGET: String get() = tr(R.string.d_signin_sign_out_and_forget)
+    val SIGN_OUT_FAILED: String get() = tr(R.string.d_signin_sign_out_failed)
+    val LINK_STOPPED: String get() = tr(R.string.d_signin_link_stopped)
 
-    const val PAIRED_PHONES = "Paired phones"
-    const val PAIRED_PHONES_NOTE = "These phones can send their sign-in here while this page is open. Forget one you no longer use."
-    const val FORGET = "Forget"
+    val PAIRED_PHONES: String get() = tr(R.string.d_signin_paired_phones)
+    val PAIRED_PHONES_NOTE: String get() = tr(R.string.d_signin_paired_phones_note)
+    val FORGET: String get() = tr(R.string.d_signin_forget)
 
-    const val SWITCH_TITLE = "Switch account?"
+    val SWITCH_TITLE: String get() = tr(R.string.d_signin_switch_title)
     /** %1$s the phone, %2$s the account it sends, %3$s the one signed in here. */
-    const val SWITCH_ASK = "%1\$s wants to sign this computer in as %2\$s instead of %3\$s."
-    const val SWITCH_YES = "Switch"
-    const val SWITCH_NO = "Keep current"
-    const val ANOTHER_ACCOUNT = "another account"
+    val SWITCH_ASK: String get() = tr(R.string.d_signin_switch_ask)
+    val SWITCH_YES: String get() = tr(R.string.switch_text)
+    val SWITCH_NO: String get() = tr(R.string.d_signin_switch_no)
+    val ANOTHER_ACCOUNT: String get() = tr(R.string.d_signin_another_account)
 
     // Said to the phone (shown there as they are).
     /** A phone whose Prism can't send a sign-in to a computer yet (it says no kind in its hello). */
-    const val PHONE_TOO_OLD = "To sign in this computer, update Prism on your phone first"
-    const val ONLY_SIGN_IN = "This computer only takes a sign-in"
-    const val NOT_PAIRING = "%s isn't pairing now: open Sign in on the computer"
-    const val TOO_MANY_TRIES = "Too many pairing tries. Wait a minute"
-    const val CODE_DIDNT_MATCH = "That code didn't match. Try again"
-    const val NOT_PAIRED_ANY_MORE = "%1\$s isn't paired with %2\$s any more"
-    const val SIGNED_IN_FROM = "Signed in from %s"
-    const val ONLY_PHONE = "Only a phone can sign this computer in"
-    const val PAIRING_BUSY = "Another phone is pairing now. Try again in a moment"
-    const val SWITCH_DECLINED = "This computer kept the account it's signed in to"
+    val PHONE_TOO_OLD: String get() = tr(R.string.d_signin_phone_too_old)
+    val ONLY_SIGN_IN: String get() = tr(R.string.d_signin_only_sign_in)
+    val NOT_PAIRING: String get() = tr(R.string.d_signin_not_pairing)
+    val TOO_MANY_TRIES: String get() = tr(R.string.d_signin_too_many_tries)
+    val CODE_DIDNT_MATCH: String get() = tr(R.string.d_signin_code_didnt_match)
+    val NOT_PAIRED_ANY_MORE: String get() = tr(R.string.d_signin_not_paired_any_more)
+    val SIGNED_IN_FROM: String get() = tr(R.string.d_signin_signed_in_from)
+    val ONLY_PHONE: String get() = tr(R.string.d_signin_only_phone)
+    val PAIRING_BUSY: String get() = tr(R.string.d_signin_pairing_busy)
+    val SWITCH_DECLINED: String get() = tr(R.string.d_signin_switch_declined)
 }

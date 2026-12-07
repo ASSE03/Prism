@@ -37,16 +37,20 @@ import desktop.ui.components.SecondaryActionButton
 import desktop.ui.components.ShelfSection
 import desktop.ui.components.SongActions
 import desktop.ui.components.TrackRow
+import com.prism.music.R
+import com.prism.music.tr
 import desktop.ui.state.Route
 import desktop.ui.theme.PrismDesktopTheme
 import desktop.ui.theme.PrismIcons
 
-private enum class LibraryTab(val label: String) {
-    ALL("All"),
-    PLAYLISTS("Playlists"),
-    ALBUMS("Albums"),
-    ARTISTS("Artists"),
-    LIKED("Liked songs"),
+private enum class LibraryTab(private val labelId: Int) {
+    ALL(R.string.all),
+    PLAYLISTS(R.string.playlists),
+    ALBUMS(R.string.albums),
+    ARTISTS(R.string.artists),
+    LIKED(R.string.liked_songs);
+
+    val label: String get() = tr(labelId)
 }
 
 private sealed interface LibraryUiState {
@@ -81,7 +85,7 @@ fun LibraryScreen(
         uiState = runCatching { musicSource.library() }
             .fold(
                 onSuccess = { LibraryUiState.Ready(it) },
-                onFailure = { LibraryUiState.Error(it.message ?: "Could not load library") },
+                onFailure = { LibraryUiState.Error(it.message ?: tr(R.string.d_library_error)) },
             )
     }
 
@@ -97,13 +101,13 @@ fun LibraryScreen(
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             Text(
-                text = "Library",
+                text = tr(R.string.library),
                 style = MaterialTheme.typography.displaySmall,
                 color = colors.material.onSurface,
             )
             if (isLoggedIn && onNewPlaylist != null) {
                 SecondaryActionButton(
-                    label = "New playlist",
+                    label = tr(R.string.new_playlist),
                     icon = PrismIcons.Plus,
                     onClick = onNewPlaylist,
                     tag = "library_new_playlist",
@@ -113,10 +117,10 @@ fun LibraryScreen(
 
         if (!isLoggedIn) {
             ScreenEmptyState(
-                title = "Sign in to see your library",
-                subtitle = "Your playlists, albums, artists, and liked songs appear here once you sign in.",
+                title = tr(R.string.d_library_sign_in_title),
+                subtitle = tr(R.string.d_library_sign_in_subtitle),
                 tag = "library_signed_out",
-                actionLabel = "Sign in",
+                actionLabel = tr(R.string.sign_in),
                 onAction = onSignIn,
                 actionTag = "library_sign_in",
                 modifier = Modifier.weight(1f),
@@ -145,7 +149,7 @@ fun LibraryScreen(
         when (val state = uiState) {
             LibraryUiState.Loading -> {
                 ScreenLoadingState(
-                    label = "Loading your library…",
+                    label = tr(R.string.d_library_loading),
                     tag = "library_loading",
                     modifier = Modifier.weight(1f),
                 )
@@ -153,7 +157,7 @@ fun LibraryScreen(
 
             is LibraryUiState.Error -> {
                 ScreenErrorState(
-                    title = "Couldn't load library",
+                    title = tr(R.string.d_library_error),
                     message = state.message,
                     onRetry = { retryTick++ },
                     tag = "library_error",
@@ -166,8 +170,8 @@ fun LibraryScreen(
                 val data = state.data
                 if (data.isEmpty) {
                     ScreenEmptyState(
-                        title = "Your library is empty",
-                        subtitle = "Like songs or save albums and playlists to see them here.",
+                        title = tr(R.string.d_library_empty_title),
+                        subtitle = tr(R.string.d_library_empty_subtitle),
                         tag = "library_empty",
                         modifier = Modifier.weight(1f),
                     )
@@ -187,7 +191,7 @@ fun LibraryScreen(
 
                     if (!showPlaylists && !showAlbums && !showArtists && !showLiked) {
                         ScreenEmptyState(
-                            title = "Nothing in ${selectedTab.label.lowercase()}",
+                            title = tr(R.string.d_library_tab_empty, selectedTab.label.lowercase()),
                             tag = "library_empty",
                             modifier = Modifier.weight(1f),
                         )
@@ -201,7 +205,7 @@ fun LibraryScreen(
                         ) {
                             if (showPlaylists) {
                                 ShelfSection(
-                                    shelf = Shelf(title = "Playlists", items = data.playlists),
+                                    shelf = Shelf(title = tr(R.string.playlists), items = data.playlists),
                                     tagPrefix = "library_playlists",
                                     onPlaySongs = onPlaySongs,
                                     onNavigate = onNavigate,
@@ -209,7 +213,7 @@ fun LibraryScreen(
                             }
                             if (showAlbums) {
                                 ShelfSection(
-                                    shelf = Shelf(title = "Albums", items = data.albums),
+                                    shelf = Shelf(title = tr(R.string.albums), items = data.albums),
                                     tagPrefix = "library_albums",
                                     onPlaySongs = onPlaySongs,
                                     onNavigate = onNavigate,
@@ -217,7 +221,7 @@ fun LibraryScreen(
                             }
                             if (showArtists) {
                                 ShelfSection(
-                                    shelf = Shelf(title = "Artists", items = data.artists),
+                                    shelf = Shelf(title = tr(R.string.artists), items = data.artists),
                                     tagPrefix = "library_artists",
                                     onPlaySongs = onPlaySongs,
                                     onNavigate = onNavigate,
@@ -232,20 +236,20 @@ fun LibraryScreen(
                                         horizontalArrangement = Arrangement.SpaceBetween,
                                     ) {
                                         Text(
-                                            text = "Liked songs",
+                                            text = tr(R.string.liked_songs),
                                             style = MaterialTheme.typography.headlineSmall,
                                             color = colors.material.onSurface,
                                         )
                                         if (playableLiked.isNotEmpty()) {
                                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                                 PrimaryActionButton(
-                                                    label = "Play",
+                                                    label = tr(R.string.widget_play),
                                                     icon = PrismIcons.Play,
                                                     onClick = { onPlaySongs(playableLiked, 0) },
                                                     tag = "library_liked_play",
                                                 )
                                                 SecondaryActionButton(
-                                                    label = "Shuffle",
+                                                    label = tr(R.string.shuffle),
                                                     icon = PrismIcons.Shuffle,
                                                     onClick = { onPlaySongs(playableLiked.shuffled(), 0) },
                                                     tag = "library_liked_shuffle",

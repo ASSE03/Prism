@@ -155,7 +155,7 @@ private fun CollectionDetailScreen(
         when (val state = uiState) {
             CollectionUiState.Loading -> {
                 ScreenLoadingState(
-                    label = if (initialTitle.isNotBlank()) "Loading $initialTitle…" else "Loading…",
+                    label = if (initialTitle.isNotBlank()) com.prism.music.tr(com.prism.music.R.string.d_loading_named, initialTitle) else com.prism.music.tr(com.prism.music.R.string.d_loading),
                     tag = "${tagPrefix}_loading",
                     modifier = Modifier.weight(1f),
                 )
@@ -163,7 +163,7 @@ private fun CollectionDetailScreen(
 
             is CollectionUiState.Error -> {
                 ScreenErrorState(
-                    title = if (kind == CollectionKind.ALBUM) "Couldn't load album" else "Couldn't load playlist",
+                    title = if (kind == CollectionKind.ALBUM) com.prism.music.tr(com.prism.music.R.string.d_collection_album_error) else com.prism.music.tr(com.prism.music.R.string.d_collection_playlist_error),
                     message = state.message,
                     onRetry = { retryTick++ },
                     tag = "${tagPrefix}_error",
@@ -178,7 +178,7 @@ private fun CollectionDetailScreen(
 
                 if (page.songs.isEmpty() && page.title.isBlank()) {
                     ScreenEmptyState(
-                        title = if (kind == CollectionKind.ALBUM) "Album not found" else "Playlist is empty",
+                        title = if (kind == CollectionKind.ALBUM) com.prism.music.tr(com.prism.music.R.string.d_collection_album_not_found) else com.prism.music.tr(com.prism.music.R.string.d_collection_playlist_empty),
                         tag = "${tagPrefix}_empty",
                         modifier = Modifier.weight(1f),
                     )
@@ -210,8 +210,8 @@ private fun CollectionDetailScreen(
                             verticalArrangement = Arrangement.spacedBy(6.dp),
                         ) {
                             val eyebrow = when (kind) {
-                                CollectionKind.ALBUM -> (page.releaseKind ?: "Album").uppercase()
-                                CollectionKind.PLAYLIST -> "PLAYLIST"
+                                CollectionKind.ALBUM -> (page.releaseKind ?: com.prism.music.tr(com.prism.music.R.string.album)).uppercase()
+                                CollectionKind.PLAYLIST -> com.prism.music.tr(com.prism.music.R.string.playlist).uppercase()
                             }
                             Text(
                                 text = eyebrow,
@@ -260,8 +260,7 @@ private fun CollectionDetailScreen(
                             val metaParts = buildList {
                                 if (page.secondSubtitle.isNotBlank()) add(page.secondSubtitle)
                                 if (page.songs.isNotEmpty() && !page.secondSubtitle.contains("song", ignoreCase = true)) {
-                                    val countText = if (page.songs.size == 1) "1 song" else "${page.songs.size} songs"
-                                    add(countText)
+                                    add(com.prism.music.trp(com.prism.music.R.plurals.n_songs, page.songs.size))
                                 }
                             }
                             if (metaParts.isNotEmpty()) {
@@ -292,14 +291,14 @@ private fun CollectionDetailScreen(
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 PrimaryActionButton(
-                                    label = "Play",
+                                    label = com.prism.music.tr(com.prism.music.R.string.widget_play),
                                     icon = PrismIcons.Play,
                                     enabled = playable.isNotEmpty(),
                                     onClick = { onPlaySongs(playable, 0) },
                                     tag = "${tagPrefix}_play",
                                 )
                                 SecondaryActionButton(
-                                    label = "Shuffle",
+                                    label = com.prism.music.tr(com.prism.music.R.string.shuffle),
                                     icon = PrismIcons.Shuffle,
                                     enabled = playable.isNotEmpty(),
                                     onClick = { onPlaySongs(playable.shuffled(), 0) },
@@ -320,7 +319,7 @@ private fun CollectionDetailScreen(
                                         ) {
                                             Icon(
                                                 imageVector = PrismIcons.MoreVert,
-                                                contentDescription = "Playlist options",
+                                                contentDescription = com.prism.music.tr(com.prism.music.R.string.d_playlist_options),
                                                 tint = colors.material.onSurface,
                                                 modifier = Modifier.size(18.dp),
                                             )
@@ -333,7 +332,7 @@ private fun CollectionDetailScreen(
                                             if (onRenamePlaylist != null) {
                                                 DropdownMenuItem(
                                                     text = {
-                                                        Text(if (songActions.signedIn) "Rename" else "Sign in to rename")
+                                                        Text(if (songActions.signedIn) com.prism.music.tr(com.prism.music.R.string.rename) else com.prism.music.tr(com.prism.music.R.string.d_playlist_sign_in_to_rename))
                                                     },
                                                     onClick = {
                                                         playlistMenuOpen = false
@@ -349,7 +348,7 @@ private fun CollectionDetailScreen(
                                             if (onDeletePlaylist != null) {
                                                 DropdownMenuItem(
                                                     text = {
-                                                        Text(if (songActions.signedIn) "Delete" else "Sign in to delete")
+                                                        Text(if (songActions.signedIn) com.prism.music.tr(com.prism.music.R.string.delete) else com.prism.music.tr(com.prism.music.R.string.d_playlist_sign_in_to_delete))
                                                     },
                                                     onClick = {
                                                         playlistMenuOpen = false
@@ -373,7 +372,7 @@ private fun CollectionDetailScreen(
 
                     if (page.songs.isEmpty()) {
                         ScreenEmptyState(
-                            title = if (kind == CollectionKind.ALBUM) "No tracks listed" else "No tracks in this playlist",
+                            title = if (kind == CollectionKind.ALBUM) com.prism.music.tr(com.prism.music.R.string.d_collection_album_no_tracks) else com.prism.music.tr(com.prism.music.R.string.d_collection_playlist_no_tracks),
                             tag = "${tagPrefix}_empty",
                             modifier = Modifier.fillMaxWidth().height(180.dp),
                         )
@@ -414,7 +413,7 @@ private fun CollectionDetailScreen(
                     if (page.otherVersions.isNotEmpty()) {
                         Spacer(Modifier.height(spacing.lg))
                         ShelfSection(
-                            shelf = Shelf(title = "Other versions", items = page.otherVersions),
+                            shelf = Shelf(title = com.prism.music.tr(com.prism.music.R.string.other_versions), items = page.otherVersions),
                             tagPrefix = "${tagPrefix}_other",
                             onPlaySongs = onPlaySongs,
                             onNavigate = onNavigate,

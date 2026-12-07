@@ -75,7 +75,7 @@ private const val TRANSLATE_OFF = "\u0000off"
 /** Languages lyrics can be translated into (the phone's LS_TRANSLATE_LANGUAGES); "" is this computer's own. */
 private val translateLanguages: List<Pair<String, String>> by lazy {
     listOf(
-        "" to tr(R.string.phone_s_language), "en" to tr(R.string.english), "es" to tr(R.string.spanish), "pt" to tr(R.string.portuguese), "fr" to tr(R.string.french),
+        "" to tr(R.string.d_override_system_language), "en" to tr(R.string.english), "es" to tr(R.string.spanish), "pt" to tr(R.string.portuguese), "fr" to tr(R.string.french),
         "de" to tr(R.string.german), "it" to tr(R.string.italian), "nl" to tr(R.string.dutch), "pl" to tr(R.string.polish), "tr" to tr(R.string.turkish), "ru" to tr(R.string.russian),
         "uk" to tr(R.string.ukrainian), "ar" to tr(R.string.arabic), "hi" to tr(R.string.hindi), "id" to tr(R.string.indonesian), "vi" to tr(R.string.vietnamese),
         "tl" to tr(R.string.filipino), "ja" to tr(R.string.japanese), "ko" to tr(R.string.korean), tr(R.string.zh_cn) to tr(R.string.chinese_simplified), tr(R.string.zh_tw) to tr(R.string.chinese_traditional),
@@ -261,7 +261,7 @@ object LyricsSingPage : PageSpec {
                 val romanize = RomanizePick(s.romanize, s.romanizeAll)
                 PickListRow(
                     tr(R.string.romanize_lyrics), romanizeOptions(s.romanizeAll), romanize, ::romanizeLabel,
-                    info = tr(R.string.other_scripts_in_latin_letters_to) + " " + tr(R.string.korean_japanese_russian_and_greek_are),
+                    info = tr(R.string.other_scripts_in_latin_letters_to) + " " + tr(R.string.d_override_romanize_info),
                     changed = romanizeLabel(romanize) != romanizeLabel(RomanizePick(d.romanize, d.romanizeAll)), searchable = false,
                 ) { prefs.setRomanize(it.mode); prefs.setRomanizeAll(it.ownLanguageToo) }
                 ChoiceRow(
@@ -284,7 +284,7 @@ object LyricsSingPage : PageSpec {
                 SwitchRow(tr(R.string.uncensor_lyrics), s.skipCensored, info = tr(R.string.swear_words_starred_out_f_k), changed = s.skipCensored != d.skipCensored) { prefs.setSkipCensored(it) }
                 SourcesRow(ctx)
                 SwitchRow(
-                    tr(R.string.lyrics_source_button), s.lyrics.sourceButton, info = tr(R.string.lyrics_source_button_info),
+                    tr(R.string.lyrics_source_button), s.lyrics.sourceButton, info = tr(R.string.d_override_lyrics_source_button_info),
                     changed = s.lyrics.sourceButton != d.lyrics.sourceButton,
                 ) { prefs.setLyricsSourceButton(it) }
                 val offset = s.behavior.lyricsOffsetMs
@@ -292,7 +292,7 @@ object LyricsSingPage : PageSpec {
                     tr(R.string.ls_offset), offset.toFloat(), BehaviorPrefs.LYRICS_OFFSET_MS.first.toFloat()..BehaviorPrefs.LYRICS_OFFSET_MS.last.toFloat(),
                     { lyricsOffsetText(lyricsOffsetSnap(it)) },
                     steps = (BehaviorPrefs.LYRICS_OFFSET_MS.last - BehaviorPrefs.LYRICS_OFFSET_MS.first) / 10 - 1,
-                    info = tr(R.string.ls_offset_info), changed = offset != d.behavior.lyricsOffsetMs,
+                    info = tr(R.string.d_override_lyrics_offset_info), changed = offset != d.behavior.lyricsOffsetMs,
                 ) { prefs.setLyricsOffsetMs(lyricsOffsetSnap(it)) }
                 SwitchRow(
                     DesktopWords.LYRICS_WINDOW, s.lyrics.floating, info = DesktopWords.ALWAYS_ON_TOP_LYRICS_INFO,

@@ -37,14 +37,17 @@ import desktop.ui.components.ShelfSection
 import desktop.ui.state.Route
 import desktop.ui.theme.PrismDesktopTheme
 import java.time.LocalDate
+import com.prism.music.R
+import com.prism.music.Strings
+import com.prism.music.tr
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 fun greetingForHour(hour: Int): String = when (hour) {
-    in 5..11 -> "Good morning"
-    in 12..16 -> "Good afternoon"
-    else -> "Good evening"
+    in 5..11 -> tr(R.string.good_morning)
+    in 12..16 -> tr(R.string.good_afternoon)
+    else -> tr(R.string.good_evening)
 }
 
 private sealed interface HomeUiState {
@@ -73,9 +76,10 @@ fun HomeScreen(
     val hasOwnMixes = !ownMixes.isNullOrEmpty()
 
     val dateLabel = remember {
+        val locale = Strings.activeLocale()
         LocalDate.now()
-            .format(DateTimeFormatter.ofPattern("EEEE, MMMM d", Locale.US))
-            .uppercase(Locale.US)
+            .format(DateTimeFormatter.ofPattern("EEEE, MMMM d", locale))
+            .uppercase(locale)
     }
     val greeting = remember { greetingForHour(LocalTime.now().hour) }
 
@@ -87,7 +91,7 @@ fun HomeScreen(
         uiState = runCatching { musicSource.home(forceRefresh = retryTick > 0) }
             .fold(
                 onSuccess = { HomeUiState.Ready(it.filter { s -> s.items.isNotEmpty() }) },
-                onFailure = { HomeUiState.Error(it.message ?: "Could not load Home") },
+                onFailure = { HomeUiState.Error(it.message ?: tr(R.string.d_home_error)) },
             )
     }
 
@@ -126,7 +130,7 @@ fun HomeScreen(
                     .padding(horizontal = 12.dp, vertical = 7.dp),
             ) {
                 Text(
-                    text = "Space play/pause · Ctrl → next · Ctrl L lyrics",
+                    text = tr(R.string.d_home_shortcuts_hint),
                     style = MaterialTheme.typography.labelMedium,
                     color = colors.hintPillText,
                 )
@@ -138,7 +142,7 @@ fun HomeScreen(
         when (val state = uiState) {
             HomeUiState.Loading -> {
                 ScreenLoadingState(
-                    label = "Loading Home…",
+                    label = tr(R.string.d_home_loading),
                     tag = "home_loading",
                     modifier = Modifier.weight(1f),
                 )
@@ -146,7 +150,7 @@ fun HomeScreen(
 
             is HomeUiState.Error -> {
                 ScreenErrorState(
-                    title = "Couldn't load Home",
+                    title = tr(R.string.d_home_error),
                     message = state.message,
                     onRetry = { retryTick++ },
                     tag = "home_error",
@@ -158,8 +162,8 @@ fun HomeScreen(
             is HomeUiState.Ready -> {
                 if (state.shelves.isEmpty() && !hasOwnMixes) {
                     ScreenEmptyState(
-                        title = "Nothing on Home yet",
-                        subtitle = "Try Explore or Search to find music.",
+                        title = tr(R.string.d_home_empty_title),
+                        subtitle = tr(R.string.d_home_empty_subtitle),
                         tag = "home_empty",
                         modifier = Modifier.weight(1f),
                     )
@@ -226,7 +230,7 @@ fun PlaceholderSectionScreen(
                 .padding(24.dp),
         ) {
             Text(
-                text = "Coming soon. Use Search (Ctrl K) to find and queue songs right now.",
+                text = tr(R.string.d_coming_soon_search),
                 style = MaterialTheme.typography.bodyMedium,
                 color = colors.material.onSurfaceVariant,
             )

@@ -35,8 +35,8 @@ object BackupAboutPage : PageSpec {
         val s = ctx.s
         val d = ctx.d
         SettingsPageFrame(SettingsPage.BACKUP_ABOUT, ctx, keys) {
-            Group(tr(R.string.about_3), info = tr(R.string.about_data_info)) {
-                LinkRow(tr(R.string.support_prism), value = "Ko-fi", info = tr(R.string.support_prism_info), external = true) { openInBrowser(KOFI_URL) }
+            Group(tr(R.string.about_3), info = tr(R.string.d_override_about_data_info)) {
+                LinkRow(tr(R.string.support_prism), value = "Ko-fi", info = tr(R.string.d_override_support_prism_info), external = true) { openInBrowser(KOFI_URL) }
                 SwitchRow(
                     tr(R.string.i_ve_supported_prism), s.behavior.supported, info = tr(R.string.i_ve_supported_prism_info),
                     changed = s.behavior.supported != d.behavior.supported,
@@ -46,7 +46,7 @@ object BackupAboutPage : PageSpec {
             }
             Group(tr(R.string.diagnostics)) {
                 SwitchRow(
-                    tr(R.string.playback_diagnostics), s.audioDiagnostics, info = tr(R.string.keeps_a_log_on_this_phone),
+                    tr(R.string.playback_diagnostics), s.audioDiagnostics, info = tr(R.string.d_override_keeps_audio_log),
                     changed = s.audioDiagnostics != d.audioDiagnostics,
                 ) { ctx.prefs.setAudioDiagnostics(it) }
             }

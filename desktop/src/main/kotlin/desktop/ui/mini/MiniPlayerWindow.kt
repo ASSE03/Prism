@@ -31,6 +31,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.WindowPosition
 import androidx.compose.ui.window.rememberWindowState
+import com.prism.music.R
+import com.prism.music.tr
 import desktop.player.PlayerState
 import desktop.ui.components.CoverArt
 import desktop.ui.theme.PrismDesktopTheme
@@ -75,7 +77,7 @@ fun MiniPlayerWindow(
     Window(
         onCloseRequest = onClose,
         state = windowState,
-        title = "Prism Mini Player",
+        title = tr(R.string.d_prism_mini_player),
         icon = desktop.app.AppIcon.painter,
         undecorated = true,
         transparent = true,
@@ -129,11 +131,11 @@ fun MiniPlayerContent(
                 seedKey = song?.title ?: "prism-mini",
                 shape = shapes.rounded(12.dp),
                 modifier = Modifier.size(92.dp),
-                contentDescription = song?.title ?: "Cover",
+                contentDescription = song?.title ?: tr(R.string.d_cover),
             )
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = song?.title ?: "Nothing playing",
+                    text = song?.title ?: tr(R.string.widget_nothing),
                     style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Medium),
                     color = colors.miniPlayerOnBg,
                     maxLines = 1,
@@ -148,7 +150,7 @@ fun MiniPlayerContent(
                 )
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    text = "♪ the current lyric line shows here",
+                    text = tr(R.string.d_mini_lyric_placeholder),
                     style = MaterialTheme.typography.bodySmall,
                     color = colors.miniPlayerOnBg.copy(alpha = 0.9f),
                     maxLines = 1,
@@ -161,25 +163,25 @@ fun MiniPlayerContent(
                 ) {
                     Icon(
                         imageVector = PrismIcons.SkipPrevious,
-                        contentDescription = "Previous",
+                        contentDescription = tr(R.string.widget_previous),
                         tint = colors.miniPlayerOnBg,
                         modifier = Modifier.size(18.dp).clickable(onClick = onPrevious).testTag("mini_prev"),
                     )
                     Icon(
                         imageVector = if (state.playing) PrismIcons.Pause else PrismIcons.Play,
-                        contentDescription = if (state.playing) "Pause" else "Play",
+                        contentDescription = if (state.playing) tr(R.string.widget_pause) else tr(R.string.widget_play),
                         tint = colors.miniPlayerOnBg,
                         modifier = Modifier.size(18.dp).clickable(onClick = onTogglePlay).testTag("mini_play_pause"),
                     )
                     Icon(
                         imageVector = PrismIcons.SkipNext,
-                        contentDescription = "Next",
+                        contentDescription = tr(R.string.widget_next),
                         tint = colors.miniPlayerOnBg,
                         modifier = Modifier.size(18.dp).clickable(onClick = onNext).testTag("mini_next"),
                     )
                     Icon(
                         imageVector = if (liked) PrismIcons.HeartFilled else PrismIcons.HeartOutline,
-                        contentDescription = if (liked) "Unlike" else "Like",
+                        contentDescription = if (liked) tr(R.string.unlike) else tr(R.string.widget_like),
                         tint = if (liked) colors.likeActive else colors.miniPlayerOnBg,
                         modifier = Modifier.size(16.dp).clickable(onClick = onToggleLike).testTag("mini_like"),
                     )
@@ -189,7 +191,7 @@ fun MiniPlayerContent(
 
         Icon(
             imageVector = PrismIcons.Close,
-            contentDescription = "Close mini player",
+            contentDescription = tr(R.string.d_close_mini_player),
             tint = colors.miniPlayerOnBg.copy(alpha = 0.65f),
             modifier = Modifier
                 .align(Alignment.TopEnd)

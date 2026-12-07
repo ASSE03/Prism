@@ -168,10 +168,10 @@ fun MixScreen(
     ) {
         val m = mix
         when {
-            !loaded -> ScreenLoadingState(label = "Loading ${initialTitle.ifBlank { "mix" }}…", tag = "mix_loading", modifier = Modifier.weight(1f))
+            !loaded -> ScreenLoadingState(label = tr(R.string.d_loading_named, initialTitle.ifBlank { tr(R.string.d_mix_fallback) }), tag = "mix_loading", modifier = Modifier.weight(1f))
             m == null || m.songs.isEmpty() -> ScreenEmptyState(
-                title = "This mix isn't here any more",
-                subtitle = "Made for you makes new mixes each day.",
+                title = tr(R.string.d_mix_gone_title),
+                subtitle = tr(R.string.d_mix_gone_subtitle),
                 tag = "mix_empty",
                 modifier = Modifier.weight(1f),
             )
@@ -189,12 +189,12 @@ fun MixScreen(
                             Text(m.subtitle, style = MaterialTheme.typography.titleMedium, color = colors.material.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
                         }
                         Text(
-                            if (m.songs.size == 1) "1 song" else "${m.songs.size} songs",
+                            com.prism.music.trp(R.plurals.n_songs, m.songs.size),
                             style = MaterialTheme.typography.bodySmall, color = colors.material.onSurfaceVariant,
                         )
                         Spacer(Modifier.height(6.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            PrimaryActionButton("Play", PrismIcons.Play, { onPlaySongs(playable, 0) }, "mix_play", enabled = playable.isNotEmpty())
+                            PrimaryActionButton(tr(R.string.widget_play), PrismIcons.Play, { onPlaySongs(playable, 0) }, "mix_play", enabled = playable.isNotEmpty())
                             SecondaryActionButton(tr(R.string.shuffle), PrismIcons.Shuffle, { onPlaySongs(playable.shuffled(), 0) }, "mix_shuffle", enabled = playable.isNotEmpty())
                         }
                     }

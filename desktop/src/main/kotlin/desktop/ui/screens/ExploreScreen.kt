@@ -97,7 +97,7 @@ fun ExploreScreen(
             }
         }.fold(
             onSuccess = { ExploreUiState.Ready(it) },
-            onFailure = { ExploreUiState.Error(it.message ?: "Could not load Explore") },
+            onFailure = { ExploreUiState.Error(it.message ?: com.prism.music.tr(com.prism.music.R.string.d_explore_error)) },
         )
     }
 
@@ -108,7 +108,7 @@ fun ExploreScreen(
             .testTag("screen_explore"),
     ) {
         Text(
-            text = "Explore",
+            text = com.prism.music.tr(com.prism.music.R.string.explore),
             style = MaterialTheme.typography.displaySmall,
             color = colors.material.onSurface,
         )
@@ -117,7 +117,7 @@ fun ExploreScreen(
         when (val state = uiState) {
             ExploreUiState.Loading -> {
                 ScreenLoadingState(
-                    label = "Loading Explore…",
+                    label = com.prism.music.tr(com.prism.music.R.string.d_explore_loading),
                     tag = "explore_loading",
                     modifier = Modifier.weight(1f),
                 )
@@ -125,7 +125,7 @@ fun ExploreScreen(
 
             is ExploreUiState.Error -> {
                 ScreenErrorState(
-                    title = "Couldn't load Explore",
+                    title = com.prism.music.tr(com.prism.music.R.string.d_explore_error),
                     message = state.message,
                     onRetry = { retryTick++ },
                     tag = "explore_error",
@@ -138,8 +138,8 @@ fun ExploreScreen(
                 val content = state.content
                 if (content.isEmpty) {
                     ScreenEmptyState(
-                        title = "Nothing to explore right now",
-                        subtitle = "Try again in a moment.",
+                        title = com.prism.music.tr(com.prism.music.R.string.d_explore_empty_title),
+                        subtitle = com.prism.music.tr(com.prism.music.R.string.d_explore_empty_subtitle),
                         tag = "explore_empty",
                         modifier = Modifier.weight(1f),
                     )
@@ -176,7 +176,7 @@ fun ExploreScreen(
                         if (charts != null && charts.shelves.isNotEmpty()) {
                             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                                 Text(
-                                    text = "Charts",
+                                    text = com.prism.music.tr(com.prism.music.R.string.explore_charts),
                                     style = MaterialTheme.typography.headlineSmall,
                                     color = colors.material.onSurface,
                                 )
@@ -245,7 +245,7 @@ fun MoodScreen(
         uiState = runCatching { musicSource.browseMood(browseId, params) }
             .fold(
                 onSuccess = { MoodUiState.Ready(it.filter { s -> s.items.isNotEmpty() }) },
-                onFailure = { MoodUiState.Error(it.message ?: "Could not load category") },
+                onFailure = { MoodUiState.Error(it.message ?: com.prism.music.tr(com.prism.music.R.string.d_explore_category_error)) },
             )
     }
 
@@ -256,16 +256,16 @@ fun MoodScreen(
             .testTag("screen_mood"),
     ) {
         Text(
-            text = title.ifBlank { "Moods & genres" },
+            text = title.ifBlank { com.prism.music.tr(com.prism.music.R.string.moods_genres) },
             style = MaterialTheme.typography.displaySmall,
             color = colors.material.onSurface,
         )
         Spacer(Modifier.height(spacing.md))
 
         when (val state = uiState) {
-            MoodUiState.Loading -> ScreenLoadingState("Loading…", "mood_loading", Modifier.weight(1f))
+            MoodUiState.Loading -> ScreenLoadingState(com.prism.music.tr(com.prism.music.R.string.d_loading), "mood_loading", Modifier.weight(1f))
             is MoodUiState.Error -> ScreenErrorState(
-                title = "Couldn't load category",
+                title = com.prism.music.tr(com.prism.music.R.string.d_explore_category_error),
                 message = state.message,
                 onRetry = { retryTick++ },
                 tag = "mood_error",
@@ -274,7 +274,7 @@ fun MoodScreen(
             )
             is MoodUiState.Ready -> {
                 if (state.shelves.isEmpty()) {
-                    ScreenEmptyState("Nothing here yet", tag = "mood_empty", modifier = Modifier.weight(1f))
+                    ScreenEmptyState(com.prism.music.tr(com.prism.music.R.string.nothing_here_yet), tag = "mood_empty", modifier = Modifier.weight(1f))
                 } else {
                     Column(
                         modifier = Modifier

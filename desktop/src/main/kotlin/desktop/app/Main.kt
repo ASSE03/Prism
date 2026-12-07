@@ -46,7 +46,6 @@ import desktop.ui.lyrics.RepositoryLyricsLoader
 import desktop.ui.mini.MiniPlayerWindow
 import desktop.ui.state.DesktopNavigator
 import desktop.ui.state.Route
-import desktop.ui.state.DesktopShellSettings
 import desktop.ui.state.YouTubeMusicSearchSource
 import desktop.ui.theme.PrismDesktopTheme
 import java.awt.AWTEvent
@@ -86,6 +85,17 @@ internal fun createSignIn(settings: SettingsRepository, inner: InnerTube, ytm: Y
 internal fun applyFirstRunDefaults(settings: SettingsRepository) {
     if (!settings.current.onboarded) settings.setOnboarded(true)
 }
+
+/** What closing the main window does: quit the app, or keep playing in the tray. */
+internal enum class WindowCloseAction { QUIT, HIDE_TO_TRAY }
+
+/**
+ * Decides what closing the main window does from the real `stop_on_swipe_away` setting (`AppSettings.stopOnSwipeAway`).
+ * On the desktop, close-to-tray is off by default (`stopOnSwipeAway == false` -> [WindowCloseAction.QUIT]); turning on
+ * "Keep playing in the tray" sets it to `true` -> [WindowCloseAction.HIDE_TO_TRAY].
+ */
+internal fun windowCloseAction(settings: com.prism.music.data.prefs.AppSettings): WindowCloseAction =
+    if (settings.stopOnSwipeAway) WindowCloseAction.HIDE_TO_TRAY else WindowCloseAction.QUIT
 
 fun main() {
     val dataDir = SingleInstance.defaultDataDir()
@@ -164,7 +174,6 @@ fun main() {
                 else DesktopUpdates(DesktopUpdates.GitHub(net.http), appScope).also { it.start() }
             }
 
-            var shellSettings by remember { mutableStateOf(DesktopShellSettings()) }
             // Prism's settings, live: the theme follows them (the theme menu, a Look code, later the settings pages).
             val appSettings by settingsRepo.flow.collectAsState()
             val looks = remember(settingsRepo) { desktop.ui.theme.DesktopLooks(settingsRepo) }
@@ -202,10 +211,9 @@ fun main() {
             fun quitApp() = exitApplication()
 
             fun closeMainWindow() {
-                if (shellSettings.keepPlayingInTray) {
-                    mainVisible = false
-                } else {
-                    quitApp()
+                when (windowCloseAction(appSettings)) {
+                    WindowCloseAction.HIDE_TO_TRAY -> mainVisible = false
+                    WindowCloseAction.QUIT -> quitApp()
                 }
             }
 

@@ -75,7 +75,7 @@ fun SettingsScreen(
             Group(null) {
                 SwitchRow(
                     tr(R.string.performance_mode), s.performanceMode,
-                    value = if (s.performanceMode) tr(R.string.on_prism_is_drawn_lightly) else tr(R.string.for_slower_phones_lighter_fewer_effects),
+                    value = if (s.performanceMode) tr(R.string.on_prism_is_drawn_lightly) else tr(R.string.d_override_perf_mode_subtitle),
                     info = tr(R.string.pauses_every_feature_still_works_and, desktopPauses().joinToString(", ") { it.label }.lowercase()),
                     changed = s.performanceMode,
                 ) { prefs.setPerformanceMode(it) }

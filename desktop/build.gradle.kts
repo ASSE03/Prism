@@ -105,7 +105,11 @@ tasks.processResources {
     from("../app/src/main/assets") { include("ejs/**") }
     // The time zones' places, for a Look by day and night at sunrise and sunset (the shared SunClock reads assets/).
     from("../app/src/main/assets") { include("looks/zones.txt"); into("assets") }
-    from("../app/src/main/res/values") { include("strings.xml"); into("values") }
+    // The phone's English and 31 translations (read-only); values-night-v31 and values-v31 hold colors/themes, not strings.
+    from("../app/src/main/res") {
+        include("values/strings.xml", "values-*/strings.xml")
+        exclude("values-night-v31/**", "values-v31/**")
+    }
     // The phone's typefaces (Text → Font), read by the shared AppFonts through R.font (fonts/<name>.ttf|otf).
     from("../app/src/main/res/font") { include("*.ttf", "*.otf"); into("fonts") }
     // License texts the phone already ships (read only); the desktop's own are in src/main/resources/licenses.
@@ -200,18 +204,28 @@ tasks.register<JavaExec>("spike") {
 }
 
 // Prism's own words on the desktop: R.string ids generated from the app's values/strings.xml (31 languages live beside
-// it in values-*/), so shared code that calls tr(R.string.x) compiles and shows the same text as on Android.
+// it in values-*/) and the desktop's own values/desktop_strings.xml (d_-prefixed ids), so shared and desktop code both
+// resolve through tr(R.string.x) in the user's language.
 val genStrings by tasks.registering {
     val xml = file("../app/src/main/res/values/strings.xml")
+    val desktopXml = file("src/main/resources/values/desktop_strings.xml")
     val fontDir = file("../app/src/main/res/font")
     val out = layout.buildDirectory.dir("gen-strings")
     inputs.file(xml)
+    if (desktopXml.exists()) inputs.file(desktopXml)
     inputs.dir(fontDir)
     outputs.dir(out)
     doLast {
         val text = xml.readText()
-        val names = Regex("<string name=\"([^\"]+)\"").findAll(text).map { it.groupValues[1] }.distinct().toList()
-        val plurals = Regex("<plurals name=\"([^\"]+)\"").findAll(text).map { it.groupValues[1] }.distinct().toList()
+        val phoneNames = Regex("<string name=\"([^\"]+)\"").findAll(text).map { it.groupValues[1] }.distinct().toList()
+        val phonePlurals = Regex("<plurals name=\"([^\"]+)\"").findAll(text).map { it.groupValues[1] }.distinct().toList()
+        val desktopText = if (desktopXml.isFile) desktopXml.readText() else ""
+        val desktopNames = Regex("<string name=\"([^\"]+)\"").findAll(desktopText).map { it.groupValues[1] }.distinct().toList()
+        val desktopPlurals = Regex("<plurals name=\"([^\"]+)\"").findAll(desktopText).map { it.groupValues[1] }.distinct().toList()
+        desktopNames.firstOrNull { !it.startsWith("d_") }?.let { error("Desktop string '$it' must start with 'd_'") }
+        desktopPlurals.firstOrNull { !it.startsWith("d_") }?.let { error("Desktop plural '$it' must start with 'd_'") }
+        val names = (phoneNames + desktopNames).distinct()
+        val plurals = (phonePlurals + desktopPlurals).distinct()
         val sb = StringBuilder("package com.prism.music\n\n@Suppress(\"ClassName\", \"ObjectPropertyName\")\nobject R {\n    object string {\n")
         names.forEachIndexed { i, n -> sb.append("        const val $n = ${0x7f100000 + i}\n") }
         sb.append("    }\n    object plurals {\n")
@@ -225,7 +239,7 @@ val genStrings by tasks.registering {
         // Chunked so no single method gets too big.
         names.forEach { sb.append("    \"$it\",\n") }
         sb.append(")\n")
-        // The plurals' names, for the desktop's trp (English "one" and "other" from strings.xml).
+        // The plurals' names, for the desktop's trp.
         sb.append("\ninternal val PLURAL_NAMES: Array<String> = arrayOf(\n")
         plurals.forEach { sb.append("    \"$it\",\n") }
         sb.append(")\n")

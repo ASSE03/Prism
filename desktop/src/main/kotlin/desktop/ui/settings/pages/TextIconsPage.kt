@@ -98,7 +98,7 @@ object TextIconsPage : PageSpec {
                 }
                 SliderRow(
                     tr(R.string.app_text_size), s.textScale, 0.85f..1.25f, ::percent, steps = 7,
-                    info = tr(R.string.on_top_of_your_phone_s), changed = s.textScale != d.textScale,
+                    info = tr(R.string.d_override_text_size_info), changed = s.textScale != d.textScale,
                 ) { prefs.setTextScale(it) }
                 PickCardsRow(
                     tr(R.string.type), listOf(false, true), s.type.classic, ::typeName, info = tr(R.string.prism_1_7_writes_big_titles),
@@ -128,7 +128,7 @@ object TextIconsPage : PageSpec {
                 CoverShapeRow(ctx, tr(R.string.albums_covers), "albums", s.shapes.albums, d.shapes.albums, tr(R.string.albums_covers_shape_info))
                 CoverShapeRow(ctx, tr(R.string.artists_pictures), "artists", s.shapes.artists, d.shapes.artists, tr(R.string.artists_pictures_shape_info))
                 SwitchRow(
-                    tr(R.string.square_video_covers), s.squareVideoCovers, info = tr(R.string.youtube_s_video_pictures_are_wide),
+                    tr(R.string.square_video_covers), s.squareVideoCovers, info = tr(R.string.d_override_video_crop_info),
                     changed = s.squareVideoCovers != d.squareVideoCovers,
                 ) { prefs.setSquareVideoCovers(it) }
             }
@@ -143,7 +143,7 @@ object TextIconsPage : PageSpec {
                 ) { PlayButtonSample(it) }
                 PickCardsRow(
                     tr(R.string.switches_sliders_and_buttons), listOf(false, true), s.shapes.classicControls, ::typeName,
-                    info = tr(R.string.prism_s_own_lit_with_your), changed = s.shapes.classicControls != d.shapes.classicControls,
+                    info = tr(R.string.d_override_controls_style_info), changed = s.shapes.classicControls != d.shapes.classicControls,
                     onPick = { prefs.setControlsClassic(it) },
                 ) { ControlsSample(it) }
             }

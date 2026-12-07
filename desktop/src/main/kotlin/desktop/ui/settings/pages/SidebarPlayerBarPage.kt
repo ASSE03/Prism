@@ -84,7 +84,7 @@ object SidebarPlayerBarPage : PageSpec {
                     DesktopWords.SIDEBAR_MARK_HIDDEN, s.shapes.tabLineHidden, changed = s.shapes.tabLineHidden != d.shapes.tabLineHidden,
                 ) { prefs.setTabLineHidden(it) }
             }
-            Group(tr(R.string.tabs), info = tr(R.string.tick_up_to_tabs_and_hold, NavTab.MAX)) {
+            Group(tr(R.string.tabs), info = tr(R.string.d_override_sidebar_items_info, NavTab.MAX)) {
                 OrderRow(DesktopWords.SIDEBAR_ITEMS, NavTab.entries, s.navTabs, name, changed = s.navTabs != d.navTabs, min = 1) { next ->
                     prefs.setNavTabs(next.take(NavTab.MAX))
                     if (s.startTab !in next && next.isNotEmpty()) prefs.setStartTab(next.first())

@@ -35,16 +35,13 @@ sealed interface Route {
     data class Settings(val page: String? = null) : Route
 }
 
-enum class FullPlayerTab(val label: String) {
-    UP_NEXT("Up next"),
-    RELATED("Related"),
-    ABOUT("About"),
-}
+enum class FullPlayerTab(private val labelId: Int) {
+    UP_NEXT(com.prism.music.R.string.up_next),
+    RELATED(com.prism.music.R.string.d_related),
+    ABOUT(com.prism.music.R.string.about_3);
 
-data class DesktopShellSettings(
-    /** Closing the main window quits by default; when true, it minimizes to the tray instead. */
-    val keepPlayingInTray: Boolean = false,
-)
+    val label: String get() = com.prism.music.tr(labelId)
+}
 
 @Immutable
 data class SearchSections(

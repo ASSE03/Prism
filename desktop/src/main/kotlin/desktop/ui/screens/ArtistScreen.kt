@@ -71,7 +71,7 @@ fun ArtistScreen(
         uiState = runCatching { musicSource.artist(artistId) }
             .fold(
                 onSuccess = { ArtistUiState.Ready(it) },
-                onFailure = { ArtistUiState.Error(it.message ?: "Could not load artist") },
+                onFailure = { ArtistUiState.Error(it.message ?: com.prism.music.tr(com.prism.music.R.string.d_artist_error)) },
             )
     }
 
@@ -84,7 +84,7 @@ fun ArtistScreen(
         when (val state = uiState) {
             ArtistUiState.Loading -> {
                 ScreenLoadingState(
-                    label = if (initialTitle.isNotBlank()) "Loading $initialTitle…" else "Loading artist…",
+                    label = if (initialTitle.isNotBlank()) com.prism.music.tr(com.prism.music.R.string.d_loading_named, initialTitle) else com.prism.music.tr(com.prism.music.R.string.d_artist_loading),
                     tag = "artist_loading",
                     modifier = Modifier.weight(1f),
                 )
@@ -92,7 +92,7 @@ fun ArtistScreen(
 
             is ArtistUiState.Error -> {
                 ScreenErrorState(
-                    title = "Couldn't load artist",
+                    title = com.prism.music.tr(com.prism.music.R.string.d_artist_error),
                     message = state.message,
                     onRetry = { retryTick++ },
                     tag = "artist_error",
@@ -120,7 +120,7 @@ fun ArtistScreen(
 
                 if (page.name.isBlank() && nonEmptyShelves.isEmpty()) {
                     ScreenEmptyState(
-                        title = "Artist not found",
+                        title = com.prism.music.tr(com.prism.music.R.string.d_artist_not_found),
                         tag = "artist_empty",
                         modifier = Modifier.weight(1f),
                     )
@@ -152,7 +152,7 @@ fun ArtistScreen(
                             verticalArrangement = Arrangement.spacedBy(6.dp),
                         ) {
                             Text(
-                                text = "ARTIST",
+                                text = com.prism.music.tr(com.prism.music.R.string.artist).uppercase(),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = colors.sectionEyebrow,
                             )
@@ -186,13 +186,13 @@ fun ArtistScreen(
                                 Spacer(Modifier.height(4.dp))
                                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                     PrimaryActionButton(
-                                        label = "Play",
+                                        label = com.prism.music.tr(com.prism.music.R.string.widget_play),
                                         icon = PrismIcons.Play,
                                         onClick = { onPlaySongs(topSongs, 0) },
                                         tag = "artist_play",
                                     )
                                     SecondaryActionButton(
-                                        label = "Shuffle",
+                                        label = com.prism.music.tr(com.prism.music.R.string.shuffle),
                                         icon = PrismIcons.Shuffle,
                                         onClick = { onPlaySongs(topSongs.shuffled(), 0) },
                                         tag = "artist_shuffle",
@@ -206,7 +206,7 @@ fun ArtistScreen(
 
                     if (nonEmptyShelves.isEmpty()) {
                         ScreenEmptyState(
-                            title = "Nothing listed for this artist",
+                            title = com.prism.music.tr(com.prism.music.R.string.d_artist_empty),
                             tag = "artist_empty",
                             modifier = Modifier.fillMaxWidth().height(180.dp),
                         )
@@ -217,7 +217,7 @@ fun ArtistScreen(
                                 val topShelf = nonEmptyShelves[topSongsShelfIndex]
                                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                     Text(
-                                        text = topShelf.title.ifBlank { "Top songs" },
+                                        text = topShelf.title.ifBlank { com.prism.music.tr(com.prism.music.R.string.top_songs_2) },
                                         style = MaterialTheme.typography.headlineSmall,
                                         color = colors.material.onSurface,
                                     )

@@ -406,8 +406,8 @@ fun PrismDesktopShell(
                             },
                         )
                         Route.Replay -> PlaceholderSectionScreen(
-                            title = "Replay",
-                            subtitle = "Listening stats across your devices",
+                            title = com.prism.music.tr(com.prism.music.R.string.replay_2),
+                            subtitle = com.prism.music.tr(com.prism.music.R.string.d_replay_subtitle),
                             tag = "screen_replay",
                         )
                         is Route.Search -> SearchScreen(
@@ -466,7 +466,7 @@ fun PrismDesktopShell(
                         Route.About -> AboutScreen()
                         is Route.Settings -> if (settingsContent != null) {
                             settingsContent(route.page) { navigator.navigate(Route.Settings(it)) }
-                        } else PlaceholderSectionScreen(title = "Settings", subtitle = "", tag = "screen_settings")
+                        } else PlaceholderSectionScreen(title = com.prism.music.tr(com.prism.music.R.string.settings), subtitle = "", tag = "screen_settings")
                         Route.SignIn -> if (signIn != null) SignInScreen(signIn, extra = {
                             if (libraryImporter != null || startupNotice != null) BringLibraryCard(libraryImporter, signIn.pickBackup)
                         }) else PlaceholderSectionScreen(
@@ -545,9 +545,9 @@ fun PrismDesktopShell(
     if (newPlaylistOpen) {
         val firstSong = newPlaylistFirstSong
         PlaylistNameDialog(
-            title = "New playlist",
-            confirmLabel = "Create",
-            subtitle = firstSong?.let { "Adds \"${it.title}\"" },
+            title = com.prism.music.tr(com.prism.music.R.string.new_playlist),
+            confirmLabel = com.prism.music.tr(com.prism.music.R.string.create),
+            subtitle = firstSong?.let { com.prism.music.tr(com.prism.music.R.string.d_playlist_adds_song, it.title) },
             onConfirm = { name ->
                 newPlaylistOpen = false
                 newPlaylistFirstSong = null
@@ -562,8 +562,8 @@ fun PrismDesktopShell(
 
     renameTarget?.let { (playlistId, currentTitle) ->
         PlaylistNameDialog(
-            title = "Rename playlist",
-            confirmLabel = "Save",
+            title = com.prism.music.tr(com.prism.music.R.string.d_playlist_rename_title),
+            confirmLabel = com.prism.music.tr(com.prism.music.R.string.save),
             initialName = currentTitle,
             onConfirm = { newTitle ->
                 renameTarget = null

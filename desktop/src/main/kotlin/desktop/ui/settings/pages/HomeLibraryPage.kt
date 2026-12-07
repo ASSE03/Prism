@@ -128,7 +128,7 @@ object HomeLibraryPage : PageSpec {
             Group(tr(R.string.home)) {
                 LinkRow(tr(R.string.customize_home), value = tr(R.string.sections_the_top_of_home_shortcuts), icon = PrismIcons.Customize) { customizing = true }
                 SwitchRow(
-                    tr(R.string.continue_line), s.home.continueLine, info = tr(R.string.the_album_you_were_last_playing),
+                    tr(R.string.continue_line), s.home.continueLine, info = tr(R.string.d_override_last_album_info),
                     changed = s.home.continueLine != d.home.continueLine,
                 ) { prefs.setHomeContinue(it) }
                 ChoiceRow(
@@ -217,7 +217,7 @@ object HomeLibraryPage : PageSpec {
                         ShowOption(tr(R.string.artist_liked_title), b.artistLiked) { prefs.setArtistLiked(it) },
                         ShowOption(tr(R.string.artist_bio_title), b.artistBio) { prefs.setArtistBio(it) },
                     ),
-                    info = tr(R.string.hl_artist_show_info),
+                    info = tr(R.string.d_override_artist_show_info),
                     changed = b.artistYou != d.behavior.artistYou || b.artistEssentials != d.behavior.artistEssentials ||
                         b.artistLiked != d.behavior.artistLiked || b.artistBio != d.behavior.artistBio,
                 )
@@ -325,16 +325,16 @@ private fun CustomizeHomeSheet(ctx: PageContext, onDismiss: () -> Unit) {
         ) { prefs.setQuickPicksSource(it) }
         SwitchRow(
             tr(R.string.quick_picks_start_a_radio), s.quickPicksRadio,
-            info = (if (s.quickPicksRadio) tr(R.string.tapping_a_pick_plays_it_then) else tr(R.string.tapping_a_pick_plays_quick_picks)) + ".",
+            info = (if (s.quickPicksRadio) tr(R.string.d_override_pick_plays_similar) else tr(R.string.d_override_pick_plays_quick_picks)) + ".",
             changed = s.quickPicksRadio != d.quickPicksRadio,
         ) { prefs.setQuickPicksRadio(it) }
         SwitchRow(
             tr(R.string.speed_dial_youtube_music_s_only), s.speedDialYouTubeOnly,
-            info = tr(R.string.speed_dial_starts_with_youtube_music), changed = s.speedDialYouTubeOnly != d.speedDialYouTubeOnly,
+            info = tr(R.string.d_override_speed_dial_ytm_info), changed = s.speedDialYouTubeOnly != d.speedDialYouTubeOnly,
         ) { prefs.setSpeedDialYouTubeOnly(it) }
         if (!s.speedDialYouTubeOnly) SwitchRow(
             tr(R.string.speed_dial_your_plays_first), s.behavior.speedDialYoursFirst,
-            info = tr(R.string.speed_dial_your_plays_first_info), changed = s.behavior.speedDialYoursFirst != d.behavior.speedDialYoursFirst,
+            info = tr(R.string.d_override_speed_dial_plays_first_info), changed = s.behavior.speedDialYoursFirst != d.behavior.speedDialYoursFirst,
         ) { prefs.setSpeedDialYoursFirst(it) }
         SwitchRow(tr(R.string.customize_button_on_home), s.home.customizeButton, changed = s.home.customizeButton != d.home.customizeButton) { prefs.setHomeCustomizeButton(it) }
     }
@@ -353,7 +353,7 @@ private fun Heading(text: String) {
 private fun SectionsRow(layout: List<HomeSectionConfig>, changed: Boolean, onChange: (List<HomeSectionConfig>) -> Unit) {
     val title = tr(R.string.sections)
     var open by remember { mutableStateOf(false) }
-    PickRow(title, tr(R.string.hl_shown_of, layout.count { it.visible }, layout.size), info = tr(R.string.hold_a_section_or_drag_its), changed = changed) { open = true }
+    PickRow(title, tr(R.string.hl_shown_of, layout.count { it.visible }, layout.size), info = tr(R.string.d_override_drag_section_info), changed = changed) { open = true }
     if (open) SheetOfRows(title, { open = false }) {
         layout.forEachIndexed { i, cfg ->
             Row(Modifier.fillMaxWidth().padding(end = 8.dp), verticalAlignment = Alignment.CenterVertically) {

@@ -50,7 +50,7 @@ object KeysMousePage : PageSpec {
         val seconds: (Int) -> String = { "$it s" }
         val holdText: (Int) -> String = { if (it == 0) tr(R.string.off) else seconds(it) }
         val cover = listOf(
-            MouseMenu(DesktopWords.COVER_CLICK, "cover_tap", g.coverTap, dg.coverTap, PlayerGesture.choices(), info = tr(R.string.gb_cover_tap_info)),
+            MouseMenu(DesktopWords.COVER_CLICK, "cover_tap", g.coverTap, dg.coverTap, PlayerGesture.choices(), info = tr(R.string.d_override_cover_click_info)),
             MouseMenu(DesktopWords.COVER_DOUBLE_CLICK, "cover_double_tap", g.coverDoubleTap, dg.coverDoubleTap, PlayerGesture.choices(double = true)),
             MouseMenu(DesktopWords.COVER_RIGHT_CLICK, "cover_long_press", g.coverLongPress, dg.coverLongPress, PlayerGesture.choices()),
             MouseMenu(DesktopWords.SIDE_SCROLL_LEFT, "cover_swipe_left", g.coverSwipeLeft, dg.coverSwipeLeft, PlayerGesture.choices()),
@@ -71,12 +71,12 @@ object KeysMousePage : PageSpec {
                         if (it == PlayerGesture.SEEK_SIDES && s.doubleTapSeekSeconds <= 0) prefs.setDoubleTapSeekSeconds(10)
                     }
                     if (m.key == "cover_double_tap" && g.coverDoubleTap == PlayerGesture.SEEK_SIDES) ChoiceRow(
-                        tr(R.string.gb_double_tap_seeks), DOUBLE_CLICK_STEPS, s.doubleTapSeekSeconds.coerceAtLeast(DOUBLE_CLICK_STEPS.first()), seconds,
+                        tr(R.string.d_override_double_click_seeks), DOUBLE_CLICK_STEPS, s.doubleTapSeekSeconds.coerceAtLeast(DOUBLE_CLICK_STEPS.first()), seconds,
                         changed = s.doubleTapSeekSeconds != d.doubleTapSeekSeconds,
                     ) { prefs.setDoubleTapSeekSeconds(it) }
                 }
                 SwitchRow(
-                    DesktopWords.WHOLE_PLAYER, s.behavior.gesturesEverywhere, info = tr(R.string.gb_gestures_work_info),
+                    DesktopWords.WHOLE_PLAYER, s.behavior.gesturesEverywhere, info = tr(R.string.d_override_mouse_actions_work_info),
                     changed = s.behavior.gesturesEverywhere != d.behavior.gesturesEverywhere,
                 ) { prefs.setGesturesEverywhere(it) }
             }
@@ -86,16 +86,16 @@ object KeysMousePage : PageSpec {
                 }
                 SliderRow(
                     tr(R.string.hold_previous_next_to_seek), s.holdSeekSeconds.toFloat(), 0f..20f, { holdText(it.roundToInt()) }, steps = 19,
-                    info = tr(R.string.a_tap_still_changes_songs), changed = s.holdSeekSeconds != d.holdSeekSeconds,
+                    info = tr(R.string.d_override_click_still_changes), changed = s.holdSeekSeconds != d.holdSeekSeconds,
                 ) { prefs.setHoldSeekSeconds(it.roundToInt()) }
             }
-            Group(tr(R.string.gb_swipes_and_touch)) {
+            Group(tr(R.string.d_override_mouse_and_scroll)) {
                 SwitchRow(
-                    DesktopWords.HOVER_ADD, s.behavior.rowSwipes, info = tr(R.string.gb_row_swipes_info),
+                    DesktopWords.HOVER_ADD, s.behavior.rowSwipes, info = tr(R.string.d_override_hover_add_info),
                     changed = s.behavior.rowSwipes != d.behavior.rowSwipes,
                 ) { prefs.setRowSwipes(it) }
                 SwitchRow(
-                    DesktopWords.COVER_BESIDE_LYRICS, s.behavior.lyricsCoverPlays, info = tr(R.string.gb_lyrics_cover_plays_info),
+                    DesktopWords.COVER_BESIDE_LYRICS, s.behavior.lyricsCoverPlays, info = tr(R.string.d_override_lyrics_cover_plays_info),
                     changed = s.behavior.lyricsCoverPlays != d.behavior.lyricsCoverPlays,
                 ) { prefs.setLyricsCoverPlays(it) }
             }
