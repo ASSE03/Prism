@@ -175,7 +175,15 @@ fun LibraryScreen(
                     val showPlaylists = (selectedTab == LibraryTab.ALL || selectedTab == LibraryTab.PLAYLISTS) && data.playlists.isNotEmpty()
                     val showAlbums = (selectedTab == LibraryTab.ALL || selectedTab == LibraryTab.ALBUMS) && data.albums.isNotEmpty()
                     val showArtists = (selectedTab == LibraryTab.ALL || selectedTab == LibraryTab.ARTISTS) && data.artists.isNotEmpty()
-                    val showLiked = (selectedTab == LibraryTab.ALL || selectedTab == LibraryTab.LIKED) && data.likedSongs.isNotEmpty()
+                    // The list is read once; an unlike here shows at once: a song seen liked here and no longer is left out.
+                    // (One the account has and this computer hasn't synced yet still shows.)
+                    val likedIds = songActions.likedIds
+                    val seenLiked = remember(data) { HashSet<String>() }
+                    seenLiked += likedIds
+                    val likedSongs = remember(data, likedIds) {
+                        if (!songActions.enabled) data.likedSongs else data.likedSongs.filter { it.id in likedIds || it.id !in seenLiked }
+                    }
+                    val showLiked = (selectedTab == LibraryTab.ALL || selectedTab == LibraryTab.LIKED) && likedSongs.isNotEmpty()
 
                     if (!showPlaylists && !showAlbums && !showArtists && !showLiked) {
                         ScreenEmptyState(
@@ -216,7 +224,7 @@ fun LibraryScreen(
                                 )
                             }
                             if (showLiked) {
-                                val playableLiked = remember(data.likedSongs) { data.likedSongs.filter { !it.unavailable } }
+                                val playableLiked = remember(likedSongs) { likedSongs.filter { !it.unavailable } }
                                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                     Row(
                                         modifier = Modifier.fillMaxWidth(),
@@ -245,7 +253,7 @@ fun LibraryScreen(
                                             }
                                         }
                                     }
-                                    val visibleLiked = if (selectedTab == LibraryTab.ALL) data.likedSongs.take(10) else data.likedSongs
+                                    val visibleLiked = if (selectedTab == LibraryTab.ALL) likedSongs.take(10) else likedSongs
                                     visibleLiked.forEachIndexed { idx, song ->
                                         TrackRow(
                                             index = idx,

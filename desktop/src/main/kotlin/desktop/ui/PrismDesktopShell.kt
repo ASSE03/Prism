@@ -154,8 +154,8 @@ fun PrismDesktopShell(
 
     LaunchedEffect(signedIn, account, musicSource, playlistsVersion) {
         if (signedIn) {
-            val lib = runCatching { musicSource.library() }.getOrNull()
-            sidebarPlaylists = lib?.playlists.orEmpty()
+            // A read that fails keeps the last list (as on the phone), rather than emptying the sidebar.
+            runCatching { musicSource.library() }.getOrNull()?.let { sidebarPlaylists = it.playlists }
             // Likes in line with the account, the phone's way (likes made here and not landed yet stay).
             runCatching { actions.syncLiked() }.getOrNull()?.let { statusMessage = it }
         } else {

@@ -19,6 +19,7 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
@@ -48,8 +49,9 @@ internal enum class ReplaceStep { CLOSED, FOLDED, KEPT, STAGED, MOVED, OPENED }
  * refused before anything opens it, so it stays as it was.
  *
  * [db] can change when a phone's library replaces this one ([replaceWith]): keep this holder, not a DAO taken from
- * [db]. [lyrics] always reaches the current one. Writes that must not be lost go through [write], which waits while a
- * library is being swapped in and then writes to the new one.
+ * [db]. [lyrics] always reaches the current one. Writes that must not be lost go through [write], and one-shot queries
+ * through [read]: both wait while a library is being swapped in and then use the new one. Never hold a DAO across a
+ * network call.
  */
 class DesktopDatabase private constructor(val file: File, @Volatile private var room: PrismDatabase) : AutoCloseable {
     val db: PrismDatabase get() = room
@@ -77,11 +79,11 @@ class DesktopDatabase private constructor(val file: File, @Volatile private var 
     /** Tests: called at each step of [replaceWith]. */
     internal var onStep: (ReplaceStep) -> Unit = {}
 
-    /** The lyric cache (the `lyrics` table), always on the current database. */
+    /** The lyric cache (the `lyrics` table), always on the current database; a lyric kept waits out a swap ([write]). */
     val lyrics: LyricsDao = object : LyricsDao {
-        override suspend fun get(songId: String, source: String) = room.lyrics().get(songId, source)
-        override suspend fun allFor(songId: String) = room.lyrics().allFor(songId)
-        override suspend fun put(e: LyricsEntity) = room.lyrics().put(e)
+        override suspend fun get(songId: String, source: String) = withContext(Dispatchers.IO) { read { it.lyrics().get(songId, source) } }
+        override suspend fun allFor(songId: String) = withContext(Dispatchers.IO) { read { it.lyrics().allFor(songId) } }
+        override suspend fun put(e: LyricsEntity) = withContext(Dispatchers.IO) { write { it.lyrics().put(e) } }
     }
 
     /** Whether it holds anything of the listener's (songs, plays, imported plays, tags, transitions, Blends, recognitions). */
@@ -95,6 +97,16 @@ class DesktopDatabase private constructor(val file: File, @Volatile private var 
         check(!closed) { "the database is closed" }
         val r = room
         runBlocking { r.useWriterConnection { t -> t.immediateTransaction { block(r) } } }
+    }
+
+    /**
+     * Runs [block] (one-shot queries) on the current database. Blocking. While a library is being swapped in it waits,
+     * then reads the new one, so a swap never closes the database under a query. Throws once [close]d.
+     */
+    fun <T> read(block: suspend (PrismDatabase) -> T): T = gate.read {
+        check(!closed) { "the database is closed" }
+        val r = room
+        runBlocking { block(r) }
     }
 
     /**

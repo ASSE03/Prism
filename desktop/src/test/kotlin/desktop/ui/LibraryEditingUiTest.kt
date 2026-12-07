@@ -1,12 +1,14 @@
 package desktop.ui
 
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -61,7 +63,13 @@ private class TestLibraryMusicSource(
         ArtistPage(id, "", null, null, null, emptyList(), null, null)
     override suspend fun playlist(id: String): CollectionPage =
         playlistPages[id] ?: CollectionPage(id, CollectionKind.PLAYLIST, "", "", thumbnail = null, songs = emptyList())
-    override suspend fun library(): LibraryData = LibraryData(playlists = playlists.toList())
+    /** A read that fails (offline, YouTube refusing). */
+    @Volatile var failLibrary = false
+    var likedSongs: List<Song> = emptyList()
+    override suspend fun library(): LibraryData {
+        if (failLibrary) throw java.io.IOException("made-up failure")
+        return LibraryData(playlists = playlists.toList(), likedSongs = likedSongs)
+    }
 }
 
 @OptIn(ExperimentalTestApi::class)
@@ -214,6 +222,56 @@ class LibraryEditingUiTest {
         rule.waitForIdle()
 
         assertEquals(listOf("pl_chill" to song1.id), actions.addCalls)
+    }
+
+    /** #12: a library read that fails once keeps the sidebar's playlists (as on the phone). */
+    @Test
+    fun aFailedReadKeepsTheSidebarsPlaylists() {
+        val musicSource = TestLibraryMusicSource(playlists = mutableListOf(PlaylistItem("pl_chill", "Chill Drive", "Playlist", null)))
+        val actions = FakeLibraryActions(signedIn = true)
+        rule.setContent {
+            PrismDesktopTheme {
+                PrismDesktopShell(
+                    player = FakePlayer(),
+                    searchSource = SearchSource { SearchSections() },
+                    musicSource = musicSource,
+                    isLoggedIn = true,
+                    libraryActions = actions,
+                )
+            }
+        }
+        rule.waitForIdle()
+        rule.onNodeWithTag("sidebar_playlist_pl_chill").assertIsDisplayed()
+        // Read again (a playlist made), and the read fails.
+        musicSource.failLibrary = true
+        runBlocking { actions.createPlaylist("Made-up list") }
+        rule.waitForIdle()
+        rule.onNodeWithTag("sidebar_playlist_pl_chill").assertIsDisplayed()
+    }
+
+    /** #12: Library's Liked songs is read once; an unlike made here shows at once. */
+    @Test
+    fun anUnlikeLeavesLibrarysLikedSongsAtOnce() {
+        val musicSource = TestLibraryMusicSource().apply { likedSongs = listOf(song1, song2) }
+        val actions = FakeLibraryActions(signedIn = true, initialLikedIds = setOf(song1.id, song2.id))
+        rule.setContent {
+            PrismDesktopTheme {
+                PrismDesktopShell(
+                    player = FakePlayer(),
+                    searchSource = SearchSource { SearchSections() },
+                    musicSource = musicSource,
+                    isLoggedIn = true,
+                    libraryActions = actions,
+                )
+            }
+        }
+        rule.onNodeWithTag("nav_library").performClick()
+        rule.waitForIdle()
+        rule.onNodeWithTag("library_song_${song1.id}").assertIsDisplayed()
+        actions.setExternalLikedIds(setOf(song2.id))
+        rule.waitForIdle()
+        rule.onAllNodesWithTag("library_song_${song1.id}").assertCountEquals(0)
+        rule.onNodeWithTag("library_song_${song2.id}").assertIsDisplayed()
     }
 
     @Test

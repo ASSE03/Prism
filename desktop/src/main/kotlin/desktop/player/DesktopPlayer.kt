@@ -566,6 +566,7 @@ class DesktopPlayer(
             format = format,
             playKey = playKey,
             skipping = failing != null,
+            remaining = queue.remaining(),
         )
         resumeInfo = ResumeInfo(queue.entries.map { it.song }, queue.index, positionMs, queue.shuffle, queue.playOrder(), queue.repeat, engine.volume)
     }

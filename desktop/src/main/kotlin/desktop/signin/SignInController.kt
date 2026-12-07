@@ -55,6 +55,12 @@ class SignInController(
     )
 
     val account: StateFlow<Account?> = store.account
+
+    /**
+     * Each change of the sign-in, in order, as it happens ([SignInStore.onChange]); [AccountChange] says what kind. The
+     * likes follow it ([followLikes]).
+     */
+    fun onAccountChange(listener: (previous: SignIn?, now: SignIn?) -> Unit) = store.onChange(listener)
     val note: StateFlow<ConnectNote?> = receiver.note
     val code: StateFlow<String?> = receiver.pairingCode
     /** A paired phone's sign-in to another account, waiting for an answer ([answerSwitch]). */

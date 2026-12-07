@@ -16,7 +16,7 @@ import kotlinx.coroutines.flow.update
  * Makes no sound and never blocks.
  */
 class FakePlayer(initialState: PlayerState = PlayerState()) : PlayerController {
-    private val _state = MutableStateFlow(initialState)
+    private val _state = MutableStateFlow(initialState.counted())
     override val state: StateFlow<PlayerState> = _state.asStateFlow()
 
     val playQueueCalls = mutableListOf<Pair<List<Song>, Int>>()
@@ -24,13 +24,13 @@ class FakePlayer(initialState: PlayerState = PlayerState()) : PlayerController {
     override fun playQueue(songs: List<Song>, startIndex: Int, startMs: Long) {
         playQueueCalls += songs to startIndex
         if (songs.isEmpty()) {
-            _state.update { it.copy(queue = emptyList(), index = -1, playing = false, positionMs = 0, durationMs = 0) }
+            edit { it.copy(queue = emptyList(), index = -1, playing = false, positionMs = 0, durationMs = 0) }
             return
         }
         val idx = startIndex.coerceIn(0, songs.lastIndex)
         val song = songs[idx]
         val duration = (song.durationSec.takeIf { it > 0 } ?: 221) * 1000L
-        _state.update {
+        edit {
             it.copy(
                 queue = songs.toList(),
                 index = idx,
@@ -45,7 +45,7 @@ class FakePlayer(initialState: PlayerState = PlayerState()) : PlayerController {
 
     override fun playNext(songs: List<Song>) {
         if (songs.isEmpty()) return
-        _state.update { s ->
+        edit { s ->
             if (s.queue.isEmpty() || s.index < 0) {
                 val first = songs.first()
                 s.copy(
@@ -63,7 +63,7 @@ class FakePlayer(initialState: PlayerState = PlayerState()) : PlayerController {
 
     override fun addToQueue(songs: List<Song>) {
         if (songs.isEmpty()) return
-        _state.update { s ->
+        edit { s ->
             val updated = s.queue + songs
             if (s.index < 0 && updated.isNotEmpty()) {
                 val first = updated.first()
@@ -79,11 +79,11 @@ class FakePlayer(initialState: PlayerState = PlayerState()) : PlayerController {
     }
 
     override fun removeAt(index: Int) {
-        _state.update { s ->
-            if (index !in s.queue.indices) return@update s
+        edit { s ->
+            if (index !in s.queue.indices) return@edit s
             val updated = s.queue.toMutableList().apply { removeAt(index) }
             if (updated.isEmpty()) {
-                return@update s.copy(queue = emptyList(), index = -1, playing = false, positionMs = 0, durationMs = 0)
+                return@edit s.copy(queue = emptyList(), index = -1, playing = false, positionMs = 0, durationMs = 0)
             }
             val newIndex = when {
                 index < s.index -> s.index - 1
@@ -100,8 +100,8 @@ class FakePlayer(initialState: PlayerState = PlayerState()) : PlayerController {
     }
 
     override fun move(from: Int, to: Int) {
-        _state.update { s ->
-            if (from !in s.queue.indices || to !in s.queue.indices || from == to) return@update s
+        edit { s ->
+            if (from !in s.queue.indices || to !in s.queue.indices || from == to) return@edit s
             val updated = s.queue.toMutableList()
             val moved = updated.removeAt(from)
             updated.add(to, moved)
@@ -116,8 +116,8 @@ class FakePlayer(initialState: PlayerState = PlayerState()) : PlayerController {
     }
 
     override fun skipTo(index: Int) {
-        _state.update { s ->
-            if (index !in s.queue.indices) return@update s
+        edit { s ->
+            if (index !in s.queue.indices) return@edit s
             val song = s.queue[index]
             s.copy(
                 index = index,
@@ -130,23 +130,23 @@ class FakePlayer(initialState: PlayerState = PlayerState()) : PlayerController {
     }
 
     override fun play() {
-        _state.update { s ->
+        edit { s ->
             if (s.queue.isEmpty()) s else s.copy(playing = true)
         }
     }
 
     override fun pause() {
-        _state.update { it.copy(playing = false) }
+        edit { it.copy(playing = false) }
     }
 
     override fun next() {
-        _state.update { s ->
-            if (s.queue.isEmpty()) return@update s
+        edit { s ->
+            if (s.queue.isEmpty()) return@edit s
             val nextIdx = when {
                 s.repeat == RepeatMode.ONE -> s.index.coerceAtLeast(0)
                 s.index + 1 < s.queue.size -> s.index + 1
                 s.repeat == RepeatMode.ALL -> 0
-                else -> return@update s.copy(playing = false)
+                else -> return@edit s.copy(playing = false)
             }
             val song = s.queue[nextIdx]
             s.copy(
@@ -159,10 +159,10 @@ class FakePlayer(initialState: PlayerState = PlayerState()) : PlayerController {
     }
 
     override fun previous() {
-        _state.update { s ->
-            if (s.queue.isEmpty()) return@update s
+        edit { s ->
+            if (s.queue.isEmpty()) return@edit s
             if (s.positionMs > 3_000L) {
-                return@update s.copy(positionMs = 0)
+                return@edit s.copy(positionMs = 0)
             }
             val prevIdx = when {
                 s.index > 0 -> s.index - 1
@@ -179,25 +179,30 @@ class FakePlayer(initialState: PlayerState = PlayerState()) : PlayerController {
     }
 
     override fun seekTo(ms: Long) {
-        _state.update { s ->
+        edit { s ->
             val target = ms.coerceIn(0L, s.durationMs.coerceAtLeast(0L))
             s.copy(positionMs = target)
         }
     }
 
     override fun setVolume(volume: Float) {
-        _state.update { it.copy(volume = volume.coerceIn(0f, 1f)) }
+        edit { it.copy(volume = volume.coerceIn(0f, 1f)) }
     }
 
     override fun setShuffle(on: Boolean) {
-        _state.update { it.copy(shuffle = on) }
+        edit { it.copy(shuffle = on) }
     }
 
     override fun setRepeat(mode: RepeatMode) {
-        _state.update { it.copy(repeat = mode) }
+        edit { it.copy(repeat = mode) }
     }
 
     override fun positionNow(): Long = _state.value.positionMs
+
+    /** Every change, with [PlayerState.remaining] counted as the player does (no shuffled order here: the queue's). */
+    private inline fun edit(change: (PlayerState) -> PlayerState) = _state.update { change(it).counted() }
+
+    private fun PlayerState.counted() = copy(remaining = if (index < 0) 0 else (queue.size - index).coerceAtLeast(0))
 
     companion object {
         /** Placeholder tracks matching the desktop mockups (no real songs or lyrics). */

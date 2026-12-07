@@ -4,8 +4,20 @@ import com.prism.music.data.model.Song
 import desktop.data.DesktopDatabase
 import desktop.data.PlayHistory
 import desktop.player.PlayerState
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -17,15 +29,37 @@ class AppShutdownTest {
     @get:Rule val tmp = TemporaryFolder()
 
     @Test
-    fun theOrderIsSignInPlayerHistoryDatabaseThenTheLock() {
+    fun theOrderIsSignInBackgroundPlayerHistoryDatabaseThenTheLock() {
         val done = mutableListOf<String>()
         val s = AppShutdown(database = { done += "database" }, lock = { done += "lock" }, log = {})
         s.signIn.set { done += "sign-in" }
+        s.background.set { done += "background" }
         s.player.set { done += "player" }
         s.history.set { done += "history" }
         s.run()
         s.run() // once only (the shutdown hook comes after)
-        assertEquals(listOf("sign-in", "player", "history", "database", "lock"), done)
+        assertEquals(listOf("sign-in", "background", "player", "history", "database", "lock"), done)
+    }
+
+    /** The background work is stopped and waited for (briefly) before the database closes. */
+    @Test
+    fun theBackgroundWorkIsStoppedAndWaitedFor() {
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        val finished = AtomicBoolean(false)
+        val started = CountDownLatch(1)
+        scope.launch {
+            try { started.countDown(); delay(60_000) } finally { withContext(NonCancellable) { delay(100); finished.set(true) } }
+        }
+        assertTrue(started.await(5, TimeUnit.SECONDS))
+        AppShutdown.stopScope(scope).close()
+        assertTrue("waited for it to wind up", finished.get())
+        assertFalse(scope.isActive)
+        // Work that won't stop isn't waited for long.
+        val stuck = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+        stuck.launch { withContext(NonCancellable) { delay(30_000) } }
+        val t = System.nanoTime()
+        AppShutdown.stopScope(stuck, waitMs = 200).close()
+        assertTrue((System.nanoTime() - t) / 1_000_000 < 5_000)
     }
 
     @Test

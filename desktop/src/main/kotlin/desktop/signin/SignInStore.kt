@@ -212,13 +212,25 @@ class SignInStore(
     /** The sign-in in force here, or null. Never shown or logged (it holds the cookie). */
     internal fun current(): SignIn? = kept
 
+    private val listeners = java.util.concurrent.CopyOnWriteArrayList<(SignIn?, SignIn?) -> Unit>()
+
+    /**
+     * Calls [listener] with each change of the sign-in (before, after), in order, as it happens and before [account]
+     * shows it: none is skipped, so a sign-out between two sign-ins is always seen. Called with this store held: keep it
+     * short, and don't sign in or out from it.
+     */
+    fun onChange(listener: (previous: SignIn?, now: SignIn?) -> Unit) { listeners += listener }
+
     /**
      * Puts [s] into [settings] under the phone's own key names (or takes the sign-in out of them), and waits until the
      * settings read it, so a request right after is signed in (or not). The settings' store keeps these keys in memory
      * only, never in its file (androidx.datastore.preferences.SecretKeys): this sealed file is where they live.
      */
     private fun apply(s: SignIn?) {
+        val before = kept
         kept = s
+        // A listener that fails doesn't stop the sign-in (nothing is printed here: the sign-in code never prints).
+        if (before != s) listeners.forEach { l -> runCatching { l(before, s) } }
         runBlocking {
             settings.editNow { p ->
                 if (s == null) {

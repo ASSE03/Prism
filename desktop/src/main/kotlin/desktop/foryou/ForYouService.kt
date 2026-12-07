@@ -24,6 +24,12 @@ import desktop.data.DesktopDatabase
 import desktop.player.PlayerController
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.isActive
+import kotlin.coroutines.cancellation.CancellationException
+import kotlin.coroutines.coroutineContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -66,7 +72,13 @@ class ForYouService(
     val queueEnd: QueueEndRadio?,
     private val scope: CoroutineScope,
     override val discoverOnHome: Boolean = false,
+    /** Prism's own radio, whose reading is forgotten when a phone's library comes in. */
+    private val ownRadio: OwnRadio? = null,
 ) : ForYouHome {
+    /** The song's radio being started ([startRadio]); a newer one stops it. */
+    private var starting: Job? = null
+    private val startLock = Any()
+
     override val mixes: StateFlow<List<Mix>?> get() = forYou.mixes
     override val discovered: StateFlow<Map<String, Mix>> get() = forYou.discovered
 
@@ -88,14 +100,41 @@ class ForYouService(
      * on by itself when it nears its end. False when YouTube had nothing.
      */
     suspend fun startRadio(song: Song): Boolean {
-        val r = runCatching { radio.radio(song.id, "RDAMVM${song.id}", null, true) }
-            .onFailure { System.err.println("radio for ${song.id}: $it") }.getOrNull() ?: return false
+        // A radio asked for later wins: one asked for earlier and still waiting for YouTube is stopped.
+        val me = coroutineContext[Job]
+        synchronized(startLock) { starting?.takeIf { it !== me }?.cancel(); starting = me }
+        val r = try {
+            radio.radio(song.id, "RDAMVM${song.id}", null, true)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            System.err.println("radio for ${song.id}: $e")
+            null
+        } ?: return false
         val songs = listOf(song) + r.songs.filter { it.id != song.id }
         if (songs.size < 2) return false
         val watcher = queueEnd ?: return false
-        withContext(Dispatchers.Default) { watcher.startSongRadio(songs, r.continuation) }
+        synchronized(startLock) {
+            if (starting !== me || me?.isActive == false) return false
+            watcher.startSongRadio(songs, r.continuation)
+            starting = null
+        }
         forYou.recFeedback.served(songs.drop(1).map { it.id })
         return true
+    }
+
+    /**
+     * Follows [database]: when a phone's library is swapped in, Prism's own radio forgets what it read and Made for you
+     * is made again from the new history (and read from the new database).
+     */
+    fun followLibrary(database: DesktopDatabase): Job = scope.launch(Dispatchers.Default) {
+        database.currentDb.drop(1).filterNotNull().collect {
+            ownRadio?.forget()
+            runCatching { forYou.refresh(force = true) }.onFailure { e ->
+                if (e is CancellationException) throw e
+                System.err.println("made for you, after a library came in: $e")
+            }
+        }
     }
 
     companion object {
@@ -123,10 +162,11 @@ class ForYouService(
             val sources = { YouTubeMixSources(ytm, radio) }
             val forYou = ForYou(database, sources, ctx, feedback, exclusions, disliked, genres)
             val discover = Discover(database, forYou, sources, ctx, disliked)
-            val feeder = RadioFeeder(radio, OwnRadio(database, feedback, exclusions, disliked, genres), database, feedback, exclusions, disliked)
+            val own = OwnRadio(database, feedback, exclusions, disliked, genres)
+            val feeder = RadioFeeder(radio, own, database, feedback, exclusions, disliked)
             val watcher = QueueEndRadio(player, feeder::more) { settings().autoplay }
             watcher.watch(scope)
-            return ForYouService(forYou, discover, radio, watcher, scope)
+            return ForYouService(forYou, discover, radio, watcher, scope, ownRadio = own).also { it.followLibrary(database) }
         }
     }
 }
@@ -137,14 +177,19 @@ class MetaGenres(private val meta: MetaRepository) : GenreSource {
     override suspend fun artistGenre(name: String): String? = meta.artistGenre(name)
 }
 
-/** The genre cache on whichever database is current (a phone's library can be swapped in). */
-private class CurrentMetaDao(private val database: DesktopDatabase) : MetaDao {
-    override suspend fun genre(key: String) = database.db.meta().genre(key)
-    override suspend fun genres(keys: List<String>) = database.db.meta().genres(keys)
-    override suspend fun putGenre(e: GenreEntity) = database.db.meta().putGenre(e)
-    override suspend fun clearGenresBefore(before: Long) = database.db.meta().clearGenresBefore(before)
-    override suspend fun motion(key: String) = database.db.meta().motion(key)
-    override suspend fun putMotion(e: MotionArtEntity) = database.db.meta().putMotion(e)
+/**
+ * The genre cache on whichever database is current (a phone's library can be swapped in): read through
+ * [DesktopDatabase.read], written through [DesktopDatabase.write], so a swap never closes the database under them.
+ */
+internal class CurrentMetaDao(private val database: DesktopDatabase) : MetaDao {
+    private suspend fun <T> read(q: suspend (MetaDao) -> T) = withContext(Dispatchers.IO) { database.read { q(it.meta()) } }
+    private suspend fun <T> write(q: suspend (MetaDao) -> T) = withContext(Dispatchers.IO) { database.write { q(it.meta()) } }
+    override suspend fun genre(key: String) = read { it.genre(key) }
+    override suspend fun genres(keys: List<String>) = read { it.genres(keys) }
+    override suspend fun putGenre(e: GenreEntity) = write { it.putGenre(e) }
+    override suspend fun clearGenresBefore(before: Long) = write { it.clearGenresBefore(before) }
+    override suspend fun motion(key: String) = read { it.motion(key) }
+    override suspend fun putMotion(e: MotionArtEntity) = write { it.putMotion(e) }
 }
 
 /**

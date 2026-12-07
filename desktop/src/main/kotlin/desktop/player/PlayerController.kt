@@ -60,6 +60,14 @@ data class PlayerState(
     val playKey: Long = 0,
     /** A song that won't play is waiting to be skipped: nothing is heard meanwhile. */
     val skipping: Boolean = false,
+    /**
+     * Songs left in play order, the playing one included (with Shuffle on, [index] is the queue's own place, not the
+     * play order's); -1 when the player doesn't say ([songsLeft] then counts from [index]).
+     */
+    val remaining: Int = -1,
 ) {
     val current: Song? get() = queue.getOrNull(index)
+
+    /** Songs left to play, the playing one included: [remaining], or counted from [index] when that isn't known. */
+    val songsLeft: Int get() = if (remaining >= 0) remaining else if (index < 0) 0 else (queue.size - index).coerceAtLeast(0)
 }

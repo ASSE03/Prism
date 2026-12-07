@@ -16,7 +16,11 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
+import desktop.player.PlayerController
+import kotlin.coroutines.cancellation.CancellationException
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -40,7 +44,7 @@ class QueueEndRadioTest {
     }) { autoplay }
 
     private fun at(index: Int, repeat: RepeatMode = RepeatMode.OFF, positionMs: Long = 0) =
-        player.state.value.copy(index = index, repeat = repeat, positionMs = positionMs)
+        player.state.value.let { it.copy(index = index, repeat = repeat, positionMs = positionMs, remaining = it.queue.size - index) }
 
     /** Feeds [states] to [w] and waits for any look it started. */
     private fun feed(w: QueueEndRadio, vararg states: () -> PlayerState) = runBlocking {
@@ -129,6 +133,72 @@ class QueueEndRadioTest {
         assertEquals(other, player.state.value.queue)
     }
 
+    /** #6: the player starts a queue a moment later; the states in between (the last queue's) don't end the song's radio. */
+    @Test
+    fun aSongsRadioOutlastsTheLastQueuesStates() {
+        val lagging = LaggingPlayer(player)
+        player.playQueue(queue, 4)
+        val radio = (1..5).map { song("r$it") }
+        val w = QueueEndRadio(lagging, { _, _, _, songRadio -> asked.incrementAndGet(); assertTrue(songRadio); answer }) { false }
+        w.startSongRadio(radio, "token")
+        feed(w, { player.state.value }, { player.state.value.copy(positionMs = 1_000) })
+        lagging.deliver()
+        feed(w, { at(4) })
+        assertEquals("the song's radio carried on (Autoplay off)", 1, asked.get())
+        assertEquals(radio + more, player.state.value.queue)
+    }
+
+    /** #8: with Shuffle on, what's left is counted in play order, not from the queue's own place. */
+    @Test
+    fun shuffledTheSongsLeftAreCountedInPlayOrder() {
+        val ten = (1..10).map { song("s$it") }
+        player.playQueue(ten, 0)
+        val w = watcher()
+        // The last song of the list, but eight still to come in the shuffled order.
+        feed(w, { player.state.value.copy(index = 9, shuffle = true, remaining = 8) })
+        assertEquals(0, asked.get())
+        // The third song of the list, the last two in the shuffled order.
+        feed(w, { player.state.value.copy(index = 2, shuffle = true, remaining = 2) })
+        assertEquals(1, asked.get())
+    }
+
+    /** #8: taking a song out of a song's radio, or putting one next, doesn't end it. */
+    @Test
+    fun editingASongsRadioKeepsIt() {
+        val w = watcher(autoplay = false)
+        w.startSongRadio(queue, "token")
+        feed(w, { at(0) })
+        player.removeAt(1)
+        player.playNext(listOf(song("mine")))
+        feed(w, { at(player.state.value.queue.size - 1) })
+        assertEquals("still the song's radio (Autoplay off)", 1, asked.get())
+    }
+
+    /** #7: an answer that comes after its look was replaced (a song's radio started) isn't added. */
+    @Test
+    fun aStaleAnswerIsDropped() {
+        player.playQueue(queue, 4)
+        val gate = CompletableDeferred<Unit>()
+        val looking = CompletableDeferred<Unit>()
+        val w = QueueEndRadio(player, { _, _, _, _ ->
+            asked.incrementAndGet()
+            looking.complete(Unit)
+            // A look that doesn't stop when told to (a blocking read).
+            withContext(NonCancellable) { gate.await() }
+            answer
+        }) { true }
+        val extra = listOf(song("x1"), song("x2"))
+        runBlocking {
+            coroutineScope {
+                w.onState(at(4), this)
+                looking.await()
+                w.startSongRadio(queue + extra, "token")
+                gate.complete(Unit)
+            }
+        }
+        assertEquals(queue + extra, player.state.value.queue)
+    }
+
     @Test
     fun watchingThePlayerStateWorksEndToEnd() {
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -144,6 +214,13 @@ class QueueEndRadioTest {
             scope.cancel()
         }
     }
+}
+
+/** A player that starts a new queue a moment later, as the real one does (its own thread): [deliver] starts it. */
+private class LaggingPlayer(private val inner: FakePlayer) : PlayerController by inner {
+    private var pending: List<Song>? = null
+    override fun playQueue(songs: List<Song>, startIndex: Int, startMs: Long) { pending = songs }
+    fun deliver() { pending?.let { inner.playQueue(it, 0) }; pending = null }
 }
 
 /** The phone's top-up rules on the desktop: YouTube's radio, the queue's songs and refused songs left out. */
@@ -174,5 +251,16 @@ class RadioFeederTest {
         assertTrue("not the disliked or the excluded", "hate" !in ids && "bad" !in ids)
         assertEquals("page-2", answer.continuation)
         assertEquals("what was added counts as served today", 0, feedback.servedDaysAgo(ids.first()))
+    }
+
+    /** #7: a top-up that was stopped stops, rather than carrying on as if YouTube had failed. */
+    @Test
+    fun aStoppedTopUpStops() {
+        val queue = (1..3).map { kit.song("q$it", "Band Q") }
+        val radio = RadioSource { _, _, _, _ -> throw CancellationException("stopped") }
+        val ctx = kit.context()
+        val feeder = RadioFeeder(radio, null, kit.db, RecFeedback(ctx), Exclusions(ctx), now = { kit.now })
+        val thrown = runCatching { blocking { feeder.more(queue, "q3", null, songRadio = false) } }.exceptionOrNull()
+        assertTrue("$thrown", thrown is CancellationException)
     }
 }

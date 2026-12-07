@@ -15,6 +15,7 @@ import com.prism.music.download.PlayLikelihood
 import desktop.data.DesktopDatabase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlin.coroutines.cancellation.CancellationException
 import java.time.LocalDate
 
 /** YouTube Music's radio of a song or a mix: one page of it, and a token for the next. */
@@ -65,6 +66,9 @@ class OwnRadio(
 
     @Volatile private var snap: Snapshot? = null
 
+    /** Forgets what was read (a phone's library came in): the next radio reads the new history. */
+    fun forget() { snap = null }
+
     private fun ok(s: Song, dislikes: Set<String>) =
         !s.isEpisode && !s.isLive && s.id !in dislikes && !exclusions.blocks(s) && !exclusions.isSongExcluded(s.id)
 
@@ -72,11 +76,13 @@ class OwnRadio(
         val now = now()
         snap?.takeIf { now - it.at < 5 * 60_000 }?.let { return it }
         return withContext(Dispatchers.IO) {
-            val db = database.db
-            val events = db.plays().tasteEventsSince(now - YEAR)
-            val liked = db.songs().liked().map { it.toSong() }
-            val songs = HashMap<String, Song>()
-            events.map { it.songId }.distinct().chunked(500).flatMap { db.songs().getAll(it) }.forEach { songs[it.id] = it.toSong() }
+            val (events, liked, songs) = database.read { db ->
+                val events = db.plays().tasteEventsSince(now - YEAR)
+                val liked = db.songs().liked().map { it.toSong() }
+                val songs = HashMap<String, Song>()
+                events.map { it.songId }.distinct().chunked(500).flatMap { db.songs().getAll(it) }.forEach { songs[it.id] = it.toSong() }
+                Triple(events, liked, songs)
+            }
             liked.forEach { songs.putIfAbsent(it.id, it) }
             val dislikes = disliked()
             val g = runCatching { genres.cachedGenres(songs.values.filter { ok(it, dislikes) }) }.getOrDefault(emptyMap())
@@ -89,7 +95,7 @@ class OwnRadio(
     /** Up to [count] of your songs to follow [seedIds] (the newest last), none of [inQueue]. */
     suspend fun picks(seedIds: List<String>, inQueue: Set<String>, count: Int): List<LocalRadio.Pick> {
         val s = snapshot()
-        val seeds = seedIds.mapNotNull { id -> s.songs[id] ?: withContext(Dispatchers.IO) { database.db.songs().get(id) }?.toSong() }
+        val seeds = seedIds.mapNotNull { id -> s.songs[id] ?: withContext(Dispatchers.IO) { database.read { it.songs().get(id) } }?.toSong() }
         if (seeds.isEmpty()) return emptyList()
         val now = now()
         val dislikes = disliked()
@@ -137,14 +143,14 @@ class RadioFeeder(
         val seeds = queue.takeLast(3).map { it.id }.filter { it.isNotBlank() }
         val ownRadio = own
         val ownPicks = if (songRadio || ownRadio == null) emptyList() else runCatching { ownRadio.picks(seeds, existing, 15) }
-            .onFailure { System.err.println("radio: Prism's own radio failed: $it") }.getOrDefault(emptyList())
+            .onFailure { rethrowCancel(it); System.err.println("radio: Prism's own radio failed: $it") }.getOrDefault(emptyList())
         val r = runCatching { radio.radio(seed, "RDAMVM$seed", continuation, false) }
-            .onFailure { System.err.println("radio: YouTube's radio failed: $it") }.getOrNull()
+            .onFailure { rethrowCancel(it); System.err.println("radio: YouTube's radio failed: $it") }.getOrNull()
         val mine = LocalRadio.besideYouTube(ownPicks, onlyYours = false, radio = r?.songs.orEmpty()).map { it.song }
         if (r == null && mine.isEmpty()) return null
         val heardLately = runCatching {
-            withContext(Dispatchers.IO) { database?.db?.plays()?.eventsSince(now() - RADIO_REST_MS)?.map { it.songId }?.toSet() }
-        }.getOrNull().orEmpty()
+            withContext(Dispatchers.IO) { database?.read { it.plays().eventsSince(now() - RADIO_REST_MS).map { e -> e.songId }.toSet() } }
+        }.onFailure(::rethrowCancel).getOrNull().orEmpty()
         val dislikes = disliked()
         val rules = RadioTopUp.Rules(
             existing, heardLately, turnedDown = { recFeedback.turnedDown(it.id, known = false) },
@@ -157,6 +163,9 @@ class RadioFeeder(
     }
 
     private companion object {
+        /** A look that was stopped (a newer queue, Prism quitting) stops here: it isn't a failure to carry on from. */
+        fun rethrowCancel(e: Throwable) { if (e is CancellationException) throw e }
+
         /** The phone's RADIO_REST_MS: songs heard in the last four hours stay out of a top-up. */
         const val RADIO_REST_MS = 4 * 3_600_000L
     }
