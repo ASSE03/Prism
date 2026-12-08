@@ -251,7 +251,7 @@ fun main() {
             )
 
             CompositionLocalProvider(LocalDesktopImageLoader provides imageLoader, desktop.ui.shared.LocalSharedParts provides sharedParts) {
-                PrismDesktopTheme(settings = appSettings, artworkColor = artworkColor, systemDark = systemDark) {
+                PrismDesktopTheme(settings = appSettings, artworkColor = artworkColor, systemDark = systemDark, inWindow = false) {
                     if (mainVisible) {
                         Window(
                             onCloseRequest = ::closeMainWindow,
@@ -260,7 +260,7 @@ fun main() {
                             state = windowState,
                             undecorated = true,
                             resizable = true,
-                        ) {
+                        ) { desktop.ui.theme.PrismWindowLocals {
                             LaunchedEffect(window) {
                                 bringToFront = {
                                     mainVisible = true
@@ -333,7 +333,7 @@ fun main() {
                                     )
                                 },
                             )
-                        }
+                        } }
                     }
 
                     if (miniPlayerOpen) {

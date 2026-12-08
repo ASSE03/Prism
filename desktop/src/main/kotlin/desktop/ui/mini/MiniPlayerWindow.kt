@@ -84,6 +84,7 @@ fun MiniPlayerWindow(
         resizable = false,
         alwaysOnTop = true,
     ) {
+        desktop.ui.theme.PrismWindowLocals {
         WindowDraggableArea(Modifier.fillMaxSize()) {
             MiniPlayerContent(
                 state = state,
@@ -94,6 +95,7 @@ fun MiniPlayerWindow(
                 onToggleLike = onToggleLike,
                 onClose = onClose,
             )
+        }
         }
     }
 }

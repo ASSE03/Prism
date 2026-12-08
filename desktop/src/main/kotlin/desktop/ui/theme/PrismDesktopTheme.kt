@@ -316,12 +316,16 @@ fun PrismDesktopTheme(
 /**
  * Prism's theme for [settings] (the live settings: `SettingsRepository.flow`), with [artworkColor] the playing cover's
  * color ([rememberArtworkColor]) and [systemDark] Windows' dark mode. Mirrors the phone's PrismTheme.
+ *
+ * [inWindow] false is for the app level, above the windows (Main.kt): there is no window to measure yet, and each
+ * window puts its own density back, so every window's content is wrapped in [PrismWindowLocals] instead.
  */
 @Composable
 fun PrismDesktopTheme(
     settings: AppSettings,
     artworkColor: Color? = null,
     systemDark: Boolean = isSystemInDarkTheme(),
+    inWindow: Boolean = true,
     content: @Composable () -> Unit,
 ) {
     val dark = isDesktopDark(settings, systemDark)
@@ -355,19 +359,7 @@ fun PrismDesktopTheme(
             else -> FontChoice.entries.firstOrNull { it.name == settings.lyrics.font }?.let(AppFonts::family)
         }
     }
-    val density = LocalDensity.current
-    // Prism's own text size on top of Windows' scaling, as on the phone.
-    val scaled = remember(density, settings.textScale) { Density(density.density, density.fontScale * settings.textScale) }
-    // The window's size in dp, for the phone's code that reads the screen's (pick sheets, the window's shape, the lyrics).
-    val windowPx = androidx.compose.ui.platform.LocalWindowInfo.current.containerSize
-    val windowDp = with(scaled) { androidx.compose.ui.unit.IntSize(windowPx.width.toDp().value.toInt(), windowPx.height.toDp().value.toInt()) }
-    val configuration = remember(systemDark, windowDp) {
-        android.content.res.Configuration(
-            if (systemDark) android.content.res.Configuration.UI_MODE_NIGHT_YES else android.content.res.Configuration.UI_MODE_NIGHT_NO,
-            screenHeightDp = windowDp.height.takeIf { it > 0 } ?: 800,
-            screenWidthDp = windowDp.width.takeIf { it > 0 } ?: 1280,
-        )
-    }
+    val configuration = remember(systemDark) { android.content.res.Configuration(uiModeOf(systemDark)) }
 
     CompositionLocalProvider(
         LocalPrismDesktopColors provides colors,
@@ -380,10 +372,37 @@ fun PrismDesktopTheme(
         LocalLyricsFont provides lyricsFont,
         LocalArtworkColor provides artworkColor,
         LocalConfiguration provides configuration,
-        LocalDensity provides scaled,
     ) {
         MaterialTheme(colorScheme = colors.material, typography = typography, shapes = shapes.materialShapes) {
-            CompositionLocalProvider(LocalContentColor provides colors.material.onBackground, content = content)
+            CompositionLocalProvider(LocalContentColor provides colors.material.onBackground) {
+                if (inWindow) PrismWindowLocals(content) else content()
+            }
         }
     }
+}
+
+private fun uiModeOf(systemDark: Boolean) =
+    if (systemDark) android.content.res.Configuration.UI_MODE_NIGHT_YES else android.content.res.Configuration.UI_MODE_NIGHT_NO
+
+/**
+ * What only a window knows, put in place inside one: Prism's own text size on top of Windows' scaling (as on the
+ * phone), and the window's size in dp for the phone's code that reads the screen's (pick sheets, the window's shape,
+ * the lyrics). Every Window's content goes in this; [PrismDesktopTheme] does it itself when drawn inside a window.
+ */
+@Composable
+fun PrismWindowLocals(content: @Composable () -> Unit) {
+    val textScale = LocalAppSettings.current.textScale
+    val density = LocalDensity.current
+    val scaled = remember(density, textScale) { Density(density.density, density.fontScale * textScale) }
+    val windowPx = androidx.compose.ui.platform.LocalWindowInfo.current.containerSize
+    val windowDp = with(scaled) { androidx.compose.ui.unit.IntSize(windowPx.width.toDp().value.toInt(), windowPx.height.toDp().value.toInt()) }
+    val uiMode = LocalConfiguration.current.uiMode
+    val configuration = remember(uiMode, windowDp) {
+        android.content.res.Configuration(
+            uiMode,
+            screenHeightDp = windowDp.height.takeIf { it > 0 } ?: 800,
+            screenWidthDp = windowDp.width.takeIf { it > 0 } ?: 1280,
+        )
+    }
+    CompositionLocalProvider(LocalConfiguration provides configuration, LocalDensity provides scaled, content = content)
 }
