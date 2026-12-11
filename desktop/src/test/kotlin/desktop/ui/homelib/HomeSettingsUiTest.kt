@@ -122,6 +122,14 @@ class HomeSettingsUiTest {
     }
 
     @Test
+    fun theLikedSongsTileOpensLikedSongs() {
+        home(start = settings { copy(home = home.copy(shortcuts = listOf(HomeShortcut.LIKED))) })
+        rule.onNodeWithTag("home_tile_LIKED").performClick()
+        val to = navigated.last()
+        assertTrue("Liked songs' own page, not Library's first tab: $to", to is Route.PlaylistPage && to.id == desktop.ui.chrome.LIKED_PLAYLIST_ID)
+    }
+
+    @Test
     fun recentTilesShowThatManyAlbums() {
         val songs = (1..4).map { song(it, album = it) }
         home(listening = FakeListening(plays = plays(songs, 4)), start = settings { copy(home = home.copy(recentTiles = 2, shortcuts = emptyList())) })

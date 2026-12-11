@@ -320,7 +320,7 @@ private fun ShortcutTiles(recent: List<Song>, onNavigate: (Route) -> Unit, onPla
     val tiles = buildList {
         settings.home.shortcuts.filter { it in desktopShortcuts }.forEach { sc ->
             val (icon, route) = when (sc) {
-                HomeShortcut.LIKED -> PhoneIcons.named("Heart") to Route.Library
+                HomeShortcut.LIKED -> PhoneIcons.named("Heart") to Route.PlaylistPage(desktop.ui.chrome.LIKED_PLAYLIST_ID, com.prism.music.tr(com.prism.music.R.string.liked_songs))
                 HomeShortcut.REPLAY -> PhoneIcons.History to Route.Replay
                 HomeShortcut.LIBRARY -> PhoneIcons.named("Library") to Route.Library
                 HomeShortcut.MOODS -> PhoneIcons.named("Mood") to Route.Explore
