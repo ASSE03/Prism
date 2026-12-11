@@ -160,6 +160,15 @@ class SettingsReachTest {
         for ((name, path) in helpers) assertTrue("$name is in $path", Regex("""\bobject $name\b""").containsMatchIn(File(app, path).readText()))
     }
 
+    /** A new phone setting (a phone release merged in) must be sorted into the map (A, B, C, D or X) before it builds. */
+    @Test fun everyPhoneSettingIsInTheMap() {
+        val phone = Regex("""PreferencesKey(?:<[^>]*>)?\("([a-z0-9_]+)"\)""")
+            .findAll(File(app, "data/prefs/Settings.kt").readText()).map { it.groupValues[1] }.toSet()
+        val mapped = map.map { it.key }.toSet()
+        assertTrue("phone settings not in settings-map.tsv: ${(phone - mapped).sorted()}", (phone - mapped).isEmpty())
+        assertTrue("map rows the phone no longer has: ${(mapped - phone).sorted()}", (mapped - phone).isEmpty())
+    }
+
     @Test fun everyAOrBSettingHasAControl() {
         val homed = written.values.flatten().toSet()
         val missing = reachable - homed - allowed.keys

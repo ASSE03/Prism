@@ -29,6 +29,10 @@ class PlayerConnection {
     @Volatile var speed: Float = 1f
 
     val lyricPosition: Long get() = positionNow() + lyricShift.value
+    /** Whether the lyric clock moves (the phone's also follows a Prism TV; the desktop casts nothing). */
+    val lyricMoving: Boolean get() = _isPlaying.value
+    /** How fast the lyric clock moves: the song's speed. */
+    val lyricSpeed: Float get() = speed
 
     fun seekToLyric(ms: Long) {
         onSeek((ms - lyricShift.value).coerceAtLeast(0))
