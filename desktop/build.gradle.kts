@@ -82,6 +82,8 @@ val copyShared by tasks.registering(Sync::class) {
             "com/prism/music/ui/theme/Glass.kt",
             "com/prism/music/ui/theme/ArtistType.kt",
             "com/prism/music/ui/theme/PrismAvatars.kt",
+            // The Classic icon pack (Prism 1.6's drawings): the sidebar and player bar draw with it when it is picked.
+            "com/prism/music/ui/theme/ClassicIcons.kt",
             // The settings kit, as on the phone (milestone 3): the five row types, the group cards, the pick sheets and
             // their ⓘ, with Prism's switch, slider, chips and segmented control. The desktop's stand-ins (src/main/kotlin)
             // give them a window's dialog for a sheet, the phone's icon drawings, and the few pieces of Components.kt

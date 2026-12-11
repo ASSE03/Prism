@@ -62,7 +62,8 @@ object SidebarPlayerBarPage : PageSpec {
         val s = ctx.s
         val d = ctx.d
         val prefs = ctx.prefs
-        val name: (NavTab) -> String = { s.tabNames[it]?.takeIf { n -> n.isNotBlank() } ?: it.label }
+        // As the sidebar names them (the phone's Search tab is Explore here).
+        val name: (NavTab) -> String = { desktop.ui.chrome.tabName(s, it) }
         SettingsPageFrame(SettingsPage.SIDEBAR_PLAYER_BAR, ctx, keys) {
             Group(DesktopWords.SIDEBAR) {
                 ChoiceRow(DesktopWords.SIDEBAR_STYLE, NavBarStyle.entries, s.navStyle, { it.label }, changed = s.navStyle != d.navStyle) { prefs.setNavStyle(it) }
@@ -95,7 +96,7 @@ object SidebarPlayerBarPage : PageSpec {
                 ) { naming = true }
                 if (naming) SheetOfRows(DesktopWords.ITEM_NAMES, { naming = false }) {
                     s.navTabs.forEach { t ->
-                        TextRow(t.label, s.tabNames[t].orEmpty(), t.label, changed = !s.tabNames[t].isNullOrBlank()) { prefs.setTabName(t, it) }
+                        TextRow(desktop.ui.chrome.desktopTabLabel(t), s.tabNames[t].orEmpty(), desktop.ui.chrome.desktopTabLabel(t), changed = !s.tabNames[t].isNullOrBlank()) { prefs.setTabName(t, it) }
                     }
                 }
                 val start = if (s.startTab in s.navTabs) s.startTab else s.navTabs.firstOrNull() ?: NavTab.HOME
