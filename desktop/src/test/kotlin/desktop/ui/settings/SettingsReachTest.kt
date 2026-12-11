@@ -59,11 +59,6 @@ class SettingsReachTest {
         "app_volume" to "a level, not a setting: the player bar's volume slider",
         "queue_locked" to "the queue's state: its lock button",
         "library_folders_last" to "folders first or last: Library's sort menu",
-        // Follow-ups: the Screen backgrounds editor waits for the desktop to draw screen backgrounds.
-        "backdrops" to "follow-up: Screen backgrounds (a screen of its own on the phone)",
-        "backdrop_dim" to "follow-up: Screen backgrounds",
-        "backdrop_motion" to "follow-up: Screen backgrounds",
-        "backdrop_fade" to "follow-up: Screen backgrounds",
         // Follow-up: Home's top picture needs a picture picker (the phone's photo or a design).
         "home_header_picture" to "follow-up: Customize Home's picture picker",
     )

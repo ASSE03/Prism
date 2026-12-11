@@ -76,4 +76,37 @@ object ColorUtils {
         b = b.coerceIn(0, 255)
         return (0xFF shl 24) or (r shl 16) or (g shl 8) or b
     }
+
+    /** [foreground] over [background] (AndroidX's own arithmetic, alpha included). */
+    @JvmStatic
+    fun compositeColors(foreground: Int, background: Int): Int {
+        val bgA = (background ushr 24) and 0xFF
+        val fgA = (foreground ushr 24) and 0xFF
+        val a = 0xFF - (((0xFF - bgA) * (0xFF - fgA)) / 0xFF)
+        fun comp(sh: Int): Int {
+            if (a == 0) return 0
+            val f = (foreground shr sh) and 0xFF
+            val b = (background shr sh) and 0xFF
+            return ((0xFF * f * fgA) + (b * bgA * (0xFF - fgA))) / (a * 0xFF)
+        }
+        return (a shl 24) or (comp(16) shl 16) or (comp(8) shl 8) or comp(0)
+    }
+
+    /** The contrast ratio of [foreground] (laid over [background] when see-through) against [background], 1..21. */
+    @JvmStatic
+    fun calculateContrast(foreground: Int, background: Int): Double {
+        require((background ushr 24) == 0xFF) { "background can not be translucent" }
+        val fg = if ((foreground ushr 24) < 0xFF) compositeColors(foreground, background) else foreground
+        val l1 = calculateLuminance(fg) + 0.05
+        val l2 = calculateLuminance(background) + 0.05
+        return max(l1, l2) / min(l1, l2)
+    }
+
+    /** [color1] and [color2] mixed, [ratio] of the way to [color2] (AndroidX's, channels truncated as there). */
+    @JvmStatic
+    fun blendARGB(color1: Int, color2: Int, ratio: Float): Int {
+        val inv = 1 - ratio
+        fun ch(sh: Int) = (((color1 ushr sh) and 0xFF) * inv + ((color2 ushr sh) and 0xFF) * ratio).toInt()
+        return (ch(24) shl 24) or (ch(16) shl 16) or (ch(8) shl 8) or ch(0)
+    }
 }

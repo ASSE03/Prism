@@ -103,6 +103,8 @@ val copyShared by tasks.registering(Sync::class) {
             "com/prism/music/ui/player/PlayerLyrics.kt",
             "com/prism/music/ui/player/LyricStyles.kt",
             "com/prism/music/ui/player/Backdrop.kt",
+            // The player's Gradient and One color backgrounds (the cover's own colors), drawn through Paint's stand-in.
+            "com/prism/music/ui/player/CoverGradient.kt",
             "com/prism/music/ui/player/Vinyl.kt",
             "com/prism/music/ui/player/Cassette.kt",
             "com/prism/music/ui/player/VisualizerViews.kt",

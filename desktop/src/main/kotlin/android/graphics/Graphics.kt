@@ -33,6 +33,15 @@ fun LinearGradient(x0: Float, y0: Float, x1: Float, y1: Float, color0: Int, colo
         androidx.compose.ui.graphics.TileMode.Clamp,
     )
 
+/** Android's LinearGradient through several [colors] at [positions] (the shared cover gradient's), as Compose's shader. */
+@Suppress("FunctionName", "UNUSED_PARAMETER")
+fun LinearGradient(x0: Float, y0: Float, x1: Float, y1: Float, colors: IntArray, positions: FloatArray?, tile: Shader.TileMode): androidx.compose.ui.graphics.Shader =
+    androidx.compose.ui.graphics.LinearGradientShader(
+        androidx.compose.ui.geometry.Offset(x0, y0), androidx.compose.ui.geometry.Offset(x1, y1),
+        colors.map { androidx.compose.ui.graphics.Color(it) }, positions?.toList(),
+        androidx.compose.ui.graphics.TileMode.Clamp,
+    )
+
 /** Android's ComposeShader: [dst] and [src] blended by [mode], as Compose's shader. */
 @Suppress("FunctionName")
 fun ComposeShader(dst: androidx.compose.ui.graphics.Shader, src: androidx.compose.ui.graphics.Shader, mode: PorterDuff.Mode): androidx.compose.ui.graphics.Shader =

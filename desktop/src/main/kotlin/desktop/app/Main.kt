@@ -267,6 +267,8 @@ fun main() {
                             undecorated = true,
                             resizable = true,
                         ) { desktop.ui.theme.PrismWindowLocals {
+                          // A moving page background holds still while the window is minimized (the phone's "hidden").
+                          androidx.compose.runtime.CompositionLocalProvider(com.prism.music.ui.components.LocalHiddenByPlayer provides { windowState.isMinimized }) {
                             LaunchedEffect(window) {
                                 bringToFront = {
                                     mainVisible = true
@@ -340,7 +342,7 @@ fun main() {
                                     )
                                 },
                             )
-                        } }
+                        } } }
                     }
 
                     if (miniPlayerOpen) {

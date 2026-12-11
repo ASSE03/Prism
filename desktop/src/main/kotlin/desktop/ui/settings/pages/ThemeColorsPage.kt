@@ -10,6 +10,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.prism.music.R
 import com.prism.music.data.prefs.AppSettings
@@ -94,7 +95,7 @@ private fun strengthText(v: Float): String {
  * Settings → Theme & colors, as on the phone: Theme and motion · The light · Accent · Pages · Glass, in the phone's
  * order and words, with the phone's merged choices (one Theme row for the theme and pure black; one Changing screens
  * row; one Glass pick). Examples are drawn by the shared theme code: the lights in their sheet, the page in dark and
- * light. Screen backgrounds (a screen of its own on the phone) wait for the desktop to draw backgrounds.
+ * light. Screen backgrounds, a screen of its own on the phone, opens in the page's place ([ScreenBackgrounds]).
  */
 object ThemeColorsPage : PageSpec {
     override val keys = listOf(
@@ -103,6 +104,7 @@ object ThemeColorsPage : PageSpec {
         "color_source", "accent", "accent_exact", "accent_light", "artwork_swatch", "artwork_vivid", "artwork_change",
         "surface_tint", "surface_color", "surface_tint_strength", "contrast_level", "page_picture_accent", "playing_page_color",
         "liquid_glass", "glass_kind", "frosted_glass", "glass_blur", "glass_frost", "glass_more", "frosted_pages",
+        "backdrops", "backdrop_dim", "backdrop_motion", "backdrop_fade",
     )
 
     override fun value(s: AppSettings): String = listOf(themeOf(s).label, sourceLabel(s.colorSource)).joinToString(" · ")
@@ -114,6 +116,15 @@ object ThemeColorsPage : PageSpec {
         val prefs = ctx.prefs
         val dark = LocalIsDark.current
         val white = s.lightStyle == LightStyle.WHITE
+        // Screen backgrounds, in this page's place (the phone's own screen, opened from the Pages group).
+        var backgrounds by remember { mutableStateOf(false) }
+        if (backgrounds) {
+            ScreenBackgrounds(
+                ctx, BackdropWrites(prefs::setBackdrops, prefs::setBackdropDim, prefs::setBackdropMotion, prefs::setBackdropFade),
+                onBack = { backgrounds = false },
+            )
+            return
+        }
         SettingsPageFrame(SettingsPage.THEME_COLORS, ctx, keys) {
             // The pinned preview: Prism as it is now, dark and light.
             DarkAndLight(s, Modifier.fillMaxWidth().height(150.dp))
@@ -226,6 +237,10 @@ object ThemeColorsPage : PageSpec {
                     tr(R.string.playing_song_in_the_page_s_color), s.view.playingInPageColor, value = tr(R.string.its_bars_and_title_take_the_album_s_color),
                     info = tr(R.string.on_album_playlist_and_artist_pages_the_playing_song), changed = s.view.playingInPageColor != d.view.playingInPageColor,
                 ) { prefs.setPlayingInPageColor(it) }
+                LinkRow(
+                    tr(R.string.screen_backgrounds), Modifier.testTag(ScreenBackgroundsTags.LINK), value = backgroundsText(s),
+                    icon = com.prism.music.ui.theme.PrismIcons.named("Photo"), changed = backgroundsChanged(s, d),
+                ) { backgrounds = true }
             }
 
             Group(tr(R.string.glass)) {
