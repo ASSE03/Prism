@@ -42,6 +42,9 @@ val copyShared by tasks.registering(Sync::class) {
             "com/prism/music/data/HistoryRules.kt",
             // Likes sent to YouTube that no sync has seen land yet (the phone's L1 rules, desktop.data.LibraryActions).
             "com/prism/music/data/LikeWaiting.kt",
+            // Home & library's settings: a song and its video shown once, and artist pages' Wikipedia bios.
+            "com/prism/music/data/LikedMerge.kt",
+            "com/prism/music/data/ArtistBios.kt",
             // Prism Connect's link (pairing, sealed lines, the sign-in message) for signing in from the phone.
             "com/prism/music/connect/HandoffProtocol.kt",
             "com/prism/music/connect/HandoffPeer.kt",

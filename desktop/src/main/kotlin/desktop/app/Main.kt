@@ -175,6 +175,17 @@ fun main() {
             val forYou = remember(player) {
                 database?.let { desktop.foryou.ForYouService.create(it, ytm, net.http, { settingsRepo.current }, player, appScope) }
             }
+            // Home & library's own music: plays, likes, the songs' genres (the phone's lookups, kept in the database) and
+            // artist pages' Wikipedia bios (kept in <data>\bios; asked for only while that switch is on).
+            val listening = remember {
+                database?.let { db ->
+                    desktop.data.DatabaseListening(
+                        db,
+                        com.prism.music.data.meta.MetaRepository(net.http, desktop.foryou.CurrentMetaDao(db)),
+                        com.prism.music.data.ArtistBios(File(dataDir, "bios"), com.prism.music.data.WikipediaBios(net.http, "Prism (https://github.com/Yigder/Prism)")::find),
+                    )
+                } ?: desktop.data.ListeningData.None
+            }
             val navigator = remember { DesktopNavigator() }
             // A phone backup's library brought into this computer's database (the account page).
             val libraryImporter = remember { database?.let { desktop.data.backup.LibraryImporter(it, appScope) } }
@@ -319,6 +330,7 @@ fun main() {
                                 forYou = forYou ?: desktop.foryou.ForYouHome.None,
                                 onStartRadio = forYou?.let { f -> { song -> appScope.launch { f.startRadio(song) } } },
                                 relatedSource = { song -> withContext(Dispatchers.IO) { ytm.related(song.id, song.title) } },
+                                listening = listening,
                                 settingsContent = { page, onPage ->
                                     desktop.ui.settings.SettingsScreen(
                                         prefs = settingsRepo,

@@ -159,14 +159,14 @@ class PagesUiTest {
         }
         rule.waitForIdle()
 
-        // Click second song in Quick picks -> plays full row starting at index 1
-        rule.onNodeWithTag("home_shelf_0_item_s2").performClick()
+        // Click second song in Quick picks -> plays the picks starting at index 1 (no radio to start here)
+        rule.onNodeWithTag("home_pick_s2").performClick()
         rule.waitForIdle()
         assertEquals(listOf(song1, song2), player.playQueueCalls.last().first)
         assertEquals(1, player.playQueueCalls.last().second)
 
         // Click album card -> opens Album page, Back returns to Home
-        rule.onNodeWithTag("home_shelf_1_item_alb1").performClick()
+        rule.onNodeWithTag("home_shelf_0_item_alb1").performClick()
         rule.waitForIdle()
         rule.onNodeWithTag("screen_album").assertIsDisplayed()
         rule.onNodeWithText("Glass Hours").assertIsDisplayed()
@@ -176,7 +176,7 @@ class PagesUiTest {
         rule.onNodeWithTag("screen_home").assertIsDisplayed()
 
         // Click playlist card -> opens Playlist page, Back returns to Home
-        rule.onNodeWithTag("home_shelf_1_item_pl1").performClick()
+        rule.onNodeWithTag("home_shelf_0_item_pl1").performClick()
         rule.waitForIdle()
         rule.onNodeWithTag("screen_playlist").assertIsDisplayed()
         rule.onNodeWithText("Late Drive").assertIsDisplayed()
@@ -609,11 +609,14 @@ class PagesUiTest {
         rule.onNodeWithTag("library_retry").performClick()
         rule.waitForIdle()
 
+        // Library opens on Playlists (Settings → Home & library → Open Library on); albums have a tab of their own.
         rule.onNodeWithText("Road Trip").assertIsDisplayed()
+        rule.onNodeWithTag("library_tab_albums").performClick()
+        rule.waitForIdle()
         rule.onNodeWithText("Glass Hours").assertIsDisplayed()
 
         // Click liked song -> plays liked songs queue
-        rule.onNodeWithTag("library_tab_liked").performClick()
+        rule.onNodeWithTag("library_tab_songs").performClick()
         rule.waitForIdle()
         rule.onNodeWithTag("library_song_s2").performClick()
         rule.waitForIdle()

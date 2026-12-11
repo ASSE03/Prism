@@ -37,7 +37,28 @@ import com.prism.music.data.model.CollectionKind
 import com.prism.music.data.model.CollectionPage
 import com.prism.music.data.model.Shelf
 import com.prism.music.data.model.Song
+import desktop.data.ListeningData
 import desktop.data.MusicSource
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.unit.toSize
+import com.prism.music.data.prefs.FullWidthPictures
+import desktop.ui.components.FilterPill
+import kotlinx.coroutines.launch
 import desktop.ui.components.CoverArt
 import desktop.ui.components.PrimaryActionButton
 import desktop.ui.components.ScreenEmptyState
@@ -65,6 +86,10 @@ fun AlbumScreen(
     onPlaySongs: (List<Song>, Int) -> Unit,
     onNavigate: (Route) -> Unit,
     songActions: SongActions = SongActions.None,
+    /** The song playing (the button to find it in the list). */
+    playingId: String? = null,
+    /** This computer's music: the songs' genres for the genre chips. */
+    listening: ListeningData = ListeningData.None,
     modifier: Modifier = Modifier,
 ) {
     CollectionDetailScreen(
@@ -77,6 +102,8 @@ fun AlbumScreen(
         onPlaySongs = onPlaySongs,
         onNavigate = onNavigate,
         songActions = songActions,
+        playingId = playingId,
+        listening = listening,
         modifier = modifier,
     )
 }
@@ -93,6 +120,10 @@ fun PlaylistScreen(
     onRemoveFromPlaylist: ((playlistId: String, song: Song, setVideoId: String?, onRemoved: () -> Unit) -> Unit)? = null,
     onRenamePlaylist: ((playlistId: String, currentTitle: String) -> Unit)? = null,
     onDeletePlaylist: ((playlistId: String, currentTitle: String) -> Unit)? = null,
+    /** The song playing (the button to find it in the list). */
+    playingId: String? = null,
+    /** This computer's music: the songs' genres for the genre chips. */
+    listening: ListeningData = ListeningData.None,
     modifier: Modifier = Modifier,
 ) {
     CollectionDetailScreen(
@@ -109,6 +140,8 @@ fun PlaylistScreen(
         onRemoveFromPlaylist = onRemoveFromPlaylist,
         onRenamePlaylist = onRenamePlaylist,
         onDeletePlaylist = onDeletePlaylist,
+        playingId = playingId,
+        listening = listening,
         modifier = modifier,
     )
 }
@@ -128,11 +161,16 @@ private fun CollectionDetailScreen(
     onRemoveFromPlaylist: ((playlistId: String, song: Song, setVideoId: String?, onRemoved: () -> Unit) -> Unit)? = null,
     onRenamePlaylist: ((playlistId: String, currentTitle: String) -> Unit)? = null,
     onDeletePlaylist: ((playlistId: String, currentTitle: String) -> Unit)? = null,
+    playingId: String? = null,
+    listening: ListeningData = ListeningData.None,
     modifier: Modifier = Modifier,
 ) {
     val colors = PrismDesktopTheme.colors
     val shapes = PrismDesktopTheme.shapes
     val spacing = PrismDesktopTheme.spacing
+    val settings = PrismDesktopTheme.settings
+    var genreFilter by remember(id) { mutableStateOf<String?>(null) }
+    var genres by remember(id) { mutableStateOf<Map<String, String>>(emptyMap()) }
 
     var retryTick by remember { mutableIntStateOf(0) }
     var uiState by remember(id, kind, musicSource) { mutableStateOf<CollectionUiState>(CollectionUiState.Loading) }
@@ -185,28 +223,22 @@ private fun CollectionDetailScreen(
                     return@Column
                 }
 
+                val scroll = rememberScrollState()
+                val locate = remember(id) { LocateState() }
+                Box(Modifier.weight(1f).fillMaxWidth().onGloballyPositioned { locate.viewport = it.boundsInRoot() }) {
                 Column(
                     modifier = Modifier
-                        .weight(1f)
-                        .fillMaxWidth()
-                        .verticalScroll(rememberScrollState()),
+                        .fillMaxSize()
+                        .verticalScroll(scroll),
                 ) {
-                    // Header
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(24.dp),
-                        verticalAlignment = Alignment.Bottom,
-                    ) {
-                        CoverArt(
-                            thumbnail = page.thumbnail,
-                            seedKey = page.id.ifBlank { page.title },
-                            shape = shapes.card,
-                            modifier = Modifier.size(188.dp),
-                            contentDescription = page.title,
-                        )
-
+                    // Header: the cover beside the details, or across the whole width above them (Full-width pictures).
+                    val hero = when (kind) {
+                        CollectionKind.ALBUM -> settings.fullWidthPictures == FullWidthPictures.ALBUMS_AND_PLAYLISTS
+                        CollectionKind.PLAYLIST -> settings.fullWidthPictures != FullWidthPictures.OFF
+                    }
+                    val details: @Composable (Modifier) -> Unit = { m ->
                         Column(
-                            modifier = Modifier.weight(1f),
+                            modifier = m,
                             verticalArrangement = Arrangement.spacedBy(6.dp),
                         ) {
                             val eyebrow = when (kind) {
@@ -367,6 +399,39 @@ private fun CollectionDetailScreen(
                             }
                         }
                     }
+                    if (hero) {
+                        Box(Modifier.fillMaxWidth().height(300.dp).clip(shapes.card).testTag("${tagPrefix}_hero")) {
+                            CoverArt(
+                                thumbnail = page.thumbnail,
+                                seedKey = page.id.ifBlank { page.title },
+                                shape = RectangleShape,
+                                modifier = Modifier.fillMaxSize()
+                                    .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+                                    .drawWithContent {
+                                        drawContent()
+                                        drawRect(Brush.verticalGradient(0.55f to Color.Black, 1f to Color.Transparent), blendMode = BlendMode.DstIn)
+                                    },
+                                contentDescription = page.title,
+                            )
+                        }
+                        Spacer(Modifier.height(12.dp))
+                        details(Modifier.fillMaxWidth())
+                    } else {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(24.dp),
+                            verticalAlignment = Alignment.Bottom,
+                        ) {
+                            CoverArt(
+                                thumbnail = page.thumbnail,
+                                seedKey = page.id.ifBlank { page.title },
+                                shape = shapes.card,
+                                modifier = Modifier.size(188.dp).testTag("${tagPrefix}_cover"),
+                                contentDescription = page.title,
+                            )
+                            details(Modifier.weight(1f))
+                        }
+                    }
 
                     Spacer(Modifier.height(spacing.lg))
 
@@ -377,8 +442,12 @@ private fun CollectionDetailScreen(
                             modifier = Modifier.fillMaxWidth().height(180.dp),
                         )
                     } else {
+                        GenreChips(kind, page.songs, listening, genreFilter, tagPrefix) { genreFilter = it.first; genres = it.second }
+                        val shownSongs = remember(page.songs, genreFilter, genres) {
+                            genreFilter?.let { g -> page.songs.filter { genres[it.id] == g } } ?: page.songs
+                        }
                         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            page.songs.forEachIndexed { idx, song ->
+                            shownSongs.forEachIndexed { idx, song ->
                                 val removeAction: (() -> Unit)? =
                                     if (kind == CollectionKind.PLAYLIST && page.owned && onRemoveFromPlaylist != null) {
                                         {
@@ -404,7 +473,8 @@ private fun CollectionDetailScreen(
                                     },
                                     songActions = songActions,
                                     onRemoveFromPlaylist = removeAction,
-                                    modifier = Modifier.testTag("${tagPrefix}_track_${song.id}"),
+                                    modifier = Modifier.testTag("${tagPrefix}_track_${song.id}")
+                                        .then(if (song.id == playingId) Modifier.onGloballyPositioned { locate.row = Rect(it.positionInRoot(), it.size.toSize()) } else Modifier),
                                 )
                             }
                         }
@@ -422,7 +492,82 @@ private fun CollectionDetailScreen(
 
                     Spacer(Modifier.height(spacing.lg))
                 }
+                // "Go to the playing song" (Settings → Home & library → Button to find the playing song), while it's out of view.
+                if (settings.behavior.locatePlaying && playingId != null && page.songs.any { it.id == playingId }) {
+                    LocateButton(locate, scroll, Modifier.align(Alignment.BottomCenter).padding(bottom = 12.dp), tagPrefix)
+                }
+                }
             }
         }
+    }
+}
+
+/**
+ * Genre chips over a playlist's songs (Settings → Home & library → Show in lists: Genres), as on the phone: All, then
+ * each genre with its count, most first; a chip shows only that genre's songs. Albums have none; nor does a list of one.
+ */
+@Composable
+private fun GenreChips(
+    kind: CollectionKind, songs: List<Song>, listening: ListeningData, picked: String?, tagPrefix: String,
+    onChange: (Pair<String?, Map<String, String>>) -> Unit,
+) {
+    val on = kind == CollectionKind.PLAYLIST && songs.size > 1 && PrismDesktopTheme.settings.behavior.playlistGenres
+    var genres by remember(songs) { mutableStateOf<Map<String, String>>(emptyMap()) }
+    LaunchedEffect(songs, on) {
+        if (!on) { onChange(null to genres); return@LaunchedEffect }
+        listening.genres(songs) { batch -> genres = genres + batch; onChange(picked to genres) }
+    }
+    if (!on) return
+    val counts = remember(genres) { genres.values.groupingBy { it }.eachCount().entries.sortedByDescending { it.value } }
+    if (counts.size < 2) return
+    Row(
+        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(bottom = 12.dp).testTag("${tagPrefix}_genres"),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        FilterPill(label = com.prism.music.tr(com.prism.music.R.string.all), active = picked == null, onClick = { onChange(null to genres) }, tag = "${tagPrefix}_genre_all")
+        counts.forEach { (g, n) ->
+            FilterPill(
+                label = "${com.prism.music.data.meta.Genres.shown(g)} · $n", active = picked == g,
+                onClick = { onChange((if (picked == g) null else g) to genres) }, tag = "${tagPrefix}_genre_$g",
+            )
+        }
+    }
+}
+
+/** Where the list is on screen and where the playing song's row is, for the button that finds it. */
+internal class LocateState {
+    var viewport by mutableStateOf(Rect.Zero)
+    /** Not clipped to the view (where it really is, above or below). */
+    var row by mutableStateOf<Rect?>(null)
+
+    /** Above the view (-1), below it (1), or in it (0). */
+    val side: Int get() {
+        val r = row ?: return 0
+        return when { r.bottom < viewport.top -> -1; r.top > viewport.bottom -> 1; else -> 0 }
+    }
+}
+
+@Composable
+private fun LocateButton(state: LocateState, scroll: ScrollState, modifier: Modifier, tagPrefix: String) {
+    val side = state.side
+    if (side == 0) return
+    val colors = PrismDesktopTheme.colors
+    val scope = rememberCoroutineScope()
+    val label = com.prism.music.tr(com.prism.music.R.string.go_to_the_playing_song)
+    Row(
+        modifier.height(36.dp).clip(CircleShape).background(colors.tileSurface).border(1.dp, colors.chipBorder, CircleShape)
+            .clickable(onClickLabel = label) {
+                val r = state.row ?: return@clickable
+                // A third of the way down the view, as on the phone.
+                val target = scroll.value + (r.top - state.viewport.top - state.viewport.height / 3f).toInt()
+                scope.launch { scroll.animateScrollTo(target.coerceIn(0, scroll.maxValue)) }
+            }
+            .padding(start = 12.dp, end = 8.dp)
+            .testTag("${tagPrefix}_locate"),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(com.prism.music.ui.theme.PrismIcons.Song, label, Modifier.size(18.dp), tint = colors.material.primary)
+        Spacer(Modifier.width(2.dp))
+        Icon(com.prism.music.ui.theme.PrismIcons.named(if (side < 0) "ChevronUp" else "ChevronDown"), null, Modifier.size(18.dp), tint = colors.material.onSurface)
     }
 }

@@ -30,6 +30,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.semantics.SemanticsPropertyKey
+import androidx.compose.ui.semantics.SemanticsPropertyReceiver
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
@@ -446,16 +451,28 @@ fun TrackRow(
     songActions: SongActions = SongActions.None,
     onRemoveFromPlaylist: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
+    /** Its place in the list, for "Rows in lists" (lined, or every other one shaded); null draws it on its own, as a card. */
+    listPosition: Int? = index,
 ) {
     val colors = PrismDesktopTheme.colors
     val shapes = PrismDesktopTheme.shapes
     var menuExpanded by remember(song.id) { mutableStateOf(false) }
+    val look = rowLook(PrismDesktopTheme.settings.view.listRows, listPosition)
+    val ink = colors.material.onSurface
 
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .clip(shapes.rounded(12.dp))
-            .background(colors.tileSurface)
+            .semantics { rowLookKey = look }
+            .then(
+                if (look == RowLook.LINE) Modifier.drawBehind {
+                    val stroke = maxOf(1f, 0.6.dp.toPx())
+                    val y = size.height - stroke / 2f
+                    drawLine(ink.copy(alpha = 0.14f), Offset(0f, y), Offset(size.width, y), stroke)
+                } else Modifier,
+            )
+            .clip(shapes.rounded(if (look == RowLook.LINE) 0.dp else 12.dp))
+            .background(if (look == RowLook.CARD) colors.tileSurface else if (look == RowLook.STRIPE) ink.copy(alpha = 0.06f) else Color.Transparent)
             .then(if (!song.unavailable) Modifier.clickable(onClick = onClick) else Modifier)
             .then(
                 if (songActions.enabled && !song.unavailable) {
@@ -544,3 +561,20 @@ fun TrackRow(
         }
     }
 }
+
+/**
+ * How a song row is set apart in a list (Settings → Home & library → Rows in lists): plain rows are the desktop's cards;
+ * lined rows have a faint line under each; alternating ones shade every other row ([position] odd).
+ */
+enum class RowLook { CARD, LINE, STRIPE, PLAIN }
+
+fun rowLook(rows: com.prism.music.data.prefs.ListRows, position: Int?): RowLook = when {
+    position == null || rows == com.prism.music.data.prefs.ListRows.PLAIN -> RowLook.CARD
+    rows == com.prism.music.data.prefs.ListRows.LINES -> RowLook.LINE
+    position % 2 == 1 -> RowLook.STRIPE
+    else -> RowLook.PLAIN
+}
+
+/** The row's look, for tests. */
+val RowLookKey = SemanticsPropertyKey<RowLook>("RowLook")
+var SemanticsPropertyReceiver.rowLookKey by RowLookKey
