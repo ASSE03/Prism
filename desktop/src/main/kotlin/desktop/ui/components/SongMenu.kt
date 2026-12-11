@@ -56,9 +56,26 @@ data class SongActions(
     val onToggleLike: (Song) -> Unit = {},
     val onAddToPlaylist: (Song) -> Unit = {},
     val onSignIn: () -> Unit = {},
+    /** Where "Copy link" puts the song's link (the system clipboard; tests catch it). */
+    val copyText: (String) -> Unit = SongLinks::toClipboard,
 ) {
     companion object {
         val None = SongActions(enabled = false)
+    }
+}
+
+/**
+ * A song's link to share, as the phone's ShareLinks makes it: music.youtube.com, or with Settings → Accounts & sharing
+ * → "Links you share" on YouTube ([youtube], `share_youtube_links`), a youtu.be link (the phone's `asYouTube`).
+ */
+object SongLinks {
+    fun of(videoId: String, youtube: Boolean): String =
+        if (youtube) "https://youtu.be/$videoId" else "https://music.youtube.com/watch?v=$videoId"
+
+    fun toClipboard(text: String) {
+        runCatching {
+            java.awt.Toolkit.getDefaultToolkit().systemClipboard.setContents(java.awt.datatransfer.StringSelection(text), null)
+        }
     }
 }
 
@@ -155,6 +172,16 @@ fun SongMenuButton(
                     if (actions.signedIn) actions.onAddToPlaylist(song) else actions.onSignIn()
                 },
                 modifier = Modifier.testTag("song_menu_add_playlist"),
+            )
+            // The song's link, in Settings → Accounts & sharing's kind (YouTube Music or YouTube).
+            val youtubeLinks = PrismDesktopTheme.settings.shareYoutubeLinks
+            DropdownMenuItem(
+                text = { Text(com.prism.music.tr(com.prism.music.R.string.copy_link)) },
+                onClick = {
+                    onExpandedChange(false)
+                    actions.copyText(SongLinks.of(song.id, youtubeLinks))
+                },
+                modifier = Modifier.testTag("song_menu_copy_link"),
             )
             if (onRemoveFromPlaylist != null) {
                 DropdownMenuItem(

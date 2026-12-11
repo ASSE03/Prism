@@ -194,7 +194,7 @@ fun MixScreen(
                         )
                         Spacer(Modifier.height(6.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            PrimaryActionButton(tr(R.string.widget_play), PrismIcons.Play, { onPlaySongs(playable, 0) }, "mix_play", enabled = playable.isNotEmpty())
+                            PrimaryActionButton(tr(R.string.widget_play), PrismIcons.Play, { onPlaySongs(playable, 0) }, "mix_play", enabled = playable.isNotEmpty(), outlined = PrismDesktopTheme.settings.shapes.playOutlined)
                             SecondaryActionButton(tr(R.string.shuffle), PrismIcons.Shuffle, { onPlaySongs(playable.shuffled(), 0) }, "mix_shuffle", enabled = playable.isNotEmpty())
                         }
                     }

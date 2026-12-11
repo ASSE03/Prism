@@ -38,6 +38,18 @@ import com.prism.music.ui.player.LyricsState
 import com.prism.music.ui.player.romanizeMode
 import com.prism.music.ui.theme.LocalContainer
 import desktop.ui.theme.PrismDesktopTheme
+import com.prism.music.ui.theme.PrismIcons
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.Icon
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.style.TextOverflow
+import com.prism.music.R
+import com.prism.music.tr
+import com.prism.music.data.prefs.LyricsBackground
+import com.prism.music.ui.player.LyricsBackdrop
+import com.prism.music.ui.player.lyricsPageBackground
+import com.prism.music.ui.player.rememberFullArtworkBlur
+import com.prism.music.ui.theme.LocalUi
 
 private sealed interface LyricsUiState {
     data object Loading : LyricsUiState
@@ -53,7 +65,10 @@ private sealed interface LyricsUiState {
  * only the sung line reads, so the other lines never redraw as the song plays; a click on a line seeks to it (through
  * the container's player, desktop.ui.shared.SharedDrawing). Needs [LocalContainer] (SharedDrawing provides it).
  *
- * As on a phone's wide player, the lyrics sit on the player's own background (no lyrics background of their own).
+ * Settings → Lyrics & Sing → Background: "As now" leaves the lyrics on the player's own background (as on a phone's wide
+ * player); any other choice (plain dark, the blurred cover, the cover's color, your one or two colors, Bold card's color)
+ * is drawn behind the lyrics column, in a card of the theme's corners, through the phone's own LyricsBackdrop, and Bold
+ * card then draws its card look. "Lyrics source button" puts the phone's source button under the lines.
  */
 @Composable
 fun FullPlayerLyricsPane(
@@ -81,7 +96,20 @@ fun FullPlayerLyricsPane(
             else LyricsUiState.Ready(loaded)
     }
 
+    val settings = PrismDesktopTheme.settings
+    // Settings → Lyrics & Sing → Background (Bold card brings the cover's color when it is left as it is).
+    val ground = settings.lyricsPageBackground()
+    val grounded = ground != LyricsBackground.PLAYER
     Box(modifier = modifier.fillMaxSize()) {
+        if (grounded && song != null) {
+            val art = song.thumbnail
+            val blurred = rememberFullArtworkBlur(art.takeIf { ground == LyricsBackground.BLUR || ground == LyricsBackground.CANVAS }, settings.player.blur)
+            LyricsBackdrop(
+                ground, settings, art, blurred, canvas = null, canvasSaved = false, isPlaying = playing,
+                modifier = Modifier.matchParentSize().clip(shapes.card).testTag("lyrics_ground_${ground.name.lowercase()}"),
+            )
+        }
+        Box(Modifier.fillMaxSize().then(if (grounded) Modifier.padding(horizontal = 18.dp, vertical = 14.dp) else Modifier)) {
         when (val current = uiState) {
             LyricsUiState.Loading -> Column(
                 modifier = Modifier.align(Alignment.Center).testTag("lyrics_loading"),
@@ -120,14 +148,19 @@ fun FullPlayerLyricsPane(
                         onRevealControls = {},
                         onHideControls = {},
                         modifier = Modifier.weight(1f).fillMaxWidth().testTag(if (lyrics.synced) "lyrics_synced" else "lyrics_plain"),
-                        lyricsGround = false,
+                        // With a background of their own behind them, the lines draw as on the phone's lyrics page (Bold card's card).
+                        lyricsGround = grounded,
                         onChangeSource = { sourceSheet = true },
                     )
-                    if (canRomanize) {
-                        Spacer(Modifier.height(10.dp))
+                    val sourceButton = settings.lyrics.sourceButton
+                    if (canRomanize || sourceButton) Spacer(Modifier.height(10.dp))
+                    if (canRomanize || sourceButton) Box(Modifier.fillMaxWidth()) {
+                        // Settings → Lyrics & Sing → "Lyrics source button": the source at the lower left, as on the phone.
+                        if (sourceButton) LyricsSourceButton(state, { sourceSheet = true }, Modifier.align(Alignment.CenterStart))
+                        if (canRomanize) {
                         // The phone's per-song pick (its ⋯ menu): romanize this song or not, over Settings → Lyrics.
                         val on = mode != RomanizeMode.OFF
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
+                        Row(Modifier.align(Alignment.Center), horizontalArrangement = Arrangement.Center) {
                             Box(
                                 modifier = Modifier
                                     .clip(shapes.pill)
@@ -146,10 +179,48 @@ fun FullPlayerLyricsPane(
                                 )
                             }
                         }
+                        }
                     }
                 }
                 if (sourceSheet) LyricsProviderSheet(state) { sourceSheet = false }
             }
         }
+        }
+    }
+}
+
+/**
+ * The phone's lyrics source button (SingControls.kt `LyricsSourceButton`, 1.7.9): where the lyrics come from (and
+ * "Karaoke" when the words are timed) as a glass button in the theme's button shape; a click opens the source sheet.
+ */
+@Composable
+internal fun LyricsSourceButton(state: LyricsState, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val shape = LocalUi.current.button
+    val lyrics = state.lyrics
+    Row(
+        modifier.height(36.dp).clip(shape)
+            .background(Color.White.copy(alpha = 0.10f))
+            .border(1.dp, Color.White.copy(alpha = 0.16f), shape)
+            .clickable(onClickLabel = tr(R.string.change_lyrics_source), onClick = onClick)
+            .testTag("lyrics_source_button")
+            .padding(start = 12.dp, end = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(PrismIcons.Lyrics, null, tint = Color.White.copy(alpha = 0.85f), modifier = Modifier.size(16.dp))
+        Spacer(Modifier.width(8.dp))
+        Text(
+            when {
+                state.loading -> tr(R.string.looking_for_lyrics)
+                lyrics == null -> tr(R.string.no_lyrics_found)
+                else -> lyrics.source.displayLabel()
+            },
+            style = MaterialTheme.typography.labelLarge, color = Color.White.copy(alpha = 0.85f),
+            maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false),
+        )
+        if (lyrics?.wordSynced == true && !state.loading) Text(
+            tr(R.string.karaoke).trimStart(), style = MaterialTheme.typography.labelLarge, color = Color.White.copy(alpha = 0.55f),
+            maxLines = 1, modifier = Modifier.padding(start = 5.dp),
+        )
+        Icon(PrismIcons.ChevronDown, null, Modifier.padding(start = 4.dp).size(14.dp), tint = Color.White.copy(alpha = 0.5f))
     }
 }

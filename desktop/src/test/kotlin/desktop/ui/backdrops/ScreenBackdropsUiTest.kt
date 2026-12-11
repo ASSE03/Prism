@@ -140,6 +140,8 @@ class ScreenBackdropsUiTest {
     fun theRealStoreHandsTheDrawingPerformanceModesSettings() {
         val repo = TestSettings.fresh()
         repo.setBackdrops(everywhere("AURORA"))
+        // The store writes in the background: the picks first, then Performance mode (raced before: "kept: the picks" null).
+        runBlocking { withTimeout(5_000) { repo.stored.first { it.backdrops[BackdropScreen.HOME.name] == "AURORA" } } }
         repo.setPerformanceMode(true)
         runBlocking { withTimeout(5_000) { repo.flow.first { it.performanceMode } } }
         assertTrue("drawn: plain pages", repo.flow.value.backdrops.isEmpty())

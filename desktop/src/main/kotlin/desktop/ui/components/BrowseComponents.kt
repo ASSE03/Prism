@@ -168,6 +168,15 @@ fun ScreenEmptyState(
     }
 }
 
+/** Whether a Play button is drawn as its outline only (Settings → Text & icons → Play button), for tests. */
+val PlayOutlinedKey = androidx.compose.ui.semantics.SemanticsPropertyKey<Boolean>("PlayOutlined")
+private var androidx.compose.ui.semantics.SemanticsPropertyReceiver.playOutlined by PlayOutlinedKey
+
+/**
+ * The page's Play button, in the theme's button shape (Text & icons → Button shape, the phone's `LocalUi.button`):
+ * filled in the accent, or with [outlined] (Text & icons → "Play on album and playlist pages": Outlined, the phone's
+ * `playOutlined`) only its outline in the text color.
+ */
 @Composable
 fun PrimaryActionButton(
     label: String,
@@ -176,24 +185,31 @@ fun PrimaryActionButton(
     tag: String,
     enabled: Boolean = true,
     modifier: Modifier = Modifier,
+    outlined: Boolean = false,
 ) {
     val colors = PrismDesktopTheme.colors
     val shapes = PrismDesktopTheme.shapes
+    val ink = if (outlined) colors.material.onSurface else colors.playButtonIcon
     Row(
         modifier = modifier
-            .clip(shapes.pill)
-            .background(if (enabled) colors.playButtonBg else colors.playButtonBg.copy(alpha = 0.35f))
+            .clip(shapes.button)
+            .then(
+                if (outlined) Modifier.border(1.5.dp, colors.material.onSurface, shapes.button)
+                else Modifier.background(if (enabled) colors.playButtonBg else colors.playButtonBg.copy(alpha = 0.35f)),
+            )
             .then(if (enabled) Modifier.clickable(onClick = onClick) else Modifier)
+            .then(if (outlined && !enabled) Modifier.alpha(0.45f) else Modifier)
             .padding(horizontal = 20.dp, vertical = 10.dp)
+            .semantics { playOutlined = outlined }
             .testTag(tag),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Icon(icon, contentDescription = null, tint = colors.playButtonIcon, modifier = Modifier.size(16.dp))
+        Icon(icon, contentDescription = null, tint = ink, modifier = Modifier.size(16.dp))
         Text(
             text = label,
             style = MaterialTheme.typography.labelLarge,
-            color = colors.playButtonIcon,
+            color = ink,
         )
     }
 }
@@ -211,8 +227,8 @@ fun SecondaryActionButton(
     val shapes = PrismDesktopTheme.shapes
     Row(
         modifier = modifier
-            .clip(shapes.pill)
-            .border(1.dp, colors.chipBorder, shapes.pill)
+            .clip(shapes.button)
+            .border(1.dp, colors.chipBorder, shapes.button)
             .background(colors.tileSurface)
             .then(if (enabled) Modifier.clickable(onClick = onClick) else Modifier)
             .alpha(if (enabled) 1f else 0.45f)
@@ -453,6 +469,11 @@ fun TrackRow(
     modifier: Modifier = Modifier,
     /** Its place in the list, for "Rows in lists" (lined, or every other one shaded); null draws it on its own, as a card. */
     listPosition: Int? = index,
+    /**
+     * The page's picture color while this row's song plays (Theme & colors → "Playing song in the page's color", the
+     * phone's LocalPageColor): its title takes it. Null draws the row as it is.
+     */
+    playingMark: Color? = null,
 ) {
     val colors = PrismDesktopTheme.colors
     val shapes = PrismDesktopTheme.shapes
@@ -509,11 +530,11 @@ fun TrackRow(
             ) {
                 Text(
                     text = song.title,
-                    style = MaterialTheme.typography.titleSmall,
-                    color = colors.material.onSurface,
+                    style = if (playingMark != null) MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold) else MaterialTheme.typography.titleSmall,
+                    color = playingMark ?: colors.material.onSurface,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f, fill = false),
+                    modifier = Modifier.weight(1f, fill = false).then(if (playingMark != null) Modifier.testTag("page_color_title") else Modifier),
                 )
                 if (song.explicit) {
                     Box(

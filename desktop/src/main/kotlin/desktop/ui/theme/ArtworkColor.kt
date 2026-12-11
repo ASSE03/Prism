@@ -82,3 +82,23 @@ fun rememberArtworkColor(song: Song?, settings: AppSettings, loader: DesktopImag
     }
     return color
 }
+
+/**
+ * The color of a page's picture ([art]: an album's or playlist's cover), made readable on the page's background (the
+ * phone's LocalPageColor, ui/components/Frosted.kt): the cover's swatch as Theme & colors picks it. Null until it has
+ * loaded, and with no picture loader (tests and previews without one).
+ */
+@Composable
+fun rememberPageColor(art: String?): Color? {
+    val loader = desktop.ui.components.LocalDesktopImageLoader.current
+    val settings = PrismDesktopTheme.settings
+    val background = PrismDesktopTheme.colors.material.background
+    var color by remember(art) { mutableStateOf<Color?>(null) }
+    LaunchedEffect(art, loader, settings.artworkSwatch, settings.artworkVivid) {
+        val url = art?.takeIf { it.startsWith("http") } ?: return@LaunchedEffect
+        val l = loader ?: return@LaunchedEffect
+        val image = runCatching { l.load(hiRes(url, 160) ?: url) }.getOrNull() ?: return@LaunchedEffect
+        color = withContext(Dispatchers.Default) { runCatching { ArtworkColors.of(image, settings.artworkSwatch, settings.artworkVivid).accent }.getOrNull() }
+    }
+    return color?.let { com.prism.music.ui.theme.readableOn(it, background) }
+}

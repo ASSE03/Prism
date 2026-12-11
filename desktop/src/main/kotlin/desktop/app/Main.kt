@@ -367,6 +367,8 @@ fun main() {
                             onNext = { player.next() },
                             onToggleLike = ::toggleCurrentLikeFromChrome,
                             onClose = { miniPlayerOpen = false },
+                            lyricsLoader = lyricsLoader,
+                            positionNow = { player.positionNow() },
                         )
                     }
                 }

@@ -260,7 +260,7 @@ private fun LikedSongsList(likedSongs: List<Song>, onPlaySongs: (List<Song>, Int
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
             Text(tr(R.string.liked_songs), style = MaterialTheme.typography.headlineSmall, color = colors.material.onSurface)
             if (playableLiked.isNotEmpty()) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                PrimaryActionButton(label = tr(R.string.widget_play), icon = PrismIcons.Play, onClick = { onPlaySongs(playableLiked, 0) }, tag = "library_liked_play")
+                PrimaryActionButton(label = tr(R.string.widget_play), icon = PrismIcons.Play, onClick = { onPlaySongs(playableLiked, 0) }, tag = "library_liked_play", outlined = PrismDesktopTheme.settings.shapes.playOutlined)
                 SecondaryActionButton(label = tr(R.string.shuffle), icon = PrismIcons.Shuffle, onClick = { onPlaySongs(playableLiked.shuffled(), 0) }, tag = "library_liked_shuffle")
             }
         }
