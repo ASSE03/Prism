@@ -66,6 +66,10 @@ fun AlbumScreen(
     onNavigate: (Route) -> Unit,
     songActions: SongActions = SongActions.None,
     modifier: Modifier = Modifier,
+    /** A song clicked in the list (Settings → Playback, "Clicking a song"); null: [onPlaySongs]. */
+    onPlayTapped: ((List<Song>, Int) -> Unit)? = null,
+    /** The Shuffle button; null: [onPlaySongs] with the songs shuffled. */
+    onShuffleSongs: ((List<Song>) -> Unit)? = null,
 ) {
     CollectionDetailScreen(
         kind = CollectionKind.ALBUM,
@@ -75,6 +79,8 @@ fun AlbumScreen(
         load = { musicSource.album(albumId) },
         musicSource = musicSource,
         onPlaySongs = onPlaySongs,
+        onPlayTapped = onPlayTapped,
+        onShuffleSongs = onShuffleSongs,
         onNavigate = onNavigate,
         songActions = songActions,
         modifier = modifier,
@@ -94,6 +100,8 @@ fun PlaylistScreen(
     onRenamePlaylist: ((playlistId: String, currentTitle: String) -> Unit)? = null,
     onDeletePlaylist: ((playlistId: String, currentTitle: String) -> Unit)? = null,
     modifier: Modifier = Modifier,
+    onPlayTapped: ((List<Song>, Int) -> Unit)? = null,
+    onShuffleSongs: ((List<Song>) -> Unit)? = null,
 ) {
     CollectionDetailScreen(
         kind = CollectionKind.PLAYLIST,
@@ -103,6 +111,8 @@ fun PlaylistScreen(
         load = { musicSource.playlist(playlistId) },
         musicSource = musicSource,
         onPlaySongs = onPlaySongs,
+        onPlayTapped = onPlayTapped,
+        onShuffleSongs = onShuffleSongs,
         onNavigate = onNavigate,
         songActions = songActions,
         playlistsVersion = playlistsVersion,
@@ -129,6 +139,8 @@ private fun CollectionDetailScreen(
     onRenamePlaylist: ((playlistId: String, currentTitle: String) -> Unit)? = null,
     onDeletePlaylist: ((playlistId: String, currentTitle: String) -> Unit)? = null,
     modifier: Modifier = Modifier,
+    onPlayTapped: ((List<Song>, Int) -> Unit)? = null,
+    onShuffleSongs: ((List<Song>) -> Unit)? = null,
 ) {
     val colors = PrismDesktopTheme.colors
     val shapes = PrismDesktopTheme.shapes
@@ -301,7 +313,7 @@ private fun CollectionDetailScreen(
                                     label = com.prism.music.tr(com.prism.music.R.string.shuffle),
                                     icon = PrismIcons.Shuffle,
                                     enabled = playable.isNotEmpty(),
-                                    onClick = { onPlaySongs(playable.shuffled(), 0) },
+                                    onClick = { onShuffleSongs?.invoke(playable) ?: onPlaySongs(playable.shuffled(), 0) },
                                     tag = "${tagPrefix}_shuffle",
                                 )
                                 if (kind == CollectionKind.PLAYLIST && page.owned && (onRenamePlaylist != null || onDeletePlaylist != null)) {
@@ -395,7 +407,7 @@ private fun CollectionDetailScreen(
                                     showCover = kind == CollectionKind.PLAYLIST,
                                     onClick = {
                                         val playIdx = playable.indexOfFirst { it.id == song.id }
-                                        if (playIdx >= 0) onPlaySongs(playable, playIdx)
+                                        if (playIdx >= 0) (onPlayTapped ?: onPlaySongs)(playable, playIdx)
                                     },
                                     onArtistClick = { ref ->
                                         ref.id?.takeIf { it.isNotBlank() }?.let { aid ->

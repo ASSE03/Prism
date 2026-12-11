@@ -34,10 +34,76 @@ class DeckTest {
         var got = 0
         var idle = 0
         while (idle < 20) {
-            val n = deck.pull(buf, 0, 4800) { key, _, _ -> keys += key }
+            val n = deck.pull(buf, 0, 4800) { key, _, _, _ -> keys += key }
             if (n == 0) { idle++; Thread.sleep(10) } else { idle = 0; got += n }
         }
         return got to keys
+    }
+
+    /** One 440 Hz tone at 0.5, cut into songs: [fromFrame] is where this piece starts in the whole tone. */
+    private class ToneDecoder(private val frames: Int, private val fromFrame: Long) : Decoder {
+        override val sampleRate = 48000
+        override val channels = 2
+        override val durationFrames = frames.toLong()
+        override val codec = "test"
+        private var at = 0L
+        override fun seek(frame: Long) { at = frame }
+        override fun read(): PcmChunk? {
+            if (at >= frames) return null
+            val n = minOf(960L, frames - at).toInt()
+            val data = FloatArray(n * 2)
+            for (i in 0 until n) {
+                val v = (0.5 * Math.sin(2 * Math.PI * 440.0 * (fromFrame + at + i) / 48000.0)).toFloat()
+                data[2 * i] = v; data[2 * i + 1] = v
+            }
+            return PcmChunk(data, n, at).also { at += n }
+        }
+        override fun close() {}
+    }
+
+    /**
+     * At 1.5x, the next song is set only after the current one was decoded to its end (the player was late): it still
+     * joins the same stream, with no click at the join, and nothing of the first song is lost.
+     */
+    @Test fun aNextSongSetLateStillJoinsGaplesslyAtSpeed() {
+        val deck = Deck("T")
+        val aEnded = CountDownLatch(1)
+        deck.listener = object : DeckListener {
+            override fun onDecodedToEnd(deck: Deck, key: Long) { if (key == 1L) aEnded.countDown() }
+        }
+        try {
+            deck.setSpeedPitch(1.5, 0)
+            deck.load(Track(1, ToneDecoder(48000, 0)))
+            assertTrue("A decoded to its end", aEnded.await(5, TimeUnit.SECONDS))
+            Thread.sleep(50)
+            assertTrue("A's last sound waits for what comes next", !deck.drained)
+            deck.setNext(Track(2, ToneDecoder(48000, 48000)))
+            val out = ArrayList<Float>()
+            val buf = FloatArray(4800 * 2)
+            var idle = 0
+            while (idle < 20) {
+                val n = deck.pull(buf, 0, 4800) { _, _, _, _ -> }
+                if (n == 0) { idle++; Thread.sleep(10) } else { idle = 0; for (i in 0 until n) out += buf[2 * i] }
+            }
+            assertEquals("2 s at 1.5x", 64000.0, out.size.toDouble(), 2.0)
+            var step = 0f
+            for (i in 1000 until out.size - 1000) step = maxOf(step, Math.abs(out[i] - out[i - 1]))
+            assertTrue("a click at the join ($step)", step < 0.045f)
+            assertTrue("drained at the end", deck.drained)
+        } finally { deck.close() }
+    }
+
+    /** With nothing set next, the last of the stretched song still comes out in full, and the deck then drains. */
+    @Test fun theLastSongAtSpeedComesOutWhole() {
+        val deck = Deck("T")
+        try {
+            deck.setSpeedPitch(1.5, 0)
+            deck.load(Track(1, ToneDecoder(48000, 0)))
+            val (got, _) = pullAll(deck)
+            assertEquals("1 s at 1.5x", 32000.0, got.toDouble(), 2.0)
+            assertTrue(deck.drained)
+            assertTrue(deck.finished)
+        } finally { deck.close() }
     }
 
     /**

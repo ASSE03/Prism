@@ -53,6 +53,8 @@ fun SharedDrawing(
     container.player.update(state.current, state.playing)
     container.player.positionNow = { now() }
     container.player.onSeek = { seek(it) }
+    // The lyric clock runs at the song's speed (Settings → Playback's default speed).
+    container.player.speed = state.speed
     // A place that changes while paused is a seek: the lyric clock, standing still, moves with it (the phone's jumps).
     // Playing, the clock catches a jump by itself (more than a quarter second off is taken at once).
     LaunchedEffect(state.positionMs, state.current?.id) {

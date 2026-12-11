@@ -25,7 +25,7 @@ class PlayerConnection {
     @Volatile var positionNow: () -> Long = { 0L }
     /** Where a lyric line's tap sends the player. */
     @Volatile var onSeek: (Long) -> Unit = {}
-    /** The song's speed (1 until the desktop has speed). */
+    /** The song's speed (PlayerState.speed: Settings → Playback's default speed, 1 for episodes and live). */
     @Volatile var speed: Float = 1f
 
     val lyricPosition: Long get() = positionNow() + lyricShift.value

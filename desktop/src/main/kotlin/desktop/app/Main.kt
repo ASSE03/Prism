@@ -66,12 +66,24 @@ import com.prism.music.data.stream.StreamResolver
  * The player: Prism's own [StreamResolver] picks each song's stream and [DesktopPlayer] plays it. `-Dprism.fakePlayer`
  * runs the screens on the silent [FakePlayer] instead; `-Dprism.volume=0` starts the real one silent (checks, tests).
  */
-internal fun createPlayerController(net: StreamHttp, settings: SettingsRepository, inner: InnerTube): PlayerController {
+internal fun createPlayerController(
+    net: StreamHttp, settings: SettingsRepository, inner: InnerTube,
+    ytm: YouTubeMusic? = null,
+    loudness: desktop.player.LoudnessStore = desktop.player.LoudnessStore(null),
+    heard: com.prism.music.playback.SessionHeard? = null,
+): PlayerController {
     if (System.getProperty("prism.fakePlayer") != null) return FakePlayer.withDemoQueue()
     val resolver = StreamResolver(android.content.Context(), net.http, settings, inner).also { net.resolver = it }
     val volume = System.getProperty("prism.volume")?.toFloatOrNull()?.coerceIn(0f, 1f) ?: 1f
-    return desktop.player.DesktopPlayer(desktop.player.StreamTrackOpener(resolver, net.streamHttp), initialVolume = volume)
-        .also { desktop.player.VisualizerFeed.attach(it.engine) }
+    // Volume leveling's stand-in figure until a song is measured: YouTube's loudnessDb (the phone's loadExtras).
+    val youtubeLoudness: (com.prism.music.data.model.Song) -> Float? = { song ->
+        ytm?.let { y -> kotlinx.coroutines.runBlocking { y.playerExtras(song.id, resolver.signatureTimestamp()).loudnessDb?.toFloat() } }
+    }
+    return desktop.player.DesktopPlayer(
+        desktop.player.StreamTrackOpener(resolver, net.streamHttp), initialVolume = volume,
+        prefs = { desktop.player.PlayerPrefs.of(settings.current) }, loudness = loudness, youtubeLoudness = youtubeLoudness, heard = heard,
+        songForVideo = { v -> ytm?.let { y -> kotlinx.coroutines.runBlocking { kotlinx.coroutines.withTimeoutOrNull(8_000) { y.songForVideo(v) } } } },
+    ).also { desktop.player.VisualizerFeed.attach(it.engine) }
 }
 
 /** The sign-in: loaded from disk at start; after a fresh one, what the phone fills in after its own sign-in. */
@@ -131,7 +143,8 @@ fun main() {
             val net = remember { StreamHttp() }
             val settingsRepo = remember { desktop.data.DesktopSettings.open().also(::applyFirstRunDefaults) }
             val inner = remember { InnerTube(net.http, { settingsRepo.current }) }
-            val ytm = remember { YouTubeMusic(inner) }
+            // "Songs instead of videos everywhere": an album's tracks listed as videos are its songs (the phone's AppContainer).
+            val ytm = remember { YouTubeMusic(inner, songsEverywhere = { settingsRepo.current.let { it.radioSongsOnly && it.songsEverywhere } }) }
             val moodsCache = remember(dataDir) { MoodsCache(dataDir) }
             val musicSource = remember(ytm, moodsCache) { YouTubeMusicSource(ytm, moodsCache) }
             // The kept sign-in (sealed for this Windows user) goes into the settings before anything asks YouTube.
@@ -166,14 +179,17 @@ fun main() {
                 )
             }
             val imageLoader = remember { DesktopImageLoader(net.http) }
-            val player = remember { createPlayerController(net, settingsRepo, inner).also { shutdown.player.set(it as? AutoCloseable) } }
+            // Songs' loudness (volume leveling) and the songs heard this session (No repeats), shared by the player and the radio.
+            val loudness = remember { desktop.player.LoudnessStore(File(dataDir, "loudness.properties")) }
+            val heard = remember { com.prism.music.playback.SessionHeard() }
+            val player = remember { createPlayerController(net, settingsRepo, inner, ytm, loudness, heard).also { shutdown.player.set(it as? AutoCloseable) } }
             // Plays kept the phone's way (desktop.data.PlayHistory), from the player's state.
             LaunchedEffect(player) {
                 if (database != null) desktop.data.PlayHistory(database, { settingsRepo.current.behavior }).also { shutdown.history.set(it); it.watch(player, this) }
             }
             // Made for you and radio (desktop.foryou): mixes from this computer's plays, radio when the queue ends.
             val forYou = remember(player) {
-                database?.let { desktop.foryou.ForYouService.create(it, ytm, net.http, { settingsRepo.current }, player, appScope) }
+                database?.let { desktop.foryou.ForYouService.create(it, ytm, net.http, { settingsRepo.current }, player, appScope, heard = heard, loudness = loudness) }
             }
             // The page Prism opens on (Sidebar & player bar → Open Prism on), as the phone picks it.
             val navigator = remember { DesktopNavigator(desktop.ui.chrome.startRoute(settingsRepo.current)) }

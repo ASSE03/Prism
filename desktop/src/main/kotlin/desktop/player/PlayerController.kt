@@ -13,6 +13,16 @@ interface PlayerController {
 
     /** Replaces the queue with [songs] and starts [startIndex] (at [startMs]). */
     fun playQueue(songs: List<Song>, startIndex: Int = 0, startMs: Long = 0)
+    /**
+     * A list played from a page (its Play button, or a song in it when it plays the list): [source] says which list, for
+     * the Playback settings that ask (Keep shuffle on, Played songs, Albums as they are); [shuffle]: its own Shuffle.
+     */
+    fun playList(songs: List<Song>, startIndex: Int = 0, source: QueueSource = QueueSource.NONE, shuffle: Boolean = false) =
+        playQueue(songs, startIndex)
+    /** A song clicked in a list (Settings → Playback, "Clicking a song": plays the list from it, or just it, keeping the queue). */
+    fun playTapped(songs: List<Song>, index: Int, source: QueueSource = QueueSource.NONE) = playList(songs, index, source)
+    /** Autoplay's suggestions at the end of the queue (Add to queue's songs go in before them). */
+    fun addAutoplay(songs: List<Song>) = addToQueue(songs)
     fun playNext(songs: List<Song>)
     fun addToQueue(songs: List<Song>)
     fun removeAt(index: Int)
@@ -37,6 +47,17 @@ interface PlayerController {
 
 enum class RepeatMode { OFF, ALL, ONE }
 
+/** Where a queue came from, as the phone's QueueSource: what kind of list, and which ([id]: an album's or playlist's). */
+data class QueueSource(val kind: Kind, val id: String? = null) {
+    enum class Kind { ALBUM, PLAYLIST, LIST, SINGLE, RADIO, OTHER }
+
+    /** The same album or playlist as [other] (the phone's sameList). */
+    fun sameList(other: QueueSource): Boolean =
+        kind == other.kind && !id.isNullOrBlank() && id == other.id && (kind == Kind.PLAYLIST || kind == Kind.ALBUM)
+
+    companion object { val NONE = QueueSource(Kind.OTHER) }
+}
+
 data class PlayerState(
     val queue: List<Song> = emptyList(),
     val index: Int = -1,
@@ -60,6 +81,10 @@ data class PlayerState(
     val playKey: Long = 0,
     /** A song that won't play is waiting to be skipped: nothing is heard meanwhile. */
     val skipping: Boolean = false,
+    /** How fast the song plays (Settings → Playback's speed; 1 for episodes and live): the lyric clock runs at it. */
+    val speed: Float = 1f,
+    /** When the sleep timer pauses (wall-clock ms), or 0 with none set. */
+    val sleepAtMs: Long = 0,
     /**
      * Songs left in play order, the playing one included (with Shuffle on, [index] is the queue's own place, not the
      * play order's); -1 when the player doesn't say ([songsLeft] then counts from [index]).
