@@ -58,6 +58,9 @@ import desktop.ui.screens.AlbumScreen
 import desktop.ui.screens.ArtistScreen
 import desktop.ui.screens.ExploreScreen
 import desktop.ui.screens.FullPlayerView
+import desktop.ui.shared.DesktopScreenBackdrop
+import desktop.ui.shared.SharedDrawing
+import desktop.ui.shared.backdropScreenOf
 import desktop.ui.screens.HomeScreen
 import desktop.ui.screens.MixScreen
 import desktop.ui.screens.LibraryScreen
@@ -346,7 +349,10 @@ fun PrismDesktopShell(
                 onStartRadio = onStartRadio?.let { start -> { playerState.current?.let(start) } },
             )
         } else {
-            Row(Modifier.weight(1f)) {
+            // The page's background (Screen backgrounds) behind the sidebar and the page, as the phone's reaches under its rail.
+            Box(Modifier.weight(1f)) { SharedDrawing(playerState, { player.positionNow() }, { player.seekTo(it) }) {
+            DesktopScreenBackdrop(backdropScreenOf(navigator.current)) {
+            Row(Modifier.fillMaxSize()) {
                 DesktopSidebar(
                     currentRoute = navigator.current,
                     searchQuery = searchQuery,
@@ -497,6 +503,7 @@ fun PrismDesktopShell(
                     }
                 }
             }
+            } } }
 
             BottomPlayerBar(
                 state = playerState,

@@ -11,15 +11,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.testTag
 import com.prism.music.data.prefs.PlayerBackground
-import com.prism.music.ui.components.rememberArtPalette
 import com.prism.music.ui.player.ArtworkMeshBackdrop
+import com.prism.music.ui.player.CoverGradientBackdrop
 import com.prism.music.ui.player.FullArtworkBlurBackdrop
 import com.prism.music.ui.player.PlayerFallbackBackdrop
 import com.prism.music.ui.player.backdropBlackout
 import com.prism.music.ui.player.rememberArtworkMesh
+import com.prism.music.ui.player.rememberCoverGradient
 import com.prism.music.ui.player.rememberFullArtworkBlur
 import com.prism.music.ui.theme.Backdrop
 import com.prism.music.ui.theme.BackdropLayer
@@ -43,6 +43,8 @@ fun PlayerBackground(art: String?, modifier: Modifier = Modifier) {
     val usesMesh = pick == PlayerBackground.MESH || pick == PlayerBackground.WHITE
     val mesh = rememberArtworkMesh(art.takeIf { usesMesh })
     val blur = rememberFullArtworkBlur(art.takeIf { pick == PlayerBackground.BLUR }, settings.player.blur)
+    val onGradient = pick == PlayerBackground.GRADIENT || pick == PlayerBackground.ONE_COLOR
+    val gradient = rememberCoverGradient(art.takeIf { onGradient })
     Box(modifier.fillMaxSize().background(PlayerFallbackBackdrop).testTag("player_background_${pick.name.lowercase()}")) {
         when (pick) {
             PlayerBackground.MESH, PlayerBackground.WHITE -> ArtworkMeshBackdrop(
@@ -60,9 +62,10 @@ fun PlayerBackground(art: String?, modifier: Modifier = Modifier) {
             }
             PlayerBackground.THEME -> ThemeBackdrop()
             PlayerBackground.BLACK -> Box(Modifier.fillMaxSize().background(Color.Black))
-            // The phone's cover gradients (CoverGradient.kt) draw through Android's own canvas, not shared yet: the cover's
-            // main colors, top to bottom, stand in (a follow-up: share CoverGradient.kt with a Compose brush).
-            PlayerBackground.GRADIENT, PlayerBackground.ONE_COLOR -> CoverColorsBackdrop(art, oneColor = pick == PlayerBackground.ONE_COLOR, depth = settings.view.gradientDepth)
+            // #232: the cover's own colors, nothing blurred; I125 (#682, 1.8.9.5): One color, its main color in lighter and
+            // darker shades. The phone's CoverGradient.kt, shared as it is.
+            PlayerBackground.GRADIENT -> CoverGradientBackdrop(gradient, settings.view.gradientDepth)
+            PlayerBackground.ONE_COLOR -> CoverGradientBackdrop(gradient?.oneColor(), settings.view.gradientDepth)
         }
     }
 }
@@ -112,14 +115,4 @@ fun AppearanceBackdrop(show: Float) {
             }
         }
     }
-}
-
-/** The cover's main colors from top to bottom, deeper at the foot by [depth] (stand-in for the phone's cover gradients). */
-@Composable
-private fun CoverColorsBackdrop(art: String?, oneColor: Boolean, depth: Float) {
-    val palette = rememberArtPalette(art)
-    val top = palette?.vibrant ?: PlayerFallbackBackdrop
-    val second = if (oneColor) top else palette?.dominant ?: PlayerFallbackBackdrop
-    val foot = lerp(second, Color.Black, (0.55f + 0.35f * depth.coerceIn(0f, 1f)))
-    Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(lerp(top, Color.Black, 0.25f), lerp(second, Color.Black, 0.45f), foot))))
 }

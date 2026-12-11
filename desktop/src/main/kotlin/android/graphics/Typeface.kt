@@ -23,11 +23,17 @@ class Typeface private constructor() {
  * empty), and the shared lyrics' sweep measures its rows' letters with [getTextBounds], which leaves the box empty here, so
  * the rows split at their line bounds (the phone's own fallback for a box it can't measure).
  */
-class Paint {
+class Paint(val flags: Int = 0) {
     var typeface: Typeface? = null
+    /** The fill's shader (the shared cover gradient's), drawn by `com.prism.music.ui.player.drawRect` on Skia's canvas. */
+    var shader: androidx.compose.ui.graphics.Shader? = null
     var textSize: Float = 0f
     @Suppress("UNUSED_PARAMETER", "FunctionOnlyReturningConstant")
     fun hasGlyph(text: String): Boolean = false
     @Suppress("UNUSED_PARAMETER")
     fun getTextBounds(text: String, start: Int, end: Int, bounds: Rect) { bounds.setEmpty() }
+
+    companion object {
+        const val DITHER_FLAG: Int = 4
+    }
 }

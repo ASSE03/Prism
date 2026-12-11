@@ -347,6 +347,7 @@ fun PrismDesktopTheme(
     val dynamic = dynamicSchemes(settings, context)
     val theme = remember(settings, seed, dark) { themeColors(settings, dark, seed, dynamic) }
     val colors = remember(theme, seed) { desktopColorsOf(theme, seed) }
+    val parts = remember(theme, seed) { desktop.ui.shared.DesktopThemeParts(theme, seed) }
 
     val ui = remember(settings.corners, settings.shapes, settings.uiDensity, settings.cardSize, settings.titleSize, settings.reduceMotion) { PrismUi.from(settings) }
     val shapes = remember(ui) { PrismDesktopShapes(ui) }
@@ -363,6 +364,7 @@ fun PrismDesktopTheme(
 
     CompositionLocalProvider(
         LocalPrismDesktopColors provides colors,
+        desktop.ui.shared.LocalDesktopThemeParts provides parts,
         LocalPrismDesktopShapes provides shapes,
         LocalPrismDesktopSpacing provides spacing,
         LocalPrismIsDark provides dark,
