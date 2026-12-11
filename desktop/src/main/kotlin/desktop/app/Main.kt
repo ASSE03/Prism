@@ -175,7 +175,8 @@ fun main() {
             val forYou = remember(player) {
                 database?.let { desktop.foryou.ForYouService.create(it, ytm, net.http, { settingsRepo.current }, player, appScope) }
             }
-            val navigator = remember { DesktopNavigator() }
+            // The page Prism opens on (Sidebar & player bar → Open Prism on), as the phone picks it.
+            val navigator = remember { DesktopNavigator(desktop.ui.chrome.startRoute(settingsRepo.current)) }
             // A phone backup's library brought into this computer's database (the account page).
             val libraryImporter = remember { database?.let { desktop.data.backup.LibraryImporter(it, appScope) } }
             // GitHub's latest release, checked at start and once a day (never in checks: -Dprism.updates=false).
@@ -189,7 +190,10 @@ fun main() {
             val looks = remember(settingsRepo) { desktop.ui.theme.DesktopLooks(settingsRepo) }
             // Saved Looks, history and day/night (the phone's LookStore), kept in <data>\looks.
             val lookStore = remember(settingsRepo) {
-                com.prism.music.data.looks.LookStore(android.content.FilePrefsContext(File(dataDir, "looks")), settingsRepo, appScope)
+                val looksContext = android.content.FilePrefsContext(File(dataDir, "looks"))
+                // The icon pack a Look brought (kept beside the Looks, as the phone keeps it): drawn from this start on.
+                com.prism.music.ui.theme.IconStyle.load(looksContext)
+                com.prism.music.data.looks.LookStore(looksContext, settingsRepo, appScope)
             }
             var mainVisible by remember { mutableStateOf(true) }
             var miniPlayerOpen by remember { mutableStateOf(false) }

@@ -44,6 +44,7 @@ import desktop.ui.chrome.BottomPlayerBar
 import desktop.ui.chrome.UpdateBanner
 import desktop.app.DesktopUpdates
 import desktop.ui.chrome.DesktopSidebar
+import desktop.ui.chrome.joinedPageCorner
 import desktop.ui.chrome.DesktopTitleBar
 import desktop.ui.components.AddToPlaylistDialog
 import desktop.ui.components.DeletePlaylistDialog
@@ -376,7 +377,7 @@ fun PrismDesktopShell(
                     accountName = account?.let { it.name.ifBlank { SignInStrings.SIGNED_IN } },
                 )
 
-                Box(Modifier.weight(1f).fillMaxHeight()) {
+                Box(Modifier.weight(1f).fillMaxHeight().joinedPageCorner()) {
                     when (val route = navigator.current) {
                         Route.Home -> HomeScreen(
                             musicSource = musicSource,

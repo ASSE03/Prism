@@ -171,6 +171,8 @@ fun InteractiveBar(
     fillColor: Color? = null,
     useSpectrumFill: Boolean = false,
     barHeight: Dp = 4.dp,
+    /** The played part in this brush (the player bar's progress color); before [useSpectrumFill] and [fillColor]. */
+    fillBrush: Brush? = null,
 ) {
     val colors = PrismDesktopTheme.colors
     val clamped = fraction.coerceIn(0f, 1f)
@@ -201,7 +203,9 @@ fun InteractiveBar(
             )
             val fillW = size.width * clamped
             if (fillW > 0f) {
-                if (useSpectrumFill) {
+                if (fillBrush != null) {
+                    drawRoundRect(brush = fillBrush, topLeft = Offset(0f, top), size = Size(fillW, h), cornerRadius = radius)
+                } else if (useSpectrumFill) {
                     drawRoundRect(
                         brush = Brush.horizontalGradient(colors.spectrum, endX = size.width.coerceAtLeast(1f)),
                         topLeft = Offset(0f, top),
