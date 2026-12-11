@@ -193,7 +193,7 @@
     <string name="d_bring_how">Twoje odtworzenia, polubienia i własne playlisty Prism z kopii zapasowej telefonu. Na telefonie: Ustawienia › Kopia zapasowa i informacje, z zaznaczoną „Historią słuchania i Replay”. Twoje konto YouTube Music się nie zmieni.</string>
     <string name="d_bring_choose">Wybierz plik kopii zapasowej</string>
     <string name="d_bring_working">Przenoszenie biblioteki…</string>
-    <string name="d_bring_done">Gotowe. Utwory: %1$d, odtworzenia: %2$d. Są już tutaj.</string>
+    <string name="d_bring_done">Gotowe: %1$s i %2$s są już tutaj.</string>
     <string name="d_bring_kept">Wcześniejszą bibliotekę tego komputera zachowano w: %1$s.</string>
     <string name="d_bring_ask_title">Zastąpić bibliotekę na tym komputerze?</string>
     <string name="d_bring_ask_text">Ten komputer ma już własne odtworzenia lub polubienia. Zastąpi je biblioteka z telefonu; kopia biblioteki z komputera zostanie zachowana, więc nic nie zginie.</string>
@@ -206,7 +206,12 @@
 
     <!-- Library actions & song/playlist menus -->
     <string name="d_lib_couldnt_sync_like">Nie udało się zsynchronizować polubienia: %1$s</string>
-    <string name="d_lib_not_on_youtube">Polubienia, których nadal nie ma w YouTube Music: %1$d. W Prism zostają polubione.</string>
+    <plurals name="d_lib_not_on_youtube">
+        <item quantity="one">%1$d polubienie nadal nie jest w YouTube Music. W Prism zostaje polubione.</item>
+        <item quantity="few">%1$d polubienia nadal nie ma w YouTube Music. W Prism zostają polubione.</item>
+        <item quantity="many">%1$d polubień nadal nie ma w YouTube Music. W Prism zostają polubione.</item>
+        <item quantity="other">%1$d polubienia nadal nie ma w YouTube Music. W Prism zostają polubione.</item>
+    </plurals>
     <string name="d_lib_added_to_playlist">Dodano do playlisty</string>
     <string name="d_lib_already_in_playlist">Już jest na playliście</string>
     <string name="d_lib_couldnt_add_to_playlist">Nie udało się dodać do playlisty</string>

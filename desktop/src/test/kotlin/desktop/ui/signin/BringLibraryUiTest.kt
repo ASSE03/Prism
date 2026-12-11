@@ -62,7 +62,7 @@ class BringLibraryUiTest {
             rule.onNodeWithTag("nav_signin").performClick()
             rule.onNodeWithTag("bring_library").performScrollTo().assertIsDisplayed()
             rule.onNodeWithTag("bring_library_choose").performScrollTo().performClick()
-            rule.waitUntil(30_000) { rule.onAllNodes(hasText(BringLibraryStrings.DONE.format(1, 2))).fetchSemanticsNodes().isNotEmpty() }
+            rule.waitUntil(30_000) { rule.onAllNodes(hasText(BringLibraryStrings.done(1, 2))).fetchSemanticsNodes().isNotEmpty() }
             assertEquals("Made-up phone song", runBlocking { db.db.songs().get("p1") }?.title)
             c.closePhone()
         }

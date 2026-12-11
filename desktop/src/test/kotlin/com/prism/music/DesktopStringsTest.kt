@@ -124,6 +124,37 @@ class DesktopStringsTest {
         }
     }
 
+    /**
+     * Each language's desktop strings and plurals take the same arguments as English (a translation left with `%1$d`
+     * where English now passes words would show its raw template), and every desktop plural exists in every language.
+     */
+    @Test
+    fun everyLanguageTakesEnglishsArgumentsAndHasEveryPlural() {
+        val resDir = listOf(File("src/main/resources"), File("desktop/src/main/resources"))
+            .firstOrNull { File(it, "values/desktop_strings.xml").isFile } ?: error("desktop_strings.xml not found")
+        val entry = Regex("""<(string|plurals) name="([^"]+)"[^>]*>(.*?)</\1>""", RegexOption.DOT_MATCHES_ALL)
+        val arg = Regex("""%(\d+\$)?[sd]""")
+        fun read(f: File): Map<String, Pair<String, Set<String>>> = entry.findAll(f.readText()).associate { m ->
+            // A plural's "one" may leave its number out (as English never does); the other forms keep every argument.
+            val body = if (m.groupValues[1] == "plurals") Regex("""<item quantity="other">(.*?)</item>""", RegexOption.DOT_MATCHES_ALL)
+                .find(m.groupValues[3])?.groupValues?.get(1).orEmpty() else m.groupValues[3]
+            m.groupValues[2] to (m.groupValues[1] to arg.findAll(body).map { it.value.replace("%", "").replace("$", "") }.toSet())
+        }
+        val en = read(File(resDir, "values/desktop_strings.xml"))
+        val problems = mutableListOf<String>()
+        for (dir in resDir.listFiles { f -> f.isDirectory && f.name.startsWith("values-") }.orEmpty()) {
+            val file = File(dir, "desktop_strings.xml").takeIf { it.isFile } ?: continue
+            val loc = read(file)
+            for ((id, e) in en) {
+                val l = loc[id]
+                if (l == null) { if (e.first == "plurals") problems += "${dir.name}: no plurals $id"; continue }
+                if (l.first != e.first) problems += "${dir.name}: $id is a ${l.first}, English's is a ${e.first}"
+                else if (l.second != e.second) problems += "${dir.name}: $id takes ${l.second}, English takes ${e.second}"
+            }
+        }
+        assertTrue(problems.joinToString("\n"), problems.isEmpty())
+    }
+
     @Test
     fun closingTheWindowFollowsTheDesktopsOwnKeepPlayingInTray() {
         // The desktop's own "Keep playing in the tray", off by default: closing quits. The phone's swipe-away key plays no part.

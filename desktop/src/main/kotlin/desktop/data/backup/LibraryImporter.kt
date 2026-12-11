@@ -89,7 +89,12 @@ object BringLibraryStrings {
     val HOW: String get() = com.prism.music.tr(com.prism.music.R.string.d_bring_how)
     val CHOOSE: String get() = com.prism.music.tr(com.prism.music.R.string.d_bring_choose)
     val WORKING: String get() = com.prism.music.tr(com.prism.music.R.string.d_bring_working)
-    val DONE: String get() = com.prism.music.tr(com.prism.music.R.string.d_bring_done)
+    /** "Done: 120 songs and 3,400 plays are here now.", each count in its plural (the phone's n_songs and n_plays). */
+    fun done(songs: Int, plays: Int): String = com.prism.music.tr(
+        com.prism.music.R.string.d_bring_done,
+        com.prism.music.trp(com.prism.music.R.plurals.n_songs, songs),
+        com.prism.music.trp(com.prism.music.R.plurals.n_plays, plays),
+    )
     val KEPT: String get() = com.prism.music.tr(com.prism.music.R.string.d_bring_kept)
     val ASK_TITLE: String get() = com.prism.music.tr(com.prism.music.R.string.d_bring_ask_title)
     val ASK_TEXT: String get() = com.prism.music.tr(com.prism.music.R.string.d_bring_ask_text)

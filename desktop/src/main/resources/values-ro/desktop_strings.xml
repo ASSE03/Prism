@@ -193,7 +193,7 @@
     <string name="d_bring_how">Redările, aprecierile și playlisturile proprii din Prism, dintr-un backup al telefonului. Pe telefon: Setări › Backup și despre, cu „Istoricul ascultărilor și Replay” bifat. Contul tău YouTube Music nu se modifică.</string>
     <string name="d_bring_choose">Alege un fișier de backup</string>
     <string name="d_bring_working">Se aduce biblioteca ta…</string>
-    <string name="d_bring_done">Gata. Melodii: %1$d, redări: %2$d. Sunt aici acum.</string>
+    <string name="d_bring_done">Gata: %1$s și %2$s sunt aici acum.</string>
     <string name="d_bring_kept">Biblioteca de dinainte a acestui computer a fost păstrată în %1$s.</string>
     <string name="d_bring_ask_title">Înlocuiești biblioteca acestui computer?</string>
     <string name="d_bring_ask_text">Acest computer are deja redări sau aprecieri proprii. Biblioteca telefonului le ia locul; se păstrează o copie a celei din computer, deci nu se pierde nimic.</string>
@@ -206,7 +206,11 @@
 
     <!-- Library actions & song/playlist menus -->
     <string name="d_lib_couldnt_sync_like">Aprecierea nu s-a putut sincroniza: %1$s</string>
-    <string name="d_lib_not_on_youtube">Aprecieri care încă nu sunt pe YouTube Music: %1$d. Rămân apreciate în Prism.</string>
+    <plurals name="d_lib_not_on_youtube">
+        <item quantity="one">%1$d apreciere nu este încă pe YouTube Music. Rămâne apreciată în Prism.</item>
+        <item quantity="few">%1$d aprecieri nu sunt încă pe YouTube Music. Rămân apreciate în Prism.</item>
+        <item quantity="other">%1$d de aprecieri nu sunt încă pe YouTube Music. Rămân apreciate în Prism.</item>
+    </plurals>
     <string name="d_lib_added_to_playlist">Adăugat în playlist</string>
     <string name="d_lib_already_in_playlist">Deja în playlist</string>
     <string name="d_lib_couldnt_add_to_playlist">Nu s-a putut adăuga în playlist</string>

@@ -193,7 +193,7 @@
     <string name="d_bring_how">پخش‌ها، پسندها و فهرست‌های پخش خود Prism از پشتیبان تلفن. روی تلفن: تنظیمات › پشتیبان و درباره، با تیک \"تاریخچه شنیدن و Replay\". حساب YouTube Music شما تغییر نمی‌کند.</string>
     <string name="d_bring_choose">انتخاب فایل پشتیبان</string>
     <string name="d_bring_working">در حال آوردن کتابخانه شما…</string>
-    <string name="d_bring_done">انجام شد: %1$d آهنگ و %2$d پخش حالا اینجاست.</string>
+    <string name="d_bring_done">انجام شد: %1$s و %2$s حالا اینجاست.</string>
     <string name="d_bring_kept">کتابخانه قبلی این رایانه در %1$s نگه داشته شد.</string>
     <string name="d_bring_ask_title">کتابخانه این رایانه جایگزین شود؟</string>
     <string name="d_bring_ask_text">این رایانه از قبل پخش‌ها یا پسندهای خودش را دارد. کتابخانه تلفن جای آن‌ها را می‌گیرد؛ یک کپی از کتابخانه این رایانه نگه داشته می‌شود، پس چیزی از دست نمی‌رود.</string>
@@ -206,7 +206,10 @@
 
     <!-- Library actions & song/playlist menus -->
     <string name="d_lib_couldnt_sync_like">همگام‌سازی پسند ممکن نشد: %1$s</string>
-    <string name="d_lib_not_on_youtube">%1$d پسند هنوز در YouTube Music ثبت نشده است. در Prism پسندیده می‌مانند.</string>
+    <plurals name="d_lib_not_on_youtube">
+        <item quantity="one">%1$d پسند هنوز در YouTube Music ثبت نشده است. در Prism پسندیده می‌ماند.</item>
+        <item quantity="other">%1$d پسند هنوز در YouTube Music ثبت نشده است. در Prism پسندیده می‌مانند.</item>
+    </plurals>
     <string name="d_lib_added_to_playlist">به فهرست پخش اضافه شد</string>
     <string name="d_lib_already_in_playlist">از قبل در فهرست پخش هست</string>
     <string name="d_lib_couldnt_add_to_playlist">افزودن به فهرست پخش ممکن نشد</string>

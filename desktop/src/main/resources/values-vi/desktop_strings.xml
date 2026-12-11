@@ -193,7 +193,7 @@
     <string name="d_bring_how">Lượt phát, lượt thích và danh sách phát riêng của Prism từ bản sao lưu điện thoại. Trên điện thoại: Cài đặt › Sao lưu &amp; giới thiệu, có đánh dấu \"Lịch sử nghe &amp; Replay\". Tài khoản YouTube Music của bạn không bị thay đổi.</string>
     <string name="d_bring_choose">Chọn tệp sao lưu</string>
     <string name="d_bring_working">Đang mang thư viện sang…</string>
-    <string name="d_bring_done">Xong: giờ ở đây có %1$d bài hát và %2$d lượt phát.</string>
+    <string name="d_bring_done">Xong: giờ ở đây có %1$s và %2$s.</string>
     <string name="d_bring_kept">Thư viện trước đó của máy tính này được giữ trong %1$s.</string>
     <string name="d_bring_ask_title">Thay thư viện của máy tính này?</string>
     <string name="d_bring_ask_text">Máy tính này đã có lượt phát hoặc lượt thích riêng. Thư viện của điện thoại sẽ thay vào; một bản sao của máy tính được giữ lại nên không mất gì.</string>
@@ -206,7 +206,9 @@
 
     <!-- Library actions & song/playlist menus -->
     <string name="d_lib_couldnt_sync_like">Không đồng bộ được lượt thích: %1$s</string>
-    <string name="d_lib_not_on_youtube">%1$d lượt thích vẫn chưa có trên YouTube Music. Chúng vẫn được thích trong Prism.</string>
+    <plurals name="d_lib_not_on_youtube">
+        <item quantity="other">%1$d lượt thích vẫn chưa có trên YouTube Music. Chúng vẫn được thích trong Prism.</item>
+    </plurals>
     <string name="d_lib_added_to_playlist">Đã thêm vào danh sách phát</string>
     <string name="d_lib_already_in_playlist">Đã có trong danh sách phát</string>
     <string name="d_lib_couldnt_add_to_playlist">Không thêm được vào danh sách phát</string>

@@ -193,7 +193,7 @@
     <string name="d_bring_how">Твои прослушивания, лайки и собственные плейлисты Prism из резервной копии телефона. На телефоне: Настройки › Резервная копия и о приложении, с отмеченным пунктом «История прослушиваний и Replay». Твой аккаунт YouTube Music не меняется.</string>
     <string name="d_bring_choose">Выбрать файл резервной копии</string>
     <string name="d_bring_working">Переносим библиотеку…</string>
-    <string name="d_bring_done">Готово. Песен: %1$d, прослушиваний: %2$d. Теперь они здесь.</string>
+    <string name="d_bring_done">Готово: %1$s и %2$s теперь здесь.</string>
     <string name="d_bring_kept">Прежняя библиотека этого компьютера сохранена в %1$s.</string>
     <string name="d_bring_ask_title">Заменить библиотеку на этом компьютере?</string>
     <string name="d_bring_ask_text">На этом компьютере уже есть свои прослушивания или лайки. Их заменит библиотека телефона; копия библиотеки компьютера сохранится, так что ничего не пропадёт.</string>
@@ -206,7 +206,12 @@
 
     <!-- Library actions & song/playlist menus -->
     <string name="d_lib_couldnt_sync_like">Не удалось синхронизировать лайк: %1$s</string>
-    <string name="d_lib_not_on_youtube">Лайки, которых всё ещё нет в YouTube Music: %1$d. В Prism они остаются.</string>
+    <plurals name="d_lib_not_on_youtube">
+        <item quantity="one">%1$d лайк ещё не в YouTube Music. В Prism он остаётся.</item>
+        <item quantity="few">%1$d лайка ещё не в YouTube Music. В Prism они остаются.</item>
+        <item quantity="many">%1$d лайков ещё не в YouTube Music. В Prism они остаются.</item>
+        <item quantity="other">%1$d лайка ещё не в YouTube Music. В Prism они остаются.</item>
+    </plurals>
     <string name="d_lib_added_to_playlist">Добавлено в плейлист</string>
     <string name="d_lib_already_in_playlist">Уже есть в плейлисте</string>
     <string name="d_lib_couldnt_add_to_playlist">Не удалось добавить в плейлист</string>

@@ -193,7 +193,7 @@
     <string name="d_bring_how">تشغيلاتك وإعجاباتك وقوائم تشغيل Prism الخاصة من نسخة احتياطية للهاتف. على هاتفك: الإعدادات › النسخ الاحتياطي وحول، مع تحديد \"سجل الاستماع و Replay\". لا يتغيّر حسابك في YouTube Music.</string>
     <string name="d_bring_choose">اختر ملف نسخة احتياطية</string>
     <string name="d_bring_working">جارٍ إحضار مكتبتك…</string>
-    <string name="d_bring_done">تم: الأغاني: %1$d والتشغيلات: %2$d موجودة هنا الآن.</string>
+    <string name="d_bring_done">تم: أصبحت %1$s و%2$s هنا الآن.</string>
     <string name="d_bring_kept">حُفظت المكتبة السابقة لهذا الكمبيوتر في %1$s.</string>
     <string name="d_bring_ask_title">استبدال مكتبة هذا الكمبيوتر؟</string>
     <string name="d_bring_ask_text">في هذا الكمبيوتر تشغيلات أو إعجابات خاصة به بالفعل. تحل مكتبة الهاتف محلها؛ وتُحفظ نسخة من مكتبة هذا الكمبيوتر، فلا يضيع شيء.</string>
@@ -206,7 +206,14 @@
 
     <!-- Library actions & song/playlist menus -->
     <string name="d_lib_couldnt_sync_like">تعذّرت مزامنة الإعجاب: %1$s</string>
-    <string name="d_lib_not_on_youtube">إعجابات لم تصل إلى YouTube Music بعد: %1$d. تبقى معجبًا بها في Prism.</string>
+    <plurals name="d_lib_not_on_youtube">
+        <item quantity="zero">إعجابات لم تصل إلى YouTube Music بعد: %1$d. تبقى معجبًا بها في Prism.</item>
+        <item quantity="one">إعجاب واحد (%1$d) لم يصل إلى YouTube Music بعد. يبقى معجبًا به في Prism.</item>
+        <item quantity="two">إعجابان (%1$d) لم يصلا إلى YouTube Music بعد. يبقيان معجبًا بهما في Prism.</item>
+        <item quantity="few">%1$d إعجابات لم تصل إلى YouTube Music بعد. تبقى معجبًا بها في Prism.</item>
+        <item quantity="many">%1$d إعجابًا لم تصل إلى YouTube Music بعد. تبقى معجبًا بها في Prism.</item>
+        <item quantity="other">%1$d إعجاب لم تصل إلى YouTube Music بعد. تبقى معجبًا بها في Prism.</item>
+    </plurals>
     <string name="d_lib_added_to_playlist">تمت الإضافة إلى قائمة التشغيل</string>
     <string name="d_lib_already_in_playlist">موجودة بالفعل في قائمة التشغيل</string>
     <string name="d_lib_couldnt_add_to_playlist">تعذّرت الإضافة إلى قائمة التشغيل</string>

@@ -207,7 +207,7 @@ class YouTubeLibraryActions(
             }
             if (!kept) return@withContext null
             settled.resend.forEach { (id, liked) -> runCatching { remote.like(id, liked) } }
-            if (settled.givenUp.isNotEmpty()) LibraryStrings.NOT_ON_YOUTUBE.format(settled.givenUp.size) else null
+            if (settled.givenUp.isNotEmpty()) LibraryStrings.notOnYouTube(settled.givenUp.size) else null
         } finally {
             syncing.unlock()
         }
@@ -303,7 +303,8 @@ class YouTubeLibraryActions(
 /** Words for library edits, resolved from `desktop_strings.xml`. */
 object LibraryStrings {
     val COULDNT_SYNC_LIKE: String get() = com.prism.music.tr(com.prism.music.R.string.d_lib_couldnt_sync_like)
-    val NOT_ON_YOUTUBE: String get() = com.prism.music.tr(com.prism.music.R.string.d_lib_not_on_youtube)
+    /** "3 likes still aren't on YouTube Music…", in the right plural for [n]. */
+    fun notOnYouTube(n: Int): String = com.prism.music.trp(com.prism.music.R.plurals.d_lib_not_on_youtube, n)
     val ADDED_TO_PLAYLIST: String get() = com.prism.music.tr(com.prism.music.R.string.d_lib_added_to_playlist)
     val ALREADY_IN_PLAYLIST: String get() = com.prism.music.tr(com.prism.music.R.string.d_lib_already_in_playlist)
     val COULDNT_ADD_TO_PLAYLIST: String get() = com.prism.music.tr(com.prism.music.R.string.d_lib_couldnt_add_to_playlist)

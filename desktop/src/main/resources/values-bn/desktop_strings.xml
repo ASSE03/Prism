@@ -193,7 +193,7 @@
     <string name="d_bring_how">ফোনের ব্যাকআপ থেকে আপনার প্লে, পছন্দ আর Prism-এর নিজের প্লেলিস্ট। ফোনে: সেটিংস › ব্যাকআপ ও সম্পর্কে, \"শোনার ইতিহাস ও Replay\" টিক দিয়ে। আপনার YouTube Music অ্যাকাউন্ট বদলায় না।</string>
     <string name="d_bring_choose">ব্যাকআপ ফাইল বেছে নিন</string>
     <string name="d_bring_working">আপনার লাইব্রেরি আনা হচ্ছে…</string>
-    <string name="d_bring_done">হয়ে গেছে: %1$dটি গান আর %2$dটি প্লে এখন এখানে আছে।</string>
+    <string name="d_bring_done">হয়ে গেছে: %1$s আর %2$s এখন এখানে আছে।</string>
     <string name="d_bring_kept">এই কম্পিউটারের আগের লাইব্রেরি %1$s-এ রাখা হয়েছে।</string>
     <string name="d_bring_ask_title">এই কম্পিউটারের লাইব্রেরি বদলাবেন?</string>
     <string name="d_bring_ask_text">এই কম্পিউটারে আগে থেকেই নিজের প্লে বা পছন্দ আছে। ফোনের লাইব্রেরি সেগুলোর জায়গা নেবে; এই কম্পিউটারেরটির একটি কপি রাখা হয়, তাই কিছু হারায় না।</string>
@@ -206,7 +206,10 @@
 
     <!-- Library actions & song/playlist menus -->
     <string name="d_lib_couldnt_sync_like">পছন্দ সিঙ্ক করা যায়নি: %1$s</string>
-    <string name="d_lib_not_on_youtube">%1$dটি পছন্দ এখনও YouTube Music-এ নেই। Prism-এ সেগুলো পছন্দের তালিকাতেই থাকবে।</string>
+    <plurals name="d_lib_not_on_youtube">
+        <item quantity="one">%1$dটি পছন্দ এখনও YouTube Music-এ নেই। Prism-এ সেটি পছন্দের তালিকাতেই থাকবে।</item>
+        <item quantity="other">%1$dটি পছন্দ এখনও YouTube Music-এ নেই। Prism-এ সেগুলো পছন্দের তালিকাতেই থাকবে।</item>
+    </plurals>
     <string name="d_lib_added_to_playlist">প্লেলিস্টে যোগ হয়েছে</string>
     <string name="d_lib_already_in_playlist">প্লেলিস্টে আগে থেকেই আছে</string>
     <string name="d_lib_couldnt_add_to_playlist">প্লেলিস্টে যোগ করা যায়নি</string>

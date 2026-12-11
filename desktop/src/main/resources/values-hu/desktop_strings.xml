@@ -193,7 +193,7 @@
     <string name="d_bring_how">A lejátszásaid, kedveléseid és a Prism saját lejátszási listái a telefon biztonsági mentéséből. A telefonon: Beállítások › Biztonsági mentés és névjegy, bejelölt „Hallgatási előzmények és Replay” elemmel. A YouTube Music-fiókod nem változik.</string>
     <string name="d_bring_choose">Biztonsági mentés kiválasztása</string>
     <string name="d_bring_working">A könyvtárad áthozása…</string>
-    <string name="d_bring_done">Kész: %1$d dal és %2$d lejátszás már itt van.</string>
+    <string name="d_bring_done">Kész: %1$s és %2$s már itt van.</string>
     <string name="d_bring_kept">A számítógép korábbi könyvtára itt maradt meg: %1$s.</string>
     <string name="d_bring_ask_title">Lecseréled a számítógép könyvtárát?</string>
     <string name="d_bring_ask_text">Ezen a számítógépen már vannak saját lejátszások vagy kedvelések. A telefon könyvtára lép a helyükre; a számítógépéről másolat marad, így semmi nem vész el.</string>
@@ -206,7 +206,10 @@
 
     <!-- Library actions & song/playlist menus -->
     <string name="d_lib_couldnt_sync_like">Nem sikerült szinkronizálni a kedvelést: %1$s</string>
-    <string name="d_lib_not_on_youtube">%1$d kedvelés még mindig nincs fent a YouTube Musicon. A Prismben kedveltek maradnak.</string>
+    <plurals name="d_lib_not_on_youtube">
+        <item quantity="one">%1$d kedvelés még mindig nincs fent a YouTube Musicon. A Prismben kedvelt marad.</item>
+        <item quantity="other">%1$d kedvelés még mindig nincs fent a YouTube Musicon. A Prismben kedveltek maradnak.</item>
+    </plurals>
     <string name="d_lib_added_to_playlist">Hozzáadva a lejátszási listához</string>
     <string name="d_lib_already_in_playlist">Már szerepel a lejátszási listán</string>
     <string name="d_lib_couldnt_add_to_playlist">Nem sikerült hozzáadni a lejátszási listához</string>

@@ -193,7 +193,7 @@
     <string name="d_bring_how">Dina lyssningar, gillningar och Prisms egna spellistor från en säkerhetskopia av telefonen. På telefonen: Inställningar › Säkerhetskopia &amp; om, med ”Lyssningshistorik &amp; Replay” ikryssat. Ditt YouTube Music-konto ändras inte.</string>
     <string name="d_bring_choose">Välj en säkerhetskopia</string>
     <string name="d_bring_working">Hämtar ditt bibliotek…</string>
-    <string name="d_bring_done">Klart: %1$d låtar och %2$d lyssningar finns nu här.</string>
+    <string name="d_bring_done">Klart: %1$s och %2$s finns nu här.</string>
     <string name="d_bring_kept">Datorns tidigare bibliotek sparades i %1$s.</string>
     <string name="d_bring_ask_title">Ersätta den här datorns bibliotek?</string>
     <string name="d_bring_ask_text">Den här datorn har redan egna lyssningar eller gillningar. Telefonens bibliotek tar deras plats; en kopia av datorns sparas, så inget går förlorat.</string>
@@ -206,7 +206,10 @@
 
     <!-- Library actions & song/playlist menus -->
     <string name="d_lib_couldnt_sync_like">Det gick inte att synka gillning: %1$s</string>
-    <string name="d_lib_not_on_youtube">%1$d gillningar finns ännu inte på YouTube Music. De är fortfarande gillade i Prism.</string>
+    <plurals name="d_lib_not_on_youtube">
+        <item quantity="one">%1$d gillning finns ännu inte på YouTube Music. Den är fortfarande gillad i Prism.</item>
+        <item quantity="other">%1$d gillningar finns ännu inte på YouTube Music. De är fortfarande gillade i Prism.</item>
+    </plurals>
     <string name="d_lib_added_to_playlist">Tillagd i spellistan</string>
     <string name="d_lib_already_in_playlist">Finns redan i spellistan</string>
     <string name="d_lib_couldnt_add_to_playlist">Det gick inte att lägga till i spellistan</string>

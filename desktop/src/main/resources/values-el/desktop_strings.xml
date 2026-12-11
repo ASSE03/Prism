@@ -193,7 +193,7 @@
     <string name="d_bring_how">Οι αναπαραγωγές, τα αγαπημένα και οι playlist του Prism από ένα αντίγραφο ασφαλείας του κινητού. Στο κινητό: Ρυθμίσεις › Αντίγραφο ασφαλείας &amp; σχετικά, με τσεκαρισμένο το «Ιστορικό ακρόασης &amp; Replay». Ο λογαριασμός σου στο YouTube Music δεν αλλάζει.</string>
     <string name="d_bring_choose">Επιλογή αρχείου αντιγράφου ασφαλείας</string>
     <string name="d_bring_working">Μεταφορά της βιβλιοθήκης σου…</string>
-    <string name="d_bring_done">Έτοιμο. Τραγούδια: %1$d, αναπαραγωγές: %2$d. Είναι πια εδώ.</string>
+    <string name="d_bring_done">Έτοιμο: %1$s και %2$s είναι πια εδώ.</string>
     <string name="d_bring_kept">Η προηγούμενη βιβλιοθήκη αυτού του υπολογιστή κρατήθηκε στο %1$s.</string>
     <string name="d_bring_ask_title">Αντικατάσταση της βιβλιοθήκης αυτού του υπολογιστή;</string>
     <string name="d_bring_ask_text">Αυτός ο υπολογιστής έχει ήδη δικές του αναπαραγωγές ή αγαπημένα. Τη θέση τους παίρνει η βιβλιοθήκη του κινητού· κρατιέται αντίγραφο της βιβλιοθήκης του υπολογιστή, οπότε δεν χάνεται τίποτα.</string>
@@ -206,7 +206,10 @@
 
     <!-- Library actions & song/playlist menus -->
     <string name="d_lib_couldnt_sync_like">Δεν ήταν δυνατός ο συγχρονισμός του «μου αρέσει»: %1$s</string>
-    <string name="d_lib_not_on_youtube">«Μου αρέσει» που δεν έχουν φτάσει ακόμα στο YouTube Music: %1$d. Στο Prism μένουν αγαπημένα.</string>
+    <plurals name="d_lib_not_on_youtube">
+        <item quantity="one">%1$d «Μου αρέσει» δεν έχει φτάσει ακόμα στο YouTube Music. Στο Prism μένει αγαπημένο.</item>
+        <item quantity="other">%1$d «Μου αρέσει» δεν έχουν φτάσει ακόμα στο YouTube Music. Στο Prism μένουν αγαπημένα.</item>
+    </plurals>
     <string name="d_lib_added_to_playlist">Προστέθηκε στην playlist</string>
     <string name="d_lib_already_in_playlist">Υπάρχει ήδη στην playlist</string>
     <string name="d_lib_couldnt_add_to_playlist">Δεν ήταν δυνατή η προσθήκη στην playlist</string>

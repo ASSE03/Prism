@@ -54,7 +54,7 @@ fun BringLibraryCard(importer: LibraryImporter?, pick: () -> File?, modifier: Mo
         }
         when (val s = state) {
             is BringState.Done -> {
-                Note(BringLibraryStrings.DONE.format(s.songs, s.plays))
+                Note(BringLibraryStrings.done(s.songs, s.plays))
                 Note(BringLibraryStrings.KEPT.format(s.keptCopy.parentFile?.path ?: s.keptCopy.path))
             }
             BringState.NoLibrary -> Note(BringLibraryStrings.NO_LIBRARY)

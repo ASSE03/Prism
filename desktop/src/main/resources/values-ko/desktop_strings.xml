@@ -193,7 +193,7 @@
     <string name="d_bring_how">휴대전화 백업에서 재생 기록, 좋아요, Prism 자체 재생목록을 가져와요. 휴대전화에서: 설정 › 백업 및 정보에서 \"감상 기록 및 Replay\"를 체크하세요. YouTube Music 계정은 바뀌지 않아요.</string>
     <string name="d_bring_choose">백업 파일 선택</string>
     <string name="d_bring_working">보관함을 가져오는 중…</string>
-    <string name="d_bring_done">완료: 이제 곡 %1$d개와 재생 %2$d회가 여기에 있어요.</string>
+    <string name="d_bring_done">완료: %1$s 및 %2$s이(가) 이제 여기에 있어요.</string>
     <string name="d_bring_kept">이 컴퓨터의 이전 보관함은 %1$s에 보관했어요.</string>
     <string name="d_bring_ask_title">이 컴퓨터의 보관함을 바꿀까요?</string>
     <string name="d_bring_ask_text">이 컴퓨터에 이미 자체 재생 기록이나 좋아요가 있어요. 휴대전화의 보관함이 그 자리를 대신해요. 이 컴퓨터의 것은 사본을 보관하므로 잃는 것은 없어요.</string>
@@ -206,7 +206,9 @@
 
     <!-- Library actions & song/playlist menus -->
     <string name="d_lib_couldnt_sync_like">좋아요를 동기화할 수 없어요: %1$s</string>
-    <string name="d_lib_not_on_youtube">좋아요 %1$d개가 아직 YouTube Music에 반영되지 않았어요. Prism에서는 좋아요 상태로 남아요.</string>
+    <plurals name="d_lib_not_on_youtube">
+        <item quantity="other">좋아요 %1$d개가 아직 YouTube Music에 반영되지 않았어요. Prism에서는 좋아요 상태로 남아요.</item>
+    </plurals>
     <string name="d_lib_added_to_playlist">재생목록에 추가했어요</string>
     <string name="d_lib_already_in_playlist">이미 재생목록에 있어요</string>
     <string name="d_lib_couldnt_add_to_playlist">재생목록에 추가할 수 없어요</string>

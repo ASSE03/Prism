@@ -193,7 +193,7 @@
     <string name="d_bring_how">Vos écoutes, vos likes et les playlists de Prism, depuis une sauvegarde du téléphone. Sur votre téléphone : Paramètres › Sauvegarde et à propos, avec « Historique d’écoute et Replay » coché. Votre compte YouTube Music n’est pas modifié.</string>
     <string name="d_bring_choose">Choisir un fichier de sauvegarde</string>
     <string name="d_bring_working">Transfert de votre bibliothèque…</string>
-    <string name="d_bring_done">Terminé : %1$d titres et %2$d écoutes sont maintenant ici.</string>
+    <string name="d_bring_done">Terminé : %1$s et %2$s sont maintenant ici.</string>
     <string name="d_bring_kept">L’ancienne bibliothèque de cet ordinateur a été conservée dans %1$s.</string>
     <string name="d_bring_ask_title">Remplacer la bibliothèque de cet ordinateur ?</string>
     <string name="d_bring_ask_text">Cet ordinateur a déjà ses propres écoutes ou likes. La bibliothèque du téléphone les remplace ; une copie de celle de l’ordinateur est conservée, rien n’est donc perdu.</string>
@@ -206,7 +206,11 @@
 
     <!-- Library actions & song/playlist menus -->
     <string name="d_lib_couldnt_sync_like">Impossible de synchroniser le J’aime : %1$s</string>
-    <string name="d_lib_not_on_youtube">%1$d likes ne sont pas encore sur YouTube Music. Ils restent likés dans Prism.</string>
+    <plurals name="d_lib_not_on_youtube">
+        <item quantity="one">%1$d like n\'est pas encore sur YouTube Music. Il reste liké dans Prism.</item>
+        <item quantity="many">%1$d likes ne sont pas encore sur YouTube Music. Ils restent likés dans Prism.</item>
+        <item quantity="other">%1$d likes ne sont pas encore sur YouTube Music. Ils restent likés dans Prism.</item>
+    </plurals>
     <string name="d_lib_added_to_playlist">Ajouté à la playlist</string>
     <string name="d_lib_already_in_playlist">Déjà dans la playlist</string>
     <string name="d_lib_couldnt_add_to_playlist">Impossible d’ajouter à la playlist</string>

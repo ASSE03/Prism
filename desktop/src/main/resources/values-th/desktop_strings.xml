@@ -193,7 +193,7 @@
     <string name="d_bring_how">ประวัติการเล่น เพลงที่ชอบ และเพลย์ลิสต์ของ Prism จากข้อมูลสำรองของโทรศัพท์ บนโทรศัพท์: การตั้งค่า › ข้อมูลสำรองและเกี่ยวกับ โดยติ๊ก \"ประวัติการฟังและ Replay\" บัญชี YouTube Music ของคุณจะไม่ถูกเปลี่ยน</string>
     <string name="d_bring_choose">เลือกไฟล์ข้อมูลสำรอง</string>
     <string name="d_bring_working">กำลังนำคลังเพลงมา…</string>
-    <string name="d_bring_done">เสร็จแล้ว: ตอนนี้มี %1$d เพลงและการเล่น %2$d ครั้งอยู่ที่นี่</string>
+    <string name="d_bring_done">เสร็จแล้ว: ตอนนี้ %1$s และ %2$s อยู่ที่นี่</string>
     <string name="d_bring_kept">คลังเพลงเดิมของคอมพิวเตอร์เครื่องนี้เก็บไว้ใน %1$s</string>
     <string name="d_bring_ask_title">แทนที่คลังเพลงของคอมพิวเตอร์เครื่องนี้ไหม</string>
     <string name="d_bring_ask_text">คอมพิวเตอร์เครื่องนี้มีประวัติการเล่นหรือเพลงที่ชอบของตัวเองอยู่แล้ว คลังเพลงจากโทรศัพท์จะเข้ามาแทน โดยเก็บสำเนาของเครื่องนี้ไว้ จึงไม่มีอะไรหาย</string>
@@ -206,7 +206,9 @@
 
     <!-- Library actions & song/playlist menus -->
     <string name="d_lib_couldnt_sync_like">ซิงค์การกดชอบไม่ได้: %1$s</string>
-    <string name="d_lib_not_on_youtube">เพลงที่ชอบ %1$d รายการยังไม่ขึ้น YouTube Music แต่ยังคงชอบอยู่ใน Prism</string>
+    <plurals name="d_lib_not_on_youtube">
+        <item quantity="other">เพลงที่ชอบ %1$d รายการยังไม่ขึ้น YouTube Music แต่ยังคงชอบอยู่ใน Prism</item>
+    </plurals>
     <string name="d_lib_added_to_playlist">เพิ่มลงในเพลย์ลิสต์แล้ว</string>
     <string name="d_lib_already_in_playlist">อยู่ในเพลย์ลิสต์แล้ว</string>
     <string name="d_lib_couldnt_add_to_playlist">เพิ่มลงในเพลย์ลิสต์ไม่ได้</string>

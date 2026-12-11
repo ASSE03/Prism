@@ -193,7 +193,7 @@
     <string name="d_bring_how">Telefon yedeğindeki dinlemelerin, beğenilerin ve Prism\'in kendi çalma listeleri. Telefonunda: Ayarlar › Yedek ve hakkında, “Dinleme geçmişi ve Replay” işaretli. YouTube Music hesabın değişmez.</string>
     <string name="d_bring_choose">Bir yedek dosyası seç</string>
     <string name="d_bring_working">Kitaplığın aktarılıyor…</string>
-    <string name="d_bring_done">Tamam: %1$d şarkı ve %2$d dinleme artık burada.</string>
+    <string name="d_bring_done">Tamam: %1$s ve %2$s artık burada.</string>
     <string name="d_bring_kept">Bu bilgisayarın önceki kitaplığı %1$s konumunda saklandı.</string>
     <string name="d_bring_ask_title">Bu bilgisayarın kitaplığı değiştirilsin mi?</string>
     <string name="d_bring_ask_text">Bu bilgisayarda zaten kendine ait dinlemeler ya da beğeniler var. Onların yerini telefonun kitaplığı alır; bilgisayardakinin bir kopyası saklanır, yani hiçbir şey kaybolmaz.</string>
@@ -206,7 +206,10 @@
 
     <!-- Library actions & song/playlist menus -->
     <string name="d_lib_couldnt_sync_like">Beğeni eşitlenemedi: %1$s</string>
-    <string name="d_lib_not_on_youtube">%1$d beğeni hâlâ YouTube Music\'te değil. Prism\'de beğenilmiş olarak kalırlar.</string>
+    <plurals name="d_lib_not_on_youtube">
+        <item quantity="one">%1$d beğeni hâlâ YouTube Music\'te değil. Prism\'de beğenilmiş olarak kalır.</item>
+        <item quantity="other">%1$d beğeni hâlâ YouTube Music\'te değil. Prism\'de beğenilmiş olarak kalırlar.</item>
+    </plurals>
     <string name="d_lib_added_to_playlist">Çalma listesine eklendi</string>
     <string name="d_lib_already_in_playlist">Zaten çalma listesinde</string>
     <string name="d_lib_couldnt_add_to_playlist">Çalma listesine eklenemedi</string>

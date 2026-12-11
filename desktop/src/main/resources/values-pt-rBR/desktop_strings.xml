@@ -193,7 +193,7 @@
     <string name="d_bring_how">Suas reproduções, curtidas e as playlists do próprio Prism a partir de um backup do celular. No celular: Configurações › Backup e sobre, com “Histórico e Replay” marcado. Sua conta do YouTube Music não é alterada.</string>
     <string name="d_bring_choose">Escolher um arquivo de backup</string>
     <string name="d_bring_working">Trazendo sua biblioteca…</string>
-    <string name="d_bring_done">Pronto: %1$d músicas e %2$d reproduções estão aqui agora.</string>
+    <string name="d_bring_done">Pronto: %1$s e %2$s estão aqui agora.</string>
     <string name="d_bring_kept">A biblioteca anterior deste computador foi guardada em %1$s.</string>
     <string name="d_bring_ask_title">Substituir a biblioteca deste computador?</string>
     <string name="d_bring_ask_text">Este computador já tem reproduções ou curtidas próprias. A biblioteca do celular entra no lugar; uma cópia da do computador é guardada, então nada se perde.</string>
@@ -206,7 +206,11 @@
 
     <!-- Library actions & song/playlist menus -->
     <string name="d_lib_couldnt_sync_like">Não foi possível sincronizar a curtida: %1$s</string>
-    <string name="d_lib_not_on_youtube">%1$d curtidas ainda não estão no YouTube Music. Elas continuam curtidas no Prism.</string>
+    <plurals name="d_lib_not_on_youtube">
+        <item quantity="one">%1$d curtida ainda não está no YouTube Music. Ela continua curtida no Prism.</item>
+        <item quantity="many">%1$d curtidas ainda não estão no YouTube Music. Elas continuam curtidas no Prism.</item>
+        <item quantity="other">%1$d curtidas ainda não estão no YouTube Music. Elas continuam curtidas no Prism.</item>
+    </plurals>
     <string name="d_lib_added_to_playlist">Adicionada à playlist</string>
     <string name="d_lib_already_in_playlist">Já está na playlist</string>
     <string name="d_lib_couldnt_add_to_playlist">Não foi possível adicionar à playlist</string>

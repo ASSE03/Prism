@@ -193,7 +193,7 @@
     <string name="d_bring_how">As tuas reproduções, gostos e as playlists do próprio Prism a partir de uma cópia de segurança do telemóvel. No telemóvel: Definições › Cópia de segurança e sobre, com «Histórico e Replay» marcado. A tua conta do YouTube Music não é alterada.</string>
     <string name="d_bring_choose">Escolher um ficheiro de cópia de segurança</string>
     <string name="d_bring_working">A trazer a tua biblioteca…</string>
-    <string name="d_bring_done">Feito: %1$d músicas e %2$d reproduções já estão aqui.</string>
+    <string name="d_bring_done">Feito: %1$s e %2$s já estão aqui.</string>
     <string name="d_bring_kept">A biblioteca anterior deste computador ficou guardada em %1$s.</string>
     <string name="d_bring_ask_title">Substituir a biblioteca deste computador?</string>
     <string name="d_bring_ask_text">Este computador já tem reproduções ou gostos próprios. A biblioteca do telemóvel passa a ocupar o lugar; fica guardada uma cópia da do computador, por isso nada se perde.</string>
@@ -206,7 +206,11 @@
 
     <!-- Library actions & song/playlist menus -->
     <string name="d_lib_couldnt_sync_like">Não foi possível sincronizar o gosto: %1$s</string>
-    <string name="d_lib_not_on_youtube">%1$d gostos ainda não estão no YouTube Music. Continuam marcados no Prism.</string>
+    <plurals name="d_lib_not_on_youtube">
+        <item quantity="one">%1$d gosto ainda não está no YouTube Music. Continua marcado no Prism.</item>
+        <item quantity="many">%1$d gostos ainda não estão no YouTube Music. Continuam marcados no Prism.</item>
+        <item quantity="other">%1$d gostos ainda não estão no YouTube Music. Continuam marcados no Prism.</item>
+    </plurals>
     <string name="d_lib_added_to_playlist">Adicionada à playlist</string>
     <string name="d_lib_already_in_playlist">Já está na playlist</string>
     <string name="d_lib_couldnt_add_to_playlist">Não foi possível adicionar à playlist</string>
