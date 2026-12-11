@@ -128,6 +128,10 @@ fun PrismDesktopShell(
     settingsContent: (@Composable (page: String?, onPage: (String) -> Unit) -> Unit)? = null,
     /** This computer's plays, likes, genres and bios, for Home, Library, Search and the album, artist and playlist pages. */
     listening: desktop.data.ListeningData = desktop.data.ListeningData.None,
+    /** The settings, for what the full player changes itself (right-hand time, edge to edge, full window view). */
+    playerPrefs: com.prism.music.data.prefs.SettingsRepository? = null,
+    /** The sound device's name under the full player's controls (desktop.os.OutputDeviceName); null shows none. */
+    outputDevice: (() -> String?)? = null,
 ) {
     val playerState by player.state.collectAsState()
     val account = signIn?.account?.collectAsState()?.value
@@ -147,6 +151,16 @@ fun PrismDesktopShell(
 
     var fullPlayerOpen by remember { mutableStateOf(initialFullPlayerOpen) }
     var fullPlayerTab by remember { mutableStateOf(FullPlayerTab.UP_NEXT) }
+    // Player → Cover animation, opening and closing: the full player stays a moment as its cover flies back into the bar.
+    val shellSettings = PrismDesktopTheme.settings
+    var playerShownOpen by remember { mutableStateOf(initialFullPlayerOpen) }
+    var playerLeaving by remember { mutableStateOf(false) }
+    LaunchedEffect(fullPlayerOpen) {
+        val back = shellSettings.view.coverFlight && shellSettings.view.coverFlightBack && !shellSettings.reduceMotion
+        try {
+            if (playerShownOpen && !fullPlayerOpen && back) { playerLeaving = true; delay(desktop.ui.screens.COVER_FLIGHT_MS.toLong()) }
+        } finally { playerLeaving = false; playerShownOpen = fullPlayerOpen }
+    }
     val likedIds by actions.likedIds.collectAsState()
     val playlistsVersion by actions.playlistsVersion.collectAsState()
     var volumeBeforeMute by remember { mutableFloatStateOf(0.65f) }
@@ -239,7 +253,13 @@ fun PrismDesktopShell(
     // Any page asked for (the sidebar, a link, the tray's "About Prism") shows that page, not the full player over it.
     val navigations = navigator.navigations
     LaunchedEffect(navigations) { if (navigations > 0) fullPlayerOpen = false }
-    LaunchedEffect(fullPlayerRequests) { if (fullPlayerRequests > 0) fullPlayerOpen = true }
+    // The mini player's lyric line: open the player as the bar's Lyrics button does.
+    LaunchedEffect(fullPlayerRequests) {
+        if (fullPlayerRequests > 0) {
+            fullPlayerTab = FullPlayerTab.UP_NEXT
+            fullPlayerOpen = true
+        }
+    }
 
     fun focusSearch() {
         fullPlayerOpen = false
@@ -335,7 +355,7 @@ fun PrismDesktopShell(
             StartupNotice(startupNotice, onDismiss = { noticeShown = false })
         }
 
-        if (fullPlayerOpen) {
+        if (fullPlayerOpen || playerLeaving) {
             FullPlayerView(
                 state = playerState,
                 liked = isCurrentLiked,
@@ -361,6 +381,16 @@ fun PrismDesktopShell(
                     fullPlayerOpen = false
                     navigator.navigate(Route.Artist(artist.id, artist.title))
                 },
+                onCycleRepeat = ::cycleRepeat,
+                onVolumeChange = { player.setVolume(it) },
+                onOpenAlbum = { id, title ->
+                    fullPlayerOpen = false
+                    navigator.navigate(Route.Album(id, title))
+                },
+                onAddToPlaylist = playerState.current?.let { song -> { if (signedIn) addToPlaylistSong = song else openSignIn() } },
+                prefs = playerPrefs,
+                outputDevice = outputDevice,
+                leaving = playerLeaving && !fullPlayerOpen,
             )
         } else {
             // The page's background (Screen backgrounds) behind the sidebar and the page, as the phone's reaches under its rail.
@@ -554,7 +584,11 @@ fun PrismDesktopShell(
                     fullPlayerTab = FullPlayerTab.UP_NEXT
                     fullPlayerOpen = true
                 },
-                onOpenFullPlayer = { fullPlayerOpen = true },
+                onOpenFullPlayer = {
+                    // Player → Reopen on the last page: the side panel's last tab, else Up next.
+                    fullPlayerTab = desktop.ui.screens.PlayerPageMemory.tabFor(shellSettings)
+                    fullPlayerOpen = true
+                },
             )
         }
     }

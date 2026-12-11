@@ -158,7 +158,7 @@ class FullPlayerLyricsUiTest {
 
         rule.onNodeWithTag("lyrics_synced").assertIsDisplayed()
         // The line being sung reads as selected (the phone's renderer marks it so); the next one doesn't.
-        rule.onAllNodes(isSelected()).assertCountEquals(1)
+        rule.onAllNodes(isSelected() and androidx.compose.ui.test.hasAnyAncestor(androidx.compose.ui.test.hasTestTag("lyrics_synced"))).assertCountEquals(1)
         rule.onNode(hasText("Second made-up line") and isNotSelected()).assertExists()
         rule.onNodeWithText("Lyrics from LyricsPlus · Karaoke", substring = true).assertExists()
 
