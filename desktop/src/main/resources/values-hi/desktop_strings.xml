@@ -125,7 +125,6 @@
     <string name="d_pick_a_song_to_play">चलाने के लिए कोई गाना चुनें</string>
     <string name="d_repeat_state">दोहराव: %1$s</string>
     <string name="d_prism_mini_player">Prism मिनी प्लेयर</string>
-    <string name="d_mini_lyric_placeholder">♪ बोल की मौजूदा लाइन यहां दिखती है</string>
     <string name="d_close_mini_player">मिनी प्लेयर बंद करें</string>
     <string name="d_close_player">प्लेयर बंद करें</string>
 

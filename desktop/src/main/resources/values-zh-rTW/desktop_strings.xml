@@ -125,7 +125,6 @@
     <string name="d_pick_a_song_to_play">選一首歌播放</string>
     <string name="d_repeat_state">重複播放：%1$s</string>
     <string name="d_prism_mini_player">Prism 迷你播放器</string>
-    <string name="d_mini_lyric_placeholder">♪ 目前的歌詞行會顯示在這裡</string>
     <string name="d_close_mini_player">關閉迷你播放器</string>
     <string name="d_close_player">關閉播放器</string>
 

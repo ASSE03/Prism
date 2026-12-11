@@ -207,6 +207,8 @@ fun main() {
                 com.prism.music.data.looks.LookStore(looksContext, settingsRepo, appScope)
             }
             var mainVisible by remember { mutableStateOf(true) }
+            // The mini player's lyric line asks the main window to open the full player (each ask counts up).
+            var fullPlayerRequests by remember { mutableStateOf(0) }
             var miniPlayerOpen by remember { mutableStateOf(false) }
 
             val windowState = rememberWindowState(
@@ -307,6 +309,7 @@ fun main() {
                             }
 
                             PrismDesktopShell(
+                                fullPlayerRequests = fullPlayerRequests,
                                 player = player,
                                 searchSource = searchSource,
                                 lyricsLoader = lyricsLoader,
@@ -369,6 +372,11 @@ fun main() {
                             onClose = { miniPlayerOpen = false },
                             lyricsLoader = lyricsLoader,
                             positionNow = { player.positionNow() },
+                            onOpenPlayer = {
+                                mainVisible = true
+                                bringToFront?.invoke()
+                                fullPlayerRequests++
+                            },
                         )
                     }
                 }

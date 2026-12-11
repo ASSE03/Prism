@@ -125,7 +125,6 @@
     <string name="d_pick_a_song_to_play">آهنگی برای پخش انتخاب کنید</string>
     <string name="d_repeat_state">تکرار: %1$s</string>
     <string name="d_prism_mini_player">پخش‌کننده کوچک Prism</string>
-    <string name="d_mini_lyric_placeholder">♪ سطر فعلی متن آهنگ اینجا نشان داده می‌شود</string>
     <string name="d_close_mini_player">بستن پخش‌کننده کوچک</string>
     <string name="d_close_player">بستن پخش‌کننده</string>
 

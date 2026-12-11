@@ -125,7 +125,6 @@
     <string name="d_pick_a_song_to_play">Chọn một bài để phát</string>
     <string name="d_repeat_state">Lặp lại: %1$s</string>
     <string name="d_prism_mini_player">Trình phát thu nhỏ Prism</string>
-    <string name="d_mini_lyric_placeholder">♪ câu hát hiện tại hiện ở đây</string>
     <string name="d_close_mini_player">Đóng trình phát thu nhỏ</string>
     <string name="d_close_player">Đóng trình phát</string>
 

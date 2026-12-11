@@ -125,7 +125,6 @@
     <string name="d_pick_a_song_to_play">Wähle einen Song zum Abspielen</string>
     <string name="d_repeat_state">Wiederholen: %1$s</string>
     <string name="d_prism_mini_player">Prism-Miniplayer</string>
-    <string name="d_mini_lyric_placeholder">♪ hier erscheint die aktuelle Zeile des Songtexts</string>
     <string name="d_close_mini_player">Miniplayer schließen</string>
     <string name="d_close_player">Player schließen</string>
 

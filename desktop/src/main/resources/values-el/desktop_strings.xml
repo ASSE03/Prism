@@ -125,7 +125,6 @@
     <string name="d_pick_a_song_to_play">Διάλεξε ένα τραγούδι για αναπαραγωγή</string>
     <string name="d_repeat_state">Επανάληψη: %1$s</string>
     <string name="d_prism_mini_player">Μίνι player του Prism</string>
-    <string name="d_mini_lyric_placeholder">♪ εδώ εμφανίζεται ο τρέχων στίχος</string>
     <string name="d_close_mini_player">Κλείσιμο μίνι player</string>
     <string name="d_close_player">Κλείσιμο της οθόνης αναπαραγωγής</string>
 

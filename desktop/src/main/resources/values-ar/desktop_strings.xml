@@ -125,7 +125,6 @@
     <string name="d_pick_a_song_to_play">اختر أغنية لتشغيلها</string>
     <string name="d_repeat_state">التكرار: %1$s</string>
     <string name="d_prism_mini_player">مشغّل Prism المصغّر</string>
-    <string name="d_mini_lyric_placeholder">♪ يظهر هنا سطر الكلمات الحالي</string>
     <string name="d_close_mini_player">إغلاق المشغّل المصغّر</string>
     <string name="d_close_player">إغلاق المشغّل</string>
 

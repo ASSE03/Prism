@@ -100,6 +100,8 @@ fun PrismDesktopShell(
     onToggleMaximize: () -> Unit = {},
     onClose: () -> Unit = {},
     initialFullPlayerOpen: Boolean = false,
+    /** Counts asks from outside (the mini player's lyric line) to open the full player; each new value opens it. */
+    fullPlayerRequests: Int = 0,
     titleBarWrapper: @Composable (@Composable () -> Unit) -> Unit = { it() },
     modifier: Modifier = Modifier,
     /** The sign-in (from the phone or a backup); null shows the sign-in page as a placeholder. */
@@ -237,6 +239,7 @@ fun PrismDesktopShell(
     // Any page asked for (the sidebar, a link, the tray's "About Prism") shows that page, not the full player over it.
     val navigations = navigator.navigations
     LaunchedEffect(navigations) { if (navigations > 0) fullPlayerOpen = false }
+    LaunchedEffect(fullPlayerRequests) { if (fullPlayerRequests > 0) fullPlayerOpen = true }
 
     fun focusSearch() {
         fullPlayerOpen = false

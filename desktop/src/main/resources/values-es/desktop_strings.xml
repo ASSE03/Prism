@@ -125,7 +125,6 @@
     <string name="d_pick_a_song_to_play">Elige una canción para reproducir</string>
     <string name="d_repeat_state">Repetir: %1$s</string>
     <string name="d_prism_mini_player">Minirreproductor de Prism</string>
-    <string name="d_mini_lyric_placeholder">♪ aquí aparece el verso actual de la letra</string>
     <string name="d_close_mini_player">Cerrar el minirreproductor</string>
     <string name="d_close_player">Cerrar el reproductor</string>
 

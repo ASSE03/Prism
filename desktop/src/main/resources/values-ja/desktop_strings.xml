@@ -125,7 +125,6 @@
     <string name="d_pick_a_song_to_play">再生する曲を選んでください</string>
     <string name="d_repeat_state">リピート：%1$s</string>
     <string name="d_prism_mini_player">Prism ミニプレーヤー</string>
-    <string name="d_mini_lyric_placeholder">♪ 現在の歌詞の行がここに表示されます</string>
     <string name="d_close_mini_player">ミニプレーヤーを閉じる</string>
     <string name="d_close_player">プレーヤーを閉じる</string>
 

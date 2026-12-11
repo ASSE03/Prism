@@ -66,6 +66,8 @@ fun MiniPlayerWindow(
     onToggleLike: () -> Unit,
     onClose: () -> Unit,
     lyricsLoader: LyricsLoader = LyricsLoader.None,
+    /** The lyric line clicked: open the full player in the main window. */
+    onOpenPlayer: () -> Unit = {},
     positionNow: () -> Long = { state.positionMs },
 ) {
     val initialPos = remember(positionFile) {
@@ -109,6 +111,7 @@ fun MiniPlayerWindow(
                 onClose = onClose,
                 lyricsLoader = lyricsLoader,
                 positionNow = positionNow,
+                onOpenPlayer = onOpenPlayer,
                 // A minimized window draws nothing: its lyric line (and the clock under it) stops.
                 lyricsShown = !windowState.isMinimized,
             )
@@ -128,6 +131,8 @@ fun MiniPlayerContent(
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
     lyricsLoader: LyricsLoader = LyricsLoader.None,
+    /** The lyric line clicked: open the full player in the main window. */
+    onOpenPlayer: () -> Unit = {},
     positionNow: () -> Long = { state.positionMs },
     lyricsShown: Boolean = true,
 ) {
@@ -173,7 +178,7 @@ fun MiniPlayerContent(
                 // Settings → Lyrics & Sing → "Floating lyrics" (off by default): the line being sung, the phone's strip.
                 if (song != null && lyricsShown && PrismDesktopTheme.settings.lyrics.floating) {
                     Spacer(Modifier.height(4.dp))
-                    MiniLyricLine(state, song, lyricsLoader, positionNow)
+                    MiniLyricLine(state, song, lyricsLoader, positionNow, onOpenPlayer)
                 }
                 Spacer(Modifier.height(6.dp))
                 Row(
@@ -228,7 +233,7 @@ fun MiniPlayerContent(
  * clock runs only while the song plays and the line is drawn.
  */
 @Composable
-internal fun MiniLyricLine(state: PlayerState, song: Song, loader: LyricsLoader, positionNow: () -> Long) {
+internal fun MiniLyricLine(state: PlayerState, song: Song, loader: LyricsLoader, positionNow: () -> Long, onOpenPlayer: () -> Unit = {}) {
     SharedDrawing(state, positionNow, onSeek = {}) {
         val container = LocalContainer.current
         val scope = rememberCoroutineScope()
@@ -242,7 +247,7 @@ internal fun MiniLyricLine(state: PlayerState, song: Song, loader: LyricsLoader,
         val type = MaterialTheme.typography
         MaterialTheme(typography = type.copy(titleMedium = type.bodyMedium.copy(fontWeight = FontWeight.Medium))) {
             Box(Modifier.testTag("mini_lyric_line")) {
-                CurrentLyricStrip(lyricsState, state.playing, overScrubber = false, onClick = {})
+                CurrentLyricStrip(lyricsState, state.playing, overScrubber = false, onClick = onOpenPlayer)
             }
         }
     }

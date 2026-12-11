@@ -125,7 +125,6 @@
     <string name="d_pick_a_song_to_play">Vyber skladbu k přehrání</string>
     <string name="d_repeat_state">Opakování: %1$s</string>
     <string name="d_prism_mini_player">Minipřehrávač Prism</string>
-    <string name="d_mini_lyric_placeholder">♪ tady se zobrazí právě zpívaný řádek</string>
     <string name="d_close_mini_player">Zavřít minipřehrávač</string>
     <string name="d_close_player">Zavřít přehrávač</string>
 

@@ -125,7 +125,6 @@
     <string name="d_pick_a_song_to_play">Kies een nummer om af te spelen</string>
     <string name="d_repeat_state">Herhalen: %1$s</string>
     <string name="d_prism_mini_player">Prism-minispeler</string>
-    <string name="d_mini_lyric_placeholder">♪ hier verschijnt de huidige regel van de songtekst</string>
     <string name="d_close_mini_player">Minispeler sluiten</string>
     <string name="d_close_player">Speler sluiten</string>
 

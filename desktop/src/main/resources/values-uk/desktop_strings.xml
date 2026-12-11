@@ -125,7 +125,6 @@
     <string name="d_pick_a_song_to_play">Вибери пісню</string>
     <string name="d_repeat_state">Повтор: %1$s</string>
     <string name="d_prism_mini_player">Мініплеєр Prism</string>
-    <string name="d_mini_lyric_placeholder">♪ тут з\'являється поточний рядок тексту</string>
     <string name="d_close_mini_player">Закрити мініплеєр</string>
     <string name="d_close_player">Закрити плеєр</string>
 

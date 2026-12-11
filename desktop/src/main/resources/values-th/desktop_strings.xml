@@ -125,7 +125,6 @@
     <string name="d_pick_a_song_to_play">เลือกเพลงที่จะเล่น</string>
     <string name="d_repeat_state">เล่นซ้ำ: %1$s</string>
     <string name="d_prism_mini_player">มินิเพลเยอร์ Prism</string>
-    <string name="d_mini_lyric_placeholder">♪ ท่อนเนื้อเพลงปัจจุบันจะแสดงที่นี่</string>
     <string name="d_close_mini_player">ปิดมินิเพลเยอร์</string>
     <string name="d_close_player">ปิดเพลเยอร์</string>
 

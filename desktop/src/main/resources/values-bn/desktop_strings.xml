@@ -125,7 +125,6 @@
     <string name="d_pick_a_song_to_play">চালানোর জন্য একটি গান বেছে নিন</string>
     <string name="d_repeat_state">পুনরাবৃত্তি: %1$s</string>
     <string name="d_prism_mini_player">Prism মিনি প্লেয়ার</string>
-    <string name="d_mini_lyric_placeholder">♪ এখনকার লিরিক্স লাইন এখানে দেখাবে</string>
     <string name="d_close_mini_player">মিনি প্লেয়ার বন্ধ করুন</string>
     <string name="d_close_player">প্লেয়ার বন্ধ করুন</string>
 

@@ -125,7 +125,6 @@
     <string name="d_pick_a_song_to_play">Çalmak için bir şarkı seç</string>
     <string name="d_repeat_state">Tekrar: %1$s</string>
     <string name="d_prism_mini_player">Prism Mini Oynatıcı</string>
-    <string name="d_mini_lyric_placeholder">♪ o anki söz satırı burada görünür</string>
     <string name="d_close_mini_player">Mini oynatıcıyı kapat</string>
     <string name="d_close_player">Oynatıcıyı kapat</string>
 

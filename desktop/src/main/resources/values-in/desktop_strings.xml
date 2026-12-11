@@ -125,7 +125,6 @@
     <string name="d_pick_a_song_to_play">Pilih lagu untuk diputar</string>
     <string name="d_repeat_state">Ulangi: %1$s</string>
     <string name="d_prism_mini_player">Pemutar Mini Prism</string>
-    <string name="d_mini_lyric_placeholder">♪ baris lirik saat ini muncul di sini</string>
     <string name="d_close_mini_player">Tutup pemutar mini</string>
     <string name="d_close_player">Tutup pemutar</string>
 

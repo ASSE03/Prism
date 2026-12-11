@@ -125,7 +125,6 @@
     <string name="d_pick_a_song_to_play">재생할 곡을 고르세요</string>
     <string name="d_repeat_state">반복: %1$s</string>
     <string name="d_prism_mini_player">Prism 미니 플레이어</string>
-    <string name="d_mini_lyric_placeholder">♪ 현재 가사 줄이 여기에 표시돼요</string>
     <string name="d_close_mini_player">미니 플레이어 닫기</string>
     <string name="d_close_player">플레이어 닫기</string>
 

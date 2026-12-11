@@ -125,7 +125,6 @@
     <string name="d_pick_a_song_to_play">Välj en låt att spela</string>
     <string name="d_repeat_state">Upprepa: %1$s</string>
     <string name="d_prism_mini_player">Prisms minispelare</string>
-    <string name="d_mini_lyric_placeholder">♪ den aktuella textraden visas här</string>
     <string name="d_close_mini_player">Stäng minispelaren</string>
     <string name="d_close_player">Stäng spelaren</string>
 

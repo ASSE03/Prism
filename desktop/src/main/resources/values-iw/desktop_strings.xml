@@ -125,7 +125,6 @@
     <string name="d_pick_a_song_to_play">בחר שיר לנגן</string>
     <string name="d_repeat_state">חזרה: %1$s</string>
     <string name="d_prism_mini_player">המיני-נגן של Prism</string>
-    <string name="d_mini_lyric_placeholder">♪ שורת המילים הנוכחית מופיעה כאן</string>
     <string name="d_close_mini_player">סגירת המיני-נגן</string>
     <string name="d_close_player">סגירת הנגן</string>
 

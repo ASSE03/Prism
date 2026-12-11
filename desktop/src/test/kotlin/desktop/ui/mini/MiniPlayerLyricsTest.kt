@@ -28,6 +28,8 @@ import desktop.ui.player.PlayerTestKit
 import desktop.ui.theme.PrismDesktopTheme
 import org.jetbrains.skia.Bitmap
 import org.jetbrains.skia.EncodedImageFormat
+import androidx.compose.ui.test.performClick
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -50,13 +52,13 @@ class MiniPlayerLyricsTest {
     private val state = PlayerState(queue = listOf(PlayerTestKit.songA), index = 0, playing = false, positionMs = 10_000, durationMs = 200_000L)
 
     @Composable
-    private fun Mini(settings: AppSettings, shown: Boolean = true) {
+    private fun Mini(settings: AppSettings, shown: Boolean = true, onOpenPlayer: () -> Unit = {}) {
         CompositionLocalProvider(LocalDesktopImageLoader provides images) {
             PrismDesktopTheme(settings = settings, systemDark = settings.themeMode == ThemeMode.DARK) {
                 Box(Modifier.fillMaxSize().background(if (settings.themeMode == ThemeMode.DARK) Color(0xFF101014) else Color(0xFFF2F2F6))) {
                     MiniPlayerContent(
                         state = state, liked = false, onPrevious = {}, onTogglePlay = {}, onNext = {}, onToggleLike = {}, onClose = {},
-                        modifier = Modifier.padding(10.dp), lyricsLoader = loader, positionNow = { 10_000 }, lyricsShown = shown,
+                        modifier = Modifier.padding(10.dp), lyricsLoader = loader, positionNow = { 10_000 }, lyricsShown = shown, onOpenPlayer = onOpenPlayer,
                     )
                 }
             }
@@ -102,6 +104,15 @@ class MiniPlayerLyricsTest {
         shown = false
         rule.waitForIdle()
         rule.onAllNodesWithTag("mini_lyric_line", useUnmergedTree = true).assertCountEquals(0)
+    }
+
+    @Test
+    fun clickingTheLineOpensTheFullPlayer() {
+        var opened = 0
+        rule.setContent { Mini(floating(AppSettings().copy(themeMode = ThemeMode.DARK)), onOpenPlayer = { opened++ }) }
+        rule.waitUntil(5_000) { rule.onAllNodesWithTag("currentLyricStrip", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+        rule.onAllNodesWithTag("currentLyricStrip", useUnmergedTree = true)[0].performClick()
+        rule.runOnIdle { assertEquals(1, opened) }
     }
 
     @Test

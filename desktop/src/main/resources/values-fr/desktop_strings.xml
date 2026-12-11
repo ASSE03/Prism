@@ -125,7 +125,6 @@
     <string name="d_pick_a_song_to_play">Choisissez un titre à écouter</string>
     <string name="d_repeat_state">Répétition : %1$s</string>
     <string name="d_prism_mini_player">Mini-lecteur Prism</string>
-    <string name="d_mini_lyric_placeholder">♪ la ligne de paroles en cours s’affiche ici</string>
     <string name="d_close_mini_player">Fermer le mini-lecteur</string>
     <string name="d_close_player">Fermer le lecteur</string>
 

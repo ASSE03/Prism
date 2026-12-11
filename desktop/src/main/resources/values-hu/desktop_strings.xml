@@ -125,7 +125,6 @@
     <string name="d_pick_a_song_to_play">Válassz egy dalt a lejátszáshoz</string>
     <string name="d_repeat_state">Ismétlés: %1$s</string>
     <string name="d_prism_mini_player">Prism minilejátszó</string>
-    <string name="d_mini_lyric_placeholder">♪ itt jelenik meg a dalszöveg aktuális sora</string>
     <string name="d_close_mini_player">Minilejátszó bezárása</string>
     <string name="d_close_player">A lejátszó bezárása</string>
 

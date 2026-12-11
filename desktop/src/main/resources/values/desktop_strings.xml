@@ -125,7 +125,6 @@
     <string name="d_pick_a_song_to_play">Pick a song to play</string>
     <string name="d_repeat_state">Repeat %1$s</string>
     <string name="d_prism_mini_player">Prism Mini Player</string>
-    <string name="d_mini_lyric_placeholder">♪ the current lyric line shows here</string>
     <string name="d_close_mini_player">Close mini player</string>
     <string name="d_close_player">Close player</string>
 
