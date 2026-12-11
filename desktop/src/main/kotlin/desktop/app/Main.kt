@@ -297,6 +297,8 @@ fun main() {
 
                             PrismDesktopShell(
                                 player = player,
+                                playerPrefs = settingsRepo,
+                                outputDevice = desktop.os.OutputDeviceName::read,
                                 searchSource = searchSource,
                                 lyricsLoader = lyricsLoader,
                                 musicSource = musicSource,

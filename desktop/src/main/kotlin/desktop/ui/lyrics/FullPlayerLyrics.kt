@@ -39,10 +39,39 @@ import com.prism.music.ui.player.romanizeMode
 import com.prism.music.ui.theme.LocalContainer
 import desktop.ui.theme.PrismDesktopTheme
 
-private sealed interface LyricsUiState {
+internal sealed interface LyricsUiState {
     data object Loading : LyricsUiState
     data object Empty : LyricsUiState
     data class Ready(val lyrics: Lyrics) : LyricsUiState
+}
+
+/**
+ * The playing song's lyrics, loaded once for the whole full player: the lyrics pane, the current line under the cover
+ * and the full window view all read this one ([state] is the phone's LyricsState once they're found).
+ */
+class PlayerLyrics internal constructor(val song: Song?) {
+    internal var ui by mutableStateOf<LyricsUiState>(if (song == null) LyricsUiState.Empty else LyricsUiState.Loading)
+    /** The phone's lyrics state (null while loading or when there are none). */
+    var state by mutableStateOf<LyricsState?>(null)
+        internal set
+    val lyrics: Lyrics? get() = (ui as? LyricsUiState.Ready)?.lyrics
+}
+
+/** Loads [song]'s lyrics through [lyricsLoader] off the UI thread (cancelled when the song changes). */
+@Composable
+fun rememberPlayerLyrics(song: Song?, lyricsLoader: LyricsLoader): PlayerLyrics {
+    val container = LocalContainer.current
+    val scope = rememberCoroutineScope()
+    val holder = remember(song?.id) { PlayerLyrics(song) }
+    LaunchedEffect(song?.id, lyricsLoader) {
+        if (song == null) { holder.ui = LyricsUiState.Empty; return@LaunchedEffect }
+        holder.ui = LyricsUiState.Loading
+        val loaded = lyricsLoader.load(song)
+        if (loaded == null || loaded.lines.none { !it.isGap && it.text.isNotBlank() }) { holder.ui = LyricsUiState.Empty; return@LaunchedEffect }
+        holder.state = LyricsState(container.lyrics, song, scope).apply { lyrics = loaded; source = loaded.source; loading = false }
+        holder.ui = LyricsUiState.Ready(loaded)
+    }
+    return holder
 }
 
 /**
@@ -61,25 +90,15 @@ fun FullPlayerLyricsPane(
     playing: Boolean,
     lyricsLoader: LyricsLoader,
     modifier: Modifier = Modifier,
+    /** Lyrics already being loaded for the player ([rememberPlayerLyrics]); null loads them here. */
+    loaded: PlayerLyrics? = null,
 ) {
     val colors = PrismDesktopTheme.colors
     val shapes = PrismDesktopTheme.shapes
     val container = LocalContainer.current
 
-    var uiState by remember(song?.id) {
-        mutableStateOf<LyricsUiState>(if (song == null) LyricsUiState.Empty else LyricsUiState.Loading)
-    }
-    // Fetch off the UI thread; LaunchedEffect cancels automatically when song?.id changes.
-    LaunchedEffect(song?.id, lyricsLoader) {
-        if (song == null) {
-            uiState = LyricsUiState.Empty
-            return@LaunchedEffect
-        }
-        uiState = LyricsUiState.Loading
-        val loaded = lyricsLoader.load(song)
-        uiState = if (loaded == null || loaded.lines.none { !it.isGap && it.text.isNotBlank() }) LyricsUiState.Empty
-            else LyricsUiState.Ready(loaded)
-    }
+    val holder = loaded ?: rememberPlayerLyrics(song, lyricsLoader)
+    val uiState = holder.ui
 
     Box(modifier = modifier.fillMaxSize()) {
         when (val current = uiState) {
@@ -99,14 +118,7 @@ fun FullPlayerLyricsPane(
             is LyricsUiState.Ready -> {
                 val lyrics = current.lyrics
                 val playingSong = song ?: return@Box
-                val scope = rememberCoroutineScope()
-                // The phone's lyrics state for this song, holding what the loader found (its source sheet switches from here).
-                val state = remember(playingSong.id) { LyricsState(container.lyrics, playingSong, scope) }
-                remember(state, lyrics) {
-                    state.lyrics = lyrics
-                    state.source = lyrics.source
-                    state.loading = false
-                }
+                val state = holder.state ?: return@Box
                 var sourceSheet by remember(playingSong.id) { mutableStateOf(false) }
                 val canRomanize = remember(lyrics) { DesktopRomanizer.canRomanize(lyrics.lines) }
                 val mode = romanizeMode(playingSong.id)

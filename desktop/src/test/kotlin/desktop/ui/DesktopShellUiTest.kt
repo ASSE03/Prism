@@ -204,7 +204,8 @@ class DesktopShellUiTest {
     fun queueReorderRemoveAndClickToPlay() {
         val player = FakePlayer.withDemoQueue()
         rule.setContent {
-            PrismDesktopTheme {
+            // Songs already played move only with Player → In the queue → "Move songs you've played" (the phone's rule).
+            PrismDesktopTheme(settings = com.prism.music.data.prefs.AppSettings().let { it.copy(themeMode = com.prism.music.data.prefs.ThemeMode.LIGHT, view = it.view.copy(queuePlayedMoves = true)) }) {
                 PrismDesktopShell(
                     player = player,
                     searchSource = emptySearch,
