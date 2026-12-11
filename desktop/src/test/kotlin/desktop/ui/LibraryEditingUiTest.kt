@@ -267,6 +267,8 @@ class LibraryEditingUiTest {
         }
         rule.onNodeWithTag("nav_library").performClick()
         rule.waitForIdle()
+        rule.onNodeWithTag("library_tab_songs").performClick()
+        rule.waitForIdle()
         rule.onNodeWithTag("library_song_${song1.id}").assertIsDisplayed()
         actions.setExternalLikedIds(setOf(song2.id))
         rule.waitForIdle()

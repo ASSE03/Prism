@@ -52,7 +52,7 @@ import com.prism.music.tr
 import desktop.ui.state.SearchSource
 import desktop.ui.theme.PrismDesktopTheme
 
-private enum class SearchTab(private val labelId: Int) {
+internal enum class SearchTab(private val labelId: Int) {
     ALL(R.string.all),
     SONGS(R.string.songs),
     ALBUMS(R.string.albums),
@@ -78,12 +78,19 @@ fun SearchScreen(
     onNavigate: (Route) -> Unit = {},
     songActions: SongActions = SongActions.None,
     modifier: Modifier = Modifier,
+    /** Moods & genres and your artists for the page before you type (Settings → Home & library → Arrange Search). */
+    musicSource: desktop.data.MusicSource = desktop.data.EmptyMusicSource,
+    listening: desktop.data.ListeningData = desktop.data.ListeningData.None,
+    signedIn: Boolean = false,
 ) {
     val colors = PrismDesktopTheme.colors
     val shapes = PrismDesktopTheme.shapes
     val spacing = PrismDesktopTheme.spacing
+    val settings = PrismDesktopTheme.settings
 
-    var selectedTab by remember { mutableStateOf(SearchTab.ALL) }
+    // The filters in the listener's order (Search chips); Search opens on the first one.
+    val tabs = remember(settings.searchChips) { searchTabOrder(settings.searchChips) }
+    var selectedTab by remember(tabs) { mutableStateOf(tabs.first()) }
     var retryTick by remember { mutableIntStateOf(0) }
     var uiState by remember { mutableStateOf<SearchUiState>(SearchUiState.Idle) }
 
@@ -121,7 +128,7 @@ fun SearchScreen(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             modifier = Modifier.horizontalScroll(rememberScrollState()),
         ) {
-            SearchTab.entries.forEach { tab ->
+            tabs.forEach { tab ->
                 val active = selectedTab == tab
                 Box(
                     modifier = Modifier
@@ -146,15 +153,7 @@ fun SearchScreen(
         Spacer(Modifier.height(16.dp))
 
         when (val state = uiState) {
-            SearchUiState.Idle -> {
-                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text(
-                        text = tr(R.string.d_search_hint),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = colors.material.onSurfaceVariant,
-                    )
-                }
-            }
+            SearchUiState.Idle -> SearchLanding(musicSource, listening, signedIn, onNavigate)
 
             SearchUiState.Loading -> {
                 Box(Modifier.fillMaxSize().testTag("search_loading"), contentAlignment = Alignment.Center) {
@@ -387,6 +386,81 @@ private fun BrowseCardsRow(
                     )
                 }
             }
+        }
+    }
+}
+
+/**
+ * The desktop's filters in the order of Search chips (the phone's filter names: Top results is All; community and
+ * featured playlists are Playlists; Videos, podcasts and the rest have no filter of their own here and are left out).
+ */
+internal fun searchTabOrder(saved: List<String>): List<SearchTab> {
+    val names = com.prism.music.data.innertube.SearchFilter.entries.map { it.name }
+    val order = saved.filter { it in names }.distinct().let { it + names.filter { n -> n !in it } }
+    return order.mapNotNull { n ->
+        when (n) {
+            "TOP" -> SearchTab.ALL
+            "SONGS" -> SearchTab.SONGS
+            "ALBUMS" -> SearchTab.ALBUMS
+            "ARTISTS" -> SearchTab.ARTISTS
+            "PLAYLISTS", "FEATURED_PLAYLISTS" -> SearchTab.PLAYLISTS
+            else -> null
+        }
+    }.distinct()
+}
+
+/**
+ * What Search shows before you type, in the order of Arrange Search, the ones left out hidden: your artists, Moods &
+ * genres and the line to Explore. Recent (recently opened and recent searches) waits for the desktop to keep them.
+ */
+@Composable
+private fun SearchLanding(musicSource: desktop.data.MusicSource, listening: desktop.data.ListeningData, signedIn: Boolean, onNavigate: (Route) -> Unit) {
+    val settings = PrismDesktopTheme.settings
+    val colors = PrismDesktopTheme.colors
+    val sections = settings.searchSections
+    val artists by androidx.compose.runtime.produceState(emptyList<ArtistItem>(), musicSource, listening, signedIn, sections) {
+        if (com.prism.music.data.prefs.SearchSection.ARTISTS !in sections) return@produceState
+        val fromLibrary = if (signedIn) runCatching { musicSource.library().artists }.getOrDefault(emptyList()) else emptyList()
+        // The artists played most here, then the library's.
+        val played = runCatching { desktop.data.playCounts(listening.plays()) }.getOrDefault(emptyList())
+            .mapNotNull { (song, _) -> song.artists.firstOrNull { !it.id.isNullOrBlank() }?.let { ArtistItem(it.id!!, it.name, "", song.thumbnail) } }
+        value = (played + fromLibrary).distinctBy { it.id }.take(20)
+    }
+    val moods by androidx.compose.runtime.produceState(emptyList<com.prism.music.data.model.MoodItem>(), musicSource, sections) {
+        if (com.prism.music.data.prefs.SearchSection.MOODS !in sections) return@produceState
+        value = runCatching { musicSource.moodsAndGenres() }.getOrDefault(emptyList()).flatMap { it.items }
+            .filterIsInstance<com.prism.music.data.model.MoodItem>().take(24)
+    }
+    LazyColumn(Modifier.fillMaxSize().testTag("search_landing"), verticalArrangement = Arrangement.spacedBy(18.dp)) {
+        sections.forEach { section ->
+            when (section) {
+                com.prism.music.data.prefs.SearchSection.ARTISTS -> if (artists.isNotEmpty()) item("artists") {
+                    Column(Modifier.testTag("search_landing_artists")) {
+                        SectionHeading(tr(R.string.your_artists))
+                        BrowseCardsRow(artists, circular = true, onNavigate = onNavigate)
+                    }
+                }
+                com.prism.music.data.prefs.SearchSection.MOODS -> if (moods.isNotEmpty()) item("moods") {
+                    Column(Modifier.testTag("search_landing_moods")) {
+                        SectionHeading(tr(R.string.moods_genres))
+                        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            moods.forEach { m -> desktop.ui.components.MoodTile(m, onClick = { onNavigate(Route.Mood(m.id, m.params, m.title)) }) }
+                        }
+                    }
+                }
+                com.prism.music.data.prefs.SearchSection.EXPLORE -> item("explore") {
+                    Column(
+                        Modifier.fillMaxWidth().clickable { onNavigate(Route.Explore) }.padding(vertical = 4.dp).testTag("search_landing_explore"),
+                    ) {
+                        SectionHeading(tr(R.string.explore))
+                        Text(tr(R.string.explore_strapline), style = MaterialTheme.typography.bodyMedium, color = colors.material.onSurfaceVariant)
+                    }
+                }
+                com.prism.music.data.prefs.SearchSection.RECENT -> Unit
+            }
+        }
+        item("hint") {
+            Text(tr(R.string.d_search_hint), style = MaterialTheme.typography.bodyMedium, color = colors.material.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp))
         }
     }
 }

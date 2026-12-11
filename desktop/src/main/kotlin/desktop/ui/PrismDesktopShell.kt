@@ -124,6 +124,8 @@ fun PrismDesktopShell(
     themeMenu: desktop.ui.chrome.ThemeMenuActions? = null,
     /** Settings (desktop.ui.settings): draws the page with this key (null: the first) and opens another; null shows a placeholder. */
     settingsContent: (@Composable (page: String?, onPage: (String) -> Unit) -> Unit)? = null,
+    /** This computer's plays, likes, genres and bios, for Home, Library, Search and the album, artist and playlist pages. */
+    listening: desktop.data.ListeningData = desktop.data.ListeningData.None,
 ) {
     val playerState by player.state.collectAsState()
     val account = signIn?.account?.collectAsState()?.value
@@ -390,6 +392,10 @@ fun PrismDesktopShell(
                             onPlaySongs = { songs, startIndex -> player.playQueue(songs, startIndex) },
                             onNavigate = { navigator.navigate(it) },
                             forYou = forYou,
+                            listening = listening,
+                            accountName = account?.name,
+                            nowPlaying = playerState.current,
+                            onStartRadio = onStartRadio,
                         )
                         is Route.Mix -> MixScreen(
                             mixId = route.id,
@@ -411,6 +417,7 @@ fun PrismDesktopShell(
                             onSignIn = openSignIn,
                             songActions = songActions,
                             playlistsVersion = playlistsVersion,
+                            listening = listening,
                             onNewPlaylist = {
                                 if (signedIn) {
                                     newPlaylistFirstSong = null
@@ -431,6 +438,9 @@ fun PrismDesktopShell(
                             onPlaySongs = { songs, startIndex -> player.playQueue(songs, startIndex) },
                             onNavigate = { navigator.navigate(it) },
                             songActions = songActions,
+                            musicSource = musicSource,
+                            listening = listening,
+                            signedIn = signedIn,
                         )
                         is Route.Album -> AlbumScreen(
                             albumId = route.id,
@@ -439,6 +449,8 @@ fun PrismDesktopShell(
                             onPlaySongs = { songs, startIndex -> player.playQueue(songs, startIndex) },
                             onNavigate = { navigator.navigate(it) },
                             songActions = songActions,
+                            playingId = playerState.current?.id,
+                            listening = listening,
                         )
                         is Route.Artist -> ArtistScreen(
                             artistId = route.id,
@@ -447,6 +459,7 @@ fun PrismDesktopShell(
                             onPlaySongs = { songs, startIndex -> player.playQueue(songs, startIndex) },
                             onNavigate = { navigator.navigate(it) },
                             songActions = songActions,
+                            listening = listening,
                         )
                         is Route.PlaylistPage -> PlaylistScreen(
                             playlistId = route.id,
@@ -456,6 +469,8 @@ fun PrismDesktopShell(
                             onNavigate = { navigator.navigate(it) },
                             songActions = songActions,
                             playlistsVersion = playlistsVersion,
+                            playingId = playerState.current?.id,
+                            listening = listening,
                             onRemoveFromPlaylist = { playlistId, song, setVideoId, onRemoved ->
                                 scope.launch {
                                     handleResult(actions.removeFromPlaylist(playlistId, song, setVideoId)) {
