@@ -74,6 +74,9 @@ val copyShared by tasks.registering(Sync::class) {
             "com/prism/music/data/looks/LookStore.kt",
             "com/prism/music/data/looks/SunClock.kt",
             "com/prism/music/data/AutoplayLength.kt",
+            // The player's queue rules (desktop.player): the explicit filter, and the songs heard this session.
+            "com/prism/music/data/ExplicitFilter.kt",
+            "com/prism/music/playback/SessionHeard.kt",
             "com/prism/music/ui/theme/Spectrum.kt",
             // Prism's theme, as on the phone (milestone 3): the color schemes from the accent, the cover's color, the
             // type and fonts, shapes and cover shapes, glass, icons. Their few Android pieces have desktop stand-ins

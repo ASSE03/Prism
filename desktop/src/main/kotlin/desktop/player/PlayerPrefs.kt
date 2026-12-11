@@ -1,0 +1,68 @@
+package desktop.player
+
+import com.prism.music.data.model.Song
+import com.prism.music.data.prefs.AddToQueue
+import com.prism.music.data.prefs.AppSettings
+import com.prism.music.data.prefs.ExplicitContent
+import com.prism.music.data.prefs.PlayedTap
+import com.prism.music.data.prefs.TapSong
+
+/**
+ * The Playback and Sound & quality settings the player follows (read from [AppSettings] by [of]; tests give their own).
+ * The defaults here are "everything off", so a player made without settings plays exactly as before.
+ */
+data class PlayerPrefs(
+    /** Songs' speed (0.5..2) and pitch in semitones (-12..12): the phone's music_speed and music_pitch. */
+    val speed: Float = 1f,
+    val semitones: Int = 0,
+    val skipSilence: Boolean = false,
+    val skipSilenceEpisodes: Boolean = false,
+    val normalize: Boolean = false,
+    val normalizeTarget: Int = -14,
+    val normalizeAlbums: Boolean = false,
+    val pauseFade: Boolean = false,
+    val sleepFadeSeconds: Int = 0,
+    val pauseOnMute: Boolean = false,
+    val addToQueue: AddToQueue = AddToQueue.AT_THE_END,
+    val tapSong: TapSong = TapSong.PLAYS_THE_LIST,
+    val playedTap: PlayedTap = PlayedTap.NEW_SHUFFLE,
+    val queueTapSkips: Boolean = false,
+    val keepShuffle: Boolean = false,
+    val explicit: ExplicitContent = ExplicitContent.SHOW,
+    val noRepeats: Boolean = false,
+    /** "Songs instead of videos everywhere" (with "Radio: songs only"): a music video plays as its song. */
+    val songsEverywhere: Boolean = false,
+) {
+    /** The speed and pitch [song] plays at: the picked ones for songs, 1× and no shift for episodes and live streams. */
+    fun speedOf(song: Song?): Pair<Double, Int> =
+        if (song == null || song.isEpisode || song.isLive) 1.0 to 0 else speed.toDouble().coerceIn(0.5, 2.0) to semitones.coerceIn(-12, 12)
+
+    /** What skip silence does to [song]. */
+    fun silenceOf(song: Song?): SilenceTrim.Kind =
+        if (song?.isLive == true) SilenceTrim.Kind.NONE else SilenceTrim.kind(song?.isEpisode == true, skipSilence, skipSilenceEpisodes)
+
+    val silenceOn: Boolean get() = skipSilence || skipSilenceEpisodes
+
+    companion object {
+        fun of(s: AppSettings) = PlayerPrefs(
+            speed = s.sound.musicSpeed,
+            semitones = s.sound.musicPitch,
+            skipSilence = s.skipSilence,
+            skipSilenceEpisodes = s.sound.skipSilenceEpisodes,
+            normalize = s.normalize,
+            normalizeTarget = s.sound.normalizeTarget,
+            normalizeAlbums = s.sound.normalizeAlbums,
+            pauseFade = s.sound.pauseFade,
+            sleepFadeSeconds = s.sound.sleepFadeSeconds,
+            pauseOnMute = s.behavior.pauseOnMute,
+            addToQueue = s.behavior.addToQueue,
+            tapSong = s.behavior.tapSong,
+            playedTap = s.behavior.playedTap,
+            queueTapSkips = s.behavior.queueTapSkips,
+            keepShuffle = s.behavior.keepShuffle,
+            explicit = s.behavior.explicitContent,
+            noRepeats = s.behavior.autoplayNoRepeats,
+            songsEverywhere = s.radioSongsOnly && s.songsEverywhere,
+        )
+    }
+}

@@ -150,6 +150,10 @@ class ForYouService(
             player: PlayerController,
             scope: CoroutineScope,
             dataDir: File = desktop.data.DesktopPaths.dataDir,
+            /** The songs heard this session (the player notes them): "No repeats this session". */
+            heard: com.prism.music.playback.SessionHeard? = null,
+            /** Songs' measured loudness (the player's): a radio tuned by energy goes by it. */
+            loudness: desktop.player.LoudnessStore? = null,
         ): ForYouService {
             val ctx = FilePrefsContext(File(dataDir, "prefs"))
             val feedback = RecFeedback(ctx)
@@ -163,7 +167,16 @@ class ForYouService(
             val forYou = ForYou(database, sources, ctx, feedback, exclusions, disliked, genres)
             val discover = Discover(database, forYou, sources, ctx, disliked)
             val own = OwnRadio(database, feedback, exclusions, disliked, genres)
-            val feeder = RadioFeeder(radio, own, database, feedback, exclusions, disliked)
+            val feeder = RadioFeeder(
+                radio, own, database, feedback, exclusions, disliked,
+                prefs = { RadioPrefs.of(settings()) },
+                heard = heard,
+                signals = { songs, tune ->
+                    discover.radioSignals(songs, tune) { s ->
+                        loudness?.measured(s.id)?.let { com.prism.music.data.foryou.RadioTuner.energyOf(null, it.lufs) }
+                    }
+                },
+            )
             val watcher = QueueEndRadio(player, feeder::more) { settings().autoplay }
             watcher.watch(scope)
             return ForYouService(forYou, discover, radio, watcher, scope, ownRadio = own).also { it.followLibrary(database) }

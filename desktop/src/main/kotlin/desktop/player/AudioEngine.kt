@@ -31,9 +31,10 @@ interface EngineListener {
 }
 
 /**
- * The sound chain: two decks (each its song, resampled to the output rate) → mixing step (each deck's gain, for a later
- * crossfade) → [stages] (the equalizer later) → [taps] (the visualizer) → the player's volume → soft limiter → one
- * long-lived output. A render thread pulls [blockFrames] at a
+ * The sound chain: two decks (each its song, resampled to the output rate, through skip silence and speed & pitch) →
+ * mixing step (each deck's gain, for a later crossfade, and each song's volume leveling, [setSongGain]) → the fade
+ * (fade on pause, the sleep timer's, [fadeTo]) → [stages] (the equalizer later) → [taps] (the visualizer) → the
+ * player's volume → soft limiter → one long-lived output. A render thread pulls [blockFrames] at a
  * time and writes them to the output, which paces it.
  *
  * Every written piece is noted with its song and content time, so the position is exact to the frame the device is
@@ -73,7 +74,47 @@ class AudioEngine(
     @Volatile private var pending: Pair<Long, Double>? = null
 
     /** What has been written to the output and not yet been passed by the device, in order. */
-    private class Piece(val outStart: Long, val frames: Int, val key: Long, val startUs: Double)
+    private class Piece(val outStart: Long, val frames: Int, val key: Long, val startUs: Double, val usPerFrame: Double)
+
+    // Volume leveling: each song's gain (by its key), eased to over [levelRampSec] of it.
+    private class Level(val gain: Float, val rampSec: Float)
+    private val levels = java.util.concurrent.ConcurrentHashMap<Long, Level>()
+    /** The leveling gain the last block ended at, and the song it was for. */
+    private var levelNow = 1f
+    private var levelKey = Long.MIN_VALUE
+
+    /**
+     * Song [key]'s volume leveling, in dB. Its sound starts at this gain; a change later, once it plays, eases in over
+     * [rampSec] (the phone's two seconds mid-song; a tenth before its sound starts).
+     */
+    fun setSongGain(key: Long, db: Float, rampSec: Float = 0.1f) { levels[key] = Level(Leveling.linear(db), rampSec) }
+    fun forgetSongGain(key: Long) { levels.remove(key) }
+    /** Forgets every song's leveling but [keys]'. */
+    fun keepSongGains(keys: Set<Long>) { levels.keys.retainAll(keys) }
+    /** The leveling gain being applied now (diagnostics, tests). */
+    val levelGain: Float get() = levelNow
+
+    // The fade (fade on pause and play, the sleep timer's): a gain on the sound before the taps and the volume.
+    @Volatile private var fadeTarget = 1f
+    @Volatile private var fadeFramesLeft = 0L
+    @Volatile private var fadeSquared = false
+    private var fadeFrom = 1f
+    private var fadeTotal = 0L
+    @Volatile private var fadeNew = false
+    /** The fade's gain now (1: none). */
+    @Volatile var fadeGain = 1f; private set
+
+    /**
+     * Fades the sound to [target] (0..1) over [ms] of sound, on a squared curve as the phone's ([squared]: the gain
+     * goes as the square of the way through; else straight). [ms] 0 sets it at once.
+     */
+    fun fadeTo(target: Float, ms: Long, squared: Boolean = true) {
+        fadeTarget = target.coerceIn(0f, 1f)
+        fadeSquared = squared
+        fadeFramesLeft = ms * rate / 1000
+        fadeNew = true
+        if (ms <= 0) fadeGain = fadeTarget
+    }
     private val timeline = ArrayDeque<Piece>()
     private val timelineLock = Any()
     @Volatile private var written = 0L
@@ -142,7 +183,7 @@ class AudioEngine(
             while (timeline.size > 1 && timeline.first().let { it.outStart + it.frames <= played }) timeline.removeFirst()
             val p = timeline.firstOrNull() ?: lastPiece ?: return null
             val into = (played - p.outStart).coerceIn(0, p.frames.toLong())
-            return p.key to p.startUs + into * 1e6 / rate
+            return p.key to p.startUs + into * p.usPerFrame
         }
     }
 
@@ -185,6 +226,48 @@ class AudioEngine(
         thread.interrupt()
         decks.forEach { it.close() }
         runCatching { output.close() }
+    }
+
+    /** Deck A's frames [at] until [at] + [count] (in [deckBuf]) are song [key]'s: its leveling gain, eased. */
+    private fun level(at: Int, count: Int, key: Long) {
+        val lv = levels[key]
+        val target = lv?.gain ?: 1f
+        // Another song: its own gain from its first frame (gapless, the join is where the songs meet).
+        if (key != levelKey) { levelKey = key; levelNow = target }
+        if (levelNow == target && target == 1f) return
+        val from = levelNow
+        val k = if (from == target) 0f else minOf(1f, count / ((lv?.rampSec ?: 0.1f) * rate))
+        val to = from + (target - from) * k
+        val step = (to - from) / count
+        for (i in 0 until count) {
+            val g = from + step * (i + 1)
+            deckBuf[2 * (at + i)] *= g; deckBuf[2 * (at + i) + 1] *= g
+        }
+        levelNow = if (kotlin.math.abs(to - target) < 1e-4f) target else to
+    }
+
+    /** The fade on the mixed block. */
+    private fun fade(frames: Int) {
+        if (fadeNew) { fadeNew = false; fadeFrom = fadeGain; fadeTotal = fadeFramesLeft }
+        val left = fadeFramesLeft
+        if (left <= 0) {
+            val g = fadeGain
+            if (g != 1f) for (i in 0 until frames * 2) mix[i] *= g
+            return
+        }
+        val total = fadeTotal.coerceAtLeast(1)
+        val target = fadeTarget
+        for (i in 0 until frames) {
+            val done = (total - left + i + 1).coerceAtMost(total).toFloat() / total
+            val w = if (fadeSquared) (if (target < fadeFrom) 1 - (1 - done) * (1 - done) else done * done) else done
+            val g = fadeFrom + (target - fadeFrom) * w
+            mix[2 * i] *= g; mix[2 * i + 1] *= g
+        }
+        val nowLeft = (left - frames).coerceAtLeast(0)
+        fadeFramesLeft = nowLeft
+        val done = (total - nowLeft).toFloat() / total
+        val w = if (fadeSquared) (if (target < fadeFrom) 1 - (1 - done) * (1 - done) else done * done) else done
+        fadeGain = if (nowLeft == 0L) target else fadeFrom + (target - fadeFrom) * w
     }
 
     private fun openOutput() {
@@ -233,8 +316,12 @@ class AudioEngine(
                 for ((d, deck) in decks.withIndex()) {
                     val g = deckGain[d]
                     if (d > 0 && g == 0f) continue
-                    val n = deck.pull(deckBuf, 0, if (frames == 0) blockFrames else frames) { key, us, count ->
-                        if (d == 0 || deckGain[0] == 0f) pieces += Piece(start, count, key, us).also { start += count }
+                    var at = 0
+                    val n = deck.pull(deckBuf, 0, if (frames == 0) blockFrames else frames) { key, us, count, perFrame ->
+                        if (d == 0 || deckGain[0] == 0f) pieces += Piece(start, count, key, us, perFrame).also { start += count }
+                        // Volume leveling, by the song each piece is of.
+                        if (d == 0) level(at, count, key)
+                        at += count
                     }
                     for (i in 0 until n * 2) mix[i] += deckBuf[i] * g
                     if (frames == 0) frames = n
@@ -259,6 +346,7 @@ class AudioEngine(
             } finally { lock.unlock() }
 
             pieces.firstOrNull()?.let { blockKey = it.key; blockStartUs = it.startUs }
+            fade(frames)
             for (st in stages) runCatching { st.process(mix, frames, rate) }
             for (t in taps) runCatching { t.onSound(mix, frames, rate) }
             // The player's volume, ramped across the block, then the limiter.

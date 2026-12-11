@@ -31,6 +31,8 @@ interface DeckListener {
     fun onNextTaken(deck: Deck, key: Long) {}
     /** [key] failed while decoding, after [decodedUs] of it was decoded. */
     fun onDecodeError(deck: Deck, key: Long, error: Exception, decodedUs: Long) {}
+    /** [key] was decoded whole, from its start to its end, and measured ([LoudnessMeter]). */
+    fun onMeasured(deck: Deck, key: Long, loudness: Measured) {}
 }
 
 /**
@@ -42,8 +44,11 @@ interface DeckListener {
  * the same sample rate the two run through one resampler as one stream, so the join has no gap and no overlap.
  */
 class Deck(val name: String, val outRate: Int = 48000, private val capacityFrames: Int = 48000 * 3 / 2) {
-    /** A piece of sound for the mixer: [frames] frames of [key], the first at content time [startUs]. */
-    class Block(val data: FloatArray, val frames: Int, val key: Long, val startUs: Double) {
+    /**
+     * A piece of sound for the mixer: [frames] frames of [key], the first at content time [startUs], each frame
+     * [usPerFrame] of the song further on (more than a frame's length when it plays faster).
+     */
+    class Block(val data: FloatArray, val frames: Int, val key: Long, val startUs: Double, val usPerFrame: Double) {
         var read = 0
     }
 
@@ -73,6 +78,20 @@ class Deck(val name: String, val outRate: Int = 48000, private val capacityFrame
     private var pendingSeek: Long? = null
     @Volatile private var running = true
 
+    // After the resampler: skip silence and speed & pitch (each left out while it changes nothing), and the meter.
+    /** Skip silence: what each song is, and whether it's on at all ([setSilence]). */
+    val trim = SilenceTrim(outRate)
+    private var trimOn = false
+    private var speedPitch: SpeedPitch? = null
+    private var meter: LoudnessMeter? = null
+    private var meterKey = Long.MIN_VALUE
+    private var meterWhole = false
+    /**
+     * The current song was decoded to its end with nothing next: what skip silence and speed & pitch still hold goes
+     * out only once the queue runs low ([pull]), so a next song set late still joins the same stream, gaplessly.
+     */
+    private var endPending = false
+
     private val thread = Thread({ runDecoder() }, "prism-deck-$name").apply { isDaemon = true; priority = Thread.NORM_PRIORITY + 1; start() }
 
     /** The song decoding now. */
@@ -83,11 +102,11 @@ class Deck(val name: String, val outRate: Int = 48000, private val capacityFrame
     /** Nothing more will come: the last song was decoded to its end (or failed) and all of it was taken. */
     val drained: Boolean get() = lock.withLock {
         if (fenced != null) blocks.all { it.key == fenced }
-        else (current == null || (currentEnded || failed) && next == null) && blocks.isEmpty()
+        else (current == null || (currentEnded || failed) && next == null) && blocks.isEmpty() && !endPending
     }
 
     /** The current song was decoded to its end, nothing follows, and all of it was taken (not just an empty deck). */
-    val finished: Boolean get() = lock.withLock { current != null && currentEnded && next == null && blocks.isEmpty() }
+    val finished: Boolean get() = lock.withLock { current != null && currentEnded && next == null && blocks.isEmpty() && !endPending }
 
     /** Frames ready for the mixer. */
     val readyFrames: Int get() = lock.withLock { if (fenced == null) queued else blocks.filter { it.key != fenced }.sumOf { it.frames - it.read } }
@@ -151,6 +170,24 @@ class Deck(val name: String, val outRate: Int = 48000, private val capacityFrame
         changed.signalAll()
     }
 
+    /**
+     * The speed and pitch for what is decoded from now on (sound already decoded keeps the old ones: the player seeks
+     * to where it is to hear the change at once). 1× and no shift: left out of the chain.
+     */
+    fun setSpeedPitch(speed: Double, semitones: Int) = lock.withLock {
+        val now = speedPitch
+        if (now == null && !SpeedPitch.changes(speed, semitones)) return@withLock
+        if (now != null && now.speed == speed && now.semitones == semitones) return@withLock
+        speedPitch = if (SpeedPitch.changes(speed, semitones)) SpeedPitch(outRate, speed, semitones) else null
+    }
+
+    /** Skip silence on or off for what is decoded from now on (what each song is: [SilenceTrim.kindOf]). */
+    fun setSilence(on: Boolean) = lock.withLock {
+        if (trimOn == on) return@withLock
+        trimOn = on
+        trim.reset()
+    }
+
     /** Empties the deck. */
     fun clear() = command {
         current?.close(); next?.close()
@@ -168,15 +205,17 @@ class Deck(val name: String, val outRate: Int = 48000, private val capacityFrame
      * Takes up to [frames] frames into [dst] (interleaved, from [offset] frames in) for the mixer; [onPiece] hears each
      * piece's key, content time and frame count, in order. Returns the frames taken (0: nothing ready).
      */
-    fun pull(dst: FloatArray, offset: Int, frames: Int, onPiece: (key: Long, startUs: Double, frames: Int) -> Unit): Int {
+    fun pull(dst: FloatArray, offset: Int, frames: Int, onPiece: (key: Long, startUs: Double, frames: Int, usPerFrame: Double) -> Unit): Int {
         lock.withLock {
+            // The last of the song: what the stages still hold comes out now (nothing came to follow it).
+            if (endPending && next == null && queued < frames) { endPending = false; endStream() }
             var got = 0
             while (got < frames && blocks.isNotEmpty()) {
                 val b = blocks.first()
                 if (b.key == fenced) break
                 val n = minOf(frames - got, b.frames - b.read)
                 System.arraycopy(b.data, b.read * 2, dst, (offset + got) * 2, n * 2)
-                onPiece(b.key, b.startUs + b.read * 1e6 / outRate, n)
+                onPiece(b.key, b.startUs + b.read * b.usPerFrame, n, b.usPerFrame)
                 b.read += n; got += n
                 if (b.read == b.frames) blocks.removeFirst()
             }
@@ -203,6 +242,9 @@ class Deck(val name: String, val outRate: Int = 48000, private val capacityFrame
     private fun restart() {
         pendingSeek = null
         blocks.clear(); queued = 0
+        trim.reset(); speedPitch?.reset()
+        meter = null; meterKey = Long.MIN_VALUE
+        endPending = false
         currentEnded = false; failed = false
         resampler = null; segments.clear()
         expectFrame = Long.MIN_VALUE
@@ -218,6 +260,8 @@ class Deck(val name: String, val outRate: Int = 48000, private val capacityFrame
         currentEnded = false; failed = false; pendingSeek = null
         expectFrame = Long.MIN_VALUE
         decodedEndFrame = 0
+        // A song set late carries on the same stream through skip silence and speed & pitch.
+        endPending = false
         if (old !== n) old?.close()
         val r = resampler
         if (r != null && r.inRate != n.decoder.sampleRate) { push(r.flush()); resampler = null; segments.clear() }
@@ -240,13 +284,58 @@ class Deck(val name: String, val outRate: Int = 48000, private val capacityFrame
             val n = minOf(frames - done, maxOf(1, limit))
             val data = out.copyOfRange(done * 2, (done + n) * 2)
             val us = (t - seg.inputStart + seg.contentStart) * 1e6 / seg.rate
-            blocks.addLast(Block(data, n, seg.key, us))
-            queued += n
+            feed(data, n, seg.key, us)
             done += n; o0 += n
         }
         // Segments no output needs any more.
         val now = r.inputTimeOf(r.outputFrames)
         while (segments.size > 1 && segments[1].inputStart <= now) segments.removeAt(0)
+    }
+
+    /** Resampled sound on to the meter, then through skip silence and speed & pitch (when on) into the queue. */
+    private fun feed(data: FloatArray, n: Int, key: Long, us: Double) {
+        measure(data, n, key, us)
+        val sp = speedPitch
+        if (!trimOn && sp == null) { add(data, n, key, us, 1e6 / outRate); return }
+        val onward: (TimedPiece) -> Unit = if (sp == null) { p -> add(p) } else { p -> sp.process(p.data, p.frames, p.key, p.startUs) { add(it) } }
+        if (trimOn) trim.process(data, n, key, us, onward) else onward(TimedPiece(data, n, key, us, 1e6 / outRate))
+    }
+
+    private fun add(p: TimedPiece) = add(p.data, p.frames, p.key, p.startUs, p.usPerFrame)
+
+    private fun add(data: FloatArray, n: Int, key: Long, us: Double, usPerFrame: Double) {
+        if (n <= 0) return
+        blocks.addLast(Block(data, n, key, us, usPerFrame))
+        queued += n
+    }
+
+    /** Nothing follows on this deck: what skip silence and speed & pitch still hold goes out (and the meter's song is done). */
+    private fun endStream() {
+        endMeter()
+        val sp = speedPitch
+        val onward: (TimedPiece) -> Unit = if (sp == null) { p -> add(p) } else { p -> sp.process(p.data, p.frames, p.key, p.startUs) { add(it) } }
+        if (trimOn) trim.finish(onward)
+        sp?.finish { add(it) }
+    }
+
+    private fun measure(data: FloatArray, n: Int, key: Long, us: Double) {
+        if (key != meterKey) {
+            endMeter()
+            meterKey = key
+            // Only a song decoded from its start is measured whole.
+            meterWhole = us < 10_000.0
+            meter = if (meterWhole) LoudnessMeter(outRate) else null
+        }
+        meter?.feed(data, n)
+    }
+
+    private fun endMeter() {
+        val m = meter ?: return
+        meter = null
+        val key = meterKey
+        meterKey = Long.MIN_VALUE
+        if (!meterWhole) return
+        m.result()?.let { r -> listener?.let { l -> runCatching { l.onMeasured(this, key, r) } } }
     }
 
     // ---------------------------------------------------------------- decode thread
@@ -292,7 +381,12 @@ class Deck(val name: String, val outRate: Int = 48000, private val capacityFrame
                     listener?.let { l -> runCatching { l.onDecodedToEnd(this, track.key) } }
                     // A let-go song's end doesn't take the next one either (see [setNext]).
                     if (next != null && fenced == null) takeNext()
-                    else resampler?.let { push(it.flush()); resampler = null; segments.clear() }
+                    else {
+                        resampler?.let { push(it.flush()); resampler = null; segments.clear() }
+                        endMeter()
+                        // Left in the stages until the queue runs low ([pull]): a late next song still joins gaplessly.
+                        if (trimOn || speedPitch != null) endPending = true
+                    }
                     return@withLock
                 }
                 val rate = track.decoder.sampleRate

@@ -479,11 +479,13 @@ fun PrismDesktopShell(
                             albumId = route.id,
                             initialTitle = route.title,
                             musicSource = musicSource,
-                            onPlaySongs = { songs, startIndex -> player.playQueue(songs, startIndex) },
+                            onPlaySongs = { songs, startIndex -> player.playList(songs, startIndex, albumSource(route.id)) },
                             onNavigate = { navigator.navigate(it) },
                             songActions = songActions,
                             playingId = playerState.current?.id,
                             listening = listening,
+                            onPlayTapped = { songs, i -> player.playTapped(songs, i, albumSource(route.id)) },
+                            onShuffleSongs = { songs -> player.playList(songs, 0, albumSource(route.id), shuffle = true) },
                         )
                         is Route.Artist -> ArtistScreen(
                             artistId = route.id,
@@ -498,7 +500,9 @@ fun PrismDesktopShell(
                             playlistId = route.id,
                             initialTitle = route.title,
                             musicSource = musicSource,
-                            onPlaySongs = { songs, startIndex -> player.playQueue(songs, startIndex) },
+                            onPlaySongs = { songs, startIndex -> player.playList(songs, startIndex, playlistSource(route.id)) },
+                            onPlayTapped = { songs, i -> player.playTapped(songs, i, playlistSource(route.id)) },
+                            onShuffleSongs = { songs -> player.playList(songs, 0, playlistSource(route.id), shuffle = true) },
                             onNavigate = { navigator.navigate(it) },
                             songActions = songActions,
                             playlistsVersion = playlistsVersion,
@@ -658,3 +662,7 @@ fun PrismDesktopShell(
         )
     }
 }
+
+/** The queue's source for an album page (Keep shuffle on, Played songs, Albums as they are). */
+private fun albumSource(id: String) = desktop.player.QueueSource(desktop.player.QueueSource.Kind.ALBUM, id)
+private fun playlistSource(id: String) = desktop.player.QueueSource(desktop.player.QueueSource.Kind.PLAYLIST, id)

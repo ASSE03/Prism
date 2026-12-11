@@ -59,7 +59,7 @@ class QueueEndRadio(
         job = null
         triedFor = null
         run = Run(songs.mapTo(LinkedHashSet()) { it.id }, songs.first().id, continuation, songRadio = true, pendingSince = clock())
-        player.playQueue(songs, 0)
+        player.playList(songs, 0, desktop.player.QueueSource(desktop.player.QueueSource.Kind.RADIO, songs.first().id))
     }
 
     /** One state of the player; a look for more starts in [scope] when it's due. */
@@ -104,7 +104,7 @@ class QueueEndRadio(
                 if (!autoplay() && !songRadio) return@launch
                 if (answer == null || answer.add.isEmpty()) return@launch
                 run = Run((current?.songs ?: asked) + answer.add.map { it.id }, answer.seed, answer.continuation, songRadio)
-                player.addToQueue(answer.add)
+                player.addAutoplay(answer.add)
             }
         }
     }
