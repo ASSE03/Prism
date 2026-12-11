@@ -280,7 +280,7 @@
     <string name="d_search_unreachable">YouTube Music に接続できませんでした</string>
     <string name="d_player_queue_hint">「検索」から曲をキューに追加してください</string>
     <string name="d_player_up_next_count">次に再生 · %1$d</string>
-    <string name="d_player_related_placeholder">関連曲と似たアーティストは、マイルストーン 2 でここに表示されます。</string>
+    <string name="d_player_related_none">この曲に関連するものは見つかりませんでした</string>
     <string name="d_player_no_track">曲が選択されていません。</string>
     <string name="d_player_queue_empty">キューは空です</string>
     <string name="d_player_drag_reorder">ドラッグして並べ替え</string>

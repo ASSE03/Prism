@@ -280,7 +280,7 @@
     <string name="d_search_unreachable">Tidak dapat menghubungi YouTube Music</string>
     <string name="d_player_queue_hint">Masukkan lagu ke antrean dari Telusuri</string>
     <string name="d_player_up_next_count">BERIKUTNYA · %1$d</string>
-    <string name="d_player_related_placeholder">Trek terkait dan artis serupa akan muncul di sini pada tonggak 2.</string>
+    <string name="d_player_related_none">Tidak ada yang terkait dengan lagu ini</string>
     <string name="d_player_no_track">Belum ada trek dipilih.</string>
     <string name="d_player_queue_empty">Antrean kosong</string>
     <string name="d_player_drag_reorder">Seret untuk mengurutkan ulang</string>

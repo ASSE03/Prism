@@ -280,7 +280,7 @@
     <string name="d_search_unreachable">Δεν ήταν δυνατή η σύνδεση με το YouTube Music</string>
     <string name="d_player_queue_hint">Βάλε ένα τραγούδι στην ουρά από την Αναζήτηση</string>
     <string name="d_player_up_next_count">ΕΠΟΜΕΝΑ · %1$d</string>
-    <string name="d_player_related_placeholder">Σχετικά κομμάτια και παρόμοιοι καλλιτέχνες θα εμφανίζονται εδώ στο ορόσημο 2.</string>
+    <string name="d_player_related_none">Δεν βρέθηκε τίποτα σχετικό με αυτό το τραγούδι</string>
     <string name="d_player_no_track">Δεν έχει επιλεγεί κομμάτι.</string>
     <string name="d_player_queue_empty">Η ουρά είναι άδεια</string>
     <string name="d_player_drag_reorder">Σύρε για αλλαγή σειράς</string>

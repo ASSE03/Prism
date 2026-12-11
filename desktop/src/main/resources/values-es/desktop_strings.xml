@@ -280,7 +280,7 @@
     <string name="d_search_unreachable">No se pudo conectar con YouTube Music</string>
     <string name="d_player_queue_hint">Pon en la cola una canción desde Buscar</string>
     <string name="d_player_up_next_count">A CONTINUACIÓN · %1$d</string>
-    <string name="d_player_related_placeholder">Las pistas relacionadas y artistas similares aparecerán aquí en el hito 2.</string>
+    <string name="d_player_related_none">No se encontró nada relacionado con esta canción</string>
     <string name="d_player_no_track">No hay ninguna pista seleccionada.</string>
     <string name="d_player_queue_empty">La cola está vacía</string>
     <string name="d_player_drag_reorder">Arrastra para reordenar</string>

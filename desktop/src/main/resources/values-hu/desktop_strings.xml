@@ -280,7 +280,7 @@
     <string name="d_search_unreachable">Nem sikerült elérni a YouTube Musicot</string>
     <string name="d_player_queue_hint">Tegyél egy dalt a sorba a Keresésből</string>
     <string name="d_player_up_next_count">KÖVETKEZIK · %1$d</string>
-    <string name="d_player_related_placeholder">A hasonló számok és előadók a 2. mérföldkőnél jelennek meg itt.</string>
+    <string name="d_player_related_none">Nem található hasonló ehhez a dalhoz</string>
     <string name="d_player_no_track">Nincs kiválasztott szám.</string>
     <string name="d_player_queue_empty">A lejátszási sor üres</string>
     <string name="d_player_drag_reorder">Húzd az átrendezéshez</string>

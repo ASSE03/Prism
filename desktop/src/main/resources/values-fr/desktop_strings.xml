@@ -280,7 +280,7 @@
     <string name="d_search_unreachable">Impossible de joindre YouTube Music</string>
     <string name="d_player_queue_hint">Mettez un titre en file d’attente depuis la recherche</string>
     <string name="d_player_up_next_count">À SUIVRE · %1$d</string>
-    <string name="d_player_related_placeholder">Les titres et artistes similaires apparaîtront ici au jalon 2.</string>
+    <string name="d_player_related_none">Rien de similaire trouvé pour ce titre</string>
     <string name="d_player_no_track">Aucun titre sélectionné.</string>
     <string name="d_player_queue_empty">La file d’attente est vide</string>
     <string name="d_player_drag_reorder">Faire glisser pour réorganiser</string>

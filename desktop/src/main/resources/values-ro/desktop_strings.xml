@@ -280,7 +280,7 @@
     <string name="d_search_unreachable">YouTube Music nu a putut fi accesat</string>
     <string name="d_player_queue_hint">Adaugă în coadă o melodie din Căutare</string>
     <string name="d_player_up_next_count">URMEAZĂ · %1$d</string>
-    <string name="d_player_related_placeholder">Piesele similare și artiștii asemănători apar aici în etapa 2.</string>
+    <string name="d_player_related_none">Nu s-a găsit nimic asemănător pentru această melodie</string>
     <string name="d_player_no_track">Nicio piesă selectată.</string>
     <string name="d_player_queue_empty">Coada e goală</string>
     <string name="d_player_drag_reorder">Trage ca să reordonezi</string>

@@ -280,7 +280,7 @@
     <string name="d_search_unreachable">YouTube Music\'e ulaşılamadı</string>
     <string name="d_player_queue_hint">Ara\'dan sıraya bir şarkı ekle</string>
     <string name="d_player_up_next_count">SIRADAKİLER · %1$d</string>
-    <string name="d_player_related_placeholder">Benzer parçalar ve sanatçılar 2. aşamada burada görünecek.</string>
+    <string name="d_player_related_none">Bu şarkıyla ilgili bir şey bulunamadı</string>
     <string name="d_player_no_track">Parça seçilmedi.</string>
     <string name="d_player_queue_empty">Sıra boş</string>
     <string name="d_player_drag_reorder">Sıralamak için sürükle</string>

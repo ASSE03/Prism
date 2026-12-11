@@ -280,7 +280,7 @@
     <string name="d_search_unreachable">Could not reach YouTube Music</string>
     <string name="d_player_queue_hint">Queue a song from Search</string>
     <string name="d_player_up_next_count">UP NEXT · %1$d</string>
-    <string name="d_player_related_placeholder">Related tracks and similar artists appear here in milestone 2.</string>
+    <string name="d_player_related_none">Nothing related found for this song</string>
     <string name="d_player_no_track">No track selected.</string>
     <string name="d_player_queue_empty">Queue is empty</string>
     <string name="d_player_drag_reorder">Drag to reorder</string>

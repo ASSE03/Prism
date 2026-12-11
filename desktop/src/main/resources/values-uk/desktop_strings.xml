@@ -280,7 +280,7 @@
     <string name="d_search_unreachable">Не вдалося з\'єднатися з YouTube Music</string>
     <string name="d_player_queue_hint">Додай пісню в чергу з «Пошуку»</string>
     <string name="d_player_up_next_count">ДАЛІ В ЧЕРЗІ · %1$d</string>
-    <string name="d_player_related_placeholder">Схожі треки й виконавці з\'являться тут на етапі 2.</string>
+    <string name="d_player_related_none">Нічого схожого на цю пісню не знайдено</string>
     <string name="d_player_no_track">Трек не вибрано.</string>
     <string name="d_player_queue_empty">Черга порожня</string>
     <string name="d_player_drag_reorder">Перетягни, щоб змінити порядок</string>

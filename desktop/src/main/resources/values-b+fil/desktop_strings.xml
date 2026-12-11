@@ -280,7 +280,7 @@
     <string name="d_search_unreachable">Hindi maabot ang YouTube Music</string>
     <string name="d_player_queue_hint">Mag-queue ng kanta mula sa Search</string>
     <string name="d_player_up_next_count">SUSUNOD · %1$d</string>
-    <string name="d_player_related_placeholder">Lalabas dito ang mga kaugnay na track at katulad na artist sa milestone 2.</string>
+    <string name="d_player_related_none">Walang nahanap na kaugnay sa kantang ito</string>
     <string name="d_player_no_track">Walang napiling track.</string>
     <string name="d_player_queue_empty">Walang laman ang queue</string>
     <string name="d_player_drag_reorder">I-drag para ayusin</string>

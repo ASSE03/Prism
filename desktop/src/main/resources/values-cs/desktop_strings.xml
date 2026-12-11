@@ -280,7 +280,7 @@
     <string name="d_search_unreachable">Nepodařilo se spojit s YouTube Music</string>
     <string name="d_player_queue_hint">Přidej skladbu do fronty přes Hledat</string>
     <string name="d_player_up_next_count">DALŠÍ V POŘADÍ · %1$d</string>
-    <string name="d_player_related_placeholder">Podobné skladby a interpreti se tu objeví v milníku 2.</string>
+    <string name="d_player_related_none">K této skladbě nebylo nalezeno nic podobného</string>
     <string name="d_player_no_track">Není vybraná žádná skladba.</string>
     <string name="d_player_queue_empty">Fronta je prázdná</string>
     <string name="d_player_drag_reorder">Přetažením změníš pořadí</string>

@@ -280,7 +280,7 @@
     <string name="d_search_unreachable">Impossibile raggiungere YouTube Music</string>
     <string name="d_player_queue_hint">Metti in coda un brano dalla ricerca</string>
     <string name="d_player_up_next_count">A SEGUIRE · %1$d</string>
-    <string name="d_player_related_placeholder">Qui compariranno brani correlati e artisti simili nella milestone 2.</string>
+    <string name="d_player_related_none">Nessun brano correlato trovato per questa canzone</string>
     <string name="d_player_no_track">Nessun brano selezionato.</string>
     <string name="d_player_queue_empty">La coda è vuota</string>
     <string name="d_player_drag_reorder">Trascina per riordinare</string>

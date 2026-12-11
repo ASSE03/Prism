@@ -280,7 +280,7 @@
     <string name="d_search_unreachable">Không kết nối được với YouTube Music</string>
     <string name="d_player_queue_hint">Thêm một bài từ Tìm kiếm vào danh sách chờ</string>
     <string name="d_player_up_next_count">TIẾP THEO · %1$d</string>
-    <string name="d_player_related_placeholder">Bài liên quan và nghệ sĩ tương tự sẽ hiện ở đây trong mốc 2.</string>
+    <string name="d_player_related_none">Không tìm thấy nội dung liên quan cho bài hát này</string>
     <string name="d_player_no_track">Chưa chọn bài nào.</string>
     <string name="d_player_queue_empty">Danh sách chờ trống</string>
     <string name="d_player_drag_reorder">Kéo để sắp xếp lại</string>

@@ -280,7 +280,7 @@
     <string name="d_search_unreachable">YouTube Music-এ পৌঁছানো যায়নি</string>
     <string name="d_player_queue_hint">সার্চ থেকে একটি গান সারিতে যোগ করুন</string>
     <string name="d_player_up_next_count">এরপর আসছে · %1$d</string>
-    <string name="d_player_related_placeholder">সম্পর্কিত ট্র্যাক আর একই ধরনের শিল্পী মাইলস্টোন ২-এ এখানে দেখা যাবে।</string>
+    <string name="d_player_related_none">এই গানের সাথে সম্পর্কিত কিছু পাওয়া যায়নি</string>
     <string name="d_player_no_track">কোনো ট্র্যাক বাছাই করা নেই।</string>
     <string name="d_player_queue_empty">সারি খালি</string>
     <string name="d_player_drag_reorder">ক্রম বদলাতে টানুন</string>

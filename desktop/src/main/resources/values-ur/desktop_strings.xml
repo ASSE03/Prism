@@ -280,7 +280,7 @@
     <string name="d_search_unreachable">YouTube Music تک رسائی نہیں ہو سکی</string>
     <string name="d_player_queue_hint">تلاش سے کوئی گانا قطار میں لگائیں</string>
     <string name="d_player_up_next_count">اگلا · %1$d</string>
-    <string name="d_player_related_placeholder">متعلقہ ٹریکس اور ملتے جلتے فنکار مرحلہ 2 میں یہاں دکھیں گے۔</string>
+    <string name="d_player_related_none">اس گانے سے متعلق کچھ نہیں ملا</string>
     <string name="d_player_no_track">کوئی ٹریک منتخب نہیں۔</string>
     <string name="d_player_queue_empty">قطار خالی ہے</string>
     <string name="d_player_drag_reorder">ترتیب بدلنے کے لیے کھینچیں</string>

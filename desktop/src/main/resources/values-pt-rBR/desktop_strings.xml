@@ -280,7 +280,7 @@
     <string name="d_search_unreachable">Não foi possível acessar o YouTube Music</string>
     <string name="d_player_queue_hint">Coloque uma música na fila pela Busca</string>
     <string name="d_player_up_next_count">A SEGUIR · %1$d</string>
-    <string name="d_player_related_placeholder">Faixas relacionadas e artistas parecidos aparecem aqui no marco 2.</string>
+    <string name="d_player_related_none">Nada relacionado encontrado para esta música</string>
     <string name="d_player_no_track">Nenhuma faixa selecionada.</string>
     <string name="d_player_queue_empty">A fila está vazia</string>
     <string name="d_player_drag_reorder">Arraste para reordenar</string>

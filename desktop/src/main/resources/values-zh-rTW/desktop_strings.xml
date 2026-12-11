@@ -280,7 +280,7 @@
     <string name="d_search_unreachable">無法連線到 YouTube Music</string>
     <string name="d_player_queue_hint">從「搜尋」將歌曲加入待播清單</string>
     <string name="d_player_up_next_count">接下來播放 · %1$d</string>
-    <string name="d_player_related_placeholder">相關曲目和類似藝人將在里程碑 2 顯示在這裡。</string>
+    <string name="d_player_related_none">找不到與這首歌相關的內容</string>
     <string name="d_player_no_track">未選取曲目。</string>
     <string name="d_player_queue_empty">待播清單是空的</string>
     <string name="d_player_drag_reorder">拖曳即可重新排序</string>

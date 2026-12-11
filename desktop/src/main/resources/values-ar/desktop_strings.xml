@@ -280,7 +280,7 @@
     <string name="d_search_unreachable">تعذّر الوصول إلى YouTube Music</string>
     <string name="d_player_queue_hint">أضف أغنية إلى قائمة الانتظار من البحث</string>
     <string name="d_player_up_next_count">التالي · %1$d</string>
-    <string name="d_player_related_placeholder">تظهر هنا المقاطع ذات الصلة والفنانون المشابهون في المرحلة 2.</string>
+    <string name="d_player_related_none">لم يتم العثور على شيء مشابه لهذه الأغنية</string>
     <string name="d_player_no_track">لم يتم تحديد أي مقطع.</string>
     <string name="d_player_queue_empty">قائمة الانتظار فارغة</string>
     <string name="d_player_drag_reorder">اسحب لإعادة الترتيب</string>

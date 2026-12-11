@@ -114,6 +114,8 @@ fun PrismDesktopShell(
     forYou: desktop.foryou.ForYouHome = desktop.foryou.ForYouHome.None,
     /** "Start radio" for the song playing (in the full player's Up next); null hides it. */
     onStartRadio: ((com.prism.music.data.model.Song) -> Unit)? = null,
+    /** YouTube Music's Related for a song (the full player's Related tab); null hides the tab. */
+    relatedSource: (suspend (com.prism.music.data.model.Song) -> com.prism.music.data.model.Related)? = null,
     /** The title bar's theme menu (theme mode, Look code, reset); null keeps the plain toggle. */
     themeMenu: desktop.ui.chrome.ThemeMenuActions? = null,
     /** Settings (desktop.ui.settings): draws the page with this key (null: the first) and opens another; null shows a placeholder. */
@@ -344,6 +346,12 @@ fun PrismDesktopShell(
                 positionNow = { player.positionNow() },
                 modifier = Modifier.weight(1f),
                 onStartRadio = onStartRadio?.let { start -> { playerState.current?.let(start) } },
+                relatedLoader = relatedSource,
+                onPlaySongs = { songs, startIndex -> player.playQueue(songs, startIndex) },
+                onOpenArtist = { artist ->
+                    fullPlayerOpen = false
+                    navigator.navigate(Route.Artist(artist.id, artist.title))
+                },
             )
         } else {
             Row(Modifier.weight(1f)) {

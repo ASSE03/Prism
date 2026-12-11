@@ -280,7 +280,7 @@
     <string name="d_search_unreachable">无法连接到 YouTube Music</string>
     <string name="d_player_queue_hint">从“搜索”中将歌曲加入队列</string>
     <string name="d_player_up_next_count">待播清单 · %1$d</string>
-    <string name="d_player_related_placeholder">相关曲目和相似艺人将在里程碑 2 中显示在这里。</string>
+    <string name="d_player_related_none">没有找到与这首歌相关的内容</string>
     <string name="d_player_no_track">未选择曲目。</string>
     <string name="d_player_queue_empty">队列是空的</string>
     <string name="d_player_drag_reorder">拖动以重新排序</string>

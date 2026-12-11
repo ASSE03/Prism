@@ -280,7 +280,7 @@
     <string name="d_search_unreachable">Nie udało się połączyć z YouTube Music</string>
     <string name="d_player_queue_hint">Dodaj utwór do kolejki z Szukaj</string>
     <string name="d_player_up_next_count">NASTĘPNE · %1$d</string>
-    <string name="d_player_related_placeholder">Podobne utwory i wykonawcy pojawią się tu w kamieniu milowym 2.</string>
+    <string name="d_player_related_none">Nie znaleziono nic podobnego do tego utworu</string>
     <string name="d_player_no_track">Nie wybrano utworu.</string>
     <string name="d_player_queue_empty">Kolejka jest pusta</string>
     <string name="d_player_drag_reorder">Przeciągnij, by zmienić kolejność</string>

@@ -280,7 +280,7 @@
     <string name="d_search_unreachable">אין גישה ל-YouTube Music</string>
     <string name="d_player_queue_hint">הוסף שיר לתור מהחיפוש</string>
     <string name="d_player_up_next_count">הבא בתור · %1$d</string>
-    <string name="d_player_related_placeholder">רצועות קשורות ואומנים דומים יופיעו כאן באבן דרך 2.</string>
+    <string name="d_player_related_none">לא נמצא שום דבר קשור לשיר הזה</string>
     <string name="d_player_no_track">לא נבחרה רצועה.</string>
     <string name="d_player_queue_empty">התור ריק</string>
     <string name="d_player_drag_reorder">גרור כדי לסדר מחדש</string>

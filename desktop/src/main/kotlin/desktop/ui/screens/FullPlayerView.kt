@@ -123,6 +123,12 @@ fun FullPlayerView(
     modifier: Modifier = Modifier,
     /** "Start radio" from the song playing (Up next's header); null hides it. */
     onStartRadio: (() -> Unit)? = null,
+    /** YouTube Music's Related for a song (the Related tab); null hides the tab. */
+    relatedLoader: (suspend (Song) -> com.prism.music.data.model.Related)? = null,
+    /** A Related song clicked: play that list from there. */
+    onPlaySongs: (List<Song>, Int) -> Unit = { _, _ -> },
+    /** A Related artist clicked: open their page. */
+    onOpenArtist: (com.prism.music.data.model.ArtistItem) -> Unit = {},
 ) {
     // A lyric line clicked keeps the keyboard with the player (Space, Esc and the rest reach the window's shortcuts).
     val keys = remember { FocusRequester() }
@@ -154,7 +160,8 @@ fun FullPlayerView(
             if (viz != null && vizStyle == VisualizerStyle.GLOW) VisualizerGlow(viz, vizColor, Modifier.fillMaxSize())
         }
         if (viz != null && vizStyle == VisualizerStyle.BARS) VisualizerBars(
-            viz, vizBrush, Modifier.align(Alignment.BottomCenter).fillMaxWidth().fillMaxHeight(0.2f).padding(horizontal = 12.dp).testTag("full_player_viz_bars"),
+            viz, vizBrush, // Under the player's columns only: it stops before the side panel (Up next, Related, About), not under it.
+            Modifier.align(Alignment.BottomStart).fillMaxWidth().fillMaxHeight(0.2f).padding(start = 12.dp, end = SIDE_PANEL_WIDTH + 12.dp).testTag("full_player_viz_bars"),
         )
         Row(Modifier.fillMaxSize()) {
             // Left column: cover, title, seek, transport
@@ -286,7 +293,7 @@ fun FullPlayerView(
             // Right column: Up next / Related / About panel
             CompositionLocalProvider(LocalHazeState provides haze) {
                 GlassSurface(
-                    modifier = Modifier.width(310.dp).fillMaxHeight().padding(top = 44.dp, end = 12.dp, bottom = 12.dp)
+                    modifier = Modifier.width(SIDE_PANEL_WIDTH).fillMaxHeight().padding(top = 44.dp, end = 12.dp, bottom = 12.dp)
                         .testTag("full_player_panel"),
                     shape = shapes.card,
                     onMedia = true,
@@ -299,7 +306,7 @@ fun FullPlayerView(
                             .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 16.dp),
                     ) {
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            FullPlayerTab.entries.forEach { tab ->
+                            FullPlayerTab.entries.filter { it != FullPlayerTab.RELATED || relatedLoader != null }.forEach { tab ->
                                 val selected = activeTab == tab
                                 Box(
                                     modifier = Modifier
@@ -352,12 +359,8 @@ fun FullPlayerView(
                                     modifier = Modifier.weight(1f),
                                 )
                             }
-                            FullPlayerTab.RELATED -> {
-                                Text(
-                                    text = com.prism.music.tr(com.prism.music.R.string.d_player_related_placeholder),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = colors.fullPlayerMuted,
-                                )
+                            FullPlayerTab.RELATED -> if (relatedLoader != null) {
+                                RelatedPanel(song, relatedLoader, onPlaySongs, onOpenArtist, Modifier.weight(1f))
                             }
                             FullPlayerTab.ABOUT -> {
                                 Text(
@@ -403,6 +406,9 @@ fun FullPlayerView(
 }
 
 }
+
+/** The full player's side panel (Up next, Related, About), its end gap included. */
+private val SIDE_PANEL_WIDTH = 310.dp
 
 /** The song's title and artist, a soft wave behind them with the Wave visualizer. */
 @Composable

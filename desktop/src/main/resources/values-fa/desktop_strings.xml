@@ -280,7 +280,7 @@
     <string name="d_search_unreachable">اتصال به YouTube Music ممکن نشد</string>
     <string name="d_player_queue_hint">از جستجو آهنگی به صف اضافه کنید</string>
     <string name="d_player_up_next_count">بعدی‌ها · %1$d</string>
-    <string name="d_player_related_placeholder">قطعه‌های مرتبط و هنرمندان مشابه در مرحله ۲ اینجا نشان داده می‌شوند.</string>
+    <string name="d_player_related_none">چیز مرتبطی برای این آهنگ پیدا نشد</string>
     <string name="d_player_no_track">قطعه‌ای انتخاب نشده.</string>
     <string name="d_player_queue_empty">صف خالی است</string>
     <string name="d_player_drag_reorder">برای تغییر ترتیب بکشید</string>

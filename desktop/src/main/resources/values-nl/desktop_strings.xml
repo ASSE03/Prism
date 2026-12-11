@@ -280,7 +280,7 @@
     <string name="d_search_unreachable">Kan YouTube Music niet bereiken</string>
     <string name="d_player_queue_hint">Zet een nummer uit Zoeken in de wachtrij</string>
     <string name="d_player_up_next_count">HIERNA · %1$d</string>
-    <string name="d_player_related_placeholder">Verwante tracks en vergelijkbare artiesten verschijnen hier in mijlpaal 2.</string>
+    <string name="d_player_related_none">Niets gerelateerds gevonden voor dit nummer</string>
     <string name="d_player_no_track">Geen track geselecteerd.</string>
     <string name="d_player_queue_empty">De wachtrij is leeg</string>
     <string name="d_player_drag_reorder">Sleep om de volgorde te wijzigen</string>

@@ -280,7 +280,7 @@
     <string name="d_search_unreachable">YouTube Music nicht erreichbar</string>
     <string name="d_player_queue_hint">Setz einen Song aus der Suche in die Warteschlange</string>
     <string name="d_player_up_next_count">ALS NÄCHSTES · %1$d</string>
-    <string name="d_player_related_placeholder">Ähnliche Titel und Künstler erscheinen hier in Meilenstein 2.</string>
+    <string name="d_player_related_none">Nichts Ähnliches zu diesem Song gefunden</string>
     <string name="d_player_no_track">Kein Titel ausgewählt.</string>
     <string name="d_player_queue_empty">Die Warteschlange ist leer</string>
     <string name="d_player_drag_reorder">Zum Neuanordnen ziehen</string>

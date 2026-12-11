@@ -32,6 +32,8 @@ import desktop.signin.followLikes
 import desktop.data.YouTubeLibraryRemote
 import desktop.data.YouTubeMusicSource
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import desktop.net.StreamHttp
 import desktop.os.WindowsMedia
 import desktop.signin.Account
@@ -316,6 +318,7 @@ fun main() {
                                 libraryActions = libraryActions,
                                 forYou = forYou ?: desktop.foryou.ForYouHome.None,
                                 onStartRadio = forYou?.let { f -> { song -> appScope.launch { f.startRadio(song) } } },
+                                relatedSource = { song -> withContext(Dispatchers.IO) { ytm.related(song.id, song.title) } },
                                 settingsContent = { page, onPage ->
                                     desktop.ui.settings.SettingsScreen(
                                         prefs = settingsRepo,

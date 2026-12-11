@@ -280,7 +280,7 @@
     <string name="d_search_unreachable">YouTube Music에 연결할 수 없었어요</string>
     <string name="d_player_queue_hint">검색에서 곡을 대기열에 추가하세요</string>
     <string name="d_player_up_next_count">다음 트랙 · %1$d</string>
-    <string name="d_player_related_placeholder">관련 트랙과 비슷한 아티스트는 마일스톤 2에서 여기에 표시돼요.</string>
+    <string name="d_player_related_none">이 곡과 관련된 항목을 찾지 못했습니다</string>
     <string name="d_player_no_track">선택한 트랙이 없어요.</string>
     <string name="d_player_queue_empty">대기열이 비어 있어요</string>
     <string name="d_player_drag_reorder">드래그해서 순서 바꾸기</string>

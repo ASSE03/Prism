@@ -280,7 +280,7 @@
     <string name="d_search_unreachable">YouTube Music तक नहीं पहुंच सके</string>
     <string name="d_player_queue_hint">खोज से कोई गाना कतार में लगाएं</string>
     <string name="d_player_up_next_count">आगे चलने वाले · %1$d</string>
-    <string name="d_player_related_placeholder">मिलते-जुलते ट्रैक और कलाकार माइलस्टोन 2 में यहां दिखेंगे।</string>
+    <string name="d_player_related_none">इस गाने से जुड़ा कुछ नहीं मिला</string>
     <string name="d_player_no_track">कोई ट्रैक नहीं चुना।</string>
     <string name="d_player_queue_empty">कतार खाली है</string>
     <string name="d_player_drag_reorder">क्रम बदलने के लिए खींचें</string>

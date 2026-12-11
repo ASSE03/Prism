@@ -280,7 +280,7 @@
     <string name="d_search_unreachable">Det gick inte att nå YouTube Music</string>
     <string name="d_player_queue_hint">Köa en låt från Sök</string>
     <string name="d_player_up_next_count">HÄRNÄST · %1$d</string>
-    <string name="d_player_related_placeholder">Relaterade spår och liknande artister visas här i milstolpe 2.</string>
+    <string name="d_player_related_none">Inget relaterat hittades för den här låten</string>
     <string name="d_player_no_track">Inget spår valt.</string>
     <string name="d_player_queue_empty">Kön är tom</string>
     <string name="d_player_drag_reorder">Dra för att ändra ordning</string>

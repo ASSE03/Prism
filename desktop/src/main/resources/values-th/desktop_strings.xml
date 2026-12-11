@@ -280,7 +280,7 @@
     <string name="d_search_unreachable">เชื่อมต่อ YouTube Music ไม่ได้</string>
     <string name="d_player_queue_hint">เพิ่มเพลงลงในคิวจากหน้าค้นหา</string>
     <string name="d_player_up_next_count">ถัดไป · %1$d</string>
-    <string name="d_player_related_placeholder">เพลงที่เกี่ยวข้องและศิลปินที่คล้ายกันจะแสดงที่นี่ในไมล์สโตน 2</string>
+    <string name="d_player_related_none">ไม่พบเพลงที่เกี่ยวข้องกับเพลงนี้</string>
     <string name="d_player_no_track">ยังไม่ได้เลือกเพลง</string>
     <string name="d_player_queue_empty">คิวว่างอยู่</string>
     <string name="d_player_drag_reorder">ลากเพื่อจัดลำดับใหม่</string>
