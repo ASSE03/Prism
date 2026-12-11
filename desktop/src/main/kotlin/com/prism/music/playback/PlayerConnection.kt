@@ -15,8 +15,12 @@ class PlayerConnection {
     val currentSong: StateFlow<Song?> = _current
     internal val _isPlaying = MutableStateFlow(false)
     val isPlaying: StateFlow<Boolean> = _isPlaying
-    /** The lyrics' own offset (none on the desktop yet). */
-    val lyricShift: StateFlow<Long> = MutableStateFlow(0L)
+    private val _lyricShift = MutableStateFlow(0L)
+    /**
+     * Added to the playhead to get the lyrics' time: Settings → Lyrics & Sing → timing, for every song (the phone's
+     * `lyricShiftOf` with no per-song offset or video lag on the desktop). Set by desktop.ui.shared.SharedDrawing.
+     */
+    val lyricShift: StateFlow<Long> = _lyricShift
     internal val _jumps = MutableStateFlow(0)
     /** Bumped on every seek, so a paused song's lyric clock moves with it. */
     val jumps: StateFlow<Int> = _jumps
@@ -55,4 +59,7 @@ class PlayerConnection {
     }
 
     fun jumped() { _jumps.value++ }
+
+    /** Settings → Lyrics & Sing → timing ([ms] ahead, negative behind); a change applies at once, while the song plays. */
+    fun setLyricShift(ms: Long) { if (_lyricShift.value != ms) _lyricShift.value = ms }
 }

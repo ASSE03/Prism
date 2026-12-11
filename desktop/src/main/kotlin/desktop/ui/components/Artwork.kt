@@ -55,12 +55,19 @@ class DesktopImageLoader(http: OkHttpClient, private val maxBytes: Long = MAX_BY
         }
     )
 
-    suspend fun load(url: String): ImageBitmap? {
-        cache[url]?.let { return it }
+    /**
+     * The picture at [url]; with [squareVideo] (Settings → Text & icons → "Square covers for videos") a video's frame
+     * loses its letterbox bars ([VideoCovers]).
+     */
+    suspend fun load(url: String, squareVideo: Boolean = false): ImageBitmap? {
+        val trim = squareVideo && VideoCovers.isVideoFrame(url)
+        val key = if (trim) "$url#square" else url
+        cache[key]?.let { return it }
         return withContext(Dispatchers.IO) {
             runCatching {
                 val bytes = fetch(url) ?: return@runCatching null
-                SkiaImage.makeFromEncoded(bytes).toComposeImageBitmap().also { cache[url] = it }
+                val image = SkiaImage.makeFromEncoded(bytes)
+                (if (trim) VideoCovers.trimmed(image) else image).toComposeImageBitmap().also { cache[key] = it }
             }.getOrNull()
         }
     }
@@ -132,10 +139,11 @@ fun CoverArt(
     val colors = PrismDesktopTheme.colors
     val loader = LocalDesktopImageLoader.current
     var bitmap by remember(thumbnail) { mutableStateOf<ImageBitmap?>(null) }
+    val squareVideo = PrismDesktopTheme.settings.squareVideoCovers
 
-    LaunchedEffect(thumbnail, loader) {
+    LaunchedEffect(thumbnail, loader, squareVideo) {
         bitmap = if (!thumbnail.isNullOrBlank() && thumbnail.startsWith("http") && loader != null) {
-            loader.load(thumbnail)
+            loader.load(thumbnail, squareVideo)
         } else null
     }
 

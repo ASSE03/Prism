@@ -53,13 +53,16 @@ fun SharedDrawing(
     container.player.update(state.current, state.playing)
     container.player.positionNow = { now() }
     container.player.onSeek = { seek(it) }
+    // Settings → Lyrics & Sing → timing: the lyrics run this far ahead of (or behind) the song, every song.
+    container.player.setLyricShift(settings.behavior.lyricsOffsetMs.toLong())
     // A place that changes while paused is a seek: the lyric clock, standing still, moves with it (the phone's jumps).
     // Playing, the clock catches a jump by itself (more than a quarter second off is taken at once).
     LaunchedEffect(state.positionMs, state.current?.id) {
         if (!state.playing) container.player.jumped()
     }
     val loader = LocalDesktopImageLoader.current
-    SideEffect { coil3.DesktopImages.load = loader?.let { l -> { url: String -> l.load(url) } } }
+    val squareVideo = settings.squareVideoCovers
+    SideEffect { coil3.DesktopImages.load = loader?.let { l -> { url: String -> l.load(url, squareVideo) } } }
     CompositionLocalProvider(
         LocalContainer provides container,
         LocalWindowLayout provides rememberWindowLayout(),

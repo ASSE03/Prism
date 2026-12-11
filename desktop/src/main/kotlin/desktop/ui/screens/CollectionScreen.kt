@@ -328,6 +328,7 @@ private fun CollectionDetailScreen(
                                     enabled = playable.isNotEmpty(),
                                     onClick = { onPlaySongs(playable, 0) },
                                     tag = "${tagPrefix}_play",
+                                    outlined = settings.shapes.playOutlined,
                                 )
                                 SecondaryActionButton(
                                     label = com.prism.music.tr(com.prism.music.R.string.shuffle),
@@ -446,6 +447,8 @@ private fun CollectionDetailScreen(
                         val shownSongs = remember(page.songs, genreFilter, genres) {
                             genreFilter?.let { g -> page.songs.filter { genres[it.id] == g } } ?: page.songs
                         }
+                        // Theme & colors → "Playing song in the page's color": the playing row's title in the picture's color.
+                        val pageMark = if (settings.view.playingInPageColor) desktop.ui.theme.rememberPageColor(page.thumbnail) else null
                         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             shownSongs.forEachIndexed { idx, song ->
                                 val removeAction: (() -> Unit)? =
@@ -473,6 +476,7 @@ private fun CollectionDetailScreen(
                                     },
                                     songActions = songActions,
                                     onRemoveFromPlaylist = removeAction,
+                                    playingMark = pageMark?.takeIf { song.id == playingId },
                                     modifier = Modifier.testTag("${tagPrefix}_track_${song.id}")
                                         .then(if (song.id == playingId) Modifier.onGloballyPositioned { locate.row = Rect(it.positionInRoot(), it.size.toSize()) } else Modifier),
                                 )
