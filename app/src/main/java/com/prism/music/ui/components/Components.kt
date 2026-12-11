@@ -588,7 +588,7 @@ fun MarqueeText(text: String, modifier: Modifier = Modifier, style: androidx.com
 
 /** A search pill for filtering a list in place ("Search in playlist"), as you type. [container] defaults to the theme's. */
 @Composable
-fun SearchField(query: String, hint: String, onChange: (String) -> Unit, modifier: Modifier = Modifier, container: Color = Color.Unspecified) {
+fun SearchField(query: String, hint: String, onChange: (String) -> Unit, modifier: Modifier = Modifier, container: Color = Color.Unspecified, fieldName: String? = null) {
     val scheme = MaterialTheme.colorScheme
     val focus = androidx.compose.ui.platform.LocalFocusManager.current
     // A glass pill (or the page's [container] fill).
@@ -608,7 +608,7 @@ fun SearchField(query: String, hint: String, onChange: (String) -> Unit, modifie
                 cursorBrush = androidx.compose.ui.graphics.SolidColor(scheme.primary),
                 keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(imeAction = androidx.compose.ui.text.input.ImeAction.Search),
                 keyboardActions = androidx.compose.foundation.text.KeyboardActions(onSearch = { focus.clearFocus() }),
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().then(if (fieldName != null) Modifier.semantics { contentDescription = fieldName } else Modifier),
             )
         }
         if (query.isNotEmpty()) IconButton(onClick = { onChange(""); focus.clearFocus() }) {
@@ -735,10 +735,11 @@ fun videoDownloadAction(song: Song, video: com.prism.music.download.VideoDownloa
 
 /**
  * A song's menu, wherever it's held or its ⋯ is tapped: like and share at hand, the queue
- * actions as tiles, then where to go. [extra] adds rows (e.g. "Remove from this playlist").
+ * actions as tiles, then where to go. [extra] adds rows (e.g. "Remove from this playlist"). [onNotForMe] replaces what
+ * marking it "Not for me" does (the queue also takes the song out, I242), and so has to mark it itself.
  */
 @Composable
-fun SongActionsSheet(song: Song, extra: List<SheetItem> = emptyList(), onDismiss: () -> Unit) {
+fun SongActionsSheet(song: Song, extra: List<SheetItem> = emptyList(), onNotForMe: (() -> Unit)? = null, onDismiss: () -> Unit) {
     val c = LocalContainer.current
     val nav = LocalNavigator.current
     val context = LocalContext.current
@@ -825,7 +826,10 @@ fun SongActionsSheet(song: Song, extra: List<SheetItem> = emptyList(), onDismiss
         else ActionItem(PrismIcons.Photo, tr(R.string.change_cover), active = c.covers.custom(c.covers.songKey(song.id)) != null, keepOpen = true) { cover = true }),
         slot(MenuAction.VIDEO_DOWNLOAD, if (song.isEpisode || local) null else videoDownloadAction(song, videos[song.id])),
         slot(MenuAction.NOT_FOR_ME, if (song.isEpisode) null else if (song.id in disliked) ActionItem(PrismIcons.ThumbDownFilled, tr(R.string.not_for_me), active = true, keepOpen = true) { c.library.setDisliked(song, false) }
-        else ActionItem(PrismIcons.ThumbDown, tr(R.string.not_for_me)) { c.library.setDisliked(song, true); toast(tr(R.string.got_it_prism_will_steer_clear)) }),
+        else ActionItem(PrismIcons.ThumbDown, tr(R.string.not_for_me)) {
+            if (onNotForMe != null) onNotForMe() else c.library.setDisliked(song, true)
+            toast(tr(R.string.got_it_prism_will_steer_clear))
+        }),
         // Plays as usual, but its plays don't shape recommendations (a song played for someone else).
         slot(null, if (song.isEpisode || local) null else {
             val out = c.exclusions.isSongExcluded(song.id)

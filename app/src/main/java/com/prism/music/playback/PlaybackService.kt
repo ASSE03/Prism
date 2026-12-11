@@ -84,18 +84,23 @@ internal data class SavedQueue(
     // I147 (#699): where Autoplay's songs begin and which the listener added ([marked]: the added copies' indices,
     // [queued]: their ids). Without these a restart listed them all as "Next from", and the next add went in front.
     val autoplayStart: Int = -1, val marked: List<Int> = emptyList(), val queued: List<String> = emptyList(),
+    // I257 (#787): Smart Shuffle and the songs it added (✦), so they outlast a restart. With it on, also the kind of
+    // queue and the list's id ([smartKind], [smartOrigin]): Smart Shuffle only adds to some kinds ([QueueState.smartAllowed]).
+    val smart: Boolean = false, val smartPicks: List<String> = emptyList(), val smartKind: String = "", val smartOrigin: String? = null,
 )
 
 /**
  * queue.json's text from what the player holds: each lined-up item's stored song ([songJson], as [toMediaItem] put it in
  * the item; null or unreadable ones are left out), where playback is, and shuffle ([order]: the play order by index,
  * kept only when every item made it into the list) and repeat; [autoplayStart], [marked] (item indices) and [queued]
- * as [SavedQueue] holds them. 1.8.7: the songs are read and written again here, off the
+ * as [SavedQueue] holds them; [smart] is the queue's source while Smart Shuffle is on (null when off) and [smartPicks]
+ * the songs it added. 1.8.7: the songs are read and written again here, off the
  * main thread (with 1,100 songs lined up it held the main thread for up to 200 ms after every song change on the A16).
  */
 internal fun savedQueueText(
     songJson: List<String?>, index: Int, positionMs: Long, title: String, shuffle: Boolean, order: List<Int>, repeat: Int,
     autoplayStart: Int = -1, marked: Set<Int> = emptySet(), queued: Collection<String> = emptyList(),
+    smart: QueueSource? = null, smartPicks: Set<String> = emptySet(),
 ): String {
     val read = songJson.map { s -> s?.let { runCatching { InnerTube.json.decodeFromString(Song.serializer(), it) }.getOrNull() } }
     val songs = read.filterNotNull()
@@ -105,6 +110,8 @@ internal fun savedQueueText(
         songs, index, positionMs, title, shuffle = shuffle, shuffleOrder = if (shuffle && songs.size == songJson.size) order else emptyList(), repeat = repeat,
         autoplayStart = if (autoplayStart < 0) -1 else kept.count { it < autoplayStart },
         marked = kept.indices.filter { kept[it] in marked }, queued = queued.toList(),
+        smart = smart != null, smartPicks = if (smartPicks.isEmpty()) emptyList() else songs.mapNotNull { s -> s.id.takeIf { it in smartPicks } }.distinct(),
+        smartKind = smart?.kind?.name.orEmpty(), smartOrigin = smart?.originId,
     )
     return InnerTube.json.encodeToString(SavedQueue.serializer(), q)
 }
@@ -162,6 +169,13 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
     private val normalizer = NormalizerProcessor()
     /** 1.8.8.5: how loud the main player's sound is now, and the skip-blend head's ([SkipFade]'s level match). */
     private val mainLevel = LevelMeter()
+    /**
+     * #761: the main player's sound as it comes from the decoder (first in its chain), compared with a blend's second
+     * player's to find what their positions can't show. Only kept while a blend's second player is around ([mixTail]).
+     */
+    private val soundProbe = SoundProbe()
+    private val soundAligner by lazy { SoundAligner(soundProbe.ring, scope) }
+    private val soundWatch by lazy { SoundWatch(soundProbe.ring, soundAligner) }
     @Volatile private var headLevel: LevelMeter? = null
     private var songLoudness: Float? = null
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
@@ -181,6 +195,11 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
     private lateinit var carLyrics: CarLyrics
     /** Android Auto's connections to Prism. */
     private val carControllers = HashSet<MediaSession.ControllerInfo>()
+    /**
+     * #741: the restored queue was got ready for a car that connected ([prepareForCar]) and hasn't been ready or played
+     * since. An error now leaves it where it is, paused ([onPlayerError]): nothing skips or starts by itself.
+     */
+    private var carQuietPrepare = false
     private var playStartedAt = 0L
     private var accumulatedMs = 0L
     private var trackedSong: Song? = null
@@ -269,7 +288,7 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
                     // was left out (#210).
                     .setAudioProcessorChain(
                         EdgeSilenceProcessor.Chain(
-                            edges, listOfNotNull(vocals, edges, transitionFx, headphoneEq, spatial, normalizer, mainLevel, mainTap, androidx.media3.exoplayer.audio.TeeAudioProcessor(VisualizerTap)).toTypedArray(),
+                            edges, listOfNotNull(soundProbe, vocals, edges, transitionFx, headphoneEq, spatial, normalizer, mainLevel, mainTap, androidx.media3.exoplayer.audio.TeeAudioProcessor(VisualizerTap)).toTypedArray(),
                         )
                     )
                     .build(), floatOutput)
@@ -456,6 +475,8 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
         scope.launch { c.settings.flow.map { it.singAlwaysReady }.distinctUntilChanged().collect { if (it) singAhead() } }
         // Smart Shuffle: picks go in when it's turned on, and leave when it's turned off.
         scope.launch { c.queue.smartOn.collect { on -> if (on) smartAhead() else dropSmartPicks() } }
+        // I257: saved with the queue, also when nothing in the queue moves (no pick found, or one kept).
+        scope.launch { kotlinx.coroutines.flow.merge(c.queue.smartShuffle.drop(1), c.queue.smartPicks.drop(1)).collect { scheduleSave() } }
         // DJ mode: the set is worked out when it's turned on, and again when its energy curve changes.
         scope.launch { c.dj.on.collect { on -> if (on) djAhead() else { djJob?.cancel(); djSoon?.cancel() } } }
         scope.launch { c.dj.rescan.drop(1).collect { if (c.dj.onNow) djAhead() } }
@@ -555,7 +576,7 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
             whyNot = { from, to -> mixWhyNot(from, to, mixWhyHeld(c.sing.onNow, c.cast.casting, togetherNow())) },
             // Its song's end is waiting for it: no scan makes way for the listener's touches meanwhile (#343).
             scanFromPhone = { id -> scope.launch { MixTempo.urgently { c.mixTempo.measure(id, network = false) } } },
-            buildTail = ::buildTailPlayer,
+            buildTail = { shift -> mixTail(shift, buildTailPlayer(shift)) },
             onSettled = ::restoreMusicSpeed,
             pitch = ::pitchNow,
             curve = { c.settings.current.sound.crossfadeCurve },
@@ -569,8 +590,9 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
             // Crossfade's fourth choice (Settings → Playback → Crossfade → Automix).
             automix = { c.settings.current.mix.let { it.on && it.automix } },
             mainFx = transitionFx,
-            buildFxTail = { shift, fx -> buildTailPlayer(shift, normalizeGainDb, fx) },
+            buildFxTail = { shift, fx -> mixTail(shift, buildTailPlayer(shift, normalizeGainDb, fx)) },
             shapeOf = { id -> c.waves.shape(id) },
+            soundApart = { shift -> soundAligner.apart(shift.heard) },
         ).also { it.start() }
         if (com.prism.music.BuildConfig.DEBUG) PlaybackServices.mixForTest = mix
         // Prism Connect: the speaker or TV being cast to plays what this player plays, and its volume is the session's.
@@ -691,6 +713,15 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
      * session), on the same output, and no audio focus of its own.
      */
     private fun buildTailPlayer(shift: ShiftProcessor): ExoPlayer = buildTailPlayer(shift, normalizeGainDb)
+
+    /** #761: a blend's second player: its sound and the main player's are kept ([SoundAligner]) until it's released. */
+    private fun mixTail(shift: ShiftProcessor, t: ExoPlayer): ExoPlayer {
+        soundWatch.made(shift)
+        t.addAnalyticsListener(object : AnalyticsListener {
+            override fun onPlayerReleased(eventTime: AnalyticsListener.EventTime) = soundWatch.released(shift)
+        })
+        return t
+    }
 
     /**
      * 1.8.8 Mix it yourself: one of the transition editor's two small players ([MixPreview]) for [item]: the queue's
@@ -1231,6 +1262,7 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
     }
 
     override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
+        if (playWhenReady) carQuietPrepare = false
         // #216: the explicit song left current when none that may play came after it stays paused, whatever presses Play.
         if (!playWhenReady || c.queue.followingHost) return
         val song = player.currentMediaItem?.toSong() ?: return
@@ -1291,7 +1323,7 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
             android.util.Log.i("PrismStream", "${player.currentMediaItem?.mediaId} stalled ${now - stalledAt} ms at ${player.currentPosition} ms")
             stalledAt = 0
         }
-        if (playbackState == Player.STATE_READY) checkLength()
+        if (playbackState == Player.STATE_READY) { carQuietPrepare = false; checkLength() }
     }
 
     /** The song whose length was last checked against what's playing ([checkLength]). */
@@ -1363,6 +1395,13 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
             generateSequence(error as Throwable) { it.cause }.filterIsInstance<HttpDataSource.InvalidResponseCodeException>().firstOrNull()?.responseCode,
         )
         val id = player.currentMediaItem?.mediaId ?: return
+        // #741: the song got ready for a car failed before anything played (offline, a stream refused): it stays where it
+        // is, paused, as the car found it. Play gets it ready again (Media3 prepares an idle player on play).
+        if (carQuietPrepare && !player.playWhenReady) {
+            carQuietPrepare = false
+            AudioDiagnostics.log("song", "$id couldn't be got ready for the car (${error.errorCodeName}): left paused where it was")
+            return
+        }
         // The next song couldn't be had, found as the playing one's last sound is read: the player reports that as the
         // playing song's failure, which would then have its music video looked up and be retried for what isn't its fault.
         // On to the song it's about, whose failure this then is.
@@ -2849,10 +2888,14 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
             focus.sync()
         }
 
-        override fun stopOurs() {
+        override fun stopOurs(): Boolean {
+            val waiting = pauseOnDuck?.waitingToResume == true
             pauseOnDuck?.let { player.removeListener(it); it.release() }
             pauseOnDuck = null
+            return waiting
         }
+
+        override fun resume() = player.play()
     }
 
     private val audioManager by lazy { getSystemService(android.media.AudioManager::class.java) }
@@ -3104,7 +3147,10 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
         val title = c.queue.source.value.title; val repeat = player.repeatMode
         val autoplayStart = c.queue.autoplayStart.value; val queued = c.queue.userQueued.value
         val marked = (0 until count).filterTo(HashSet()) { player.getMediaItemAt(it).queuedMark }
-        val text = { savedQueueText(songJson, index, position, title, shuffle, order, repeat, autoplayStart, marked, queued) }
+        // I257: Smart Shuffle only while it's really on for this queue.
+        val smart = c.queue.source.value.takeIf { shuffle && c.queue.smartShuffle.value && c.queue.smartAllowed() }
+        val smartPicks = c.queue.smartPicks.value
+        val text = { savedQueueText(songJson, index, position, title, shuffle, order, repeat, autoplayStart, marked, queued, smart, smartPicks) }
         placeKeeper.saved(currentPlace())
         if (now) writeQueue(text()) else scope.launch(queueWriter) { writeQueue(text()) }
     }
@@ -3132,8 +3178,17 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
             return
         }
         // A queue started while the player was still coming up has set its own bookkeeping already: that stays.
-        val untouched = c.queue.source.value == QueueSource(QueueKind.OTHER, "")
-        c.queue.source.value = QueueSource(QueueKind.OTHER, q.title)
+        val before = c.queue.source.value
+        val untouched = before == QueueSource(QueueKind.OTHER, "")
+        // I257: a queue saved in Smart Shuffle keeps its kind, or no more picks would be added to it. [still]: only the
+        // service ended, and the app still holds this queue (a list just started has Smart Shuffle off at this point).
+        val smartKind = QueueKind.entries.firstOrNull { q.smart && q.shuffle && it.name == q.smartKind }
+        val still = smartKind != null && c.queue.smartShuffle.value && before.kind == smartKind && before.title == q.title
+        c.queue.source.value = when {
+            still -> before
+            smartKind != null && untouched -> QueueSource(smartKind, q.title, originId = q.smartOrigin)
+            else -> QueueSource(QueueKind.OTHER, q.title)
+        }
         val (index, position) = PlaceKeeper.start(q.songs.map { it.id }, q.index, q.positionMs, keptPlace(), placeIsNewer = true)
         player.setMediaItems(queueItems(q.songs, q.marked.toSet()), index.coerceIn(0, q.songs.lastIndex), position)
         // Shuffle and repeat as they were, in the same order.
@@ -3151,11 +3206,30 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
             c.queue.userQueued.value = q.queued.toSet()
             // As on that transition: the song playing isn't "next in queue" unless an added copy of it is still to come.
             player.currentMediaItem?.mediaId?.let { if (!player.addedCopyComing(it)) c.queue.userQueued.value -= it }
+            // I257: after shuffle is back on. The [QueueState.smartOn] collector starts after onCreate, so this isn't
+            // heard as Smart Shuffle being turned on: no new picks until the songs move on, as usual.
+            c.queue.smartPicks.value = q.smartPicks.toSet()
+            c.queue.smartShuffle.value = smartKind != null
         }
         // The mini player shows this song: get it ready, so Play starts it straight away.
         player.currentMediaItem?.mediaId?.takeIf { it.isNotBlank() }?.let { id -> scope.launch(Dispatchers.IO) { c.warmUp(id) } }
         // And the one after it (otherwise only a song coming up warms its successor).
         prefetchNext()
+    }
+
+    /**
+     * #741: a queue restored after a restart sits idle ([restoreQueue] doesn't prepare it), and Android Auto reads an idle
+     * session as "nothing playing" (Media3 maps STATE_IDLE to the legacy STATE_NONE): the car showed nothing to resume.
+     * When a car connects, the restored song is got ready at its place, paused, as on every good reconnect: the car shows
+     * it and one tap resumes it. Offline it stays as it was (its stream couldn't be had); an error while getting it
+     * ready leaves it paused on the same song ([carQuietPrepare]).
+     */
+    private fun prepareForCar() {
+        if (player.playbackState != Player.STATE_IDLE || player.mediaItemCount == 0 || player.playerError != null) return
+        if (player.playWhenReady || !c.network.isOnline()) return
+        carQuietPrepare = true
+        AudioDiagnostics.log("control", "a car connected to the restored queue: getting ${player.currentMediaItem?.mediaId} ready at ${player.currentPosition / 1000} s, paused")
+        player.prepare()
     }
 
     // ------------------------------------------------------------ Session
@@ -3165,6 +3239,7 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
             if (isCar(session, controller)) {
                 carControllers += controller
                 carLyrics.carConnected = true
+                prepareForCar()
             }
             if (controller.packageName != packageName) {
                 AudioDiagnostics.log("control", "connected: ${controller.packageName} (${if (controller.isTrusted) "trusted" else "not trusted"})")

@@ -232,7 +232,32 @@ class PlayerConnection(private val context: Context, private val c: AppContainer
     private var syncJob: kotlinx.coroutines.Job? = null
 
     /** The playhead in the song's (lyrics') timeline. */
-    val lyricPosition: Long get() = position + _lyricShift.value
+    val lyricPosition: Long get() = (castTime()?.ms ?: position) + _lyricShift.value
+
+    /** Whether the lyrics' time moves on now: the TV's while a Prism TV plays (I250), else this player's. Main thread. */
+    val lyricMoving: Boolean get() = castTime()?.moving ?: (player?.isPlaying == true)
+
+    /** How fast the lyrics' time moves on (the song's speed). Main thread. */
+    val lyricSpeed: Float get() = castTime()?.rate ?: (player?.playbackParameters?.speed ?: 1f)
+
+    /**
+     * 1.8.9.5 I250: while a Prism TV plays, the lyrics go by the TV's place, smooth between its reports. The phone's own
+     * player has its sound off then (I84), and Media3 moves its playhead in one-second steps: the lyrics stuttered.
+     */
+    private fun castTime() = if (c.castingNow) c.cast.lyricPlace(_current.value?.id) else null
+
+    /**
+     * I250: a Prism TV playing on counts as playing while this muted player is loading (a seek, a song's start), so the
+     * lyrics (and the play button) don't stop then.
+     */
+    private fun castPlays(p: Player) = p.playWhenReady && castTime()?.moving == true
+
+    /** The Prism TV's clock started or stopped (I250): [isPlaying] again. Main thread. */
+    internal fun castClockMoved() {
+        val p = player ?: return
+        val (playing, _) = shownPlayState(p.playbackState, p.isPlaying, p.playWhenReady, c.mixState.carrying.value.let { it != null && it == p.currentMediaItem?.mediaId })
+        _isPlaying.value = playing || castPlays(p)
+    }
 
     fun seekToLyric(ms: Long) = seekTo((ms - _lyricShift.value).coerceAtLeast(0))
 
@@ -475,7 +500,11 @@ class PlayerConnection(private val context: Context, private val c: AppContainer
         // I238: a song on the phone starts from its file at once, not after a lookup of its song or video that weak data
         // makes slow (the lookup waits up to 4 s). A video saved on the phone keeps its own way in below.
         val onPhone = c.availableOffline(tapped.id) && !c.downloads.videoSaved(tapped.id)
-        if ((shuffle && !everywhere) || !tapped.isVideo || tapped.isLive || tapped.isEpisode || onPhone) {
+        // A stream played once and fully cached counts as on the phone too: a song already known for the video needs no
+        // network, so it still plays in the video's place, as before I238 (1.8.9.5 check: the video came back as itself).
+        // With no network only a song that's on the phone itself may take the place of the video that is.
+        val known = if (onPhone && tapped.isVideo) c.plays.songFor(tapped)?.takeIf { c.network.isOnline() || c.availableOffline(it.id) } else null
+        if ((shuffle && !everywhere) || !tapped.isVideo || tapped.isLive || tapped.isEpisode || (onPhone && known == null)) {
             if (pairsFrom != null) scope.launch { pairPlaylist(pairsFrom, tapped.id, source.title) }
             startQueue(songs, first, source, shuffle, null, rest = rest)
             return
@@ -491,7 +520,8 @@ class PlayerConnection(private val context: Context, private val c: AppContainer
         scope.launch {
             // The playlist's own pairing first (a playlist from Home: Prism's title search missed half of #383's).
             val started = android.os.SystemClock.elapsedRealtime()
-            if (pairsFrom != null) pairPlaylist(pairsFrom, tapped.id, source.title)
+            // With the song already known the playlist's pairing is for later rows only: nothing waits for it (I238).
+            if (pairsFrom != null) { if (known == null) pairPlaylist(pairsFrom, tapped.id, source.title) else scope.launch { pairPlaylist(pairsFrom, tapped.id, source.title) } }
             val song = songFor(tapped, (4_000 - (android.os.SystemClock.elapsedRealtime() - started)).coerceAtLeast(500))
             if (token != playToken) return@launch
             val list = if (song == null) songs else songs.toMutableList().also { it[first] = song }
@@ -783,13 +813,15 @@ class PlayerConnection(private val context: Context, private val c: AppContainer
      */
     fun playRadio(song: Song, announce: Boolean = false) {
         val source = QueueSource(QueueKind.RADIO, tr(R.string.radio, song.title), seedId = song.id)
-        if (announce) radioNotice.asked(source)
+        // Said only for a radio that gets going: not when the explicit filter leaves its first song out ([playable]).
+        fun asked() { if (announce) radioNotice.asked(source) }
         val p = player
-        if (p == null || p.mediaItemCount == 0 || heldForQueue != null) { playQueue(listOf(song), 0, source); return }
+        if (p == null || p.mediaItemCount == 0 || heldForQueue != null) { asked(); playQueue(listOf(song), 0, source); return }
         val other = p.currentMediaItem?.mediaId != song.id
         // A video goes through playQueue, which finds its song version first (and so starts the queue afresh).
-        if (other && song.isVideo && !song.isLive && !song.isEpisode) { playQueue(listOf(song), 0, source); return }
+        if (other && song.isVideo && !song.isLive && !song.isEpisode) { asked(); playQueue(listOf(song), 0, source); return }
         val start = if (other) c.localMusic.relinked(listOf(song)).let { playable(it) ?: return }.first() else null
+        asked()
         ++playToken
         stopFill()
         // I197 (#731): "Just played" is what was heard before, in the order heard: shuffled, that's the play order up to
@@ -1183,11 +1215,14 @@ class PlayerConnection(private val context: Context, private val c: AppContainer
         val ahead = pos > order.indexOf(p.currentMediaItemIndex)
         val playedAfter = order.getOrNull(pos - 1)?.takeIf { pos > 0 }?.let { p.getMediaItemAt(it).mediaId }
         val playedBefore = order.getOrNull(pos + 1)?.takeIf { pos >= 0 }?.let { p.getMediaItemAt(it).mediaId }
+        // I242: the playing song with nothing after it: the player goes back to the first song, so "on its side of the
+        // playing song" would put it back at the top. Its place is the end.
+        val wasLast = index == p.currentMediaItemIndex && playedBefore == null
         removeAt(index)
         return {
             withPlayer { q ->
                 val now = playOrder(q)
-                val spot = QueueEdit.undoSpot(
+                val spot = if (wasLast) now.size else QueueEdit.undoSpot(
                     now.map { q.getMediaItemAt(it).mediaId }, now.indexOf(q.currentMediaItemIndex), playedAfter, playedBefore, ahead,
                     near = pos.coerceAtLeast(0),
                 )
@@ -1532,7 +1567,7 @@ class PlayerConnection(private val context: Context, private val c: AppContainer
         _current.value = song
         // #610: at a crossfade's hand-over the next song loads while Mix's second player plays the ending one: playing.
         val (playing, loading) = shownPlayState(p.playbackState, p.isPlaying, p.playWhenReady, c.mixState.carrying.value.let { it != null && it == item?.mediaId })
-        _isPlaying.value = playing
+        _isPlaying.value = playing || castPlays(p)
         _buffering.value = loading
         _index.value = p.currentMediaItemIndex
         _shuffle.value = p.shuffleModeEnabled

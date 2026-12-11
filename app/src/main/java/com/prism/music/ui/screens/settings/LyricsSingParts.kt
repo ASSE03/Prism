@@ -37,6 +37,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.prism.music.R
@@ -475,7 +476,9 @@ internal fun LsWhereLyricsShow(d: AppSettings) {
     val s = LocalAppSettings.current
     val prefs = LocalContainer.current.settings
     SheetRow(
-        tr(R.string.ls_where_lyrics_show), lsWhereValue(s), info = tr(R.string.ls_where_lyrics_show_info),
+        tr(R.string.ls_where_lyrics_show), lsWhereValue(s),
+        modifier = com.prism.music.ui.tour.TourAnchor.WHERE_LYRICS_SHOW.mark,
+        info = tr(R.string.ls_where_lyrics_show_info),
         changed = s.lyrics.onVideos != d.lyrics.onVideos || s.lyrics.floating != d.lyrics.floating,
     ) {
         SwitchRow(
@@ -531,7 +534,9 @@ private fun LsSourceOrder(d: AppSettings) {
                 PrismSwitch(
                     on, { v -> if (src == LyricsSource.EMBEDDED) prefs.setEmbeddedLyrics(v) else prefs.setLyricsOff(if (v) s.lyrics.off - src else s.lyrics.off + src) },
                     enabled = !on || s.lyrics.order.count(s::lyricsSourceOn) > 1,
-                    drawnAt = 0.8f, modifier = Modifier.testTag("lyricsSing:source:" + src.name),
+                    drawnAt = 0.8f,
+                    // The name is in the sibling text, which a screen reader doesn't join to the switch (C47, 1.8.9.5).
+                    modifier = Modifier.semantics { contentDescription = src.label }.testTag("lyricsSing:source:" + src.name),
                 )
                 DragGrip(Modifier.dragHandle().padding(start = 2.dp), tr(R.string.drag, src.label))
             }

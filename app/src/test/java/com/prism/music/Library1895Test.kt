@@ -6,6 +6,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.hasSetTextAction
@@ -30,6 +32,7 @@ import com.prism.music.ui.screens.FolderScreen
 import com.prism.music.ui.screens.LibTab
 import com.prism.music.ui.screens.LibraryScreen
 import com.prism.music.ui.screens.SongsFromSheet
+import com.prism.music.ui.screens.songsFromLabel
 import com.prism.music.ui.screens.artistSortKey
 import com.prism.music.ui.screens.libraryStartPage
 import com.prism.music.ui.screens.loadFolderSongs
@@ -365,5 +368,64 @@ class Library1895Test {
         compose.onNodeWithTag("fromSelectNone").performClick()
         compose.waitForIdle()
         compose.onNodeWithTag("fromDone").assertIsNotEnabled()
+    }
+
+    // ---------------------------------------------------------------- C47 (1.8.9.5): names for a screen reader
+
+    @Test fun songsFromCheckboxesAndSearchFieldAreNamed() {
+        val playlists = listOf(PlaylistItem("p1", "Rock", "5 songs", null), PlaylistItem("p2", "Jazz", "9 songs", null))
+        compose.setContent {
+            PrismTheme(AppSettings(), artworkColor = null) {
+                SongsFromSheet(current = SongsFrom(liked = true, playlists = listOf("p1")), playlists = playlists, onDismiss = {}, onDone = {})
+            }
+        }
+        compose.waitForIdle()
+        // Every box is one checkbox node that carries its row's words, and the words say whether it's ticked.
+        val boxes = compose.onAllNodes(androidx.compose.ui.test.isToggleable()).fetchSemanticsNodes()
+        assertEquals("one checkbox for Liked songs and each playlist", 3, boxes.size)
+        for (name in listOf(tr(R.string.liked_songs), "Rock", "Jazz")) {
+            compose.onNode(androidx.compose.ui.test.isToggleable() and androidx.compose.ui.test.hasText(name, substring = true)).assertIsDisplayed()
+        }
+        compose.onNode(androidx.compose.ui.test.isToggleable() and androidx.compose.ui.test.hasText("Rock", substring = true)).assertIsOn()
+        compose.onNode(androidx.compose.ui.test.isToggleable() and androidx.compose.ui.test.hasText("Jazz", substring = true)).assertIsOff()
+        // The search field is named.
+        compose.onNode(hasSetTextAction() and androidx.compose.ui.test.hasContentDescription(tr(R.string.search_playlists))).assertIsDisplayed()
+        // A tap on a row still ticks it.
+        compose.onNodeWithTag("from:p2").performClick()
+        compose.waitForIdle()
+        compose.onNode(androidx.compose.ui.test.isToggleable() and androidx.compose.ui.test.hasText("Jazz", substring = true)).assertIsOn()
+    }
+
+    // ---------------------------------------------------------------- I97 update (#760)
+
+    @Test fun songsFromSummaryReflectsRealSelectionAndShowsNoneWhenEmpty() {
+        assertEquals(tr(R.string.none_chosen), songsFromLabel(SongsFrom(liked = false, playlists = emptyList())))
+
+        val playlists = listOf(PlaylistItem("VLPL1", "Road", "5 songs", null))
+        compose.setContent {
+            PrismTheme(AppSettings(), artworkColor = null) {
+                SongsFromSheet(
+                    current = SongsFrom(liked = false, playlists = listOf("PL1")),
+                    playlists = playlists,
+                    onDismiss = {},
+                    onDone = {},
+                )
+            }
+        }
+        compose.waitForIdle()
+        compose.onNodeWithTag("fromSummary").assertIsDisplayed()
+        assertTrue(compose.onAllNodesWithText(trp(R.plurals.n_playlists, 1)).fetchSemanticsNodes().isNotEmpty())
+
+        compose.onNodeWithTag("fromSelectNone").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithTag("fromDone").assertIsNotEnabled()
+        assertTrue(
+            "Expected summary to show '${tr(R.string.none_chosen)}' when nothing is picked",
+            compose.onAllNodesWithText(tr(R.string.none_chosen)).fetchSemanticsNodes().isNotEmpty(),
+        )
+        assertTrue(
+            "Summary must not still say '1 playlist' when nothing is picked",
+            compose.onAllNodesWithText(trp(R.plurals.n_playlists, 1)).fetchSemanticsNodes().isEmpty(),
+        )
     }
 }

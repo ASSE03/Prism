@@ -85,6 +85,9 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.ui.semantics.contentDescription
 
 // The phone's own music files have their own page (Local files, from Playlists), with Songs, Artists and Albums.
 // Tags (1.8.3) last, and only once there's a tag: the other tabs keep their places.
@@ -1383,11 +1386,11 @@ private fun OpenPlaylistLinkDialog(onDismiss: () -> Unit, onOpen: (String) -> Un
     )
 }
 
-/** Songs' "From" chip: "Liked songs", "Liked songs + 2 playlists", "3 playlists". */
+/** Songs' "From" chip and picker summary: "Liked songs", "Liked songs + 2 playlists", "3 playlists", or "None chosen". */
 internal fun songsFromLabel(from: com.prism.music.data.SongsFrom): String = listOfNotNull(
     tr(R.string.liked_songs).takeIf { from.liked },
     from.playlists.size.takeIf { it > 0 }?.let { trp(R.plurals.n_playlists, it) },
-).joinToString(" + ")
+).joinToString(" + ").ifEmpty { tr(R.string.none_chosen) }
 
 /** Library → Songs → From (1.8.3, #382; 1.8.9.5, #736): search, A to Z, scroll bar, Select all / none. Only a view. */
 @Composable
@@ -1398,9 +1401,13 @@ internal fun SongsFromSheet(
     onDone: (com.prism.music.data.SongsFrom) -> Unit,
 ) {
     val validIds = remember(playlists) { playlists.mapTo(HashSet()) { it.id } }
+    val byNorm = remember(playlists) { playlists.associateBy { it.id.removePrefix("VL") } }
     val clean = remember(current, validIds) { current.onlyIn(validIds) }
     var liked by remember(clean) { mutableStateOf(clean.liked) }
-    val picked = remember(clean) { androidx.compose.runtime.mutableStateListOf<String>().apply { addAll(clean.playlists) } }
+    val initialPicked = remember(clean, validIds, byNorm) {
+        clean.playlists.mapNotNull { id -> if (id in validIds) id else byNorm[id.removePrefix("VL")]?.id }.distinct()
+    }
+    val picked = remember(initialPicked) { androidx.compose.runtime.mutableStateListOf<String>().apply { addAll(initialPicked) } }
     var query by rememberSaveable { mutableStateOf("") }
     var sortAZ by rememberSaveable { mutableStateOf(false) }
     val likedLabel = tr(R.string.liked_songs)
@@ -1414,10 +1421,11 @@ internal fun SongsFromSheet(
     val marks = remember(shownPlaylists, sortAZ) { scrollMarks(shownPlaylists, { it.id }) { p -> nameSortKey(p.title).takeIf { sortAZ } } }
     @Composable
     fun Tick(label: String, sub: String?, on: Boolean, tag: String, toggle: () -> Unit) = Row(
-        Modifier.fillMaxWidth().clickable(onClick = toggle).padding(horizontal = 12.dp, vertical = 6.dp).testTag(tag),
+        // One checkbox node named by its row text; the box inside is drawn only (C47, 1.8.9.5: it read as nothing).
+        Modifier.fillMaxWidth().toggleable(on, role = androidx.compose.ui.semantics.Role.Checkbox, onValueChange = { toggle() }).padding(horizontal = 12.dp, vertical = 6.dp).testTag(tag),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        androidx.compose.material3.Checkbox(on, { toggle() })
+        androidx.compose.material3.Checkbox(on, { toggle() }, Modifier.clearAndSetSemantics { })
         Column(Modifier.weight(1f).padding(start = 6.dp)) {
             Text(label, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
             if (!sub.isNullOrBlank()) Text(sub, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
@@ -1431,6 +1439,7 @@ internal fun SongsFromSheet(
                 com.prism.music.ui.components.SearchField(
                     query, tr(R.string.search_playlists), { query = it },
                     Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp).testTag("fromSearch"),
+                    fieldName = tr(R.string.search_playlists),
                 )
                 Row(
                     Modifier.fillMaxWidth().keepsTouchRoom().horizontalScroll(androidx.compose.foundation.rememberScrollState()).padding(horizontal = 16.dp, vertical = 4.dp),
@@ -1478,7 +1487,18 @@ internal fun SongsFromSheet(
                     description = tr(R.string.scroll_through_the_list), thumbOnly = true,
                 ) { _ -> listState.layoutInfo.visibleItemsInfo.firstNotNullOfOrNull { marks[it.key as? String] } }
             }
-            Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), horizontalArrangement = Arrangement.End) {
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    songsFromLabel(com.prism.music.data.SongsFrom(liked, picked.toList())),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f).padding(start = 8.dp).testTag("fromSummary"),
+                )
                 PrismTextButton(onClick = onDismiss) { Text(tr(R.string.cancel)) }
                 // Nothing ticked would be an empty tab: it needs one or the other.
                 PrismTextButton(onClick = { onDone(com.prism.music.data.SongsFrom(liked, picked.toList())); onDismiss() }, enabled = liked || picked.isNotEmpty(), modifier = Modifier.testTag("fromDone")) {

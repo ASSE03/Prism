@@ -791,6 +791,18 @@ private fun HomeTopRow(greeting: String, today: String, showGreeting: Boolean) {
 }
 
 /**
+ * The Rewind pill under the greeting: "Rewind 2026". 1.8.9.5's check: "Your Rewind 2026 is ready" was cut to
+ * "Your Rewind 2026 is r…" beside the greeting's buttons in English, German and Arabic; the pill's chevron says the rest.
+ */
+internal fun rewindChipLabel(year: Int): String = tr(R.string.rewind, year)
+
+/**
+ * The Rewind card's line, "85h 18m. Your top songs and artists…". A time that already ends in a dot (German
+ * "85 Std. 18 Min.") loses it, so the sentence's own dot doesn't make "Min.." (1.8.9.5's check).
+ */
+internal fun rewindCardLine(total: String): String = tr(R.string.your_top_songs_and_artists_your, total.trimEnd('.'))
+
+/**
  * The line under the greeting: what to pick up, in a pill of glass after a short line of split light. Rewind through
  * December once it's open, otherwise the album of the song played last ("Continue After Hours"), which it opens.
  */
@@ -803,7 +815,7 @@ private fun ContextLine() {
     val rewind = remember { Calendar.getInstance().get(Calendar.MONTH) == Calendar.DECEMBER && c.rewind.isOpen(year) }
     val album = recent.firstNotNullOfOrNull { s -> s.album?.takeIf { it.id != null && it.title.isNotBlank() } }
     val (label, open) = when {
-        rewind -> tr(R.string.your_rewind_is_ready, year) to { c.rewindRequest.value = year; nav.go(Routes.REPLAY) }
+        rewind -> rewindChipLabel(year) to { c.rewindRequest.value = year; nav.go(Routes.REPLAY) }
         album != null -> tr(R.string.continue_text, album.title) to { nav.go(Routes.album(album.id!!)) }
         else -> return
     }
@@ -1351,9 +1363,10 @@ private fun ReplayTeaser(cfg: HomeSectionConfig, now: Long) {
     val dark = com.prism.music.ui.theme.LocalIsDark.current
     val scheme = MaterialTheme.colorScheme
     val months = soFar.months
-    // The listener's pick of looks (Settings → Home screen → Replay card); December's Rewind card keeps its own below.
-    if (!rewind) {
-        val look = ReplayCardStyle.entries.firstOrNull { it.name == LocalAppSettings.current.replayCard } ?: ReplayCardStyle.WASH
+    val look = ReplayCardStyle.entries.firstOrNull { it.name == LocalAppSettings.current.replayCard } ?: ReplayCardStyle.WASH
+    // The listener's pick of looks (Settings → Home & Library → Replay card); in December the default Wash look keeps
+    // RewindHomeCard below, while any other picked look draws ReplayCard worded for Rewind.
+    if (homeYearCard(rewind, look) == HomeYearCard.STYLED) {
         val coverUrl = top.first?.thumbnail?.takeIf { look == ReplayCardStyle.COVER }
         val art = if (coverUrl != null) coil3.compose.rememberAsyncImagePainter(coverUrl) else null
         // How far through the year, to the minute; looked at again every 10 minutes while Home is open (the Ring shows
@@ -1363,9 +1376,12 @@ private fun ReplayTeaser(cfg: HomeSectionConfig, now: Long) {
         }
         ReplayCard(
             look,
-            ReplayCardData(year, total.full, months, top.first?.title, top.first?.artistName, top.second?.artistName, yearDone, 0, soFar.graph),
+            ReplayCardData(year, total.full, months, top.first?.title, top.first?.artistName, top.second?.artistName, yearDone, 0, soFar.graph, rewind = rewind),
             art, Modifier.padding(vertical = ui.gap(16.dp)),
-        ) { nav.go(Routes.REPLAY) }
+        ) {
+            if (rewind) c.rewindRequest.value = year
+            nav.go(Routes.REPLAY)
+        }
         return
     }
     RewindHomeCard(
@@ -1378,6 +1394,15 @@ private fun ReplayTeaser(cfg: HomeSectionConfig, now: Long) {
         modifier = Modifier.padding(horizontal = 16.dp, vertical = ui.gap(16.dp)),
     )
 }
+
+internal enum class HomeYearCard { REWIND_CARD, STYLED }
+
+/**
+ * Which full-width card Home draws for the year so far: in December (once Rewind is open), the default Wash look
+ * keeps [RewindHomeCard], while any other picked [ReplayCardStyle] draws [ReplayCard] in that look worded for Rewind.
+ */
+internal fun homeYearCard(rewind: Boolean, style: ReplayCardStyle): HomeYearCard =
+    if (rewind && style == ReplayCardStyle.WASH) HomeYearCard.REWIND_CARD else HomeYearCard.STYLED
 
 /**
  * December's Rewind teaser card on Home. Unlike the non-December [ReplayCard], no month bars are drawn on the trailing
@@ -1426,7 +1451,7 @@ internal fun RewindHomeCard(
                 onTextLayout = onHeadlineLayout,
             )
             Text(
-                tr(R.string.your_top_songs_and_artists_your, totalFull),
+                rewindCardLine(totalFull),
                 color = scheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodyMedium,
                 maxLines = 3,
