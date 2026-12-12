@@ -92,6 +92,8 @@ class SettingsActions(
     val corrections: desktop.data.HeadphoneCorrections? = null,
     /** Backing up and restoring (Backup & about → Backup); null hides the group. */
     val backups: desktop.ui.settings.pages.BackupActions? = null,
+    /** Bring your history (Accounts & sharing); null hides it. */
+    val imports: desktop.ui.settings.pages.ImportActions? = null,
 )
 
 /** The group a search result opened its page at: it scrolls into view and is ringed for a moment. */

@@ -79,7 +79,21 @@ object DesktopParts {
     val PREFS_HOME: Map<String, String> = mapOf(
         "for_you_feedback" to "prefs", "exclusions" to "prefs", "for_you" to "prefs", "discover" to "prefs",
         "looks" to "looks", "icon_style" to "looks",
+        // Bring your history's choices and last imports (desktop.data.imports.DesktopImports).
+        "imports" to "prefs",
     )
+
+    /** The phone's HistoryImports and ImportReminders keys, each with its kind there (declared before [PHONE_KINDS] uses it). */
+    private val IMPORT_KINDS: Map<String, AndroidPrefs.Kind> = buildMap {
+        listOf("teach", "teach_set", "match_on_mobile", "like_on_account", "lastfm_unfinished").forEach { put(it, AndroidPrefs.Kind.BOOLEAN) }
+        put("kept_likes", AndroidPrefs.Kind.SET)
+        put("remind_months", AndroidPrefs.Kind.INT)
+        com.prism.music.data.imports.ImportSource.entries.forEach { s ->
+            put("count_${s.key}", AndroidPrefs.Kind.BOOLEAN)
+            put("last_import_${s.key}", AndroidPrefs.Kind.LONG)
+            put("reminded_${s.key}", AndroidPrefs.Kind.LONG)
+        }
+    }
 
     /**
      * The kinds of the values in the desktop's preference files that also go out as the phone's (`shared_prefs/<name>.xml`),
@@ -91,6 +105,8 @@ object DesktopParts {
         "exclusions" to emptyMap(),
         "looks" to mapOf("seasons_ended" to AndroidPrefs.Kind.SET),
         "icon_style" to mapOf("like_star" to AndroidPrefs.Kind.BOOLEAN, "rounded" to AndroidPrefs.Kind.BOOLEAN),
+        // The phone's HistoryImports and ImportReminders keys, each with its kind there.
+        "imports" to IMPORT_KINDS,
     )
 
     /** The desktop's own files and folders (no phone counterpart) by part. */

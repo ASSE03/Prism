@@ -232,6 +232,20 @@ fun main() {
                     canRelaunch = Relaunch.canRelaunch,
                 )
             }
+            // Bring your history (Settings → Accounts & sharing): Spotify's data download and Google Takeout on this
+            // computer's database, matched in the background; songs still waiting are matched from the start.
+            val imports = remember {
+                database?.let { db ->
+                    desktop.data.imports.DesktopImports(
+                        db, android.content.FilePrefs(File(dataDir, "prefs/${desktop.data.imports.DesktopImports.PREFS}.json")),
+                        search = { q ->
+                            ytm.search(q, com.prism.music.data.innertube.SearchFilter.SONGS).items
+                                .filterIsInstance<com.prism.music.data.model.SongItem>().map { it.song }
+                        },
+                        scope = appScope,
+                    ).also { it.startMatching() }
+                }
+            }
             // GitHub's latest release, checked at start and once a day (never in checks: -Dprism.updates=false).
             val updates = remember {
                 if (System.getProperty("prism.updates") == "false") null
@@ -399,6 +413,7 @@ fun main() {
                                             paste = desktop.ui.settings.DesktopClipboard::paste,
                                             corrections = corrections,
                                             backups = backups,
+                                            imports = imports?.let { desktop.ui.settings.pages.ImportActions(it) },
                                         ),
                                     )
                                 },

@@ -457,6 +457,7 @@ abstract class PrismDatabase : RoomDatabase() {
     abstract fun meta(): MetaDao
     /** Tags and transitions for a backup's Library (desktop.data.backup). */
     abstract fun backup(): BackupDao
+    abstract fun imports(): ImportDao
 
     companion object {
         /** The schema version this build reads and writes (the phone's newest exported schema). */
