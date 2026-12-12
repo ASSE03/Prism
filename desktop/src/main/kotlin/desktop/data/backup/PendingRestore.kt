@@ -5,6 +5,7 @@ import androidx.datastore.preferences.SecretKeys
 import com.prism.music.data.prefs.BackupValue
 import desktop.data.DesktopDatabase
 import desktop.data.DesktopSettings
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.builtins.MapSerializer
 import kotlinx.serialization.builtins.serializer
@@ -143,19 +144,15 @@ object PendingRestore {
         if (replaceDb && live.exists()) DesktopDatabase.open(live).close()
 
         // The settings, last, in one write: every setting but the sign-in replaced by the backup's (the phone's fromBackup).
+        // This computer's own are written into the journal first, so an undo (now, or at the next start after the computer
+        // stopped before the restore was marked done) puts them back.
         onStep("settings")
         if (BackupPart.SETTINGS in parts) {
             val store = DesktopDataStores.forFile(DesktopSettings.file(dataDir))
-            runBlocking {
-                store.updateData { p ->
-                    val m = p.toMutablePreferences()
-                    m.asMap().keys.filter { it.name !in SecretKeys.NAMES }.forEach {
-                        @Suppress("UNCHECKED_CAST") m.remove(it as androidx.datastore.preferences.core.Preferences.Key<Any>)
-                    }
-                    values.forEach { (name, tagged) -> if (name !in SecretKeys.NAMES) BackupValue.put(m, name, tagged) }
-                    m.toPreferences()
-                }
-            }
+            val mine = runBlocking { store.data.first() }.asMap()
+                .mapNotNull { (k, v) -> if (k.name in SecretKeys.NAMES) null else BackupValue.tag(v)?.let { k.name to it } }.toMap()
+            journal.settings(mine)
+            runBlocking { replaceSettings(store, values) }
         }
         onStep("done")
     }
@@ -204,9 +201,13 @@ object PendingRestore {
         if (!journal.isFile) return
         for (line in journal.readLines().asReversed()) {
             val rel = line.substringAfter(' ', "")
-            if (rel.isEmpty()) continue
+            if (rel.isEmpty() && line != "SETTINGS") continue
             val liveFile = File(dataDir, rel)
             when (line.substringBefore(' ')) {
+                "SETTINGS" -> {
+                    val before = File(previous, SETTINGS_BEFORE).takeIf { it.isFile }?.let { JSON.decodeFromString(VALUES, it.readText()) }
+                    if (before != null) runBlocking { replaceSettings(DesktopDataStores.forFile(DesktopSettings.file(dataDir)), before) }
+                }
                 "IN" -> if (liveFile.exists() && !liveFile.deleteRecursively()) error("couldn't take $rel back out")
                 "OUT" -> {
                     val kept = File(File(previous, "files"), rel)
@@ -246,6 +247,14 @@ object PendingRestore {
             }
         }
 
+        /** This computer's settings ([values], tagged), kept before the backup's are written, so an undo can put them back. */
+        fun settings(values: Map<String, String>) {
+            previous.mkdirs()
+            val f = File(previous, SETTINGS_BEFORE)
+            FileOutputStream(f).use { out -> out.write(JSON.encodeToString(VALUES, values).toByteArray()); out.fd.sync() }
+            write("SETTINGS")
+        }
+
         /** [rel] (a file or a folder) moved out of [dataDir] into the journal's folder, if it's there. */
         fun moveOut(dataDir: File, rel: String) {
             val from = File(dataDir, rel)
@@ -265,6 +274,19 @@ object PendingRestore {
         }
     }
 
+    /** Every setting but the sign-in replaced by [values] (tagged, the phone's way), in one write. */
+    private suspend fun replaceSettings(store: androidx.datastore.core.DataStore<androidx.datastore.preferences.core.Preferences>, values: Map<String, String>) {
+        store.updateData { p ->
+            val m = p.toMutablePreferences()
+            m.asMap().keys.filter { it.name !in SecretKeys.NAMES }.forEach {
+                @Suppress("UNCHECKED_CAST") m.remove(it as androidx.datastore.preferences.core.Preferences.Key<Any>)
+            }
+            values.forEach { (name, tagged) -> if (name !in SecretKeys.NAMES) BackupValue.put(m, name, tagged) }
+            m.toPreferences()
+        }
+    }
+
+    private const val SETTINGS_BEFORE = "settings-before.json"
     private val JSON = Json { ignoreUnknownKeys = true; isLenient = true }
     private val VALUES = MapSerializer(String.serializer(), String.serializer())
 }

@@ -11,6 +11,7 @@ import desktop.signin.SignInStore
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
@@ -233,12 +234,14 @@ class DesktopBackupTest {
         val zip = a.backup()
         a.db.close()
         val b = desktop("b", tag = "Mine")
+        runBlocking { b.settings.editNow { it[androidx.datastore.preferences.core.stringPreferencesKey("made_up_choice")] = "teal" } }
         b.db.close()
         val before = liveFiles(b.dir)
         val dbBefore = BackupKit.contents(File(b.dir, "prism.db"))
         val settingsBefore = settingsOf(b.dir)
+        assertNotEquals("this computer's settings differ from the backup's", settingsOf(a.dir), settingsBefore)
 
-        for (step in listOf("database", "prefs", "own", "phone", "open", "settings")) {
+        for (step in listOf("database", "prefs", "own", "phone", "open", "settings", "done")) {
             BackupRestore.stage(zip, b.dir)
             PendingRestore.onStep = { if (it == step) throw java.io.IOException("made-up failure at $step") }
             val r = PendingRestore.apply(b.dir)
@@ -277,6 +280,31 @@ class DesktopBackupTest {
         assertEquals(dbBefore, BackupKit.contents(File(b.dir, "prism.db")))
         assertFalse(File(b.dir, PendingRestore.PREVIOUS).exists())
         assertFalse(File(b.dir, BackupRestore.PENDING).exists())
+    }
+
+    @Test fun aRestoreCutOffAfterTheSettingsWereWrittenIsUndoneAtTheNextStart() {
+        val a = desktop("a")
+        val zip = a.backup()
+        a.db.close()
+        val b = desktop("b", tag = "Mine")
+        runBlocking { b.settings.editNow { it[androidx.datastore.preferences.core.stringPreferencesKey("made_up_choice")] = "teal" } }
+        b.db.close()
+        val before = liveFiles(b.dir)
+        val settingsBefore = settingsOf(b.dir)
+        assertNotEquals("this computer's settings differ from the backup's", settingsOf(a.dir), settingsBefore)
+
+        BackupRestore.stage(zip, b.dir)
+        // The computer stops right after the settings were written, before the restore was marked done.
+        PendingRestore.cutOff = true
+        PendingRestore.onStep = { if (it == "done") throw IllegalStateException("power cut") }
+        try { PendingRestore.apply(b.dir); fail() } catch (_: IllegalStateException) {}
+        PendingRestore.cutOff = false
+        PendingRestore.onStep = {}
+
+        assertTrue(PendingRestore.apply(b.dir) is PendingRestore.Result.Failed)
+        assertEquals("this computer's settings come back", settingsBefore, settingsOf(b.dir))
+        assertEquals(before, liveFiles(b.dir))
+        assertFalse(File(b.dir, PendingRestore.PREVIOUS).exists())
     }
 
     @Test fun theSignInNeverLandsInTheSettingsFile() {
