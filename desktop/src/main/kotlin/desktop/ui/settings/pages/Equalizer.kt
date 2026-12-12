@@ -155,9 +155,11 @@ fun EqualizerPage(
 ) {
     val s = ctx.s
     var eq by remember { mutableStateOf(s.eq) }
-    // The stored settings moved on (a reset, a Look, another window): the page follows.
-    LaunchedEffect(s.eq) { eq = s.eq }
-    fun update(new: EqSettings) { if (new != eq) { eq = new; writes.eq(new) } }
+    val echoes = remember { OwnWrites<EqSettings>() }
+    // The stored settings moved on (a reset, a Look, another window): the page follows. Its own writes coming back are
+    // not followed: during a fast drag an older one can arrive after newer bands were set, and would undo them.
+    LaunchedEffect(s.eq) { if (!echoes.isEcho(s.eq)) eq = s.eq }
+    fun update(new: EqSettings) { if (new != eq) { eq = new; echoes.wrote(new); writes.eq(new) } }
 
     Column(Modifier.fillMaxSize().testTag(EqualizerTags.PAGE)) {
         // As wide as the cards below (24 + 760), so the switch sits over their right edge.
@@ -581,3 +583,23 @@ fun pickEqFile(): File? = runCatching {
     val name = dialog.file ?: return@runCatching null
     File(dialog.directory, name)
 }.getOrNull()
+
+/**
+ * The values a page wrote that may still come back from the store, oldest first. [isEcho] is true for one of them (and
+ * forgets it and every older one); anything else is a change from elsewhere and clears the list.
+ */
+internal class OwnWrites<T>(private val keep: Int = 64) {
+    private val pending = ArrayDeque<T>()
+
+    fun wrote(value: T) {
+        pending.addLast(value)
+        while (pending.size > keep) pending.removeFirst()
+    }
+
+    fun isEcho(value: T): Boolean {
+        val i = pending.indexOf(value)
+        if (i < 0) { pending.clear(); return false }
+        repeat(i + 1) { pending.removeFirst() }
+        return true
+    }
+}

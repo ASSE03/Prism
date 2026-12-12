@@ -55,10 +55,11 @@ class ForYouUiTest {
         rule.setContent { PrismDesktopTheme { PrismDesktopShell(player = player, searchSource = search, musicSource = ytHome, forYou = forYou) } }
         rule.waitForIdle()
 
-        rule.onNodeWithTag("home_made_for_you").assertIsDisplayed()
-        rule.onNodeWithTag("home_made_for_you_item_time").assertIsDisplayed()
-        rule.onNodeWithTag("home_made_for_you_item_daily:1").assertIsDisplayed()
-        rule.onNodeWithText("Quick picks").assertIsDisplayed()
+        // Replay's card sits above them on a fresh Home: scrolled to first.
+        rule.onNodeWithTag("home_made_for_you").performScrollTo().assertIsDisplayed()
+        rule.onNodeWithTag("home_made_for_you_item_time").performScrollTo().assertIsDisplayed()
+        rule.onNodeWithTag("home_made_for_you_item_daily:1").performScrollTo().assertIsDisplayed()
+        rule.onNodeWithText("Quick picks").performScrollTo().assertIsDisplayed()
         assertEquals("Home asked for the mixes to be brought up to date", 1, forYou.shown)
 
         // A click opens the mix's page; Play starts its songs as the queue.

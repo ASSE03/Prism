@@ -64,10 +64,11 @@ class HomeSectionsRulesTest {
             listOf(
                 HomeSections.ON_REPEAT, HomeSections.NEW_RELEASES, HomeSections.SEASONAL, HomeSections.ON_THIS_DAY, HomeSections.GENRES,
                 HomeSections.MOODS, HomeSections.REPEAT_REWIND, HomeSections.FORGOTTEN, "pin:album:MPREb_1", HomeSections.LIKED_MONTH, "rule:year:2025",
+                HomeSections.REPLAY,
             ),
             blocks.map { it.key },
         )
-        // December's is "Holiday music"; downloads and the Replay card wait for those features.
+        // December's is "Holiday music"; downloads wait for that feature. The Replay card is drawn since Replay came.
         assertEquals("Holiday music", (blocks.first { it is HomeBlock.Holiday }).title)
     }
 
