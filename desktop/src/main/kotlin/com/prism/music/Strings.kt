@@ -318,3 +318,38 @@ object BuildConfig {
     /** The phone's Last.fm secret's name, for the shared LastFm's defaults; the desktop hands its client the keys itself (desktop.services). */
     const val LASTFM_SECRET = ""
 }
+
+/** A number in the digits the language writes (Arabic's own), as a %d in a string comes out (the phone's localNumber). */
+fun localNumber(n: Number): String = String.format(java.util.Locale.getDefault(), "%d", n.toLong())
+
+/** [text] with its 0–9 in the language's digits (the phone's localDigits). */
+fun localDigits(text: String): String {
+    val zero = java.text.DecimalFormatSymbols.getInstance(java.util.Locale.getDefault()).zeroDigit
+    return if (zero == '0') text else text.map { if (it in '0'..'9') zero + (it - '0') else it }.joinToString("")
+}
+
+/**
+ * A date or time format in the listener's language from a [skeleton] of what to show (the phone's localDates, which asks
+ * Android for the language's own pattern). Java 17 has no skeletons, so the few Replay uses are written out here, day
+ * before month where the language writes dates that way, and the hour in 12 or 24 as the language tells time.
+ */
+fun localDates(skeleton: String): java.time.format.DateTimeFormatter {
+    val locale = java.util.Locale.getDefault()
+    val chrono = java.time.chrono.IsoChronology.INSTANCE
+    val medium = java.time.format.DateTimeFormatterBuilder.getLocalizedDateTimePattern(java.time.format.FormatStyle.MEDIUM, null, chrono, locale)
+    val shortTime = java.time.format.DateTimeFormatterBuilder.getLocalizedDateTimePattern(null, java.time.format.FormatStyle.SHORT, chrono, locale)
+    val dayFirst = medium.trimStart().startsWith("d")
+    val h24 = !shortTime.contains('a') && !shortTime.contains('B')
+    val pattern = when (skeleton) {
+        "MMMd" -> if (dayFirst) "d MMM" else "MMM d"
+        "MMMMd" -> if (dayFirst) "d MMMM" else "MMMM d"
+        "MMMEd" -> if (dayFirst) "EEE d MMM" else "EEE, MMM d"
+        "yMMMd" -> if (dayFirst) "d MMM y" else "MMM d, y"
+        "yMMMEd" -> if (dayFirst) "EEE d MMM y" else "EEE, MMM d, y"
+        "MMMMy" -> "MMMM y"
+        "j" -> if (h24) "HH" else "h a"
+        "jmm" -> if (h24) "HH:mm" else "h:mm a"
+        else -> skeleton.replace("j", if (h24) "H" else "h")
+    }
+    return java.time.format.DateTimeFormatter.ofPattern(pattern, locale).withDecimalStyle(java.time.format.DecimalStyle.of(locale))
+}

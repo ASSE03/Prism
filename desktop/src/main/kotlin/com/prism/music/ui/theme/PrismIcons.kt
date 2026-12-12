@@ -72,6 +72,16 @@ object PrismIcons {
     val Settings get() = named("Settings")
     // The shared lyrics' strip and source sheet.
     val Song get() = named("Song")
+    // Replay (the shared Replay cards, the desktop's Replay page and its story). The phone's filled Replay mark is its
+    // outline here (the desktop draws Prism's outline pack only).
+    val Replay get() = named("Replay")
+    val ReplayFilled get() = named("Replay")
+    val Person get() = named("Person")
+    val Calendar get() = named("Calendar")
+    val Play get() = named("Play")
+    val Shuffle get() = named("Shuffle")
+    val Download get() = named("Download")
+    val PlaylistAdd get() = named("PlaylistAdd")
 
     private fun num(v: Double): String = java.math.BigDecimal(v).setScale(4, java.math.RoundingMode.HALF_UP).stripTrailingZeros().toPlainString()
 

@@ -225,6 +225,18 @@ fun main() {
                     )
                 } ?: desktop.data.ListeningData.None
             }
+            // Replay (desktop.replay): what it counts, kept Rewinds, milestones, and Replay's notices, shown as Windows
+            // notifications under their own switches (desktop.services.replayNotices).
+            val replay = remember(player) {
+                database?.let { db ->
+                    val meta = com.prism.music.data.meta.MetaRepository(net.http, desktop.foryou.CurrentMetaDao(db))
+                    desktop.replay.ReplaySetup.create(
+                        db, dataDir, { settingsRepo.current }, { lyricsRepo }, { songs -> meta.cachedGenres(songs) },
+                        play = { songs, i, shuffle -> player.playQueue(if (shuffle) songs.shuffled() else songs, i) },
+                        notices = desktop.services.replayNotices(services.notifier), scope = appScope,
+                    )
+                } ?: desktop.replay.Replay.None
+            }
             // The page Prism opens on (Sidebar & player bar → Open Prism on), as the phone picks it.
             val navigator = remember { DesktopNavigator(desktop.ui.chrome.startRoute(settingsRepo.current)) }
             // A phone backup's library brought into this computer's database (the account page).
@@ -335,7 +347,11 @@ fun main() {
                 onToggleLike = ::toggleCurrentLikeFromChrome,
                 onOpenMain = {
                     // A click on a notification reaches Prism as a click on the tray icon: open where it pointed.
-                    services.notifier.takeLink()?.let { link -> desktop.services.routeOf(link)?.let { navigator.navigate(it) } }
+                    services.notifier.takeLink()?.let { link ->
+                        desktop.services.routeOf(link)?.let { navigator.navigate(it) }
+                        // A Rewind or recap notice opens its story on Replay.
+                        replay.open(link)
+                    }
                     mainVisible = true
                     bringToFront?.invoke()
                 },
@@ -426,6 +442,7 @@ fun main() {
                                 onStartRadio = forYou?.let { f -> { song -> appScope.launch { f.startRadio(song) } } },
                                 relatedSource = { song -> withContext(Dispatchers.IO) { ytm.related(song.id, song.title) } },
                                 listening = listening,
+                                replay = replay,
                                 settingsContent = { page, onPage ->
                                     desktop.ui.settings.SettingsScreen(
                                         prefs = settingsRepo,

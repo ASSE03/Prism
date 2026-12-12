@@ -139,6 +139,8 @@ fun PrismDesktopShell(
     recentSearches: desktop.data.RecentSearches = remember { desktop.data.RecentSearches.inMemory() },
     /** Home's holiday mixes and New from your artists (none by default). */
     homeExtras: desktop.foryou.HomeExtras = desktop.foryou.HomeExtras.None,
+    /** Replay: this computer's plays, Rewind, milestones (desktop.replay); none shows its empty page. */
+    replay: desktop.replay.Replay = desktop.replay.Replay.None,
 ) {
     val playerState by player.state.collectAsState()
     val sleepActions = remember(player) { desktop.ui.player.SleepTimerActions.of(player) }
@@ -447,6 +449,7 @@ fun PrismDesktopShell(
                             nowPlaying = playerState.current,
                             onStartRadio = onStartRadio,
                             extras = homeExtras,
+                            replay = replay,
                         )
                         is Route.Mix -> MixScreen(
                             mixId = route.id,
@@ -482,10 +485,10 @@ fun PrismDesktopShell(
                                 }
                             },
                         )
-                        Route.Replay -> PlaceholderSectionScreen(
-                            title = com.prism.music.tr(com.prism.music.R.string.replay_2),
-                            subtitle = com.prism.music.tr(com.prism.music.R.string.d_replay_subtitle),
-                            tag = "screen_replay",
+                        Route.Replay -> desktop.replay.ui.ReplayPage(
+                            onPlaySongs = { songs, startIndex -> player.playQueue(songs, startIndex) },
+                            onNavigate = { navigator.navigate(it) },
+                            replay = replay,
                         )
                         is Route.Search -> SearchScreen(
                             query = route.query.ifEmpty { searchQuery },

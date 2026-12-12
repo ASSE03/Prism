@@ -303,4 +303,12 @@
     <string name="d_lastfm_failed">Last.fm hat sich nicht verbunden. Klicke, um es noch einmal zu versuchen.</string>
     <string name="d_discord_no_app">Warten auf die Discord-App</string>
     <string name="d_discord_info">Dein Discord-Profil zeigt den Song und wie weit er ist, über die Discord-App, die auf diesem Computer geöffnet ist. In Prism gibt es keine Discord-Anmeldung. Solange es an ist, gehen Songnamen und Künstler beim Hören an Discord.</string>
+    <!-- desktop/replay: English until translated -->
+    <string name="d_rewind_ready_text">Your year in music: your top songs, artists and more, made on this computer.</string>
+    <string name="d_share_save">Save as a picture…</string>
+    <string name="d_share_copy">Copy the picture</string>
+    <string name="d_share_saved">Saved: %1$s</string>
+    <string name="d_share_copied">Picture copied</string>
+    <string name="d_share_failed">Couldn\'t make the picture</string>
+    <string name="d_story_keys">Click or press → for the next, ← to go back, Space to pause, Esc to close</string>
 </resources>

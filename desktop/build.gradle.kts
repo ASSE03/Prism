@@ -165,12 +165,52 @@ val copyShared by tasks.registering(Sync::class) {
             "com/prism/music/playback/PlayedOut.kt",
             // Last.fm scrobbling (milestone 4, B4): the phone's client as it is; its prefs file is sealed on the desktop.
             "com/prism/music/data/lastfm/LastFm.kt",
+            // Replay, Rewind, milestones, the monthly recap and Finish the lyric (milestone 4, B1-B3): the phone's counting,
+            // calendars and story rules, as they are, on the desktop's own plays (desktop.replay).
+            "com/prism/music/data/ReplayStats.kt",
+            "com/prism/music/data/ReplayBuckets.kt",
+            "com/prism/music/data/Rewind.kt",
+            "com/prism/music/data/RewindParts.kt",
+            "com/prism/music/data/Recap.kt",
+            "com/prism/music/data/Milestones.kt",
+            "com/prism/music/data/MilestoneWatch.kt",
+            "com/prism/music/data/FinishLyric.kt",
+            "com/prism/music/data/HistorySearch.kt",
+            "com/prism/music/data/LibrarySearch.kt",
+            "com/prism/music/data/imports/PlayStats.kt",
+            "com/prism/music/data/imports/ImportModels.kt",
+            // Replay's drawing that needs no phone screen: Home's Replay cards, the timeline chart, the recap's Home card.
+            "com/prism/music/ui/screens/ReplayCards.kt",
+            "com/prism/music/ui/screens/ReplayTimeline.kt",
+            "com/prism/music/ui/screens/RecapHomeCard.kt",
+            // Finish the lyric: the phone's card and game, as they are (songs with saved lyrics; the round plays on the desktop's player).
+            "com/prism/music/ui/screens/FinishLyricScreen.kt",
         )
     }
     into(sharedSrc)
 }
 sourceSets.main {
     kotlin.srcDir(copyShared)
+}
+// The phone's own tests of the shared Replay maths (milestone 4, B1-B3), run as they are on the desktop's copy of that
+// code: the same answers on both, checked by the phone's own cases. Only tests that need no Android (no Robolectric).
+val sharedTestSrc = layout.buildDirectory.dir("shared-test-src")
+val copySharedTests by tasks.registering(Sync::class) {
+    from("../app/src/test/java") {
+        include(
+            "com/prism/music/ReplayBucketsTest.kt",
+            "com/prism/music/MilestonesTest.kt",
+            "com/prism/music/RecapCalendarTest.kt",
+            "com/prism/music/RecapNoticeTest.kt",
+            "com/prism/music/RewindPartsTest.kt",
+            "com/prism/music/FinishLyricTest.kt",
+            "com/prism/music/ReplayGridsTest.kt",
+        )
+    }
+    into(sharedTestSrc)
+}
+sourceSets.test {
+    kotlin.srcDir(copySharedTests)
 }
 tasks.processResources {
     from("../app/src/main/assets") { include("ejs/**") }

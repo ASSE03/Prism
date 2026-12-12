@@ -102,3 +102,15 @@ fun routeOf(link: String): desktop.ui.state.Route? = when (link.substringAfter("
     "bring" -> desktop.ui.state.Route.Settings(desktop.ui.settings.SettingsPage.ACCOUNTS_SHARING.key)
     else -> null
 }
+
+/** Which notification a Replay notice is, by where it opens: a year's Rewind, a month's recap, else a milestone. */
+fun replayNoticeKind(link: String): NoticeKind = when {
+    link.startsWith("prism://rewind/") -> NoticeKind.REWIND
+    link.startsWith("prism://recap/") -> NoticeKind.RECAP
+    else -> NoticeKind.MILESTONE
+}
+
+/** Replay's notices (desktop.replay) as Windows notifications through [notifier], each under its own switch. */
+fun replayNotices(notifier: Notifier) = desktop.replay.ReplayNotices { title, text, link ->
+    notifier.notify(replayNoticeKind(link), title, text, link)
+}

@@ -303,4 +303,12 @@
     <string name="d_lastfm_failed">Hindi nakakonekta ang Last.fm. I-click para subukan ulit.</string>
     <string name="d_discord_no_app">Naghihintay sa Discord app</string>
     <string name="d_discord_info">Ipinapakita ng Discord profile mo ang kanta at kung hanggang saan na, sa pamamagitan ng Discord app na bukas sa computer na ito. Walang Discord sign-in sa Prism. Habang naka-on, napupunta sa Discord ang mga pangalan ng kanta at artist habang nakikinig ka.</string>
+    <!-- desktop/replay: English until translated -->
+    <string name="d_rewind_ready_text">Your year in music: your top songs, artists and more, made on this computer.</string>
+    <string name="d_share_save">Save as a picture…</string>
+    <string name="d_share_copy">Copy the picture</string>
+    <string name="d_share_saved">Saved: %1$s</string>
+    <string name="d_share_copied">Picture copied</string>
+    <string name="d_share_failed">Couldn\'t make the picture</string>
+    <string name="d_story_keys">Click or press → for the next, ← to go back, Space to pause, Esc to close</string>
 </resources>

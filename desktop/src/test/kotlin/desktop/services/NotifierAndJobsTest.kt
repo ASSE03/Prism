@@ -111,4 +111,18 @@ class NotifierAndJobsTest {
         now -= BackgroundJobs.DAY_MS
         assertEquals(listOf("d"), jobs.runDue())
     }
+
+    @Test fun replaysNoticesGoOutUnderTheirOwnKind() {
+        val seen = mutableListOf<Pair<NoticeKind, String?>>()
+        val notices = replayNotices { kind, _, _, link -> seen += kind to link; true }
+        notices.post("Your Rewind is ready", "Made-up text", desktop.replay.ReplayLinks.rewind(2026))
+        notices.post("Your November", "Made-up text", "prism://recap/2026-11")
+        notices.post("100 hours", "Made-up text", desktop.replay.ReplayLinks.REPLAY)
+        assertEquals(
+            listOf(NoticeKind.REWIND to "prism://rewind/2026", NoticeKind.RECAP to "prism://recap/2026-11", NoticeKind.MILESTONE to "prism://replay"),
+            seen,
+        )
+        // Each opens Replay (the Rewind and recap with their story: Replay.open).
+        seen.forEach { (_, link) -> assertEquals(desktop.ui.state.Route.Replay, routeOf(link!!)) }
+    }
 }

@@ -302,4 +302,12 @@
     <string name="d_lastfm_failed">Last.fm chưa kết nối được. Nhấp để thử lại.</string>
     <string name="d_discord_no_app">Đang chờ ứng dụng Discord</string>
     <string name="d_discord_info">Hồ sơ Discord của bạn hiện bài hát và đã phát đến đâu, qua ứng dụng Discord đang mở trên máy tính này. Prism không có đăng nhập Discord. Khi bật, tên bài hát và nghệ sĩ được gửi đến Discord khi bạn nghe.</string>
+    <!-- desktop/replay: English until translated -->
+    <string name="d_rewind_ready_text">Your year in music: your top songs, artists and more, made on this computer.</string>
+    <string name="d_share_save">Save as a picture…</string>
+    <string name="d_share_copy">Copy the picture</string>
+    <string name="d_share_saved">Saved: %1$s</string>
+    <string name="d_share_copied">Picture copied</string>
+    <string name="d_share_failed">Couldn\'t make the picture</string>
+    <string name="d_story_keys">Click or press → for the next, ← to go back, Space to pause, Esc to close</string>
 </resources>

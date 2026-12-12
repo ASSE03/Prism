@@ -41,12 +41,12 @@ class HomeLibRulesTest {
     fun homeFollowsTheLayoutThenAddsTheRest() {
         val blocks = homeBlocks(AppSettings(), listOf(other, picks, mixed), owner = null, today = today)
         val keys = blocks.map { it.key }
-        // The fresh install's layout: tiles, Quick picks, Made for you, New from your artists, On repeat, Mixed for you; then
-        // the other shelf (the Replay card waits for Replay, and the holiday mixes for their season).
+        // The fresh install's layout: Replay's card, tiles, Quick picks, Made for you, New from your artists, On repeat, Mixed
+        // for you; then the other shelf (the holiday mixes wait for their season).
         assertEquals(
             listOf(
-                HomeSections.GREETING, HomeSections.QUICK_PICKS, HomeSections.MADE_FOR_YOU, HomeSections.NEW_RELEASES, HomeSections.ON_REPEAT,
-                "yt:shelf:mixed for you", "yt:shelf:made-up other",
+                HomeSections.REPLAY, HomeSections.GREETING, HomeSections.QUICK_PICKS, HomeSections.MADE_FOR_YOU, HomeSections.NEW_RELEASES,
+                HomeSections.ON_REPEAT, "yt:shelf:mixed for you", "yt:shelf:made-up other",
             ),
             keys,
         )

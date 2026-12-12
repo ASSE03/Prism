@@ -148,7 +148,9 @@ class SettingsReachTest {
         // 284: the equalizer and Prism Spatial (eq, soft_spatial, soft_spatial_amount) are A since the desktop's own sound
         // chain runs them (milestone 4, B16 and B17).
         // 285: the Discord status (discord_presence) is B, through the Discord app on the computer (milestone 4, B5).
-        assertEquals("A and B settings in the map", 285, reachable.size)
+        // 294: Replay's nine (Replay's card and graph, hours, theme colors, the stories' type, the three notices, Finish
+        // the lyric) since the desktop has Replay (milestone 4, B1-B3).
+        assertEquals("A and B settings in the map", 294, reachable.size)
         assertTrue("setters read from Settings.kt: ${setters.size}", setters.size > 300)
         // Looks holds no setting of its own (a Look is all of the look settings): the map has no rows for it.
         assertEquals("every page of the map is known", phonePages.keys - "Looks", map.map { it.page }.toSet() - "Not on a page")

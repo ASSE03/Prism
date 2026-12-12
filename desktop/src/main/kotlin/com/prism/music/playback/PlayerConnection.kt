@@ -11,6 +11,13 @@ import kotlinx.coroutines.flow.StateFlow
  * this in step with it every frame it composes.
  */
 class PlayerConnection {
+    /** Plays a list (the shared Finish the lyric game's songs); desktop.replay wires it to the desktop's player. */
+    var queuePlayer: ((songs: List<Song>, index: Int, source: QueueSource, shuffle: Boolean) -> Unit)? = null
+
+    fun playQueue(songs: List<Song>, index: Int, source: QueueSource, shuffle: Boolean = false) {
+        queuePlayer?.invoke(songs, index, source, shuffle)
+    }
+
     internal val _current = MutableStateFlow<Song?>(null)
     val currentSong: StateFlow<Song?> = _current
     internal val _isPlaying = MutableStateFlow(false)

@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -106,4 +107,26 @@ fun Eyebrow(text: String, modifier: Modifier = Modifier, color: Color = Material
         text.uppercase(), modifier, style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 0.1.em),
         color = color, maxLines = 1,
     )
+}
+
+/**
+ * The phone's Artwork (Components.kt), as the shared Replay cards call it: a cover in [shape] over a quiet tile with
+ * [placeholderIcon] until it loads, through the desktop's own cover loader (desktop.ui.components.CoverArt).
+ */
+@Composable
+fun Artwork(
+    url: String?,
+    modifier: Modifier = Modifier,
+    shape: androidx.compose.ui.graphics.Shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
+    @Suppress("UNUSED_PARAMETER") size: Int = 544,
+    placeholderIcon: androidx.compose.ui.graphics.vector.ImageVector = com.prism.music.ui.theme.PrismIcons.Song,
+) {
+    val scheme = MaterialTheme.colorScheme
+    androidx.compose.foundation.layout.Box(
+        modifier.clip(shape).background(scheme.surfaceContainerHigh),
+        contentAlignment = androidx.compose.ui.Alignment.Center,
+    ) {
+        androidx.compose.material3.Icon(placeholderIcon, null, tint = scheme.onSurface.copy(alpha = 0.28f), modifier = Modifier.fillMaxSize(0.36f))
+        if (url != null) desktop.ui.components.CoverArt(url, seedKey = url, shape = shape, modifier = Modifier.fillMaxSize())
+    }
 }

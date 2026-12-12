@@ -42,14 +42,15 @@ internal fun pauseText(until: Long, now: Long = System.currentTimeMillis()): Str
 }
 
 /**
- * Settings → Recommendations & history, as on the phone: Made for you · Tune radios · History. Your artists, bringing a
- * history in and Replay's rows wait for those screens on the desktop. New release notifications are Windows'
- * notifications here.
+ * Settings → Recommendations & history, as on the phone: Made for you · Tune radios · History · Replay. Your artists
+ * and bringing a history in wait for those screens on the desktop. New release notifications and Replay's three notices
+ * are Windows' notifications here.
  */
 object RecommendationsHistoryPage : PageSpec {
     override val keys = listOf(
         "release_notifications", "radio_tune_newness", "radio_tune_depth", "radio_tune_energy",
         "history_paused_until", "play_count_seconds", "play_count_account",
+        "replay_hours", "replay_theme_colors", "replay_story_font", "rewind_notification", "recap_notify", "milestone_notify", "finish_lyric",
     )
 
     override fun value(s: AppSettings): String =
@@ -100,6 +101,38 @@ object RecommendationsHistoryPage : PageSpec {
                     tr(R.string.hist_count_account), b.playCountOnAccount,
                     info = tr(R.string.hist_count_account_info), changed = b.playCountOnAccount != d.behavior.playCountOnAccount,
                 ) { prefs.setPlayCountOnAccount(it) }
+            }
+            Group(tr(R.string.replay_2)) {
+                SwitchRow(
+                    tr(R.string.show_time_in_hours), s.replayHours,
+                    value = if (s.replayHours) tr(R.string.like_20h_4m) else tr(R.string.like_1_204_min), changed = s.replayHours != d.replayHours,
+                ) { prefs.setReplayHours(it) }
+                SwitchRow(
+                    tr(R.string.use_theme_colors), s.replayThemeColors, info = tr(R.string.your_accent_instead_of_prism_s),
+                    changed = s.replayThemeColors != d.replayThemeColors,
+                ) { prefs.setReplayThemeColors(it) }
+                ChoiceRow(
+                    tr(R.string.replay_story_font), listOf(false, true), s.view.replayStoryFont,
+                    { if (it) tr(R.string.replay_story_font_own) else tr(R.string.replay_story_font_poster) },
+                    info = tr(R.string.replay_story_font_info), changed = s.view.replayStoryFont != d.view.replayStoryFont,
+                ) { prefs.setReplayStoryFont(it) }
+                // The phone keeps the three notices in one row's sheet; a window has the room for them side by side.
+                SwitchRow(
+                    tr(R.string.rewind_notification), s.rewindNotification, info = tr(R.string.on_december_1_when_your_year),
+                    changed = s.rewindNotification != d.rewindNotification,
+                ) { prefs.setRewindNotification(it) }
+                SwitchRow(
+                    tr(R.string.recap_notification), b.recapNotify, info = tr(R.string.recap_notification_info),
+                    changed = b.recapNotify != d.behavior.recapNotify,
+                ) { prefs.setRecapNotify(it) }
+                SwitchRow(
+                    tr(R.string.milestone_notification), b.milestoneNotify, info = tr(R.string.milestone_notification_info),
+                    changed = b.milestoneNotify != d.behavior.milestoneNotify,
+                ) { prefs.setMilestoneNotify(it) }
+                SwitchRow(
+                    tr(R.string.finish_lyric_title), b.finishLyric, info = tr(R.string.finish_lyric_info),
+                    changed = b.finishLyric != d.behavior.finishLyric,
+                ) { prefs.setFinishLyric(it) }
             }
         }
     }

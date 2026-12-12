@@ -209,7 +209,7 @@ Lyrics & Sing	lyrics_offset_ms	A		Global lyric timing offset
 Lyrics & Sing	lyrics_on_videos	D	look	Lyrics over music videos	Video picture
 Lyrics & Sing	floating_lyrics	B		Floating lyrics bubble	Always-on-top lyrics window
 Lyrics & Sing	lyrics_motion_speed	A	look	Lyric animation speed	
-Home & library	replay_card	D	look	Home Replay card look	Replay stats
+Home & library	replay_card	A	look	Home Replay card look	Replay stats
 Home & library	search_keyboard	C		Search opens the on-screen keyboard	Desktop just focuses the box
 Home & library	home_layout	A		Home sections and order	
 Home & library	auto_add_sections	A		Add new Home sections	
@@ -249,7 +249,7 @@ Home & library	artist_you	A		"You and this artist"	Uses local play history
 Home & library	artist_essentials	A		Top songs moved by your plays	
 Home & library	artist_liked	A		Your liked songs on artist page	
 Home & library	downloads_albums	D	look	Album name in Downloads rows	Downloads
-Home & library	replay_card_graph	D	look	Replay card graph	Replay stats
+Home & library	replay_card_graph	A	look	Replay card graph	Replay stats
 Home & library	locate_playing	A		Jump-to-playing button	
 Home & library	library_hidden_tabs	A		Hidden Library tabs	
 Home & library	speed_dial_rows	A		Speed dial rows	
@@ -370,19 +370,19 @@ Downloads & data	local_skip_folders	D		Folders left out	Local files
 Downloads & data	kept_playlists	D		Playlists kept downloaded	Downloads
 Downloads & data	own_lossy_files	D		Use own song files	Local files
 Recommendations & history	release_notifications	B		New release notification	Windows notification
-Recommendations & history	rewind_notification	D		Rewind ready notification	Replay stats
-Recommendations & history	replay_hours	D		Replay time in hours	Replay stats
-Recommendations & history	replay_theme_colors	D	look	Replay in theme colors	Replay stats
+Recommendations & history	rewind_notification	B		Rewind ready notification	Windows notification
+Recommendations & history	replay_hours	A		Replay time in hours	Replay stats
+Recommendations & history	replay_theme_colors	A	look	Replay in theme colors	Replay stats
 Recommendations & history	radio_tune_newness	A		Radio: newer or familiar	
 Recommendations & history	radio_tune_depth	A		Radio: hits or deep cuts	
 Recommendations & history	radio_tune_energy	A		Radio: energy	
-Recommendations & history	replay_story_font	D	look	Stories in your font	Replay stats
+Recommendations & history	replay_story_font	A	look	Stories in your font	Replay stats
 Recommendations & history	history_paused_until	A		Pause listening history	
 Recommendations & history	play_count_seconds	A		Seconds before a play counts	
 Recommendations & history	play_count_account	A		YouTube history waits too	
-Recommendations & history	recap_notify	D		Monthly recap notice	Replay stats
-Recommendations & history	milestone_notify	D		Milestone notice	Replay stats
-Recommendations & history	finish_lyric	D		Finish-the-lyric game	Replay stats
+Recommendations & history	recap_notify	B		Monthly recap notice	Windows notification
+Recommendations & history	milestone_notify	B		Milestone notice	Windows notification
+Recommendations & history	finish_lyric	A		Finish-the-lyric game	Replay stats
 Car	car_lyrics	C		Android Auto lyrics	
 Car	car_lyrics_style	C		Car lyric style	
 Car	car_lyrics_keep_title	C		Car keeps title	
