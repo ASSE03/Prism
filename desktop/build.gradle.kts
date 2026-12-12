@@ -165,6 +165,8 @@ val copyShared by tasks.registering(Sync::class) {
             "com/prism/music/ui/screens/ReplayCards.kt",
             "com/prism/music/ui/screens/ReplayTimeline.kt",
             "com/prism/music/ui/screens/RecapHomeCard.kt",
+            // Finish the lyric: the phone's card and game, as they are (songs with saved lyrics; the round plays on the desktop's player).
+            "com/prism/music/ui/screens/FinishLyricScreen.kt",
         )
     }
     into(sharedSrc)
