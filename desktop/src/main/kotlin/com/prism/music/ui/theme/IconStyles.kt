@@ -27,7 +27,8 @@ enum class IconWeight(val label: String, val scale: Float) { THIN(tr(R.string.th
 
 /**
  * The icon style picked on the phone (Settings → Text & icons → Icons), as the phone's IconStyle keeps it: in the
- * `icon_style` prefs, read at start. The desktop draws Prism's own icons whatever is saved; a Look carries the choice.
+ * `icon_style` prefs, read at start. The desktop draws its icons as they're asked for, so a pack picked (or brought by a
+ * Look) shows at once, without the phone's restart: [pack] is Compose state.
  */
 object IconStyle {
     private const val PREFS = "icon_style"
@@ -35,8 +36,10 @@ object IconStyle {
         private set
     @Volatile var rounded = true
         private set
-    @Volatile var pack = IconPack.PRISM
-        private set
+    private val packState = androidx.compose.runtime.mutableStateOf(IconPack.PRISM)
+    var pack: IconPack
+        get() = packState.value
+        private set(v) { packState.value = v }
     @Volatile var likeStar = false
         private set
     @Volatile var fill = IconFill.OUTLINE
@@ -64,7 +67,10 @@ object IconStyle {
     fun savedPack(context: android.content.Context): IconPack =
         IconPack.entries.firstOrNull { it.name == prefs(context).getString("pack", null) } ?: IconPack.PRISM
 
-    fun savePack(context: android.content.Context, pack: IconPack) { prefs(context).edit().putString("pack", pack.name).apply() }
+    fun savePack(context: android.content.Context, pack: IconPack) {
+        prefs(context).edit().putString("pack", pack.name).apply()
+        this.pack = pack
+    }
 
     fun saved(context: android.content.Context): Pair<IconWeight, Boolean> {
         val p = prefs(context)

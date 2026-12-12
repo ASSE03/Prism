@@ -46,6 +46,7 @@ import com.prism.music.ui.screens.settings.SliderRow
 import com.prism.music.ui.screens.settings.SwitchRow
 import com.prism.music.ui.theme.AppFonts
 import com.prism.music.ui.theme.CoverShapes
+import com.prism.music.ui.theme.IconPack
 import com.prism.music.ui.theme.LocalUi
 import com.prism.music.ui.theme.PrismIcons
 import com.prism.music.ui.theme.PrismTokens
@@ -68,7 +69,8 @@ private fun titleFontName(f: FontChoice?) = f?.label ?: tr(R.string.same_as_the_
 
 /**
  * Settings → Text & icons, as on the phone: Text · Shapes · Buttons, each pick drawn in its own sheet (the phone's
- * samples). A font file of your own and the icon pack, fill, likes as stars and app icon wait for those on the desktop.
+ * samples), and the icon pack. A font file of your own and the icons' fill, weight, likes as stars and app icon wait for
+ * those on the desktop.
  */
 object TextIconsPage : PageSpec {
     override val keys = listOf(
@@ -117,6 +119,16 @@ object TextIconsPage : PageSpec {
                     tr(R.string.titles), titleFonts, s.type.titleFont, ::titleFontName, info = tr(R.string.page_section_and_album_titles_can),
                     changed = s.type.titleFont != d.type.titleFont, onPick = { prefs.setTitleFont(it) },
                 ) { TypeSample(s, s.type.copy(titleFont = it)) }
+            }
+            // The icon pack (the phone's Icons → Pack): saved with the icon style, drawn at once (no restart here).
+            ctx.actions.iconPrefs?.let { iconPrefs ->
+                Group(tr(R.string.icons)) {
+                    val pack = com.prism.music.ui.theme.IconStyle.pack
+                    PickCardsRow(
+                        tr(R.string.pack), IconPack.entries, pack, { it.label }, changed = pack != IconPack.PRISM,
+                        onPick = { com.prism.music.ui.theme.IconStyle.savePack(iconPrefs, it) },
+                    ) { IconPackSample(it) }
+                }
             }
             Group(tr(R.string.text_icons_shapes)) {
                 val corner = s.shapes.cornerScale ?: s.corners.scale
@@ -224,6 +236,16 @@ private fun ControlsSample(classic: Boolean) {
                 PrismSwitch(true, null)
             }
             Box(Modifier.matchParentSize().pointerInput(Unit) {})
+        }
+    }
+}
+
+/** Four of Prism's icons in [pack], as the phone's pack cards show them (the drawings' names, never words on the screen). */
+@Composable
+internal fun IconPackSample(pack: IconPack) {
+    Row(Modifier.fillMaxWidth().padding(10.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
+        listOf("Home", "Search", "Heart", "Play").forEach {
+            Icon(PrismIcons.named(it, false, pack), null, Modifier.size(22.dp), tint = MaterialTheme.colorScheme.onSurface)
         }
     }
 }
