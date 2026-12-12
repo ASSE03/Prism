@@ -8,6 +8,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.unit.dp
@@ -17,9 +22,13 @@ import com.prism.music.data.prefs.AudioQuality
 import com.prism.music.data.prefs.NORMALIZE_TARGETS
 import com.prism.music.data.prefs.SettingsRepository
 import com.prism.music.tr
+import com.prism.music.playback.EqPresets
 import com.prism.music.ui.screens.settings.ChoiceRow
+import com.prism.music.ui.screens.settings.LinkRow
+import com.prism.music.ui.screens.settings.SliderRow
 import com.prism.music.ui.screens.settings.PickCardsRow
 import com.prism.music.ui.screens.settings.SwitchRow
+import kotlin.math.roundToInt
 import desktop.ui.settings.Group
 import desktop.ui.settings.PageContext
 import desktop.ui.settings.PageSpec
@@ -68,17 +77,22 @@ internal object Loudness {
 
 /**
  * Settings → Sound & quality, as on the phone: Quality · Sound. One streaming quality on a computer (no Wi-Fi or mobile
- * data split). Lossless is the switch alone (no files on the phone to look for); Spatial, the equalizer and music video
- * quality wait for the desktop's audio chain and video.
+ * data split). Lossless is the switch alone (no files on the phone to look for); music video quality waits for the
+ * desktop's video. Prism Spatial and the Equalizer are the phone's own effects on the desktop's sound
+ * (desktop.player.SoundEffects); the Equalizer, a screen of its own on the phone, opens in the page's place
+ * ([EqualizerPage]).
  */
 object SoundQualityPage : PageSpec {
     override val keys = listOf(
         "lossless", "audio_quality", "premium_stream", "normalize", "normalize_target", "normalize_albums", "skip_silence", "skip_silence_episodes",
+        "soft_spatial", "soft_spatial_amount", "eq",
     )
 
     override fun value(s: AppSettings): String = listOfNotNull(
         if (s.lossless) tr(R.string.lossless) else tr(R.string.audio_quality_x, s.audioQuality.label),
         if (s.normalize) tr(R.string.normalized) else null,
+        if (s.spatial) tr(R.string.prism_spatial) else null,
+        if (s.eq.enabled) "EQ ${EqPresets.label(s.eq.preset)}" else null,
     ).joinToString(" · ")
 
     @Composable
@@ -88,6 +102,12 @@ object SoundQualityPage : PageSpec {
         val prefs = ctx.prefs
         val loudness = Loudness.of(s)
         val silence = TrimSilence.of(s)
+        // The Equalizer, in this page's place (the phone's own screen, opened from the Sound group).
+        var equalizer by remember { mutableStateOf(false) }
+        if (equalizer) {
+            EqualizerPage(ctx, EqWrites(prefs::setEq, prefs::setSpatial, prefs::setSpatialAmount), ctx.actions.corrections, onBack = { equalizer = false })
+            return
+        }
         SettingsPageFrame(SettingsPage.SOUND_QUALITY, ctx, keys) {
             Group(tr(R.string.quality)) {
                 SwitchRow(
@@ -113,6 +133,18 @@ object SoundQualityPage : PageSpec {
                     tr(R.string.albums_as_they_are), s.sound.normalizeAlbums, info = tr(R.string.while_an_album_plays_through_every),
                     changed = s.sound.normalizeAlbums != d.sound.normalizeAlbums,
                 ) { prefs.setNormalizeAlbums(it) }
+                // A software spatializer, so it works without Dolby Atmos or spatial-audio hardware.
+                SwitchRow(
+                    tr(R.string.prism_spatial), s.spatial, info = tr(R.string.software_spatial_audio_a_wider_stage), changed = s.spatial != d.spatial,
+                ) { prefs.setSpatial(it) }
+                if (s.spatial) SliderRow(
+                    tr(R.string.intensity), s.spatialAmount, 0.1f..1f, { "${(it * 100).roundToInt()}%" }, changed = s.spatialAmount != d.spatialAmount,
+                ) { prefs.setSpatialAmount(it) }
+                LinkRow(
+                    tr(R.string.equalizer), Modifier.testTag(EqualizerTags.LINK),
+                    value = if (s.eq.enabled) tr(R.string.on, EqPresets.label(s.eq.preset)) else tr(R.string.off),
+                    info = tr(R.string.equalizer_info), changed = s.eq.enabled,
+                ) { equalizer = true }
                 ChoiceRow(
                     tr(R.string.skip_silence), TrimSilence.entries, silence, { it.label },
                     info = tr(R.string.skip_silence_choice_info), changed = silence != TrimSilence.of(d),

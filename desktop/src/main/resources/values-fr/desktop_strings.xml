@@ -296,4 +296,5 @@
     <string name="d_lyrics_plain">Texte seul</string>
     <string name="d_lyrics_embedded">Intégrées</string>
     <string name="d_lyrics_synced_by_you">Synchronisées par vous</string>
+    <string name="d_eq_correction_info">Chaque appareil audio garde sa propre correction, utilisée chaque fois que Windows fait jouer Prism par cet appareil. Les corrections viennent du projet AutoEq (Jaakko Pasanen, licence MIT), d’après les mesures d’oratory1990, crinacle et d’autres. Seul le nom du casque est recherché, sur GitHub.</string>
 </resources>

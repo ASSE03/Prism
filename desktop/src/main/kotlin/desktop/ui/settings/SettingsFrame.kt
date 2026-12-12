@@ -88,6 +88,8 @@ class SettingsActions(
     val copy: (String) -> Unit = {},
     /** Reads the clipboard's text (Paste a Look code). */
     val paste: () -> String? = { null },
+    /** Headphone correction's store (Sound & quality → Equalizer); null hides it. */
+    val corrections: desktop.data.HeadphoneCorrections? = null,
 )
 
 /** The group a search result opened its page at: it scrolls into view and is ringed for a moment. */

@@ -295,4 +295,5 @@
     <string name="d_lyrics_plain">Απλοί</string>
     <string name="d_lyrics_embedded">Ενσωματωμένοι</string>
     <string name="d_lyrics_synced_by_you">Συγχρονισμένοι από εσένα</string>
+    <string name="d_eq_correction_info">Κάθε συσκευή ήχου κρατά τη δική της διόρθωση, που χρησιμοποιείται όποτε τα Windows παίζουν το Prism μέσα από αυτήν. Οι διορθώσεις προέρχονται από το έργο AutoEq (Jaakko Pasanen, άδεια MIT), από μετρήσεις των oratory1990, crinacle και άλλων. Αναζητείται μόνο το όνομα των ακουστικών, στο GitHub.</string>
 </resources>

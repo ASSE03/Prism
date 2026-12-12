@@ -294,4 +294,5 @@
     <string name="d_lyrics_plain">일반 텍스트</string>
     <string name="d_lyrics_embedded">내장 가사</string>
     <string name="d_lyrics_synced_by_you">내가 싱크 맞춤</string>
+    <string name="d_eq_correction_info">사운드 장치마다 별도의 보정을 저장하며, Windows가 그 장치로 Prism을 재생할 때마다 적용돼요. 보정은 oratory1990, crinacle 등의 측정을 바탕으로 한 AutoEq 프로젝트(Jaakko Pasanen, MIT 라이선스)에서 가져와요. GitHub에서는 헤드폰 이름만 조회해요.</string>
 </resources>

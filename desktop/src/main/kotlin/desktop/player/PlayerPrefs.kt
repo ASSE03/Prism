@@ -3,6 +3,7 @@ package desktop.player
 import com.prism.music.data.model.Song
 import com.prism.music.data.prefs.AddToQueue
 import com.prism.music.data.prefs.AppSettings
+import com.prism.music.data.prefs.EqSettings
 import com.prism.music.data.prefs.ExplicitContent
 import com.prism.music.data.prefs.PlayedTap
 import com.prism.music.data.prefs.TapSong
@@ -32,6 +33,11 @@ data class PlayerPrefs(
     val noRepeats: Boolean = false,
     /** "Songs instead of videos everywhere" (with "Radio: songs only"): a music video plays as its song. */
     val songsEverywhere: Boolean = false,
+    /** The equalizer (the phone's `eq`: bands, preamp, bass boost, loudness; off unless switched on). */
+    val eq: EqSettings = EqSettings(),
+    /** Prism Spatial (`soft_spatial`) and its intensity (`soft_spatial_amount`, 0.1..1). */
+    val spatial: Boolean = false,
+    val spatialAmount: Float = 0.75f,
 ) {
     /** The speed and pitch [song] plays at: the picked ones for songs, 1× and no shift for episodes and live streams. */
     fun speedOf(song: Song?): Pair<Double, Int> =
@@ -63,6 +69,9 @@ data class PlayerPrefs(
             explicit = s.behavior.explicitContent,
             noRepeats = s.behavior.autoplayNoRepeats,
             songsEverywhere = s.radioSongsOnly && s.songsEverywhere,
+            eq = s.eq,
+            spatial = s.spatial,
+            spatialAmount = s.spatialAmount,
         )
     }
 }

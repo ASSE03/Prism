@@ -71,6 +71,7 @@ internal fun createPlayerController(
     ytm: YouTubeMusic? = null,
     loudness: desktop.player.LoudnessStore = desktop.player.LoudnessStore(null),
     heard: com.prism.music.playback.SessionHeard? = null,
+    corrections: desktop.data.HeadphoneCorrections? = null,
 ): PlayerController {
     if (System.getProperty("prism.fakePlayer") != null) return FakePlayer.withDemoQueue()
     val resolver = StreamResolver(android.content.Context(), net.http, settings, inner).also { net.resolver = it }
@@ -83,6 +84,7 @@ internal fun createPlayerController(
         desktop.player.StreamTrackOpener(resolver, net.streamHttp), initialVolume = volume,
         prefs = { desktop.player.PlayerPrefs.of(settings.current) }, loudness = loudness, youtubeLoudness = youtubeLoudness, heard = heard,
         songForVideo = { v -> ytm?.let { y -> kotlinx.coroutines.runBlocking { kotlinx.coroutines.withTimeoutOrNull(8_000) { y.songForVideo(v) } } } },
+        correction = { corrections?.active()?.let { it.profile to it.strength } ?: (null to 1f) },
     ).also { desktop.player.VisualizerFeed.attach(it.engine) }
 }
 
@@ -182,7 +184,11 @@ fun main() {
             // Songs' loudness (volume leveling) and the songs heard this session (No repeats), shared by the player and the radio.
             val loudness = remember { desktop.player.LoudnessStore(File(dataDir, "loudness.properties")) }
             val heard = remember { com.prism.music.playback.SessionHeard() }
-            val player = remember { createPlayerController(net, settingsRepo, inner, ytm, loudness, heard).also { shutdown.player.set(it as? AutoCloseable) } }
+            // Headphone correction (AutoEq), kept for each sound device Windows plays to.
+            val corrections = remember {
+                desktop.data.HeadphoneCorrections(File(dataDir, "headphone_eq.json"), net.http, File(dataDir, "cache"), desktop.os.OutputDeviceName::read)
+            }
+            val player = remember { createPlayerController(net, settingsRepo, inner, ytm, loudness, heard, corrections).also { shutdown.player.set(it as? AutoCloseable) } }
             // Plays kept the phone's way (desktop.data.PlayHistory), from the player's state.
             LaunchedEffect(player) {
                 if (database != null) desktop.data.PlayHistory(database, { settingsRepo.current.behavior }).also { shutdown.history.set(it); it.watch(player, this) }
@@ -371,6 +377,7 @@ fun main() {
                                             accountName = signedInAccount?.name,
                                             copy = desktop.ui.settings.DesktopClipboard::copy,
                                             paste = desktop.ui.settings.DesktopClipboard::paste,
+                                            corrections = corrections,
                                         ),
                                     )
                                 },

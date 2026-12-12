@@ -295,4 +295,5 @@
     <string name="d_lyrics_plain">সাধারণ</string>
     <string name="d_lyrics_embedded">ফাইলে থাকা</string>
     <string name="d_lyrics_synced_by_you">আপনার সিঙ্ক করা</string>
+    <string name="d_eq_correction_info">প্রতিটি সাউন্ড ডিভাইস নিজের সংশোধন রাখে, যা Windows যখনই সেটি দিয়ে Prism বাজায় তখন ব্যবহার হয়। সংশোধনগুলো AutoEq প্রজেক্ট (Jaakko Pasanen, MIT লাইসেন্স) থেকে আসে, oratory1990, crinacle ও অন্যদের মাপ থেকে। শুধু হেডফোনের নাম GitHub-এ খোঁজা হয়।</string>
 </resources>

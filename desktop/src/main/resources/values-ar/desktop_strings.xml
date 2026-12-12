@@ -299,4 +299,5 @@
     <string name="d_lyrics_plain">سادة</string>
     <string name="d_lyrics_embedded">مضمّنة</string>
     <string name="d_lyrics_synced_by_you">من مزامنتك</string>
+    <string name="d_eq_correction_info">لكل جهاز صوت تصحيحه الخاص، ويُستخدم كلما شغّل Windows صوت Prism عبره. تأتي التصحيحات من مشروع AutoEq (Jaakko Pasanen، ترخيص MIT)، من قياسات oratory1990 وcrinacle وغيرهما. لا يُبحث إلا عن اسم السماعة، على GitHub.</string>
 </resources>

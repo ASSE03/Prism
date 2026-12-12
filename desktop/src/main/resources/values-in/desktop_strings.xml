@@ -294,4 +294,5 @@
     <string name="d_lyrics_plain">Teks biasa</string>
     <string name="d_lyrics_embedded">Tertanam</string>
     <string name="d_lyrics_synced_by_you">Disinkronkan olehmu</string>
+    <string name="d_eq_correction_info">Setiap perangkat suara menyimpan koreksinya sendiri, yang dipakai setiap kali Windows memutar Prism melaluinya. Koreksi berasal dari proyek AutoEq (Jaakko Pasanen, lisensi MIT), dari pengukuran oleh oratory1990, crinacle, dan lainnya. Hanya nama headphone yang dicari, di GitHub.</string>
 </resources>

@@ -294,4 +294,5 @@
     <string name="d_lyrics_plain">テキストのみ</string>
     <string name="d_lyrics_embedded">埋め込み</string>
     <string name="d_lyrics_synced_by_you">自分で同期</string>
+    <string name="d_eq_correction_info">サウンドデバイスごとに専用の補正が保存され、Windows がそのデバイスで Prism を再生するときに使われます。補正は AutoEq プロジェクト（Jaakko Pasanen、MIT ライセンス）のもので、oratory1990、crinacle などの測定に基づいています。GitHub で検索されるのはヘッドホンの名前だけです。</string>
 </resources>

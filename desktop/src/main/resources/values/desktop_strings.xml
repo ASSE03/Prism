@@ -295,4 +295,6 @@
     <string name="d_lyrics_plain">Plain</string>
     <string name="d_lyrics_embedded">Embedded</string>
     <string name="d_lyrics_synced_by_you">Synced by you</string>
+    <!-- Settings → Sound & quality → Equalizer → Headphone correction's ⓘ (the phone's says "the phone's speaker and the car"). -->
+    <string name="d_eq_correction_info">Each sound device keeps its own correction, used whenever Windows plays Prism through it. Corrections come from the AutoEq project (Jaakko Pasanen, MIT license), from measurements by oratory1990, crinacle and others. Only the headphone\'s name is looked up, on GitHub.</string>
 </resources>

@@ -295,4 +295,5 @@
     <string name="d_lyrics_plain">Alleen tekst</string>
     <string name="d_lyrics_embedded">Ingesloten</string>
     <string name="d_lyrics_synced_by_you">Door jou gesynchroniseerd</string>
+    <string name="d_eq_correction_info">Elk geluidsapparaat houdt zijn eigen correctie, die wordt gebruikt zodra Windows Prism erdoor afspeelt. Correcties komen van het AutoEq-project (Jaakko Pasanen, MIT-licentie), uit metingen van oratory1990, crinacle en anderen. Alleen de naam van de koptelefoon wordt opgezocht, op GitHub.</string>
 </resources>

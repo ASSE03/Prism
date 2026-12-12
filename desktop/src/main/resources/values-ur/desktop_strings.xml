@@ -295,4 +295,5 @@
     <string name="d_lyrics_plain">سادہ</string>
     <string name="d_lyrics_embedded">فائل میں شامل</string>
     <string name="d_lyrics_synced_by_you">آپ کے ہم وقت کیے ہوئے</string>
+    <string name="d_eq_correction_info">ہر ساؤنڈ ڈیوائس اپنی الگ درستگی رکھتی ہے، جو تب استعمال ہوتی ہے جب بھی Windows اس کے ذریعے Prism چلاتا ہے۔ درستگیاں AutoEq پروجیکٹ (Jaakko Pasanen، MIT لائسنس) سے آتی ہیں، oratory1990، crinacle اور دیگر کی پیمائشوں سے۔ صرف ہیڈ فون کا نام GitHub پر دیکھا جاتا ہے۔</string>
 </resources>

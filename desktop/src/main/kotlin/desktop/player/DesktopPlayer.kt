@@ -79,8 +79,15 @@ class DesktopPlayer(
     private val heard: SessionHeard? = null,
     /** A music video's song (a network ask, made on a loader thread), or null: "Songs instead of videos everywhere". */
     private val songForVideo: (Song) -> Song? = { null },
+    /**
+     * The headphone correction for this computer's sound (Settings → Sound & quality → Equalizer), read each tick:
+     * the profile (null: none) and its strength.
+     */
+    private val correction: () -> Pair<com.prism.music.playback.EqProfile?, Float> = { null to 1f },
 ) : PlayerController, Closeable {
     val engine = AudioEngine(output)
+    /** The equalizer, headphone correction and Prism Spatial, on the mix (the phone's effects, [SoundEffects]). */
+    val effects = SoundEffects(engine.rate).also { SoundEffects.attach(engine, it) }
     private val deck get() = engine.decks[0]
 
     private val _state = MutableStateFlow(PlayerState(volume = initialVolume))
@@ -160,6 +167,7 @@ class DesktopPlayer(
     init {
         engine.volume = initialVolume
         applied = prefs()
+        applyEffects(applied)
         deck.trim.kindOf = { key -> keySong[key]?.let { applied.silenceOf(it) } ?: SilenceTrim.Kind.NONE }
         deck.trim.lengthUsOf = { key -> keyLengthUs[key] ?: 0L }
         deck.setSilence(applied.silenceOn)
@@ -531,6 +539,7 @@ class DesktopPlayer(
     /** Settings changed: what changes the sound now is put on it (speed, pitch, silence: from where it is). */
     private fun settingsChanged(old: PlayerPrefs, now: PlayerPrefs) {
         applied = now
+        if (old.eq != now.eq || old.spatial != now.spatial || old.spatialAmount != now.spatialAmount) applyEffects(now)
         val song = queue.current?.song
         val chain = old.speedOf(song) != now.speedOf(song) || old.silenceOn != now.silenceOn || old.skipSilence != now.skipSilence ||
             old.skipSilenceEpisodes != now.skipSilenceEpisodes
@@ -817,6 +826,12 @@ class DesktopPlayer(
         return if (p != null && p.first == currentKey) (p.second / 1000).toLong() else positionMs
     }
 
+    /** The equalizer and Prism Spatial as [pr] has them (they ease in on the sound by themselves, so no click). */
+    private fun applyEffects(pr: PlayerPrefs) {
+        effects.setEq(pr.eq)
+        effects.setSpatial(pr.spatial, pr.spatialAmount)
+    }
+
     /** The settings as they are now, applied first if they changed since the last tick (a command right after a change). */
     private fun freshPrefs(): PlayerPrefs {
         val pr = prefs()
@@ -826,6 +841,7 @@ class DesktopPlayer(
 
     private fun tick() {
         freshPrefs()
+        correction().let { (profile, strength) -> effects.setCorrection(profile, strength) }
         val p = engine.position()
         if (p != null) {
             val uid = keyUid[p.first]
