@@ -297,4 +297,10 @@
     <string name="d_lyrics_embedded">फ़ाइल में शामिल</string>
     <string name="d_lyrics_synced_by_you">आपने सिंक किए</string>
     <string name="d_eq_correction_info">हर साउंड डिवाइस का अपना करेक्शन रहता है, जो तब इस्तेमाल होता है जब भी Windows उस पर Prism चलाता है। करेक्शन AutoEq प्रोजेक्ट (Jaakko Pasanen, MIT लाइसेंस) से आते हैं, oratory1990, crinacle और दूसरों के मापों से। सिर्फ़ हेडफ़ोन का नाम GitHub पर खोजा जाता है।</string>
+    <!-- desktop/extras1 -->
+    <string name="d_lastfm">Last.fm</string>
+    <string name="d_lastfm_waiting">अपने ब्राउज़र में Last.fm के पेज पर Prism को अनुमति दें… इंतज़ार रोकने के लिए क्लिक करें।</string>
+    <string name="d_lastfm_failed">Last.fm कनेक्ट नहीं हुआ। दोबारा कोशिश के लिए क्लिक करें।</string>
+    <string name="d_discord_no_app">Discord ऐप का इंतज़ार</string>
+    <string name="d_discord_info">आपकी Discord प्रोफ़ाइल गाना और वह कितना चल चुका है, यह दिखाती है, इस कंप्यूटर पर खुले Discord ऐप के ज़रिए। Prism में Discord साइन-इन नहीं है। चालू रहने पर, आपके सुनते समय गानों और कलाकारों के नाम Discord को जाते हैं।</string>
 </resources>

@@ -298,4 +298,10 @@
     <string name="d_lyrics_embedded">Încorporate</string>
     <string name="d_lyrics_synced_by_you">Sincronizate de tine</string>
     <string name="d_eq_correction_info">Fiecare dispozitiv audio își păstrează propria corecție, folosită de fiecare dată când Windows redă Prism prin el. Corecțiile vin din proiectul AutoEq (Jaakko Pasanen, licență MIT), din măsurătorile făcute de oratory1990, crinacle și alții. Doar numele căștilor e căutat, pe GitHub.</string>
+    <!-- desktop/extras1 -->
+    <string name="d_lastfm">Last.fm</string>
+    <string name="d_lastfm_waiting">Permite Prism pe pagina Last.fm din browser… Dă clic ca să nu mai aștepți.</string>
+    <string name="d_lastfm_failed">Last.fm nu s-a conectat. Dă clic ca să încerci din nou.</string>
+    <string name="d_discord_no_app">Se așteaptă aplicația Discord</string>
+    <string name="d_discord_info">Profilul tău Discord arată melodia și cât a ajuns, prin aplicația Discord deschisă pe acest computer. În Prism nu există autentificare Discord. Cât timp e pornit, numele melodiilor și ale artiștilor merg la Discord cât timp asculți.</string>
 </resources>

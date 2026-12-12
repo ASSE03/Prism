@@ -296,4 +296,10 @@
     <string name="d_lyrics_embedded">Terbenam</string>
     <string name="d_lyrics_synced_by_you">Disegerakkan oleh anda</string>
     <string name="d_eq_correction_info">Setiap peranti bunyi menyimpan pembetulannya sendiri, yang digunakan setiap kali Windows memainkan Prism melaluinya. Pembetulan datang daripada projek AutoEq (Jaakko Pasanen, lesen MIT), daripada ukuran oleh oratory1990, crinacle dan lain-lain. Hanya nama fon kepala yang dicari, di GitHub.</string>
+    <!-- desktop/extras1 -->
+    <string name="d_lastfm">Last.fm</string>
+    <string name="d_lastfm_waiting">Benarkan Prism pada halaman Last.fm dalam pelayar anda… Klik untuk berhenti menunggu.</string>
+    <string name="d_lastfm_failed">Last.fm tidak bersambung. Klik untuk cuba lagi.</string>
+    <string name="d_discord_no_app">Menunggu aplikasi Discord</string>
+    <string name="d_discord_info">Profil Discord anda memaparkan lagu dan sejauh mana ia dimainkan, melalui aplikasi Discord yang dibuka pada komputer ini. Tiada log masuk Discord dalam Prism. Semasa dihidupkan, nama lagu dan artis dihantar kepada Discord ketika anda mendengar.</string>
 </resources>

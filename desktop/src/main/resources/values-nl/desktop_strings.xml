@@ -297,4 +297,10 @@
     <string name="d_lyrics_embedded">Ingesloten</string>
     <string name="d_lyrics_synced_by_you">Door jou gesynchroniseerd</string>
     <string name="d_eq_correction_info">Elk geluidsapparaat houdt zijn eigen correctie, die wordt gebruikt zodra Windows Prism erdoor afspeelt. Correcties komen van het AutoEq-project (Jaakko Pasanen, MIT-licentie), uit metingen van oratory1990, crinacle en anderen. Alleen de naam van de koptelefoon wordt opgezocht, op GitHub.</string>
+    <!-- desktop/extras1 -->
+    <string name="d_lastfm">Last.fm</string>
+    <string name="d_lastfm_waiting">Sta Prism toe op de pagina van Last.fm in je browser… Klik om niet meer te wachten.</string>
+    <string name="d_lastfm_failed">Last.fm kon geen verbinding maken. Klik om het opnieuw te proberen.</string>
+    <string name="d_discord_no_app">Wachten op de Discord-app</string>
+    <string name="d_discord_info">Je Discord-profiel toont het nummer en hoever het is, via de Discord-app die op deze computer openstaat. In Prism is er geen Discord-aanmelding. Zolang het aanstaat, gaan nummernamen en artiesten naar Discord terwijl je luistert.</string>
 </resources>

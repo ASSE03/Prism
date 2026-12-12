@@ -297,4 +297,10 @@
     <string name="d_lyrics_embedded">Beágyazott</string>
     <string name="d_lyrics_synced_by_you">Te szinkronizáltad</string>
     <string name="d_eq_correction_info">Minden hangeszköz megtartja a saját korrekcióját, amelyet akkor használunk, amikor a Windows rajta keresztül játssza a Prismet. A korrekciók az AutoEq projektből származnak (Jaakko Pasanen, MIT-licenc), oratory1990, crinacle és mások méréseiből. Csak a fejhallgató nevére keresünk rá a GitHubon.</string>
+    <!-- desktop/extras1 -->
+    <string name="d_lastfm">Last.fm</string>
+    <string name="d_lastfm_waiting">Engedélyezd a Prismet a Last.fm oldalán a böngészőben… Kattints, ha nem akarsz tovább várni.</string>
+    <string name="d_lastfm_failed">A Last.fm nem csatlakozott. Kattints, hogy újra próbáld.</string>
+    <string name="d_discord_no_app">Várakozás a Discord alkalmazásra</string>
+    <string name="d_discord_info">A Discord-profilod megmutatja a számot és hogy meddig jutott, ezen a számítógépen megnyitott Discord alkalmazáson keresztül. A Prismben nincs Discord-bejelentkezés. Bekapcsolva a számok és az előadók nevei hallgatás közben a Discordhoz kerülnek.</string>
 </resources>

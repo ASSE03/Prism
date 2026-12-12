@@ -296,4 +296,10 @@
     <string name="d_lyrics_embedded">Nhúng sẵn</string>
     <string name="d_lyrics_synced_by_you">Bạn đã đồng bộ</string>
     <string name="d_eq_correction_info">Mỗi thiết bị âm thanh giữ hiệu chỉnh riêng, được dùng mỗi khi Windows phát Prism qua thiết bị đó. Hiệu chỉnh lấy từ dự án AutoEq (Jaakko Pasanen, giấy phép MIT), dựa trên số đo của oratory1990, crinacle và những người khác. Chỉ tên tai nghe được tra cứu, trên GitHub.</string>
+    <!-- desktop/extras1 -->
+    <string name="d_lastfm">Last.fm</string>
+    <string name="d_lastfm_waiting">Hãy cho phép Prism trên trang Last.fm trong trình duyệt của bạn… Nhấp để ngừng chờ.</string>
+    <string name="d_lastfm_failed">Last.fm chưa kết nối được. Nhấp để thử lại.</string>
+    <string name="d_discord_no_app">Đang chờ ứng dụng Discord</string>
+    <string name="d_discord_info">Hồ sơ Discord của bạn hiện bài hát và đã phát đến đâu, qua ứng dụng Discord đang mở trên máy tính này. Prism không có đăng nhập Discord. Khi bật, tên bài hát và nghệ sĩ được gửi đến Discord khi bạn nghe.</string>
 </resources>

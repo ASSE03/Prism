@@ -297,4 +297,10 @@
     <string name="d_lyrics_embedded">درون‌فایلی</string>
     <string name="d_lyrics_synced_by_you">همگام‌شده توسط شما</string>
     <string name="d_eq_correction_info">هر دستگاه صوتی اصلاح خودش را نگه می‌دارد، و هر بار که Windows صدای Prism را از آن پخش کند به کار می‌رود. اصلاح‌ها از پروژه AutoEq (Jaakko Pasanen، مجوز MIT) می‌آیند، بر اساس اندازه‌گیری‌های oratory1990، crinacle و دیگران. فقط نام هدفون در GitHub جستجو می‌شود.</string>
+    <!-- desktop/extras1 -->
+    <string name="d_lastfm">Last.fm</string>
+    <string name="d_lastfm_waiting">در مرورگر خود، Prism را در صفحهٔ Last.fm مجاز کنید… برای توقف انتظار کلیک کنید.</string>
+    <string name="d_lastfm_failed">Last.fm وصل نشد. برای تلاش دوباره کلیک کنید.</string>
+    <string name="d_discord_no_app">در انتظار برنامهٔ Discord</string>
+    <string name="d_discord_info">نمایه شما در Discord آهنگ و میزان پیشرفت آن را نشان می‌دهد، از طریق برنامهٔ Discord که روی این رایانه باز است. در Prism ورود به Discord وجود ندارد. تا وقتی روشن است، نام آهنگ‌ها و هنرمندان هنگام گوش دادن شما به Discord فرستاده می‌شود.</string>
 </resources>

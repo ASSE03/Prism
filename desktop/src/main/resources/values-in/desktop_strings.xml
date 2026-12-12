@@ -296,4 +296,10 @@
     <string name="d_lyrics_embedded">Tertanam</string>
     <string name="d_lyrics_synced_by_you">Disinkronkan olehmu</string>
     <string name="d_eq_correction_info">Setiap perangkat suara menyimpan koreksinya sendiri, yang dipakai setiap kali Windows memutar Prism melaluinya. Koreksi berasal dari proyek AutoEq (Jaakko Pasanen, lisensi MIT), dari pengukuran oleh oratory1990, crinacle, dan lainnya. Hanya nama headphone yang dicari, di GitHub.</string>
+    <!-- desktop/extras1 -->
+    <string name="d_lastfm">Last.fm</string>
+    <string name="d_lastfm_waiting">Izinkan Prism di halaman Last.fm di browsermu… Klik untuk berhenti menunggu.</string>
+    <string name="d_lastfm_failed">Last.fm tidak terhubung. Klik untuk coba lagi.</string>
+    <string name="d_discord_no_app">Menunggu aplikasi Discord</string>
+    <string name="d_discord_info">Profil Discord-mu menampilkan lagu dan sudah sampai mana, lewat aplikasi Discord yang terbuka di komputer ini. Tidak ada login Discord di Prism. Selama aktif, nama lagu dan artis dikirim ke Discord saat kamu mendengarkan.</string>
 </resources>

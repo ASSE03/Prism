@@ -296,4 +296,10 @@
     <string name="d_lyrics_embedded">埋め込み</string>
     <string name="d_lyrics_synced_by_you">自分で同期</string>
     <string name="d_eq_correction_info">サウンドデバイスごとに専用の補正が保存され、Windows がそのデバイスで Prism を再生するときに使われます。補正は AutoEq プロジェクト（Jaakko Pasanen、MIT ライセンス）のもので、oratory1990、crinacle などの測定に基づいています。GitHub で検索されるのはヘッドホンの名前だけです。</string>
+    <!-- desktop/extras1 -->
+    <string name="d_lastfm">Last.fm</string>
+    <string name="d_lastfm_waiting">ブラウザの Last.fm のページで Prism を許可してください… クリックすると待機をやめます。</string>
+    <string name="d_lastfm_failed">Last.fm に接続できませんでした。クリックして、もう一度試してください。</string>
+    <string name="d_discord_no_app">Discord アプリを待っています</string>
+    <string name="d_discord_info">Discord のプロフィールに、曲と再生の進み具合が表示されます。このパソコンで開いている Discord アプリを通して表示されます。Prism に Discord のサインインはありません。オンの間は、聴いている曲名とアーティスト名が Discord に送られます。</string>
 </resources>

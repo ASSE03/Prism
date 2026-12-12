@@ -299,4 +299,10 @@
     <string name="d_lyrics_embedded">Встроенный</string>
     <string name="d_lyrics_synced_by_you">Синхронизировано тобой</string>
     <string name="d_eq_correction_info">У каждого звукового устройства своя коррекция: она работает, когда Windows воспроизводит Prism через это устройство. Коррекции взяты из проекта AutoEq (Яакко Пасанен, лицензия MIT) по измерениям oratory1990, crinacle и других. На GitHub ищется только название наушников.</string>
+    <!-- desktop/extras1 -->
+    <string name="d_lastfm">Last.fm</string>
+    <string name="d_lastfm_waiting">Разреши Prism на странице Last.fm в браузере… Нажми, чтобы больше не ждать.</string>
+    <string name="d_lastfm_failed">Last.fm не подключился. Нажми, чтобы попробовать ещё раз.</string>
+    <string name="d_discord_no_app">Ждём приложение Discord</string>
+    <string name="d_discord_info">Твой профиль в Discord показывает песню и сколько она уже играет, через приложение Discord, открытое на этом компьютере. В Prism нет входа в Discord. Пока это включено, названия песен и исполнители уходят в Discord, пока ты слушаешь.</string>
 </resources>

@@ -297,4 +297,10 @@
     <string name="d_lyrics_embedded">Inbäddad</string>
     <string name="d_lyrics_synced_by_you">Synkad av dig</string>
     <string name="d_eq_correction_info">Varje ljudenhet har sin egen korrigering, som används när Windows spelar Prism genom den. Korrigeringarna kommer från AutoEq-projektet (Jaakko Pasanen, MIT-licens), från mätningar av oratory1990, crinacle och andra. Bara hörlurarnas namn slås upp, på GitHub.</string>
+    <!-- desktop/extras1 -->
+    <string name="d_lastfm">Last.fm</string>
+    <string name="d_lastfm_waiting">Tillåt Prism på Last.fms sida i webbläsaren… Klicka för att sluta vänta.</string>
+    <string name="d_lastfm_failed">Last.fm anslöt inte. Klicka för att försöka igen.</string>
+    <string name="d_discord_no_app">Väntar på Discord-appen</string>
+    <string name="d_discord_info">Din Discord-profil visar låten och hur långt den har kommit, via Discord-appen som är öppen på den här datorn. Det finns ingen Discord-inloggning i Prism. Medan det är på skickas låtnamn och artister till Discord när du lyssnar.</string>
 </resources>

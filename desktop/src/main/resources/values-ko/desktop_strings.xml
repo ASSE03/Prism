@@ -296,4 +296,10 @@
     <string name="d_lyrics_embedded">내장 가사</string>
     <string name="d_lyrics_synced_by_you">내가 싱크 맞춤</string>
     <string name="d_eq_correction_info">사운드 장치마다 별도의 보정을 저장하며, Windows가 그 장치로 Prism을 재생할 때마다 적용돼요. 보정은 oratory1990, crinacle 등의 측정을 바탕으로 한 AutoEq 프로젝트(Jaakko Pasanen, MIT 라이선스)에서 가져와요. GitHub에서는 헤드폰 이름만 조회해요.</string>
+    <!-- desktop/extras1 -->
+    <string name="d_lastfm">Last.fm</string>
+    <string name="d_lastfm_waiting">브라우저의 Last.fm 페이지에서 Prism을 허용해 주세요… 클릭하면 기다리기를 멈춰요.</string>
+    <string name="d_lastfm_failed">Last.fm에 연결되지 않았어요. 클릭해서 다시 시도해 주세요.</string>
+    <string name="d_discord_no_app">Discord 앱을 기다리는 중</string>
+    <string name="d_discord_info">Discord 프로필에 노래와 재생 위치가 표시돼요. 이 컴퓨터에서 열려 있는 Discord 앱을 통해서요. Prism에는 Discord 로그인이 없어요. 켜 두면 듣는 동안 노래 제목과 아티스트가 Discord로 전달돼요.</string>
 </resources>
