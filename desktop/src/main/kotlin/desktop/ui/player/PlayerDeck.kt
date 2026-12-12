@@ -322,6 +322,8 @@ fun TransportControls(
     minimal: Boolean = false,
     /** Shuffle and repeat may sit beside the transport (Player → Shuffle and repeat); not in the full window view. */
     modes: Boolean = true,
+    /** Smart Shuffle is on: its own icon on the shuffle button, as on the phone. */
+    smartShuffle: Boolean = false,
 ) {
     val s = LocalAppSettings.current
     val style = s.transportStyle
@@ -336,7 +338,7 @@ fun TransportControls(
         horizontalArrangement = Arrangement.spacedBy(if (small) 12.dp else 20.dp, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (withModes) ModeGlyph(Glyphs.named("Shuffle"), tr(R.string.shuffle), shuffle, tag = "full_player_shuffle", onClick = onToggleShuffle)
+        if (withModes) ModeGlyph(Glyphs.named(if (smartShuffle) "SmartShuffle" else "Shuffle"), tr(R.string.shuffle), shuffle, tag = "full_player_shuffle", onClick = onToggleShuffle)
         if (skips) SkipGlyph(
             Glyphs.named(if (style == TransportStyle.GLYPHS) "Backward" else "Previous"), tr(R.string.widget_previous), skip, c,
             onClick = onPrevious, onHold = if (hold > 0) ({ onSeekBy(-hold) }) else null, tag = "full_player_previous",

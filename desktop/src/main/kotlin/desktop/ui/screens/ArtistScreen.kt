@@ -70,7 +70,12 @@ fun ArtistScreen(
     modifier: Modifier = Modifier,
     /** This computer's plays and likes ("You and this artist", Essentials, your liked songs) and Wikipedia's bios. */
     listening: ListeningData = ListeningData.None,
+    /** A song clicked (Settings → Playback, "Clicking a song"); null: [onPlaySongs]. */
+    onPlayTapped: ((List<Song>, Int) -> Unit)? = null,
+    /** The Shuffle button; null: [onPlaySongs] with the songs shuffled. */
+    onShuffleSongs: ((List<Song>) -> Unit)? = null,
 ) {
+    val tap = onPlayTapped ?: onPlaySongs
     val colors = PrismDesktopTheme.colors
     val shapes = PrismDesktopTheme.shapes
     val spacing = PrismDesktopTheme.spacing
@@ -226,7 +231,7 @@ fun ArtistScreen(
                                     SecondaryActionButton(
                                         label = com.prism.music.tr(com.prism.music.R.string.shuffle),
                                         icon = PrismIcons.Shuffle,
-                                        onClick = { onPlaySongs(topSongs.shuffled(), 0) },
+                                        onClick = { onShuffleSongs?.invoke(topSongs) ?: onPlaySongs(topSongs.shuffled(), 0) },
                                         tag = "artist_shuffle",
                                     )
                                 }
@@ -244,7 +249,7 @@ fun ArtistScreen(
                         )
                     } else {
                         Column(verticalArrangement = Arrangement.spacedBy(spacing.lg)) {
-                            you?.let { ArtistYouPanel(it, onPlaySongs) }
+                            you?.let { ArtistYouPanel(it, tap) }
                             // Top songs as rows
                             if (topSongsShelfIndex >= 0 && topSongs.isNotEmpty()) {
                                 val topShelf = nonEmptyShelves[topSongsShelfIndex]
@@ -261,7 +266,7 @@ fun ArtistScreen(
                                             song = song,
                                             showIndex = true,
                                             showCover = true,
-                                            onClick = { onPlaySongs(topSongs, idx) },
+                                            onClick = { tap(topSongs, idx) },
                                             songActions = songActions,
                                             modifier = Modifier.testTag("artist_song_${song.id}"),
                                         )
@@ -269,15 +274,15 @@ fun ArtistScreen(
                                 }
                             }
 
-                            if (essentials.isNotEmpty()) ArtistSongs(com.prism.music.tr(com.prism.music.R.string.artist_essentials_title), essentials, "artist_essentials", onPlaySongs, songActions)
-                            if (likedHere.isNotEmpty()) ArtistSongs(com.prism.music.tr(com.prism.music.R.string.artist_liked_title), likedHere, "artist_liked", onPlaySongs, songActions)
+                            if (essentials.isNotEmpty()) ArtistSongs(com.prism.music.tr(com.prism.music.R.string.artist_essentials_title), essentials, "artist_essentials", tap, songActions)
+                            if (likedHere.isNotEmpty()) ArtistSongs(com.prism.music.tr(com.prism.music.R.string.artist_liked_title), likedHere, "artist_liked", tap, songActions)
                             // Albums, singles, playlists, similar artists
                             nonEmptyShelves.forEachIndexed { idx, shelf ->
                                 if (idx == topSongsShelfIndex) return@forEachIndexed
                                 ShelfSection(
                                     shelf = shelf,
                                     tagPrefix = "artist_shelf_$idx",
-                                    onPlaySongs = onPlaySongs,
+                                    onPlaySongs = tap,
                                     onNavigate = onNavigate,
                                 )
                             }

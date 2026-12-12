@@ -887,7 +887,7 @@ private fun BarRow(p: BarParts, modifier: Modifier) {
         val transport: @Composable () -> Unit = {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(if (card) 18.dp else 12.dp)) {
                 TransportIconButton(
-                    icon = ChromeIcons.Shuffle, description = tr(R.string.shuffle),
+                    icon = if (state.smartShuffle) com.prism.music.ui.theme.PrismIcons.named("SmartShuffle") else ChromeIcons.Shuffle, description = tr(R.string.shuffle),
                     tint = if (state.shuffle) colors.material.primary else colors.navText, onClick = p.onToggleShuffle, tag = "player_bar_shuffle",
                 )
                 if (p.showPrev) TransportIconButton(

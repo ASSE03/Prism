@@ -14,6 +14,8 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.io.File
 import java.io.IOException
+import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicBoolean
 import java.net.URLDecoder
 
 /**
@@ -48,22 +50,48 @@ class HeadphoneCorrections(
     val bindings: StateFlow<Map<String, Binding>> = _bindings
 
     @Volatile private var cachedOutput: Output? = null
-    @Volatile private var outputReadAt = Long.MIN_VALUE
+    /** When [cachedOutput] was read (null: never, or a fresh read was asked for). */
+    @Volatile private var outputReadAt: Long? = null
+    private val reading = AtomicBoolean(false)
+    /** Reads the device's name for [outputNow], so the player's thread never waits on Windows' audio service. */
+    private val reader by lazy { Executors.newSingleThreadExecutor { r -> Thread(r, "prism-output-name").apply { isDaemon = true } } }
 
-    /** The device playing now, looked at again at most every two seconds (reading it takes a few milliseconds). */
-    fun output(): Output {
-        val now = clock()
-        cachedOutput?.let { if (now - outputReadAt < OUTPUT_EVERY_MS) return it }
-        val name = runCatching(outputName).getOrNull()?.takeIf { it.isNotBlank() }
-        return (if (name == null) Output(DEFAULT_KEY, tr(R.string.headphones)) else Output("win:$name", name))
-            .also { cachedOutput = it; outputReadAt = now }
+    private fun fresh(): Output? {
+        val at = outputReadAt ?: return null
+        return cachedOutput?.takeIf { clock() - at < OUTPUT_EVERY_MS }
     }
 
+    /** The device playing now, looked at again at most every two seconds (reading it takes a few milliseconds). */
+    fun output(): Output = fresh() ?: readNow()
+
     /** Reads the device again now (the page opening, a device changed). */
-    fun refreshOutput(): Output { outputReadAt = Long.MIN_VALUE; return output() }
+    fun refreshOutput(): Output = readNow()
+
+    private fun readNow(): Output {
+        val name = runCatching(outputName).getOrNull()?.takeIf { it.isNotBlank() }
+        return (if (name == null) Output(DEFAULT_KEY, tr(R.string.headphones)) else Output("win:$name", name))
+            .also { cachedOutput = it; outputReadAt = clock() }
+    }
+
+    /**
+     * The device as last read, without ever waiting (the player asks each tick): when a look is due it's made on a thread
+     * of its own, and the answer is here from the next call. Null until the first read has come back.
+     */
+    fun outputNow(): Output? {
+        if (fresh() == null) readInBackground()
+        return cachedOutput
+    }
+
+    private fun readInBackground() {
+        if (!reading.compareAndSet(false, true)) return
+        runCatching { reader.execute { try { readNow() } finally { reading.set(false) } } }.onFailure { reading.set(false) }
+    }
 
     /** The correction for the device playing now, if one was picked for it. */
     fun active(): Binding? = _bindings.value[output().key]
+
+    /** [active] without waiting ([outputNow]): for the player's thread. */
+    fun activeNow(): Binding? = outputNow()?.let { _bindings.value[it.key] }
 
     fun bind(output: Output, profile: EqProfile, strength: Float = 1f) {
         _bindings.value = _bindings.value + (output.key to Binding(output.name, profile, strength.coerceIn(0f, 1f)))

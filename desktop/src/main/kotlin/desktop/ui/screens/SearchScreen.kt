@@ -69,6 +69,10 @@ private sealed interface SearchUiState {
     data class Error(val message: String) : SearchUiState
 }
 
+/** Search's results as shown: without explicit songs when "Hide them" is set (#216, the phone's ExplicitFilter.items). */
+internal fun searchShown(sections: SearchSections, explicit: com.prism.music.data.prefs.ExplicitContent): SearchSections =
+    sections.copy(songs = com.prism.music.data.ExplicitFilter.shown(explicit, sections.songs))
+
 /** Live Search screen backed by [SearchSource] (Prism's `YouTubeMusic.search` in production). */
 @Composable
 fun SearchScreen(
@@ -189,7 +193,9 @@ fun SearchScreen(
             }
 
             is SearchUiState.Ready -> {
-                val sections = state.sections
+                // #216: "Hide them" leaves explicit songs out of the results (albums, artists and playlists stay).
+                val explicit = settings.behavior.explicitContent
+                val sections = remember(state.sections, explicit) { searchShown(state.sections, explicit) }
                 if (sections.isEmpty) {
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         Text(

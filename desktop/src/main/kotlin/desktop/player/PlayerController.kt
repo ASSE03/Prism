@@ -39,6 +39,11 @@ interface PlayerController {
     /** 0..1, the player's own volume (never the system's). */
     fun setVolume(volume: Float)
     fun setShuffle(on: Boolean)
+    /**
+     * Shuffle's button: off → shuffle → Smart Shuffle (where the queue allows it, and Settings → Playback → Shuffle
+     * button says so) → off, as on the phone. A player without Smart Shuffle just turns shuffle on and off.
+     */
+    fun toggleShuffle() = setShuffle(!state.value.shuffle)
     fun setRepeat(mode: RepeatMode)
 
     /** The position right now (state's [PlayerState.positionMs] is updated a few times a second; this is exact). */
@@ -47,13 +52,27 @@ interface PlayerController {
 
 enum class RepeatMode { OFF, ALL, ONE }
 
+/** Shuffle's three states (the phone's ShuffleMode). */
+enum class ShuffleMode { OFF, SHUFFLE, SMART }
+
+/**
+ * Smart Shuffle's recommendations (the phone's fillSmartPool): songs like [own] (the queue's own songs), none of
+ * [exclude]. Called off the player's thread; it may take a while (network).
+ */
+fun interface SmartSource {
+    fun more(own: List<Song>, exclude: Set<String>): List<Song>
+}
+
 /** Where a queue came from, as the phone's QueueSource: what kind of list, and which ([id]: an album's or playlist's). */
 data class QueueSource(val kind: Kind, val id: String? = null) {
-    enum class Kind { ALBUM, PLAYLIST, LIST, SINGLE, RADIO, OTHER }
+    enum class Kind { ALBUM, PLAYLIST, LIST, SINGLE, RADIO, LIBRARY, OTHER }
 
     /** The same album or playlist as [other] (the phone's sameList). */
     fun sameList(other: QueueSource): Boolean =
         kind == other.kind && !id.isNullOrBlank() && id == other.id && (kind == Kind.PLAYLIST || kind == Kind.ALBUM)
+
+    /** Smart Shuffle adds to the listener's own lists, not radios (already all recommendations) or one-off lists. */
+    val smartAllowed: Boolean get() = kind == Kind.PLAYLIST || kind == Kind.ALBUM || kind == Kind.LIBRARY
 
     companion object { val NONE = QueueSource(Kind.OTHER) }
 }
@@ -90,6 +109,10 @@ data class PlayerState(
      * play order's); -1 when the player doesn't say ([songsLeft] then counts from [index]).
      */
     val remaining: Int = -1,
+    /** Smart Shuffle is on: shuffle with recommendations slipped in (the shuffle button's third state). */
+    val smartShuffle: Boolean = false,
+    /** The queue indices of Smart Shuffle's picks (marked in the queue). */
+    val smartPicks: Set<Int> = emptySet(),
 ) {
     val current: Song? get() = queue.getOrNull(index)
 

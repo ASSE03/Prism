@@ -490,7 +490,7 @@ private fun Deck(
             ) { Center(s, state, bestMs, onSeek) }
             DeckPart.TRANSPORT -> TransportControls(
                 state.playing, state.shuffle, state.repeat, onPrevious, onTogglePlay, onNext, seekBy, onToggleShuffle, onCycleRepeat,
-                small = small, minimal = s.player.layout == PlayerLayout.MINIMAL,
+                small = small, minimal = s.player.layout == PlayerLayout.MINIMAL, smartShuffle = state.smartShuffle,
             )
             DeckPart.VOLUME -> VolumeRow(state.volume, onVolumeChange, song?.thumbnail)
             DeckPart.BUTTONS -> ButtonRow(

@@ -105,7 +105,7 @@ object SoundQualityPage : PageSpec {
         // The Equalizer, in this page's place (the phone's own screen, opened from the Sound group).
         var equalizer by remember { mutableStateOf(false) }
         if (equalizer) {
-            EqualizerPage(ctx, EqWrites(prefs::setEq, prefs::setSpatial, prefs::setSpatialAmount), ctx.actions.corrections, onBack = { equalizer = false })
+            EqualizerPage(ctx, EqWrites(prefs::setEq, prefs::setSpatial, prefs::setSpatialAmount), ctx.actions.corrections, onBack = { equalizer = false }, presets = ctx.actions.eqPresets)
             return
         }
         SettingsPageFrame(SettingsPage.SOUND_QUALITY, ctx, keys) {

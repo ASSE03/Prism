@@ -7,6 +7,7 @@ import com.prism.music.data.prefs.EqSettings
 import com.prism.music.data.prefs.ExplicitContent
 import com.prism.music.data.prefs.PlayedTap
 import com.prism.music.data.prefs.TapSong
+import com.prism.music.data.prefs.ShuffleButton
 
 /**
  * The Playback and Sound & quality settings the player follows (read from [AppSettings] by [of]; tests give their own).
@@ -38,6 +39,8 @@ data class PlayerPrefs(
     /** Prism Spatial (`soft_spatial`) and its intensity (`soft_spatial_amount`, 0.1..1). */
     val spatial: Boolean = false,
     val spatialAmount: Float = 0.75f,
+    /** Settings → Playback → Shuffle button: shuffle and Smart Shuffle, or shuffle only (`shuffle_button`). */
+    val shuffleButton: ShuffleButton = ShuffleButton.SHUFFLE_AND_SMART,
 ) {
     /** The speed and pitch [song] plays at: the picked ones for songs, 1× and no shift for episodes and live streams. */
     fun speedOf(song: Song?): Pair<Double, Int> =
@@ -72,6 +75,7 @@ data class PlayerPrefs(
             eq = s.eq,
             spatial = s.spatial,
             spatialAmount = s.spatialAmount,
+            shuffleButton = s.behavior.shuffleButton,
         )
     }
 }

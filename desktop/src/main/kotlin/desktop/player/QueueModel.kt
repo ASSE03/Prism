@@ -5,9 +5,10 @@ import kotlin.random.Random
 
 /**
  * A song in the queue; [uid] tells two copies of the same song apart. [queued]: the listener lined it up (Play next, Add
- * to queue: "Next in queue"); [auto]: Autoplay added it when the queue neared its end.
+ * to queue: "Next in queue"); [auto]: Autoplay added it when the queue neared its end; [smart]: Smart Shuffle slipped
+ * it in (a recommendation, marked in the queue).
  */
-class QueueEntry(val uid: Long, song: Song, val queued: Boolean = false, val auto: Boolean = false) {
+class QueueEntry(val uid: Long, song: Song, val queued: Boolean = false, val auto: Boolean = false, val smart: Boolean = false) {
     /** The song; a music video can give way to its song ("Songs instead of videos everywhere", [QueueModel.replaceSong]). */
     var song: Song = song
         internal set
@@ -49,6 +50,7 @@ class QueueModel(private val random: Random = Random.Default) {
     /** A new queue starting at [start]; [shuffled] (as it was, unless said): that song first, the rest in a new order. */
     fun set(songs: List<Song>, start: Int, shuffled: Boolean = shuffle) {
         list.clear(); list += newEntries(songs)
+        smartAdded = 0
         index = if (list.isEmpty()) -1 else start.coerceIn(0, list.size - 1)
         shuffle = shuffled
         order = if (shuffle) shuffled(list.size, index) else IntArray(list.size) { it }
@@ -63,6 +65,7 @@ class QueueModel(private val random: Random = Random.Default) {
     /** Restores a saved queue as it was, play order and all. */
     fun restore(songs: List<Song>, index: Int, shuffle: Boolean, order: List<Int>?) {
         list.clear(); list += newEntries(songs)
+        smartAdded = 0
         this.index = if (list.isEmpty()) -1 else index.coerceIn(0, list.size - 1)
         this.shuffle = shuffle
         this.order = order?.takeIf { o -> o.size == list.size && o.toSet() == list.indices.toSet() }?.toIntArray()
@@ -222,6 +225,67 @@ class QueueModel(private val random: Random = Random.Default) {
         order = shifted.toIntArray()
     }
 
+    // ------------------------------------------------------------------ Smart Shuffle
+
+    /** Smart Shuffle's picks put in since the queue started (the phone's smartPicks, counted). */
+    var smartAdded = 0; private set
+
+    /**
+     * Where Smart Shuffle's next picks go (the phone's PlaybackService.smartAhead): a recommendation after every three or
+     * four of the queue's own songs, alternately, in the play order. Only the next [lookAhead] songs are looked at, so it
+     * keeps step as the queue plays; at most [max] places. The songs the listener lined up aren't the list's, so no pick
+     * goes among them. Each place is a queue index a pick goes right after ([insertSmart]).
+     */
+    fun smartAnchors(lookAhead: Int = SMART_LOOK_AHEAD, max: Int = 2): List<Int> {
+        if (index < 0) return emptyList()
+        var k = pos(index)
+        if (k < 0) return emptyList()
+        // Own songs since the last pick, counting the one playing.
+        var run = if (list[index].smart) 0 else 1
+        val anchors = ArrayList<Int>()
+        var seen = 0
+        while (seen < lookAhead && anchors.size < max && k + 1 < order.size) {
+            val next = order[k + 1]
+            seen++
+            k++
+            val e = list[next]
+            if (e.smart) { run = 0; continue }
+            if (e.queued) continue
+            run++
+            val gap = 3 + (smartAdded + anchors.size) % 2
+            val after = order.getOrNull(k + 1)
+            if (run >= gap && (after == null || !list[after].smart)) { anchors += next; run = 0 }
+        }
+        return anchors
+    }
+
+    /** Puts [song] in as Smart Shuffle's pick right after queue index [anchor], in the queue and in the play order. */
+    fun insertSmart(anchor: Int, song: Song): QueueEntry? {
+        if (anchor !in list.indices) return null
+        val e = QueueEntry(uidSeq++, song, smart = true)
+        val at = anchor + 1
+        list.add(at, e)
+        if (index >= at) index++
+        if (shuffle) {
+            val shifted = order.map { if (it >= at) it + 1 else it }.toMutableList()
+            shifted.add(shifted.indexOf(anchor) + 1, at)
+            order = shifted.toIntArray()
+        } else order = IntArray(list.size) { it }
+        smartAdded++
+        return e
+    }
+
+    /** Smart Shuffle off: its picks still to come leave the queue (the one playing stays). True when any went. */
+    fun dropSmart(): Boolean {
+        var any = false
+        for (i in list.indices.reversed()) {
+            if (i == index || !list[i].smart) continue
+            removeAt(i)
+            any = true
+        }
+        return any
+    }
+
     enum class Removed { NOT_PLAYING, PLAYING_MOVED_ON, PLAYING_WAS_LAST }
 
     /**
@@ -248,6 +312,11 @@ class QueueModel(private val random: Random = Random.Default) {
             follow != null -> Removed.PLAYING_MOVED_ON
             else -> Removed.PLAYING_WAS_LAST
         }
+    }
+
+    companion object {
+        /** How many songs ahead Smart Shuffle looks for places (the phone's SMART_LOOK_AHEAD). */
+        const val SMART_LOOK_AHEAD = 12
     }
 
     /** Drags queue index [from] to [to]; the play order keeps each song's place. */

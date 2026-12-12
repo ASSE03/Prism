@@ -87,6 +87,8 @@ val copyShared by tasks.registering(Sync::class) {
             "com/prism/music/data/prefs/Settings.kt",
             "com/prism/music/data/prefs/LookValue.kt",
             "com/prism/music/data/prefs/BackupValue.kt",
+            // Your own equalizer presets and a preset per sound device (android.util.Base64 has a stand-in for its codes).
+            "com/prism/music/data/prefs/EqPresetStore.kt",
             "com/prism/music/data/looks/Looks.kt",
             "com/prism/music/data/looks/Seasons.kt",
             "com/prism/music/data/looks/LookStore.kt",

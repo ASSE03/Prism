@@ -1,6 +1,7 @@
 package desktop.ui.screens
 
 import androidx.compose.foundation.Image
+import com.prism.music.data.ExplicitFilter
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -85,6 +86,10 @@ import com.prism.music.ui.theme.PrismIcons as PhoneIcons
 /** The greeting for [hour] (the phone's hours), with no words of the listener's own. */
 fun greetingForHour(hour: Int): String = homeGreeting(com.prism.music.data.prefs.AppSettings(), hour)
 
+/** YouTube's Home shelves as shown: without explicit songs when "Hide them" is set (#216), and none left empty. */
+internal fun homeShelves(shelves: List<Shelf>, explicit: com.prism.music.data.prefs.ExplicitContent): List<Shelf> =
+    shelves.map { it.copy(items = ExplicitFilter.items(explicit, it.items)) }.filter { it.items.isNotEmpty() }
+
 private sealed interface HomeUiState {
     data object Loading : HomeUiState
     data class Ready(val shelves: List<Shelf>) : HomeUiState
@@ -128,17 +133,21 @@ fun HomeScreen(
         uiState = HomeUiState.Loading
         uiState = runCatching { musicSource.home(forceRefresh = retryTick > 0) }
             .fold(
-                onSuccess = { HomeUiState.Ready(it.filter { s -> s.items.isNotEmpty() }) },
+                onSuccess = { HomeUiState.Ready(it) },
                 onFailure = { HomeUiState.Error(it.message ?: tr(R.string.d_home_error)) },
             )
     }
-    val plays by produceState(emptyList<Played>(), listening) { value = runCatching { listening.plays() }.getOrDefault(emptyList()) }
+    // #216: "Hide them" leaves explicit songs off Home's shelves and rows (albums, artists and playlists stay).
+    val explicit = settings.behavior.explicitContent
+    val playsAll by produceState(emptyList<Played>(), listening) { value = runCatching { listening.plays() }.getOrDefault(emptyList()) }
+    val plays = remember(playsAll, explicit) { playsAll.filter { ExplicitFilter.shows(explicit, it.song) } }
     val likedAll by produceState(emptyList<Song>(), listening) { value = runCatching { listening.liked() }.getOrDefault(emptyList()) }
-    val liked = remember(likedAll, settings.mergeLikedVideos) { mergeLikedVideos(likedAll, settings.mergeLikedVideos) }
+    val liked = remember(likedAll, settings.mergeLikedVideos, explicit) { ExplicitFilter.shown(explicit, mergeLikedVideos(likedAll, settings.mergeLikedVideos)) }
     val recent = remember(plays) { recentSongs(plays) }
 
     Column(modifier = modifier.fillMaxSize().testTag("screen_home")) {
-        when (val state = uiState) {
+        val shown = remember(uiState, explicit) { (uiState as? HomeUiState.Ready)?.let { HomeUiState.Ready(homeShelves(it.shelves, explicit)) } ?: uiState }
+        when (val state = shown) {
             HomeUiState.Loading -> {
                 HomeTop(recent, accountName, nowPlaying, onNavigate)
                 ScreenLoadingState(label = tr(R.string.d_home_loading), tag = "home_loading", modifier = Modifier.weight(1f))

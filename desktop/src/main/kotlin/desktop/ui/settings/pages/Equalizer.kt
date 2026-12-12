@@ -59,7 +59,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.prism.music.R
+import com.prism.music.data.prefs.EqPresetStore
 import com.prism.music.data.prefs.EqSettings
+import com.prism.music.data.prefs.SavedEq
+import desktop.data.EqPresetsOnDesktop
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.OutlinedTextField
 import com.prism.music.playback.EqPresets
 import com.prism.music.playback.EqProfile
 import com.prism.music.playback.responseDb
@@ -99,6 +104,18 @@ object EqualizerTags {
     const val CORRECTION_NAME = "eq_correction_name"
     const val CORRECTION_ERROR = "eq_correction_error"
     fun preset(name: String) = "eq_preset_$name"
+    const val PRESETS_SAVE = "eq_presets_save"
+    const val PRESETS_PASTE = "eq_presets_paste"
+    const val PRESETS_NAME = "eq_presets_name"
+    const val PRESETS_CONFIRM = "eq_presets_confirm"
+    const val PRESETS_MESSAGE = "eq_presets_message"
+    fun mine(name: String) = "eq_mine_$name"
+    fun mineCopy(name: String) = "eq_mine_copy_$name"
+    fun mineUpdate(name: String) = "eq_mine_update_$name"
+    fun mineRename(name: String) = "eq_mine_rename_$name"
+    fun mineDelete(name: String) = "eq_mine_delete_$name"
+    /** A choice for the device playing now: a preset's name, or "as_set". */
+    fun forOutput(name: String?) = "eq_output_${name ?: "as_set"}"
 }
 
 /** What the Equalizer page writes: Sound & quality's own setters (so the page that owns the keys calls them). */
@@ -133,6 +150,8 @@ fun EqualizerPage(
     corrections: HeadphoneCorrections?,
     onBack: () -> Unit,
     pickFile: () -> File? = ::pickEqFile,
+    /** Your presets and a preset per sound device (the phone's EqPresetStore); null hides them. */
+    presets: EqPresetStore? = null,
 ) {
     val s = ctx.s
     var eq by remember { mutableStateOf(s.eq) }
@@ -167,6 +186,7 @@ fun EqualizerPage(
                     onBand = { band, db -> update(eq.copy(enabled = true, preset = CUSTOM, bands = withBand(eq.bands, band, db))) },
                     onPreset = { name, bands -> update(eq.copy(enabled = true, preset = name, bands = bands)) },
                 )
+                if (presets != null) YourPresets(presets, eq, corrections, ctx.actions.copy, ctx.actions.paste) { update(it) }
                 Group(tr(R.string.tone)) {
                     SliderRow(tr(R.string.preamp), eq.preampDb, -12f..6f, { tr(R.string.t_1f_db).format(it) }, steps = 35) {
                         update(eq.copy(enabled = true, preampDb = (it * 2).roundToInt() / 2f))
@@ -210,6 +230,120 @@ private fun BandsGroup(eq: EqSettings, onBand: (Int, Float) -> Unit, onPreset: (
             }
         }
     }
+}
+
+/**
+ * Your own presets (the phone's YourEqPresets): save the equalizer as it is under a name, copy one as a code to send,
+ * add one from a code someone sent, save over one, rename or delete it, and pick a preset for the sound device playing
+ * now, which then plays through it whatever the equalizer is set to.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun YourPresets(
+    store: EqPresetStore, eq: EqSettings, corrections: HeadphoneCorrections?,
+    copy: (String) -> Unit, paste: () -> String?, onApply: (EqSettings) -> Unit,
+) {
+    val saved by store.saved.collectAsState()
+    val outputs by store.outputs.collectAsState()
+    var output by remember { mutableStateOf<HeadphoneCorrections.Output?>(null) }
+    if (corrections != null) LaunchedEffect(corrections) { output = withContext(Dispatchers.IO) { corrections.refreshOutput() } }
+    var naming by remember { mutableStateOf(false) }
+    var renaming by remember { mutableStateOf<SavedEq?>(null) }
+    var message by remember { mutableStateOf<String?>(null) }
+
+    Group(tr(R.string.your_presets), info = tr(R.string.save_the_equalizer_as_it_is)) {
+        if (saved.isNotEmpty()) Column(Modifier.padding(horizontal = 12.dp, vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            saved.forEach { p ->
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    PrismChip(eq.enabled && eq.preset == p.name, { onApply(p.applyTo(eq)) }, p.name, Modifier.testTag(EqualizerTags.mine(p.name)))
+                    Spacer(Modifier.weight(1f))
+                    IconButton({ copy(EqPresetStore.code(p)); message = tr(R.string.copied) }, Modifier.size(32.dp).testTag(EqualizerTags.mineCopy(p.name))) {
+                        Icon(PrismIcons.Copy, tr(R.string.share_as_a_code), Modifier.size(16.dp))
+                    }
+                    IconButton({ store.save(p.name, eq) }, Modifier.size(32.dp).testTag(EqualizerTags.mineUpdate(p.name))) {
+                        Icon(PrismIcons.named("Refresh"), tr(R.string.save_the_equalizer_as_it_is_2), Modifier.size(16.dp))
+                    }
+                    IconButton({ renaming = p }, Modifier.size(32.dp).testTag(EqualizerTags.mineRename(p.name))) {
+                        Icon(PrismIcons.Edit, tr(R.string.rename), Modifier.size(16.dp))
+                    }
+                    IconButton({ store.delete(p.name) }, Modifier.size(32.dp).testTag(EqualizerTags.mineDelete(p.name))) {
+                        Icon(PrismIcons.Delete, tr(R.string.delete), Modifier.size(16.dp))
+                    }
+                }
+            }
+        }
+        LinkRow(tr(R.string.save_as_a_preset), Modifier.testTag(EqualizerTags.PRESETS_SAVE), value = tr(R.string.keep_this_sound_under_a_name), action = true) { naming = true }
+        LinkRow(tr(R.string.add_a_shared_preset), Modifier.testTag(EqualizerTags.PRESETS_PASTE), value = tr(R.string.paste_a_code_someone_sent_you), action = true) {
+            val preset = paste()?.let { EqPresetStore.parse(it) }
+            if (preset == null) message = tr(R.string.copy_a_prism_equalizer_code_first)
+            else {
+                store.add(preset)
+                onApply(preset.applyTo(eq))
+                message = tr(R.string.added, preset.name)
+            }
+        }
+        message?.let {
+            Text(it, Modifier.padding(horizontal = 16.dp, vertical = 6.dp).testTag(EqualizerTags.PRESETS_MESSAGE), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        output?.let { out ->
+            val bound = outputs[out.key]
+            Text(
+                tr(R.string.for_text, out.name), Modifier.padding(start = 16.dp, end = 16.dp, top = 10.dp),
+                style = MaterialTheme.typography.titleSmall,
+            )
+            Text(
+                tr(R.string.whenever_plays_the_music_it_plays, out.name), Modifier.padding(horizontal = 16.dp, vertical = 2.dp),
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            val names = (listOf<String?>(null) + saved.map { it.name } + EqPresets.presets.keys).distinct()
+            FlowRow(
+                Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                names.forEach { name ->
+                    PrismChip(name == bound, { store.bind(out.key, name) }, name?.let { EqPresets.label(it) } ?: tr(R.string.as_set), Modifier.testTag(EqualizerTags.forOutput(name)))
+                }
+            }
+        }
+    }
+
+    if (naming) PresetNameDialog(
+        title = tr(R.string.save_as_a_preset),
+        start = if (eq.preset == CUSTOM || eq.preset in EqPresets.presets) "" else eq.preset,
+        onDismiss = { naming = false },
+    ) { name ->
+        naming = false
+        onApply(store.save(name, eq).applyTo(eq))
+    }
+    renaming?.let { p ->
+        // Save waits while another of yours has the name (saving a new one under it replaces that one, as on the phone).
+        val taken = { name: String -> saved.any { it.name != p.name && it.name.equals(name.trim(), ignoreCase = true) } }
+        PresetNameDialog(title = tr(R.string.rename), start = p.name, onDismiss = { renaming = null }, taken = taken) { name ->
+            renaming = null
+            // The equalizer playing it follows the new name.
+            if (EqPresetsOnDesktop.rename(store, p.name, name) && eq.preset == p.name) onApply(eq.copy(preset = name.trim().take(SavedEq.MAX_NAME)))
+        }
+    }
+}
+
+@Composable
+private fun PresetNameDialog(title: String, start: String, onDismiss: () -> Unit, taken: (String) -> Boolean = { false }, onDone: (String) -> Unit) {
+    var name by remember { mutableStateOf(start) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(title) },
+        text = {
+            OutlinedTextField(
+                name, { name = it.take(SavedEq.MAX_NAME) }, singleLine = true,
+                placeholder = { Text(tr(R.string.car_running_late_night)) },
+                modifier = Modifier.fillMaxWidth().testTag(EqualizerTags.PRESETS_NAME),
+            )
+        },
+        confirmButton = {
+            TextButton({ onDone(name) }, enabled = name.isNotBlank() && !taken(name), modifier = Modifier.testTag(EqualizerTags.PRESETS_CONFIRM)) { Text(tr(R.string.save)) }
+        },
+        dismissButton = { TextButton(onDismiss) { Text(tr(R.string.cancel)) } },
+    )
 }
 
 /** The stored name of a curve drawn by hand (shown in the listener's language by [EqPresets.label]). */

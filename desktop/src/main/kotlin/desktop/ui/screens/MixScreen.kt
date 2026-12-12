@@ -153,6 +153,10 @@ fun MixScreen(
     onPlaySongs: (List<Song>, Int) -> Unit,
     onNavigate: (Route) -> Unit,
     modifier: Modifier = Modifier,
+    /** A song clicked (Settings → Playback, "Clicking a song"); null: [onPlaySongs]. */
+    onPlayTapped: ((List<Song>, Int) -> Unit)? = null,
+    /** The Shuffle button; null: [onPlaySongs] with the songs shuffled. */
+    onShuffleSongs: ((List<Song>) -> Unit)? = null,
 ) {
     val colors = PrismDesktopTheme.colors
     val spacing = PrismDesktopTheme.spacing
@@ -195,7 +199,7 @@ fun MixScreen(
                         Spacer(Modifier.height(6.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             PrimaryActionButton(tr(R.string.widget_play), PrismIcons.Play, { onPlaySongs(playable, 0) }, "mix_play", enabled = playable.isNotEmpty(), outlined = PrismDesktopTheme.settings.shapes.playOutlined)
-                            SecondaryActionButton(tr(R.string.shuffle), PrismIcons.Shuffle, { onPlaySongs(playable.shuffled(), 0) }, "mix_shuffle", enabled = playable.isNotEmpty())
+                            SecondaryActionButton(tr(R.string.shuffle), PrismIcons.Shuffle, { onShuffleSongs?.invoke(playable) ?: onPlaySongs(playable.shuffled(), 0) }, "mix_shuffle", enabled = playable.isNotEmpty())
                         }
                     }
                 }
@@ -205,7 +209,7 @@ fun MixScreen(
                         TrackRow(
                             index = idx,
                             song = song,
-                            onClick = { playable.indexOfFirst { it.id == song.id }.takeIf { it >= 0 }?.let { onPlaySongs(playable, it) } },
+                            onClick = { playable.indexOfFirst { it.id == song.id }.takeIf { it >= 0 }?.let { (onPlayTapped ?: onPlaySongs)(playable, it) } },
                             onArtistClick = { ref -> ref.id?.takeIf { it.isNotBlank() }?.let { onNavigate(Route.Artist(it, ref.name)) } },
                             modifier = Modifier.testTag("mix_track_${song.id}"),
                         )
