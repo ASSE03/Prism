@@ -172,6 +172,26 @@ val copyShared by tasks.registering(Sync::class) {
 sourceSets.main {
     kotlin.srcDir(copyShared)
 }
+// The phone's own tests of the shared Replay maths (milestone 4, B1-B3), run as they are on the desktop's copy of that
+// code: the same answers on both, checked by the phone's own cases. Only tests that need no Android (no Robolectric).
+val sharedTestSrc = layout.buildDirectory.dir("shared-test-src")
+val copySharedTests by tasks.registering(Sync::class) {
+    from("../app/src/test/java") {
+        include(
+            "com/prism/music/ReplayBucketsTest.kt",
+            "com/prism/music/MilestonesTest.kt",
+            "com/prism/music/RecapCalendarTest.kt",
+            "com/prism/music/RecapNoticeTest.kt",
+            "com/prism/music/RewindPartsTest.kt",
+            "com/prism/music/FinishLyricTest.kt",
+            "com/prism/music/ReplayGridsTest.kt",
+        )
+    }
+    into(sharedTestSrc)
+}
+sourceSets.test {
+    kotlin.srcDir(copySharedTests)
+}
 tasks.processResources {
     from("../app/src/main/assets") { include("ejs/**") }
     // The time zones' places, for a Look by day and night at sunrise and sunset (the shared SunClock reads assets/).
