@@ -237,6 +237,11 @@ fun main() {
                     )
                 } ?: desktop.replay.Replay.None
             }
+            // Song extras (milestone 4, B12): own covers and artist photos, versions, credits, details, own best parts.
+            val songExtras = remember(player) {
+                val plays = database?.let { desktop.replay.DatabaseReplay(it) }
+                desktop.data.extras.SongExtrasSetup.create(dataDir, ytm, player, net.resolver) { id -> plays?.playsOf(id, System.currentTimeMillis()) ?: 0 }
+            }
             // The page Prism opens on (Sidebar & player bar → Open Prism on), as the phone picks it.
             val navigator = remember { DesktopNavigator(desktop.ui.chrome.startRoute(settingsRepo.current)) }
             // A phone backup's library brought into this computer's database (the account page).
@@ -294,6 +299,9 @@ fun main() {
                 com.prism.music.ui.theme.IconStyle.load(looksContext)
                 com.prism.music.data.looks.LookStore(looksContext, settingsRepo, appScope)
             }
+            // The community Looks gallery (B15): its index is downloaded from GitHub only when it's opened, kept in <data>\gallery (a
+            // cache, apart from the Looks folder, whose .json files are all preference files).
+            val lookGallery = remember { com.prism.music.data.looks.LookGallery(net.http, File(dataDir, "gallery"), { settingsRepo.lookKinds }) }
             var mainVisible by remember { mutableStateOf(true) }
             // The mini player's lyric line asks the main window to open the full player (each ask counts up).
             var fullPlayerRequests by remember { mutableStateOf(0) }
@@ -403,6 +411,9 @@ fun main() {
                                 }
                             }
 
+                            // Holiday Mode (B13): asked once a season, the first time Prism opens in its month.
+                            desktop.ui.settings.pages.HolidayModeQuestion(lookStore, looksContext, appSettings.onboarded || signedInAccount != null)
+                            CompositionLocalProvider(desktop.data.extras.LocalSongExtras provides songExtras) {
                             PrismDesktopShell(
                                 fullPlayerRequests = fullPlayerRequests,
                                 player = player,
@@ -462,10 +473,12 @@ fun main() {
                                             services = services,
                                             backups = backups,
                                             imports = imports?.let { desktop.ui.settings.pages.ImportActions(it) },
+                                            gallery = lookGallery,
                                         ),
                                     )
                                 },
                             )
+                            }
                         } } }
                     }
 

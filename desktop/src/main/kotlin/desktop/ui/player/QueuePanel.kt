@@ -193,7 +193,7 @@ private fun QueueRow(
         Box(Modifier.size(24.dp).then(dragHandle ?: Modifier).testTag(if (dragHandle != null) "queue_drag_$index" else "queue_nodrag_$index"), contentAlignment = Alignment.Center) {
             if (dragHandle != null) Icon(PrismIcons.DragHandle, tr(R.string.d_player_drag_reorder), tint = colors.fullPlayerMuted, modifier = Modifier.size(14.dp))
         }
-        CoverArt(thumbnail = song.thumbnail, seedKey = song.id, shape = shapes.rounded(8.dp), modifier = Modifier.size(40.dp))
+        CoverArt(thumbnail = desktop.data.extras.OwnCovers.artOf(song), seedKey = song.id, shape = shapes.rounded(8.dp), modifier = Modifier.size(40.dp))
         Column(Modifier.weight(1f)) {
             Text(song.title, style = MaterialTheme.typography.titleSmall, color = colors.fullPlayerOnBg, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(song.artistText, style = MaterialTheme.typography.bodySmall, color = colors.fullPlayerMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)

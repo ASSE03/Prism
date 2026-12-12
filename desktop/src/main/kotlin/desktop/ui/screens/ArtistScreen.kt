@@ -177,7 +177,8 @@ fun ArtistScreen(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         CoverArt(
-                            thumbnail = page.thumbnail,
+                            // The artist's own photo, if the listener picked one (1.7.6).
+                            thumbnail = desktop.data.extras.OwnCovers.shared?.artistArt(page.id, page.thumbnail) ?: page.thumbnail,
                             seedKey = page.id.ifBlank { page.name },
                             shape = shapes.pill,
                             modifier = Modifier.size(160.dp),
@@ -219,9 +220,11 @@ fun ArtistScreen(
                                     overflow = TextOverflow.Ellipsis,
                                 )
                             }
+                            val photoTarget = desktop.ui.extras.CoverTarget.artist(page.id.ifBlank { artistId }, page.name.ifBlank { initialTitle }, page.thumbnail)
+                            if (topSongs.isEmpty()) desktop.ui.extras.ChangePictureButton(photoTarget, songActions.onMessage)
                             if (topSongs.isNotEmpty()) {
                                 Spacer(Modifier.height(4.dp))
-                                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                                     PrimaryActionButton(
                                         label = com.prism.music.tr(com.prism.music.R.string.widget_play),
                                         icon = PrismIcons.Play,
@@ -234,6 +237,7 @@ fun ArtistScreen(
                                         onClick = { onShuffleSongs?.invoke(topSongs) ?: onPlaySongs(topSongs.shuffled(), 0) },
                                         tag = "artist_shuffle",
                                     )
+                                    desktop.ui.extras.ChangePictureButton(photoTarget, songActions.onMessage)
                                 }
                             }
                         }

@@ -538,7 +538,7 @@ private fun SidebarPlaylists(playlists: List<PlaylistItem>, currentRoute: Route,
                 contentAlignment = Alignment.Center,
             ) {
                 CoverArt(
-                    thumbnail = playlist.thumbnail,
+                    thumbnail = desktop.data.extras.OwnCovers.itemArt(playlist),
                     seedKey = playlist.id.ifBlank { playlist.title },
                     shape = shapes.playlistArt,
                     useSpectrumSwatch = playlist.id == LIKED_PLAYLIST_ID,
@@ -557,7 +557,7 @@ private fun SidebarPlaylists(playlists: List<PlaylistItem>, currentRoute: Route,
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             CoverArt(
-                thumbnail = playlist.thumbnail,
+                thumbnail = desktop.data.extras.OwnCovers.itemArt(playlist),
                 seedKey = playlist.id.ifBlank { playlist.title },
                 shape = shapes.playlistArt,
                 useSpectrumSwatch = playlist.id == LIKED_PLAYLIST_ID,
@@ -844,7 +844,7 @@ private fun BarRow(p: BarParts, modifier: Modifier) {
             horizontalArrangement = Arrangement.spacedBy(if (card) 12.dp else 10.dp),
         ) {
             CoverArt(
-                thumbnail = song?.thumbnail,
+                thumbnail = song?.let { desktop.data.extras.OwnCovers.artOf(it) },
                 seedKey = song?.title ?: "prism",
                 shape = if (pill) CircleShape else if (card) shapes.smallArt else shapes.rounded(9.dp),
                 modifier = Modifier

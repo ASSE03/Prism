@@ -100,6 +100,10 @@ class SettingsActions(
     val backups: desktop.ui.settings.pages.BackupActions? = null,
     /** Bring your history (Accounts & sharing); null hides it. */
     val imports: desktop.ui.settings.pages.ImportActions? = null,
+    /** The community Looks gallery (Settings → Looks → Community); null hides it. */
+    val gallery: com.prism.music.data.looks.LookGallery? = null,
+    /** Opens a web page in the browser (only on a click); tests catch it. */
+    val openLink: (String) -> Unit = { url -> runCatching { java.awt.Desktop.getDesktop().browse(java.net.URI(url)) } },
 )
 
 /** The group a search result opened its page at: it scrolls into view and is ringed for a moment. */

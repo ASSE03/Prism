@@ -40,7 +40,10 @@ import com.prism.music.data.looks.BuiltInLooks
 import com.prism.music.data.looks.Look
 import com.prism.music.data.looks.LookCode
 import com.prism.music.data.looks.LookSchedule
+import com.prism.music.data.looks.LookGallery
 import com.prism.music.data.looks.LookStore
+import com.prism.music.data.looks.Seasons
+import com.prism.music.data.looks.SunClock
 import com.prism.music.data.prefs.AppSettings
 import com.prism.music.tr
 import com.prism.music.ui.screens.settings.ChoiceRow
@@ -67,19 +70,25 @@ object LooksTags {
     const val RESET = "settings_looks_reset"
     const val RESET_CONFIRM = "settings_looks_reset_confirm"
     const val NAME = "settings_looks_name"
+    const val NEXT = "settings_looks_next"
     fun card(id: String) = "settings_look_$id"
 }
 
 /** Every half hour of the day, for "Day starts at" and "Night starts at". */
 private val halfHours: List<Int> = (0 until 48).map { it * 30 }
 
+/** A moment's time of day, as this computer writes it ("8:42 PM"). */
+private fun timeAt(at: java.time.Instant): String =
+    at.atZone(java.time.ZoneId.systemDefault()).toLocalTime().format(java.time.format.DateTimeFormatter.ofLocalizedTime(java.time.format.FormatStyle.SHORT))
+
 private fun timeText(minutes: Int): String =
     java.time.LocalTime.of(minutes / 60, minutes % 60).format(java.time.format.DateTimeFormatter.ofLocalizedTime(java.time.format.FormatStyle.SHORT))
 
 /**
- * Settings → Looks, as on the phone: which Look is on (save it, copy its code) · Prism's Looks · Your Looks · Get a
- * Look (paste a code) · Day and night · History and editing, and Reset everything. A Look's card is its page drawn in
- * its colors. Community Looks, a Look's QR code and Look files wait for those on the desktop.
+ * Settings → Looks, as on the phone: which Look is on (save it, copy its code) · the season's Look in its month · Prism's
+ * Looks · Your Looks · Community (the gallery, Add your Look) · Get a Look (paste a code, open a Look file) · Day and
+ * night · History and editing, and Reset everything. A Look's card is its page drawn in its colors. A Look's QR code
+ * waits for a camera on the desktop.
  */
 object LooksPage : PageSpec {
     override val keys: List<String> = emptyList()
@@ -94,8 +103,9 @@ object LooksPage : PageSpec {
         var pending by remember { mutableStateOf<Look?>(null) }
         var notALook by remember { mutableStateOf(false) }
         var resetting by remember { mutableStateOf(false) }
+        var fileProblem by remember { mutableStateOf<String?>(null) }
         SettingsPageFrame(SettingsPage.LOOKS, ctx, keys) {
-            if (looks != null) LooksBody(ctx, looks)
+            if (looks != null) LooksBody(ctx, looks) { pending = it }
             Group(tr(R.string.get_a_look), info = tr(R.string.you_see_a_look_first_and)) {
                 LinkRow(
                     tr(R.string.paste_a_look_code), androidx.compose.ui.Modifier.testTag(LooksTags.PASTE),
@@ -109,6 +119,18 @@ object LooksPage : PageSpec {
                     }
                     notALook = look == null
                     pending = look
+                }
+                // A .prismlook file, with its photos and font (the phone's Open a Look file), from Windows' file dialog.
+                if (looks != null) LinkRow(
+                    tr(R.string.open_a_look_file), androidx.compose.ui.Modifier.testTag(CommunityTags.OPEN_FILE),
+                    value = fileProblem ?: tr(R.string.a_prismlook_file_with_its_photos), icon = PrismIcons.named("Photo"), action = true,
+                ) {
+                    scope.launch {
+                        val file = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { pickLookFile() } ?: return@launch
+                        val r = runCatching { file.inputStream().use { looks.readFile(it) } }
+                        fileProblem = if (r.isSuccess) null else r.exceptionOrNull()?.message ?: tr(R.string.that_file_isn_t_a_prism)
+                        r.getOrNull()?.let { pending = it }
+                    }
                 }
             }
             Group(null) {
@@ -149,7 +171,7 @@ object LooksPage : PageSpec {
 /** The groups that need the saved Looks (the phone's LookStore). */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun LooksBody(ctx: PageContext, looks: LookStore) {
+private fun LooksBody(ctx: PageContext, looks: LookStore, onPending: (Look) -> Unit) {
     val scope = rememberCoroutineScope()
     val mine by looks.mine.collectAsState()
     val current by looks.currentId.collectAsState()
@@ -194,9 +216,16 @@ private fun LooksBody(ctx: PageContext, looks: LookStore) {
         }
     }
 
+    // The season's Look in its month (Holiday Mode, 1.8.0), on a card of its own above Prism's; out of its month it's out of
+    // the grid, unless it's the one in use.
+    val today = remember { Seasons.today() }
+    val seasonLook = remember(today) { Seasons.current(today)?.let { BuiltInLooks.of(it.lookId) } }
+    seasonLook?.let { look -> SeasonCard(looks, look) { scope.launch { looks.apply(look) } } }
     Group(tr(R.string.prism_s_looks)) {
         FlowRow(Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            BuiltInLooks.all.forEach { look -> LookCard(looks, look, look.id == current, onPick = { scope.launch { looks.apply(look) } }) }
+            BuiltInLooks.all.filter { (Seasons.shown(it.id, today) && it.id != seasonLook?.id) || it.id == current }.forEach { look ->
+                LookCard(looks, look, look.id == current, onPick = { scope.launch { looks.apply(look) } })
+            }
         }
     }
     Group(tr(R.string.your_looks)) {
@@ -213,10 +242,29 @@ private fun LooksBody(ctx: PageContext, looks: LookStore) {
             }
         }
     }
+    ctx.actions.gallery?.let { gallery ->
+        var community by remember { mutableStateOf(false) }
+        Group(tr(R.string.from_the_community)) {
+            // I239: the gallery grows with every Look added, so it opens on its own.
+            LinkRow(
+                tr(R.string.community_looks), Modifier.testTag(CommunityTags.OPEN), value = tr(R.string.looks_people_shared_on_github),
+                icon = PrismIcons.Globe, info = tr(R.string.the_list_is_downloaded_from_prism),
+            ) { community = true }
+            LinkRow(
+                tr(R.string.add_your_look), Modifier.testTag(CommunityTags.ADD), value = tr(R.string.by_pull_request_on_github),
+                icon = PrismIcons.OpenInNew, info = tr(R.string.save_your_look_share_it_as),
+            ) { ctx.actions.openLink(LookGallery.ADD_YOURS) }
+        }
+        if (community) CommunityLooksDialog(gallery, looks, current, ctx.actions.openLink, onPick = { community = false; onPending(it) }) { community = false }
+    }
     Group(tr(R.string.day_and_night)) {
         fun set(s: LookSchedule) = looks.setSchedule(s)
+        // While it's on, the row says what comes next and when (the phone's).
+        val next = if (!sch.on) null else remember(sch) { looks.nextTurn(sch) }.let { turn ->
+            tr(R.string.next_at, lookName(if (turn.to == SunClock.Part.DAY) sch.day else sch.night), timeAt(turn.at))
+        }
         SwitchRow(
-            tr(R.string.day_and_night_looks), sch.on, value = tr(R.string.one_look_by_day_another_by),
+            tr(R.string.day_and_night_looks), sch.on, Modifier.testTag(LooksTags.NEXT), value = next ?: tr(R.string.one_look_by_day_another_by),
             info = tr(R.string.like_theme_system_for_whole_looks), changed = sch.on,
         ) { set(sch.copy(on = it)) }
         if (sch.on) {
@@ -259,7 +307,7 @@ private fun LooksBody(ctx: PageContext, looks: LookStore) {
 
 /** A Look's card: its page drawn in its own colors (the theme's code on the Look's settings), its name, a ring when on. */
 @Composable
-private fun LookCard(looks: LookStore, look: Look, on: Boolean, onPick: () -> Unit, actions: (@Composable () -> Unit)? = null) {
+internal fun LookCard(looks: LookStore, look: Look, on: Boolean, onPick: () -> Unit, actions: (@Composable () -> Unit)? = null) {
     val s = remember(look) { looks.preview(look) }
     val colors = rememberColors(s, com.prism.music.ui.theme.isAppDark(s))
     Surface(

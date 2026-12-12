@@ -300,6 +300,10 @@ class DesktopPlayer(
 
     override fun seekTo(ms: Long) = post { seekLocked(ms) }
 
+    override fun reloadCurrent() = post {
+        if (queue.current != null) startCurrent(positionNowLocked(), play = playWhenReady, newPlay = false)
+    }
+
     override fun setVolume(volume: Float) {
         val v = volume.coerceIn(0f, 1f)
         val was = engine.volume

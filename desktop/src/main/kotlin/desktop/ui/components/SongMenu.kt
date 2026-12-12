@@ -25,6 +25,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -58,6 +59,8 @@ data class SongActions(
     val onSignIn: () -> Unit = {},
     /** Where "Copy link" puts the song's link (the system clipboard; tests catch it). */
     val copyText: (String) -> Unit = SongLinks::toClipboard,
+    /** What a song extra changed ("Cover changed"), for the window's status line. */
+    val onMessage: (String) -> Unit = {},
 ) {
     companion object {
         val None = SongActions(enabled = false)
@@ -108,6 +111,10 @@ fun SongMenuButton(
     val colors = PrismDesktopTheme.colors
     val shapes = PrismDesktopTheme.shapes
     val isLiked = song.id in actions.likedIds
+    // Song extras (milestone 4, B12): credits, details, versions and cover, where this run has them.
+    val extras = desktop.data.extras.LocalSongExtras.current
+    var extraOpen by remember { mutableStateOf<desktop.ui.extras.SongExtra?>(null) }
+    if (extras != null) extraOpen?.let { e -> desktop.ui.extras.SongExtraDialog(e, song, extras, actions.onMessage) { extraOpen = null } }
 
     Box(modifier = modifier) {
         Box(
@@ -183,6 +190,30 @@ fun SongMenuButton(
                 },
                 modifier = Modifier.testTag("song_menu_copy_link"),
             )
+            if (extras != null) {
+                HorizontalDivider()
+                val pick = extras.versions.picks.collectAsState().value[song.id]
+                listOfNotNull(
+                    desktop.ui.extras.SongExtra.CREDITS to com.prism.music.tr(com.prism.music.R.string.song_credits),
+                    desktop.ui.extras.SongExtra.DETAILS to com.prism.music.tr(com.prism.music.R.string.song_details),
+                    (desktop.ui.extras.SongExtra.VERSIONS to com.prism.music.tr(com.prism.music.R.string.play_a_different_version)).takeIf { !song.isLocal && !song.isEpisode },
+                    desktop.ui.extras.SongExtra.COVER to com.prism.music.tr(com.prism.music.R.string.change_cover),
+                ).forEach { (extra, label) ->
+                    DropdownMenuItem(
+                        text = {
+                            Column {
+                                Text(label)
+                                // The version that plays now, under its row (the phone's menu shows it the same way).
+                                if (extra == desktop.ui.extras.SongExtra.VERSIONS && pick != null && pick.label.isNotBlank()) Text(
+                                    pick.label, style = MaterialTheme.typography.bodySmall, color = colors.material.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                        },
+                        onClick = { onExpandedChange(false); extraOpen = extra },
+                        modifier = Modifier.testTag("song_menu_${extra.name.lowercase()}"),
+                    )
+                }
+            }
             if (onRemoveFromPlaylist != null) {
                 DropdownMenuItem(
                     text = {
