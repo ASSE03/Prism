@@ -302,12 +302,26 @@
     <string name="d_lastfm_failed">Last.fm chưa kết nối được. Nhấp để thử lại.</string>
     <string name="d_discord_no_app">Đang chờ ứng dụng Discord</string>
     <string name="d_discord_info">Hồ sơ Discord của bạn hiện bài hát và đã phát đến đâu, qua ứng dụng Discord đang mở trên máy tính này. Prism không có đăng nhập Discord. Khi bật, tên bài hát và nghệ sĩ được gửi đến Discord khi bạn nghe.</string>
-    <!-- desktop/replay: English until translated -->
-    <string name="d_rewind_ready_text">Your year in music: your top songs, artists and more, made on this computer.</string>
-    <string name="d_share_save">Save as a picture…</string>
-    <string name="d_share_copy">Copy the picture</string>
-    <string name="d_share_saved">Saved: %1$s</string>
-    <string name="d_share_copied">Picture copied</string>
-    <string name="d_share_failed">Couldn\'t make the picture</string>
-    <string name="d_story_keys">Click or press → for the next, ← to go back, Space to pause, Esc to close</string>
+    <!-- desktop/replay -->
+    <string name="d_rewind_ready_text">Năm của bạn trong âm nhạc: những bài hát, nghệ sĩ nghe nhiều nhất và hơn thế nữa, được tạo trên máy tính này.</string>
+    <string name="d_share_save">Lưu thành ảnh…</string>
+    <string name="d_share_copy">Sao chép ảnh</string>
+    <string name="d_share_saved">Đã lưu: %1$s</string>
+    <string name="d_share_copied">Đã sao chép ảnh</string>
+    <string name="d_share_failed">Không tạo được ảnh</string>
+    <string name="d_story_keys">Nhấp hoặc nhấn → để sang tiếp, ← để quay lại, Space để tạm dừng, Esc để đóng</string>
+    <!-- desktop/backup -->
+    <string name="d_backup_library_detail">Thẻ, danh sách phát Prism, thư mục và mục đã ghim, nghệ sĩ gắn sao, ảnh bìa và Blend của bạn</string>
+    <string name="d_restore_it_holds">Gồm có: %1$s. Những thứ này sẽ được thay bằng bản trong bản sao lưu trên máy tính này; phần còn lại giữ nguyên. Sau đó Prism khởi động lại.</string>
+    <string name="d_restore_open_again">Prism đóng ngay bây giờ. Hãy mở lại để hoàn tất khôi phục.</string>
+    <string name="d_restore_undone">Không đặt được bản sao lưu của bạn vào, nên không có gì thay đổi.</string>
+    <string name="d_imp_subtitle">Từ Spotify và YouTube Music, đọc ngay trên máy tính này</string>
+    <string name="d_imp_row_detail">Từ Spotify hoặc YouTube Music</string>
+    <string name="d_imp_group_info">Đưa lượt phát của bạn từ bản tải dữ liệu của Spotify, hoặc lịch sử YouTube Music từ Google Takeout. Chúng được đọc trên máy tính này và giữ riêng với lượt phát của chính Prism.</string>
+    <string name="d_imp_bring_from_info">Spotify: trên spotify.com, vào Tài khoản → Quyền riêng tư → Tải dữ liệu của bạn. Dữ liệu tài khoản đến sau vài ngày (một năm lượt phát); Lịch sử phát trực tuyến mở rộng đến trong tối đa 30 ngày (mọi lượt phát từ khi bạn tham gia). Chọn tệp zip nhận được, hoặc các tệp bên trong.\n\nYouTube Music: trên takeout.google.com, chọn YouTube và YouTube Music, chỉ lịch sử, dạng JSON. Chọn tệp zip hoặc watch-history.json.\n\nKhông có gì được gửi đi đâu cả. Để tìm từng bài hát, Prism tìm bài đó giống như cách tìm kiếm của nó.</string>
+    <string name="d_imp_spotify_detail">Bản tải dữ liệu của nó: lượt phát của bạn</string>
+    <string name="d_imp_brought">Đã đưa vào %1$s lượt phát của %2$s bài hát. Prism đang khớp chúng ngay bây giờ.</string>
+    <string name="d_imp_library_on_phone">Bài hát đã thích, danh sách phát, album và nghệ sĩ của nó chưa được đưa vào trên máy tính. Hãy đưa bản tải này vào trên điện thoại cho những mục đó.</string>
+    <string name="d_imp_remove_text">Lượt phát của nó sẽ rời khỏi Replay, Rewind và các bản mix của bạn.</string>
+    <string name="d_imp_matching_now">Đang khớp: %1$s trên %2$s</string>
 </resources>

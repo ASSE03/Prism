@@ -305,12 +305,26 @@
     <string name="d_lastfm_failed">Last.fm się nie połączył. Kliknij, żeby spróbować jeszcze raz.</string>
     <string name="d_discord_no_app">Czekam na aplikację Discord</string>
     <string name="d_discord_info">Twój profil na Discordzie pokazuje utwór i jak daleko jest, przez aplikację Discord otwartą na tym komputerze. W Prismie nie ma logowania do Discorda. Gdy jest włączone, tytuły utworów i wykonawcy trafiają do Discorda, kiedy słuchasz.</string>
-    <!-- desktop/replay: English until translated -->
-    <string name="d_rewind_ready_text">Your year in music: your top songs, artists and more, made on this computer.</string>
-    <string name="d_share_save">Save as a picture…</string>
-    <string name="d_share_copy">Copy the picture</string>
-    <string name="d_share_saved">Saved: %1$s</string>
-    <string name="d_share_copied">Picture copied</string>
-    <string name="d_share_failed">Couldn\'t make the picture</string>
-    <string name="d_story_keys">Click or press → for the next, ← to go back, Space to pause, Esc to close</string>
+    <!-- desktop/replay -->
+    <string name="d_rewind_ready_text">Twój rok w muzyce: twoje najczęściej słuchane utwory, wykonawcy i więcej, zrobione na tym komputerze.</string>
+    <string name="d_share_save">Zapisz jako obraz…</string>
+    <string name="d_share_copy">Kopiuj obraz</string>
+    <string name="d_share_saved">Zapisano: %1$s</string>
+    <string name="d_share_copied">Skopiowano obraz</string>
+    <string name="d_share_failed">Nie udało się zrobić obrazu</string>
+    <string name="d_story_keys">Kliknij lub naciśnij →, by przejść dalej, ← by wrócić, spację, by wstrzymać, Esc, by zamknąć</string>
+    <!-- desktop/backup -->
+    <string name="d_backup_library_detail">Twoje tagi, playlisty Prism, foldery i przypięte, oznaczeni gwiazdką wykonawcy, twoje okładki i Blendy</string>
+    <string name="d_restore_it_holds">Zawiera: %1$s. Na tym komputerze zostaną zastąpione tym z kopii zapasowej; reszta zostaje bez zmian. Potem Prism uruchomi się ponownie.</string>
+    <string name="d_restore_open_again">Prism zamyka się teraz. Otwórz go ponownie, żeby dokończyć przywracanie.</string>
+    <string name="d_restore_undone">Nie udało się wczytać twojej kopii zapasowej, więc nic się nie zmieniło.</string>
+    <string name="d_imp_subtitle">Ze Spotify i YouTube Music, odczytane na tym komputerze</string>
+    <string name="d_imp_row_detail">Ze Spotify lub YouTube Music</string>
+    <string name="d_imp_group_info">Przenieś swoje odtworzenia z pobranych danych Spotify albo historię YouTube Music z Google Takeout. Są odczytywane na tym komputerze i trzymane osobno od własnych odtworzeń Prism.</string>
+    <string name="d_imp_bring_from_info">Spotify: na spotify.com wejdź w Konto → Prywatność → Pobierz swoje dane. Dane konta przychodzą po kilku dniach (rok odtworzeń); rozszerzona historia streamingu przychodzi do 30 dni (każde odtworzenie od dołączenia). Wybierz otrzymany zip albo pliki w nim.\n\nYouTube Music: na takeout.google.com wybierz YouTube i YouTube Music, tylko historię, jako JSON. Wybierz zip albo watch-history.json.\n\nNic nie jest nigdzie wysyłane. Żeby znaleźć każdy utwór, Prism szuka go tak samo jak jego wyszukiwarka.</string>
+    <string name="d_imp_spotify_detail">Jego pobrane dane: twoje odtworzenia</string>
+    <string name="d_imp_brought">Przeniesiono %1$s odtworzeń %2$s utworów. Prism je teraz dopasowuje.</string>
+    <string name="d_imp_library_on_phone">Jego polubione utwory, playlisty, albumy i wykonawcy nie są jeszcze przenoszone na komputer. Przenieś w tym celu to pobranie na telefonie.</string>
+    <string name="d_imp_remove_text">Jego odtworzenia znikną z Replay, Rewind i twoich miksów.</string>
+    <string name="d_imp_matching_now">Dopasowywanie: %1$s z %2$s</string>
 </resources>

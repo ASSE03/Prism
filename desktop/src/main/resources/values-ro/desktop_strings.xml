@@ -304,12 +304,26 @@
     <string name="d_lastfm_failed">Last.fm nu s-a conectat. Dă clic ca să încerci din nou.</string>
     <string name="d_discord_no_app">Se așteaptă aplicația Discord</string>
     <string name="d_discord_info">Profilul tău Discord arată melodia și cât a ajuns, prin aplicația Discord deschisă pe acest computer. În Prism nu există autentificare Discord. Cât timp e pornit, numele melodiilor și ale artiștilor merg la Discord cât timp asculți.</string>
-    <!-- desktop/replay: English until translated -->
-    <string name="d_rewind_ready_text">Your year in music: your top songs, artists and more, made on this computer.</string>
-    <string name="d_share_save">Save as a picture…</string>
-    <string name="d_share_copy">Copy the picture</string>
-    <string name="d_share_saved">Saved: %1$s</string>
-    <string name="d_share_copied">Picture copied</string>
-    <string name="d_share_failed">Couldn\'t make the picture</string>
-    <string name="d_story_keys">Click or press → for the next, ← to go back, Space to pause, Esc to close</string>
+    <!-- desktop/replay -->
+    <string name="d_rewind_ready_text">Anul tău în muzică: cele mai ascultate melodii, artiști și altele, făcut pe acest computer.</string>
+    <string name="d_share_save">Salvează ca imagine…</string>
+    <string name="d_share_copy">Copiază imaginea</string>
+    <string name="d_share_saved">Salvat: %1$s</string>
+    <string name="d_share_copied">Imagine copiată</string>
+    <string name="d_share_failed">Nu s-a putut face imaginea</string>
+    <string name="d_story_keys">Dă clic sau apasă → pentru următorul, ← ca să te întorci, Spațiu pentru pauză, Esc pentru închidere</string>
+    <!-- desktop/backup -->
+    <string name="d_backup_library_detail">Etichetele tale, playlisturile Prism, dosarele și elementele fixate, artiștii cu stea, copertele tale și Blend-urile</string>
+    <string name="d_restore_it_holds">Conține: %1$s. Acestea sunt înlocuite cu cele din backup pe acest computer; restul rămâne cum este. Apoi Prism repornește.</string>
+    <string name="d_restore_open_again">Prism se închide acum. Deschide-l din nou ca să termini restaurarea.</string>
+    <string name="d_restore_undone">Backupul tău nu a putut fi pus la loc, așa că nu s-a schimbat nimic.</string>
+    <string name="d_imp_subtitle">Din Spotify și YouTube Music, citite pe acest computer</string>
+    <string name="d_imp_row_detail">Din Spotify sau YouTube Music</string>
+    <string name="d_imp_group_info">Adu redările tale din descărcarea de date de la Spotify sau istoricul YouTube Music din Google Takeout. Sunt citite pe acest computer și ținute separat de redările proprii ale Prism.</string>
+    <string name="d_imp_bring_from_info">Spotify: pe spotify.com, Cont → Confidențialitate → Descarcă-ți datele. Datele contului vin în câteva zile (un an de redări); istoricul extins de streaming vine în maximum 30 de zile (fiecare redare de când te-ai alăturat). Alege zip-ul primit sau fișierele din el.\n\nYouTube Music: pe takeout.google.com, alege YouTube și YouTube Music, doar istoricul, ca JSON. Alege zip-ul sau watch-history.json.\n\nNimic nu se trimite nicăieri. Ca să găsească fiecare melodie, Prism o caută ca la căutarea lui.</string>
+    <string name="d_imp_spotify_detail">Descărcarea lui de date: redările tale</string>
+    <string name="d_imp_brought">Au fost aduse %1$s redări din %2$s melodii. Prism le potrivește acum.</string>
+    <string name="d_imp_library_on_phone">Melodiile apreciate, playlisturile, albumele și artiștii din el nu sunt încă aduse pe computer. Adu această descărcare pe telefon pentru ele.</string>
+    <string name="d_imp_remove_text">Redările lui dispar din Replay, Rewind și mixurile tale.</string>
+    <string name="d_imp_matching_now">Se potrivește acum: %1$s din %2$s</string>
 </resources>

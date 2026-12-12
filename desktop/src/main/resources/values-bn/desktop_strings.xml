@@ -303,12 +303,26 @@
     <string name="d_lastfm_failed">Last.fm সংযুক্ত হয়নি। আবার চেষ্টা করতে ক্লিক করুন।</string>
     <string name="d_discord_no_app">Discord অ্যাপের অপেক্ষায়</string>
     <string name="d_discord_info">আপনার Discord প্রোফাইলে গান আর সেটা কতদূর বাজল তা দেখায়, এই কম্পিউটারে খোলা Discord অ্যাপের মাধ্যমে। Prism-এ Discord সাইন-ইন নেই। চালু থাকলে আপনি শোনার সময় গানের নাম আর শিল্পী Discord-এ যায়।</string>
-    <!-- desktop/replay: English until translated -->
-    <string name="d_rewind_ready_text">Your year in music: your top songs, artists and more, made on this computer.</string>
-    <string name="d_share_save">Save as a picture…</string>
-    <string name="d_share_copy">Copy the picture</string>
-    <string name="d_share_saved">Saved: %1$s</string>
-    <string name="d_share_copied">Picture copied</string>
-    <string name="d_share_failed">Couldn\'t make the picture</string>
-    <string name="d_story_keys">Click or press → for the next, ← to go back, Space to pause, Esc to close</string>
+    <!-- desktop/replay -->
+    <string name="d_rewind_ready_text">সংগীতে আপনার বছর: আপনার সেরা গান, শিল্পী আর আরও অনেক কিছু, এই কম্পিউটারেই তৈরি।</string>
+    <string name="d_share_save">ছবি হিসেবে সেভ করুন…</string>
+    <string name="d_share_copy">ছবি কপি করুন</string>
+    <string name="d_share_saved">সেভ হয়েছে: %1$s</string>
+    <string name="d_share_copied">ছবি কপি হয়েছে</string>
+    <string name="d_share_failed">ছবি বানানো যায়নি</string>
+    <string name="d_story_keys">পরেরটার জন্য ক্লিক করুন বা → চাপুন, পিছনে যেতে ←, থামাতে Space, বন্ধ করতে Esc</string>
+    <!-- desktop/backup -->
+    <string name="d_backup_library_detail">আপনার ট্যাগ, Prism-এর প্লেলিস্ট, ফোল্ডার ও পিন, তারা দেওয়া শিল্পী, আপনার কভার আর Blends</string>
+    <string name="d_restore_it_holds">এতে আছে: %1$s। এই কম্পিউটারে সেগুলো ব্যাকআপের সঙ্গে বদলে যাবে; বাকি সব যেমন আছে তেমনই থাকবে। তারপর Prism আবার চালু হবে।</string>
+    <string name="d_restore_open_again">Prism এখন বন্ধ হচ্ছে। রিস্টোর শেষ করতে আবার খুলুন।</string>
+    <string name="d_restore_undone">আপনার ব্যাকআপ বসানো যায়নি, তাই কিছুই বদলায়নি।</string>
+    <string name="d_imp_subtitle">Spotify আর YouTube Music থেকে, এই কম্পিউটারে পড়া হয়</string>
+    <string name="d_imp_row_detail">Spotify বা YouTube Music থেকে</string>
+    <string name="d_imp_group_info">Spotify-এর ডেটা ডাউনলোড থেকে আপনার প্লে, অথবা Google Takeout থেকে YouTube Music-এর ইতিহাস আনুন। এগুলো এই কম্পিউটারে পড়া হয় আর Prism-এর নিজের প্লে থেকে আলাদা রাখা হয়।</string>
+    <string name="d_imp_bring_from_info">Spotify: spotify.com-এ Account → Privacy → আপনার ডেটা ডাউনলোড করুন। অ্যাকাউন্ট ডেটা আসে কয়েক দিনে (এক বছরের প্লে); এক্সটেন্ডেড স্ট্রিমিং ইতিহাস আসে ৩০ দিন পর্যন্ত লাগে (যোগ দেওয়ার পর থেকে প্রতিটি প্লে)। যে zip আসে সেটি বা তার ভেতরের ফাইলগুলো বাছুন।\n\nYouTube Music: takeout.google.com-এ YouTube আর YouTube Music বাছুন, শুধু ইতিহাস, JSON হিসেবে। zip বা watch-history.json বাছুন।\n\nকিছুই কোথাও পাঠানো হয় না। প্রতিটি গান খুঁজে পেতে Prism তার সার্চের মতোই সেটি খোঁজে।</string>
+    <string name="d_imp_spotify_detail">এর ডেটা ডাউনলোড: আপনার প্লে</string>
+    <string name="d_imp_brought">%2$s টি গানের %1$s টি প্লে আনা হয়েছে। Prism এখন সেগুলো মেলাচ্ছে।</string>
+    <string name="d_imp_library_on_phone">এর পছন্দের গান, প্লেলিস্ট, অ্যালবাম আর শিল্পী কম্পিউটারে এখনো আনা যায় না। সেগুলোর জন্য এই ডাউনলোড আপনার ফোনে আনুন।</string>
+    <string name="d_imp_remove_text">এর প্লে Replay, Rewind আর আপনার মিক্স থেকে চলে যাবে।</string>
+    <string name="d_imp_matching_now">এখন মেলানো হচ্ছে: %2$s এর মধ্যে %1$s</string>
 </resources>

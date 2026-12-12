@@ -302,12 +302,26 @@
     <string name="d_lastfm_failed">Last.fm 没有连接上。点击重试。</string>
     <string name="d_discord_no_app">正在等待 Discord 应用</string>
     <string name="d_discord_info">你的 Discord 个人资料会显示歌曲和播放进度，通过这台电脑上打开的 Discord 应用。Prism 里没有 Discord 登录。开启时，你听歌时的歌曲名和歌手会发送到 Discord。</string>
-    <!-- desktop/replay: English until translated -->
-    <string name="d_rewind_ready_text">Your year in music: your top songs, artists and more, made on this computer.</string>
-    <string name="d_share_save">Save as a picture…</string>
-    <string name="d_share_copy">Copy the picture</string>
-    <string name="d_share_saved">Saved: %1$s</string>
-    <string name="d_share_copied">Picture copied</string>
-    <string name="d_share_failed">Couldn\'t make the picture</string>
-    <string name="d_story_keys">Click or press → for the next, ← to go back, Space to pause, Esc to close</string>
+    <!-- desktop/replay -->
+    <string name="d_rewind_ready_text">你的音乐年度：你的热门歌曲、艺人等，在这台电脑上制作。</string>
+    <string name="d_share_save">保存为图片…</string>
+    <string name="d_share_copy">复制图片</string>
+    <string name="d_share_saved">已保存：%1$s</string>
+    <string name="d_share_copied">图片已复制</string>
+    <string name="d_share_failed">无法生成图片</string>
+    <string name="d_story_keys">单击或按 → 看下一张，按 ← 返回，按空格键暂停，按 Esc 关闭</string>
+    <!-- desktop/backup -->
+    <string name="d_backup_library_detail">你的标签、Prism 播放列表、文件夹和置顶、加星标的艺人、你的封面和 Blend</string>
+    <string name="d_restore_it_holds">包含：%1$s。在这台电脑上，这些会被备份中的内容替换，其余保持不变。然后 Prism 会重新启动。</string>
+    <string name="d_restore_open_again">Prism 现在关闭。请再次打开它以完成恢复。</string>
+    <string name="d_restore_undone">你的备份没能放到位，所以什么都没有改变。</string>
+    <string name="d_imp_subtitle">来自 Spotify 和 YouTube Music，在这台电脑上读取</string>
+    <string name="d_imp_row_detail">来自 Spotify 或 YouTube Music</string>
+    <string name="d_imp_group_info">从 Spotify 的数据下载中带来你的播放记录，或从 Google Takeout 带来你的 YouTube Music 历史记录。它们在这台电脑上读取，并与 Prism 自己的播放记录分开保存。</string>
+    <string name="d_imp_bring_from_info">Spotify：在 spotify.com 上，账户 → 隐私 → 下载你的数据。账户数据几天内送达（一年的播放记录）；扩展流媒体历史最多 30 天送达（加入以来的每次播放）。选择收到的 zip，或其中的文件。\n\nYouTube Music：在 takeout.google.com 上，选择 YouTube 和 YouTube Music，只选历史记录，格式为 JSON。选择 zip 或 watch-history.json。\n\n不会向任何地方发送任何内容。为了找到每首歌，Prism 会像它的搜索一样去搜索。</string>
+    <string name="d_imp_spotify_detail">它的数据下载：你的播放记录</string>
+    <string name="d_imp_brought">已带来 %2$s 首歌的 %1$s 次播放。Prism 正在匹配它们。</string>
+    <string name="d_imp_library_on_phone">它的喜欢的歌曲、播放列表、专辑和艺人暂时还不能在电脑上带来。请在手机上带来这个下载来获取它们。</string>
+    <string name="d_imp_remove_text">它的播放记录会从 Replay、Rewind 和你的混音中移除。</string>
+    <string name="d_imp_matching_now">正在匹配：%1$s / %2$s</string>
 </resources>

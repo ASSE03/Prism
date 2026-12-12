@@ -302,12 +302,26 @@
     <string name="d_lastfm_failed">Last.fm에 연결되지 않았어요. 클릭해서 다시 시도해 주세요.</string>
     <string name="d_discord_no_app">Discord 앱을 기다리는 중</string>
     <string name="d_discord_info">Discord 프로필에 노래와 재생 위치가 표시돼요. 이 컴퓨터에서 열려 있는 Discord 앱을 통해서요. Prism에는 Discord 로그인이 없어요. 켜 두면 듣는 동안 노래 제목과 아티스트가 Discord로 전달돼요.</string>
-    <!-- desktop/replay: English until translated -->
-    <string name="d_rewind_ready_text">Your year in music: your top songs, artists and more, made on this computer.</string>
-    <string name="d_share_save">Save as a picture…</string>
-    <string name="d_share_copy">Copy the picture</string>
-    <string name="d_share_saved">Saved: %1$s</string>
-    <string name="d_share_copied">Picture copied</string>
-    <string name="d_share_failed">Couldn\'t make the picture</string>
-    <string name="d_story_keys">Click or press → for the next, ← to go back, Space to pause, Esc to close</string>
+    <!-- desktop/replay -->
+    <string name="d_rewind_ready_text">음악으로 보는 한 해: 가장 많이 들은 곡과 아티스트 등을 이 컴퓨터에서 만들었어요.</string>
+    <string name="d_share_save">이미지로 저장…</string>
+    <string name="d_share_copy">이미지 복사</string>
+    <string name="d_share_saved">저장했어요: %1$s</string>
+    <string name="d_share_copied">이미지를 복사했어요</string>
+    <string name="d_share_failed">이미지를 만들지 못했어요</string>
+    <string name="d_story_keys">클릭하거나 →를 누르면 다음, ←는 뒤로, Space는 일시정지, Esc는 닫기</string>
+    <!-- desktop/backup -->
+    <string name="d_backup_library_detail">태그, Prism 재생목록, 폴더와 고정 항목, 별표한 아티스트, 커버, Blend</string>
+    <string name="d_restore_it_holds">들어 있는 것: %1$s. 이 컴퓨터에서는 이 항목들이 백업의 것으로 바뀌어요. 나머지는 그대로 있어요. 그다음 Prism이 다시 시작돼요.</string>
+    <string name="d_restore_open_again">Prism이 지금 닫혀요. 복원을 마치려면 다시 여세요.</string>
+    <string name="d_restore_undone">백업을 적용하지 못해서 아무것도 바뀌지 않았어요.</string>
+    <string name="d_imp_subtitle">Spotify와 YouTube Music에서, 이 컴퓨터에서 읽어요</string>
+    <string name="d_imp_row_detail">Spotify 또는 YouTube Music에서</string>
+    <string name="d_imp_group_info">Spotify 데이터 다운로드에서 재생 기록을, Google Takeout에서 YouTube Music 기록을 가져와요. 이 컴퓨터에서 읽고, Prism 자체 재생 기록과는 따로 보관해요.</string>
+    <string name="d_imp_bring_from_info">Spotify: spotify.com에서 계정 → 개인정보 보호 → 데이터 다운로드. 계정 데이터는 며칠 안에 와요(1년치 재생). 확장 스트리밍 기록은 최대 30일 걸려요(가입 이후의 모든 재생). 받은 zip이나 그 안의 파일을 고르세요.\n\nYouTube Music: takeout.google.com에서 YouTube와 YouTube Music을 고르고, 기록만 JSON으로 선택하세요. zip이나 watch-history.json을 고르세요.\n\n어디로도 전송되지 않아요. 각 곡을 찾기 위해 Prism이 검색할 때처럼 곡을 검색해요.</string>
+    <string name="d_imp_spotify_detail">그 데이터 다운로드: 내 재생 기록</string>
+    <string name="d_imp_brought">곡 %2$s개의 재생 %1$s회를 가져왔어요. 지금 Prism이 맞추고 있어요.</string>
+    <string name="d_imp_library_on_phone">그 좋아요 표시한 곡, 재생목록, 앨범, 아티스트는 아직 컴퓨터에서 가져오지 못해요. 그것들은 휴대전화에서 이 다운로드를 가져오세요.</string>
+    <string name="d_imp_remove_text">그 재생 기록이 Replay, Rewind, 믹스에서 빠져요.</string>
+    <string name="d_imp_matching_now">지금 맞추는 중: %1$s / %2$s</string>
 </resources>

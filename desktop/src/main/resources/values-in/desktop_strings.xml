@@ -302,12 +302,26 @@
     <string name="d_lastfm_failed">Last.fm tidak terhubung. Klik untuk coba lagi.</string>
     <string name="d_discord_no_app">Menunggu aplikasi Discord</string>
     <string name="d_discord_info">Profil Discord-mu menampilkan lagu dan sudah sampai mana, lewat aplikasi Discord yang terbuka di komputer ini. Tidak ada login Discord di Prism. Selama aktif, nama lagu dan artis dikirim ke Discord saat kamu mendengarkan.</string>
-    <!-- desktop/replay: English until translated -->
-    <string name="d_rewind_ready_text">Your year in music: your top songs, artists and more, made on this computer.</string>
-    <string name="d_share_save">Save as a picture…</string>
-    <string name="d_share_copy">Copy the picture</string>
-    <string name="d_share_saved">Saved: %1$s</string>
-    <string name="d_share_copied">Picture copied</string>
-    <string name="d_share_failed">Couldn\'t make the picture</string>
-    <string name="d_story_keys">Click or press → for the next, ← to go back, Space to pause, Esc to close</string>
+    <!-- desktop/replay -->
+    <string name="d_rewind_ready_text">Tahun musikmu: lagu dan artis teratasmu dan lainnya, dibuat di komputer ini.</string>
+    <string name="d_share_save">Simpan sebagai gambar…</string>
+    <string name="d_share_copy">Salin gambar</string>
+    <string name="d_share_saved">Disimpan: %1$s</string>
+    <string name="d_share_copied">Gambar disalin</string>
+    <string name="d_share_failed">Gambar tidak bisa dibuat</string>
+    <string name="d_story_keys">Klik atau tekan → untuk berikutnya, ← untuk kembali, Spasi untuk jeda, Esc untuk menutup</string>
+    <!-- desktop/backup -->
+    <string name="d_backup_library_detail">Tag, playlist Prism, folder dan pin, artis berbintang, sampul, dan Blend milikmu</string>
+    <string name="d_restore_it_holds">Isinya: %1$s. Itu diganti dengan yang ada di cadangan di komputer ini; sisanya tetap seperti semula. Lalu Prism dimulai ulang.</string>
+    <string name="d_restore_open_again">Prism ditutup sekarang. Buka lagi untuk menyelesaikan pemulihan.</string>
+    <string name="d_restore_undone">Cadanganmu tidak bisa diterapkan, jadi tidak ada yang berubah.</string>
+    <string name="d_imp_subtitle">Dari Spotify dan YouTube Music, dibaca di komputer ini</string>
+    <string name="d_imp_row_detail">Dari Spotify atau YouTube Music</string>
+    <string name="d_imp_group_info">Bawa riwayat putarmu dari unduhan data Spotify, atau riwayat YouTube Music dari Google Takeout. Keduanya dibaca di komputer ini dan disimpan terpisah dari putaran milik Prism sendiri.</string>
+    <string name="d_imp_bring_from_info">Spotify: di spotify.com, Akun → Privasi → Unduh datamu. Data akun datang dalam beberapa hari (setahun putaran); Riwayat streaming lengkap datang paling lama 30 hari (semua putaran sejak kamu bergabung). Pilih zip yang kamu terima, atau file di dalamnya.\n\nYouTube Music: di takeout.google.com, pilih YouTube dan YouTube Music, hanya riwayat, sebagai JSON. Pilih zip atau watch-history.json.\n\nTidak ada yang dikirim ke mana pun. Untuk menemukan tiap lagu, Prism mencarinya seperti pencariannya sendiri.</string>
+    <string name="d_imp_spotify_detail">Unduhan datanya: riwayat putarmu</string>
+    <string name="d_imp_brought">%1$s putaran dari %2$s lagu dibawa. Prism sedang mencocokkannya.</string>
+    <string name="d_imp_library_on_phone">Lagu yang disukai, playlist, album, dan artisnya belum dibawa di komputer. Bawa unduhan ini di ponselmu untuk itu.</string>
+    <string name="d_imp_remove_text">Putarannya hilang dari Replay, Rewind, dan mix-mu.</string>
+    <string name="d_imp_matching_now">Sedang mencocokkan: %1$s dari %2$s</string>
 </resources>

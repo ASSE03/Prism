@@ -303,12 +303,26 @@
     <string name="d_lastfm_failed">Last.fm kon geen verbinding maken. Klik om het opnieuw te proberen.</string>
     <string name="d_discord_no_app">Wachten op de Discord-app</string>
     <string name="d_discord_info">Je Discord-profiel toont het nummer en hoever het is, via de Discord-app die op deze computer openstaat. In Prism is er geen Discord-aanmelding. Zolang het aanstaat, gaan nummernamen en artiesten naar Discord terwijl je luistert.</string>
-    <!-- desktop/replay: English until translated -->
-    <string name="d_rewind_ready_text">Your year in music: your top songs, artists and more, made on this computer.</string>
-    <string name="d_share_save">Save as a picture…</string>
-    <string name="d_share_copy">Copy the picture</string>
-    <string name="d_share_saved">Saved: %1$s</string>
-    <string name="d_share_copied">Picture copied</string>
-    <string name="d_share_failed">Couldn\'t make the picture</string>
-    <string name="d_story_keys">Click or press → for the next, ← to go back, Space to pause, Esc to close</string>
+    <!-- desktop/replay -->
+    <string name="d_rewind_ready_text">Je jaar in muziek: je topnummers, artiesten en meer, gemaakt op deze computer.</string>
+    <string name="d_share_save">Opslaan als afbeelding…</string>
+    <string name="d_share_copy">Afbeelding kopiëren</string>
+    <string name="d_share_saved">Opgeslagen: %1$s</string>
+    <string name="d_share_copied">Afbeelding gekopieerd</string>
+    <string name="d_share_failed">De afbeelding kon niet worden gemaakt</string>
+    <string name="d_story_keys">Klik of druk op → voor de volgende, ← om terug te gaan, spatie om te pauzeren, Esc om te sluiten</string>
+    <!-- desktop/backup -->
+    <string name="d_backup_library_detail">Je tags, Prism-playlists, mappen en vastgezette items, artiesten met een ster, je covers en Blends</string>
+    <string name="d_restore_it_holds">Het bevat: %1$s. Die worden op deze computer vervangen door die van de back-up; de rest blijft zoals het is. Daarna start Prism opnieuw op.</string>
+    <string name="d_restore_open_again">Prism sluit nu af. Open het opnieuw om het herstellen af te maken.</string>
+    <string name="d_restore_undone">Je back-up kon niet worden toegepast, dus er is niets veranderd.</string>
+    <string name="d_imp_subtitle">Van Spotify en YouTube Music, gelezen op deze computer</string>
+    <string name="d_imp_row_detail">Van Spotify of YouTube Music</string>
+    <string name="d_imp_group_info">Haal je afspeelbeurten uit de gegevensdownload van Spotify, of je YouTube Music-geschiedenis uit Google Takeout. Ze worden op deze computer gelezen en apart gehouden van de eigen afspeelbeurten van Prism.</string>
+    <string name="d_imp_bring_from_info">Spotify: op spotify.com, Account → Privacy → Download je gegevens. Accountgegevens komen na een paar dagen (een jaar aan afspeelbeurten); de uitgebreide streaminggeschiedenis komt binnen maximaal 30 dagen (elke afspeelbeurt sinds je je aanmeldde). Kies de zip die je krijgt, of de bestanden erin.\n\nYouTube Music: kies op takeout.google.com YouTube en YouTube Music, alleen de geschiedenis, als JSON. Kies de zip of watch-history.json.\n\nEr wordt niets ergens naartoe gestuurd. Om elk nummer te vinden, zoekt Prism ernaar, net als zijn zoekfunctie.</string>
+    <string name="d_imp_spotify_detail">De gegevensdownload ervan: je afspeelbeurten</string>
+    <string name="d_imp_brought">%1$s afspeelbeurten van %2$s nummers opgehaald. Prism koppelt ze nu.</string>
+    <string name="d_imp_library_on_phone">De gelikete nummers, playlists, albums en artiesten ervan worden nog niet op de computer opgehaald. Haal deze download daarvoor op je telefoon op.</string>
+    <string name="d_imp_remove_text">De afspeelbeurten ervan verdwijnen uit Replay, Rewind en je mixes.</string>
+    <string name="d_imp_matching_now">Nu koppelen: %1$s van %2$s</string>
 </resources>

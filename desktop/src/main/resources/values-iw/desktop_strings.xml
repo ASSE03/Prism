@@ -305,12 +305,26 @@
     <string name="d_lastfm_failed">Last.fm לא התחבר. לחץ כדי לנסות שוב.</string>
     <string name="d_discord_no_app">ממתין לאפליקציית Discord</string>
     <string name="d_discord_info">הפרופיל שלך ב-Discord מראה את השיר ועד איפה הוא הגיע, דרך אפליקציית Discord הפתוחה במחשב הזה. ב-Prism אין התחברות ל-Discord. כשזה פועל, שמות השירים והאמנים נשלחים ל-Discord בזמן שאתה מאזין.</string>
-    <!-- desktop/replay: English until translated -->
-    <string name="d_rewind_ready_text">Your year in music: your top songs, artists and more, made on this computer.</string>
-    <string name="d_share_save">Save as a picture…</string>
-    <string name="d_share_copy">Copy the picture</string>
-    <string name="d_share_saved">Saved: %1$s</string>
-    <string name="d_share_copied">Picture copied</string>
-    <string name="d_share_failed">Couldn\'t make the picture</string>
-    <string name="d_story_keys">Click or press → for the next, ← to go back, Space to pause, Esc to close</string>
+    <!-- desktop/replay -->
+    <string name="d_rewind_ready_text">השנה שלך במוזיקה: השירים והאמנים המובילים שלך ועוד, נוצר במחשב הזה.</string>
+    <string name="d_share_save">שמירה כתמונה…</string>
+    <string name="d_share_copy">העתקת התמונה</string>
+    <string name="d_share_saved">נשמר: %1$s</string>
+    <string name="d_share_copied">התמונה הועתקה</string>
+    <string name="d_share_failed">לא הצלחנו ליצור את התמונה</string>
+    <string name="d_story_keys">לחץ או הקש → להבא, ← לחזרה, רווח להשהיה, Esc לסגירה</string>
+    <!-- desktop/backup -->
+    <string name="d_backup_library_detail">התגיות שלך, הפלייליסטים של Prism, התיקיות והנעוצים, אמנים עם כוכב, העטיפות שלך וה-Blends</string>
+    <string name="d_restore_it_holds">כולל: %1$s. אלה יוחלפו במה שבגיבוי במחשב הזה; השאר יישאר כמו שהוא. אחר כך Prism יופעל מחדש.</string>
+    <string name="d_restore_open_again">Prism נסגר עכשיו. פתח אותו שוב כדי לסיים את השחזור.</string>
+    <string name="d_restore_undone">לא הצלחנו להחיל את הגיבוי שלך, ולכן שום דבר לא השתנה.</string>
+    <string name="d_imp_subtitle">מ-Spotify ומ-YouTube Music, נקרא במחשב הזה</string>
+    <string name="d_imp_row_detail">מ-Spotify או מ-YouTube Music</string>
+    <string name="d_imp_group_info">הבא את ההשמעות שלך מהורדת הנתונים של Spotify, או את ההיסטוריה שלך ב-YouTube Music מ-Google Takeout. הם נקראים במחשב הזה ונשמרים בנפרד מההשמעות של Prism עצמו.</string>
+    <string name="d_imp_bring_from_info">Spotify: ב-spotify.com, חשבון → פרטיות → הורד את הנתונים שלך. נתוני החשבון מגיעים תוך כמה ימים (שנה של השמעות); היסטוריית הסטרימינג המורחבת מגיעה תוך עד 30 יום (כל השמעה מאז שהצטרפת). בחר את קובץ ה-zip שהגיע, או את הקבצים שבתוכו.\n\nYouTube Music: ב-takeout.google.com, בחר YouTube ו-YouTube Music, היסטוריה בלבד, כ-JSON. בחר את ה-zip או את watch-history.json.\n\nשום דבר לא נשלח לשום מקום. כדי למצוא כל שיר, Prism מחפש אותו כמו שהחיפוש שלו עושה.</string>
+    <string name="d_imp_spotify_detail">הורדת הנתונים שלו: ההשמעות שלך</string>
+    <string name="d_imp_brought">הובאו %1$s השמעות של %2$s שירים. Prism מתאים אותם עכשיו.</string>
+    <string name="d_imp_library_on_phone">השירים שאהבת, הפלייליסטים, האלבומים והאמנים שבו עדיין לא מובאים למחשב. בשבילם הבא את ההורדה הזאת בטלפון.</string>
+    <string name="d_imp_remove_text">ההשמעות שלו יוסרו מ-Replay, מ-Rewind וממיקסים שלך.</string>
+    <string name="d_imp_matching_now">מתאים עכשיו: %1$s מתוך %2$s</string>
 </resources>
