@@ -302,12 +302,26 @@
     <string name="d_lastfm_failed">Last.fm に接続できませんでした。クリックして、もう一度試してください。</string>
     <string name="d_discord_no_app">Discord アプリを待っています</string>
     <string name="d_discord_info">Discord のプロフィールに、曲と再生の進み具合が表示されます。このパソコンで開いている Discord アプリを通して表示されます。Prism に Discord のサインインはありません。オンの間は、聴いている曲名とアーティスト名が Discord に送られます。</string>
-    <!-- desktop/replay: English until translated -->
-    <string name="d_rewind_ready_text">Your year in music: your top songs, artists and more, made on this computer.</string>
-    <string name="d_share_save">Save as a picture…</string>
-    <string name="d_share_copy">Copy the picture</string>
-    <string name="d_share_saved">Saved: %1$s</string>
-    <string name="d_share_copied">Picture copied</string>
-    <string name="d_share_failed">Couldn\'t make the picture</string>
-    <string name="d_story_keys">Click or press → for the next, ← to go back, Space to pause, Esc to close</string>
+    <!-- desktop/replay -->
+    <string name="d_rewind_ready_text">音楽で振り返る 1 年：よく聴いた曲やアーティストなどを、このパソコンで作成しました。</string>
+    <string name="d_share_save">画像として保存…</string>
+    <string name="d_share_copy">画像をコピー</string>
+    <string name="d_share_saved">保存しました：%1$s</string>
+    <string name="d_share_copied">画像をコピーしました</string>
+    <string name="d_share_failed">画像を作成できませんでした</string>
+    <string name="d_story_keys">クリックまたは → で次へ、← で戻る、Space で一時停止、Esc で閉じる</string>
+    <!-- desktop/backup -->
+    <string name="d_backup_library_detail">タグ、Prism のプレイリスト、フォルダーとピン留め、スター付きアーティスト、カバー、Blend</string>
+    <string name="d_restore_it_holds">含まれるもの：%1$s。このパソコンでは、これらがバックアップの内容に置き換わります。ほかはそのままです。そのあと Prism が再起動します。</string>
+    <string name="d_restore_open_again">Prism を終了します。復元を終えるには、もう一度開いてください。</string>
+    <string name="d_restore_undone">バックアップを反映できなかったため、何も変更されていません。</string>
+    <string name="d_imp_subtitle">Spotify と YouTube Music から、このパソコンで読み込みます</string>
+    <string name="d_imp_row_detail">Spotify または YouTube Music から</string>
+    <string name="d_imp_group_info">Spotify のデータダウンロードから再生履歴を、Google Takeout から YouTube Music の履歴を取り込みます。このパソコンで読み込まれ、Prism 自身の再生履歴とは分けて保存されます。</string>
+    <string name="d_imp_bring_from_info">Spotify：spotify.com で［アカウント］→［プライバシー］→［データをダウンロード］。アカウントデータは数日で届きます（1 年分の再生）。拡張ストリーミング履歴は最大 30 日で届きます（登録後のすべての再生）。届いた zip か、その中のファイルを選んでください。\n\nYouTube Music：takeout.google.com で YouTube と YouTube Music を選び、履歴のみを JSON 形式で選びます。zip か watch-history.json を選んでください。\n\nどこにも送信されません。各曲を見つけるために、Prism は検索と同じように曲を探します。</string>
+    <string name="d_imp_spotify_detail">そのデータダウンロード：再生履歴</string>
+    <string name="d_imp_brought">%2$s 曲の再生 %1$s 回を取り込みました。Prism が照合しています。</string>
+    <string name="d_imp_library_on_phone">その高評価の曲、プレイリスト、アルバム、アーティストは、パソコンではまだ取り込めません。それらはスマホでこのダウンロードを取り込んでください。</string>
+    <string name="d_imp_remove_text">その再生履歴は Replay、Rewind、ミックスから外れます。</string>
+    <string name="d_imp_matching_now">照合中：%1$s / %2$s</string>
 </resources>

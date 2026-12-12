@@ -303,12 +303,26 @@
     <string name="d_lastfm_failed">Το Last.fm δεν συνδέθηκε. Κάνε κλικ για να δοκιμάσεις ξανά.</string>
     <string name="d_discord_no_app">Αναμονή για την εφαρμογή Discord</string>
     <string name="d_discord_info">Το προφίλ σου στο Discord δείχνει το τραγούδι και πόσο έχει προχωρήσει, μέσω της εφαρμογής Discord που είναι ανοιχτή σε αυτόν τον υπολογιστή. Το Prism δεν έχει σύνδεση στο Discord. Όταν είναι ενεργό, τα ονόματα των τραγουδιών και των καλλιτεχνών πηγαίνουν στο Discord όσο ακούς.</string>
-    <!-- desktop/replay: English until translated -->
-    <string name="d_rewind_ready_text">Your year in music: your top songs, artists and more, made on this computer.</string>
-    <string name="d_share_save">Save as a picture…</string>
-    <string name="d_share_copy">Copy the picture</string>
-    <string name="d_share_saved">Saved: %1$s</string>
-    <string name="d_share_copied">Picture copied</string>
-    <string name="d_share_failed">Couldn\'t make the picture</string>
-    <string name="d_story_keys">Click or press → for the next, ← to go back, Space to pause, Esc to close</string>
+    <!-- desktop/replay -->
+    <string name="d_rewind_ready_text">Η χρονιά σου στη μουσική: τα κορυφαία τραγούδια, οι καλλιτέχνες σου και άλλα, φτιαγμένα σε αυτόν τον υπολογιστή.</string>
+    <string name="d_share_save">Αποθήκευση ως εικόνα…</string>
+    <string name="d_share_copy">Αντιγραφή της εικόνας</string>
+    <string name="d_share_saved">Αποθηκεύτηκε: %1$s</string>
+    <string name="d_share_copied">Η εικόνα αντιγράφηκε</string>
+    <string name="d_share_failed">Δεν έγινε η εικόνα</string>
+    <string name="d_story_keys">Κάνε κλικ ή πάτα → για το επόμενο, ← για πίσω, Space για παύση, Esc για κλείσιμο</string>
+    <!-- desktop/backup -->
+    <string name="d_backup_library_detail">Οι ετικέτες σου, οι playlist του Prism, οι φάκελοι και οι καρφιτσωμένοι, οι καλλιτέχνες με αστέρι, τα εξώφυλλά σου και τα Blends</string>
+    <string name="d_restore_it_holds">Περιλαμβάνει: %1$s. Αυτά αντικαθίστανται με του αντιγράφου σε αυτόν τον υπολογιστή· τα υπόλοιπα μένουν όπως είναι. Μετά το Prism επανεκκινείται.</string>
+    <string name="d_restore_open_again">Το Prism κλείνει τώρα. Άνοιξέ το ξανά για να ολοκληρωθεί η επαναφορά.</string>
+    <string name="d_restore_undone">Το αντίγραφο ασφαλείας σου δεν μπόρεσε να εφαρμοστεί, οπότε δεν άλλαξε τίποτα.</string>
+    <string name="d_imp_subtitle">Από Spotify και YouTube Music, διαβάζονται σε αυτόν τον υπολογιστή</string>
+    <string name="d_imp_row_detail">Από Spotify ή YouTube Music</string>
+    <string name="d_imp_group_info">Φέρε τις αναπαραγωγές σου από τη λήψη δεδομένων του Spotify ή το ιστορικό YouTube Music από το Google Takeout. Διαβάζονται σε αυτόν τον υπολογιστή και μένουν χωριστά από τις δικές του αναπαραγωγές του Prism.</string>
+    <string name="d_imp_bring_from_info">Spotify: στο spotify.com, Λογαριασμός → Απόρρητο → Λήψη των δεδομένων σου. Τα δεδομένα λογαριασμού έρχονται σε λίγες μέρες (ένας χρόνος αναπαραγωγών)· το εκτεταμένο ιστορικό streaming έρχεται σε έως 30 μέρες (κάθε αναπαραγωγή από τότε που μπήκες). Διάλεξε το zip που ήρθε ή τα αρχεία μέσα του.\n\nYouTube Music: στο takeout.google.com, διάλεξε YouTube και YouTube Music, μόνο ιστορικό, ως JSON. Διάλεξε το zip ή το watch-history.json.\n\nΤίποτα δεν στέλνεται πουθενά. Για να βρει κάθε τραγούδι, το Prism το ψάχνει όπως η αναζήτησή του.</string>
+    <string name="d_imp_spotify_detail">Η λήψη δεδομένων του: οι αναπαραγωγές σου</string>
+    <string name="d_imp_brought">Φέρθηκαν %1$s αναπαραγωγές από %2$s τραγούδια. Το Prism τις ταιριάζει τώρα.</string>
+    <string name="d_imp_library_on_phone">Τα Liked Songs, οι playlist, τα άλμπουμ και οι καλλιτέχνες του δεν φέρνονται ακόμα στον υπολογιστή. Φέρε αυτή τη λήψη στο κινητό σου για αυτά.</string>
+    <string name="d_imp_remove_text">Οι αναπαραγωγές του φεύγουν από το Replay, το Rewind και τα μιξ σου.</string>
+    <string name="d_imp_matching_now">Ταίριασμα τώρα: %1$s από %2$s</string>
 </resources>

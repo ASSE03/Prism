@@ -307,12 +307,26 @@
     <string name="d_lastfm_failed">لم يتصل Last.fm. انقر للمحاولة مرة أخرى.</string>
     <string name="d_discord_no_app">في انتظار تطبيق Discord</string>
     <string name="d_discord_info">يعرض ملفك الشخصي في Discord الأغنية ومدى تقدّمها، عبر تطبيق Discord المفتوح على هذا الكمبيوتر. لا يوجد تسجيل دخول إلى Discord في Prism. أثناء التفعيل، تُرسل أسماء الأغاني والفنانين إلى Discord أثناء الاستماع.</string>
-    <!-- desktop/replay: English until translated -->
-    <string name="d_rewind_ready_text">Your year in music: your top songs, artists and more, made on this computer.</string>
-    <string name="d_share_save">Save as a picture…</string>
-    <string name="d_share_copy">Copy the picture</string>
-    <string name="d_share_saved">Saved: %1$s</string>
-    <string name="d_share_copied">Picture copied</string>
-    <string name="d_share_failed">Couldn\'t make the picture</string>
-    <string name="d_story_keys">Click or press → for the next, ← to go back, Space to pause, Esc to close</string>
+    <!-- desktop/replay -->
+    <string name="d_rewind_ready_text">سنتك في الموسيقى: أفضل أغانيك وفنانيك وأكثر، أُنشئت على هذا الكمبيوتر.</string>
+    <string name="d_share_save">حفظ كصورة…</string>
+    <string name="d_share_copy">نسخ الصورة</string>
+    <string name="d_share_saved">تم الحفظ: %1$s</string>
+    <string name="d_share_copied">تم نسخ الصورة</string>
+    <string name="d_share_failed">تعذّر إنشاء الصورة</string>
+    <string name="d_story_keys">انقر أو اضغط → للتالي، ← للرجوع، المسافة للإيقاف المؤقت، Esc للإغلاق</string>
+    <!-- desktop/backup -->
+    <string name="d_backup_library_detail">وسومك وقوائم تشغيل Prism والمجلدات والعناصر المثبّتة والفنانون المميّزون بنجمة وأغلفتك وBlends</string>
+    <string name="d_restore_it_holds">يحتوي على: %1$s. سيتم استبدالها بما في النسخة الاحتياطية على هذا الكمبيوتر، ويبقى الباقي كما هو. ثم يُعاد تشغيل Prism.</string>
+    <string name="d_restore_open_again">سيُغلق Prism الآن. افتحه مرة أخرى لإكمال الاستعادة.</string>
+    <string name="d_restore_undone">تعذّر تطبيق نسختك الاحتياطية، لذلك لم يتغيّر شيء.</string>
+    <string name="d_imp_subtitle">من Spotify وYouTube Music، تُقرأ على هذا الكمبيوتر</string>
+    <string name="d_imp_row_detail">من Spotify أو YouTube Music</string>
+    <string name="d_imp_group_info">أحضر تشغيلاتك من بيانات Spotify المحمّلة، أو سجل YouTube Music من Google Takeout. تُقرأ على هذا الكمبيوتر وتُحفظ منفصلة عن تشغيلات Prism نفسه.</string>
+    <string name="d_imp_bring_from_info">Spotify: في spotify.com، الحساب ← الخصوصية ← تنزيل بياناتك. تصل بيانات الحساب خلال بضعة أيام (تشغيلات سنة)، ويصل سجل البث الموسّع خلال 30 يومًا كحد أقصى (كل تشغيل منذ انضمامك). اختر ملف zip الذي وصلك أو الملفات التي بداخله.\n\nYouTube Music: في takeout.google.com، اختر YouTube وYouTube Music، السجل فقط، بصيغة JSON. اختر ملف zip أو watch-history.json.\n\nلا يُرسل أي شيء إلى أي مكان. للعثور على كل أغنية، يبحث Prism عنها كما يفعل بحثه.</string>
+    <string name="d_imp_spotify_detail">بياناته المحمّلة: تشغيلاتك</string>
+    <string name="d_imp_brought">تم جلب %1$s تشغيل من %2$s أغنية. يطابقها Prism الآن.</string>
+    <string name="d_imp_library_on_phone">أغاني الإعجاب وقوائم التشغيل والألبومات والفنانون فيه لا تُجلب على الكمبيوتر بعد. أحضر هذا التنزيل على هاتفك من أجلها.</string>
+    <string name="d_imp_remove_text">تشغيلاته تُحذف من Replay وRewind وميكساتك.</string>
+    <string name="d_imp_matching_now">جارٍ التطابق: %1$s من %2$s</string>
 </resources>

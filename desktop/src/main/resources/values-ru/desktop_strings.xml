@@ -305,12 +305,26 @@
     <string name="d_lastfm_failed">Last.fm не подключился. Нажми, чтобы попробовать ещё раз.</string>
     <string name="d_discord_no_app">Ждём приложение Discord</string>
     <string name="d_discord_info">Твой профиль в Discord показывает песню и сколько она уже играет, через приложение Discord, открытое на этом компьютере. В Prism нет входа в Discord. Пока это включено, названия песен и исполнители уходят в Discord, пока ты слушаешь.</string>
-    <!-- desktop/replay: English until translated -->
-    <string name="d_rewind_ready_text">Your year in music: your top songs, artists and more, made on this computer.</string>
-    <string name="d_share_save">Save as a picture…</string>
-    <string name="d_share_copy">Copy the picture</string>
-    <string name="d_share_saved">Saved: %1$s</string>
-    <string name="d_share_copied">Picture copied</string>
-    <string name="d_share_failed">Couldn\'t make the picture</string>
-    <string name="d_story_keys">Click or press → for the next, ← to go back, Space to pause, Esc to close</string>
+    <!-- desktop/replay -->
+    <string name="d_rewind_ready_text">Твой год в музыке: твои лучшие песни, артисты и многое другое, сделано на этом компьютере.</string>
+    <string name="d_share_save">Сохранить как картинку…</string>
+    <string name="d_share_copy">Копировать картинку</string>
+    <string name="d_share_saved">Сохранено: %1$s</string>
+    <string name="d_share_copied">Картинка скопирована</string>
+    <string name="d_share_failed">Не удалось сделать картинку</string>
+    <string name="d_story_keys">Щёлкни или нажми →, чтобы перейти дальше, ← назад, пробел — пауза, Esc — закрыть</string>
+    <!-- desktop/backup -->
+    <string name="d_backup_library_detail">Твои теги, плейлисты Prism, папки и закрепления, артисты со звёздочкой, твои обложки и Blend</string>
+    <string name="d_restore_it_holds">Содержит: %1$s. На этом компьютере это заменится данными из резервной копии, остальное останется как есть. Потом Prism перезапустится.</string>
+    <string name="d_restore_open_again">Prism сейчас закроется. Открой его снова, чтобы завершить восстановление.</string>
+    <string name="d_restore_undone">Твою резервную копию не удалось применить, поэтому ничего не изменилось.</string>
+    <string name="d_imp_subtitle">Из Spotify и YouTube Music, читается на этом компьютере</string>
+    <string name="d_imp_row_detail">Из Spotify или YouTube Music</string>
+    <string name="d_imp_group_info">Перенеси свои прослушивания из выгрузки данных Spotify или историю YouTube Music из Google Takeout. Они читаются на этом компьютере и хранятся отдельно от собственных прослушиваний Prism.</string>
+    <string name="d_imp_bring_from_info">Spotify: на spotify.com открой Аккаунт → Конфиденциальность → Скачать свои данные. Данные аккаунта приходят за несколько дней (год прослушиваний), расширенная история стриминга — до 30 дней (все прослушивания с момента регистрации). Выбери пришедший zip или файлы из него.\n\nYouTube Music: на takeout.google.com выбери YouTube и YouTube Music, только историю, в формате JSON. Выбери zip или watch-history.json.\n\nНичего никуда не отправляется. Чтобы найти каждую песню, Prism ищет её так же, как его поиск.</string>
+    <string name="d_imp_spotify_detail">Её выгрузка данных: твои прослушивания</string>
+    <string name="d_imp_brought">Перенесено прослушиваний: %1$s, песен: %2$s. Prism сопоставляет их сейчас.</string>
+    <string name="d_imp_library_on_phone">Её любимые песни, плейлисты, альбомы и артисты пока не переносятся на компьютер. Для них перенеси эту выгрузку на телефоне.</string>
+    <string name="d_imp_remove_text">Её прослушивания пропадут из Replay, Rewind и твоих миксов.</string>
+    <string name="d_imp_matching_now">Сопоставление: %1$s из %2$s</string>
 </resources>

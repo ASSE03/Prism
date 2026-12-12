@@ -302,12 +302,26 @@
     <string name="d_lastfm_failed">Last.fm เชื่อมต่อไม่สำเร็จ คลิกเพื่อลองอีกครั้ง</string>
     <string name="d_discord_no_app">กำลังรอแอป Discord</string>
     <string name="d_discord_info">โปรไฟล์ Discord ของคุณแสดงเพลงและตำแหน่งที่เล่นอยู่ ผ่านแอป Discord ที่เปิดอยู่บนคอมพิวเตอร์เครื่องนี้ Prism ไม่มีการลงชื่อเข้าใช้ Discord ตอนที่เปิดอยู่ ชื่อเพลงและศิลปินจะถูกส่งไปที่ Discord ขณะที่คุณฟัง</string>
-    <!-- desktop/replay: English until translated -->
-    <string name="d_rewind_ready_text">Your year in music: your top songs, artists and more, made on this computer.</string>
-    <string name="d_share_save">Save as a picture…</string>
-    <string name="d_share_copy">Copy the picture</string>
-    <string name="d_share_saved">Saved: %1$s</string>
-    <string name="d_share_copied">Picture copied</string>
-    <string name="d_share_failed">Couldn\'t make the picture</string>
-    <string name="d_story_keys">Click or press → for the next, ← to go back, Space to pause, Esc to close</string>
+    <!-- desktop/replay -->
+    <string name="d_rewind_ready_text">ปีของคุณในเพลง: เพลงและศิลปินยอดนิยมของคุณและอื่น ๆ สร้างบนคอมพิวเตอร์เครื่องนี้</string>
+    <string name="d_share_save">บันทึกเป็นรูปภาพ…</string>
+    <string name="d_share_copy">คัดลอกรูปภาพ</string>
+    <string name="d_share_saved">บันทึกแล้ว: %1$s</string>
+    <string name="d_share_copied">คัดลอกรูปภาพแล้ว</string>
+    <string name="d_share_failed">สร้างรูปภาพไม่ได้</string>
+    <string name="d_story_keys">คลิกหรือกด → เพื่อไปต่อ ← เพื่อย้อนกลับ Space เพื่อหยุดชั่วคราว Esc เพื่อปิด</string>
+    <!-- desktop/backup -->
+    <string name="d_backup_library_detail">แท็ก เพลย์ลิสต์ของ Prism โฟลเดอร์และรายการที่ปักหมุด ศิลปินที่ติดดาว ปกของคุณ และ Blend</string>
+    <string name="d_restore_it_holds">มีอะไรบ้าง: %1$s ส่วนนี้จะถูกแทนที่ด้วยของในข้อมูลสำรองบนคอมพิวเตอร์เครื่องนี้ ส่วนที่เหลือจะคงเดิม จากนั้น Prism จะเริ่มใหม่</string>
+    <string name="d_restore_open_again">Prism จะปิดตอนนี้ เปิดอีกครั้งเพื่อกู้คืนให้เสร็จ</string>
+    <string name="d_restore_undone">ใช้ข้อมูลสำรองของคุณไม่ได้ จึงไม่มีอะไรเปลี่ยนแปลง</string>
+    <string name="d_imp_subtitle">จาก Spotify และ YouTube Music อ่านบนคอมพิวเตอร์เครื่องนี้</string>
+    <string name="d_imp_row_detail">จาก Spotify หรือ YouTube Music</string>
+    <string name="d_imp_group_info">นำประวัติการเล่นของคุณจากข้อมูลที่ดาวน์โหลดจาก Spotify หรือประวัติ YouTube Music จาก Google Takeout ระบบอ่านบนคอมพิวเตอร์เครื่องนี้และเก็บแยกจากประวัติการเล่นของ Prism เอง</string>
+    <string name="d_imp_bring_from_info">Spotify: ที่ spotify.com ไปที่ บัญชี → ความเป็นส่วนตัว → ดาวน์โหลดข้อมูลของคุณ ข้อมูลบัญชีมาถึงในไม่กี่วัน (การเล่นหนึ่งปี) ประวัติการสตรีมแบบขยายมาถึงภายใน 30 วัน (ทุกการเล่นตั้งแต่คุณสมัคร) เลือกไฟล์ zip ที่ได้รับ หรือไฟล์ข้างใน\n\nYouTube Music: ที่ takeout.google.com เลือก YouTube และ YouTube Music เฉพาะประวัติ แบบ JSON เลือกไฟล์ zip หรือ watch-history.json\n\nไม่มีอะไรถูกส่งไปที่ไหน เพื่อหาแต่ละเพลง Prism จะค้นหาเพลงนั้นเหมือนที่การค้นหาของมันทำ</string>
+    <string name="d_imp_spotify_detail">ข้อมูลที่ดาวน์โหลดจากบริการนั้น: ประวัติการเล่นของคุณ</string>
+    <string name="d_imp_brought">นำเข้า %1$s ครั้งการเล่นจาก %2$s เพลงแล้ว ตอนนี้ Prism กำลังจับคู่</string>
+    <string name="d_imp_library_on_phone">เพลงที่ถูกใจ เพลย์ลิสต์ อัลบั้ม และศิลปินของมันยังไม่ถูกนำเข้าบนคอมพิวเตอร์ ให้นำการดาวน์โหลดนี้เข้าบนโทรศัพท์แทน</string>
+    <string name="d_imp_remove_text">ประวัติการเล่นของมันจะหายไปจาก Replay, Rewind และมิกซ์ของคุณ</string>
+    <string name="d_imp_matching_now">กำลังจับคู่: %1$s จาก %2$s</string>
 </resources>

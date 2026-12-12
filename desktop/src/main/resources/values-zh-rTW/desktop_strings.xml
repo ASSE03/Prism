@@ -302,12 +302,26 @@
     <string name="d_lastfm_failed">Last.fm 沒有連線成功。點擊重試。</string>
     <string name="d_discord_no_app">正在等待 Discord 應用程式</string>
     <string name="d_discord_info">你的 Discord 個人檔案會顯示歌曲和播放進度，透過這台電腦上開啟的 Discord 應用程式。Prism 裡沒有 Discord 登入。開啟時，你聽歌時的歌曲名稱和歌手會傳送到 Discord。</string>
-    <!-- desktop/replay: English until translated -->
-    <string name="d_rewind_ready_text">Your year in music: your top songs, artists and more, made on this computer.</string>
-    <string name="d_share_save">Save as a picture…</string>
-    <string name="d_share_copy">Copy the picture</string>
-    <string name="d_share_saved">Saved: %1$s</string>
-    <string name="d_share_copied">Picture copied</string>
-    <string name="d_share_failed">Couldn\'t make the picture</string>
-    <string name="d_story_keys">Click or press → for the next, ← to go back, Space to pause, Esc to close</string>
+    <!-- desktop/replay -->
+    <string name="d_rewind_ready_text">你的音樂年度：你的熱門歌曲、演出者等，在這台電腦上製作。</string>
+    <string name="d_share_save">儲存為圖片…</string>
+    <string name="d_share_copy">複製圖片</string>
+    <string name="d_share_saved">已儲存：%1$s</string>
+    <string name="d_share_copied">圖片已複製</string>
+    <string name="d_share_failed">無法產生圖片</string>
+    <string name="d_story_keys">按一下或按 → 看下一張，按 ← 返回，按空白鍵暫停，按 Esc 關閉</string>
+    <!-- desktop/backup -->
+    <string name="d_backup_library_detail">你的標籤、Prism 播放清單、資料夾和釘選、加星號的演出者、你的封面和 Blend</string>
+    <string name="d_restore_it_holds">包含：%1$s。在這台電腦上，這些會被備份中的內容取代，其餘保持不變。然後 Prism 會重新啟動。</string>
+    <string name="d_restore_open_again">Prism 現在關閉。請再次開啟它以完成還原。</string>
+    <string name="d_restore_undone">你的備份沒能放到位，所以什麼都沒有變更。</string>
+    <string name="d_imp_subtitle">來自 Spotify 和 YouTube Music，在這台電腦上讀取</string>
+    <string name="d_imp_row_detail">來自 Spotify 或 YouTube Music</string>
+    <string name="d_imp_group_info">從 Spotify 的資料下載帶來你的播放記錄，或從 Google Takeout 帶來你的 YouTube Music 記錄。它們在這台電腦上讀取，並與 Prism 自己的播放記錄分開保存。</string>
+    <string name="d_imp_bring_from_info">Spotify：在 spotify.com 上，帳戶 → 隱私 → 下載你的資料。帳戶資料幾天內送達（一年的播放記錄）；擴充串流記錄最多 30 天送達（加入以來的每次播放）。選擇收到的 zip，或其中的檔案。\n\nYouTube Music：在 takeout.google.com 上，選擇 YouTube 和 YouTube Music，只選記錄，格式為 JSON。選擇 zip 或 watch-history.json。\n\n不會向任何地方傳送任何內容。為了找到每首歌，Prism 會像它的搜尋一樣去搜尋。</string>
+    <string name="d_imp_spotify_detail">它的資料下載：你的播放記錄</string>
+    <string name="d_imp_brought">已帶來 %2$s 首歌的 %1$s 次播放。Prism 正在比對它們。</string>
+    <string name="d_imp_library_on_phone">它的喜歡的歌曲、播放清單、專輯和演出者暫時還不能在電腦上帶來。請在手機上帶來這個下載來取得它們。</string>
+    <string name="d_imp_remove_text">它的播放記錄會從 Replay、Rewind 和你的混音中移除。</string>
+    <string name="d_imp_matching_now">正在比對：%1$s / %2$s</string>
 </resources>

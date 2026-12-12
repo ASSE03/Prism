@@ -303,12 +303,26 @@
     <string name="d_lastfm_failed">Last.fm bağlanmadı. Tekrar denemek için tıkla.</string>
     <string name="d_discord_no_app">Discord uygulaması bekleniyor</string>
     <string name="d_discord_info">Discord profilin, bu bilgisayarda açık olan Discord uygulaması üzerinden şarkıyı ve ne kadar ilerlediğini gösterir. Prism\'de Discord girişi yok. Açıkken, dinlerken şarkı adları ve sanatçılar Discord\'a gider.</string>
-    <!-- desktop/replay: English until translated -->
-    <string name="d_rewind_ready_text">Your year in music: your top songs, artists and more, made on this computer.</string>
-    <string name="d_share_save">Save as a picture…</string>
-    <string name="d_share_copy">Copy the picture</string>
-    <string name="d_share_saved">Saved: %1$s</string>
-    <string name="d_share_copied">Picture copied</string>
-    <string name="d_share_failed">Couldn\'t make the picture</string>
-    <string name="d_story_keys">Click or press → for the next, ← to go back, Space to pause, Esc to close</string>
+    <!-- desktop/replay -->
+    <string name="d_rewind_ready_text">Müzikte yılın: en çok dinlediğin şarkılar, sanatçılar ve daha fazlası, bu bilgisayarda hazırlandı.</string>
+    <string name="d_share_save">Resim olarak kaydet…</string>
+    <string name="d_share_copy">Resmi kopyala</string>
+    <string name="d_share_saved">Kaydedildi: %1$s</string>
+    <string name="d_share_copied">Resim kopyalandı</string>
+    <string name="d_share_failed">Resim oluşturulamadı</string>
+    <string name="d_story_keys">Sonraki için tıkla veya → tuşuna bas, geri için ←, duraklatmak için Boşluk, kapatmak için Esc</string>
+    <!-- desktop/backup -->
+    <string name="d_backup_library_detail">Etiketlerin, Prism çalma listeleri, klasörler ve sabitlenenler, yıldızlı sanatçılar, kapakların ve Blend\'ler</string>
+    <string name="d_restore_it_holds">İçindekiler: %1$s. Bunlar bu bilgisayarda yedektekilerle değiştirilir; geri kalanı olduğu gibi kalır. Sonra Prism yeniden başlar.</string>
+    <string name="d_restore_open_again">Prism şimdi kapanıyor. Geri yüklemeyi bitirmek için tekrar aç.</string>
+    <string name="d_restore_undone">Yedeğin yerine konamadı, bu yüzden hiçbir şey değişmedi.</string>
+    <string name="d_imp_subtitle">Spotify ve YouTube Music\'ten, bu bilgisayarda okunur</string>
+    <string name="d_imp_row_detail">Spotify veya YouTube Music\'ten</string>
+    <string name="d_imp_group_info">Dinlemelerini Spotify\'ın veri indirmesinden, YouTube Music geçmişini de Google Takeout\'tan getir. Bu bilgisayarda okunur ve Prism\'in kendi dinlemelerinden ayrı tutulur.</string>
+    <string name="d_imp_bring_from_info">Spotify: spotify.com\'da Hesap → Gizlilik → Verilerini indir. Hesap verileri birkaç günde gelir (bir yıllık dinleme); genişletilmiş yayın geçmişi en fazla 30 günde gelir (katıldığından beri her dinleme). Gelen zip\'i ya da içindeki dosyaları seç.\n\nYouTube Music: takeout.google.com\'da YouTube ve YouTube Music\'i seç, yalnızca geçmişi, JSON olarak. Zip\'i ya da watch-history.json\'u seç.\n\nHiçbir şey hiçbir yere gönderilmez. Her şarkıyı bulmak için Prism onu, kendi aramasının yaptığı gibi arar.</string>
+    <string name="d_imp_spotify_detail">Veri indirmesi: dinlemelerin</string>
+    <string name="d_imp_brought">%2$s şarkıdan %1$s dinleme getirildi. Prism şimdi bunları eşleştiriyor.</string>
+    <string name="d_imp_library_on_phone">Beğenilen şarkıları, çalma listeleri, albümleri ve sanatçıları bilgisayara henüz getirilmiyor. Bunlar için bu indirmeyi telefonunda getir.</string>
+    <string name="d_imp_remove_text">Dinlemeleri Replay\'den, Rewind\'dan ve mikslerinden çıkar.</string>
+    <string name="d_imp_matching_now">Şimdi eşleştiriliyor: %1$s / %2$s</string>
 </resources>

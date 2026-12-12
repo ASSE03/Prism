@@ -303,12 +303,26 @@
     <string name="d_lastfm_failed">Hindi nakakonekta ang Last.fm. I-click para subukan ulit.</string>
     <string name="d_discord_no_app">Naghihintay sa Discord app</string>
     <string name="d_discord_info">Ipinapakita ng Discord profile mo ang kanta at kung hanggang saan na, sa pamamagitan ng Discord app na bukas sa computer na ito. Walang Discord sign-in sa Prism. Habang naka-on, napupunta sa Discord ang mga pangalan ng kanta at artist habang nakikinig ka.</string>
-    <!-- desktop/replay: English until translated -->
-    <string name="d_rewind_ready_text">Your year in music: your top songs, artists and more, made on this computer.</string>
-    <string name="d_share_save">Save as a picture…</string>
-    <string name="d_share_copy">Copy the picture</string>
-    <string name="d_share_saved">Saved: %1$s</string>
-    <string name="d_share_copied">Picture copied</string>
-    <string name="d_share_failed">Couldn\'t make the picture</string>
-    <string name="d_story_keys">Click or press → for the next, ← to go back, Space to pause, Esc to close</string>
+    <!-- desktop/replay -->
+    <string name="d_rewind_ready_text">Ang taon mo sa musika: ang mga top na kanta, artist at iba pa, ginawa sa computer na ito.</string>
+    <string name="d_share_save">I-save bilang larawan…</string>
+    <string name="d_share_copy">Kopyahin ang larawan</string>
+    <string name="d_share_saved">Na-save: %1$s</string>
+    <string name="d_share_copied">Nakopya ang larawan</string>
+    <string name="d_share_failed">Hindi nagawa ang larawan</string>
+    <string name="d_story_keys">I-click o pindutin ang → para sa susunod, ← para bumalik, Space para mag-pause, Esc para isara</string>
+    <!-- desktop/backup -->
+    <string name="d_backup_library_detail">Ang mga tag mo, playlist ng Prism, folder at pin, mga artist na may star, ang mga cover mo at Blends</string>
+    <string name="d_restore_it_holds">Laman nito: %1$s. Papalitan ang mga iyon ng sa backup sa computer na ito; ang iba ay mananatili. Pagkatapos, magre-restart ang Prism.</string>
+    <string name="d_restore_open_again">Magsasara na ang Prism. Buksan ulit para matapos ang pag-restore.</string>
+    <string name="d_restore_undone">Hindi mailagay ang backup mo, kaya walang nabago.</string>
+    <string name="d_imp_subtitle">Mula sa Spotify at YouTube Music, binabasa sa computer na ito</string>
+    <string name="d_imp_row_detail">Mula sa Spotify o YouTube Music</string>
+    <string name="d_imp_group_info">Dalhin ang mga play mo mula sa data download ng Spotify, o ang history mo sa YouTube Music mula sa Google Takeout. Binabasa ang mga ito sa computer na ito at hiwalay sa sariling mga play ng Prism.</string>
+    <string name="d_imp_bring_from_info">Spotify: sa spotify.com, Account → Privacy → I-download ang data mo. Ilang araw dumarating ang Account data (isang taon ng mga play); hanggang 30 araw naman ang Extended streaming history (bawat play mula nang sumali ka). Piliin ang zip na dumating, o ang mga file sa loob nito.\n\nYouTube Music: sa takeout.google.com, piliin ang YouTube at YouTube Music, history lang, bilang JSON. Piliin ang zip o ang watch-history.json.\n\nWalang ipinapadala kahit saan. Para mahanap ang bawat kanta, hinahanap ito ng Prism, gaya ng search nito.</string>
+    <string name="d_imp_spotify_detail">Ang data download nito: ang mga play mo</string>
+    <string name="d_imp_brought">Nadala ang %1$s play ng %2$s kanta. Tinutugma na ito ng Prism ngayon.</string>
+    <string name="d_imp_library_on_phone">Hindi pa nadadala sa computer ang Liked Songs, playlist, album at artist nito. Dalhin ang download na ito sa phone mo para sa mga iyon.</string>
+    <string name="d_imp_remove_text">Mawawala ang mga play nito sa Replay, Rewind at sa mga mix mo.</string>
+    <string name="d_imp_matching_now">Tinutugma na: %1$s sa %2$s</string>
 </resources>
