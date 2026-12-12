@@ -216,6 +216,16 @@ fun main() {
             // The page Prism opens on (Sidebar & player bar → Open Prism on), as the phone picks it.
             val navigator = remember { DesktopNavigator(desktop.ui.chrome.startRoute(settingsRepo.current)) }
             // A phone backup's library brought into this computer's database (the account page).
+            // Home's holiday mixes (made from YouTube Music signed out) and New from your artists, kept in the data folder.
+            val homeExtras = remember(ytm, musicSource) {
+                desktop.foryou.HomeExtras(
+                    holidays = desktop.foryou.HolidayMixesStore(File(dataDir, "seasonal"), appScope, { mix, week ->
+                        com.prism.music.data.seasonal.HolidayMixMaker(com.prism.music.data.seasonal.YouTubeHolidaySources(ytm)).build(mix, week)
+                    }),
+                    newReleases = desktop.foryou.NewReleases(File(dataDir, "release_radar.json"), musicSource::artist),
+                    scope = appScope,
+                )
+            }
             val libraryImporter = remember { database?.let { desktop.data.backup.LibraryImporter(it, appScope) } }
             // GitHub's latest release, checked at start and once a day (never in checks: -Dprism.updates=false).
             val updates = remember {
@@ -340,6 +350,10 @@ fun main() {
                                 player = player,
                                 playerPrefs = settingsRepo,
                                 outputDevice = desktop.os.OutputDeviceName::read,
+                                // Kept as the phone keeps them: prefs file "search", key "q" (in the data folder's prefs).
+                                recentSearches = remember(dataDir) {
+                                    desktop.data.RecentSearches(android.content.FilePrefs(File(File(dataDir, "prefs"), desktop.data.RecentSearches.PREFS + ".json")))
+                                },
                                 searchSource = searchSource,
                                 lyricsLoader = lyricsLoader,
                                 musicSource = musicSource,
@@ -366,6 +380,7 @@ fun main() {
                                 onQuit = { quitApp() },
                                 libraryActions = libraryActions,
                                 forYou = forYou ?: desktop.foryou.ForYouHome.None,
+                                homeExtras = homeExtras,
                                 onStartRadio = forYou?.let { f -> { song -> appScope.launch { f.startRadio(song) } } },
                                 relatedSource = { song -> withContext(Dispatchers.IO) { ytm.related(song.id, song.title) } },
                                 listening = listening,

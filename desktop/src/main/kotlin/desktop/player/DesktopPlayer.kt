@@ -161,6 +161,10 @@ class DesktopPlayer(
     private var pausedByMute = false
     @Volatile private var sleepAt = 0L
     private var sleepFuture: ScheduledFuture<*>? = null
+    /** The sleep timer's fade is under way (the sound is going down for it). */
+    private var sleepFading = false
+    /** The sleep timer's "End of song": pause when the song playing ends (the phone's pauseAtEndOfMediaItems). */
+    @Volatile private var sleepEndOfSong = false
 
     // Metrics
     @Volatile private var startNs = 0L
@@ -395,18 +399,42 @@ class DesktopPlayer(
      * The sleep timer: in [minutes] (0 or less: off) the music pauses, fading out over the last seconds first as
      * Settings → Playback's "Sleep timer fade" says.
      */
-    fun setSleepTimer(minutes: Int) = sleepAfterMs(minutes * 60_000L)
+    override fun setSleepTimer(minutes: Int) = sleepAfterMs(minutes * 60_000L)
 
     /** [setSleepTimer] in milliseconds (tests). */
     fun sleepAfterMs(ms: Long) = post {
-        sleepFuture?.cancel(false)
-        sleepFuture = null
-        if (ms <= 0) { sleepAt = 0; publish(); return@post }
+        cancelSleepTimer()
+        sleepEndOfSong = false
+        if (ms <= 0) { publish(); return@post }
         val at = System.currentTimeMillis() + ms
         sleepAt = at
         val fadeMs = prefs().sleepFadeSeconds * 1000L
         sleepFuture = control.schedule({ runCatching { sleepFade(at) } }, (ms - fadeMs).coerceAtLeast(0), TimeUnit.MILLISECONDS)
         publish()
+    }
+
+    /**
+     * "End of song" (the phone's): the music pauses when the song playing ends, at the next song's start, so Play goes
+     * on from there. The next song isn't joined on gaplessly meanwhile. Turning it on ends a timer set in minutes.
+     */
+    override fun setSleepEndOfSong(on: Boolean) = post {
+        if (on) cancelSleepTimer()
+        sleepEndOfSong = on
+        // A next song already on the deck would be joined without an end: it is let go, and opened afresh after the pause.
+        if (on) cancelPrepared() else refreshNext()
+        publish()
+    }
+
+    /** No timer in minutes any more: one fading out brings the sound back up. */
+    private fun cancelSleepTimer() {
+        sleepFuture?.cancel(false)
+        sleepFuture = null
+        sleepAt = 0
+        if (sleepFading) {
+            sleepFading = false
+            fadeToken++
+            if (playWhenReady) engine.fadeTo(1f, PAUSE_FADE_MS)
+        }
     }
 
     override fun setRepeat(mode: RepeatMode) = post { queue.repeat = mode; refreshNext(); publish() }
@@ -542,9 +570,10 @@ class DesktopPlayer(
         val fadeMs = prefs().sleepFadeSeconds * 1000L
         if (fadeMs <= 0 || !playWhenReady) { sleepNow(at); return }
         val t = ++fadeToken
+        sleepFading = true
         engine.fadeTo(0f, fadeMs)
         diag("sleep timer: fading out over ${fadeMs / 1000} s")
-        sleepFuture = control.schedule({ runCatching { if (fadeToken == t) sleepNow(at) else sleepAt = 0 } },
+        sleepFuture = control.schedule({ runCatching { if (fadeToken == t) sleepNow(at) else if (sleepAt == at) { sleepAt = 0; sleepFading = false; publish() } } },
             fadeMs + engine.outputLatencyMs().toLong(), TimeUnit.MILLISECONDS)
     }
 
@@ -552,6 +581,7 @@ class DesktopPlayer(
         if (sleepAt != at) return
         sleepAt = 0
         sleepFuture = null
+        sleepFading = false
         if (playWhenReady) {
             playWhenReady = false
             pausedByMute = false
@@ -873,6 +903,8 @@ class DesktopPlayer(
     }
 
     private fun prepareNext() {
+        // "End of song": the song ends on its own; the next one opens after the pause.
+        if (sleepEndOfSong) return
         val i = queue.nextIndex(auto = true) ?: return
         val e = queue.entries[i]
         // Another speed or pitch (an episode after a song): it starts afresh at its end, not gaplessly.
@@ -975,6 +1007,12 @@ class DesktopPlayer(
     /** Everything was played and nothing follows on the deck. */
     private fun onEnded() {
         val i = queue.nextIndex(auto = true)
+        // The sleep timer's "End of song": paused at the next song's start (Play goes on from there), and done.
+        if (sleepEndOfSong) {
+            sleepEndOfSong = false
+            diag("sleep timer: paused at the end of the song")
+            if (i != null) { queue.moveTo(i); startCurrent(0, play = false); return }
+        }
         if (i != null) { queue.moveTo(i); startCurrent(0, play = true); return }
         ended = true
         playWhenReady = false
@@ -1019,6 +1057,7 @@ class DesktopPlayer(
             smartPicks = if (smart || queue.entries.any { it.smart }) queue.entries.indices.filterTo(HashSet()) { queue.entries[it].smart } else emptySet(),
             speed = speedNow.toFloat(),
             sleepAtMs = sleepAt,
+            sleepEndOfSong = sleepEndOfSong,
         )
         resumeInfo = ResumeInfo(queue.entries.map { it.song }, queue.index, positionMs, queue.shuffle, queue.playOrder(), queue.repeat, engine.volume)
     }

@@ -80,6 +80,7 @@ import desktop.ui.state.FullPlayerTab
 import desktop.ui.state.Route
 import desktop.ui.state.SearchSource
 import desktop.ui.theme.PrismDesktopTheme
+import desktop.foryou.withHolidays
 
 /**
  * Root desktop shell combining the custom title bar, sidebar, page router, bottom player bar,
@@ -134,8 +135,13 @@ fun PrismDesktopShell(
     playerPrefs: com.prism.music.data.prefs.SettingsRepository? = null,
     /** The sound device's name under the full player's controls (desktop.os.OutputDeviceName); null shows none. */
     outputDevice: (() -> String?)? = null,
+    /** Search's recent searches (kept in the data folder by Main; in memory by default). */
+    recentSearches: desktop.data.RecentSearches = remember { desktop.data.RecentSearches.inMemory() },
+    /** Home's holiday mixes and New from your artists (none by default). */
+    homeExtras: desktop.foryou.HomeExtras = desktop.foryou.HomeExtras.None,
 ) {
     val playerState by player.state.collectAsState()
+    val sleepActions = remember(player) { desktop.ui.player.SleepTimerActions.of(player) }
     val account = signIn?.account?.collectAsState()?.value
     // With a sign-in controller the account decides: Library, the sidebar's playlists and every "Sign in" follow it.
     val signedIn = if (signIn != null) account != null else isLoggedIn
@@ -403,6 +409,7 @@ fun PrismDesktopShell(
                 prefs = playerPrefs,
                 outputDevice = outputDevice,
                 leaving = playerLeaving && !fullPlayerOpen,
+                sleep = sleepActions,
             )
         } else {
             Row(Modifier.weight(1f).fillMaxWidth()) {
@@ -417,6 +424,7 @@ fun PrismDesktopShell(
                         }
                     },
                     onSearchSubmit = { q ->
+                        recentSearches.add(q, com.prism.music.data.HistoryPause.paused(shellSettings.behavior))
                         navigator.navigate(Route.Search(q))
                     },
                     onSearchFocusChanged = { isSearchFocused = it },
@@ -438,11 +446,12 @@ fun PrismDesktopShell(
                             accountName = account?.name,
                             nowPlaying = playerState.current,
                             onStartRadio = onStartRadio,
+                            extras = homeExtras,
                         )
                         is Route.Mix -> MixScreen(
                             mixId = route.id,
                             initialTitle = route.title,
-                            forYou = forYou,
+                            forYou = remember(forYou, homeExtras) { forYou.withHolidays(homeExtras.holidays) },
                             onPlaySongs = { songs, startIndex -> player.playList(songs, startIndex, playlistSource(route.id)) },
                             onNavigate = { navigator.navigate(it) },
                             onPlayTapped = { songs, i -> player.playTapped(songs, i, playlistSource(route.id)) },
@@ -487,6 +496,8 @@ fun PrismDesktopShell(
                             musicSource = musicSource,
                             listening = listening,
                             signedIn = signedIn,
+                            recentSearches = recentSearches,
+                            onSearchFor = { q -> searchQuery = q; navigator.navigate(Route.Search(q)) },
                         )
                         is Route.Album -> AlbumScreen(
                             albumId = route.id,
@@ -608,6 +619,7 @@ fun PrismDesktopShell(
                     fullPlayerTab = desktop.ui.screens.PlayerPageMemory.tabFor(shellSettings)
                     fullPlayerOpen = true
                 },
+                sleep = sleepActions,
             )
         } // Column
         } // DesktopScreenBackdrop

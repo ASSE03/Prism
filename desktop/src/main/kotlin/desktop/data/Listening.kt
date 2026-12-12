@@ -28,6 +28,9 @@ interface ListeningData {
     /** Liked songs, newest like first. */
     suspend fun liked(): List<Song>
 
+    /** The songs liked since [since] (wall-clock ms), newest first: Home's "Liked this month". */
+    suspend fun likedSince(since: Long): List<Song> = emptyList()
+
     /** Each song's genre (Prism's own categories, by song id), as far as it is known or can be found; [onBatch] as they come. */
     suspend fun genres(songs: List<Song>, onBatch: (Map<String, String>) -> Unit) {}
 
@@ -56,6 +59,9 @@ class DatabaseListening(
     }
 
     override suspend fun liked(): List<Song> = withContext(Dispatchers.IO) { database.read { db -> db.songs().liked().map { it.toSong() } } }
+
+    override suspend fun likedSince(since: Long): List<Song> =
+        withContext(Dispatchers.IO) { database.read { db -> db.songs().liked().filter { it.likedAt >= since }.map { it.toSong() } } }
 
     override suspend fun genres(songs: List<Song>, onBatch: (Map<String, String>) -> Unit) {
         val m = meta ?: return

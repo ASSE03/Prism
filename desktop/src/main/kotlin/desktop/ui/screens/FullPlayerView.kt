@@ -213,6 +213,8 @@ fun FullPlayerView(
     outputDevice: (() -> String?)? = null,
     /** Closing with the cover flying back into the player bar (Player → Cover animation: opening and closing). */
     leaving: Boolean = false,
+    /** The sleep timer (the ⋯ menu's, the cover's Sleep action, and the time left under the title); null hides it. */
+    sleep: desktop.ui.player.SleepTimerActions? = null,
 ) {
     // A lyric line clicked keeps the keyboard with the player (Space, Esc and the rest reach the window's shortcuts).
     val keys = remember { FocusRequester() }
@@ -230,6 +232,8 @@ fun FullPlayerView(
     LaunchedEffect(lyricsOpen) { PlayerPageMemory.lyricsOpen = lyricsOpen }
     LaunchedEffect(activeTab) { PlayerPageMemory.tab = activeTab }
     var menuOpen by remember { mutableStateOf(false) }
+    var sleepOpen by remember { mutableStateOf(false) }
+    if (sleepOpen && sleep != null) desktop.ui.player.SleepTimerDialog(state, sleep) { sleepOpen = false }
 
     // Keep the screen awake while the player shows (Windows' own request, let go when it closes).
     val awake = settings.behavior.playerScreenOn
@@ -252,6 +256,7 @@ fun FullPlayerView(
         fullBleed = { if (PlayerLookBleed.shows(settings.player.layout)) prefs?.setFullBleedArtwork(!settings.fullBleedArtwork) },
         immersive = { prefs?.setImmersivePlayer(!settings.immersivePlayer) },
         menu = { menuOpen = true },
+        sleep = { if (sleep != null) sleepOpen = true },
     )
     val onMouse: (CoverMouseAction, Float) -> Unit = { action, x ->
         runPlayerGesture(settings.gestures.gestureFor(action), gestureActions, x, settings.doubleTapSeekSeconds)
@@ -348,8 +353,15 @@ fun FullPlayerView(
                         }
                         Box(Modifier.width(wide)) { TitleBlock(song, state.playing, liked, onToggleLike, { menuOpen = true }, onOpenArtist, viz, vizStyle, vizBrush) }
                     }
+                    if (sleep != null && desktop.ui.player.SleepTimer.isSet(state)) {
+                        Spacer(Modifier.height(8.dp))
+                        desktop.ui.player.SleepBadge(state, { sleepOpen = true }, ink = colors.fullPlayerMuted)
+                    }
                     if (menuOpen) Box {
-                        PlayerMenu(menuOpen, { menuOpen = false }, settings, PlayerMenuActions(menuActions(settings, song, onAddToPlaylist, onStartRadio, onOpenAlbum, onOpenArtist, { lyricsOpen = true }, { onSelectTab(FullPlayerTab.UP_NEXT) }, onPrevious, onNext, prefs)))
+                        PlayerMenu(menuOpen, { menuOpen = false }, settings, PlayerMenuActions(menuActions(
+                            settings, song, onAddToPlaylist, onStartRadio, onOpenAlbum, onOpenArtist, { lyricsOpen = true }, { onSelectTab(FullPlayerTab.UP_NEXT) },
+                            onPrevious, onNext, prefs, onSleep = if (sleep != null) ({ sleepOpen = true }) else null,
+                        )))
                     }
                     Spacer(Modifier.height(if (roomy) 8.dp else 16.dp))
                     if (!PlayerLook.controlsHidden(settings, lyricsOpen)) Column(
@@ -445,6 +457,7 @@ internal object PlayerLookBleed {
 private fun menuActions(
     s: AppSettings, song: Song?, onAddToPlaylist: (() -> Unit)?, onStartRadio: (() -> Unit)?, onOpenAlbum: (String, String) -> Unit,
     onOpenArtist: (ArtistItem) -> Unit, openLyrics: () -> Unit, openQueue: () -> Unit, previous: () -> Unit, next: () -> Unit, prefs: SettingsRepository?,
+    onSleep: (() -> Unit)? = null,
 ): Map<MenuAction, () -> Unit> = buildMap {
     if (song == null) return@buildMap
     onAddToPlaylist?.let { put(MenuAction.ADD_TO_PLAYLIST, it) }
@@ -456,6 +469,7 @@ private fun menuActions(
     put(MenuAction.PREVIOUS, previous)
     put(MenuAction.NEXT, next)
     if (prefs != null) put(MenuAction.IMMERSIVE) { prefs.setImmersivePlayer(!s.immersivePlayer) }
+    onSleep?.let { put(MenuAction.SLEEP, it) }
 }
 
 /** The small cover beside the lyrics, with "click plays or pauses" on: a click plays or pauses, a right-click closes the lyrics. */

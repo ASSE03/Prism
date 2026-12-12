@@ -199,6 +199,17 @@ class FakePlayer(initialState: PlayerState = PlayerState()) : PlayerController {
 
     override fun positionNow(): Long = _state.value.positionMs
 
+    /** The sleep timer as the player keeps it: when it pauses ([clock] is the wall clock), or at the song's end. */
+    var clock: () -> Long = System::currentTimeMillis
+
+    override fun setSleepTimer(minutes: Int) {
+        edit { it.copy(sleepAtMs = if (minutes <= 0) 0 else clock() + minutes * 60_000L, sleepEndOfSong = false) }
+    }
+
+    override fun setSleepEndOfSong(on: Boolean) {
+        edit { it.copy(sleepEndOfSong = on, sleepAtMs = if (on) 0 else it.sleepAtMs) }
+    }
+
     /** Every change, with [PlayerState.remaining] counted as the player does (no shuffled order here: the queue's). */
     private inline fun edit(change: (PlayerState) -> PlayerState) = _state.update { change(it).counted() }
 

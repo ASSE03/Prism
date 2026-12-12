@@ -82,6 +82,9 @@ val copyShared by tasks.registering(Sync::class) {
             "com/prism/music/data/imports/ImportKeys.kt",
             "com/prism/music/data/meta/MetaRepository.kt",
             "com/prism/music/data/seasonal/HolidayMixes.kt",
+            // Home's holiday mixes (desktop.foryou.HolidayMixesStore): how a mix is made, and its drawn cover.
+            "com/prism/music/data/seasonal/HolidayMixMaker.kt",
+            "com/prism/music/ui/screens/HolidayCovers.kt",
             // The settings model (AppSettings, its groups, the keys, SettingsRepository) and Looks, as on the phone;
             // DataStore runs on the JVM, its file in the data folder (androidx.datastore.preferences, the stand-in).
             "com/prism/music/data/prefs/Settings.kt",

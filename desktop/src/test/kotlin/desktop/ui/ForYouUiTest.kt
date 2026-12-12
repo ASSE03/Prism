@@ -5,6 +5,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import com.prism.music.data.foryou.Discover
 import com.prism.music.data.foryou.Mix
 import com.prism.music.data.model.ArtistRef
@@ -96,7 +97,7 @@ class ForYouUiTest {
             }
         }
         rule.waitForIdle()
-        rule.onNodeWithTag("home_new_to_you").assertIsDisplayed()
+        rule.onNodeWithTag("home_new_to_you").performScrollTo().assertIsDisplayed()
     }
 
     @Test

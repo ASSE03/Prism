@@ -21,8 +21,8 @@ import java.time.LocalDate
 /**
  * Home on the desktop, as the phone builds it (ui/screens/HomeScreen.kt): the sections of Customize Home in their order,
  * then (with "Add new sections automatically") YouTube's shelves the layout doesn't name, less the kinds left off Home.
- * The sections the desktop can't show yet (Replay's card, Downloads, New releases, the holiday mixes, the phone's own
- * lists, pins) are skipped, as a section with nothing in it is on the phone.
+ * The sections the desktop can't show yet (Replay's card, Downloads, and "Downloads you haven't played") are skipped, as
+ * a section with nothing in it is on the phone.
  */
 sealed interface HomeBlock {
     val key: String
@@ -38,6 +38,20 @@ sealed interface HomeBlock {
     data class SpeedDial(override val title: String) : HomeBlock { override val key = HomeSections.SPEED_DIAL }
     /** One of YouTube's shelves: named in the layout, or added by itself. */
     data class YouTube(override val key: String, override val title: String, val shelf: Shelf) : HomeBlock
+    /** On repeat, Repeat rewind or Forgotten favorites: lists from this computer's own plays ([YourLists]). */
+    data class Yours(override val key: String, override val title: String) : HomeBlock
+    /** New from your artists (desktop.foryou.NewReleases). */
+    data class NewReleases(override val title: String) : HomeBlock { override val key = HomeSections.NEW_RELEASES }
+    /** Prism's holiday mixes, in their season only (Thanksgiving in November, Holiday music in December). */
+    data class Holiday(override val title: String) : HomeBlock { override val key = HomeSections.SEASONAL }
+    /** What was played a year ago today. */
+    data class OnThisDay(override val title: String) : HomeBlock { override val key = HomeSections.ON_THIS_DAY }
+    /** Your top genres, from your liked songs. */
+    data class Genres(override val title: String) : HomeBlock { override val key = HomeSections.GENRES }
+    /** YouTube Music's moods and genres, picked for you. */
+    data class Moods(override val title: String) : HomeBlock { override val key = HomeSections.MOODS }
+    /** A pin (album, playlist, artist, mix, holiday mix) or a rule section ([OwnSections]); [tile]: one tile, not its songs. */
+    data class Own(override val key: String, override val title: String, val tile: Boolean, val art: String?) : HomeBlock
 }
 
 /** What kind of section a YouTube shelf is, for "Hide from Home" (the phone's shelfKind): mostly music videos, or podcasts. */
@@ -72,7 +86,16 @@ fun homeBlocks(s: AppSettings, shelves: List<Shelf>, owner: String? = s.accountN
             HomeSections.RECENT -> HomeBlock.Recent(title)
             HomeSections.LIKED -> HomeBlock.Liked(cfg.titled(tr(R.string.liked_songs)))
             HomeSections.SPEED_DIAL -> HomeBlock.SpeedDial(cfg.titled(tr(R.string.section_speed_dial)))
-            else -> if (cfg.key.startsWith(HomeSections.YT_PREFIX)) {
+            HomeSections.ON_REPEAT, HomeSections.REPEAT_REWIND, HomeSections.FORGOTTEN -> HomeBlock.Yours(cfg.key, title)
+            HomeSections.NEW_RELEASES -> HomeBlock.NewReleases(title)
+            // The season's own name (Thanksgiving, Holiday music) unless the listener renamed it.
+            HomeSections.SEASONAL -> com.prism.music.data.seasonal.Holiday.on(today)?.let { HomeBlock.Holiday(cfg.titled(tr(it.section))) }
+            HomeSections.ON_THIS_DAY -> HomeBlock.OnThisDay(title)
+            HomeSections.GENRES -> HomeBlock.Genres(cfg.titled(tr(R.string.your_top_genres)))
+            HomeSections.MOODS -> HomeBlock.Moods(title)
+            else -> if (OwnSections.isOwn(cfg.key)) {
+                if (OwnSections.shows(cfg.key)) HomeBlock.Own(cfg.key, title, cfg.tile && OwnSections.canTile(cfg.key), cfg.art) else null
+            } else if (cfg.key.startsWith(HomeSections.YT_PREFIX)) {
                 byKey[cfg.key]?.takeIf { it !== picks && it !== dial && shelfKind(it) !in hidden }?.let { shelf ->
                     placed += cfg.key
                     HomeBlock.YouTube(cfg.key, cfg.name ?: shelf.title, shelf)

@@ -17,6 +17,22 @@ class Bitmap private constructor(
     internal val skia: org.jetbrains.skia.Bitmap?,
 ) {
     enum class Config { ARGB_8888, RGB_565, HARDWARE }
+    enum class CompressFormat { JPEG, PNG, WEBP }
+
+    /** Writes these pixels to [out] as [format] (the shared holiday covers keep a picture of theirs this way). */
+    fun compress(format: CompressFormat, quality: Int, out: java.io.OutputStream): Boolean = runCatching {
+        val b = org.jetbrains.skia.Bitmap()
+        b.allocPixels(ImageInfo(width, height, ColorType.BGRA_8888, ColorAlphaType.UNPREMUL))
+        writeSkia(b, pixels())
+        val kind = when (format) {
+            CompressFormat.JPEG -> org.jetbrains.skia.EncodedImageFormat.JPEG
+            CompressFormat.PNG -> org.jetbrains.skia.EncodedImageFormat.PNG
+            CompressFormat.WEBP -> org.jetbrains.skia.EncodedImageFormat.WEBP
+        }
+        val data = org.jetbrains.skia.Image.makeFromBitmap(b).encodeToData(kind, quality) ?: return false
+        out.write(data.bytes)
+        true
+    }.getOrDefault(false)
 
     val isMutable: Boolean get() = true
     val config: Config get() = Config.ARGB_8888

@@ -25,8 +25,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.prism.music.R
+import kotlinx.coroutines.launch
 import com.prism.music.data.innertube.SearchFilter
 import com.prism.music.data.prefs.AppSettings
 import com.prism.music.data.prefs.FullWidthPictures
@@ -99,12 +101,12 @@ private fun chipLabel(name: String): String = SearchFilter.entries.firstOrNull {
 /**
  * Settings → Home & library, as on the phone: Home (with Customize Home in a sheet: the top of Home, sections,
  * shortcut tiles, options) · Search · Library · Lists · Artist pages. The Replay card, the search keyboard and local
- * files are phone-only or wait for those screens; the Home header picture waits for a picture picker.
+ * files are phone-only or wait for those screens.
  */
 object HomeLibraryPage : PageSpec {
     override val keys = listOf(
         "home_continue", "recent_shows", "home_podcasts_button", "home_customize_top_button", "speed_dial_rows",
-        "home_header", "greeting_text", "greeting_show_name", "home_header_height", "home_layout", "home_shortcuts", "home_playlists",
+        "home_header", "greeting_text", "greeting_show_name", "home_header_height", "home_header_picture", "home_layout", "home_shortcuts", "home_playlists",
         "home_recent_tiles", "auto_add_sections", "home_hide_kinds", "quick_picks_source", "quick_picks_radio", "speed_dial_youtube_only",
         "speed_dial_yours_first", "home_customize_button",
         "search_sections", "search_chips",
@@ -280,6 +282,7 @@ private fun CustomizeHomeSheet(ctx: PageContext, onDismiss: () -> Unit) {
             ) { prefs.setGreetingText(it) }
             SwitchRow(tr(R.string.show_your_name), s.greetingShowName, changed = s.greetingShowName != d.greetingShowName) { prefs.setGreetingShowName(it) }
         }
+        if (header == HomeHeader.PICTURE) HeaderPictureRow(s, prefs, changed = s.home.headerPicture != d.home.headerPicture)
         if (header == HomeHeader.PICTURE || header == HomeHeader.NOW_PLAYING) ChoiceRow(
             tr(R.string.height), HomeHeaderHeight.entries, s.home.headerHeight, { it.label }, changed = s.home.headerHeight != d.home.headerHeight,
         ) { prefs.setHomeHeaderHeight(it) }
@@ -395,5 +398,55 @@ private fun ListRowsExample(rows: ListRows) {
                 }
             }
         }
+    }
+}
+
+/** Where Customize Home's photo comes from and is kept: Windows' file dialog and the data folder (tests set their own). */
+object HeaderPicturePicker {
+    @Volatile var pick: () -> java.io.File? = ::pickImageFile
+    @Volatile var dir: () -> java.io.File = { java.io.File(desktop.data.DesktopPaths.dataDir, "backdrops") }
+    /** The name a picked photo is kept under (the phone's "home-header"). */
+    const val NAME = "home-header"
+}
+
+/** What the header's picture is, in words: "Your photo" or the design's name (the phone's headerPictureLabel). */
+internal fun headerPictureLabel(stored: String): String =
+    com.prism.music.ui.theme.Backdrop.parse(stored).first.let { if (it == com.prism.music.ui.theme.Backdrop.PHOTO) tr(R.string.your_photo) else it.label }
+
+/** One line of the picture's list: a design, or your photo ([design] null). */
+private data class HeaderPicture(val design: com.prism.music.ui.theme.Backdrop?)
+
+/**
+ * The picture behind the greeting (the phone's HeaderPictureRow): one of the background designs, or a photo of your own
+ * from Windows' file dialog, kept scaled in the data folder as Screen backgrounds keeps its photos. With a photo set,
+ * picking "Your photo" again chooses another.
+ */
+@androidx.compose.runtime.Composable
+private fun HeaderPictureRow(s: AppSettings, prefs: SettingsRepository, changed: Boolean) {
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    val current = com.prism.music.ui.theme.Backdrop.parse(s.home.headerPicture).first
+    val photo = current == com.prism.music.ui.theme.Backdrop.PHOTO
+    val today = remember { com.prism.music.data.looks.Seasons.today() }
+    val designs = com.prism.music.ui.theme.Backdrop.entries.filter {
+        (it.group == com.prism.music.ui.theme.BackdropGroup.COLOR || it.group == com.prism.music.ui.theme.BackdropGroup.DESIGNS) &&
+            (it.offeredOn(today) || it == current)
+    }
+    fun choosePhoto() {
+        val picked = HeaderPicturePicker.pick() ?: return
+        scope.launch {
+            val file = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { saveBackdropPhoto(picked, HeaderPicturePicker.dir(), HeaderPicturePicker.NAME) }
+            if (file != null) prefs.setHomeHeaderPicture(com.prism.music.ui.theme.Backdrop.photoValue(file.absolutePath))
+        }
+    }
+    val options = listOf(HeaderPicture(null)) + designs.map { HeaderPicture(it) }
+    PickListRow(
+        tr(R.string.picture), options, if (photo) HeaderPicture(null) else HeaderPicture(current),
+        { o -> o.design?.label ?: tr(R.string.your_photo) },
+        modifier = Modifier.testTag("home_header_picture_row"),
+        changed = changed,
+        detail = { o -> if (o.design == null && photo) tr(R.string.ch_another_photo) else null },
+        onRepick = { if (photo) choosePhoto() },
+    ) { o ->
+        if (o.design == null) choosePhoto() else prefs.setHomeHeaderPicture(o.design.name)
     }
 }

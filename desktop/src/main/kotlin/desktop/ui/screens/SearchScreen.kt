@@ -24,6 +24,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -86,6 +87,10 @@ fun SearchScreen(
     musicSource: desktop.data.MusicSource = desktop.data.EmptyMusicSource,
     listening: desktop.data.ListeningData = desktop.data.ListeningData.None,
     signedIn: Boolean = false,
+    /** Recent searches (kept as the phone keeps them), shown before you type; null shows none. */
+    recentSearches: desktop.data.RecentSearches? = null,
+    /** A recent search clicked: search for it again (the search box takes it too). */
+    onSearchFor: (String) -> Unit = {},
 ) {
     val colors = PrismDesktopTheme.colors
     val shapes = PrismDesktopTheme.shapes
@@ -97,6 +102,12 @@ fun SearchScreen(
     var selectedTab by remember(tabs) { mutableStateOf(tabs.first()) }
     var retryTick by remember { mutableIntStateOf(0) }
     var uiState by remember { mutableStateOf<SearchUiState>(SearchUiState.Idle) }
+    // A search is kept once something it found is played or opened (the box searches as you type, so not each letter);
+    // Enter in the box keeps it too (the shell). Not while history is paused.
+    val paused = com.prism.music.data.HistoryPause.paused(settings.behavior)
+    fun keep() { recentSearches?.add(query, paused) }
+    val playKept: (List<Song>, Int) -> Unit = { list, i -> keep(); onPlaySongs(list, i) }
+    val openKept: (Route) -> Unit = { r -> keep(); onNavigate(r) }
 
     LaunchedEffect(query, retryTick) {
         val trimmed = query.trim()
@@ -157,7 +168,7 @@ fun SearchScreen(
         Spacer(Modifier.height(16.dp))
 
         when (val state = uiState) {
-            SearchUiState.Idle -> SearchLanding(musicSource, listening, signedIn, onNavigate)
+            SearchUiState.Idle -> SearchLanding(musicSource, listening, signedIn, onNavigate, recentSearches, paused, onSearchFor)
 
             SearchUiState.Loading -> {
                 Box(Modifier.fillMaxSize().testTag("search_loading"), contentAlignment = Alignment.Center) {
@@ -222,7 +233,7 @@ fun SearchScreen(
                             itemsIndexed(visibleSongs, key = { idx, s -> "song_${s.id}_$idx" }) { idx, song ->
                                 SearchSongRow(
                                     song = song,
-                                    onClick = { onPlaySongs(sections.songs, idx) },
+                                    onClick = { playKept(sections.songs, idx) },
                                     songActions = songActions,
                                     modifier = Modifier.testTag("search_song_${song.id}"),
                                 )
@@ -233,7 +244,7 @@ fun SearchScreen(
                             item("hdr_albums") {
                                 Spacer(Modifier.height(8.dp))
                                 SectionHeading(tr(R.string.albums))
-                                BrowseCardsRow(sections.albums, circular = false, onNavigate = onNavigate)
+                                BrowseCardsRow(sections.albums, circular = false, onNavigate = openKept)
                             }
                         }
 
@@ -241,7 +252,7 @@ fun SearchScreen(
                             item("hdr_artists") {
                                 Spacer(Modifier.height(8.dp))
                                 SectionHeading(tr(R.string.artists))
-                                BrowseCardsRow(sections.artists, circular = true, onNavigate = onNavigate)
+                                BrowseCardsRow(sections.artists, circular = true, onNavigate = openKept)
                             }
                         }
 
@@ -249,7 +260,7 @@ fun SearchScreen(
                             item("hdr_playlists") {
                                 Spacer(Modifier.height(8.dp))
                                 SectionHeading(tr(R.string.playlists))
-                                BrowseCardsRow(sections.playlists, circular = false, onNavigate = onNavigate)
+                                BrowseCardsRow(sections.playlists, circular = false, onNavigate = openKept)
                             }
                         }
 
@@ -416,11 +427,15 @@ internal fun searchTabOrder(saved: List<String>): List<SearchTab> {
 }
 
 /**
- * What Search shows before you type, in the order of Arrange Search, the ones left out hidden: your artists, Moods &
- * genres and the line to Explore. Recent (recently opened and recent searches) waits for the desktop to keep them.
+ * What Search shows before you type, in the order of Arrange Search, the ones left out hidden: your recent searches, your
+ * artists, Moods & genres and the line to Explore. (Recently opened, the phone's other half of Recent, waits for the
+ * desktop to keep what was opened.)
  */
 @Composable
-private fun SearchLanding(musicSource: desktop.data.MusicSource, listening: desktop.data.ListeningData, signedIn: Boolean, onNavigate: (Route) -> Unit) {
+private fun SearchLanding(
+    musicSource: desktop.data.MusicSource, listening: desktop.data.ListeningData, signedIn: Boolean, onNavigate: (Route) -> Unit,
+    recentSearches: desktop.data.RecentSearches?, paused: Boolean, onSearchFor: (String) -> Unit,
+) {
     val settings = PrismDesktopTheme.settings
     val colors = PrismDesktopTheme.colors
     val sections = settings.searchSections
@@ -462,11 +477,57 @@ private fun SearchLanding(musicSource: desktop.data.MusicSource, listening: desk
                         Text(tr(R.string.explore_strapline), style = MaterialTheme.typography.bodyMedium, color = colors.material.onSurfaceVariant)
                     }
                 }
-                com.prism.music.data.prefs.SearchSection.RECENT -> Unit
+                com.prism.music.data.prefs.SearchSection.RECENT -> if (recentSearches != null) item("recent") {
+                    val kept by recentSearches.items.collectAsState()
+                    val shown = if (paused) emptyList() else kept
+                    if (shown.isNotEmpty()) Column(Modifier.testTag("search_landing_recent")) {
+                        SectionHeading(tr(R.string.recent_searches))
+                        RecentSearchChips(shown, onPick = { q -> recentSearches.add(q, paused); onSearchFor(q) }, onRemove = recentSearches::remove, onClearAll = recentSearches::clear)
+                    }
+                }
             }
         }
         item("hint") {
             Text(tr(R.string.d_search_hint), style = MaterialTheme.typography.bodyMedium, color = colors.material.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp))
+        }
+    }
+}
+
+/**
+ * Recent searches as chips (the phone's RecentSearchChips, #477): the newest [desktop.data.RecentSearches.SHOWN] first,
+ * the rest behind "Show all"; each chip's × (or a right-click) takes it away, "Clear all" every one.
+ */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+internal fun RecentSearchChips(recents: List<String>, onPick: (String) -> Unit, onRemove: (String) -> Unit, onClearAll: () -> Unit) {
+    val colors = PrismDesktopTheme.colors
+    val shapes = PrismDesktopTheme.shapes
+    var all by remember { mutableStateOf(false) }
+    Column {
+        androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            (if (all) recents else recents.take(desktop.data.RecentSearches.SHOWN)).forEach { r ->
+                Row(
+                    Modifier.clip(shapes.pill).border(1.dp, colors.chipBorder, shapes.pill).clickable { onPick(r) }
+                        .onSecondaryClick { onRemove(r) }
+                        .padding(start = 10.dp, end = 4.dp, top = 4.dp, bottom = 4.dp).testTag("search_recent:$r"),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    androidx.compose.material3.Icon(com.prism.music.ui.theme.PrismIcons.History, null, Modifier.size(15.dp), tint = colors.material.onSurfaceVariant)
+                    Spacer(Modifier.width(6.dp))
+                    Text(r, style = MaterialTheme.typography.labelLarge, color = colors.material.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Spacer(Modifier.width(2.dp))
+                    Box(
+                        Modifier.size(22.dp).clip(androidx.compose.foundation.shape.CircleShape).clickable { onRemove(r) }.testTag("search_recent_remove:$r"),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        androidx.compose.material3.Icon(com.prism.music.ui.theme.PrismIcons.Close, tr(R.string.remove), Modifier.size(13.dp), tint = colors.material.onSurfaceVariant)
+                    }
+                }
+            }
+        }
+        Row(Modifier.padding(top = 4.dp)) {
+            if (!all && recents.size > desktop.data.RecentSearches.SHOWN) androidx.compose.material3.TextButton({ all = true }, Modifier.testTag("search_recent_show_all")) { Text(tr(R.string.show_all)) }
+            androidx.compose.material3.TextButton(onClearAll, Modifier.testTag("search_recent_clear")) { Text(tr(R.string.clear_all)) }
         }
     }
 }

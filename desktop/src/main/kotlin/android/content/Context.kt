@@ -95,6 +95,11 @@ object AssetManager {
 object Resources {
     class DisplayMetrics(@JvmField val widthPixels: Int, @JvmField val heightPixels: Int)
     val displayMetrics = DisplayMetrics(1920, 1080)
+    /** The language Prism shows (the shared holiday covers name their picture files by it). */
+    val configuration: LocaleConfiguration get() = LocaleConfiguration
+    object LocaleConfiguration {
+        val locales: List<java.util.Locale> get() = listOf(com.prism.music.Strings.activeLocale())
+    }
 }
 
 /** Desktop stand-in for Android's memory callbacks (the shared seasonal backgrounds let their picture go on these). */
