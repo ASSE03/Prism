@@ -7,6 +7,8 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.semantics.SemanticsActions
 import com.prism.music.data.innertube.ChartCountry
 import com.prism.music.data.innertube.ChartsPage
 import com.prism.music.data.model.AlbumItem
@@ -112,8 +114,8 @@ class PagesUiTest {
 
         assertTrue("Retry should request forceRefresh", lastForceRefresh)
         rule.onNodeWithText("Quick picks").assertIsDisplayed()
-        rule.onNodeWithText("Mixed for you").assertIsDisplayed()
-        rule.onNodeWithText("First Light").assertIsDisplayed()
+        rule.onNodeWithText("Mixed for you").performScrollTo().assertIsDisplayed()
+        rule.onNodeWithText("First Light").performScrollTo().assertIsDisplayed()
     }
 
     @Test
@@ -166,7 +168,7 @@ class PagesUiTest {
         assertEquals(1, player.playQueueCalls.last().second)
 
         // Click album card -> opens Album page, Back returns to Home
-        rule.onNodeWithTag("home_shelf_0_item_alb1").performClick()
+        rule.onNodeWithTag("home_shelf_0_item_alb1").performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
         rule.waitForIdle()
         rule.onNodeWithTag("screen_album").assertIsDisplayed()
         rule.onNodeWithText("Glass Hours").assertIsDisplayed()
@@ -176,7 +178,7 @@ class PagesUiTest {
         rule.onNodeWithTag("screen_home").assertIsDisplayed()
 
         // Click playlist card -> opens Playlist page, Back returns to Home
-        rule.onNodeWithTag("home_shelf_0_item_pl1").performClick()
+        rule.onNodeWithTag("home_shelf_0_item_pl1").performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
         rule.waitForIdle()
         rule.onNodeWithTag("screen_playlist").assertIsDisplayed()
         rule.onNodeWithText("Late Drive").assertIsDisplayed()

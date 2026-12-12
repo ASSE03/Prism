@@ -37,6 +37,8 @@ class PlayerGestureActions(
     val immersive: () -> Unit = {},
     /** Opens the player's ⋯ menu. */
     val menu: () -> Unit = {},
+    /** Opens the sleep timer. */
+    val sleep: () -> Unit = {},
 )
 
 /** One of the cover's mouse actions (Settings → Keys & mouse → On the cover), as the phone names its gestures. */
@@ -55,7 +57,7 @@ fun GesturePrefs.gestureFor(action: CoverMouseAction): PlayerGesture = when (act
 /**
  * Does [g] (the phone's runGesture, for a window). [sideFraction] is where a double-click landed across the cover (0 its
  * left edge, 1 its right): "Seek by side" goes back on the left half and ahead on the right by [sideSeconds] (Double-click
- * seeks; 0: off). What the desktop has no part for yet (sleep timer, video, Sing, stop) does nothing.
+ * seeks; 0: off). What the desktop has no part for yet (video, Sing, stop) does nothing.
  */
 fun runPlayerGesture(g: PlayerGesture, a: PlayerGestureActions, sideFraction: Float = 0.5f, sideSeconds: Int = 10) {
     when (g) {
@@ -71,7 +73,8 @@ fun runPlayerGesture(g: PlayerGesture, a: PlayerGestureActions, sideFraction: Fl
         PlayerGesture.FULL_BLEED -> a.fullBleed()
         PlayerGesture.IMMERSIVE -> a.immersive()
         PlayerGesture.MENU -> a.menu()
-        PlayerGesture.SLEEP, PlayerGesture.VIDEO, PlayerGesture.SING, PlayerGesture.STOP, PlayerGesture.OPEN, PlayerGesture.NONE -> {}
+        PlayerGesture.SLEEP -> a.sleep()
+        PlayerGesture.VIDEO, PlayerGesture.SING, PlayerGesture.STOP, PlayerGesture.OPEN, PlayerGesture.NONE -> {}
     }
 }
 

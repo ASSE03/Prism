@@ -179,7 +179,8 @@ class HomeSettingsUiTest {
         exists("home_quick_picks_youtube"); gone("home_pick_s30"); exists("home_pick_s1")
     }
 
-    private val dialLayout = HomeSections.initial + HomeSectionConfig(HomeSections.SPEED_DIAL, "Speed dial", style = SectionStyle.GRID)
+    // On repeat and Holiday music (drawn since desktop/gaps-ui) would push the dial below the test window: these tests are about the dial.
+    private val dialLayout = HomeSections.initial.filter { it.key != HomeSections.ON_REPEAT && it.key != HomeSections.SEASONAL } + HomeSectionConfig(HomeSections.SPEED_DIAL, "Speed dial", style = SectionStyle.GRID)
     private val dialShelf = Shelf("Speed dial", items = (1..9).map { AlbumItem("dial$it", "Made-up dial $it", "Album", null) })
     private val mine = (40..48).map { song(it) }
 

@@ -113,6 +113,8 @@ fun HomeScreen(
     nowPlaying: Song? = null,
     /** A Quick pick's radio ("Quick picks start a radio"); null plays the picks in order. */
     onStartRadio: ((Song) -> Unit)? = null,
+    /** The holiday mixes and New from your artists (none: those sections stay empty). */
+    extras: desktop.foryou.HomeExtras = desktop.foryou.HomeExtras.None,
 ) {
     val settings = PrismDesktopTheme.settings
     val spacing = PrismDesktopTheme.spacing
@@ -136,6 +138,24 @@ fun HomeScreen(
     val likedAll by produceState(emptyList<Song>(), listening) { value = runCatching { listening.liked() }.getOrDefault(emptyList()) }
     val liked = remember(likedAll, settings.mergeLikedVideos) { mergeLikedVideos(likedAll, settings.mergeLikedVideos) }
     val recent = remember(plays) { recentSongs(plays) }
+    val yourLists = remember(plays, likedAll) { YourLists.of(plays, likedAll) }
+    val ownSources = remember(musicSource, listening, extras) {
+        OwnSections.Sources(
+            music = musicSource, plays = { listening.plays() }, likedSince = { listening.likedSince(it) },
+            holidayMix = { id -> extras.holidays?.mix(id)?.songs.orEmpty() },
+        )
+    }
+    // New from your artists: a look round the artists played here (and the library's) when one is due.
+    val wantsReleases = settings.home.layout.any { it.key == HomeSections.NEW_RELEASES && it.visible }
+    LaunchedEffect(extras, wantsReleases) {
+        if (wantsReleases) extras.lookForReleases {
+            val played = desktop.data.playCounts(listening.plays(System.currentTimeMillis() - 90 * DAY_MS))
+                .mapNotNull { (song, _) -> song.artists.firstOrNull { !it.id.isNullOrBlank() }?.let { desktop.foryou.NewReleases.Artist(it.id!!, it.name) } }
+                .distinctBy { it.id }
+            val library = runCatching { musicSource.library().artists }.getOrDefault(emptyList()).map { desktop.foryou.NewReleases.Artist(it.id, it.title) }
+            desktop.foryou.NewReleases.watchList(played, library)
+        }
+    }
 
     Column(modifier = modifier.fillMaxSize().testTag("screen_home")) {
         when (val state = uiState) {
@@ -194,6 +214,13 @@ fun HomeScreen(
                                         onPlaySongs = onPlaySongs,
                                         onNavigate = onNavigate,
                                     )
+                                    is HomeBlock.Yours -> YoursSection(block, yourLists, onPlaySongs, onNavigate)
+                                    is HomeBlock.NewReleases -> NewReleasesSection(block.title, extras, onPlaySongs, onNavigate)
+                                    is HomeBlock.Holiday -> HolidaySection(block.title, extras, onNavigate)
+                                    is HomeBlock.OnThisDay -> OnThisDaySection(block.title, plays, onPlaySongs, onNavigate)
+                                    is HomeBlock.Genres -> GenresSection(block.title, likedAll, listening, onNavigate)
+                                    is HomeBlock.Moods -> MoodsSection(block.title, musicSource, onNavigate)
+                                    is HomeBlock.Own -> OwnSection(block, ownSources, onPlaySongs, onNavigate)
                                 }
                             }
                             if (settings.home.customizeButton) CustomizeHomeButton { onNavigate(Route.Settings(CUSTOMIZE_PAGE)) }

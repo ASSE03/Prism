@@ -14,5 +14,8 @@ class Uri private constructor(private val u: java.net.URI) {
     val host: String? get() = u.host
     val path: String? get() = u.path
     override fun toString() = u.toString()
-    companion object { @JvmStatic fun parse(s: String) = Uri(java.net.URI(s)) }
+    companion object {
+        @JvmStatic fun parse(s: String) = Uri(java.net.URI(s))
+        @JvmStatic fun fromFile(f: java.io.File) = Uri(f.toURI())
+    }
 }

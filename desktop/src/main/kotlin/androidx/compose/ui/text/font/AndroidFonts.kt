@@ -16,7 +16,7 @@ private fun resourceOf(resId: Int): String =
 fun Font(resId: Int, weight: FontWeight): Font =
     androidx.compose.ui.text.platform.Font(resourceOf(resId), weight, FontStyle.Normal)
 
-fun Font(resId: Int, weight: FontWeight, style: FontStyle, variationSettings: FontVariation.Settings): Font =
+fun Font(resId: Int, weight: FontWeight, style: FontStyle = FontStyle.Normal, variationSettings: FontVariation.Settings): Font =
     androidx.compose.ui.text.platform.Font(resourceOf(resId), weight, style, variationSettings)
 
 fun Font(file: File): Font = androidx.compose.ui.text.platform.Font(file)

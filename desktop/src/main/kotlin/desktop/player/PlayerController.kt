@@ -43,6 +43,14 @@ interface PlayerController {
 
     /** The position right now (state's [PlayerState.positionMs] is updated a few times a second; this is exact). */
     fun positionNow(): Long
+
+    /**
+     * The sleep timer (the phone's): in [minutes] the music pauses, fading out first as Settings → Playback says; 0 or
+     * less turns it off. Setting one ends "End of song".
+     */
+    fun setSleepTimer(minutes: Int) {}
+    /** The sleep timer's "End of song": the music pauses when the song playing ends ([on] false: not any more). */
+    fun setSleepEndOfSong(on: Boolean) {}
 }
 
 enum class RepeatMode { OFF, ALL, ONE }
@@ -85,6 +93,8 @@ data class PlayerState(
     val speed: Float = 1f,
     /** When the sleep timer pauses (wall-clock ms), or 0 with none set. */
     val sleepAtMs: Long = 0,
+    /** The sleep timer pauses when the song playing ends. */
+    val sleepEndOfSong: Boolean = false,
     /**
      * Songs left in play order, the playing one included (with Shuffle on, [index] is the queue's own place, not the
      * play order's); -1 when the player doesn't say ([songsLeft] then counts from [index]).

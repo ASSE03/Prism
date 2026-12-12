@@ -708,6 +708,8 @@ fun BottomPlayerBar(
     onOpenQueue: () -> Unit,
     onOpenFullPlayer: () -> Unit,
     modifier: Modifier = Modifier,
+    /** The bar's ⋯ with the sleep timer, and the time left while one runs; null hides them. */
+    sleep: desktop.ui.player.SleepTimerActions? = null,
 ) {
     val s = PrismDesktopTheme.settings
     val colors = PrismDesktopTheme.colors
@@ -755,7 +757,7 @@ fun BottomPlayerBar(
         showPrev = s.miniPrevButton, showPlay = s.view.miniPlayButton, showNext = s.miniSkipButtons,
         onToggleLike = onToggleLike, onToggleShuffle = onToggleShuffle, onPrevious = onPrevious, onTogglePlay = onTogglePlay,
         onNext = onNext, onCycleRepeat = onCycleRepeat, seekTo = seekTo, onVolumeChange = onVolumeChange, onToggleMute = onToggleMute,
-        onOpenLyrics = onOpenLyrics, onOpenQueue = onOpenQueue, onOpenFullPlayer = onOpenFullPlayer,
+        onOpenLyrics = onOpenLyrics, onOpenQueue = onOpenQueue, onOpenFullPlayer = onOpenFullPlayer, sleep = sleep,
     )
 
     when (style) {
@@ -821,6 +823,7 @@ private class BarParts(
     val onOpenLyrics: () -> Unit,
     val onOpenQueue: () -> Unit,
     val onOpenFullPlayer: () -> Unit,
+    val sleep: desktop.ui.player.SleepTimerActions? = null,
 )
 
 @Composable
@@ -947,9 +950,10 @@ private fun BarRow(p: BarParts, modifier: Modifier) {
             }
         }
 
-        // Right: lyrics, queue, volume.
+        // Right: lyrics, queue, volume; the ⋯ (with the sleep timer's time left beside it while one runs).
+        val menuRoom = if (p.sleep == null) 0.dp else if (desktop.ui.player.SleepTimer.isSet(state)) 120.dp else 38.dp
         Row(
-            modifier = Modifier.width(if (card) 280.dp else 250.dp),
+            modifier = Modifier.width((if (card) 280.dp else 250.dp) + menuRoom),
             horizontalArrangement = Arrangement.End,
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -971,6 +975,10 @@ private fun BarRow(p: BarParts, modifier: Modifier) {
                 fillColor = colors.volumeFilled,
                 modifier = Modifier.width(if (card) 84.dp else 72.dp).testTag("player_bar_volume"),
             )
+            if (p.sleep != null) {
+                Spacer(Modifier.width(8.dp))
+                desktop.ui.player.PlayerBarMenu(state, p.sleep, colors.navText)
+            }
         }
     }
 }
