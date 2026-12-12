@@ -316,3 +316,12 @@ object BuildConfig {
     /** No Last.fm key on the desktop (the phone reads one from local.properties): its extra genre tags are skipped, as on a phone built without one. */
     const val LASTFM_API_KEY = ""
 }
+
+/** A number in the digits the language writes (Arabic's own), as a %d in a string comes out (the phone's localNumber). */
+fun localNumber(n: Number): String = String.format(java.util.Locale.getDefault(), "%d", n.toLong())
+
+/** [text] with its 0–9 in the language's digits (the phone's localDigits). */
+fun localDigits(text: String): String {
+    val zero = java.text.DecimalFormatSymbols.getInstance(java.util.Locale.getDefault()).zeroDigit
+    return if (zero == '0') text else text.map { if (it in '0'..'9') zero + (it - '0') else it }.joinToString("")
+}

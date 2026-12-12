@@ -147,6 +147,20 @@ val copyShared by tasks.registering(Sync::class) {
             "com/prism/music/playback/ParametricEqProcessor.kt",
             "com/prism/music/playback/SpatialAudioProcessor.kt",
             "com/prism/music/playback/PlayedOut.kt",
+            // Replay, Rewind, milestones, the monthly recap and Finish the lyric (milestone 4, B1-B3): the phone's counting,
+            // calendars and story rules, as they are, on the desktop's own plays (desktop.replay).
+            "com/prism/music/data/ReplayStats.kt",
+            "com/prism/music/data/ReplayBuckets.kt",
+            "com/prism/music/data/Rewind.kt",
+            "com/prism/music/data/RewindParts.kt",
+            "com/prism/music/data/Recap.kt",
+            "com/prism/music/data/Milestones.kt",
+            "com/prism/music/data/MilestoneWatch.kt",
+            "com/prism/music/data/FinishLyric.kt",
+            "com/prism/music/data/HistorySearch.kt",
+            "com/prism/music/data/LibrarySearch.kt",
+            "com/prism/music/data/imports/PlayStats.kt",
+            "com/prism/music/data/imports/ImportModels.kt",
         )
     }
     into(sharedSrc)

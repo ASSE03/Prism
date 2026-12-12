@@ -27,6 +27,11 @@ class AppContainer(
     val romanizer: Romanizing = Romanizing(),
     val models: com.prism.music.data.ModelStore = com.prism.music.data.ModelStore(),
     val library: RecentSongs = RecentSongs(),
+    /** What Replay counts (the phone's ImportsRepository.replay()): this computer's plays (desktop.replay.DesktopReplay). */
+    val imports: Imports = Imports(),
+    /** The data folder, for the shared code that keeps small files (MilestoneWatch's prefs on the phone). */
+    val app: android.content.Context = android.content.Context(),
+    val scope: kotlinx.coroutines.CoroutineScope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob()),
 ) {
     val lyrics: LyricsRepository by lazy { lyrics?.invoke() ?: OfflineParts.lyrics() }
     val translator: LyricsTranslator by lazy { translator?.invoke() ?: OfflineParts.translator() }
@@ -36,7 +41,17 @@ class AppContainer(
         private val state = MutableStateFlow(initial)
         val flow: StateFlow<AppSettings> = state
         fun set(s: AppSettings) { if (state.value !== s) state.value = s }
+        /** The settings now (the phone's SettingsRepository.current). */
+        val current: AppSettings get() = state.value
     }
+
+    /** The phone's ImportsRepository as far as Replay reads it: what it counts. No plays unless given some. */
+    class Imports(private val stats: () -> com.prism.music.data.imports.PlayStats = { desktop.replay.NoPlays }) {
+        fun replay(): com.prism.music.data.imports.PlayStats = stats()
+    }
+
+    /** The monthly recap (the shared Recap.kt), on [imports]. */
+    val recaps: com.prism.music.data.Recaps by lazy { com.prism.music.data.Recaps(this) }
 
     /** The phone's NetworkState: a computer is never on metered mobile data, and is taken as online. */
     class NetworkState {
@@ -72,3 +87,7 @@ private object OfflineParts {
     }
     fun translator(): LyricsTranslator = LyricsTranslator(http)
 }
+
+/** The phone's way from a Context to the app's parts; only the shared recap worker names it, and it never runs here. */
+val android.content.Context.container: AppContainer
+    get() = error("The phone's background jobs don't run on the desktop")

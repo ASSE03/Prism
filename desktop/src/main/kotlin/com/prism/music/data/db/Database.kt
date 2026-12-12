@@ -25,7 +25,7 @@ import kotlinx.coroutines.flow.Flow
  * phone backup's prism.db opens here as it is. The entities, their order and the migrations' SQL are the phone's, word
  * for word; DesktopDatabaseSchemaTest fails on any difference from app/schemas/.../13.json. The DAOs carry only what
  * the desktop uses so far, as the same names. Two things differ, because Room on the JVM has no Android SQLite:
- * migrations run on an SQLiteConnection, and @RawQuery (the listening clock) is left out until the desktop needs it.
+ * migrations run on an SQLiteConnection, and the listening clock's @RawQuery takes Room's RoomRawQuery (clockHoursRaw...).
  * After the :core move (planned Sun 13 Dec) the two files become one.
  */
 
@@ -293,6 +293,68 @@ interface SongDao {
     fun recentFlow(limit: Int = 30): Flow<List<SongEntity>>
 }
 
+// Replay's and Rewind's answers (milestone 4, B1-B3), the phone's word for word.
+@kotlinx.serialization.Serializable
+data class SongPlays(
+    val songId: String,
+    val plays: Int,
+    val ms: Long,
+    val title: String,
+    val artistName: String,
+    val thumbnail: String?,
+    val albumTitle: String?,
+    val durationSec: Int,
+    val artistId: String?,
+    /** The song's main artist ("" for none); empty in Rewind snapshots saved before v8, so read [mainArtist]. */
+    val primaryArtist: String = "",
+)
+
+/** The artist a played song counts under: its main artist (older snapshots: the first name of its credit). */
+val SongPlays.mainArtist: String
+    get() = primaryArtist.ifBlank { if (artistName == UNKNOWN_ARTIST) "" else artistName.substringBefore(", ") }
+
+/**
+ * One entry per song however many uploads of it were played (YouTube often has two "Beat It"s: the album's and a
+ * single's): same title without its brackets, same main artist. The most played upload stands for the song, with the
+ * plays and time of all of them; most listened first, as the query orders them.
+ */
+fun List<SongPlays>.mergeUploads(): List<SongPlays> {
+    fun key(s: SongPlays) = s.title.lowercase().replace(Regex("\\s*[(\\[][^)\\]]*[)\\]]"), "").replace(Regex("\\s+"), " ").trim() +
+        "|" + s.mainArtist.lowercase()
+    return groupBy { if (it.mainArtist.isBlank()) it.songId else key(it) }.values
+        .map { same -> same.maxBy { it.ms }.copy(plays = same.sumOf { it.plays }, ms = same.sumOf { it.ms }) }
+        .sortedWith(compareByDescending<SongPlays> { it.ms }.thenByDescending { it.plays })
+}
+
+@kotlinx.serialization.Serializable
+data class ArtistPlays(val artistName: String, val plays: Int, val ms: Long, val thumbnail: String?, val artistId: String?)
+
+/**
+ * An artist's id in the "top artists" queries, over rows already counted per (name, id): the id the most of the
+ * artist's songs link to, then the most plays, then the id itself, so the same plays always give the same id. YouTube
+ * sometimes links a credit to someone else (Reddit, 2026-11: "Mehrama" credits "Pritam" with Darshan Raval's page), and
+ * the highest id of the lot, what was taken before, then put Darshan Raval's photo on Pritam (Darshan's id sorts
+ * higher). The count is zero-padded in front of the id, so the highest string is the most linked, and cut off again.
+ */
+internal const val ARTIST_ID_VOTE = "substr(MAX(CASE WHEN id IS NOT NULL THEN printf('%06d%010d', k, n) || id END), 17)"
+@kotlinx.serialization.Serializable
+data class MonthTotal(val month: String, val ms: Long)
+/** Listening in one hour of one weekday (the listening clock, 1.8.5): [weekday] 0 = Monday … 6 = Sunday, [hour] 0..23, local. */
+data class HourTotal(val weekday: Int, val hour: Int, val ms: Long, val plays: Int)
+/** Listening on one day (the listening calendar, 1.8.5): [day] is the local date, "yyyy-MM-dd". */
+data class DayTotal(val day: String, val ms: Long, val plays: Int)
+/** An album's listening (by its title and the songs' main artist); [songs] is how many of its songs were played. */
+@kotlinx.serialization.Serializable
+data class AlbumPlays(val albumTitle: String, val artistName: String, val plays: Int, val ms: Long, val songs: Int, val thumbnail: String?)
+/** The first song played in a stretch of time, and when. */
+@kotlinx.serialization.Serializable
+data class FirstPlay(val songId: String, val title: String, val artistName: String, val thumbnail: String?, val timestamp: Long)
+/** Plays by what they played as part of ([PlayEventEntity.source]). */
+data class SourcePlays(val source: String?, val plays: Int, val ms: Long)
+
+/** Every song played once, by its names (History's search, #469). */
+data class PlayedSongNames(val id: String, val title: String, val artistName: String, val albumTitle: String?)
+
 /** One play in Library → History (#118): when, for how long, and the song; [eventId] is the play's own row (#469: removing it). */
 data class HistoryRow(
     val playedAt: Long,
@@ -330,6 +392,193 @@ interface PlayEventDao {
     /** Plays that count towards the listener's taste (not from anything they excluded from it), oldest first. */
     @Query("SELECT * FROM play_events WHERE timestamp > :since AND excluded = 0 ORDER BY timestamp")
     suspend fun tasteEventsSince(since: Long): List<PlayEventEntity>
+
+    /** Every song played on this phone once, by its names (History's search, #469): matched in Kotlin, without accents. */
+    @Query("SELECT id, title, artistName, albumTitle FROM songs WHERE id IN (SELECT DISTINCT songId FROM play_events WHERE playedMs >= :minMs)")
+    suspend fun playedSongNames(minMs: Long): List<PlayedSongNames>
+
+    /** The latest [limit] plays of [songIds], newest first (History's search, #469; at most 500 ids a call). */
+    @Query(
+        """SELECT e.id AS eventId, e.timestamp AS playedAt, e.playedMs AS playedFor, s.* FROM play_events e JOIN songs s ON s.id = e.songId
+           WHERE e.playedMs >= :minMs AND e.songId IN (:songIds) ORDER BY e.timestamp DESC LIMIT :limit"""
+    )
+    suspend fun historyOf(songIds: List<String>, limit: Int, minMs: Long): List<HistoryRow>
+
+    /** Live version of [historyOf] so removals and Undo while searching History update immediately (I161). */
+    @Query(
+        """SELECT e.id AS eventId, e.timestamp AS playedAt, e.playedMs AS playedFor, s.* FROM play_events e JOIN songs s ON s.id = e.songId
+           WHERE e.playedMs >= :minMs AND e.songId IN (:songIds) ORDER BY e.timestamp DESC LIMIT :limit"""
+    )
+    fun historyOfFlow(songIds: List<String>, limit: Int, minMs: Long): Flow<List<HistoryRow>>
+
+    /** Plays by their own ids, as stored (History's "Remove from history" keeps them for Undo, #469). */
+    @Query("SELECT * FROM play_events WHERE id IN (:ids)")
+    suspend fun byIds(ids: List<Long>): List<PlayEventEntity>
+
+    /** Takes one play out of the history (not the song's other plays). */
+    @Query("DELETE FROM play_events WHERE id = :id")
+    suspend fun deleteById(id: Long): Int
+
+    @Query("DELETE FROM play_events WHERE id IN (:ids)")
+    suspend fun deleteByIds(ids: List<Long>): Int
+
+    /** Puts removed plays back exactly as they were (same id, time, length, source, excluded): History's Undo. */
+    @Insert(onConflict = androidx.room.OnConflictStrategy.IGNORE)
+    suspend fun reinsert(events: List<PlayEventEntity>)
+
+    @Query("SELECT COALESCE(SUM(playedMs),0) FROM play_events WHERE timestamp BETWEEN :from AND :to")
+    suspend fun totalMs(from: Long, to: Long): Long
+
+    @Query(
+        """SELECT e.songId AS songId, COUNT(*) AS plays, SUM(e.playedMs) AS ms, s.title AS title,
+           s.artistName AS artistName, s.thumbnail AS thumbnail, s.albumTitle AS albumTitle,
+           s.durationSec AS durationSec, s.artistId AS artistId, s.primaryArtist AS primaryArtist
+           FROM play_events e JOIN songs s ON s.id = e.songId
+           WHERE e.timestamp BETWEEN :from AND :to
+           GROUP BY e.songId ORDER BY ms DESC, plays DESC LIMIT :limit"""
+    )
+    suspend fun topSongs(from: Long, to: Long, limit: Int): List<SongPlays>
+
+    /**
+     * Artists by listening, each counted under a song's main artist (a joint credit isn't an artist of its own), and
+     * songs without an artist (untagged files) left out. The artist's id is the one most of their songs link to
+     * ([ARTIST_ID_VOTE]), not the highest of them.
+     */
+    @Query(
+        """SELECT name AS artistName, SUM(n) AS plays, SUM(ms) AS ms, MAX(thumb) AS thumbnail, $ARTIST_ID_VOTE AS artistId
+           FROM (SELECT s.primaryArtist AS name, s.artistId AS id, COUNT(*) AS n, COUNT(DISTINCT e.songId) AS k,
+                 SUM(e.playedMs) AS ms, MAX(s.thumbnail) AS thumb
+                 FROM play_events e JOIN songs s ON s.id = e.songId
+                 WHERE e.timestamp BETWEEN :from AND :to AND s.primaryArtist != ''
+                 GROUP BY s.primaryArtist, s.artistId)
+           GROUP BY name ORDER BY ms DESC LIMIT :limit"""
+    )
+    suspend fun topArtists(from: Long, to: Long, limit: Int): List<ArtistPlays>
+
+    @Query(
+        """SELECT strftime('%Y-%m', timestamp / 1000, 'unixepoch', 'localtime') AS month, SUM(playedMs) AS ms
+           FROM play_events WHERE timestamp BETWEEN :from AND :to GROUP BY month ORDER BY month"""
+    )
+    suspend fun monthly(from: Long, to: Long): List<MonthTotal>
+
+    @Query("SELECT COUNT(DISTINCT strftime('%Y-%m-%d', timestamp / 1000, 'unixepoch', 'localtime')) FROM play_events WHERE timestamp BETWEEN :from AND :to")
+    suspend fun activeDays(from: Long, to: Long): Int
+
+    @Query("SELECT MIN(timestamp) FROM play_events")
+    suspend fun firstEvent(): Long?
+
+    @Query("SELECT * FROM play_events WHERE timestamp BETWEEN :from AND :to ORDER BY timestamp")
+    suspend fun events(from: Long, to: Long): List<PlayEventEntity>
+
+    @Query("SELECT COUNT(DISTINCT songId) FROM play_events WHERE timestamp BETWEEN :from AND :to")
+    suspend fun songCount(from: Long, to: Long): Int
+
+    @Query("SELECT COUNT(DISTINCT s.primaryArtist) FROM play_events e JOIN songs s ON s.id = e.songId WHERE e.timestamp BETWEEN :from AND :to AND s.primaryArtist != ''")
+    suspend fun artistCount(from: Long, to: Long): Int
+
+    /** Artists first heard between [from] and [to], with their listening in that time, most listened first. */
+    @Query(
+        """SELECT name AS artistName, SUM(n) AS plays, SUM(ms) AS ms, MAX(thumb) AS thumbnail, $ARTIST_ID_VOTE AS artistId
+           FROM (SELECT s.primaryArtist AS name, s.artistId AS id, COUNT(*) AS n, COUNT(DISTINCT e.songId) AS k,
+                 SUM(e.playedMs) AS ms, MAX(s.thumbnail) AS thumb
+                 FROM play_events e JOIN songs s ON s.id = e.songId
+                 WHERE e.timestamp BETWEEN :from AND :to AND s.primaryArtist != '' AND s.primaryArtist IN (
+                     SELECT s2.primaryArtist FROM play_events e2 JOIN songs s2 ON s2.id = e2.songId
+                     GROUP BY s2.primaryArtist HAVING MIN(e2.timestamp) BETWEEN :from AND :to)
+                 GROUP BY s.primaryArtist, s.artistId)
+           GROUP BY name ORDER BY ms DESC"""
+    )
+    suspend fun newArtists(from: Long, to: Long): List<ArtistPlays>
+
+    @Query("SELECT songId FROM play_events WHERE timestamp > :since GROUP BY songId ORDER BY COUNT(*) DESC LIMIT :limit")
+    suspend fun mostPlayedIds(since: Long, limit: Int): List<String>
+
+    /** Home's "Most played in <year>" (1.7.6): the most played songs between two times. */
+    @Query("SELECT songId FROM play_events WHERE timestamp BETWEEN :from AND :to GROUP BY songId ORDER BY COUNT(*) DESC LIMIT :limit")
+    suspend fun mostPlayedIdsBetween(from: Long, to: Long, limit: Int): List<String>
+
+    /** Of [ids], the ones ever played (Home's "Downloads you haven't played", 1.7.6). */
+    @Query("SELECT DISTINCT songId FROM play_events WHERE songId IN (:ids)")
+    suspend fun playedOf(ids: List<String>): List<String>
+
+    /** The years with plays in them, newest first. */
+    @Query("SELECT DISTINCT CAST(strftime('%Y', timestamp / 1000, 'unixepoch', 'localtime') AS INTEGER) FROM play_events ORDER BY 1 DESC")
+    suspend fun yearsPlayed(): List<Int>
+
+    /** Rewind: most-listened albums (songs with an album only). */
+    @Query(
+        """SELECT s.albumTitle AS albumTitle, COALESCE(NULLIF(MAX(s.primaryArtist), ''), MAX(s.artistName)) AS artistName,
+           COUNT(*) AS plays, SUM(e.playedMs) AS ms, COUNT(DISTINCT e.songId) AS songs, MAX(s.thumbnail) AS thumbnail
+           FROM play_events e JOIN songs s ON s.id = e.songId
+           WHERE e.timestamp BETWEEN :from AND :to AND s.albumTitle IS NOT NULL AND s.albumTitle != ''
+           GROUP BY s.albumTitle, s.primaryArtist ORDER BY ms DESC LIMIT :limit"""
+    )
+    suspend fun topAlbums(from: Long, to: Long, limit: Int): List<AlbumPlays>
+
+    /** Rewind: the first song played in the stretch. */
+    @Query(
+        """SELECT e.songId AS songId, s.title AS title, s.artistName AS artistName, s.thumbnail AS thumbnail, e.timestamp AS timestamp
+           FROM play_events e JOIN songs s ON s.id = e.songId
+           WHERE e.timestamp BETWEEN :from AND :to ORDER BY e.timestamp LIMIT 1"""
+    )
+    suspend fun firstPlay(from: Long, to: Long): FirstPlay?
+
+    /** Rewind: plays by what they were part of (Sing, DJ mode, Smart Shuffle…). */
+    @Query("SELECT source AS source, COUNT(*) AS plays, SUM(playedMs) AS ms FROM play_events WHERE timestamp BETWEEN :from AND :to GROUP BY source")
+    suspend fun bySource(from: Long, to: Long): List<SourcePlays>
+
+    @Query("SELECT COUNT(*) FROM recognitions WHERE status = 'found' AND at BETWEEN :from AND :to")
+    suspend fun recognizedIn(from: Long, to: Long): Int
+
+    @Query("SELECT COUNT(*) FROM blends WHERE createdAt BETWEEN :from AND :to")
+    suspend fun blendsIn(from: Long, to: Long): Int
+
+    @Query("SELECT COUNT(*) FROM releases WHERE baseline = 0 AND firstSeenAt BETWEEN :from AND :to")
+    suspend fun releasesFoundIn(from: Long, to: Long): Int
+
+    /** [topSongs] for taste: plays the listener left out of it don't count. */
+    @Query(
+        """SELECT e.songId AS songId, COUNT(*) AS plays, SUM(e.playedMs) AS ms, s.title AS title,
+           s.artistName AS artistName, s.thumbnail AS thumbnail, s.albumTitle AS albumTitle,
+           s.durationSec AS durationSec, s.artistId AS artistId, s.primaryArtist AS primaryArtist
+           FROM play_events e JOIN songs s ON s.id = e.songId
+           WHERE e.timestamp BETWEEN :from AND :to AND e.excluded = 0
+           GROUP BY e.songId ORDER BY ms DESC, plays DESC LIMIT :limit"""
+    )
+    suspend fun tasteTopSongs(from: Long, to: Long, limit: Int): List<SongPlays>
+
+    /** [topArtists] for taste: plays the listener left out of it don't count. */
+    @Query(
+        """SELECT name AS artistName, SUM(n) AS plays, SUM(ms) AS ms, MAX(thumb) AS thumbnail, $ARTIST_ID_VOTE AS artistId
+           FROM (SELECT s.primaryArtist AS name, s.artistId AS id, COUNT(*) AS n, COUNT(DISTINCT e.songId) AS k,
+                 SUM(e.playedMs) AS ms, MAX(s.thumbnail) AS thumb
+                 FROM play_events e JOIN songs s ON s.id = e.songId
+                 WHERE e.timestamp BETWEEN :from AND :to AND e.excluded = 0 AND s.primaryArtist != ''
+                 GROUP BY s.primaryArtist, s.artistId)
+           GROUP BY name ORDER BY ms DESC LIMIT :limit"""
+    )
+    suspend fun tasteTopArtists(from: Long, to: Long, limit: Int): List<ArtistPlays>
+
+    // The listening clock and calendar (1.8.5). The phone's are @RawQuery on SupportSQLiteQuery; Room on the JVM takes a
+    // RoomRawQuery, so the shared PlayStats reaches these through desktop stand-ins (data/imports/DesktopClock.kt).
+    @androidx.room.RawQuery(observedEntities = [PlayEventEntity::class])
+    suspend fun clockHoursRaw(q: androidx.room.RoomRawQuery): List<HourTotal>
+
+    @androidx.room.RawQuery(observedEntities = [PlayEventEntity::class])
+    suspend fun clockDaysRaw(q: androidx.room.RoomRawQuery): List<DayTotal>
+
+    @androidx.room.RawQuery(observedEntities = [PlayEventEntity::class, SongEntity::class])
+    suspend fun clockSongsRaw(q: androidx.room.RoomRawQuery): List<SongPlays>
+}
+
+/** Romanized lyric lines, kept (the shared LibrarySearch names the type; the desktop romanizes with its own dictionary). */
+@Dao
+interface RomanizedDao {
+    @Query("SELECT * FROM romanized WHERE `key` = :key")
+    suspend fun get(key: String): RomanizedEntity?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun put(e: RomanizedEntity)
 }
 
 /** Prism's mixes (Daily Mixes, the time-of-day mix, New to you, Deep cuts), as the phone keeps them. */
@@ -449,6 +698,7 @@ interface DesktopLibraryDao {
 abstract class PrismDatabase : RoomDatabase() {
     abstract fun songs(): SongDao
     abstract fun plays(): PlayEventDao
+    abstract fun romanized(): RomanizedDao
     abstract fun lyrics(): LyricsDao
     abstract fun lyricsStamps(): LyricsStampDao
     abstract fun desktopLibrary(): DesktopLibraryDao
