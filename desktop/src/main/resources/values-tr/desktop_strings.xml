@@ -297,4 +297,10 @@
     <string name="d_lyrics_embedded">Gömülü</string>
     <string name="d_lyrics_synced_by_you">Sen senkronladın</string>
     <string name="d_eq_correction_info">Her ses aygıtı kendi düzeltmesini korur; Windows Prism\'i o aygıttan çaldığında kullanılır. Düzeltmeler AutoEq projesinden (Jaakko Pasanen, MIT lisansı), oratory1990, crinacle ve diğerlerinin ölçümlerinden gelir. GitHub\'da yalnızca kulaklığın adı aranır.</string>
+    <!-- desktop/extras1 -->
+    <string name="d_lastfm">Last.fm</string>
+    <string name="d_lastfm_waiting">Tarayıcında Last.fm sayfasında Prism\'e izin ver… Beklemeyi bırakmak için tıkla.</string>
+    <string name="d_lastfm_failed">Last.fm bağlanmadı. Tekrar denemek için tıkla.</string>
+    <string name="d_discord_no_app">Discord uygulaması bekleniyor</string>
+    <string name="d_discord_info">Discord profilin, bu bilgisayarda açık olan Discord uygulaması üzerinden şarkıyı ve ne kadar ilerlediğini gösterir. Prism\'de Discord girişi yok. Açıkken, dinlerken şarkı adları ve sanatçılar Discord\'a gider.</string>
 </resources>

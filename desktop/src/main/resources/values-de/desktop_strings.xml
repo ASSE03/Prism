@@ -297,4 +297,10 @@
     <string name="d_lyrics_embedded">Eingebettet</string>
     <string name="d_lyrics_synced_by_you">Von dir synchronisiert</string>
     <string name="d_eq_correction_info">Jedes Audiogerät behält seine eigene Korrektur, die immer dann gilt, wenn Windows Prism darüber abspielt. Die Korrekturen stammen aus dem AutoEq-Projekt (Jaakko Pasanen, MIT-Lizenz), aus Messungen von oratory1990, crinacle und anderen. Nur der Name des Kopfhörers wird auf GitHub nachgeschlagen.</string>
+    <!-- desktop/extras1 -->
+    <string name="d_lastfm">Last.fm</string>
+    <string name="d_lastfm_waiting">Erlaube Prism auf der Last.fm-Seite in deinem Browser… Klicke, um nicht mehr zu warten.</string>
+    <string name="d_lastfm_failed">Last.fm hat sich nicht verbunden. Klicke, um es noch einmal zu versuchen.</string>
+    <string name="d_discord_no_app">Warten auf die Discord-App</string>
+    <string name="d_discord_info">Dein Discord-Profil zeigt den Song und wie weit er ist, über die Discord-App, die auf diesem Computer geöffnet ist. In Prism gibt es keine Discord-Anmeldung. Solange es an ist, gehen Songnamen und Künstler beim Hören an Discord.</string>
 </resources>

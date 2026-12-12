@@ -299,4 +299,10 @@
     <string name="d_lyrics_embedded">מוטמע</string>
     <string name="d_lyrics_synced_by_you">סונכרן על ידך</string>
     <string name="d_eq_correction_info">כל התקן שמע שומר על התיקון שלו, והוא משמש בכל פעם ש-Windows מנגן את Prism דרכו. התיקונים מגיעים מפרויקט AutoEq (Jaakko Pasanen, רישיון MIT), ממדידות של oratory1990,‏ crinacle ואחרים. רק שם האוזניות נבדק, ב-GitHub.</string>
+    <!-- desktop/extras1 -->
+    <string name="d_lastfm">Last.fm</string>
+    <string name="d_lastfm_waiting">אשר את Prism בעמוד של Last.fm בדפדפן שלך… לחץ כדי להפסיק לחכות.</string>
+    <string name="d_lastfm_failed">Last.fm לא התחבר. לחץ כדי לנסות שוב.</string>
+    <string name="d_discord_no_app">ממתין לאפליקציית Discord</string>
+    <string name="d_discord_info">הפרופיל שלך ב-Discord מראה את השיר ועד איפה הוא הגיע, דרך אפליקציית Discord הפתוחה במחשב הזה. ב-Prism אין התחברות ל-Discord. כשזה פועל, שמות השירים והאמנים נשלחים ל-Discord בזמן שאתה מאזין.</string>
 </resources>

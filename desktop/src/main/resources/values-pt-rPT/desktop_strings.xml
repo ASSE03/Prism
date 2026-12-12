@@ -298,4 +298,10 @@
     <string name="d_lyrics_embedded">Incorporada</string>
     <string name="d_lyrics_synced_by_you">Sincronizada por ti</string>
     <string name="d_eq_correction_info">Cada dispositivo de som tem a sua própria correção, usada sempre que o Windows reproduz o Prism através dele. As correções vêm do projeto AutoEq (Jaakko Pasanen, licença MIT), a partir de medições de oratory1990, crinacle e outros. Só o nome dos auscultadores é procurado, no GitHub.</string>
+    <!-- desktop/extras1 -->
+    <string name="d_lastfm">Last.fm</string>
+    <string name="d_lastfm_waiting">Autoriza o Prism na página do Last.fm no teu navegador… Clica para deixares de esperar.</string>
+    <string name="d_lastfm_failed">O Last.fm não ligou. Clica para tentar de novo.</string>
+    <string name="d_discord_no_app">A aguardar a app do Discord</string>
+    <string name="d_discord_info">O teu perfil do Discord mostra a música e quanto já tocou, através da app do Discord aberta neste computador. No Prism não há início de sessão no Discord. Enquanto estiver ativado, os nomes das músicas e dos artistas vão para o Discord enquanto ouves.</string>
 </resources>

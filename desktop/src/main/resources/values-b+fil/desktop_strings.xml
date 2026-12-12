@@ -297,4 +297,10 @@
     <string name="d_lyrics_embedded">Nasa file</string>
     <string name="d_lyrics_synced_by_you">Ikaw ang nag-sync</string>
     <string name="d_eq_correction_info">May sariling correction ang bawat sound device, at ginagamit ito tuwing doon pinapatugtog ng Windows ang Prism. Galing ang mga correction sa AutoEq project (Jaakko Pasanen, MIT licence), mula sa mga sukat nina oratory1990, crinacle at iba pa. Pangalan lang ng headphone ang hinahanap, sa GitHub.</string>
+    <!-- desktop/extras1 -->
+    <string name="d_lastfm">Last.fm</string>
+    <string name="d_lastfm_waiting">Payagan ang Prism sa page ng Last.fm sa browser mo… I-click para tumigil sa paghihintay.</string>
+    <string name="d_lastfm_failed">Hindi nakakonekta ang Last.fm. I-click para subukan ulit.</string>
+    <string name="d_discord_no_app">Naghihintay sa Discord app</string>
+    <string name="d_discord_info">Ipinapakita ng Discord profile mo ang kanta at kung hanggang saan na, sa pamamagitan ng Discord app na bukas sa computer na ito. Walang Discord sign-in sa Prism. Habang naka-on, napupunta sa Discord ang mga pangalan ng kanta at artist habang nakikinig ka.</string>
 </resources>

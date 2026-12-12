@@ -299,4 +299,10 @@
     <string name="d_lyrics_embedded">Vložený</string>
     <string name="d_lyrics_synced_by_you">Synchronizováno tebou</string>
     <string name="d_eq_correction_info">Každé zvukové zařízení má svou vlastní korekci, která se použije, kdykoli přes něj Windows přehrává Prism. Korekce pocházejí z projektu AutoEq (Jaakko Pasanen, licence MIT), z měření oratory1990, crinacle a dalších. Na GitHubu se vyhledává jen název sluchátek.</string>
+    <!-- desktop/extras1 -->
+    <string name="d_lastfm">Last.fm</string>
+    <string name="d_lastfm_waiting">Povol Prism na stránce Last.fm v prohlížeči… Kliknutím přestaneš čekat.</string>
+    <string name="d_lastfm_failed">Last.fm se nepřipojil. Kliknutím to zkusíš znovu.</string>
+    <string name="d_discord_no_app">Čekám na aplikaci Discord</string>
+    <string name="d_discord_info">Tvůj profil na Discordu ukazuje skladbu a jak daleko je, přes aplikaci Discord otevřenou v tomto počítači. V Prismu není žádné přihlášení k Discordu. Když je zapnuto, názvy skladeb a interpreti se při poslechu posílají Discordu.</string>
 </resources>

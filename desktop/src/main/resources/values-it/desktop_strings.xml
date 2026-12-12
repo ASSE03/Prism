@@ -298,4 +298,10 @@
     <string name="d_lyrics_embedded">Incorporato</string>
     <string name="d_lyrics_synced_by_you">Sincronizzato da te</string>
     <string name="d_eq_correction_info">Ogni dispositivo audio mantiene la propria correzione, usata ogni volta che Windows riproduce Prism attraverso di esso. Le correzioni vengono dal progetto AutoEq (Jaakko Pasanen, licenza MIT), da misurazioni di oratory1990, crinacle e altri. Viene cercato solo il nome delle cuffie, su GitHub.</string>
+    <!-- desktop/extras1 -->
+    <string name="d_lastfm">Last.fm</string>
+    <string name="d_lastfm_waiting">Consenti a Prism sulla pagina di Last.fm nel tuo browser… Clicca per smettere di aspettare.</string>
+    <string name="d_lastfm_failed">Last.fm non si è connesso. Clicca per riprovare.</string>
+    <string name="d_discord_no_app">In attesa dell\'app Discord</string>
+    <string name="d_discord_info">Il tuo profilo Discord mostra il brano e a che punto è, tramite l\'app Discord aperta su questo computer. In Prism non c\'è alcun accesso a Discord. Quando è attivo, i titoli dei brani e gli artisti vanno a Discord mentre ascolti.</string>
 </resources>

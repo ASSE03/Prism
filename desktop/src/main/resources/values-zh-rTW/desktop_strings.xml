@@ -296,4 +296,10 @@
     <string name="d_lyrics_embedded">內嵌</string>
     <string name="d_lyrics_synced_by_you">由你同步</string>
     <string name="d_eq_correction_info">每個音訊裝置都會保留各自的校正，每當 Windows 透過它播放 Prism 時就會套用。校正資料來自 AutoEq 專案（Jaakko Pasanen，MIT 授權），以 oratory1990、crinacle 等人的量測為基礎。只會在 GitHub 上查詢耳機名稱。</string>
+    <!-- desktop/extras1 -->
+    <string name="d_lastfm">Last.fm</string>
+    <string name="d_lastfm_waiting">請在瀏覽器的 Last.fm 頁面上允許 Prism… 點擊即可停止等待。</string>
+    <string name="d_lastfm_failed">Last.fm 沒有連線成功。點擊重試。</string>
+    <string name="d_discord_no_app">正在等待 Discord 應用程式</string>
+    <string name="d_discord_info">你的 Discord 個人檔案會顯示歌曲和播放進度，透過這台電腦上開啟的 Discord 應用程式。Prism 裡沒有 Discord 登入。開啟時，你聽歌時的歌曲名稱和歌手會傳送到 Discord。</string>
 </resources>
