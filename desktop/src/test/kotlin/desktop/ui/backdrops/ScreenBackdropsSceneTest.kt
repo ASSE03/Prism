@@ -267,7 +267,7 @@ class ScreenBackdropsSceneTest {
         shell(light.on("SUNSET"), "home-light-sunset.png")
         shell(dark.on("COLOR|#1E3A5F"), "home-dark-solid-navy.png")
         shell(light.on("COLOR|#FFE600"), "home-light-solid-yellow.png")
-        shell(dark, "home-dark-ambient-default-unchanged.png")
+        shell(dark, "home-dark-ambient.png")
         shell(dark.on("ARTWORK"), "home-dark-now-playing-cover.png", cover = true)
         shell(light.on("DIAMONDS").copy(backdropDim = 0.8f), "home-light-diamonds-softness-full.png")
         shell(dark.on("MOSAIC"), "settings-dark-mosaic.png", route = Route.Settings())

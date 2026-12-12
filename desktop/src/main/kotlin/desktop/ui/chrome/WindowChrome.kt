@@ -305,12 +305,32 @@ fun DesktopSidebar(
     } else {
         // Docked: flat against the window's edge with a hairline. Joined: the player bar's fill, no seam, one piece with it.
         val bg = if (joined) joinedFill(fill) else fill
-        Row(modifier.width(width).fillMaxHeight().then(if (bg.isSpecified) Modifier.background(bg) else Modifier).testTag("sidebar_panel")) {
-            Box(Modifier.weight(1f).fillMaxHeight()) { content() }
-            if (!joined) Box(Modifier.width(1.dp).fillMaxHeight().background(colors.sidebarBorder))
+        val panel: @Composable (Modifier) -> Unit = { m ->
+            Row(m) {
+                Box(Modifier.weight(1f).fillMaxHeight()) { content() }
+                if (!joined) Box(Modifier.width(1.dp).fillMaxHeight().background(colors.sidebarBorder))
+            }
         }
+        // Over a page background with glass on, the Glass background is glass (the phone's flat bars: frosted, no lens).
+        if (chromeIsGlass(fill, joined)) {
+            GlassSurface(modifier.width(width).fillMaxHeight().testTag("sidebar_panel"), shape = RectangleCorners, elevation = 0.dp, refract = false) {
+                panel(Modifier.fillMaxSize())
+            }
+        } else panel(modifier.width(width).fillMaxHeight().then(if (bg.isSpecified) Modifier.background(bg) else Modifier).testTag("sidebar_panel"))
     }
 }
+
+/** Square corners for glass laid flat against the window's edges. */
+private val RectangleCorners = RoundedCornerShape(0.dp)
+
+/**
+ * Whether a flat bar (the docked sidebar, the Card player bar) is glass: its Background is Glass, it isn't joined to the
+ * other (they share one fill then), and there is a page background for glass to copy (LocalHazeState, provided by
+ * desktop.ui.shared.DesktopScreenBackdrop only over a drawn background with glass on). Otherwise it stays as it was.
+ */
+@Composable
+private fun chromeIsGlass(fill: Color, joined: Boolean): Boolean =
+    !fill.isSpecified && !joined && com.prism.music.ui.theme.LocalHazeState.current != null
 
 /** The fill the sidebar and the player bar share when joined: the sidebar's own fill, or the bar's where that is the glass. */
 @Composable
@@ -739,13 +759,21 @@ fun BottomPlayerBar(
     )
 
     when (style) {
-        MiniPlayerStyle.CARD -> Column(modifier.fillMaxWidth().background(frameFill).testTag("player_bar")) {
-            // Joined, the sidebar runs into the bar: the hairline is the page's own edge (joinedPageCorner).
-            if (!joined) Box(Modifier.fillMaxWidth().height(1.dp).background(colors.playerBarBorder))
-            Box(Modifier.fillMaxWidth().height(spacing.playerBarHeight)) {
-                layers()
-                BarRow(parts, Modifier.fillMaxSize().padding(horizontal = 18.dp))
+        MiniPlayerStyle.CARD -> {
+            val row: @Composable () -> Unit = {
+                // Joined, the sidebar runs into the bar: the hairline is the page's own edge (joinedPageCorner).
+                if (!joined) Box(Modifier.fillMaxWidth().height(1.dp).background(colors.playerBarBorder))
+                Box(Modifier.fillMaxWidth().height(spacing.playerBarHeight)) {
+                    layers()
+                    BarRow(parts, Modifier.fillMaxSize().padding(horizontal = 18.dp))
+                }
             }
+            // Over a page background with glass on, the Glass background is glass (the phone's flat tab bar: frosted, no lens).
+            if (chromeIsGlass(ownFill, joined)) {
+                GlassSurface(modifier.fillMaxWidth().testTag("player_bar"), shape = RectangleCorners, elevation = 0.dp, refract = false) {
+                    Column(Modifier.fillMaxWidth()) { row() }
+                }
+            } else Column(modifier.fillMaxWidth().background(frameFill).testTag("player_bar")) { row() }
         }
         MiniPlayerStyle.SLIM, MiniPlayerStyle.PILL -> {
             val pill = style == MiniPlayerStyle.PILL

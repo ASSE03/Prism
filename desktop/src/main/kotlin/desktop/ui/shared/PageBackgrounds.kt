@@ -13,6 +13,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
@@ -25,7 +27,12 @@ import com.prism.music.ui.theme.Backdrop
 import com.prism.music.ui.theme.BackdropLayer
 import com.prism.music.ui.theme.BackdropScreen
 import com.prism.music.ui.theme.LocalAppSettings
+import com.prism.music.ui.theme.LocalHazeState
 import com.prism.music.ui.theme.LocalIsDark
+import com.prism.music.ui.theme.ambientFrostShown
+import com.prism.music.ui.theme.glassSamplesThePage
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.hazeSource
 import com.prism.music.ui.theme.ThemeColors
 import com.prism.music.ui.theme.drawSolid
 import com.prism.music.ui.theme.solidIsDark
@@ -58,6 +65,8 @@ val LocalDesktopThemeParts = staticCompositionLocalOf<DesktopThemeParts?> { null
 /** Tags for tests: the layer a page's background is drawn in, by what it is. */
 object PageBackgroundTags {
     fun of(screen: BackdropScreen, style: Backdrop) = "page_background_${screen.name.lowercase()}_${style.name.lowercase()}"
+    /** The Ambient frost (the default background, Frosted pages on). */
+    fun ambient(screen: BackdropScreen) = "page_background_${screen.name.lowercase()}_ambient_frost"
 }
 
 /**
@@ -67,10 +76,10 @@ object PageBackgroundTags {
  *   only with Gentle motion on and Reduce motion off; Performance mode's settings (the shared flow's `effective()`) keep
  *   only photos and solid colors and stop the motion;
  * - a solid color: that color flat, the page's text, lines and accent made to read on it whatever the theme;
- * - the default (Ambient): nothing is drawn and the window's own light shows (the desktop's plain page). The phone draws
- *   the frost from what's playing there while Frosted pages is on; on the desktop that frost renders as dark grain
- *   without its picture yet (proofs, 11 Dec), so it waits as a follow-up rather than change every window's default look.
- * Over a background the page's panels go see-through ([LocalFrosted]). A moving background holds still while the window
+ * - the default (Ambient): the frost from what's playing ([DesktopAmbientFrost]) where the phone shows it (Frosted pages
+ *   on, and not Pure black in dark mode: [ambientFrostShown]); otherwise nothing is drawn and the window's own light shows.
+ * Over a background the page's panels go see-through ([LocalFrosted]), and the drawn layer is what glass copies
+ * ([LocalHazeState]): the floating sidebar and the player bar frost it as the phone's bars frost its page. A moving background holds still while the window
  * is minimized ([com.prism.music.ui.components.LocalHiddenByPlayer], provided by desktop.app.Main); hidden to the tray, the
  * window isn't drawn at all. The tree is the same whatever is picked, so a page keeps its place when its background
  * changes. Needs the shared drawing's container ([SharedDrawing]).
@@ -81,19 +90,30 @@ fun DesktopScreenBackdrop(screen: BackdropScreen?, modifier: Modifier = Modifier
     val (style, photo) = Backdrop.parse(screen?.let { s.backdrops[it.name] })
     val solid = if (style == Backdrop.COLOR) Backdrop.solidColor(photo) else null
     val motion = s.backdropMotion && !s.reduceMotion
-    val drawn = screen != null && style != Backdrop.DEFAULT
+    val frost = screen != null && style == Backdrop.DEFAULT && ambientFrostShown(s, LocalIsDark.current)
+    val drawn = screen != null && (style != Backdrop.DEFAULT || frost)
     val density = LocalDensity.current
     var height by remember { mutableStateOf(0.dp) }
     val draw: @Composable (Modifier) -> Unit = { m ->
         when {
             solid != null -> Box(m.fillMaxSize().drawBehind { drawSolid(solid) })
             style != Backdrop.DEFAULT -> BackdropLayer(style, photo, s.backdropDim, motion, m)
+            frost -> DesktopAmbientFrost(m)
         }
     }
     val page = remember(style, photo, drawn, height, s.backdropDim, motion) { if (drawn) PageBackdrop(height, draw) else null }
+    // Glass copies the background layer only (never the page over it, so a bar can't read the rows through it), and only
+    // where glass is on: with it off (Performance mode) nothing is copied.
+    val haze = remember { HazeState() }
+    val glass = drawn && glassSamplesThePage(android.os.Build.VERSION.SDK_INT, s.liquidGlass, s.frostedGlass)
     Box(modifier.fillMaxSize().onSizeChanged { height = with(density) { it.height.toDp() } }) {
-        if (drawn && screen != null) draw(Modifier.fillMaxSize().testTag(PageBackgroundTags.of(screen, style)))
-        CompositionLocalProvider(LocalFrosted provides drawn, LocalPageBackdrop provides page) {
+        if (drawn && screen != null) {
+            val tag = Modifier.fillMaxSize().testTag(if (frost) PageBackgroundTags.ambient(screen) else PageBackgroundTags.of(screen, style))
+            // The frost only changes with the song: kept as a layer, as the phone keeps it (#355).
+            val layer = if (frost) tag.graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen } else tag
+            draw(if (glass) layer.hazeSource(haze) else layer)
+        }
+        CompositionLocalProvider(LocalFrosted provides drawn, LocalPageBackdrop provides page, LocalHazeState provides haze.takeIf { glass }) {
             SolidPageInk(solid, content)
         }
     }

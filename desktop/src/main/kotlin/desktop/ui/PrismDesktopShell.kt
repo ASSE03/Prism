@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -16,6 +17,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -355,7 +357,17 @@ fun PrismDesktopShell(
             StartupNotice(startupNotice, onDismiss = { noticeShown = false })
         }
 
-        if (fullPlayerOpen || playerLeaving) {
+        // The page's background (Screen backgrounds) behind the sidebar, the page and the player bar, as the phone's reaches
+        // under its rail and bars; they frost it (DesktopScreenBackdrop). The full player draws its own, so none behind it.
+        val playerShown = fullPlayerOpen || playerLeaving
+        // The song played last (this week), for the Ambient frost when nothing plays yet.
+        val lastPlayed by produceState<com.prism.music.data.model.Song?>(null, listening) {
+            value = runCatching { listening.plays(System.currentTimeMillis() - 7 * 24 * 3_600_000L).maxByOrNull { it.at }?.song }.getOrNull()
+        }
+        Box(Modifier.weight(1f)) { SharedDrawing(playerState, { player.positionNow() }, { player.seekTo(it) }, lastPlayed) {
+        DesktopScreenBackdrop(if (playerShown) null else backdropScreenOf(navigator.current)) {
+        Column(Modifier.fillMaxSize()) {
+        if (playerShown) {
             FullPlayerView(
                 state = playerState,
                 liked = isCurrentLiked,
@@ -393,10 +405,7 @@ fun PrismDesktopShell(
                 leaving = playerLeaving && !fullPlayerOpen,
             )
         } else {
-            // The page's background (Screen backgrounds) behind the sidebar and the page, as the phone's reaches under its rail.
-            Box(Modifier.weight(1f)) { SharedDrawing(playerState, { player.positionNow() }, { player.seekTo(it) }) {
-            DesktopScreenBackdrop(backdropScreenOf(navigator.current)) {
-            Row(Modifier.fillMaxSize()) {
+            Row(Modifier.weight(1f).fillMaxWidth()) {
                 DesktopSidebar(
                     currentRoute = navigator.current,
                     searchQuery = searchQuery,
@@ -564,9 +573,9 @@ fun PrismDesktopShell(
                     }
                 }
             }
-            } } }
+        }
 
-            BottomPlayerBar(
+            if (!playerShown) BottomPlayerBar(
                 state = playerState,
                 liked = isCurrentLiked,
                 lyricsActive = fullPlayerOpen,
@@ -594,7 +603,9 @@ fun PrismDesktopShell(
                     fullPlayerOpen = true
                 },
             )
-        }
+        } // Column
+        } // DesktopScreenBackdrop
+        } } // SharedDrawing, Box
     }
 
     addToPlaylistSong?.let { song ->

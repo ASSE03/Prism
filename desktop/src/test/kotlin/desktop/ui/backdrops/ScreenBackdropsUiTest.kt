@@ -110,11 +110,49 @@ class ScreenBackdropsUiTest {
     }
 
     @Test
-    fun ambientKeepsTheWindowsOwnLight() {
+    fun ambientIsTheFrostFromWhatsPlayingAndGlassCopiesIt() {
+        var frosted = false
+        var haze: Any? = null
+        showBackdrop(dark) {
+            frosted = com.prism.music.ui.components.LocalFrosted.current
+            haze = com.prism.music.ui.theme.LocalHazeState.current
+        }
+        rule.onNodeWithTag(PageBackgroundTags.ambient(BackdropScreen.HOME)).assertExists()
+        assertEquals("the page's panels go see-through over it", true, frosted)
+        assertTrue("the sidebar's and bar's glass has the frost to copy", haze != null)
+    }
+
+    @Test
+    fun ambientWithFrostedPagesOffOrPureBlackKeepsTheWindowsOwnLight() {
+        var settings by mutableStateOf(dark)
         var frosted = true
-        showBackdrop(dark) { frosted = com.prism.music.ui.components.LocalFrosted.current }
-        rule.onNodeWithTag(PageBackgroundTags.of(BackdropScreen.HOME, Backdrop.DEFAULT)).assertDoesNotExist()
-        assertEquals("the page's panels stay as they are", false, frosted)
+        var haze: Any? = "unset"
+        rule.setContent {
+            PrismDesktopTheme(settings = settings, systemDark = true) {
+                SharedDrawing(PlayerState(), { 0L }, {}) {
+                    DesktopScreenBackdrop(BackdropScreen.HOME) {
+                        frosted = com.prism.music.ui.components.LocalFrosted.current
+                        haze = com.prism.music.ui.theme.LocalHazeState.current
+                    }
+                }
+            }
+        }
+        for (s in listOf(dark.copy(frostedPages = false), dark.copy(pureBlack = true), dark.copy(performanceMode = true).effective())) {
+            settings = s
+            rule.waitForIdle()
+            rule.onNodeWithTag(PageBackgroundTags.ambient(BackdropScreen.HOME)).assertDoesNotExist()
+            assertEquals("the page's panels stay as they are", false, frosted)
+            assertEquals("and the bars stay solid", null, haze)
+        }
+    }
+
+    @Test
+    fun withGlassOffABackgroundIsntCopied() {
+        var haze: Any? = "unset"
+        showBackdrop(dark.copy(frostedGlass = false, liquidGlass = false, backdrops = mapOf(BackdropScreen.HOME.name to "OCEAN"))) {
+            haze = com.prism.music.ui.theme.LocalHazeState.current
+        }
+        assertEquals(null, haze)
     }
 
     @Test

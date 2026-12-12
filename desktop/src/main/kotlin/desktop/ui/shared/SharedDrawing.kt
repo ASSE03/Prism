@@ -41,6 +41,8 @@ fun SharedDrawing(
     state: PlayerState,
     positionNow: () -> Long,
     onSeek: (Long) -> Unit,
+    /** The song played last, for the Ambient frost when nothing plays (the phone's library.recent). */
+    lastPlayed: com.prism.music.data.model.Song? = null,
     content: @Composable () -> Unit,
 ) {
     val parts = LocalSharedParts.current
@@ -51,6 +53,7 @@ fun SharedDrawing(
     // Kept in step every time this composes; the clock reads the place itself, every frame, through positionNow.
     container.settings.set(settings)
     container.player.update(state.current, state.playing)
+    container.library.recent.value = listOfNotNull(lastPlayed)
     container.player.positionNow = { now() }
     container.player.onSeek = { seek(it) }
     // Settings → Lyrics & Sing → timing: the lyrics run this far ahead of (or behind) the song, every song.
