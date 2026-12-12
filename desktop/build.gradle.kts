@@ -91,6 +91,9 @@ val copyShared by tasks.registering(Sync::class) {
             "com/prism/music/data/imports/LastFmHistory.kt",
             "com/prism/music/data/imports/TrackMatcher.kt",
             "com/prism/music/data/imports/LibraryJob.kt",
+            // Last.fm's look before an import, and "Count history from"'s rows (desktop/finish-m4).
+            "com/prism/music/data/imports/LastFmPeek.kt",
+            "com/prism/music/data/imports/CountSources.kt",
             "com/prism/music/data/meta/MetaRepository.kt",
             "com/prism/music/data/seasonal/HolidayMixes.kt",
             // Home's holiday mixes (desktop.foryou.HolidayMixesStore): how a mix is made, and its drawn cover.
@@ -185,6 +188,14 @@ val copyShared by tasks.registering(Sync::class) {
             "com/prism/music/ui/screens/RecapHomeCard.kt",
             // Finish the lyric: the phone's card and game, as they are (songs with saved lyrics; the round plays on the desktop's player).
             "com/prism/music/ui/screens/FinishLyricScreen.kt",
+            // Self-test, diagnostics and crash log (milestone 4, B47): "Is playback working?"'s checks and their order, as
+            // on the phone (desktop.diagnostics gives them this computer's pieces).
+            "com/prism/music/data/SelfTest.kt",
+            "com/prism/music/data/SelfTestChecks.kt",
+            // Supporters and the gentle support asks (milestone 4, B48): the phone's rules (once each, after 100 hours, a
+            // quiet first week, one a day, never with "I've supported Prism") and its list's reader; desktop.support draws them.
+            "com/prism/music/ui/support/SupportAsks.kt",
+            "com/prism/music/ui/support/Supporters.kt",
         )
     }
     into(sharedSrc)
@@ -216,6 +227,8 @@ tasks.processResources {
     from("../app/src/main/assets") { include("ejs/**") }
     // The time zones' places, for a Look by day and night at sunrise and sunset (the shared SunClock reads assets/).
     from("../app/src/main/assets") { include("looks/zones.txt"); into("assets") }
+    // The Supporters list shipped with the phone (read only, never edited here): the shared Supporters reads assets/.
+    from("../app/src/main/assets") { include("supporters.json"); into("assets") }
     // The phone's English and 31 translations (read-only); values-night-v31 and values-v31 hold colors/themes, not strings.
     from("../app/src/main/res") {
         include("values/strings.xml", "values-*/strings.xml")

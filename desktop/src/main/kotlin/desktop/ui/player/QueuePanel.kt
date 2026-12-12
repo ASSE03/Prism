@@ -90,6 +90,8 @@ fun QueuePanel(
     onRemoveAt: (Int) -> Unit,
     onMove: (Int, Int) -> Unit,
     modifier: Modifier = Modifier,
+    /** The queue places of Smart Shuffle's picks: each marked "✦ Pick", as on the phone. */
+    smartPicks: Set<Int> = emptySet(),
 ) {
     val colors = PrismDesktopTheme.colors
     val view = LocalAppSettings.current.view
@@ -120,7 +122,7 @@ fun QueuePanel(
                 QueueRow(
                     song = queue[index], index = index, current = index == currentIndex, played = played,
                     dragging = draggingIndex == index, dragOffsetY = if (draggingIndex == index) dragOffsetY else 0f,
-                    showLength = view.queueLengths, tidy = view.queueTidy,
+                    showLength = view.queueLengths, tidy = view.queueTidy, pick = index in smartPicks,
                     onClick = { onSkipTo(index) }, onRemove = if (index == currentIndex) null else ({ onRemoveAt(index) }),
                     dragHandle = if (!canDrag || index == currentIndex) null else Modifier.pointerInput(index, queue.size, currentIndex) {
                         detectDragGestures(
@@ -164,6 +166,7 @@ private fun QueueRow(
     dragOffsetY: Float,
     showLength: Boolean,
     tidy: Boolean,
+    pick: Boolean = false,
     onClick: () -> Unit,
     onRemove: (() -> Unit)?,
     dragHandle: Modifier?,
@@ -198,6 +201,11 @@ private fun QueueRow(
             Text(song.title, style = MaterialTheme.typography.titleSmall, color = colors.fullPlayerOnBg, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(song.artistText, style = MaterialTheme.typography.bodySmall, color = colors.fullPlayerMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
+        // Smart Shuffle put it in (the phone's badge on its queue rows).
+        if (pick) Text(
+            tr(R.string.pick), style = MaterialTheme.typography.labelSmall, color = colors.fullPlayerMuted, maxLines = 1,
+            modifier = Modifier.testTag("queue_pick_$index"),
+        )
         if (showLength && song.durationSec > 0) Text(
             PlayerLook.formatTime(song.durationSec * 1000L), style = MaterialTheme.typography.labelSmall, color = colors.fullPlayerMuted,
             modifier = Modifier.testTag("queue_length_$index"),

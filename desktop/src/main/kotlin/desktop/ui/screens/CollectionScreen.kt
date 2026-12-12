@@ -95,6 +95,8 @@ fun AlbumScreen(
     onPlayTapped: ((List<Song>, Int) -> Unit)? = null,
     /** The Shuffle button; null: [onPlaySongs] with the songs shuffled. */
     onShuffleSongs: ((List<Song>) -> Unit)? = null,
+    /** Saves Home's sections (Pin to Home); null hides the button. */
+    onSetHomeLayout: ((List<com.prism.music.data.prefs.HomeSectionConfig>) -> Unit)? = null,
 ) {
     CollectionDetailScreen(
         kind = CollectionKind.ALBUM,
@@ -111,6 +113,7 @@ fun AlbumScreen(
         playingId = playingId,
         listening = listening,
         modifier = modifier,
+        onSetHomeLayout = onSetHomeLayout,
     )
 }
 
@@ -133,6 +136,10 @@ fun PlaylistScreen(
     modifier: Modifier = Modifier,
     onPlayTapped: ((List<Song>, Int) -> Unit)? = null,
     onShuffleSongs: ((List<Song>) -> Unit)? = null,
+    /** Opened on one genre's songs (a genre card on Home); the chips can show them all again. */
+    initialGenre: String? = null,
+    /** Saves Home's sections (Pin to Home); null hides the button. */
+    onSetHomeLayout: ((List<com.prism.music.data.prefs.HomeSectionConfig>) -> Unit)? = null,
 ) {
     CollectionDetailScreen(
         kind = CollectionKind.PLAYLIST,
@@ -153,6 +160,8 @@ fun PlaylistScreen(
         playingId = playingId,
         listening = listening,
         modifier = modifier,
+        initialGenre = initialGenre,
+        onSetHomeLayout = onSetHomeLayout,
     )
 }
 
@@ -176,12 +185,14 @@ private fun CollectionDetailScreen(
     modifier: Modifier = Modifier,
     onPlayTapped: ((List<Song>, Int) -> Unit)? = null,
     onShuffleSongs: ((List<Song>) -> Unit)? = null,
+    initialGenre: String? = null,
+    onSetHomeLayout: ((List<com.prism.music.data.prefs.HomeSectionConfig>) -> Unit)? = null,
 ) {
     val colors = PrismDesktopTheme.colors
     val shapes = PrismDesktopTheme.shapes
     val spacing = PrismDesktopTheme.spacing
     val settings = PrismDesktopTheme.settings
-    var genreFilter by remember(id) { mutableStateOf<String?>(null) }
+    var genreFilter by remember(id, initialGenre) { mutableStateOf(initialGenre) }
     var genres by remember(id) { mutableStateOf<Map<String, String>>(emptyMap()) }
 
     var retryTick by remember { mutableIntStateOf(0) }
@@ -349,6 +360,17 @@ private fun CollectionDetailScreen(
                                     onClick = { onShuffleSongs?.invoke(playable) ?: onPlaySongs(playable.shuffled(), 0) },
                                     tag = "${tagPrefix}_shuffle",
                                 )
+                                // Its own section on Home (the phone's Pin to Home, 1.7.6): its songs under its name.
+                                if (onSetHomeLayout != null && (page.title.isNotBlank() || initialTitle.isNotBlank())) {
+                                    val pin = OwnSections.pinFor(kind == CollectionKind.ALBUM, id, page.title.ifBlank { initialTitle }, page.thumbnail)
+                                    val pinned = settings.home.layout.any { it.key == pin.key }
+                                    SecondaryActionButton(
+                                        label = com.prism.music.tr(if (pinned) com.prism.music.R.string.unpin_from_home else com.prism.music.R.string.pin_to_home),
+                                        icon = com.prism.music.ui.theme.PrismIcons.named("Pin", filled = pinned),
+                                        onClick = { onSetHomeLayout(OwnSections.togglePin(settings.home.layout, pin)) },
+                                        tag = "${tagPrefix}_pin",
+                                    )
+                                }
                                 if (kind == CollectionKind.PLAYLIST && page.owned && (onRenamePlaylist != null || onDeletePlaylist != null)) {
                                     var playlistMenuOpen by remember { mutableStateOf(false) }
                                     Box {
@@ -455,7 +477,7 @@ private fun CollectionDetailScreen(
                             modifier = Modifier.fillMaxWidth().height(180.dp),
                         )
                     } else {
-                        GenreChips(kind, page.songs, listening, genreFilter, tagPrefix) { genreFilter = it.first; genres = it.second }
+                        GenreChips(kind, page.songs, listening, genreFilter, tagPrefix, forced = initialGenre != null) { genreFilter = it.first; genres = it.second }
                         // #216: "Hide them" leaves explicit songs out of the list (they're never played either way).
                         val explicit = settings.behavior.explicitContent
                         val shownSongs = remember(page.songs, genreFilter, genres, explicit) {
@@ -528,9 +550,11 @@ private fun CollectionDetailScreen(
 @Composable
 private fun GenreChips(
     kind: CollectionKind, songs: List<Song>, listening: ListeningData, picked: String?, tagPrefix: String,
+    /** Opened on a genre (a genre card): the chips show whatever "Show in lists" says, so the filter can be seen and undone. */
+    forced: Boolean = false,
     onChange: (Pair<String?, Map<String, String>>) -> Unit,
 ) {
-    val on = kind == CollectionKind.PLAYLIST && songs.size > 1 && PrismDesktopTheme.settings.behavior.playlistGenres
+    val on = kind == CollectionKind.PLAYLIST && (forced || songs.size > 1 && PrismDesktopTheme.settings.behavior.playlistGenres)
     var genres by remember(songs) { mutableStateOf<Map<String, String>>(emptyMap()) }
     LaunchedEffect(songs, on) {
         if (!on) { onChange(null to genres); return@LaunchedEffect }
@@ -538,7 +562,7 @@ private fun GenreChips(
     }
     if (!on) return
     val counts = remember(genres) { genres.values.groupingBy { it }.eachCount().entries.sortedByDescending { it.value } }
-    if (counts.size < 2) return
+    if (counts.size < 2 && !(forced && picked != null)) return
     Row(
         Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(bottom = 12.dp).testTag("${tagPrefix}_genres"),
         horizontalArrangement = Arrangement.spacedBy(8.dp),

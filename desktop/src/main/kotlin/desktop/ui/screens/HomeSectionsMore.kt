@@ -148,7 +148,7 @@ internal fun OnThisDaySection(title: String, plays: List<Played>, onPlaySongs: (
     SongShelf(title, tr(R.string.on_this_day_line, day), songs, "home_on_this_day", onPlaySongs, onNavigate)
 }
 
-/** Your top genres, from your liked songs (the phone's TopGenresSection): colored tiles, each opening Liked songs. */
+/** Your top genres, from your liked songs (the phone's TopGenresSection): colored tiles, each opening Liked songs on that genre. */
 @Composable
 internal fun GenresSection(title: String, liked: List<Song>, listening: ListeningData, onNavigate: (Route) -> Unit) {
     val genres by produceState(emptyList<Pair<String, Int>>(), liked, listening) {
@@ -168,7 +168,7 @@ internal fun GenresSection(title: String, liked: List<Song>, listening: Listenin
                 val col = Color(palette[i % palette.size])
                 Box(
                     Modifier.width(168.dp).height(64.dp).clip(shapes.tile).background(Brush.linearGradient(listOf(col, col.copy(alpha = 0.6f))))
-                        .clickable { onNavigate(Route.PlaylistPage(desktop.ui.chrome.LIKED_PLAYLIST_ID, tr(R.string.liked_songs))) }
+                        .clickable { onNavigate(Route.PlaylistPage(desktop.ui.chrome.LIKED_PLAYLIST_ID, tr(R.string.liked_songs), genre = g)) }
                         .padding(12.dp).testTag("home_genre_$g"),
                 ) {
                     Text(g, color = Color.White, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.align(Alignment.TopStart))

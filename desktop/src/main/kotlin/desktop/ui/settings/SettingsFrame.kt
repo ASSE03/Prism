@@ -100,6 +100,10 @@ class SettingsActions(
     val backups: desktop.ui.settings.pages.BackupActions? = null,
     /** Bring your history (Accounts & sharing); null hides it. */
     val imports: desktop.ui.settings.pages.ImportActions? = null,
+    /** The self-test, the diagnostics log and the crash log (Backup & about → Diagnostics); null leaves only the switch. */
+    val diagnostics: desktop.diagnostics.DiagnosticsActions? = null,
+    /** The years with plays on this computer, newest first (Customize Home's "Most played in" sections). */
+    val playedYears: suspend () -> List<Int> = { emptyList() },
 )
 
 /** The group a search result opened its page at: it scrolls into view and is ringed for a moment. */

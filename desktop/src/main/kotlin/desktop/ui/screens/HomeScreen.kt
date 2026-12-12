@@ -199,6 +199,8 @@ fun HomeScreen(
                             modifier = Modifier.fillMaxWidth().padding(horizontal = spacing.xl),
                             verticalArrangement = Arrangement.spacedBy(spacing.lg),
                         ) {
+                            // Support Prism's 100-hour card (desktop.support): once, by the phone's rules.
+                            desktop.support.SupportHomeCard(settings)
                             var youtubeIndex = 0
                             blocks.forEach { block ->
                                 when (block) {

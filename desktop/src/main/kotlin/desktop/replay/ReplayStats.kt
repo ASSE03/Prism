@@ -11,6 +11,7 @@ import com.prism.music.data.db.SongPlays
 import com.prism.music.data.db.SourcePlays
 import com.prism.music.data.imports.ImportSource
 import com.prism.music.data.imports.PlayStats
+import com.prism.music.data.imports.CountedPlays
 import com.prism.music.data.imports.PrismPlays
 import desktop.data.DesktopDatabase
 import kotlinx.coroutines.Dispatchers
@@ -20,14 +21,22 @@ import kotlinx.coroutines.withContext
  * What Replay, Rewind, the milestones and the monthly recap count on the desktop: this computer's plays (and a phone's,
  * once its library was brought in), asked exactly as the phone asks its own ([PrismPlays], the phone's queries in
  * desktop's copy of the database). Each question goes to the database open at that moment, so a library swapped in
- * while Replay is open is the one counted next. Imported histories ("Count history from") don't come to the desktop
- * yet, so [sources] is always empty, as on a phone that counts Prism's plays only.
+ * while Replay is open is the one counted next. With histories brought in and counted ("Count history from", the
+ * phone's `count_<source>` switches, [counted]), the phone's [CountedPlays] asks the same questions of its
+ * `counted_plays` view; with none, [PrismPlays] asks exactly what Replay always asked.
  */
-class DatabaseReplay(private val database: DesktopDatabase) : PlayStats {
-    override val sources: List<ImportSource> get() = emptyList()
+class DatabaseReplay(
+    private val database: DesktopDatabase,
+    /** The imported sources counted besides Prism's own plays, read at each question (none: Prism's only). */
+    private val counted: () -> Set<ImportSource> = { emptySet() },
+) : PlayStats {
+    /** In the phone's order (Spotify, YouTube Music, Last.fm, then the live ones). */
+    override val sources: List<ImportSource> get() = ImportSource.entries.filter { it in counted() }
 
-    private suspend fun <T> ask(q: suspend PrismPlays.() -> T): T =
-        withContext(Dispatchers.IO) { database.read { db -> PrismPlays(db.plays()).q() } }
+    private suspend fun <T> ask(q: suspend PlayStats.() -> T): T = withContext(Dispatchers.IO) {
+        val s = sources
+        database.read { db -> (if (s.isEmpty()) PrismPlays(db.plays()) else CountedPlays(s, db.counted(), db.plays())).q() }
+    }
 
     override suspend fun totalMs(from: Long, to: Long) = ask { totalMs(from, to) }
     override suspend fun count(from: Long, to: Long) = ask { count(from, to) }

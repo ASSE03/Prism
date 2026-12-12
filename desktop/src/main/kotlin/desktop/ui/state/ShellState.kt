@@ -24,7 +24,8 @@ sealed interface Route {
     data class Search(val query: String = "") : Route
     data class Album(val id: String, val title: String = "") : Route
     data class Artist(val id: String, val title: String = "") : Route
-    data class PlaylistPage(val id: String, val title: String = "") : Route
+    /** A playlist's page; [genre]: opened on that genre's songs only (a genre card on Home opens Liked songs so). */
+    data class PlaylistPage(val id: String, val title: String = "", val genre: String? = null) : Route
     data class Mood(val browseId: String, val params: String? = null, val title: String = "") : Route
     /** One of Prism's own mixes (Made for you, New to you, Deep cuts), by its id ("daily:1", "time"). */
     data class Mix(val id: String, val title: String = "") : Route

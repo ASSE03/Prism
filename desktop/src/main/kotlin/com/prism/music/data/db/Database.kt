@@ -708,6 +708,8 @@ abstract class PrismDatabase : RoomDatabase() {
     /** Tags and transitions for a backup's Library (desktop.data.backup). */
     abstract fun backup(): BackupDao
     abstract fun imports(): ImportDao
+    /** Replay over Prism's plays and the imported histories counted ("Count history from"; desktop.replay). */
+    abstract fun counted(): CountedPlayDao
 
     companion object {
         /** The schema version this build reads and writes (the phone's newest exported schema). */
