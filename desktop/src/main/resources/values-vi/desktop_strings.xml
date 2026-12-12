@@ -295,4 +295,5 @@
     <string name="d_lyrics_plain">Văn bản thường</string>
     <string name="d_lyrics_embedded">Nhúng sẵn</string>
     <string name="d_lyrics_synced_by_you">Bạn đã đồng bộ</string>
+    <string name="d_eq_correction_info">Mỗi thiết bị âm thanh giữ hiệu chỉnh riêng, được dùng mỗi khi Windows phát Prism qua thiết bị đó. Hiệu chỉnh lấy từ dự án AutoEq (Jaakko Pasanen, giấy phép MIT), dựa trên số đo của oratory1990, crinacle và những người khác. Chỉ tên tai nghe được tra cứu, trên GitHub.</string>
 </resources>

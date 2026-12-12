@@ -312,8 +312,8 @@ Playback	music_pitch	A		Default pitch	Needs pitch shifting in desktop audio
 Playback	sleep_fade	A		Sleep timer fade	
 Playback	pause_fade	A		Fade on pause	
 Playback	skip_blend	D		Blend when skipping	Mix
-Sound & quality	soft_spatial	D		Spatial sound	Equalizer and spatial
-Sound & quality	soft_spatial_amount	D		Spatial strength	Equalizer and spatial
+Sound & quality	soft_spatial	A		Spatial sound	
+Sound & quality	soft_spatial_amount	A		Spatial strength	
 Sound & quality	audio_quality	A		Streaming quality	
 Sound & quality	cellular_quality	C		Quality on mobile data	
 Sound & quality	premium_stream	A		Premium 256 kbps streams	
@@ -322,7 +322,7 @@ Sound & quality	lossless_local	D		Play matching lossless local files	Local files
 Sound & quality	normalize	A		Volume leveling	
 Sound & quality	skip_silence	A		Skip silence	Needs processing in desktop audio
 Sound & quality	video_max_height	D		Video resolution limit	Video picture
-Sound & quality	eq	D		Equalizer settings	Equalizer and spatial
+Sound & quality	eq	A		Equalizer settings	
 Sound & quality	eq_compatible	C		Android-compatible equalizer mode	
 Sound & quality	normalize_target	A		Leveling target	
 Sound & quality	normalize_albums	A		Level albums as a whole	

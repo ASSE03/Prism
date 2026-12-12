@@ -298,4 +298,5 @@
     <string name="d_lyrics_plain">Простой</string>
     <string name="d_lyrics_embedded">Встроенный</string>
     <string name="d_lyrics_synced_by_you">Синхронизировано тобой</string>
+    <string name="d_eq_correction_info">У каждого звукового устройства своя коррекция: она работает, когда Windows воспроизводит Prism через это устройство. Коррекции взяты из проекта AutoEq (Яакко Пасанен, лицензия MIT) по измерениям oratory1990, crinacle и других. На GitHub ищется только название наушников.</string>
 </resources>

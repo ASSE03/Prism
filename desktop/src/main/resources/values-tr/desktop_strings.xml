@@ -296,4 +296,5 @@
     <string name="d_lyrics_plain">Düz</string>
     <string name="d_lyrics_embedded">Gömülü</string>
     <string name="d_lyrics_synced_by_you">Sen senkronladın</string>
+    <string name="d_eq_correction_info">Her ses aygıtı kendi düzeltmesini korur; Windows Prism\'i o aygıttan çaldığında kullanılır. Düzeltmeler AutoEq projesinden (Jaakko Pasanen, MIT lisansı), oratory1990, crinacle ve diğerlerinin ölçümlerinden gelir. GitHub\'da yalnızca kulaklığın adı aranır.</string>
 </resources>

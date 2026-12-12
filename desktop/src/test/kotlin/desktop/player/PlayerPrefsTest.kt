@@ -25,17 +25,23 @@ class PlayerPrefsTest {
                 pauseOnMute = true, addToQueue = AddToQueue.NEXT_IN_ORDER, tapSong = TapSong.KEEPS_THE_QUEUE, playedTap = PlayedTap.KEEP_ORDER,
                 queueTapSkips = true, keepShuffle = true, explicitContent = ExplicitContent.HIDE, autoplayNoRepeats = true,
             ),
+            eq = com.prism.music.data.prefs.EqSettings(enabled = true, preset = "Pop", bands = List(10) { it * 0.5f }, preampDb = -2f),
+            spatial = true, spatialAmount = 0.3f,
         )
         assertEquals(
             PlayerPrefs(1.25f, -2, true, true, false, -11, true, true, 20, true, AddToQueue.NEXT_IN_ORDER, TapSong.KEEPS_THE_QUEUE,
-                PlayedTap.KEEP_ORDER, true, true, ExplicitContent.HIDE, true),
+                PlayedTap.KEEP_ORDER, true, true, ExplicitContent.HIDE, true,
+                eq = s.eq, spatial = true, spatialAmount = 0.3f),
             PlayerPrefs.of(s),
         )
         // Prism's defaults: leveling on at -14 LUFS (as on the phone), everything else as before.
         val p = PlayerPrefs.of(d)
         assertEquals(true, p.normalize)
         assertEquals(-14, p.normalizeTarget)
-        assertEquals(PlayerPrefs(normalize = true), p)
+        // The equalizer comes off, with the phone's own stored tone under it (bass 32, loudness 39 mB: used once it's on).
+        assertEquals(PlayerPrefs(normalize = true, eq = d.eq), p)
+        assertEquals(false, p.eq.enabled)
+        assertEquals(false, p.spatial)
         assertEquals(SilenceTrim.Kind.NONE, p.silenceOf(Song("a", "A")))
     }
 

@@ -296,4 +296,5 @@
     <string name="d_lyrics_plain">सादा</string>
     <string name="d_lyrics_embedded">फ़ाइल में शामिल</string>
     <string name="d_lyrics_synced_by_you">आपने सिंक किए</string>
+    <string name="d_eq_correction_info">हर साउंड डिवाइस का अपना करेक्शन रहता है, जो तब इस्तेमाल होता है जब भी Windows उस पर Prism चलाता है। करेक्शन AutoEq प्रोजेक्ट (Jaakko Pasanen, MIT लाइसेंस) से आते हैं, oratory1990, crinacle और दूसरों के मापों से। सिर्फ़ हेडफ़ोन का नाम GitHub पर खोजा जाता है।</string>
 </resources>

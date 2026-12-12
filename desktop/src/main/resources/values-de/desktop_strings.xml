@@ -296,4 +296,5 @@
     <string name="d_lyrics_plain">Nur Text</string>
     <string name="d_lyrics_embedded">Eingebettet</string>
     <string name="d_lyrics_synced_by_you">Von dir synchronisiert</string>
+    <string name="d_eq_correction_info">Jedes Audiogerät behält seine eigene Korrektur, die immer dann gilt, wenn Windows Prism darüber abspielt. Die Korrekturen stammen aus dem AutoEq-Projekt (Jaakko Pasanen, MIT-Lizenz), aus Messungen von oratory1990, crinacle und anderen. Nur der Name des Kopfhörers wird auf GitHub nachgeschlagen.</string>
 </resources>

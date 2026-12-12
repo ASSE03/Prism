@@ -296,4 +296,5 @@
     <string name="d_lyrics_plain">Simple</string>
     <string name="d_lyrics_embedded">Nasa file</string>
     <string name="d_lyrics_synced_by_you">Ikaw ang nag-sync</string>
+    <string name="d_eq_correction_info">May sariling correction ang bawat sound device, at ginagamit ito tuwing doon pinapatugtog ng Windows ang Prism. Galing ang mga correction sa AutoEq project (Jaakko Pasanen, MIT licence), mula sa mga sukat nina oratory1990, crinacle at iba pa. Pangalan lang ng headphone ang hinahanap, sa GitHub.</string>
 </resources>

@@ -296,4 +296,5 @@
     <string name="d_lyrics_plain">ساده</string>
     <string name="d_lyrics_embedded">درون‌فایلی</string>
     <string name="d_lyrics_synced_by_you">همگام‌شده توسط شما</string>
+    <string name="d_eq_correction_info">هر دستگاه صوتی اصلاح خودش را نگه می‌دارد، و هر بار که Windows صدای Prism را از آن پخش کند به کار می‌رود. اصلاح‌ها از پروژه AutoEq (Jaakko Pasanen، مجوز MIT) می‌آیند، بر اساس اندازه‌گیری‌های oratory1990، crinacle و دیگران. فقط نام هدفون در GitHub جستجو می‌شود.</string>
 </resources>

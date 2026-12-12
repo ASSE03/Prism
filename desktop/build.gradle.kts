@@ -140,6 +140,13 @@ val copyShared by tasks.registering(Sync::class) {
             "com/prism/music/ui/theme/Blur.kt",
             "com/prism/music/ui/components/Frosted.kt",
             "com/prism/music/ui/components/OnScreen.kt",
+            // The equalizer and Prism Spatial (milestone 4, B16 and B17): the phone's own filters and effects, as they are.
+            // The headphone correction's maths (AutoEq profiles, the biquads) and the two Media3 processors run on the
+            // desktop's mixed sound through Media3's processor calls (src/main/kotlin: androidx.media3.common.audio).
+            "com/prism/music/playback/ParametricEq.kt",
+            "com/prism/music/playback/ParametricEqProcessor.kt",
+            "com/prism/music/playback/SpatialAudioProcessor.kt",
+            "com/prism/music/playback/PlayedOut.kt",
         )
     }
     into(sharedSrc)

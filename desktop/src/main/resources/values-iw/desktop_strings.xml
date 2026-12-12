@@ -298,4 +298,5 @@
     <string name="d_lyrics_plain">פשוט</string>
     <string name="d_lyrics_embedded">מוטמע</string>
     <string name="d_lyrics_synced_by_you">סונכרן על ידך</string>
+    <string name="d_eq_correction_info">כל התקן שמע שומר על התיקון שלו, והוא משמש בכל פעם ש-Windows מנגן את Prism דרכו. התיקונים מגיעים מפרויקט AutoEq (Jaakko Pasanen, רישיון MIT), ממדידות של oratory1990,‏ crinacle ואחרים. רק שם האוזניות נבדק, ב-GitHub.</string>
 </resources>

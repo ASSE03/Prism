@@ -297,4 +297,5 @@
     <string name="d_lyrics_plain">Solo texto</string>
     <string name="d_lyrics_embedded">Incrustada</string>
     <string name="d_lyrics_synced_by_you">Sincronizada por ti</string>
+    <string name="d_eq_correction_info">Cada dispositivo de sonido guarda su propia corrección, que se usa siempre que Windows reproduce Prism a través de él. Las correcciones vienen del proyecto AutoEq (Jaakko Pasanen, licencia MIT), de mediciones de oratory1990, crinacle y otros. Solo se busca el nombre de los auriculares, en GitHub.</string>
 </resources>

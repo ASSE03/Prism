@@ -295,4 +295,5 @@
     <string name="d_lyrics_plain">纯文本</string>
     <string name="d_lyrics_embedded">内嵌</string>
     <string name="d_lyrics_synced_by_you">由你同步</string>
+    <string name="d_eq_correction_info">每个音频设备都保留自己的校正，每当 Windows 通过它播放 Prism 时就会使用。校正数据来自 AutoEq 项目（Jaakko Pasanen，MIT 许可），基于 oratory1990、crinacle 等人的测量。只会在 GitHub 上查询耳机的名称。</string>
 </resources>

@@ -295,4 +295,5 @@
     <string name="d_lyrics_plain">Teks biasa</string>
     <string name="d_lyrics_embedded">Terbenam</string>
     <string name="d_lyrics_synced_by_you">Disegerakkan oleh anda</string>
+    <string name="d_eq_correction_info">Setiap peranti bunyi menyimpan pembetulannya sendiri, yang digunakan setiap kali Windows memainkan Prism melaluinya. Pembetulan datang daripada projek AutoEq (Jaakko Pasanen, lesen MIT), daripada ukuran oleh oratory1990, crinacle dan lain-lain. Hanya nama fon kepala yang dicari, di GitHub.</string>
 </resources>
