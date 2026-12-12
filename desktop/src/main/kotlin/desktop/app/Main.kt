@@ -89,8 +89,13 @@ internal fun createPlayerController(
 }
 
 /** The sign-in: loaded from disk at start; after a fresh one, what the phone fills in after its own sign-in. */
-internal fun createSignIn(settings: SettingsRepository, inner: InnerTube, ytm: YouTubeMusic): SignInController {
+internal fun createSignIn(
+    settings: SettingsRepository, inner: InnerTube, ytm: YouTubeMusic,
+    restoredAccounts: Map<String, String>? = null,
+): SignInController {
     val store = SignInStore(settings).apply { load() }
+    // A restored backup's Accounts: its sign-in (sealed like any other), or none when it was made signed out.
+    restoredAccounts?.let { desktop.data.backup.restoreSignIn(store, it) }
     return SignInController(store, PairingStore(), fillIn = { s ->
         s.fillIn(
             sessionInfo = { cookie -> inner.sessionInfo(cookie) },
@@ -126,6 +131,8 @@ fun main() {
         return
     }
     val primaryHandle = instance as SingleInstance.AcquireResult.Primary
+    // A restore picked last time (Settings → Backup & about) goes in place first, before anything opens its files.
+    val restored = desktop.data.backup.PendingRestore.apply(dataDir)
     // The database (%LOCALAPPDATA%\Prism\prism.db): opened once here, closed at exit. Without it (a file from a newer
     // Prism, a broken file) Prism still plays, keeping nothing.
     val opened = runCatching { desktop.data.DesktopDatabase.open() }
@@ -135,7 +142,7 @@ fun main() {
     val startupNotice = opened.exceptionOrNull()?.let { e ->
         if (e is desktop.data.DatabaseTooNewException) desktop.data.backup.BringLibraryStrings.TOO_NEW
         else desktop.data.backup.BringLibraryStrings.UNREADABLE
-    }
+    } ?: (restored as? desktop.data.backup.PendingRestore.Result.Failed)?.let { desktop.ui.settings.pages.BackupWords.RESTORE_UNDONE }
     // Quitting in order (desktop.app.AppShutdown): player, history, database, then the lock.
     val shutdown = AppShutdown(database, primaryHandle).apply { runAtJvmExit() }
 
@@ -150,7 +157,7 @@ fun main() {
             val moodsCache = remember(dataDir) { MoodsCache(dataDir) }
             val musicSource = remember(ytm, moodsCache) { YouTubeMusicSource(ytm, moodsCache) }
             // The kept sign-in (sealed for this Windows user) goes into the settings before anything asks YouTube.
-            val signIn = remember { createSignIn(settingsRepo, inner, ytm).also { c -> shutdown.signIn.set(AutoCloseable { c.close() }) } }
+            val signIn = remember { createSignIn(settingsRepo, inner, ytm, (restored as? desktop.data.backup.PendingRestore.Result.Done)?.accounts).also { c -> shutdown.signIn.set(AutoCloseable { c.close() }) } }
             // Home and Library follow the account: a sign-in or sign-out drops the feed kept for this session.
             val signedInAccount by signIn.account.collectAsState()
             LaunchedEffect(signedInAccount) { musicSource.clearHomeCache() }
@@ -212,6 +219,19 @@ fun main() {
             val navigator = remember { DesktopNavigator(desktop.ui.chrome.startRoute(settingsRepo.current)) }
             // A phone backup's library brought into this computer's database (the account page).
             val libraryImporter = remember { database?.let { desktop.data.backup.LibraryImporter(it, appScope) } }
+            // Backing up and restoring (Settings → Backup & about): the phone's format both ways; a restore goes in place
+            // at the next start (desktop.data.backup.PendingRestore), so Prism quits (and starts again) after one is staged.
+            val backups = remember {
+                val writer = desktop.data.backup.DesktopBackup(dataDir, database, settingsRepo, versionName = BuildInfo.VERSION)
+                desktop.ui.settings.pages.BackupActions(
+                    export = writer::export,
+                    estimate = writer::estimate,
+                    partsOf = desktop.data.backup.BackupRestore::partsOf,
+                    stage = { f -> desktop.data.backup.BackupRestore.stage(f, dataDir) },
+                    restart = { Relaunch.ask(); exitApplication() },
+                    canRelaunch = Relaunch.canRelaunch,
+                )
+            }
             // GitHub's latest release, checked at start and once a day (never in checks: -Dprism.updates=false).
             val updates = remember {
                 if (System.getProperty("prism.updates") == "false") null
@@ -378,6 +398,7 @@ fun main() {
                                             copy = desktop.ui.settings.DesktopClipboard::copy,
                                             paste = desktop.ui.settings.DesktopClipboard::paste,
                                             corrections = corrections,
+                                            backups = backups,
                                         ),
                                     )
                                 },
@@ -410,6 +431,8 @@ fun main() {
     } finally {
         shutdown.run()
     }
+    // After a restore was staged: the new Prism starts once this one let go of its lock.
+    Relaunch.runIfAsked()
     // Nothing may keep the process alive with no window (a non-daemon thread of AWT's or a library's).
     exitProcess(0)
 }

@@ -90,6 +90,8 @@ class SettingsActions(
     val paste: () -> String? = { null },
     /** Headphone correction's store (Sound & quality → Equalizer); null hides it. */
     val corrections: desktop.data.HeadphoneCorrections? = null,
+    /** Backing up and restoring (Backup & about → Backup); null hides the group. */
+    val backups: desktop.ui.settings.pages.BackupActions? = null,
 )
 
 /** The group a search result opened its page at: it scrolls into view and is ringed for a moment. */

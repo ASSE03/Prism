@@ -298,4 +298,13 @@
     <string name="d_lyrics_synced_by_you">Synced by you</string>
     <!-- Settings → Sound & quality → Equalizer → Headphone correction's ⓘ (the phone's says "the phone's speaker and the car"). -->
     <string name="d_eq_correction_info">Each sound device keeps its own correction, used whenever Windows plays Prism through it. Corrections come from the AutoEq project (Jaakko Pasanen, MIT license), from measurements by oratory1990, crinacle and others. Only the headphone\'s name is looked up, on GitHub.</string>
+    <!-- desktop/backup -->
+    <!-- Backup's Library part on a computer (the phone's also says "which songs are downloaded"). -->
+    <string name="d_backup_library_detail">Your tags, Prism playlists, folders and pins, starred artists, your covers and Blends</string>
+    <!-- Restore's question: %1$s lists the parts ("Settings &amp; Looks and Library"). -->
+    <string name="d_restore_it_holds">It holds: %1$s. Those are replaced with the backup\'s on this computer; the rest stays as it is. Then Prism restarts.</string>
+    <!-- When Prism can't start itself again (not run from its installed copy). -->
+    <string name="d_restore_open_again">Prism closes now. Open it again to finish restoring.</string>
+    <!-- Across the top after a start where the picked restore couldn't be put in place. -->
+    <string name="d_restore_undone">Your backup couldn\'t be put in place, so nothing was changed.</string>
 </resources>
