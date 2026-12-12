@@ -113,6 +113,8 @@ fun HomeScreen(
     nowPlaying: Song? = null,
     /** A Quick pick's radio ("Quick picks start a radio"); null plays the picks in order. */
     onStartRadio: ((Song) -> Unit)? = null,
+    /** Replay, for its card (the year so far) and last month's recap. */
+    replay: desktop.replay.Replay = desktop.replay.Replay.None,
 ) {
     val settings = PrismDesktopTheme.settings
     val spacing = PrismDesktopTheme.spacing
@@ -187,6 +189,7 @@ fun HomeScreen(
                                     }
                                     is HomeBlock.Recent -> RecentSection(block.title, plays, recent, onPlaySongs, onNavigate)
                                     is HomeBlock.Liked -> if (liked.isNotEmpty()) SongCards(block.title, liked.take(20), "home_liked", onPlaySongs, onNavigate)
+                                    is HomeBlock.Replay -> desktop.replay.ui.ReplayHomeSection(replay, onNavigate)
                                     is HomeBlock.SpeedDial -> SpeedDialSection(block.title, state.shelves, accountName, plays, recent, liked, onPlaySongs, onNavigate)
                                     is HomeBlock.YouTube -> ShelfSection(
                                         shelf = block.shelf.copy(title = block.title),

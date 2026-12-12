@@ -208,6 +208,18 @@ fun main() {
                     )
                 } ?: desktop.data.ListeningData.None
             }
+            // Replay (desktop.replay): what it counts, kept Rewinds, milestones, and Replay's notices (quiet until the
+            // desktop's Windows notifications are hooked in: ReplayNotices).
+            val replay = remember(player) {
+                database?.let { db ->
+                    val meta = com.prism.music.data.meta.MetaRepository(net.http, desktop.foryou.CurrentMetaDao(db))
+                    desktop.replay.ReplaySetup.create(
+                        db, dataDir, { settingsRepo.current }, { lyricsRepo }, { songs -> meta.cachedGenres(songs) },
+                        play = { songs, i, shuffle -> player.playQueue(if (shuffle) songs.shuffled() else songs, i) },
+                        notices = desktop.replay.ReplayNotices.None, scope = appScope,
+                    )
+                } ?: desktop.replay.Replay.None
+            }
             // The page Prism opens on (Sidebar & player bar → Open Prism on), as the phone picks it.
             val navigator = remember { DesktopNavigator(desktop.ui.chrome.startRoute(settingsRepo.current)) }
             // A phone backup's library brought into this computer's database (the account page).
@@ -364,6 +376,7 @@ fun main() {
                                 onStartRadio = forYou?.let { f -> { song -> appScope.launch { f.startRadio(song) } } },
                                 relatedSource = { song -> withContext(Dispatchers.IO) { ytm.related(song.id, song.title) } },
                                 listening = listening,
+                                replay = replay,
                                 settingsContent = { page, onPage ->
                                     desktop.ui.settings.SettingsScreen(
                                         prefs = settingsRepo,

@@ -52,7 +52,7 @@ class Replay(
     val container: AppContainer,
     rewindDir: File?,
     /** Each song's genre as far as it is known already (the phone's MetaRepository.cachedGenres); none: no genres. */
-    private val genresOf: suspend (List<Song>) -> Map<String, String> = { emptyMap() },
+    val genresOf: suspend (List<Song>) -> Map<String, String> = { emptyMap() },
     /** The milestones' list and notice (the phone's MilestoneWatch); null: none (tests, no database). */
     val milestones: MilestoneWatch? = null,
     private val clock: () -> Long = System::currentTimeMillis,
@@ -65,6 +65,15 @@ class Replay(
     private val keeper = rewindDir?.let { RewindKeeper(RewindStore(it), clock) }
 
     fun now(): Long = clock()
+
+    /**
+     * A story asked for from outside Replay's page (Home's Rewind or recap card, a notice): the stretch's key
+     * ([Period.key], "y2026", "m2026-10"). Replay's page opens that stretch and its story, then clears it.
+     */
+    val storyRequests = kotlinx.coroutines.flow.MutableStateFlow<String?>(null)
+
+    /** Opens Replay on [link]'s stretch with its story (a notice's link, [ReplayLinks]); Replay itself for any other. */
+    fun open(link: String) { ReplayLinks.periodOf(link)?.let { storyRequests.value = it } }
 
     /** Whether [year]'s Rewind is open: finished years always, this one from 1 December (the phone's rule). */
     fun isOpen(year: Int, now: Long = clock()): Boolean = RewindCalendar.isOpen(year, now, early = early)

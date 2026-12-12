@@ -16,6 +16,13 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 import java.io.File
 
+/** The data folder as the shared code's Context: its SharedPreferences are files there (`<name>.json`), kept across runs. */
+private class FileContext(dir: File) : android.content.Context(dir) {
+    private val prefs = java.util.concurrent.ConcurrentHashMap<String, FilePrefs>()
+    override fun getSharedPreferences(name: String, mode: Int): android.content.SharedPreferences =
+        prefs.getOrPut(name) { FilePrefs(File(dataDir, "$name.json")) }
+}
+
 /** Puts Replay together for the window (desktop.app.Main): what it counts, kept Rewinds, milestones and notices. */
 object ReplaySetup {
     fun create(
@@ -33,7 +40,7 @@ object ReplaySetup {
         val container = AppContainer(
             lyrics = lyrics,
             imports = AppContainer.Imports { stats },
-            app = android.content.Context(dataDir),
+            app = FileContext(dataDir),
             scope = scope,
         ).also { c -> c.player.queuePlayer = { songs, i, _, shuffle -> play(songs, i, shuffle) } }
         val milestones = MilestoneWatch(

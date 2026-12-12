@@ -21,7 +21,7 @@ import java.time.LocalDate
 /**
  * Home on the desktop, as the phone builds it (ui/screens/HomeScreen.kt): the sections of Customize Home in their order,
  * then (with "Add new sections automatically") YouTube's shelves the layout doesn't name, less the kinds left off Home.
- * The sections the desktop can't show yet (Replay's card, Downloads, New releases, the holiday mixes, the phone's own
+ * The sections the desktop can't show yet (Downloads, New releases, the holiday mixes, the phone's own
  * lists, pins) are skipped, as a section with nothing in it is on the phone.
  */
 sealed interface HomeBlock {
@@ -36,6 +36,8 @@ sealed interface HomeBlock {
     data class Recent(override val title: String) : HomeBlock { override val key = HomeSections.RECENT }
     data class Liked(override val title: String) : HomeBlock { override val key = HomeSections.LIKED }
     data class SpeedDial(override val title: String) : HomeBlock { override val key = HomeSections.SPEED_DIAL }
+    /** Replay's card (the year so far) and last month's recap (desktop.replay.ui.ReplayHomeSection). */
+    data class Replay(override val title: String) : HomeBlock { override val key = HomeSections.REPLAY }
     /** One of YouTube's shelves: named in the layout, or added by itself. */
     data class YouTube(override val key: String, override val title: String, val shelf: Shelf) : HomeBlock
 }
@@ -72,6 +74,7 @@ fun homeBlocks(s: AppSettings, shelves: List<Shelf>, owner: String? = s.accountN
             HomeSections.RECENT -> HomeBlock.Recent(title)
             HomeSections.LIKED -> HomeBlock.Liked(cfg.titled(tr(R.string.liked_songs)))
             HomeSections.SPEED_DIAL -> HomeBlock.SpeedDial(cfg.titled(tr(R.string.section_speed_dial)))
+            HomeSections.REPLAY -> HomeBlock.Replay(title)
             else -> if (cfg.key.startsWith(HomeSections.YT_PREFIX)) {
                 byKey[cfg.key]?.takeIf { it !== picks && it !== dial && shelfKind(it) !in hidden }?.let { shelf ->
                     placed += cfg.key

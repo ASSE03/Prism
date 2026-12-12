@@ -134,6 +134,8 @@ fun PrismDesktopShell(
     playerPrefs: com.prism.music.data.prefs.SettingsRepository? = null,
     /** The sound device's name under the full player's controls (desktop.os.OutputDeviceName); null shows none. */
     outputDevice: (() -> String?)? = null,
+    /** Replay: this computer's plays, Rewind, milestones (desktop.replay); none shows its empty page. */
+    replay: desktop.replay.Replay = desktop.replay.Replay.None,
 ) {
     val playerState by player.state.collectAsState()
     val account = signIn?.account?.collectAsState()?.value
@@ -438,6 +440,7 @@ fun PrismDesktopShell(
                             accountName = account?.name,
                             nowPlaying = playerState.current,
                             onStartRadio = onStartRadio,
+                            replay = replay,
                         )
                         is Route.Mix -> MixScreen(
                             mixId = route.id,
@@ -469,10 +472,10 @@ fun PrismDesktopShell(
                                 }
                             },
                         )
-                        Route.Replay -> PlaceholderSectionScreen(
-                            title = com.prism.music.tr(com.prism.music.R.string.replay_2),
-                            subtitle = com.prism.music.tr(com.prism.music.R.string.d_replay_subtitle),
-                            tag = "screen_replay",
+                        Route.Replay -> desktop.replay.ui.ReplayPage(
+                            onPlaySongs = { songs, startIndex -> player.playQueue(songs, startIndex) },
+                            onNavigate = { navigator.navigate(it) },
+                            replay = replay,
                         )
                         is Route.Search -> SearchScreen(
                             query = route.query.ifEmpty { searchQuery },
