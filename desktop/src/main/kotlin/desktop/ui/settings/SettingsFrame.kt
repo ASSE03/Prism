@@ -90,6 +90,10 @@ class SettingsActions(
     val paste: () -> String? = { null },
     /** Headphone correction's store (Sound & quality → Equalizer); null hides it. */
     val corrections: desktop.data.HeadphoneCorrections? = null,
+    /** Where the icon style is saved (the phone's `icon_style` prefs, in the looks folder); null hides Text & icons → Pack. */
+    val iconPrefs: android.content.Context? = null,
+    /** Last.fm and Discord (Accounts & sharing); null hides their rows. */
+    val services: desktop.services.DesktopServices? = null,
 )
 
 /** The group a search result opened its page at: it scrolls into view and is ringed for a moment. */

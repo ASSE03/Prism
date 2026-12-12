@@ -10,6 +10,8 @@ import java.awt.SystemTray
 @Composable
 fun ApplicationScope.DesktopTray(
     state: PlayerState,
+    /** Prism's notifications are shown from the tray icon (Windows shows them under Prism's name); null: none. */
+    notifier: desktop.services.DesktopNotifier? = null,
     liked: Boolean = false,
     onTogglePlay: () -> Unit,
     onNext: () -> Unit,
@@ -28,7 +30,13 @@ fun ApplicationScope.DesktopTray(
         else -> com.prism.music.tr(com.prism.music.R.string.widget_like)
     }
 
+    val trayState = androidx.compose.ui.window.rememberTrayState()
+    if (notifier != null) androidx.compose.runtime.DisposableEffect(notifier, trayState) {
+        notifier.show = { title, text -> trayState.sendNotification(androidx.compose.ui.window.Notification(title, text, androidx.compose.ui.window.Notification.Type.None)) }
+        onDispose { notifier.show = null }
+    }
     Tray(
+        state = trayState,
         icon = icon,
         tooltip = header,
         onAction = onOpenMain,

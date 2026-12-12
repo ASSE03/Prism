@@ -35,6 +35,9 @@ interface SharedPreferences {
 
     // Booleans and sets of strings are kept as text ("true", a JSON list) in the same map.
     fun getBoolean(key: String, def: Boolean): Boolean = getString(key, null)?.toBooleanStrictOrNull() ?: def
+    // Numbers too (the shared Last.fm client keeps a time): as text in the same map.
+    fun getLong(key: String, def: Long): Long = getString(key, null)?.toLongOrNull() ?: def
+    fun contains(key: String): Boolean = getString(key, null) != null
     fun getStringSet(key: String, def: Set<String>?): Set<String>? =
         getString(key, null)?.let { runCatching { kotlinx.serialization.json.Json.decodeFromString<List<String>>(it).toSet() }.getOrNull() } ?: def
 
@@ -45,6 +48,7 @@ interface SharedPreferences {
         fun apply()
         fun commit(): Boolean
         fun putBoolean(key: String, value: Boolean): Editor = putString(key, value.toString())
+        fun putLong(key: String, value: Long): Editor = putString(key, value.toString())
         fun putStringSet(key: String, value: Set<String>?): Editor =
             putString(key, value?.let { kotlinx.serialization.json.Json.encodeToString(it.toList()) })
     }

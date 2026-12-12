@@ -167,6 +167,10 @@ fun main() {
                     scope = appScope,
                 ).also { signIn.followLikes(it) }
             }
+            // Notifications, background jobs, Last.fm and the Discord status (desktop.services); likes also reach Last.fm.
+            val services = remember { desktop.services.DesktopServices.create(dataDir, net.http, appScope, { settingsRepo.current }) }
+            DisposableEffect(services) { onDispose { services.close() } }
+            val likeActions = remember(libraryActions, services) { desktop.services.LikeObservingActions(libraryActions, services::liked) }
             val likedIds by libraryActions.likedIds.collectAsState()
             val searchSource = remember { YouTubeMusicSearchSource(ytm) }
             // The lyrics cache lives in the database; without one (a newer file, a broken disk) it is kept in memory.
@@ -189,6 +193,7 @@ fun main() {
                 desktop.data.HeadphoneCorrections(File(dataDir, "headphone_eq.json"), net.http, File(dataDir, "cache"), desktop.os.OutputDeviceName::read)
             }
             val player = remember { createPlayerController(net, settingsRepo, inner, ytm, loudness, heard, corrections).also { shutdown.player.set(it as? AutoCloseable) } }
+            LaunchedEffect(player, services) { services.start(player, { settingsRepo.current }, settingsRepo.flow, appScope) }
             // Plays kept the phone's way (desktop.data.PlayHistory), from the player's state.
             LaunchedEffect(player) {
                 if (database != null) desktop.data.PlayHistory(database, { settingsRepo.current.behavior }).also { shutdown.history.set(it); it.watch(player, this) }
@@ -222,8 +227,8 @@ fun main() {
             val appSettings by settingsRepo.flow.collectAsState()
             val looks = remember(settingsRepo) { desktop.ui.theme.DesktopLooks(settingsRepo) }
             // Saved Looks, history and day/night (the phone's LookStore), kept in <data>\looks.
+            val looksContext = remember { android.content.FilePrefsContext(File(dataDir, "looks")) }
             val lookStore = remember(settingsRepo) {
-                val looksContext = android.content.FilePrefsContext(File(dataDir, "looks"))
                 // The icon pack a Look brought (kept beside the Looks, as the phone keeps it): drawn from this start on.
                 com.prism.music.ui.theme.IconStyle.load(looksContext)
                 com.prism.music.data.looks.LookStore(looksContext, settingsRepo, appScope)
@@ -269,16 +274,19 @@ fun main() {
             val currentLiked = playerState.current?.id?.let { it in likedIds } ?: false
             fun toggleCurrentLikeFromChrome() {
                 val song = playerState.current ?: return
-                appScope.launch { libraryActions.toggleLike(song) }
+                appScope.launch { likeActions.toggleLike(song) }
             }
 
             DesktopTray(
                 state = playerState,
+                notifier = services.notifier,
                 liked = currentLiked,
                 onTogglePlay = { player.togglePlay() },
                 onNext = { player.next() },
                 onToggleLike = ::toggleCurrentLikeFromChrome,
                 onOpenMain = {
+                    // A click on a notification reaches Prism as a click on the tray icon: open where it pointed.
+                    services.notifier.takeLink()?.let { link -> desktop.services.routeOf(link)?.let { navigator.navigate(it) } }
                     mainVisible = true
                     bringToFront?.invoke()
                 },
@@ -359,7 +367,7 @@ fun main() {
                                 startupNotice = startupNotice,
                                 updates = updates,
                                 onQuit = { quitApp() },
-                                libraryActions = libraryActions,
+                                libraryActions = likeActions,
                                 forYou = forYou ?: desktop.foryou.ForYouHome.None,
                                 onStartRadio = forYou?.let { f -> { song -> appScope.launch { f.startRadio(song) } } },
                                 relatedSource = { song -> withContext(Dispatchers.IO) { ytm.related(song.id, song.title) } },
@@ -378,6 +386,8 @@ fun main() {
                                             copy = desktop.ui.settings.DesktopClipboard::copy,
                                             paste = desktop.ui.settings.DesktopClipboard::paste,
                                             corrections = corrections,
+                                            iconPrefs = looksContext,
+                                            services = services,
                                         ),
                                     )
                                 },

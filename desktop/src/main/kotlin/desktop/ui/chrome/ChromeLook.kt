@@ -157,14 +157,20 @@ fun coverOnBar(c: Color, dark: Boolean): Color = if (dark && c.luminance() < 0.1
 fun barTintAlpha(strength: Float, dark: Boolean): Float = strength * (if (dark) 1f else 0.82f)
 
 /**
- * The icons of the sidebar and the player bar in the icon pack picked on the phone (Settings → Text & icons → Icons,
- * kept with a Look; read at start, as on the phone): Classic is Prism 1.6's drawings (the phone's ClassicIcons, shared);
- * Prism's own and the packs the desktop doesn't draw yet (Cupertino, Facet, Dots) are the desktop's Prism icons.
+ * The icons of the sidebar and the player bar in the icon pack picked (Settings → Text & icons → Pack, as on the phone;
+ * kept with a Look): Classic is Prism 1.6's drawings (the phone's ClassicIcons, shared); Cupertino, Facet and Dots are
+ * the phone's drawings in that pack (com.prism.music.ui.theme.PrismIcons draws them); Prism's own are the desktop's.
  */
 object ChromeIcons {
     /** The pack drawn with; tests set it. */
     @Volatile var packOverride: IconPack? = null
-    val classic: Boolean get() = (packOverride ?: IconStyle.pack) == IconPack.CLASSIC
+    val pack: IconPack get() = packOverride ?: IconStyle.pack
+    val classic: Boolean get() = pack == IconPack.CLASSIC
+
+    /** The phone's drawing [name] in a pack the desktop draws from the drawings (Cupertino, Facet, Dots), else null. */
+    private fun drawn(name: String, filled: Boolean = false): ImageVector? = pack.let { p ->
+        if (p == IconPack.CUPERTINO || p == IconPack.FACET || p == IconPack.DOTS) com.prism.music.ui.theme.PrismIcons.named(name, filled, p) else null
+    }
 
     fun tab(tab: NavTab, selected: Boolean): ImageVector = if (classic) when (tab) {
         NavTab.HOME -> if (selected) ClassicIcons.HomeFilled else ClassicIcons.Home
@@ -176,7 +182,21 @@ object ChromeIcons {
         NavTab.LOCAL -> ClassicIcons.Phone
         NavTab.DOWNLOADS -> ClassicIcons.Download
         NavTab.PODCASTS -> ClassicIcons.Podcasts
-    } else when (tab) {
+    } else drawn(
+        when (tab) {
+            NavTab.HOME -> "Home"
+            NavTab.SEARCH -> "Search"
+            NavTab.LIBRARY -> "Library"
+            NavTab.REPLAY -> "Replay"
+            NavTab.SETTINGS -> "Settings"
+            NavTab.LIKED -> "Heart"
+            NavTab.LOCAL -> "Phone"
+            NavTab.DOWNLOADS -> "Download"
+            NavTab.PODCASTS -> "Podcasts"
+        },
+        // The phone's tabs: a selected tab is its drawing's twin (Search has none; Downloads and the phone's songs neither).
+        filled = selected && tab != NavTab.SEARCH && tab != NavTab.LOCAL && tab != NavTab.DOWNLOADS && tab != NavTab.PODCASTS,
+    ) ?: when (tab) {
         NavTab.HOME -> PrismIcons.Home
         NavTab.SEARCH -> PrismIcons.Explore
         NavTab.LIBRARY -> PrismIcons.Library
@@ -186,18 +206,19 @@ object ChromeIcons {
         else -> PrismIcons.Library
     }
 
-    val Search: ImageVector get() = if (classic) ClassicIcons.Search else PrismIcons.Search
-    val Settings: ImageVector get() = if (classic) ClassicIcons.Settings else com.prism.music.ui.theme.PrismIcons.Settings
-    val Info: ImageVector get() = if (classic) ClassicIcons.Info else PrismIcons.Info
-    val Person: ImageVector get() = if (classic) ClassicIcons.Person else SignInIcons.Person
-    val Play: ImageVector get() = if (classic) ClassicIcons.Play else PrismIcons.Play
-    val Pause: ImageVector get() = if (classic) ClassicIcons.Pause else PrismIcons.Pause
-    val Previous: ImageVector get() = if (classic) ClassicIcons.Previous else PrismIcons.SkipPrevious
-    val Next: ImageVector get() = if (classic) ClassicIcons.Next else PrismIcons.SkipNext
-    val Shuffle: ImageVector get() = if (classic) ClassicIcons.Shuffle else PrismIcons.Shuffle
-    val Repeat: ImageVector get() = if (classic) ClassicIcons.Repeat else PrismIcons.Repeat
-    val Heart: ImageVector get() = if (classic) ClassicIcons.Heart else PrismIcons.HeartOutline
-    val HeartFilled: ImageVector get() = if (classic) ClassicIcons.HeartFilled else PrismIcons.HeartFilled
-    val VolumeUp: ImageVector get() = if (classic) ClassicIcons.VolumeUp else PrismIcons.VolumeUp
-    val VolumeOff: ImageVector get() = if (classic) ClassicIcons.VolumeOff else PrismIcons.VolumeOff
+    val Search: ImageVector get() = if (classic) ClassicIcons.Search else drawn("Search") ?: PrismIcons.Search
+    val Settings: ImageVector get() = if (classic) ClassicIcons.Settings else drawn("Settings") ?: com.prism.music.ui.theme.PrismIcons.named("Settings", false, IconPack.PRISM)
+    val Info: ImageVector get() = if (classic) ClassicIcons.Info else drawn("Info") ?: PrismIcons.Info
+    val Person: ImageVector get() = if (classic) ClassicIcons.Person else drawn("Person") ?: SignInIcons.Person
+    val Play: ImageVector get() = if (classic) ClassicIcons.Play else drawn("Play") ?: PrismIcons.Play
+    val Pause: ImageVector get() = if (classic) ClassicIcons.Pause else drawn("Pause") ?: PrismIcons.Pause
+    val Previous: ImageVector get() = if (classic) ClassicIcons.Previous else drawn("Previous") ?: PrismIcons.SkipPrevious
+    val Next: ImageVector get() = if (classic) ClassicIcons.Next else drawn("Next") ?: PrismIcons.SkipNext
+    val Shuffle: ImageVector get() = if (classic) ClassicIcons.Shuffle else drawn("Shuffle") ?: PrismIcons.Shuffle
+    val Repeat: ImageVector get() = if (classic) ClassicIcons.Repeat else drawn("Repeat") ?: PrismIcons.Repeat
+    val Heart: ImageVector get() = if (classic) ClassicIcons.Heart else drawn("Heart") ?: PrismIcons.HeartOutline
+    val HeartFilled: ImageVector get() = if (classic) ClassicIcons.HeartFilled else drawn("Heart", filled = true) ?: PrismIcons.HeartFilled
+    val VolumeUp: ImageVector get() = if (classic) ClassicIcons.VolumeUp else drawn("VolumeUp") ?: PrismIcons.VolumeUp
+    val VolumeOff: ImageVector get() = if (classic) ClassicIcons.VolumeOff else drawn("VolumeOff") ?: PrismIcons.VolumeOff
 }
+

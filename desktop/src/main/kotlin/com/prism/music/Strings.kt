@@ -315,4 +315,6 @@ object BuildConfig {
     const val VERSION_CODE = 90; const val VERSION_NAME = "1.9.0-desktop-spike"; const val DEBUG = true
     /** No Last.fm key on the desktop (the phone reads one from local.properties): its extra genre tags are skipped, as on a phone built without one. */
     const val LASTFM_API_KEY = ""
+    /** The phone's Last.fm secret's name, for the shared LastFm's defaults; the desktop hands its client the keys itself (desktop.services). */
+    const val LASTFM_SECRET = ""
 }

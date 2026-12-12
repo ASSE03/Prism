@@ -298,4 +298,13 @@
     <string name="d_lyrics_synced_by_you">Synced by you</string>
     <!-- Settings → Sound & quality → Equalizer → Headphone correction's ⓘ (the phone's says "the phone's speaker and the car"). -->
     <string name="d_eq_correction_info">Each sound device keeps its own correction, used whenever Windows plays Prism through it. Corrections come from the AutoEq project (Jaakko Pasanen, MIT license), from measurements by oratory1990, crinacle and others. Only the headphone\'s name is looked up, on GitHub.</string>
+    <!-- desktop/extras1 -->
+    <!-- Settings → Accounts & sharing → Other services: Last.fm's name (a brand; keep it as is). -->
+    <string name="d_lastfm">Last.fm</string>
+    <!-- Last.fm's row while Prism waits for the listener to allow it on Last.fm's page in the browser (a click stops waiting). -->
+    <string name="d_lastfm_waiting">Allow Prism on Last.fm\'s page in your browser… Click to stop waiting.</string>
+    <string name="d_lastfm_failed">Last.fm didn\'t connect. Click to try again.</string>
+    <!-- The Discord switch's line while it's on but no Discord app is open on this computer. -->
+    <string name="d_discord_no_app">Waiting for the Discord app</string>
+    <string name="d_discord_info">Your Discord profile shows the song and how far in, through the Discord app open on this computer. There\'s no Discord sign-in in Prism. While it\'s on, song names and artists go to Discord as you listen.</string>
 </resources>
