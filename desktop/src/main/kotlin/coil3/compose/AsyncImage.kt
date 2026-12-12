@@ -50,3 +50,12 @@ object AsyncImagePainter {
         data object Loading : State
     }
 }
+
+/** Coil's rememberAsyncImagePainter, as the shared Replay card asks for a cover: empty until the picture is in. */
+@Composable
+fun rememberAsyncImagePainter(model: Any?): Painter {
+    var picture by remember(model) { mutableStateOf<ImageBitmap?>(null) }
+    LaunchedEffect(model) { picture = runCatching { DesktopImages.of(model) }.getOrNull() }
+    val shown = picture
+    return remember(shown) { shown?.let { BitmapPainter(it) } ?: androidx.compose.ui.graphics.painter.ColorPainter(androidx.compose.ui.graphics.Color.Transparent) }
+}

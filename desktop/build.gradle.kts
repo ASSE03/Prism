@@ -161,6 +161,10 @@ val copyShared by tasks.registering(Sync::class) {
             "com/prism/music/data/LibrarySearch.kt",
             "com/prism/music/data/imports/PlayStats.kt",
             "com/prism/music/data/imports/ImportModels.kt",
+            // Replay's drawing that needs no phone screen: Home's Replay cards, the timeline chart, the recap's Home card.
+            "com/prism/music/ui/screens/ReplayCards.kt",
+            "com/prism/music/ui/screens/ReplayTimeline.kt",
+            "com/prism/music/ui/screens/RecapHomeCard.kt",
         )
     }
     into(sharedSrc)
