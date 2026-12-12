@@ -72,6 +72,7 @@ internal fun createPlayerController(
     loudness: desktop.player.LoudnessStore = desktop.player.LoudnessStore(null),
     heard: com.prism.music.playback.SessionHeard? = null,
     corrections: desktop.data.HeadphoneCorrections? = null,
+    eqPresets: com.prism.music.data.prefs.EqPresetStore? = null,
 ): PlayerController {
     if (System.getProperty("prism.fakePlayer") != null) return FakePlayer.withDemoQueue()
     val resolver = StreamResolver(android.content.Context(), net.http, settings, inner).also { net.resolver = it }
@@ -82,9 +83,11 @@ internal fun createPlayerController(
     }
     return desktop.player.DesktopPlayer(
         desktop.player.StreamTrackOpener(resolver, net.streamHttp), initialVolume = volume,
-        prefs = { desktop.player.PlayerPrefs.of(settings.current) }, loudness = loudness, youtubeLoudness = youtubeLoudness, heard = heard,
+        // The equalizer as set, or the preset picked for the sound device playing now (read off the player's thread).
+        prefs = { desktop.player.PlayerPrefs.of(settings.current).let { it.copy(eq = desktop.data.EqPresetsOnDesktop.effective(it.eq, corrections?.outputNow(), eqPresets)) } },
+        loudness = loudness, youtubeLoudness = youtubeLoudness, heard = heard,
         songForVideo = { v -> ytm?.let { y -> kotlinx.coroutines.runBlocking { kotlinx.coroutines.withTimeoutOrNull(8_000) { y.songForVideo(v) } } } },
-        correction = { corrections?.active()?.let { it.profile to it.strength } ?: (null to 1f) },
+        correction = { corrections?.activeNow()?.let { it.profile to it.strength } ?: (null to 1f) },
     ).also { desktop.player.VisualizerFeed.attach(it.engine) }
 }
 
@@ -188,7 +191,9 @@ fun main() {
             val corrections = remember {
                 desktop.data.HeadphoneCorrections(File(dataDir, "headphone_eq.json"), net.http, File(dataDir, "cache"), desktop.os.OutputDeviceName::read)
             }
-            val player = remember { createPlayerController(net, settingsRepo, inner, ytm, loudness, heard, corrections).also { shutdown.player.set(it as? AutoCloseable) } }
+            // Your own equalizer presets, and one per sound device (the phone's "eq_presets").
+            val eqPresets = remember { com.prism.music.data.prefs.EqPresetStore(android.content.FilePrefsContext(File(dataDir, "prefs"))) }
+            val player = remember { createPlayerController(net, settingsRepo, inner, ytm, loudness, heard, corrections, eqPresets).also { shutdown.player.set(it as? AutoCloseable) } }
             // Plays kept the phone's way (desktop.data.PlayHistory), from the player's state.
             LaunchedEffect(player) {
                 if (database != null) desktop.data.PlayHistory(database, { settingsRepo.current.behavior }).also { shutdown.history.set(it); it.watch(player, this) }
@@ -378,6 +383,7 @@ fun main() {
                                             copy = desktop.ui.settings.DesktopClipboard::copy,
                                             paste = desktop.ui.settings.DesktopClipboard::paste,
                                             corrections = corrections,
+                                            eqPresets = eqPresets,
                                         ),
                                     )
                                 },

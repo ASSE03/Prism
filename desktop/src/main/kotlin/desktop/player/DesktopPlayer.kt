@@ -6,6 +6,7 @@ import com.prism.music.data.model.Song
 import com.prism.music.data.prefs.AddToQueue
 import com.prism.music.data.prefs.ExplicitContent
 import com.prism.music.data.prefs.PlayedTap
+import com.prism.music.data.prefs.ShuffleButton
 import com.prism.music.data.prefs.TapSong
 import com.prism.music.playback.SessionHeard
 import com.prism.music.data.stream.StreamException
@@ -131,6 +132,19 @@ class DesktopPlayer(
     /** Read on the deck's thread too (what skip silence does to each song). */
     @Volatile private var applied = PlayerPrefs()
     private var source = QueueSource.NONE
+
+    // Smart Shuffle (the phone's PlaybackService.smartAhead): turned on per queue, its picks from [smartSource].
+    private var smart = false
+    /** Recommendations ready to slip in, for [smartPoolFor] (the queue they were found for). */
+    private val smartPool = ArrayDeque<Song>()
+    private var smartPoolFor: QueueSource? = null
+    private var smartAsking = false
+    /** The song (uid) whose places were last looked at: each song playing looks once, so it never asks in a loop. */
+    private var smartLookedAt = -1L
+    /** Smart Shuffle asks for recommendations here (a radio of a song can take a few seconds), not on the player's thread. */
+    private val smartThread = Executors.newSingleThreadExecutor { r -> Thread(r, "prism-smart").apply { isDaemon = true } }
+    /** Where Smart Shuffle's recommendations come from (Made for you sets it once it's up); none: it adds nothing. */
+    @Volatile var smartSource: SmartSource? = null
     /** Each key's song (read on the deck's thread: skip silence asks what a song is, and how long). */
     private val keySong = ConcurrentHashMap<Long, Song>()
     private val keyLengthUs = ConcurrentHashMap<Long, Long>()
@@ -307,7 +321,75 @@ class DesktopPlayer(
         }
     }
 
-    override fun setShuffle(on: Boolean) = post { queue.setShuffle(on); refreshNext(); publish() }
+    override fun setShuffle(on: Boolean) = post {
+        if (!on) smartOff()
+        queue.setShuffle(on)
+        refreshNext(); publish()
+    }
+
+    /** Shuffle's button, as the phone's toggleShuffle: off → shuffle → Smart Shuffle (where allowed) → off. */
+    override fun toggleShuffle() = post {
+        val pr = freshPrefs()
+        when (nextShuffle(shuffleMode(), pr.shuffleButton, source.smartAllowed)) {
+            ShuffleMode.SHUFFLE -> { smartOff(); queue.setShuffle(true) }
+            ShuffleMode.SMART -> { smart = true; smartLookedAt = -1; smartAhead() }
+            ShuffleMode.OFF -> { smartOff(); queue.setShuffle(false) }
+        }
+        refreshNext(); publish()
+    }
+
+    private fun shuffleMode(): ShuffleMode = when { !queue.shuffle -> ShuffleMode.OFF; smart -> ShuffleMode.SMART; else -> ShuffleMode.SHUFFLE }
+
+    /** Smart Shuffle off: its picks still to come leave the queue (the one playing stays). */
+    private fun smartOff() {
+        smart = false
+        queue.dropSmart()
+    }
+
+    /**
+     * Smart Shuffle's picks for the songs coming up ([QueueModel.smartAnchors]): from the pool, which is filled from
+     * [smartSource] off the player's thread when it runs short (the picks go in when they come).
+     */
+    private fun smartAhead() {
+        val cur = queue.current ?: return
+        smartLookedAt = cur.uid
+        if (!smart || !queue.shuffle || !source.smartAllowed) return
+        val anchors = queue.smartAnchors()
+        if (anchors.isEmpty()) return
+        if (smartPoolFor !== source) { smartPool.clear(); smartPoolFor = source }
+        if (smartPool.size < anchors.size) fillSmartPool()
+        var added = false
+        // Highest index first, so the other places' indices stay put.
+        for (a in anchors.sortedDescending()) {
+            val song = smartPool.removeFirstOrNull() ?: break
+            queue.insertSmart(a, song)
+            added = true
+        }
+        if (added) { refreshNext(); publish() }
+    }
+
+    /** More recommendations, from the queue's own songs; less what's queued or already waiting, and what may not play. */
+    private fun fillSmartPool() {
+        val from = smartSource ?: return
+        if (smartAsking) return
+        smartAsking = true
+        val forSource = source
+        val own = queue.entries.filter { !it.smart }.map { it.song }.filter { !it.isEpisode && !it.isLive && it.id.isNotBlank() }
+        val exclude = queue.entries.mapTo(HashSet()) { it.song.id } + smartPool.map { it.id }
+        smartThread.execute {
+            val got = runCatching { from.more(own, exclude) }.onFailure { diag("smart shuffle: $it") }.getOrDefault(emptyList())
+            post {
+                smartAsking = false
+                if (forSource !== source || !smart) return@post
+                val pr = prefs()
+                val have = queue.entries.mapTo(HashSet()) { it.song.id } + smartPool.map { it.id }
+                val before = smartPool.size
+                got.filter { it.id !in have && !it.isLive && ExplicitFilter.plays(pr.explicit, it) }.distinctBy { it.id }.forEach { smartPool += it }
+                // Only when it found something: an answer with nothing new doesn't ask again for this song.
+                if (smartPool.size > before) smartAhead()
+            }
+        }
+    }
 
     /**
      * The sleep timer: in [minutes] (0 or less: off) the music pauses, fading out over the last seconds first as
@@ -343,6 +425,7 @@ class DesktopPlayer(
     fun restore(info: ResumeInfo) = post {
         queue.restore(info.songs, info.index, info.shuffle, info.order)
         source = QueueSource.NONE
+        smart = false
         queue.repeat = info.repeat
         failuresInARow = 0
         engine.volume = info.volume.coerceIn(0f, 1f)
@@ -374,6 +457,7 @@ class DesktopPlayer(
         control.shutdownNow()
         loader.shutdownNow()
         extras.shutdownNow()
+        smartThread.shutdownNow()
         engine.close()
     }
 
@@ -504,9 +588,15 @@ class DesktopPlayer(
             if (!asked && songs.getOrNull(start)?.explicit == true) note = tr(R.string.explicit_skipped)
             songs = kept; start = at
         }
-        val shuffled = carryShuffle(queue.shuffle, pr.keepShuffle || source.sameList(this.source), startKind(source, songs, start), asked)
+        val mode = carryShuffleMode(
+            shuffleMode(), pr.keepShuffle || source.sameList(this.source), startKind(source, songs, start), asked, pr.shuffleButton, source.smartAllowed,
+        )
+        val shuffled = mode != ShuffleMode.OFF
         if (asked) start = songs.indices.random()
         this.source = source
+        // A new queue starts as plain shuffle (or none); Smart Shuffle carries over only with "Keep shuffle on".
+        smart = mode == ShuffleMode.SMART
+        smartLookedAt = -1
         failuresInARow = 0
         queue.set(songs, start, shuffled)
         if (note != null) error = note
@@ -841,6 +931,8 @@ class DesktopPlayer(
 
     private fun tick() {
         freshPrefs()
+        // Smart Shuffle looks ahead once for each song that plays.
+        if (smart && queue.current != null && queue.current?.uid != smartLookedAt) smartAhead()
         correction().let { (profile, strength) -> effects.setCorrection(profile, strength) }
         val p = engine.position()
         if (p != null) {
@@ -923,6 +1015,8 @@ class DesktopPlayer(
             playKey = playKey,
             skipping = failing != null,
             remaining = queue.remaining(),
+            smartShuffle = smart,
+            smartPicks = if (smart || queue.entries.any { it.smart }) queue.entries.indices.filterTo(HashSet()) { queue.entries[it].smart } else emptySet(),
             speed = speedNow.toFloat(),
             sleepAtMs = sleepAt,
         )
@@ -973,6 +1067,27 @@ class DesktopPlayer(
             !keep || kind != StartKind.LIST -> asked
             !asked && !was -> false
             else -> true
+        }
+
+        /**
+         * The phone's carryShuffle with Smart Shuffle: as [carryShuffle], and a list taking over a queue in Smart Shuffle
+         * stays in it when the Shuffle button offers it ([button]) and the new list allows it ([smartAllowed]).
+         */
+        fun carryShuffleMode(was: ShuffleMode, keep: Boolean, kind: StartKind, asked: Boolean, button: ShuffleButton, smartAllowed: Boolean): ShuffleMode = when {
+            !keep || kind != StartKind.LIST -> if (asked) ShuffleMode.SHUFFLE else ShuffleMode.OFF
+            !asked && was == ShuffleMode.OFF -> ShuffleMode.OFF
+            was == ShuffleMode.SMART && button == ShuffleButton.SHUFFLE_AND_SMART && smartAllowed -> ShuffleMode.SMART
+            else -> ShuffleMode.SHUFFLE
+        }
+
+        /**
+         * Shuffle's button (the phone's nextShuffle): off → shuffle → Smart Shuffle (where the queue allows it) → off;
+         * with "Shuffle only" off → on → off, and someone still in Smart Shuffle goes to off.
+         */
+        fun nextShuffle(now: ShuffleMode, button: ShuffleButton, smartAllowed: Boolean): ShuffleMode = when (now) {
+            ShuffleMode.OFF -> ShuffleMode.SHUFFLE
+            ShuffleMode.SHUFFLE -> if (button == ShuffleButton.SHUFFLE_AND_SMART && smartAllowed) ShuffleMode.SMART else ShuffleMode.OFF
+            ShuffleMode.SMART -> ShuffleMode.OFF
         }
     }
 

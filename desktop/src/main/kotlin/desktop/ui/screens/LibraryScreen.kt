@@ -116,7 +116,12 @@ fun LibraryScreen(
     modifier: Modifier = Modifier,
     /** This computer's plays (the History tab). */
     listening: ListeningData = ListeningData.None,
+    /** A song clicked (Settings → Playback, "Clicking a song"); null: [onPlaySongs]. */
+    onPlayTapped: ((List<Song>, Int) -> Unit)? = null,
+    /** Liked songs' Shuffle button; null: [onPlaySongs] with the songs shuffled. */
+    onShuffleSongs: ((List<Song>) -> Unit)? = null,
 ) {
+    val tap = onPlayTapped ?: onPlaySongs
     val colors = PrismDesktopTheme.colors
     val spacing = PrismDesktopTheme.spacing
     val settings = PrismDesktopTheme.settings
@@ -222,21 +227,21 @@ fun LibraryScreen(
                                 val asList = libraryAsList(settings, LibraryTab.PLAYLISTS)
                                 val tiles = libraryTiles(settings, tabs, data, likedSongs.size, onNavigate, onNewPlaylist) { picked = it }
                                 val playlists = @Composable {
-                                    if (data.playlists.isNotEmpty()) ItemsView(data.playlists, asList, "library_playlists", onPlaySongs, onNavigate)
+                                    if (data.playlists.isNotEmpty()) ItemsView(data.playlists, asList, "library_playlists", tap, onNavigate)
                                 }
                                 val tilesView = @Composable { if (tiles.isNotEmpty()) TilesView(tiles, asList) }
                                 if (settings.library.playlistsFirst) { playlists(); tilesView() } else { tilesView(); playlists() }
                             }
-                            LibraryTab.SONGS -> LikedSongsList(likedSongs, onPlaySongs, onNavigate, songActions)
-                            LibraryTab.ALBUMS -> ItemsView(data.albums, libraryAsList(settings, LibraryTab.ALBUMS), "library_albums", onPlaySongs, onNavigate)
-                            LibraryTab.ARTISTS -> ItemsView(data.artists, libraryAsList(settings, LibraryTab.ARTISTS), "library_artists", onPlaySongs, onNavigate)
+                            LibraryTab.SONGS -> LikedSongsList(likedSongs, onPlaySongs, tap, onShuffleSongs, onNavigate, songActions)
+                            LibraryTab.ALBUMS -> ItemsView(data.albums, libraryAsList(settings, LibraryTab.ALBUMS), "library_albums", tap, onNavigate)
+                            LibraryTab.ARTISTS -> ItemsView(data.artists, libraryAsList(settings, LibraryTab.ARTISTS), "library_artists", tap, onNavigate)
                             LibraryTab.HISTORY -> {
                                 val songs = remember(history) { history.map { it.song } }
                                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                     history.forEachIndexed { idx, p ->
                                         TrackRow(
                                             index = idx, song = p.song, showIndex = false, showCover = true,
-                                            onClick = { onPlaySongs(songs.filter { !it.unavailable }, songs.filter { !it.unavailable }.indexOfFirst { it.id == p.song.id }.coerceAtLeast(0)) },
+                                            onClick = { tap(songs.filter { !it.unavailable }, songs.filter { !it.unavailable }.indexOfFirst { it.id == p.song.id }.coerceAtLeast(0)) },
                                             songActions = songActions,
                                             modifier = Modifier.testTag("library_history_$idx"),
                                         )
@@ -253,7 +258,9 @@ fun LibraryScreen(
 }
 
 @Composable
-private fun LikedSongsList(likedSongs: List<Song>, onPlaySongs: (List<Song>, Int) -> Unit, onNavigate: (Route) -> Unit, songActions: SongActions) {
+private fun LikedSongsList(
+    likedSongs: List<Song>, onPlaySongs: (List<Song>, Int) -> Unit, onPlayTapped: (List<Song>, Int) -> Unit,
+    onShuffleSongs: ((List<Song>) -> Unit)?, onNavigate: (Route) -> Unit, songActions: SongActions) {
     val colors = PrismDesktopTheme.colors
     val playableLiked = remember(likedSongs) { likedSongs.filter { !it.unavailable } }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -261,7 +268,7 @@ private fun LikedSongsList(likedSongs: List<Song>, onPlaySongs: (List<Song>, Int
             Text(tr(R.string.liked_songs), style = MaterialTheme.typography.headlineSmall, color = colors.material.onSurface)
             if (playableLiked.isNotEmpty()) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 PrimaryActionButton(label = tr(R.string.widget_play), icon = PrismIcons.Play, onClick = { onPlaySongs(playableLiked, 0) }, tag = "library_liked_play", outlined = PrismDesktopTheme.settings.shapes.playOutlined)
-                SecondaryActionButton(label = tr(R.string.shuffle), icon = PrismIcons.Shuffle, onClick = { onPlaySongs(playableLiked.shuffled(), 0) }, tag = "library_liked_shuffle")
+                SecondaryActionButton(label = tr(R.string.shuffle), icon = PrismIcons.Shuffle, onClick = { onShuffleSongs?.invoke(playableLiked) ?: onPlaySongs(playableLiked.shuffled(), 0) }, tag = "library_liked_shuffle")
             }
         }
         likedSongs.forEachIndexed { idx, song ->
@@ -269,7 +276,7 @@ private fun LikedSongsList(likedSongs: List<Song>, onPlaySongs: (List<Song>, Int
                 index = idx, song = song, showIndex = true, showCover = true,
                 onClick = {
                     val playIdx = playableLiked.indexOfFirst { it.id == song.id }
-                    if (playIdx >= 0) onPlaySongs(playableLiked, playIdx)
+                    if (playIdx >= 0) onPlayTapped(playableLiked, playIdx)
                 },
                 onArtistClick = { ref -> ref.id?.takeIf { it.isNotBlank() }?.let { aid -> onNavigate(Route.Artist(aid, ref.name)) } },
                 songActions = songActions,

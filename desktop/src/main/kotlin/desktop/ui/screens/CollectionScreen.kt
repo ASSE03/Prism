@@ -456,8 +456,11 @@ private fun CollectionDetailScreen(
                         )
                     } else {
                         GenreChips(kind, page.songs, listening, genreFilter, tagPrefix) { genreFilter = it.first; genres = it.second }
-                        val shownSongs = remember(page.songs, genreFilter, genres) {
-                            genreFilter?.let { g -> page.songs.filter { genres[it.id] == g } } ?: page.songs
+                        // #216: "Hide them" leaves explicit songs out of the list (they're never played either way).
+                        val explicit = settings.behavior.explicitContent
+                        val shownSongs = remember(page.songs, genreFilter, genres, explicit) {
+                            (genreFilter?.let { g -> page.songs.filter { genres[it.id] == g } } ?: page.songs)
+                                .filter { com.prism.music.data.ExplicitFilter.shows(explicit, it) }
                         }
                         // Theme & colors → "Playing song in the page's color": the playing row's title in the picture's color.
                         val pageMark = if (settings.view.playingInPageColor) desktop.ui.theme.rememberPageColor(page.thumbnail) else null

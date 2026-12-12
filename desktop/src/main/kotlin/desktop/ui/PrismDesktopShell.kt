@@ -375,7 +375,7 @@ fun PrismDesktopShell(
                 onSelectTab = { fullPlayerTab = it },
                 onClose = { fullPlayerOpen = false },
                 onToggleLike = ::toggleLike,
-                onToggleShuffle = { player.setShuffle(!playerState.shuffle) },
+                onToggleShuffle = { player.toggleShuffle() },
                 onPrevious = { player.previous() },
                 onTogglePlay = { player.togglePlay() },
                 onNext = { player.next() },
@@ -388,7 +388,7 @@ fun PrismDesktopShell(
                 modifier = Modifier.weight(1f),
                 onStartRadio = onStartRadio?.let { start -> { playerState.current?.let(start) } },
                 relatedLoader = relatedSource,
-                onPlaySongs = { songs, startIndex -> player.playQueue(songs, startIndex) },
+                onPlaySongs = { songs, startIndex -> player.playTapped(songs, startIndex, tapSource(songs)) },
                 onOpenArtist = { artist ->
                     fullPlayerOpen = false
                     navigator.navigate(Route.Artist(artist.id, artist.title))
@@ -431,7 +431,7 @@ fun PrismDesktopShell(
                     when (val route = navigator.current) {
                         Route.Home -> HomeScreen(
                             musicSource = musicSource,
-                            onPlaySongs = { songs, startIndex -> player.playQueue(songs, startIndex) },
+                            onPlaySongs = { songs, startIndex -> player.playTapped(songs, startIndex, tapSource(songs)) },
                             onNavigate = { navigator.navigate(it) },
                             forYou = forYou,
                             listening = listening,
@@ -443,18 +443,22 @@ fun PrismDesktopShell(
                             mixId = route.id,
                             initialTitle = route.title,
                             forYou = forYou,
-                            onPlaySongs = { songs, startIndex -> player.playQueue(songs, startIndex) },
+                            onPlaySongs = { songs, startIndex -> player.playList(songs, startIndex, playlistSource(route.id)) },
                             onNavigate = { navigator.navigate(it) },
+                            onPlayTapped = { songs, i -> player.playTapped(songs, i, playlistSource(route.id)) },
+                            onShuffleSongs = { songs -> player.playList(songs, 0, playlistSource(route.id), shuffle = true) },
                         )
                         Route.Explore -> ExploreScreen(
                             musicSource = musicSource,
-                            onPlaySongs = { songs, startIndex -> player.playQueue(songs, startIndex) },
+                            onPlaySongs = { songs, startIndex -> player.playTapped(songs, startIndex, tapSource(songs)) },
                             onNavigate = { navigator.navigate(it) },
                         )
                         Route.Library -> LibraryScreen(
                             isLoggedIn = signedIn,
                             musicSource = musicSource,
-                            onPlaySongs = { songs, startIndex -> player.playQueue(songs, startIndex) },
+                            onPlaySongs = { songs, startIndex -> player.playList(songs, startIndex, LIBRARY_SOURCE) },
+                            onPlayTapped = { songs, i -> player.playTapped(songs, i, LIBRARY_SOURCE) },
+                            onShuffleSongs = { songs -> player.playList(songs, 0, LIBRARY_SOURCE, shuffle = true) },
                             onNavigate = { navigator.navigate(it) },
                             onSignIn = openSignIn,
                             songActions = songActions,
@@ -477,7 +481,7 @@ fun PrismDesktopShell(
                         is Route.Search -> SearchScreen(
                             query = route.query.ifEmpty { searchQuery },
                             searchSource = searchSource,
-                            onPlaySongs = { songs, startIndex -> player.playQueue(songs, startIndex) },
+                            onPlaySongs = { songs, startIndex -> player.playTapped(songs, startIndex, tapSource(songs)) },
                             onNavigate = { navigator.navigate(it) },
                             songActions = songActions,
                             musicSource = musicSource,
@@ -500,10 +504,12 @@ fun PrismDesktopShell(
                             artistId = route.id,
                             initialTitle = route.title,
                             musicSource = musicSource,
-                            onPlaySongs = { songs, startIndex -> player.playQueue(songs, startIndex) },
+                            onPlaySongs = { songs, startIndex -> player.playList(songs, startIndex, artistSource(route.id)) },
                             onNavigate = { navigator.navigate(it) },
                             songActions = songActions,
                             listening = listening,
+                            onPlayTapped = { songs, i -> player.playTapped(songs, i, tapSource(songs, artistSource(route.id))) },
+                            onShuffleSongs = { songs -> player.playList(songs, 0, artistSource(route.id), shuffle = true) },
                         )
                         is Route.PlaylistPage -> PlaylistScreen(
                             playlistId = route.id,
@@ -536,7 +542,7 @@ fun PrismDesktopShell(
                             params = route.params,
                             title = route.title,
                             musicSource = musicSource,
-                            onPlaySongs = { songs, startIndex -> player.playQueue(songs, startIndex) },
+                            onPlaySongs = { songs, startIndex -> player.playTapped(songs, startIndex, tapSource(songs)) },
                             onNavigate = { navigator.navigate(it) },
                         )
                         Route.About -> AboutScreen()
@@ -581,7 +587,7 @@ fun PrismDesktopShell(
                 lyricsActive = fullPlayerOpen,
                 queueActive = fullPlayerOpen && fullPlayerTab == FullPlayerTab.UP_NEXT,
                 onToggleLike = ::toggleLike,
-                onToggleShuffle = { player.setShuffle(!playerState.shuffle) },
+                onToggleShuffle = { player.toggleShuffle() },
                 onPrevious = { player.previous() },
                 onTogglePlay = { player.togglePlay() },
                 onNext = { player.next() },
@@ -677,3 +683,13 @@ fun PrismDesktopShell(
 /** The queue's source for an album page (Keep shuffle on, Played songs, Albums as they are). */
 private fun albumSource(id: String) = desktop.player.QueueSource(desktop.player.QueueSource.Kind.ALBUM, id)
 private fun playlistSource(id: String) = desktop.player.QueueSource(desktop.player.QueueSource.Kind.PLAYLIST, id)
+private fun artistSource(id: String) = desktop.player.QueueSource(desktop.player.QueueSource.Kind.OTHER, id)
+/** Liked songs, History and the rest of Library (the phone's QueueKind.LIBRARY: Smart Shuffle can add to them). */
+private val LIBRARY_SOURCE = desktop.player.QueueSource(desktop.player.QueueSource.Kind.LIBRARY)
+
+/**
+ * A song clicked in a list that isn't an album's or a playlist's page (Home, Search, Explore...), as the phone's
+ * playTapped and playTappedSingle: one song on its own plays as a single (Autoplay follows it), more as [list].
+ */
+internal fun tapSource(songs: List<com.prism.music.data.model.Song>, list: desktop.player.QueueSource = desktop.player.QueueSource.NONE) =
+    if (songs.size == 1) desktop.player.QueueSource(desktop.player.QueueSource.Kind.SINGLE, songs[0].id) else list
