@@ -324,4 +324,13 @@
     <string name="d_imp_library_on_phone">它的喜歡的歌曲、播放清單、專輯和演出者暫時還不能在電腦上帶來。請在手機上帶來這個下載來取得它們。</string>
     <string name="d_imp_remove_text">它的播放記錄會從 Replay、Rewind 和你的混音中移除。</string>
     <string name="d_imp_matching_now">正在比對：%1$s / %2$s</string>
+    <!-- desktop/lyric-tools -->
+    <!-- Sync these lyrics on a computer (B32): the keys, under the line count. -->
+    <string name="d_sync_keys">Press Space or Enter as each line starts. ↑ ↓ pick a line, ← → move it (Shift: further), Alt + ← → move them all, Backspace undoes, P plays or pauses, Ctrl + S saves. Click a line to play from it.</string>
+    <!-- When another song is playing than the one being synced. -->
+    <string name="d_sync_play_this_song">Play this song again to mark its lines.</string>
+    <string name="d_lrclib_saved_note">Saved on this computer. Share these synced lyrics to LRCLIB so others get them too?</string>
+    <string name="d_lrclib_failed_kept">Your synced lyrics are still saved on this computer.</string>
+    <!-- Picked lyric lines copied as text (B33). -->
+    <string name="d_lyric_lines_copied">Lines copied</string>
 </resources>

@@ -26,6 +26,8 @@ import desktop.ui.components.LocalDesktopImageLoader
 class SharedParts(
     val lyrics: (() -> LyricsRepository)? = null,
     val translator: (() -> LyricsTranslator)? = null,
+    /** The lyric tools (sync it yourself, LRCLIB, share cards); null hides them (tests and previews). */
+    val lyricTools: desktop.lyrics.LyricTools? = null,
 )
 
 val LocalSharedParts = staticCompositionLocalOf { SharedParts() }

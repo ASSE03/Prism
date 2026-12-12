@@ -185,13 +185,17 @@ fun main() {
             val searchSource = remember { YouTubeMusicSearchSource(ytm) }
             // The lyrics cache lives in the database; without one (a newer file, a broken disk) it is kept in memory.
             val lyricsDao: LyricsDao = remember { database?.lyrics ?: MemoryLyricsDao() }
-            val lyricsRepo = remember { LyricsRepository(net.http, lyricsDao, ytm, { settingsRepo.current }) }
+            // The lyric tools (B32, B33): your own synced lyrics (kept in <data>\user_lyrics, read first as on the phone),
+            // LRCLIB's publishing, and the covers on share cards.
+            val lyricTools = remember { desktop.lyrics.LyricTools.create(net.http, dataDir).also { t -> com.prism.music.ui.player.LyricShare.cover = t.cover } }
+            val lyricsRepo = remember { LyricsRepository(net.http, lyricsDao, ytm, { settingsRepo.current }).also { it.userLyrics = lyricTools.userLyrics } }
             val lyricsLoader = remember { RepositoryLyricsLoader(lyricsRepo) }
             // The phone's lyrics and backgrounds, shared (desktop.ui.shared): its lyric services and translation, on this connection.
             val sharedParts = remember {
                 desktop.ui.shared.SharedParts(
                     lyrics = { lyricsRepo },
                     translator = { com.prism.music.data.lyrics.LyricsTranslator(net.http, File(dataDir, "translations")) },
+                    lyricTools = lyricTools,
                 )
             }
             val imageLoader = remember { DesktopImageLoader(net.http) }
