@@ -299,4 +299,12 @@
     <string name="d_lyrics_embedded">Вбудований</string>
     <string name="d_lyrics_synced_by_you">Синхронізовано тобою</string>
     <string name="d_eq_correction_info">Кожен звуковий пристрій має власну корекцію, яка діє щоразу, коли Windows відтворює Prism через нього. Корекції взято з проєкту AutoEq (Jaakko Pasanen, ліцензія MIT) за вимірюваннями oratory1990, crinacle та інших. На GitHub шукається лише назва навушників.</string>
+    <!-- desktop/replay: English until translated -->
+    <string name="d_rewind_ready_text">Your year in music: your top songs, artists and more, made on this computer.</string>
+    <string name="d_share_save">Save as a picture…</string>
+    <string name="d_share_copy">Copy the picture</string>
+    <string name="d_share_saved">Saved: %1$s</string>
+    <string name="d_share_copied">Picture copied</string>
+    <string name="d_share_failed">Couldn\'t make the picture</string>
+    <string name="d_story_keys">Click or press → for the next, ← to go back, Space to pause, Esc to close</string>
 </resources>

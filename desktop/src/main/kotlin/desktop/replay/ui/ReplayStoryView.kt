@@ -98,16 +98,16 @@ object StoryTags {
  * Esc closes. The last slide sums it up, with Play, the picture to save or copy, and Watch again.
  */
 @Composable
-internal fun StoryOverlay(story: Story, onClose: () -> Unit, onPlay: (List<com.prism.music.data.model.Song>) -> Unit) {
+internal fun StoryOverlay(story: Story, onClose: () -> Unit, onPlay: (List<com.prism.music.data.model.Song>) -> Unit, autoAdvance: Boolean = true) {
     Popup(onDismissRequest = onClose, properties = PopupProperties(focusable = true)) {
-        StoryView(story, onClose, onPlay, Modifier.fillMaxSize())
+        StoryView(story, onClose, onPlay, Modifier.fillMaxSize(), autoAdvance)
     }
 }
 
 @Composable
-internal fun StoryView(story: Story, onClose: () -> Unit, onPlay: (List<com.prism.music.data.model.Song>) -> Unit, modifier: Modifier = Modifier, autoAdvance: Boolean = true) {
+internal fun StoryView(story: Story, onClose: () -> Unit, onPlay: (List<com.prism.music.data.model.Song>) -> Unit, modifier: Modifier = Modifier, autoAdvance: Boolean = true, start: Int = 0) {
     val parts = remember(story) { story.parts }
-    var index by remember(story) { mutableIntStateOf(0) }
+    var index by remember(story) { mutableIntStateOf(start.coerceIn(0, parts.lastIndex)) }
     var paused by remember { mutableStateOf(false) }
     val still = PrismDesktopTheme.settings.let { it.performanceMode || it.reduceMotion }
     val part = parts[index]
@@ -155,12 +155,13 @@ internal fun StoryView(story: Story, onClose: () -> Unit, onPlay: (List<com.pris
                     Text(tr(R.string.d_story_keys), style = TextStyle(fontSize = 11.sp), color = Color.White.copy(alpha = 0.6f))
                 }
             }
-            IconButton(onClick = onClose, modifier = Modifier.align(Alignment.TopEnd).padding(12.dp).testTag(StoryTags.CLOSE)) {
-                Icon(com.prism.music.ui.theme.PrismIcons.Close, tr(R.string.close), tint = Color.White)
-            }
             // Keyboard-free ways on for the mouse: the window's edges.
             Box(Modifier.align(Alignment.CenterStart).fillMaxHeight().width(64.dp).clickable(MutableInteractionSource(), null) { back() }.testTag(StoryTags.BACK))
             Box(Modifier.align(Alignment.CenterEnd).fillMaxHeight().width(64.dp).clickable(MutableInteractionSource(), null) { next() }.testTag(StoryTags.NEXT))
+            // Last, so it sits above the right edge.
+            IconButton(onClick = onClose, modifier = Modifier.align(Alignment.TopEnd).padding(12.dp).testTag(StoryTags.CLOSE)) {
+                Icon(com.prism.music.ui.theme.PrismIcons.Close, tr(R.string.close), tint = Color.White)
+            }
         }
     }
 }
@@ -357,7 +358,7 @@ internal fun SlideBody(part: StoryPart, s: Story, onPlay: (List<com.prism.music.
             StoryPart.MILESTONES -> {
                 Kicker(tr(R.string.rw_milestones_title))
                 s.shownMilestones.take(5).forEach { (r, m) ->
-                    val title = r.songId?.let { id -> s.songs.firstOrNull { it.songId == id }?.title } ?: r.subject
+                    val title = r.songTitle ?: r.songId?.let { id -> s.songs.firstOrNull { it.songId == id }?.title }
                     Line(MilestoneWatch.line(m, title))
                 }
             }

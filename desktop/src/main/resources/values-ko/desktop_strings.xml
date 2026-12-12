@@ -296,4 +296,12 @@
     <string name="d_lyrics_embedded">내장 가사</string>
     <string name="d_lyrics_synced_by_you">내가 싱크 맞춤</string>
     <string name="d_eq_correction_info">사운드 장치마다 별도의 보정을 저장하며, Windows가 그 장치로 Prism을 재생할 때마다 적용돼요. 보정은 oratory1990, crinacle 등의 측정을 바탕으로 한 AutoEq 프로젝트(Jaakko Pasanen, MIT 라이선스)에서 가져와요. GitHub에서는 헤드폰 이름만 조회해요.</string>
+    <!-- desktop/replay: English until translated -->
+    <string name="d_rewind_ready_text">Your year in music: your top songs, artists and more, made on this computer.</string>
+    <string name="d_share_save">Save as a picture…</string>
+    <string name="d_share_copy">Copy the picture</string>
+    <string name="d_share_saved">Saved: %1$s</string>
+    <string name="d_share_copied">Picture copied</string>
+    <string name="d_share_failed">Couldn\'t make the picture</string>
+    <string name="d_story_keys">Click or press → for the next, ← to go back, Space to pause, Esc to close</string>
 </resources>

@@ -299,4 +299,12 @@
     <string name="d_lyrics_embedded">Vložený</string>
     <string name="d_lyrics_synced_by_you">Synchronizováno tebou</string>
     <string name="d_eq_correction_info">Každé zvukové zařízení má svou vlastní korekci, která se použije, kdykoli přes něj Windows přehrává Prism. Korekce pocházejí z projektu AutoEq (Jaakko Pasanen, licence MIT), z měření oratory1990, crinacle a dalších. Na GitHubu se vyhledává jen název sluchátek.</string>
+    <!-- desktop/replay: English until translated -->
+    <string name="d_rewind_ready_text">Your year in music: your top songs, artists and more, made on this computer.</string>
+    <string name="d_share_save">Save as a picture…</string>
+    <string name="d_share_copy">Copy the picture</string>
+    <string name="d_share_saved">Saved: %1$s</string>
+    <string name="d_share_copied">Picture copied</string>
+    <string name="d_share_failed">Couldn\'t make the picture</string>
+    <string name="d_story_keys">Click or press → for the next, ← to go back, Space to pause, Esc to close</string>
 </resources>

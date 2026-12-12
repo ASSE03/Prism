@@ -154,6 +154,8 @@ fun ReplayPage(
     replay: Replay = LocalReplay.current,
     /** The songs' genres as far as they're known (Home & library's lookups). */
     genresOf: suspend (List<Song>) -> Map<String, String> = replay.genresOf,
+    /** Stories move on by themselves (the phone's); tests step through them by hand. */
+    storyAutoAdvance: Boolean = true,
 ) {
     val colors = PrismDesktopTheme.colors
     val spacing = PrismDesktopTheme.spacing
@@ -185,7 +187,7 @@ fun ReplayPage(
         val p = Period.of(key)
         if (!p.isYear || replay.isOpen(p.year)) open(p)
     }
-    story?.let { s -> StoryOverlay(s, onClose = { story = null }, onPlay = { songs -> onPlaySongs(songs, 0) }) }
+    story?.let { s -> StoryOverlay(s, onClose = { story = null }, onPlay = { songs -> onPlaySongs(songs, 0) }, autoAdvance = storyAutoAdvance) }
 
     Column(
         modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = spacing.xl, vertical = spacing.md).testTag(ReplayPageTags.SCREEN),

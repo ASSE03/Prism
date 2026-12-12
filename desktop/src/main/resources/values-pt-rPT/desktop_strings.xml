@@ -298,4 +298,12 @@
     <string name="d_lyrics_embedded">Incorporada</string>
     <string name="d_lyrics_synced_by_you">Sincronizada por ti</string>
     <string name="d_eq_correction_info">Cada dispositivo de som tem a sua própria correção, usada sempre que o Windows reproduz o Prism através dele. As correções vêm do projeto AutoEq (Jaakko Pasanen, licença MIT), a partir de medições de oratory1990, crinacle e outros. Só o nome dos auscultadores é procurado, no GitHub.</string>
+    <!-- desktop/replay: English until translated -->
+    <string name="d_rewind_ready_text">Your year in music: your top songs, artists and more, made on this computer.</string>
+    <string name="d_share_save">Save as a picture…</string>
+    <string name="d_share_copy">Copy the picture</string>
+    <string name="d_share_saved">Saved: %1$s</string>
+    <string name="d_share_copied">Picture copied</string>
+    <string name="d_share_failed">Couldn\'t make the picture</string>
+    <string name="d_story_keys">Click or press → for the next, ← to go back, Space to pause, Esc to close</string>
 </resources>

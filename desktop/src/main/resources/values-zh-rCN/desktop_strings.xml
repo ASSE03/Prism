@@ -296,4 +296,12 @@
     <string name="d_lyrics_embedded">内嵌</string>
     <string name="d_lyrics_synced_by_you">由你同步</string>
     <string name="d_eq_correction_info">每个音频设备都保留自己的校正，每当 Windows 通过它播放 Prism 时就会使用。校正数据来自 AutoEq 项目（Jaakko Pasanen，MIT 许可），基于 oratory1990、crinacle 等人的测量。只会在 GitHub 上查询耳机的名称。</string>
+    <!-- desktop/replay: English until translated -->
+    <string name="d_rewind_ready_text">Your year in music: your top songs, artists and more, made on this computer.</string>
+    <string name="d_share_save">Save as a picture…</string>
+    <string name="d_share_copy">Copy the picture</string>
+    <string name="d_share_saved">Saved: %1$s</string>
+    <string name="d_share_copied">Picture copied</string>
+    <string name="d_share_failed">Couldn\'t make the picture</string>
+    <string name="d_story_keys">Click or press → for the next, ← to go back, Space to pause, Esc to close</string>
 </resources>

@@ -297,4 +297,12 @@
     <string name="d_lyrics_embedded">ফাইলে থাকা</string>
     <string name="d_lyrics_synced_by_you">আপনার সিঙ্ক করা</string>
     <string name="d_eq_correction_info">প্রতিটি সাউন্ড ডিভাইস নিজের সংশোধন রাখে, যা Windows যখনই সেটি দিয়ে Prism বাজায় তখন ব্যবহার হয়। সংশোধনগুলো AutoEq প্রজেক্ট (Jaakko Pasanen, MIT লাইসেন্স) থেকে আসে, oratory1990, crinacle ও অন্যদের মাপ থেকে। শুধু হেডফোনের নাম GitHub-এ খোঁজা হয়।</string>
+    <!-- desktop/replay: English until translated -->
+    <string name="d_rewind_ready_text">Your year in music: your top songs, artists and more, made on this computer.</string>
+    <string name="d_share_save">Save as a picture…</string>
+    <string name="d_share_copy">Copy the picture</string>
+    <string name="d_share_saved">Saved: %1$s</string>
+    <string name="d_share_copied">Picture copied</string>
+    <string name="d_share_failed">Couldn\'t make the picture</string>
+    <string name="d_story_keys">Click or press → for the next, ← to go back, Space to pause, Esc to close</string>
 </resources>

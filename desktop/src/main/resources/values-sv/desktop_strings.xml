@@ -297,4 +297,12 @@
     <string name="d_lyrics_embedded">Inbäddad</string>
     <string name="d_lyrics_synced_by_you">Synkad av dig</string>
     <string name="d_eq_correction_info">Varje ljudenhet har sin egen korrigering, som används när Windows spelar Prism genom den. Korrigeringarna kommer från AutoEq-projektet (Jaakko Pasanen, MIT-licens), från mätningar av oratory1990, crinacle och andra. Bara hörlurarnas namn slås upp, på GitHub.</string>
+    <!-- desktop/replay: English until translated -->
+    <string name="d_rewind_ready_text">Your year in music: your top songs, artists and more, made on this computer.</string>
+    <string name="d_share_save">Save as a picture…</string>
+    <string name="d_share_copy">Copy the picture</string>
+    <string name="d_share_saved">Saved: %1$s</string>
+    <string name="d_share_copied">Picture copied</string>
+    <string name="d_share_failed">Couldn\'t make the picture</string>
+    <string name="d_story_keys">Click or press → for the next, ← to go back, Space to pause, Esc to close</string>
 </resources>

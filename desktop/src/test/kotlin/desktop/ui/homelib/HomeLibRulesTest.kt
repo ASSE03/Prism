@@ -41,8 +41,8 @@ class HomeLibRulesTest {
     fun homeFollowsTheLayoutThenAddsTheRest() {
         val blocks = homeBlocks(AppSettings(), listOf(other, picks, mixed), owner = null, today = today)
         val keys = blocks.map { it.key }
-        // The fresh install's layout: tiles, Quick picks, Made for you, Mixed for you; then the other shelf.
-        assertEquals(listOf(HomeSections.GREETING, HomeSections.QUICK_PICKS, HomeSections.MADE_FOR_YOU, "yt:shelf:mixed for you", "yt:shelf:made-up other"), keys)
+        // The fresh install's layout: Replay's card, tiles, Quick picks, Made for you, Mixed for you; then the other shelf.
+        assertEquals(listOf(HomeSections.REPLAY, HomeSections.GREETING, HomeSections.QUICK_PICKS, HomeSections.MADE_FOR_YOU, "yt:shelf:mixed for you", "yt:shelf:made-up other"), keys)
         // YouTube's Quick picks is never a shelf of its own beside the section.
         assertTrue(blocks.none { it is HomeBlock.YouTube && it.shelf === picks })
     }

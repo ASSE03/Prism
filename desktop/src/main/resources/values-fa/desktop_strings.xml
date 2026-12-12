@@ -297,4 +297,12 @@
     <string name="d_lyrics_embedded">درون‌فایلی</string>
     <string name="d_lyrics_synced_by_you">همگام‌شده توسط شما</string>
     <string name="d_eq_correction_info">هر دستگاه صوتی اصلاح خودش را نگه می‌دارد، و هر بار که Windows صدای Prism را از آن پخش کند به کار می‌رود. اصلاح‌ها از پروژه AutoEq (Jaakko Pasanen، مجوز MIT) می‌آیند، بر اساس اندازه‌گیری‌های oratory1990، crinacle و دیگران. فقط نام هدفون در GitHub جستجو می‌شود.</string>
+    <!-- desktop/replay: English until translated -->
+    <string name="d_rewind_ready_text">Your year in music: your top songs, artists and more, made on this computer.</string>
+    <string name="d_share_save">Save as a picture…</string>
+    <string name="d_share_copy">Copy the picture</string>
+    <string name="d_share_saved">Saved: %1$s</string>
+    <string name="d_share_copied">Picture copied</string>
+    <string name="d_share_failed">Couldn\'t make the picture</string>
+    <string name="d_story_keys">Click or press → for the next, ← to go back, Space to pause, Esc to close</string>
 </resources>

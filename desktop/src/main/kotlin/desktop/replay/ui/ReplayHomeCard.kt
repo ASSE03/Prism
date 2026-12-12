@@ -46,6 +46,7 @@ internal suspend fun loadYearSoFar(replay: Replay, graph: ReplayGraph): YearSoFa
 /** Tags for tests. */
 object ReplayHomeTags {
     const val CARD = "home_replay"
+    const val YEAR = "home_replay_year"
 }
 
 /**
@@ -71,6 +72,7 @@ fun ReplayHomeSection(replay: Replay, onNavigate: (Route) -> Unit, modifier: Mod
                     look,
                     ReplayCardData(y.year, listenTotal(y.ms).full, y.bars, y.song, y.songArtist, y.artist, yearFraction(now), 0, graph, rewind = rewind),
                     art,
+                    Modifier.testTag(ReplayHomeTags.YEAR),
                 ) {
                     if (rewind) replay.storyRequests.value = "y${y.year}"
                     onNavigate(Route.Replay)

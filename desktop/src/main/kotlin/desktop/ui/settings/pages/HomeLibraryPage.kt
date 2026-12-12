@@ -108,6 +108,7 @@ object HomeLibraryPage : PageSpec {
         "home_recent_tiles", "auto_add_sections", "home_hide_kinds", "quick_picks_source", "quick_picks_radio", "speed_dial_youtube_only",
         "speed_dial_yours_first", "home_customize_button",
         "search_sections", "search_chips",
+        "replay_card", "replay_card_graph",
         "library_tiles", "library_playlists_first", "library_view", "library_views", "library_columns", "library_subtitles",
         "library_hidden_tabs", "library_start_tab", "merge_liked_videos",
         "playlist_genres", "playlist_hero_cover", "album_hero_cover", "locate_playing", "list_rows",
@@ -150,6 +151,19 @@ object HomeLibraryPage : PageSpec {
                     tr(R.string.arrange_search), tr(R.string.hl_shown_of, s.searchSections.size, SearchSection.entries.size),
                     changed = s.searchSections != d.searchSections || s.searchChips != d.searchChips,
                 ) { arranging = true }
+            }
+            // Not "Replay card" for the row too: a group and a row never share a name (the phone's rule).
+            Group(tr(R.string.replay_card)) {
+                val look = com.prism.music.ui.screens.ReplayCardStyle.entries.firstOrNull { it.name == s.replayCard } ?: com.prism.music.ui.screens.ReplayCardStyle.WASH
+                val lookDefault = com.prism.music.ui.screens.ReplayCardStyle.entries.firstOrNull { it.name == d.replayCard } ?: com.prism.music.ui.screens.ReplayCardStyle.WASH
+                ChoiceRow(
+                    tr(R.string.hl_card_style), com.prism.music.ui.screens.ReplayCardStyle.entries, look, { it.label },
+                    info = tr(R.string.how_replay_looks_on_home_from, look.label, look.note), changed = look != lookDefault,
+                ) { prefs.setReplayCard(it.name) }
+                ChoiceRow(
+                    tr(R.string.replay_card_graph), com.prism.music.data.prefs.ReplayGraph.entries, s.view.replayGraph, { it.label },
+                    info = tr(R.string.replay_card_graph_info), changed = s.view.replayGraph != d.view.replayGraph,
+                ) { prefs.setReplayGraph(it) }
             }
             Group(tr(R.string.library)) {
                 PickRow(

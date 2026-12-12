@@ -296,4 +296,12 @@
     <string name="d_lyrics_embedded">ฝังในไฟล์</string>
     <string name="d_lyrics_synced_by_you">ซิงค์โดยคุณ</string>
     <string name="d_eq_correction_info">อุปกรณ์เสียงแต่ละตัวจะมีการปรับเสียงของตัวเอง ซึ่งใช้ทุกครั้งที่ Windows เล่น Prism ผ่านอุปกรณ์นั้น ค่าปรับเสียงมาจากโปรเจกต์ AutoEq (Jaakko Pasanen, สัญญาอนุญาต MIT) จากการวัดโดย oratory1990, crinacle และคนอื่นๆ จะค้นหาแค่ชื่อหูฟังบน GitHub เท่านั้น</string>
+    <!-- desktop/replay: English until translated -->
+    <string name="d_rewind_ready_text">Your year in music: your top songs, artists and more, made on this computer.</string>
+    <string name="d_share_save">Save as a picture…</string>
+    <string name="d_share_copy">Copy the picture</string>
+    <string name="d_share_saved">Saved: %1$s</string>
+    <string name="d_share_copied">Picture copied</string>
+    <string name="d_share_failed">Couldn\'t make the picture</string>
+    <string name="d_story_keys">Click or press → for the next, ← to go back, Space to pause, Esc to close</string>
 </resources>
