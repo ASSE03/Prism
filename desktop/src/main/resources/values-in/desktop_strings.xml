@@ -137,6 +137,7 @@
     <!-- About page (AboutStrings) -->
     <string name="d_about_prism">Tentang Prism</string>
     <string name="d_about_version">Versi %1$s</string>
+    <string name="d_about_version_preview">Versi %1$s (pratinjau)</string>
     <string name="d_about_free_software">Prism adalah software bebas di bawah GNU General Public License, versi 3 atau yang lebih baru. Kamu boleh memakai, mempelajari, membagikan, dan mengubahnya; salinan dan versi yang diubah harus tetap di bawah lisensi yang sama, beserta kode sumbernya.</string>
     <string name="d_about_source_code">Kode sumber</string>
     <string name="d_about_gpl_3">GNU GPL 3.0</string>

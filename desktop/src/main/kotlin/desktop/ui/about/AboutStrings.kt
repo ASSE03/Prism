@@ -11,6 +11,7 @@ object AboutStrings {
     val ABOUT_PRISM: String get() = tr(R.string.d_about_prism)
     const val APP_NAME = "Prism"
     val VERSION: String get() = tr(R.string.d_about_version)
+    val VERSION_PREVIEW: String get() = tr(R.string.d_about_version_preview)
     val FREE_SOFTWARE: String get() = tr(R.string.d_about_free_software)
     val SOURCE_CODE: String get() = tr(R.string.d_about_source_code)
     val GPL_3: String get() = tr(R.string.d_about_gpl_3)

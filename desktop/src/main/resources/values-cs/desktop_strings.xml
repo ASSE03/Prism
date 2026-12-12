@@ -137,6 +137,7 @@
     <!-- About page (AboutStrings) -->
     <string name="d_about_prism">O aplikaci Prism</string>
     <string name="d_about_version">Verze %1$s</string>
+    <string name="d_about_version_preview">Verze %1$s (náhled)</string>
     <string name="d_about_free_software">Prism je svobodný software pod licencí GNU General Public License, verze 3 nebo novější. Můžeš ho používat, studovat, sdílet a měnit; kopie a upravené verze musí zůstat pod stejnou licencí, spolu se zdrojovým kódem.</string>
     <string name="d_about_source_code">Zdrojový kód</string>
     <string name="d_about_gpl_3">GNU GPL 3.0</string>

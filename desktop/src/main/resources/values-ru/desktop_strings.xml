@@ -137,6 +137,7 @@
     <!-- About page (AboutStrings) -->
     <string name="d_about_prism">О Prism</string>
     <string name="d_about_version">Версия %1$s</string>
+    <string name="d_about_version_preview">Версия %1$s (предварительная)</string>
     <string name="d_about_free_software">Prism — свободная программа под лицензией GNU General Public License версии 3 или более поздней. Её можно использовать, изучать, распространять и изменять; копии и изменённые версии должны оставаться под той же лицензией, вместе с исходным кодом.</string>
     <string name="d_about_source_code">Исходный код</string>
     <string name="d_about_gpl_3">GNU GPL 3.0</string>

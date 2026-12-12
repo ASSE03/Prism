@@ -137,6 +137,7 @@
     <!-- About page (AboutStrings) -->
     <string name="d_about_prism">About Prism</string>
     <string name="d_about_version">Version %1$s</string>
+    <string name="d_about_version_preview">Version %1$s (preview)</string>
     <string name="d_about_free_software">Prism is free software under the GNU General Public License, version 3 or later. You can use, study, share and change it; copies and changed versions have to stay under the same license, with their source.</string>
     <string name="d_about_source_code">Source code</string>
     <string name="d_about_gpl_3">GNU GPL 3.0</string>

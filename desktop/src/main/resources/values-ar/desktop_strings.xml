@@ -137,6 +137,7 @@
     <!-- About page (AboutStrings) -->
     <string name="d_about_prism">حول Prism</string>
     <string name="d_about_version">الإصدار %1$s</string>
+    <string name="d_about_version_preview">الإصدار %1$s (معاينة)</string>
     <string name="d_about_free_software">Prism برنامج حر بموجب رخصة GNU العمومية العامة، الإصدار 3 أو أحدث. يمكنك استخدامه ودراسته ومشاركته وتغييره، ويجب أن تبقى النسخ والإصدارات المعدّلة تحت الرخصة نفسها، مع شيفرتها المصدرية.</string>
     <string name="d_about_source_code">الشيفرة المصدرية</string>
     <string name="d_about_gpl_3">GNU GPL 3.0</string>

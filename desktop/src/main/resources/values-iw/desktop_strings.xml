@@ -137,6 +137,7 @@
     <!-- About page (AboutStrings) -->
     <string name="d_about_prism">אודות Prism</string>
     <string name="d_about_version">גרסה %1$s</string>
+    <string name="d_about_version_preview">גרסה %1$s (תצוגה מקדימה)</string>
     <string name="d_about_free_software">Prism הוא תוכנה חופשית לפי רישיון GNU General Public License, גרסה 3 ואילך. מותר להשתמש בה, ללמוד אותה, לשתף ולשנות אותה; עותקים וגרסאות ששונו חייבים להישאר תחת אותו רישיון, עם קוד המקור שלהם.</string>
     <string name="d_about_source_code">קוד מקור</string>
     <string name="d_about_gpl_3">GNU GPL 3.0</string>

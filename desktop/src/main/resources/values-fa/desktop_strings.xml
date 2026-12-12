@@ -137,6 +137,7 @@
     <!-- About page (AboutStrings) -->
     <string name="d_about_prism">درباره Prism</string>
     <string name="d_about_version">نسخه %1$s</string>
+    <string name="d_about_version_preview">نسخه %1$s (پیش‌نمایش)</string>
     <string name="d_about_free_software">Prism نرم‌افزار آزاد تحت مجوز عمومی همگانی گنو (GNU GPL)، نسخه ۳ یا بالاتر است. می‌توانید از آن استفاده کنید، مطالعه‌اش کنید، به اشتراکش بگذارید و تغییرش دهید؛ نسخه‌های کپی و تغییریافته باید تحت همین مجوز و همراه با کد منبعشان بمانند.</string>
     <string name="d_about_source_code">کد منبع</string>
     <string name="d_about_gpl_3">GNU GPL 3.0</string>

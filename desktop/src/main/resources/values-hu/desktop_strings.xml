@@ -137,6 +137,7 @@
     <!-- About page (AboutStrings) -->
     <string name="d_about_prism">A Prism névjegye</string>
     <string name="d_about_version">%1$s verzió</string>
+    <string name="d_about_version_preview">%1$s verzió (előzetes)</string>
     <string name="d_about_free_software">A Prism szabad szoftver a GNU General Public License 3-as vagy későbbi verziója alatt. Használhatod, tanulmányozhatod, megoszthatod és módosíthatod; a másolatoknak és a módosított változatoknak ugyanazon licenc alatt, a forráskódjukkal együtt kell maradniuk.</string>
     <string name="d_about_source_code">Forráskód</string>
     <string name="d_about_gpl_3">GNU GPL 3.0</string>

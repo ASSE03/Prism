@@ -137,6 +137,7 @@
     <!-- About page (AboutStrings) -->
     <string name="d_about_prism">Om Prism</string>
     <string name="d_about_version">Version %1$s</string>
+    <string name="d_about_version_preview">Version %1$s (förhandsversion)</string>
     <string name="d_about_free_software">Prism är fri programvara under GNU General Public License, version 3 eller senare. Du får använda, studera, dela och ändra den; kopior och ändrade versioner måste ha samma licens, med sin källkod.</string>
     <string name="d_about_source_code">Källkod</string>
     <string name="d_about_gpl_3">GNU GPL 3.0</string>

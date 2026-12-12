@@ -56,7 +56,7 @@ fun AboutScreen(modifier: Modifier = Modifier) {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(AboutStrings.ABOUT_PRISM, style = MaterialTheme.typography.headlineLarge, color = colors.material.onSurface)
                 Text(
-                    AboutStrings.VERSION.format(BuildInfo.VERSION),
+                    versionLine(BuildInfo.VERSION, BuildInfo.PREVIEW),
                     style = MaterialTheme.typography.bodyMedium,
                     color = colors.material.onSurfaceVariant,
                 )
@@ -165,3 +165,7 @@ private fun LicenseText(names: List<String>, tag: String, modifier: Modifier) {
         )
     }
 }
+
+/** About's version line: "Version 1.8.9.6", or "Version 1.8.9.6 (preview)" while the desktop is a preview. */
+internal fun versionLine(version: String, preview: Boolean): String =
+    (if (preview) AboutStrings.VERSION_PREVIEW else AboutStrings.VERSION).format(version)

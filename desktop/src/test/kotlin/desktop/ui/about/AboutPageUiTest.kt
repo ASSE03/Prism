@@ -33,7 +33,7 @@ class AboutPageUiTest {
 
         rule.onNodeWithTag("nav_about").performClick()
         rule.onNodeWithTag("screen_about").assertIsDisplayed()
-        rule.onNodeWithText("Version ${BuildInfo.VERSION}").assertIsDisplayed()
+        rule.onNodeWithText(desktop.ui.about.versionLine(BuildInfo.VERSION, BuildInfo.PREVIEW)).assertIsDisplayed()
         rule.onNodeWithText(AboutStrings.BUILT_WITH).performScrollTo().assertIsDisplayed()
 
         // Concentus's text starts with its own words ("Skype Limited, Xiph.Org Foundation, ..."), so seeing them proves

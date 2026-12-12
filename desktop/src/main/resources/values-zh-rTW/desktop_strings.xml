@@ -137,6 +137,7 @@
     <!-- About page (AboutStrings) -->
     <string name="d_about_prism">關於 Prism</string>
     <string name="d_about_version">版本 %1$s</string>
+    <string name="d_about_version_preview">版本 %1$s（預覽版）</string>
     <string name="d_about_free_software">Prism 是依據 GNU 通用公共授權條款第 3 版或更新版本發布的自由軟體。你可以使用、研究、分享和修改它；複本和修改後的版本必須沿用相同授權，並附上原始碼。</string>
     <string name="d_about_source_code">原始碼</string>
     <string name="d_about_gpl_3">GNU GPL 3.0</string>

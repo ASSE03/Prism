@@ -137,6 +137,7 @@
     <!-- About page (AboutStrings) -->
     <string name="d_about_prism">Prism hakkında</string>
     <string name="d_about_version">Sürüm %1$s</string>
+    <string name="d_about_version_preview">Sürüm %1$s (önizleme)</string>
     <string name="d_about_free_software">Prism, GNU Genel Kamu Lisansı sürüm 3 ya da sonrası altında özgür bir yazılımdır. Onu kullanabilir, inceleyebilir, paylaşabilir ve değiştirebilirsin; kopyalar ve değiştirilmiş sürümler kaynak kodlarıyla birlikte aynı lisans altında kalmalıdır.</string>
     <string name="d_about_source_code">Kaynak kodu</string>
     <string name="d_about_gpl_3">GNU GPL 3.0</string>

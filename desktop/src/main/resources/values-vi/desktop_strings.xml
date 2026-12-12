@@ -137,6 +137,7 @@
     <!-- About page (AboutStrings) -->
     <string name="d_about_prism">Giới thiệu về Prism</string>
     <string name="d_about_version">Phiên bản %1$s</string>
+    <string name="d_about_version_preview">Phiên bản %1$s (bản xem trước)</string>
     <string name="d_about_free_software">Prism là phần mềm tự do theo Giấy phép Công cộng GNU (GNU General Public License), phiên bản 3 trở lên. Bạn có thể dùng, nghiên cứu, chia sẻ và thay đổi nó; các bản sao và bản sửa đổi phải giữ cùng giấy phép, kèm mã nguồn.</string>
     <string name="d_about_source_code">Mã nguồn</string>
     <string name="d_about_gpl_3">GNU GPL 3.0</string>

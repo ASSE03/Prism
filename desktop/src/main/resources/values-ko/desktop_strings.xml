@@ -137,6 +137,7 @@
     <!-- About page (AboutStrings) -->
     <string name="d_about_prism">Prism 정보</string>
     <string name="d_about_version">버전 %1$s</string>
+    <string name="d_about_version_preview">버전 %1$s (미리 보기)</string>
     <string name="d_about_free_software">Prism은 GNU 일반 공중 사용 허가서 버전 3 이상을 따르는 자유 소프트웨어예요. 자유롭게 사용하고, 연구하고, 공유하고, 수정할 수 있어요. 사본과 수정본은 소스 코드와 함께 같은 라이선스를 따라야 해요.</string>
     <string name="d_about_source_code">소스 코드</string>
     <string name="d_about_gpl_3">GNU GPL 3.0</string>

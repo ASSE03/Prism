@@ -137,6 +137,7 @@
     <!-- About page (AboutStrings) -->
     <string name="d_about_prism">Σχετικά με το Prism</string>
     <string name="d_about_version">Έκδοση %1$s</string>
+    <string name="d_about_version_preview">Έκδοση %1$s (προεπισκόπηση)</string>
     <string name="d_about_free_software">Το Prism είναι ελεύθερο λογισμικό με την άδεια GNU General Public License, έκδοση 3 ή νεότερη. Μπορείς να το χρησιμοποιείς, να το μελετάς, να το μοιράζεσαι και να το αλλάζεις· τα αντίγραφα και οι τροποποιημένες εκδόσεις πρέπει να μένουν με την ίδια άδεια, μαζί με τον πηγαίο κώδικά τους.</string>
     <string name="d_about_source_code">Πηγαίος κώδικας</string>
     <string name="d_about_gpl_3">GNU GPL 3.0</string>

@@ -137,6 +137,7 @@
     <!-- About page (AboutStrings) -->
     <string name="d_about_prism">Informazioni su Prism</string>
     <string name="d_about_version">Versione %1$s</string>
+    <string name="d_about_version_preview">Versione %1$s (anteprima)</string>
     <string name="d_about_free_software">Prism è software libero con licenza GNU General Public License, versione 3 o successiva. Puoi usarlo, studiarlo, condividerlo e modificarlo; le copie e le versioni modificate devono restare sotto la stessa licenza, con il loro codice sorgente.</string>
     <string name="d_about_source_code">Codice sorgente</string>
     <string name="d_about_gpl_3">GNU GPL 3.0</string>

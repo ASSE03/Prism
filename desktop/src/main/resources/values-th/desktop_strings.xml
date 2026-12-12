@@ -137,6 +137,7 @@
     <!-- About page (AboutStrings) -->
     <string name="d_about_prism">เกี่ยวกับ Prism</string>
     <string name="d_about_version">เวอร์ชัน %1$s</string>
+    <string name="d_about_version_preview">เวอร์ชัน %1$s (พรีวิว)</string>
     <string name="d_about_free_software">Prism เป็นซอฟต์แวร์เสรีภายใต้ GNU General Public License เวอร์ชัน 3 หรือใหม่กว่า คุณใช้ ศึกษา แชร์ และแก้ไขได้ ส่วนสำเนาและเวอร์ชันที่แก้ไขต้องอยู่ภายใต้สัญญาอนุญาตเดียวกันพร้อมซอร์สโค้ด</string>
     <string name="d_about_source_code">ซอร์สโค้ด</string>
     <string name="d_about_gpl_3">GNU GPL 3.0</string>
