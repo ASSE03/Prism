@@ -81,6 +81,16 @@ val copyShared by tasks.registering(Sync::class) {
             "com/prism/music/data/foryou/RecFeedback.kt",
             "com/prism/music/data/foryou/Exclusions.kt",
             "com/prism/music/data/imports/ImportKeys.kt",
+            // Bring your history (milestone 4, B8): the phone's readers of Spotify's data download, Google Takeout and
+            // Last.fm, its matcher and its library steps, as they are (desktop.data.imports.DesktopImports stores and matches
+            // on this computer; LibraryJob and LastFmHistory compile now and wait for the library and Last.fm there).
+            "com/prism/music/data/imports/ImportModels.kt",
+            "com/prism/music/data/imports/ImportFiles.kt",
+            "com/prism/music/data/imports/SpotifyExport.kt",
+            "com/prism/music/data/imports/TakeoutHistory.kt",
+            "com/prism/music/data/imports/LastFmHistory.kt",
+            "com/prism/music/data/imports/TrackMatcher.kt",
+            "com/prism/music/data/imports/LibraryJob.kt",
             "com/prism/music/data/meta/MetaRepository.kt",
             "com/prism/music/data/seasonal/HolidayMixes.kt",
             // Home's holiday mixes (desktop.foryou.HolidayMixesStore): how a mix is made, and its drawn cover.

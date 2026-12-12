@@ -96,6 +96,10 @@ class SettingsActions(
     val iconPrefs: android.content.Context? = null,
     /** Last.fm and Discord (Accounts & sharing); null hides their rows. */
     val services: desktop.services.DesktopServices? = null,
+    /** Backing up and restoring (Backup & about → Backup); null hides the group. */
+    val backups: desktop.ui.settings.pages.BackupActions? = null,
+    /** Bring your history (Accounts & sharing); null hides it. */
+    val imports: desktop.ui.settings.pages.ImportActions? = null,
 )
 
 /** The group a search result opened its page at: it scrolls into view and is ringed for a moment. */

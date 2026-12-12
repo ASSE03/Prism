@@ -172,6 +172,25 @@ class DesktopDatabase private constructor(val file: File, @Volatile private var 
         }
     }
 
+    /**
+     * A consistent copy of the whole database in [target] (one self-contained file, no log beside it), taken while Prism
+     * runs: SQLite's `VACUUM INTO` reads one snapshot, so a play written meanwhile is either all in it or not at all. A
+     * swap waits for it ([replaceWith]). Blocking. [target] must not exist yet.
+     */
+    fun snapshotTo(target: File) = gate.read {
+        check(!closed) { "the database is closed" }
+        require(!target.exists()) { "already there: $target" }
+        target.parentFile?.mkdirs()
+        runBlocking {
+            room.useWriterConnection { t ->
+                t.usePrepared("VACUUM INTO ?") { st ->
+                    st.bindText(1, target.absolutePath)
+                    st.step()
+                }
+            }
+        }
+    }
+
     /** Opens a copy of [file] (beside it, deleted after) with Room and closes it: throws what Room would. */
     private fun checkOpens(file: File) {
         val dir = Files.createTempDirectory(file.absoluteFile.parentFile.toPath(), "check").toFile()
