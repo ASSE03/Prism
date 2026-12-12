@@ -708,6 +708,10 @@ abstract class PrismDatabase : RoomDatabase() {
     /** Tags and transitions for a backup's Library (desktop.data.backup). */
     abstract fun backup(): BackupDao
     abstract fun imports(): ImportDao
+    /** The listener's tags (the phone's TagDao; desktop.library.DesktopTags). */
+    abstract fun tags(): TagDao
+    /** Songs' measured tempo, key and energy (the phone's TraitsDao; filled by the scan, milestone 5). */
+    abstract fun traits(): TraitsDao
 
     companion object {
         /** The schema version this build reads and writes (the phone's newest exported schema). */

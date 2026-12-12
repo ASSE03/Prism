@@ -77,6 +77,13 @@ object TestMedia {
         return out
     }
 
+    /** Podcasts' MP3: the chirp at a constant 128 kbps (with an ID3v2 tag in front, as FFmpeg writes one). */
+    fun chirpMp3() = file("chirp_cbr.mp3", *src(CHIRP, 44100, CHIRP_SECONDS.toDouble()), "-c:a", "libmp3lame", "-b:a", "128k", "-metadata", "title=Made-up")
+    /** The chirp at a variable bit rate: its length and seek table come from the Xing header. */
+    fun chirpMp3Vbr() = file("chirp_vbr.mp3", *src(CHIRP, 44100, CHIRP_SECONDS.toDouble()), "-c:a", "libmp3lame", "-q:a", "4")
+    /** Mono at 22.05 kHz (MPEG-2: 576 frames each), as some spoken-word feeds are. */
+    fun chirpMp3Mono() = file("chirp_mono22.mp3", "-f", "lavfi", "-i", "aevalsrc='$CHIRP':s=22050:d=$CHIRP_SECONDS", "-c:a", "libmp3lame", "-b:a", "48k")
+
     /** A 440 Hz sine, [seconds] long, starting [offset] s into it (so the second part of a pair carries on in phase). */
     fun sine(name: String, rate: Int, offset: Double, seconds: Double, codec: String): File {
         val expr = "0.5*sin(2*PI*440*(t+$offset))"

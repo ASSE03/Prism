@@ -41,10 +41,21 @@ data class PlayerPrefs(
     val spatialAmount: Float = 0.75f,
     /** Settings → Playback → Shuffle button: shuffle and Smart Shuffle, or shuffle only (`shuffle_button`). */
     val shuffleButton: ShuffleButton = ShuffleButton.SHUFFLE_AND_SMART,
+    /**
+     * Podcast episodes' speed (the phone's episodeSpeed: 1×, 1.25×, 1.5×, 1.75×, 2×, 0.75× from the speed button), for
+     * this run only, as on the phone; given by desktop.podcasts.DesktopPodcasts.
+     */
+    val episodeSpeed: Float = 1f,
 ) {
-    /** The speed and pitch [song] plays at: the picked ones for songs, 1× and no shift for episodes and live streams. */
-    fun speedOf(song: Song?): Pair<Double, Int> =
-        if (song == null || song.isEpisode || song.isLive) 1.0 to 0 else speed.toDouble().coerceIn(0.5, 2.0) to semitones.coerceIn(-12, 12)
+    /**
+     * The speed and pitch [song] plays at: the picked ones for songs, the episode speed for episodes (the player's
+     * speed button; no pitch shift), 1× for live streams.
+     */
+    fun speedOf(song: Song?): Pair<Double, Int> = when {
+        song == null || song.isLive -> 1.0 to 0
+        song.isEpisode -> episodeSpeed.toDouble().coerceIn(0.5, 2.0) to 0
+        else -> speed.toDouble().coerceIn(0.5, 2.0) to semitones.coerceIn(-12, 12)
+    }
 
     /** What skip silence does to [song]. */
     fun silenceOf(song: Song?): SilenceTrim.Kind =
