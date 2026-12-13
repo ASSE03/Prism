@@ -281,7 +281,7 @@ fun main(args: Array<String>) {
             val browseSource = remember(musicSource, offline) {
                 offline.musicSource(musicSource) { database?.read { db -> db.songs().liked() }?.map { it.toSong() }.orEmpty() }
             }
-            val player = remember { createPlayerController(net, settingsRepo, inner, ytm, loudness, heard, corrections, eqPresets, podcasts, offline, sing = singParts.sing).also { shutdown.player.set(it as? AutoCloseable) } }
+            val player = remember { createPlayerController(net, settingsRepo, inner, ytm, loudness, heard, corrections, eqPresets, podcasts, offline = offline, sing = singParts.sing).also { shutdown.player.set(it as? AutoCloseable) } }
             LaunchedEffect(player, offline) { offline.watch(player, this) }
             // desktop/sing (B44, B45): Sing on the player's decks, and song recognition by the search box (the microphone
             // is opened only when the listener asks; fingerprints kept offline are looked up a little after start).
