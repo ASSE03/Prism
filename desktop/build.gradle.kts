@@ -201,6 +201,22 @@ val copyShared by tasks.registering(Sync::class) {
             // quiet first week, one a day, never with "I've supported Prism") and its list's reader; desktop.support draws them.
             "com/prism/music/ui/support/SupportAsks.kt",
             "com/prism/music/ui/support/Supporters.kt",
+            // Spotify with the listener's own developer app (milestone 4, B6): the phone's official Web API client, its
+            // sign-in (PKCE, the loopback redirect on 127.0.0.1:43827, the same address the phone registers), the store and
+            // the playlists' mirror, as they are (desktop.spotify.DesktopSpotify). The web-player session's reads compile
+            // only for SpotifyLibrary's sake: its sign-in waits for an embedded browser (B7).
+            "com/prism/music/data/spotify/SpotifyAuth.kt",
+            "com/prism/music/data/spotify/LoopbackReceiver.kt",
+            "com/prism/music/data/spotify/SpotifyApi.kt",
+            "com/prism/music/data/spotify/SpotifyParse.kt",
+            "com/prism/music/data/spotify/SpotifyGuard.kt",
+            "com/prism/music/data/spotify/SpotifyQueue.kt",
+            "com/prism/music/data/spotify/SpotifyPlaylists.kt",
+            "com/prism/music/data/spotify/SpotifyLibrary.kt",
+            "com/prism/music/data/spotify/SpotifyStore.kt",
+            "com/prism/music/data/spotify/SpotifySession.kt",
+            "com/prism/music/data/spotify/SpotifyWeb.kt",
+            "com/prism/music/data/spotify/SpotifyWebParse.kt",
         )
     }
     into(sharedSrc)

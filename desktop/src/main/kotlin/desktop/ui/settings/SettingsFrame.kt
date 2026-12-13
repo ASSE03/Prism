@@ -108,6 +108,8 @@ class SettingsActions(
     val diagnostics: desktop.diagnostics.DiagnosticsActions? = null,
     /** The years with plays on this computer, newest first (Customize Home's "Most played in" sections). */
     val playedYears: suspend () -> List<Int> = { emptyList() },
+    /** Spotify with the listener's own developer app (Accounts & sharing → Other services); null hides its row. */
+    val spotify: desktop.spotify.DesktopSpotify? = null,
 )
 
 /** The group a search result opened its page at: it scrolls into view and is ringed for a moment. */

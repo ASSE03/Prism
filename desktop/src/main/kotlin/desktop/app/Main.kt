@@ -329,6 +329,60 @@ fun main() {
                     canRelaunch = Relaunch.canRelaunch,
                 )
             }
+            // Spotify with the listener's own developer app (B6): sealed tokens in accounts\spotify_auth.bin (DPAPI),
+            // playlists mirrored on a shelf, daily refresh via BackgroundJobs, and matched songs placed as imports finish.
+            val spotify = remember(services, imports) {
+                database?.let { db ->
+                    val store = com.prism.music.data.spotify.SpotifyStore(
+                        auth = desktop.services.SealedPrefs(
+                            File(File(dataDir, "accounts"), "${com.prism.music.data.spotify.SpotifyStore.AUTH_PREFS}.bin"),
+                            desktop.signin.Dpapi(com.prism.music.data.spotify.SpotifyStore.AUTH_PREFS),
+                        ),
+                        prefs = android.content.FilePrefs(File(File(dataDir, "prefs"), "${com.prism.music.data.spotify.SpotifyStore.PREFS}.json")),
+                        box = desktop.spotify.DesktopSpotify.PlainBox,
+                    )
+                    desktop.spotify.DesktopSpotify(
+                        store = store,
+                        http = net.http,
+                        dir = File(dataDir, "spotify"),
+                        database = { db.db },
+                        importer = imports?.importer ?: com.prism.music.data.imports.HistoryImporter(db),
+                        search = { q ->
+                            ytm.search(q, com.prism.music.data.innertube.SearchFilter.SONGS).items
+                                .filterIsInstance<com.prism.music.data.model.SongItem>().map { it.song }
+                        },
+                        scope = appScope,
+                        openBrowser = desktop.services.DesktopServices::browse,
+                        startMatching = { imports?.startMatching() },
+                    ).also { s ->
+                        services.jobs.every(desktop.spotify.DesktopSpotify.JOB_NAME, desktop.spotify.DesktopSpotify.JOB_EVERY_MS) { s.runScheduled() }
+                        imports?.let { imp -> s.watchMatches(imp.statuses) }
+                    }
+                }
+            }
+            DisposableEffect(spotify) { onDispose { spotify?.cancelConnect() } }
+            // Uploads (B9): the listener's own songs on YouTube Music, kept between starts in uploads.json.
+            val uploads = remember(ytm, signIn) {
+                desktop.data.DesktopUploads(
+                    remote = desktop.data.YouTubeUploads(ytm),
+                    prefs = android.content.FilePrefs(File(File(dataDir, "prefs"), "${desktop.data.DesktopUploads.PREFS}.json")),
+                    keptFile = File(dataDir, "uploads.json"),
+                    account = { settingsRepo.current.takeIf { it.isLoggedIn }?.let { "${it.authUser}|${it.dataSyncId}" } },
+                    onFirstFound = {
+                        val cur = settingsRepo.current.library.tiles
+                        if (com.prism.music.data.prefs.LibraryTile.UPLOADS !in cur) {
+                            settingsRepo.setLibraryTiles(cur + com.prism.music.data.prefs.LibraryTile.UPLOADS)
+                        }
+                    },
+                ).also { u ->
+                    signIn.onAccountChange { previous, now ->
+                        when (desktop.signin.AccountChange.of(previous, now)) {
+                            desktop.signin.AccountChange.SIGNED_OUT, desktop.signin.AccountChange.SWITCHED -> u.forget()
+                            desktop.signin.AccountChange.SIGNED_IN, desktop.signin.AccountChange.NONE -> Unit
+                        }
+                    }
+                }
+            }
             // GitHub's latest release, checked at start and once a day (never in checks: -Dprism.updates=false).
             val updates = remember {
                 if (System.getProperty("prism.updates") == "false") null
@@ -500,6 +554,13 @@ fun main() {
                                 relatedSource = { song -> withContext(Dispatchers.IO) { ytm.related(song.id, song.title) } },
                                 listening = listening,
                                 replay = replay,
+                                libraryExtras = remember(spotify, uploads) {
+                                    desktop.ui.screens.LibraryExtras(
+                                        spotify = spotify,
+                                        uploads = uploads,
+                                        pickUpload = { desktop.ui.screens.openUploadFile() },
+                                    )
+                                },
                                 settingsContent = { page, onPage ->
                                     desktop.ui.settings.SettingsScreen(
                                         prefs = settingsRepo,
@@ -522,6 +583,7 @@ fun main() {
                                             gallery = lookGallery,
                                             diagnostics = diagnostics,
                                             playedYears = { withContext(Dispatchers.IO) { database?.read { it.plays().yearsPlayed() }.orEmpty() } },
+                                            spotify = spotify,
                                         ),
                                     )
                                 },

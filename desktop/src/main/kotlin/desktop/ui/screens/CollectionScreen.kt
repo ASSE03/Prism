@@ -165,6 +165,34 @@ fun PlaylistScreen(
     )
 }
 
+/**
+ * A playlist kept on this computer (Spotify's, B6, on its shelf): the playlist page as any other, its songs from [load]
+ * and read again when [version] changes; nothing to rename, delete or remove (Spotify's own copy rules it).
+ */
+@Composable
+fun LocalPlaylistScreen(
+    playlistId: String,
+    initialTitle: String = "",
+    load: suspend () -> CollectionPage,
+    version: Int,
+    musicSource: MusicSource,
+    onPlaySongs: (List<Song>, Int) -> Unit,
+    onNavigate: (Route) -> Unit,
+    songActions: SongActions = SongActions.None,
+    playingId: String? = null,
+    listening: ListeningData = ListeningData.None,
+    modifier: Modifier = Modifier,
+    onPlayTapped: ((List<Song>, Int) -> Unit)? = null,
+    onShuffleSongs: ((List<Song>) -> Unit)? = null,
+) {
+    CollectionDetailScreen(
+        kind = CollectionKind.PLAYLIST, id = playlistId, initialTitle = initialTitle, tagPrefix = "playlist", load = load,
+        musicSource = musicSource, onPlaySongs = onPlaySongs, onPlayTapped = onPlayTapped, onShuffleSongs = onShuffleSongs,
+        onNavigate = onNavigate, songActions = songActions, playlistsVersion = version, playingId = playingId, listening = listening,
+        modifier = modifier,
+    )
+}
+
 @Composable
 private fun CollectionDetailScreen(
     kind: CollectionKind,
