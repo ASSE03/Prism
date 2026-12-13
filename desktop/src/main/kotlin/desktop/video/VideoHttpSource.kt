@@ -96,9 +96,11 @@ class VideoHttpSource(
                         val total = r.header("Content-Range")?.substringAfter('/')?.toLongOrNull()
                             ?: if (r.code == 200) r.body.contentLength().takeIf { it >= 0 } else null
                         synchronized(lock) { if (len < 0 && total != null) len = total }
-                        val all = r.body.bytes()
-                        // A whole-file answer (no range): only this chunk of it is kept.
-                        if (r.code == 200 && from > 0) all.copyOfRange(from.toInt().coerceAtMost(all.size), minOf(all.size.toLong(), to + 1).toInt()) else all
+                        val body = r.body.source()
+                        // A whole-file answer (the server ignored the range): the bytes before this chunk stream past
+                        // unkept, and only the chunk is read. Never more than one chunk is held, whatever is sent.
+                        if (r.code == 200 && from > 0) body.skip(from)
+                        readAtMost(body, to - from + 1)
                     }
                 } finally { calls -= c }
                 fetched += bytes.size
@@ -138,6 +140,18 @@ class VideoHttpSource(
     }
 
     private class Refused(val code: Int) : Exception()
+
+    /** Up to [n] bytes from [source] (fewer at its end). */
+    private fun readAtMost(source: okio.BufferedSource, n: Long): ByteArray {
+        val buf = okio.Buffer()
+        var left = n
+        while (left > 0) {
+            val got = source.read(buf, left)
+            if (got < 0) break
+            left -= got
+        }
+        return buf.readByteArray()
+    }
 
     companion object {
         /** One range asked for: 1 MB, as the player's reader asks for its largest. */

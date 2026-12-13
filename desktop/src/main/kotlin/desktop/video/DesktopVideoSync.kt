@@ -93,7 +93,17 @@ class DesktopVideoSync(
         try {
             http.newCall(Request.Builder().url(a.url).header("Range", "bytes=0-$end").build()).execute().use { r ->
                 if (!r.isSuccessful) return null
-                file.outputStream().use { out -> r.body.byteStream().copyTo(out) }
+                // No more than was asked for, whatever the server sends (one that ignores the range sends it all).
+                file.outputStream().use { out ->
+                    val src = r.body.source()
+                    val buf = okio.Buffer()
+                    var left = end + 1
+                    while (left > 0) {
+                        val got = src.read(buf, minOf(left, 64L * 1024))
+                        if (got < 0) break
+                        buf.writeTo(out); left -= got
+                    }
+                }
             }
             return fingerprintOf(file, seconds)
         } finally { file.delete() }

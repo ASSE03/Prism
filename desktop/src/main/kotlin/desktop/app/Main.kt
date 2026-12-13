@@ -640,7 +640,7 @@ fun main() {
                     // desktop/picture (B28): the music video in a small window kept on top (it outlives the full player).
                     desktop.video.SmallVideoWindow(
                         musicVideos, { player.positionNow() }, playerState.playing,
-                        lyrics = null, reduceMotion = settingsRepo.current.reduceMotion,
+                        lyrics = null, reduceMotion = appSettings.reduceMotion,
                     )
 
                     if (miniPlayerOpen) {

@@ -33,6 +33,7 @@ import org.bytedeco.ffmpeg.global.avformat.avformat_find_stream_info
 import org.bytedeco.ffmpeg.global.avformat.avformat_open_input
 import org.bytedeco.ffmpeg.global.avcodec.AVDISCARD_ALL
 import org.bytedeco.ffmpeg.global.avutil.AVERROR_EOF
+import org.bytedeco.ffmpeg.global.avutil.av_rescale
 import org.bytedeco.ffmpeg.global.avutil.AVMEDIA_TYPE_VIDEO
 import org.bytedeco.ffmpeg.global.avutil.AV_HWDEVICE_TYPE_D3D11VA
 import org.bytedeco.ffmpeg.global.avutil.AV_NOPTS_VALUE
@@ -174,6 +175,8 @@ class VideoStream(
 
     override fun close() {
         closed = true
+        // The reader stops now (a network read under way gives up), not when the decoding thread gets round to it.
+        io?.closeSource()
         synchronized(lock) { lock.notifyAll() }
         thread.interrupt()
     }
@@ -181,7 +184,7 @@ class VideoStream(
     // ------------------------------------------------------------------------------------------- the decoding thread
 
     private var fmt: AVFormatContext? = null
-    private var io: ByteSourceIo? = null
+    @Volatile private var io: ByteSourceIo? = null
     private var ctx: AVCodecContext? = null
     private var hwDevice: AVBufferRef? = null
     private var hwFormat = AV_PIX_FMT_NONE
@@ -203,15 +206,23 @@ class VideoStream(
     private var lastRawMs = 0L
     private var frameMs = 33L
 
-    /** This stream's handle for FFmpeg's shared callbacks ([FfmpegCallbacks]): its interrupt and picture format. */
-    private val handle = FfmpegCallbacks.handle(object : FfmpegCallbacks.Interruptible, FfmpegCallbacks.FormatPicker {
-        override fun interrupted() = closed
-        override fun hardwareFormat() = hwFormat
-    })
+    /**
+     * This stream's handle for FFmpeg's shared callbacks ([FfmpegCallbacks]): its interrupt and picture format. Made
+     * once FFmpeg is loaded (nothing native is made before: its natives unpack into Prism's folder).
+     */
+    private var handle: org.bytedeco.javacpp.LongPointer? = null
+    /** Reads that failed one after another (a network gone): a few are tried again, slower each time, then it stops. */
+    private var readErrors = 0
+    /** Frames decoded when the loop last started a pass: a pass with none means the loop can't play. */
+    private var decodedAtPass = -1L
 
     private fun run() {
         try {
             Ffmpeg.require()
+            handle = FfmpegCallbacks.handle(object : FfmpegCallbacks.Interruptible, FfmpegCallbacks.FormatPicker {
+                override fun interrupted() = closed
+                override fun hardwareFormat() = hwFormat
+            })
             open()
             while (!closed) {
                 val seekTo = synchronized(lock) { pendingSeek.also { pendingSeek = null } }
@@ -221,13 +232,22 @@ class VideoStream(
                 val f = decodeNext()
                 if (f == null) {
                     if (closed) break
+                    if (loop) {
+                        // A pass that gave no picture at all (the file's end can't be read, a part past it): stop.
+                        if (decodedAtPass == decoded) throw java.io.IOException("${source.name}: a loop pass with no pictures")
+                        decodedAtPass = decoded
+                    }
                     if (loop && part != null) {
                         loopOffset += partLength()
                         rawSeek(part.first, keepLoop = true)
                     } else if (loop && lastRawMs > 0) {
                         loopOffset += lastRawMs + frameMs
                         rawSeek(0, keepLoop = true)
-                    } else synchronized(lock) { ended = true }
+                    } else synchronized(lock) {
+                        ended = true
+                        // A seek past the last frame ends here: it is over, not still under way.
+                        seekDropBefore = null
+                    }
                     continue
                 }
                 synchronized(lock) {
@@ -247,6 +267,7 @@ class VideoStream(
         fmt = f
         f.interrupt_callback().callback(FfmpegCallbacks.interrupt)
         f.interrupt_callback().opaque(handle)
+        val remote = (source as? VideoSource.Link)?.let { FfmpegInputs.check(it.url) }
         val url: String? = when (source) {
             is VideoSource.Link -> source.url
             is VideoSource.Reader -> {
@@ -257,10 +278,14 @@ class VideoStream(
             }
         }
         val opts = AVDictionary(null as Pointer?)
+        // A link: FFmpeg keeps to the web (or plain files for a path). Prism's own reader: FFmpeg opens nothing itself.
+        if (remote != null) FfmpegInputs.limit(opts, remote) else av_dict_set(opts, "protocol_whitelist", "none", 0)
         av_dict_set(opts, "rw_timeout", "15000000", 0)
         av_dict_set(opts, "user_agent", USER_AGENT, 0)
         try {
             val r = avformat_open_input(f, url, null, opts)
+            // A failed open frees the context itself.
+            if (r < 0) fmt = null
             if (r < 0) throw java.io.IOException("open ${source.name}: ${Ffmpeg.error(r)}${io?.failure?.let { " ($it)" } ?: ""}")
         } finally {
             av_dict_free(opts)
@@ -273,6 +298,7 @@ class VideoStream(
         for (i in 0 until f.nb_streams()) if (i != streamIndex) f.streams(i).discard(AVDISCARD_ALL)
         val st = f.streams(streamIndex)
         tbNum = st.time_base().num(); tbDen = st.time_base().den()
+        if (tbNum <= 0 || tbDen <= 0) throw java.io.IOException("no time base in ${source.name}")
         startPts = st.start_time().takeIf { it != AV_NOPTS_VALUE } ?: 0L
         val rate = st.avg_frame_rate()
         if (rate.num() > 0 && rate.den() > 0) frameMs = (1000L * rate.den() / rate.num()).coerceIn(5, 200)
@@ -325,7 +351,7 @@ class VideoStream(
 
     private fun partLength(): Long = (part!!.last - part.first).coerceAtLeast(1)
 
-    private fun toMs(ts: Long): Long = ts * 1000L * tbNum / tbDen
+    private fun toMs(ts: Long): Long = av_rescale(ts, 1000L * tbNum, tbDen.toLong())
 
     private fun rawSeek(ms: Long, keepLoop: Boolean = false) {
         val f = fmt ?: return
@@ -338,7 +364,7 @@ class VideoStream(
             else -> ms
         }
         if (loop && !keepLoop && part == null && lastRawMs > 0) loopOffset = ms - inVideo
-        val ts = inVideo * AV_TIME_BASE / 1000 + startPts * tbNum * AV_TIME_BASE / tbDen
+        val ts = inVideo * (AV_TIME_BASE / 1000) + av_rescale(startPts, tbNum.toLong() * AV_TIME_BASE, tbDen.toLong())
         av_seek_frame(f, -1, ts.coerceAtLeast(0), AVSEEK_FLAG_BACKWARD)
         ctx?.let { avcodec_flush_buffers(it) }
         synchronized(lock) { seekDropBefore = (inVideo - frameMs / 2).takeIf { it > 0 }; ended = false }
@@ -369,9 +395,16 @@ class VideoStream(
             if (r < 0) {
                 if (closed) return null
                 io?.failure?.let { throw java.io.IOException("reading ${source.name}", it) }
+                if (r != AVERROR_EOF) {
+                    // Not the end: the network or the file failed. Tried again a few times, slower each time, then it stops.
+                    if (++readErrors > MAX_READ_ERRORS) throw java.io.IOException("reading ${source.name}: ${Ffmpeg.error(r)}")
+                    Thread.sleep(150L * readErrors)
+                    continue
+                }
                 avcodec_send_packet(c, null as AVPacket?)
                 continue
             }
+            readErrors = 0
             if (pkt.stream_index() == streamIndex) avcodec_send_packet(c, pkt)
             av_packet_unref(pkt)
         }
@@ -397,11 +430,10 @@ class VideoStream(
         }
         val sw = src.width(); val sh = src.height()
         if (sw <= 0 || sh <= 0) return null
-        // Down to the view (cropping keeps the larger side filled), never up; even sizes for the scaler.
-        val scale = minOf(1.0, maxOf(maxW.toDouble() / sw, maxH.toDouble() / sh))
-        val w = ((sw * scale).toInt() and 1.inv()).coerceAtLeast(2)
-        val h = ((sh * scale).toInt() and 1.inv()).coerceAtLeast(2)
+        val (w, h) = scaledSize(sw, sh, maxW, maxH)
         sws = sws_getCachedContext(sws, sw, sh, src.format(), w, h, AV_PIX_FMT_BGRA, SWS_BILINEAR, null as SwsFilter?, null as SwsFilter?, null as DoublePointer?)
+        // The scaler refuses a picture format, size or memory it can't take: the video stops (rather than crash).
+        if (sws == null || sws!!.isNull) { scaleFailures++; sws = null; throw java.io.IOException("the scaler can't take ${sw}x$sh (format ${src.format()})") }
         val size = w * h * 4
         // The scaled picture goes into a frame of FFmpeg's own (its rows aligned and padded as its scaler writes them:
         // a buffer of ours, sized to the picture, corrupted the heap once frames were really written).
@@ -432,7 +464,8 @@ class VideoStream(
         runCatching { av_packet_free(pkt) }
         runCatching { av_frame_free(frame) }
         runCatching { av_frame_free(swFrame) }
-        FfmpegCallbacks.release(handle)
+        handle?.let { FfmpegCallbacks.release(it) }
+        handle = null
         synchronized(lock) { queue.clear(); pool.clear() }
     }
 
@@ -443,6 +476,24 @@ class VideoStream(
     companion object {
         /** What [refuseHardware] stands for: an error from Windows' decoder (AVERROR(EINVAL)). */
         private const val AVERROR_HW_REFUSED = -22
+        /** Failed reads in a row before a video stops. */
+        private const val MAX_READ_ERRORS = 4
+        /** The largest picture side, and the most pixels, a frame is scaled to (a hostile file can't ask for more). */
+        const val MAX_SIDE = 4096
+        const val MAX_PIXELS = 3840 * 2160
+
+        /**
+         * A frame's size on screen: down to the view (cropping keeps the larger side filled), never up, within
+         * [MAX_SIDE] and [MAX_PIXELS] whatever the picture's shape; even sizes for the scaler.
+         */
+        fun scaledSize(sw: Int, sh: Int, maxW: Int, maxH: Int): Pair<Int, Int> {
+            var scale = minOf(1.0, maxOf(maxW.toDouble() / sw, maxH.toDouble() / sh))
+            scale = minOf(scale, MAX_SIDE.toDouble() / sw, MAX_SIDE.toDouble() / sh, Math.sqrt(MAX_PIXELS.toDouble() / sw / sh))
+            val w = ((sw * scale).toInt() and 1.inv()).coerceIn(2, MAX_SIDE)
+            val h = ((sh * scale).toInt() and 1.inv()).coerceIn(2, MAX_SIDE)
+            return w to h
+        }
+
         /** Frames decoded ahead of the clock. */
         const val QUEUE = 3
         private const val POOL = 4

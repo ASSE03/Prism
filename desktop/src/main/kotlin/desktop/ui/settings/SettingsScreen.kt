@@ -79,7 +79,7 @@ fun SettingsScreen(
                     info = tr(R.string.pauses_every_feature_still_works_and, desktopPauses().joinToString(", ") { it.label }.lowercase()),
                     changed = s.performanceMode,
                 ) { prefs.setPerformanceMode(it) }
-                // What it pauses, on a computer: the parts the desktop has (the lock screen and Canvas aren't here).
+                // What it pauses, on a computer: the parts the desktop has (no lock screen here).
                 if (s.performanceMode) ShowChipsRow(
                     tr(R.string.performance_mode_pauses),
                     desktopPauses().map { part -> ShowOption(part.label, part !in s.behavior.performanceKeeps) { paused -> prefs.setPerformanceKeeps(part, !paused) } },
@@ -111,8 +111,8 @@ fun SettingsScreen(
     }
 }
 
-/** The parts Performance mode pauses that a computer has (the phone's list without the lock screen and Canvas). */
-internal fun desktopPauses(): List<PerformancePart> = listOf(PerformancePart.BACKGROUNDS, PerformancePart.GLASS, PerformancePart.VISUALIZER)
+/** The parts Performance mode pauses that a computer has (the phone's list without the lock screen). */
+internal fun desktopPauses(): List<PerformancePart> = listOf(PerformancePart.CANVAS, PerformancePart.BACKGROUNDS, PerformancePart.GLASS, PerformancePart.VISUALIZER)
 
 /** A page on the root: its mark in the group's stop of the light, its name and its state in a few words. */
 @Composable

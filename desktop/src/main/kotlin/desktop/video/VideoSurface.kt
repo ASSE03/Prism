@@ -93,15 +93,16 @@ fun rememberVideoPicture(stream: VideoStream, clock: () -> Long, running: Boolea
     val frameHeard by rememberUpdatedState(onFrame)
     DisposableEffect(stream) { onDispose { picture.image?.close(); picture.image = null } }
     LaunchedEffect(stream, running) {
-        var shownMs: Long? = null
         while (isActive) {
             if (running) withFrameNanos { } else delay(IDLE_CHECK_MS)
-            val pick = FramePicker.pick(stream.queuedTimes(), clockNow(), shownMs, stream.seeking)
+            // The frame on screen is the picture's (it outlives this loop, which starts again when the song pauses or
+            // plays): a paused song moved while nothing is decoded still finds the picture's frame and seeks.
+            val shownMs = picture.shownMs.takeIf { picture.ready }
+            val pick = FramePicker.pick(stream.queuedTimes(), clockNow(), shownMs, stream.seeking, stream.ended)
             pick.seekTo?.let { stream.seek(it) }
             if (!pick.show) continue
             val f = stream.take(pick.drop) ?: continue
             val next = Image.makeRaster(ImageInfo(f.width, f.height, ColorType.BGRA_8888, ColorAlphaType.OPAQUE), f.pixels, f.width * 4)
-            shownMs = f.timeMs
             frameHeard?.invoke(f)
             stream.recycle(f)
             picture.image?.close()

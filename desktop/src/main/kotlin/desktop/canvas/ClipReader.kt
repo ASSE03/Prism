@@ -32,7 +32,8 @@ object ClipReader : ClipRefiner {
         val began = System.currentTimeMillis()
         // The file's own clock starts at 0 where the kept part starts.
         val start = (loop.startMs - loop.fileStartMs).coerceAtLeast(0)
-        val frames = runCatching { frames(file, start, start + ClipRepository.MAX_LOOP_MS + 200, began + BUDGET_MS) }
+        val job = coroutineContext[kotlinx.coroutines.Job]
+        val frames = runCatching { frames(file, start, start + ClipRepository.MAX_LOOP_MS + 200, began + BUDGET_MS) { job?.isActive != false } }
             .onFailure { last = "couldn't read ${file.name}: $it" }.getOrNull() ?: return@withContext null
         if (frames.size < MIN_FRAMES) { last = "only ${frames.size} frames from ${file.name}"; return@withContext null }
         val r = ClipRefine.judge(frames, emptyList(), start, loop.bars)
@@ -43,14 +44,16 @@ object ClipReader : ClipRefiner {
     }
 
     /** The frames from [fromMs] to [toMs] of [file] as grids, read as fast as FFmpeg goes, until [deadline]. */
-    internal fun frames(file: File, fromMs: Long, toMs: Long, deadline: Long): List<ClipRefine.Frame> {
+    internal fun frames(file: File, fromMs: Long, toMs: Long, deadline: Long, active: () -> Boolean = { true }): List<ClipRefine.Frame> {
         val out = ArrayList<ClipRefine.Frame>(300)
         VideoStream(VideoSource.Link(file.absolutePath, name = "clip"), hardware = false, startMs = fromMs).use { v ->
             v.setMaxSize(ClipRefine.GRID_W * 2, ClipRefine.GRID_H * 2)
             while (System.currentTimeMillis() < deadline) {
+                // Cancelled (the song moved on, Prism closing): stop now, not at the budget's end.
+                if (!active()) throw kotlinx.coroutines.CancellationException("clip reading cancelled")
                 v.failure?.let { throw it }
                 val f = v.take(0)
-                if (f == null) { if (v.ended) break; Thread.sleep(1); continue }
+                if (f == null) { if (v.ended) break; Thread.sleep(2); continue }
                 try {
                     if (f.timeMs > toMs) break
                     if (f.timeMs >= fromMs) out += ClipRefine.Frame(f.timeMs, grid(f.pixels, f.width, f.height))

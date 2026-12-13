@@ -21,12 +21,16 @@ object FramePicker {
 
     /**
      * [queued]: the waiting frames' times, oldest first; [clockMs]: where the picture should be; [shownMs]: the time of
-     * the frame on screen (null: none yet); [seeking]: a seek is already under way (don't ask again).
+     * the frame on screen (null: none yet); [seeking]: a seek is already under way (don't ask again); [ended]: the
+     * video's end was reached (a clock past it holds the last frame; one that went back before it starts it again).
      */
-    fun pick(queued: List<Long>, clockMs: Long, shownMs: Long?, seeking: Boolean): Pick {
+    fun pick(queued: List<Long>, clockMs: Long, shownMs: Long?, seeking: Boolean, ended: Boolean = false): Pick {
         if (queued.isEmpty()) {
             // Nothing decoded: if the clock left the picture far behind (or before it), start the decoder over there.
-            val far = shownMs != null && (clockMs - shownMs > SEEK_GAP_MS || shownMs - clockMs > SEEK_GAP_MS)
+            val ahead = shownMs != null && clockMs - shownMs > SEEK_GAP_MS
+            val behind = shownMs != null && shownMs - clockMs > SEEK_GAP_MS
+            // Past the end there is nothing to seek to: asking again would only find the end again.
+            val far = behind || (ahead && !ended)
             return if (far && !seeking) Pick(seekTo = clockMs) else Pick()
         }
         val head = queued.first()

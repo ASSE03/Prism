@@ -13,16 +13,19 @@ object BitmapFactory {
     @JvmStatic
     fun decodeByteArray(data: ByteArray, offset: Int, length: Int): Bitmap? = runCatching {
         val bytes = if (offset == 0 && length == data.size) data else data.copyOfRange(offset, offset + length)
-        val image = Image.makeFromEncoded(bytes)
-        val w = image.width
-        val h = image.height
-        val b = org.jetbrains.skia.Bitmap()
-        b.allocPixels(ImageInfo(w, h, ColorType.BGRA_8888, ColorAlphaType.UNPREMUL))
-        if (!image.readPixels(b, 0, 0)) return null
-        val raw = b.readPixels(b.imageInfo, w * 4, 0, 0) ?: return null
-        // BGRA bytes, little-endian: one ARGB int per pixel.
-        val px = IntArray(w * h)
-        java.nio.ByteBuffer.wrap(raw).order(java.nio.ByteOrder.LITTLE_ENDIAN).asIntBuffer().get(px)
-        Bitmap.createBitmap(px, w, h, Bitmap.Config.ARGB_8888)
+        // Skia's picture and pixels are native memory: both closed once the pixels are copied out.
+        Image.makeFromEncoded(bytes).use { image ->
+            val w = image.width
+            val h = image.height
+            org.jetbrains.skia.Bitmap().use { b ->
+                b.allocPixels(ImageInfo(w, h, ColorType.BGRA_8888, ColorAlphaType.UNPREMUL))
+                if (!image.readPixels(b, 0, 0)) return null
+                val raw = b.readPixels(b.imageInfo, w * 4, 0, 0) ?: return null
+                // BGRA bytes, little-endian: one ARGB int per pixel.
+                val px = IntArray(w * h)
+                java.nio.ByteBuffer.wrap(raw).order(java.nio.ByteOrder.LITTLE_ENDIAN).asIntBuffer().get(px)
+                Bitmap.createBitmap(px, w, h, Bitmap.Config.ARGB_8888)
+            }
+        }
     }.getOrNull()
 }

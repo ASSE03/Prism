@@ -110,6 +110,12 @@ object TestMedia {
         "-ac", "2", "-c:a", "aac", "-b:a", "128k", "-f", "hls", "-hls_time", "1", "-hls_playlist_type", "vod", "{out}",
     )
 
+    /** 10 s of a 440 Hz tone as raw ADTS AAC (one stream FFmpeg reads as it arrives: the stalled-network tests). */
+    val adtsTone: File get() = make(
+        "tone.aac", "-f", "lavfi", "-i", "sine=frequency=440:sample_rate=48000:duration=10",
+        "-ac", "2", "-c:a", "aac", "-b:a", "128k", "-f", "adts", "{out}",
+    )
+
     /** Serves [root]'s files on 127.0.0.1 (a loopback server, no network); close it when done. */
     fun serve(root: File): Server = Server(root)
 

@@ -33,20 +33,26 @@ object LiveHls {
         }
         val lcGroups = variants.filter { "mp4a.40.2" in it.codecs }.mapNotNull { it.audioGroup }.toSet()
         fun isLc(r: Map<String, String>) = r["GROUP-ID"] in lcGroups || r["URI"]!!.contains("/itag/234/")
-        val pick = audio.firstOrNull(::isLc)?.get("URI")
-            ?: audio.firstOrNull()?.get("URI")
-            ?: variants.filter { "mp4a.40.2" in it.codecs }.minByOrNull { it.bandwidth }?.uri
-            ?: variants.minByOrNull { it.bandwidth }?.uri
-            ?: return null
-        return resolve(baseUrl, pick)
+        // In that order of preference, the first that is a web link (a playlist may name anything: file:, concat:...).
+        val picks = audio.filter(::isLc).map { it["URI"]!! } + audio.map { it["URI"]!! } +
+            variants.filter { "mp4a.40.2" in it.codecs }.sortedBy { it.bandwidth }.map { it.uri } + variants.sortedBy { it.bandwidth }.map { it.uri }
+        return picks.firstNotNullOfOrNull { resolve(baseUrl, it) }
     }
 
-    private fun resolve(base: String, ref: String): String =
-        base.toHttpUrlOrNull()?.resolve(ref)?.toString() ?: ref
+    /** [ref] against [base], only ever as an http(s) link (FFmpeg is never handed a file or another protocol). */
+    private fun resolve(base: String, ref: String): String? =
+        base.toHttpUrlOrNull()?.resolve(ref)?.takeIf { it.scheme == "https" || it.scheme == "http" }?.toString()
+
+    /** A master playlist is a few KB: anything over this isn't read. */
+    private const val MAX_PLAYLIST_BYTES = 1L shl 20
 
     /** Reads [url] and picks its sound playlist ([soundPlaylist]); [url] itself when it can't be read or has none. */
     fun soundUrl(http: OkHttpClient, url: String): String = runCatching {
-        val text = http.newCall(Request.Builder().url(url).build()).execute().use { r -> if (r.isSuccessful) r.body.string() else null }
+        val text = http.newCall(Request.Builder().url(url).build()).execute().use { r ->
+            if (!r.isSuccessful) return@use null
+            val src = r.body.source()
+            if (src.request(MAX_PLAYLIST_BYTES + 1)) null else src.buffer.readUtf8()
+        }
         text?.let { soundPlaylist(it, url) }
     }.getOrNull() ?: url
 }
