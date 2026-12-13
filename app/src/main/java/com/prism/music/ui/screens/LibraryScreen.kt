@@ -606,6 +606,8 @@ fun LibraryScreen(bottomPadding: Dp) {
             }
             LaunchedEffect(tab, gridState) {
                 androidx.compose.runtime.snapshotFlow { gridState.layoutInfo.totalItemsCount }.first { it > 0 }
+                // The count can arrive inside a layout pass: the jump waits for the next frame (a scroll during measure throws).
+                androidx.compose.runtime.withFrameNanos { }
                 if (placeBack) {
                     if (gridState.firstVisibleItemIndex == 0 && gridState.firstVisibleItemScrollOffset == 0) gridState.scrollToItem(savedScroll.first, savedScroll.second)
                     placeBack = false
