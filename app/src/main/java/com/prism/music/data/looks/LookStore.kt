@@ -303,8 +303,20 @@ class LookStore(private val app: Context, private val settings: SettingsReposito
      * as "Before <Look>" in Your Looks ([BEFORE_ID], one, replaced each time), so they're a tap away however many changes
      * later: History only goes back ten.
      */
+    private fun layoutIsAScheduleLook(p: androidx.datastore.preferences.core.Preferences, look: Look): Boolean {
+        fun layout(m: Map<String, String>) = m.filterKeys { it !in LookColors.names }
+        val now = layout(settings.lookValuesOf(p))
+        val s = _schedule.value
+        return listOfNotNull(find(s.day), find(s.night), look).any { l -> layout(settings.lookAfter(resolved(l))) == now }
+    }
+
     suspend fun apply(look: Look, label: String = tr(R.string.look_2, look.name), scheduled: Boolean = false) = withContext(Dispatchers.IO) {
-        val from = lookNow(settings.prefsLatest())
+        val latest = settings.prefsLatest()
+        val from = lookNow(latest)
+        // 1.8.9.6 (I274): a scheduled turn applies the new Look in full only while the listener's layout (every Look setting
+        // but [LookColors]) is still exactly that of one of the schedule's own two Looks. Once it's been changed (and after a
+        // partial turn it's theirs), a turn changes only the colors and backdrop. Absent keys mean their defaults.
+        val partial = scheduled && !layoutIsAScheduleLook(latest, look)
         // A seasonal Look remembers the Look the listener had, to go back to when its month ends ([endSeasons]).
         if (Seasons.of(look.id) != null && Seasons.of(from?.id) == null) prefs.edit().putString(SEASON_FROM, from?.id ?: BEFORE_ID).apply()
         if (look.id != BEFORE_ID && from == null) runCatching {
@@ -313,11 +325,13 @@ class LookStore(private val app: Context, private val settings: SettingsReposito
             saveCurrent(tr(R.string.before, look.name), BEFORE_ID, note, repoint = false)
             // GitHub #174: the schedule's turn put customizations out of sight, and it looked as if Prism had reset
             // them. They're kept (as above); the next time Prism is open, it says so and where.
-            if (scheduled) noteKept(look.name)
+            // 1.8.9.6 (I274): a scheduled turn changes only colors and backdrop from here on, so it puts nothing out of sight and says nothing.
         }
-        val values = resolved(look)
+        val values = if (partial) {
+            settings.lookValuesOf(latest).filterKeys { it !in LookColors.names } + resolved(look).filterKeys { it in LookColors.names }
+        } else resolved(look)
         var fontChanged = false
-        if (LookValue.text(values[Look.FONT_CHOICE]) == "CUSTOM") look.font?.let { h ->
+        if (!partial && LookValue.text(values[Look.FONT_CHOICE]) == "CUSTOM") look.font?.let { h ->
             val dst = File(app.filesDir, "fonts/${AppFonts.FontSlot.APP.fileName}")
             if (!dst.isFile || sha1(dst.readBytes()) != h) {
                 dst.parentFile?.mkdirs()
@@ -328,14 +342,14 @@ class LookStore(private val app: Context, private val settings: SettingsReposito
         expect = Expect(settings.lookAfter(values), label = label)
         val yours = _mine.value.any { it.id == look.id }
         if (BuiltInLooks.of(look.id) == null && !yours) _other.value = look.copy(id = look.id.ifBlank { "shared" })
-        setBasis(if (yours) look.id else null)
+        if (!partial) setBasis(if (yours) look.id else null)
         // Its fonts made here first, off the main thread (G37: a Look in another font froze the screen ~1 s while its
         // weights were built for the first frame drawn in it).
         listOf(Look.FONT_CHOICE, "title_font", "lyrics_font").mapNotNull { k -> LookValue.text(values[k])?.let(FontChoice::upgrade) }
             .mapNotNull { n -> FontChoice.entries.firstOrNull { it.name == n } }
             .takeIf { it.isNotEmpty() }?.let { runCatching { AppFonts.warm(app, it) } }
         settings.applyLook(values, fontChanged)
-        applyIcons(look.icons)
+        if (!partial) applyIcons(look.icons)
     }
 
     fun currentIcons(): LookIcons {

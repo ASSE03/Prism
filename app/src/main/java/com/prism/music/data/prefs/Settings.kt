@@ -2888,6 +2888,9 @@ class SettingsRepository(
     private fun lookOf(p: Preferences): Map<String, String> =
         K.lookSpec.mapNotNull { (k, _) -> p[k]?.let { v -> LookValue.tag(v)?.let { k.name to it } } }.toMap()
 
+    /** The look settings set in [p] (as [lookValues] reads them), from one snapshot. */
+    fun lookValuesOf(p: Preferences): Map<String, String> = lookOf(p)
+
     /** A new install's own defaults that are in a Look (1.8.7.6: Canvas full screen, the cover's flight both ways, the background's fade, the album pages' picture). */
     val newInstallLookNames: Set<String> by lazy { (NewInstall.on + NewInstall.motion).filter { lookKinds[it] == 'b' }.toSet() }
 
@@ -3581,6 +3584,10 @@ class SettingsRepository(
             if (if (name in accountKeys) !accounts else !settings) return@forEach
             BackupValue.put(p, name, tagged)
         }
+        // 1.8.9.6 (I274): a backup without Smart Downloads' answer must not turn it on at the next start. Only backups from
+        // before 1.8.1.1 lack it (newer ones carry the "decided" flag); Home asks about Smart Downloads instead.
+        // [keepSmartDownloads] is for installs that were using the old default, not for a restore.
+        if (settings && "smart_downloads" !in values) p[smartDownloadsKept] = true
     }
 
     /**
