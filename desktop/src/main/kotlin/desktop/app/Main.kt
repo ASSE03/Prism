@@ -550,6 +550,8 @@ fun main() {
 
                             // Holiday Mode (B13): asked once a season, the first time Prism opens in its month.
                             desktop.ui.settings.pages.HolidayModeQuestion(lookStore, looksContext, appSettings.onboarded || signedInAccount != null)
+                            // Prism Connect's pairing codes and notices, over any screen (desktop/devices).
+                            desktop.ui.connect.ConnectOverlays(connect)
                             CompositionLocalProvider(desktop.data.extras.LocalSongExtras provides songExtras) {
                             PrismDesktopShell(
                                 fullPlayerRequests = fullPlayerRequests,

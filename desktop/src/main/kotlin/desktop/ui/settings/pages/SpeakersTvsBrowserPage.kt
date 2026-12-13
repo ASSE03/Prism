@@ -7,6 +7,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -33,6 +34,7 @@ import desktop.ui.settings.PageSpec
 import desktop.ui.settings.SettingsPage
 import desktop.ui.settings.SettingsPageFrame
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.Closeable
@@ -42,6 +44,7 @@ import java.io.Closeable
  * - Play on a speaker or TV: speakers and TVs found on the home network (UPnP / DLNA, Sonos, Google Cast), and other
  *   Prisms (move what's playing there, bring it here, a TV's remote). Nothing is looked for until "Find" is pressed.
  * - Listen together (B41): host a session or join one, phones and computers alike.
+ * Pairing codes and notices show over any screen (desktop.ui.connect.ConnectOverlays, from Main.kt).
  * - Control from a browser (`web_remote`) and Available for handoff (`handoff_available`), the phone's switches, off by
  *   default; on, they listen on the home network card only.
  */
@@ -57,7 +60,7 @@ object SpeakersTvsBrowserPage : PageSpec {
         val connect = LocalConnect.current
         SettingsPageFrame(SettingsPage.SPEAKERS_TVS_BROWSER, ctx, keys) {
             if (connect != null) Devices(connect)
-            if (connect != null) Together(connect.together)
+            if (connect != null) Together(connect)
             Group(tr(R.string.cn_browser_remote)) {
                 SwitchRow(
                     tr(R.string.control_from_a_browser), ctx.s.webRemote, info = tr(R.string.play_search_and_see_the_queue),
@@ -72,7 +75,6 @@ object SpeakersTvsBrowserPage : PageSpec {
                 ) { ctx.prefs.setHandoffAvailable(it) }
             }
         }
-        if (connect != null) Codes(connect)
     }
 }
 
@@ -128,46 +130,24 @@ private fun PrismActions(connect: DesktopConnect, d: NearbyPrism, inBackground: 
 private fun BrowserRemote(connect: DesktopConnect) {
     val running by connect.webRemote.running.collectAsState()
     var tick by remember { mutableIntStateOf(0) }
+    // A browser pairing (its code used, a new one made) or forgetting changes the auth: the rows follow it.
+    LaunchedEffect(connect) {
+        while (true) {
+            delay(1_000)
+            val c = connect.webRemote.auth.changes.get()
+            if (c != tick) tick = c
+        }
+    }
     val address = connect.remoteAddress
     val line = address ?: if (running) tr(R.string.connect_to_wi_fi_to_use) else tr(R.string.couldn_t_start_try_switching_it)
     LinkRow(tr(R.string.address), value = line, action = true) { address?.let(::copy) }
     val code = remember(tick, running) { connect.webRemote.auth.code }
     LinkRow(tr(R.string.pairing_code), value = tr(R.string.one_browser_per_code, code.take(3), code.drop(3)), action = true) {
-        connect.webRemote.auth.newCode(); tick++
+        connect.webRemote.auth.newCode(); tick = connect.webRemote.auth.changes.get()
     }
     val browsers = remember(tick, running) { connect.webRemote.auth.browsers() }
     if (browsers.isEmpty()) LinkRow(tr(R.string.cn_paired_browsers), value = tr(R.string.cn_no_browsers), action = true) {}
-    for (b in browsers) LinkRow(tr(R.string.unpair, b.name), action = true) { connect.webRemote.auth.forget(b.id); tick++ }
-}
-
-/** A pairing's code: the one shown here for another device to type, and asking for the one another device shows. */
-@Composable
-private fun Codes(connect: DesktopConnect) {
-    val shown by connect.handoff.shownCode.collectAsState()
-    val asking by connect.handoff.askingCodeFor.collectAsState()
-    shown?.let { s ->
-        AlertDialog(
-            onDismissRequest = {},
-            title = { Text(tr(R.string.pairing_code)) },
-            text = { Text(tr(R.string.type_it_on, s.code.take(3), s.code.drop(3), s.from)) },
-            confirmButton = {},
-        )
-    }
-    asking?.let { them ->
-        var typed by remember(them) { mutableStateOf("") }
-        AlertDialog(
-            onDismissRequest = { connect.handoff.submitCode(null) },
-            title = { Text(tr(R.string.pair_with, them)) },
-            text = {
-                Column {
-                    Text(tr(R.string.d_type_the_code_shown))
-                    OutlinedTextField(typed, { v -> typed = v.filter { it.isDigit() }.take(6) }, singleLine = true)
-                }
-            },
-            confirmButton = { TextButton({ connect.handoff.submitCode(typed) }, enabled = typed.length == 6) { Text(tr(R.string.pair)) } },
-            dismissButton = { TextButton({ connect.handoff.submitCode(null) }) { Text(tr(R.string.cancel)) } },
-        )
-    }
+    for (b in browsers) LinkRow(tr(R.string.unpair, b.name), action = true) { connect.webRemote.auth.forget(b.id); tick = connect.webRemote.auth.changes.get() }
 }
 
 /**
@@ -175,7 +155,8 @@ private fun Codes(connect: DesktopConnect) {
  * (sessions show up here while "Find" looks; any can be joined by its address).
  */
 @Composable
-private fun Together(together: DesktopTogether) {
+private fun Together(connect: DesktopConnect) {
+    val together = connect.together
     val state by together.state.collectAsState()
     val nearby by together.nearby.collectAsState()
     var joining by remember { mutableStateOf<NearbySession?>(null) }
@@ -183,7 +164,7 @@ private fun Together(together: DesktopTogether) {
     Group(tr(R.string.listen_together)) {
         when (val s = state) {
             TogetherState.Idle -> {
-                LinkRow(tr(R.string.start_a_session), info = tr(R.string.friends_on_this_wi_fi_join), action = true) { together.host() }
+                LinkRow(tr(R.string.start_a_session), info = tr(R.string.friends_on_this_wi_fi_join), action = true) { connect.inBackground { together.host() } }
                 for (n in nearby) LinkRow(tr(R.string.join, n.name), value = tr(R.string.tap_to_join_with_their_code), action = true) { joining = n }
                 LinkRow(tr(R.string.join_with_an_address), action = true) { byAddress = true }
             }
@@ -192,7 +173,7 @@ private fun Together(together: DesktopTogether) {
                 LinkRow(tr(R.string.session_code), value = listOfNotNull(s.code, s.address).joinToString(" · "), action = true) { copy(s.code) }
                 LinkRow(tr(R.string.listening_2, s.guests.size.toString()), value = s.guests.joinToString(", ").ifEmpty { tr(R.string.no_one_yet) }, action = true) {}
                 SwitchRow(tr(R.string.guests_can_control_playback), s.guestsControl, info = tr(R.string.play_pause_and_skip_from_their)) { together.setGuestsControl(it) }
-                LinkRow(tr(R.string.end_session), action = true) { together.leave() }
+                LinkRow(tr(R.string.end_session), action = true) { connect.inBackground { together.leave() } }
             }
             is TogetherState.Guest -> {
                 LinkRow(tr(R.string.s_session, s.hostName), value = s.now?.songs?.firstOrNull()?.title ?: tr(R.string.nothing_playing_yet), action = true) {}
@@ -205,7 +186,7 @@ private fun Together(together: DesktopTogether) {
                     LinkRow(tr(R.string.next_song), action = true) { together.control("next") }
                     LinkRow(tr(R.string.previous_song), action = true) { together.control("previous") }
                 }
-                LinkRow(tr(R.string.leave), action = true) { together.leave() }
+                LinkRow(tr(R.string.leave), action = true) { connect.inBackground { together.leave() } }
             }
         }
     }
