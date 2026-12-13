@@ -57,6 +57,8 @@ import com.prism.music.ui.theme.PrismTokens
 import desktop.os.ScreenAwake
 import desktop.player.PlayerState
 import desktop.ui.components.CoverArt
+import desktop.ui.components.accessibleButtonSemantics
+import desktop.ui.components.desktopFocusRing
 import desktop.ui.lyrics.LyricsLoader
 import desktop.ui.lyrics.activeLineIndex
 import desktop.ui.theme.PrismDesktopTheme
@@ -286,13 +288,16 @@ fun AmbientScreen(
             enter = fadeIn(),
             exit = fadeOut(),
         ) {
+            val exitLabel = tr(R.string.exit_full_screen)
             Text(
-                text = tr(R.string.exit_full_screen),
+                text = exitLabel,
                 style = MaterialTheme.typography.labelMedium,
                 color = ink.copy(alpha = 0.85f),
                 modifier = Modifier
                     .clip(pill)
                     .border(1.dp, ink.copy(alpha = 0.25f), pill)
+                    .desktopFocusRing(pill)
+                    .accessibleButtonSemantics(exitLabel)
                     .clickable(onClick = onExit)
                     .padding(horizontal = 12.dp, vertical = 6.dp)
                     .testTag(AmbientTags.EXIT),

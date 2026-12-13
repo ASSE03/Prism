@@ -114,6 +114,8 @@ import com.prism.music.ui.theme.glassSource
 import desktop.os.ScreenAwake
 import desktop.player.PlayerState
 import desktop.ui.components.CoverArt
+import desktop.ui.components.accessibleButtonSemantics
+import desktop.ui.components.desktopFocusRing
 import desktop.ui.lyrics.FullPlayerLyricsPane
 import desktop.ui.lyrics.LyricsLoader
 import desktop.ui.lyrics.PlayerLyrics
@@ -671,7 +673,13 @@ private fun TitleBlock(
 
 @Composable
 private fun TitleGlyph(icon: androidx.compose.ui.graphics.vector.ImageVector, description: String, tint: Color, tag: String, onClick: () -> Unit) {
-    Box(Modifier.padding(start = 6.dp).size(34.dp).clip(CircleShape).clickable(onClick = onClick).testTag(tag), contentAlignment = Alignment.Center) {
+    Box(
+        Modifier.padding(start = 6.dp).size(34.dp).clip(CircleShape)
+            .desktopFocusRing(CircleShape)
+            .accessibleButtonSemantics(description)
+            .clickable(onClick = onClick).testTag(tag),
+        contentAlignment = Alignment.Center,
+    ) {
         Icon(icon, description, tint = tint, modifier = Modifier.size(20.dp))
     }
 }

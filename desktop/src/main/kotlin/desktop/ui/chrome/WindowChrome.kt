@@ -93,6 +93,8 @@ import desktop.ui.about.AboutStrings
 import desktop.ui.components.CoverArt
 import desktop.ui.components.InteractiveBar
 import desktop.ui.components.PrismLogo
+import desktop.ui.components.accessibleButtonSemantics
+import desktop.ui.components.desktopFocusRing
 import desktop.ui.signin.SignInIcons
 import desktop.ui.components.formatTimeMs
 import desktop.ui.state.Route
@@ -194,6 +196,8 @@ private fun TitleIconButton(
         modifier = Modifier
             .size(28.dp)
             .clip(PrismDesktopTheme.shapes.keycap)
+            .desktopFocusRing(PrismDesktopTheme.shapes.keycap)
+            .accessibleButtonSemantics(description)
             .then(if (enabled) Modifier.clickable(onClick = onClick) else Modifier)
             .then(if (tag.isNotEmpty()) Modifier.testTag(tag) else Modifier),
         contentAlignment = Alignment.Center,
@@ -213,6 +217,8 @@ private fun CaptionButton(
         modifier = Modifier
             .width(46.dp)
             .fillMaxHeight()
+            .desktopFocusRing(RoundedCornerShape(4.dp))
+            .accessibleButtonSemantics(description)
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
@@ -850,12 +856,16 @@ private fun BarRow(p: BarParts, modifier: Modifier) {
     val pill = p.style == MiniPlayerStyle.PILL
     val progress = if (state.durationMs > 0) (state.positionMs.toFloat() / state.durationMs.toFloat()).coerceIn(0f, 1f) else 0f
 
-    Row(modifier, verticalAlignment = Alignment.CenterVertically) {
+    androidx.compose.foundation.layout.BoxWithConstraints(modifier) {
+    val narrow = maxWidth < 760.dp
+    val veryNarrow = maxWidth < 580.dp
+    Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
         // Left: what's playing.
         Row(
-            modifier = Modifier.width(if (card) 280.dp else 260.dp),
+            modifier = if (narrow) Modifier.weight(1f).widthIn(min = 100.dp, max = 220.dp)
+            else Modifier.width(if (card) 280.dp else 260.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(if (card) 12.dp else 10.dp),
+            horizontalArrangement = Arrangement.spacedBy(if (card && !narrow) 12.dp else 8.dp),
         ) {
             CoverArt(
                 thumbnail = song?.let { desktop.data.extras.OwnCovers.artOf(it) },
@@ -887,13 +897,17 @@ private fun BarRow(p: BarParts, modifier: Modifier) {
                     modifier = Modifier.testTag("player_bar_artist"),
                 )
             }
+            val likeDesc = if (p.liked) tr(R.string.unlike) else tr(R.string.widget_like)
             Box(
-                modifier = Modifier.size(32.dp).clip(shapes.pill).clickable(onClick = p.onToggleLike).testTag("player_bar_like"),
+                modifier = Modifier.size(32.dp).clip(shapes.pill)
+                    .desktopFocusRing(shapes.pill)
+                    .accessibleButtonSemantics(likeDesc)
+                    .clickable(onClick = p.onToggleLike).testTag("player_bar_like"),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
                     imageVector = if (p.liked) ChromeIcons.HeartFilled else ChromeIcons.Heart,
-                    contentDescription = if (p.liked) tr(R.string.unlike) else tr(R.string.widget_like),
+                    contentDescription = likeDesc,
                     tint = if (p.liked) colors.likeActive else colors.material.onSurfaceVariant,
                     modifier = Modifier.size(18.dp),
                 )
@@ -902,7 +916,7 @@ private fun BarRow(p: BarParts, modifier: Modifier) {
 
         // Center: the buttons, with the progress under them (Card) or beside them (Slim, Pill).
         val transport: @Composable () -> Unit = {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(if (card) 18.dp else 12.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(if (narrow) 6.dp else if (card) 18.dp else 12.dp)) {
                 TransportIconButton(
                     icon = if (state.smartShuffle) com.prism.music.ui.theme.PrismIcons.named("SmartShuffle") else ChromeIcons.Shuffle, description = tr(R.string.shuffle),
                     tint = if (state.shuffle) colors.material.primary else colors.navText, onClick = p.onToggleShuffle, tag = "player_bar_shuffle",
@@ -967,14 +981,16 @@ private fun BarRow(p: BarParts, modifier: Modifier) {
         // Right: lyrics, queue, volume; the ⋯ (with the sleep timer's time left beside it while one runs).
         val menuRoom = if (p.sleep == null) 0.dp else if (desktop.ui.player.SleepTimer.isSet(state)) 120.dp else 38.dp
         Row(
-            modifier = Modifier.width((if (card) 280.dp else 250.dp) + menuRoom),
+            modifier = if (narrow) Modifier.padding(start = 4.dp) else Modifier.width((if (card) 280.dp else 250.dp) + menuRoom),
             horizontalArrangement = Arrangement.End,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            BarPillChip(tr(R.string.lyrics), p.lyricsActive, p.onOpenLyrics, "player_bar_lyrics")
-            Spacer(Modifier.width(8.dp))
-            BarPillChip(tr(R.string.queue), p.queueActive, p.onOpenQueue, "player_bar_queue")
-            Spacer(Modifier.width(12.dp))
+            if (!veryNarrow) {
+                BarPillChip(tr(R.string.lyrics), p.lyricsActive, p.onOpenLyrics, "player_bar_lyrics")
+                Spacer(Modifier.width(if (narrow) 4.dp else 8.dp))
+                BarPillChip(tr(R.string.queue), p.queueActive, p.onOpenQueue, "player_bar_queue")
+                Spacer(Modifier.width(if (narrow) 6.dp else 12.dp))
+            }
             TransportIconButton(
                 icon = if (state.volume <= 0.001f) ChromeIcons.VolumeOff else ChromeIcons.VolumeUp,
                 description = if (state.volume <= 0.001f) tr(R.string.unmute) else tr(R.string.mute),
@@ -982,18 +998,21 @@ private fun BarRow(p: BarParts, modifier: Modifier) {
                 onClick = p.onToggleMute,
                 tag = "player_bar_mute",
             )
-            Spacer(Modifier.width(6.dp))
-            InteractiveBar(
-                fraction = state.volume,
-                onChange = p.onVolumeChange,
-                fillColor = colors.volumeFilled,
-                modifier = Modifier.width(if (card) 84.dp else 72.dp).testTag("player_bar_volume"),
-            )
+            if (!narrow) {
+                Spacer(Modifier.width(6.dp))
+                InteractiveBar(
+                    fraction = state.volume,
+                    onChange = p.onVolumeChange,
+                    fillColor = colors.volumeFilled,
+                    modifier = Modifier.width(if (card) 84.dp else 72.dp).testTag("player_bar_volume"),
+                )
+            }
             if (p.sleep != null) {
-                Spacer(Modifier.width(8.dp))
+                Spacer(Modifier.width(if (narrow) 4.dp else 8.dp))
                 desktop.ui.player.PlayerBarMenu(state, p.sleep, colors.navText)
             }
         }
+    }
     }
 }
 
@@ -1012,8 +1031,9 @@ private fun PlayButton(playing: Boolean, style: MiniPlayerStyle, onClick: () -> 
             .size(40.dp)
             .clip(PrismDesktopTheme.shapes.pill)
             .background(bg)
+            .desktopFocusRing(PrismDesktopTheme.shapes.pill)
+            .accessibleButtonSemantics(description)
             .clickable(onClick = onClick)
-            .semantics { contentDescription = description }
             .testTag("player_bar_play_pause"),
         contentAlignment = Alignment.Center,
     ) {
@@ -1038,6 +1058,8 @@ private fun TransportIconButton(
         modifier = Modifier
             .size(30.dp)
             .clip(PrismDesktopTheme.shapes.pill)
+            .desktopFocusRing(PrismDesktopTheme.shapes.pill)
+            .accessibleButtonSemantics(description)
             .clickable(onClick = onClick)
             .testTag(tag),
         contentAlignment = Alignment.Center,
@@ -1058,6 +1080,8 @@ private fun BarPillChip(
     Box(
         modifier = Modifier
             .clip(shapes.pill)
+            .desktopFocusRing(shapes.pill)
+            .accessibleButtonSemantics(label)
             .then(
                 if (active) Modifier.background(colors.chipActiveBg)
                 else Modifier.border(1.dp, colors.chipBorder, shapes.pill)
