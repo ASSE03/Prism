@@ -21,6 +21,8 @@ class Mp4Demuxer(private val src: ByteSource) {
     var editDurationTicks = -1L; private set
     var channelCount = 0; private set
     var sampleRate = 0; private set
+    /** The sample entry's type: "mp4a" (AAC), or "alac" (Apple Lossless, whose [asc] is then its 24-byte config). */
+    var codec = ""; private set
 
     private var trackId = 0L
     private var trexDuration = 0L
@@ -115,7 +117,7 @@ class Mp4Demuxer(private val src: ByteSource) {
         var isSound = false; var tkhdId = 0L
         var stts = LongArray(0); var stsc = LongArray(0); var stsz = LongArray(0); var fixedSize = 0L; var count = 0; var stco = LongArray(0)
         var mdhdScale = 0L; var mdhdDur = 0L; var editTime = 0L; var editSeg = -1L; var localAsc = ByteArray(0)
-        var chans = 0; var rate = 0
+        var chans = 0; var rate = 0; var entryType = ""
         fun walk(b: Box) {
             when (b.type) {
                 "mdia", "minf", "stbl", "edts" -> { val save = c.pos; children(b) { walk(it) }; c.pos = save }
@@ -136,7 +138,7 @@ class Mp4Demuxer(private val src: ByteSource) {
                         if (mt >= 0) { editTime = mt; editSeg = seg; break }
                     }
                 }
-                "stsd" -> { c.pos = b.dataStart + 8; val entry = box(); val (a, ch, r) = readEntry(entry); localAsc = a; chans = ch; rate = r }
+                "stsd" -> { c.pos = b.dataStart + 8; val entry = box(); entryType = entry.type; val (a, ch, r) = readEntry(entry); localAsc = a; chans = ch; rate = r }
                 "stts" -> { c.pos = b.dataStart + 4; val n = c.u32().toInt(); stts = LongArray(n * 2) { c.u32() } }
                 "stsc" -> { c.pos = b.dataStart + 4; val n = c.u32().toInt(); stsc = LongArray(n * 3) { c.u32() } }
                 "stsz" -> { c.pos = b.dataStart + 4; fixedSize = c.u32(); count = c.u32().toInt(); if (fixedSize == 0L) stsz = LongArray(count) { c.u32() } }
@@ -147,6 +149,7 @@ class Mp4Demuxer(private val src: ByteSource) {
         children(trak) { walk(it) }
         if (!isSound || asc.isNotEmpty() || localAsc.isEmpty()) return
         trackId = tkhdId; timescale = mdhdScale; durationTicks = mdhdDur; asc = localAsc; channelCount = chans; sampleRate = rate
+        codec = entryType
         editMediaTime = maxOf(editTime, 0); editSegmentMovie = editSeg
         if (count == 0) return
         // The plain sample table.
@@ -177,6 +180,8 @@ class Mp4Demuxer(private val src: ByteSource) {
         c.pos = entry.dataStart + 28 + when (version) { 1 -> 16; 2 -> 36; else -> 0 }
         while (c.pos + 8 <= entry.end) {
             val b = box()
+            // Apple Lossless (desktop/offline, B26): its config, after the box's version and flags.
+            if (b.type == "alac" && b.end - b.dataStart >= 28) return Triple(src.readFully(b.dataStart + 4, 24), chans, rate)
             if (b.type == "esds") {
                 val d = src.readFully(b.dataStart + 4, (b.end - b.dataStart - 4).toInt())
                 var i = 0

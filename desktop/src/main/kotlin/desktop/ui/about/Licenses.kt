@@ -45,6 +45,13 @@ object Licenses {
             "https://github.com/DV8FromTheWorld/JAADec", listOf("com.tianscar.javasound:jaad")),
         Library("JLayer (MP3 decoder)", "JavaZoom", "LGPL-2.1", listOf("lgpl-2.1"),
             "http://www.javazoom.net/javalayer/javalayer.html", listOf("javazoom:jlayer")),
+        // desktop/offline: lossless and Ogg files, and your own files' tags.
+        Library("JOrbis (Ogg Vorbis decoder)", "ymnk, JCraft", "LGPL-2.0-or-later (used under LGPL-2.1)", listOf("lgpl-2.1"),
+            "http://www.jcraft.com/jorbis/", listOf("org.jcraft:jorbis")),
+        Library("Jaudiotagger (song file tags)", "Paul Taylor and others", "LGPL-2.1", listOf("lgpl-2.1"),
+            "https://bitbucket.org/ijabz/jaudiotagger", listOf("net.jthink:jaudiotagger")),
+        Library("Java Apple Lossless decoder (ALAC)", "Peter McQuillan, David Hammerton", "BSD", listOf("alac-java"),
+            "https://github.com/soiaf/Java-Apple-Lossless-decoder"),
         Library("kXML 2 (XML pull parser)", "Stefan Haustein", "MIT", listOf("kxml2"),
             "http://kxml.sourceforge.net", listOf("net.sf.kxml:kxml2")),
         // Dual licensed; Prism uses it under Apache-2.0.
