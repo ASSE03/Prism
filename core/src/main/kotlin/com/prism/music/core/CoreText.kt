@@ -3,7 +3,7 @@ package com.prism.music.core
 /**
  * Every word :core shows, by its name in Prism's strings.xml ([key]), with the English (res/values) as [english]: what a
  * plain JVM shows when no [CoreStrings.source] is set (unit tests). The phone app looks each one up in the listener's
- * language through its own R.string table (`CoreTextAndroid.kt`); `CoreTextTest` there checks every [english] against
+ * language through its own R.string table (`AndroidCoreText` in `CoreWiring.kt`); `CoreTextTest` there checks every [english] against
  * strings.xml, so this list can't drift from it. A new string :core needs: add it to strings.xml (and its translations)
  * as any other, then here, then to the app's table.
  */
