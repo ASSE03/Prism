@@ -30,6 +30,8 @@ class OfflineMusicSource(
     private val online: () -> Boolean,
     /** Liked songs Prism knows (the library's), so Home and Library show the ones that play offline. */
     private val liked: () -> List<Song> = { emptyList() },
+    /** Asking failed (the network check looks again when it was for want of a network). */
+    private val failed: (Throwable) -> Unit = {},
 ) : MusicSource by inner {
 
     private fun notHere(): Nothing = throw IOException(tr(R.string.d_offline_not_here))
@@ -41,6 +43,7 @@ class OfflineMusicSource(
             ask().also { runCatching { keep(it) } }
         } catch (e: Exception) {
             if (e is CancellationException) throw e
+            runCatching { failed(e) }
             fallback() ?: throw e
         }
     }

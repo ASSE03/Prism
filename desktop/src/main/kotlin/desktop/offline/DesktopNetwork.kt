@@ -14,8 +14,10 @@ import java.net.Socket
 
 /**
  * "Am I online" on a computer (B24), in place of the phone's NetworkState (Android's validated network): a network card
- * is up with an address, and YouTube Music answers a connection ([reachable]), checked every half minute while online
- * and every ten seconds while not, and again at once when something failed for want of a network ([recheck]).
+ * is up with an address, and YouTube Music answers a connection ([reachable]), checked every half minute while online;
+ * while not, after ten seconds, then less often (twice as long each time, up to a minute). Something that failed for
+ * want of a network (a song, a page, a download: [failed]) has it look again soon: at once, or [minGapMs] after the
+ * last look when failures come in a burst (one look for them all).
  * `-Dprism.offline=true` keeps it offline (checks, and trying Prism without a network on a connected PC).
  */
 class DesktopNetwork(
@@ -23,6 +25,8 @@ class DesktopNetwork(
     private val probe: () -> Boolean = ::defaultProbe,
     private val onlineEveryMs: Long = 30_000,
     private val offlineEveryMs: Long = 10_000,
+    private val offlineMaxMs: Long = 60_000,
+    private val minGapMs: Long = 5_000,
 ) : AutoCloseable {
     private val forced = System.getProperty("prism.offline") == "true"
     private val _online = MutableStateFlow(!forced)
@@ -36,22 +40,39 @@ class DesktopNetwork(
     fun start() {
         if (job != null) return
         job = scope.launch(Dispatchers.IO) {
+            var offlineWait = offlineEveryMs
             while (isActive) {
-                _online.value = !forced && runCatching(probe).getOrDefault(false)
                 val seen = wake.value
-                val wait = if (_online.value) onlineEveryMs else offlineEveryMs
+                val lookedAt = System.currentTimeMillis()
+                _online.value = !forced && runCatching(probe).getOrDefault(false)
+                val wait = if (_online.value) onlineEveryMs.also { offlineWait = offlineEveryMs }
+                    else offlineWait.also { offlineWait = minOf(offlineWait * 2, offlineMaxMs) }
                 val end = System.currentTimeMillis() + wait
-                while (isActive && System.currentTimeMillis() < end && wake.value == seen) delay(250)
+                // Asked to look again: not before minGapMs after the last look, so a burst of failures is one look.
+                while (isActive) {
+                    val now = System.currentTimeMillis()
+                    if (now >= end || (wake.value != seen && now >= lookedAt + minGapMs)) break
+                    delay(50)
+                }
             }
         }
     }
 
-    /** Something failed as if offline: look again now rather than at the next check. */
+    /** Something failed as if offline: look again soon rather than at the next check. */
     fun recheck() { wake.value++ }
+
+    /** Something failed: when for want of a network (no name, no connection, no answer in time), look again soon. */
+    fun failed(e: Throwable) { if (noNetwork(e)) recheck() }
 
     override fun close() { job?.cancel() }
 
     companion object {
+        /** [e] (or what caused it) says the network wasn't there: a name that didn't resolve, no connection, a timeout. */
+        fun noNetwork(e: Throwable): Boolean = generateSequence(e) { it.cause }.take(10).any {
+            it is java.net.UnknownHostException || it is java.net.ConnectException || it is java.net.NoRouteToHostException ||
+                it is java.net.SocketTimeoutException
+        }
+
         fun defaultProbe(): Boolean = cardsUp() && reachable("music.youtube.com", 443, 3_000)
 
         /** A network card (not the loopback) that is up and has an address. */

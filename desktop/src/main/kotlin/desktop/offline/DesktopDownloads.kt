@@ -60,6 +60,8 @@ class DesktopDownloads(
      * else here and now (tests). Downloads wait for it either way.
      */
     background: Boolean = false,
+    /** A download that failed (the network check looks again when it was for want of a network). */
+    private val failed: (Throwable) -> Unit = {},
 ) : AutoCloseable {
     val index = DownloadIndex(File(dataDir, "downloads.json"))
     private val prefs = android.content.FilePrefs(File(File(dataDir, "prefs"), "$PREFS.json"))
@@ -340,6 +342,7 @@ class DesktopDownloads(
             else deleteOwn(current?.let(fetcher::partOf))
         } catch (t: Throwable) {
             System.err.println("download $id failed: $t")
+            runCatching { failed(t) }
             val entry = index[id]
             when {
                 // Deleted while it failed: nothing of it stays.

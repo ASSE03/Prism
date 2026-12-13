@@ -134,14 +134,14 @@ class Offline(
     fun availableOffline(song: Song): Boolean = playFile(song) != null
 
     /** The player's opener with this computer's files first. */
-    fun opener(inner: TrackOpener): TrackOpener = OfflineTrackOpener(inner, ::playFile) { !network.isOnline() }
+    fun opener(inner: TrackOpener): TrackOpener = OfflineTrackOpener(inner, ::playFile, { !network.isOnline() }, failed = network::failed)
 
     /** Pages kept for offline (B24): the phone's OfflineLibrary, in <data>\offline. */
     val pages: com.prism.music.data.OfflineLibrary by lazy { com.prism.music.data.OfflineLibrary(android.content.Context(dataDir)) }
 
     /** [inner] with offline mode (B24): kept pages and pages made from the downloads when there's no network. */
     fun musicSource(inner: desktop.data.MusicSource, liked: () -> List<Song> = { emptyList() }): desktop.data.MusicSource =
-        OfflineMusicSource(inner, pages, ::songsHere, network::isOnline, liked)
+        OfflineMusicSource(inner, pages, ::songsHere, network::isOnline, liked, failed = network::failed)
 
     /**
      * Follows the player: a played song counts as played for the song cache, and the songs coming up are loaded ahead
@@ -232,9 +232,12 @@ class Offline(
                 known = { id -> database?.read { db -> db.songs().get(id) }?.toSong() },
                 // Made on the UI thread at start: the list is read and put right off it.
                 background = true,
+                // A download that failed for want of a network has the network check look again.
+                failed = network::failed,
             )
             // Downloads that failed for want of a network try again when it's back; covers missed then come now.
-            scope.launch(Dispatchers.Default) {
+            // Covers are fetched and written: IO's threads, not the ones for work on the CPU.
+            scope.launch(Dispatchers.IO) {
                 network.online.collect { on ->
                     if (on) {
                         downloads.onlineAgain()

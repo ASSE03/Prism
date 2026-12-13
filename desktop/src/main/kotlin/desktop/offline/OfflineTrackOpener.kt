@@ -25,6 +25,8 @@ class OfflineTrackOpener(
      * a song that would play.
      */
     private val offline: () -> Boolean = { false },
+    /** A stream that failed (the network check looks again when it was for want of a network). */
+    private val failed: (Throwable) -> Unit = {},
 ) : TrackOpener {
     override fun open(song: Song, startMs: Long, key: Long): Track {
         val f = runCatching { fileFor(song) }.getOrNull()
@@ -32,6 +34,7 @@ class OfflineTrackOpener(
             return try {
                 inner.open(song, startMs, key)
             } catch (e: Exception) {
+                runCatching { failed(e) }
                 if (!song.isLocal && offline()) throw java.io.IOException(com.prism.music.tr(com.prism.music.R.string.you_re_offline_and_this_song), e)
                 throw e
             }
@@ -41,7 +44,12 @@ class OfflineTrackOpener(
         } catch (e: Exception) {
             if (song.isLocal) throw e
             System.err.println("offline: ${song.id}'s file didn't open (${e.message}); streaming it")
-            inner.open(song, startMs, key)
+            try {
+                inner.open(song, startMs, key)
+            } catch (e2: Exception) {
+                runCatching { failed(e2) }
+                throw e2
+            }
         }
     }
 
