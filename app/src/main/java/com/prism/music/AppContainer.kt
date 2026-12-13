@@ -55,6 +55,8 @@ import java.util.concurrent.TimeUnit
 /** About 10 seconds of a song's stream (Opus ~160 kbps, AAC up to 256 kbps), saved ahead by [AppContainer.warmUp]. */
 private const val PREBUFFER_BYTES = 320L * 1024
 private const val YIELD_MS = 8_000L
+/** C23: cap Coil's in-memory cover cache at 12% of the app's memory class (Coil's default is 20%, ~51 MB on a 256 MB phone). */
+internal const val IMAGE_MEMORY_CACHE_PERCENT = 0.12
 
 class PrismApp : Application(), coil3.SingletonImageLoader.Factory {
     lateinit var container: AppContainer
@@ -62,7 +64,8 @@ class PrismApp : Application(), coil3.SingletonImageLoader.Factory {
 
     /**
      * Every image in Prism goes through here: covers saved on the phone are shown from their files (offline too, #54),
-     * and data saver asks for smaller pictures on mobile data (#40). The rest is Coil's usual memory and disk caching.
+     * and data saver asks for smaller pictures on mobile data (#40). Memory cache is capped at [IMAGE_MEMORY_CACHE_PERCENT]
+     * of the memory class (C23) so cover-heavy album browsing stays bounded; the rest is Coil's usual disk caching.
      */
     override fun newImageLoader(context: coil3.PlatformContext): coil3.ImageLoader =
         coil3.ImageLoader.Builder(context)
@@ -73,6 +76,11 @@ class PrismApp : Application(), coil3.SingletonImageLoader.Factory {
                 // #520: local albums' covers sharp on the player and album page (lists keep the small one).
                 add(com.prism.music.data.local.LocalFullArtInterceptor { if (::container.isInitialized) container.localMusic else null })
                 add(com.prism.music.data.DataSaverInterceptor { ::container.isInitialized && container.dataSaving() })
+            }
+            .memoryCache {
+                coil3.memory.MemoryCache.Builder()
+                    .maxSizePercent(context, IMAGE_MEMORY_CACHE_PERCENT)
+                    .build()
             }
             .diskCache {
                 coil3.disk.DiskCache.Builder()
