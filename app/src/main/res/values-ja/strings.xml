@@ -6090,4 +6090,5 @@
     <string name="show_playing_from_playlist">再生元を表示</string>
     <string name="show_playing_from_playlist_info">プレーヤーとキューにプレイリスト名付きの「再生元」を表示します。タップするとプレイリストを開きます。</string>
     <string name="show_playing_from_playlist_keywords">再生元 プレイリスト キュー</string>
+    <string name="imp_lastfm_err_pro">再生履歴を読み込むには、現在有料の Last.fm Pro サブスクリプションが必要です。代わりに、Spotify のデータダウンロードまたは Google Takeout から履歴を取り込むことができます。</string>
 </resources>

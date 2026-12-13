@@ -6363,4 +6363,5 @@
     <string name="show_playing_from_playlist">Pokaż, skąd odtwarzane</string>
     <string name="show_playing_from_playlist_info">Wyświetla \"Odtwarzanie z\" z nazwą playlisty w odtwarzaczu i w kolejce. Stuknij, aby otworzyć playlistę.</string>
     <string name="show_playing_from_playlist_keywords">odtwarzanie z playlista kolejka źródło</string>
+    <string name="imp_lastfm_err_pro">Last.fm wymaga teraz płatnej subskrypcji Last.fm Pro, aby odczytać Twoją historię słuchania. Zamiast tego nadal możesz przenieść historię z pobranych danych Spotify lub Google Takeout.</string>
 </resources>

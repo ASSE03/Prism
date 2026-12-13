@@ -6363,4 +6363,5 @@
     <string name="show_playing_from_playlist">Показувати джерело відтворення</string>
     <string name="show_playing_from_playlist_info">Показує «Відтворення з» із назвою плейлиста в плеєрі та в черзі. Натисніть, щоб відкрити плейлист.</string>
     <string name="show_playing_from_playlist_keywords">відтворення з плейлист черга джерело</string>
+    <string name="imp_lastfm_err_pro">Last.fm тепер вимагає платну підписку Last.fm Pro, щоб прочитати вашу історію прослуховувань. Натомість ви все ще можете перенести історію із завантаження даних Spotify або Google Takeout.</string>
 </resources>

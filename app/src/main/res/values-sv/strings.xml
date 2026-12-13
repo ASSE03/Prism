@@ -6181,4 +6181,5 @@
     <string name="show_playing_from_playlist">Visa varifrån det spelas</string>
     <string name="show_playing_from_playlist_info">Visar \"Spelar från\" med spellistans namn i spelaren och i kön. Tryck för att öppna spellistan.</string>
     <string name="show_playing_from_playlist_keywords">spelar från spellista kö källa</string>
+    <string name="imp_lastfm_err_pro">Last.fm kräver nu en betald Last.fm Pro-prenumeration för att läsa din lyssningshistorik. Du kan fortfarande hämta din historik från en Spotify-datahämtning eller Google Takeout istället.</string>
 </resources>
