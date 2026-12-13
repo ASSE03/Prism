@@ -125,6 +125,14 @@ class ThemeColorsPageTest : ThemeLooksPageHarness() {
         assertFalse(drawn.any { it.startsWith("Three parts") })
     }
 
+    /** B2 (1.8.9.6): one ⓘ per group, none on a row; every explanation moved into its group's ⓘ. */
+    @Test fun eachGroupHasOneInfoAndNoRowHasItsOwn() {
+        page()
+        val marks = compose.onAllNodes(androidx.compose.ui.test.hasContentDescription("More about", substring = true), useUnmergedTree = true)
+            .fetchSemanticsNodes().map { it.config[SemanticsProperties.ContentDescription].first() }
+        assertEquals(defaultGroups.map { "More about $it" }, marks)
+    }
+
     @Test fun inDarkItDrawsTheSameRows() {
         prefs.setThemeMode(ThemeMode.DARK)
         await { stored.themeMode == ThemeMode.DARK }
