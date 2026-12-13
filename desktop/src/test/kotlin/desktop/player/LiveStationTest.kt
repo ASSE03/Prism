@@ -112,4 +112,19 @@ class LiveStationTest {
         val pcm = synchronized(heard) { heard.toArray() }
         assertTrue("sound went through", pcm.isNotEmpty())
     }
+
+    @Test
+    fun closingWhileTheDeckReadsIsSafe() {
+        // A crash before: the deck's thread was inside read() when the player closed the decoder from another thread.
+        val url = toneUrl()
+        repeat(25) { n ->
+            val d = FfmpegAudioDecoder(url)
+            val reader = Thread { runCatching { while (d.read() != null) Unit } }.apply { isDaemon = true; start() }
+            Thread.sleep((n % 5).toLong() * 3)
+            d.close()
+            reader.join(5_000)
+            assertTrue("the read ended after close ($n)", !reader.isAlive)
+            assertNull("nothing more after close", d.read())
+        }
+    }
 }

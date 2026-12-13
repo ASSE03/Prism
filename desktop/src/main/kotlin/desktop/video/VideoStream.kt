@@ -54,6 +54,8 @@ import org.bytedeco.ffmpeg.global.swscale.sws_getCachedContext
 import org.bytedeco.ffmpeg.global.swscale.sws_scale
 import org.bytedeco.ffmpeg.swscale.SwsContext
 import org.bytedeco.ffmpeg.swscale.SwsFilter
+import org.bytedeco.ffmpeg.global.avutil
+import org.bytedeco.ffmpeg.global.avutil.av_frame_get_buffer
 import org.bytedeco.javacpp.BytePointer
 import org.bytedeco.javacpp.DoublePointer
 import org.bytedeco.javacpp.IntPointer
@@ -94,13 +96,21 @@ class VideoStream(
     private val loop: Boolean = false,
     private val hardware: Boolean = hardwareWanted(),
     startMs: Long = 0,
+    /**
+     * B30: only this part of the file plays ([loop]: round and round), in the file's own time, its frames' times
+     * counting from its start (a loop cut from a music video, kept with whole fragments around it).
+     */
+    private val part: LongRange? = null,
 ) : AutoCloseable {
     private val lock = Object()
     private val queue = ArrayDeque<VideoFrame>()
     private val pool = ArrayList<ByteArray>()
     @Volatile private var closed = false
     @Volatile private var paused = false
-    private var pendingSeek: Long? = startMs.takeIf { it > 0 }
+    // A part starts at its own 0 (in the part's time: [rawSeek] puts that at the part's start in the file).
+    private var pendingSeek: Long? = if (part != null) 0L else startMs.takeIf { it > 0 }
+    /** The decoder has gone past [part]'s end: the pass is over. */
+    private var partEnded = false
     private var generation = 0
     @Volatile private var maxW = 1280
     @Volatile private var maxH = 1280
@@ -117,8 +127,11 @@ class VideoStream(
     @Volatile var decoded = 0L; private set
     /** Tests: Windows' decoder "refuses" the next frame once, so the switch to FFmpeg's own decoder is exercised. */
     @Volatile internal var refuseHardware = false
+    /** Frames the scaler refused (none expected; the tests hold that). */
+    @Volatile var scaleFailures = 0; private set
 
-    private val thread = Thread({ run() }, "PrismVideo").apply { isDaemon = true; priority = Thread.NORM_PRIORITY - 1; start() }
+    // Started at the end of construction (the last init below): everything the thread reads is set by then.
+    private val thread = Thread({ run() }, "PrismVideo").apply { isDaemon = true; priority = Thread.NORM_PRIORITY - 1 }
 
     /** The largest picture worth decoding to, in pixels (the view's size). */
     fun setMaxSize(width: Int, height: Int) {
@@ -178,13 +191,11 @@ class VideoStream(
     private var tbDen = 1
     private var startPts = 0L
     private var sws: SwsContext? = null
-    private var dst: BytePointer? = null
-    private var dstSize = 0
-    private val dstData = PointerPointer<BytePointer>(1)
-    private val dstStride = IntPointer(1)
     private val pkt: AVPacket by lazy { av_packet_alloc() }
     private val frame: AVFrame by lazy { av_frame_alloc() }
     private val swFrame: AVFrame by lazy { av_frame_alloc() }
+    /** The scaled picture (BGRA, FFmpeg's buffer). */
+    private val out: AVFrame by lazy { av_frame_alloc() }
     /** After a seek, frames before this (ms, the loop's count not included) are decoded but not kept. */
     private var seekDropBefore: Long? = null
     /** Each pass of a loop adds the loop's length to the frames' times. */
@@ -210,7 +221,10 @@ class VideoStream(
                 val f = decodeNext()
                 if (f == null) {
                     if (closed) break
-                    if (loop && lastRawMs > 0) {
+                    if (loop && part != null) {
+                        loopOffset += partLength()
+                        rawSeek(part.first, keepLoop = true)
+                    } else if (loop && lastRawMs > 0) {
                         loopOffset += lastRawMs + frameMs
                         rawSeek(0, keepLoop = true)
                     } else synchronized(lock) { ended = true }
@@ -309,14 +323,21 @@ class VideoStream(
         }
     }
 
+    private fun partLength(): Long = (part!!.last - part.first).coerceAtLeast(1)
+
     private fun toMs(ts: Long): Long = ts * 1000L * tbNum / tbDen
 
     private fun rawSeek(ms: Long, keepLoop: Boolean = false) {
         val f = fmt ?: return
         if (!keepLoop) loopOffset = 0
         // Within a loop's later passes, a seek lands in its own pass.
-        val inVideo = if (loop && lastRawMs > 0 && !keepLoop) ms % (lastRawMs + frameMs) else ms
-        if (loop && !keepLoop && lastRawMs > 0) loopOffset = ms - inVideo
+        val inVideo = when {
+            keepLoop -> ms
+            part != null -> { val inPart = ms % partLength(); if (loop) loopOffset = ms - inPart; part.first + inPart }
+            loop && lastRawMs > 0 -> ms % (lastRawMs + frameMs)
+            else -> ms
+        }
+        if (loop && !keepLoop && part == null && lastRawMs > 0) loopOffset = ms - inVideo
         val ts = inVideo * AV_TIME_BASE / 1000 + startPts * tbNum * AV_TIME_BASE / tbDen
         av_seek_frame(f, -1, ts.coerceAtLeast(0), AVSEEK_FLAG_BACKWARD)
         ctx?.let { avcodec_flush_buffers(it) }
@@ -335,6 +356,7 @@ class VideoStream(
                 val out = convert()
                 av_frame_unref(frame)
                 if (out != null) return out
+                if (partEnded) { partEnded = false; return null }
                 continue
             }
             if (got == AVERROR_EOF) return null
@@ -359,6 +381,7 @@ class VideoStream(
     private fun convert(): VideoFrame? {
         val pts = frame.best_effort_timestamp().takeIf { it != AV_NOPTS_VALUE } ?: return null
         val raw = toMs(pts - startPts)
+        if (part != null && raw >= part.last) { partEnded = true; return null }
         val dropBefore = synchronized(lock) { seekDropBefore }
         if (dropBefore != null) {
             if (raw < dropBefore) return null
@@ -380,21 +403,28 @@ class VideoStream(
         val h = ((sh * scale).toInt() and 1.inv()).coerceAtLeast(2)
         sws = sws_getCachedContext(sws, sw, sh, src.format(), w, h, AV_PIX_FMT_BGRA, SWS_BILINEAR, null as SwsFilter?, null as SwsFilter?, null as DoublePointer?)
         val size = w * h * 4
-        if (dst == null || dstSize != size) { dst?.close(); dst = BytePointer(size.toLong()); dstSize = size }
-        val d = dst!!
-        dstData.put(0, d)
-        dstStride.put(0, w * 4)
-        sws_scale(sws, src.data(), src.linesize(), 0, sh, dstData, dstStride)
+        // The scaled picture goes into a frame of FFmpeg's own (its rows aligned and padded as its scaler writes them:
+        // a buffer of ours, sized to the picture, corrupted the heap once frames were really written).
+        if (out.width() != w || out.height() != h || out.data(0) == null || out.data(0).isNull) {
+            av_frame_unref(out)
+            out.format(AV_PIX_FMT_BGRA); out.width(w); out.height(h)
+            if (av_frame_get_buffer(out, 64) < 0) return null
+        }
+        val rows = sws_scale(sws, src.data(), src.linesize(), 0, sh, out.data(), out.linesize())
+        if (rows <= 0) { scaleFailures++; return null }
         val pixels = buffer(size)
-        d.position(0).get(pixels, 0, size)
+        val stride = out.linesize(0)
+        val d = out.data(0)
+        if (stride == w * 4) d.position(0).get(pixels, 0, size)
+        else for (y in 0 until h) d.position(y.toLong() * stride).get(pixels, y * w * 4, w * 4)
         if (src === swFrame) av_frame_unref(swFrame)
         decoded++
-        return VideoFrame(gen, raw + loopOffset, w, h, pixels)
+        return VideoFrame(gen, raw - (part?.first ?: 0L) + loopOffset, w, h, pixels)
     }
 
     private fun release() {
         runCatching { sws?.let { sws_freeContext(it) } }
-        runCatching { dst?.close() }
+        runCatching { av_frame_free(out) }
         runCatching { ctx?.let { avcodec_free_context(it) } }
         runCatching { hwDevice?.let { av_buffer_unref(it) } }
         runCatching { fmt?.let { avformat_close_input(it) } }
@@ -402,9 +432,12 @@ class VideoStream(
         runCatching { av_packet_free(pkt) }
         runCatching { av_frame_free(frame) }
         runCatching { av_frame_free(swFrame) }
-        runCatching { dstData.close(); dstStride.close() }
         FfmpegCallbacks.release(handle)
         synchronized(lock) { queue.clear(); pool.clear() }
+    }
+
+    init {
+        thread.start()
     }
 
     companion object {

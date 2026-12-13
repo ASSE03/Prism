@@ -54,6 +54,18 @@ object TestMedia {
         "-c:v", "mpeg4", "-q:v", "5", "-g", "10", "-c:a", "aac", "{out}",
     )
 
+    /** 10 s, a music video's kept fragments (B30): calm, a picture that moves slowly, H.264 with a key frame each second. */
+    val calmClip: File get() = make(
+        "calm-clip.mp4", "-f", "lavfi", "-i", "testsrc2=size=320x180:rate=25:duration=10",
+        "-c:v", "libopenh264", "-b:v", "300k", "-g", "25", "-pix_fmt", "yuv420p", "{out}",
+    )
+
+    /** 10 s that flash black and white every frame (B30: such a loop is never shown). */
+    val flashingClip: File get() = make(
+        "flashing-clip.mp4", "-f", "lavfi", "-i", "nullsrc=size=320x180:rate=25:duration=10,geq=lum='255*mod(N,2)':cb=128:cr=128",
+        "-c:v", "libopenh264", "-b:v", "600k", "-g", "25", "-pix_fmt", "yuv420p", "{out}",
+    )
+
     /** An HLS video playlist (1 s fMP4 segments, H.264), as Apple's animated covers come. */
     val hlsVideo: File get() = make(
         "hls-video/index.m3u8", "-f", "lavfi", "-i", "testsrc2=size=240x240:rate=20:duration=4",

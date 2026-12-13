@@ -195,4 +195,26 @@ class VideoStreamTest {
         while (FfmpegCallbacks.live() > before && System.currentTimeMillis() < until) Thread.sleep(20)
         assertEquals(before, FfmpegCallbacks.live())
     }
+
+    @Test
+    fun theFramesCarryThePicture() {
+        // Black and white frames in turn: the pixels say so (BGRA, opaque). Before, the scaler refused every frame and
+        // the pictures were black: nothing had looked at the pixels.
+        for (hw in listOf(false, true)) VideoStream(VideoSource.Link(TestMedia.flashingClip.absolutePath), hardware = hw).use { v ->
+            v.setMaxSize(64, 36)
+            val means = ArrayList<Int>()
+            val until = System.currentTimeMillis() + 10_000
+            while (means.size < 6 && System.currentTimeMillis() < until) {
+                v.failure?.let { throw AssertionError(it) }
+                val f = v.take(0) ?: run { Thread.sleep(2); null } ?: continue
+                var sum = 0L
+                for (i in 0 until f.width * f.height) sum += f.pixels[i * 4 + 1].toInt() and 0xff
+                means += (sum / (f.width * f.height)).toInt()
+                v.recycle(f)
+            }
+            assertEquals("scaler refusals", 0, v.scaleFailures)
+            assertEquals("hardware $hw: $means", listOf(true, false, true, false, true, false), means.map { it < 40 })
+            assertTrue("hardware $hw: $means", means.filterIndexed { i, _ -> i % 2 == 1 }.all { it > 215 })
+        }
+    }
 }

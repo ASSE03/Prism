@@ -62,6 +62,11 @@ import java.io.IOException
  */
 class FfmpegAudioDecoder(private val url: String, private val name: String = url.substringBefore('?')) : Decoder {
     @Volatile private var closed = false
+    /**
+     * Held while FFmpeg's state is in use ([read], [seek]) and while [close] frees it: the deck's decoding thread may be
+     * inside [read] when another thread closes the decoder (a crash before: FFmpeg wrote into a freed context).
+     */
+    private val use = Any()
     /** Its handle for FFmpeg's shared interrupt callback (desktop.video.FfmpegCallbacks). */
     private val handle = desktop.video.FfmpegCallbacks.handle(desktop.video.FfmpegCallbacks.Interruptible { closed })
     private val fmt: AVFormatContext
@@ -149,17 +154,22 @@ class FfmpegAudioDecoder(private val url: String, private val name: String = url
     override fun seek(frame: Long) {
         // A live station plays from now: there's nothing to seek in.
         if (durationFrames <= 0) return
-        val target = frame.coerceAtLeast(0)
-        av_seek_frame(fmt, -1, target * AV_TIME_BASE / sampleRate + startUs(), AVSEEK_FLAG_BACKWARD)
-        avcodec_flush_buffers(ctx)
-        draining = false
-        needTime = true
-        dropUntil = target
+        synchronized(use) {
+            if (closed) return
+            val target = frame.coerceAtLeast(0)
+            av_seek_frame(fmt, -1, target * AV_TIME_BASE / sampleRate + startUs(), AVSEEK_FLAG_BACKWARD)
+            avcodec_flush_buffers(ctx)
+            draining = false
+            needTime = true
+            dropUntil = target
+        }
     }
 
     private fun startUs(): Long = fmt.start_time().takeIf { it != AV_NOPTS_VALUE } ?: 0
 
-    override fun read(): PcmChunk? {
+    override fun read(): PcmChunk? = synchronized(use) { readLocked() }
+
+    private fun readLocked(): PcmChunk? {
         while (!closed) {
             val got = avcodec_receive_frame(ctx, frame)
             if (got == 0) {
@@ -197,7 +207,7 @@ class FfmpegAudioDecoder(private val url: String, private val name: String = url
             }
         }
         if (n > outCapacity) { out.close(); out = FloatPointer(n.toLong() * 2); outCapacity = n }
-        outPtrs.put(0, out)
+        outPtrs.put(0L, out)
         val got = swr_convert(swr, outPtrs, outCapacity, frame.extended_data(), n)
         if (got <= 0) return null
         val start = next
@@ -214,7 +224,12 @@ class FfmpegAudioDecoder(private val url: String, private val name: String = url
 
     override fun close() {
         if (closed) return
+        // First: FFmpeg's waits stop at once (its interrupt callback asks this), so a read under way returns soon.
         closed = true
+        synchronized(use) { free() }
+    }
+
+    private fun free() {
         runCatching { swr_free(swr) }
         runCatching { avcodec_free_context(ctx) }
         runCatching { avformat_close_input(fmt) }
