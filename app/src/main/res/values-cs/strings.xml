@@ -1783,7 +1783,7 @@
     <string name="buttons_in_the_car">Tlačítka v autě</string>
     <string name="android_auto_car_buttons_shuffle_like">android auto auto tlačítka náhodně líbí se mi rádio</string>
     <string name="connections">Připojení</string>
-    <string name="speakers_tvs_browser">Reproduktory, televize a prohlížeč</string>
+    <string name="speakers_tvs_browser">Reproduktory a televize</string>
     <string name="prism_connect_cast_remote_handoff">prism connect odesílání cast dálkové ovládání předání</string>
     <string name="rich_presence_status">rich presence stav</string>
     <string name="lastfm_last_fm_scrobble_scrobbling">lastfm last.fm scrobble scrobblování</string>
@@ -4276,7 +4276,7 @@
     <string name="tv_library_signed_out">Přihlaste se a uvidíte tu své playlisty, alba, interprety a oblíbené skladby z YouTube Music.</string>
     <string name="tv_search_how">Stiskněte OK na řádku hledání a pište ovladačem.</string>
     <string name="tv_search_voice_how">Nebo vyberte mikrofon vedle něj a řekněte skladbu, interpreta nebo album.</string>
-    <string name="tv_pair_step_find">V telefonu v Prismu klepněte na řádek zařízení pod ovládáním (nebo otevřete Nastavení → Reproduktory, televize a prohlížeč) a vyberte %1$s</string>
+    <string name="tv_pair_step_find">V telefonu v Prismu klepněte na řádek zařízení pod ovládáním (nebo otevřete Nastavení → Reproduktory a televize) a vyberte %1$s</string>
     <string name="sing_quick_slow">Tento telefon je na úplné oddělení hlasu příliš pomalý, takže Zpívání použije rychlý způsob: odstraní to, co je uprostřed mixu, kde obvykle bývá hlas. Je méně čistý a mono skladba zůstane, jak je.</string>
     <string name="sing_mono_song">Tato skladba je mono: rychlý způsob z ní hlas odstranit nedokáže, takže hraje, jak je.</string>
     <string name="tv_sing_measured">Tato televize odděluje skladby %1$s× rychleji, než hrají.</string>
@@ -5220,7 +5220,7 @@
     <string name="cn_youtube_keywords">youtube music google účet přihlásit přihlášení odhlásit přepnout account sign in log in sign out switch</string>
     <string name="cn_youtube_history">Historie YouTube Music</string>
     <string name="cn_youtube_history_keywords">youtube music historie historie sledování synchronizace přehrání watch history live plays</string>
-    <string name="cn_discord_show">Ukazovat na Discordu, co hraje</string>
+    <string name="cn_discord_show">Stav na Discordu</string>
     <string name="cn_disconnect_lastfm">Odpojit Last.fm</string>
     <string name="cn_disconnect_spotify">Odpojit Spotify</string>
     <string name="cn_how_to_connect">Jak se připojit</string>
@@ -5373,7 +5373,7 @@
     <string name="root_sound_quality">Zvuk a kvalita</string>
     <string name="root_gestures_buttons">Gesta a tlačítka</string>
     <string name="root_downloads_data">Stahování a data</string>
-    <string name="root_recommendations_history">Doporučení a historie</string>
+    <string name="root_recommendations_history">Doporučení</string>
     <string name="root_car">Auto</string>
     <string name="root_accounts_sharing">Účty a sdílení</string>
     <string name="root_crossfade_seconds">Prolínání %1$d s</string>
@@ -5805,7 +5805,7 @@
     <string name="welcome_line_looks">Vzhledy, zvuk a přehrávač podle tebe</string>
     <string name="whats_new">Co je nového</string>
     <string name="back_to_whats_new">Zpět na novinky</string>
-    <string name="whats_new_in_the_guide">Každý tip najdeš i v Průvodci, v Nastavení → Záloha a o aplikaci.</string>
+    <string name="whats_new_in_the_guide">Každý tip najdeš i v Průvodci, v Nastavení.</string>
     <plurals name="n_more_things_since">
         <item quantity="one">A %d další věc od tvé poslední návštěvy</item>
         <item quantity="few">A %d další věci od tvé poslední návštěvy</item>
@@ -5841,7 +5841,7 @@
     <string name="guide_topic_devices_line">Reproduktory, TV, auto, Prism Connect</string>
     <string name="guide_how_library">Písně s lajkem najdeš tady.</string>
     <string name="tour_188_also_about">Kratší prohlídka a pár drobností.</string>
-    <string name="tour_188_also_guide">První kroky pro nové lidi a Průvodce: každý tip podle tématu, v Nastavení → Záloha a o aplikaci</string>
+    <string name="tour_188_also_guide">První kroky pro nové lidi a Průvodce: každý tip podle tématu, v Nastavení</string>
     <string name="tour_188_also_sing">%1$s (Texty a Zpívání): skrytí mikrofonu pod texty</string>
     <string name="tour_188_also_radio">\"%1$s\" to řekne, když se rozjede rádio</string>
     <string name="tour_188_also_tv">Na TV: Nastavení → Úložiště → %1$s. A opravy podle vašich hlášení</string>
@@ -6321,4 +6321,23 @@
     <string name="playback_face_down_sensitivity_keywords">displejem dolů otočit citlivost jak dlouho zpoždění dříve později nízká střední vysoká</string>
     <string name="playback_face_down_group">Telefon displejem dolů</string>
     <string name="download_now">Stáhnout hned</string>
+    <!-- 1.8.9.6 (I297, #812): holding the car's next / previous seeks -->
+    <string name="gb_car_hold_seeks">Podržením další nebo předchozí v autě přetáčet</string>
+    <string name="gb_car_hold_seeks_info">Podržení další nebo předchozí na volantu přetáčí skladbu, místo aby přeskakovalo jednu skladbu za druhou, o stejný krok jako podržení v Prismu (10 s, když je to vypnuté). Jedno stisknutí dál přeskakuje. Mnoho aut posílá podržení jako rychlá stisknutí: první stále přeskočí a velmi rychlé dvojité stisknutí se také počítá jako podržení.</string>
+    <string name="floating_lyrics_size">Velikost plovoucích textů</string>
+    <string name="floating_lyrics_size_info">Jak velký je text v bublině plovoucích textů.</string>
+    <string name="playlist_length_format">Délka playlistu</string>
+    <string name="playlist_length_format_info">Zobrazit playlisty delší než jeden den v hodinách a minutách místo dní.</string>
+    <string name="playlist_length_format_keywords">délka playlistu hodiny dny minuty čas</string>
+    <string name="playlist_length_days_hours">Dny a hodiny</string>
+    <string name="playlist_length_hours_minutes">Hodiny a minuty</string>
+    <string name="car_folders">Složky v autě</string>
+    <string name="car_folders_info">Vyberte, které složky Android Auto zobrazí na úvodní obrazovce, v pořadí, v jakém je zaškrtnete. Alespoň jedna zůstane zaškrtnutá.</string>
+    <string name="car_folders_keywords">android auto auto složky úvodní obrazovka karty nedávné knihovna pro vás</string>
+    <string name="ls_tools">Nástroje pro texty</string>
+    <string name="ls_tools_value">V přehrávači: ⋯ → Texty</string>
+    <string name="ls_tools_info">Ručně synchronizujte text písně, posuňte jeho načasování nebo vyberte jiný zdroj pro jednu píseň: pusťte ji, otevřete přehrávač a klepněte na ⋯ → Texty. Fungují pro právě hranou píseň. Pořadí zdrojů a Texty dříve / později výše platí pro všechny písně.</string>
+    <string name="ls_tools_keywords">synchronizace textů ručně sám načasování posun oprava špatných textů jen tato píseň nabídka přehrávače sync lyrics by hand timing offset</string>
+    <string name="ls_tools_play_first">Nejdřív pusťte písničku, pak v přehrávači otevřete její nabídku ⋯.</string>
+    <string name="performance_pauses_stories">Příběhy Rewind a Replay stojí: žádné plynoucí barvy, žádné pomalé přibližování fotek</string>
 </resources>

@@ -1783,7 +1783,7 @@
     <string name="buttons_in_the_car">Κουμπιά στο αυτοκίνητο</string>
     <string name="android_auto_car_buttons_shuffle_like">android auto αυτοκίνητο κουμπιά τυχαία μου αρέσει ραδιόφωνο</string>
     <string name="connections">Συνδέσεις</string>
-    <string name="speakers_tvs_browser">Ηχεία, τηλεοράσεις &amp; πρόγραμμα περιήγησης</string>
+    <string name="speakers_tvs_browser">Ηχεία &amp; τηλεοράσεις</string>
     <string name="prism_connect_cast_remote_handoff">prism connect μετάδοση cast τηλεχειριστήριο μεταφορά handoff</string>
     <string name="rich_presence_status">rich presence κατάσταση</string>
     <string name="lastfm_last_fm_scrobble_scrobbling">lastfm last.fm scrobble scrobbling</string>
@@ -4170,7 +4170,7 @@
     <string name="tv_library_signed_out">Συνδέσου για να βλέπεις εδώ τις λίστες, τα άλμπουμ, τους καλλιτέχνες και τα αγαπημένα σου τραγούδια από το YouTube Music.</string>
     <string name="tv_search_how">Πάτα OK στη γραμμή αναζήτησης για να πληκτρολογήσεις με το τηλεχειριστήριο.</string>
     <string name="tv_search_voice_how">Ή διάλεξε το μικρόφωνο δίπλα της και πες ένα τραγούδι, καλλιτέχνη ή άλμπουμ.</string>
-    <string name="tv_pair_step_find">Στο κινητό σου, στο Prism, πάτα τη γραμμή συσκευής κάτω από τα χειριστήρια (ή άνοιξε Ρυθμίσεις → Ηχεία, τηλεοράσεις &amp; πρόγραμμα περιήγησης) και διάλεξε %1$s</string>
+    <string name="tv_pair_step_find">Στο κινητό σου, στο Prism, πάτα τη γραμμή συσκευής κάτω από τα χειριστήρια (ή άνοιξε Ρυθμίσεις → Ηχεία &amp; τηλεοράσεις) και διάλεξε %1$s</string>
     <string name="sing_quick_slow">Αυτό το τηλέφωνο είναι πολύ αργό για τον πλήρη διαχωρισμό, οπότε το Τραγούδα χρησιμοποιεί τον γρήγορο τρόπο: αφαιρεί ό,τι βρίσκεται στη μέση της μίξης, εκεί που συνήθως είναι η φωνή. Είναι λιγότερο καθαρό, και ένα μονοφωνικό τραγούδι μένει όπως είναι.</string>
     <string name="sing_mono_song">Αυτό το τραγούδι είναι μονοφωνικό: ο γρήγορος τρόπος δεν μπορεί να αφαιρέσει τη φωνή του, οπότε παίζει όπως είναι.</string>
     <string name="tv_sing_measured">Αυτή η τηλεόραση διαχωρίζει τα τραγούδια με %1$s× την ταχύτητα αναπαραγωγής τους.</string>
@@ -5070,7 +5070,7 @@
     <string name="cn_youtube_keywords">youtube music google λογαριασμός σύνδεση είσοδος αποσύνδεση αλλαγή account sign in log in sign out switch</string>
     <string name="cn_youtube_history">Ιστορικό YouTube Music</string>
     <string name="cn_youtube_history_keywords">youtube music ιστορικό ιστορικό παρακολούθησης συγχρονισμός αναπαραγωγές history watch history live plays</string>
-    <string name="cn_discord_show">Δείξε στο Discord τι ακούς</string>
+    <string name="cn_discord_show">Κατάσταση Discord</string>
     <string name="cn_disconnect_lastfm">Αποσύνδεση Last.fm</string>
     <string name="cn_disconnect_spotify">Αποσύνδεση Spotify</string>
     <string name="cn_how_to_connect">Πώς να συνδεθείς</string>
@@ -5223,7 +5223,7 @@
     <string name="root_sound_quality">Ήχος &amp; ποιότητα</string>
     <string name="root_gestures_buttons">Κινήσεις &amp; κουμπιά</string>
     <string name="root_downloads_data">Λήψεις &amp; δεδομένα</string>
-    <string name="root_recommendations_history">Προτάσεις &amp; ιστορικό</string>
+    <string name="root_recommendations_history">Προτάσεις</string>
     <string name="root_car">Αυτοκίνητο</string>
     <string name="root_accounts_sharing">Λογαριασμοί &amp; κοινοποίηση</string>
     <string name="root_crossfade_seconds">Ομαλή μετάβαση %1$d δλ</string>
@@ -5647,7 +5647,7 @@
     <string name="welcome_line_looks">Στυλ, ήχος και ένα πρόγραμμα αναπαραγωγής δικό σου</string>
     <string name="whats_new">Τι νέο υπάρχει</string>
     <string name="back_to_whats_new">Πίσω στα νέα</string>
-    <string name="whats_new_in_the_guide">Κάθε συμβουλή υπάρχει και στον Οδηγό, στις Ρυθμίσεις → Αντίγραφο ασφαλείας &amp; σχετικά.</string>
+    <string name="whats_new_in_the_guide">Κάθε συμβουλή υπάρχει και στον Οδηγό, στις Ρυθμίσεις.</string>
     <plurals name="n_more_things_since">
         <item quantity="one">Και %d ακόμη πράγμα από την τελευταία φορά που κοίταξες</item>
         <item quantity="other">Και %d ακόμη πράγματα από την τελευταία φορά που κοίταξες</item>
@@ -5681,7 +5681,7 @@
     <string name="guide_topic_devices_line">Ηχεία, τηλεόραση, αυτοκίνητο, Prism Connect</string>
     <string name="guide_how_library">Τα τραγούδια που σου αρέσουν μένουν εδώ.</string>
     <string name="tour_188_also_about">Μια πιο σύντομη περιήγηση και μερικά μικρότερα πράγματα.</string>
-    <string name="tour_188_also_guide">Πρώτα βήματα για νέους χρήστες και ο Οδηγός: κάθε συμβουλή ανά θέμα, στις Ρυθμίσεις → Αντίγραφο ασφαλείας &amp; σχετικά</string>
+    <string name="tour_188_also_guide">Πρώτα βήματα για νέους χρήστες και ο Οδηγός: κάθε συμβουλή ανά θέμα, στις Ρυθμίσεις</string>
     <string name="tour_188_also_sing">%1$s (Στίχοι &amp; Τραγούδα): απόκρυψη του μικροφώνου κάτω από τους στίχους</string>
     <string name="tour_188_also_radio">Το «%1$s» το λέει όταν ξεκινά ένα ραδιόφωνο</string>
     <string name="tour_188_also_tv">Στην τηλεόραση: Ρυθμίσεις → Αποθήκευση → %1$s. Και διορθώσεις από τις αναφορές σας</string>
@@ -6139,4 +6139,23 @@
     <string name="playback_face_down_sensitivity_keywords">οθόνη προς τα κάτω αναποδογύρισμα ευαισθησία πόση ώρα καθυστέρηση νωρίτερα αργότερα χαμηλή μεσαία υψηλή</string>
     <string name="playback_face_down_group">Τηλέφωνο με την οθόνη προς τα κάτω</string>
     <string name="download_now">Λήψη τώρα</string>
+    <!-- 1.8.9.6 (I297, #812): holding the car's next / previous seeks -->
+    <string name="gb_car_hold_seeks">Κράτα πατημένο επόμενο ή προηγούμενο στο αυτοκίνητο για μετακίνηση</string>
+    <string name="gb_car_hold_seeks_info">Κρατώντας πατημένο το επόμενο ή το προηγούμενο στο τιμόνι, μετακινείσαι μέσα στο τραγούδι αντί να περνάς από τραγούδι σε τραγούδι, με το ίδιο βήμα όπως όταν τα κρατάς πατημένα στο Prism (10 δ όταν αυτό είναι κλειστό). Ένα απλό πάτημα αλλάζει κανονικά τραγούδι. Πολλά αυτοκίνητα στέλνουν το κράτημα ως γρήγορα πατήματα: το πρώτο αλλάζει πάλι τραγούδι, και ένα πολύ γρήγορο διπλό πάτημα μετράει επίσης ως κράτημα.</string>
+    <string name="floating_lyrics_size">Μέγεθος αιωρούμενων στίχων</string>
+    <string name="floating_lyrics_size_info">Πόσο μεγάλο είναι το κείμενο στη φυσαλίδα των αιωρούμενων στίχων.</string>
+    <string name="playlist_length_format">Διάρκεια λίστας</string>
+    <string name="playlist_length_format_info">Εμφάνιση λιστών άνω της μίας ημέρας σε ώρες και λεπτά αντί για ημέρες.</string>
+    <string name="playlist_length_format_keywords">διάρκεια λίστας ώρες ημέρες λεπτά χρόνος</string>
+    <string name="playlist_length_days_hours">Ημέρες και ώρες</string>
+    <string name="playlist_length_hours_minutes">Ώρες και λεπτά</string>
+    <string name="car_folders">Φάκελοι στο αυτοκίνητο</string>
+    <string name="car_folders_info">Επιλέξτε ποιους φακέλους θα εμφανίζει το Android Auto στην αρχική οθόνη, με τη σειρά που τους επιλέγετε. Τουλάχιστον ένας παραμένει επιλεγμένος.</string>
+    <string name="car_folders_keywords">android auto αυτοκίνητο φάκελοι αρχική οθόνη καρτέλες πρόσφατα βιβλιοθήκη για εσάς</string>
+    <string name="ls_tools">Εργαλεία στίχων</string>
+    <string name="ls_tools_value">Στην αναπαραγωγή: ⋯ → Στίχοι</string>
+    <string name="ls_tools_info">Συγχρονίστε χειροκίνητα τους στίχους ενός τραγουδιού, μετακινήστε το timing τους ή διαλέξτε άλλη πηγή για ένα τραγούδι: παίξτε το, ανοίξτε τον player και πατήστε ⋯ → Στίχοι. Λειτουργούν για το τραγούδι που παίζει. Η Σειρά πηγών και το Στίχοι νωρίτερα / αργότερα παραπάνω ισχύουν για όλα τα τραγούδια.</string>
+    <string name="ls_tools_keywords">συγχρονισμός στίχων χειροκίνητα μόνος timing μετατόπιση διόρθωση λάθος στίχων μόνο αυτό το τραγούδι μενού player sync lyrics by hand timing offset</string>
+    <string name="ls_tools_play_first">Παίξτε πρώτα ένα τραγούδι και μετά ανοίξτε το μενού ⋯ του στον player.</string>
+    <string name="performance_pauses_stories">Οι ιστορίες Rewind και Replay μένουν ακίνητες: χωρίς κινούμενα χρώματα, χωρίς αργό ζουμ στις φωτογραφίες</string>
 </resources>

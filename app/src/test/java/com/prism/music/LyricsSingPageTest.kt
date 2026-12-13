@@ -352,6 +352,26 @@ class LyricsSingPageTest {
         assertEquals(tr(R.string.app_font), valueOf(tr(R.string.lyrics_font)))
     }
 
+    /**
+     * B3 (1.8.9.6): the by-hand lyrics tools exist only per song in the player's ⋯ menu, so the page has a "Lyrics tools"
+     * row in Sources and timing that says where (behind its ⓘ), and Settings' search finds it.
+     */
+    @Test fun lyricsToolsRowSaysWhereTheByHandToolsAreAndSearchFindsIt() {
+        show()
+        val title = tr(R.string.ls_tools)
+        assertEquals(SettingsTags.ROW_LINK, row(title).fetchSemanticsNode().config[SemanticsProperties.TestTag])
+        assertEquals(tr(R.string.ls_tools_value), valueOf(title))
+        // Its explanation is behind its own ⓘ, not drawn on the page.
+        val words = ArrayList<String>().also { all -> descendants(compose.onRoot(useUnmergedTree = true).fetchSemanticsNode()).forEach { n -> n.config.getOrNull(SemanticsProperties.Text)?.forEach { all += it.text } } }
+        assertFalse(tr(R.string.ls_tools_info) in words)
+        compose.onNode(androidx.compose.ui.test.hasContentDescription(tr(R.string.more_about, title)), useUnmergedTree = true).assertExists()
+        // The search line names the group the row is in and answers to the words people use.
+        val entry = SettingsPageId.LYRICS_SING.index.first { it.title == title }
+        assertEquals(tr(R.string.ls_sources_and_timing), entry.group)
+        assertTrue(com.prism.music.ui.screens.SettingsIndex.search("sync lyrics by hand").any { it.title == title })
+        assertTrue(com.prism.music.ui.screens.SettingsIndex.search("lyrics tools").any { it.title == title })
+    }
+
     /** Reddit (1.8.8): a switch for Sing's button on the lyrics, in Sing's group, on as it comes, its why behind the ⓘ. */
     @Test fun theSingButtonHasASwitchInSingsGroup() {
         show()

@@ -1783,7 +1783,7 @@
     <string name="buttons_in_the_car">Boutons dans la voiture</string>
     <string name="android_auto_car_buttons_shuffle_like">android auto voiture boutons aléatoire j’aime radio</string>
     <string name="connections">Connexions</string>
-    <string name="speakers_tvs_browser">Enceintes, TV et navigateur</string>
+    <string name="speakers_tvs_browser">Enceintes et TV</string>
     <string name="prism_connect_cast_remote_handoff">prism connect caster télécommande transfert</string>
     <string name="rich_presence_status">rich presence statut</string>
     <string name="lastfm_last_fm_scrobble_scrobbling">lastfm last.fm scrobble scrobbling</string>
@@ -4223,7 +4223,7 @@
     <string name="tv_library_signed_out">Connectez-vous pour voir ici vos playlists, albums, artistes et titres aimés de YouTube Music.</string>
     <string name="tv_search_how">Appuyez sur OK sur la ligne de recherche pour taper avec la télécommande.</string>
     <string name="tv_search_voice_how">Ou choisissez le micro à côté et dites un titre, un artiste ou un album.</string>
-    <string name="tv_pair_step_find">Sur votre téléphone, dans Prism, appuyez sur la ligne d’appareil sous les commandes (ou ouvrez Réglages → Enceintes, TV et navigateur) et choisissez %1$s</string>
+    <string name="tv_pair_step_find">Sur votre téléphone, dans Prism, appuyez sur la ligne d’appareil sous les commandes (ou ouvrez Réglages → Enceintes et TV) et choisissez %1$s</string>
     <string name="sing_quick_slow">Ce téléphone est trop lent pour la séparation complète, donc Chanter utilise la méthode rapide : il retire ce qui est au centre du mixage, là où se trouve d\'habitude la voix. C\'est moins net, et une chanson mono reste telle quelle.</string>
     <string name="sing_mono_song">Cette chanson est en mono : la méthode rapide ne peut pas en retirer la voix, elle est donc jouée telle quelle.</string>
     <string name="tv_sing_measured">Ce téléviseur sépare les chansons %1$s× plus vite qu\'elles ne se jouent.</string>
@@ -5145,7 +5145,7 @@
     <string name="cn_youtube_keywords">youtube music compte google se connecter connexion se déconnecter changer account sign in log in sign out switch</string>
     <string name="cn_youtube_history">Historique YouTube Music</string>
     <string name="cn_youtube_history_keywords">youtube music historique historique des vidéos synchroniser écoutes history watch history live plays</string>
-    <string name="cn_discord_show">Montrer sur Discord ce que vous écoutez</string>
+    <string name="cn_discord_show">Statut Discord</string>
     <string name="cn_disconnect_lastfm">Déconnecter Last.fm</string>
     <string name="cn_disconnect_spotify">Déconnecter Spotify</string>
     <string name="cn_how_to_connect">Comment se connecter</string>
@@ -5298,7 +5298,7 @@
     <string name="root_sound_quality">Son et qualité</string>
     <string name="root_gestures_buttons">Gestes et boutons</string>
     <string name="root_downloads_data">Téléchargements et données</string>
-    <string name="root_recommendations_history">Recommandations et historique</string>
+    <string name="root_recommendations_history">Recommandations</string>
     <string name="root_car">Voiture</string>
     <string name="root_accounts_sharing">Comptes et partage</string>
     <string name="root_crossfade_seconds">Fondu enchaîné %1$d s</string>
@@ -5726,7 +5726,7 @@
     <string name="welcome_line_looks">Des Looks, du son et un lecteur à votre image</string>
     <string name="whats_new">Nouveautés</string>
     <string name="back_to_whats_new">Retour aux nouveautés</string>
-    <string name="whats_new_in_the_guide">Chaque astuce est aussi dans le Guide, dans Paramètres → Sauvegarde et à propos.</string>
+    <string name="whats_new_in_the_guide">Chaque astuce est aussi dans le Guide, dans Paramètres.</string>
     <plurals name="n_more_things_since">
         <item quantity="one">Et %d autre nouveauté depuis votre dernière visite</item>
         <item quantity="many">Et %d d\'autres nouveautés depuis votre dernière visite</item>
@@ -5761,7 +5761,7 @@
     <string name="guide_topic_devices_line">Enceintes, TV, voiture, Prism Connect</string>
     <string name="guide_how_library">Vos titres aimés sont rangés ici.</string>
     <string name="tour_188_also_about">Une visite plus courte, et quelques petites nouveautés.</string>
-    <string name="tour_188_also_guide">Premiers pas pour les nouveaux, et le Guide : toutes les astuces par thème, dans Paramètres → Sauvegarde et à propos</string>
+    <string name="tour_188_also_guide">Premiers pas pour les nouveaux, et le Guide : toutes les astuces par thème, dans Paramètres</string>
     <string name="tour_188_also_sing">%1$s (Paroles et Chanter) : masquer le micro sous les paroles</string>
     <string name="tour_188_also_radio">\"%1$s\" l\'annonce quand une radio démarre</string>
     <string name="tour_188_also_tv">Sur la TV, Paramètres → Stockage → %1$s. Et des correctifs issus de vos retours</string>
@@ -6230,4 +6230,23 @@
     <string name="playback_face_down_sensitivity_keywords">face vers le bas retourner sensibilité combien de temps délai plus tôt plus tard faible moyenne élevée</string>
     <string name="playback_face_down_group">Téléphone face vers le bas</string>
     <string name="download_now">Télécharger maintenant</string>
+    <!-- 1.8.9.6 (I297, #812): holding the car's next / previous seeks -->
+    <string name="gb_car_hold_seeks">Maintenir suivant ou précédent en voiture pour avancer</string>
+    <string name="gb_car_hold_seeks_info">Maintenir suivant ou précédent au volant avance ou recule dans le titre au lieu de passer d\'un titre à l\'autre, du même pas qu\'en les maintenant dans Prism (10 s si c\'est désactivé). Un simple appui change toujours de titre. Beaucoup de voitures envoient un appui long sous forme d\'appuis rapides : le premier change quand même de titre, et un double appui très rapide compte aussi comme un appui long.</string>
+    <string name="floating_lyrics_size">Taille des paroles flottantes</string>
+    <string name="floating_lyrics_size_info">La taille du texte dans la bulle de paroles flottantes.</string>
+    <string name="playlist_length_format">Durée des playlists</string>
+    <string name="playlist_length_format_info">Afficher les playlists de plus d\'un jour en heures et minutes plutôt qu\'en jours.</string>
+    <string name="playlist_length_format_keywords">durée playlist heures jours minutes temps</string>
+    <string name="playlist_length_days_hours">Jours et heures</string>
+    <string name="playlist_length_hours_minutes">Heures et minutes</string>
+    <string name="car_folders">Dossiers dans la voiture</string>
+    <string name="car_folders_info">Choisissez les dossiers qu\'Android Auto affiche sur son écran d\'accueil, dans l\'ordre où vous les cochez. Au moins un reste coché.</string>
+    <string name="car_folders_keywords">android auto voiture dossiers écran d\'accueil onglets récents bibliothèque pour vous</string>
+    <string name="ls_tools">Outils des paroles</string>
+    <string name="ls_tools_value">Dans le lecteur : ⋯ → Paroles</string>
+    <string name="ls_tools_info">Synchronisez à la main les paroles d\'un titre, décalez leur timing ou choisissez une autre source pour un seul titre : lancez-le, ouvrez le lecteur et touchez ⋯ → Paroles. Ils agissent sur le titre en cours. Ordre des sources et Paroles plus tôt / plus tard, plus haut, valent pour tous les titres.</string>
+    <string name="ls_tools_keywords">synchroniser paroles à la main soi-même timing décalage corriger mauvaises paroles ce titre seulement menu du lecteur sync lyrics by hand timing offset</string>
+    <string name="ls_tools_play_first">Lancez d\'abord un titre, puis ouvrez son menu ⋯ dans le lecteur.</string>
+    <string name="performance_pauses_stories">Les stories Rewind et Replay restent immobiles : plus de couleurs qui dérivent ni de zoom lent sur les photos</string>
 </resources>

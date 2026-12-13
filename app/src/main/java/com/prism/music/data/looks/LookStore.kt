@@ -306,8 +306,9 @@ class LookStore(private val app: Context, private val settings: SettingsReposito
     private fun layoutIsAScheduleLook(p: androidx.datastore.preferences.core.Preferences, look: Look): Boolean {
         fun layout(m: Map<String, String>) = m.filterKeys { it !in LookColors.names }
         val now = layout(settings.lookValuesOf(p))
+        val icons = currentIcons()
         val s = _schedule.value
-        return listOfNotNull(find(s.day), find(s.night), look).any { l -> layout(settings.lookAfter(resolved(l))) == now }
+        return listOfNotNull(find(s.day), find(s.night), look).any { l -> l.icons == icons && layout(settings.lookAfter(resolved(l))) == now }
     }
 
     suspend fun apply(look: Look, label: String = tr(R.string.look_2, look.name), scheduled: Boolean = false) = withContext(Dispatchers.IO) {

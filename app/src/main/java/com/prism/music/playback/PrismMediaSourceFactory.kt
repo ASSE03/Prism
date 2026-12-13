@@ -32,10 +32,15 @@ class PrismMediaSourceFactory(
     liveDsf: DataSource.Factory? = null,
     /** Limits how many periods may prepare ahead while casting with the phone's own sound off (I84). */
     private val prepareGate: PrepareGate? = null,
+    /**
+     * C27 (1.8.9.6): the phone is known to have no network. A song's stream that can't be had then fails at its first
+     * try, not after Media3's three retries (0 + 1 + 2 s), so Prism moves on to a song on the phone at once.
+     */
+    private val offline: () -> Boolean = { false },
 ) : MediaSource.Factory {
     private val extractors = DefaultExtractorsFactory().setConstantBitrateSeekingEnabled(true)
-    private val audio = ProgressiveMediaSource.Factory(audioDsf, extractors).setLoadErrorHandlingPolicy(NoteVideoLegFailures(picture = false, DefaultLoadErrorHandlingPolicy()))
-    private val video = ProgressiveMediaSource.Factory(videoDsf, extractors).setLoadErrorHandlingPolicy(NoteVideoLegFailures(picture = true, DefaultLoadErrorHandlingPolicy()))
+    private val audio = ProgressiveMediaSource.Factory(audioDsf, extractors).setLoadErrorHandlingPolicy(NoteVideoLegFailures(picture = false, FailFastOffline(DefaultLoadErrorHandlingPolicy(), offline)))
+    private val video = ProgressiveMediaSource.Factory(videoDsf, extractors).setLoadErrorHandlingPolicy(NoteVideoLegFailures(picture = true, FailFastOffline(DefaultLoadErrorHandlingPolicy(), offline)))
     private val local = localDsf?.let { ProgressiveMediaSource.Factory(it, extractors) }
     private val live = liveDsf?.let { HlsMediaSource.Factory(it).setPlaylistParserFactory(BestLiveAudioParserFactory()) }
 
@@ -48,9 +53,9 @@ class PrismMediaSourceFactory(
     }
 
     override fun setLoadErrorHandlingPolicy(loadErrorHandlingPolicy: LoadErrorHandlingPolicy): MediaSource.Factory {
-        audio.setLoadErrorHandlingPolicy(NoteVideoLegFailures(picture = false, loadErrorHandlingPolicy))
+        audio.setLoadErrorHandlingPolicy(NoteVideoLegFailures(picture = false, FailFastOffline(loadErrorHandlingPolicy, offline)))
         local?.setLoadErrorHandlingPolicy(loadErrorHandlingPolicy)
-        video.setLoadErrorHandlingPolicy(NoteVideoLegFailures(picture = true, loadErrorHandlingPolicy))
+        video.setLoadErrorHandlingPolicy(NoteVideoLegFailures(picture = true, FailFastOffline(loadErrorHandlingPolicy, offline)))
         live?.setLoadErrorHandlingPolicy(loadErrorHandlingPolicy)
         return this
     }
@@ -134,4 +139,20 @@ internal class NoteVideoLegFailures(
         }
         return inner.getRetryDelayMsFor(loadErrorInfo)
     }
+}
+
+/**
+ * C27 (1.8.9.6, the night hunts' offline waits): with the phone known to be offline ([offline]), a failed load is
+ * reported the first time the player asks after it, instead of after [inner]'s minimum retries (Media3's default: three,
+ * 0 + 1 + 2 s apart, so a streamed song tapped offline sat about 3 s before Prism heard of it). Only when it is reported
+ * changes: the loader still tries again in the background as [inner] says, so a song playing from what it has buffered
+ * plays on undisturbed (the player asks only once that runs out), and picks up if the network comes back first.
+ */
+@OptIn(UnstableApi::class)
+internal class FailFastOffline(
+    private val inner: LoadErrorHandlingPolicy,
+    private val offline: () -> Boolean,
+) : LoadErrorHandlingPolicy by inner {
+    override fun getMinimumLoadableRetryCount(dataType: Int): Int =
+        if (runCatching(offline).getOrDefault(false)) 0 else inner.getMinimumLoadableRetryCount(dataType)
 }

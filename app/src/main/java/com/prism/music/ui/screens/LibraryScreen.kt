@@ -81,6 +81,7 @@ import com.prism.music.ui.components.featurePane
 import com.prism.music.ui.theme.LocalAppSettings
 import com.prism.music.ui.theme.LocalContainer
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.first
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -475,7 +476,7 @@ fun LibraryScreen(bottomPadding: Dp) {
         // Opened again: a YouTube playlist picked anew is read afresh.
         chosen.playlists.filter { it !in activeSongsFrom.playlists }.forEach { c.playlistSongs.refresh(it) }
         songsFrom = chosen
-        c.library.setSort(com.prism.music.data.SongsFrom.KEY, if (chosen.isDefault) null else chosen.encode())
+        c.library.setSort(com.prism.music.data.SongsFrom.KEY, if (chosen.isDefault || (!chosen.liked && chosen.playlists.isEmpty())) null else chosen.encode())
     }
     // Spotify playlists the listener follows or saved (1.8.1): named after the playlists, greyed, their songs not shared.
     val spotifyFollowed by c.spotify.followedShown.collectAsState()
@@ -597,10 +598,20 @@ fun LibraryScreen(bottomPadding: Dp) {
                 initialFirstVisibleItemIndex = savedScroll.first,
                 initialFirstVisibleItemScrollOffset = savedScroll.second,
             )
+            // A tab whose rows load a moment later (History, the account's lists) draws empty first: the place is put back once
+            // rows are there, and nothing is remembered before that, so the empty first frame can't wipe it (Neon read, I285).
+            var placeBack by remember(tab) { mutableStateOf(savedScroll.first > 0 || savedScroll.second > 0) }
             androidx.compose.runtime.DisposableEffect(tab, gridState) {
-                onDispose { LibraryScrollMemory.save(tab, gridState.firstVisibleItemIndex, gridState.firstVisibleItemScrollOffset) }
+                onDispose { if (!placeBack) LibraryScrollMemory.save(tab, gridState.firstVisibleItemIndex, gridState.firstVisibleItemScrollOffset) }
             }
             LaunchedEffect(tab, gridState) {
+                androidx.compose.runtime.snapshotFlow { gridState.layoutInfo.totalItemsCount }.first { it > 0 }
+                // The count can arrive inside a layout pass: the jump waits for the next frame (a scroll during measure throws).
+                androidx.compose.runtime.withFrameNanos { }
+                if (placeBack) {
+                    if (gridState.firstVisibleItemIndex == 0 && gridState.firstVisibleItemScrollOffset == 0) gridState.scrollToItem(savedScroll.first, savedScroll.second)
+                    placeBack = false
+                }
                 androidx.compose.runtime.snapshotFlow { gridState.firstVisibleItemIndex to gridState.firstVisibleItemScrollOffset }
                     .collect { (index, offset) -> LibraryScrollMemory.save(tab, index, offset) }
             }
@@ -1507,6 +1518,7 @@ internal fun SongsFromSheet(
                             if (showLiked) liked = false
                             val shownIds = shownPlaylists.mapTo(HashSet()) { it.id }
                             picked.removeAll { it in shownIds }
+                            onDone(com.prism.music.data.SongsFrom(liked, picked.toList()))
                         },
                         tr(R.string.select_none),
                         Modifier.testTag("fromSelectNone"),

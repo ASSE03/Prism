@@ -328,6 +328,9 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
                     localAudio = { item -> losslessFileFor(item) },
                     liveDsf = c.liveDataSourceFactory(),
                     prepareGate = c.cast.prepareGate,
+                    // C27: offline past the grace, a stream that can't be had is reported at once (not after 3 s of retries);
+                    // a moment's loss (a handover, a flap) still gets Media3's retries.
+                    offline = { c.network.offlineForMs() >= com.prism.music.data.NetworkState.OFFLINE_GRACE_MS },
                 )
             )
             .setAudioAttributes(
@@ -1523,9 +1526,11 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
                     }
                     return
                 }
+                // Paused, it stays paused (C27: offline the failure now comes at once, while paused too).
+                val wasPlaying = player.playWhenReady
                 player.prepare()
                 player.seekTo(pos)
-                player.play()
+                if (wasPlaying) player.play()
                 return
             }
             AudioDiagnostics.log("video", "video $videoId failed (${httpCode ?: error.errorCodeName}: ${(error.cause ?: error).message?.take(80)}; $about): back to the song")
@@ -1551,6 +1556,19 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
                 // network. A fixed 0.6 s wasn't always enough (the owner's phone, 1.7.9's check): the broken file was
                 // read again and the song skipped.
                 withTimeoutOrNull(8_000) { while (withContext(Dispatchers.IO) { c.downloadedWhole(id) }) delay(100) }
+                playOnFrom(index, id, pos)
+            }
+            return
+        }
+        // I299 (#817): a feed episode whose cached spans belong to another version of the file (the host serves a different
+        // one each time): its cached spans go and it plays on from here, once; a second failure is the normal error.
+        var evicting: kotlinx.coroutines.Job? = null // the cache's lock blocks: off the main thread, and the retry waits for it
+        if (RssCacheRecovery.onError(id, error, error.errorCode, retries) { evicting = scope.launch(Dispatchers.IO) { c.forgetRssAudio(it) } }) {
+            AudioDiagnostics.log("song", "$id: its cached part is from another version of the file (${error.errorCodeName}); playing it afresh from ${player.currentPosition / 1000} s")
+            val pos = player.currentPosition
+            val index = player.currentMediaItemIndex
+            scope.launch {
+                evicting?.join()
                 playOnFrom(index, id, pos)
             }
             return
@@ -1609,7 +1627,27 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
                 is NetworkRetry.Step.WaitForNetwork -> {
                     AudioDiagnostics.log("song", "$id: $what at ${pos / 1000} s while offline: waiting for the network (${step.wait} of ${NetworkRetry.MAX_WAITS})")
                     if (step.wait == 1) c.player.reportError(tr(R.string.you_re_offline_check_your_connection))
+                    // C27 (1.8.9.6; 1.8.9.5's night hunt: a streamed song lost the network at 6:24 and sat stopped 73 s,
+                    // until the Wi-Fi came back, with songs on the phone further on): playing, a streamed song that can't
+                    // go on offline gives way to the next song on the phone, in play order. Only once the network has been
+                    // gone for the grace ([NetworkState.OFFLINE_GRACE_MS]: a handover or a flap comes back within it, and
+                    // the song plays on), and only if it's still gone then. Paused, following a host, casting, on Repeat
+                    // one, or with no song on the phone ahead, nothing moves: it waits for the network as before.
+                    val moveOn = player.playWhenReady && offlineMoveAllowed() && !c.availableOffline(id) && nextOnPhone() != null
                     netJob = scope.launch {
+                        if (moveOn) {
+                            val graceLeft = com.prism.music.data.NetworkState.OFFLINE_GRACE_MS - c.network.offlineForMs()
+                            val back = graceLeft > 0 && withTimeoutOrNull(graceLeft) { awaitOnline(c.network.online, { c.network.isOnline() }) } != null
+                            val stillThere = player.playbackState == Player.STATE_IDLE && player.currentMediaItemIndex == index && player.currentMediaItem?.mediaId == id
+                            val to = if (!back && stillThere && player.playWhenReady && offlineMoveAllowed() && !c.network.isOnline()) nextOnPhone() else null
+                            if (to != null) {
+                                AudioDiagnostics.log("song", "$id: still offline: on to ${player.getMediaItemAt(to).mediaId}, which is on the phone")
+                                player.seekTo(to, 0)
+                                player.prepare()
+                                player.play()
+                                return@launch
+                            }
+                        }
                         awaitOnline(c.network.online, { c.network.isOnline() })
                         delay(NetworkRetry.BACK_ONLINE_MS)
                         AudioDiagnostics.log("song", "$id: back online: playing on from ${step.positionMs / 1000} s")
@@ -1674,6 +1712,32 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
         player.prepare()
         player.seekTo(pos)
         if (!paused) player.play()
+    }
+
+    /**
+     * C27: whether Prism may leave a song that lost its network for one on the phone. Not for a Listen together guest (the
+     * host's queue leads), not while casting (the TV or speaker plays what it plays), not on Repeat one (the listener
+     * asked for this song).
+     */
+    private fun offlineMoveAllowed(): Boolean =
+        !togetherNow() && !c.cast.casting && player.repeatMode != Player.REPEAT_MODE_ONE
+
+    /**
+     * C27: the next song after the current one, in play order (round to the start on Repeat all), that plays without a
+     * network and that the explicit filter lets play; null when there's none.
+     */
+    private fun nextOnPhone(): Int? {
+        val tl = player.currentTimeline
+        val from = player.currentMediaItemIndex
+        if (tl.isEmpty || from !in 0 until tl.windowCount) return null
+        val shuffled = player.shuffleModeEnabled
+        val repeat = if (player.repeatMode == Player.REPEAT_MODE_ALL) Player.REPEAT_MODE_ALL else Player.REPEAT_MODE_OFF
+        val explicit = c.settings.current.behavior.explicitContent
+        return OfflineQueue.passOver(from, { i -> tl.getNextWindowIndex(i, repeat, shuffled).let { if (it == C.INDEX_UNSET || it == from) -1 else it } }) { i ->
+            val item = player.getMediaItemAt(i)
+            val song = item.toSong()
+            song?.isLive != true && c.availableOffline(item.mediaId) && (song == null || com.prism.music.data.ExplicitFilter.plays(explicit, song))
+        }
     }
 
     /** The move to the next song after one that wouldn't play, while it's waiting. */
@@ -2528,7 +2592,7 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
         if (song.isLive) {
             swapInPlace(idx, song.toMediaItem(null))
             applyLiveVideo()
-            if (player.playbackState == Player.STATE_IDLE) { player.prepare(); player.play() }
+            if (player.playbackState == Player.STATE_IDLE) { val wasPlaying = player.playWhenReady; player.prepare(); if (wasPlaying) player.play() }
             c.player.onVideoFailed(songId)
             c.player.reportError(tr(R.string.the_live_video_didn_t_load))
             return
@@ -2544,18 +2608,21 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
             outroRetried += vid
             AudioDiagnostics.log("video", "video $vid for $songId failed at $videoPos ms, past its song's end (${song.durationSec} s): one more go, not on to the next song")
             c.streams.invalidate(vid)
+            val wasPlaying = player.playWhenReady
             player.prepare()
             player.seekTo(idx, videoPos)
-            player.play()
+            if (wasPlaying) player.play()
             return
         }
         current.videoModeId?.let { failedVideos += it; prefetched -= it }
         android.util.Log.w("PrismVideo", "video ${current.videoModeId} for $songId didn't load (${player.playerError?.errorCodeName ?: "no picture in time"}); back to the song")
         val pos = (takeOver as? VideoTakeOver.Song)?.atMs ?: (videoPos - lag).coerceAtLeast(0)
+        // Paused, the song comes back paused (C27).
+        val wasPlaying = player.playWhenReady
         swapInPlace(idx, song.toMediaItem(null))
         player.seekTo(idx, pos)
         player.prepare()
-        player.play()
+        if (wasPlaying) player.play()
         c.player.onVideoFailed(songId)
         c.player.reportError(tr(R.string.the_music_video_didn_t_load))
     }
@@ -3034,6 +3101,76 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
         }
     }
 
+    /** I297 (1.8.9.6, #812): which presses of the car's next / previous are a hold ([CarHoldSeek]). */
+    private val carHold = CarHoldSeek()
+
+    /**
+     * I297: a hold seeks [deltaMs] in the song shown (the chosen one during a skip-blend), kept inside it ([CarHoldSeek.target]).
+     * A song still loading (the hold's first press has just skipped to it) has no length in the player yet: the song's own
+     * is used, and with neither a forward hold stays put. Playing or paused stays as it was. Returns where it landed.
+     */
+    private fun holdSeek(deltaMs: Long): Long {
+        val songMs = (songShown()?.toSong()?.durationSec ?: 0) * 1000L
+        var landed = 0L
+        if (blendSeek { pos, length -> CarHoldSeek.target(pos, deltaMs, CarHoldSeek.lengthMs(length, songMs)).also { landed = it } }) return landed
+        return CarHoldSeek.target(player.currentPosition, deltaMs, CarHoldSeek.lengthMs(player.duration, songMs)).also { player.seekTo(it) }
+    }
+
+    /** I297: the diagnostics log's line for one press of next / previous, held or not, so a log shows what a car sends. */
+    private fun logHold(what: String, from: String, press: CarHoldSeek.Press, on: Boolean, landedMs: Long?) {
+        if (!AudioDiagnostics.enabled) return
+        val gap = press.gapMs?.let { "$it ms after the last" } ?: "the first"
+        val seek = press.seekMs ?: 0L
+        val outcome = when {
+            landedMs != null -> "a hold: seek ${if (seek > 0) "+" else ""}${seek / 1000} s to ${landedMs / 1000} s, kept ${player.currentMediaItem?.mediaId}"
+            !on && press.hold ->"would be a hold, but \"Hold next or previous in the car to seek\" is off: a skip"
+            else -> "a skip"
+        }
+        AudioDiagnostics.log("control", "hold check: $what from $from, $gap (${press.why}): $outcome")
+    }
+
+    /**
+     * I297: a next / previous from a car controller (Android Auto's wheel and screen buttons arrive this way, as repeated
+     * commands with no repeat count). The same one again within [CarHoldSeek.WINDOW_MS] is a hold: with the switch on it
+     * seeks instead, and Media3 is told the command was skipped. Null: the command goes ahead as always.
+     */
+    private fun carHoldCommand(controller: MediaSession.ControllerInfo, playerCommand: Int): Int? {
+        val forward = when (playerCommand) {
+            Player.COMMAND_SEEK_TO_NEXT, Player.COMMAND_SEEK_TO_NEXT_MEDIA_ITEM -> true
+            Player.COMMAND_SEEK_TO_PREVIOUS, Player.COMMAND_SEEK_TO_PREVIOUS_MEDIA_ITEM -> false
+            else -> return null
+        }
+        val s = c.settings.current
+        val on = s.behavior.carHoldSeeks
+        val press = carHold.command("${controller.packageName}/${controller.uid}", forward, SystemClock.uptimeMillis(), on, s.holdSeekSeconds)
+        val landed = press.seekMs?.let { holdSeek(it) }
+        logHold(if (forward) "next" else "previous", controller.packageName, press, on, landed)
+        return if (landed != null) SessionResult.RESULT_INFO_SKIPPED else null
+    }
+
+    /**
+     * I297: a media key (Bluetooth, wired, a car without Android Auto). A held next / previous (repeat count, pressed
+     * again while still down, or again within [CarHoldSeek.WINDOW_MS]) seeks with the switch on; true when it did.
+     *
+     * Never for the notification's own buttons (or Prism's own screens): Media3 1.11 sends each tap there as a lone
+     * ACTION_DOWN key event, no release (PlaybackPendingIntentBuilder), through the service's start, from the media
+     * notification controller, or with that not connected yet, a stand-in caller named after Prism's own package or
+     * [MEDIA3_SERVICE_CALLER]. Those taps always skip.
+     */
+    private fun carHoldKey(session: MediaSession, controller: MediaSession.ControllerInfo, key: android.view.KeyEvent): Boolean {
+        val notification = runCatching { session.isMediaNotificationController(controller) }.getOrDefault(false)
+        if (notification || controller.packageName == packageName || controller.packageName == MEDIA3_SERVICE_CALLER) return false
+        val down = key.action == android.view.KeyEvent.ACTION_DOWN
+        if (!down && key.action != android.view.KeyEvent.ACTION_UP) return false
+        val s = c.settings.current
+        val on = s.behavior.carHoldSeeks
+        val press = carHold.key("${controller.packageName}/${controller.uid}", key.keyCode, down, key.repeatCount, SystemClock.uptimeMillis(), on, s.holdSeekSeconds)
+            ?: return false
+        val landed = press.seekMs?.let { holdSeek(it) }
+        logHold(android.view.KeyEvent.keyCodeToString(key.keyCode), controller.packageName, press, on, landed)
+        return landed != null
+    }
+
     private fun isCar(session: MediaSession, controller: MediaSession.ControllerInfo) =
         controller.packageName == "com.google.android.projection.gearhead" ||
             runCatching { session.isAutoCompanionController(controller) || session.isAutomotiveController(controller) }.getOrDefault(false)
@@ -3297,6 +3434,8 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
                     )
                 }
             }
+            // I297 (#812): a car's held next / previous seeks instead of skipping song after song (switch on).
+            if (controller.packageName != packageName && isCar(session, controller)) carHoldCommand(controller, playerCommand)?.let { return it }
             return super.onPlayerCommandRequest(session, controller, playerCommand)
         }
 
@@ -3315,6 +3454,9 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
                 scope.launch { closedFromNotification() }
                 return handled
             }
+            // I297 (#812): a held next / previous seeks instead of skipping song after song (switch on). Media3 itself
+            // drops a key's repeats and skips on every fresh press, which is what a car's hold sends over Bluetooth.
+            if (key != null && carHoldKey(session, controllerInfo, key)) return true
             return super.onMediaButtonEvent(session, controllerInfo, intent)
         }
 
@@ -3798,6 +3940,8 @@ internal fun decoderLost(error: PlaybackException): Boolean =
 private const val TARGET_LUFS = -14f
 /** The extra Media3 puts on the media button it sends when its notification is swiped away. */
 private const val NOTIFICATION_DISMISSED = "androidx.media3.session.NOTIFICATION_DISMISSED_EVENT_KEY"
+/** I297: the name Media3 1.11 gives a media button's caller when the intent names no component (MediaSessionService). */
+private const val MEDIA3_SERVICE_CALLER = "androidx.media3.session.MediaSessionService"
 /** "Fade on pause and play" (A5): 8 steps of 30 ms. */
 private const val PAUSE_FADE_STEPS = 8
 private const val PAUSE_FADE_STEP_MS = 30L

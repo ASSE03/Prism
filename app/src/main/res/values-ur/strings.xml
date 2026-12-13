@@ -1783,7 +1783,7 @@
     <string name="buttons_in_the_car">گاڑی میں بٹن</string>
     <string name="android_auto_car_buttons_shuffle_like">android auto گاڑی بٹن شفل پسند ریڈیو</string>
     <string name="connections">کنکشنز</string>
-    <string name="speakers_tvs_browser">اسپیکرز، TVs اور براؤزر</string>
+    <string name="speakers_tvs_browser">اسپیکرز اور TVs</string>
     <string name="prism_connect_cast_remote_handoff">prism connect کاسٹ ریموٹ ہینڈ آف cast</string>
     <string name="rich_presence_status">rich presence اسٹیٹس</string>
     <string name="lastfm_last_fm_scrobble_scrobbling">lastfm last.fm اسکروبل اسکروبلنگ</string>
@@ -4170,7 +4170,7 @@
     <string name="tv_library_signed_out">YouTube Music سے اپنی پلے لسٹس، البمز، فنکار اور پسندیدہ گانے یہاں دیکھنے کے لیے سائن ان کریں۔</string>
     <string name="tv_search_how">ریموٹ سے ٹائپ کرنے کے لیے سرچ لائن پر OK دبائیں۔</string>
     <string name="tv_search_voice_how">یا ساتھ والا مائیکروفون چنیں اور کسی گانے، فنکار یا البم کا نام بولیں۔</string>
-    <string name="tv_pair_step_find">اپنے فون پر، Prism میں، کنٹرولز کے نیچے ڈیوائس والی لائن پر ٹیپ کریں (یا ترتیبات ← اسپیکرز، TVs اور براؤزر کھولیں) اور %1$s چنیں</string>
+    <string name="tv_pair_step_find">اپنے فون پر، Prism میں، کنٹرولز کے نیچے ڈیوائس والی لائن پر ٹیپ کریں (یا ترتیبات ← اسپیکرز اور TVs کھولیں) اور %1$s چنیں</string>
     <string name="sing_quick_slow">یہ فون مکمل علیحدگی کے لیے بہت سست ہے، اس لیے گائیں تیز طریقہ استعمال کرتا ہے: مکس کے بیچ میں جو ہے، جہاں عموماً آواز ہوتی ہے، اسے نکال دیتا ہے۔ یہ کم صاف ہے، اور مونو گانا ویسا ہی رہتا ہے۔</string>
     <string name="sing_mono_song">یہ گانا مونو ہے: تیز طریقہ اس کی آواز نہیں نکال سکتا، اس لیے یہ ویسا ہی بجے گا۔</string>
     <string name="tv_sing_measured">یہ ٹی وی گانوں کو ان کے بجنے سے %1$s× تیزی سے الگ کرتا ہے۔</string>
@@ -5070,7 +5070,7 @@
     <string name="cn_youtube_keywords">youtube music گوگل اکاؤنٹ سائن ان لاگ ان سائن آؤٹ بدلیں</string>
     <string name="cn_youtube_history">YouTube Music ہسٹری</string>
     <string name="cn_youtube_history_keywords">youtube music ہسٹری دیکھنے کی ہسٹری ہم آہنگ لائیو پلیز</string>
-    <string name="cn_discord_show">Discord پر دکھائیں کہ آپ کیا سن رہے ہیں</string>
+    <string name="cn_discord_show">Discord اسٹیٹس</string>
     <string name="cn_disconnect_lastfm">Last.fm منقطع کریں</string>
     <string name="cn_disconnect_spotify">Spotify منقطع کریں</string>
     <string name="cn_how_to_connect">کیسے منسلک کریں</string>
@@ -5223,7 +5223,7 @@
     <string name="root_sound_quality">آواز اور کوالٹی</string>
     <string name="root_gestures_buttons">اشارے اور بٹن</string>
     <string name="root_downloads_data">ڈاؤن لوڈز اور ڈیٹا</string>
-    <string name="root_recommendations_history">تجاویز اور ہسٹری</string>
+    <string name="root_recommendations_history">تجاویز</string>
     <string name="root_car">گاڑی</string>
     <string name="root_accounts_sharing">اکاؤنٹس اور شیئرنگ</string>
     <string name="root_crossfade_seconds">کراس فیڈ %1$d سیکنڈ</string>
@@ -5647,7 +5647,7 @@
     <string name="welcome_line_looks">لُکس، آواز اور ایسا پلیئر جسے آپ اپنا بنا سکیں</string>
     <string name="whats_new">نیا کیا ہے</string>
     <string name="back_to_whats_new">نیا کیا ہے پر واپس</string>
-    <string name="whats_new_in_the_guide">ہر ٹپ گائیڈ میں بھی ہے، ترتیبات ← بیک اپ اور بارے میں میں۔</string>
+    <string name="whats_new_in_the_guide">ہر ٹپ گائیڈ میں بھی ہے، ترتیبات میں۔</string>
     <plurals name="n_more_things_since">
         <item quantity="one">اور آخری بار دیکھنے کے بعد %d چیز مزید</item>
         <item quantity="other">اور آخری بار دیکھنے کے بعد %d چیزیں مزید</item>
@@ -5681,7 +5681,7 @@
     <string name="guide_topic_devices_line">اسپیکرز، ٹی وی، کار، Prism Connect</string>
     <string name="guide_how_library">آپ کے پسندیدہ گانے یہاں رکھے جاتے ہیں۔</string>
     <string name="tour_188_also_about">ایک مختصر ٹور، اور چند چھوٹی چیزیں۔</string>
-    <string name="tour_188_also_guide">نئے لوگوں کے لیے پہلے قدم، اور گائیڈ: ہر ٹپ موضوع کے لحاظ سے، ترتیبات ← بیک اپ اور بارے میں میں</string>
+    <string name="tour_188_also_guide">نئے لوگوں کے لیے پہلے قدم، اور گائیڈ: ہر ٹپ موضوع کے لحاظ سے، ترتیبات میں</string>
     <string name="tour_188_also_sing">%1$s (بول اور گائیں): بول کے نیچے مائیکروفون چھپائیں</string>
     <string name="tour_188_also_radio">ریڈیو شروع ہونے پر \"%1$s\" یہ بتاتا ہے</string>
     <string name="tour_188_also_tv">ٹی وی پر، ترتیبات ← اسٹوریج ← %1$s۔ اور آپ کی رپورٹس سے اصلاحات</string>
@@ -6139,4 +6139,23 @@
     <string name="playback_face_down_sensitivity_keywords">الٹا پلٹنا حساسیت کتنی دیر تاخیر جلدی دیر سے کم درمیانی زیادہ</string>
     <string name="playback_face_down_group">فون الٹا ہو</string>
     <string name="download_now">ابھی ڈاؤن لوڈ کریں</string>
+    <!-- 1.8.9.6 (I297, #812): holding the car's next / previous seeks -->
+    <string name="gb_car_hold_seeks">گاڑی میں آگے پیچھے جانے کے لیے اگلا یا پچھلا دبا کر رکھیں</string>
+    <string name="gb_car_hold_seeks_info">اسٹیئرنگ وہیل پر اگلا یا پچھلا دبا کر رکھنے سے ایک کے بعد ایک گانا بدلنے کے بجائے گانے کے اندر آگے پیچھے جاتے ہیں، اسی قدم سے جیسے Prism میں دبا کر رکھنے پر (وہ بند ہو تو 10 سیکنڈ)۔ ایک بار دبانے سے اب بھی گانا بدلتا ہے۔ کئی گاڑیاں دبا کر رکھنے کو تیز دباؤ کی صورت میں بھیجتی ہیں: پہلا اب بھی گانا بدلتا ہے، اور بہت تیزی سے دو بار دبانا بھی دبا کر رکھنا شمار ہوتا ہے۔</string>
+    <string name="floating_lyrics_size">فلوٹنگ بول کا سائز</string>
+    <string name="floating_lyrics_size_info">فلوٹنگ بول کے ببل میں متن کتنا بڑا ہو۔</string>
+    <string name="playlist_length_format">پلے لسٹ کی لمبائی</string>
+    <string name="playlist_length_format_info">ایک دن سے لمبی پلے لسٹس کو دنوں کے بجائے گھنٹوں اور منٹوں میں دکھائیں۔</string>
+    <string name="playlist_length_format_keywords">پلے لسٹ لمبائی دورانیہ گھنٹے دن منٹ وقت</string>
+    <string name="playlist_length_days_hours">دن اور گھنٹے</string>
+    <string name="playlist_length_hours_minutes">گھنٹے اور منٹ</string>
+    <string name="car_folders">کار میں فولڈرز</string>
+    <string name="car_folders_info">منتخب کریں کہ Android Auto اپنی ہوم اسکرین پر کون سے فولڈر دکھائے، اسی ترتیب سے جس میں آپ نشان لگاتے ہیں۔ کم از کم ایک نشان زد رہتا ہے۔</string>
+    <string name="car_folders_keywords">android auto کار فولڈرز ہوم اسکرین ٹیبز حالیہ لائبریری آپ کے لیے</string>
+    <string name="ls_tools">بول کے ٹولز</string>
+    <string name="ls_tools_value">پلیئر میں: ⋯ ← بول</string>
+    <string name="ls_tools_info">کسی گانے کے بول ہاتھ سے سنک کریں، ان کی ٹائمنگ آگے پیچھے کریں یا ایک گانے کے لیے کوئی اور ذریعہ چنیں: گانا چلائیں، پلیئر کھولیں اور ⋯ ← بول پر ٹیپ کریں۔ یہ اس گانے پر کام کرتے ہیں جو چل رہا ہو۔ اوپر ذرائع کی ترتیب اور بول پہلے / بعد میں تمام گانوں کے لیے ہیں۔</string>
+    <string name="ls_tools_keywords">بول خود ہاتھ سے سنک ٹائمنگ آفسیٹ غلط بول درست کریں صرف یہ گانا پلیئر مینو sync lyrics by hand timing offset</string>
+    <string name="ls_tools_play_first">پہلے کوئی گانا چلائیں، پھر پلیئر میں اس کا ⋯ مینو کھولیں۔</string>
+    <string name="performance_pauses_stories">Rewind اور Replay کی کہانیاں ساکن رہتی ہیں: بہتے رنگ نہیں، تصویروں کا آہستہ زوم نہیں</string>
 </resources>
