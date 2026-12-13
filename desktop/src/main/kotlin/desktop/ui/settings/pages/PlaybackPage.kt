@@ -101,6 +101,7 @@ object PlaybackPage : PageSpec {
         "autoplay", "autoplay_source", "own_in_mix", "autoplay_no_repeats", "autoplay_max_minutes", "radio_songs_only", "songs_everywhere",
         "explicit_content", "add_to_queue", "tap_song", "played_tap", "queue_tap_skips", "shuffle_button", "keep_shuffle",
         "music_speed", "music_pitch", "sleep_fade", "pause_fade", "pause_on_mute",
+        "video_continues",
     )
 
     override fun value(s: AppSettings): String = listOfNotNull(
@@ -118,6 +119,10 @@ object PlaybackPage : PageSpec {
         val fade: (Int) -> String = { if (it < 1) tr(R.string.off) else "$it s" }
         SettingsPageFrame(SettingsPage.PLAYBACK, ctx, keys) {
             Group(tr(R.string.what_plays_next)) {
+                // desktop/picture (B28): the Song / Video switch stays on for the next song.
+                SwitchRow(
+                    tr(R.string.keep_playing_videos), s.videoContinues, info = tr(R.string.after_a_video_the_next_song), changed = s.videoContinues != d.videoContinues,
+                ) { prefs.setVideoContinues(it) }
                 PickListRow(
                     tr(R.string.when_the_queue_ends), QueueEnd.entries, queueEnd, { it.label },
                     info = tr(R.string.when_the_queue_ends_info), changed = queueEnd != QueueEnd.of(d),

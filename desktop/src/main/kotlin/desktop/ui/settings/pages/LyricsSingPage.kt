@@ -138,7 +138,7 @@ object LyricsSingPage : PageSpec {
         "lyrics_ahead", "lyrics_halo", "lyrics_shadow", "lyrics_progress_line", "lyrics_backing_size",
         "lyrics_translate", "lyrics_translate_to", "lyrics_translate_only", "romanize_lyrics", "romanize_all",
         "lyrics_extra_place", "lyrics_extra_size", "lyrics_extra_color", "lyrics_extra_italic",
-        "prefer_synced", "skip_censored", "lyrics_order", "lyrics_off", "lyrics_source_button", "lyrics_offset_ms", "floating_lyrics",
+        "prefer_synced", "skip_censored", "lyrics_order", "lyrics_off", "lyrics_source_button", "lyrics_offset_ms", "floating_lyrics", "lyrics_on_videos",
     )
 
     override fun value(s: AppSettings): String =
@@ -298,6 +298,11 @@ object LyricsSingPage : PageSpec {
                     DesktopWords.LYRICS_WINDOW, s.lyrics.floating, info = DesktopWords.ALWAYS_ON_TOP_LYRICS_INFO,
                     changed = s.lyrics.floating != d.lyrics.floating,
                 ) { prefs.setFloatingLyrics(it) }
+                // desktop/picture (B28): the line being sung along the bottom of a playing music video.
+                SwitchRow(
+                    tr(R.string.look_lyrics_on_videos), s.lyrics.onVideos, info = tr(R.string.lyrics_on_videos_info),
+                    changed = s.lyrics.onVideos != d.lyrics.onVideos,
+                ) { prefs.setLyricsOnVideos(it) }
             }
         }
     }

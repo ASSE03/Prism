@@ -12,6 +12,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -231,10 +232,18 @@ fun FullPlayerView(
     val haze = rememberHazeState()
     val glassOn = glassSamplesThePage(android.os.Build.VERSION.SDK_INT, settings.liquidGlass, settings.frostedGlass)
     val lyrics = rememberPlayerLyrics(song, lyricsLoader)
+    // desktop/picture (B28): the song's music video, a picture on the player's clock (the sound stays the song's).
+    val videos = desktop.video.LocalMusicVideos.current
+    val videoOn = videos?.mode?.collectAsState()?.value == true
+    val videoWhere = videos?.where?.collectAsState()?.value
+    val videoFound = videos?.video?.collectAsState()?.value?.takeIf { it.songId == song?.id }
+    val videoMissing = videos?.missing?.collectAsState()?.value == song?.id && song != null
+    val videoLyrics = lyrics.lyrics.takeIf { settings.lyrics.onVideos }
     // desktop/picture (B29): the song's canvas, in the cover's place, or behind the whole window (Canvas's Full screen).
+    // Not while the song's video shows.
     val canvasHub = desktop.canvas.LocalDesktopCanvas.current
     val canvasShown = canvasHub?.shown?.collectAsState()?.value
-    val canvasArt = canvasShown?.takeIf { canvasHub.following?.id == song?.id }
+    val canvasArt = canvasShown?.takeIf { canvasHub.following?.id == song?.id && !videoOn }
     val canvasFull = desktop.canvas.canvasFillsWindow(settings, canvasArt)
 
     // Reopen on the last page (or on the lyrics and Up next).
@@ -380,7 +389,15 @@ fun FullPlayerView(
                         }
                     } else {
                         if (coverShown) {
-                            PlayerCover(song, layout, coverSide, state.playing, viz, vizStyle, vizBrush, coverMouse, flight.value, canvasArt.takeIf { !canvasFull })
+                            if (videos != null && videoOn && videoWhere == desktop.video.MusicVideos.Where.PLAYER && (videoFound != null || videoMissing)) {
+                                // desktop/picture (B28): the video in the cover's place, as wide as the column.
+                                val box = Modifier.width(wide).aspectRatio(16f / 9f).clip(RoundedCornerShape(settings.player.artCorners.dp))
+                                if (videoFound != null) desktop.video.MusicVideoPicture(
+                                    videos, videoFound, positionNow, state.playing, box, videoLyrics, settings.reduceMotion, desktop.video.playerVideoButtons(videos),
+                                ) else desktop.video.NoMusicVideo(colors.fullPlayerMuted, box)
+                            } else {
+                                PlayerCover(song, layout, coverSide, state.playing, viz, vizStyle, vizBrush, coverMouse, flight.value, canvasArt.takeIf { !canvasFull })
+                            }
                             Spacer(Modifier.height(22.dp))
                         }
                         Box(Modifier.width(wide)) { TitleBlock(song, state.playing, liked, onToggleLike, { menuOpen = true }, onOpenArtist, viz, vizStyle, vizBrush) }
@@ -472,6 +489,11 @@ fun FullPlayerView(
             desktop.video.SungLine(lyrics.lyrics, positionNow, Modifier.align(Alignment.BottomCenter), settings.reduceMotion)
         }
 
+        // desktop/picture (B28): the Song / Video switch, at the top in the middle.
+        if (videos != null && settings.showVideoSwitch) desktop.video.VideoSwitch(
+            videos, song, colors.fullPlayerOnBg, Modifier.align(Alignment.TopCenter).padding(top = 12.dp),
+        )
+
         // Top-left Esc pill
         Row(
             Modifier.align(Alignment.TopStart).padding(start = 20.dp, top = 14.dp).clip(shapes.pill)
@@ -481,6 +503,10 @@ fun FullPlayerView(
         ) {
             Icon(PrismIcons.ChevronDown, tr(R.string.d_close_player), tint = colors.fullPlayerMuted, modifier = Modifier.size(14.dp))
             Text("Esc", style = MaterialTheme.typography.labelMedium, color = colors.fullPlayerMuted)
+        }
+        // desktop/picture (B28): the video filling the player's window (its Full screen); Esc goes back.
+        if (videos != null && videoOn && videoWhere == desktop.video.MusicVideos.Where.FULL_WINDOW && videoFound != null) {
+            desktop.video.FullWindowVideo(videos, videoFound, positionNow, state.playing, videoLyrics, settings.reduceMotion)
         }
     }
     }

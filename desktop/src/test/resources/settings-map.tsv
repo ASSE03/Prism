@@ -68,7 +68,7 @@ Player	show_playing_from	A	look	"Playing from" line
 Player	lyrics_on_player	B		Current lyric under the cover	Line under cover when lyrics panel is closed
 Player	show_quality	A		Stream quality under progress bar	
 Player	best_part_button	A		Skip to best part button	
-Player	show_video_switch	D		Song / Video switch	Video picture
+Player	show_video_switch	A		Song / Video switch	Music videos (desktop/picture)
 Player	show_track_length	A		Right time: length or time left	
 Player	cover_shape_player	A	look	Player cover shape	
 Player	player_title_weight	A	look	Player title weight	
@@ -206,7 +206,7 @@ Lyrics & Sing	lyrics_halo	A	look	Glow around sung words
 Lyrics & Sing	lyrics_bold_lines	A	look	Bold lines	
 Lyrics & Sing	embedded_lyrics	D		Lyrics stored in song files	Local files
 Lyrics & Sing	lyrics_offset_ms	A		Global lyric timing offset	
-Lyrics & Sing	lyrics_on_videos	D	look	Lyrics over music videos	Video picture
+Lyrics & Sing	lyrics_on_videos	A	look	Lyrics over music videos	Music videos (desktop/picture)
 Lyrics & Sing	floating_lyrics	B		Floating lyrics bubble	Always-on-top lyrics window
 Lyrics & Sing	lyrics_motion_speed	A	look	Lyric animation speed	
 Home & library	replay_card	A	look	Home Replay card look	Replay stats
@@ -286,7 +286,7 @@ Playback	autoplay_source	A		Your music, radio or both
 Playback	radio_songs_only	A		Radios play songs, not videos	
 Playback	songs_everywhere	A		Songs instead of videos everywhere	
 Playback	stop_on_swipe_away	C		Swiping app away stops music	Close button: quit or keep in tray
-Playback	video_continues	D		Next song stays on video	Video picture
+Playback	video_continues	A		Next song stays on video	Music videos (desktop/picture)
 Playback	mix	D		Crossfade on	Mix
 Playback	mix_seconds	D		Crossfade length	Mix
 Playback	mix_auto	D		Automatic crossfade length	Mix
@@ -321,7 +321,7 @@ Sound & quality	lossless	A		Always the best stream	Check output format support
 Sound & quality	lossless_local	D		Play matching lossless local files	Local files
 Sound & quality	normalize	A		Volume leveling	
 Sound & quality	skip_silence	A		Skip silence	Needs processing in desktop audio
-Sound & quality	video_max_height	D		Video resolution limit	Video picture
+Sound & quality	video_max_height	A		Video resolution limit	Music videos (desktop/picture)
 Sound & quality	eq	A		Equalizer settings	
 Sound & quality	eq_compatible	C		Android-compatible equalizer mode	
 Sound & quality	normalize_target	A		Leveling target	

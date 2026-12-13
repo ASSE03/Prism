@@ -60,7 +60,15 @@ import java.io.IOException
  *
  * A live stream has no length ([durationFrames] 0) and its frames count from where listening began.
  */
-class FfmpegAudioDecoder(private val url: String, private val name: String = url.substringBefore('?')) : Decoder {
+/**
+ * [outRate], when lower than the stream's own, has FFmpeg resample down to it (the music videos' lag measure, B28:
+ * the song and its video then give fingerprint frames of one length); 0 keeps the stream's rate, as the player wants.
+ */
+class FfmpegAudioDecoder(
+    private val url: String,
+    private val name: String = url.substringBefore('?'),
+    private val outRate: Int = 0,
+) : Decoder {
     @Volatile private var closed = false
     /**
      * Held while FFmpeg's state is in use ([read], [seek]) and while [close] frees it: the deck's decoding thread may be
@@ -133,7 +141,7 @@ class FfmpegAudioDecoder(private val url: String, private val name: String = url
             avcodec_parameters_to_context(ctx, par)
             val opened = avcodec_open2(ctx, dec, null as AVDictionary?)
             if (opened < 0) { avcodec_free_context(ctx); avformat_close_input(fmt); throw IOException("decoder: ${Ffmpeg.error(opened)}") }
-            sampleRate = ctx.sample_rate()
+            sampleRate = ctx.sample_rate().let { own -> if (outRate in 1 until own) outRate else own }
             channels = ctx.ch_layout().nb_channels().coerceIn(1, 2)
             codec = avcodec_get_name(par.codec_id()).string
             kbps = (par.bit_rate() / 1000).toInt()
@@ -141,7 +149,7 @@ class FfmpegAudioDecoder(private val url: String, private val name: String = url
             durationFrames = if (fmt.duration() > 0 && fmt.duration() != AV_NOPTS_VALUE) fmt.duration() * sampleRate / AV_TIME_BASE else 0
             av_channel_layout_default(outLayout, 2)
             swr = SwrContext(null as Pointer?)
-            if (swr_alloc_set_opts2(swr, outLayout, AV_SAMPLE_FMT_FLT, sampleRate, ctx.ch_layout(), ctx.sample_fmt(), sampleRate, 0, null) < 0 || swr_init(swr) < 0) {
+            if (swr_alloc_set_opts2(swr, outLayout, AV_SAMPLE_FMT_FLT, sampleRate, ctx.ch_layout(), ctx.sample_fmt(), ctx.sample_rate(), 0, null) < 0 || swr_init(swr) < 0) {
                 avcodec_free_context(ctx); avformat_close_input(fmt); throw IOException("resampler")
             }
         } catch (e: Throwable) {

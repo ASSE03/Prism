@@ -21,6 +21,8 @@ open class Context(val dataDir: java.io.File = java.io.File(System.getProperty("
     @Suppress("UNUSED_PARAMETER") open fun registerComponentCallbacks(callbacks: ComponentCallbacks2) {}
     @Suppress("UNUSED_PARAMETER") open fun unregisterComponentCallbacks(callbacks: ComponentCallbacks2) {}
     open fun getSharedPreferences(name: String, mode: Int): SharedPreferences = MemoryPrefs()
+    /** desktop/picture (B28): the shared VideoSync's debug dump folder (off on the desktop): the data folder. */
+    @Suppress("UNUSED_PARAMETER") open fun getExternalFilesDir(type: String?): java.io.File? = dataDir
     /** The app's packed files (the phone's assets/): read from the desktop's resources, under `assets/`. */
     open val assets: AssetManager get() = AssetManager
     /** Prism's id, as Android names the app (the shared support asks read it with [packageManager]). */

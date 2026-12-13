@@ -73,6 +73,37 @@ object TestMedia {
         "-f", "hls", "-hls_time", "1", "-hls_playlist_type", "vod", "-hls_segment_type", "fmp4", "{out}",
     )
 
+    /**
+     * A made-up "song" for the video lag (B28): tones whose pitch jumps every quarter second and that pulse every
+     * eighth, from a fixed formula (no music). [toneAt] gives it at time [t]; [seed] makes a different one.
+     */
+    private fun toneAt(t: String, seed: Double = 12.9898) =
+        "sin(2*PI*$t*(220+660*abs(sin(floor($t*4)*$seed))))*(0.3+0.7*gt(abs(sin(floor($t*8)*78.233)),0.4))*0.5"
+
+    /** 80 s of the made-up song, AAC 44.1 kHz in M4A (a song's sound stream). */
+    val syncSong: File get() = make(
+        "sync-song.m4a", "-f", "lavfi", "-i", "aevalsrc=exprs='${toneAt("t")}':s=44100:d=80",
+        "-c:a", "aac", "-b:a", "96k", "{out}",
+    )
+
+    /** Its "music video's" sound: 3.5 s of silence first, then the same song, AAC 48 kHz at a lower rate. */
+    val syncVideo: File get() = make(
+        "sync-video.m4a", "-f", "lavfi", "-i", "aevalsrc=exprs='gte(t,3.5)*${toneAt("(t-3.5)")}':s=48000:d=95",
+        "-c:a", "aac", "-b:a", "64k", "{out}",
+    )
+
+    /** 10 s of the made-up song: too short to match. */
+    val syncShort: File get() = make(
+        "sync-short.m4a", "-f", "lavfi", "-i", "aevalsrc=exprs='${toneAt("t")}':s=44100:d=10",
+        "-c:a", "aac", "-b:a", "96k", "{out}",
+    )
+
+    /** Another made-up song of the same kind that never matches [syncSong]. */
+    val syncOther: File get() = make(
+        "sync-other.m4a", "-f", "lavfi", "-i", "aevalsrc=exprs='${toneAt("t", seed = 4.1414)}':s=44100:d=95",
+        "-c:a", "aac", "-b:a", "96k", "{out}",
+    )
+
     /** An HLS sound playlist: a 440 Hz tone, AAC-LC 48 kHz stereo in 1 s TS segments, like a live station's. */
     val hlsTone: File get() = make(
         "hls-tone/index.m3u8", "-f", "lavfi", "-i", "sine=frequency=440:sample_rate=48000:duration=6",

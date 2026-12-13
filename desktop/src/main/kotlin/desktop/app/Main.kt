@@ -252,6 +252,11 @@ fun main() {
                 }
             }
             LaunchedEffect(player, canvas) { desktop.canvas.followPlayer(canvas, player, settingsRepo.flow) }
+            // desktop/picture (B28): music videos, a picture on the player's clock (the sound stays the player's).
+            val musicVideos = remember {
+                desktop.video.MusicVideos(ytm, { net.resolver }, net.streamHttp, net.http, File(dataDir, "video"), appScope, { settingsRepo.current })
+            }
+            LaunchedEffect(player, musicVideos) { musicVideos.followPlayer(player) }
             LaunchedEffect(player, services) { services.start(player, { settingsRepo.current }, settingsRepo.flow, appScope) }
             // Plays kept the phone's way (desktop.data.PlayHistory), from the player's state.
             LaunchedEffect(player) {
@@ -550,7 +555,7 @@ fun main() {
 
                             // Holiday Mode (B13): asked once a season, the first time Prism opens in its month.
                             desktop.ui.settings.pages.HolidayModeQuestion(lookStore, looksContext, appSettings.onboarded || signedInAccount != null)
-                            CompositionLocalProvider(desktop.data.extras.LocalSongExtras provides songExtras, desktop.canvas.LocalDesktopCanvas provides canvas) {
+                            CompositionLocalProvider(desktop.data.extras.LocalSongExtras provides songExtras, desktop.canvas.LocalDesktopCanvas provides canvas, desktop.video.LocalMusicVideos provides musicVideos) {
                             PrismDesktopShell(
                                 fullPlayerRequests = fullPlayerRequests,
                                 player = player,
@@ -631,6 +636,12 @@ fun main() {
                             }
                         } } }
                     }
+
+                    // desktop/picture (B28): the music video in a small window kept on top (it outlives the full player).
+                    desktop.video.SmallVideoWindow(
+                        musicVideos, { player.positionNow() }, playerState.playing,
+                        lyrics = null, reduceMotion = settingsRepo.current.reduceMotion,
+                    )
 
                     if (miniPlayerOpen) {
                         MiniPlayerWindow(

@@ -190,7 +190,7 @@ object PlayerPage : PageSpec {
         "player_title_align", "player_title_size", "player_title_weight", "player_title_scroll", "player_artist_links",
         "cover_size", "player_art_corners", "cover_shape_player", "full_bleed_artwork", "bleed_fit", "bleed_roomy", "art_shrink_on_pause",
         "canvas_enabled", "canvas_covers", "canvas_use_videos", "canvas_video_first", "canvas_lighter", "canvas_fills_background",
-        "canvas_brightness", "canvas_keep_controls", "canvas_lyrics",
+        "canvas_brightness", "canvas_keep_controls", "canvas_lyrics", "show_video_switch",
         "player_hidden_parts", "show_playing_from", "lyrics_on_player", "show_quality", "best_part_button", "player_shuffle_repeat", "hide_volume_bar",
         "show_output_device", "player_deck", "player_buttons", "player_menu_hidden", "player_menu_tiles", "panel_player",
         "scroll_shows_controls", "player_remembers_page", "lyrics_steady", "queue_headings", "queue_lengths", "queue_played_moves", "queue_tidy",
@@ -318,6 +318,8 @@ object PlayerPage : PageSpec {
             }
             Group(tr(R.string.settings_player_on_it)) {
                 PartsRow(ctx)
+                // desktop/picture (B28): the Song / Video switch at the top of the player (the phone's, with its buttons).
+                SwitchRow(tr(R.string.song_video), s.showVideoSwitch, changed = s.showVideoSwitch != d.showVideoSwitch) { prefs.setShowVideoSwitch(it) }
                 OrderRow(
                     tr(R.string.under_the_title), DeckPart.entries, s.player.deck, { it.label }, info = tr(R.string.top_to_bottom_as_they_sit),
                     changed = s.player.deck != d.player.deck, min = DeckPart.entries.size,

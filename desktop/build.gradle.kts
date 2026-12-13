@@ -253,6 +253,9 @@ val copyShared by tasks.registering(Sync::class) {
             "com/prism/music/data/canvas/ClipRefine.kt",
             "com/prism/music/data/canvas/ClipRepository.kt",
             "com/prism/music/data/spotify/SpotifyCanvas.kt",
+            // desktop/picture (B28): the phone's music-video sync (its matching: desktop.video.DesktopVideoSync decodes).
+            "com/prism/music/playback/VideoSync.kt",
+            "com/prism/music/playback/Downmix.kt",
         )
     }
     into(sharedSrc)
