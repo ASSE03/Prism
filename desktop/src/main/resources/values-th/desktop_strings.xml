@@ -326,51 +326,51 @@
     <string name="d_imp_matching_now">กำลังจับคู่: %1$s จาก %2$s</string>
     <!-- desktop/lyric-tools -->
     <!-- Sync these lyrics on a computer (B32): the keys, under the line count. -->
-    <string name="d_sync_keys">Press Space or Enter as each line starts. ↑ ↓ pick a line, ← → move it (Shift: further), Alt + ← → move them all, Backspace undoes, P plays or pauses, Ctrl + S saves. Click a line to play from it.</string>
+    <string name="d_sync_keys">กด Space หรือ Enter เมื่อแต่ละบรรทัดเริ่ม ↑ ↓ เลือกบรรทัด, ← → เลื่อนเวลา (Shift: เลื่อนมากขึ้น), Alt + ← → เลื่อนทั้งหมด, Backspace เลิกทำ, P เล่นหรือหยุดชั่วคราว, Ctrl + S บันทึก คลิกที่บรรทัดเพื่อเล่นจากตรงนั้น</string>
     <!-- When another song is playing than the one being synced. -->
-    <string name="d_sync_play_this_song">Play this song again to mark its lines.</string>
-    <string name="d_lrclib_saved_note">Saved on this computer. Share these synced lyrics to LRCLIB so others get them too?</string>
-    <string name="d_lrclib_failed_kept">Your synced lyrics are still saved on this computer.</string>
+    <string name="d_sync_play_this_song">เล่นเพลงนี้อีกครั้งเพื่อทำเครื่องหมายแต่ละบรรทัด</string>
+    <string name="d_lrclib_saved_note">บันทึกบนคอมพิวเตอร์เครื่องนี้แล้ว ต้องการแชร์เนื้อเพลงแบบซิงค์นี้ไปยัง LRCLIB ให้คนอื่นได้ใช้ด้วยไหม</string>
+    <string name="d_lrclib_failed_kept">เนื้อเพลงแบบซิงค์ของคุณยังคงบันทึกอยู่บนคอมพิวเตอร์เครื่องนี้</string>
     <!-- Picked lyric lines copied as text (B33). -->
-    <string name="d_lyric_lines_copied">Lines copied</string>
+    <string name="d_lyric_lines_copied">คัดลอกบรรทัดแล้ว</string>
     <!-- desktop/finish-m4 -->
     <!-- Self-test, diagnostics and crash log (B47). -->
-    <string name="d_override_selftest_info">A few quick checks, one after another, and what to do when one fails. They ask only YouTube and one lyrics service, as playing a song does. The result stays on this computer unless you copy it.</string>
-    <string name="d_override_selftest_fix_online">Connect this computer to the internet, then check again.</string>
-    <string name="d_override_selftest_fix_solver">Prism couldn\'t run YouTube\'s player script on this computer. Check for a Prism update, then check again.</string>
-    <string name="d_selftest_copy">Copy the result</string>
+    <string name="d_override_selftest_info">การตรวจสั้น ๆ ทีละอย่าง และสิ่งที่ควรทำเมื่อมีอย่างใดไม่ผ่าน ระบบจะสอบถามเฉพาะ YouTube และบริการเนื้อเพลงหนึ่งแห่ง เหมือนตอนเล่นเพลง ผลลัพธ์จะอยู่บนคอมพิวเตอร์เครื่องนี้จนกว่าคุณจะคัดลอก</string>
+    <string name="d_override_selftest_fix_online">เชื่อมต่อคอมพิวเตอร์เครื่องนี้กับอินเทอร์เน็ต แล้วตรวจอีกครั้ง</string>
+    <string name="d_override_selftest_fix_solver">Prism ไม่สามารถรันสคริปต์ตัวเล่นของ YouTube บนคอมพิวเตอร์เครื่องนี้ได้ ตรวจสอบการอัปเดตของ Prism แล้วตรวจอีกครั้ง</string>
+    <string name="d_selftest_copy">คัดลอกผลลัพธ์</string>
     <!-- The last crash's row: %1$s is its date and time. -->
-    <string name="d_last_crash_copy">%1$s · click to copy its details</string>
-    <string name="d_crash_info">Prism closed unexpectedly. What went wrong is kept on this computer (only the last few crashes). Sharing it, through GitHub for example, helps fix it. Nothing is sent anywhere unless you share it.</string>
-    <string name="d_copy_diagnostics">Copy diagnostics</string>
-    <string name="d_copy_diagnostics_info">The log, the last crashes and the audio settings, as text. Paste them where you report a problem.</string>
-    <string name="d_open_diagnostics_folder">Open the folder</string>
-    <string name="d_open_diagnostics_folder_info">Where the log and the crashes are kept on this computer</string>
+    <string name="d_last_crash_copy">%1$s · คลิกเพื่อคัดลอกรายละเอียด</string>
+    <string name="d_crash_info">Prism ปิดไปโดยไม่คาดคิด ข้อมูลว่าเกิดอะไรขึ้นถูกเก็บไว้บนคอมพิวเตอร์เครื่องนี้ (เฉพาะการขัดข้องไม่กี่ครั้งล่าสุด) การแชร์ข้อมูลนี้ เช่น ผ่าน GitHub จะช่วยแก้ไขปัญหาได้ ไม่มีอะไรถูกส่งไปไหนเว้นแต่คุณจะแชร์</string>
+    <string name="d_copy_diagnostics">คัดลอกข้อมูลวินิจฉัย</string>
+    <string name="d_copy_diagnostics_info">บันทึก การขัดข้องล่าสุด และการตั้งค่าเสียง เป็นข้อความ วางไว้ในที่ที่คุณรายงานปัญหา</string>
+    <string name="d_open_diagnostics_folder">เปิดโฟลเดอร์</string>
+    <string name="d_open_diagnostics_folder_info">ตำแหน่งที่เก็บบันทึกและข้อมูลการขัดข้องบนคอมพิวเตอร์เครื่องนี้</string>
     <!-- Customize Home's "Add a section": how to pin an album, playlist or artist on the desktop. -->
-    <string name="d_override_to_pin_section">To pin an album or playlist as a section: open its page and click \"Pin to Home\".</string>
+    <string name="d_override_to_pin_section">หากต้องการปักหมุดอัลบั้มหรือเพลย์ลิสต์เป็นส่วนหนึ่ง: เปิดหน้านั้นแล้วคลิก \"ปักหมุดไว้ที่หน้าแรก\"</string>
     <!-- desktop/spotify-uploads -->
     <!-- Spotify with your own developer app (B6): the page's words where the phone's say phone or tap. -->
-    <string name="d_spot_about">Spotify\'s official Web API, through a developer app you make for yourself in Spotify\'s dashboard. Spotify allows a developer app in Development Mode up to 5 users and needs its owner to have Spotify Premium; yours is for you alone. You sign in on Spotify\'s own page in your browser, so Prism never sees your password, and it keeps the access on this computer only, sealed for your Windows account, never in backups. Nothing goes anywhere but Spotify and, to find each song, YouTube Music\'s search.</string>
-    <string name="d_spot_step_2">2. Click Create app. Give it any name and description (for example \"My Prism\"). The website can stay empty.</string>
-    <string name="d_spot_step_3">3. Under Redirect URIs, add this address exactly (click Copy), then click Add. If your app already works with Prism on your phone, it\'s there already: the same app and address work on both.</string>
-    <string name="d_spot_step_4">4. Under \"Which API/SDKs are you planning to use?\", check Web API. Agree to Spotify\'s terms and click Save.</string>
-    <string name="d_spot_step_6">6. Paste the Client ID here and click Connect. Spotify asks you to agree in your browser; then you can close that tab.</string>
-    <string name="d_spot_browser_done">Spotify answered. You can close this tab and go back to Prism.</string>
-    <string name="d_spot_no_browser">Prism couldn\'t open your browser. Try again.</string>
-    <string name="d_spot_keep_in_step_sub">Read again when opened, and once a day</string>
-    <string name="d_spot_keep_in_step_info">When you open one of them, Prism asks Spotify whether it changed and reads it again if it did. All of them are read again once a day while Prism is open either way.</string>
+    <string name="d_spot_about">Web API อย่างเป็นทางการของ Spotify ผ่านแอปนักพัฒนาที่คุณสร้างเองในแดชบอร์ดของ Spotify Spotify อนุญาตให้แอปนักพัฒนาใน Development Mode มีผู้ใช้ได้สูงสุด 5 คน และเจ้าของแอปต้องมี Spotify Premium แอปของคุณใช้เฉพาะคุณคนเดียว คุณลงชื่อเข้าใช้ในหน้าของ Spotify เองในเบราว์เซอร์ Prism จึงไม่เห็นรหัสผ่านของคุณเลย และเก็บสิทธิ์เข้าถึงไว้บนคอมพิวเตอร์เครื่องนี้เท่านั้น แบบปิดผนึกสำหรับบัญชี Windows ของคุณ ไม่อยู่ในข้อมูลสำรองเลย ไม่มีอะไรถูกส่งไปที่ใดนอกจาก Spotify และการค้นหาของ YouTube Music เพื่อหาแต่ละเพลง</string>
+    <string name="d_spot_step_2">2. คลิก Create app ตั้งชื่อและคำอธิบายอะไรก็ได้ (เช่น \"Prism ของฉัน\") ช่องเว็บไซต์เว้นว่างไว้ได้</string>
+    <string name="d_spot_step_3">3. ใน Redirect URIs ให้เพิ่มที่อยู่นี้ให้ตรงทุกตัว (คลิก คัดลอก) แล้วคลิก Add หากแอปของคุณใช้งานกับ Prism บนโทรศัพท์อยู่แล้ว ที่อยู่นี้จะมีอยู่แล้ว: แอปและที่อยู่เดียวกันใช้ได้ทั้งสองเครื่อง</string>
+    <string name="d_spot_step_4">4. ใน \"Which API/SDKs are you planning to use?\" ให้เลือก Web API ยอมรับข้อกำหนดของ Spotify แล้วคลิก Save</string>
+    <string name="d_spot_step_6">6. วาง Client ID ที่นี่แล้วคลิก เชื่อมต่อ Spotify จะขอให้คุณยินยอมในเบราว์เซอร์ จากนั้นคุณปิดแท็บนั้นได้เลย</string>
+    <string name="d_spot_browser_done">Spotify ตอบกลับแล้ว คุณปิดแท็บนี้แล้วกลับไปที่ Prism ได้เลย</string>
+    <string name="d_spot_no_browser">Prism ไม่สามารถเปิดเบราว์เซอร์ของคุณได้ ลองอีกครั้ง</string>
+    <string name="d_spot_keep_in_step_sub">อ่านใหม่เมื่อเปิด และวันละครั้ง</string>
+    <string name="d_spot_keep_in_step_info">เมื่อคุณเปิดเพลย์ลิสต์ใดเพลย์ลิสต์หนึ่ง Prism จะถาม Spotify ว่ามีการเปลี่ยนแปลงไหม และอ่านใหม่หากมี ไม่ว่าอย่างไรทุกเพลย์ลิสต์จะถูกอ่านใหม่วันละครั้งระหว่างที่เปิด Prism อยู่</string>
     <!-- Under the switches: what the phone has that this computer doesn't yet. -->
-    <string name="d_spot_later">Liked Songs both ways, Recent plays and Top songs and artists work on your phone. They come to the computer later.</string>
+    <string name="d_spot_later">เพลงที่ชอบทั้งสองทาง การเล่นล่าสุด และเพลงและศิลปินยอดนิยม ใช้งานได้บนโทรศัพท์แล้ว และจะมาบนคอมพิวเตอร์ภายหลัง</string>
     <!-- Uploads (B9): the page's drop line. -->
-    <string name="d_uploads_drop">Or drop a music file here: MP3, M4A, WMA, FLAC or OGG</string>
+    <string name="d_uploads_drop">หรือวางไฟล์เพลงที่นี่: MP3, M4A, WMA, FLAC หรือ OGG</string>
     <!-- desktop/podcasts-smart -->
-    <string name="d_podcasts_loading">Loading podcasts…</string>
-    <string name="d_podcasts_error">Couldn\'t load podcasts</string>
-    <string name="d_podcasts_searching">Searching podcasts…</string>
-    <string name="d_episode_mark_played">Mark as played</string>
-    <string name="d_episode_mark_unplayed">Mark as unplayed</string>
-    <string name="d_episode_forget_progress">Reset progress</string>
-    <string name="d_smart_unmeasured_note">%1$d songs don\'t have tempo, key, or energy saved yet (audio scanning comes later).</string>
-    <string name="d_smart_days">Days</string>
-    <string name="d_tag_delete_confirm">Remove the tag \"%1$s\" from every song?</string>
+    <string name="d_podcasts_loading">กำลังโหลดพอดแคสต์…</string>
+    <string name="d_podcasts_error">ไม่สามารถโหลดพอดแคสต์ได้</string>
+    <string name="d_podcasts_searching">กำลังค้นหาพอดแคสต์…</string>
+    <string name="d_episode_mark_played">ทำเครื่องหมายว่าเล่นแล้ว</string>
+    <string name="d_episode_mark_unplayed">ทำเครื่องหมายว่ายังไม่เล่น</string>
+    <string name="d_episode_forget_progress">รีเซ็ตความคืบหน้า</string>
+    <string name="d_smart_unmeasured_note">%1$d เพลงยังไม่มีจังหวะ คีย์ หรือความมีชีวิตชีวาที่บันทึกไว้ (การสแกนเสียงจะมาภายหลัง)</string>
+    <string name="d_smart_days">วัน</string>
+    <string name="d_tag_delete_confirm">ลบแท็ก \"%1$s\" ออกจากทุกเพลงไหม</string>
 </resources>
