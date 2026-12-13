@@ -195,12 +195,14 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
     private lateinit var carLyrics: CarLyrics
     /** Android Auto's connections to Prism. */
     private val carControllers = HashSet<MediaSession.ControllerInfo>()
-    /** I203: the song [id] can play with no connection: a download, a lossless file of its own, or a file on the phone. */
+    /** I203: the song [id] can play with no connection: a download (lossless files count), a file on the phone, or fully cached. */
     private fun canPlayHere(id: String?): Boolean {
         if (c.network.isOnline()) return true
         if (id.isNullOrBlank()) return false
-        return id.startsWith(Song.LOCAL_PREFIX) || c.downloads.isDownloaded(id) || c.downloads.isLosslessOnly(id)
+        // Downloaded or a file on the phone or fully cached; or a music video kept under its song's download.
+        return c.availableOffline(id) || c.downloadStandIns.value[id]?.let { c.downloads.isDownloaded(it) } == true
     }
+
 
     /**
      * #741: the restored queue was got ready for a car that connected ([prepareForCar]) and hasn't been ready or played
@@ -470,6 +472,8 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
             }
         }
         scope.launch { c.library.likedIds.collect { updateButtons() } }
+        // I203: the download list loads in the background; a car that connected before it arrived gets the restored song when it does.
+        scope.launch { c.downloads.downloads.collect { if (carControllers.isNotEmpty()) prepareForCar() } }
         // Sing: getting the playing and next songs ready, and the key moved for the singer.
         scope.launch {
             kotlinx.coroutines.flow.combine(c.sing.on, c.sing.semitones) { on, st -> on to st }.collect { (on, _) ->

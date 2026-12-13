@@ -203,6 +203,9 @@ class AndroidAutoResumeTest {
 
     /** Marks [id] as a finished download in Prism's downloads (as the downloads' own state holds it). */
     private fun markDownloaded(id: String) {
+        // Its own background load of the index runs once after creation: let it finish first so it can't overwrite this.
+        app.container.downloads
+        Thread.sleep(500); idle()
         val info = com.prism.music.download.DownloadInfo(songs.first { it.id == id }, androidx.media3.exoplayer.offline.Download.STATE_COMPLETED, 100f, 1L)
         for (name in listOf("_media", "_downloads")) {
             val field = app.container.downloads.javaClass.getDeclaredField(name).apply { isAccessible = true }
@@ -228,6 +231,27 @@ class AndroidAutoResumeTest {
         assertFalse(s.player.playWhenReady)
         assertFalse(s.player.isPlaying)
         assertEquals("car2", s.player.currentMediaItem?.mediaId)
+    }
+
+    /**
+     * I203, second read: the download list loads in the background, so after a restart the car can connect before it
+     * has arrived. Then the song is got ready, paused, as soon as the list says it is downloaded.
+     */
+    @Test fun offlineTheDownloadListArrivingAfterTheCarGetsTheSongReadyPaused() {
+        online(false)
+        val s = restarted()
+        app.container.downloads
+        Thread.sleep(500); idle()
+        connect(s, gearhead)
+        idle()
+        assertEquals("not downloaded as far as the list knows yet", Player.STATE_IDLE, s.player.playbackState)
+        markDownloaded("car2")
+        idle()
+        assertNotEquals(Player.STATE_IDLE, s.player.playbackState)
+        assertFalse(s.player.playWhenReady)
+        assertFalse(s.player.isPlaying)
+        assertEquals("car2", s.player.currentMediaItem?.mediaId)
+        assertEquals(61_000L, s.player.currentPosition)
     }
 
     /** Offline, only the current song counts: another song being downloaded doesn't get the car anything. */
