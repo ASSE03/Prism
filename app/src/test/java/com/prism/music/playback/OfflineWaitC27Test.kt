@@ -31,7 +31,7 @@ import org.junit.After
 import org.junit.AfterClass
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.BeforeClass
 import org.junit.Test
@@ -174,11 +174,34 @@ class OfflineWaitC27Test {
 
     // ------------------------------------------------------------ the service: on to the next song on the phone
 
-    /** The phone offline (no network), as [com.prism.music.data.NetworkState.isOnline] reads it. */
-    private fun offline() {
-        val shadow = shadowOf(app.getSystemService(ConnectivityManager::class.java))
-        shadow.setDefaultNetworkActive(false)
-        shadow.setActiveNetworkInfo(null)
+    private val cm get() = app.getSystemService(ConnectivityManager::class.java)
+    private val net = org.robolectric.shadows.ShadowNetwork.newInstance(7)
+
+    /** The phone loses its network: a fresh check reads offline, and the callbacks hear it ([com.prism.music.data.NetworkState]). */
+    private fun lose() {
+        shadowOf(cm).setDefaultNetworkActive(false)
+        shadowOf(cm).setActiveNetworkInfo(null)
+        shadowOf(cm).networkCallbacks.toList().forEach { it.onLost(net) }
+        idle()
+        assertFalse(c.network.isOnline())
+    }
+
+    /** The network is back (a Wi-Fi with internet), as a fresh check and the callbacks read it. */
+    private fun back() {
+        val caps = org.robolectric.shadows.ShadowNetworkCapabilities.newInstance()
+        shadowOf(caps).addCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET)
+        shadowOf(caps).addTransportType(android.net.NetworkCapabilities.TRANSPORT_WIFI)
+        shadowOf(cm).setDefaultNetworkActive(true)
+        shadowOf(cm).setNetworkCapabilities(cm.activeNetwork, caps)
+        shadowOf(cm).networkCallbacks.toList().forEach { it.onCapabilitiesChanged(net, caps) }
+        idle()
+        assertTrue(c.network.isOnline())
+    }
+
+    /** [ms] of test time, a little at a time (the service's waits and the player's thread run on it). */
+    private fun pass(ms: Long) {
+        val until = SystemClock.elapsedRealtime() + ms
+        while (SystemClock.elapsedRealtime() < until) { tick(); Thread.sleep(2) }
     }
 
     /** [id] saved whole in the song cache: it plays with no network ([com.prism.music.AppContainer.availableOffline]). */
@@ -188,13 +211,18 @@ class OfflineWaitC27Test {
         assertTrue(c.availableOffline(id))
     }
 
-    private fun serviceWith(songs: List<Song>, playing: Boolean): PlaybackService {
-        offline()
+    /** Streamed songs read from an address no test can reach (every request fails as offline: [noInternet]). */
+    private fun item(song: Song) = song.toMediaItem().let {
+        if (song.id.startsWith("c27stream")) it.buildUpon().setUri("https://c27.invalid/${song.id}").build() else it
+    }
+
+    private fun serviceWith(songs: List<Song>, playing: Boolean, at: Int = 0, setUp: (PlaybackService) -> Unit = {}): PlaybackService {
         service = Robolectric.buildService(PlaybackService::class.java).create()
         idle()
         val s = service!!.get()
-        // Not got ready: the streamed song's own loading isn't wanted here (the error comes by hand, as offline).
-        s.player.setMediaItems(songs.map { it.toMediaItem() }, 0, 0)
+        // Not got ready: the error comes by hand, as offline.
+        s.player.setMediaItems(songs.map(::item), at, 0)
+        setUp(s)
         s.player.playWhenReady = playing
         idle()
         return s
@@ -210,45 +238,131 @@ class OfflineWaitC27Test {
 
     private val streamed = Song("c27stream1", "Streamed", durationSec = 449)
     private val streamed2 = Song("c27stream2", "Streamed too", durationSec = 200)
-    private val download = Song("c27download", "On the phone", durationSec = 60)
+    private val download = Song("c27download", "On the phone", durationSec = 20)
+    private val download2 = Song("c27download2", "On the phone too", durationSec = 20)
+
+    /** The network gone longer than the grace, then the playing streamed song fails (the hunt's case). */
+    private fun goneThenFails(songs: List<Song>, playing: Boolean = true, at: Int = 0, setUp: (PlaybackService) -> Unit = {}): PlaybackService {
+        val s = serviceWith(songs, playing, at, setUp)
+        lose()
+        pass(com.prism.music.data.NetworkState.OFFLINE_GRACE_MS + 500)
+        s.onPlayerError(noNetwork())
+        pass(50)
+        return s
+    }
+
+    private fun assertStays(s: PlaybackService, id: String, index: Int) {
+        pass(com.prism.music.data.NetworkState.OFFLINE_GRACE_MS + 1_000)
+        assertEquals(id, s.player.currentMediaItem?.mediaId)
+        assertEquals(index, s.player.currentMediaItemIndex)
+    }
 
     /**
-     * The hunt's case: playing, offline, a streamed song's stream fails; a song on the phone comes later in the queue
-     * (past another streamed one). It plays within 5 s: before, the player sat on the streamed song till the network
-     * came back (73 s that night).
+     * The hunt's case: playing, the network long gone, a streamed song's stream fails; a song on the phone comes later in
+     * the queue (past another streamed one). It is the current song at once and ready within 5 s: before, the player sat
+     * on the streamed song till the network came back (73 s that night).
      */
-    @Test(timeout = 60_000) fun offlineAFailedStreamGivesWayToTheNextSongOnThePhone() {
+    @Test(timeout = 90_000) fun offlineAFailedStreamGivesWayToTheNextSongOnThePhone() {
         onThePhone(download.id)
-        val s = serviceWith(listOf(streamed, streamed2, download), playing = true)
+        val s = goneThenFails(listOf(streamed, streamed2, download))
         val at = SystemClock.elapsedRealtime()
-        s.onPlayerError(noNetwork())
-        idle()
         assertEquals("the song on the phone is the one now", download.id, s.player.currentMediaItem?.mediaId)
         assertTrue("and it's meant to play", s.player.playWhenReady)
-        val until = System.currentTimeMillis() + 15_000
-        while (s.player.playbackState != Player.STATE_READY && SystemClock.elapsedRealtime() - at < 5_000 && System.currentTimeMillis() < until) { tick(); Thread.sleep(5) }
+        while (s.player.playbackState != Player.STATE_READY && SystemClock.elapsedRealtime() - at < 5_000) { tick(); Thread.sleep(2) }
         assertEquals("the song on the phone is ready to play within 5 s", Player.STATE_READY, s.player.playbackState)
-        assertTrue("within 5 s of test time: ${SystemClock.elapsedRealtime() - at} ms", SystemClock.elapsedRealtime() - at < 5_000)
+    }
+
+    /** A moment's loss (a handover, a flap): the network is back within 2 s, so the same song plays on, nothing skipped. */
+    @Test(timeout = 90_000) fun aNetworkBackWithin2sPlaysOnTheSameSong() {
+        onThePhone(download.id)
+        val s = serviceWith(listOf(streamed, download), playing = true)
+        lose()
+        s.onPlayerError(noNetwork())
+        pass(1_500)
+        assertEquals(streamed.id, s.player.currentMediaItem?.mediaId)
+        back()
+        pass(1_500)
+        assertEquals("the same song", streamed.id, s.player.currentMediaItem?.mediaId)
+        assertNotEquals("it's being got ready again where it stopped", Player.STATE_IDLE, s.player.playbackState)
+        assertStays(s, streamed.id, 0)
+    }
+
+    /** Lost for good just as the song failed: it waits out the grace, then moves on to the song on the phone. */
+    @Test(timeout = 90_000) fun lostForGoodItMovesOnAfterTheGrace() {
+        onThePhone(download.id)
+        val s = serviceWith(listOf(streamed, download), playing = true)
+        lose()
+        s.onPlayerError(noNetwork())
+        pass(2_000)
+        assertEquals("not yet: it may be a handover", streamed.id, s.player.currentMediaItem?.mediaId)
+        pass(com.prism.music.data.NetworkState.OFFLINE_GRACE_MS)
+        assertEquals("past the grace, still offline: the song on the phone", download.id, s.player.currentMediaItem?.mediaId)
+        assertTrue(s.player.playWhenReady)
     }
 
     /** Paused: nothing moves on and nothing starts (it waits for the network, as before). */
-    @Test(timeout = 60_000) fun pausedNothingMovesOrStarts() {
+    @Test(timeout = 90_000) fun pausedNothingMovesOrStarts() {
         onThePhone(download.id)
-        val s = serviceWith(listOf(streamed, download), playing = false)
-        s.onPlayerError(noNetwork())
-        idle()
-        assertEquals(streamed.id, s.player.currentMediaItem?.mediaId)
+        val s = goneThenFails(listOf(streamed, download), playing = false)
+        assertStays(s, streamed.id, 0)
         assertFalse(s.player.playWhenReady)
     }
 
     /** With no song on the phone ahead, it stops where it is (waiting for the network), and doesn't skip through the queue. */
-    @Test(timeout = 60_000) fun withNoSongOnThePhoneAheadItStaysPut() {
-        val s = serviceWith(listOf(streamed, streamed2), playing = true)
-        s.onPlayerError(noNetwork())
-        idle()
-        assertEquals(streamed.id, s.player.currentMediaItem?.mediaId)
+    @Test(timeout = 90_000) fun withNoSongOnThePhoneAheadItStaysPut() {
+        val s = goneThenFails(listOf(streamed, streamed2))
+        assertStays(s, streamed.id, 0)
+    }
+
+    /** A Listen together guest follows the host's queue: it never jumps ahead by itself. */
+    @Test(timeout = 90_000) fun aListenTogetherGuestDoesntMoveOn() {
+        onThePhone(download.id)
+        try {
+            val s = goneThenFails(listOf(streamed, download)) { c.queue.followingHost = true }
+            assertStays(s, streamed.id, 0)
+        } finally { c.queue.followingHost = false }
+    }
+
+    /** Casting: the TV or speaker plays what it plays; the phone never seeks away from it. */
+    @Test(timeout = 90_000) fun castingDoesntMoveOn() {
+        onThePhone(download.id)
+        val field = c.cast.javaClass.getDeclaredField("casting").apply { isAccessible = true }
+        try {
+            val s = goneThenFails(listOf(streamed, download)) { field.setBoolean(c.cast, true) }
+            assertStays(s, streamed.id, 0)
+        } finally { field.setBoolean(c.cast, false) }
+    }
+
+    /** Repeat one asked for this song: it waits for the network rather than leaving it. */
+    @Test(timeout = 90_000) fun repeatOneDoesntMoveOn() {
+        onThePhone(download.id)
+        val s = goneThenFails(listOf(streamed, download)) { it.player.repeatMode = Player.REPEAT_MODE_ONE }
+        assertStays(s, streamed.id, 0)
+    }
+
+    /** Repeat all: the queue comes round, so a song on the phone before this one is the next. */
+    @Test(timeout = 90_000) fun repeatAllComesRoundToAnEarlierSongOnThePhone() {
+        onThePhone(download.id)
+        val s = goneThenFails(listOf(download, streamed, streamed2), at = 1) { it.player.repeatMode = Player.REPEAT_MODE_ALL }
+        assertEquals(download.id, s.player.currentMediaItem?.mediaId)
         assertEquals(0, s.player.currentMediaItemIndex)
-        assertNotNull(s.player.currentMediaItem)
+    }
+
+    /** The explicit filter on: a song it skips is passed over for the next one on the phone. */
+    @Test(timeout = 90_000) fun anExplicitSongTheFilterSkipsIsPassedOver() {
+        val explicit = download2.copy(explicit = true)
+        onThePhone(explicit.id)
+        onThePhone(download.id)
+        val was = c.settings.current.behavior.explicitContent
+        c.settings.setExplicitContent(com.prism.music.data.prefs.ExplicitContent.SKIP)
+        try {
+            waitFor("the filter on") { c.settings.current.behavior.explicitContent == com.prism.music.data.prefs.ExplicitContent.SKIP }
+            val s = goneThenFails(listOf(streamed, explicit, download))
+            assertEquals(download.id, s.player.currentMediaItem?.mediaId)
+        } finally {
+            c.settings.setExplicitContent(was)
+            waitFor("the filter back") { c.settings.current.behavior.explicitContent == was }
+        }
     }
 
     companion object {
