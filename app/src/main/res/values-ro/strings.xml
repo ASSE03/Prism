@@ -6212,4 +6212,6 @@
     <string name="tv_ambient_keep_player">Păstrează playerul pe ecran</string>
     <string name="tv_ambient_keep_info">Păstrează playerul pe ecran: playerul rămâne pe ecran cât cântă muzica, în locul ecranului ambiental sau al economizorului de ecran al televizorului.</string>
     <string name="moved">„%1$s” a fost mutat</string>
+    <string name="follow_the_phone">Ca telefonul</string>
+    <string name="tv_backdrop_style">Stilul fundalului</string>
 </resources>

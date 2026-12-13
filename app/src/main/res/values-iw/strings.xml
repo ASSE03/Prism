@@ -6212,4 +6212,6 @@
     <string name="tv_ambient_keep_player">להשאיר את הנגן מוצג</string>
     <string name="tv_ambient_keep_info">להשאיר את הנגן מוצג: בזמן שמוזיקה מתנגנת, הנגן נשאר על המסך, במקום המסך הרגוע או שומר המסך של הטלוויזיה.</string>
     <string name="moved">״%1$s״ הועבר</string>
+    <string name="follow_the_phone">לפי הטלפון</string>
+    <string name="tv_backdrop_style">סגנון הרקע</string>
 </resources>

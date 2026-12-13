@@ -6485,4 +6485,6 @@
     <string name="tv_ambient_keep_player">إبقاء المشغّل ظاهرًا</string>
     <string name="tv_ambient_keep_info">إبقاء المشغّل ظاهرًا: يبقى المشغّل على الشاشة أثناء تشغيل الموسيقى، بدلًا من الشاشة الهادئة أو شاشة توقف التلفزيون.</string>
     <string name="moved">تم نقل «%1$s»</string>
+    <string name="follow_the_phone">اتباع الهاتف</string>
+    <string name="tv_backdrop_style">نمط الخلفية</string>
 </resources>

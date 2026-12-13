@@ -6121,4 +6121,6 @@
     <string name="tv_ambient_keep_player">प्लेयर चालू रखें</string>
     <string name="tv_ambient_keep_info">प्लेयर चालू रखें: संगीत चलते समय एम्बिएंट स्क्रीन या टीवी के स्क्रीनसेवर की जगह प्लेयर ही स्क्रीन पर रहता है।</string>
     <string name="moved">“%1$s” खिसकाया गया</string>
+    <string name="follow_the_phone">फ़ोन के अनुसार</string>
+    <string name="tv_backdrop_style">बैकग्राउंड की शैली</string>
 </resources>

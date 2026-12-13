@@ -6303,4 +6303,6 @@
     <string name="tv_ambient_keep_player">Zostaw odtwarzacz na ekranie</string>
     <string name="tv_ambient_keep_info">Zostaw odtwarzacz na ekranie: gdy gra muzyka, odtwarzacz pozostaje na ekranie, zamiast ekranu wyciszenia lub wygaszacza telewizora.</string>
     <string name="moved">Przeniesiono „%1$s”</string>
+    <string name="follow_the_phone">Jak w telefonie</string>
+    <string name="tv_backdrop_style">Styl tła</string>
 </resources>

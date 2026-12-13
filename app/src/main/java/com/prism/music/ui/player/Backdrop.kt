@@ -509,6 +509,21 @@ internal fun DrawScope.drawStillMesh(mesh: ArtworkMesh) {
     drawRect(Brush.verticalGradient(0f to Color.Black.copy(alpha = 0.08f), 0.55f to Color.Black.copy(alpha = 0.22f), 1f to Color.Black.copy(alpha = 0.42f)))
 }
 
+/**
+ * The blurred cover as the TV's player and lyrics show it, for [com.prism.music.ui.tv.TvBaked] to make once into a
+ * picture (I293, #807): [FullArtworkBlurBackdrop]'s cover (filling the screen, a little enlarged) under its scrim.
+ */
+internal fun DrawScope.drawStillBlur(img: ImageBitmap) {
+    drawRect(PlayerFallbackBackdrop)
+    val fill = maxOf(size.width / img.width, size.height / img.height) * 1.15f
+    val w = (img.width * fill).roundToInt(); val h = (img.height * fill).roundToInt()
+    drawImage(
+        img, IntOffset.Zero, IntSize(img.width, img.height),
+        IntOffset(((size.width - w) / 2f).roundToInt(), ((size.height - h) / 2f).roundToInt()), IntSize(w, h), filterQuality = FilterQuality.Low,
+    )
+    drawRect(Brush.verticalGradient(0f to Color.Black.copy(alpha = 0.34f), 0.55f to Color.Black.copy(alpha = 0.48f), 1f to Color.Black.copy(alpha = 0.64f)))
+}
+
 private fun DrawScope.drawMesh(
     mesh: ArtworkMesh, seamY: Float, alpha: Float, tone: androidx.compose.ui.graphics.ColorFilter? = null,
     area: androidx.compose.ui.geometry.Size = size,

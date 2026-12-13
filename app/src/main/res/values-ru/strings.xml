@@ -6303,4 +6303,6 @@
     <string name="tv_ambient_keep_player">Оставлять плеер на экране</string>
     <string name="tv_ambient_keep_info">Оставлять плеер на экране: пока играет музыка, плеер остаётся на экране вместо фонового экрана или заставки телевизора.</string>
     <string name="moved">Перемещено: «%1$s»</string>
+    <string name="follow_the_phone">Как на телефоне</string>
+    <string name="tv_backdrop_style">Стиль фона</string>
 </resources>

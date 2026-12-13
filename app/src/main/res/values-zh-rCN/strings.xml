@@ -6030,4 +6030,6 @@
     <string name="tv_ambient_keep_player">保持显示播放器</string>
     <string name="tv_ambient_keep_info">保持显示播放器：音乐播放时，屏幕上一直显示播放器，而不是氛围屏幕或电视的屏保。</string>
     <string name="moved">已移动“%1$s”</string>
+    <string name="follow_the_phone">跟随手机</string>
+    <string name="tv_backdrop_style">背景样式</string>
 </resources>

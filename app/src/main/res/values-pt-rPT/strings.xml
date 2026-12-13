@@ -6212,4 +6212,6 @@
     <string name="tv_ambient_keep_player">Manter o leitor no ecrã</string>
     <string name="tv_ambient_keep_info">Manter o leitor no ecrã: o leitor continua no ecrã enquanto a música toca, em vez do ecrã ambiente ou da proteção de ecrã da TV.</string>
     <string name="moved">“%1$s” movida</string>
+    <string name="follow_the_phone">Seguir o telemóvel</string>
+    <string name="tv_backdrop_style">Estilo do fundo</string>
 </resources>
