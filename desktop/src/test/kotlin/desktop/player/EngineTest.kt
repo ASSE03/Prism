@@ -38,6 +38,25 @@ class EngineTest {
         } finally { engine.close() }
     }
 
+    /**
+     * Casting's silence (desktop/devices, review #6): with [AudioEngine.silent] nothing comes out, whatever the volume
+     * says, and the volume itself is left alone. (A NullOutput: no sound device is opened.)
+     */
+    @Test fun silentForCastingSendsNothingOutAndKeepsTheVolume() {
+        val out = NullOutput(paced = true)
+        val engine = AudioEngine(out).apply { volume = 1f; silent = true }
+        try {
+            engine.flush(3, 0.0)
+            engine.decks[0].load(Track(3, StallingDecoder(48000, stallMs = 0)))
+            engine.play()
+            val until = System.currentTimeMillis() + 5_000
+            while (engine.framesRendered < 12000 && System.currentTimeMillis() < until) Thread.sleep(10)
+            assertTrue(engine.framesRendered >= 12000)
+            assertEquals(0f, out.peak, 0f)
+            assertEquals(1f, engine.volume, 0f)
+        } finally { engine.close() }
+    }
+
     /** The position follows the frame the device is playing, not what was decoded or written. */
     @Test fun thePositionIsWhatTheDeviceIsPlaying() {
         val out = NullOutput(paced = true, bufferFrames = 4800)

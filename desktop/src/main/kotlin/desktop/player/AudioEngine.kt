@@ -58,6 +58,8 @@ class AudioEngine(
 
     /** The player's own volume, 0..1 (the system's is never touched). Changes ramp over one block. */
     @Volatile var volume: Float = 1f
+    /** No sound out at all, whatever [volume] says (casting: the speaker plays instead). */
+    @Volatile var silent: Boolean = false
     /**
      * The gain the last block ended at. After a start, Play or a flush it's unset, so the first block is at the volume
      * itself (volume 0 is silent from the first sample; nothing ramps down from an old volume).
@@ -350,7 +352,7 @@ class AudioEngine(
             for (st in stages) runCatching { st.process(mix, frames, rate) }
             for (t in taps) runCatching { t.onSound(mix, frames, rate) }
             // The player's volume, ramped across the block, then the limiter.
-            val target = volume.coerceIn(0f, 1f)
+            val target = if (silent) 0f else volume.coerceIn(0f, 1f)
             if (resetGain) { resetGain = false; gainNow = Float.NaN }
             if (gainNow.isNaN()) gainNow = target
             val step = (target - gainNow) / frames
