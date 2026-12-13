@@ -78,6 +78,8 @@ internal fun createPlayerController(
     podcasts: desktop.podcasts.DesktopPodcasts? = null,
     /** desktop/sing: while Sing is on, songs play in its key. */
     sing: desktop.sing.DesktopSing? = null,
+    // desktop/offline: downloaded songs (and later your own files) play from this computer before the stream.
+    offline: desktop.offline.Offline? = null,
 ): PlayerController {
     if (System.getProperty("prism.fakePlayer") != null) return FakePlayer.withDemoQueue()
     val resolver = StreamResolver(android.content.Context(), net.http, settings, inner).also { net.resolver = it }
@@ -86,7 +88,7 @@ internal fun createPlayerController(
     val youtubeLoudness: (com.prism.music.data.model.Song) -> Float? = { song ->
         ytm?.let { y -> kotlinx.coroutines.runBlocking { y.playerExtras(song.id, resolver.signatureTimestamp()).loudnessDb?.toFloat() } }
     }
-    val baseOpener = desktop.player.StreamTrackOpener(resolver, net.streamHttp)
+    val baseOpener = desktop.player.StreamTrackOpener(resolver, net.streamHttp).let { offline?.opener(it) ?: it }
     return desktop.player.DesktopPlayer(
         podcasts?.opener(baseOpener) ?: baseOpener, initialVolume = volume,
         // The equalizer as set, or the preset picked for the sound device playing now (read off the player's thread).
@@ -263,7 +265,22 @@ fun main(args: Array<String>) {
             val singParts = remember {
                 desktop.sing.SingSetup.sing(dataDir, net.http, net.streamHttp, { net.resolver }, { settingsRepo.current }) { singPlayer.get()?.state?.value?.current?.id }
             }
-            val player = remember { createPlayerController(net, settingsRepo, inner, ytm, loudness, heard, corrections, eqPresets, podcasts, sing = singParts.sing).also { shutdown.player.set(it as? AutoCloseable) } }
+            // desktop/offline: downloads, their covers and lyrics, kept playlists and the online check (B22-B24).
+            val offline = remember {
+                desktop.offline.Offline.create(
+                    dataDir, net.streamHttp, net.http, { net.resolver }, database, { lyricsRepo }, appScope, settingsRepo,
+                    readPlaylist = { id -> var all = true; ytm.playlistAll(id) { all = false }.songs to all },
+                    radio = { song -> ytm.next(song.id, "RDAMVM${song.id}").songs },
+                    likedIds = { libraryActions.likedIds.value },
+                )
+            }
+            DisposableEffect(offline) { openFilesTarget = offline; onDispose { openFilesTarget = null; offline.close() } }
+            // Offline mode (B24): Home, Library and pages from kept copies and downloads when there's no network.
+            val browseSource = remember(musicSource, offline) {
+                offline.musicSource(musicSource) { database?.read { db -> db.songs().liked() }?.map { it.toSong() }.orEmpty() }
+            }
+            val player = remember { createPlayerController(net, settingsRepo, inner, ytm, loudness, heard, corrections, eqPresets, podcasts, offline, sing = singParts.sing).also { shutdown.player.set(it as? AutoCloseable) } }
+            LaunchedEffect(player, offline) { offline.watch(player, this) }
             // desktop/sing (B44, B45): Sing on the player's decks, and song recognition by the search box (the microphone
             // is opened only when the listener asks; fingerprints kept offline are looked up a little after start).
             DisposableEffect(player) {
@@ -567,7 +584,7 @@ fun main(args: Array<String>) {
                 onQuit = ::quitApp,
             )
 
-            CompositionLocalProvider(LocalDesktopImageLoader provides imageLoader, desktop.ui.shared.LocalSharedParts provides sharedParts, desktop.support.LocalSupport provides support, desktop.connect.LocalConnect provides connect) {
+            CompositionLocalProvider(LocalDesktopImageLoader provides imageLoader, desktop.ui.shared.LocalSharedParts provides sharedParts, desktop.support.LocalSupport provides support, desktop.connect.LocalConnect provides connect, desktop.offline.LocalOffline provides offline) {
                 PrismDesktopTheme(settings = appSettings, artworkColor = artworkColor, systemDark = systemDark, inWindow = false) {
                     if (mainVisible) {
                         Window(
@@ -658,7 +675,7 @@ fun main(args: Array<String>) {
                                 },
                                 searchSource = searchSource,
                                 lyricsLoader = lyricsLoader,
-                                musicSource = musicSource,
+                                musicSource = browseSource,
                                 navigator = navigator,
                                 darkTheme = dark,
                                 onToggleTheme = { settingsRepo.setThemeMode(if (dark) ThemeMode.LIGHT else ThemeMode.DARK) },

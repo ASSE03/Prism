@@ -115,21 +115,6 @@ class LaunchLinksTest {
     }
 
     @Test
-    fun openFilesStubShowsPlainNotice() {
-        var received: String? = null
-        val prev = openFilesNoticeSink
-        try {
-            openFilesNoticeSink = { received = it }
-            Strings.withLanguage("en") {
-                openFiles(listOf(Path.of("C:\\Music\\sample.flac")))
-            }
-            assertEquals("Can't open local music files yet.", received)
-        } finally {
-            openFilesNoticeSink = prev
-        }
-    }
-
-    @Test
     fun singleInstanceHandoffPassesArgsToPrimary() {
         val dir = temp.newFolder("instance-handoff")
         val activated = CountDownLatch(1)

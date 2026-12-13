@@ -223,6 +223,10 @@ fun PrismDesktopShell(
     var tagTarget by remember { mutableStateOf<Song?>(null) }
     var newSmartOpen by remember { mutableStateOf(false) }
 
+    // desktop/offline: its notices (a lyrics save, files that won't open) show in the status line.
+    val offlineNotices = desktop.offline.LocalOffline.current
+    LaunchedEffect(offlineNotices) { offlineNotices?.notices?.collect { statusMessage = it } }
+
     LaunchedEffect(statusMessage) {
         if (statusMessage != null) {
             delay(3_500)
@@ -618,6 +622,27 @@ fun PrismDesktopShell(
                                 songActions = songActions,
                             )
                         }
+                        // desktop/offline: Downloads (B22) and your music folders (B25).
+                        Route.Downloads -> desktop.offline.LocalOffline.current?.let { off ->
+                            desktop.ui.offline.DownloadsScreen(
+                                downloads = off.downloads,
+                                onPlaySongs = { songs, startIndex -> player.playList(songs, startIndex, LIBRARY_SOURCE) },
+                                onPlayTapped = { songs, i -> player.playTapped(songs, i, LIBRARY_SOURCE) },
+                                onShuffleSongs = { songs -> player.playList(songs, 0, LIBRARY_SOURCE, shuffle = true) },
+                                onNavigate = { navigator.navigate(it) },
+                                songActions = songActions,
+                            )
+                        } ?: PlaceholderSectionScreen(title = com.prism.music.tr(com.prism.music.R.string.downloads), subtitle = "", tag = "screen_downloads")
+                        Route.LocalFiles -> desktop.offline.LocalOffline.current?.takeIf { it.local != null }?.let { off ->
+                            desktop.ui.offline.LocalFilesScreen(
+                                library = off.local!!,
+                                onPlaySongs = { songs, startIndex -> player.playList(songs, startIndex, LIBRARY_SOURCE) },
+                                onPlayTapped = { songs, i -> player.playTapped(songs, i, LIBRARY_SOURCE) },
+                                onShuffleSongs = { songs -> player.playList(songs, 0, LIBRARY_SOURCE, shuffle = true) },
+                                songActions = songActions,
+                                rescan = off::rescanLocal,
+                            )
+                        } ?: PlaceholderSectionScreen(title = com.prism.music.tr(com.prism.music.R.string.local_files), subtitle = "", tag = "screen_local_files")
                         Route.Replay -> desktop.replay.ui.ReplayPage(
                             onPlaySongs = { songs, startIndex -> player.playQueue(songs, startIndex) },
                             onNavigate = { navigator.navigate(it) },

@@ -141,7 +141,7 @@ object LyricsSingPage : PageSpec {
         "lyrics_ahead", "lyrics_halo", "lyrics_shadow", "lyrics_progress_line", "lyrics_backing_size",
         "lyrics_translate", "lyrics_translate_to", "lyrics_translate_only", "romanize_lyrics", "romanize_all",
         "lyrics_extra_place", "lyrics_extra_size", "lyrics_extra_color", "lyrics_extra_italic",
-        "prefer_synced", "skip_censored", "lyrics_order", "lyrics_off", "lyrics_source_button", "lyrics_offset_ms", "floating_lyrics",
+        "prefer_synced", "skip_censored", "lyrics_order", "lyrics_off", "embedded_lyrics", "lyrics_source_button", "lyrics_offset_ms", "floating_lyrics",
         // desktop/sing (B44).
         "lyrics_sing_button", "sing_always_ready", "sing_cache_mb",
     )
@@ -356,10 +356,12 @@ private fun SourcesRow(ctx: PageContext) {
     val prefs = ctx.prefs
     val title = tr(R.string.ls_source_order)
     var open by remember { mutableStateOf(false) }
-    val order = s.lyrics.order.filter { it != LyricsSource.EMBEDDED }
+    // desktop/offline (B27): "In your files" is a source where this run reads your files.
+    val withFiles = desktop.offline.LocalOffline.current != null
+    val order = s.lyrics.order.filter { it != LyricsSource.EMBEDDED || withFiles }
     PickRow(
         title, order.firstOrNull(s::lyricsSourceOn)?.label.orEmpty(), info = tr(R.string.tried_top_to_bottom_hold_one),
-        changed = s.lyrics.order != d.lyrics.order || s.lyrics.off != d.lyrics.off,
+        changed = s.lyrics.order != d.lyrics.order || s.lyrics.off != d.lyrics.off || s.behavior.embeddedLyrics != d.behavior.embeddedLyrics,
     ) { open = true }
     if (open) SheetOfRows(title, { open = false }) {
         order.forEachIndexed { i, src ->
@@ -367,7 +369,7 @@ private fun SourcesRow(ctx: PageContext) {
             Row(Modifier.fillMaxWidth().padding(end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.weight(1f)) {
                     SwitchRow("${i + 1}. ${src.label}", on, value = src.detail, enabled = !on || order.count(s::lyricsSourceOn) > 1) { v ->
-                        prefs.setLyricsOff(if (v) s.lyrics.off - src else s.lyrics.off + src)
+                        if (src == LyricsSource.EMBEDDED) prefs.setEmbeddedLyrics(v) else prefs.setLyricsOff(if (v) s.lyrics.off - src else s.lyrics.off + src)
                     }
                 }
                 fun move(to: Int) {

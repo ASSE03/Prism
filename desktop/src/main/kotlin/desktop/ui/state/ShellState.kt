@@ -45,6 +45,9 @@ sealed interface Route {
     data class BlendDetail(val who: String) : Route
     // desktop/finish-m9 (B46): Desktop Guide.
     data object Guide : Route
+    // desktop/offline: Library → Downloads (B22) and Library → Local files, your music folders (B25).
+    data object Downloads : Route
+    data object LocalFiles : Route
 }
 
 enum class FullPlayerTab(private val labelId: Int) {

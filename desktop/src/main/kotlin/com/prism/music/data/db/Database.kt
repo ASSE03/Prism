@@ -292,6 +292,13 @@ interface SongDao {
 
     @Query("SELECT * FROM songs WHERE lastPlayed > 0 ORDER BY lastPlayed DESC LIMIT :limit")
     fun recentFlow(limit: Int = 30): Flow<List<SongEntity>>
+
+    // Smart Downloads' picks (desktop/offline, B23): the phone's two queries, word for word.
+    @Query("UPDATE songs SET smartDownload = :v WHERE id = :id")
+    suspend fun setSmart(id: String, v: Boolean)
+
+    @Query("SELECT * FROM songs WHERE smartDownload = 1")
+    suspend fun smartDownloads(): List<SongEntity>
 }
 
 // Replay's and Rewind's answers (milestone 4, B1-B3), the phone's word for word.

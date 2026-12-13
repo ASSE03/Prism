@@ -204,7 +204,7 @@ Lyrics & Sing	lyrics_word_by_word	A	look	Word-by-word highlight
 Lyrics & Sing	lyrics_card	A	look	Lyrics on a card	
 Lyrics & Sing	lyrics_halo	A	look	Glow around sung words	
 Lyrics & Sing	lyrics_bold_lines	A	look	Bold lines	
-Lyrics & Sing	embedded_lyrics	D		Lyrics stored in song files	Local files
+Lyrics & Sing	embedded_lyrics	A		Lyrics stored in song files	
 Lyrics & Sing	lyrics_offset_ms	A		Global lyric timing offset	
 Lyrics & Sing	lyrics_on_videos	D	look	Lyrics over music videos	Video picture
 Lyrics & Sing	floating_lyrics	B		Floating lyrics bubble	Always-on-top lyrics window
@@ -318,7 +318,7 @@ Sound & quality	audio_quality	A		Streaming quality
 Sound & quality	cellular_quality	C		Quality on mobile data	
 Sound & quality	premium_stream	A		Premium 256 kbps streams	
 Sound & quality	lossless	A		Always the best stream	Check output format support
-Sound & quality	lossless_local	D		Play matching lossless local files	Local files
+Sound & quality	lossless_local	A		Play matching lossless local files	
 Sound & quality	normalize	A		Volume leveling	
 Sound & quality	skip_silence	A		Skip silence	Needs processing in desktop audio
 Sound & quality	video_max_height	D		Video resolution limit	Video picture
@@ -361,14 +361,14 @@ Downloads & data	data_saver	C		Mobile data saver
 Downloads & data	mix_tempo_cellular	C		Tempo analysis on mobile data	
 Downloads & data	download_wifi_only	C		Download only on Wi-Fi	
 Downloads & data	download_likes	D		Download liked songs	Downloads
-Downloads & data	smart_downloads	D		Smart Downloads	Downloads
-Downloads & data	offline_gb	D		Space for downloads and cache	Downloads
+Downloads & data	smart_downloads	A		Smart Downloads	
+Downloads & data	offline_gb	A		Space for downloads and cache	
 Downloads & data	smart_downloads_cellular	C		Smart Downloads on mobile data	
 Downloads & data	local_sections	D		Local files sections	Local files
 Downloads & data	no_video_on_data	C		No video on mobile data	
 Downloads & data	local_skip_folders	D		Folders left out	Local files
 Downloads & data	kept_playlists	D		Playlists kept downloaded	Downloads
-Downloads & data	own_lossy_files	D		Use own song files	Local files
+Downloads & data	own_lossy_files	A		Use own song files	
 Recommendations & history	release_notifications	B		New release notification	Windows notification
 Recommendations & history	rewind_notification	B		Rewind ready notification	Windows notification
 Recommendations & history	replay_hours	A		Replay time in hours	Replay stats

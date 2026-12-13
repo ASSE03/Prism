@@ -18,7 +18,7 @@ kotlin { jvmToolchain(17) }
 room { schemaDirectory("$projectDir/schemas") }
 
 /**
- * The app's version follows the phone's (plan-desktop.md §6: one release carries both files): app/build.gradle.kts's
+ * The app's version follows the phone's (plan-desktop.md Â§6: one release carries both files): app/build.gradle.kts's
  * versionName, read here, never changed. The About page and the update check use it (desktop.app.BuildInfo.VERSION).
  */
 val prismVersion: String = Regex("""versionName\s*=\s*"([^"]+)"""").find(file("../app/build.gradle.kts").readText())
@@ -129,7 +129,7 @@ val copyShared by tasks.registering(Sync::class) {
             // The Classic icon pack (Prism 1.6's drawings): the sidebar and player bar draw with it when it is picked.
             "com/prism/music/ui/theme/ClassicIcons.kt",
             // The settings kit, as on the phone (milestone 3): the five row types, the group cards, the pick sheets and
-            // their ⓘ, with Prism's switch, slider, chips and segmented control. The desktop's stand-ins (src/main/kotlin)
+            // their â“˜, with Prism's switch, slider, chips and segmented control. The desktop's stand-ins (src/main/kotlin)
             // give them a window's dialog for a sheet, the phone's icon drawings, and the few pieces of Components.kt
             // they reach. The pages themselves are the desktop's (desktop.ui.settings).
             "com/prism/music/ui/components/Controls.kt",
@@ -140,7 +140,7 @@ val copyShared by tasks.registering(Sync::class) {
             // The settings' merged choices (glass, changing screens; Home's).
             "com/prism/music/ui/screens/LookChoices.kt",
             "com/prism/music/ui/screens/HomeChoices.kt",
-            // The player's and the lyrics' drawing, as on the phone (milestone 3, §3a point 2): the lyric renderer and its
+            // The player's and the lyrics' drawing, as on the phone (milestone 3, Â§3a point 2): the lyric renderer and its
             // styles, the player's backgrounds, the record and the tape, the visualizer and its ear, the pages'
             // backgrounds and the ambient frost. Their Android pieces have desktop stand-ins in the same packages
             // (src/main/kotlin: android.graphics.Bitmap, coil3, the container, the player's clock, PlayerParts.kt).
@@ -261,6 +261,17 @@ val copyShared by tasks.registering(Sync::class) {
             "com/prism/music/connect/RendererLink.kt",
             "com/prism/music/connect/CastBodies.kt",
             "com/prism/music/connect/GoogleCast.kt",
+            // Offline and your files (desktop/offline, B22-B27): Library's "Downloaded" rules, offline queues, and the
+            // phone's lyric tag reader and writer for your own files, as they are.
+            "com/prism/music/data/LibraryDownloaded.kt",
+            "com/prism/music/playback/OfflineQueue.kt",
+            "com/prism/music/data/local/EmbeddedLyrics.kt",
+            "com/prism/music/data/local/LyricsTags.kt",
+            // Pages kept for offline (B24): the account's lists and the playlists, albums and artists opened.
+            "com/prism/music/data/OfflineLibrary.kt",
+            "com/prism/music/data/PlaylistMembership.kt",
+            // Your own files standing in for streams (B25): the phone's matching and which file wins.
+            "com/prism/music/data/local/OwnFiles.kt",
         )
         // desktop/devices: the shared servers (the web remote, the casting media server) listen on the one address
         // DesktopBind names (this computer's home network card; 127.0.0.1 until one is picked, and in every test), never on
@@ -271,6 +282,13 @@ val copyShared by tasks.registering(Sync::class) {
     }
     into(sharedSrc)
 }
+// desktop/offline (B26): the phone's vendored Apple Lossless decoder (Java, BSD-3), compiled as it is.
+val sharedJava = layout.buildDirectory.dir("shared-java")
+val copySharedJava by tasks.registering(Sync::class) {
+    from("../app/src/main/java") { include("com/beatofthedrum/alacdecoder/**") }
+    into(sharedJava)
+}
+sourceSets.main { java.srcDir(copySharedJava) }
 sourceSets.main {
     kotlin.srcDir(copyShared)
 }
@@ -305,7 +323,7 @@ tasks.processResources {
         include("values/strings.xml", "values-*/strings.xml")
         exclude("values-night-v31/**", "values-v31/**")
     }
-    // The phone's typefaces (Text → Font), read by the shared AppFonts through R.font (fonts/<name>.ttf|otf).
+    // The phone's typefaces (Text â†’ Font), read by the shared AppFonts through R.font (fonts/<name>.ttf|otf).
     from("../app/src/main/res/font") { include("*.ttf", "*.otf"); into("fonts") }
     // License texts the phone already ships (read only); the desktop's own are in src/main/resources/licenses.
     from("../app/src/main/assets/licenses") { into("licenses") }
@@ -354,6 +372,9 @@ dependencies {
     implementation("net.sf.kxml:kxml2:2.3.0")
     // RSS episodes' MP3 sound: JLayer, a pure-Java MP3 decoder; LGPL-2.1.
     implementation("javazoom:jlayer:1.0.1")
+    // desktop/offline (B25-B27): Ogg Vorbis files (JOrbis, LGPL-2.0-or-later) and your files' tags (JAudiotagger, LGPL-2.1).
+    implementation("org.jcraft:jorbis:0.0.17")
+    implementation("net.jthink:jaudiotagger:3.0.1")
     // Japanese readings: downloaded on first use, as on Android (ModelStore), so not packed.
     compileOnly("com.atilika.kuromoji:kuromoji-ipadic:0.9.0")
     graalSpike("com.atilika.kuromoji:kuromoji-ipadic:0.9.0")
