@@ -6037,4 +6037,5 @@
     <string name="playback_face_down_sensitivity_info">手機螢幕朝下放置多久後音樂才會暫停。高會更快回應。低會等待更久，所以快速翻一下不會暫停音樂。</string>
     <string name="playback_face_down_sensitivity_keywords">螢幕朝下 翻轉 靈敏度 多久 延遲 更快 更慢 低 中 高</string>
     <string name="playback_face_down_group">手機螢幕朝下時</string>
+    <string name="download_now">立即下載</string>
 </resources>

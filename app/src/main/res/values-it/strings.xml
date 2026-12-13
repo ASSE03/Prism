@@ -6219,4 +6219,5 @@
     <string name="playback_face_down_sensitivity_info">Per quanto tempo il telefono deve restare con lo schermo in basso prima che la musica si metta in pausa. Alta reagisce prima. Bassa aspetta di più, così un rapido capovolgimento non la mette in pausa.</string>
     <string name="playback_face_down_sensitivity_keywords">schermo in basso capovolgere sensibilità quanto tempo ritardo prima dopo bassa media alta</string>
     <string name="playback_face_down_group">Telefono a schermo in basso</string>
+    <string name="download_now">Scarica ora</string>
 </resources>

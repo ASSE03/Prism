@@ -6128,4 +6128,5 @@
     <string name="playback_face_down_sensitivity_info">Gaano katagal dapat nakataob ang telepono bago mag-pause ang musika. Mas mabilis ang Mataas. Mas matagal naghihintay ang Mababa, kaya hindi ito napapa-pause ng mabilis na pagbaliktad.</string>
     <string name="playback_face_down_sensitivity_keywords">nakataob baligtad sensitibidad gaano katagal antala mabilis mabagal mababa katamtaman mataas</string>
     <string name="playback_face_down_group">Nakataob na telepono</string>
+    <string name="download_now">I-download ngayon</string>
 </resources>

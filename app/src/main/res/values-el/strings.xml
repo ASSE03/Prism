@@ -6128,4 +6128,5 @@
     <string name="playback_face_down_sensitivity_info">Πόση ώρα πρέπει να μείνει το τηλέφωνο με την οθόνη προς τα κάτω πριν κάνει παύση η μουσική. Η Υψηλή αντιδρά νωρίτερα. Η Χαμηλή περιμένει περισσότερο, ώστε ένα γρήγορο γύρισμα να μην τη σταματά.</string>
     <string name="playback_face_down_sensitivity_keywords">οθόνη προς τα κάτω αναποδογύρισμα ευαισθησία πόση ώρα καθυστέρηση νωρίτερα αργότερα χαμηλή μεσαία υψηλή</string>
     <string name="playback_face_down_group">Τηλέφωνο με την οθόνη προς τα κάτω</string>
+    <string name="download_now">Λήψη τώρα</string>
 </resources>

@@ -6037,4 +6037,5 @@
     <string name="playback_face_down_sensitivity_info">음악이 일시중지되기 전에 휴대전화를 화면이 아래로 향하게 두어야 하는 시간입니다. 높음은 더 빨리 반응합니다. 낮음은 더 오래 기다리므로 잠깐 뒤집어도 멈추지 않습니다.</string>
     <string name="playback_face_down_sensitivity_keywords">화면 아래 뒤집기 감도 얼마나 오래 지연 빠르게 느리게 낮음 중간 높음</string>
     <string name="playback_face_down_group">휴대전화를 엎어 둘 때</string>
+    <string name="download_now">지금 다운로드</string>
 </resources>

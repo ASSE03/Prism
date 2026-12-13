@@ -6310,4 +6310,5 @@
     <string name="playback_face_down_sensitivity_info">Jak długo telefon musi leżeć ekranem w dół, zanim muzyka zostanie wstrzymana. Wysoka reaguje szybciej. Niska czeka dłużej, więc szybkie odwrócenie nie wstrzyma muzyki.</string>
     <string name="playback_face_down_sensitivity_keywords">ekranem w dół odwrócić czułość jak długo opóźnienie szybciej później niska średnia wysoka</string>
     <string name="playback_face_down_group">Telefon ekranem w dół</string>
+    <string name="download_now">Pobierz teraz</string>
 </resources>

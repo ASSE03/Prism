@@ -6219,4 +6219,5 @@
     <string name="playback_face_down_sensitivity_info">Durante quanto tempo o telemóvel tem de ficar com o ecrã para baixo antes de a música ficar em pausa. Alta reage mais cedo. Baixa espera mais, por isso uma viragem rápida não a põe em pausa.</string>
     <string name="playback_face_down_sensitivity_keywords">virado para baixo virar sensibilidade quanto tempo atraso mais cedo mais tarde baixa média alta</string>
     <string name="playback_face_down_group">Telemóvel virado para baixo</string>
+    <string name="download_now">Transferir agora</string>
 </resources>

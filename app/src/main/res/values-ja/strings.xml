@@ -6037,4 +6037,5 @@
     <string name="playback_face_down_sensitivity_info">音楽が一時停止するまで、スマートフォンを伏せておく時間です。高いと早く反応します。低いと長く待つので、さっと裏返しても止まりません。</string>
     <string name="playback_face_down_sensitivity_keywords">伏せる 裏返す 感度 どのくらい 遅れ 早く 遅く 低 中 高</string>
     <string name="playback_face_down_group">スマートフォンを伏せたとき</string>
+    <string name="download_now">今すぐダウンロード</string>
 </resources>

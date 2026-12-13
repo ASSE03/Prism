@@ -6128,4 +6128,5 @@
     <string name="playback_face_down_sensitivity_info">موسیقی رکنے سے پہلے فون کو کتنی دیر الٹا رہنا چاہیے۔ زیادہ جلدی ردعمل دیتا ہے۔ کم زیادہ انتظار کرتا ہے، اس لیے تیزی سے پلٹنے پر موسیقی نہیں رکتی۔</string>
     <string name="playback_face_down_sensitivity_keywords">الٹا پلٹنا حساسیت کتنی دیر تاخیر جلدی دیر سے کم درمیانی زیادہ</string>
     <string name="playback_face_down_group">فون الٹا ہو</string>
+    <string name="download_now">ابھی ڈاؤن لوڈ کریں</string>
 </resources>

@@ -6128,4 +6128,5 @@
     <string name="playback_face_down_sensitivity_info">Wie lange das Handy mit dem Display nach unten liegen muss, bevor die Musik pausiert. Hoch reagiert früher. Niedrig wartet länger, sodass ein kurzes Umdrehen die Musik nicht pausiert.</string>
     <string name="playback_face_down_sensitivity_keywords">Display nach unten umdrehen Empfindlichkeit wie lange Verzögerung früher später niedrig mittel hoch</string>
     <string name="playback_face_down_group">Handy mit Display nach unten</string>
+    <string name="download_now">Jetzt herunterladen</string>
 </resources>

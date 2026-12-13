@@ -6128,4 +6128,5 @@
     <string name="playback_face_down_sensitivity_info">Hur länge telefonen måste ligga med skärmen nedåt innan musiken pausas. Hög reagerar tidigare. Låg väntar längre, så en snabb vändning pausar den inte.</string>
     <string name="playback_face_down_sensitivity_keywords">skärmen nedåt vända känslighet hur länge fördröjning tidigare senare låg medel hög</string>
     <string name="playback_face_down_group">Telefonen med skärmen nedåt</string>
+    <string name="download_now">Ladda ned nu</string>
 </resources>

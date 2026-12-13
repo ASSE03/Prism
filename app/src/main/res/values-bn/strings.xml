@@ -6128,4 +6128,5 @@
     <string name="playback_face_down_sensitivity_info">গান থামার আগে ফোন কতক্ষণ উপুড় থাকতে হবে। বেশি হলে দ্রুত সাড়া দেয়। কম হলে বেশি অপেক্ষা করে, তাই দ্রুত উল্টালে গান থামে না।</string>
     <string name="playback_face_down_sensitivity_keywords">উপুড় উল্টানো সংবেদনশীলতা কতক্ষণ দেরি দ্রুত ধীর কম মাঝারি বেশি</string>
     <string name="playback_face_down_group">ফোন উপুড় থাকলে</string>
+    <string name="download_now">এখনই ডাউনলোড করুন</string>
 </resources>

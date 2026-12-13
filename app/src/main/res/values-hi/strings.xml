@@ -6128,4 +6128,5 @@
     <string name="playback_face_down_sensitivity_info">संगीत रुकने से पहले फ़ोन को कितनी देर उल्टा रहना चाहिए। ज़्यादा पर जल्दी असर होता है। कम पर ज़्यादा देर इंतज़ार होता है, इसलिए जल्दी पलटने से संगीत नहीं रुकता।</string>
     <string name="playback_face_down_sensitivity_keywords">उल्टा पलटना संवेदनशीलता कितनी देर देरी जल्दी बाद में कम मध्यम ज़्यादा</string>
     <string name="playback_face_down_group">फ़ोन उल्टा रखा हो</string>
+    <string name="download_now">अभी डाउनलोड करें</string>
 </resources>

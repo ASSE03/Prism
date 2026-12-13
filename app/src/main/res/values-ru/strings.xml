@@ -6310,4 +6310,5 @@
     <string name="playback_face_down_sensitivity_info">Как долго телефон должен лежать экраном вниз, прежде чем музыка встанет на паузу. Высокая реагирует быстрее. Низкая ждёт дольше, поэтому быстрый переворот не ставит музыку на паузу.</string>
     <string name="playback_face_down_sensitivity_keywords">экраном вниз перевернуть чувствительность как долго задержка быстрее позже низкая средняя высокая</string>
     <string name="playback_face_down_group">Телефон экраном вниз</string>
+    <string name="download_now">Скачать сейчас</string>
 </resources>

@@ -6219,4 +6219,5 @@
     <string name="playback_face_down_sensitivity_info">Durée pendant laquelle le téléphone doit rester face vers le bas avant que la musique se mette en pause. Élevée réagit plus tôt. Faible attend plus longtemps, donc un retournement rapide ne la met pas en pause.</string>
     <string name="playback_face_down_sensitivity_keywords">face vers le bas retourner sensibilité combien de temps délai plus tôt plus tard faible moyenne élevée</string>
     <string name="playback_face_down_group">Téléphone face vers le bas</string>
+    <string name="download_now">Télécharger maintenant</string>
 </resources>

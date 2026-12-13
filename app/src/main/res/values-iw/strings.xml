@@ -6219,4 +6219,5 @@
     <string name="playback_face_down_sensitivity_info">כמה זמן הטלפון צריך לשכב הפוך לפני שהמוזיקה מושהית. גבוהה מגיבה מהר יותר. נמוכה ממתינה יותר, ולכן הפיכה מהירה לא משהה אותה.</string>
     <string name="playback_face_down_sensitivity_keywords">הפוך הפיכה רגישות כמה זמן השהיה מהר איטי נמוכה בינונית גבוהה</string>
     <string name="playback_face_down_group">טלפון הפוך</string>
+    <string name="download_now">הורד עכשיו</string>
 </resources>

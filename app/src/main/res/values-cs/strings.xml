@@ -6310,4 +6310,5 @@
     <string name="playback_face_down_sensitivity_info">Jak dlouho musí telefon ležet displejem dolů, než se hudba pozastaví. Vysoká reaguje dříve. Nízká čeká déle, takže rychlé otočení hudbu nepozastaví.</string>
     <string name="playback_face_down_sensitivity_keywords">displejem dolů otočit citlivost jak dlouho zpoždění dříve později nízká střední vysoká</string>
     <string name="playback_face_down_group">Telefon displejem dolů</string>
+    <string name="download_now">Stáhnout hned</string>
 </resources>

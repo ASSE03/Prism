@@ -6128,4 +6128,5 @@
     <string name="playback_face_down_sensitivity_info">گوشی باید چه مدت رو به پایین بماند تا موسیقی متوقف شود. زیاد زودتر واکنش نشان می‌دهد. کم بیشتر صبر می‌کند، پس برگرداندن سریع آن را متوقف نمی‌کند.</string>
     <string name="playback_face_down_sensitivity_keywords">رو به پایین برگرداندن حساسیت چه مدت تأخیر زودتر دیرتر کم متوسط زیاد</string>
     <string name="playback_face_down_group">گوشی رو به پایین</string>
+    <string name="download_now">همین حالا دانلود کن</string>
 </resources>

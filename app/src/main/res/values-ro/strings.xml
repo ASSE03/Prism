@@ -6219,4 +6219,5 @@
     <string name="playback_face_down_sensitivity_info">Cât timp trebuie să stea telefonul cu ecranul în jos înainte ca muzica să intre în pauză. Ridicată reacționează mai repede. Scăzută așteaptă mai mult, deci o răsturnare rapidă nu o oprește.</string>
     <string name="playback_face_down_sensitivity_keywords">cu ecranul în jos răsturnare sensibilitate cât timp întârziere mai repede mai târziu scăzută medie ridicată</string>
     <string name="playback_face_down_group">Telefon cu ecranul în jos</string>
+    <string name="download_now">Descarcă acum</string>
 </resources>

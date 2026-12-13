@@ -6219,4 +6219,5 @@
     <string name="playback_face_down_sensitivity_info">Cuánto tiempo debe estar el teléfono boca abajo antes de que la música se pause. Alta reacciona antes. Baja espera más, así que un giro rápido no la pausa.</string>
     <string name="playback_face_down_sensitivity_keywords">boca abajo voltear sensibilidad cuánto tiempo retraso antes después baja media alta</string>
     <string name="playback_face_down_group">Teléfono boca abajo</string>
+    <string name="download_now">Descargar ahora</string>
 </resources>

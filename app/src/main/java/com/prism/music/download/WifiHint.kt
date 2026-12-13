@@ -1,0 +1,37 @@
+package com.prism.music.download
+
+/**
+ * I296 (1.8.9.6, #810): tapping Download on mobile data with "Wi-Fi only" on queues the song, but nothing said why it
+ * didn't start. [take] decides when the one hint ("Waiting for Wi-Fi", with "Download now") is shown: only when the
+ * phone is online on a metered network with Wi-Fi only on, and at most once a minute. Pure, so it is tested without a
+ * phone.
+ */
+class WifiHint(private val clock: () -> Long) {
+    private var last: Long? = null
+
+    /** True when a tap at this moment should show the hint (and counts as having shown it). */
+    @Synchronized
+    fun take(wifiOnly: Boolean, online: Boolean, metered: Boolean): Boolean {
+        if (!wifiOnly || !online || !metered) return false
+        val now = clock()
+        val before = last
+        if (before != null && now - before < EVERY_MS) return false
+        last = now
+        return true
+    }
+
+    companion object {
+        const val EVERY_MS = 60_000L
+    }
+}
+
+/**
+ * "Download now" (this song only, over mobile data, once): the download manager's network requirement is one for all
+ * downloads, so mobile data is allowed only while every download still waiting is one the listener asked for this way.
+ */
+object OnceOnMobile {
+    fun allows(waiting: Set<String>, once: Set<String>): Boolean = waiting.isNotEmpty() && once.containsAll(waiting)
+
+    /** The ids still to be kept: those not yet seen finished (they may not have reached the list yet). */
+    fun keep(once: Set<String>, finished: Set<String>): Set<String> = once - finished
+}

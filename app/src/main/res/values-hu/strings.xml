@@ -6128,4 +6128,5 @@
     <string name="playback_face_down_sensitivity_info">Mennyi ideig kell a telefonnak képernyővel lefelé feküdnie, mielőtt a zene szünetel. A Magas hamarabb reagál. Az Alacsony tovább vár, így egy gyors megfordítás nem szünetelteti.</string>
     <string name="playback_face_down_sensitivity_keywords">képernyő lefelé megfordít érzékenység mennyi ideig késleltetés hamarabb később alacsony közepes magas</string>
     <string name="playback_face_down_group">Telefon képernyővel lefelé</string>
+    <string name="download_now">Letöltés most</string>
 </resources>

@@ -6128,4 +6128,5 @@
     <string name="playback_face_down_sensitivity_info">Hoe lang de telefoon met het scherm omlaag moet liggen voordat de muziek pauzeert. Hoog reageert sneller. Laag wacht langer, zodat een snelle draai de muziek niet pauzeert.</string>
     <string name="playback_face_down_sensitivity_keywords">scherm omlaag omdraaien gevoeligheid hoe lang vertraging sneller later laag gemiddeld hoog</string>
     <string name="playback_face_down_group">Telefoon met scherm omlaag</string>
+    <string name="download_now">Nu downloaden</string>
 </resources>
