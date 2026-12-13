@@ -9,6 +9,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -130,5 +131,10 @@ class SpotifySignInUiTest {
         rule.waitUntil(5_000) { shown(SpotifyPageTags.LIKES) }
         assertTrue("followed playlists too needs Your playlists on", !shown(SpotifyPageTags.FOLLOWED_TOO))
         assertTrue("no Client ID for a sign-in", !shown(SpotifyPageTags.CLIENT_ID))
+        // Not "official access": the sign-in's own line; and Spotify's canvas, off until turned on.
+        assertTrue(rule.onAllNodesWithText("Signed in on Spotify's own page", substring = true).fetchSemanticsNodes().isNotEmpty())
+        assertTrue(rule.onAllNodesWithText(com.prism.music.tr(com.prism.music.R.string.spot_official)).fetchSemanticsNodes().isEmpty())
+        assertTrue(shown(SpotifyPageTags.CANVAS))
+        assertTrue(!s.options.value.canvas)
     }
 }

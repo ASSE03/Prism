@@ -16,6 +16,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.json.Json
@@ -116,17 +117,28 @@ class DesktopSpotifyWebTest {
                 check(req.header("Authorization") == "Bearer $accessToken") { "the session's token on every read" }
                 200 to graph(op, o["variables"] as JsonObject)
             }
+            url.host == "accounts.spotify.com" && url.encodedPath == "/api/token" -> {
+                asked += "POST own-key token"
+                200 to """{"access_token":"ACCESS-OWN-made-up","token_type":"Bearer","expires_in":3600,"refresh_token":"REFRESH-OWN-made-up","scope":"playlist-read-private"}"""
+            }
+            url.host == "api.spotify.com" && url.encodedPath == "/v1/me" -> 200 to """{"id":"mina-made-up","display_name":"Mina"}"""
             else -> { asked += "${req.method} ${url.host}${url.encodedPath}"; 404 to "{}" }
         }
         Response.Builder().request(req).protocol(Protocol.HTTP_1_1).code(code).message("x")
             .body(text.toResponseBody("application/json".toMediaType())).build()
     }).build()
 
+    /** Holds the [holdPlayer]-th hidden page's navigation until [release] (0: none held). */
+    @Volatile private var holdPlayer = 0
+    private val playerLoads = java.util.concurrent.atomic.AtomicInteger()
+    private val release = java.util.concurrent.CountDownLatch(1)
+
     /** The browser: Spotify's sign-in page sets the session cookie; the player page asks for its token. */
     private val browser = FakeBrowser { method, p ->
         when (method) {
             "Page.navigate" -> {
                 if ((p["url"] as JsonPrimitive).content == SpotifyWebSession.PLAYER) {
+                    if (playerLoads.incrementAndGet() == holdPlayer) release.await(10, java.util.concurrent.TimeUnit.SECONDS)
                     emit("Fetch.requestPaused", obj("requestId" to "tok", "resourceType" to "Fetch", "request" to mapOf("url" to tokenUrl, "headers" to mapOf("app-platform" to "WebPlayer"))))
                 }
                 obj()
@@ -328,6 +340,87 @@ class DesktopSpotifyWebTest {
         assertEquals(before, asked.size, "nothing asked while off")
         s.setCanvas(true)
         assertTrue(s.options.value.canvas)
+    }
+
+    /** A second sign-in started while the first is still fetching its token is never wiped by the first's cleanup. */
+    @Test fun aSecondSignInIsntUndoneByTheFirst() = runBlocking<Unit> {
+        holdPlayer = 1
+        val s = spotify()
+        s.signIn()
+        until("first fetching its token") { playerLoads.get() == 1 }
+        s.signIn()
+        delay(300)
+        release.countDown()
+        until("connected") { s.connection.value is DesktopSpotify.Connection.Connected }
+        delay(300)
+        assertEquals(DesktopSpotify.Connection.Connected("Mina"), s.connection.value)
+        assertTrue(store().sessionOn, "the second sign-in's session stays")
+        assertTrue(SpotifyCookieJar(jarFile, SpotifyWebSessionTest.XorProtector).held, "its cookies stay")
+        assertEquals(browser.opened, browser.closed)
+    }
+
+    /** Disconnect during a sign-in waits for it: nothing the sign-in does lands afterwards. */
+    @Test fun disconnectingDuringASignInLeavesNothing() = runBlocking<Unit> {
+        holdPlayer = 1
+        val s = spotify()
+        s.signIn()
+        until("fetching its token") { playerLoads.get() == 1 }
+        val gone = scope.launch(Dispatchers.IO) { s.disconnect(clientIdToo = false) }
+        delay(200)
+        release.countDown()
+        gone.join()
+        delay(300)
+        assertEquals(DesktopSpotify.Connection.None, s.connection.value)
+        assertFalse(jarFile.exists())
+        assertFalse(store().sessionOn)
+        assertNull(store().sessionToken())
+    }
+
+    /** Ended web session, then the own developer app: the session's marks, cookies and canvases all go. */
+    @Test fun connectingYourOwnAppClearsAnEndedSession() = runBlocking<Unit> {
+        val st = store()
+        st.saveSession(com.prism.music.data.spotify.SessionToken("MADEUP-OLD", now + 1000))
+        st.sessionEnded = true
+        SpotifyCookieJar(jarFile, SpotifyWebSessionTest.XorProtector).save(listOf(cookie))
+        var opened = ""
+        val s = DesktopSpotify(
+            st, http, File(tmp.root, "spotify"), { db.db }, HistoryImporter(db), search = { emptyList() }, scope = scope,
+            openBrowser = { url -> opened = url; true }, port = 0, now = { now }, apiPause = {}, matchPause = {},
+            web = SpotifyWebSession(SpotifyCookieJar(jarFile, SpotifyWebSessionTest.XorProtector), browser, http, log = {}),
+        )
+        assertEquals(DesktopSpotify.Connection.Revoked, s.connection.value)
+        assertTrue(s.connect("0123456789abcdef0123456789ABCDEF"))
+        val q = com.prism.music.data.spotify.SpotifyOAuth.parseQuery(java.net.URI(opened).rawQuery)
+        Thread {
+            val c = java.net.URL(q.getValue("redirect_uri") + "?code=made-up-code&state=" + q.getValue("state")).openConnection() as java.net.HttpURLConnection
+            runCatching { c.inputStream.readBytes() }; c.disconnect()
+        }.start()
+        until("connected") { s.connection.value is DesktopSpotify.Connection.Connected }
+        val after = store()
+        assertFalse(after.sessionOn)
+        assertFalse(after.sessionEnded)
+        assertNull(after.sessionToken())
+        assertFalse(jarFile.exists(), "the session's cookies are gone")
+        assertFalse(s.bySession)
+    }
+
+    /** A data download's lists show in Library connected or not, and Disconnect leaves them. */
+    @Test fun aDownloadsListsShowWithoutAConnectionAndStayAfterDisconnect() = runBlocking<Unit> {
+        val downloads = SpotifyShelf(File(tmp.root, "imports/spotify-library.json"))
+        downloads.append(desktop.data.imports.DownloadLibrary.LIKED_ID, "Liked Songs", listOf(song("Velvet Rain")))
+        val s = DesktopSpotify(
+            store(), http, File(tmp.root, "spotify"), { db.db }, HistoryImporter(db), search = { emptyList() }, scope = scope,
+            openBrowser = { true }, port = 0, now = { now }, apiPause = {}, matchPause = {}, downloads = downloads,
+        )
+        assertEquals(listOf("Liked Songs"), s.shown.value.map { it.item.title })
+        assertEquals("From your Spotify data download", s.shown.value.single().item.subtitle)
+        assertEquals(listOf("ytVelvetRain"), s.page(desktop.data.imports.DownloadLibrary.LIKED_ID)!!.songs.map { it.id })
+        // It fills as matching goes on: Library follows.
+        downloads.create("Rainy Mornings", emptyList(), "")
+        until("the new list shows") { s.shown.value.size == 2 }
+        s.disconnect(clientIdToo = false)
+        assertEquals(2, s.shown.value.size)
+        assertEquals(2, downloads.lists.value.size)
     }
 
     @Test fun theOwnKeyRouteIsUnchangedWithoutTheSignIn() = runBlocking<Unit> {

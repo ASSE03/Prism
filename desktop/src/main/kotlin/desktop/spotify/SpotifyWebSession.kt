@@ -112,8 +112,14 @@ class SpotifyWebSession(
         }
     }
 
-    /** Signs out on this computer: the sealed cookies go. (Every browser profile was deleted when its run ended.) */
-    fun signOut() { jar.wipe() }
+    /**
+     * Signs out on this computer: the sealed cookies go, and any browser profile left on disk (each is deleted when its
+     * run ends; a crash's is caught here, or before the next start when a window is open now).
+     */
+    fun signOut() {
+        jar.wipe()
+        browser.clean()
+    }
 
     override suspend fun fresh(): SessionFetch {
         val cookies = jar.load()?.takeIf(SpotifyCookieJar::hasSession) ?: return SessionFetch.SignedOut
@@ -163,8 +169,10 @@ class SpotifyWebSession(
         val req = e.params["request"] as? JsonObject ?: return null
         val url = req["url"].str().orEmpty()
         return when (decide(url, e.params["resourceType"].str())) {
-            Decision.REFUSE -> { cdp.call("Fetch.failRequest", obj("requestId" to id, "errorReason" to "BlockedByClient"), e.session); null }
-            Decision.PASS -> { cdp.call("Fetch.continueRequest", obj("requestId" to id), e.session); null }
+            // The browser may refuse one of these (the request went away, the page moved on): that request only, not
+            // the run. A browser that stopped answering (an IOException) still ends it.
+            Decision.REFUSE -> { ignoreRefusal { cdp.call("Fetch.failRequest", obj("requestId" to id, "errorReason" to "BlockedByClient"), e.session) }; null }
+            Decision.PASS -> { ignoreRefusal { cdp.call("Fetch.continueRequest", obj("requestId" to id), e.session) }; null }
             Decision.CARRY -> {
                 val headers = (req["headers"] as? JsonObject).orEmpty().mapValues { (_, v) -> v.str().orEmpty() }
                 val result = carry(url, headers, cookies)
@@ -174,10 +182,17 @@ class SpotifyWebSession(
         }
     }
 
-    private fun carry(url: String, pageHeaders: Map<String, String>, cookies: List<WebCookie>): SessionFetch = runCatching {
+    private suspend fun ignoreRefusal(block: suspend () -> Unit) {
+        try { block() } catch (e: desktop.web.CdpException) { /* that one request only */ }
+    }
+
+    /** The session's cookies go to Spotify's token address only: a redirect is never followed with them. */
+    private val carrier: OkHttpClient by lazy { http.newBuilder().followRedirects(false).followSslRedirects(false).build() }
+
+    internal fun carry(url: String, pageHeaders: Map<String, String>, cookies: List<WebCookie>): SessionFetch = runCatching {
         val headers = SessionRules.carried(pageHeaders, SpotifyCookieJar.header(cookies, url))
         val req = Request.Builder().url(url).get().apply { headers.forEach { (k, v) -> header(k, v) } }.build()
-        http.newCall(req).execute().use { r -> SessionRules.answer(r.code, r.body.string(), now()) }
+        carrier.newCall(req).execute().use { r -> SessionRules.answer(r.code, r.body.string(), now()) }
     }.getOrElse { SessionFetch.Failed(it.javaClass.simpleName) }
 
     enum class Decision { REFUSE, PASS, CARRY }

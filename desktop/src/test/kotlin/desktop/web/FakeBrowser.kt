@@ -24,6 +24,9 @@ class FakeBrowser(
     var starts = true
     private var events = Channel<CdpEvent>(Channel.UNLIMITED)
 
+    var cleans = 0
+    override fun clean(): Boolean { cleans++; return true }
+
     fun emit(method: String, params: JsonObject, session: String? = "page-1") { events.trySend(CdpEvent(method, params, session)) }
 
     override suspend fun open(visible: Boolean): BrowserWindow? {

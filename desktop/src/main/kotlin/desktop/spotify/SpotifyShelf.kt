@@ -66,6 +66,19 @@ class SpotifyShelf(private val file: File) : SpotifyPlaylists.Hands {
 
     override fun delete(id: String) = change { l -> l.filterNot { it.id == id } }
 
+    /**
+     * Adds [songs] not in it yet to the end of list [id], made (named [name]) if there is none (desktop/spotify-web: a data
+     * download's Liked Songs and playlists, filled as their songs are matched).
+     */
+    fun append(id: String, name: String, songs: List<Song>) = change { l ->
+        val old = l.firstOrNull { it.id == id }
+        if (old == null) l + ShelfPlaylist(id, name, "", songs.distinctBy { it.id })
+        else {
+            val have = old.songs.mapTo(HashSet()) { it.id }
+            l.map { if (it.id == id) it.copy(songs = it.songs + songs.filter { s -> have.add(s.id) }) else it }
+        }
+    }
+
     companion object {
         /** The start of every shelf playlist's id (never a YouTube Music id: those are letters, digits, - and _). */
         const val PREFIX = "spotify:shelf:"

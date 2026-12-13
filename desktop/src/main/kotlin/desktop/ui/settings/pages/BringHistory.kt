@@ -103,12 +103,21 @@ internal fun broughtMessage(stats: HistoryImporter.Stats?): String {
     }
 }
 
+/**
+ * What a download's library brings (desktop/spotify-web): its Liked Songs and playlists come into Library, how many of
+ * them are new; null when it has none.
+ */
+internal fun libraryLine(p: ImportPreview): String? {
+    if (p.library.liked.isEmpty() && p.library.playlists.isEmpty()) return null
+    return tr(R.string.d_imp_library_comes, count(p.libraryNews.liked), count(p.libraryNews.playlists))
+}
+
 /** What the page says when picked files are looked at, or null to show what's in them (the phone's rules). */
 internal fun pickedMessage(p: ImportPreview?): String? = when {
     p == null -> tr(R.string.imp_nothing_found)
     p.plays == 0 && p.entries > 0 -> trp(R.plurals.imp_no_music_plays, p.entries, count(p.entries))
-    // Only a library (Liked Songs, playlists) in it: the desktop doesn't bring those yet.
-    p.plays == 0 && !p.library.isEmpty -> tr(R.string.d_imp_library_on_phone)
+    // Only a library in it: its Liked Songs and playlists can still be brought (the preview says so).
+    p.plays == 0 && (p.library.liked.isNotEmpty() || p.library.playlists.isNotEmpty()) -> null
     p.plays == 0 -> tr(R.string.imp_nothing_found)
     // An older or the same download again.
     p.isRepeat && p.newPlays == 0 -> tr(R.string.imp_nothing_new_range, day(p.firstAt), day(p.lastAt))
@@ -243,10 +252,10 @@ fun BringHistoryPage(actions: ImportActions, onBack: () -> Unit) {
                         StateLine(trp(R.plurals.imp_new_plays_since, p.newPlays, count(p.newPlays), day(p.lastImportAt)))
                         val old = p.plays - p.newPlays
                         StateLine(if (old > 0) tr(R.string.imp_download_range, day(p.firstAt), day(p.lastAt), count(old)) else tr(R.string.imp_download_dates, day(p.firstAt), day(p.lastAt)))
-                    } else {
+                    } else if (p.plays > 0) {
                         StateLine(tr(R.string.imp_plays_range, count(p.plays), count(p.songs), day(p.firstAt), day(p.lastAt)))
                     }
-                    if (!p.library.isEmpty) StateLine(tr(R.string.d_imp_library_on_phone))
+                    libraryLine(p)?.let { StateLine(it) }
                     Row(Modifier.padding(horizontal = 8.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                         TextButton(
                             onClick = {

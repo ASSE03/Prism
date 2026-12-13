@@ -386,4 +386,7 @@
     <string name="d_spot_session_likes_info">Your Spotify Liked Songs show in Library as a playlist marked Spotify, played through their YouTube Music matches. Nothing is written to Spotify, and your likes in Prism stay as they are.</string>
     <string name="d_spot_session_followed_info">On: the playlists you follow on Spotify come into Library by themselves, the first 50 of them, and stay in step. Off: only your own playlists come in.</string>
     <string name="d_spot_session_later">Recent plays and Top songs and artists need your own developer app: Spotify doesn\'t give them to this sign-in.</string>
+    <string name="d_spot_session_subtitle">Signed in on Spotify\'s own page · read only</string>
+    <string name="d_imp_library_comes">Its Liked Songs (%1$s new) and playlists (%2$s new) come into Library as Spotify lists, filled in as their songs are found. Albums and artists aren\'t brought on the computer yet.</string>
+    <string name="d_spot_download_subtitle">From your Spotify data download</string>
 </resources>

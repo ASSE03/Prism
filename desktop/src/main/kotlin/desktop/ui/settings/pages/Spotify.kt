@@ -57,6 +57,7 @@ object SpotifyPageTags {
     const val SIGN_IN_MESSAGE = "spotify_sign_in_message"
     const val LIKES = "spotify_likes"
     const val FOLLOWED_TOO = "spotify_followed_too"
+    const val CANVAS = "spotify_canvas_first"
 }
 
 /** What Accounts & sharing's Spotify row says: who is connected, or how the connection stands. */
@@ -76,7 +77,9 @@ internal fun spotifyRowValue(c: DesktopSpotify.Connection): String = when (c) {
 @Composable
 fun SpotifyPage(spotify: DesktopSpotify, copy: (String) -> Unit, openLink: (String) -> Boolean, onBack: () -> Unit) {
     val connection by spotify.connection.collectAsState()
-    SubPageFrame(tr(R.string.spotify), tr(R.string.spot_official), onBack, SpotifyPageTags.PAGE) {
+    // The web-player sign-in isn't Spotify's official access: its own line (desktop/spotify-web).
+    val subtitle = if (spotify.bySession) tr(R.string.d_spot_session_subtitle) else tr(R.string.spot_official)
+    SubPageFrame(tr(R.string.spotify), subtitle, onBack, SpotifyPageTags.PAGE) {
         when (val c = connection) {
             is DesktopSpotify.Connection.Connected -> Connected(spotify, c.name)
             else -> {
@@ -215,7 +218,8 @@ private fun Connected(spotify: DesktopSpotify, name: String) {
         text = {
             Column {
                 Text(tr(R.string.spot_disconnect_text))
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                // A Client ID exists only for your own developer app.
+                if (!spotify.bySession || spotify.store.clientId.isNotBlank()) Row(verticalAlignment = Alignment.CenterVertically) {
                     Checkbox(forgetClientId, { forgetClientId = it })
                     Text(tr(R.string.spot_forget_client_id))
                 }
@@ -255,6 +259,10 @@ private fun Connected(spotify: DesktopSpotify, name: String) {
             SwitchRow(
                 tr(R.string.spot_session_likes), o.likes, Modifier.testTag(SpotifyPageTags.LIKES), info = tr(R.string.d_spot_session_likes_info),
             ) { spotify.setLikes(it) }
+            // Spotify's canvas (B31): off until turned on; under Spotify while the desktop has no Canvas page.
+            SwitchRow(
+                tr(R.string.spot_canvas_first), o.canvas, Modifier.testTag(SpotifyPageTags.CANVAS), info = tr(R.string.spot_canvas_first_info),
+            ) { spotify.setCanvas(it) }
         }
         if (o.playlists || (session && o.likes)) {
             SwitchRow(

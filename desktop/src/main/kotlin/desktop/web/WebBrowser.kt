@@ -37,6 +37,12 @@ interface WebBrowser {
      * on `about:blank`. Null when there is no browser, or it didn't answer.
      */
     suspend fun open(visible: Boolean): BrowserWindow?
+
+    /**
+     * Deletes every browser profile left on disk (a crash's, a sign-out's), when no window of this browser is open or
+     * starting. False when one is (nothing is deleted then).
+     */
+    fun clean(): Boolean = true
 }
 
 /** A browser Prism started. [close] ends it and deletes its profile, cookies and all. */
@@ -63,48 +69,100 @@ internal fun kotlinx.serialization.json.JsonElement?.str(): String? = (this as? 
 
 /**
  * Edge (or Chrome) started by Prism with a profile folder under [profilesDir] that is deleted when it closes; stale
- * ones (a crash) are deleted at the next start. The profile shares nothing with the listener's own browser: no
- * cookies, no history, no sign-ins. Sound is muted, sync, extensions and background updates are off.
+ * ones (a crash) are deleted before the first start ([clean]). The profile shares nothing with the listener's own
+ * browser: no cookies, no history, no sign-ins. Sound is muted, sync, extensions and background updates are off.
+ * Every window open is known ([killAll]: Prism's exit ends them and deletes their profiles).
  */
 class EdgeBrowser(
     private val profilesDir: File,
     private val find: () -> File? = ::installedBrowser,
     private val startMs: Long = 20_000,
+    /** Starts the browser process (a test's own stand-in). */
+    private val launch: (List<String>) -> Process = { args ->
+        ProcessBuilder(args).redirectErrorStream(true).redirectOutput(ProcessBuilder.Redirect.DISCARD).start()
+    },
 ) : WebBrowser {
     override val available: Boolean get() = find() != null
 
-    /** Deletes the profiles left from an earlier run (none is in use: every window is closed with its run). */
-    fun clean() { profilesDir.listFiles()?.forEach { it.deleteRecursively() } }
+    /** Windows of this browser open or starting now; [clean] waits for none. */
+    private var busy = 0
+    @Volatile private var cleanedOnce = false
+
+    @Synchronized
+    override fun clean(): Boolean {
+        if (busy > 0) return false
+        profilesDir.listFiles()?.forEach { it.deleteRecursively() }
+        cleanedOnce = true
+        return true
+    }
 
     override suspend fun open(visible: Boolean): BrowserWindow? = withContext(Dispatchers.IO) {
         val exe = find() ?: return@withContext null
-        val dir = File(profilesDir, "p" + UUID.randomUUID().toString().take(8)).apply { mkdirs() }
-        val p = runCatching { ProcessBuilder(arguments(exe, dir, visible)).redirectErrorStream(true).redirectOutput(ProcessBuilder.Redirect.DISCARD).start() }
-            .getOrElse { dir.deleteRecursively(); return@withContext null }
-        val port = withTimeoutOrNull(startMs) {
-            val f = File(dir, "DevToolsActivePort")
-            while (p.isAlive) {
-                val lines = runCatching { f.readLines() }.getOrNull()
-                if (lines != null && lines.size >= 2 && lines[0].toIntOrNull() != null) return@withTimeoutOrNull lines[0].trim() to lines[1].trim()
-                delay(50)
-            }
-            null
+        val dir: File
+        synchronized(this@EdgeBrowser) {
+            // A crash's profiles go before the first start, never while another window of ours is open.
+            if (!cleanedOnce) clean()
+            busy++
+            dir = File(profilesDir, "p" + UUID.randomUUID().toString().take(8)).apply { mkdirs() }
         }
-        if (port == null) { end(p, dir); return@withContext null }
-        val cdp = runCatching { WebSocketCdp.connect("ws://127.0.0.1:${port.first}${port.second}") }.getOrElse { end(p, dir); return@withContext null }
-        EdgeWindow(p, dir, cdp)
+        var p: Process? = null
+        var window: EdgeWindow? = null
+        try {
+            p = launch(arguments(exe, dir, visible))
+            val started = p
+            val port = withTimeoutOrNull(startMs) {
+                val f = File(dir, "DevToolsActivePort")
+                while (started.isAlive) {
+                    val lines = runCatching { f.readLines() }.getOrNull()
+                    if (lines != null && lines.size >= 2 && lines[0].toIntOrNull() != null) return@withTimeoutOrNull lines[0].trim() to lines[1].trim()
+                    delay(50)
+                }
+                null
+            } ?: return@withContext null
+            val cdp = runCatching { WebSocketCdp.connect("ws://127.0.0.1:${port.first}${port.second}") }.getOrNull() ?: return@withContext null
+            window = EdgeWindow(started, dir, cdp) { w -> windowGone(w) }
+            OPEN.add(window)
+            window
+        } finally {
+            // Whatever ended the start (no port, no answer, a cancel, any throwable): the browser and its profile go.
+            if (window == null) {
+                kill(p, dir)
+                synchronized(this@EdgeBrowser) { busy-- }
+            }
+        }
     }
 
-    private class EdgeWindow(private val process: Process, private val dir: File, override val cdp: Cdp) : BrowserWindow {
+    private fun windowGone(w: EdgeWindow) {
+        if (OPEN.remove(w)) synchronized(this) { busy-- }
+    }
+
+    private class EdgeWindow(private val process: Process, private val dir: File, override val cdp: Cdp, private val gone: (EdgeWindow) -> Unit) : BrowserWindow {
         override val alive: Boolean get() = process.isAlive
         override fun close() {
             runCatching { kotlinx.coroutines.runBlocking { withTimeoutOrNull(2_000) { cdp.call("Browser.close") } } }
             cdp.close()
             end(process, dir)
+            gone(this)
+        }
+
+        /** Prism is quitting: no goodbye to the browser, it is ended at once. */
+        fun killNow() {
+            cdp.close()
+            kill(process, dir)
+            gone(this)
         }
     }
 
     companion object {
+        /** Every window open now, of every [EdgeBrowser]. */
+        private val OPEN: MutableSet<EdgeWindow> = java.util.concurrent.ConcurrentHashMap.newKeySet()
+
+        /** How many windows are open now (tests). */
+        val openCount: Int get() = OPEN.size
+
+        /** Prism's exit: every browser it started is ended now and its profile deleted (AppShutdown). */
+        fun killAll() { OPEN.toList().forEach { runCatching { it.killNow() } } }
+
         fun arguments(exe: File, profile: File, visible: Boolean): List<String> = listOf(
             exe.path,
             "--user-data-dir=${profile.path}",
@@ -113,9 +171,8 @@ class EdgeBrowser(
             "--disable-background-networking", "--disable-component-update", "--mute-audio",
         ) + if (visible) listOf("--app=about:blank", "--window-size=500,780") else listOf("--headless=new", "about:blank")
 
-        /** Ends the browser (its child processes too) and deletes its profile once nothing holds its files. */
+        /** Ends the browser, given a moment to close by itself (after Browser.close), and deletes its profile. */
         private fun end(p: Process, dir: File) {
-            // Its children are named while it still runs: once it has gone they are no one's.
             val kids = runCatching { p.descendants().toList() }.getOrDefault(emptyList())
             if (!p.waitFor(2, TimeUnit.SECONDS)) {
                 kids.forEach { it.destroyForcibly() }
@@ -123,6 +180,23 @@ class EdgeBrowser(
                 p.waitFor(3, TimeUnit.SECONDS)
             }
             kids.filter { it.isAlive }.forEach { it.destroyForcibly() }
+            delete(dir)
+        }
+
+        /** Ends the browser at once (its children too) and deletes its profile. */
+        private fun kill(p: Process?, dir: File) {
+            if (p != null) {
+                val kids = runCatching { p.descendants().toList() }.getOrDefault(emptyList())
+                kids.forEach { it.destroyForcibly() }
+                p.destroyForcibly()
+                runCatching { p.waitFor(3, TimeUnit.SECONDS) }
+                kids.filter { it.isAlive }.forEach { it.destroyForcibly() }
+            }
+            delete(dir)
+        }
+
+        /** Deletes [dir] once nothing holds its files (a browser's last process may take a moment to let go). */
+        private fun delete(dir: File) {
             repeat(20) { if (!dir.exists() || dir.deleteRecursively()) return; Thread.sleep(100) }
         }
 

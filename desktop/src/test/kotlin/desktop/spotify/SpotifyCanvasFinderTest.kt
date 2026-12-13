@@ -32,12 +32,20 @@ class SpotifyCanvasFinderTest {
         },
     ) as JsonObject
 
+    private var revoked = 0
     private val finder = SpotifyCanvasFinder(
         enabled = { on },
         read = { op, _ -> asked += op; failWith?.let { throw it }; answer(op) },
         quietUntil = { quiet },
         now = { now },
+        onRevoked = { revoked++ },
     )
+
+    @Test fun aSessionSpotifyEndedIsToldToTheConnection() = runBlocking<Unit> {
+        failWith = SpotifyError.Revoked("signed out of Spotify")
+        assertNull(finder.find(song))
+        assertEquals(1, revoked)
+    }
 
     @Test fun aSureMatchsLoopIsFoundAndRemembered() = runBlocking<Unit> {
         assertEquals(canvasUrl, finder.find(song))

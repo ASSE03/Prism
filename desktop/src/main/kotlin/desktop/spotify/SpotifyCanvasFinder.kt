@@ -33,6 +33,8 @@ class SpotifyCanvasFinder(
     read: suspend (op: String, variables: JsonObject) -> JsonObject,
     private val quietUntil: () -> Long = { 0L },
     private val now: () -> Long = System::currentTimeMillis,
+    /** Spotify ended the session (the connection's card asks to sign in again). */
+    private val onRevoked: () -> Unit = {},
 ) : CanvasFinder {
     private val canvas = SpotifyCanvas(read)
 
@@ -53,6 +55,10 @@ class SpotifyCanvasFinder(
         } catch (e: CancellationException) {
             throw e
         } catch (e: SpotifyError.RateLimited) {
+            return null
+        } catch (e: SpotifyError.Revoked) {
+            pausedUntil = now() + ERROR_PAUSE_MS
+            onRevoked()
             return null
         } catch (e: Exception) {
             pausedUntil = now() + ERROR_PAUSE_MS

@@ -69,7 +69,8 @@ class SpotifyWebSessionTest {
     private val tokenUrl = "https://open.spotify.com/api/token?reason=init&productType=web-player&totp=000000&totpVer=5"
 
     /** A hidden page that asks for what a real one would: an outside tracker, a picture, its own script, its token. */
-    private fun page(extra: FakeBrowser.() -> Unit = {}) = FakeBrowser { method, _ ->
+    private fun page(extra: FakeBrowser.() -> Unit = {}, before: (String) -> Unit = {}) = FakeBrowser { method, _ ->
+        before(method)
         if (method == "Page.navigate") {
             fun held(id: String, url: String, type: String, headers: Map<String, String> = emptyMap()) =
                 emit("Fetch.requestPaused", obj("requestId" to id, "resourceType" to type, "request" to mapOf("url" to url, "method" to "GET", "headers" to headers)))
@@ -115,6 +116,46 @@ class SpotifyWebSessionTest {
         assertEquals("p=1; sp_dc=MADEUP-SESSION-COOKIE-123; sp_t=MADEUP-T", header)
         assertEquals("sp_dc=MADEUP-SESSION-COOKIE-123; sp_t=MADEUP-T", SpotifyCookieJar.header(listOf(session, other, path), "https://open.spotify.com/"))
         assertEquals("", SpotifyCookieJar.header(listOf(session), "http://open.spotify.com/"), "a secure cookie never goes over http")
+    }
+
+    @Test fun signingOutAlsoCleansLeftBrowserProfiles() {
+        val b = FakeBrowser()
+        web(b).signOut()
+        assertEquals(1, b.cleans)
+    }
+
+    /** The session's cookies never follow a redirect away from the token address (a client of its own). */
+    @Test fun theCarriedRequestFollowsNoRedirect() {
+        val hits = CopyOnWriteArrayList<String>()
+        val server = com.sun.net.httpserver.HttpServer.create(java.net.InetSocketAddress("127.0.0.1", 0), 0)
+        server.createContext("/") { ex ->
+            hits += ex.requestURI.path + " " + ex.requestHeaders.getFirst("Cookie").orEmpty()
+            if (ex.requestURI.path == "/api/token") ex.responseHeaders.add("Location", "/elsewhere")
+            ex.sendResponseHeaders(if (ex.requestURI.path == "/api/token") 302 else 200, -1)
+            ex.close()
+        }
+        server.start()
+        try {
+            val local = WebCookie("sp_dc", "MADEUP-LOCAL", "127.0.0.1", secure = false)
+            val got = SpotifyWebSession(jar(), FakeBrowser(), OkHttpClient(), log = {})
+                .carry("http://127.0.0.1:${server.address.port}/api/token", emptyMap(), listOf(local))
+            assertIs<SessionFetch.Failed>(got)
+            assertEquals(listOf("/api/token sp_dc=MADEUP-LOCAL"), hits.toList())
+        } finally {
+            server.stop(0)
+        }
+    }
+
+    @Test fun aRequestTheBrowserRefusesToReleaseDoesntEndTheRun() = runBlocking<Unit> {
+        val refusing = page(before = { method ->
+            if (method == "Fetch.failRequest" || method == "Fetch.continueRequest") throw desktop.web.CdpException(-32602, "Invalid InterceptionId.")
+        })
+        assertIs<SessionFetch.Got>(web(refusing, jar().apply { save(listOf(session)) }).fresh())
+    }
+
+    @Test fun aBrowserThatStopsAnsweringEndsTheRun() = runBlocking<Unit> {
+        val gone = page(before = { method -> if (method == "Fetch.continueRequest") throw java.io.IOException("the browser closed") })
+        assertIs<SessionFetch.Failed>(web(gone, jar().apply { save(listOf(session)) }).fresh())
     }
 
     // ---- Signing in
