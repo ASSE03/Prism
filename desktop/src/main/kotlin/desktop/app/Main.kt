@@ -380,6 +380,14 @@ fun main() {
                         scope = appScope,
                         openBrowser = desktop.services.DesktopServices::browse,
                         startMatching = { imports?.startMatching() },
+                        // desktop/spotify-web (B7): "Sign in to Spotify" through Edge or Chrome, its cookies sealed (DPAPI).
+                        web = desktop.spotify.SpotifyWebSession(
+                            desktop.spotify.SpotifyCookieJar(
+                                File(File(dataDir, "accounts"), desktop.spotify.SpotifyCookieJar.FILE), desktop.signin.Dpapi("spotify_web"),
+                            ),
+                            desktop.web.EdgeBrowser(File(dataDir, "web")).also { b -> appScope.launch(kotlinx.coroutines.Dispatchers.IO) { b.clean() } },
+                            net.http,
+                        ),
                     ).also { s ->
                         services.jobs.every(desktop.spotify.DesktopSpotify.JOB_NAME, desktop.spotify.DesktopSpotify.JOB_EVERY_MS) { s.runScheduled() }
                         imports?.let { imp -> s.watchMatches(imp.statuses) }
