@@ -321,6 +321,10 @@ data class NextResult(
     val counterpartSongs: Map<String, Song> = emptyMap(),
     /** The song's "Related" tab (you might also like, similar artists), to read with [com.prism.music.data.innertube.YouTubeMusic.related]. */
     val relatedBrowseId: String? = null,
+    /** The queue's own heading from YouTube ("Untitled List", "The Hit List Mix"…), when `next` sends one. */
+    val title: String? = null,
+    /** True when YouTube marks the panel as an endless radio rather than a finite playlist or temporary queue. */
+    val isInfinite: Boolean = false,
 ) {
     /**
      * The queue as songs (#39): a music video that YouTube pairs with its song is swapped for the song (the video stays
