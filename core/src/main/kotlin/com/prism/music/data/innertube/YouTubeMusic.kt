@@ -58,6 +58,8 @@ class YouTubeMusic(
     private val onPairs: (List<Pair<Song, String>>) -> Unit = {},
 ) {
     companion object {
+        /** I305: the most releases (or other grid items) one "See all" page follows its continuations to. */
+        const val GRID_LIMIT = 500
         private val headerSep = Regex("\\s*[•·]\\s*")
 
         /**
@@ -556,6 +558,11 @@ class YouTubeMusic(
         val res = browse(browseId, params)
         val shelves = Parser.shelves(res)
         // A list of songs on its own (an artist's "From your library" opened whole, #69) comes a page at a time.
+        // I305 (Reddit 1yizcil): an artist's Albums or Singles "See all" is one grid that stops at its first page (about
+        // 100 releases); its continuation brings the rest.
+        shelves.singleOrNull()?.takeIf { it.grid && it.items.isNotEmpty() }?.let { grid ->
+            return listOf(grid.copy(items = gridWithContinuations(res, grid.items)))
+        }
         val only = shelves.singleOrNull()?.takeIf { s -> s.items.isNotEmpty() && s.items.all { it is SongItem } } ?: return shelves
         var token = Parser.continuation(res.findFirst("musicShelfRenderer") ?: res.findFirst("musicPlaylistShelfRenderer"))
         val items = only.items.toMutableList()
@@ -567,6 +574,34 @@ class YouTubeMusic(
         }
         return listOf(only.copy(items = items.distinctBy { it.id }))
     }
+
+    /**
+     * [first]'s grid items followed by those of the grid's continuation pages (the token is on the grid, or on a
+     * continuation item at the end of its items), up to [GRID_LIMIT]. A token seen before, or a page with nothing new,
+     * ends it; a page that fails keeps what came so far.
+     */
+    private suspend fun gridWithContinuations(res: JsonObject, first: List<BrowseItem>): List<BrowseItem> {
+        val grid = res.findFirst("gridRenderer")
+        var token = gridToken(grid)
+        val items = first.toMutableList()
+        val seen = HashSet<String>()
+        val ids = items.mapTo(HashSet()) { it.id }
+        while (token != null && items.size < GRID_LIMIT && seen.add(token)) {
+            val page = runCatching { continueBrowse(token!!) }.getOrNull() ?: break
+            val node = page.findFirst("gridContinuation") ?: page
+            val fresh = (node.arr("items") ?: emptyList())
+                .mapNotNull { Parser.parseItem(it) }.filter { ids.add(it.id) }
+            if (fresh.isEmpty()) break
+            items += fresh
+            token = gridToken(node) ?: gridToken(page)
+        }
+        return items.take(GRID_LIMIT)
+    }
+
+    private fun gridToken(node: JsonElement?): String? =
+        node.arr("continuations")?.let { Parser.continuation(it) }
+            ?: node.arr("items")?.firstNotNullOfOrNull { it.obj("continuationItemRenderer") }?.findFirst("continuationCommand").str("token")
+            ?: node.findAll("continuationItemRenderer").firstOrNull()?.findFirst("continuationCommand").str("token")
 
     // ---------------------------------------------------------------- Search
 
