@@ -6,7 +6,7 @@ package com.prism.music.data.innertube
  * So, signed in, such a search that comes back empty is asked once more with the account; if that finds them, the
  * searches after it go with the account for the rest of the session. Typing suggestions always go without it.
  */
-internal object SearchAccount {
+object SearchAccount {
     /** What YouTube Music leaves empty without Premium there; [SearchFilter.TOP] is its unfiltered search. */
     private val ASKED_AGAIN = setOf(SearchFilter.SONGS, SearchFilter.VIDEOS, SearchFilter.TOP)
 

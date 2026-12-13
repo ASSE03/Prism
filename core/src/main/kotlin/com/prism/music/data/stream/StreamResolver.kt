@@ -1,10 +1,9 @@
 package com.prism.music.data.stream
 
-import com.prism.music.R
-import com.prism.music.tr
-import android.content.Context
-import android.net.ConnectivityManager
-import android.net.Uri
+import com.prism.music.core.CoreLog
+import com.prism.music.core.CoreStrings
+import com.prism.music.core.CoreText
+import com.prism.music.core.KeyValueStore
 import com.prism.music.data.innertube.InnerTube
 import com.prism.music.data.innertube.arr
 import com.prism.music.data.innertube.describePlayerAnswer
@@ -12,7 +11,7 @@ import com.prism.music.data.innertube.obj
 import com.prism.music.data.innertube.str
 import com.prism.music.data.prefs.AudioQuality
 import kotlinx.serialization.json.JsonObject
-import com.prism.music.data.prefs.SettingsRepository
+import com.prism.music.data.prefs.CurrentSettings
 import okhttp3.Call
 import okhttp3.Callback
 import okhttp3.HttpUrl
@@ -27,7 +26,6 @@ import okio.Buffer
 import okio.BufferedSource
 import okio.Timeout
 import okio.buffer
-import android.util.Log
 import java.io.IOException
 import java.net.URLDecoder
 import java.util.concurrent.CompletableFuture
@@ -114,6 +112,8 @@ class YouTubeStreamInterceptor(
     private val watch: StreamWatch? = null,
     /** #514: the pauses before each quick retry of a 5xx ([whileBusy]); their number is the bound. */
     private val busyPausesMs: List<Long> = BUSY_PAUSES_MS,
+    /** #408: the error a later chunk's refusal fails with ([RefusedChunk]); the phone's is Media3's own HTTP error. */
+    private val refusedChunk: RefusedChunk = RefusedChunk.PLAIN,
 ) : Interceptor {
     companion object {
         /** #514 (1.8.7.5): a 5xx is asked again twice, quickly; a third in a row gives the link up ([StreamResolver.fetched]). */
@@ -226,7 +226,7 @@ class YouTubeStreamInterceptor(
             val first = tell(url, withRetry(streamRequest(req, start, firstEnd, true), send))
             if (!first.isSuccessful) {
                 runCatching {
-                    com.prism.music.playback.AudioDiagnostics.log(
+                    CoreLog.diag(
                         "stream", "refused: HTTP ${first.code} at byte $start of ${url.queryParameter("id") ?: "?"} (itag ${url.queryParameter("itag")}, client ${url.queryParameter("c")})",
                     )
                 }
@@ -288,12 +288,8 @@ class YouTubeStreamInterceptor(
          * code. As a plain IOException it read as a dropped connection, so playback asked the same client again rather
          * than another one, and a download kept its refused link through all its retries.
          */
-        @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
         private fun refused(resp: Response, message: String): IOException = runCatching {
-            androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException(
-                resp.code, resp.message, IOException(message), resp.headers.toMultimap(),
-                androidx.media3.datasource.DataSpec.Builder().setUri(base.url.toString()).setPosition(pos).build(), ByteArray(0),
-            )
+            refusedChunk.error(resp.code, resp.message, IOException(message), resp.headers.toMultimap(), base.url.toString(), pos)
         }.getOrElse { IOException(message) }
 
         private fun prefetch() {
@@ -322,7 +318,7 @@ class YouTubeStreamInterceptor(
                 val u = base.url
                 val what = "HTTP ${resp.code} at byte $pos of ${u.queryParameter("id") ?: "?"} (itag ${u.queryParameter("itag")}, client ${u.queryParameter("c")}, " +
                     "${if (u.queryParameter("pot") != null) "with" else "no"} PO token, chunk ${chunkSize / 1024} KB)"
-                runCatching { com.prism.music.playback.AudioDiagnostics.log("stream", "refused: $what") }
+                runCatching { CoreLog.diag("stream", "refused: $what") }
                 throw refused(resp, "Stream chunk at $pos failed: $what")
             }
             current = resp
@@ -394,7 +390,7 @@ class SongStreamException(val songId: String, message: String, cause: Throwable?
  * asked for several times by the player, each time of five clients, so it's not asked again for [FOR_MS]. For the
  * [account] it was refused to; signing in to another one asks afresh.
  */
-internal class RefusedSongs(private val now: () -> Long = System::currentTimeMillis) {
+class RefusedSongs(private val now: () -> Long = System::currentTimeMillis) {
     private class Entry(val until: Long, val reason: String, val account: String)
 
     private val entries = ConcurrentHashMap<String, Entry>()
@@ -421,7 +417,7 @@ internal class RefusedSongs(private val now: () -> Long = System::currentTimeMil
  * #514 (1.8.7.5): a googlevideo answer that says its server can't serve now (5xx; a 503 above all), not that the link is
  * refused (403/410, handled as in 1.8.7).
  */
-internal fun serverBusy(code: Int?): Boolean = code != null && code in 500..599
+fun serverBusy(code: Int?): Boolean = code != null && code in 500..599
 
 /**
  * #514: songs whose link's server kept answering 5xx after the stream's quick retries, with the ways ([StreamWay.name])
@@ -429,7 +425,7 @@ internal fun serverBusy(code: Int?): Boolean = code != null && code in 500..599
  * Only an order: when no other way has a link, the usual one is asked again, so the player's own bounded retries end it.
  * Never kept on disk; another network starts afresh.
  */
-internal class BusyWays(private val now: () -> Long = System::currentTimeMillis) {
+class BusyWays(private val now: () -> Long = System::currentTimeMillis) {
     private class Entry(val until: Long, val ways: Set<String>)
 
     private val entries = ConcurrentHashMap<String, Entry>()
@@ -469,7 +465,7 @@ internal class BusyWays(private val now: () -> Long = System::currentTimeMillis)
  *   (`videoGone`): their late reports still change nothing until a song's lookup of the id;
  * - the player's one retry past a video's end (the outro) asks once more as before.
  */
-internal class VideoRefusals(private val now: () -> Long = System::currentTimeMillis) {
+class VideoRefusals(private val now: () -> Long = System::currentTimeMillis) {
     private class Entry(val until: Long, val account: String, val ways: Set<String>, val lookups: List<Any>)
 
     private val entries = ConcurrentHashMap<String, Entry>()
@@ -513,7 +509,7 @@ class LiveStreamException(val videoId: String) : IOException("$videoId is a live
  * Whether a player answer is a stream on air now. A past broadcast (many podcasts' episodes, #128) still says
  * `isLiveContent` and still carries an HLS manifest, but it has a length and no `isLive`: it plays as a normal video.
  */
-internal fun isOnAir(isLive: Boolean, liveContent: Boolean, hasHls: Boolean, lengthSec: Long): Boolean =
+fun isOnAir(isLive: Boolean, liveContent: Boolean, hasHls: Boolean, lengthSec: Long): Boolean =
     isLive || liveContent && hasHls && lengthSec <= 0
 
 /**
@@ -524,9 +520,10 @@ internal fun isOnAir(isLive: Boolean, liveContent: Boolean, hasHls: Boolean, len
  * JS ([PlayerJsSolver]).
  */
 class StreamResolver(
-    private val context: Context,
+    /** What the resolver needs from the device: the network, small stores, the JavaScript sandbox ([StreamPlatform]). */
+    private val platform: StreamPlatform,
     http: OkHttpClient,
-    private val settings: SettingsRepository,
+    private val settings: CurrentSettings,
     private val innerTube: InnerTube,
     /** The IPv4-only step's address lookup (#408). */
     ipv4Dns: okhttp3.Dns = Ipv4OnlyDns(),
@@ -608,11 +605,11 @@ class StreamResolver(
             )
     }
 
-    private val solver = PlayerJsSolver(context, http)
+    private val solver = PlayerJsSolver(http, platform.jsEngine)
 
     /** The current player JS's signature timestamp, or null if it couldn't be fetched. Blocking. */
     fun signatureTimestamp(): Int? = runCatching { solver.currentPlayer().second }
-        .onFailure { Log.w("StreamResolver", "Couldn't get YouTube's player JS: $it") }.getOrNull()
+        .onFailure { CoreLog.w("StreamResolver", "Couldn't get YouTube's player JS: $it") }.getOrNull()
     private val cache = ConcurrentHashMap<String, Formats>()
     /** Resolutions under way, so the player and a prefetch never resolve the same song twice at once. */
     private val inflight = ConcurrentHashMap<String, CompletableFuture<Formats>>()
@@ -630,15 +627,10 @@ class StreamResolver(
         )
     }
 
-    private fun isMetered(): Boolean {
-        val cm = context.getSystemService(ConnectivityManager::class.java) ?: return false
-        return cm.isActiveNetworkMetered
-    }
+    private fun isMetered(): Boolean = platform.isMetered()
 
     /** Which network this is, for telling one from another (Wi-Fi to another Wi-Fi too). An opaque id (tests set their own). */
-    @Volatile internal var networkNow: () -> String = {
-        context.getSystemService(ConnectivityManager::class.java)?.activeNetwork?.toString().orEmpty()
-    }
+    @Volatile var networkNow: () -> String = { platform.networkId() }
 
     fun currentQuality(): AudioQuality = qualityNow(premiumInHand = false).quality
 
@@ -689,8 +681,8 @@ class StreamResolver(
         if (refused && was?.via?.startsWith("account") == true) {
             if (accountRefused.add(videoId)) {
                 needsAccount -= videoId
-                Log.i("PrismStream", "$videoId: the account's link was refused (${was.via}); trying the other ways first")
-                runCatching { com.prism.music.playback.AudioDiagnostics.log("stream", "$videoId: the account's link was refused (${was.via}); trying the other ways first") }
+                CoreLog.i("PrismStream", "$videoId: the account's link was refused (${was.via}); trying the other ways first")
+                runCatching { CoreLog.diag("stream", "$videoId: the account's link was refused (${was.via}); trying the other ways first") }
             }
             return
         }
@@ -698,7 +690,7 @@ class StreamResolver(
         // music the listener uploaded themselves (GitHub #101, "response code: 403"). Asked for as the account from then on.
         if (refused && !directRefused.add(videoId) && settings.current.isLoggedIn && videoId !in accountRefused) {
             needsAccount += videoId
-            Log.i("PrismStream", "$videoId refused twice: asking as the signed-in account from now on")
+            CoreLog.i("PrismStream", "$videoId refused twice: asking as the signed-in account from now on")
         }
     }
 
@@ -721,14 +713,14 @@ class StreamResolver(
     private val ipv4NoHelp = ConcurrentHashMap.newKeySet<String>()
 
     /** The way that last worked on each network after the usual one was refused ([WayMemory]). */
-    private val ways by lazy { WayMemory(runCatching { context.getSharedPreferences(WayMemory.PREFS, Context.MODE_PRIVATE) }.getOrNull()) }
+    private val ways by lazy { WayMemory(runCatching { platform.store(WayMemory.PREFS) }.getOrNull()) }
 
     /** The links handed out lately, so a fetch can say what it was ([fetched]). */
     private val links = LinkBook()
 
     private fun diag(line: String) {
-        Log.i("PrismStream", line)
-        runCatching { com.prism.music.playback.AudioDiagnostics.log("stream", line) }
+        CoreLog.i("PrismStream", line)
+        runCatching { CoreLog.diag("stream", line) }
     }
 
     /**
@@ -819,7 +811,7 @@ class StreamResolver(
 
     /** [videoId] is the listener's own upload (#101): asked for as the signed-in account from the start. */
     fun forAccount(videoId: String) {
-        if (settings.current.isLoggedIn && needsAccount.add(videoId)) Log.i("PrismStream", "$videoId is an upload: asking as the account")
+        if (settings.current.isLoggedIn && needsAccount.add(videoId)) CoreLog.i("PrismStream", "$videoId is an upload: asking as the account")
     }
 
     /** Songs whose direct ([directFormats]) links were turned away: looked up through NewPipe from then on. */
@@ -865,7 +857,7 @@ class StreamResolver(
     private fun formats(videoId: String, forVideo: Boolean = false, videoLeg: Boolean = false, afresh: Boolean = false): Formats {
         // An episode from a feed is no YouTube video, and its id never goes there (everything asked of YouTube comes
         // through here). It plays through AppContainer's own route; a prefetch or a scan asking for it just gets nothing.
-        if (videoId.startsWith(com.prism.music.data.model.Song.RSS_PREFIX)) throw StreamException(tr(R.string.no_playable_audio_stream_was_found))
+        if (videoId.startsWith(com.prism.music.data.model.Song.RSS_PREFIX)) throw StreamException(CoreStrings.text(CoreText.NO_PLAYABLE_AUDIO_STREAM_WAS_FOUND))
         val video = forVideo || videoLeg
         cache[videoId]?.let { if (System.currentTimeMillis() < it.expiresAtMs) return it.takenBy(videoId, video) }
         refusedSongs.reasonFor(videoId, account())?.let { throw StreamException(it) }
@@ -884,7 +876,7 @@ class StreamResolver(
                     diag("$videoId: its music video's lookup found no way left; the song is looked up afresh")
                     return formats(videoId, afresh = true)
                 }
-                throw (e.cause as? StreamException) ?: StreamException(e.cause?.message ?: tr(R.string.couldn_t_load_this_track), e.cause)
+                throw (e.cause as? StreamException) ?: StreamException(e.cause?.message ?: CoreStrings.text(CoreText.COULDN_T_LOAD_THIS_TRACK), e.cause)
             }
         }
         try {
@@ -898,8 +890,8 @@ class StreamResolver(
             NetFamily.clearLast()
             refusedNow -= videoId
             val took = (System.nanoTime() - started) / 1_000_000
-            Log.i("PrismStream", "$videoId resolved via ${f.via} in $took ms")
-            runCatching { com.prism.music.playback.AudioDiagnostics.log("stream", "$videoId resolved via ${f.via} in $took ms (audio ${f.audio.joinToString(",") { it.itag.toString() }})") }
+            CoreLog.i("PrismStream", "$videoId resolved via ${f.via} in $took ms")
+            runCatching { CoreLog.diag("stream", "$videoId resolved via ${f.via} in $took ms (audio ${f.audio.joinToString(",") { it.itag.toString() }})") }
             cache[videoId] = f
             mine.complete(f)
             return f
@@ -976,7 +968,7 @@ class StreamResolver(
         premiumBackoff.found()
         premiumClient = f.client
         premiumState.value = PremiumState.GETTING
-        premiumPrefs.edit().putString(SEEN_FOR, account()).apply()
+        premiumPrefs.putString(SEEN_FOR, account())
         premiumLog("$videoId: 256 kbps (${premium.joinToString(",") { it.itag.toString() }}) from ${f.client?.name}")
         return f
     }
@@ -993,10 +985,10 @@ class StreamResolver(
 
     /** The client that last had Premium's formats: asked first from then on. */
     @Volatile private var premiumClient: InnerTube.PlayerClient? = null
-    private val premiumPrefs by lazy { context.getSharedPreferences("premium_quality", Context.MODE_PRIVATE) }
+    private val premiumPrefs: KeyValueStore by lazy { platform.store("premium_quality") }
 
     /** This sign-in has had Premium's formats on this phone: a run of songs without them doesn't mean it isn't Premium. */
-    private fun premiumSeenHere() = premiumPrefs.getString(SEEN_FOR, null) == account()
+    private fun premiumSeenHere() = premiumPrefs.getString(SEEN_FOR) == account()
 
     @Volatile private var lastPremiumSkip: String? = null
 
@@ -1009,8 +1001,8 @@ class StreamResolver(
     }
 
     private fun premiumLog(line: String) {
-        Log.i("PrismStream", "Premium quality: $line")
-        runCatching { com.prism.music.playback.AudioDiagnostics.log("premium", line) }
+        CoreLog.i("PrismStream", "Premium quality: $line")
+        runCatching { CoreLog.diag("premium", line) }
     }
 
     private fun load(videoId: String, forVideo: Boolean = false, video: Boolean = forVideo, who: String = account()): Formats {
@@ -1050,7 +1042,7 @@ class StreamResolver(
                 else -> null
             }
         } catch (e: Exception) {
-            Log.w("StreamResolver", "$videoId as $way failed: $e")
+            CoreLog.w("StreamResolver", "$videoId as $way failed: $e")
             null
         }
         if (f == null) diag("$videoId: $way had no link")
@@ -1088,15 +1080,15 @@ class StreamResolver(
         }
         if (videoId !in directRefused) directFormats(videoId, signedIn)?.let { return it }
         return try {
-            anonymousFormats(videoId).also { if (it.audio.isEmpty() && it.hlsUrl == null) throw StreamException(tr(R.string.no_playable_audio_stream_was_found)) }
+            anonymousFormats(videoId).also { if (it.audio.isEmpty() && it.hlsUrl == null) throw StreamException(CoreStrings.text(CoreText.NO_PLAYABLE_AUDIO_STREAM_WAS_FOUND)) }
         } catch (e: Exception) {
             val restricted = e is ContentNotAvailableException
             val blocked = e is SignInConfirmNotBotException || e is ReCaptchaException
             if (blocked) {
                 newPipeBlockedUntil = System.currentTimeMillis() + BLOCK_BACKOFF_MS
-                Log.w("StreamResolver", "YouTube is blocking anonymous web playback here; using other clients for a while: $e")
+                CoreLog.w("StreamResolver", "YouTube is blocking anonymous web playback here; using other clients for a while: $e")
             }
-            val why = if (blocked) BLOCKED else e.message ?: tr(R.string.couldn_t_load_this_track)
+            val why = if (blocked) BLOCKED else e.message ?: CoreStrings.text(CoreText.COULDN_T_LOAD_THIS_TRACK)
             // #531: signed out, neither the visionOS app nor NewPipe (which asks as visionOS too) plays "made for kids"
             // videos; the older TV app as a Samsung TV does, without an account (yt-dlp's first client signed out).
             if (!signedIn) signedOutFormats(videoId)?.let { return it }
@@ -1105,11 +1097,11 @@ class StreamResolver(
                 signedIn -> try {
                     signedInFormats(videoId).also { if (restricted) needsAccount += videoId }
                 } catch (signed: StreamException) {
-                    Log.w("StreamResolver", "Signed-in playback of $videoId failed too: ${signed.message}")
+                    CoreLog.w("StreamResolver", "Signed-in playback of $videoId failed too: ${signed.message}")
                     throw if (restricted) signed else StreamException(why, e)
                 }
-                e is AgeRestrictedContentException -> throw StreamException(tr(R.string.sign_in_to_play_age_restricted), e)
-                e is YoutubeMusicPremiumContentException -> throw StreamException(tr(R.string.this_song_needs_youtube_music_premium), e)
+                e is AgeRestrictedContentException -> throw StreamException(CoreStrings.text(CoreText.SIGN_IN_TO_PLAY_AGE_RESTRICTED), e)
+                e is YoutubeMusicPremiumContentException -> throw StreamException(CoreStrings.text(CoreText.THIS_SONG_NEEDS_YOUTUBE_MUSIC_PREMIUM), e)
                 else -> throw StreamException(why, e)
             }
         }
@@ -1159,7 +1151,7 @@ class StreamResolver(
         }
         if (!signedIn && StreamWay.ACCOUNT + SIGNED_OUT_CLIENT.name !in refused) signedOutFormats(videoId)?.let { return it }
         diag("$videoId: no way left for its music video (refused: ${refused.joinToString()}); back to its song")
-        throw VideoNoWayLeftException(videoId, tr(R.string.couldn_t_load_this_track))
+        throw VideoNoWayLeftException(videoId, CoreStrings.text(CoreText.COULDN_T_LOAD_THIS_TRACK))
     }
 
     /** #558: NewPipe's answer when it has something to play; null otherwise (a bot check backs it off, as in [inOrder]). */
@@ -1169,7 +1161,7 @@ class StreamResolver(
             anonymousFormats(videoId).takeIf { it.audio.isNotEmpty() || it.hlsUrl != null }
         } catch (e: Exception) {
             if (e is SignInConfirmNotBotException || e is ReCaptchaException) newPipeBlockedUntil = System.currentTimeMillis() + BLOCK_BACKOFF_MS
-            Log.w("StreamResolver", "NewPipe had nothing for $videoId: $e")
+            CoreLog.w("StreamResolver", "NewPipe had nothing for $videoId: $e")
             null
         }
     }
@@ -1191,7 +1183,7 @@ class StreamResolver(
     }
 
     /** The pauses between asks while a signed-out TV link isn't served yet ([awaitServed]); about half a minute in all. */
-    @Volatile internal var servedPausesMs: List<Long> = SERVED_PAUSES_MS
+    @Volatile var servedPausesMs: List<Long> = SERVED_PAUSES_MS
 
     /**
      * #531: a link the TV app gets signed out is refused (403) for its first seconds (4 s mostly, 23 s for one video, on
@@ -1242,14 +1234,14 @@ class StreamResolver(
         val res = try {
             innerTube.visionOsPlayer(videoId, api(ipv4))
         } catch (e: Exception) {
-            Log.w("StreamResolver", "Direct lookup of $videoId failed: $e")
+            CoreLog.w("StreamResolver", "Direct lookup of $videoId failed: $e")
             return null
         }
         val status = res.str("playabilityStatus", "status")
         if (status != "OK") {
             val reason = res.str("playabilityStatus", "reason")
-            Log.i("StreamResolver", "Direct lookup of $videoId: $status ($reason)")
-            runCatching { com.prism.music.playback.AudioDiagnostics.log("stream", "$videoId, asked directly: $status ($reason)") }
+            CoreLog.i("StreamResolver", "Direct lookup of $videoId: $status ($reason)")
+            runCatching { CoreLog.diag("stream", "$videoId, asked directly: $status ($reason)") }
             if (reason?.contains("bot", ignoreCase = true) == true) {
                 directOffUntil = System.currentTimeMillis() + BLOCK_BACKOFF_MS
             } else if (signedIn && status == "LOGIN_REQUIRED" && accountClients.isNotEmpty()) {
@@ -1262,13 +1254,13 @@ class StreamResolver(
         if (adaptive.any { o -> o.str("url").let { it == null || Regex("[?&]n=").containsMatchIn(it) } }) return null
         val f = parsePlayer(res, null)
         if (f.live) return f.takeIf { it.hlsUrl != null }
-        return f.takeIf { it.audio.isNotEmpty() }?.also { Log.i("PrismStream", "$videoId resolved directly (visionOS)") }
+        return f.takeIf { it.audio.isNotEmpty() }?.also { CoreLog.i("PrismStream", "$videoId resolved directly (visionOS)") }
     }
 
     private fun anonymousFormats(videoId: String, ipv4: Boolean = false): Formats {
         val info = NewPipeDownloader.ipv4Only(ipv4) { StreamInfo.getInfo(ServiceList.YouTube, "https://www.youtube.com/watch?v=$videoId") }
         fun clen(s: org.schabi.newpipe.extractor.stream.Stream) =
-            s.itagItem?.contentLength?.takeIf { it > 0 } ?: Uri.parse(s.content).getQueryParameter("clen")?.toLongOrNull() ?: -1
+            s.itagItem?.contentLength?.takeIf { it > 0 } ?: queryParameter(s.content, "clen")?.toLongOrNull() ?: -1
         val audio = info.audioStreams.filter { it.isUrl && it.deliveryMethod == DeliveryMethod.PROGRESSIVE_HTTP }.map { a ->
             val len = clen(a)
             val ms = a.itagItem?.approxDurationMs?.takeIf { it > 0 } ?: (info.duration * 1000)
@@ -1287,7 +1279,7 @@ class StreamResolver(
             sampleRate = 0, channels = 0, contentLength = clen(v), height = v.height, fps = v.fps,
         ) { v.content }
         val progressive = { v: VideoStream -> v.isUrl && v.deliveryMethod == DeliveryMethod.PROGRESSIVE_HTTP }
-        val expire = info.audioStreams.firstOrNull()?.content?.let { Uri.parse(it).getQueryParameter("expire")?.toLongOrNull() }
+        val expire = info.audioStreams.firstOrNull()?.content?.let { queryParameter(it, "expire")?.toLongOrNull() }
             ?.let { it * 1000 - 10 * 60_000 } ?: (System.currentTimeMillis() + 60 * 60_000)
         val live = info.streamType == StreamType.LIVE_STREAM || info.streamType == StreamType.AUDIO_LIVE_STREAM
         return Formats(
@@ -1301,7 +1293,7 @@ class StreamResolver(
      * (the older TV app as a Samsung TV, the embedded player), then the plain older TV app, today's TV app (links
      * rarely), and the web app last (its links stop after a megabyte without a PO token, unless Premium).
      */
-    internal object AccountClients {
+    object AccountClients {
         val order = listOf(
             InnerTube.PlayerClient.TV_SAMSUNG, InnerTube.PlayerClient.WEB_EMBEDDED, InnerTube.PlayerClient.TV_OLD,
             InnerTube.PlayerClient.TV, InnerTube.PlayerClient.WEB_REMIX,
@@ -1336,7 +1328,7 @@ class StreamResolver(
         val player = try {
             solver.currentPlayer()
         } catch (e: Exception) {
-            Log.w("StreamResolver", "Couldn't get YouTube's player JS: $e")
+            CoreLog.w("StreamResolver", "Couldn't get YouTube's player JS: $e")
             null
         }
         var reason: String? = null
@@ -1391,7 +1383,7 @@ class StreamResolver(
         firstWithLinks?.let { return it }
         liveWithoutHls?.let { return it }
         if (allRefused && song) refusedNow += videoId
-        throw StreamException(reason ?: tr(R.string.couldn_t_load_this_track))
+        throw StreamException(reason ?: CoreStrings.text(CoreText.COULDN_T_LOAD_THIS_TRACK))
     }
 
     /**
@@ -1403,8 +1395,8 @@ class StreamResolver(
     private fun noteClient(videoId: String, client: InnerTube.PlayerClient, what: String) {
         val line = "$videoId, ${client.name}: ${what.take(160)}"
         if (clientNotes.add(line)) {
-            Log.i("PrismStream", "account client $line")
-            runCatching { com.prism.music.playback.AudioDiagnostics.log("stream", "account client $line") }
+            CoreLog.i("PrismStream", "account client $line")
+            runCatching { CoreLog.diag("stream", "account client $line") }
         }
     }
 
@@ -1426,7 +1418,7 @@ class StreamResolver(
      * the hour's pause then hid every song after three misses). A Premium answer starts the count again and ends a
      * pause. So does a change of network ([onNetwork]).
      */
-    internal class PremiumBackoff(private val now: () -> Long = System::currentTimeMillis) {
+    class PremiumBackoff(private val now: () -> Long = System::currentTimeMillis) {
         private var misses = 0
         private var pausedUntil = 0L
         private var hadThem = false
@@ -1477,7 +1469,7 @@ class StreamResolver(
         private const val SEEN_FOR = "seen_for"
 
         /** Why Premium's formats won't be asked for now, for the diagnostics; null: they will. */
-        internal fun premiumSkip(on: Boolean, signedIn: Boolean, dataSaver: Boolean, metered: Boolean, pausedMinutes: Int): String? = when {
+        fun premiumSkip(on: Boolean, signedIn: Boolean, dataSaver: Boolean, metered: Boolean, pausedMinutes: Int): String? = when {
             !on -> "Premium quality is off"
             !signedIn -> "signed out"
             dataSaver && metered -> "Data saver on a metered network"
@@ -1492,7 +1484,7 @@ class StreamResolver(
 
         /** #531: [awaitServed]'s pauses, 30 s in all (the PC's slowest signed-out TV link was served after 23 s). */
         internal val SERVED_PAUSES_MS = listOf(1000L, 1000L, 2000L, 2000L, 3000L, 3000L, 4000L, 4000L, 5000L, 5000L)
-        val BLOCKED: String get() = com.prism.music.tr(com.prism.music.R.string.youtube_is_limiting_playback)
+        val BLOCKED: String get() = CoreStrings.text(CoreText.YOUTUBE_IS_LIMITING_PLAYBACK)
 
         /**
          * A stream's real average bitrate, from its size and length. YouTube's own figure is the format's nominal one
@@ -1573,9 +1565,9 @@ class StreamResolver(
         val anon = try {
             anonymousFormats(videoId)
         } catch (e: Exception) {
-            throw StreamException(tr(R.string.this_live_stream_can_t_be), e)
+            throw StreamException(CoreStrings.text(CoreText.THIS_LIVE_STREAM_CAN_T_BE), e)
         }
-        val url = anon.hlsUrl ?: throw StreamException(tr(R.string.this_live_stream_can_t_be))
+        val url = anon.hlsUrl ?: throw StreamException(CoreStrings.text(CoreText.THIS_LIVE_STREAM_CAN_T_BE))
         cache[videoId] = Formats(f.audio, f.videoOnly, f.muxed, f.durationSec, minOf(f.expiresAtMs, anon.expiresAtMs), live = true, hlsUrl = url)
         return url
     }
@@ -1588,7 +1580,7 @@ class StreamResolver(
         var sig: String? = null
         var param = "signature"
         val base = direct ?: run {
-            // A bare query string; android.net.Uri can't be trusted to parse it (a stray ':' makes it opaque).
+            // A bare query string; Android's Uri class couldn't be trusted to parse it (a stray ':' makes it opaque).
             val q = cipher!!.split('&').associate { part ->
                 URLDecoder.decode(part.substringBefore('='), "UTF-8") to URLDecoder.decode(part.substringAfter('=', ""), "UTF-8")
             }
@@ -1596,23 +1588,23 @@ class StreamResolver(
             param = q["sp"] ?: param
             val url = q["url"]
             if (url == null || sig == null) {
-                Log.w("StreamResolver", "signatureCipher has keys ${q.keys}")
-                throw StreamException(tr(R.string.couldn_t_read_this_track_s))
+                CoreLog.w("StreamResolver", "signatureCipher has keys ${q.keys}")
+                throw StreamException(CoreStrings.text(CoreText.COULDN_T_READ_THIS_TRACK_S))
             }
             url
         }
-        val url = base.toHttpUrlOrNull() ?: throw StreamException(tr(R.string.couldn_t_read_this_track_s))
+        val url = base.toHttpUrlOrNull() ?: throw StreamException(CoreStrings.text(CoreText.COULDN_T_READ_THIS_TRACK_S))
         val n = url.queryParameter("n")
         if (sig == null && n == null) return base
         val solved = try {
             solver.solve(playerId ?: throw IOException("No player JS to solve with"), sig, n)
         } catch (e: Exception) {
-            Log.w("StreamResolver", "Couldn't solve the stream URL: $e")
+            CoreLog.w("StreamResolver", "Couldn't solve the stream URL: $e")
             if (sig == null) return base
-            throw e as? StreamException ?: StreamException(tr(R.string.couldn_t_unlock_this_track_s), e)
+            throw e as? StreamException ?: StreamException(CoreStrings.text(CoreText.COULDN_T_UNLOCK_THIS_TRACK_S), e)
         }
         return url.newBuilder().apply {
-            if (sig != null) setQueryParameter(param, solved.first ?: throw StreamException(tr(R.string.couldn_t_unlock_this_track_s)))
+            if (sig != null) setQueryParameter(param, solved.first ?: throw StreamException(CoreStrings.text(CoreText.COULDN_T_UNLOCK_THIS_TRACK_S)))
             if (n != null && solved.second != null) setQueryParameter("n", solved.second)
         }.build().toString()
     }
@@ -1624,7 +1616,7 @@ class StreamResolver(
         val f = formats(versionOf(videoId) ?: videoId, forVideo = video)
         val usable = f.audio.filter { it.original }.ifEmpty { f.audio }
         val pick = usable.filter { it.mime.contains("mp4") }.minByOrNull { it.kbps }
-            ?: usable.minByOrNull { it.kbps } ?: throw StreamException(tr(R.string.no_audio_stream))
+            ?: usable.minByOrNull { it.kbps } ?: throw StreamException(CoreStrings.text(CoreText.NO_AUDIO_STREAM))
         return AnalysisStream(handOut(versionOf(videoId) ?: videoId, f, pick.url), pick.contentLength, f.durationSec)
     }
 
@@ -1663,7 +1655,7 @@ class StreamResolver(
         // setting; on mobile data the mobile data quality still holds, and Stats for nerds says it held them back.
         val quality = qualityNow(premiumInHand = settings.current.premiumStream && f.audio.any { it.itag in PREMIUM_ITAGS })
         val audio = pickAudio(f.audio, quality.quality)
-            ?: throw StreamException(tr(R.string.no_playable_audio_stream_was_found))
+            ?: throw StreamException(CoreStrings.text(CoreText.NO_PLAYABLE_AUDIO_STREAM_WAS_FOUND))
         // The account's link couldn't be unlocked (GitHub #179, 1.7.7.1: the player JS sandbox ran out of memory on a
         // OnePlus) for a song that went through the account only for Premium quality: it plays as everyone gets it,
         // at once, rather than failing and falling back to its music video's sound.
@@ -1672,8 +1664,8 @@ class StreamResolver(
         } catch (e: StreamException) {
             if (!f.via.startsWith("account") || videoId in needsAccount || !accountRefused.add(videoId)) throw e
             cache.remove(videoId)
-            Log.i("PrismStream", "$videoId: the account's link couldn't be unlocked (${e.message}); playing the usual stream")
-            runCatching { com.prism.music.playback.AudioDiagnostics.log("stream", "$videoId: the account's link couldn't be unlocked; playing the usual stream instead") }
+            CoreLog.i("PrismStream", "$videoId: the account's link couldn't be unlocked (${e.message}); playing the usual stream")
+            runCatching { CoreLog.diag("stream", "$videoId: the account's link couldn't be unlocked; playing the usual stream instead") }
             return resolve(videoId, withVideo, leg)
         }
         val video = if (withVideo) {
@@ -1682,10 +1674,9 @@ class StreamResolver(
             pickVideo(f.videoOnly, maxHeight) ?: f.muxed.minByOrNull { if (it.height <= maxHeight) maxHeight - it.height else it.height }
         } else null
         if (video != null) runCatching {
-            pictures[videoId] = "itag ${video.itag} (${video.codec} ${video.height}p${video.fps}), client ${Uri.parse(video.url).getQueryParameter("c")}, " +
-                "clen ${video.contentLength.takeIf { it > 0 } ?: Uri.parse(video.url).getQueryParameter("clen")}, via ${f.via}"
+            pictures[videoId] = "itag ${video.itag} (${video.codec} ${video.height}p${video.fps}), client ${queryParameter(video.url, "c")}, " +
+                "clen ${video.contentLength.takeIf { it > 0 } ?: queryParameter(video.url, "clen")}, via ${f.via}"
         }
-        val uri = Uri.parse(audio.url)
         return ResolvedStream(
             videoId = videoId,
             audioUrl = handOut(videoId, f, audio.url),
@@ -1695,8 +1686,8 @@ class StreamResolver(
             bitrate = audio.actualKbps,
             sampleRate = audio.sampleRate,
             channels = audio.channels,
-            contentLength = audio.contentLength.takeIf { it > 0 } ?: uri.getQueryParameter("clen")?.toLongOrNull() ?: -1,
-            client = uri.getQueryParameter("c"),
+            contentLength = audio.contentLength.takeIf { it > 0 } ?: queryParameter(audio.url, "clen")?.toLongOrNull() ?: -1,
+            client = queryParameter(audio.url, "c"),
             expiresAtMs = f.expiresAtMs,
             videoUrl = video?.url?.let { handOut(videoId, f, it) },
             videoHeight = video?.height ?: 0,

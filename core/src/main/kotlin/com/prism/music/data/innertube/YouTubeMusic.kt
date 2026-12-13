@@ -1,7 +1,8 @@
 package com.prism.music.data.innertube
 
-import com.prism.music.R
-import com.prism.music.tr
+import com.prism.music.core.CoreLog
+import com.prism.music.core.CoreStrings
+import com.prism.music.core.CoreText
 import com.prism.music.data.model.AccountInfo
 import com.prism.music.data.model.ArtistItem
 import com.prism.music.data.model.ArtistPage
@@ -27,21 +28,23 @@ import kotlinx.serialization.json.putJsonObject
 import kotlinx.serialization.json.add
 import kotlinx.serialization.json.addJsonObject
 
-enum class SearchFilter(val label: String, val params: String?) {
+enum class SearchFilter(private val text: CoreText, val params: String?) {
     /** Everything, ranked by Prism (see [YouTubeMusic.searchTop]). */
-    TOP(tr(R.string.top_results), null),
-    SONGS(tr(R.string.songs), "EgWKAQIIAWoMEA4QChADEAQQCRAF"),
-    VIDEOS(tr(R.string.videos), "EgWKAQIQAWoMEA4QChADEAQQCRAF"),
-    ALBUMS(tr(R.string.albums), "EgWKAQIYAWoMEA4QChADEAQQCRAF"),
-    ARTISTS(tr(R.string.artists), "EgWKAQIgAWoMEA4QChADEAQQCRAF"),
+    TOP(CoreText.TOP_RESULTS, null),
+    SONGS(CoreText.SONGS, "EgWKAQIIAWoMEA4QChADEAQQCRAF"),
+    VIDEOS(CoreText.VIDEOS, "EgWKAQIQAWoMEA4QChADEAQQCRAF"),
+    ALBUMS(CoreText.ALBUMS, "EgWKAQIYAWoMEA4QChADEAQQCRAF"),
+    ARTISTS(CoreText.ARTISTS, "EgWKAQIgAWoMEA4QChADEAQQCRAF"),
     /** Playlists made by YouTube Music itself (#130). */
-    FEATURED_PLAYLISTS(tr(R.string.featured_playlists), "EgeKAQQoADgBagwQDhAKEAMQBBAJEAU%3D"),
+    FEATURED_PLAYLISTS(CoreText.FEATURED_PLAYLISTS, "EgeKAQQoADgBagwQDhAKEAMQBBAJEAU%3D"),
     /** Playlists made by people. */
-    PLAYLISTS(tr(R.string.community_playlists), "EgeKAQQoAEABagwQDhAKEAMQBBAJEAU%3D"),
-    PODCASTS(tr(R.string.podcasts), "EgWKAQJQAWoMEA4QChADEAQQCRAF"),
-    EPISODES(tr(R.string.episodes), "EgWKAQJIAWoMEA4QChADEAQQCRAF"),
+    PLAYLISTS(CoreText.COMMUNITY_PLAYLISTS, "EgeKAQQoAEABagwQDhAKEAMQBBAJEAU%3D"),
+    PODCASTS(CoreText.PODCASTS, "EgWKAQJQAWoMEA4QChADEAQQCRAF"),
+    EPISODES(CoreText.EPISODES, "EgWKAQJIAWoMEA4QChADEAQQCRAF"),
     /** Streams on air now (lofi radios and the like), from youtube.com's search: YouTube Music has no such filter. */
-    LIVE(tr(R.string.live), null),
+    LIVE(CoreText.LIVE, null);
+
+    val label: String get() = CoreStrings.text(text)
 }
 
 /** High-level YouTube Music operations built on [InnerTube]. */
@@ -114,7 +117,7 @@ class YouTubeMusic(
         const val ARTIST_BY_NAME = "name:"
 
         /** Words that only describe a video, not the recording ([songForVideo]). */
-        internal val VIDEO_WORDS = setOf("official", "music", "lyric", "lyrics", "video", "audio", "hd", "4k", "visualizer", "visualiser", "mv", "clip", "oficial")
+        val VIDEO_WORDS = setOf("official", "music", "lyric", "lyrics", "video", "audio", "hd", "4k", "visualizer", "visualiser", "mv", "clip", "oficial")
         private val SONG_FOR_VIDEO_BRACKETS = Regex("\\(.*?\\)|\\[.*?]")
         /** How far a video's length may be from its song's (an intro or outro on the video). */
         internal const val SONG_FOR_VIDEO_SLACK_SEC = 8
@@ -164,7 +167,7 @@ class YouTubeMusic(
         }
 
         /** An album page's track title and its playlist's are the same title (case, punctuation and spacing aside). */
-        internal fun sameTrackTitle(a: String, b: String): Boolean {
+        fun sameTrackTitle(a: String, b: String): Boolean {
             fun norm(s: String) = s.lowercase().replace(Regex("[^\\p{L}\\p{N}]"), "")
             return norm(a).isNotEmpty() && norm(a) == norm(b)
         }
@@ -269,7 +272,7 @@ class YouTubeMusic(
         }
 
         /** What's searched for a video's song: its title without brackets, and its artist. Null: no title to search with. */
-        internal fun songForVideoQuery(video: Song): String? {
+        fun songForVideoQuery(video: Song): String? {
             val (rawTitle, artistName) = videoParts(video)
             if (matchNorm(rawTitle).isBlank()) return null
             return "${rawTitle.replace(FROM_TAG, " ").replace(SONG_FOR_VIDEO_BRACKETS, " ").trim()} $artistName".trim()
@@ -279,7 +282,7 @@ class YouTubeMusic(
          * I219: [songForVideoQuery] with the brackets that name a recording kept ("Water (Remix) Tyla"): without them the
          * search gives the plain song, which the matcher then refuses. Null when the title has none.
          */
-        internal fun songForVideoTakeQuery(video: Song): String? {
+        fun songForVideoTakeQuery(video: Song): String? {
             val (rawTitle, artistName) = videoParts(video)
             val kept = rawTitle.replace(FROM_TAG, " ").replace(FEAT_TAG, " ")
                 .replace(SONG_FOR_VIDEO_BRACKETS) { m -> if (matchNorm(m.value).isBlank()) " " else m.value }
@@ -314,7 +317,7 @@ class YouTubeMusic(
          * song's soundtrack and language tags (#383); anything else in brackets, and live or session takes, tell recordings
          * apart; and the lengths must agree.
          */
-        internal fun pickSongForVideo(
+        fun pickSongForVideo(
             video: Song,
             results: List<Song>,
             anyLength: Boolean = false,
@@ -682,7 +685,7 @@ class YouTubeMusic(
      * from youtube.com's own `next` answer; YouTube Music's doesn't carry it. Null when the video has none.
      */
     suspend fun heatmap(videoId: String): com.prism.music.data.Heatmap? =
-        com.prism.music.data.BestPart.parse(api.webPost("next", buildJsonObject { put("videoId", videoId) }))
+        com.prism.music.data.Heatmap.parse(api.webPost("next", buildJsonObject { put("videoId", videoId) }))
 
     // ---------------------------------------------------------------- Collections
 
@@ -1121,7 +1124,7 @@ class YouTubeMusic(
         return (found.filter { it.id == own } + found.filter { it.id != own }).distinctBy { it.id }.take(10)
     }
 
-    private fun log(message: String) { runCatching { android.util.Log.i("PrismVideo", message) } }
+    private fun log(message: String) { runCatching { CoreLog.i("PrismVideo", message) } }
 
     suspend fun lyrics(browseId: String): String? {
         val res = browse(browseId)
@@ -1171,8 +1174,8 @@ class YouTubeMusic(
         ).also {
             if (it.trackingUrl == null) {
                 val why = "no tracking URL: ${res.str("playabilityStatus", "status")} ${res.str("playabilityStatus", "reason")} (signature timestamp ${if (signatureTimestamp != null) "known" else "NOT known"}), ${it.seen}"
-                android.util.Log.w("PrismHistory", "$videoId: $why")
-                com.prism.music.playback.AudioDiagnostics.log("history", "$videoId: not sent: $why")
+                CoreLog.w("PrismHistory", "$videoId: $why")
+                CoreLog.diag("history", "$videoId: not sent: $why")
             }
         }
     }
@@ -1186,9 +1189,9 @@ class YouTubeMusic(
         val cpn = (1..16).map { "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_".random() }.joinToString("")
         val sep = if (base.contains("?")) "&" else "?"
         val code = api.ping("$base${sep}ver=2&c=WEB_REMIX&cver=${api.clientVersion}&cpn=$cpn")
-        android.util.Log.i("PrismHistory", "play sent to YouTube Music: HTTP $code")
+        CoreLog.i("PrismHistory", "play sent to YouTube Music: HTTP $code")
         // #377: a 204 taken for a request that isn't the account's would still not be in its history; so it says both.
-        com.prism.music.playback.AudioDiagnostics.log("history", "$songId: sent${if (api.brandChannel) " for the brand channel" else ""}, YouTube answered ${code?.let { "HTTP $it" } ?: "nothing (no connection?)"}; ${extras.seen ?: "not said if signed in"}")
+        CoreLog.diag("history", "$songId: sent${if (api.brandChannel) " for the brand channel" else ""}, YouTube answered ${code?.let { "HTTP $it" } ?: "nothing (no connection?)"}; ${extras.seen ?: "not said if signed in"}")
         return code != null && code in 200..299
     }
 
@@ -1466,10 +1469,10 @@ class YouTubeMusic(
                 putJsonObject("target") { put("videoId", videoId) }
             })
         } catch (e: Exception) {
-            com.prism.music.playback.AudioDiagnostics.log("likes", "$what sent $who: failed, ${e.javaClass.simpleName} ${e.message.orEmpty().take(120)}")
+            CoreLog.diag("likes", "$what sent $who: failed, ${e.javaClass.simpleName} ${e.message.orEmpty().take(120)}")
             throw e
         }
-        com.prism.music.playback.AudioDiagnostics.log("likes", "$what sent $who: answered with ${res.keys.sorted().joinToString().ifBlank { "nothing" }}")
+        CoreLog.diag("likes", "$what sent $who: answered with ${res.keys.sorted().joinToString().ifBlank { "nothing" }}")
     }
 
     suspend fun dislike(videoId: String, disliked: Boolean) {
@@ -1593,7 +1596,7 @@ class YouTubeMusic(
             putJsonArray("videoIds") { ids.forEach { add(it) } }
         })
         val id = res.str("playlistId")
-        com.prism.music.playback.AudioDiagnostics.log(
+        CoreLog.diag(
             "playlists",
             "made with ${ids.size} songs${if (ids.size < videoIds.size) " (${videoIds.size - ids.size} left out: not YouTube videos, or twice)" else ""}, " +
                 "${if (api.brandChannel) "for the brand channel" else "for the account"}: ${if (id != null) "YouTube gave it an id" else "no id in the answer (${res.keys.sorted().joinToString()})"}",

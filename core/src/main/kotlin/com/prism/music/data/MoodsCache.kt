@@ -1,6 +1,6 @@
 package com.prism.music.data
 
-import android.util.Log
+import com.prism.music.core.CoreLog
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -48,7 +48,7 @@ class MoodsCache(dir: File, private val now: () -> Long = System::currentTimeMil
 
     private suspend fun readFile(): Kept? = withContext(Dispatchers.IO) {
         if (!file.exists()) return@withContext null
-        runCatching { Json.decodeFromString(Kept.serializer(), file.readText()) }.onFailure { Log.w(TAG, "couldn't read the kept moods", it) }.getOrNull()
+        runCatching { Json.decodeFromString(Kept.serializer(), file.readText()) }.onFailure { CoreLog.w(TAG, "couldn't read the kept moods", it) }.getOrNull()
     }
 
     private suspend fun writeFile(k: Kept) = withContext(Dispatchers.IO) {
@@ -57,7 +57,7 @@ class MoodsCache(dir: File, private val now: () -> Long = System::currentTimeMil
             val next = File(file.parentFile, "moods.json.new")
             next.writeText(Json.encodeToString(Kept.serializer(), k))
             if (!next.renameTo(file)) { file.delete(); next.renameTo(file) }
-        }.onFailure { Log.w(TAG, "couldn't keep the moods", it) }
+        }.onFailure { CoreLog.w(TAG, "couldn't keep the moods", it) }
     }
 
     companion object {

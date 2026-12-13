@@ -61,7 +61,7 @@ object AccountSummary {
 }
 
 /** What a player answer holds for the Premium question, with no links: which audio formats came, and how. */
-internal fun describePlayerAnswer(res: JsonObject): String {
+fun describePlayerAnswer(res: JsonObject): String {
     val audio = res.obj("streamingData").arr("adaptiveFormats").orEmpty().mapNotNull { it as? JsonObject }
         .filter { it.str("mimeType")?.startsWith("audio/") == true }
     fun itags(list: List<JsonObject>) = list.mapNotNull { it.str("itag") }.joinToString(",").ifEmpty { "none" }

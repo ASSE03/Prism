@@ -1,6 +1,7 @@
 package com.prism.music.data.innertube
 
-import com.prism.music.data.prefs.AppSettings
+import com.prism.music.core.CoreLog
+import com.prism.music.data.prefs.AccountSettings
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
@@ -26,10 +27,10 @@ class InnerTubeException(message: String, val code: Int = 0) : IOException(messa
  */
 class InnerTube(
     private val http: OkHttpClient,
-    private val settingsProvider: () -> AppSettings,
+    private val settingsProvider: () -> AccountSettings,
     private val saveVisitorData: (String) -> Unit = {},
 ) {
-    private val current: AppSettings get() = settingsProvider()
+    private val current: AccountSettings get() = settingsProvider()
 
     /** Requests go out as the signed-in account. */
     val signedIn: Boolean get() = current.isLoggedIn
@@ -205,7 +206,7 @@ class InnerTube(
                 // visitor id YouTube won't take, or an odd region). The plain request usually goes through; keep to it.
                 if (e.code != 400 || plainContext) throw e
                 plainContext = true
-                android.util.Log.w("InnerTube", "$endpoint refused (${e.message}); retrying with a plain context")
+                CoreLog.w("InnerTube", "$endpoint refused (${e.message}); retrying with a plain context")
                 try {
                     postOnce(endpoint, body, query)
                 } catch (again: InnerTubeException) {
@@ -322,7 +323,7 @@ class InnerTube(
         val now = YouTubeSeen.of(answer)
         if (now.signedIn == null || now == seen.value) return
         seen.value = now
-        runCatching { com.prism.music.playback.AudioDiagnostics.log("account", "YouTube takes Prism's requests as: ${now.text}") }
+        runCatching { CoreLog.diag("account", "YouTube takes Prism's requests as: ${now.text}") }
     }
 
     /**

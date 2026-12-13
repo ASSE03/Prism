@@ -1,13 +1,13 @@
 package com.prism.music.data.lyrics
 
-import com.prism.music.data.db.LyricsDao
-import com.prism.music.data.db.LyricsEntity
+import com.prism.music.core.CoreLog
+import com.prism.music.core.KeyValueStore
 import com.prism.music.data.db.LyricsStamp
 import com.prism.music.data.innertube.InnerTube
 import com.prism.music.data.innertube.YouTubeMusic
 import com.prism.music.data.innertube.str
 import com.prism.music.data.model.Song
-import com.prism.music.data.prefs.AppSettings
+import com.prism.music.data.prefs.LyricsSettings
 import com.prism.music.data.prefs.LyricsSource
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -564,13 +564,22 @@ object WordFormat {
     }.getOrNull()
 }
 
-/** Fetches lyrics from several providers, with per-source caching. */
+/**
+ * Fetches lyrics from several providers, with per-source caching in [dao] (the phone's Room table, through the
+ * `LyricsRepository(http, LyricsDao, ...)` function in :app).
+ */
 class LyricsRepository(
     private val http: OkHttpClient,
-    private val dao: LyricsDao,
+    private val dao: LyricsCache,
     private val ytm: YouTubeMusic,
-    private val settings: () -> AppSettings,
+    private val settings: () -> LyricsSettings,
 ) {
+    /**
+     * The app's version (the phone's versionCode): part of [savedLevels]' stamp, so a new version of Prism, which may read
+     * saved lyrics differently, works their levels out again.
+     */
+    var appVersion: Int = 0
+
     private val browserUa = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36"
 
     private fun cleanTitle(t: String) = t
@@ -714,7 +723,7 @@ class LyricsRepository(
      * search is broad ("São Paulo" by someone else). Each hit's own title, artist and length have to fit ([SongMatch]);
      * of the search's, the closest length.
      */
-    internal fun pickLrcLib(song: Song, exact: JsonElement?, search: JsonArray?): JsonElement? {
+    fun pickLrcLib(song: Song, exact: JsonElement?, search: JsonArray?): JsonElement? {
         fun fits(v: JsonElement) = v is JsonObject &&
             SongMatch.fits(song, v.str("trackName"), v.str("artistName"), v.str("duration")?.toDoubleOrNull())
         if (exact != null && fits(exact)) return exact
@@ -745,7 +754,7 @@ class LyricsRepository(
     }
 
     /** NetEase search hits that are [song] ([SongMatch]: its name or one of its other names, its artists, its length), closest length first. */
-    internal fun netEaseMatches(songs: JsonArray, song: Song): List<JsonElement> = songs.filter { s ->
+    fun netEaseMatches(songs: JsonArray, song: Song): List<JsonElement> = songs.filter { s ->
         val artists = (s.field("artists") as? JsonArray)?.mapNotNull { it.str("name") }.orEmpty()
         val sec = s.str("duration")?.toDoubleOrNull()?.div(1000)
         val names = listOfNotNull(s.str("name")) + listOf("alias", "transNames").flatMap { k -> (s.field(k) as? JsonArray)?.mapNotNull { it.str() }.orEmpty() }
@@ -767,7 +776,7 @@ class LyricsRepository(
      * The file hashes of KuGou song-search hits ([results], song_search_v2) that are [song]: its title, one of its
      * singers and its length; best first, up to 3.
      */
-    internal fun kuGouSongHashes(results: JsonElement?, song: Song): List<String> {
+    fun kuGouSongHashes(results: JsonElement?, song: Song): List<String> {
         val hits = results.field("data").field("lists") as? JsonArray ?: return emptyList()
         if (norm(cleanTitle(song.title)).isBlank() || norm(song.primaryArtist).isBlank()) return emptyList()
         return hits.filter { s ->
@@ -785,7 +794,7 @@ class LyricsRepository(
      * took another song of the same length (6.1). Its search goes by the length it's given, so this is most of what
      * comes back for a song KuGou doesn't have.
      */
-    internal fun kuGouCandidates(candidates: JsonArray, song: Song): List<JsonElement> = candidates.filter {
+    fun kuGouCandidates(candidates: JsonArray, song: Song): List<JsonElement> = candidates.filter {
         SongMatch.fits(song, it.str("song"), it.str("singer"), it.str("duration")?.toDoubleOrNull()?.div(1000))
     }
 
@@ -828,7 +837,7 @@ class LyricsRepository(
     }
 
     /** The first Genius search hit that is [song] ([SongMatch]; Genius gives no length, so the artist has to be there). */
-    internal fun geniusPick(hits: JsonArray, song: Song): JsonElement? = hits.map { it.field("result") }.firstOrNull { r ->
+    fun geniusPick(hits: JsonArray, song: Song): JsonElement? = hits.map { it.field("result") }.firstOrNull { r ->
         val a = r.str("primary_artist_names") ?: r.field("primary_artist").str("name")
         r != null && a != null && !r.str("title").isNullOrBlank() && SongMatch.artist(listOf(a), song) != SongMatch.Verdict.ABSENT && SongMatch.fits(song, r.str("title"), a, null)
     }
@@ -857,7 +866,7 @@ class LyricsRepository(
      * The Bini result that is [song] ([SongMatch]): word-timed editions first, then line-timed, then the closest length.
      * Its first result of any title used to be taken when none had the song's.
      */
-    internal fun biniPick(results: JsonArray, song: Song): JsonElement? {
+    fun biniPick(results: JsonArray, song: Song): JsonElement? {
         fun timingRank(t: String?) = when (t) { "word" -> 0; "line" -> 1; else -> 2 }
         return results.filter {
             SongMatch.fits(song, it.str("track_name"), it.str("artist_name") ?: it.str("artist"), it.str("duration")?.toDoubleOrNull())
@@ -952,18 +961,18 @@ class LyricsRepository(
     /** [source]'s lyrics for [song] (saved copy first), with any starred-out words filled in ([uncensor]). */
     suspend fun fetch(song: Song, source: LyricsSource, force: Boolean = false): Lyrics? {
         // Fetched again on purpose: "another song's" is worked out afresh for what comes back.
-        if (force && isOtherSong(song, source)) wordShifts?.edit()?.remove(shiftKey(song, source))?.apply()
+        if (force && isOtherSong(song, source)) wordShifts?.remove(shiftKey(song, source))
         return fetchRaw(song, source, force)?.let { uncensor(song, it) }?.let { linedUp(song, it) }
     }
 
     /** Whether [source]'s word lyrics for [song] were found to be another song's ([linedUp], 6.1). */
-    private fun isOtherSong(song: Song, source: LyricsSource) = wordShifts?.getString(shiftKey(song, source), null) == OTHER_SONG
+    private fun isOtherSong(song: Song, source: LyricsSource) = wordShifts?.getString(shiftKey(song, source)) == OTHER_SONG
 
     /**
      * Where each song's word timings were found early or late against its line-timed lyrics (#301): "<song id>|<source>"
      * -> the difference in ms ("0" when they agree), or "?<when>" when there were no line-timed lyrics to compare with.
      */
-    var wordShifts: android.content.SharedPreferences? = null
+    var wordShifts: KeyValueStore? = null
 
     /**
      * Word-by-word lyrics lined up with the song's line-timed lyrics when the two disagree by one steady amount
@@ -977,7 +986,7 @@ class LyricsRepository(
         if (!l.wordSynced || l.source == LyricsSource.EMBEDDED || l.source == LyricsSource.USER) return l
         val prefs = wordShifts ?: return l
         val key = shiftKey(song, l.source)
-        val kept = prefs.getString(key, null)
+        val kept = prefs.getString(key)
         if (kept == OTHER_SONG) return null
         kept?.toLongOrNull()?.let { return withShift(l, it) }
         val asked = kept?.removePrefix("?")?.toLongOrNull()
@@ -987,24 +996,24 @@ class LyricsRepository(
             kotlinx.coroutines.withTimeoutOrNull(REFERENCE_WAIT_MS) { lineReference(song, network = true) } ?: return l
         }
         if (reference.isEmpty()) {
-            prefs.edit().putString(key, "?${System.currentTimeMillis()}").apply()
+            prefs.putString(key, "?${System.currentTimeMillis()}")
             return l
         }
         // Word lyrics that share under 40% of their lines with the song's line-timed lyrics are another song's (6.1):
         // dropped, and remembered so they aren't shown again (until fetched again on purpose).
         SongMatch.linesInCommon(l.lines, reference)?.takeIf { it < SongMatch.MIN_LINES_IN_COMMON }?.let { share ->
-            prefs.edit().putString(key, OTHER_SONG).apply()
-            com.prism.music.playback.AudioDiagnostics.log("lyrics", "${l.source.name} words for ${song.id} share ${(share * 100).toInt()}% of the lines: another song's, dropped")
+            prefs.putString(key, OTHER_SONG)
+            CoreLog.diag("lyrics", "${l.source.name} words for ${song.id} share ${(share * 100).toInt()}% of the lines: another song's, dropped")
             return null
         }
         val shift = WordTiming.offsetAgainst(l.lines, reference) ?: 0L
-        prefs.edit().putString(key, shift.toString()).apply()
-        if (shift != 0L) com.prism.music.playback.AudioDiagnostics.log("lyrics", "${l.source.name} words $shift ms off the line timing for ${song.id}: lined up")
+        prefs.putString(key, shift.toString())
+        if (shift != 0L) CoreLog.diag("lyrics", "${l.source.name} words $shift ms off the line timing for ${song.id}: lined up")
         return withShift(l, shift)
     }
 
     /** Whether [l]'s words were compared with the song's line timing already ([linedUp]). */
-    private fun shiftKnown(song: Song, l: Lyrics) = l.source == LyricsSource.EMBEDDED || l.source == LyricsSource.USER || wordShifts?.getString(shiftKey(song, l.source), null)?.toLongOrNull() != null
+    private fun shiftKnown(song: Song, l: Lyrics) = l.source == LyricsSource.EMBEDDED || l.source == LyricsSource.USER || wordShifts?.getString(shiftKey(song, l.source))?.toLongOrNull() != null
 
     private fun shiftKey(song: Song, source: LyricsSource) = "${song.id}|${source.name}"
 
@@ -1100,7 +1109,7 @@ class LyricsRepository(
             return@withContext saved?.let { build(source, it) }
         }
         val lyrics = build(source, text)
-        dao.put(LyricsEntity(song.id, source.name, lyrics?.synced == true, if (lyrics == null) "" else text ?: "", System.currentTimeMillis()))
+        dao.put(CachedLyrics(song.id, source.name, lyrics?.synced == true, if (lyrics == null) "" else text ?: "", System.currentTimeMillis()))
         lyrics
     }
 
@@ -1165,7 +1174,7 @@ class LyricsRepository(
         } catch (_: java.io.IOException) {
             return@withContext null
         }
-        dao.put(LyricsEntity(song.id, LyricsSource.USER.name, built.synced, lrc, System.currentTimeMillis()))
+        dao.put(CachedLyrics(song.id, LyricsSource.USER.name, built.synced, lrc, System.currentTimeMillis()))
         choose(song, LyricsSource.USER)
         built
     }
@@ -1173,7 +1182,7 @@ class LyricsRepository(
     /** Removes the listener's own synced lyrics for [song]; if it was the chosen source, forgets that choice. */
     suspend fun deleteUserLyrics(song: Song) = withContext(Dispatchers.IO) {
         userLyrics?.remove(song.id)
-        dao.put(LyricsEntity(song.id, LyricsSource.USER.name, false, "", System.currentTimeMillis()))
+        dao.put(CachedLyrics(song.id, LyricsSource.USER.name, false, "", System.currentTimeMillis()))
         if (chosen(song) == LyricsSource.USER) forgetChoice(song)
     }
 
@@ -1181,25 +1190,25 @@ class LyricsRepository(
     suspend fun hasUserLyrics(song: Song): Boolean = readUserLyrics(song) != null
 
     /** Remembers which source the listener picked for a song (song id -> source name). */
-    var choices: android.content.SharedPreferences? = null
+    var choices: KeyValueStore? = null
 
     /**
      * Another title / artist to look a song's lyrics up by (#63): sources often have the lyrics under a title without
      * "(feat. …)", or a translated one. Song id -> "title\u0001artist" ("" artist: the song's own).
      */
-    var searchNames: android.content.SharedPreferences? = null
+    var searchNames: KeyValueStore? = null
 
     /** What the lyrics are looked up as, when the listener changed it: (title, artist). */
     fun searchAs(song: Song): Pair<String, String>? =
-        searchNames?.getString(song.id, null)?.split('\u0001')?.let { it[0] to it.getOrElse(1) { "" } }
+        searchNames?.getString(song.id)?.split('\u0001')?.let { it[0] to it.getOrElse(1) { "" } }
 
     /** Sets (or, with a blank title or the song's own, clears) what [song]'s lyrics are looked up as. */
     fun setSearchAs(song: Song, title: String, artist: String) {
         val t = title.trim()
         val a = artist.trim().takeIf { it != song.artistText && it != song.primaryArtist }.orEmpty()
-        searchNames?.edit()?.apply {
+        searchNames?.apply {
             if (t.isEmpty() || (t == song.title && a.isEmpty())) remove(song.id) else putString(song.id, "$t\u0001$a")
-        }?.apply()
+        }
     }
 
     private fun searchSong(song: Song): Song = searchAs(song)?.let { (t, a) ->
@@ -1207,15 +1216,15 @@ class LyricsRepository(
     } ?: song
 
     fun choose(song: Song, source: LyricsSource) {
-        choices?.edit()?.putString(song.id, source.name)?.apply()
+        choices?.putString(song.id, source.name)
     }
 
     fun forgetChoice(song: Song) {
-        choices?.edit()?.remove(song.id)?.apply()
+        choices?.remove(song.id)
     }
 
     private fun chosen(song: Song): LyricsSource? =
-        choices?.getString(song.id, null)?.let { n -> LyricsSource.entries.firstOrNull { it.name == n } }
+        choices?.getString(song.id)?.let { n -> LyricsSource.entries.firstOrNull { it.name == n } }
 
     /** Lyrics already saved on the phone (downloaded or seen before), without touching the network: user sync, then karaoke first. */
     private suspend fun saved(song: Song): Lyrics? = withContext(Dispatchers.IO) {
@@ -1255,7 +1264,7 @@ class LyricsRepository(
     suspend fun savedLevel(song: Song): Int = level(saved(song))
 
     /** [savedLevels]' answers, kept between starts: song id -> "<level>;<stamp of what it was worked out from>". */
-    var levelCache: android.content.SharedPreferences? = null
+    var levelCache: KeyValueStore? = null
 
     /** Every song's saved-lyrics stamp, in one query ([com.prism.music.data.db.LyricsStampDao]). */
     var rowStamps: (suspend () -> List<LyricsStamp>)? = null
@@ -1280,22 +1289,23 @@ class LyricsRepository(
         for (song in songs) {
             val stamp = rows?.let { levelStamp(song, it[song.id], s) }
             val kept = if (fresh || stamp == null) null
-            else cache?.getString(song.id, null)?.takeIf { it.substringAfter(';') == stamp }?.substringBefore(';')?.toIntOrNull()
+            else cache?.getString(song.id)?.takeIf { it.substringAfter(';') == stamp }?.substringBefore(';')?.toIntOrNull()
             if (kept != null) all[song.id] = kept else unread += song to stamp
         }
         if (all.isNotEmpty()) found(HashMap(all))
         val batch = HashMap<String, Int>()
-        val keep = cache?.edit()
+        // Kept together, a batch at a time (one write each, not one per song).
+        val keep = HashMap<String, String>()
         fun hand() {
             if (batch.isEmpty()) return
-            keep?.apply()
+            if (keep.isNotEmpty()) { cache?.putAll(HashMap(keep)); keep.clear() }
             found(HashMap(batch))
             batch.clear()
         }
         for ((song, stamp) in unread) {
             // A song that couldn't be read counts as none, and isn't kept: it's tried again next time.
             val level = try { savedLevel(song) } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { null }
-            if (level != null && stamp != null) keep?.putString(song.id, "$level;$stamp")
+            if (level != null && stamp != null && cache != null) keep[song.id] = "$level;$stamp"
             batch[song.id] = level ?: 0
             all[song.id] = level ?: 0
             if (batch.size >= LEVEL_BATCH) hand()
@@ -1306,9 +1316,9 @@ class LyricsRepository(
     }
 
     /** Everything [saved] goes by, short of the lyrics themselves (a new version of Prism may read them differently). */
-    private fun levelStamp(song: Song, row: LyricsStamp?, s: AppSettings): String = listOf(
-        com.prism.music.BuildConfig.VERSION_CODE, s.lyricsSources.joinToString(",") { it.name }, s.skipCensored, s.preferSynced,
-        s.behavior.embeddedLyrics, row?.rowCount, row?.latest, chosen(song)?.name, userLyrics?.get(song.id)?.hashCode(),
+    private fun levelStamp(song: Song, row: LyricsStamp?, s: LyricsSettings): String = listOf(
+        appVersion, s.lyricsSources.joinToString(",") { it.name }, s.skipCensored, s.preferSynced,
+        s.embeddedLyrics, row?.rowCount, row?.latest, chosen(song)?.name, userLyrics?.get(song.id)?.hashCode(),
         s.lyricsSources.filter { isOtherSong(song, it) }.joinToString(",") { it.name },
     ).joinToString("|")
 
@@ -1360,7 +1370,7 @@ class LyricsRepository(
      * sources in the user's order, preferring karaoke (word by word), then time-synced lines, when enabled.
      */
     /** How long [auto] waits on the sources all told ([DEADLINE_MS]; tests shorten it). */
-    internal var deadlineMs = DEADLINE_MS
+    var deadlineMs = DEADLINE_MS
 
     suspend fun auto(song: Song, force: Boolean = false): Lyrics? {
         if (song.isEpisode) return null
