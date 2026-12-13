@@ -1093,7 +1093,9 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
         maybeAutoplay()
         prefetchNext()
         val curIdx = player.currentMediaItemIndex
-        if (shouldSwapVideo(curIdx, mediaItem) && com.prism.music.data.meta.PlaysAsRules.canSwap(song) && !c.plays.picked(song.id)) {
+        if (shouldSwapVideo(curIdx, mediaItem) && !togetherNow() && !mixing() &&
+            com.prism.music.data.meta.PlaysAsRules.canSwap(song) && !c.plays.picked(song.id)
+        ) {
             songForCurrentVideo(song)
         } else {
             songCoverForVideo(song)
@@ -2248,22 +2250,50 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
         return c.queue.source.value.kind == QueueKind.RADIO || (auto in 0..at)
     }
 
+    /** Whether [video], the current item, may swap for [found] now (every rule re-checked after any wait, [CurrentSwap]). */
+    private fun currentSwapOk(video: Song, found: Song): Boolean {
+        val now = player.currentMediaItem ?: return false
+        if (now.mediaId != video.id || now.videoModeId != null) return false
+        if (c.plays.picked(video.id)) return false
+        return CurrentSwap.allowed(
+            applies = shouldSwapVideo(player.currentMediaItemIndex, now),
+            together = togetherNow(), mixing = mixing(),
+            positionMs = player.currentPosition, online = c.network.isOnline(),
+            videoOffline = c.availableOffline(video.id), songOffline = c.availableOffline(found.id),
+        )
+    }
+
+    /** Swaps the current music video for its song when [currentSwapOk]; its stream is warmed first so the swap doesn't stall. */
+    private suspend fun swapCurrentFor(video: Song, found: Song) {
+        if (!currentSwapOk(video, found)) return
+        if (!c.availableOffline(found.id)) {
+            val warm = scope.launch(Dispatchers.IO) { c.warmUp(found.id, cellular = c.settings.current.preloadCellular) }
+            // On a background thread: the wait is real time whatever the main loop is doing.
+            withContext(Dispatchers.Default) { kotlinx.coroutines.withTimeoutOrNull(CURRENT_WARM_MAX_MS) { warm.join() } }
+            if (!currentSwapOk(video, found)) return
+        }
+        val wasIdle = player.playbackState == Player.STATE_IDLE
+        swapForSong(player.currentMediaItemIndex, found)
+        // The swap can drop a playing player to idle; one that was stopped (a sleep timer, a stop) stays so.
+        if (!wasIdle && player.playbackState == Player.STATE_IDLE) player.prepare()
+    }
+
     /**
      * I320 (#588): a music video that became the current item before [songForNextVideo] could swap it (a fast skip,
      * a jump in the queue, "Plays it now, keeps your queue", or a timed-out playlist lookup) still swaps for its
-     * studio song while "Songs, not videos" applies, and falls back to [songCoverForVideo] when no studio song exists.
+     * studio song while "Songs, not videos" applies, and falls back to the song's cover when no studio song exists.
+     * One lookup per video: one already running for [songForNextVideo] finishes the job itself.
      */
     private fun songForCurrentVideo(video: Song) {
+        if (!findingSongs.add(video.id)) return
         scope.launch {
-            val found = c.player.songFor(video)
-            if (found == null) { songCoverForVideo(video); return@launch }
-            if (!c.network.isOnline() && !c.availableOffline(found.id)) return@launch
-            val idx = player.currentMediaItemIndex
-            val now = player.currentMediaItem
-            if (now?.mediaId != video.id || now.videoModeId != null) return@launch
-            if (player.currentPosition >= CURRENT_SWAP_MAX_POS_MS) return@launch
-            swapForSong(idx, found)
-            if (player.playbackState == Player.STATE_IDLE) player.prepare()
+            try {
+                val found = c.player.songFor(video)
+                if (found == null) { songCoverForVideo(video, songKnownMissing = true); return@launch }
+                swapCurrentFor(video, found)
+            } finally {
+                findingSongs.remove(video.id)
+            }
         }
     }
 
@@ -2291,20 +2321,14 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
                     // the start, not seconds after it begins ([songCoverForVideo]). Same address: nothing reloads.
                     val found = coverSongFor(video) ?: return@launch
                     val cover = found.thumbnail?.takeIf { it != video.thumbnail } ?: return@launch
-                    val at = queued() ?: return@launch
+                    val at = queued() ?: return@launch songCoverForVideo(video, songKnownMissing = true)
                     val now = player.getMediaItemAt(at).toSong() ?: return@launch
                     player.replaceKeepingOrder(at, VideoCover.withSong(now, found, cover).toMediaItem())
                     return@launch
                 }
                 if (!c.network.isOnline() && !c.availableOffline(song.id)) return@launch
-                val at = queued() ?: run {
-                    val cur = player.currentMediaItemIndex
-                    val now = player.currentMediaItem
-                    if (now?.mediaId == video.id && now.videoModeId == null && shouldSwapVideo(cur, now) && player.currentPosition < CURRENT_SWAP_MAX_POS_MS) cur
-                    else return@launch
-                }
+                val at = queued() ?: return@launch swapCurrentFor(video, song)
                 swapForSong(at, song)
-                if (at == player.currentMediaItemIndex && player.playbackState == Player.STATE_IDLE) player.prepare()
             } finally {
                 findingSongs.remove(video.id)
             }
@@ -2553,7 +2577,7 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
         c.plays.coverSong(video.id) ?: runCatching { withContext(Dispatchers.IO) { c.ytm.songForVideo(video, anyLength = true) } }.getOrNull()
             ?.also { c.plays.learn(video.id, it, com.prism.music.data.meta.PairSource.COVER) }
 
-    private fun songCoverForVideo(song: Song) {
+    private fun songCoverForVideo(song: Song, songKnownMissing: Boolean = false) {
         if (!song.isVideo || song.isLive || song.isLocal || song.isEpisode || song.isUpload) return
         // A version picked to play in its place shows as that one already (#328).
         if (c.plays.picked(song.id)) return
@@ -2564,7 +2588,7 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
         scope.launch {
             // Its song if one was found to play, else the same title by the same artist at any length: only for the
             // cover, so it's never kept as the song to play in its place ([coverSongFor]).
-            val found = c.player.songFor(song) ?: coverSongFor(song)
+            val found = (if (songKnownMissing) null else c.player.songFor(song)) ?: coverSongFor(song)
             android.util.Log.i("PrismVideo", "cover for video ${song.id} \"${song.title}\": song ${found?.id} ${found?.thumbnail}")
             if (found == null) return@launch
             val cover = found.thumbnail?.takeIf { it != song.thumbnail } ?: return@launch
@@ -3984,8 +4008,8 @@ private const val PAUSE_FADE_STEP_MS = 30L
 
 /** How far a music video's length may be from its song's for its sound to play in the song's place (#93, Reddit R1). */
 private const val SOUND_FROM_SLACK_SEC = 8
-/** How far into a newly entered music video we still swap it in place for its studio song (I320, #588). */
-private const val CURRENT_SWAP_MAX_POS_MS = 15_000L
+/** How long a swap of the current music video waits for its song's stream to be warm (I320, #588). */
+private const val CURRENT_WARM_MAX_MS = 1_500L
 
 /** A song's volume (normalization) can still be set this far into it; after that it stays put for the song. */
 private const val SETTLE_MS = 2_000L

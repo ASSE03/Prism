@@ -878,16 +878,27 @@ class PlayerConnection(private val context: Context, private val c: AppContainer
         }
         val allowed = playable(listOf(song)) ?: return
         val chosen = allowed.first()
-        // I320 (#588): with "Songs, not videos: Everywhere", swap a known video for its song before jumping to it.
+        // I320 (#588): with "Songs, not videos: Everywhere", swap a known video for its song before jumping to it
+        // (the song goes through the explicit filter too).
+        val mode = c.settings.current.behavior.explicitContent
         val toPlay = if (songsEverywhere() && com.prism.music.data.meta.PlaysAsRules.canSwap(chosen)) {
-            c.plays.songFor(chosen)?.takeIf { c.network.isOnline() || c.availableOffline(it.id) }
+            c.plays.songFor(chosen)
+                ?.takeIf { c.network.isOnline() || c.availableOffline(it.id) }
+                ?.takeIf { com.prism.music.data.ExplicitFilter.plays(mode, it) }
                 ?.also { c.queue.counterparts[it.id] = chosen.id } ?: chosen
         } else chosen
-        if (p.currentMediaItem?.mediaId == toPlay.id) {
+        if (p.currentMediaItem?.mediaId.let { it == toPlay.id || it == chosen.id }) {
             if (!p.isPlaying) { if (p.playbackState == Player.STATE_IDLE) p.prepare(); p.play() }
             return
         }
         ++playToken
+        if (toPlay.id != chosen.id) {
+            // The tapped video is further down the queue: it goes (its song plays now, the rest keeps its order),
+            // or its song would play again later as the video.
+            val order = playOrder(p)
+            order.drop(order.indexOf(p.currentMediaItemIndex) + 1)
+                .filter { p.getMediaItemAt(it).mediaId == chosen.id }.sortedDescending().forEach { removeAt(it) }
+        }
         putNext(p, listOf(toPlay))
         val next = p.nextMediaItemIndex
         if (next != C.INDEX_UNSET) skipTo(next)

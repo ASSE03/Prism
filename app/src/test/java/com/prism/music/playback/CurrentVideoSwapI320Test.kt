@@ -149,4 +149,44 @@ class CurrentVideoSwapI320Test {
         assertEquals("5HZ7QBnMX34", waitForMediaId(svc.player, "5HZ7QBnMX34"))
         assertEquals("bKDdT_nyP54", c.queue.counterparts["5HZ7QBnMX34"])
     }
+
+    @Test fun aGuestInAListenTogetherSessionKeepsTheVideo() {
+        c.settings.setRadioSongsOnly(true)
+        c.settings.setSongsEverywhere(true)
+        settled { it.radioSongsOnly && it.songsEverywhere }
+        val svc = startService()
+        c.player.attach(svc)
+        idle()
+        c.queue.followingHost = true
+        try {
+            svc.player.setMediaItems(listOf(opener.toMediaItem(), Song("s1", "After").toMediaItem(), thisIsAmericaVideo.toMediaItem()), 0, 0)
+            c.queue.source.value = playlist
+            idle()
+            c.player.skipTo(2)
+            idle()
+            Thread.sleep(2_500)
+            idle()
+            assertEquals("VYOjWnS4cMY", svc.player.currentMediaItem?.mediaId)
+        } finally { c.queue.followingHost = false }
+    }
+
+    @Test fun tappedVideoFurtherDownTheQueueIsNotLeftToPlayAgain() {
+        c.settings.setRadioSongsOnly(true)
+        c.settings.setSongsEverywhere(true)
+        c.settings.setTapSong(TapSong.KEEPS_THE_QUEUE)
+        settled { it.radioSongsOnly && it.songsEverywhere && it.behavior.tapSong == TapSong.KEEPS_THE_QUEUE }
+        val svc = startService()
+        c.player.attach(svc)
+        idle()
+        val after = Song("s1", "After")
+        svc.player.setMediaItems(listOf(opener.toMediaItem(), after.toMediaItem(), smackThatVideo.toMediaItem()), 0, 0)
+        c.queue.source.value = playlist
+        idle()
+
+        c.player.playTapped(listOf(smackThatVideo), 0, playlist)
+        idle()
+        assertEquals("5HZ7QBnMX34", waitForMediaId(svc.player, "5HZ7QBnMX34"))
+        val ids = (0 until svc.player.mediaItemCount).map { svc.player.getMediaItemAt(it).mediaId }
+        assertEquals(listOf("s0", "5HZ7QBnMX34", "s1"), ids)
+    }
 }
