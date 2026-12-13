@@ -97,6 +97,8 @@ data class PlaylistItem(
     /** A station's seed song and watch params, which YouTube needs to start it (artist/"Listen together" stations). */
     val seedVideoId: String? = null,
     val params: String? = null,
+    /** I283 (#801): true when this playlist was created by the listener (own YouTube or Prism playlist), false when saved. */
+    val owned: Boolean = false,
 ) : BrowseItem
 
 data class ArtistItem(

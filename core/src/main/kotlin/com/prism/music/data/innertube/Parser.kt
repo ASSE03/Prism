@@ -203,7 +203,7 @@ object Parser {
             ALBUM -> AlbumItem(browseId, title, subtitle, thumb)
             ARTIST, CHANNEL -> ArtistItem(browseId, title, subtitle, thumb)
             LIBRARY_ARTIST -> ArtistItem(browseId.removePrefix("MPLA"), title, subtitle, thumb)
-            PLAYLIST -> PlaylistItem(browseId.removePrefix("VL"), title, subtitle, thumb)
+            PLAYLIST -> PlaylistItem(browseId.removePrefix("VL"), title, subtitle, thumb, owned = isOwnedPlaylist(r))
             PODCAST -> PodcastItem(browseId, title, subtitle, thumb)
             else -> null
         }
@@ -271,7 +271,7 @@ object Parser {
         return when (pageType(nav)) {
             ALBUM -> AlbumItem(browseId, title, subtitle, thumb)
             ARTIST, CHANNEL -> ArtistItem(browseId, title, subtitle, thumb)
-            PLAYLIST -> PlaylistItem(browseId.removePrefix("VL"), title, subtitle, thumb)
+            PLAYLIST -> PlaylistItem(browseId.removePrefix("VL"), title, subtitle, thumb, owned = isOwnedPlaylist(r))
             else -> null
         }
     }
@@ -331,9 +331,21 @@ object Parser {
             LIBRARY_ARTIST -> ArtistItem(browseId.removePrefix("MPLA"), title, subtitle, thumb)
             PODCAST -> PodcastItem(browseId, title, subtitle, thumb)
             else -> if (browseId.startsWith("VL") || browseId.startsWith("RD") || browseId.startsWith("PL")) {
-                PlaylistItem(browseId.removePrefix("VL"), title, subtitle, thumb)
+                PlaylistItem(browseId.removePrefix("VL"), title, subtitle, thumb, owned = isOwnedPlaylist(r))
             } else null
         }
+    }
+
+    /**
+     * I283 (#801): whether a playlist card or row belongs to the signed-in account.
+     * In YouTube Music's library (`FEmusic_liked_playlists`), the account's own playlists carry
+     * delete/edit actions (`deletePlaylistEndpoint` or `playlistEditorEndpoint`) in their menu,
+     * whereas saved playlists created by others only carry a library-remove toggle (`likeEndpoint`).
+     */
+    private fun isOwnedPlaylist(r: JsonObject): Boolean {
+        val menu = r.obj("menu") ?: return false
+        return menu.findFirst("deletePlaylistEndpoint") != null ||
+            menu.findFirst("playlistEditorEndpoint") != null
     }
 
     fun panelVideo(r: JsonObject): Song? {

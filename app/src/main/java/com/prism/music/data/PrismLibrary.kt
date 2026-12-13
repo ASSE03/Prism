@@ -34,6 +34,7 @@ data class PrismList(
         id, title,
         if (smart != null) tr(R.string.smart_playlist_n, songCount(songs.size)) else tr(R.string.prism_playlist, songCount(songs.size)),
         songs.firstOrNull()?.thumbnail,
+        owned = true,
     )
 }
 
