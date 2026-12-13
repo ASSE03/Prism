@@ -21,6 +21,7 @@ object SingleInstance {
     private const val LOCK_FILE = "instance.lock"
     private const val PORT_FILE = "instance.port"
     private const val CMD_SHOW = "SHOW"
+    private const val CMD_ARG_PREFIX = "ARG:"
 
     sealed interface AcquireResult {
         class Primary(private val handle: PrimaryHandle) : AcquireResult, Closeable by handle {
@@ -54,6 +55,13 @@ object SingleInstance {
     fun acquire(
         dataDir: File = defaultDataDir(),
         onActivate: () -> Unit,
+    ): AcquireResult = acquire(dataDir, args = emptyList(), onActivate = onActivate, onArgs = {})
+
+    fun acquire(
+        dataDir: File = defaultDataDir(),
+        args: List<String>,
+        onActivate: () -> Unit,
+        onArgs: (List<String>) -> Unit,
     ): AcquireResult {
         dataDir.mkdirs()
         val lockFile = File(dataDir, LOCK_FILE)
@@ -67,7 +75,7 @@ object SingleInstance {
         val lock = runCatching { channel.tryLock() }.getOrNull()
         if (lock == null) {
             runCatching { channel.close() }
-            val notified = notifyPrimary(portFile)
+            val notified = notifyPrimary(portFile, args)
             return AcquireResult.Secondary(notifiedPrimary = notified)
         }
 
@@ -79,11 +87,21 @@ object SingleInstance {
                 val client = runCatching { server.accept() }.getOrNull() ?: break
                 client.use { sock ->
                     sock.soTimeout = 1000
-                    val line = runCatching {
-                        BufferedReader(InputStreamReader(sock.getInputStream())).readLine()
-                    }.getOrNull()
-                    if (line == CMD_SHOW) {
+                    val lines = runCatching {
+                        BufferedReader(InputStreamReader(sock.getInputStream(), Charsets.UTF_8)).readLines()
+                    }.getOrDefault(emptyList())
+                    if (lines.firstOrNull() == CMD_SHOW) {
+                        val received = lines.drop(1)
+                            .filter { it.startsWith(CMD_ARG_PREFIX) }
+                            .mapNotNull { line ->
+                                runCatching {
+                                    String(java.util.Base64.getDecoder().decode(line.removePrefix(CMD_ARG_PREFIX)), Charsets.UTF_8)
+                                }.getOrNull()
+                            }
                         runCatching { onActivate() }
+                        if (received.isNotEmpty()) {
+                            runCatching { onArgs(received) }
+                        }
                     }
                 }
             }
@@ -95,7 +113,7 @@ object SingleInstance {
         return AcquireResult.Primary(PrimaryHandle(lock, channel, server, portFile, thread))
     }
 
-    private fun notifyPrimary(portFile: File): Boolean {
+    private fun notifyPrimary(portFile: File, args: List<String> = emptyList()): Boolean {
         val port = runCatching { portFile.readText().trim().toInt() }.getOrNull() ?: return false
         if (port !in 1..65535) return false
         return runCatching {
@@ -103,6 +121,10 @@ object SingleInstance {
                 sock.soTimeout = 1500
                 OutputStreamWriter(sock.getOutputStream(), Charsets.UTF_8).use { writer ->
                     writer.write("$CMD_SHOW\n")
+                    for (arg in args) {
+                        val encoded = java.util.Base64.getEncoder().encodeToString(arg.toByteArray(Charsets.UTF_8))
+                        writer.write("$CMD_ARG_PREFIX$encoded\n")
+                    }
                     writer.flush()
                 }
             }

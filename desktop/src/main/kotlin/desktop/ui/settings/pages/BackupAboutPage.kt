@@ -107,6 +107,12 @@ object BackupAboutPage : PageSpec {
                 )
             }
             Group(tr(R.string.about_3), info = tr(R.string.d_override_about_data_info)) {
+                ctx.actions.openGuide?.let { open ->
+                    LinkRow(tr(R.string.guide), Modifier.testTag("about_guide"), value = tr(R.string.guide_info), onClick = open)
+                }
+                ctx.actions.openWhatsNew?.let { open ->
+                    LinkRow(tr(R.string.whats_new), Modifier.testTag("about_whats_new"), onClick = open)
+                }
                 LinkRow(tr(R.string.support_prism), value = "Ko-fi", info = tr(R.string.d_override_support_prism_info), external = true) { openInBrowser(SupportAsks.KOFI_URL) }
                 SwitchRow(
                     tr(R.string.i_ve_supported_prism), s.behavior.supported, info = tr(R.string.i_ve_supported_prism_info),

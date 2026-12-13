@@ -101,7 +101,7 @@ internal fun libraryStartTab(tabs: List<LibraryTab>, start: String): LibraryTab 
 internal fun libraryAsList(s: AppSettings, tab: LibraryTab): Boolean = (s.library.views[tab.name] ?: s.library.view) == LibraryView.LIST
 
 /** The Library tiles the desktop has something behind (Downloads, local files, Listen together and others wait). */
-private val desktopTiles = setOf(LibraryTile.LIKED, LibraryTile.REPLAY, LibraryTile.HISTORY, LibraryTile.PODCASTS, LibraryTile.NEW_PLAYLIST, LibraryTile.ARTISTS, LibraryTile.UPLOADS)
+private val desktopTiles = setOf(LibraryTile.LIKED, LibraryTile.REPLAY, LibraryTile.HISTORY, LibraryTile.PODCASTS, LibraryTile.BLEND, LibraryTile.NEW_PLAYLIST, LibraryTile.ARTISTS, LibraryTile.UPLOADS)
 
 private sealed interface LibraryUiState {
     data object Loading : LibraryUiState
@@ -139,6 +139,8 @@ fun LibraryScreen(
     onNewSmartPlaylist: (() -> Unit)? = null,
     /** Opens the Podcasts hub; null hides the button. */
     onOpenPodcasts: (() -> Unit)? = null,
+    /** Opens Blend (B42); null hides the button. */
+    onOpenBlend: (() -> Unit)? = null,
 ) {
     val tap = onPlayTapped ?: onPlaySongs
     val colors = PrismDesktopTheme.colors
@@ -188,6 +190,9 @@ fun LibraryScreen(
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 if (onOpenPodcasts != null) {
                     SecondaryActionButton(label = tr(R.string.podcasts), icon = PhoneIcons.named("Podcasts"), onClick = onOpenPodcasts, tag = "library_podcasts")
+                }
+                if (onOpenBlend != null) {
+                    SecondaryActionButton(label = tr(R.string.blend), icon = PhoneIcons.named("Blend"), onClick = onOpenBlend, tag = "library_blend")
                 }
                 if (onNewSmartPlaylist != null) {
                     SecondaryActionButton(label = tr(R.string.new_smart_playlist), icon = PrismIcons.Plus, onClick = onNewSmartPlaylist, tag = "library_new_smart")
@@ -396,6 +401,7 @@ private fun libraryTiles(
             LibraryTile.HISTORY -> if (LibraryTab.HISTORY !in tabs) null else
                 LibraryTileItem("library_tile_history", tr(R.string.history), sub(tr(R.string.everything_you_ve_played)), PhoneIcons.History) { openTab(LibraryTab.HISTORY) }
             LibraryTile.PODCASTS -> LibraryTileItem("library_tile_podcasts", tr(R.string.podcasts), sub(tr(R.string.shows_and_episodes)), PhoneIcons.named("Podcasts")) { onNavigate(Route.Podcasts) }
+            LibraryTile.BLEND -> LibraryTileItem("library_tile_blend", tr(R.string.blend), sub(tr(R.string.a_playlist_of_two_tastes)), PhoneIcons.named("Blend")) { onNavigate(Route.Blend) }
             LibraryTile.NEW_PLAYLIST -> onNewPlaylist?.let {
                 LibraryTileItem("library_tile_new_playlist", tr(R.string.new_playlist), sub(tr(R.string.make_one_on_youtube_music)), PhoneIcons.named("Add"), it)
             }

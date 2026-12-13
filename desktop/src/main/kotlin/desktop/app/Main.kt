@@ -135,19 +135,28 @@ internal enum class WindowCloseAction { QUIT, HIDE_TO_TRAY }
 internal fun windowCloseAction(keepPlayingInTray: Boolean): WindowCloseAction =
     if (keepPlayingInTray) WindowCloseAction.HIDE_TO_TRAY else WindowCloseAction.QUIT
 
-fun main() {
+fun main(args: Array<String>) {
     val dataDir = SingleInstance.defaultDataDir()
     // An error nothing catches is written to <data>\crashes first thing (Backup & about → Diagnostics shows the last),
     // and the diagnostics log (off until its switch is on) is kept in <data>\diagnostics.
     val crashLog = desktop.diagnostics.CrashLog(File(dataDir, "crashes"), BuildInfo.VERSION).also { it.install() }
     com.prism.music.playback.AudioDiagnostics.init(File(dataDir, "diagnostics"))
     var bringToFront: (() -> Unit)? = null
+    // desktop/finish-m9 (B49): launch arguments and single-instance handoff arguments.
+    val incomingArgs = kotlinx.coroutines.flow.MutableSharedFlow<List<String>>(replay = 4, extraBufferCapacity = 16)
+    val initialArgs = args.toList()
 
-    val instance = SingleInstance.acquire(dataDir) {
-        SwingUtilities.invokeLater { bringToFront?.invoke() }
-    }
+    val instance = SingleInstance.acquire(
+        dataDir = dataDir,
+        args = initialArgs,
+        onActivate = { SwingUtilities.invokeLater { bringToFront?.invoke() } },
+        onArgs = { handedOff -> incomingArgs.tryEmit(handedOff) },
+    )
     if (instance is SingleInstance.AcquireResult.Secondary) {
         return
+    }
+    if (initialArgs.isNotEmpty()) {
+        incomingArgs.tryEmit(initialArgs)
     }
     val primaryHandle = instance as SingleInstance.AcquireResult.Primary
     // A restore picked last time (Settings → Backup & about) goes in place first, before anything opens its files.
@@ -230,6 +239,21 @@ fun main() {
                 val meta = database?.let { com.prism.music.data.meta.MetaRepository(net.http, desktop.foryou.CurrentMetaDao(it)) }
                 desktop.library.OwnLibrary(dataDir, database, genres = { songs -> meta?.cachedGenres(songs) ?: emptyMap() })
             }
+            // desktop/finish-m9 (B42): Blend taste codes and saved Blends.
+            val blends = remember(dataDir, database, signIn) {
+                desktop.blend.DesktopBlends.create(
+                    database = database,
+                    prefs = android.content.FilePrefs(File(File(dataDir, "prefs"), "${desktop.blend.DesktopBlends.PREFS}.json")),
+                    defaultDisplayName = { signIn.account.value?.name.orEmpty() },
+                )
+            }
+            // desktop/finish-m9 (B46): First steps / What's new store.
+            val tourStore = remember(dataDir) {
+                desktop.ui.tour.DesktopTourStore(
+                    android.content.FilePrefs(File(File(dataDir, "prefs"), "${desktop.ui.tour.DesktopTourStore.PREFS}.json")),
+                )
+            }
+            var whatsNewRequests by remember { mutableStateOf(0) }
             val player = remember { createPlayerController(net, settingsRepo, inner, ytm, loudness, heard, corrections, eqPresets, podcasts).also { shutdown.player.set(it as? AutoCloseable) } }
             LaunchedEffect(player, podcasts) {
                 val tracker = desktop.podcasts.EpisodeTracker(podcasts.progress)
@@ -521,6 +545,42 @@ fun main() {
                                 }
                             }
 
+                            // desktop/finish-m9 (B49): accept dropped music files and YouTube Music / prism:// links on the window.
+                            DisposableEffect(window) {
+                                val prev = window.dropTarget
+                                window.dropTarget = java.awt.dnd.DropTarget(
+                                    window,
+                                    java.awt.dnd.DnDConstants.ACTION_COPY_OR_MOVE,
+                                    object : java.awt.dnd.DropTargetAdapter() {
+                                        override fun drop(dtde: java.awt.dnd.DropTargetDropEvent) {
+                                            runCatching {
+                                                dtde.acceptDrop(java.awt.dnd.DnDConstants.ACTION_COPY)
+                                                val t = dtde.transferable
+                                                when {
+                                                    t.isDataFlavorSupported(java.awt.datatransfer.DataFlavor.javaFileListFlavor) -> {
+                                                        @Suppress("UNCHECKED_CAST")
+                                                        val dropped = (t.getTransferData(java.awt.datatransfer.DataFlavor.javaFileListFlavor) as? List<File>).orEmpty()
+                                                        val audio = desktop.app.LaunchLinks.filterAudioPaths(dropped.map { it.toPath() })
+                                                        if (audio.isNotEmpty()) {
+                                                            desktop.app.openFiles(audio)
+                                                        }
+                                                    }
+                                                    t.isDataFlavorSupported(java.awt.datatransfer.DataFlavor.stringFlavor) -> {
+                                                        val text = t.getTransferData(java.awt.datatransfer.DataFlavor.stringFlavor) as? String
+                                                        if (!text.isNullOrBlank()) {
+                                                            incomingArgs.tryEmit(listOf(text.trim()))
+                                                        }
+                                                    }
+                                                }
+                                                dtde.dropComplete(true)
+                                            }.onFailure { dtde.dropComplete(false) }
+                                        }
+                                    },
+                                    true,
+                                )
+                                onDispose { window.dropTarget = prev }
+                            }
+
                             // Support hardware mouse Back (button 4) and Forward (button 5)
                             DisposableEffect(window, navigator) {
                                 val listener = AWTEventListener { evt ->
@@ -589,6 +649,15 @@ fun main() {
                                 },
                                 podcasts = podcasts,
                                 ownLibrary = ownLibrary,
+                                incomingArgs = incomingArgs,
+                                resolveVideo = { id ->
+                                    withContext(Dispatchers.IO) {
+                                        runCatching { ytm.next(id).songs.firstOrNull { it.id == id } }.getOrNull()
+                                    }
+                                },
+                                blends = blends,
+                                tourStore = tourStore,
+                                whatsNewRequests = whatsNewRequests,
                                 settingsContent = { page, onPage ->
                                     desktop.ui.settings.SettingsScreen(
                                         prefs = settingsRepo,
@@ -613,6 +682,8 @@ fun main() {
                                             playedYears = { withContext(Dispatchers.IO) { database?.read { it.plays().yearsPlayed() }.orEmpty() } },
                                             spotify = spotify,
                                             hasUploads = uploads.has.collectAsState().value,
+                                            openGuide = { navigator.navigate(Route.Guide) },
+                                            openWhatsNew = { whatsNewRequests++ },
                                         ),
                                     )
                                 },

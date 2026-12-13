@@ -114,6 +114,8 @@ import com.prism.music.ui.theme.glassSource
 import desktop.os.ScreenAwake
 import desktop.player.PlayerState
 import desktop.ui.components.CoverArt
+import desktop.ui.components.accessibleButtonSemantics
+import desktop.ui.components.desktopFocusRing
 import desktop.ui.lyrics.FullPlayerLyricsPane
 import desktop.ui.lyrics.LyricsLoader
 import desktop.ui.lyrics.PlayerLyrics
@@ -219,6 +221,8 @@ fun FullPlayerView(
     sleep: desktop.ui.player.SleepTimerActions? = null,
     /** What a song extra changed ("Cover changed"), for the window's status line. */
     onMessage: (String) -> Unit = {},
+    /** Opens the Ambient / desk screen (B50) from the ⋯ menu; null hides the item. */
+    onOpenAmbient: (() -> Unit)? = null,
 ) {
     // A lyric line clicked keeps the keyboard with the player (Space, Esc and the rest reach the window's shortcuts).
     val keys = remember { FocusRequester() }
@@ -382,7 +386,7 @@ fun FullPlayerView(
                             settings, song, onAddToPlaylist, onStartRadio, onOpenAlbum, onOpenArtist, { lyricsOpen = true }, { onSelectTab(FullPlayerTab.UP_NEXT) },
                             onPrevious, onNext, prefs, onSleep = if (sleep != null) ({ sleepOpen = true }) else null,
                             onExtra = if (extras != null) ({ extraOpen = it }) else null, onBestPart = if (extras != null) ({ bestPartOpen = true }) else null,
-                        ) + lyricToolActions(lyricTools, tools, song, lyrics, state.durationMs)))
+                        ) + lyricToolActions(lyricTools, tools, song, lyrics, state.durationMs)), onAmbient = onOpenAmbient)
                     }
                     Spacer(Modifier.height(if (roomy) 8.dp else 16.dp))
                     if (!PlayerLook.controlsHidden(settings, lyricsOpen)) Column(
@@ -669,7 +673,13 @@ private fun TitleBlock(
 
 @Composable
 private fun TitleGlyph(icon: androidx.compose.ui.graphics.vector.ImageVector, description: String, tint: Color, tag: String, onClick: () -> Unit) {
-    Box(Modifier.padding(start = 6.dp).size(34.dp).clip(CircleShape).clickable(onClick = onClick).testTag(tag), contentAlignment = Alignment.Center) {
+    Box(
+        Modifier.padding(start = 6.dp).size(34.dp).clip(CircleShape)
+            .desktopFocusRing(CircleShape)
+            .accessibleButtonSemantics(description)
+            .clickable(onClick = onClick).testTag(tag),
+        contentAlignment = Alignment.Center,
+    ) {
         Icon(icon, description, tint = tint, modifier = Modifier.size(20.dp))
     }
 }
