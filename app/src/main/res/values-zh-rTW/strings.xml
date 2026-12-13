@@ -6040,4 +6040,12 @@
     <string name="hl_library_buttons">媒體庫按鈕</string>
     <string name="hl_library_buttons_info">選擇在媒體庫播放清單上方顯示哪些按鈕。</string>
     <string name="hl_library_buttons_keywords">隱藏 顯示 媒體庫 按鈕 開啟連結 新增資料夾 智慧播放清單</string>
+    <string name="playback_face_down_stay">拿起後保持暫停</string>
+    <string name="playback_face_down_stay_info">拿起手機後，音樂會保持暫停，直到你點按播放。</string>
+    <string name="playback_face_down_stay_keywords">螢幕朝下 翻轉 拿起 保持暫停 不恢復</string>
+    <string name="playback_face_down_sensitivity">螢幕朝下靈敏度</string>
+    <string name="playback_face_down_sensitivity_info">手機螢幕朝下放置多久後音樂才會暫停。高會更快回應。低會等待更久，所以快速翻一下不會暫停音樂。</string>
+    <string name="playback_face_down_sensitivity_keywords">螢幕朝下 翻轉 靈敏度 多久 延遲 更快 更慢 低 中 高</string>
+    <string name="playback_face_down_group">手機螢幕朝下時</string>
+    <string name="download_now">立即下載</string>
 </resources>

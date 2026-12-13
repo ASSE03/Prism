@@ -6313,4 +6313,12 @@
     <string name="hl_library_buttons">Tlačítka v Knihovně</string>
     <string name="hl_library_buttons_info">Vyberte, která tlačítka se zobrazí nad vašimi playlisty v Knihovně.</string>
     <string name="hl_library_buttons_keywords">skrýt zobrazit knihovna tlačítka otevřít odkaz nová složka chytrý playlist</string>
+    <string name="playback_face_down_stay">Zůstat pozastaveno po zvednutí</string>
+    <string name="playback_face_down_stay_info">Když telefon zvednete, hudba zůstane pozastavená, dokud nestisknete přehrát.</string>
+    <string name="playback_face_down_stay_keywords">displejem dolů otočit zvednout zůstat pozastaveno nepokračovat</string>
+    <string name="playback_face_down_sensitivity">Citlivost otočení displejem dolů</string>
+    <string name="playback_face_down_sensitivity_info">Jak dlouho musí telefon ležet displejem dolů, než se hudba pozastaví. Vysoká reaguje dříve. Nízká čeká déle, takže rychlé otočení hudbu nepozastaví.</string>
+    <string name="playback_face_down_sensitivity_keywords">displejem dolů otočit citlivost jak dlouho zpoždění dříve později nízká střední vysoká</string>
+    <string name="playback_face_down_group">Telefon displejem dolů</string>
+    <string name="download_now">Stáhnout hned</string>
 </resources>

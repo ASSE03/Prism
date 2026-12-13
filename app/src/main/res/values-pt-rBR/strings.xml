@@ -6222,4 +6222,12 @@
     <string name="hl_library_buttons">Botões da biblioteca</string>
     <string name="hl_library_buttons_info">Escolha quais botões aparecem acima das suas playlists na biblioteca.</string>
     <string name="hl_library_buttons_keywords">ocultar mostrar biblioteca botões abrir um link nova pasta playlist inteligente</string>
+    <string name="playback_face_down_stay">Continuar pausado ao pegar</string>
+    <string name="playback_face_down_stay_info">Quando você pega o celular, a música continua pausada até você tocar em reproduzir.</string>
+    <string name="playback_face_down_stay_keywords">virado para baixo virar pegar continuar pausado não retomar</string>
+    <string name="playback_face_down_sensitivity">Sensibilidade de tela para baixo</string>
+    <string name="playback_face_down_sensitivity_info">Por quanto tempo o celular precisa ficar com a tela para baixo antes de a música pausar. Alta reage mais cedo. Baixa espera mais, então uma virada rápida não pausa a música.</string>
+    <string name="playback_face_down_sensitivity_keywords">virado para baixo virar sensibilidade quanto tempo atraso mais cedo mais tarde baixa média alta</string>
+    <string name="playback_face_down_group">Celular virado para baixo</string>
+    <string name="download_now">Baixar agora</string>
 </resources>

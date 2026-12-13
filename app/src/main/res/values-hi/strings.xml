@@ -6131,4 +6131,12 @@
     <string name="hl_library_buttons">लाइब्रेरी के बटन</string>
     <string name="hl_library_buttons_info">चुनें कि लाइब्रेरी में आपकी प्लेलिस्ट के ऊपर कौन-से बटन दिखें।</string>
     <string name="hl_library_buttons_keywords">छिपाएँ दिखाएँ लाइब्रेरी बटन लिंक खोलें नया फ़ोल्डर स्मार्ट प्लेलिस्ट</string>
+    <string name="playback_face_down_stay">उठाने पर भी रुका रहे</string>
+    <string name="playback_face_down_stay_info">फ़ोन उठाने पर संगीत तब तक रुका रहता है जब तक आप प्ले नहीं दबाते।</string>
+    <string name="playback_face_down_stay_keywords">उल्टा पलटना उठाना रुका रहे फिर से चालू नहीं</string>
+    <string name="playback_face_down_sensitivity">उल्टा रखने की संवेदनशीलता</string>
+    <string name="playback_face_down_sensitivity_info">संगीत रुकने से पहले फ़ोन को कितनी देर उल्टा रहना चाहिए। ज़्यादा पर जल्दी असर होता है। कम पर ज़्यादा देर इंतज़ार होता है, इसलिए जल्दी पलटने से संगीत नहीं रुकता।</string>
+    <string name="playback_face_down_sensitivity_keywords">उल्टा पलटना संवेदनशीलता कितनी देर देरी जल्दी बाद में कम मध्यम ज़्यादा</string>
+    <string name="playback_face_down_group">फ़ोन उल्टा रखा हो</string>
+    <string name="download_now">अभी डाउनलोड करें</string>
 </resources>

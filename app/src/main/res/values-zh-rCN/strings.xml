@@ -6040,4 +6040,12 @@
     <string name="hl_library_buttons">资料库按钮</string>
     <string name="hl_library_buttons_info">选择在资料库播放列表上方显示哪些按钮。</string>
     <string name="hl_library_buttons_keywords">隐藏 显示 资料库 按钮 打开链接 新建文件夹 智能播放列表</string>
+    <string name="playback_face_down_stay">拿起后保持暂停</string>
+    <string name="playback_face_down_stay_info">拿起手机后，音乐会保持暂停，直到你点按播放。</string>
+    <string name="playback_face_down_stay_keywords">屏幕朝下 翻转 拿起 保持暂停 不恢复</string>
+    <string name="playback_face_down_sensitivity">屏幕朝下灵敏度</string>
+    <string name="playback_face_down_sensitivity_info">手机屏幕朝下放置多久后音乐才会暂停。高会更快响应。低会等待更久，所以快速翻一下不会暂停音乐。</string>
+    <string name="playback_face_down_sensitivity_keywords">屏幕朝下 翻转 灵敏度 多久 延迟 更快 更慢 低 中 高</string>
+    <string name="playback_face_down_group">手机屏幕朝下时</string>
+    <string name="download_now">立即下载</string>
 </resources>

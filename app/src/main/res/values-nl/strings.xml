@@ -6131,4 +6131,12 @@
     <string name="hl_library_buttons">Knoppen in Bibliotheek</string>
     <string name="hl_library_buttons_info">Kies welke knoppen boven je afspeellijsten in de Bibliotheek worden getoond.</string>
     <string name="hl_library_buttons_keywords">verbergen tonen bibliotheek knoppen link openen nieuwe map slimme afspeellijst</string>
+    <string name="playback_face_down_stay">Gepauzeerd blijven na oppakken</string>
+    <string name="playback_face_down_stay_info">Als je de telefoon oppakt, blijft de muziek gepauzeerd tot je op afspelen drukt.</string>
+    <string name="playback_face_down_stay_keywords">scherm omlaag omdraaien oppakken gepauzeerd blijven niet hervatten</string>
+    <string name="playback_face_down_sensitivity">Gevoeligheid van scherm omlaag</string>
+    <string name="playback_face_down_sensitivity_info">Hoe lang de telefoon met het scherm omlaag moet liggen voordat de muziek pauzeert. Hoog reageert sneller. Laag wacht langer, zodat een snelle draai de muziek niet pauzeert.</string>
+    <string name="playback_face_down_sensitivity_keywords">scherm omlaag omdraaien gevoeligheid hoe lang vertraging sneller later laag gemiddeld hoog</string>
+    <string name="playback_face_down_group">Telefoon met scherm omlaag</string>
+    <string name="download_now">Nu downloaden</string>
 </resources>

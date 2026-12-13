@@ -6131,4 +6131,12 @@
     <string name="hl_library_buttons">Mga button ng Library</string>
     <string name="hl_library_buttons_info">Piliin kung aling mga button ang lalabas sa itaas ng iyong mga playlist sa Library.</string>
     <string name="hl_library_buttons_keywords">itago ipakita library buttons magbukas ng link bagong folder smart playlist</string>
+    <string name="playback_face_down_stay">Manatiling naka-pause kapag kinuha</string>
+    <string name="playback_face_down_stay_info">Kapag kinuha mo ang telepono, mananatiling naka-pause ang musika hanggang pindutin mo ang play.</string>
+    <string name="playback_face_down_stay_keywords">nakataob baligtad kinuha manatiling naka-pause huwag ituloy</string>
+    <string name="playback_face_down_sensitivity">Sensitibidad ng pagtataob</string>
+    <string name="playback_face_down_sensitivity_info">Gaano katagal dapat nakataob ang telepono bago mag-pause ang musika. Mas mabilis ang Mataas. Mas matagal naghihintay ang Mababa, kaya hindi ito napapa-pause ng mabilis na pagbaliktad.</string>
+    <string name="playback_face_down_sensitivity_keywords">nakataob baligtad sensitibidad gaano katagal antala mabilis mabagal mababa katamtaman mataas</string>
+    <string name="playback_face_down_group">Nakataob na telepono</string>
+    <string name="download_now">I-download ngayon</string>
 </resources>

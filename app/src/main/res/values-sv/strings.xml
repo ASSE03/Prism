@@ -6131,4 +6131,12 @@
     <string name="hl_library_buttons">Knappar i biblioteket</string>
     <string name="hl_library_buttons_info">Välj vilka knappar som visas ovanför dina spellistor i biblioteket.</string>
     <string name="hl_library_buttons_keywords">dölj visa bibliotek knappar öppna länk ny mapp smart spellista</string>
+    <string name="playback_face_down_stay">Förbli pausad när den plockas upp</string>
+    <string name="playback_face_down_stay_info">När du plockar upp telefonen förblir musiken pausad tills du trycker på spela.</string>
+    <string name="playback_face_down_stay_keywords">skärmen nedåt vända plocka upp förbli pausad återuppta inte</string>
+    <string name="playback_face_down_sensitivity">Känslighet för skärmen nedåt</string>
+    <string name="playback_face_down_sensitivity_info">Hur länge telefonen måste ligga med skärmen nedåt innan musiken pausas. Hög reagerar tidigare. Låg väntar längre, så en snabb vändning pausar den inte.</string>
+    <string name="playback_face_down_sensitivity_keywords">skärmen nedåt vända känslighet hur länge fördröjning tidigare senare låg medel hög</string>
+    <string name="playback_face_down_group">Telefonen med skärmen nedåt</string>
+    <string name="download_now">Ladda ned nu</string>
 </resources>

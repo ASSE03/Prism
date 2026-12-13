@@ -45,7 +45,7 @@ import java.util.zip.ZipOutputStream
 data class LookStep(val label: String, val at: Long, val before: Map<String, String>, val keys: List<String> = emptyList(), val look: Boolean = false)
 
 /** "Undo: …" for the bar that shows after a change; [id] tells two notes with the same words apart. */
-data class UndoNote(val label: String, val id: Long, val undo: (() -> Unit)? = null)
+data class UndoNote(val label: String, val id: Long, val undo: (() -> Unit)? = null, val actionLabel: String? = null)
 
 /**
  * A Look for the day and one for the night (1.7.3), switched at sunrise and sunset ([SunClock], from the time zone, no
@@ -526,6 +526,9 @@ class LookStore(private val app: Context, private val settings: SettingsReposito
 
     /** The same Undo bar for something else that can be taken back (L5: a song added to several playlists at once). */
     fun offerUndo(label: String, undo: () -> Unit) { _notes.tryEmit(UndoNote(label, ++noteId, undo)) }
+
+    /** The same bar with a button of its own ([actionLabel]) that runs [run]: "Waiting for Wi-Fi" with "Download now" (I296). */
+    fun offerAction(label: String, actionLabel: String, run: () -> Unit) { _notes.tryEmit(UndoNote(label, ++noteId, run, actionLabel)) }
 
     /** Forgets every step (#152); the look stays as it is now. */
     fun clearHistory() = saveSteps(emptyList())

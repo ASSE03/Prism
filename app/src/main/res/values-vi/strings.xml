@@ -6040,4 +6040,12 @@
     <string name="hl_library_buttons">Các nút trong Thư viện</string>
     <string name="hl_library_buttons_info">Chọn các nút hiển thị phía trên danh sách phát của bạn trong Thư viện.</string>
     <string name="hl_library_buttons_keywords">ẩn hiện thư viện nút mở liên kết thư mục mới danh sách phát thông minh</string>
+    <string name="playback_face_down_stay">Giữ tạm dừng khi nhấc lên</string>
+    <string name="playback_face_down_stay_info">Khi bạn nhấc điện thoại lên, nhạc vẫn tạm dừng cho đến khi bạn nhấn phát.</string>
+    <string name="playback_face_down_stay_keywords">úp màn hình lật nhấc lên giữ tạm dừng không phát tiếp</string>
+    <string name="playback_face_down_sensitivity">Độ nhạy khi úp màn hình</string>
+    <string name="playback_face_down_sensitivity_info">Điện thoại phải úp màn hình bao lâu thì nhạc mới tạm dừng. Cao phản ứng sớm hơn. Thấp chờ lâu hơn, nên lật nhanh sẽ không làm nhạc dừng.</string>
+    <string name="playback_face_down_sensitivity_keywords">úp màn hình lật độ nhạy bao lâu độ trễ sớm hơn muộn hơn thấp trung bình cao</string>
+    <string name="playback_face_down_group">Điện thoại úp màn hình</string>
+    <string name="download_now">Tải xuống ngay</string>
 </resources>

@@ -6222,4 +6222,12 @@
     <string name="hl_library_buttons">כפתורי הספרייה</string>
     <string name="hl_library_buttons_info">בחר אילו כפתורים יופיעו מעל הפלייליסטים שלך בספרייה.</string>
     <string name="hl_library_buttons_keywords">הסתר הצג ספרייה כפתורים פתח קישור תיקייה חדשה פלייליסט חכם</string>
+    <string name="playback_face_down_stay">להישאר מושהה אחרי שמרימים</string>
+    <string name="playback_face_down_stay_info">כשמרימים את הטלפון, המוזיקה נשארת מושהית עד שלוחצים על הפעלה.</string>
+    <string name="playback_face_down_stay_keywords">הפוך הפיכה הרמה להישאר מושהה בלי להמשיך</string>
+    <string name="playback_face_down_sensitivity">רגישות להנחה הפוכה</string>
+    <string name="playback_face_down_sensitivity_info">כמה זמן הטלפון צריך לשכב הפוך לפני שהמוזיקה מושהית. גבוהה מגיבה מהר יותר. נמוכה ממתינה יותר, ולכן הפיכה מהירה לא משהה אותה.</string>
+    <string name="playback_face_down_sensitivity_keywords">הפוך הפיכה רגישות כמה זמן השהיה מהר איטי נמוכה בינונית גבוהה</string>
+    <string name="playback_face_down_group">טלפון הפוך</string>
+    <string name="download_now">הורד עכשיו</string>
 </resources>

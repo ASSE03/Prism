@@ -6040,4 +6040,12 @@
     <string name="hl_library_buttons">Butang Pustaka</string>
     <string name="hl_library_buttons_info">Pilih butang yang dipaparkan di atas senarai main anda dalam Pustaka.</string>
     <string name="hl_library_buttons_keywords">sembunyi papar pustaka butang buka pautan folder baharu senarai main pintar</string>
+    <string name="playback_face_down_stay">Kekal dijeda apabila diangkat</string>
+    <string name="playback_face_down_stay_info">Apabila anda mengangkat telefon, muzik kekal dijeda sehingga anda menekan main.</string>
+    <string name="playback_face_down_stay_keywords">telangkup terbalik angkat kekal dijeda jangan sambung</string>
+    <string name="playback_face_down_sensitivity">Kepekaan telangkup</string>
+    <string name="playback_face_down_sensitivity_info">Berapa lama telefon perlu telangkup sebelum muzik dijeda. Tinggi bertindak balas lebih cepat. Rendah menunggu lebih lama, jadi pusingan pantas tidak menjeda muzik.</string>
+    <string name="playback_face_down_sensitivity_keywords">telangkup terbalik kepekaan berapa lama kelewatan lebih cepat lebih lambat rendah sederhana tinggi</string>
+    <string name="playback_face_down_group">Telefon telangkup</string>
+    <string name="download_now">Muat turun sekarang</string>
 </resources>

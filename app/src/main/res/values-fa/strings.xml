@@ -6131,4 +6131,12 @@
     <string name="hl_library_buttons">دکمه‌های کتابخانه</string>
     <string name="hl_library_buttons_info">انتخاب کنید کدام دکمه‌ها بالای فهرست‌های پخش در کتابخانه نشان داده شوند.</string>
     <string name="hl_library_buttons_keywords">پنهان نمایش کتابخانه دکمه‌ها باز کردن پیوند پوشه جدید فهرست پخش هوشمند</string>
+    <string name="playback_face_down_stay">پس از برداشتن، متوقف بماند</string>
+    <string name="playback_face_down_stay_info">وقتی گوشی را برمی‌دارید، موسیقی تا زمانی که پخش را نزنید متوقف می‌ماند.</string>
+    <string name="playback_face_down_stay_keywords">رو به پایین برگرداندن برداشتن متوقف ماندن ادامه نیافتن</string>
+    <string name="playback_face_down_sensitivity">حساسیت حالت رو به پایین</string>
+    <string name="playback_face_down_sensitivity_info">گوشی باید چه مدت رو به پایین بماند تا موسیقی متوقف شود. زیاد زودتر واکنش نشان می‌دهد. کم بیشتر صبر می‌کند، پس برگرداندن سریع آن را متوقف نمی‌کند.</string>
+    <string name="playback_face_down_sensitivity_keywords">رو به پایین برگرداندن حساسیت چه مدت تأخیر زودتر دیرتر کم متوسط زیاد</string>
+    <string name="playback_face_down_group">گوشی رو به پایین</string>
+    <string name="download_now">همین حالا دانلود کن</string>
 </resources>

@@ -6313,4 +6313,12 @@
     <string name="hl_library_buttons">Кнопки в бібліотеці</string>
     <string name="hl_library_buttons_info">Виберіть, які кнопки показувати над вашими плейлистами в бібліотеці.</string>
     <string name="hl_library_buttons_keywords">приховати показати бібліотека кнопки відкрити посилання нова папка розумний плейлист</string>
+    <string name="playback_face_down_stay">Залишатися на паузі після піднімання</string>
+    <string name="playback_face_down_stay_info">Коли ви берете телефон до рук, музика залишається на паузі, доки ви не натиснете відтворення.</string>
+    <string name="playback_face_down_stay_keywords">екраном вниз перевернути підняти залишатися на паузі не продовжувати</string>
+    <string name="playback_face_down_sensitivity">Чутливість положення екраном вниз</string>
+    <string name="playback_face_down_sensitivity_info">Як довго телефон має лежати екраном вниз, перш ніж музика стане на паузу. Висока реагує швидше. Низька чекає довше, тому швидке перевертання не ставить музику на паузу.</string>
+    <string name="playback_face_down_sensitivity_keywords">екраном вниз перевернути чутливість як довго затримка швидше пізніше низька середня висока</string>
+    <string name="playback_face_down_group">Телефон екраном вниз</string>
+    <string name="download_now">Завантажити зараз</string>
 </resources>

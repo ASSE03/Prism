@@ -6040,4 +6040,12 @@
     <string name="hl_library_buttons">보관함 버튼</string>
     <string name="hl_library_buttons_info">보관함의 재생목록 위에 표시할 버튼을 선택합니다.</string>
     <string name="hl_library_buttons_keywords">숨기기 표시 보관함 버튼 링크 열기 새 폴더 스마트 재생목록</string>
+    <string name="playback_face_down_stay">집어 들어도 일시중지 유지</string>
+    <string name="playback_face_down_stay_info">휴대전화를 집어 들어도 재생을 누를 때까지 음악이 일시중지된 상태로 있습니다.</string>
+    <string name="playback_face_down_stay_keywords">화면 아래 뒤집기 집어 들기 일시중지 유지 재개 안 함</string>
+    <string name="playback_face_down_sensitivity">화면 아래 감도</string>
+    <string name="playback_face_down_sensitivity_info">음악이 일시중지되기 전에 휴대전화를 화면이 아래로 향하게 두어야 하는 시간입니다. 높음은 더 빨리 반응합니다. 낮음은 더 오래 기다리므로 잠깐 뒤집어도 멈추지 않습니다.</string>
+    <string name="playback_face_down_sensitivity_keywords">화면 아래 뒤집기 감도 얼마나 오래 지연 빠르게 느리게 낮음 중간 높음</string>
+    <string name="playback_face_down_group">휴대전화를 엎어 둘 때</string>
+    <string name="download_now">지금 다운로드</string>
 </resources>

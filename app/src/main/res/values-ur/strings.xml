@@ -6131,4 +6131,12 @@
     <string name="hl_library_buttons">لائبریری کے بٹن</string>
     <string name="hl_library_buttons_info">منتخب کریں کہ لائبریری میں آپ کی پلے لسٹس کے اوپر کون سے بٹن دکھائی دیں۔</string>
     <string name="hl_library_buttons_keywords">چھپائیں دکھائیں لائبریری بٹن لنک کھولیں نیا فولڈر سمارٹ پلے لسٹ</string>
+    <string name="playback_face_down_stay">اٹھانے پر بھی رکا رہے</string>
+    <string name="playback_face_down_stay_info">جب آپ فون اٹھاتے ہیں تو موسیقی اس وقت تک رکی رہتی ہے جب تک آپ پلے نہ دبائیں۔</string>
+    <string name="playback_face_down_stay_keywords">الٹا پلٹنا اٹھانا رکا رہے دوبارہ نہ چلے</string>
+    <string name="playback_face_down_sensitivity">الٹا رکھنے کی حساسیت</string>
+    <string name="playback_face_down_sensitivity_info">موسیقی رکنے سے پہلے فون کو کتنی دیر الٹا رہنا چاہیے۔ زیادہ جلدی ردعمل دیتا ہے۔ کم زیادہ انتظار کرتا ہے، اس لیے تیزی سے پلٹنے پر موسیقی نہیں رکتی۔</string>
+    <string name="playback_face_down_sensitivity_keywords">الٹا پلٹنا حساسیت کتنی دیر تاخیر جلدی دیر سے کم درمیانی زیادہ</string>
+    <string name="playback_face_down_group">فون الٹا ہو</string>
+    <string name="download_now">ابھی ڈاؤن لوڈ کریں</string>
 </resources>

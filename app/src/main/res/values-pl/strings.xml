@@ -6313,4 +6313,12 @@
     <string name="hl_library_buttons">Przyciski w Bibliotece</string>
     <string name="hl_library_buttons_info">Wybierz, które przyciski są wyświetlane nad Twoimi playlistami w Bibliotece.</string>
     <string name="hl_library_buttons_keywords">ukryj pokaż biblioteka przyciski otwórz link nowy folder inteligentna playlista</string>
+    <string name="playback_face_down_stay">Pozostań wstrzymane po podniesieniu</string>
+    <string name="playback_face_down_stay_info">Po podniesieniu telefonu muzyka pozostaje wstrzymana, dopóki nie naciśniesz odtwarzania.</string>
+    <string name="playback_face_down_stay_keywords">ekranem w dół odwrócić podnieść pozostań wstrzymane nie wznawiaj</string>
+    <string name="playback_face_down_sensitivity">Czułość odwrócenia ekranem w dół</string>
+    <string name="playback_face_down_sensitivity_info">Jak długo telefon musi leżeć ekranem w dół, zanim muzyka zostanie wstrzymana. Wysoka reaguje szybciej. Niska czeka dłużej, więc szybkie odwrócenie nie wstrzyma muzyki.</string>
+    <string name="playback_face_down_sensitivity_keywords">ekranem w dół odwrócić czułość jak długo opóźnienie szybciej później niska średnia wysoka</string>
+    <string name="playback_face_down_group">Telefon ekranem w dół</string>
+    <string name="download_now">Pobierz teraz</string>
 </resources>

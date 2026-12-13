@@ -6205,4 +6205,12 @@
     <string name="hl_library_buttons">Library\'s buttons</string>
     <string name="hl_library_buttons_info">Choose which buttons show above your playlists in Library.</string>
     <string name="hl_library_buttons_keywords">hide show library buttons open a link new folder smart playlist</string>
+    <string name="playback_face_down_stay">Stay paused when picked up</string>
+    <string name="playback_face_down_stay_info">When you pick the phone up, the music stays paused until you press play.</string>
+    <string name="playback_face_down_stay_keywords">face down flip pick up stay paused keep paused no resume</string>
+    <string name="playback_face_down_sensitivity">Face-down sensitivity</string>
+    <string name="playback_face_down_sensitivity_info">How long the phone must lie face down before the music pauses. High reacts sooner. Low waits longer, so a quick flip never pauses it.</string>
+    <string name="playback_face_down_sensitivity_keywords">face down flip sensitivity sensitive how long delay sooner later low medium high</string>
+    <string name="playback_face_down_group">Phone face down</string>
+    <string name="download_now">Download now</string>
 </resources>

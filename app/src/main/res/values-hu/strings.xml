@@ -6131,4 +6131,12 @@
     <string name="hl_library_buttons">Könyvtár gombjai</string>
     <string name="hl_library_buttons_info">Válaszd ki, mely gombok jelenjenek meg a lejátszási listáid felett a Könyvtárban.</string>
     <string name="hl_library_buttons_keywords">elrejtés megjelenítés könyvtár gombok hivatkozás megnyitása új mappa okos lejátszási lista</string>
+    <string name="playback_face_down_stay">Maradjon szüneteltetve felvétel után</string>
+    <string name="playback_face_down_stay_info">Ha felveszed a telefont, a zene szüneteltetve marad, amíg meg nem nyomod a lejátszást.</string>
+    <string name="playback_face_down_stay_keywords">képernyő lefelé megfordít felvesz szüneteltetve marad nem folytatja</string>
+    <string name="playback_face_down_sensitivity">Lefelé fordítás érzékenysége</string>
+    <string name="playback_face_down_sensitivity_info">Mennyi ideig kell a telefonnak képernyővel lefelé feküdnie, mielőtt a zene szünetel. A Magas hamarabb reagál. Az Alacsony tovább vár, így egy gyors megfordítás nem szünetelteti.</string>
+    <string name="playback_face_down_sensitivity_keywords">képernyő lefelé megfordít érzékenység mennyi ideig késleltetés hamarabb később alacsony közepes magas</string>
+    <string name="playback_face_down_group">Telefon képernyővel lefelé</string>
+    <string name="download_now">Letöltés most</string>
 </resources>

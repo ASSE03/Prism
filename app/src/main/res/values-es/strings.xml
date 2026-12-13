@@ -6222,4 +6222,12 @@
     <string name="hl_library_buttons">Botones de la biblioteca</string>
     <string name="hl_library_buttons_info">Elige qué botones se muestran sobre tus listas en la biblioteca.</string>
     <string name="hl_library_buttons_keywords">ocultar mostrar biblioteca botones abrir un enlace nueva carpeta lista inteligente</string>
+    <string name="playback_face_down_stay">Seguir en pausa al levantarlo</string>
+    <string name="playback_face_down_stay_info">Al levantar el teléfono, la música sigue en pausa hasta que pulses reproducir.</string>
+    <string name="playback_face_down_stay_keywords">boca abajo voltear levantar seguir en pausa no reanudar</string>
+    <string name="playback_face_down_sensitivity">Sensibilidad de boca abajo</string>
+    <string name="playback_face_down_sensitivity_info">Cuánto tiempo debe estar el teléfono boca abajo antes de que la música se pause. Alta reacciona antes. Baja espera más, así que un giro rápido no la pausa.</string>
+    <string name="playback_face_down_sensitivity_keywords">boca abajo voltear sensibilidad cuánto tiempo retraso antes después baja media alta</string>
+    <string name="playback_face_down_group">Teléfono boca abajo</string>
+    <string name="download_now">Descargar ahora</string>
 </resources>

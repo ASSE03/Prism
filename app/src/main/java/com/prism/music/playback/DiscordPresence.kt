@@ -45,6 +45,8 @@ class DiscordPresence(
     private val gatewayUrl: String = GATEWAY,
     /** How long to wait before try number n + 1 (n from 0). */
     private val backoffMs: (Int) -> Long = { n -> (5_000L shl n.coerceAtMost(6)).coerceAtMost(300_000L) },
+    /** Discord's REST address (a test points it at its own computer). */
+    private val apiBase: String = API,
 ) {
     private val prefs = context.getSharedPreferences("discord", Context.MODE_PRIVATE)
     private val http = http.newBuilder().pingInterval(java.time.Duration.ZERO).build()
@@ -164,18 +166,29 @@ class DiscordPresence(
     private fun fetchArt(songId: String, cover: String) {
         val token = prefs.getString("token", null) ?: return
         scope.launch(kotlinx.coroutines.Dispatchers.IO) {
-            val path = runCatching {
+            val path = try {
                 val body = buildJsonObject { put("urls", buildJsonArray { add(kotlinx.serialization.json.JsonPrimitive(cover)) }) }.toString()
-                val req = Request.Builder().url("https://discord.com/api/v9/applications/$APP_ID/external-assets")
+                val req = Request.Builder().url("$apiBase/applications/$APP_ID/external-assets")
                     .header("Authorization", token)
                     .post(body.toRequestBody("application/json".toMediaTypeOrNull()))
                     .build()
                 http.newCall(req).execute().use { r ->
-                    if (!r.isSuccessful) { Log.w("PrismDiscord", "cover: HTTP ${r.code}"); return@use null }
+                    if (!r.isSuccessful) {
+                        Log.w("PrismDiscord", "cover: HTTP ${r.code}")
+                        // I286 (1.8.9.6): the playback log says why a cover never showed: the code only, never the token or the URL.
+                        AudioDiagnostics.log("discord", "cover: Discord answered HTTP ${r.code}")
+                        return@use null
+                    }
                     InnerTube.json.parseToJsonElement(r.body.string()).let { it as? kotlinx.serialization.json.JsonArray }
                         ?.firstOrNull()?.jsonObject?.get("external_asset_path")?.jsonPrimitive?.contentOrNull
                 }
-            }.getOrNull() ?: return@launch
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // The class only: an exception's own words can carry the address.
+                AudioDiagnostics.log("discord", "cover: ${e.javaClass.simpleName}")
+                null
+            } ?: return@launch
             art[cover] = "mp:$path"
             // Still the same song: send it again, now with its cover.
             if (lastKey?.startsWith("$songId|") == true) {
@@ -303,6 +316,7 @@ class DiscordPresence(
     }
 
     companion object {
+        private const val API = "https://discord.com/api/v9"
         private const val GATEWAY = "wss://gateway.discord.gg/?v=10&encoding=json"
 
         /** Tries in a row before Prism stops and says it can't reach Discord (#597). */
