@@ -3584,8 +3584,9 @@ class SettingsRepository(
             if (if (name in accountKeys) !accounts else !settings) return@forEach
             BackupValue.put(p, name, tagged)
         }
-        // 1.8.9.6 (I274): a backup without Smart Downloads' answer (made before 1.8.1.1, or never chosen) must not turn it
-        // on at the next start: [keepSmartDownloads] is for installs that were using the old default, not for a restore.
+        // 1.8.9.6 (I274): a backup without Smart Downloads' answer must not turn it on at the next start. Only backups from
+        // before 1.8.1.1 lack it (newer ones carry the "decided" flag); Home asks about Smart Downloads instead.
+        // [keepSmartDownloads] is for installs that were using the old default, not for a restore.
         if (settings && "smart_downloads" !in values) p[smartDownloadsKept] = true
     }
 

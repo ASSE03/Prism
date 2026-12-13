@@ -17,10 +17,10 @@ object LookColors {
         "mini_progress_color", "mini_cover_color", "playing_page_color", "scrubber_color", "visualizer_color",
         "tab_icon_tint", "nav_bar_tint", "replay_theme_colors",
         // Glass.
-        "liquid_glass", "glass_kind", "frosted_glass", "frosted_pages", "glass_blur", "glass_frost", "glass_more",
+        "liquid_glass", "glass_kind", "frosted_glass", "frosted_pages", "glass_blur", "glass_frost", "glass_more", "nav_bar_fill", "mini_fill_strength",
         // Backgrounds and the mesh.
-        "backdrops", "backdrop_dim", "backdrop_motion", "backdrop_fade", "player_background", "player_backdrop_show",
-        "player_blur", "player_gradient_depth", "mesh_speed", "mesh_intensity",
+        "backdrops", "backdrop_dim", "backdrop_fade", "player_background", "player_backdrop_show",
+        "player_blur", "player_gradient_depth", "mesh_intensity",
         // Lyrics colors and backgrounds.
         "lyrics_sung_color", "lyrics_sung_custom", "lyrics_other_color", "lyrics_other_custom", "lyrics_extra_color",
         "lyrics_background", "immersive_background", "lyrics_bg_color", "lyrics_bg_color2",

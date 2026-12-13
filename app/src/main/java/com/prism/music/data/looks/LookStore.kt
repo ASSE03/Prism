@@ -303,12 +303,20 @@ class LookStore(private val app: Context, private val settings: SettingsReposito
      * as "Before <Look>" in Your Looks ([BEFORE_ID], one, replaced each time), so they're a tap away however many changes
      * later: History only goes back ten.
      */
+    private fun layoutIsAScheduleLook(p: androidx.datastore.preferences.core.Preferences, look: Look): Boolean {
+        fun layout(m: Map<String, String>) = m.filterKeys { it !in LookColors.names }
+        val now = layout(settings.lookValuesOf(p))
+        val s = _schedule.value
+        return listOfNotNull(find(s.day), find(s.night), look).any { l -> layout(settings.lookAfter(resolved(l))) == now }
+    }
+
     suspend fun apply(look: Look, label: String = tr(R.string.look_2, look.name), scheduled: Boolean = false) = withContext(Dispatchers.IO) {
         val latest = settings.prefsLatest()
         val from = lookNow(latest)
-        // 1.8.9.6 (I274): a scheduled turn from settings that are no Look's (changed on top of it) changes only the colors
-        // and backdrop ([LookColors]) and leaves the listener's own layout, tabs, buttons and header as they are.
-        val partial = scheduled && from == null
+        // 1.8.9.6 (I274): a scheduled turn applies the new Look in full only while the listener's layout (every Look setting
+        // but [LookColors]) is still exactly that of one of the schedule's own two Looks. Once it's been changed (and after a
+        // partial turn it's theirs), a turn changes only the colors and backdrop. Absent keys mean their defaults.
+        val partial = scheduled && !layoutIsAScheduleLook(latest, look)
         // A seasonal Look remembers the Look the listener had, to go back to when its month ends ([endSeasons]).
         if (Seasons.of(look.id) != null && Seasons.of(from?.id) == null) prefs.edit().putString(SEASON_FROM, from?.id ?: BEFORE_ID).apply()
         if (look.id != BEFORE_ID && from == null) runCatching {

@@ -181,7 +181,7 @@ class LookStoreTest {
         // 1.8.9.6 (I274): the turn changed only colors and backdrop; the corners stay, so nothing needs a notice. The old
         // settings are still kept as "Before Midnight".
         assertEquals(null, looks.keptBySchedule.value)
-        assertEquals("s:EXTRA", settings.lookValues.value["corners"])
+        assertEquals("s:EXTRA", settings.lookValuesOf(settings.prefsLatest())["corners"])
         val before = looks.mine.value.single { it.id == LookStore.BEFORE_ID }
         assertEquals("Before Midnight", before.name)
         assertEquals(true, before.note.contains("Day and night"))
@@ -204,6 +204,7 @@ class LookStoreTest {
         val looks = LookStore(app, settings, scope)
         looks.dismissKept()
         looks.mine.value.forEach { looks.delete(it.id) }
+        looks.setSchedule(com.prism.music.data.looks.LookSchedule(day = "paper", night = "midnight"))
         // Day is Paper; it goes on as a Look.
         looks.apply(BuiltInLooks.of("paper")!!)
         withTimeout(5_000) { settings.lookValues.first { it["theme_mode"] == "s:LIGHT" } }
@@ -227,7 +228,7 @@ class LookStoreTest {
         val buttons = settings.lookValues.value["player_buttons"]
 
         looks.apply(night, "Midnight for the night", scheduled = true)
-        val now = settings.lookValues.value
+        val now = settings.lookValuesOf(settings.prefsLatest())
         // Hand-made: kept.
         assertEquals("s:FULL", now["cover_size"])
         assertEquals("s:NONE", now["home_header"])
@@ -258,8 +259,72 @@ class LookStoreTest {
         looks.apply(night)
         withTimeout(5_000) { settings.lookValues.first { it["theme_mode"] == "s:DARK" } }
         assertEquals(true, looks.isOn(night))
-        assertEquals(null, settings.lookValues.value["cover_size"])
-        assertEquals(null, settings.lookValues.value["home_header"])
+        assertEquals(null, settings.lookValuesOf(settings.prefsLatest())["cover_size"])
+        assertEquals(null, settings.lookValuesOf(settings.prefsLatest())["home_header"])
+        looks.delete(LookStore.BEFORE_ID)
+    }
+
+    private suspend fun latest(settings: SettingsRepository) = settings.lookValuesOf(settings.prefsLatest())
+
+    /** A turn that changes nothing leaves the settings equal to the "Before" copy; the next turn must still keep the layout. */
+    @Test
+    fun aTurnThatChangedNothingDoesNotMakeTheNextOneWipeTheLayout(): Unit = runBlocking {
+        val (looks, settings, night) = dayAndNight()
+        handMade(settings)
+        // Day and night switched on while already on the day colors: nothing to change, "Before Paper" holds these settings.
+        looks.apply(BuiltInLooks.of("paper")!!, "Paper for the day", scheduled = true)
+        looks.apply(night, "Midnight for the night", scheduled = true)
+        val now = latest(settings)
+        assertEquals("s:FULL", now["cover_size"])
+        assertEquals("s:NONE", now["home_header"])
+        assertEquals("s:DARK", now["theme_mode"])
+        // The one "Before" slot, not one more each turn.
+        assertEquals(1, looks.mine.value.count { it.id == LookStore.BEFORE_ID })
+        assertEquals(1, looks.mine.value.size)
+        looks.delete(LookStore.BEFORE_ID)
+    }
+
+    @Test
+    fun anUntouchedLayoutWithColorTweaksStillGetsTheFullTurn(): Unit = runBlocking {
+        val (looks, settings, night) = dayAndNight()
+        settings.editNow { it[androidx.datastore.preferences.core.booleanPreferencesKey("accent_exact")] = true }
+        withTimeout(5_000) { settings.lookValues.first { it["accent_exact"] == "b:1" } }
+        looks.apply(night, "Midnight for the night", scheduled = true)
+        withTimeout(5_000) { settings.lookValues.first { it["theme_mode"] == "s:DARK" } }
+        assertEquals(true, looks.isOn(night))
+    }
+
+    @Test
+    fun undoAfterAPartialTurnPutsEverythingBack(): Unit = runBlocking {
+        val (looks, settings, night) = dayAndNight()
+        handMade(settings)
+        val before = latest(settings)
+        looks.apply(night, "Midnight for the night", scheduled = true)
+        withTimeout(5_000) { looks.steps.first { it.firstOrNull()?.label == "Midnight for the night" } }
+        assertEquals("s:DARK", latest(settings)["theme_mode"])
+        looks.undo()
+        withTimeout(5_000) { settings.lookValues.first { it == before } }
+        assertEquals(before, latest(settings))
+        looks.delete(LookStore.BEFORE_ID)
+    }
+
+    @Test
+    fun aPartialTurnLeavesTheIconsAndTheCustomFontAlone(): Unit = runBlocking {
+        val (looks, settings, night) = dayAndNight()
+        handMade(settings)
+        val app = org.robolectric.RuntimeEnvironment.getApplication()
+        val icons = looks.currentIcons()
+        val odd = night.copy(
+            icons = night.icons.copy(weight = "BOLD", likeStar = true),
+            values = night.values + (com.prism.music.data.looks.Look.FONT_CHOICE to "s:CUSTOM"),
+            font = "deadbeefdeadbeef",
+        )
+        val fontChoice = latest(settings)[com.prism.music.data.looks.Look.FONT_CHOICE]
+        looks.apply(odd, "Midnight for the night", scheduled = true)
+        assertEquals("s:DARK", latest(settings)["theme_mode"])
+        assertEquals(icons, looks.currentIcons())
+        assertEquals(fontChoice, latest(settings)[com.prism.music.data.looks.Look.FONT_CHOICE])
+        assertEquals(false, java.io.File(app.filesDir, "fonts/${com.prism.music.ui.theme.AppFonts.FontSlot.APP.fileName}").exists())
         looks.delete(LookStore.BEFORE_ID)
     }
 }

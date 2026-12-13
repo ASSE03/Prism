@@ -223,8 +223,8 @@ class LookTest {
         val KEPT_BY_SCHEDULE: Set<String> = setOf(
         "reduce_motion", "font_choice", "app_font_name", "lyrics_font", "text_scale", "corners", "ui_density",
         "title_size", "card_size", "nav_style", "nav_labels", "nav_hide_on_scroll", "nav_tabs", "start_tab",
-        "tab_names", "nav_bar_size", "nav_bar_fill", "mini_player_joined", "mini_player_style", "mini_skip_buttons",
-        "mini_prev_button", "mini_play_button", "mini_progress", "mini_fill_strength", "mini_large_cover",
+        "tab_names", "nav_bar_size", "backdrop_motion", "mesh_speed", "mini_player_joined", "mini_player_style", "mini_skip_buttons",
+        "mini_prev_button", "mini_play_button", "mini_progress", "mini_large_cover",
         "play_ring", "player_art_corners", "transport_style", "cover_size", "scrubber_style", "art_shrink_on_pause",
         "show_output_device", "full_bleed_artwork", "video_full_bleed", "hide_volume_bar", "show_playing_from",
         "player_shuffle_repeat", "immersive_art", "immersive_lyrics", "immersive_controls", "player_layout",
