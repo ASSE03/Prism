@@ -390,7 +390,7 @@
     <string name="d_guide_looks_body">Sesuaikan warna, kaca, latar, dan font di Setelan → Look, atau tempel kode Look dari ponselmu.</string>
     <string name="d_guide_links_title">Tautan dan file</string>
     <string name="d_guide_links_body">Tempel atau seret tautan YouTube Music, YouTube, atau prism:// ke Prism untuk langsung membukanya.</string>
-    <string name="d_whats_new_intro">Ini yang baru di Prism Desktop %1.</string>
+    <string name="d_whats_new_intro">Ini yang baru di Prism Desktop %1$s.</string>
     <string name="d_whats_new_ambient">Layar meja Ambient: sampul besar, jam, dan lirik langsung dari menu pemutar atau Ctrl+Shift+A.</string>
     <string name="d_whats_new_links">Buka tautan YouTube Music dan prism:// dengan menempelkannya di Telusuri atau menyeretnya ke jendela.</string>
     <string name="d_whats_new_blend">Blend: bagikan seleramu sebagai kode QR untuk ponsel temanmu, atau tempel kodenya di Koleksi → Blend.</string>

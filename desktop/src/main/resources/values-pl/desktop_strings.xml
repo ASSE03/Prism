@@ -393,7 +393,7 @@
     <string name="d_guide_looks_body">Dostosuj kolory, szkło, tła i czcionki w Ustawienia → Looki albo wklej kod Looka z telefonu.</string>
     <string name="d_guide_links_title">Linki i pliki</string>
     <string name="d_guide_links_body">Wklej lub upuść link do YouTube Music, YouTube albo prism:// na Prism, aby od razu go otworzyć.</string>
-    <string name="d_whats_new_intro">Oto nowości w Prism Desktop %1.</string>
+    <string name="d_whats_new_intro">Oto nowości w Prism Desktop %1$s.</string>
     <string name="d_whats_new_ambient">Ekran biurkowy Ambient: duża okładka, zegar i tekst na żywo z menu odtwarzacza lub pod Ctrl+Shift+A.</string>
     <string name="d_whats_new_links">Otwieraj linki do YouTube Music i prism://, wklejając je w Szukaj albo upuszczając na okno.</string>
     <string name="d_whats_new_blend">Blend: udostępnij swój gust jako kod QR na telefon znajomego albo wklej jego kod w Biblioteka → Blend.</string>

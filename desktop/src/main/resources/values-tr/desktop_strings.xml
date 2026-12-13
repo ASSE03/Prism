@@ -391,7 +391,7 @@
     <string name="d_guide_looks_body">Renkleri, camı, arka planları ve yazı tiplerini Ayarlar → Görünümler\'den özelleştir ya da telefonundaki bir Görünüm kodunu yapıştır.</string>
     <string name="d_guide_links_title">Bağlantılar ve dosyalar</string>
     <string name="d_guide_links_body">Herhangi bir YouTube Music, YouTube ya da prism:// bağlantısını Prism\'e yapıştır veya sürükle, hemen açılsın.</string>
-    <string name="d_whats_new_intro">Prism Desktop yenilikleri, sürüm %1.</string>
+    <string name="d_whats_new_intro">Prism Desktop yenilikleri, sürüm %1$s.</string>
     <string name="d_whats_new_ambient">Ortam ekranı: büyük kapak, saat ve canlı şarkı sözleri. Oynatıcı menüsünden ya da Ctrl+Shift+A ile açılır.</string>
     <string name="d_whats_new_links">YouTube Music ve prism:// bağlantılarını Ara\'ya yapıştırarak ya da pencereye sürükleyerek aç.</string>
     <string name="d_whats_new_blend">Blend: zevkini bir arkadaşının telefonu için QR kodu olarak paylaş ya da onun kodunu Kitaplık → Blend\'e yapıştır.</string>

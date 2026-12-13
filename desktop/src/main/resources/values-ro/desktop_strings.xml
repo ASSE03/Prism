@@ -392,7 +392,7 @@
     <string name="d_guide_looks_body">Personalizează culorile, sticla, fundalurile și fonturile în Setări → Look-uri sau lipește un cod de Look de pe telefon.</string>
     <string name="d_guide_links_title">Linkuri și fișiere</string>
     <string name="d_guide_links_body">Lipește sau trage peste Prism orice link YouTube Music, YouTube sau prism:// ca să se deschidă imediat.</string>
-    <string name="d_whats_new_intro">Iată ce e nou în Prism Desktop %1.</string>
+    <string name="d_whats_new_intro">Iată ce e nou în Prism Desktop %1$s.</string>
     <string name="d_whats_new_ambient">Ecranul ambiental: copertă mare, ceas și versuri live din meniul player-ului sau cu Ctrl+Shift+A.</string>
     <string name="d_whats_new_links">Deschide linkuri YouTube Music și prism:// lipindu-le în Căutare sau trăgându-le peste fereastră.</string>
     <string name="d_whats_new_blend">Blend: trimite-ți gusturile ca un cod QR pentru telefonul unui prieten sau lipește codul lui în Bibliotecă → Blend.</string>

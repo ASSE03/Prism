@@ -391,7 +391,7 @@
     <string name="d_guide_looks_body">I-customize ang mga kulay, glass, background, at font sa Mga Setting → Mga Look, o mag-paste ng Look code mula sa phone mo.</string>
     <string name="d_guide_links_title">Mga link at file</string>
     <string name="d_guide_links_body">Mag-paste o mag-drop ng anumang link ng YouTube Music, YouTube, o prism:// sa Prism para agad itong mabuksan.</string>
-    <string name="d_whats_new_intro">Narito ang bago sa Prism Desktop %1.</string>
+    <string name="d_whats_new_intro">Narito ang bago sa Prism Desktop %1$s.</string>
     <string name="d_whats_new_ambient">Ambient desk screen: malaking cover, orasan, at live na lyrics mula sa menu ng player o Ctrl+Shift+A.</string>
     <string name="d_whats_new_links">Buksan ang mga link ng YouTube Music at prism:// sa pag-paste sa Search o pag-drop sa window.</string>
     <string name="d_whats_new_blend">Blend: ibahagi ang panlasa mo bilang QR code para sa phone ng kaibigan, o i-paste ang code niya sa Library → Blend.</string>

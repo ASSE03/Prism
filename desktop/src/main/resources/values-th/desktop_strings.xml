@@ -390,7 +390,7 @@
     <string name="d_guide_looks_body">ปรับแต่งสี กระจก พื้นหลัง และแบบอักษรได้ที่การตั้งค่า → ลุค หรือวางรหัสลุคจากโทรศัพท์ของคุณ</string>
     <string name="d_guide_links_title">ลิงก์และไฟล์</string>
     <string name="d_guide_links_body">วางหรือลากลิงก์ YouTube Music, YouTube หรือ prism:// มาที่ Prism เพื่อเปิดทันที</string>
-    <string name="d_whats_new_intro">สิ่งใหม่ใน Prism Desktop %1.</string>
+    <string name="d_whats_new_intro">สิ่งใหม่ใน Prism Desktop %1$s.</string>
     <string name="d_whats_new_ambient">หน้าจอบรรยากาศ: ปกใหญ่ นาฬิกา และเนื้อเพลงสด เปิดได้จากเมนูเครื่องเล่นหรือกด Ctrl+Shift+A</string>
     <string name="d_whats_new_links">เปิดลิงก์ YouTube Music และ prism:// ได้ด้วยการวางลงในช่องค้นหาหรือลากมาวางบนหน้าต่าง</string>
     <string name="d_whats_new_blend">Blend: แชร์รสนิยมของคุณเป็นรหัส QR ให้โทรศัพท์ของเพื่อน หรือวางรหัสของเพื่อนที่คลังเพลง → Blend</string>

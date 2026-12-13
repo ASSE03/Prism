@@ -155,6 +155,18 @@ class DesktopStringsTest {
         assertTrue(problems.joinToString("\n"), problems.isEmpty())
     }
 
+    /** A numbered argument is whole (`%1$s`, `%2$d`): a bare `%1` breaks formatting, and tr() then shows the raw template. A plain "100%" or Turkish "%100" is fine. */
+    @Test
+    fun everyNumberedArgumentIsWhole() {
+        val resDir = listOf(File("src/main/resources"), File("desktop/src/main/resources"))
+            .firstOrNull { File(it, "values/desktop_strings.xml").isFile } ?: error("desktop_strings.xml not found")
+        val broken = Regex("""%[1-9](?!\d|\$[sd])""")
+        val bad = (listOf(File(resDir, "values")) + resDir.listFiles { f -> f.isDirectory && f.name.startsWith("values-") }.orEmpty())
+            .mapNotNull { File(it, "desktop_strings.xml").takeIf { f -> f.isFile } }
+            .flatMap { f -> f.readLines().filter { broken.containsMatchIn(it) }.map { "${f.parentFile.name}: ${it.trim()}" } }
+        assertTrue(bad.joinToString("\n"), bad.isEmpty())
+    }
+
     @Test
     fun closingTheWindowFollowsTheDesktopsOwnKeepPlayingInTray() {
         // The desktop's own "Keep playing in the tray", off by default: closing quits. The phone's swipe-away key plays no part.

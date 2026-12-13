@@ -390,7 +390,7 @@
     <string name="d_guide_looks_body">Sesuaikan warna, kaca, latar dan fon dalam Tetapan → Gaya, atau tampal kod Gaya daripada telefon anda.</string>
     <string name="d_guide_links_title">Pautan dan fail</string>
     <string name="d_guide_links_body">Tampal atau lepaskan mana-mana pautan YouTube Music, YouTube atau prism:// ke atas Prism untuk membukanya serta-merta.</string>
-    <string name="d_whats_new_intro">Inilah yang baharu dalam Prism Desktop %1.</string>
+    <string name="d_whats_new_intro">Inilah yang baharu dalam Prism Desktop %1$s.</string>
     <string name="d_whats_new_ambient">Skrin meja Ambien: kulit besar, jam dan lirik langsung daripada menu pemain atau Ctrl+Shift+A.</string>
     <string name="d_whats_new_links">Buka pautan YouTube Music dan prism:// dengan menampalnya dalam Cari atau melepaskannya ke atas tetingkap.</string>
     <string name="d_whats_new_blend">Blend: kongsi citarasa anda sebagai kod QR untuk telefon rakan, atau tampal kodnya dalam Pustaka → Blend.</string>

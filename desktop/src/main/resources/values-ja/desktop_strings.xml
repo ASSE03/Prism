@@ -390,7 +390,7 @@
     <string name="d_guide_looks_body">設定 → ルックで、色、ガラス、背景、フォントをカスタマイズできます。スマホのルックのコードを貼り付けることもできます。</string>
     <string name="d_guide_links_title">リンクとファイル</string>
     <string name="d_guide_links_body">YouTube Music、YouTube、prism:// のリンクを Prism に貼り付けるかドロップすると、すぐに開けます。</string>
-    <string name="d_whats_new_intro">Prism Desktop %1 の新機能です。</string>
+    <string name="d_whats_new_intro">Prism Desktop %1$s の新機能です。</string>
     <string name="d_whats_new_ambient">アンビエントのデスク画面：大きなジャケット、時計、リアルタイムの歌詞。プレーヤーのメニューまたは Ctrl+Shift+A で開きます。</string>
     <string name="d_whats_new_links">YouTube Music や prism:// のリンクを、検索に貼り付けるかウィンドウにドロップして開けます。</string>
     <string name="d_whats_new_blend">Blend：好みを QR コードにして友だちのスマホで共有するか、友だちのコードをライブラリ → Blend に貼り付けます。</string>

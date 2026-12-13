@@ -391,7 +391,7 @@
     <string name="d_guide_looks_body">Passe Farben, Glas, Hintergründe und Schriften unter Einstellungen → Looks an oder füge einen Look-Code von deinem Handy ein.</string>
     <string name="d_guide_links_title">Links und Dateien</string>
     <string name="d_guide_links_body">Füge einen YouTube-Music-, YouTube- oder prism://-Link in Prism ein oder ziehe ihn darauf, um ihn sofort zu öffnen.</string>
-    <string name="d_whats_new_intro">Das ist neu in Prism Desktop %1.</string>
+    <string name="d_whats_new_intro">Das ist neu in Prism Desktop %1$s.</string>
     <string name="d_whats_new_ambient">Ambient-Schreibtischbildschirm: großes Cover, Uhr und Live-Songtext über das Player-Menü oder Strg+Umschalt+A.</string>
     <string name="d_whats_new_links">Öffne YouTube-Music- und prism://-Links, indem du sie in die Suche einfügst oder auf das Fenster ziehst.</string>
     <string name="d_whats_new_blend">Blend: Teile deinen Geschmack als QR-Code für das Handy einer Freundin oder eines Freundes oder füge ihren Code unter Mediathek → Blend ein.</string>

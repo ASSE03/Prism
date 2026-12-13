@@ -391,7 +391,7 @@
     <string name="d_guide_looks_body">Προσάρμοσε χρώματα, γυαλί, φόντα και γραμματοσειρές στις Ρυθμίσεις → Στυλ ή επικόλλησε έναν κωδικό Στυλ από το κινητό σου.</string>
     <string name="d_guide_links_title">Σύνδεσμοι και αρχεία</string>
     <string name="d_guide_links_body">Επικόλλησε ή σύρε στο Prism οποιονδήποτε σύνδεσμο YouTube Music, YouTube ή prism:// για να ανοίξει αμέσως.</string>
-    <string name="d_whats_new_intro">Δες τι νέο υπάρχει στο Prism Desktop %1.</string>
+    <string name="d_whats_new_intro">Δες τι νέο υπάρχει στο Prism Desktop %1$s.</string>
     <string name="d_whats_new_ambient">Οθόνη γραφείου Ατμοσφαιρικό: μεγάλο εξώφυλλο, ρολόι και ζωντανοί στίχοι από το μενού του player ή με Ctrl+Shift+A.</string>
     <string name="d_whats_new_links">Άνοιξε συνδέσμους YouTube Music και prism:// επικολλώντας τους στην Αναζήτηση ή σέρνοντάς τους στο παράθυρο.</string>
     <string name="d_whats_new_blend">Blend: μοιράσου το γούστο σου ως κωδικό QR για το κινητό ενός φίλου ή επικόλλησε τον δικό του κωδικό στη Βιβλιοθήκη → Blend.</string>

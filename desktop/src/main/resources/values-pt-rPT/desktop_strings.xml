@@ -392,7 +392,7 @@
     <string name="d_guide_looks_body">Personaliza cores, vidro, fundos e tipos de letra em Definições → Visuais, ou cola um código de Visual do teu telemóvel.</string>
     <string name="d_guide_links_title">Ligações e ficheiros</string>
     <string name="d_guide_links_body">Cola ou larga qualquer ligação do YouTube Music, do YouTube ou prism:// no Prism para a abrir logo.</string>
-    <string name="d_whats_new_intro">Eis as novidades do Prism Desktop %1.</string>
+    <string name="d_whats_new_intro">Eis as novidades do Prism Desktop %1$s.</string>
     <string name="d_whats_new_ambient">Ecrã de secretária Ambiente: capa grande, relógio e letra em direto a partir do menu do leitor ou com Ctrl+Shift+A.</string>
     <string name="d_whats_new_links">Abre ligações do YouTube Music e prism:// ao colá-las em Pesquisar ou ao largá-las na janela.</string>
     <string name="d_whats_new_blend">Blend: partilha o teu gosto como código QR para o telemóvel de um amigo ou cola o código dele em Biblioteca → Blend.</string>

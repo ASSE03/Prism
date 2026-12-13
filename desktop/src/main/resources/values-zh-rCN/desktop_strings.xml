@@ -390,7 +390,7 @@
     <string name="d_guide_looks_body">在设置 → 风格中自定义颜色、玻璃效果、背景和字体，或粘贴手机上的风格代码。</string>
     <string name="d_guide_links_title">链接和文件</string>
     <string name="d_guide_links_body">把任何 YouTube Music、YouTube 或 prism:// 链接粘贴或拖到 Prism 上，立即打开。</string>
-    <string name="d_whats_new_intro">Prism Desktop %1. 的新功能。</string>
+    <string name="d_whats_new_intro">Prism Desktop %1$s. 的新功能。</string>
     <string name="d_whats_new_ambient">氛围屏幕：大封面、时钟和实时歌词，可从播放器菜单或按 Ctrl+Shift+A 打开。</string>
     <string name="d_whats_new_links">把 YouTube Music 和 prism:// 链接粘贴到搜索框，或拖到窗口上即可打开。</string>
     <string name="d_whats_new_blend">Blend：把你的口味做成二维码分享到朋友的手机，或在音乐库 → Blend 中粘贴对方的代码。</string>

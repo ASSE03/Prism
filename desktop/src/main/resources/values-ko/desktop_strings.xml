@@ -390,7 +390,7 @@
     <string name="d_guide_looks_body">설정 → 룩에서 색상, 유리, 배경, 글꼴을 바꾸거나 휴대전화의 룩 코드를 붙여넣으세요.</string>
     <string name="d_guide_links_title">링크와 파일</string>
     <string name="d_guide_links_body">YouTube Music, YouTube, prism:// 링크를 Prism에 붙여넣거나 끌어다 놓으면 바로 열려요.</string>
-    <string name="d_whats_new_intro">Prism Desktop %1의 새로운 기능이에요.</string>
+    <string name="d_whats_new_intro">Prism Desktop %1$s의 새로운 기능이에요.</string>
     <string name="d_whats_new_ambient">앰비언트 데스크 화면: 큰 커버, 시계, 실시간 가사를 플레이어 메뉴나 Ctrl+Shift+A로 열어요.</string>
     <string name="d_whats_new_links">YouTube Music과 prism:// 링크를 검색에 붙여넣거나 창에 끌어다 놓아서 열어요.</string>
     <string name="d_whats_new_blend">Blend: 내 취향을 QR 코드로 만들어 친구 휴대전화로 공유하거나, 친구의 코드를 보관함 → Blend에 붙여넣으세요.</string>

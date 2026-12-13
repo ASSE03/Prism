@@ -391,7 +391,7 @@
     <string name="d_guide_looks_body">Anpassa färger, glas, bakgrunder och typsnitt under Inställningar → Looks, eller klistra in en Look-kod från din telefon.</string>
     <string name="d_guide_links_title">Länkar och filer</string>
     <string name="d_guide_links_body">Klistra in eller släpp en YouTube Music-, YouTube- eller prism://-länk på Prism så öppnas den direkt.</string>
-    <string name="d_whats_new_intro">Det här är nytt i Prism Desktop %1.</string>
+    <string name="d_whats_new_intro">Det här är nytt i Prism Desktop %1$s.</string>
     <string name="d_whats_new_ambient">Vilskärmen: stort omslag, klocka och live-låttext från spelarmenyn eller med Ctrl+Shift+A.</string>
     <string name="d_whats_new_links">Öppna YouTube Music- och prism://-länkar genom att klistra in dem i Sök eller släppa dem på fönstret.</string>
     <string name="d_whats_new_blend">Blend: dela din smak som en QR-kod till en väns telefon, eller klistra in vännens kod under Bibliotek → Blend.</string>

@@ -393,7 +393,7 @@
     <string name="d_guide_looks_body">התאימו צבעים, זכוכית, רקעים וגופנים ב-הגדרות ← מראות, או הדביקו קוד מראה מהטלפון.</string>
     <string name="d_guide_links_title">קישורים וקבצים</string>
     <string name="d_guide_links_body">הדביקו או גררו אל Prism כל קישור של YouTube Music,‏ YouTube או prism:// כדי לפתוח אותו מיד.</string>
-    <string name="d_whats_new_intro">הנה החידושים ב-Prism Desktop %1.</string>
+    <string name="d_whats_new_intro">הנה החידושים ב-Prism Desktop %1$s.</string>
     <string name="d_whats_new_ambient">מסך שולחן אווירה: עטיפה גדולה, שעון ומילים חיות מתפריט הנגן או ב-Ctrl+Shift+A.</string>
     <string name="d_whats_new_links">פתחו קישורי YouTube Music ו-prism:// על ידי הדבקה בחיפוש או גרירה אל החלון.</string>
     <string name="d_whats_new_blend">Blend: שתפו את הטעם שלכם כקוד QR לטלפון של חבר, או הדביקו את הקוד שלו בספרייה ← Blend.</string>

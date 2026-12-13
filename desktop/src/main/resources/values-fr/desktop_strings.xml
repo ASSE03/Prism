@@ -392,7 +392,7 @@
     <string name="d_guide_looks_body">Personnalisez les couleurs, le verre, les arrière-plans et les polices dans Paramètres → Looks, ou collez un code Look depuis votre téléphone.</string>
     <string name="d_guide_links_title">Liens et fichiers</string>
     <string name="d_guide_links_body">Collez ou déposez sur Prism n\'importe quel lien YouTube Music, YouTube ou prism:// pour l\'ouvrir tout de suite.</string>
-    <string name="d_whats_new_intro">Voici les nouveautés de Prism Desktop %1.</string>
+    <string name="d_whats_new_intro">Voici les nouveautés de Prism Desktop %1$s.</string>
     <string name="d_whats_new_ambient">Écran de bureau Ambiance : grande pochette, horloge et paroles en direct, depuis le menu du lecteur ou Ctrl+Maj+A.</string>
     <string name="d_whats_new_links">Ouvrez les liens YouTube Music et prism:// en les collant dans la recherche ou en les déposant sur la fenêtre.</string>
     <string name="d_whats_new_blend">Blend : partagez vos goûts sous forme de QR code pour le téléphone d\'un ami, ou collez son code dans Bibliothèque → Blend.</string>

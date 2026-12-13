@@ -391,7 +391,7 @@
     <string name="d_guide_looks_body">A színeket, az üveghatást, a hátteret és a betűtípusokat a Beállítások → Arculatok alatt szabhatod testre, vagy illessz be egy arculatkódot a telefonodról.</string>
     <string name="d_guide_links_title">Linkek és fájlok</string>
     <string name="d_guide_links_body">Illessz be vagy húzz a Prismre bármilyen YouTube Music, YouTube vagy prism:// linket, és azonnal megnyílik.</string>
-    <string name="d_whats_new_intro">Ezek az újdonságok a Prism Desktop %1 verziójában.</string>
+    <string name="d_whats_new_intro">Ezek az újdonságok a Prism Desktop %1$s verziójában.</string>
     <string name="d_whats_new_ambient">Hangulat asztali képernyő: nagy borító, óra és élő dalszöveg a lejátszó menüjéből vagy a Ctrl+Shift+A-val.</string>
     <string name="d_whats_new_links">A YouTube Music és prism:// linkeket megnyithatod a keresőbe illesztéssel vagy az ablakra húzással.</string>
     <string name="d_whats_new_blend">Blend: oszd meg az ízlésedet QR-kódként egy barát telefonjára, vagy illeszd be az övét a Könyvtár → Blend alatt.</string>

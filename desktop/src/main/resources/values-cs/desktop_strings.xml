@@ -393,7 +393,7 @@
     <string name="d_guide_looks_body">Barvy, sklo, pozadí a písma upravíš v Nastavení → Vzhledy, nebo vlož kód Vzhledu z telefonu.</string>
     <string name="d_guide_links_title">Odkazy a soubory</string>
     <string name="d_guide_links_body">Vlož nebo přetáhni do Prism jakýkoli odkaz z YouTube Music, YouTube nebo prism:// a hned se otevře.</string>
-    <string name="d_whats_new_intro">Co je nového v Prism Desktop %1.</string>
+    <string name="d_whats_new_intro">Co je nového v Prism Desktop %1$s.</string>
     <string name="d_whats_new_ambient">Obrazovka Ambient: velký obal, hodiny a texty v reálném čase z nabídky přehrávače nebo přes Ctrl+Shift+A.</string>
     <string name="d_whats_new_links">Odkazy z YouTube Music a prism:// otevřeš vložením do hledání nebo přetažením do okna.</string>
     <string name="d_whats_new_blend">Blend: sdílej svůj vkus jako QR kód pro telefon kamaráda, nebo vlož jeho kód v Knihovna → Blend.</string>
