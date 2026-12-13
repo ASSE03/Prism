@@ -52,7 +52,7 @@ fun backdropScreenOf(route: Route): BackdropScreen? = when (route) {
     is Route.Search, Route.Explore, is Route.Mood -> BackdropScreen.SEARCH
     Route.Library, Route.Uploads, Route.Podcasts, is Route.Podcast, is Route.SmartPlaylist, is Route.TagPage, Route.Blend, is Route.BlendDetail -> BackdropScreen.LIBRARY
     Route.Replay -> BackdropScreen.REPLAY
-    is Route.Settings, Route.About, Route.SignIn -> BackdropScreen.SETTINGS
+    is Route.Settings, Route.About, Route.SignIn, Route.Guide -> BackdropScreen.SETTINGS
     else -> null
 }
 

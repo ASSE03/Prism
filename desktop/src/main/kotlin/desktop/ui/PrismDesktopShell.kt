@@ -80,6 +80,7 @@ import desktop.ui.state.FullPlayerTab
 import desktop.ui.state.Route
 import desktop.ui.state.SearchSource
 import desktop.ui.theme.PrismDesktopTheme
+import desktop.ui.tour.desktopTourAnchor
 import desktop.foryou.withHolidays
 
 /**
@@ -153,6 +154,10 @@ fun PrismDesktopShell(
     resolveVideo: (suspend (String) -> Song?)? = null,
     // desktop/finish-m9 (B42): Blend controller; null hides Blend entry points.
     blends: desktop.blend.DesktopBlends? = null,
+    // desktop/finish-m9 (B46): First steps / What's new store; null disables auto-start in tests.
+    tourStore: desktop.ui.tour.DesktopTourStore? = null,
+    /** Counts external requests to open What's new (e.g. from Settings → Backup & about). */
+    whatsNewRequests: Int = 0,
 ) {
     val playerState by player.state.collectAsState()
     val sleepActions = remember(player) { desktop.ui.player.SleepTimerActions.of(player) }
@@ -175,6 +180,25 @@ fun PrismDesktopShell(
     var fullPlayerTab by remember { mutableStateOf(FullPlayerTab.UP_NEXT) }
     // desktop/finish-m9: Ambient / desk screen (B50).
     var ambientOpen by remember { mutableStateOf(false) }
+    // desktop/finish-m9 (B46): First steps closing card and What's new dialog.
+    var tourClosingOpen by remember { mutableStateOf(false) }
+    var whatsNewOpen by remember { mutableStateOf(false) }
+    LaunchedEffect(whatsNewRequests) { if (whatsNewRequests > 0) whatsNewOpen = true }
+    LaunchedEffect(tourStore) {
+        if (tourStore != null) {
+            when {
+                tourStore.shouldShowFirstSteps() -> {
+                    desktop.ui.tour.DesktopFirstSteps.start { end ->
+                        tourStore.markFirstStepsDone()
+                        if (end == desktop.ui.tour.DesktopCoachEnd.FINISHED) tourClosingOpen = true
+                    }
+                }
+                tourStore.shouldShowWhatsNew() -> {
+                    whatsNewOpen = true
+                }
+            }
+        }
+    }
     // Player → Cover animation, opening and closing: the full player stays a moment as its cover flies back into the bar.
     val shellSettings = PrismDesktopTheme.settings
     var playerShownOpen by remember { mutableStateOf(initialFullPlayerOpen) }
@@ -373,6 +397,7 @@ fun PrismDesktopShell(
             },
             onEscape = {
                 when {
+                    desktop.ui.tour.DesktopCoach.run != null -> { desktop.ui.tour.DesktopCoach.skip(); true }
                     ambientOpen -> { ambientOpen = false; true }
                     fullPlayerOpen -> { fullPlayerOpen = false; true }
                     else -> false
@@ -762,6 +787,22 @@ fun PrismDesktopShell(
                                 onBack = { if (!navigator.back()) navigator.navigate(Route.Blend) },
                             )
                         } else PlaceholderSectionScreen(title = com.prism.music.tr(com.prism.music.R.string.blend), subtitle = "", tag = "screen_blend_detail")
+                        // desktop/finish-m9 (B46): Desktop Guide.
+                        Route.Guide -> desktop.ui.tour.DesktopGuideScreen(
+                            onTakeFirstSteps = {
+                                navigator.navigate(Route.Home)
+                                desktop.ui.tour.DesktopFirstSteps.start { end ->
+                                    tourStore?.markFirstStepsDone()
+                                    if (end == desktop.ui.tour.DesktopCoachEnd.FINISHED) tourClosingOpen = true
+                                }
+                            },
+                            onOpenWhatsNew = { whatsNewOpen = true },
+                            onShowMe = { topic ->
+                                topic.showMeStep?.invoke()?.let { step ->
+                                    desktop.ui.tour.DesktopCoach.start(listOf(step), label = topic.title)
+                                }
+                            },
+                        )
                     }
 
                     val toast = statusMessage
@@ -814,11 +855,46 @@ fun PrismDesktopShell(
                     fullPlayerTab = desktop.ui.screens.PlayerPageMemory.tabFor(shellSettings)
                     fullPlayerOpen = true
                 },
+                modifier = Modifier.desktopTourAnchor(desktop.ui.tour.DesktopTourAnchor.PLAYER_BAR),
                 sleep = sleepActions,
             )
         } // Column
         } // DesktopScreenBackdrop
+        // desktop/finish-m9 (B46): Coach tour spotlight overlay.
+        desktop.ui.tour.DesktopCoach.run?.let { activeRun ->
+            desktop.ui.tour.DesktopCoachLayer(
+                run = activeRun,
+                state = desktop.ui.tour.DesktopTourState(
+                    route = navigator.current,
+                    fullPlayerOpen = fullPlayerOpen,
+                    playing = playerState.playing,
+                ),
+                actions = desktop.ui.tour.DesktopCoachActions(
+                    navigate = { navigator.navigate(it) },
+                    setFullPlayerOpen = { fullPlayerOpen = it },
+                ),
+            )
+        }
         } } // SharedDrawing, Box
+    }
+
+    if (tourClosingOpen) {
+        desktop.ui.tour.DesktopFirstStepsClosingDialog(
+            onOpenGuide = {
+                tourClosingOpen = false
+                navigator.navigate(Route.Guide)
+            },
+            onDone = { tourClosingOpen = false },
+        )
+    }
+
+    if (whatsNewOpen) {
+        desktop.ui.tour.DesktopWhatsNewDialog(
+            onDismiss = {
+                whatsNewOpen = false
+                tourStore?.markWhatsNewSeen()
+            },
+        )
     }
 
     addToPlaylistSong?.let { song ->

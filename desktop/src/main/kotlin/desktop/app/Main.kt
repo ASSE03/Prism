@@ -247,6 +247,13 @@ fun main(args: Array<String>) {
                     defaultDisplayName = { signIn.account.value?.name.orEmpty() },
                 )
             }
+            // desktop/finish-m9 (B46): First steps / What's new store.
+            val tourStore = remember(dataDir) {
+                desktop.ui.tour.DesktopTourStore(
+                    android.content.FilePrefs(File(File(dataDir, "prefs"), "${desktop.ui.tour.DesktopTourStore.PREFS}.json")),
+                )
+            }
+            var whatsNewRequests by remember { mutableStateOf(0) }
             val player = remember { createPlayerController(net, settingsRepo, inner, ytm, loudness, heard, corrections, eqPresets, podcasts).also { shutdown.player.set(it as? AutoCloseable) } }
             LaunchedEffect(player, podcasts) {
                 val tracker = desktop.podcasts.EpisodeTracker(podcasts.progress)
@@ -649,6 +656,8 @@ fun main(args: Array<String>) {
                                     }
                                 },
                                 blends = blends,
+                                tourStore = tourStore,
+                                whatsNewRequests = whatsNewRequests,
                                 settingsContent = { page, onPage ->
                                     desktop.ui.settings.SettingsScreen(
                                         prefs = settingsRepo,
@@ -673,6 +682,8 @@ fun main(args: Array<String>) {
                                             playedYears = { withContext(Dispatchers.IO) { database?.read { it.plays().yearsPlayed() }.orEmpty() } },
                                             spotify = spotify,
                                             hasUploads = uploads.has.collectAsState().value,
+                                            openGuide = { navigator.navigate(Route.Guide) },
+                                            openWhatsNew = { whatsNewRequests++ },
                                         ),
                                     )
                                 },

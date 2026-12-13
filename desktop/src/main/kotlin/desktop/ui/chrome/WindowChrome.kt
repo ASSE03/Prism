@@ -98,6 +98,7 @@ import desktop.ui.components.formatTimeMs
 import desktop.ui.state.Route
 import desktop.ui.theme.PrismDesktopTheme
 import desktop.ui.theme.PrismIcons
+import desktop.ui.tour.desktopTourAnchor
 
 /** Custom title bar matching mockup-home: Prism logo, history arrows, theme/mini toggles, Windows caption buttons. */
 @Composable
@@ -163,14 +164,16 @@ fun DesktopTitleBar(
             onClick = onToggleMiniPlayer,
             tag = "title_mini_player",
         )
-        if (themeMenu != null) ThemeMenuButton(themeMenu, isDark, fg)
-        else TitleIconButton(
-            icon = if (isDark) PrismIcons.ThemeSun else PrismIcons.ThemeMoon,
-            description = if (isDark) tr(R.string.d_switch_to_light) else tr(R.string.d_switch_to_dark),
-            tint = fg,
-            onClick = onToggleTheme,
-            tag = "title_theme_toggle",
-        )
+        Box(Modifier.desktopTourAnchor(desktop.ui.tour.DesktopTourAnchor.TITLE_THEME)) {
+            if (themeMenu != null) ThemeMenuButton(themeMenu, isDark, fg)
+            else TitleIconButton(
+                icon = if (isDark) PrismIcons.ThemeSun else PrismIcons.ThemeMoon,
+                description = if (isDark) tr(R.string.d_switch_to_light) else tr(R.string.d_switch_to_dark),
+                tint = fg,
+                onClick = onToggleTheme,
+                tag = "title_theme_toggle",
+            )
+        }
         Spacer(Modifier.width(6.dp))
         CaptionButton(PrismIcons.Minimize, tr(R.string.d_minimize), fg, onMinimize)
         CaptionButton(PrismIcons.Maximize, tr(R.string.d_maximize), fg, onToggleMaximize)
@@ -263,18 +266,27 @@ fun DesktopSidebar(
                 verticalArrangement = Arrangement.spacedBy(if (rail) 4.dp else 2.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                if (rail) {
-                    RailSearch(currentRoute, searchQuery, searchFocusRequester, onSearchQueryChange, onSearchSubmit, onSearchFocusChanged, onNavigate, width)
-                } else {
-                    SidebarSearchBox(
-                        currentRoute, searchQuery, searchFocusRequester, onSearchQueryChange, onSearchSubmit, onSearchFocusChanged, onNavigate,
-                        compact = s.navBarSize == NavBarSize.COMPACT,
-                    )
+                Box(Modifier.desktopTourAnchor(desktop.ui.tour.DesktopTourAnchor.SIDEBAR_SEARCH)) {
+                    if (rail) {
+                        RailSearch(currentRoute, searchQuery, searchFocusRequester, onSearchQueryChange, onSearchSubmit, onSearchFocusChanged, onNavigate, width)
+                    } else {
+                        SidebarSearchBox(
+                            currentRoute, searchQuery, searchFocusRequester, onSearchQueryChange, onSearchSubmit, onSearchFocusChanged, onNavigate,
+                            compact = s.navBarSize == NavBarSize.COMPACT,
+                        )
+                    }
                 }
                 tabs.forEach { tab ->
                     val route = routeOf(tab) ?: return@forEach
                     val selected = isTabSelected(tab, currentRoute)
-                    SidebarNavItem(tabName(s, tab), ChromeIcons.tab(tab, selected), selected, tabTag(tab), look) { onNavigate(route) }
+                    val anchor = when (tab) {
+                        NavTab.LIBRARY -> desktop.ui.tour.DesktopTourAnchor.SIDEBAR_LIBRARY
+                        NavTab.SETTINGS -> desktop.ui.tour.DesktopTourAnchor.SIDEBAR_SETTINGS
+                        else -> null
+                    }
+                    Box(Modifier.desktopTourAnchor(anchor)) {
+                        SidebarNavItem(tabName(s, tab), ChromeIcons.tab(tab, selected), selected, tabTag(tab), look) { onNavigate(route) }
+                    }
                 }
                 SidebarPlaylists(playlists, currentRoute, rail, onNavigate)
             }
@@ -287,8 +299,10 @@ fun DesktopSidebar(
                     onNavigate(Route.SignIn)
                 }
                 if (NavTab.SETTINGS !in tabs) {
-                    SidebarNavItem(tr(R.string.settings), ChromeIcons.Settings, currentRoute is Route.Settings, "nav_settings", look) {
-                        onNavigate(Route.Settings())
+                    Box(Modifier.desktopTourAnchor(desktop.ui.tour.DesktopTourAnchor.SIDEBAR_SETTINGS)) {
+                        SidebarNavItem(tr(R.string.settings), ChromeIcons.Settings, currentRoute is Route.Settings, "nav_settings", look) {
+                            onNavigate(Route.Settings())
+                        }
                     }
                 }
                 SidebarNavItem(AboutStrings.ABOUT, ChromeIcons.Info, currentRoute is Route.About, "nav_about", look) { onNavigate(Route.About) }

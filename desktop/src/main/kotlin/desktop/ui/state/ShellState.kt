@@ -43,6 +43,8 @@ sealed interface Route {
     // desktop/finish-m9 (B42): Blend hub and saved Blend detail.
     data object Blend : Route
     data class BlendDetail(val who: String) : Route
+    // desktop/finish-m9 (B46): Desktop Guide.
+    data object Guide : Route
 }
 
 enum class FullPlayerTab(private val labelId: Int) {
