@@ -10,6 +10,7 @@ import androidx.room.OnConflictStrategy
 import androidx.room.PrimaryKey
 import androidx.room.Query
 import androidx.room.RoomDatabase
+import androidx.room.Update
 import androidx.room.Upsert
 import androidx.room.migration.Migration
 import androidx.sqlite.SQLiteConnection
@@ -686,6 +687,25 @@ interface DesktopLibraryDao {
     suspend fun playCount(): Int
 }
 
+/** Songs found by listening, and fingerprints kept to look up once online (the phone's RecognitionDao). */
+@Dao
+interface RecognitionDao {
+    @Query("SELECT * FROM recognitions WHERE status != 'none' ORDER BY at DESC")
+    fun historyFlow(): kotlinx.coroutines.flow.Flow<List<RecognitionEntity>>
+
+    @Query("SELECT * FROM recognitions WHERE status = 'pending' ORDER BY at")
+    suspend fun pending(): List<RecognitionEntity>
+
+    @Insert
+    suspend fun insert(r: RecognitionEntity): Long
+
+    @Update
+    suspend fun put(r: RecognitionEntity)
+
+    @Query("DELETE FROM recognitions WHERE id = :id")
+    suspend fun delete(id: Long)
+}
+
 @Database(
     entities = [SongEntity::class, PlayEventEntity::class, LyricsEntity::class, GenreEntity::class, MotionArtEntity::class, HeatmapEntity::class,
         RomanizedEntity::class, ReleaseEntity::class, MixEntity::class, BlendEntity::class, RecognitionEntity::class,
@@ -714,6 +734,8 @@ abstract class PrismDatabase : RoomDatabase() {
     abstract fun tags(): TagDao
     /** Songs' measured tempo, key and energy (the phone's TraitsDao; filled by the scan, milestone 5). */
     abstract fun traits(): TraitsDao
+    /** Songs found by listening (the phone's RecognitionDao; desktop.recognize). */
+    abstract fun recognitions(): RecognitionDao
 
     companion object {
         /** The schema version this build reads and writes (the phone's newest exported schema). */

@@ -235,6 +235,13 @@ val copyShared by tasks.registering(Sync::class) {
             "com/prism/music/data/db/Traits.kt",
             "com/prism/music/playback/MusicKey.kt",
             "com/prism/music/playback/sing/Fft.kt",
+            // desktop/sing (B44, B45): Sing's separation (Spleeter on ONNX Runtime, the quick way, the pace rules), its
+            // store of separated vocals, and song recognition's fingerprint and Shazam lookup, as they are on the phone.
+            "com/prism/music/playback/sing/Spleeter.kt",
+            "com/prism/music/playback/sing/SingPace.kt",
+            "com/prism/music/playback/sing/StemStore.kt",
+            "com/prism/music/data/recognize/ShazamSignature.kt",
+            "com/prism/music/data/recognize/Shazam.kt",
         )
     }
     into(sharedSrc)
@@ -563,3 +570,18 @@ val licenseModules by tasks.registering {
     }
 }
 sourceSets.test { resources.srcDir(licenseModules) }
+
+// desktop/sing (B44): ONNX Runtime for Java (Microsoft, MIT), which Sing runs Spleeter on, with only its Windows x64
+// libraries: the published jar carries every system's (51 MB); this copy of it drops the others (Linux, Mac). The same
+// version as the phone's. Loaded only when Sing first separates a song.
+val ortFull by configurations.creating { isTransitive = false }
+dependencies { ortFull("com.microsoft.onnxruntime:onnxruntime:1.31.0") }
+val ortWindowsJar by tasks.registering(Jar::class) {
+    archiveFileName.set("onnxruntime-1.31.0-win-x64.jar")
+    destinationDirectory.set(layout.buildDirectory.dir("onnxruntime"))
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    from({ zipTree(ortFull.singleFile) }) {
+        exclude { it.path.startsWith("ai/onnxruntime/native/") && !it.path.startsWith("ai/onnxruntime/native/win-x64") }
+    }
+}
+dependencies { implementation(files(ortWindowsJar)) }

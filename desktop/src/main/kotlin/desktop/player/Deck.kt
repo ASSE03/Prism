@@ -23,6 +23,15 @@ class Track(
     }
 }
 
+/**
+ * A step on one song's own sound, in place, before skip silence and speed & pitch (Sing takes the song's voice out
+ * here, desktop.sing.VocalStage): [frames] stereo frames of song [key], the first at content time [startUs], at the
+ * deck's rate. Called on the deck's decode thread.
+ */
+fun interface SongStage {
+    fun process(data: FloatArray, frames: Int, key: Long, startUs: Double)
+}
+
 /** What a deck tells its owner. Called on the deck's decode thread. */
 interface DeckListener {
     /** [key]'s decoder reached its end (the sound may still be on its way out). */
@@ -56,6 +65,8 @@ class Deck(val name: String, val outRate: Int = 48000, private val capacityFrame
     private class Segment(val inputStart: Long, val key: Long, val contentStart: Long, val rate: Int)
 
     @Volatile var listener: DeckListener? = null
+    /** The step on each song's own sound ([SongStage]; Sing), or null. */
+    @Volatile var songStage: SongStage? = null
 
     private val lock = ReentrantLock()
     private val changed = lock.newCondition()
@@ -295,6 +306,7 @@ class Deck(val name: String, val outRate: Int = 48000, private val capacityFrame
     /** Resampled sound on to the meter, then through skip silence and speed & pitch (when on) into the queue. */
     private fun feed(data: FloatArray, n: Int, key: Long, us: Double) {
         measure(data, n, key, us)
+        songStage?.let { st -> runCatching { st.process(data, n, key, us) } }
         val sp = speedPitch
         if (!trimOn && sp == null) { add(data, n, key, us, 1e6 / outRate); return }
         val onward: (TimedPiece) -> Unit = if (sp == null) { p -> add(p) } else { p -> sp.process(p.data, p.frames, p.key, p.startUs) { add(it) } }

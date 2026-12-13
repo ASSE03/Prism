@@ -466,6 +466,9 @@ class ButtonRowState(
     val onAddToPlaylist: (() -> Unit)?,
     val onShare: (() -> Unit)?,
     val onRadio: (() -> Unit)?,
+    /** desktop/sing: Sing's window (null: Sing isn't offered). */
+    val onSing: (() -> Unit)? = null,
+    val singOn: Boolean = false,
 )
 
 /**
@@ -490,6 +493,7 @@ fun ButtonRow(buttons: List<PlayerButton>, pill: Boolean, st: ButtonRowState, mo
                 PlayerButton.ADD_TO_PLAYLIST -> st.onAddToPlaylist?.let { RowGlyph("PlaylistAdd", tr(R.string.add_to_playlist), false, width, "add_to_playlist", it) }
                 PlayerButton.SHARE -> st.onShare?.let { RowGlyph("Share", tr(R.string.share), false, width, "share", it) }
                 PlayerButton.RADIO -> st.onRadio?.let { RowGlyph("Radio", tr(R.string.start_radio), false, width, "radio", it) }
+                PlayerButton.SING -> st.onSing?.let { RowGlyph("Mic", tr(R.string.sing), st.singOn, width, "sing", it) }
                 else -> {}
             }
         }

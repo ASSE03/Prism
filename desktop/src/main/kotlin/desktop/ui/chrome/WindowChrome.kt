@@ -440,6 +440,8 @@ private fun SidebarSearchBox(
                     .testTag("sidebar_search_input"),
             )
         }
+        // desktop/sing (B45): recognize a song playing nearby (only when the app gives recognition).
+        desktop.recognize.RecognizeButton(colors.searchPlaceholder) { q -> onSearchQueryChange(q); onNavigate(Route.Search(q)) }
         Box(
             modifier = Modifier
                 .clip(shapes.keycap)
