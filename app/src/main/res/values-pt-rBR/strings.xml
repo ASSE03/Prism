@@ -6212,4 +6212,10 @@
     <string name="tv_ambient_keep_player">Manter o player na tela</string>
     <string name="tv_ambient_keep_info">Manter o player na tela: o player continua na tela enquanto a música toca, no lugar da tela ambiente ou do protetor de tela da TV.</string>
     <string name="moved">“%1$s” movida</string>
+    <string name="ls_tools">Ferramentas de letra</string>
+    <string name="ls_tools_value">No player: ⋯ → Letra</string>
+    <string name="ls_tools_info">Sincronize a letra de uma música à mão, mude o tempo dela ou escolha outra fonte só para uma música: toque a música, abra o player e toque em ⋯ → Letra. Elas funcionam na música que está tocando. Ordem das fontes e Letra antes / depois, acima, valem para todas as músicas.</string>
+    <string name="ls_tools_keywords">sincronizar letra à mão você mesmo tempo deslocamento corrigir letra errada só esta música menu do player sync lyrics by hand timing offset</string>
+    <string name="ls_tools_play_first">Toque uma música primeiro e depois abra o menu ⋯ dela no player.</string>
+    <string name="performance_pauses_stories">As histórias do Rewind e do Replay ficam paradas: sem cores à deriva e sem zoom lento nas fotos</string>
 </resources>

@@ -6195,4 +6195,10 @@
     <string name="gb_cover_tap">Tap</string>
     <string name="gb_cover_tap_info">What a single tap on the player\'s cover does. In Cover layout or over a full-screen video, tapping still shows or hides the controls.</string>
     <string name="gb_cover_tap_keywords">tap cover single tap artwork action play pause lyrics queue like full bleed immersive</string>
+    <string name="ls_tools">Lyrics tools</string>
+    <string name="ls_tools_value">In the player: ⋯ → Lyrics</string>
+    <string name="ls_tools_info">Sync a song\'s lyrics by hand, move their timing or pick another source for one song: play it, open the player and tap ⋯ → Lyrics. These work on the song that\'s playing. Source order and Lyrics earlier / later above are for every song.</string>
+    <string name="ls_tools_keywords">sync lyrics yourself by hand timing offset fix wrong lyrics this song only player menu</string>
+    <string name="ls_tools_play_first">Play a song first, then open its ⋯ menu in the player.</string>
+    <string name="performance_pauses_stories">Rewind and Replay stories hold still: no drifting colors, no slow photo zoom</string>
 </resources>

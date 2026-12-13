@@ -6030,4 +6030,10 @@
     <string name="tv_ambient_keep_player">แสดงเพลเยอร์ค้างไว้</string>
     <string name="tv_ambient_keep_info">แสดงเพลเยอร์ค้างไว้: ขณะเพลงเล่น เพลเยอร์จะอยู่บนหน้าจอต่อไป แทนหน้าจอบรรยากาศหรือภาพพักหน้าจอของทีวี</string>
     <string name="moved">ย้าย “%1$s” แล้ว</string>
+    <string name="ls_tools">เครื่องมือเนื้อเพลง</string>
+    <string name="ls_tools_value">ในเครื่องเล่น: ⋯ → เนื้อเพลง</string>
+    <string name="ls_tools_info">ซิงก์เนื้อเพลงของเพลงด้วยมือ เลื่อนจังหวะเวลา หรือเลือกแหล่งอื่นสำหรับเพลงเดียว: เล่นเพลงนั้น เปิดเครื่องเล่น แล้วแตะ ⋯ → เนื้อเพลง เครื่องมือเหล่านี้ใช้กับเพลงที่กำลังเล่นอยู่ ส่วนลำดับแหล่งที่มาและเนื้อเพลงเร็วขึ้น / ช้าลงด้านบนใช้กับทุกเพลง</string>
+    <string name="ls_tools_keywords">ซิงก์เนื้อเพลง ด้วยมือ เอง จังหวะเวลา ออฟเซ็ต แก้เนื้อเพลงผิด เฉพาะเพลงนี้ เมนูเครื่องเล่น sync lyrics by hand timing offset</string>
+    <string name="ls_tools_play_first">เล่นเพลงก่อน แล้วเปิดเมนู ⋯ ของเพลงนั้นในเครื่องเล่น</string>
+    <string name="performance_pauses_stories">สตอรีของ Rewind และ Replay อยู่นิ่ง: ไม่มีสีที่ลอยเลื่อน ไม่มีการซูมรูปช้า ๆ</string>
 </resources>

@@ -6030,4 +6030,10 @@
     <string name="tv_ambient_keep_player">플레이어 계속 표시</string>
     <string name="tv_ambient_keep_info">플레이어 계속 표시: 음악이 재생되는 동안 앰비언트 화면이나 TV 화면 보호기 대신 플레이어가 화면에 계속 표시됩니다.</string>
     <string name="moved">“%1$s” 이동됨</string>
+    <string name="ls_tools">가사 도구</string>
+    <string name="ls_tools_value">플레이어에서: ⋯ → 가사</string>
+    <string name="ls_tools_info">곡의 가사를 직접 싱크하거나, 타이밍을 옮기거나, 한 곡에만 다른 소스를 고를 수 있습니다. 곡을 재생하고 플레이어를 연 뒤 ⋯ → 가사를 누르세요. 재생 중인 곡에 적용됩니다. 위의 소스 순서와 가사 빠르게 / 늦게는 모든 곡에 적용됩니다.</string>
+    <string name="ls_tools_keywords">가사 싱크 직접 수동 타이밍 오프셋 잘못된 가사 수정 이 곡만 플레이어 메뉴 sync lyrics by hand timing offset</string>
+    <string name="ls_tools_play_first">먼저 곡을 재생한 다음 플레이어에서 ⋯ 메뉴를 여세요.</string>
+    <string name="performance_pauses_stories">Rewind와 Replay 스토리는 움직이지 않습니다. 흘러가는 색도, 사진의 느린 확대도 없습니다</string>
 </resources>

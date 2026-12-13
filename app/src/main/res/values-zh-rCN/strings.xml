@@ -6030,4 +6030,10 @@
     <string name="tv_ambient_keep_player">保持显示播放器</string>
     <string name="tv_ambient_keep_info">保持显示播放器：音乐播放时，屏幕上一直显示播放器，而不是氛围屏幕或电视的屏保。</string>
     <string name="moved">已移动“%1$s”</string>
+    <string name="ls_tools">歌词工具</string>
+    <string name="ls_tools_value">在播放器中：⋯ → 歌词</string>
+    <string name="ls_tools_info">手动同步一首歌的歌词、调整其时间，或只为一首歌选择其他来源：播放这首歌，打开播放器，点按 ⋯ → 歌词。这些工具作用于正在播放的歌曲。上面的来源顺序和歌词提前 / 延后适用于所有歌曲。</string>
+    <string name="ls_tools_keywords">歌词 手动同步 自己 时间 偏移 修正错误歌词 仅这首歌 播放器菜单 sync lyrics by hand timing offset</string>
+    <string name="ls_tools_play_first">请先播放一首歌，再在播放器中打开它的 ⋯ 菜单。</string>
+    <string name="performance_pauses_stories">Rewind 和 Replay 的故事保持静止：没有漂移的颜色，也没有缓慢的照片缩放</string>
 </resources>

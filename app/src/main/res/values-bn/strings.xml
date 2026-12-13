@@ -6121,4 +6121,10 @@
     <string name="tv_ambient_keep_player">প্লেয়ার চালু রাখুন</string>
     <string name="tv_ambient_keep_info">প্লেয়ার চালু রাখুন: গান চলার সময় অ্যাম্বিয়েন্ট স্ক্রিন বা টিভির স্ক্রিনসেভারের বদলে প্লেয়ারই স্ক্রিনে থাকে।</string>
     <string name="moved">“%1$s” স্থানান্তর করা হয়েছে</string>
+    <string name="ls_tools">লিরিক্স টুল</string>
+    <string name="ls_tools_value">প্লেয়ারে: ⋯ → লিরিক্স</string>
+    <string name="ls_tools_info">একটি গানের লিরিক্স নিজে সিঙ্ক করুন, তার টাইমিং সরান বা একটি গানের জন্য অন্য উৎস বেছে নিন: গানটি চালান, প্লেয়ার খুলে ⋯ → লিরিক্স-এ ট্যাপ করুন। এগুলো এখন যে গানটি চলছে তার জন্য কাজ করে। উপরের উৎসের ক্রম এবং লিরিক্স আগে / পরে সব গানের জন্য।</string>
+    <string name="ls_tools_keywords">লিরিক্স নিজে সিঙ্ক টাইমিং অফসেট ভুল লিরিক্স ঠিক করুন শুধু এই গান প্লেয়ার মেনু sync lyrics by hand timing offset</string>
+    <string name="ls_tools_play_first">আগে একটি গান চালান, তারপর প্লেয়ারে তার ⋯ মেনু খুলুন।</string>
+    <string name="performance_pauses_stories">Rewind ও Replay-এর স্টোরি স্থির থাকে: ভেসে চলা রঙ নেই, ছবির ধীর জুম নেই</string>
 </resources>

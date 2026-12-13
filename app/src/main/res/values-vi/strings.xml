@@ -6030,4 +6030,10 @@
     <string name="tv_ambient_keep_player">Giữ trình phát trên màn hình</string>
     <string name="tv_ambient_keep_info">Giữ trình phát trên màn hình: trình phát vẫn hiển thị khi nhạc đang phát, thay cho màn hình thư giãn hoặc trình bảo vệ màn hình của TV.</string>
     <string name="moved">Đã di chuyển “%1$s”</string>
+    <string name="ls_tools">Công cụ lời bài hát</string>
+    <string name="ls_tools_value">Trong trình phát: ⋯ → Lời bài hát</string>
+    <string name="ls_tools_info">Đồng bộ lời bài hát bằng tay, dịch thời gian của lời hoặc chọn nguồn khác cho một bài: phát bài đó, mở trình phát rồi chạm ⋯ → Lời bài hát. Các công cụ này áp dụng cho bài đang phát. Thứ tự nguồn và Lời bài hát sớm hơn / muộn hơn ở trên áp dụng cho mọi bài.</string>
+    <string name="ls_tools_keywords">đồng bộ lời bằng tay tự mình thời gian độ lệch sửa lời sai chỉ bài này menu trình phát sync lyrics by hand timing offset</string>
+    <string name="ls_tools_play_first">Hãy phát một bài trước, rồi mở menu ⋯ của bài đó trong trình phát.</string>
+    <string name="performance_pauses_stories">Story của Rewind và Replay đứng yên: không có màu trôi, không phóng ảnh chậm</string>
 </resources>

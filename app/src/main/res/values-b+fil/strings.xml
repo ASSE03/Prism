@@ -6121,4 +6121,10 @@
     <string name="tv_ambient_keep_player">Panatilihin ang player</string>
     <string name="tv_ambient_keep_info">Panatilihin ang player: nananatili sa screen ang player habang may tumutugtog, sa halip na ambient screen o screensaver ng TV.</string>
     <string name="moved">Inilipat ang “%1$s”</string>
+    <string name="ls_tools">Mga tool ng lyrics</string>
+    <string name="ls_tools_value">Sa player: ⋯ → Lyrics</string>
+    <string name="ls_tools_info">I-sync nang mano-mano ang lyrics ng isang kanta, ilipat ang timing nito o pumili ng ibang source para sa isang kanta: patugtugin ito, buksan ang player at i-tap ang ⋯ → Lyrics. Gumagana ang mga ito sa kantang tumutugtog. Ang Ayos ng mga source at Lyrics mas maaga / mas huli sa itaas ay para sa lahat ng kanta.</string>
+    <string name="ls_tools_keywords">i-sync ang lyrics mano-mano timing offset ayusin maling lyrics kantang ito lang menu ng player sync lyrics by hand</string>
+    <string name="ls_tools_play_first">Magpatugtog muna ng kanta, saka buksan ang ⋯ menu nito sa player.</string>
+    <string name="performance_pauses_stories">Hindi gumagalaw ang mga story ng Rewind at Replay: walang gumagalaw na kulay, walang mabagal na zoom ng larawan</string>
 </resources>

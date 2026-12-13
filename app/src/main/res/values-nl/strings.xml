@@ -6121,4 +6121,10 @@
     <string name="tv_ambient_keep_player">Speler in beeld houden</string>
     <string name="tv_ambient_keep_info">Speler in beeld houden: de speler blijft op het scherm terwijl er muziek speelt, in plaats van het sfeerscherm of de screensaver van de tv.</string>
     <string name="moved">“%1$s” verplaatst</string>
+    <string name="ls_tools">Songtekst-hulpmiddelen</string>
+    <string name="ls_tools_value">In de speler: ⋯ → Songtekst</string>
+    <string name="ls_tools_info">Synchroniseer de songtekst van een nummer met de hand, verschuif de timing of kies voor één nummer een andere bron: speel het af, open de speler en tik op ⋯ → Songtekst. Ze werken op het nummer dat speelt. Volgorde van bronnen en Songtekst eerder / later hierboven gelden voor alle nummers.</string>
+    <string name="ls_tools_keywords">songtekst zelf met de hand synchroniseren timing verschuiving verkeerde songtekst corrigeren alleen dit nummer spelermenu sync lyrics by hand timing offset</string>
+    <string name="ls_tools_play_first">Speel eerst een nummer af en open dan het ⋯-menu ervan in de speler.</string>
+    <string name="performance_pauses_stories">De verhalen van Rewind en Replay staan stil: geen driftende kleuren, geen langzame fotozoom</string>
 </resources>

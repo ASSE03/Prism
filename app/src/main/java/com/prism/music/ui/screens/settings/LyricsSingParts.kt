@@ -458,6 +458,26 @@ internal fun LsSourceRows(d: AppSettings) {
         info = tr(R.string.ls_offset_info), changed = offset != d.behavior.lyricsOffsetMs,
     ) { prefs.setLyricsOffsetMs(lyricsOffsetSnap(it)) }
     LsWhereLyricsShow(d)
+    LsLyricsTools()
+}
+
+/**
+ * B3 (1.8.9.6): the by-hand tools (Sync these lyrics, Lyrics timing, Lyrics source) only exist per song, in the player's
+ * ⋯ menu under Lyrics: there's no screen of their own to open. This row says where they are (its ⓘ has the steps) and
+ * takes the listener to the player when a song is playing.
+ */
+@Composable
+internal fun LsLyricsTools() {
+    val c = LocalContainer.current
+    val nav = com.prism.music.ui.LocalNavigator.current
+    val context = LocalContext.current
+    val playing by c.player.currentSong.collectAsState()
+    LinkRow(
+        tr(R.string.ls_tools), value = tr(R.string.ls_tools_value), icon = PrismIcons.Lyrics, info = tr(R.string.ls_tools_info),
+    ) {
+        if (playing != null) nav.openPlayer()
+        else android.widget.Toast.makeText(context, tr(R.string.ls_tools_play_first), android.widget.Toast.LENGTH_SHORT).show()
+    }
 }
 
 /** The "Where lyrics show" sheet's value in words: the places it has on, else "Only on the player". */

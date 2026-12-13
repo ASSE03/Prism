@@ -6121,4 +6121,10 @@
     <string name="tv_ambient_keep_player">Lejátszó megtartása</string>
     <string name="tv_ambient_keep_info">Lejátszó megtartása: amíg szól a zene, a lejátszó marad a képernyőn a nyugalmi képernyő vagy a tévé képernyővédője helyett.</string>
     <string name="moved">Áthelyezve: „%1$s”</string>
+    <string name="ls_tools">Dalszöveg-eszközök</string>
+    <string name="ls_tools_value">A lejátszóban: ⋯ → Dalszöveg</string>
+    <string name="ls_tools_info">Egy dal szövegét kézzel szinkronizálhatod, eltolhatod az időzítését, vagy egyetlen dalhoz másik forrást választhatsz: játszd le, nyisd meg a lejátszót, és koppints a ⋯ → Dalszöveg elemre. Ezek az éppen szóló dalra érvényesek. A fenti Források sorrendje és Dalszöveg korábban / később minden dalra vonatkozik.</string>
+    <string name="ls_tools_keywords">dalszöveg szinkronizálás kézzel magad időzítés eltolás rossz dalszöveg javítása csak ez a dal lejátszó menü sync lyrics by hand timing offset</string>
+    <string name="ls_tools_play_first">Előbb játssz le egy dalt, utána nyisd meg a lejátszóban a ⋯ menüjét.</string>
+    <string name="performance_pauses_stories">A Rewind és Replay történetek mozdulatlanok maradnak: nincs sodródó szín, nincs lassú fotónagyítás</string>
 </resources>

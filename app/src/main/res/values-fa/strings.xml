@@ -6121,4 +6121,10 @@
     <string name="tv_ambient_keep_player">پخش‌کننده روی صفحه بماند</string>
     <string name="tv_ambient_keep_info">پخش‌کننده روی صفحه بماند: وقتی موسیقی پخش می‌شود، پخش‌کننده روی صفحه می‌ماند، به‌جای صفحهٔ آرام یا محافظ صفحهٔ تلویزیون.</string>
     <string name="moved">«%1$s» جابه‌جا شد</string>
+    <string name="ls_tools">ابزارهای متن آهنگ</string>
+    <string name="ls_tools_value">در پخش‌کننده: ⋯ ← متن آهنگ</string>
+    <string name="ls_tools_info">متن یک آهنگ را دستی همگام کنید، زمان‌بندی‌اش را جابه‌جا کنید یا برای یک آهنگ منبع دیگری انتخاب کنید: آهنگ را پخش کنید، پخش‌کننده را باز کنید و ⋯ ← متن آهنگ را بزنید. این ابزارها روی آهنگی که پخش می‌شود کار می‌کنند. ترتیب منابع و متن آهنگ زودتر / دیرتر در بالا برای همهٔ آهنگ‌ها است.</string>
+    <string name="ls_tools_keywords">همگام‌سازی متن دستی خودتان زمان‌بندی جابه‌جایی اصلاح متن اشتباه فقط این آهنگ منوی پخش‌کننده sync lyrics by hand timing offset</string>
+    <string name="ls_tools_play_first">اول یک آهنگ پخش کنید، بعد منوی ⋯ آن را در پخش‌کننده باز کنید.</string>
+    <string name="performance_pauses_stories">استوری‌های Rewind و Replay ثابت می‌مانند: بدون رنگ‌های متحرک و بدون زوم آهستهٔ عکس</string>
 </resources>

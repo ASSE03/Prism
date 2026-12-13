@@ -6030,4 +6030,10 @@
     <string name="tv_ambient_keep_player">Tetap tampilkan pemutar</string>
     <string name="tv_ambient_keep_info">Tetap tampilkan pemutar: pemutar tetap ada di layar saat musik diputar, alih-alih layar ambien atau screensaver TV.</string>
     <string name="moved">“%1$s” dipindahkan</string>
+    <string name="ls_tools">Alat lirik</string>
+    <string name="ls_tools_value">Di pemutar: ⋯ → Lirik</string>
+    <string name="ls_tools_info">Sinkronkan lirik lagu secara manual, geser waktunya, atau pilih sumber lain untuk satu lagu: putar lagunya, buka pemutar, lalu ketuk ⋯ → Lirik. Alat ini bekerja pada lagu yang sedang diputar. Urutan sumber dan Lirik lebih awal / lambat di atas berlaku untuk semua lagu.</string>
+    <string name="ls_tools_keywords">sinkron lirik manual sendiri waktu offset perbaiki lirik salah hanya lagu ini menu pemutar sync lyrics by hand timing offset</string>
+    <string name="ls_tools_play_first">Putar lagu dulu, lalu buka menu ⋯ lagu itu di pemutar.</string>
+    <string name="performance_pauses_stories">Cerita Rewind dan Replay diam: tanpa warna bergeser, tanpa zoom foto yang lambat</string>
 </resources>

@@ -6121,4 +6121,10 @@
     <string name="tv_ambient_keep_player">پلیئر اسکرین پر رکھیں</string>
     <string name="tv_ambient_keep_info">پلیئر اسکرین پر رکھیں: موسیقی چلتے ہوئے پرسکون اسکرین یا ٹی وی کے اسکرین سیور کی جگہ پلیئر ہی اسکرین پر رہتا ہے۔</string>
     <string name="moved">“%1$s” منتقل کر دیا گیا</string>
+    <string name="ls_tools">بول کے ٹولز</string>
+    <string name="ls_tools_value">پلیئر میں: ⋯ ← بول</string>
+    <string name="ls_tools_info">کسی گانے کے بول ہاتھ سے سنک کریں، ان کی ٹائمنگ آگے پیچھے کریں یا ایک گانے کے لیے کوئی اور ذریعہ چنیں: گانا چلائیں، پلیئر کھولیں اور ⋯ ← بول پر ٹیپ کریں۔ یہ اس گانے پر کام کرتے ہیں جو چل رہا ہو۔ اوپر ذرائع کی ترتیب اور بول پہلے / بعد میں تمام گانوں کے لیے ہیں۔</string>
+    <string name="ls_tools_keywords">بول خود ہاتھ سے سنک ٹائمنگ آفسیٹ غلط بول درست کریں صرف یہ گانا پلیئر مینو sync lyrics by hand timing offset</string>
+    <string name="ls_tools_play_first">پہلے کوئی گانا چلائیں، پھر پلیئر میں اس کا ⋯ مینو کھولیں۔</string>
+    <string name="performance_pauses_stories">Rewind اور Replay کی کہانیاں ساکن رہتی ہیں: بہتے رنگ نہیں، تصویروں کا آہستہ زوم نہیں</string>
 </resources>
