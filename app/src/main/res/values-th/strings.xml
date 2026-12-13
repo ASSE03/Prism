@@ -6090,4 +6090,5 @@
     <string name="show_playing_from_playlist">แสดงแหล่งที่กำลังเล่น</string>
     <string name="show_playing_from_playlist_info">แสดง \"กำลังเล่นจาก\" พร้อมชื่อเพลย์ลิสต์ในเครื่องเล่นและในคิว แตะเพื่อเปิดเพลย์ลิสต์</string>
     <string name="show_playing_from_playlist_keywords">กำลังเล่นจาก เพลย์ลิสต์ คิว แหล่งที่มา</string>
+    <string name="imp_lastfm_err_pro">ขณะนี้ Last.fm ต้องใช้การสมัครสมาชิก Last.fm Pro แบบชำระเงินเพื่ออ่านประวัติการฟังของคุณ คุณยังสามารถนำเข้าประวัติจากการดาวน์โหลดข้อมูล Spotify หรือ Google Takeout แทนได้</string>
 </resources>

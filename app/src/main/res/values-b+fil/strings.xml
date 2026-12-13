@@ -6181,4 +6181,5 @@
     <string name="show_playing_from_playlist">Ipakita kung saan nagpe-play</string>
     <string name="show_playing_from_playlist_info">Ipinapakita ang \"Nagpe-play mula sa\" kasama ang pangalan ng playlist sa player at sa queue. I-tap ito para buksan ang playlist.</string>
     <string name="show_playing_from_playlist_keywords">nagpe-play mula sa playlist queue pinagmulan</string>
+    <string name="imp_lastfm_err_pro">Humihingi na ngayon ang Last.fm ng may bayad na subscription sa Last.fm Pro para mabasa ang iyong history ng pakikinig. Maaari mo pa ring dalhin ang iyong history mula sa data download ng Spotify o Google Takeout sa halip.</string>
 </resources>

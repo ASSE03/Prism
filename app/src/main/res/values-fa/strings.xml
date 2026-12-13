@@ -6181,4 +6181,5 @@
     <string name="show_playing_from_playlist">نمایش منبع پخش</string>
     <string name="show_playing_from_playlist_info">عبارت \"پخش از\" را همراه با نام فهرست پخش در پخش‌کننده و صف نمایش می‌دهد. برای باز کردن فهرست پخش روی آن بزنید.</string>
     <string name="show_playing_from_playlist_keywords">پخش از فهرست پخش صف منبع</string>
+    <string name="imp_lastfm_err_pro">Last.fm اکنون برای خواندن تاریخچه شنیداری شما اشتراک پولی Last.fm Pro می‌خواهد. همچنان می‌توانید به جای آن، تاریخچه خود را از فایل دانلود داده‌های Spotify یا Google Takeout بیاورید.</string>
 </resources>

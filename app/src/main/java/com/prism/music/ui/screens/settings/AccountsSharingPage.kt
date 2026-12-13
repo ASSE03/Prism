@@ -123,6 +123,7 @@ fun AccountsSharingPage(bottomPadding: Dp, find: String? = null, showBack: Boole
     val lastFmUser by lastFm.user.collectAsState()
     val lastFmOptions by lastFm.options.collectAsState()
     val lastFmWaiting by lastFm.waiting.collectAsState()
+    val lastFmLoveUnavailable by lastFm.loveUnavailable.collectAsState()
     val lastFmDefault = remember { LastFm.Options() }
     val lastFmOn = lastFm.available && lastFmUser != null
     val scrobbleChanged = lastFmOn && reset.add(tr(R.string.last_fm_scrobbling), lastFmOptions.scrobble, lastFmDefault.scrobble, onOff) {
@@ -192,6 +193,7 @@ fun AccountsSharingPage(bottomPadding: Dp, find: String? = null, showBack: Boole
                 onOptions = { lastFm.setOptions(it) },
                 onConnect = { runCatching { context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(lastFm.authUrl()))) } },
                 onDisconnect = { lastFm.signOut() },
+                loveUnavailable = lastFmLoveUnavailable,
             )
         }
 
@@ -329,6 +331,7 @@ internal fun LastFmRows(
     onOptions: (LastFm.Options) -> Unit,
     onConnect: () -> Unit,
     onDisconnect: () -> Unit,
+    loveUnavailable: Boolean = false,
 ) {
     val about = tr(R.string.sends_what_you_listen_to_scrobbles_all)
     when {
@@ -347,6 +350,7 @@ internal fun LastFmRows(
             ) { onOptions(options.copy(firstArtistOnly = it)) }
             SwitchRow(
                 tr(R.string.love_when_i_like_a_song), options.loveOnLike,
+                value = if (loveUnavailable) tr(R.string.lastfm_love_needs_pro) else null,
                 info = tr(R.string.liking_here_loves_it_on_last) + ". " + tr(R.string.lastfm_love_needs_pro), changed = loveChanged,
             ) {
                 onOptions(options.copy(loveOnLike = it))

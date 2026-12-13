@@ -318,6 +318,9 @@ class HistoryImports(private val c: AppContainer) {
             AudioDiagnostics.log("imports", "lastfm peek: not connected")
             return@withContext LastFmPreview(error = com.prism.music.tr(com.prism.music.R.string.imp_lastfm_err_user))
         }
+        if (c.lastFm.historyUnavailable.value) {
+            return@withContext LastFmPreview(error = com.prism.music.tr(com.prism.music.R.string.imp_lastfm_err_pro))
+        }
         val from = LastFmHistory.fromSeconds(c.db.imports().newest(ImportSource.LASTFM.key), lastFmFinished())
         try {
             val peek = LastFmPeek.peek(
@@ -621,6 +624,7 @@ class HistoryImports(private val c: AppContainer) {
         /** Plain-words reason a Last.fm history preview failed, for Bring your history. */
         internal fun lastFmPreviewError(e: Throwable): String = when (e) {
             is com.prism.music.data.lastfm.LastFm.LastFmError -> when (e.code) {
+                com.prism.music.data.lastfm.LastFm.ERROR_PRO_REQUIRED -> com.prism.music.tr(com.prism.music.R.string.imp_lastfm_err_pro)
                 17 -> com.prism.music.tr(com.prism.music.R.string.imp_lastfm_err_private)
                 6 -> com.prism.music.tr(com.prism.music.R.string.imp_lastfm_err_user)
                 8, 11, 16, 29 -> com.prism.music.tr(com.prism.music.R.string.imp_lastfm_err_busy)

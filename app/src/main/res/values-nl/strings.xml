@@ -6181,4 +6181,5 @@
     <string name="show_playing_from_playlist">Toon waaruit wordt afgespeeld</string>
     <string name="show_playing_from_playlist_info">Toont \"Afspelen uit\" met de naam van de afspeellijst in de speler en in de wachtrij. Tik erop om de afspeellijst te openen.</string>
     <string name="show_playing_from_playlist_keywords">afspelen uit afspeellijst wachtrij bron</string>
+    <string name="imp_lastfm_err_pro">Last.fm vraagt nu een betaald Last.fm Pro-abonnement om je luistergeschiedenis te lezen. Je kunt je geschiedenis in plaats daarvan nog steeds meenemen uit een Spotify-gegevensdownload of Google Takeout.</string>
 </resources>

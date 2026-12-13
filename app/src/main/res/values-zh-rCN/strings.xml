@@ -6090,4 +6090,5 @@
     <string name="show_playing_from_playlist">显示播放来源</string>
     <string name="show_playing_from_playlist_info">在播放器和队列中显示带有播放列表名称的“播放自”。轻触即可打开该播放列表。</string>
     <string name="show_playing_from_playlist_keywords">播放自 播放列表 队列 来源</string>
+    <string name="imp_lastfm_err_pro">Last.fm 现在需要付费的 Last.fm Pro 订阅才能读取你的收听历史。你仍然可以从 Spotify 数据下载或 Google Takeout 导入历史记录。</string>
 </resources>
