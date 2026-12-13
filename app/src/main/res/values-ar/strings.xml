@@ -6491,4 +6491,8 @@
     <string name="fill_the_screen_with_video">الفيديو بملء الشاشة يملأ الشاشة</string>
     <string name="fill_the_screen_with_video_info">يغطي الفيديو الموسيقي في وضع ملء الشاشة الشاشة بالكامل ويقصّ أطرافه بدلًا من أن يظهر كاملًا بين أشرطة سوداء. يغيّر زر التعبئة في الفيديو بملء الشاشة هذا الخيار أيضًا.</string>
     <string name="fill_the_screen_with_video_keywords">تعبئة ملاءمة تكبير قص أشرطة سوداء ملء الشاشة فيديو موسيقي نسبة العرض</string>
+    <string name="last_used">آخر استخدام</string>
+    <string name="hl_library_buttons">أزرار المكتبة</string>
+    <string name="hl_library_buttons_info">اختر الأزرار التي تظهر فوق قوائم التشغيل في المكتبة.</string>
+    <string name="hl_library_buttons_keywords">إخفاء إظهار أزرار المكتبة فتح رابط مجلد جديد قائمة تشغيل ذكية</string>
 </resources>

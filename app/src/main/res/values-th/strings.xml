@@ -6036,4 +6036,8 @@
     <string name="fill_the_screen_with_video">วิดีโอเต็มหน้าจอเติมเต็มหน้าจอ</string>
     <string name="fill_the_screen_with_video_info">มิวสิกวิดีโอแบบเต็มหน้าจอจะคลุมทั้งหน้าจอและตัดขอบออก แทนที่จะอยู่ในแถบสีดำ ปุ่มเติมเต็มบนวิดีโอเต็มหน้าจอก็เปลี่ยนค่านี้ได้เช่นกัน</string>
     <string name="fill_the_screen_with_video_keywords">เติมเต็ม พอดี ซูม ครอป แถบดำ เลตเตอร์บ็อกซ์ เต็มหน้าจอ มิวสิกวิดีโอ อัตราส่วน</string>
+    <string name="last_used">ใช้ล่าสุด</string>
+    <string name="hl_library_buttons">ปุ่มในคลังเพลง</string>
+    <string name="hl_library_buttons_info">เลือกปุ่มที่จะแสดงเหนือเพลย์ลิสต์ของคุณในคลังเพลง</string>
+    <string name="hl_library_buttons_keywords">ซ่อน แสดง คลังเพลง ปุ่ม เปิดลิงก์ โฟลเดอร์ใหม่ เพลย์ลิสต์อัจฉริยะ</string>
 </resources>

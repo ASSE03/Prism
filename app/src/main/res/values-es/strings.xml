@@ -6218,4 +6218,8 @@
     <string name="fill_the_screen_with_video">El vídeo a pantalla completa llena la pantalla</string>
     <string name="fill_the_screen_with_video_info">Un videoclip a pantalla completa cubre toda la pantalla y recorta sus bordes, en vez de quedar entre barras negras. El botón Rellenar del vídeo a pantalla completa también lo cambia.</string>
     <string name="fill_the_screen_with_video_keywords">rellenar ajustar zoom recortar barras negras letterbox pantalla completa videoclip proporción</string>
+    <string name="last_used">Última usada</string>
+    <string name="hl_library_buttons">Botones de la biblioteca</string>
+    <string name="hl_library_buttons_info">Elige qué botones se muestran sobre tus listas en la biblioteca.</string>
+    <string name="hl_library_buttons_keywords">ocultar mostrar biblioteca botones abrir un enlace nueva carpeta lista inteligente</string>
 </resources>

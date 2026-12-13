@@ -644,6 +644,10 @@ data class LibraryPrefs(
     val hiddenTabs: Set<String> = emptySet(),
     /** I168 (1.8.9.5): Library → Playlists' folders after the playlists instead of first (pinned ones stay on top). */
     val foldersLast: Boolean = false,
+    /** I285 (1.8.9.6, #799): the Library tab the listener was last on, for "Open Library on" → "Last used". */
+    val lastTab: String = "PLAYLISTS",
+    /** I167 (1.8.9.6): Library → Playlists' action buttons hidden ("LINK", "FOLDER", "SMART"); default shows all three. */
+    val hideButtons: Set<String> = emptySet(),
 )
 
 /**
@@ -2692,7 +2696,9 @@ class SettingsRepository(
         val canvasBrightness = floatPreferencesKey("canvas_brightness")
         val screenSpeed = stringPreferencesKey("screen_speed")
         val libraryHiddenTabs = stringPreferencesKey("library_hidden_tabs")
+        val libraryHideButtons = stringPreferencesKey("library_hide_buttons")
         val libraryFoldersLast = booleanPreferencesKey("library_folders_last")
+        val libraryLastTab = stringPreferencesKey("library_last_tab")
         val speedDialRows = intPreferencesKey("speed_dial_rows")
         val lockScreenPlayerLook = booleanPreferencesKey("lock_screen_player_look")
         val albumHeroCover = booleanPreferencesKey("album_hero_cover")
@@ -2812,7 +2818,7 @@ class SettingsRepository(
                 "home_layout", "auto_add_sections", "home_hide_kinds", "home_header_picture", "search_sections", "search_chips", "replay_hours", "greeting_text", "greeting_show_name", "home_shortcuts",
                 "home_recent_tiles", "home_playlists", "home_customize_button", "home_continue", "quick_picks_radio",
                 "home_customize_top_button", "home_podcasts_button", "font_stamp", "lyrics_font_name", "local_sections", "local_sort",
-                "library_start_tab", "library_tiles", "library_playlists_first",
+                "library_start_tab", "library_last_tab", "library_tiles", "library_playlists_first",
                 // 1.7.4: what buttons and gestures do is how you use Prism, not how it looks.
                 "session_buttons", "cover_tap", "cover_swipe_left", "cover_swipe_right", "cover_swipe_up", "cover_double_tap", "cover_long_press",
                 "mini_swipe_left", "mini_swipe_right", "mini_swipe_down", "mini_swipe_up",
@@ -2887,7 +2893,7 @@ class SettingsRepository(
                 // 1.8.9.5: a device permission (L2) and its place, the car (L3), the equalizer's kind (I103), the screen's
                 // refresh (I139, like smooth_scrolling), Library's tabs and folders (I167, I168), Home's contents (I196).
                 "floating_lyrics", "floating_lyrics_place", "car_lyrics_translation", "eq_compatible", "screen_speed",
-                "library_hidden_tabs", "library_folders_last", "speed_dial_rows", "pause_on_duck",
+                "library_hidden_tabs", "library_hide_buttons", "library_folders_last", "speed_dial_rows", "pause_on_duck",
             )
         }
     }
@@ -3300,6 +3306,8 @@ class SettingsRepository(
                 playlistsFirst = p[K.libraryPlaylistsFirst] ?: d.library.playlistsFirst,
                 hiddenTabs = p[K.libraryHiddenTabs]?.split(',')?.filter { it.isNotBlank() && it != "PLAYLISTS" }?.toSet() ?: d.library.hiddenTabs,
                 foldersLast = p[K.libraryFoldersLast] ?: d.library.foldersLast,
+                lastTab = p[K.libraryLastTab] ?: d.library.lastTab,
+                hideButtons = p[K.libraryHideButtons]?.split(',')?.filter { it.isNotBlank() }?.toSet() ?: d.library.hideButtons,
             ),
             lyrics = LyricsPrefs(
                 onPlayer = p[K.lyricsOnPlayer] ?: d.lyrics.onPlayer,
@@ -4299,6 +4307,7 @@ class SettingsRepository(
     fun setLibraryColumns(v: LibraryColumns) = edit { it[K.libraryColumns] = v.name }
     fun setLibrarySubtitles(v: Boolean) = edit { it[K.librarySubtitles] = v }
     fun setLibraryStartTab(v: String) = edit { it[K.libraryStartTab] = v }
+    fun setLibraryLastTab(v: String) = edit { it[K.libraryLastTab] = v }
     fun setLibraryTiles(v: List<LibraryTile>) = edit { it[K.libraryTiles] = v.joinToString(",") { t -> t.name } }
     fun setLibraryPlaylistsFirst(v: Boolean) = edit { it[K.libraryPlaylistsFirst] = v }
     // 1.8.9.5 (plan §12.11): the new settings' setters; each one's row comes with its item.
@@ -4312,6 +4321,7 @@ class SettingsRepository(
     fun setCanvasBrightness(v: Float) = edit { it[K.canvasBrightness] = v.coerceIn(0.5f, 1.5f) }
     fun setScreenSpeed(v: ScreenSpeed) = edit { it[K.screenSpeed] = v.name }
     fun setLibraryHiddenTabs(v: Set<String>) = edit { it[K.libraryHiddenTabs] = (v - "PLAYLISTS").sorted().joinToString(",") }
+    fun setLibraryHideButtons(v: Set<String>) = edit { it[K.libraryHideButtons] = v.sorted().joinToString(",") }
     fun setLibraryFoldersLast(v: Boolean) = edit { it[K.libraryFoldersLast] = v }
     fun setSpeedDialRows(v: Int) = edit { it[K.speedDialRows] = if (v in listOf(3, 5, 6)) v else 3 }
     fun setPlaylistHeroCover(v: Boolean) = edit { it[K.playlistHeroCover] = v }

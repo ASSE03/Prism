@@ -6201,4 +6201,8 @@
     <string name="fill_the_screen_with_video">Full-screen video fills the screen</string>
     <string name="fill_the_screen_with_video_info">A music video in full screen covers the whole screen, cropping its edges, instead of fitting inside black bars. The Fill button on the full-screen video changes this too.</string>
     <string name="fill_the_screen_with_video_keywords">fill fit zoom crop black bars letterbox full screen music video aspect</string>
+    <string name="last_used">Last used</string>
+    <string name="hl_library_buttons">Library\'s buttons</string>
+    <string name="hl_library_buttons_info">Choose which buttons show above your playlists in Library.</string>
+    <string name="hl_library_buttons_keywords">hide show library buttons open a link new folder smart playlist</string>
 </resources>

@@ -6309,4 +6309,8 @@
     <string name="fill_the_screen_with_video">Видео на весь экран заполняет экран</string>
     <string name="fill_the_screen_with_video_info">Музыкальное видео на весь экран закрывает весь экран и обрезается по краям, а не помещается между чёрными полосами. Кнопка «Заполнить» на видео во весь экран тоже меняет это.</string>
     <string name="fill_the_screen_with_video_keywords">заполнить вписать масштаб обрезка чёрные полосы letterbox полный экран музыкальное видео пропорции</string>
+    <string name="last_used">Последняя открытая</string>
+    <string name="hl_library_buttons">Кнопки в библиотеке</string>
+    <string name="hl_library_buttons_info">Выберите, какие кнопки показывать над вашими плейлистами в библиотеке.</string>
+    <string name="hl_library_buttons_keywords">скрыть показать библиотека кнопки открыть ссылку новая папка умный плейлист</string>
 </resources>

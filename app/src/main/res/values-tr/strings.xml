@@ -6127,4 +6127,8 @@
     <string name="fill_the_screen_with_video">Tam ekran video ekranı doldurur</string>
     <string name="fill_the_screen_with_video_info">Tam ekrandaki müzik videosu siyah şeritler arasına sığmak yerine kenarlarını keserek tüm ekranı kaplar. Tam ekran videodaki Doldur düğmesi de bunu değiştirir.</string>
     <string name="fill_the_screen_with_video_keywords">doldur sığdır yakınlaştır kırp siyah şerit letterbox tam ekran müzik videosu en boy oranı</string>
+    <string name="last_used">Son kullanılan</string>
+    <string name="hl_library_buttons">Kitaplık düğmeleri</string>
+    <string name="hl_library_buttons_info">Kitaplıkta çalma listelerinizin üstünde hangi düğmelerin gösterileceğini seçin.</string>
+    <string name="hl_library_buttons_keywords">gizle göster kitaplık düğmeler bağlantı aç yeni klasör akıllı çalma listesi</string>
 </resources>

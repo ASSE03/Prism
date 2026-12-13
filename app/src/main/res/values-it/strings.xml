@@ -6218,4 +6218,8 @@
     <string name="fill_the_screen_with_video">Il video a schermo intero riempie lo schermo</string>
     <string name="fill_the_screen_with_video_info">Un video musicale a schermo intero copre tutto lo schermo e ne taglia i bordi, invece di stare tra le barre nere. Anche il pulsante Riempi del video a schermo intero cambia questa scelta.</string>
     <string name="fill_the_screen_with_video_keywords">riempi adatta zoom ritaglia barre nere letterbox schermo intero video musicale proporzioni</string>
+    <string name="last_used">Ultima usata</string>
+    <string name="hl_library_buttons">Pulsanti della libreria</string>
+    <string name="hl_library_buttons_info">Scegli quali pulsanti mostrare sopra le tue playlist nella libreria.</string>
+    <string name="hl_library_buttons_keywords">nascondi mostra libreria pulsanti apri un link nuova cartella playlist smart</string>
 </resources>

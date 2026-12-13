@@ -6127,4 +6127,8 @@
     <string name="fill_the_screen_with_video">Helskärmsvideo fyller skärmen</string>
     <string name="fill_the_screen_with_video_info">En musikvideo i helskärm täcker hela skärmen och beskär kanterna, i stället för att rymmas mellan svarta fält. Knappen Fyll på helskärmsvideon ändrar det också.</string>
     <string name="fill_the_screen_with_video_keywords">fyll anpassa zoom beskär svarta fält letterbox helskärm musikvideo bildformat</string>
+    <string name="last_used">Senast använd</string>
+    <string name="hl_library_buttons">Knappar i biblioteket</string>
+    <string name="hl_library_buttons_info">Välj vilka knappar som visas ovanför dina spellistor i biblioteket.</string>
+    <string name="hl_library_buttons_keywords">dölj visa bibliotek knappar öppna länk ny mapp smart spellista</string>
 </resources>

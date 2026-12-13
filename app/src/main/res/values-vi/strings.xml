@@ -6036,4 +6036,8 @@
     <string name="fill_the_screen_with_video">Video toàn màn hình lấp đầy màn hình</string>
     <string name="fill_the_screen_with_video_info">Video nhạc ở chế độ toàn màn hình phủ kín màn hình và cắt bớt phần mép, thay vì nằm gọn giữa các dải đen. Nút Lấp đầy trên video toàn màn hình cũng đổi tùy chọn này.</string>
     <string name="fill_the_screen_with_video_keywords">lấp đầy vừa khít thu phóng cắt dải đen letterbox toàn màn hình video nhạc tỷ lệ</string>
+    <string name="last_used">Dùng gần nhất</string>
+    <string name="hl_library_buttons">Các nút trong Thư viện</string>
+    <string name="hl_library_buttons_info">Chọn các nút hiển thị phía trên danh sách phát của bạn trong Thư viện.</string>
+    <string name="hl_library_buttons_keywords">ẩn hiện thư viện nút mở liên kết thư mục mới danh sách phát thông minh</string>
 </resources>

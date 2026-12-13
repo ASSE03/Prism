@@ -6127,4 +6127,8 @@
     <string name="fill_the_screen_with_video">ফুল স্ক্রিন ভিডিও পুরো স্ক্রিন ভরে</string>
     <string name="fill_the_screen_with_video_info">ফুল স্ক্রিনে মিউজিক ভিডিও কালো বারের ভেতরে না বসে পুরো স্ক্রিন ঢেকে দেয় এবং এর কিনারা কেটে ফেলে। ফুল স্ক্রিন ভিডিওর ফিল বোতামও এটি বদলায়।</string>
     <string name="fill_the_screen_with_video_keywords">ফিল ফিট জুম ক্রপ কালো বার লেটারবক্স ফুল স্ক্রিন মিউজিক ভিডিও অ্যাসপেক্ট</string>
+    <string name="last_used">সর্বশেষ ব্যবহৃত</string>
+    <string name="hl_library_buttons">লাইব্রেরির বোতাম</string>
+    <string name="hl_library_buttons_info">লাইব্রেরিতে আপনার প্লেলিস্টগুলোর ওপরে কোন বোতামগুলো দেখাবে তা বেছে নিন।</string>
+    <string name="hl_library_buttons_keywords">লুকান দেখান লাইব্রেরি বোতাম লিঙ্ক খুলুন নতুন ফোল্ডার স্মার্ট প্লেলিস্ট</string>
 </resources>

@@ -6218,4 +6218,8 @@
     <string name="fill_the_screen_with_video">La vidéo en plein écran remplit l\'écran</string>
     <string name="fill_the_screen_with_video_info">Un clip en plein écran couvre tout l\'écran et rogne ses bords, au lieu de tenir entre des bandes noires. Le bouton Remplir de la vidéo en plein écran change aussi ce choix.</string>
     <string name="fill_the_screen_with_video_keywords">remplir ajuster zoom rogner bandes noires letterbox plein écran clip vidéo format</string>
+    <string name="last_used">Dernier utilisé</string>
+    <string name="hl_library_buttons">Boutons de la bibliothèque</string>
+    <string name="hl_library_buttons_info">Choisissez les boutons affichés au-dessus de vos playlists dans la bibliothèque.</string>
+    <string name="hl_library_buttons_keywords">masquer afficher bibliothèque boutons ouvrir un lien nouveau dossier playlist intelligente</string>
 </resources>

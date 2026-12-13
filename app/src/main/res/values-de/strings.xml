@@ -6127,4 +6127,8 @@
     <string name="fill_the_screen_with_video">Vollbildvideo füllt den Bildschirm</string>
     <string name="fill_the_screen_with_video_info">Ein Musikvideo im Vollbild bedeckt den ganzen Bildschirm und schneidet seine Ränder ab, statt zwischen schwarzen Balken zu sitzen. Die Schaltfläche Füllen im Vollbildvideo ändert das ebenfalls.</string>
     <string name="fill_the_screen_with_video_keywords">füllen anpassen zoom zuschneiden schwarze balken letterbox vollbild musikvideo seitenverhältnis</string>
+    <string name="last_used">Zuletzt verwendet</string>
+    <string name="hl_library_buttons">Schaltflächen in der Bibliothek</string>
+    <string name="hl_library_buttons_info">Wähle, welche Schaltflächen über deinen Playlists in der Bibliothek angezeigt werden.</string>
+    <string name="hl_library_buttons_keywords">ausblenden anzeigen bibliothek schaltflächen link öffnen neuer ordner smart playlist</string>
 </resources>

@@ -6127,4 +6127,8 @@
     <string name="fill_the_screen_with_video">ویدیوی تمام‌صفحه کل صفحه را پر می‌کند</string>
     <string name="fill_the_screen_with_video_info">ویدیوی موسیقی در حالت تمام‌صفحه کل صفحه را می‌پوشاند و لبه‌هایش را می‌برد، به جای اینکه بین نوارهای سیاه جا شود. دکمه پر کردن در ویدیوی تمام‌صفحه هم این را تغییر می‌دهد.</string>
     <string name="fill_the_screen_with_video_keywords">پر کردن جا شدن زوم برش نوار سیاه تمام صفحه ویدیوی موسیقی نسبت تصویر</string>
+    <string name="last_used">آخرین استفاده</string>
+    <string name="hl_library_buttons">دکمه‌های کتابخانه</string>
+    <string name="hl_library_buttons_info">انتخاب کنید کدام دکمه‌ها بالای فهرست‌های پخش در کتابخانه نشان داده شوند.</string>
+    <string name="hl_library_buttons_keywords">پنهان نمایش کتابخانه دکمه‌ها باز کردن پیوند پوشه جدید فهرست پخش هوشمند</string>
 </resources>

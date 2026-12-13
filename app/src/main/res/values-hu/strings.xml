@@ -6127,4 +6127,8 @@
     <string name="fill_the_screen_with_video">A teljes képernyős videó kitölti a képernyőt</string>
     <string name="fill_the_screen_with_video_info">A teljes képernyős zenei videó az egész képernyőt beborítja, és levágja a széleit, ahelyett hogy fekete sávok között férne el. A teljes képernyős videó Kitöltés gombja ezt is módosítja.</string>
     <string name="fill_the_screen_with_video_keywords">kitöltés illesztés zoom vágás fekete sáv letterbox teljes képernyő zenei videó képarány</string>
+    <string name="last_used">Utoljára használt</string>
+    <string name="hl_library_buttons">Könyvtár gombjai</string>
+    <string name="hl_library_buttons_info">Válaszd ki, mely gombok jelenjenek meg a lejátszási listáid felett a Könyvtárban.</string>
+    <string name="hl_library_buttons_keywords">elrejtés megjelenítés könyvtár gombok hivatkozás megnyitása új mappa okos lejátszási lista</string>
 </resources>

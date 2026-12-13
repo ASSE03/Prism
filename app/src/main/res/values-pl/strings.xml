@@ -6309,4 +6309,8 @@
     <string name="fill_the_screen_with_video">Wideo na pełnym ekranie wypełnia ekran</string>
     <string name="fill_the_screen_with_video_info">Teledysk na pełnym ekranie zakrywa cały ekran i przycina swoje krawędzie, zamiast mieścić się między czarnymi pasami. Zmienia to także przycisk Wypełnij na wideo pełnoekranowym.</string>
     <string name="fill_the_screen_with_video_keywords">wypełnij dopasuj zoom przytnij czarne pasy letterbox pełny ekran teledysk proporcje</string>
+    <string name="last_used">Ostatnio używana</string>
+    <string name="hl_library_buttons">Przyciski w Bibliotece</string>
+    <string name="hl_library_buttons_info">Wybierz, które przyciski są wyświetlane nad Twoimi playlistami w Bibliotece.</string>
+    <string name="hl_library_buttons_keywords">ukryj pokaż biblioteka przyciski otwórz link nowy folder inteligentna playlista</string>
 </resources>

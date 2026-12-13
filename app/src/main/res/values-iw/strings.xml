@@ -6218,4 +6218,8 @@
     <string name="fill_the_screen_with_video">סרטון במסך מלא ממלא את המסך</string>
     <string name="fill_the_screen_with_video_info">קליפ במסך מלא מכסה את כל המסך וחותך את קצותיו, במקום להשתלב בין פסים שחורים. גם כפתור המילוי בסרטון במסך מלא משנה זאת.</string>
     <string name="fill_the_screen_with_video_keywords">מילוי התאמה זום חיתוך פסים שחורים מסך מלא קליפ יחס גובה רוחב</string>
+    <string name="last_used">בשימוש אחרון</string>
+    <string name="hl_library_buttons">כפתורי הספרייה</string>
+    <string name="hl_library_buttons_info">בחר אילו כפתורים יופיעו מעל הפלייליסטים שלך בספרייה.</string>
+    <string name="hl_library_buttons_keywords">הסתר הצג ספרייה כפתורים פתח קישור תיקייה חדשה פלייליסט חכם</string>
 </resources>

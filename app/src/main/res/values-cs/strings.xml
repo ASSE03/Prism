@@ -6309,4 +6309,8 @@
     <string name="fill_the_screen_with_video">Video na celou obrazovku vyplní obrazovku</string>
     <string name="fill_the_screen_with_video_info">Hudební video na celou obrazovku pokryje celý displej a ořízne své okraje, místo aby se vešlo mezi černé pruhy. Změní to i tlačítko Vyplnit na videu přes celou obrazovku.</string>
     <string name="fill_the_screen_with_video_keywords">vyplnit přizpůsobit zoom oříznout černé pruhy letterbox celá obrazovka hudební video poměr</string>
+    <string name="last_used">Naposledy použitá</string>
+    <string name="hl_library_buttons">Tlačítka v Knihovně</string>
+    <string name="hl_library_buttons_info">Vyberte, která tlačítka se zobrazí nad vašimi playlisty v Knihovně.</string>
+    <string name="hl_library_buttons_keywords">skrýt zobrazit knihovna tlačítka otevřít odkaz nová složka chytrý playlist</string>
 </resources>

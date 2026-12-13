@@ -6127,4 +6127,8 @@
     <string name="fill_the_screen_with_video">Pinupuno ng full-screen na video ang screen</string>
     <string name="fill_the_screen_with_video_info">Tinatakpan ng music video sa full screen ang buong screen at pinuputol ang mga gilid nito, sa halip na magkasya sa loob ng mga itim na bar. Binabago rin ito ng Fill button sa full-screen na video.</string>
     <string name="fill_the_screen_with_video_keywords">fill fit zoom crop itim na bar letterbox full screen music video aspect</string>
+    <string name="last_used">Huling ginamit</string>
+    <string name="hl_library_buttons">Mga button ng Library</string>
+    <string name="hl_library_buttons_info">Piliin kung aling mga button ang lalabas sa itaas ng iyong mga playlist sa Library.</string>
+    <string name="hl_library_buttons_keywords">itago ipakita library buttons magbukas ng link bagong folder smart playlist</string>
 </resources>

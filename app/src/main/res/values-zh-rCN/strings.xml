@@ -6036,4 +6036,8 @@
     <string name="fill_the_screen_with_video">全屏视频铺满屏幕</string>
     <string name="fill_the_screen_with_video_info">全屏播放的音乐视频会裁掉边缘并铺满整个屏幕，而不是缩在黑边之间。全屏视频上的“填充”按钮也能切换这一选项。</string>
     <string name="fill_the_screen_with_video_keywords">填充 适应 缩放 裁剪 黑边 宽银幕 全屏 音乐视频 比例</string>
+    <string name="last_used">上次使用</string>
+    <string name="hl_library_buttons">资料库按钮</string>
+    <string name="hl_library_buttons_info">选择在资料库播放列表上方显示哪些按钮。</string>
+    <string name="hl_library_buttons_keywords">隐藏 显示 资料库 按钮 打开链接 新建文件夹 智能播放列表</string>
 </resources>

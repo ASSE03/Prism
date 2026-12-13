@@ -6036,4 +6036,8 @@
     <string name="fill_the_screen_with_video">Video layar penuh memenuhi layar</string>
     <string name="fill_the_screen_with_video_info">Video musik dalam layar penuh menutupi seluruh layar dan memotong tepinya, bukan pas di antara bilah hitam. Tombol Isi pada video layar penuh juga mengubahnya.</string>
     <string name="fill_the_screen_with_video_keywords">isi pas zoom potong bilah hitam letterbox layar penuh video musik rasio</string>
+    <string name="last_used">Terakhir digunakan</string>
+    <string name="hl_library_buttons">Tombol di Perpustakaan</string>
+    <string name="hl_library_buttons_info">Pilih tombol mana yang ditampilkan di atas playlist Anda di Perpustakaan.</string>
+    <string name="hl_library_buttons_keywords">sembunyikan tampilkan perpustakaan tombol buka tautan folder baru playlist pintar</string>
 </resources>

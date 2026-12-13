@@ -6127,4 +6127,8 @@
     <string name="fill_the_screen_with_video">Volledigschermvideo vult het scherm</string>
     <string name="fill_the_screen_with_video_info">Een muziekvideo op volledig scherm bedekt het hele scherm en snijdt de randen af, in plaats van tussen zwarte balken te passen. De knop Vullen op de volledigschermvideo verandert dit ook.</string>
     <string name="fill_the_screen_with_video_keywords">vullen passen zoom bijsnijden zwarte balken letterbox volledig scherm muziekvideo beeldverhouding</string>
+    <string name="last_used">Laatst gebruikt</string>
+    <string name="hl_library_buttons">Knoppen in Bibliotheek</string>
+    <string name="hl_library_buttons_info">Kies welke knoppen boven je afspeellijsten in de Bibliotheek worden getoond.</string>
+    <string name="hl_library_buttons_keywords">verbergen tonen bibliotheek knoppen link openen nieuwe map slimme afspeellijst</string>
 </resources>

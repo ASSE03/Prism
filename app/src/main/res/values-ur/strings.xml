@@ -6127,4 +6127,8 @@
     <string name="fill_the_screen_with_video">فل اسکرین ویڈیو اسکرین بھر دیتی ہے</string>
     <string name="fill_the_screen_with_video_info">فل اسکرین میں میوزک ویڈیو کالی پٹیوں کے بیچ سمانے کے بجائے پوری اسکرین کو ڈھانپ لیتی ہے اور اس کے کنارے کٹ جاتے ہیں۔ فل اسکرین ویڈیو پر بھریں کا بٹن بھی اسے بدلتا ہے۔</string>
     <string name="fill_the_screen_with_video_keywords">بھریں فٹ زوم کراپ کالی پٹی لیٹر باکس فل اسکرین میوزک ویڈیو تناسب</string>
+    <string name="last_used">آخری بار استعمال شدہ</string>
+    <string name="hl_library_buttons">لائبریری کے بٹن</string>
+    <string name="hl_library_buttons_info">منتخب کریں کہ لائبریری میں آپ کی پلے لسٹس کے اوپر کون سے بٹن دکھائی دیں۔</string>
+    <string name="hl_library_buttons_keywords">چھپائیں دکھائیں لائبریری بٹن لنک کھولیں نیا فولڈر سمارٹ پلے لسٹ</string>
 </resources>

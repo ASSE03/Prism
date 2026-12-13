@@ -6218,4 +6218,8 @@
     <string name="fill_the_screen_with_video">O vídeo em tela cheia preenche a tela</string>
     <string name="fill_the_screen_with_video_info">Um videoclipe em tela cheia cobre a tela toda e corta as bordas, em vez de caber entre barras pretas. O botão Preencher no vídeo em tela cheia também muda isso.</string>
     <string name="fill_the_screen_with_video_keywords">preencher ajustar zoom cortar barras pretas letterbox tela cheia videoclipe proporção</string>
+    <string name="last_used">Última usada</string>
+    <string name="hl_library_buttons">Botões da biblioteca</string>
+    <string name="hl_library_buttons_info">Escolha quais botões aparecem acima das suas playlists na biblioteca.</string>
+    <string name="hl_library_buttons_keywords">ocultar mostrar biblioteca botões abrir um link nova pasta playlist inteligente</string>
 </resources>

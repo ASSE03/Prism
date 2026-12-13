@@ -6036,4 +6036,8 @@
     <string name="fill_the_screen_with_video">Video skrin penuh memenuhi skrin</string>
     <string name="fill_the_screen_with_video_info">Video muzik dalam skrin penuh menutup seluruh skrin dan memotong tepinya, bukannya muat di antara bar hitam. Butang Isi pada video skrin penuh turut mengubahnya.</string>
     <string name="fill_the_screen_with_video_keywords">isi muat zoom potong bar hitam letterbox skrin penuh video muzik nisbah</string>
+    <string name="last_used">Terakhir digunakan</string>
+    <string name="hl_library_buttons">Butang Pustaka</string>
+    <string name="hl_library_buttons_info">Pilih butang yang dipaparkan di atas senarai main anda dalam Pustaka.</string>
+    <string name="hl_library_buttons_keywords">sembunyi papar pustaka butang buka pautan folder baharu senarai main pintar</string>
 </resources>
