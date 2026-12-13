@@ -101,7 +101,9 @@ internal fun libraryStartTab(tabs: List<LibraryTab>, start: String): LibraryTab 
 internal fun libraryAsList(s: AppSettings, tab: LibraryTab): Boolean = (s.library.views[tab.name] ?: s.library.view) == LibraryView.LIST
 
 /** The Library tiles the desktop has something behind (Downloads, local files, Listen together and others wait). */
-private val desktopTiles = setOf(LibraryTile.LIKED, LibraryTile.REPLAY, LibraryTile.HISTORY, LibraryTile.PODCASTS, LibraryTile.NEW_PLAYLIST, LibraryTile.ARTISTS, LibraryTile.UPLOADS)
+private val desktopTiles = setOf(LibraryTile.LIKED, LibraryTile.REPLAY, LibraryTile.HISTORY, LibraryTile.PODCASTS, LibraryTile.NEW_PLAYLIST, LibraryTile.ARTISTS, LibraryTile.UPLOADS,
+    // desktop/offline (B22, B25): Downloads and your music folders, where this run has them.
+    LibraryTile.DOWNLOADS)
 
 private sealed interface LibraryUiState {
     data object Loading : LibraryUiState
@@ -282,7 +284,7 @@ fun LibraryScreen(
                         when (selectedTab) {
                             LibraryTab.PLAYLISTS -> {
                                 val asList = libraryAsList(settings, LibraryTab.PLAYLISTS)
-                                val tiles = libraryTiles(settings, tabs, data, likedSongs.size, onNavigate, onNewPlaylist, hasUploads) { picked = it }
+                                val tiles = libraryTiles(settings, tabs, data, likedSongs.size, onNavigate, onNewPlaylist, hasUploads, desktop.offline.LocalOffline.current != null) { picked = it }
                                 val shownPlaylists = data.playlists + spotifyItems
                                 val playlists = @Composable {
                                     if (smartLists.isNotEmpty()) {
@@ -383,7 +385,7 @@ private class LibraryTileItem(val key: String, val title: String, val subtitle: 
 /** Library tiles (Settings → Home & library → Library tiles), in their order, as far as the desktop has them. */
 private fun libraryTiles(
     s: AppSettings, tabs: List<LibraryTab>, data: LibraryData, likedCount: Int,
-    onNavigate: (Route) -> Unit, onNewPlaylist: (() -> Unit)?, hasUploads: Boolean, openTab: (LibraryTab) -> Unit,
+    onNavigate: (Route) -> Unit, onNewPlaylist: (() -> Unit)?, hasUploads: Boolean, offline: Boolean, openTab: (LibraryTab) -> Unit,
 ): List<LibraryTileItem> {
     val details = s.library.subtitles
     fun sub(text: String) = if (details) text else ""
@@ -404,6 +406,9 @@ private fun libraryTiles(
                 LibraryTileItem("library_tile_uploads", tr(R.string.uploads), sub(tr(R.string.uploads_tile_subtitle)), PhoneIcons.named("Upload")) { onNavigate(Route.Uploads) }
             LibraryTile.ARTISTS -> if (data.artists.isEmpty() || LibraryTab.ARTISTS !in tabs) null else
                 LibraryTileItem("library_tile_artists", tr(R.string.your_artists), sub(trp(R.plurals.n_artists, data.artists.size)), PhoneIcons.named("Person")) { openTab(LibraryTab.ARTISTS) }
+            // desktop/offline: the songs on this computer, and your music folders.
+            LibraryTile.DOWNLOADS -> if (!offline) null else
+                LibraryTileItem("library_tile_downloads", tr(R.string.downloads), sub(tr(R.string.d_offline_tile_downloads)), PhoneIcons.named("Download")) { onNavigate(Route.Downloads) }
             else -> null
         }
     }

@@ -376,4 +376,12 @@
     <string name="d_smart_unmeasured_note">У %1$d пісень ще не збережено темп, тональність або енергійність (аналіз звуку з\'явиться пізніше).</string>
     <string name="d_smart_days">Дні</string>
     <string name="d_tag_delete_confirm">Видалити тег «%1$s» з усіх пісень?</string>
+    <!-- desktop/offline -->
+    <string name="d_offline_out_of_space">This computer ran out of space</string>
+    <string name="d_offline_was_offline">This computer was offline</string>
+    <string name="d_offline_saved_in">Saved in %1$s</string>
+    <string name="d_offline_downloads_empty">Songs you download play here without the internet.</string>
+    <string name="d_offline_pick_folder">Pick a folder for downloads</string>
+    <string name="d_offline_tile_downloads">Songs on this computer</string>
+    <!-- /desktop/offline -->
 </resources>

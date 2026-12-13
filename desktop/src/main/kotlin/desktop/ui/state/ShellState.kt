@@ -40,6 +40,9 @@ sealed interface Route {
     data object SignIn : Route
     /** Settings, on one of its pages (the phone's page key, such as "theme_colors"); null opens the first page. */
     data class Settings(val page: String? = null) : Route
+    // desktop/offline: Library → Downloads (B22) and Library → Local files, your music folders (B25).
+    data object Downloads : Route
+    data object LocalFiles : Route
 }
 
 enum class FullPlayerTab(private val labelId: Int) {

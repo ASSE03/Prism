@@ -76,6 +76,8 @@ internal fun createPlayerController(
     corrections: desktop.data.HeadphoneCorrections? = null,
     eqPresets: com.prism.music.data.prefs.EqPresetStore? = null,
     podcasts: desktop.podcasts.DesktopPodcasts? = null,
+    // desktop/offline: downloaded songs (and later your own files) play from this computer before the stream.
+    offline: desktop.offline.Offline? = null,
 ): PlayerController {
     if (System.getProperty("prism.fakePlayer") != null) return FakePlayer.withDemoQueue()
     val resolver = StreamResolver(android.content.Context(), net.http, settings, inner).also { net.resolver = it }
@@ -84,7 +86,7 @@ internal fun createPlayerController(
     val youtubeLoudness: (com.prism.music.data.model.Song) -> Float? = { song ->
         ytm?.let { y -> kotlinx.coroutines.runBlocking { y.playerExtras(song.id, resolver.signatureTimestamp()).loudnessDb?.toFloat() } }
     }
-    val baseOpener = desktop.player.StreamTrackOpener(resolver, net.streamHttp)
+    val baseOpener = desktop.player.StreamTrackOpener(resolver, net.streamHttp).let { offline?.opener(it) ?: it }
     return desktop.player.DesktopPlayer(
         podcasts?.opener(baseOpener) ?: baseOpener, initialVolume = volume,
         // The equalizer as set, or the preset picked for the sound device playing now (read off the player's thread).
@@ -230,7 +232,16 @@ fun main() {
                 val meta = database?.let { com.prism.music.data.meta.MetaRepository(net.http, desktop.foryou.CurrentMetaDao(it)) }
                 desktop.library.OwnLibrary(dataDir, database, genres = { songs -> meta?.cachedGenres(songs) ?: emptyMap() })
             }
-            val player = remember { createPlayerController(net, settingsRepo, inner, ytm, loudness, heard, corrections, eqPresets, podcasts).also { shutdown.player.set(it as? AutoCloseable) } }
+            // desktop/offline: downloads, their covers and lyrics, kept playlists and the online check (B22-B24).
+            val offline = remember {
+                desktop.offline.Offline.create(
+                    dataDir, net.streamHttp, net.http, { net.resolver }, database, { lyricsRepo }, appScope, settingsRepo,
+                    readPlaylist = { id -> var all = true; ytm.playlistAll(id) { all = false }.songs to all },
+                )
+            }
+            DisposableEffect(offline) { onDispose { offline.close() } }
+            val player = remember { createPlayerController(net, settingsRepo, inner, ytm, loudness, heard, corrections, eqPresets, podcasts, offline).also { shutdown.player.set(it as? AutoCloseable) } }
+            LaunchedEffect(player, offline) { offline.watch(player, this) }
             LaunchedEffect(player, podcasts) {
                 val tracker = desktop.podcasts.EpisodeTracker(podcasts.progress)
                 try {
@@ -498,7 +509,7 @@ fun main() {
                 onQuit = ::quitApp,
             )
 
-            CompositionLocalProvider(LocalDesktopImageLoader provides imageLoader, desktop.ui.shared.LocalSharedParts provides sharedParts, desktop.support.LocalSupport provides support) {
+            CompositionLocalProvider(LocalDesktopImageLoader provides imageLoader, desktop.ui.shared.LocalSharedParts provides sharedParts, desktop.support.LocalSupport provides support, desktop.offline.LocalOffline provides offline) {
                 PrismDesktopTheme(settings = appSettings, artworkColor = artworkColor, systemDark = systemDark, inWindow = false) {
                     if (mainVisible) {
                         Window(

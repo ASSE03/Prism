@@ -1,0 +1,233 @@
+package desktop.offline
+
+import com.prism.music.data.model.ArtistRef
+import com.prism.music.data.model.Song
+import desktop.player.RangeServer
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.cancel
+import okhttp3.OkHttpClient
+import org.junit.After
+import org.junit.Assert.assertArrayEquals
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+import java.io.File
+import java.util.concurrent.atomic.AtomicInteger
+import kotlin.random.Random
+
+/**
+ * B22's queue and file store, against a local server that serves ranges as googlevideo does: whole files, a part left
+ * by a crash going on from its last byte, a finished file the list never heard of, refusals and fresh links, failures
+ * in words, and nothing half-written ever under a finished name. No network.
+ */
+class DownloadQueueTest {
+    @get:Rule val tmp = TemporaryFolder()
+
+    private lateinit var data: File
+    private lateinit var bytes: ByteArray
+    private lateinit var server: RangeServer
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val links = AtomicInteger(0)
+    private var itag = 251
+    private val opened = ArrayList<DesktopDownloads>()
+
+    private val song = Song("dlSong01", "Made-up Song", listOf(ArtistRef("Nobody Real", null)), durationSec = 200)
+
+    @Before fun setUp() {
+        data = tmp.newFolder("data")
+        bytes = Random(7).nextBytes(3_500_000)
+        val served = tmp.newFile("served.webm").apply { writeBytes(bytes) }
+        server = RangeServer(mapOf("a" to served))
+    }
+
+    @After fun tearDown() {
+        opened.forEach { it.close() }
+        server.close()
+        scope.cancel()
+    }
+
+    private fun source() = SongSource { _, refused ->
+        val v = links.incrementAndGet()
+        if (refused > 0) assertTrue(refused == 403 || refused >= 500)
+        RemoteAudio(server.url("a", v), bytes.size.toLong(), "audio/webm; codecs=\"opus\"", itag, 160)
+    }
+
+    private fun downloads(fetcher: FileFetcher = FileFetcher(OkHttpClient(), source(), retryPausesMs = listOf(10, 10, 10))) =
+        DesktopDownloads(data, fetcher, scope).also { opened += it }
+
+    private fun finished(d: DesktopDownloads): File = File(d.index[song.id]!!.file!!)
+
+    @Test fun aSongComesDownWholeAndStaysAcrossRestarts() {
+        val d = downloads()
+        d.download(song)
+        assertTrue(d.awaitIdle())
+        val info = d.downloads.value[song.id]!!
+        assertEquals(DownloadState.DONE, info.state)
+        val f = finished(d)
+        assertEquals("dlSong01.webm", f.name)
+        assertArrayEquals(bytes, f.readBytes())
+        assertFalse("no part left", File(f.path + ".part").exists())
+        // Fetched in bounded ranges, never one open-ended request.
+        assertTrue(server.requests.all { it.end - it.start + 1 <= (1L shl 20) })
+        d.close()
+        val again = downloads()
+        assertEquals(DownloadState.DONE, again.downloads.value[song.id]!!.state)
+        assertEquals(f, again.fileOf(song.id))
+    }
+
+    @Test fun aPartLeftByACrashGoesOnFromItsLastByte() {
+        val folder = File(data, "downloads").apply { mkdirs() }
+        val target = File(folder, "dlSong01.webm")
+        File(target.path + ".part").writeBytes(bytes.copyOf(1_500_000))
+        DownloadIndex(File(data, "downloads.json")).put(
+            DownloadEntry(song.id, song, DownloadState.DOWNLOADING, file = target.path, itag = 251, length = bytes.size.toLong()),
+        )
+        val d = downloads()
+        assertTrue(d.awaitIdle())
+        assertEquals(DownloadState.DONE, d.downloads.value[song.id]!!.state)
+        assertEquals("the first range starts where the part ended", 1_500_000L, server.requests.first().start)
+        assertArrayEquals(bytes, target.readBytes())
+    }
+
+    @Test fun aPartFromAnotherFormatStartsOver() {
+        val folder = File(data, "downloads").apply { mkdirs() }
+        val target = File(folder, "dlSong01.webm")
+        File(target.path + ".part").writeBytes(ByteArray(900_000) { 1 })
+        DownloadIndex(File(data, "downloads.json")).put(
+            DownloadEntry(song.id, song, DownloadState.DOWNLOADING, file = target.path, itag = 140, length = bytes.size.toLong()),
+        )
+        val d = downloads()
+        assertTrue(d.awaitIdle())
+        assertEquals(0L, server.requests.first().start)
+        assertArrayEquals(bytes, finished(d).readBytes())
+    }
+
+    @Test fun aFinishedFileTheListDidntHearOfCountsWhenWhole() {
+        val folder = File(data, "downloads").apply { mkdirs() }
+        val target = File(folder, "dlSong01.webm").apply { writeBytes(bytes) }
+        DownloadIndex(File(data, "downloads.json")).put(
+            DownloadEntry(song.id, song, DownloadState.DOWNLOADING, file = target.path, itag = 251, length = bytes.size.toLong()),
+        )
+        val d = downloads()
+        assertTrue(d.awaitIdle())
+        assertEquals(DownloadState.DONE, d.downloads.value[song.id]!!.state)
+        assertTrue("nothing fetched", server.requests.isEmpty())
+    }
+
+    @Test fun aShortFileUnderAFinishedNameIsNeverTrusted() {
+        val folder = File(data, "downloads").apply { mkdirs() }
+        val target = File(folder, "dlSong01.webm").apply { writeBytes(bytes.copyOf(1000)) }
+        DownloadIndex(File(data, "downloads.json")).put(
+            DownloadEntry(song.id, song, DownloadState.QUEUED, file = target.path, itag = 251, length = bytes.size.toLong()),
+        )
+        val d = downloads()
+        assertTrue(d.awaitIdle())
+        assertArrayEquals(bytes, finished(d).readBytes())
+    }
+
+    @Test fun aFinishedDownloadWhoseFileIsGoneIsDroppedAndStrayPartsGo() {
+        val folder = File(data, "downloads").apply { mkdirs() }
+        val stray = File(folder, "other.webm.part").apply { writeBytes(ByteArray(10)) }
+        DownloadIndex(File(data, "downloads.json")).put(
+            DownloadEntry(song.id, song, DownloadState.DONE, file = File(folder, "dlSong01.webm").path, length = 5, bytes = 5),
+        )
+        val d = downloads()
+        assertNull(d.downloads.value[song.id])
+        assertFalse(stray.exists())
+    }
+
+    @Test fun aRefusedLinkIsLookedUpAgainAndReadingGoesOnFromTheSameByte() {
+        // The first link is turned away past the first range; the fresh one (v=2) serves the rest.
+        server.answer = { _, v, start -> if (v == "1" && start > 0) 403 else null }
+        val d = downloads()
+        d.download(song)
+        assertTrue(d.awaitIdle())
+        assertEquals(DownloadState.DONE, d.downloads.value[song.id]!!.state)
+        val refused = server.requests.first { it.code == 403 }
+        assertTrue(server.requests.any { it.version == "2" && it.start == refused.start && it.code == 206 })
+        assertArrayEquals(bytes, finished(d).readBytes())
+    }
+
+    @Test fun aDroppedConnectionIsTriedAgainFromWhatArrived() {
+        server.cutAfter = 300_000
+        val d = downloads()
+        d.download(song)
+        assertTrue(d.awaitIdle())
+        assertArrayEquals(bytes, finished(d).readBytes())
+    }
+
+    @Test fun aSongYouTubeNoLongerHasFailsWithWordsAndCanBeTriedAgain() {
+        server.answer = { _, _, _ -> 404 }
+        val d = downloads()
+        d.download(song)
+        assertTrue(d.awaitIdle())
+        val info = d.downloads.value[song.id]!!
+        assertEquals(DownloadState.FAILED, info.state)
+        assertNotNull(info.failure)
+        assertTrue(info.failure!!.contains("404"))
+        server.answer = { _, _, _ -> null }
+        d.retryFailed()
+        assertTrue(d.awaitIdle())
+        assertEquals(DownloadState.DONE, d.downloads.value[song.id]!!.state)
+    }
+
+    @Test fun deletingTakesTheFileAndItsPlaceInTheList() {
+        val d = downloads()
+        d.download(song)
+        assertTrue(d.awaitIdle())
+        val f = finished(d)
+        d.remove(song.id)
+        assertFalse(f.exists())
+        assertNull(d.downloads.value[song.id])
+        assertNull(DownloadIndex(File(data, "downloads.json"))[song.id])
+    }
+
+    @Test fun deletingWhileItComesDownLeavesNothingBehind() {
+        server.answer = { _, _, start -> if (start > 0) { Thread.sleep(150); null } else null }
+        val d = downloads()
+        d.download(song)
+        Thread.sleep(100)
+        d.remove(song.id)
+        assertTrue(d.awaitIdle())
+        val folder = File(data, "downloads")
+        assertTrue("files left: ${folder.list()?.toList()}", folder.list().isNullOrEmpty())
+    }
+
+    @Test fun filesOnThisComputerFeedsAndLiveStreamsDontDownload() {
+        val d = downloads()
+        d.download(Song("local:abc", "A file"))
+        d.download(Song("rss:abc", "An episode", isEpisode = true))
+        d.download(Song("live1", "A station", isLive = true))
+        assertTrue(d.downloads.value.isEmpty())
+    }
+
+    @Test fun aListDownloadLeavesOutSkippedSongs() {
+        val d = downloads()
+        val other = song.copy(id = "dlSong02")
+        d.setSkipped(other.id, true)
+        d.downloadAll(listOf(song, other))
+        assertTrue(d.awaitIdle())
+        assertEquals(setOf(song.id), d.downloads.value.keys)
+        assertTrue(other.id in downloads().skips.value)
+    }
+
+    @Test fun theListFileIsNeverHalfWritten() {
+        val d = downloads()
+        d.download(song)
+        assertTrue(d.awaitIdle())
+        val dir = data
+        assertTrue("no temporary list files left: ${dir.list()?.toList()}", dir.list()!!.none { it.endsWith(".tmp") })
+        val broken = File(data, "downloads.json").apply { writeText("{not json") }
+        val fresh = DownloadIndex(broken)
+        assertTrue(fresh.all().isEmpty())
+        assertTrue(File(broken.path + ".bad").isFile)
+    }
+}

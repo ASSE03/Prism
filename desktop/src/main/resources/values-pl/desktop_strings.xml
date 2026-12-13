@@ -376,4 +376,12 @@
     <string name="d_smart_unmeasured_note">%1$d utworów nie ma jeszcze zapisanego tempa, tonacji ani energii (skanowanie dźwięku pojawi się później).</string>
     <string name="d_smart_days">Dni</string>
     <string name="d_tag_delete_confirm">Usunąć tag „%1$s” ze wszystkich utworów?</string>
+    <!-- desktop/offline -->
+    <string name="d_offline_out_of_space">This computer ran out of space</string>
+    <string name="d_offline_was_offline">This computer was offline</string>
+    <string name="d_offline_saved_in">Saved in %1$s</string>
+    <string name="d_offline_downloads_empty">Songs you download play here without the internet.</string>
+    <string name="d_offline_pick_folder">Pick a folder for downloads</string>
+    <string name="d_offline_tile_downloads">Songs on this computer</string>
+    <!-- /desktop/offline -->
 </resources>

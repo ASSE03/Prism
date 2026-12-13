@@ -374,4 +374,12 @@
     <string name="d_smart_unmeasured_note">%1$d nummers hebben nog geen tempo, toonsoort of energie opgeslagen (audioscannen komt later).</string>
     <string name="d_smart_days">Dagen</string>
     <string name="d_tag_delete_confirm">De tag \"%1$s\" van elk nummer verwijderen?</string>
+    <!-- desktop/offline -->
+    <string name="d_offline_out_of_space">This computer ran out of space</string>
+    <string name="d_offline_was_offline">This computer was offline</string>
+    <string name="d_offline_saved_in">Saved in %1$s</string>
+    <string name="d_offline_downloads_empty">Songs you download play here without the internet.</string>
+    <string name="d_offline_pick_folder">Pick a folder for downloads</string>
+    <string name="d_offline_tile_downloads">Songs on this computer</string>
+    <!-- /desktop/offline -->
 </resources>

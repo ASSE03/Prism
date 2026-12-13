@@ -373,4 +373,12 @@
     <string name="d_smart_unmeasured_note">%1$d곡에 아직 템포, 키, 에너지가 저장되지 않았어요(오디오 분석은 나중에 지원돼요).</string>
     <string name="d_smart_days">일</string>
     <string name="d_tag_delete_confirm">모든 곡에서 \"%1$s\" 태그를 제거할까요?</string>
+    <!-- desktop/offline -->
+    <string name="d_offline_out_of_space">This computer ran out of space</string>
+    <string name="d_offline_was_offline">This computer was offline</string>
+    <string name="d_offline_saved_in">Saved in %1$s</string>
+    <string name="d_offline_downloads_empty">Songs you download play here without the internet.</string>
+    <string name="d_offline_pick_folder">Pick a folder for downloads</string>
+    <string name="d_offline_tile_downloads">Songs on this computer</string>
+    <!-- /desktop/offline -->
 </resources>
