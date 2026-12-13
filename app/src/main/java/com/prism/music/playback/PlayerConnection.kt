@@ -521,8 +521,14 @@ class PlayerConnection(private val context: Context, private val c: AppContainer
             // The playlist's own pairing first (a playlist from Home: Prism's title search missed half of #383's).
             val started = android.os.SystemClock.elapsedRealtime()
             // With the song already known the playlist's pairing is for later rows only: nothing waits for it (I238).
-            if (pairsFrom != null) { if (known == null) pairPlaylist(pairsFrom, tapped.id, source.title) else scope.launch { pairPlaylist(pairsFrom, tapped.id, source.title) } }
-            val song = songFor(tapped, (4_000 - (android.os.SystemClock.elapsedRealtime() - started)).coerceAtLeast(500))
+            var paired = false
+            if (pairsFrom != null) {
+                if (known == null) paired = pairPlaylist(pairsFrom, tapped.id, source.title)
+                else scope.launch { pairPlaylist(pairsFrom, tapped.id, source.title) }
+            }
+            // I320 (#588): when pairPlaylist already queried YouTube's watch queue for this video and found no pairing,
+            // skip the redundant next() round-trip in songForVideo so the remaining timeout goes straight to search.
+            val song = songFor(tapped, (4_000 - (android.os.SystemClock.elapsedRealtime() - started)).coerceAtLeast(500), usePairing = !paired)
             if (token != playToken) return@launch
             val list = if (song == null) songs else songs.toMutableList().also { it[first] = song }
             startQueue(list, first, source, shuffle, tapped.id.takeUnless { audioOnly }, rest = rest)
@@ -617,12 +623,13 @@ class PlayerConnection(private val context: Context, private val c: AppContainer
      * (signed out YouTube pairs nothing there, and the title search alone missed many: Telugu film songs whose videos
      * are a label's uploads). 1.8.7: YouTube's own pairing stands over a title search's from earlier.
      */
-    private suspend fun pairPlaylist(playlistId: String, startId: String, title: String) {
+    private suspend fun pairPlaylist(playlistId: String, startId: String, title: String): Boolean {
         val pairs = kotlinx.coroutines.withTimeoutOrNull(2_500) {
             runCatching { withContext(Dispatchers.IO) { c.ytm.next(startId, playlistId).videoSongs() } }.getOrNull()
-        } ?: return
+        } ?: return false
         c.plays.learnAll(pairs.toList(), com.prism.music.data.meta.PairSource.PLAYLIST)
         AudioDiagnostics.log("queue", "\"$title\": YouTube pairs ${pairs.size} of its videos with their songs")
+        return true
     }
 
     companion object {
@@ -637,10 +644,10 @@ class PlayerConnection(private val context: Context, private val c: AppContainer
      * counterpart (its Video button). Null when the listener picked a version for the video (it plays as itself, with the
      * pick), when there's none, or it took longer than [timeoutMs].
      */
-    suspend fun songFor(video: Song, timeoutMs: Long = 8_000): Song? =
+    suspend fun songFor(video: Song, timeoutMs: Long = 8_000, usePairing: Boolean = true): Song? =
         c.plays.songForVideo(video) {
             kotlinx.coroutines.withTimeoutOrNull(timeoutMs) {
-                runCatching { kotlinx.coroutines.withContext(Dispatchers.IO) { c.ytm.songForVideo(video) } }.getOrNull()
+                runCatching { kotlinx.coroutines.withContext(Dispatchers.IO) { c.ytm.songForVideo(video, usePairing = usePairing) } }.getOrNull()
             }
         }?.also { c.queue.counterparts[it.id] = video.id }
 
@@ -870,12 +877,18 @@ class PlayerConnection(private val context: Context, private val c: AppContainer
             return
         }
         val allowed = playable(listOf(song)) ?: return
-        if (p.currentMediaItem?.mediaId == song.id) {
+        val chosen = allowed.first()
+        // I320 (#588): with "Songs, not videos: Everywhere", swap a known video for its song before jumping to it.
+        val toPlay = if (songsEverywhere() && com.prism.music.data.meta.PlaysAsRules.canSwap(chosen)) {
+            c.plays.songFor(chosen)?.takeIf { c.network.isOnline() || c.availableOffline(it.id) }
+                ?.also { c.queue.counterparts[it.id] = chosen.id } ?: chosen
+        } else chosen
+        if (p.currentMediaItem?.mediaId == toPlay.id) {
             if (!p.isPlaying) { if (p.playbackState == Player.STATE_IDLE) p.prepare(); p.play() }
             return
         }
         ++playToken
-        putNext(p, allowed)
+        putNext(p, listOf(toPlay))
         val next = p.nextMediaItemIndex
         if (next != C.INDEX_UNSET) skipTo(next)
     }

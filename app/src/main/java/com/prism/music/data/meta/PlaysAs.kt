@@ -322,7 +322,7 @@ class PlaysAs(
          * The video-to-song matcher's version. Raise it when [com.prism.music.data.innertube.YouTubeMusic.pickSongForVideo]
          * becomes stricter: matches it found before are then dropped and found again ([read]).
          */
-        const val MATCHER = 1
+        const val MATCHER = 2
         /** Pairings kept; the weakest and oldest go first beyond it (a few hundred KB). */
         const val MAX = 4_000
         private const val WRITE_DELAY_MS = 2_000L

@@ -102,6 +102,12 @@ object SearchRank {
 
     private val bracketed = Regex("\\s*[(\\[].*?[)\\]]")
     private val dashTail = Regex("\\s+-\\s+.*$")
+    private val openFeat = Regex("""\s+(?:(?:ft|feat)(?:\.|\s)|featuring\s).*$""", RegexOption.IGNORE_CASE)
+    private val featBracket = Regex("""[(\[]\s*(?:feat\.?|ft\.?|featuring)\s+([^)\]]+)[)\]]""", RegexOption.IGNORE_CASE)
+    private val featSplit = Regex("""\s*(?:,|&|\band\b)\s*""", RegexOption.IGNORE_CASE)
+    private fun featuredNames(title: String): List<String> = featBracket.findAll(title)
+        .flatMap { it.groupValues[1].split(featSplit) }
+        .map(::norm).filter { it.length >= 2 }.toList()
 
     /** "1989 (Taylor's Version)" and "Song - Remastered 2011" match "1989" and "Song". */
     private fun core(title: String) = norm(title.replace(bracketed, "").replace(dashTail, ""))
@@ -402,10 +408,18 @@ object SearchRank {
         val q = norm(query)
         val songs = results.firstOrNull { it.first == SearchFilter.SONGS }?.second.orEmpty().filterIsInstance<SongItem>()
         // The video's song: the same title by one of its artists ("Shallow"'s video lists Bradley Cooper; the song
-        // Lady Gaga and Bradley Cooper).
+        // Lady Gaga and Bradley Cooper; I320 #588: collective releases like Starboy's "Soco" credit Wizkid in "(feat. …)"
+        // and video cards like "Old Town Road (Official Movie) ft. Billy Ray Cyrus" carry open "ft." tails).
         val asSong = (card as? SongItem)?.takeIf { it.song.isVideo }?.let { v ->
             val by = v.song.artists.map { norm(it.name) }.filter { it.isNotBlank() }.toSet()
-            songs.firstOrNull { s -> core(s.title) == core(v.title) && s.song.artists.any { norm(it.name) in by } }
+            val byIds = v.song.artists.mapNotNull { it.id?.takeIf(String::isNotBlank) }.toSet()
+            val vCore = core(v.title.replace(openFeat, ""))
+            songs.firstOrNull { s ->
+                core(s.title) == vCore && (
+                    s.song.artists.any { norm(it.name) in by || (it.id != null && it.id in byIds) } ||
+                        featuredNames(s.title).any { it in by }
+                    )
+            }
         }
         // The most played song of exactly this title, as YouTube's song search shows them.
         val hit = songs.filter { exactSong(q, it) && it.plays != null }.maxByOrNull { it.plays!! }

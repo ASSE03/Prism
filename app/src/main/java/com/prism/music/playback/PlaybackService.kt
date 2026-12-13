@@ -1092,7 +1092,12 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
         continueVideo()
         maybeAutoplay()
         prefetchNext()
-        songCoverForVideo(song)
+        val curIdx = player.currentMediaItemIndex
+        if (shouldSwapVideo(curIdx, mediaItem) && com.prism.music.data.meta.PlaysAsRules.canSwap(song) && !c.plays.picked(song.id)) {
+            songForCurrentVideo(song)
+        } else {
+            songCoverForVideo(song)
+        }
         albumForSong(song)
         updateButtons()
         PlayTileService.update(this)
@@ -2233,6 +2238,35 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
     /** Music videos whose song is being looked up for [songForNextVideo]. */
     private val findingSongs = HashSet<String>()
 
+    private fun shouldSwapVideo(at: Int, item: MediaItem): Boolean {
+        if (item.videoModeId != null) return false
+        if (c.player.songsEverywhere()) return true
+        // A radio or mix's videos too, with just "Songs, not videos" on (#138): YouTube stopped pairing them with their songs
+        // when the queue is made (2026-10), so a Discovery Mix came through as videos. Each is matched as it comes up next.
+        if (!c.settings.current.radioSongsOnly) return false
+        val auto = c.queue.autoplayStart.value
+        return c.queue.source.value.kind == QueueKind.RADIO || (auto in 0..at)
+    }
+
+    /**
+     * I320 (#588): a music video that became the current item before [songForNextVideo] could swap it (a fast skip,
+     * a jump in the queue, "Plays it now, keeps your queue", or a timed-out playlist lookup) still swaps for its
+     * studio song while "Songs, not videos" applies, and falls back to [songCoverForVideo] when no studio song exists.
+     */
+    private fun songForCurrentVideo(video: Song) {
+        scope.launch {
+            val found = c.player.songFor(video)
+            if (found == null) { songCoverForVideo(video); return@launch }
+            if (!c.network.isOnline() && !c.availableOffline(found.id)) return@launch
+            val idx = player.currentMediaItemIndex
+            val now = player.currentMediaItem
+            if (now?.mediaId != video.id || now.videoModeId != null) return@launch
+            if (player.currentPosition >= CURRENT_SWAP_MAX_POS_MS) return@launch
+            swapForSong(idx, found)
+            if (player.playbackState == Player.STATE_IDLE) player.prepare()
+        }
+    }
+
     /**
      * "Songs, not videos" everywhere (#80): a music video coming up next (a liked video, an album or playlist's video
      * track) is swapped for its song before it plays, the song's title, album and cover with it; the video stays the
@@ -2241,15 +2275,8 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
      * changes the timeline, so [prefetchNext] then gets the song ready.)
      */
     private fun songForNextVideo(item: MediaItem) {
-        if (item.videoModeId != null) return
-        // A radio or mix's videos too, with just "Songs, not videos" on (#138): YouTube stopped pairing them with their songs
-        // when the queue is made (2026-10), so a Discovery Mix came through as videos. Each is matched as it comes up next.
-        val fromRadio = c.settings.current.radioSongsOnly && run {
-            val at = (0 until player.mediaItemCount).firstOrNull { player.getMediaItemAt(it).mediaId == item.mediaId } ?: -1
-            val auto = c.queue.autoplayStart.value
-            c.queue.source.value.kind == QueueKind.RADIO || (auto in 0..at)
-        }
-        if (!c.player.songsEverywhere() && !fromRadio) return
+        val nextAt = (0 until player.mediaItemCount).firstOrNull { player.getMediaItemAt(it).mediaId == item.mediaId } ?: -1
+        if (!shouldSwapVideo(nextAt, item)) return
         val video = item.toSong()?.takeIf { it.isVideo && !it.isLive && !it.isEpisode && !it.isLocal } ?: return
         // A version the listener picked for the video plays in its place, and shows as that one already (#328, 1.8.7 §3.2).
         if (c.plays.picked(video.id)) return
@@ -2269,9 +2296,15 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
                     player.replaceKeepingOrder(at, VideoCover.withSong(now, found, cover).toMediaItem())
                     return@launch
                 }
-                if (!c.network.online.value && !c.availableOffline(song.id)) return@launch
-                val at = queued() ?: return@launch
+                if (!c.network.isOnline() && !c.availableOffline(song.id)) return@launch
+                val at = queued() ?: run {
+                    val cur = player.currentMediaItemIndex
+                    val now = player.currentMediaItem
+                    if (now?.mediaId == video.id && now.videoModeId == null && shouldSwapVideo(cur, now) && player.currentPosition < CURRENT_SWAP_MAX_POS_MS) cur
+                    else return@launch
+                }
                 swapForSong(at, song)
+                if (at == player.currentMediaItemIndex && player.playbackState == Player.STATE_IDLE) player.prepare()
             } finally {
                 findingSongs.remove(video.id)
             }
@@ -3951,6 +3984,8 @@ private const val PAUSE_FADE_STEP_MS = 30L
 
 /** How far a music video's length may be from its song's for its sound to play in the song's place (#93, Reddit R1). */
 private const val SOUND_FROM_SLACK_SEC = 8
+/** How far into a newly entered music video we still swap it in place for its studio song (I320, #588). */
+private const val CURRENT_SWAP_MAX_POS_MS = 15_000L
 
 /** A song's volume (normalization) can still be set this far into it; after that it stays put for the song. */
 private const val SETTLE_MS = 2_000L
