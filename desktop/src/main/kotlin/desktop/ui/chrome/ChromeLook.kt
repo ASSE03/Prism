@@ -47,7 +47,8 @@ fun routeOf(tab: NavTab): Route? = when (tab) {
     NavTab.REPLAY -> Route.Replay
     NavTab.SETTINGS -> Route.Settings()
     NavTab.LIKED -> Route.PlaylistPage(LIKED_PLAYLIST_ID, tr(R.string.liked_songs))
-    NavTab.LOCAL, NavTab.DOWNLOADS, NavTab.PODCASTS -> null
+    NavTab.PODCASTS -> Route.Podcasts
+    NavTab.LOCAL, NavTab.DOWNLOADS -> null
 }
 
 /** A tab's name on the desktop when not renamed: the phone's, but Search is the Explore page here. */
@@ -74,6 +75,7 @@ fun isTabSelected(tab: NavTab, route: Route): Boolean = when (tab) {
     NavTab.REPLAY -> route is Route.Replay
     NavTab.SETTINGS -> route is Route.Settings
     NavTab.LIKED -> route is Route.PlaylistPage && route.id == LIKED_PLAYLIST_ID
+    NavTab.PODCASTS -> route is Route.Podcasts || route is Route.Podcast
     else -> false
 }
 

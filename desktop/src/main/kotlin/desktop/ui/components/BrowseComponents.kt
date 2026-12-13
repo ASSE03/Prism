@@ -297,7 +297,7 @@ fun openBrowseItem(
         is ArtistItem -> onNavigate(Route.Artist(item.id, item.title))
         is PlaylistItem -> onNavigate(Route.PlaylistPage(item.id, item.title))
         is MoodItem -> onNavigate(Route.Mood(item.id, item.params, item.title))
-        is PodcastItem -> onNavigate(Route.PlaylistPage(item.playlistId, item.title))
+        is PodcastItem -> onNavigate(Route.Podcast(item.id, item.title))
     }
 }
 

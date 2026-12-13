@@ -56,6 +56,7 @@ data class SongActions(
     val onAddToQueue: (Song) -> Unit = {},
     val onToggleLike: (Song) -> Unit = {},
     val onAddToPlaylist: (Song) -> Unit = {},
+    val onEditTags: ((Song) -> Unit)? = null,
     val onSignIn: () -> Unit = {},
     /** Where "Copy link" puts the song's link (the system clipboard; tests catch it). */
     val copyText: (String) -> Unit = SongLinks::toClipboard,
@@ -180,6 +181,16 @@ fun SongMenuButton(
                 },
                 modifier = Modifier.testTag("song_menu_add_playlist"),
             )
+            if (actions.onEditTags != null && com.prism.music.data.TagStore.taggable(song)) {
+                DropdownMenuItem(
+                    text = { Text(com.prism.music.tr(com.prism.music.R.string.tags)) },
+                    onClick = {
+                        onExpandedChange(false)
+                        actions.onEditTags.invoke(song)
+                    },
+                    modifier = Modifier.testTag("song_menu_tags"),
+                )
+            }
             // The song's link, in Settings → Accounts & sharing's kind (YouTube Music or YouTube).
             val youtubeLinks = PrismDesktopTheme.settings.shareYoutubeLinks
             DropdownMenuItem(

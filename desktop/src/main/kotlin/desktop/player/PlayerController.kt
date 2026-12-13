@@ -110,7 +110,7 @@ data class PlayerState(
     val playKey: Long = 0,
     /** A song that won't play is waiting to be skipped: nothing is heard meanwhile. */
     val skipping: Boolean = false,
-    /** How fast the song plays (Settings → Playback's speed; 1 for episodes and live): the lyric clock runs at it. */
+    /** How fast the song plays (Settings → Playback's speed; the episode speed for episodes; 1 for live): the lyric clock runs at it. */
     val speed: Float = 1f,
     /** When the sleep timer pauses (wall-clock ms), or 0 with none set. */
     val sleepAtMs: Long = 0,

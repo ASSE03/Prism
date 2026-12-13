@@ -217,6 +217,24 @@ val copyShared by tasks.registering(Sync::class) {
             "com/prism/music/data/spotify/SpotifySession.kt",
             "com/prism/music/data/spotify/SpotifyWeb.kt",
             "com/prism/music/data/spotify/SpotifyWebParse.kt",
+            // Podcasts (milestone 4, B10): feeds read, guarded and kept the phone's way (data/library/rss-shows.json), episodes'
+            // places (EpisodeProgress, its prefs files in data/prefs) and a show's episode search, as they are.
+            "com/prism/music/data/podcast/RssFeed.kt",
+            "com/prism/music/data/podcast/RssGuard.kt",
+            "com/prism/music/data/podcast/RssPodcasts.kt",
+            "com/prism/music/data/podcast/EpisodeSearch.kt",
+            "com/prism/music/data/EpisodeProgress.kt",
+            // Smart playlists, tags and Prism's own playlists (milestone 4, B11): the phone's rules as one SQL query on the
+            // database, its tags and its playlist file (data/library/prism.json). Room's Android-only raw SQL has desktop
+            // stand-ins (com.prism.music.data.DesktopSql, androidx.sqlite.db, android.database). Keys by the Camelot wheel.
+            "com/prism/music/data/PrismLibrary.kt",
+            "com/prism/music/data/SmartPlaylists.kt",
+            "com/prism/music/data/SongTags.kt",
+            // The tags' and measurements' tables with their DAOs (the desktop's database had the tables alone).
+            "com/prism/music/data/db/Tags.kt",
+            "com/prism/music/data/db/Traits.kt",
+            "com/prism/music/playback/MusicKey.kt",
+            "com/prism/music/playback/sing/Fft.kt",
         )
     }
     into(sharedSrc)
@@ -298,6 +316,10 @@ dependencies {
     implementation("net.java.dev.jna:jna-platform:5.17.0")
     // The sign-in page's pairing QR code, the same library and version as on the phone; Apache-2.0.
     implementation("com.google.zxing:core:3.5.3")
+    // Podcast feeds' XML, read the phone's way (XmlPullParser): kXML 2, the parser Android itself carries; BSD-style license.
+    implementation("net.sf.kxml:kxml2:2.3.0")
+    // RSS episodes' MP3 sound: JLayer, a pure-Java MP3 decoder; LGPL-2.1.
+    implementation("javazoom:jlayer:1.0.1")
     // Japanese readings: downloaded on first use, as on Android (ModelStore), so not packed.
     compileOnly("com.atilika.kuromoji:kuromoji-ipadic:0.9.0")
     graalSpike("com.atilika.kuromoji:kuromoji-ipadic:0.9.0")

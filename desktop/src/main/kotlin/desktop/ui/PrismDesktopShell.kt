@@ -143,6 +143,10 @@ fun PrismDesktopShell(
     replay: desktop.replay.Replay = desktop.replay.Replay.None,
     /** Library's Spotify playlists and Uploads (B6, B9); none by default. */
     libraryExtras: desktop.ui.screens.LibraryExtras = desktop.ui.screens.LibraryExtras.None,
+    /** Podcasts (YouTube + RSS, episode progress, speed); null hides Podcasts entry points. */
+    podcasts: desktop.podcasts.DesktopPodcasts? = null,
+    /** Smart playlists and tags on the desktop database; null hides Smart playlists and tag editing. */
+    ownLibrary: desktop.library.OwnLibrary? = null,
 ) {
     val playerState by player.state.collectAsState()
     val sleepActions = remember(player) { desktop.ui.player.SleepTimerActions.of(player) }
@@ -184,6 +188,8 @@ fun PrismDesktopShell(
     var newPlaylistFirstSong by remember { mutableStateOf<Song?>(null) }
     var renameTarget by remember { mutableStateOf<Pair<String, String>?>(null) }
     var deleteTarget by remember { mutableStateOf<Pair<String, String>?>(null) }
+    var tagTarget by remember { mutableStateOf<Song?>(null) }
+    var newSmartOpen by remember { mutableStateOf(false) }
 
     LaunchedEffect(statusMessage) {
         if (statusMessage != null) {
@@ -241,6 +247,7 @@ fun PrismDesktopShell(
         onAddToPlaylist = { song ->
             if (signedIn) addToPlaylistSong = song else openSignIn()
         },
+        onEditTags = ownLibrary?.let { { song -> tagTarget = song } },
         onSignIn = openSignIn,
         onMessage = { statusMessage = it },
     )
@@ -481,6 +488,9 @@ fun PrismDesktopShell(
                             playlistsVersion = playlistsVersion,
                             listening = listening,
                             extras = libraryExtras,
+                            ownLibrary = ownLibrary,
+                            onNewSmartPlaylist = ownLibrary?.let { { newSmartOpen = true } },
+                            onOpenPodcasts = podcasts?.let { { navigator.navigate(Route.Podcasts) } },
                             onNewPlaylist = {
                                 if (signedIn) {
                                     newPlaylistFirstSong = null
@@ -600,6 +610,52 @@ fun PrismDesktopShell(
                             onNavigate = { navigator.navigate(it) },
                         )
                         Route.About -> AboutScreen()
+                        Route.Podcasts -> if (podcasts != null) {
+                            desktop.ui.podcasts.PodcastsScreen(
+                                podcasts = podcasts,
+                                signedIn = signedIn,
+                                currentSongId = playerState.current?.id,
+                                onPlayEpisode = { ep -> player.playList(listOf(ep), 0, desktop.player.QueueSource(desktop.player.QueueSource.Kind.OTHER, ep.podcastId ?: ep.id)) },
+                                onNavigate = { navigator.navigate(it) },
+                            )
+                        } else PlaceholderSectionScreen(title = com.prism.music.tr(com.prism.music.R.string.podcasts), subtitle = "", tag = "screen_podcasts")
+                        is Route.Podcast -> if (podcasts != null) {
+                            desktop.ui.podcasts.PodcastShowScreen(
+                                showId = route.id,
+                                initialTitle = route.title,
+                                podcasts = podcasts,
+                                currentSongId = playerState.current?.id,
+                                onPlayEpisode = { ep -> player.playList(listOf(ep), 0, desktop.player.QueueSource(desktop.player.QueueSource.Kind.OTHER, route.id)) },
+                                onNavigate = { navigator.navigate(it) },
+                                onBack = { if (!navigator.back()) navigator.navigate(Route.Podcasts) },
+                            )
+                        } else PlaceholderSectionScreen(title = route.title.ifBlank { com.prism.music.tr(com.prism.music.R.string.podcast) }, subtitle = "", tag = "screen_podcast_show")
+                        is Route.SmartPlaylist -> if (ownLibrary != null) {
+                            desktop.ui.library.SmartPlaylistScreen(
+                                listId = route.id,
+                                initialTitle = route.title,
+                                own = ownLibrary,
+                                currentSongId = playerState.current?.id,
+                                songActions = songActions,
+                                onPlaySongs = { songs, startIndex -> player.playList(songs, startIndex, playlistSource(route.id)) },
+                                onPlayTapped = { songs, i -> player.playTapped(songs, i, playlistSource(route.id)) },
+                                onShuffleSongs = { songs -> player.playList(songs, 0, playlistSource(route.id), shuffle = true) },
+                                onNavigate = { navigator.navigate(it) },
+                                onBack = { if (!navigator.back()) navigator.navigate(Route.Library) },
+                            )
+                        } else PlaceholderSectionScreen(title = route.title.ifBlank { com.prism.music.tr(com.prism.music.R.string.smart_playlist) }, subtitle = "", tag = "screen_smart_playlist")
+                        is Route.TagPage -> if (ownLibrary != null) {
+                            desktop.ui.library.TagScreen(
+                                tag = route.tag,
+                                own = ownLibrary,
+                                songActions = songActions,
+                                onPlaySongs = { songs, startIndex -> player.playList(songs, startIndex, LIBRARY_SOURCE) },
+                                onPlayTapped = { songs, i -> player.playTapped(songs, i, LIBRARY_SOURCE) },
+                                onShuffleSongs = { songs -> player.playList(songs, 0, LIBRARY_SOURCE, shuffle = true) },
+                                onNavigate = { navigator.navigate(it) },
+                                onBack = { if (!navigator.back()) navigator.navigate(Route.Library) },
+                            )
+                        } else PlaceholderSectionScreen(title = route.tag, subtitle = "", tag = "screen_tag")
                         is Route.Settings -> if (settingsContent != null) {
                             settingsContent(route.page) { navigator.navigate(Route.Settings(it)) }
                         } else PlaceholderSectionScreen(title = com.prism.music.tr(com.prism.music.R.string.settings), subtitle = "", tag = "screen_settings")
@@ -732,6 +788,29 @@ fun PrismDesktopShell(
             },
             onDismiss = { deleteTarget = null },
         )
+    }
+
+    if (ownLibrary != null) {
+        tagTarget?.let { song ->
+            desktop.ui.library.TagPickerDialog(
+                own = ownLibrary,
+                songs = listOf(song),
+                title = song.title,
+                onDismiss = { tagTarget = null },
+            )
+        }
+        if (newSmartOpen) {
+            desktop.ui.library.SmartEditorDialog(
+                own = ownLibrary,
+                listId = null,
+                currentSongId = playerState.current?.id,
+                onSaved = { id ->
+                    newSmartOpen = false
+                    navigator.navigate(Route.SmartPlaylist(id, ownLibrary.playlists.list(id)?.title.orEmpty()))
+                },
+                onDismiss = { newSmartOpen = false },
+            )
+        }
     }
 }
 

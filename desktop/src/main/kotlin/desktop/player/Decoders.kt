@@ -13,7 +13,7 @@ import java.io.Closeable
 class PcmChunk(val data: FloatArray, val frames: Int, val startFrame: Long)
 
 /**
- * One song's decoder, behind one door for every format (WebM/Opus and MP4/AAC now; FFmpeg later as the fallback).
+ * One song's decoder, behind one door for every format (WebM/Opus, MP4/AAC and podcasts' MP3; FFmpeg later as the fallback).
  * Output is always stereo float at [sampleRate]; the encoder's priming at the start and its padding at the end are
  * cut off, so a song is exactly its real length and two songs join with no gap and no overlap.
  */
@@ -34,15 +34,23 @@ interface Decoder : Closeable {
 }
 
 object Decoders {
-    enum class Container { WEBM, MP4 }
+    enum class Container { WEBM, MP4, MP3 }
 
-    /** From a stream's mime type ("audio/webm; codecs=opus", "audio/mp4; codecs=mp4a.40.2"), or the file's first bytes. */
+    /**
+     * From a stream's mime type ("audio/webm; codecs=opus", "audio/mp4; codecs=mp4a.40.2"), or the file's first bytes
+     * (a podcast's link says nothing: WebM's magic, an MP3's ID3 tag or frame sync, else MP4).
+     */
     fun containerOf(mime: String?, src: ByteSource): Container = when {
         mime?.contains("webm", true) == true -> Container.WEBM
         mime?.contains("mp4", true) == true -> Container.MP4
+        mime?.contains("mpeg", true) == true -> Container.MP3
         else -> {
             val head = src.readFully(0, 8)
-            if (head[0] == 0x1A.toByte() && head[1] == 0x45.toByte()) Container.WEBM else Container.MP4
+            when {
+                head[0] == 0x1A.toByte() && head[1] == 0x45.toByte() -> Container.WEBM
+                Mp3Decoder.looksLikeMp3(head) -> Container.MP3
+                else -> Container.MP4
+            }
         }
     }
 
@@ -51,6 +59,7 @@ object Decoders {
         val d = when (containerOf(mime, src)) {
             Container.WEBM -> WebmOpusDecoder(src)
             Container.MP4 -> Mp4AacDecoder(src)
+            Container.MP3 -> Mp3Decoder(src)
         }
         if (startFrame > 0) d.seek(startFrame)
         return d

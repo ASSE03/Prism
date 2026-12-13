@@ -75,6 +75,7 @@ internal fun createPlayerController(
     heard: com.prism.music.playback.SessionHeard? = null,
     corrections: desktop.data.HeadphoneCorrections? = null,
     eqPresets: com.prism.music.data.prefs.EqPresetStore? = null,
+    podcasts: desktop.podcasts.DesktopPodcasts? = null,
 ): PlayerController {
     if (System.getProperty("prism.fakePlayer") != null) return FakePlayer.withDemoQueue()
     val resolver = StreamResolver(android.content.Context(), net.http, settings, inner).also { net.resolver = it }
@@ -83,13 +84,22 @@ internal fun createPlayerController(
     val youtubeLoudness: (com.prism.music.data.model.Song) -> Float? = { song ->
         ytm?.let { y -> kotlinx.coroutines.runBlocking { y.playerExtras(song.id, resolver.signatureTimestamp()).loudnessDb?.toFloat() } }
     }
+    val baseOpener = desktop.player.StreamTrackOpener(resolver, net.streamHttp)
     return desktop.player.DesktopPlayer(
-        desktop.player.StreamTrackOpener(resolver, net.streamHttp), initialVolume = volume,
+        podcasts?.opener(baseOpener) ?: baseOpener, initialVolume = volume,
         // The equalizer as set, or the preset picked for the sound device playing now (read off the player's thread).
-        prefs = { desktop.player.PlayerPrefs.of(settings.current).let { it.copy(eq = desktop.data.EqPresetsOnDesktop.effective(it.eq, corrections?.outputNow(), eqPresets)) } },
+        prefs = {
+            desktop.player.PlayerPrefs.of(settings.current).let {
+                it.copy(
+                    eq = desktop.data.EqPresetsOnDesktop.effective(it.eq, corrections?.outputNow(), eqPresets),
+                    episodeSpeed = podcasts?.speed?.value ?: 1f,
+                )
+            }
+        },
         loudness = loudness, youtubeLoudness = youtubeLoudness, heard = heard,
         songForVideo = { v -> ytm?.let { y -> kotlinx.coroutines.runBlocking { kotlinx.coroutines.withTimeoutOrNull(8_000) { y.songForVideo(v) } } } },
         correction = { corrections?.activeNow()?.let { it.profile to it.strength } ?: (null to 1f) },
+        resumeAt = podcasts?.let { it::resumeAt } ?: { 0L },
     ).also { desktop.player.VisualizerFeed.attach(it.engine) }
 }
 
@@ -214,7 +224,21 @@ fun main() {
             }
             // Your own equalizer presets, and one per sound device (the phone's "eq_presets").
             val eqPresets = remember { com.prism.music.data.prefs.EqPresetStore(android.content.FilePrefsContext(File(dataDir, "prefs"))) }
-            val player = remember { createPlayerController(net, settingsRepo, inner, ytm, loudness, heard, corrections, eqPresets).also { shutdown.player.set(it as? AutoCloseable) } }
+            // Podcasts (YouTube + RSS, episode progress and speed) and Smart playlists / tags on the desktop database.
+            val podcasts = remember(dataDir, ytm) { desktop.podcasts.DesktopPodcasts(dataDir, desktop.podcasts.YouTubePodcasts(ytm)) }
+            val ownLibrary = remember(dataDir, database) {
+                val meta = database?.let { com.prism.music.data.meta.MetaRepository(net.http, desktop.foryou.CurrentMetaDao(it)) }
+                desktop.library.OwnLibrary(dataDir, database, genres = { songs -> meta?.cachedGenres(songs) ?: emptyMap() })
+            }
+            val player = remember { createPlayerController(net, settingsRepo, inner, ytm, loudness, heard, corrections, eqPresets, podcasts).also { shutdown.player.set(it as? AutoCloseable) } }
+            LaunchedEffect(player, podcasts) {
+                val tracker = desktop.podcasts.EpisodeTracker(podcasts.progress)
+                try {
+                    player.state.collect { tracker.onState(it) }
+                } finally {
+                    tracker.flush()
+                }
+            }
             LaunchedEffect(player, services) { services.start(player, { settingsRepo.current }, settingsRepo.flow, appScope) }
             // Plays kept the phone's way (desktop.data.PlayHistory), from the player's state.
             LaunchedEffect(player) {
@@ -561,6 +585,8 @@ fun main() {
                                         pickUpload = { desktop.ui.screens.openUploadFile() },
                                     )
                                 },
+                                podcasts = podcasts,
+                                ownLibrary = ownLibrary,
                                 settingsContent = { page, onPage ->
                                     desktop.ui.settings.SettingsScreen(
                                         prefs = settingsRepo,

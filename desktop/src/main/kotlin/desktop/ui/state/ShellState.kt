@@ -31,6 +31,10 @@ sealed interface Route {
     data class Mood(val browseId: String, val params: String? = null, val title: String = "") : Route
     /** One of Prism's own mixes (Made for you, New to you, Deep cuts), by its id ("daily:1", "time"). */
     data class Mix(val id: String, val title: String = "") : Route
+    data object Podcasts : Route
+    data class Podcast(val id: String, val title: String = "") : Route
+    data class SmartPlaylist(val id: String, val title: String = "") : Route
+    data class TagPage(val tag: String) : Route
     data object About : Route
     /** Sign in (from the phone or a backup file), or the account and Sign out once signed in. */
     data object SignIn : Route

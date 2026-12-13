@@ -85,6 +85,8 @@ class DesktopPlayer(
      * the profile (null: none) and its strength.
      */
     private val correction: () -> Pair<com.prism.music.playback.EqProfile?, Float> = { null to 1f },
+    /** Where a podcast episode picks up when it starts afresh (the phone's EpisodeProgress.positionOf); 0: the start. */
+    private val resumeAt: (Song) -> Long = { 0L },
 ) : PlayerController, Closeable {
     val engine = AudioEngine(output)
     /** The equalizer, headphone correction and Prism Spatial, on the mix (the phone's effects, [SoundEffects]). */
@@ -720,11 +722,13 @@ class DesktopPlayer(
     }
 
     /**
-     * Starts the queue's current song at [startMs] (the old sound stops at once). [newPlay] false: the same listen goes on
+     * Starts the queue's current song at [asked] ms (the old sound stops at once). [newPlay] false: the same listen goes on
      * (a retry, a seek that had to open the song again, the output reopening), unless it is another song.
      */
-    private fun startCurrent(startMs: Long, play: Boolean, newPlay: Boolean = true) {
+    private fun startCurrent(asked: Long, play: Boolean, newPlay: Boolean = true) {
         val e = queue.current ?: return stopAll()
+        // An episode started afresh picks up where it was left (the phone does the same as it comes up).
+        val startMs = if (newPlay && asked == 0L && e.song.isEpisode) runCatching { resumeAt(e.song) }.getOrDefault(0L).coerceAtLeast(0) else asked
         val myToken = ++token
         if (newPlay || e.uid != currentUid) { playKey++; heard?.note(e.song) }
         if (e.uid != currentUid) retries.clear()
@@ -916,6 +920,8 @@ class DesktopPlayer(
         val e = queue.entries[i]
         // Another speed or pitch (an episode after a song): it starts afresh at its end, not gaplessly.
         if (applied.speedOf(e.song) != applied.speedOf(queue.current?.song)) return
+        // An episode left part-way starts where it was, not at its start: afresh at the end of this one.
+        if (e.song.isEpisode && runCatching { resumeAt(e.song) }.getOrDefault(0L) > 0) return
         val key = newKey(e.uid)
         val p = Prepared(e.uid, key)
         prepared = p

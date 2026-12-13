@@ -374,8 +374,9 @@ class ChromeLookTest {
 
     @Test
     fun tabsWithNoDesktopPageFallBackToHome() {
-        assertEquals(listOf(NavTab.HOME), sidebarTabs(d.copy(navTabs = listOf(NavTab.LOCAL, NavTab.PODCASTS))))
+        assertEquals(listOf(NavTab.HOME), sidebarTabs(d.copy(navTabs = listOf(NavTab.LOCAL, NavTab.DOWNLOADS))))
         assertEquals(Route.Home, startRoute(d.copy(navTabs = listOf(NavTab.DOWNLOADS), startTab = NavTab.DOWNLOADS)))
+        assertEquals(Route.Podcasts, routeOf(NavTab.PODCASTS))
     }
 
     @Test

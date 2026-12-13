@@ -710,6 +710,10 @@ abstract class PrismDatabase : RoomDatabase() {
     abstract fun imports(): ImportDao
     /** Replay over Prism's plays and the imported histories counted ("Count history from"; desktop.replay). */
     abstract fun counted(): CountedPlayDao
+    /** The listener's tags (the phone's TagDao; desktop.library.DesktopTags). */
+    abstract fun tags(): TagDao
+    /** Songs' measured tempo, key and energy (the phone's TraitsDao; filled by the scan, milestone 5). */
+    abstract fun traits(): TraitsDao
 
     companion object {
         /** The schema version this build reads and writes (the phone's newest exported schema). */
