@@ -35,8 +35,8 @@ import java.net.URI
 
 /**
  * Signing in from the phone over Prism Connect, on 127.0.0.1 only (no firewall prompt): pairing with the code, the
- * sign-in received, checked, kept, and refused from anyone not paired; today's phones (the shared HandoffPeer, as it
- * is on the phone) told to update instead of pairing to no end.
+ * sign-in received, checked, kept, and refused from anyone not paired; the phone's own HandoffPeer (as it is on main)
+ * pairing and signing in end to end; older phones told to update instead of pairing to no end.
  */
 class ConnectSignInTest {
     @get:Rule val tmp = TemporaryFolder()
@@ -103,17 +103,35 @@ class ConnectSignInTest {
         assertFalse(text.contains("Test Pixel"))
     }
 
-    @Test fun todaysPhoneIsToldToUpdate() {
-        // The phone's own peer code, as it ships today (no kind in its hello).
-        val local = OldPhoneLocal()
+    @Test fun thePhonesOwnConnectCodePairsAndSignsIn() {
+        // The phone's own peer code as it is on main since 1.8.9.6 (its hello says "phone"), end to end.
+        val local = PhoneLocal()
         fun call(request: HandoffRequest): HandoffResult = Socket(InetAddress.getLoopbackAddress(), port).use { s ->
             HandoffPeer(local).request(HLink(s), request) { code() }
         }
-        assertEquals(HandoffResult.Failed(SignInStrings.PHONE_TOO_OLD), call(HandoffRequest.Pair))
+        val paired = call(HandoffRequest.Pair)
+        assertEquals(HandoffResult.Done(peer = com.prism.music.connect.LinkPeer(pairings.device, "Prism on TEST-PC", tv = false, computer = true)), paired)
+        assertEquals(ConnectNote.Paired("Test Pixel"), noteSoon())
+        // Both sides hold the same key, and the code is used up.
+        assertEquals(local.saved[pairings.device], pairings.secretFor(local.device))
+        assertNull(code())
+
+        assertFalse(store.signedIn)
+        assertTrue(call(HandoffRequest.SignIn(FakeSignIn.tagged, "a")) is HandoffResult.Done)
+        assertTrue(store.signedIn)
+        assertEquals(FakeSignIn.COOKIE, settings.current.cookie)
+        // Only a sign-in: moving playback to the computer is still refused.
+        assertTrue(call(HandoffRequest.Move) is HandoffResult.Failed)
+    }
+
+    @Test fun anOlderPhoneIsToldToUpdate() {
+        // A phone from before 1.8.9.6 sends no kind (an empty one, as its JSON writes it).
+        val old = ProposedPhone(name = "Old Pixel", kind = "")
+        assertEquals(ProposedPhone.Result.Failed(SignInStrings.PHONE_TOO_OLD), old.ask(port, ProposedPhone.Ask.Pair) { code() })
         assertEquals(ConnectNote.PhoneTooOld("Old Pixel"), noteSoon())
-        assertEquals(HandoffResult.Failed(SignInStrings.PHONE_TOO_OLD), call(HandoffRequest.SignIn(FakeSignIn.tagged, "a")))
+        assertEquals(ProposedPhone.Result.Failed(SignInStrings.PHONE_TOO_OLD), old.ask(port, ProposedPhone.Ask.SignIn(FakeSignIn.tagged)) { code() })
         // Nothing paired, nothing kept, the code still open for an updated phone.
-        assertTrue(local.saved.isEmpty())
+        assertTrue(old.keys.isEmpty())
         assertTrue(pairings.paired().isEmpty())
         assertFalse(store.signedIn)
         assertNotNull(code())
@@ -245,11 +263,11 @@ class ConnectSignInTest {
         assertEquals("$plain|k:phone,computer", ConnectReceiver.transcript("a", "b", "ck", "rk", "cn", "rn", false, true, "phone", "computer"))
     }
 
-    /** The phone's side as it is today, for the shared [HandoffPeer]. */
-    private class OldPhoneLocal : HandoffLocal {
+    /** The phone's side as it is on main, for the shared [HandoffPeer]. */
+    private class PhoneLocal : HandoffLocal {
         val saved = HashMap<String, String>()
-        override val name = "Old Pixel"
-        override val device = "old-phone-device"
+        override val name = "Test Pixel"
+        override val device = "test-phone-device"
         override fun secretFor(device: String): String? = saved[device]
         override fun savePairing(device: String, name: String, secret: String) { saved[device] = secret }
         override fun forget(device: String) { saved.remove(device) }
