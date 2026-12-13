@@ -141,6 +141,29 @@ class FaceDownTest {
         assertFalse("the claim is dropped", d.waiting(at))
     }
 
+    @Test fun stayPausedPauseWaitsForNothing() {
+        val d = FaceDownDetector()
+        var t = d.feed(inHand, 0, 600) { true }.second
+        var at = t
+        var pause = false
+        while (at < t + 2_000) { if (d.sample(down[0], down[1], down[2], at, true, stayPaused = true) == Action.PAUSE) pause = true; at += 200 }
+        assertTrue(pause)
+        assertFalse("no resume to wait for", d.waiting(at))
+        assertEquals(null, d.pausedAt())
+    }
+
+    @Test fun wiredStayPausedLetsGoOfTheSensorAndTakesItBackOnPlay() {
+        val r = Rig(on = true)
+        r.stayPaused = true
+        r.player.set(true)
+        r.feed(inHand, 600)
+        r.feed(down, 1_600)
+        assertEquals(1, r.player.pauses)
+        assertFalse("the sensor isn't kept five minutes for a resume that won't come", r.tap.on)
+        r.player.set(true)
+        assertTrue("playing again: listening again", r.tap.on)
+    }
+
     @Test fun stayPausedOffStillResumes() {
         val d = FaceDownDetector()
         var t = d.feed(inHand, 0, 600) { true }.second
