@@ -6061,4 +6061,10 @@
     <string name="car_folders">Folder dalam kereta</string>
     <string name="car_folders_info">Pilih folder yang disenaraikan Android Auto pada skrin utamanya, mengikut urutan anda menandakannya. Sekurang-kurangnya satu kekal ditanda.</string>
     <string name="car_folders_keywords">android auto kereta folder skrin utama tab terkini pustaka untuk anda</string>
+    <string name="ls_tools">Alat lirik</string>
+    <string name="ls_tools_value">Dalam pemain: ⋯ → Lirik</string>
+    <string name="ls_tools_info">Segerakkan lirik lagu secara manual, alihkan masanya atau pilih sumber lain untuk satu lagu: mainkan lagu itu, buka pemain dan ketik ⋯ → Lirik. Alat ini berfungsi pada lagu yang sedang dimainkan. Susunan sumber dan Lirik lebih awal / lewat di atas terpakai untuk semua lagu.</string>
+    <string name="ls_tools_keywords">segerak lirik manual sendiri masa offset betulkan lirik salah lagu ini sahaja menu pemain sync lyrics by hand timing offset</string>
+    <string name="ls_tools_play_first">Mainkan lagu dahulu, kemudian buka menu ⋯ lagu itu dalam pemain.</string>
+    <string name="performance_pauses_stories">Cerita Rewind dan Replay kekal diam: tiada warna beralih, tiada zum foto yang perlahan</string>
 </resources>

@@ -6152,4 +6152,10 @@
     <string name="car_folders">Mga folder sa kotse</string>
     <string name="car_folders_info">Piliin kung aling mga folder ang ililista ng Android Auto sa home screen nito, ayon sa pagkakasunod ng pag-tick mo. Hindi bababa sa isa ang mananatiling naka-tick.</string>
     <string name="car_folders_keywords">android auto kotse mga folder home screen tab kamakailan library para sa iyo</string>
+    <string name="ls_tools">Mga tool ng lyrics</string>
+    <string name="ls_tools_value">Sa player: ⋯ → Lyrics</string>
+    <string name="ls_tools_info">I-sync nang mano-mano ang lyrics ng isang kanta, ilipat ang timing nito o pumili ng ibang source para sa isang kanta: patugtugin ito, buksan ang player at i-tap ang ⋯ → Lyrics. Gumagana ang mga ito sa kantang tumutugtog. Ang Ayos ng mga source at Lyrics mas maaga / mas huli sa itaas ay para sa lahat ng kanta.</string>
+    <string name="ls_tools_keywords">i-sync ang lyrics mano-mano timing offset ayusin maling lyrics kantang ito lang menu ng player sync lyrics by hand</string>
+    <string name="ls_tools_play_first">Magpatugtog muna ng kanta, saka buksan ang ⋯ menu nito sa player.</string>
+    <string name="performance_pauses_stories">Hindi gumagalaw ang mga story ng Rewind at Replay: walang gumagalaw na kulay, walang mabagal na zoom ng larawan</string>
 </resources>

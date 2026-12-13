@@ -6226,4 +6226,10 @@
     <string name="car_folders">Folders in the car</string>
     <string name="car_folders_info">Choose which folders Android Auto lists on its home screen, in the order you tick them. At least one stays ticked.</string>
     <string name="car_folders_keywords">android auto car folders home screen tabs root recents library made for you</string>
+    <string name="ls_tools">Lyrics tools</string>
+    <string name="ls_tools_value">In the player: ⋯ → Lyrics</string>
+    <string name="ls_tools_info">Sync a song\'s lyrics by hand, move their timing or pick another source for one song: play it, open the player and tap ⋯ → Lyrics. These work on the song that\'s playing. Source order and Lyrics earlier / later above are for every song.</string>
+    <string name="ls_tools_keywords">sync lyrics yourself by hand timing offset fix wrong lyrics this song only player menu</string>
+    <string name="ls_tools_play_first">Play a song first, then open its ⋯ menu in the player.</string>
+    <string name="performance_pauses_stories">Rewind and Replay stories hold still: no drifting colors, no slow photo zoom</string>
 </resources>

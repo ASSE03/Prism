@@ -6152,4 +6152,10 @@
     <string name="car_folders">Mappák az autóban</string>
     <string name="car_folders_info">Válaszd ki, mely mappákat listázza az Android Auto a kezdőképernyőjén, abban a sorrendben, ahogy bejelölöd őket. Legalább egy bejelölve marad.</string>
     <string name="car_folders_keywords">android auto autó mappák kezdőképernyő fülek legutóbbi könyvtár neked</string>
+    <string name="ls_tools">Dalszöveg-eszközök</string>
+    <string name="ls_tools_value">A lejátszóban: ⋯ → Dalszöveg</string>
+    <string name="ls_tools_info">Egy dal szövegét kézzel szinkronizálhatod, eltolhatod az időzítését, vagy egyetlen dalhoz másik forrást választhatsz: játszd le, nyisd meg a lejátszót, és koppints a ⋯ → Dalszöveg elemre. Ezek az éppen szóló dalra érvényesek. A fenti Források sorrendje és Dalszöveg korábban / később minden dalra vonatkozik.</string>
+    <string name="ls_tools_keywords">dalszöveg szinkronizálás kézzel magad időzítés eltolás rossz dalszöveg javítása csak ez a dal lejátszó menü sync lyrics by hand timing offset</string>
+    <string name="ls_tools_play_first">Előbb játssz le egy dalt, utána nyisd meg a lejátszóban a ⋯ menüjét.</string>
+    <string name="performance_pauses_stories">A Rewind és Replay történetek mozdulatlanok maradnak: nincs sodródó szín, nincs lassú fotónagyítás</string>
 </resources>

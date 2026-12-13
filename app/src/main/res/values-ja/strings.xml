@@ -6061,4 +6061,10 @@
     <string name="car_folders">車のフォルダ</string>
     <string name="car_folders_info">Android Auto のホーム画面に表示するフォルダを、チェックした順に選びます。少なくとも 1 つはチェックされたままになります。</string>
     <string name="car_folders_keywords">android auto 車 フォルダ ホーム画面 タブ 最近 ライブラリ あなたへ</string>
+    <string name="ls_tools">歌詞ツール</string>
+    <string name="ls_tools_value">プレーヤー内：⋯ → 歌詞</string>
+    <string name="ls_tools_info">曲の歌詞を手動で同期したり、タイミングをずらしたり、1曲だけ別のソースを選んだりできます。曲を再生してプレーヤーを開き、⋯ → 歌詞 をタップしてください。再生中の曲に対して働きます。上の「ソースの順番」と「歌詞を早く / 遅く」はすべての曲に適用されます。</string>
+    <string name="ls_tools_keywords">歌詞 同期 手動 自分で タイミング オフセット 間違った歌詞 修正 この曲だけ プレーヤー メニュー sync lyrics by hand timing offset</string>
+    <string name="ls_tools_play_first">先に曲を再生してから、プレーヤーで ⋯ メニューを開いてください。</string>
+    <string name="performance_pauses_stories">RewindとReplayのストーリーは静止します：色の移ろいも、写真のゆっくりしたズームもありません</string>
 </resources>

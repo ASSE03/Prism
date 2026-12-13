@@ -6334,4 +6334,10 @@
     <string name="car_folders">Папки в автомобиле</string>
     <string name="car_folders_info">Выберите, какие папки Android Auto показывает на главном экране, в том порядке, в котором вы их отметите. Хотя бы одна остаётся отмеченной.</string>
     <string name="car_folders_keywords">android auto автомобиль папки главный экран вкладки недавние медиатека для вас</string>
+    <string name="ls_tools">Инструменты текста</string>
+    <string name="ls_tools_value">В плеере: ⋯ → Текст</string>
+    <string name="ls_tools_info">Синхронизируйте текст песни вручную, сдвиньте его тайминг или выберите другой источник для одной песни: включите её, откройте плеер и нажмите ⋯ → Текст. Эти инструменты работают с играющей песней. Порядок источников и Текст раньше / позже выше действуют для всех песен.</string>
+    <string name="ls_tools_keywords">синхронизация текста вручную самому тайминг смещение исправить неверный текст только эта песня меню плеера sync lyrics by hand timing offset</string>
+    <string name="ls_tools_play_first">Сначала включите песню, затем откройте её меню ⋯ в плеере.</string>
+    <string name="performance_pauses_stories">Истории Rewind и Replay стоят на месте: без плывущих цветов и без медленного приближения фото</string>
 </resources>

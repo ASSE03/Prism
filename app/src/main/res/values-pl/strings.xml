@@ -6334,4 +6334,10 @@
     <string name="car_folders">Foldery w samochodzie</string>
     <string name="car_folders_info">Wybierz, które foldery Android Auto pokazuje na ekranie głównym, w kolejności zaznaczania. Co najmniej jeden pozostaje zaznaczony.</string>
     <string name="car_folders_keywords">android auto samochód foldery ekran główny karty ostatnie biblioteka dla ciebie</string>
+    <string name="ls_tools">Narzędzia tekstów</string>
+    <string name="ls_tools_value">W odtwarzaczu: ⋯ → Tekst</string>
+    <string name="ls_tools_info">Zsynchronizuj tekst utworu ręcznie, przesuń jego czas albo wybierz inne źródło dla jednego utworu: odtwórz go, otwórz odtwarzacz i dotknij ⋯ → Tekst. Działają na aktualnie grany utwór. Kolejność źródeł i Tekst wcześniej / później powyżej dotyczą wszystkich utworów.</string>
+    <string name="ls_tools_keywords">synchronizacja tekstu ręcznie samodzielnie czas przesunięcie poprawa złego tekstu tylko ten utwór menu odtwarzacza sync lyrics by hand timing offset</string>
+    <string name="ls_tools_play_first">Najpierw odtwórz utwór, potem otwórz jego menu ⋯ w odtwarzaczu.</string>
+    <string name="performance_pauses_stories">Historie Rewind i Replay stoją w miejscu: bez płynących kolorów i bez powolnego zbliżania zdjęć</string>
 </resources>

@@ -6061,4 +6061,10 @@
     <string name="car_folders">车内文件夹</string>
     <string name="car_folders_info">选择 Android Auto 主屏幕上列出的文件夹，顺序按你勾选的先后。至少保留一个勾选。</string>
     <string name="car_folders_keywords">android auto 车 文件夹 主屏幕 标签 最近 资料库 为你推荐</string>
+    <string name="ls_tools">歌词工具</string>
+    <string name="ls_tools_value">在播放器中：⋯ → 歌词</string>
+    <string name="ls_tools_info">手动同步一首歌的歌词、调整其时间，或只为一首歌选择其他来源：播放这首歌，打开播放器，点按 ⋯ → 歌词。这些工具作用于正在播放的歌曲。上面的来源顺序和歌词提前 / 延后适用于所有歌曲。</string>
+    <string name="ls_tools_keywords">歌词 手动同步 自己 时间 偏移 修正错误歌词 仅这首歌 播放器菜单 sync lyrics by hand timing offset</string>
+    <string name="ls_tools_play_first">请先播放一首歌，再在播放器中打开它的 ⋯ 菜单。</string>
+    <string name="performance_pauses_stories">Rewind 和 Replay 的故事保持静止：没有漂移的颜色，也没有缓慢的照片缩放</string>
 </resources>

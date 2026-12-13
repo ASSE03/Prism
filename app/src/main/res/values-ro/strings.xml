@@ -6243,4 +6243,10 @@
     <string name="car_folders">Foldere în mașină</string>
     <string name="car_folders_info">Alege ce foldere afișează Android Auto pe ecranul de pornire, în ordinea în care le bifezi. Cel puțin unul rămâne bifat.</string>
     <string name="car_folders_keywords">android auto mașină foldere ecran de pornire file recente bibliotecă pentru tine</string>
+    <string name="ls_tools">Instrumente pentru versuri</string>
+    <string name="ls_tools_value">În player: ⋯ → Versuri</string>
+    <string name="ls_tools_info">Sincronizează manual versurile unei melodii, mută-le sincronizarea sau alege altă sursă pentru o singură melodie: redă-o, deschide playerul și atinge ⋯ → Versuri. Acestea acționează asupra melodiei care rulează. Ordinea surselor și Versuri mai devreme / mai târziu, de mai sus, se aplică tuturor melodiilor.</string>
+    <string name="ls_tools_keywords">sincronizare versuri manual singur sincronizare decalaj corectare versuri greșite doar această melodie meniul playerului sync lyrics by hand timing offset</string>
+    <string name="ls_tools_play_first">Redă mai întâi o melodie, apoi deschide meniul ei ⋯ în player.</string>
+    <string name="performance_pauses_stories">Poveștile Rewind și Replay rămân nemișcate: fără culori în derivă, fără zoom lent pe fotografii</string>
 </resources>

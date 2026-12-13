@@ -167,6 +167,8 @@ val lyricsSingIndex: List<SettingEntry> by lazy {
             SettingEntry(page, g.sources, tr(R.string.read_lyrics_from_your_music_files), tr(R.string.flac_mp3_tags_embed)),
             SettingEntry(page, g.sources, tr(R.string.lyrics_source_button), tr(R.string.change_lyrics_source)),
             SettingEntry(page, g.sources, tr(R.string.ls_offset), tr(R.string.ls_offset_keywords)),
+            // B3 (1.8.9.6): the by-hand tools live in the player's ⋯ menu; this row says so and opens the player.
+            SettingEntry(page, g.sources, tr(R.string.ls_tools), tr(R.string.ls_tools_keywords)),
             SettingEntry(page, g.sources, tr(R.string.ls_where_lyrics_show), tr(R.string.look_lyrics_on_videos) + " " + tr(R.string.ls_where_lyrics_show_keywords)),
             // Sing and music files
             SettingEntry(page, g.sing, tr(R.string.ls_sing_button), tr(R.string.ls_sing_button_keywords)),

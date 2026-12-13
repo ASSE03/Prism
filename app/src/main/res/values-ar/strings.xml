@@ -6516,4 +6516,10 @@
     <string name="car_folders">المجلدات في السيارة</string>
     <string name="car_folders_info">اختر المجلدات التي يعرضها Android Auto على شاشته الرئيسية، بالترتيب الذي تحدده. يبقى مجلد واحد على الأقل محددًا.</string>
     <string name="car_folders_keywords">أندرويد أوتو السيارة المجلدات الشاشة الرئيسية علامات التبويب الأخيرة المكتبة مصنوع لك</string>
+    <string name="ls_tools">أدوات الكلمات</string>
+    <string name="ls_tools_value">في المشغّل: ⋯ ← الكلمات</string>
+    <string name="ls_tools_info">زامِن كلمات الأغنية يدويًا، أو حرّك توقيتها، أو اختر مصدرًا آخر لأغنية واحدة: شغّلها، وافتح المشغّل واضغط ⋯ ← الكلمات. تعمل هذه الأدوات على الأغنية قيد التشغيل. أما ترتيب المصادر والكلمات أبكر / أبطأ أعلاه فتنطبق على كل الأغاني.</string>
+    <string name="ls_tools_keywords">مزامنة الكلمات يدويا بنفسك توقيت إزاحة تصحيح كلمات خاطئة هذه الأغنية فقط قائمة المشغل sync lyrics by hand timing offset</string>
+    <string name="ls_tools_play_first">شغّل أغنية أولًا، ثم افتح قائمة ⋯ الخاصة بها في المشغّل.</string>
+    <string name="performance_pauses_stories">تتوقف قصص Rewind وReplay عن الحركة: لا ألوان متحركة ولا تقريب بطيء للصور</string>
 </resources>

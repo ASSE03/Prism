@@ -6152,4 +6152,10 @@
     <string name="car_folders">গাড়িতে ফোল্ডার</string>
     <string name="car_folders_info">Android Auto তার হোম স্ক্রিনে কোন ফোল্ডারগুলো দেখাবে তা বেছে নিন, আপনি যে ক্রমে টিক দেবেন সেই ক্রমে। অন্তত একটি টিক দেওয়া থাকবে।</string>
     <string name="car_folders_keywords">android auto গাড়ি ফোল্ডার হোম স্ক্রিন ট্যাব সাম্প্রতিক লাইব্রেরি আপনার জন্য</string>
+    <string name="ls_tools">লিরিক্স টুল</string>
+    <string name="ls_tools_value">প্লেয়ারে: ⋯ → লিরিক্স</string>
+    <string name="ls_tools_info">একটি গানের লিরিক্স নিজে সিঙ্ক করুন, তার টাইমিং সরান বা একটি গানের জন্য অন্য উৎস বেছে নিন: গানটি চালান, প্লেয়ার খুলে ⋯ → লিরিক্স-এ ট্যাপ করুন। এগুলো এখন যে গানটি চলছে তার জন্য কাজ করে। উপরের উৎসের ক্রম এবং লিরিক্স আগে / পরে সব গানের জন্য।</string>
+    <string name="ls_tools_keywords">লিরিক্স নিজে সিঙ্ক টাইমিং অফসেট ভুল লিরিক্স ঠিক করুন শুধু এই গান প্লেয়ার মেনু sync lyrics by hand timing offset</string>
+    <string name="ls_tools_play_first">আগে একটি গান চালান, তারপর প্লেয়ারে তার ⋯ মেনু খুলুন।</string>
+    <string name="performance_pauses_stories">Rewind ও Replay-এর স্টোরি স্থির থাকে: ভেসে চলা রঙ নেই, ছবির ধীর জুম নেই</string>
 </resources>

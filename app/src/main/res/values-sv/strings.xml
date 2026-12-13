@@ -6152,4 +6152,10 @@
     <string name="car_folders">Mappar i bilen</string>
     <string name="car_folders_info">Välj vilka mappar Android Auto visar på startskärmen, i den ordning du bockar för dem. Minst en förblir ibockad.</string>
     <string name="car_folders_keywords">android auto bil mappar startskärm flikar senaste bibliotek för dig</string>
+    <string name="ls_tools">Låttextverktyg</string>
+    <string name="ls_tools_value">I spelaren: ⋯ → Låttext</string>
+    <string name="ls_tools_info">Synka en låts text för hand, flytta dess timing eller välj en annan källa för en enda låt: spela den, öppna spelaren och tryck på ⋯ → Låttext. De fungerar på låten som spelas. Källornas ordning och Låttext tidigare / senare ovan gäller alla låtar.</string>
+    <string name="ls_tools_keywords">synka låttext för hand själv timing förskjutning rätta fel låttext bara denna låt spelarmeny sync lyrics by hand timing offset</string>
+    <string name="ls_tools_play_first">Spela en låt först och öppna sedan dess ⋯-meny i spelaren.</string>
+    <string name="performance_pauses_stories">Rewind- och Replay-berättelserna står stilla: inga svävande färger, ingen långsam fotozoom</string>
 </resources>

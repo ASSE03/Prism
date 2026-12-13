@@ -201,7 +201,7 @@ internal fun SettingsRootContent(
             SwitchRow(
                 tr(R.string.performance_mode), settings.performanceMode,
                 value = if (settings.performanceMode) tr(R.string.on_prism_is_drawn_lightly) else tr(R.string.for_slower_phones_lighter_fewer_effects),
-                info = tr(R.string.pauses_every_feature_still_works_and, PERFORMANCE_PAUSES.lowercase()),
+                info = tr(R.string.pauses_every_feature_still_works_and, PERFORMANCE_PAUSES),
                 onChange = onPerformance,
             )
             // #614 (1.8.8.5): what it pauses, while it's on: every part ticked as before; untick one to keep it running

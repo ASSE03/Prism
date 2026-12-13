@@ -6243,4 +6243,10 @@
     <string name="car_folders">Cartelle in auto</string>
     <string name="car_folders_info">Scegli quali cartelle mostra Android Auto nella schermata iniziale, nell\'ordine in cui le selezioni. Almeno una resta selezionata.</string>
     <string name="car_folders_keywords">android auto auto cartelle schermata iniziale schede recenti libreria per te</string>
+    <string name="ls_tools">Strumenti per i testi</string>
+    <string name="ls_tools_value">Nel lettore: ⋯ → Testi</string>
+    <string name="ls_tools_info">Sincronizza a mano il testo di un brano, sposta la sua temporizzazione o scegli un\'altra fonte per un solo brano: riproducilo, apri il lettore e tocca ⋯ → Testi. Agiscono sul brano in riproduzione. Ordine delle fonti e Testi prima / dopo, qui sopra, valgono per tutti i brani.</string>
+    <string name="ls_tools_keywords">sincronizzare testo a mano da solo temporizzazione scostamento correggere testo sbagliato solo questo brano menu del lettore sync lyrics by hand timing offset</string>
+    <string name="ls_tools_play_first">Riproduci prima un brano, poi apri il suo menu ⋯ nel lettore.</string>
+    <string name="performance_pauses_stories">Le storie di Rewind e Replay restano ferme: niente colori che scorrono, niente zoom lento sulle foto</string>
 </resources>

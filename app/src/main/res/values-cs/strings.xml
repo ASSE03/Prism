@@ -6334,4 +6334,10 @@
     <string name="car_folders">Složky v autě</string>
     <string name="car_folders_info">Vyberte, které složky Android Auto zobrazí na úvodní obrazovce, v pořadí, v jakém je zaškrtnete. Alespoň jedna zůstane zaškrtnutá.</string>
     <string name="car_folders_keywords">android auto auto složky úvodní obrazovka karty nedávné knihovna pro vás</string>
+    <string name="ls_tools">Nástroje pro texty</string>
+    <string name="ls_tools_value">V přehrávači: ⋯ → Texty</string>
+    <string name="ls_tools_info">Ručně synchronizujte text písně, posuňte jeho načasování nebo vyberte jiný zdroj pro jednu píseň: pusťte ji, otevřete přehrávač a klepněte na ⋯ → Texty. Fungují pro právě hranou píseň. Pořadí zdrojů a Texty dříve / později výše platí pro všechny písně.</string>
+    <string name="ls_tools_keywords">synchronizace textů ručně sám načasování posun oprava špatných textů jen tato píseň nabídka přehrávače sync lyrics by hand timing offset</string>
+    <string name="ls_tools_play_first">Nejdřív pusťte písničku, pak v přehrávači otevřete její nabídku ⋯.</string>
+    <string name="performance_pauses_stories">Příběhy Rewind a Replay stojí: žádné plynoucí barvy, žádné pomalé přibližování fotek</string>
 </resources>

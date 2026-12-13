@@ -6243,4 +6243,10 @@
     <string name="car_folders">Dossiers dans la voiture</string>
     <string name="car_folders_info">Choisissez les dossiers qu\'Android Auto affiche sur son écran d\'accueil, dans l\'ordre où vous les cochez. Au moins un reste coché.</string>
     <string name="car_folders_keywords">android auto voiture dossiers écran d\'accueil onglets récents bibliothèque pour vous</string>
+    <string name="ls_tools">Outils des paroles</string>
+    <string name="ls_tools_value">Dans le lecteur : ⋯ → Paroles</string>
+    <string name="ls_tools_info">Synchronisez à la main les paroles d\'un titre, décalez leur timing ou choisissez une autre source pour un seul titre : lancez-le, ouvrez le lecteur et touchez ⋯ → Paroles. Ils agissent sur le titre en cours. Ordre des sources et Paroles plus tôt / plus tard, plus haut, valent pour tous les titres.</string>
+    <string name="ls_tools_keywords">synchroniser paroles à la main soi-même timing décalage corriger mauvaises paroles ce titre seulement menu du lecteur sync lyrics by hand timing offset</string>
+    <string name="ls_tools_play_first">Lancez d\'abord un titre, puis ouvrez son menu ⋯ dans le lecteur.</string>
+    <string name="performance_pauses_stories">Les stories Rewind et Replay restent immobiles : plus de couleurs qui dérivent ni de zoom lent sur les photos</string>
 </resources>

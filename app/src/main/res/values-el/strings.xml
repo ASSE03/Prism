@@ -6152,4 +6152,10 @@
     <string name="car_folders">Φάκελοι στο αυτοκίνητο</string>
     <string name="car_folders_info">Επιλέξτε ποιους φακέλους θα εμφανίζει το Android Auto στην αρχική οθόνη, με τη σειρά που τους επιλέγετε. Τουλάχιστον ένας παραμένει επιλεγμένος.</string>
     <string name="car_folders_keywords">android auto αυτοκίνητο φάκελοι αρχική οθόνη καρτέλες πρόσφατα βιβλιοθήκη για εσάς</string>
+    <string name="ls_tools">Εργαλεία στίχων</string>
+    <string name="ls_tools_value">Στην αναπαραγωγή: ⋯ → Στίχοι</string>
+    <string name="ls_tools_info">Συγχρονίστε χειροκίνητα τους στίχους ενός τραγουδιού, μετακινήστε το timing τους ή διαλέξτε άλλη πηγή για ένα τραγούδι: παίξτε το, ανοίξτε τον player και πατήστε ⋯ → Στίχοι. Λειτουργούν για το τραγούδι που παίζει. Η Σειρά πηγών και το Στίχοι νωρίτερα / αργότερα παραπάνω ισχύουν για όλα τα τραγούδια.</string>
+    <string name="ls_tools_keywords">συγχρονισμός στίχων χειροκίνητα μόνος timing μετατόπιση διόρθωση λάθος στίχων μόνο αυτό το τραγούδι μενού player sync lyrics by hand timing offset</string>
+    <string name="ls_tools_play_first">Παίξτε πρώτα ένα τραγούδι και μετά ανοίξτε το μενού ⋯ του στον player.</string>
+    <string name="performance_pauses_stories">Οι ιστορίες Rewind και Replay μένουν ακίνητες: χωρίς κινούμενα χρώματα, χωρίς αργό ζουμ στις φωτογραφίες</string>
 </resources>

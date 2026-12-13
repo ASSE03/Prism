@@ -6152,4 +6152,10 @@
     <string name="car_folders">Ordner im Auto</string>
     <string name="car_folders_info">Wähle, welche Ordner Android Auto auf dem Startbildschirm anzeigt, in der Reihenfolge, in der du sie anhakst. Mindestens einer bleibt angehakt.</string>
     <string name="car_folders_keywords">android auto auto ordner startbildschirm tabs zuletzt bibliothek für dich</string>
+    <string name="ls_tools">Songtext-Werkzeuge</string>
+    <string name="ls_tools_value">Im Player: ⋯ → Songtext</string>
+    <string name="ls_tools_info">Den Songtext eines Titels von Hand synchronisieren, sein Timing verschieben oder für einen Titel eine andere Quelle wählen: Titel abspielen, den Player öffnen und ⋯ → Songtext tippen. Das gilt für den Titel, der gerade läuft. Reihenfolge der Quellen und Songtext früher / später oben gelten für alle Titel.</string>
+    <string name="ls_tools_keywords">songtext selbst von hand synchronisieren timing versatz falschen songtext korrigieren nur dieser titel player menü sync lyrics by hand timing offset</string>
+    <string name="ls_tools_play_first">Spiele zuerst einen Titel ab und öffne dann im Player sein ⋯-Menü.</string>
+    <string name="performance_pauses_stories">Rewind- und Replay-Stories bleiben stehen: keine wandernden Farben, kein langsamer Foto-Zoom</string>
 </resources>

@@ -6243,4 +6243,10 @@
     <string name="car_folders">Carpetas en el coche</string>
     <string name="car_folders_info">Elige qué carpetas muestra Android Auto en su pantalla de inicio, en el orden en que las marques. Al menos una queda marcada.</string>
     <string name="car_folders_keywords">android auto coche carpetas pantalla de inicio pestañas recientes biblioteca para ti</string>
+    <string name="ls_tools">Herramientas de letra</string>
+    <string name="ls_tools_value">En el reproductor: ⋯ → Letra</string>
+    <string name="ls_tools_info">Sincroniza a mano la letra de una canción, mueve su tiempo o elige otra fuente solo para esa canción: reprodúcela, abre el reproductor y toca ⋯ → Letra. Funcionan con la canción que suena. Orden de fuentes y Letra antes / después, arriba, valen para todas las canciones.</string>
+    <string name="ls_tools_keywords">sincronizar letra a mano tú mismo tiempo desfase corregir letra equivocada solo esta canción menú del reproductor sync lyrics by hand timing offset</string>
+    <string name="ls_tools_play_first">Primero reproduce una canción y luego abre su menú ⋯ en el reproductor.</string>
+    <string name="performance_pauses_stories">Las historias de Rewind y Replay se quedan quietas: sin colores que se desplazan ni zoom lento de fotos</string>
 </resources>

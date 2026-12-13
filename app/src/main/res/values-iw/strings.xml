@@ -6243,4 +6243,10 @@
     <string name="car_folders">תיקיות ברכב</string>
     <string name="car_folders_info">בחרו אילו תיקיות Android Auto יציג במסך הבית, לפי הסדר שבו תסמנו אותן. לפחות אחת נשארת מסומנת.</string>
     <string name="car_folders_keywords">android auto רכב תיקיות מסך הבית לשוניות אחרונים ספרייה בשבילך</string>
+    <string name="ls_tools">כלים למילים</string>
+    <string name="ls_tools_value">בנגן: ⋯ ← מילים</string>
+    <string name="ls_tools_info">סנכרנו ידנית את המילים של שיר, הזיזו את התזמון שלהן או בחרו מקור אחר לשיר אחד: נגנו אותו, פתחו את הנגן והקישו ⋯ ← מילים. הכלים פועלים על השיר שמתנגן. סדר המקורות ומילים מוקדם / מאוחר יותר למעלה חלים על כל השירים.</string>
+    <string name="ls_tools_keywords">סנכרון מילים ידני בעצמך תזמון הסטה תיקון מילים שגויות רק השיר הזה תפריט הנגן sync lyrics by hand timing offset</string>
+    <string name="ls_tools_play_first">נגנו קודם שיר, ואז פתחו את תפריט ⋯ שלו בנגן.</string>
+    <string name="performance_pauses_stories">הסיפורים של Rewind ו-Replay נשארים נייחים: בלי צבעים נעים ובלי זום איטי בתמונות</string>
 </resources>
