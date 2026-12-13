@@ -326,51 +326,51 @@
     <string name="d_imp_matching_now">正在匹配：%1$s / %2$s</string>
     <!-- desktop/lyric-tools -->
     <!-- Sync these lyrics on a computer (B32): the keys, under the line count. -->
-    <string name="d_sync_keys">Press Space or Enter as each line starts. ↑ ↓ pick a line, ← → move it (Shift: further), Alt + ← → move them all, Backspace undoes, P plays or pauses, Ctrl + S saves. Click a line to play from it.</string>
+    <string name="d_sync_keys">每行开始时按空格键或 Enter。↑ ↓ 选择行，← → 移动时间（按住 Shift 移动更多），Alt + ← → 移动全部，Backspace 撤销，P 播放或暂停，Ctrl + S 保存。单击某一行即可从该行开始播放。</string>
     <!-- When another song is playing than the one being synced. -->
-    <string name="d_sync_play_this_song">Play this song again to mark its lines.</string>
-    <string name="d_lrclib_saved_note">Saved on this computer. Share these synced lyrics to LRCLIB so others get them too?</string>
-    <string name="d_lrclib_failed_kept">Your synced lyrics are still saved on this computer.</string>
+    <string name="d_sync_play_this_song">重新播放这首歌以标记歌词行。</string>
+    <string name="d_lrclib_saved_note">已保存在这台电脑上。要把这份同步歌词分享到 LRCLIB，让其他人也能用上吗？</string>
+    <string name="d_lrclib_failed_kept">你的同步歌词仍保存在这台电脑上。</string>
     <!-- Picked lyric lines copied as text (B33). -->
-    <string name="d_lyric_lines_copied">Lines copied</string>
+    <string name="d_lyric_lines_copied">已复制歌词行</string>
     <!-- desktop/finish-m4 -->
     <!-- Self-test, diagnostics and crash log (B47). -->
-    <string name="d_override_selftest_info">A few quick checks, one after another, and what to do when one fails. They ask only YouTube and one lyrics service, as playing a song does. The result stays on this computer unless you copy it.</string>
-    <string name="d_override_selftest_fix_online">Connect this computer to the internet, then check again.</string>
-    <string name="d_override_selftest_fix_solver">Prism couldn\'t run YouTube\'s player script on this computer. Check for a Prism update, then check again.</string>
-    <string name="d_selftest_copy">Copy the result</string>
+    <string name="d_override_selftest_info">依次进行几项快速检查，并在某项失败时告诉你该怎么做。检查只会联系 YouTube 和一个歌词服务，与播放歌曲时一样。除非你复制，结果只保留在这台电脑上。</string>
+    <string name="d_override_selftest_fix_online">请将这台电脑连接到互联网，然后重新检查。</string>
+    <string name="d_override_selftest_fix_solver">Prism 无法在这台电脑上运行 YouTube 的播放器脚本。请检查 Prism 是否有更新，然后重新检查。</string>
+    <string name="d_selftest_copy">复制结果</string>
     <!-- The last crash's row: %1$s is its date and time. -->
-    <string name="d_last_crash_copy">%1$s · click to copy its details</string>
-    <string name="d_crash_info">Prism closed unexpectedly. What went wrong is kept on this computer (only the last few crashes). Sharing it, through GitHub for example, helps fix it. Nothing is sent anywhere unless you share it.</string>
-    <string name="d_copy_diagnostics">Copy diagnostics</string>
-    <string name="d_copy_diagnostics_info">The log, the last crashes and the audio settings, as text. Paste them where you report a problem.</string>
-    <string name="d_open_diagnostics_folder">Open the folder</string>
-    <string name="d_open_diagnostics_folder_info">Where the log and the crashes are kept on this computer</string>
+    <string name="d_last_crash_copy">%1$s · 单击复制详情</string>
+    <string name="d_crash_info">Prism 意外关闭了。出错信息保存在这台电脑上（只保留最近几次崩溃）。分享出来（例如通过 GitHub）有助于修复问题。除非你分享，否则不会发送到任何地方。</string>
+    <string name="d_copy_diagnostics">复制诊断信息</string>
+    <string name="d_copy_diagnostics_info">日志、最近几次崩溃记录和音频设置（纯文本）。粘贴到你反馈问题的地方即可。</string>
+    <string name="d_open_diagnostics_folder">打开文件夹</string>
+    <string name="d_open_diagnostics_folder_info">日志和崩溃记录在这台电脑上的保存位置</string>
     <!-- Customize Home's "Add a section": how to pin an album, playlist or artist on the desktop. -->
-    <string name="d_override_to_pin_section">To pin an album or playlist as a section: open its page and click \"Pin to Home\".</string>
+    <string name="d_override_to_pin_section">要将专辑或播放列表固定为版块：打开它的页面，然后单击“固定到首页”。</string>
     <!-- desktop/spotify-uploads -->
     <!-- Spotify with your own developer app (B6): the page's words where the phone's say phone or tap. -->
-    <string name="d_spot_about">Spotify\'s official Web API, through a developer app you make for yourself in Spotify\'s dashboard. Spotify allows a developer app in Development Mode up to 5 users and needs its owner to have Spotify Premium; yours is for you alone. You sign in on Spotify\'s own page in your browser, so Prism never sees your password, and it keeps the access on this computer only, sealed for your Windows account, never in backups. Nothing goes anywhere but Spotify and, to find each song, YouTube Music\'s search.</string>
-    <string name="d_spot_step_2">2. Click Create app. Give it any name and description (for example \"My Prism\"). The website can stay empty.</string>
-    <string name="d_spot_step_3">3. Under Redirect URIs, add this address exactly (click Copy), then click Add. If your app already works with Prism on your phone, it\'s there already: the same app and address work on both.</string>
-    <string name="d_spot_step_4">4. Under \"Which API/SDKs are you planning to use?\", check Web API. Agree to Spotify\'s terms and click Save.</string>
-    <string name="d_spot_step_6">6. Paste the Client ID here and click Connect. Spotify asks you to agree in your browser; then you can close that tab.</string>
-    <string name="d_spot_browser_done">Spotify answered. You can close this tab and go back to Prism.</string>
-    <string name="d_spot_no_browser">Prism couldn\'t open your browser. Try again.</string>
-    <string name="d_spot_keep_in_step_sub">Read again when opened, and once a day</string>
-    <string name="d_spot_keep_in_step_info">When you open one of them, Prism asks Spotify whether it changed and reads it again if it did. All of them are read again once a day while Prism is open either way.</string>
+    <string name="d_spot_about">Spotify 官方 Web API，通过你在 Spotify 控制台中为自己创建的开发者应用。Spotify 允许处于 Development Mode 的开发者应用最多有 5 位用户，并要求其所有者拥有 Spotify Premium；你的应用只供你自己使用。你在浏览器中的 Spotify 自己的页面上登录，所以 Prism 永远看不到你的密码，它只把访问权限加密保存在这台电脑上，仅限你的 Windows 账户访问，从不放进备份。除了 Spotify，以及为找到每首歌而使用的 YouTube Music 搜索，任何内容都不会发往别处。</string>
+    <string name="d_spot_step_2">2. 单击 Create app。随意填写名称和描述（例如“My Prism”）。网站可以留空。</string>
+    <string name="d_spot_step_3">3. 在 Redirect URIs 下准确添加这个地址（单击“复制”），然后单击 Add。如果你的应用已经在手机上配合 Prism 使用，这个地址就已经在那里了：同一个应用和地址在两端通用。</string>
+    <string name="d_spot_step_4">4. 在“Which API/SDKs are you planning to use?”下勾选 Web API。同意 Spotify 的条款并单击 Save。</string>
+    <string name="d_spot_step_6">6. 将 Client ID 粘贴到这里并单击“连接”。Spotify 会在浏览器中请你同意；完成后即可关闭该标签页。</string>
+    <string name="d_spot_browser_done">Spotify 已回应。你可以关闭此标签页并返回 Prism。</string>
+    <string name="d_spot_no_browser">Prism 无法打开你的浏览器。请重试。</string>
+    <string name="d_spot_keep_in_step_sub">打开时重新读取，每天也会读取一次</string>
+    <string name="d_spot_keep_in_step_info">当你打开其中一个时，Prism 会询问 Spotify 它是否有变化，如有变化就重新读取。无论如何，只要 Prism 开着，所有播放列表每天都会重新读取一次。</string>
     <!-- Under the switches: what the phone has that this computer doesn't yet. -->
-    <string name="d_spot_later">Liked Songs both ways, Recent plays and Top songs and artists work on your phone. They come to the computer later.</string>
+    <string name="d_spot_later">双向同步已点赞的歌曲、最近播放以及热门歌曲和艺人目前在手机上可用，稍后会支持电脑端。</string>
     <!-- Uploads (B9): the page's drop line. -->
-    <string name="d_uploads_drop">Or drop a music file here: MP3, M4A, WMA, FLAC or OGG</string>
+    <string name="d_uploads_drop">或将音乐文件拖放到这里：MP3、M4A、WMA、FLAC 或 OGG</string>
     <!-- desktop/podcasts-smart -->
-    <string name="d_podcasts_loading">Loading podcasts…</string>
-    <string name="d_podcasts_error">Couldn\'t load podcasts</string>
-    <string name="d_podcasts_searching">Searching podcasts…</string>
-    <string name="d_episode_mark_played">Mark as played</string>
-    <string name="d_episode_mark_unplayed">Mark as unplayed</string>
-    <string name="d_episode_forget_progress">Reset progress</string>
-    <string name="d_smart_unmeasured_note">%1$d songs don\'t have tempo, key, or energy saved yet (audio scanning comes later).</string>
-    <string name="d_smart_days">Days</string>
-    <string name="d_tag_delete_confirm">Remove the tag \"%1$s\" from every song?</string>
+    <string name="d_podcasts_loading">正在加载播客…</string>
+    <string name="d_podcasts_error">无法加载播客</string>
+    <string name="d_podcasts_searching">正在搜索播客…</string>
+    <string name="d_episode_mark_played">标记为已播放</string>
+    <string name="d_episode_mark_unplayed">标记为未播放</string>
+    <string name="d_episode_forget_progress">重置进度</string>
+    <string name="d_smart_unmeasured_note">有 %1$d 首歌曲尚未保存节奏、调或活跃度（音频扫描功能稍后推出）。</string>
+    <string name="d_smart_days">天</string>
+    <string name="d_tag_delete_confirm">要从所有歌曲中移除标签“%1$s”吗？</string>
 </resources>

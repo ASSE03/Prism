@@ -329,51 +329,51 @@
     <string name="d_imp_matching_now">Сопоставление: %1$s из %2$s</string>
     <!-- desktop/lyric-tools -->
     <!-- Sync these lyrics on a computer (B32): the keys, under the line count. -->
-    <string name="d_sync_keys">Press Space or Enter as each line starts. ↑ ↓ pick a line, ← → move it (Shift: further), Alt + ← → move them all, Backspace undoes, P plays or pauses, Ctrl + S saves. Click a line to play from it.</string>
+    <string name="d_sync_keys">Нажимай пробел или Enter в начале каждой строки. ↑ ↓ — выбор строки, ← → — сдвиг (Shift — дальше), Alt + ← → — сдвиг всех строк, Backspace — отмена, P — воспроизведение/пауза, Ctrl + S — сохранить. Щёлкни по строке, чтобы включить с неё.</string>
     <!-- When another song is playing than the one being synced. -->
-    <string name="d_sync_play_this_song">Play this song again to mark its lines.</string>
-    <string name="d_lrclib_saved_note">Saved on this computer. Share these synced lyrics to LRCLIB so others get them too?</string>
-    <string name="d_lrclib_failed_kept">Your synced lyrics are still saved on this computer.</string>
+    <string name="d_sync_play_this_song">Включи эту песню снова, чтобы расставить её строки.</string>
+    <string name="d_lrclib_saved_note">Сохранено на этом компьютере. Поделиться синхронизированным текстом в LRCLIB, чтобы он достался и другим?</string>
+    <string name="d_lrclib_failed_kept">Твой синхронизированный текст по-прежнему сохранён на этом компьютере.</string>
     <!-- Picked lyric lines copied as text (B33). -->
-    <string name="d_lyric_lines_copied">Lines copied</string>
+    <string name="d_lyric_lines_copied">Строки скопированы</string>
     <!-- desktop/finish-m4 -->
     <!-- Self-test, diagnostics and crash log (B47). -->
-    <string name="d_override_selftest_info">A few quick checks, one after another, and what to do when one fails. They ask only YouTube and one lyrics service, as playing a song does. The result stays on this computer unless you copy it.</string>
-    <string name="d_override_selftest_fix_online">Connect this computer to the internet, then check again.</string>
-    <string name="d_override_selftest_fix_solver">Prism couldn\'t run YouTube\'s player script on this computer. Check for a Prism update, then check again.</string>
-    <string name="d_selftest_copy">Copy the result</string>
+    <string name="d_override_selftest_info">Несколько быстрых проверок одна за другой и подсказка, что делать, если одна не прошла. Они обращаются только к YouTube и одному сервису текстов, как и само воспроизведение песни. Результат остаётся на этом компьютере, пока ты его не скопируешь.</string>
+    <string name="d_override_selftest_fix_online">Подключи этот компьютер к интернету и проверь снова.</string>
+    <string name="d_override_selftest_fix_solver">Prism не смог выполнить скрипт плеера YouTube на этом компьютере. Проверь обновления Prism и попробуй снова.</string>
+    <string name="d_selftest_copy">Копировать результат</string>
     <!-- The last crash's row: %1$s is its date and time. -->
-    <string name="d_last_crash_copy">%1$s · click to copy its details</string>
-    <string name="d_crash_info">Prism closed unexpectedly. What went wrong is kept on this computer (only the last few crashes). Sharing it, through GitHub for example, helps fix it. Nothing is sent anywhere unless you share it.</string>
-    <string name="d_copy_diagnostics">Copy diagnostics</string>
-    <string name="d_copy_diagnostics_info">The log, the last crashes and the audio settings, as text. Paste them where you report a problem.</string>
-    <string name="d_open_diagnostics_folder">Open the folder</string>
-    <string name="d_open_diagnostics_folder_info">Where the log and the crashes are kept on this computer</string>
+    <string name="d_last_crash_copy">%1$s · щёлкни, чтобы скопировать подробности</string>
+    <string name="d_crash_info">Prism неожиданно закрылся. Сведения о том, что пошло не так, хранятся на этом компьютере (только несколько последних сбоев). Если поделишься ими, например через GitHub, это поможет всё исправить. Ничего никуда не отправляется, пока ты сам не поделишься.</string>
+    <string name="d_copy_diagnostics">Копировать диагностику</string>
+    <string name="d_copy_diagnostics_info">Журнал, последние сбои и настройки звука в виде текста. Вставь их туда, где сообщаешь о проблеме.</string>
+    <string name="d_open_diagnostics_folder">Открыть папку</string>
+    <string name="d_open_diagnostics_folder_info">Где на этом компьютере хранятся журнал и отчёты о сбоях</string>
     <!-- Customize Home's "Add a section": how to pin an album, playlist or artist on the desktop. -->
-    <string name="d_override_to_pin_section">To pin an album or playlist as a section: open its page and click \"Pin to Home\".</string>
+    <string name="d_override_to_pin_section">Чтобы закрепить альбом или плейлист как раздел: открой его страницу и нажми «Закрепить на главной».</string>
     <!-- desktop/spotify-uploads -->
     <!-- Spotify with your own developer app (B6): the page's words where the phone's say phone or tap. -->
-    <string name="d_spot_about">Spotify\'s official Web API, through a developer app you make for yourself in Spotify\'s dashboard. Spotify allows a developer app in Development Mode up to 5 users and needs its owner to have Spotify Premium; yours is for you alone. You sign in on Spotify\'s own page in your browser, so Prism never sees your password, and it keeps the access on this computer only, sealed for your Windows account, never in backups. Nothing goes anywhere but Spotify and, to find each song, YouTube Music\'s search.</string>
-    <string name="d_spot_step_2">2. Click Create app. Give it any name and description (for example \"My Prism\"). The website can stay empty.</string>
-    <string name="d_spot_step_3">3. Under Redirect URIs, add this address exactly (click Copy), then click Add. If your app already works with Prism on your phone, it\'s there already: the same app and address work on both.</string>
-    <string name="d_spot_step_4">4. Under \"Which API/SDKs are you planning to use?\", check Web API. Agree to Spotify\'s terms and click Save.</string>
-    <string name="d_spot_step_6">6. Paste the Client ID here and click Connect. Spotify asks you to agree in your browser; then you can close that tab.</string>
-    <string name="d_spot_browser_done">Spotify answered. You can close this tab and go back to Prism.</string>
-    <string name="d_spot_no_browser">Prism couldn\'t open your browser. Try again.</string>
-    <string name="d_spot_keep_in_step_sub">Read again when opened, and once a day</string>
-    <string name="d_spot_keep_in_step_info">When you open one of them, Prism asks Spotify whether it changed and reads it again if it did. All of them are read again once a day while Prism is open either way.</string>
+    <string name="d_spot_about">Официальный Web API Spotify, через приложение разработчика, которое ты сам создаёшь в панели Spotify. Spotify разрешает приложению разработчика в Development Mode не больше 5 пользователей и требует, чтобы у его владельца был Spotify Premium; твоё — только для тебя. Ты входишь на странице самого Spotify в браузере, поэтому Prism никогда не видит твой пароль, а доступ хранит только на этом компьютере, в зашифрованном виде для твоей учётной записи Windows, никогда в резервных копиях. Ничего никуда не уходит, кроме Spotify и, чтобы найти каждую песню, поиска YouTube Music.</string>
+    <string name="d_spot_step_2">2. Нажми Create app. Дай ему любое название и описание (например, \"Мой Prism\"). Website можно оставить пустым.</string>
+    <string name="d_spot_step_3">3. В разделе Redirect URIs добавь точно этот адрес (нажми «Копировать»), затем нажми Add. Если твоё приложение уже работает с Prism на телефоне, этот адрес уже там есть: одно и то же приложение и адрес подходят для обоих устройств.</string>
+    <string name="d_spot_step_4">4. В пункте \"Which API/SDKs are you planning to use?\" отметь Web API. Согласись с условиями Spotify и нажми Save.</string>
+    <string name="d_spot_step_6">6. Вставь Client ID сюда и нажми «Подключить». Spotify попросит согласия в браузере; после этого вкладку можно закрыть.</string>
+    <string name="d_spot_browser_done">Spotify ответил. Можно закрыть эту вкладку и вернуться в Prism.</string>
+    <string name="d_spot_no_browser">Prism не смог открыть браузер. Попробуй ещё раз.</string>
+    <string name="d_spot_keep_in_step_sub">Перечитывать при открытии и раз в день</string>
+    <string name="d_spot_keep_in_step_info">Когда ты открываешь один из них, Prism спрашивает Spotify, изменился ли он, и перечитывает его, если да. В любом случае все они перечитываются раз в день, пока Prism открыт.</string>
     <!-- Under the switches: what the phone has that this computer doesn't yet. -->
-    <string name="d_spot_later">Liked Songs both ways, Recent plays and Top songs and artists work on your phone. They come to the computer later.</string>
+    <string name="d_spot_later">Любимые треки в обе стороны, Недавние прослушивания и Топ песен и исполнителей работают на телефоне. На компьютере они появятся позже.</string>
     <!-- Uploads (B9): the page's drop line. -->
-    <string name="d_uploads_drop">Or drop a music file here: MP3, M4A, WMA, FLAC or OGG</string>
+    <string name="d_uploads_drop">Или перетащи сюда музыкальный файл: MP3, M4A, WMA, FLAC или OGG</string>
     <!-- desktop/podcasts-smart -->
-    <string name="d_podcasts_loading">Loading podcasts…</string>
-    <string name="d_podcasts_error">Couldn\'t load podcasts</string>
-    <string name="d_podcasts_searching">Searching podcasts…</string>
-    <string name="d_episode_mark_played">Mark as played</string>
-    <string name="d_episode_mark_unplayed">Mark as unplayed</string>
-    <string name="d_episode_forget_progress">Reset progress</string>
-    <string name="d_smart_unmeasured_note">%1$d songs don\'t have tempo, key, or energy saved yet (audio scanning comes later).</string>
-    <string name="d_smart_days">Days</string>
-    <string name="d_tag_delete_confirm">Remove the tag \"%1$s\" from every song?</string>
+    <string name="d_podcasts_loading">Загрузка подкастов…</string>
+    <string name="d_podcasts_error">Не удалось загрузить подкасты</string>
+    <string name="d_podcasts_searching">Поиск подкастов…</string>
+    <string name="d_episode_mark_played">Отметить как прослушанный</string>
+    <string name="d_episode_mark_unplayed">Отметить как непрослушанный</string>
+    <string name="d_episode_forget_progress">Сбросить прогресс</string>
+    <string name="d_smart_unmeasured_note">У %1$d песен ещё не сохранены темп, тональность или энергичность (анализ звука появится позже).</string>
+    <string name="d_smart_days">Дни</string>
+    <string name="d_tag_delete_confirm">Удалить тег «%1$s» со всех песен?</string>
 </resources>

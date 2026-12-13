@@ -327,51 +327,51 @@
     <string name="d_imp_matching_now">Şimdi eşleştiriliyor: %1$s / %2$s</string>
     <!-- desktop/lyric-tools -->
     <!-- Sync these lyrics on a computer (B32): the keys, under the line count. -->
-    <string name="d_sync_keys">Press Space or Enter as each line starts. ↑ ↓ pick a line, ← → move it (Shift: further), Alt + ← → move them all, Backspace undoes, P plays or pauses, Ctrl + S saves. Click a line to play from it.</string>
+    <string name="d_sync_keys">Her satır başlarken Boşluk veya Enter\'a bas. ↑ ↓ satır seçer, ← → satırı kaydırır (Shift: daha fazla), Alt + ← → hepsini kaydırır, Backspace geri alır, P çalar veya duraklatır, Ctrl + S kaydeder. O satırdan çalmak için üzerine tıkla.</string>
     <!-- When another song is playing than the one being synced. -->
-    <string name="d_sync_play_this_song">Play this song again to mark its lines.</string>
-    <string name="d_lrclib_saved_note">Saved on this computer. Share these synced lyrics to LRCLIB so others get them too?</string>
-    <string name="d_lrclib_failed_kept">Your synced lyrics are still saved on this computer.</string>
+    <string name="d_sync_play_this_song">Satırlarını işaretlemek için bu şarkıyı tekrar çal.</string>
+    <string name="d_lrclib_saved_note">Bu bilgisayara kaydedildi. Başkaları da ulaşsın diye bu senkronlu sözler LRCLIB\'de paylaşılsın mı?</string>
+    <string name="d_lrclib_failed_kept">Senkronlu sözlerin hâlâ bu bilgisayarda kayıtlı.</string>
     <!-- Picked lyric lines copied as text (B33). -->
-    <string name="d_lyric_lines_copied">Lines copied</string>
+    <string name="d_lyric_lines_copied">Satırlar kopyalandı</string>
     <!-- desktop/finish-m4 -->
     <!-- Self-test, diagnostics and crash log (B47). -->
-    <string name="d_override_selftest_info">A few quick checks, one after another, and what to do when one fails. They ask only YouTube and one lyrics service, as playing a song does. The result stays on this computer unless you copy it.</string>
-    <string name="d_override_selftest_fix_online">Connect this computer to the internet, then check again.</string>
-    <string name="d_override_selftest_fix_solver">Prism couldn\'t run YouTube\'s player script on this computer. Check for a Prism update, then check again.</string>
-    <string name="d_selftest_copy">Copy the result</string>
+    <string name="d_override_selftest_info">Art arda birkaç hızlı kontrol ve biri başarısız olursa ne yapılacağı. Yalnızca YouTube\'a ve bir söz servisine sorarlar, tıpkı bir şarkıyı çalmak gibi. Kopyalamadıkça sonuç bu bilgisayarda kalır.</string>
+    <string name="d_override_selftest_fix_online">Bu bilgisayarı internete bağla, sonra yeniden kontrol et.</string>
+    <string name="d_override_selftest_fix_solver">Prism bu bilgisayarda YouTube\'un oynatıcı betiğini çalıştıramadı. Prism güncellemesi olup olmadığını kontrol et, sonra yeniden dene.</string>
+    <string name="d_selftest_copy">Sonucu kopyala</string>
     <!-- The last crash's row: %1$s is its date and time. -->
-    <string name="d_last_crash_copy">%1$s · click to copy its details</string>
-    <string name="d_crash_info">Prism closed unexpectedly. What went wrong is kept on this computer (only the last few crashes). Sharing it, through GitHub for example, helps fix it. Nothing is sent anywhere unless you share it.</string>
-    <string name="d_copy_diagnostics">Copy diagnostics</string>
-    <string name="d_copy_diagnostics_info">The log, the last crashes and the audio settings, as text. Paste them where you report a problem.</string>
-    <string name="d_open_diagnostics_folder">Open the folder</string>
-    <string name="d_open_diagnostics_folder_info">Where the log and the crashes are kept on this computer</string>
+    <string name="d_last_crash_copy">%1$s · ayrıntıları kopyalamak için tıkla</string>
+    <string name="d_crash_info">Prism beklenmedik şekilde kapandı. Neyin yanlış gittiği bu bilgisayarda saklanır (yalnızca son birkaç çökme). Bunu örneğin GitHub üzerinden paylaşmak düzeltilmesine yardım eder. Sen paylaşmadıkça hiçbir şey bir yere gönderilmez.</string>
+    <string name="d_copy_diagnostics">Tanılamayı kopyala</string>
+    <string name="d_copy_diagnostics_info">Günlük, son çökmeler ve ses ayarları metin olarak. Sorun bildirdiğin yere yapıştır.</string>
+    <string name="d_open_diagnostics_folder">Klasörü aç</string>
+    <string name="d_open_diagnostics_folder_info">Günlüğün ve çökmelerin bu bilgisayarda saklandığı yer</string>
     <!-- Customize Home's "Add a section": how to pin an album, playlist or artist on the desktop. -->
-    <string name="d_override_to_pin_section">To pin an album or playlist as a section: open its page and click \"Pin to Home\".</string>
+    <string name="d_override_to_pin_section">Bir albümü veya çalma listesini bölüm olarak sabitlemek için: sayfasını aç ve \"Ana sayfaya sabitle\"ye tıkla.</string>
     <!-- desktop/spotify-uploads -->
     <!-- Spotify with your own developer app (B6): the page's words where the phone's say phone or tap. -->
-    <string name="d_spot_about">Spotify\'s official Web API, through a developer app you make for yourself in Spotify\'s dashboard. Spotify allows a developer app in Development Mode up to 5 users and needs its owner to have Spotify Premium; yours is for you alone. You sign in on Spotify\'s own page in your browser, so Prism never sees your password, and it keeps the access on this computer only, sealed for your Windows account, never in backups. Nothing goes anywhere but Spotify and, to find each song, YouTube Music\'s search.</string>
-    <string name="d_spot_step_2">2. Click Create app. Give it any name and description (for example \"My Prism\"). The website can stay empty.</string>
-    <string name="d_spot_step_3">3. Under Redirect URIs, add this address exactly (click Copy), then click Add. If your app already works with Prism on your phone, it\'s there already: the same app and address work on both.</string>
-    <string name="d_spot_step_4">4. Under \"Which API/SDKs are you planning to use?\", check Web API. Agree to Spotify\'s terms and click Save.</string>
-    <string name="d_spot_step_6">6. Paste the Client ID here and click Connect. Spotify asks you to agree in your browser; then you can close that tab.</string>
-    <string name="d_spot_browser_done">Spotify answered. You can close this tab and go back to Prism.</string>
-    <string name="d_spot_no_browser">Prism couldn\'t open your browser. Try again.</string>
-    <string name="d_spot_keep_in_step_sub">Read again when opened, and once a day</string>
-    <string name="d_spot_keep_in_step_info">When you open one of them, Prism asks Spotify whether it changed and reads it again if it did. All of them are read again once a day while Prism is open either way.</string>
+    <string name="d_spot_about">Spotify\'ın resmî Web API\'si, Spotify\'ın panosunda kendin için oluşturduğun bir geliştirici uygulaması üzerinden. Spotify, Development Mode\'daki bir geliştirici uygulamasına en fazla 5 kullanıcı izin verir ve sahibinin Spotify Premium\'u olmasını ister; seninki yalnızca senin için. Oturumu tarayıcında Spotify\'ın kendi sayfasında açarsın, böylece Prism şifreni hiç görmez; erişimi de yalnızca bu bilgisayarda, Windows hesabın için şifreli olarak tutar, asla yedeklere koymaz. Hiçbir şey Spotify\'dan ve her şarkıyı bulmak için YouTube Music aramasından başka bir yere gitmez.</string>
+    <string name="d_spot_step_2">2. Create app\'e tıkla. Herhangi bir ad ve açıklama ver (örneğin \"My Prism\"). Web sitesi boş kalabilir.</string>
+    <string name="d_spot_step_3">3. Redirect URIs altında bu adresi aynen ekle (Kopyala\'ya tıkla), sonra Add\'e tıkla. Uygulaman zaten telefonunda Prism ile çalışıyorsa bu adres orada zaten vardır: aynı uygulama ve adres ikisinde de çalışır.</string>
+    <string name="d_spot_step_4">4. \"Which API/SDKs are you planning to use?\" altında Web API\'yi işaretle. Spotify\'ın koşullarını kabul et ve Save\'e tıkla.</string>
+    <string name="d_spot_step_6">6. Client ID\'yi buraya yapıştır ve Bağlan\'a tıkla. Spotify tarayıcında onay ister; sonra o sekmeyi kapatabilirsin.</string>
+    <string name="d_spot_browser_done">Spotify yanıt verdi. Bu sekmeyi kapatıp Prism\'e dönebilirsin.</string>
+    <string name="d_spot_no_browser">Prism tarayıcını açamadı. Tekrar dene.</string>
+    <string name="d_spot_keep_in_step_sub">Açıldığında ve günde bir kez yeniden okunur</string>
+    <string name="d_spot_keep_in_step_info">Birini açtığında Prism, Spotify\'a değişip değişmediğini sorar ve değiştiyse yeniden okur. Her hâlükârda Prism açıkken hepsi günde bir kez yeniden okunur.</string>
     <!-- Under the switches: what the phone has that this computer doesn't yet. -->
-    <string name="d_spot_later">Liked Songs both ways, Recent plays and Top songs and artists work on your phone. They come to the computer later.</string>
+    <string name="d_spot_later">İki yönlü Beğenilen Şarkılar, Son dinlemeler ve En çok dinlenen şarkılar ve sanatçılar telefonunda çalışıyor. Bilgisayara daha sonra gelecek.</string>
     <!-- Uploads (B9): the page's drop line. -->
-    <string name="d_uploads_drop">Or drop a music file here: MP3, M4A, WMA, FLAC or OGG</string>
+    <string name="d_uploads_drop">Veya buraya bir müzik dosyası bırak: MP3, M4A, WMA, FLAC veya OGG</string>
     <!-- desktop/podcasts-smart -->
-    <string name="d_podcasts_loading">Loading podcasts…</string>
-    <string name="d_podcasts_error">Couldn\'t load podcasts</string>
-    <string name="d_podcasts_searching">Searching podcasts…</string>
-    <string name="d_episode_mark_played">Mark as played</string>
-    <string name="d_episode_mark_unplayed">Mark as unplayed</string>
-    <string name="d_episode_forget_progress">Reset progress</string>
-    <string name="d_smart_unmeasured_note">%1$d songs don\'t have tempo, key, or energy saved yet (audio scanning comes later).</string>
-    <string name="d_smart_days">Days</string>
-    <string name="d_tag_delete_confirm">Remove the tag \"%1$s\" from every song?</string>
+    <string name="d_podcasts_loading">Podcast\'ler yükleniyor…</string>
+    <string name="d_podcasts_error">Podcast\'ler yüklenemedi</string>
+    <string name="d_podcasts_searching">Podcast\'ler aranıyor…</string>
+    <string name="d_episode_mark_played">Dinlendi olarak işaretle</string>
+    <string name="d_episode_mark_unplayed">Dinlenmedi olarak işaretle</string>
+    <string name="d_episode_forget_progress">İlerlemeyi sıfırla</string>
+    <string name="d_smart_unmeasured_note">%1$d şarkının henüz kayıtlı temposu, tonu veya enerjisi yok (ses taraması daha sonra gelecek).</string>
+    <string name="d_smart_days">Gün</string>
+    <string name="d_tag_delete_confirm">\"%1$s\" etiketi tüm şarkılardan kaldırılsın mı?</string>
 </resources>
