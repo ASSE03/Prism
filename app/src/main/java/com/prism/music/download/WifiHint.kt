@@ -9,14 +9,19 @@ package com.prism.music.download
 class WifiHint(private val clock: () -> Long) {
     private var last: Long? = null
 
+    /** True when a tap at this moment would show the hint (nothing is counted). */
+    @Synchronized
+    fun peek(wifiOnly: Boolean, online: Boolean, metered: Boolean): Boolean {
+        if (!wifiOnly || !online || !metered) return false
+        val before = last
+        return before == null || clock() - before >= EVERY_MS
+    }
+
     /** True when a tap at this moment should show the hint (and counts as having shown it). */
     @Synchronized
     fun take(wifiOnly: Boolean, online: Boolean, metered: Boolean): Boolean {
-        if (!wifiOnly || !online || !metered) return false
-        val now = clock()
-        val before = last
-        if (before != null && now - before < EVERY_MS) return false
-        last = now
+        if (!peek(wifiOnly, online, metered)) return false
+        last = clock()
         return true
     }
 

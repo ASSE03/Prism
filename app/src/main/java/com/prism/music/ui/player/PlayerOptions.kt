@@ -167,7 +167,8 @@ fun PlayerOptionsSheet(
     val downloadItem = ActionItem(
         if (downloaded) PrismIcons.DownloadDone else PrismIcons.Download, tr(R.string.download),
         value = when { downloaded -> tr(R.string.downloaded); dl != null -> "${dl.percent.toInt().coerceAtLeast(0)}%"; else -> null },
-        active = downloaded, keepOpen = true,
+        // Closes with the tap when the "Waiting for Wi-Fi" bar is about to show: the sheet is a window over it (I296).
+        active = downloaded, keepOpen = dl != null || !c.downloads.wouldHint(song),
     ) { if (dl != null) c.downloads.remove(song.id) else c.downloads.downloadFromTap(song) }
     val sleepItem = ActionItem(
         PrismIcons.Moon, tr(R.string.sleep_timer),

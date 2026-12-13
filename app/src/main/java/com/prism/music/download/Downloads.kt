@@ -231,6 +231,9 @@ class DownloadRepository(private val context: Context, private val c: AppContain
      * the song has to wait because the phone is on mobile data with "Wi-Fi only" on, says so once a minute, with a way
      * to download this one song now (I296, #810).
      */
+    fun wouldHint(song: Song): Boolean =
+        !song.isLocal && !song.isRss && wifiHint.peek(c.settings.current.downloadWifiOnly, c.network.online.value, c.network.metered.value)
+
     fun downloadFromTap(song: Song) {
         download(song)
         if (song.isLocal || song.isRss) return

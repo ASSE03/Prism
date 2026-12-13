@@ -58,6 +58,18 @@ class WaitingForWifiTest {
         assertTrue("a minute after the first", hint.take(true, true, true))
     }
 
+    @Test fun peekSaysWhetherTheMenuShouldCloseWithoutUsingTheHint() {
+        var now = 1_000L
+        val hint = WifiHint { now }
+        assertTrue(hint.peek(true, true, true))
+        assertTrue("peeking again changes nothing", hint.peek(true, true, true))
+        assertTrue(hint.take(true, true, true))
+        assertFalse("within the minute the sheet stays open", hint.peek(true, true, true))
+        now += 60_000
+        assertTrue(hint.peek(true, true, true))
+        assertFalse(hint.peek(false, true, true))
+    }
+
     @Test fun noHintWhereTheDownloadIsNotWaitingForWifi() {
         val hint = WifiHint { 1_000L }
         assertFalse("Wi-Fi only off", hint.take(wifiOnly = false, online = true, metered = true))
