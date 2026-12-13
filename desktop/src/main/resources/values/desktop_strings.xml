@@ -338,4 +338,14 @@
     <string name="d_share_copied">Picture copied</string>
     <string name="d_share_failed">Couldn\'t make the picture</string>
     <string name="d_story_keys">Click or press → for the next, ← to go back, Space to pause, Esc to close</string>
+    <!-- desktop/podcasts-smart -->
+    <string name="d_podcasts_loading">Loading podcasts…</string>
+    <string name="d_podcasts_error">Couldn\'t load podcasts</string>
+    <string name="d_podcasts_searching">Searching podcasts…</string>
+    <string name="d_episode_mark_played">Mark as played</string>
+    <string name="d_episode_mark_unplayed">Mark as unplayed</string>
+    <string name="d_episode_forget_progress">Reset progress</string>
+    <string name="d_smart_unmeasured_note">%1$d songs don\'t have tempo, key, or energy saved yet (audio scanning comes later).</string>
+    <string name="d_smart_days">Days</string>
+    <string name="d_tag_delete_confirm">Remove the tag \"%1$s\" from every song?</string>
 </resources>

@@ -324,4 +324,14 @@
     <string name="d_imp_library_on_phone">그 좋아요 표시한 곡, 재생목록, 앨범, 아티스트는 아직 컴퓨터에서 가져오지 못해요. 그것들은 휴대전화에서 이 다운로드를 가져오세요.</string>
     <string name="d_imp_remove_text">그 재생 기록이 Replay, Rewind, 믹스에서 빠져요.</string>
     <string name="d_imp_matching_now">지금 맞추는 중: %1$s / %2$s</string>
+    <!-- desktop/podcasts-smart -->
+    <string name="d_podcasts_loading">Loading podcasts…</string>
+    <string name="d_podcasts_error">Couldn\'t load podcasts</string>
+    <string name="d_podcasts_searching">Searching podcasts…</string>
+    <string name="d_episode_mark_played">Mark as played</string>
+    <string name="d_episode_mark_unplayed">Mark as unplayed</string>
+    <string name="d_episode_forget_progress">Reset progress</string>
+    <string name="d_smart_unmeasured_note">%1$d songs don\'t have tempo, key, or energy saved yet (audio scanning comes later).</string>
+    <string name="d_smart_days">Days</string>
+    <string name="d_tag_delete_confirm">Remove the tag \"%1$s\" from every song?</string>
 </resources>

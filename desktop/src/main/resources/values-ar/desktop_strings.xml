@@ -329,4 +329,14 @@
     <string name="d_imp_library_on_phone">أغاني الإعجاب وقوائم التشغيل والألبومات والفنانون فيه لا تُجلب على الكمبيوتر بعد. أحضر هذا التنزيل على هاتفك من أجلها.</string>
     <string name="d_imp_remove_text">تشغيلاته تُحذف من Replay وRewind وميكساتك.</string>
     <string name="d_imp_matching_now">جارٍ التطابق: %1$s من %2$s</string>
+    <!-- desktop/podcasts-smart -->
+    <string name="d_podcasts_loading">Loading podcasts…</string>
+    <string name="d_podcasts_error">Couldn\'t load podcasts</string>
+    <string name="d_podcasts_searching">Searching podcasts…</string>
+    <string name="d_episode_mark_played">Mark as played</string>
+    <string name="d_episode_mark_unplayed">Mark as unplayed</string>
+    <string name="d_episode_forget_progress">Reset progress</string>
+    <string name="d_smart_unmeasured_note">%1$d songs don\'t have tempo, key, or energy saved yet (audio scanning comes later).</string>
+    <string name="d_smart_days">Days</string>
+    <string name="d_tag_delete_confirm">Remove the tag \"%1$s\" from every song?</string>
 </resources>

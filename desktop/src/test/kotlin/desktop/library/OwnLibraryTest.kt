@@ -150,7 +150,7 @@ class OwnLibraryTest {
             val sql = r.openHelper.writableDatabase
             sql.execSQL("CREATE TEMP TABLE IF NOT EXISTS t_check (id TEXT PRIMARY KEY, n INTEGER)")
             sql.execSQL("DELETE FROM t_check")
-            sql.execSQL("INSERT INTO t_check (id, n) VALUES (?, ?), (?, ?)", arrayOf("a", 1, "b", 2L))
+            sql.execSQL("INSERT INTO t_check (id, n) VALUES (?, ?), (?, ?)", arrayOf<Any>("a", 1, "b", 2L))
             sql.query(androidx.sqlite.db.SimpleSQLiteQuery("SELECT SUM(n) AS s, MAX(id) AS m FROM t_check WHERE n >= ?", arrayOf(1))).use { c ->
                 assertTrue(c.moveToFirst())
                 assertEquals("b", c.getString(c.getColumnIndexOrThrow("m")))

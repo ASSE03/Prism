@@ -325,4 +325,14 @@
     <string name="d_imp_library_on_phone">De gelikete nummers, playlists, albums en artiesten ervan worden nog niet op de computer opgehaald. Haal deze download daarvoor op je telefoon op.</string>
     <string name="d_imp_remove_text">De afspeelbeurten ervan verdwijnen uit Replay, Rewind en je mixes.</string>
     <string name="d_imp_matching_now">Nu koppelen: %1$s van %2$s</string>
+    <!-- desktop/podcasts-smart -->
+    <string name="d_podcasts_loading">Loading podcasts…</string>
+    <string name="d_podcasts_error">Couldn\'t load podcasts</string>
+    <string name="d_podcasts_searching">Searching podcasts…</string>
+    <string name="d_episode_mark_played">Mark as played</string>
+    <string name="d_episode_mark_unplayed">Mark as unplayed</string>
+    <string name="d_episode_forget_progress">Reset progress</string>
+    <string name="d_smart_unmeasured_note">%1$d songs don\'t have tempo, key, or energy saved yet (audio scanning comes later).</string>
+    <string name="d_smart_days">Days</string>
+    <string name="d_tag_delete_confirm">Remove the tag \"%1$s\" from every song?</string>
 </resources>

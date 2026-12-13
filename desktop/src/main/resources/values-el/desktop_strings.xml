@@ -325,4 +325,14 @@
     <string name="d_imp_library_on_phone">Τα Liked Songs, οι playlist, τα άλμπουμ και οι καλλιτέχνες του δεν φέρνονται ακόμα στον υπολογιστή. Φέρε αυτή τη λήψη στο κινητό σου για αυτά.</string>
     <string name="d_imp_remove_text">Οι αναπαραγωγές του φεύγουν από το Replay, το Rewind και τα μιξ σου.</string>
     <string name="d_imp_matching_now">Ταίριασμα τώρα: %1$s από %2$s</string>
+    <!-- desktop/podcasts-smart -->
+    <string name="d_podcasts_loading">Loading podcasts…</string>
+    <string name="d_podcasts_error">Couldn\'t load podcasts</string>
+    <string name="d_podcasts_searching">Searching podcasts…</string>
+    <string name="d_episode_mark_played">Mark as played</string>
+    <string name="d_episode_mark_unplayed">Mark as unplayed</string>
+    <string name="d_episode_forget_progress">Reset progress</string>
+    <string name="d_smart_unmeasured_note">%1$d songs don\'t have tempo, key, or energy saved yet (audio scanning comes later).</string>
+    <string name="d_smart_days">Days</string>
+    <string name="d_tag_delete_confirm">Remove the tag \"%1$s\" from every song?</string>
 </resources>

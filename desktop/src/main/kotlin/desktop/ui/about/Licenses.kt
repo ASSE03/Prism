@@ -43,6 +43,10 @@ object Licenses {
         // The POM says Apache-2.0; the decoder it was forked from (JAAD by in-somnia) was given to the public domain.
         Library("JAAD (AAC decoder)", "in-somnia, Karstian Lee", "Apache-2.0", listOf("apache-2.0", "jaad-public-domain"),
             "https://github.com/DV8FromTheWorld/JAADec", listOf("com.tianscar.javasound:jaad")),
+        Library("JLayer (MP3 decoder)", "JavaZoom", "LGPL-2.1", listOf("lgpl-2.1"),
+            "http://www.javazoom.net/javalayer/javalayer.html", listOf("javazoom:jlayer")),
+        Library("kXML 2 (XML pull parser)", "Stefan Haustein", "MIT", listOf("kxml2"),
+            "http://kxml.sourceforge.net", listOf("net.sf.kxml:kxml2")),
         // Dual licensed; Prism uses it under Apache-2.0.
         Library("Java Native Access (JNA)", "Timothy Wall, Matthias Bläsing and others", "Apache-2.0 (or LGPL-2.1)",
             listOf("jna", "apache-2.0"), "https://github.com/java-native-access/jna", listOf("net.java.dev.jna")),

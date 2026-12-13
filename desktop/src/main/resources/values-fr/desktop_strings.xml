@@ -326,4 +326,14 @@
     <string name="d_imp_library_on_phone">Ses titres likés, playlists, albums et artistes ne sont pas encore apportés sur l’ordinateur. Apportez ce téléchargement sur votre téléphone pour les avoir.</string>
     <string name="d_imp_remove_text">Ses écoutes quittent Replay, Rewind et vos mix.</string>
     <string name="d_imp_matching_now">Association en cours : %1$s sur %2$s</string>
+    <!-- desktop/podcasts-smart -->
+    <string name="d_podcasts_loading">Loading podcasts…</string>
+    <string name="d_podcasts_error">Couldn\'t load podcasts</string>
+    <string name="d_podcasts_searching">Searching podcasts…</string>
+    <string name="d_episode_mark_played">Mark as played</string>
+    <string name="d_episode_mark_unplayed">Mark as unplayed</string>
+    <string name="d_episode_forget_progress">Reset progress</string>
+    <string name="d_smart_unmeasured_note">%1$d songs don\'t have tempo, key, or energy saved yet (audio scanning comes later).</string>
+    <string name="d_smart_days">Days</string>
+    <string name="d_tag_delete_confirm">Remove the tag \"%1$s\" from every song?</string>
 </resources>

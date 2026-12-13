@@ -23,6 +23,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -51,6 +52,7 @@ import desktop.data.LibraryData
 import desktop.data.ListeningData
 import desktop.data.MusicSource
 import desktop.data.mergeLikedVideos
+import desktop.library.OwnLibrary
 import desktop.ui.components.CoverArt
 import desktop.ui.components.FilterPill
 import desktop.ui.components.PrimaryActionButton
@@ -75,13 +77,21 @@ internal enum class LibraryTab(private val labelId: Int) {
     SONGS(R.string.songs),
     ALBUMS(R.string.albums),
     ARTISTS(R.string.artists),
+    TAGS(R.string.tags),
     HISTORY(R.string.history);
 
     val label: String get() = tr(labelId)
 }
 
-/** The tabs shown: Playlists always, the others unless hidden. */
-internal fun visibleLibraryTabs(hidden: Set<String>): List<LibraryTab> = LibraryTab.entries.filter { it == LibraryTab.PLAYLISTS || it.name !in hidden }
+/** The tabs shown: Playlists always, Tags when the listener has tags, the others unless hidden. */
+internal fun visibleLibraryTabs(hidden: Set<String>, hasTags: Boolean = false): List<LibraryTab> =
+    LibraryTab.entries.filter {
+        when (it) {
+            LibraryTab.PLAYLISTS -> true
+            LibraryTab.TAGS -> hasTags && it.name !in hidden
+            else -> it.name !in hidden
+        }
+    }
 
 /** The tab Library opens on ("Open Library on"): Playlists when that one is hidden or unknown. */
 internal fun libraryStartTab(tabs: List<LibraryTab>, start: String): LibraryTab = tabs.firstOrNull { it.name == start } ?: LibraryTab.PLAYLISTS
@@ -90,7 +100,7 @@ internal fun libraryStartTab(tabs: List<LibraryTab>, start: String): LibraryTab 
 internal fun libraryAsList(s: AppSettings, tab: LibraryTab): Boolean = (s.library.views[tab.name] ?: s.library.view) == LibraryView.LIST
 
 /** The Library tiles the desktop has something behind (Downloads, local files, Listen together and others wait). */
-private val desktopTiles = setOf(LibraryTile.LIKED, LibraryTile.REPLAY, LibraryTile.HISTORY, LibraryTile.NEW_PLAYLIST, LibraryTile.ARTISTS)
+private val desktopTiles = setOf(LibraryTile.LIKED, LibraryTile.REPLAY, LibraryTile.HISTORY, LibraryTile.PODCASTS, LibraryTile.NEW_PLAYLIST, LibraryTile.ARTISTS)
 
 private sealed interface LibraryUiState {
     data object Loading : LibraryUiState
@@ -120,13 +130,22 @@ fun LibraryScreen(
     onPlayTapped: ((List<Song>, Int) -> Unit)? = null,
     /** Liked songs' Shuffle button; null: [onPlaySongs] with the songs shuffled. */
     onShuffleSongs: ((List<Song>) -> Unit)? = null,
+    /** Local smart playlists and tags on the desktop database (B11); null hides them. */
+    ownLibrary: OwnLibrary? = null,
+    /** Opens the smart playlist editor; null hides the button. */
+    onNewSmartPlaylist: (() -> Unit)? = null,
+    /** Opens the Podcasts hub; null hides the button. */
+    onOpenPodcasts: (() -> Unit)? = null,
 ) {
     val tap = onPlayTapped ?: onPlaySongs
     val colors = PrismDesktopTheme.colors
     val spacing = PrismDesktopTheme.spacing
     val settings = PrismDesktopTheme.settings
 
-    val tabs = visibleLibraryTabs(settings.library.hiddenTabs)
+    val smartLists by remember(ownLibrary) { ownLibrary?.smartLists ?: kotlinx.coroutines.flow.flowOf(emptyList()) }.collectAsState(emptyList())
+    val tagSummaries by remember(ownLibrary) { ownLibrary?.tags ?: kotlinx.coroutines.flow.flowOf(emptyList()) }.collectAsState(emptyList())
+
+    val tabs = visibleLibraryTabs(settings.library.hiddenTabs, hasTags = tagSummaries.isNotEmpty())
     var picked by remember { mutableStateOf<LibraryTab?>(null) }
     // Opens on the chosen tab; a tab hidden while it was open goes back to it.
     val selectedTab = picked?.takeIf { it in tabs } ?: libraryStartTab(tabs, settings.library.startTab)
@@ -158,12 +177,41 @@ fun LibraryScreen(
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             Text(text = tr(R.string.library), style = MaterialTheme.typography.displaySmall, color = colors.material.onSurface)
-            if (isLoggedIn && onNewPlaylist != null) {
-                SecondaryActionButton(label = tr(R.string.new_playlist), icon = PrismIcons.Plus, onClick = onNewPlaylist, tag = "library_new_playlist")
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (onOpenPodcasts != null) {
+                    SecondaryActionButton(label = tr(R.string.podcasts), icon = PhoneIcons.named("Podcasts"), onClick = onOpenPodcasts, tag = "library_podcasts")
+                }
+                if (onNewSmartPlaylist != null) {
+                    SecondaryActionButton(label = tr(R.string.new_smart_playlist), icon = PrismIcons.Plus, onClick = onNewSmartPlaylist, tag = "library_new_smart")
+                }
+                if (isLoggedIn && onNewPlaylist != null) {
+                    SecondaryActionButton(label = tr(R.string.new_playlist), icon = PrismIcons.Plus, onClick = onNewPlaylist, tag = "library_new_playlist")
+                }
             }
         }
 
         if (!isLoggedIn) {
+            if (smartLists.isNotEmpty() || tagSummaries.isNotEmpty()) {
+                Spacer(Modifier.height(10.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.horizontalScroll(rememberScrollState())) {
+                    smartLists.forEach { smart ->
+                        FilterPill(
+                            label = smart.title,
+                            active = false,
+                            onClick = { onNavigate(Route.SmartPlaylist(smart.id, smart.title)) },
+                            tag = "library_smart_${smart.id}",
+                        )
+                    }
+                    tagSummaries.forEach { t ->
+                        FilterPill(
+                            label = "${t.tag} (${t.songs})",
+                            active = false,
+                            onClick = { onNavigate(Route.TagPage(t.tag)) },
+                            tag = "library_tag_${t.tag}",
+                        )
+                    }
+                }
+            }
             ScreenEmptyState(
                 title = tr(R.string.d_library_sign_in_title),
                 subtitle = tr(R.string.d_library_sign_in_subtitle),
@@ -202,10 +250,11 @@ fun LibraryScreen(
                     mergeLikedVideos(shown, settings.mergeLikedVideos)
                 }
                 val empty = when (selectedTab) {
-                    LibraryTab.PLAYLISTS -> data.isEmpty
+                    LibraryTab.PLAYLISTS -> data.isEmpty && smartLists.isEmpty()
                     LibraryTab.SONGS -> likedSongs.isEmpty()
                     LibraryTab.ALBUMS -> data.albums.isEmpty()
                     LibraryTab.ARTISTS -> data.artists.isEmpty()
+                    LibraryTab.TAGS -> tagSummaries.isEmpty()
                     LibraryTab.HISTORY -> history.isEmpty()
                 }
                 if (empty && selectedTab == LibraryTab.PLAYLISTS) {
@@ -227,6 +276,23 @@ fun LibraryScreen(
                                 val asList = libraryAsList(settings, LibraryTab.PLAYLISTS)
                                 val tiles = libraryTiles(settings, tabs, data, likedSongs.size, onNavigate, onNewPlaylist) { picked = it }
                                 val playlists = @Composable {
+                                    if (smartLists.isNotEmpty()) {
+                                        Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.testTag("library_smart_playlists")) {
+                                            Text(tr(R.string.smart_playlist), style = MaterialTheme.typography.titleMedium, color = colors.material.onSurface)
+                                            smartLists.forEach { smart ->
+                                                ListRow(
+                                                    title = smart.title,
+                                                    subtitle = trp(R.plurals.n_songs, smart.songs.size),
+                                                    tag = "library_smart_${smart.id}",
+                                                    onClick = { onNavigate(Route.SmartPlaylist(smart.id, smart.title)) },
+                                                ) {
+                                                    Box(Modifier.size(52.dp).clip(PrismDesktopTheme.shapes.smallArt).background(colors.tileSurface), contentAlignment = Alignment.Center) {
+                                                        Icon(PhoneIcons.named("AutoAwesome"), null, Modifier.size(22.dp), tint = colors.material.primary)
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
                                     if (data.playlists.isNotEmpty()) ItemsView(data.playlists, asList, "library_playlists", tap, onNavigate)
                                 }
                                 val tilesView = @Composable { if (tiles.isNotEmpty()) TilesView(tiles, asList) }
@@ -235,6 +301,22 @@ fun LibraryScreen(
                             LibraryTab.SONGS -> LikedSongsList(likedSongs, onPlaySongs, tap, onShuffleSongs, onNavigate, songActions)
                             LibraryTab.ALBUMS -> ItemsView(data.albums, libraryAsList(settings, LibraryTab.ALBUMS), "library_albums", tap, onNavigate)
                             LibraryTab.ARTISTS -> ItemsView(data.artists, libraryAsList(settings, LibraryTab.ARTISTS), "library_artists", tap, onNavigate)
+                            LibraryTab.TAGS -> {
+                                Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.testTag("library_tags_list")) {
+                                    tagSummaries.forEach { summary ->
+                                        ListRow(
+                                            title = summary.tag,
+                                            subtitle = trp(R.plurals.n_songs, summary.songs),
+                                            tag = "library_tag_${summary.tag}",
+                                            onClick = { onNavigate(Route.TagPage(summary.tag)) },
+                                        ) {
+                                            Box(Modifier.size(52.dp).clip(PrismDesktopTheme.shapes.smallArt).background(colors.tileSurface), contentAlignment = Alignment.Center) {
+                                                Icon(PhoneIcons.named("Tag"), null, Modifier.size(22.dp), tint = colors.material.primary)
+                                            }
+                                        }
+                                    }
+                                }
+                            }
                             LibraryTab.HISTORY -> {
                                 val songs = remember(history) { history.map { it.song } }
                                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -304,6 +386,7 @@ private fun libraryTiles(
             LibraryTile.REPLAY -> LibraryTileItem("library_tile_replay", tr(R.string.replay_2), sub(tr(R.string.your_listening_recap)), PhoneIcons.named("Replay")) { onNavigate(Route.Replay) }
             LibraryTile.HISTORY -> if (LibraryTab.HISTORY !in tabs) null else
                 LibraryTileItem("library_tile_history", tr(R.string.history), sub(tr(R.string.everything_you_ve_played)), PhoneIcons.History) { openTab(LibraryTab.HISTORY) }
+            LibraryTile.PODCASTS -> LibraryTileItem("library_tile_podcasts", tr(R.string.podcasts), sub(tr(R.string.shows_and_episodes)), PhoneIcons.named("Podcasts")) { onNavigate(Route.Podcasts) }
             LibraryTile.NEW_PLAYLIST -> onNewPlaylist?.let {
                 LibraryTileItem("library_tile_new_playlist", tr(R.string.new_playlist), sub(tr(R.string.make_one_on_youtube_music)), PhoneIcons.named("Add"), it)
             }
