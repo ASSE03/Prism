@@ -6122,4 +6122,5 @@
     <string name="tv_ambient_keep_info">Panatilihin ang player: nananatili sa screen ang player habang may tumutugtog, sa halip na ambient screen o screensaver ng TV.</string>
     <string name="moved">Inilipat ang “%1$s”</string>
     <string name="follow_the_phone">Sundin ang telepono</string>
+    <string name="tv_backdrop_style">Istilo ng background</string>
 </resources>

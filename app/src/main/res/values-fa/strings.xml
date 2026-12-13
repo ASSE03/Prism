@@ -6122,4 +6122,5 @@
     <string name="tv_ambient_keep_info">پخش‌کننده روی صفحه بماند: وقتی موسیقی پخش می‌شود، پخش‌کننده روی صفحه می‌ماند، به‌جای صفحهٔ آرام یا محافظ صفحهٔ تلویزیون.</string>
     <string name="moved">«%1$s» جابه‌جا شد</string>
     <string name="follow_the_phone">مطابق گوشی</string>
+    <string name="tv_backdrop_style">سبک پس‌زمینه</string>
 </resources>

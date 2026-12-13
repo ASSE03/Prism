@@ -6031,4 +6031,5 @@
     <string name="tv_ambient_keep_info">持續顯示播放器：音樂播放時，螢幕會一直顯示播放器，而不是氛圍螢幕或電視的螢幕保護程式。</string>
     <string name="moved">已移動「%1$s」</string>
     <string name="follow_the_phone">跟隨手機</string>
+    <string name="tv_backdrop_style">背景樣式</string>
 </resources>

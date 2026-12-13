@@ -6031,4 +6031,5 @@
     <string name="tv_ambient_keep_info">플레이어 계속 표시: 음악이 재생되는 동안 앰비언트 화면이나 TV 화면 보호기 대신 플레이어가 화면에 계속 표시됩니다.</string>
     <string name="moved">“%1$s” 이동됨</string>
     <string name="follow_the_phone">휴대전화에 맞춤</string>
+    <string name="tv_backdrop_style">배경 스타일</string>
 </resources>

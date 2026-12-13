@@ -6122,4 +6122,5 @@
     <string name="tv_ambient_keep_info">Speler in beeld houden: de speler blijft op het scherm terwijl er muziek speelt, in plaats van het sfeerscherm of de screensaver van de tv.</string>
     <string name="moved">“%1$s” verplaatst</string>
     <string name="follow_the_phone">Volg de telefoon</string>
+    <string name="tv_backdrop_style">Achtergrondstijl</string>
 </resources>

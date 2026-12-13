@@ -6031,4 +6031,5 @@
     <string name="tv_ambient_keep_info">แสดงเพลเยอร์ค้างไว้: ขณะเพลงเล่น เพลเยอร์จะอยู่บนหน้าจอต่อไป แทนหน้าจอบรรยากาศหรือภาพพักหน้าจอของทีวี</string>
     <string name="moved">ย้าย “%1$s” แล้ว</string>
     <string name="follow_the_phone">ตามโทรศัพท์</string>
+    <string name="tv_backdrop_style">สไตล์พื้นหลัง</string>
 </resources>

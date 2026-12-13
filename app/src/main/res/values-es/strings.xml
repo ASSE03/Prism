@@ -6213,4 +6213,5 @@
     <string name="tv_ambient_keep_info">Mantener el reproductor: el reproductor sigue en pantalla mientras suena música, en lugar de la pantalla ambiente o el salvapantallas de la TV.</string>
     <string name="moved">Se movió “%1$s”</string>
     <string name="follow_the_phone">Seguir al teléfono</string>
+    <string name="tv_backdrop_style">Estilo de fondo</string>
 </resources>

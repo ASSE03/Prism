@@ -6196,4 +6196,5 @@
     <string name="gb_cover_tap_info">What a single tap on the player\'s cover does. In Cover layout or over a full-screen video, tapping still shows or hides the controls.</string>
     <string name="gb_cover_tap_keywords">tap cover single tap artwork action play pause lyrics queue like full bleed immersive</string>
     <string name="follow_the_phone">Follow the phone</string>
+    <string name="tv_backdrop_style">Background style</string>
 </resources>

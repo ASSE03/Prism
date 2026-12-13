@@ -6122,4 +6122,5 @@
     <string name="tv_ambient_keep_info">Player anzeigen lassen: Während Musik läuft, bleibt der Player auf dem Bildschirm, statt des Ruhebildschirms oder des Bildschirmschoners des Fernsehers.</string>
     <string name="moved">„%1$s“ verschoben</string>
     <string name="follow_the_phone">Wie das Handy</string>
+    <string name="tv_backdrop_style">Hintergrundstil</string>
 </resources>

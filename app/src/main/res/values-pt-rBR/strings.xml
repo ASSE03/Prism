@@ -6213,4 +6213,5 @@
     <string name="tv_ambient_keep_info">Manter o player na tela: o player continua na tela enquanto a música toca, no lugar da tela ambiente ou do protetor de tela da TV.</string>
     <string name="moved">“%1$s” movida</string>
     <string name="follow_the_phone">Seguir o celular</string>
+    <string name="tv_backdrop_style">Estilo do plano de fundo</string>
 </resources>
