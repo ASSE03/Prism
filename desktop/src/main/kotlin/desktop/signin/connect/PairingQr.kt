@@ -32,27 +32,35 @@ class QrModules(val size: Int, private val bits: BooleanArray) {
 object DesktopLan {
     private val virtualWords = listOf("virtual", "vethernet", "hyper-v", "vmware", "vbox", "virtualbox", "wsl", "tap", "tun", "vpn", "loopback", "bluetooth", "docker", "zerotier", "tailscale")
 
-    data class Adapter(val name: String, val displayName: String, val address: String)
+    /** One network card's IPv4 address; [prefix]: its network's prefix length (0 when unknown). */
+    data class Adapter(val name: String, val displayName: String, val address: String, val prefix: Int = 0)
 
     fun ownAddress(): String? = pick(adapters())
 
     /** The best of [list]: physical before virtual, then Wi-Fi, then Ethernet, then the rest; null when none. */
-    fun pick(list: List<Adapter>): String? = list
-        .sortedWith(compareBy<Adapter>({ a -> virtualWords.any { a.displayName.lowercase().contains(it) || a.name.lowercase().contains(it) } }, { a ->
+    fun pick(list: List<Adapter>): String? = best(list)?.address
+
+    /** [pick]'s card itself (with its network's prefix), for the servers that listen on it (desktop.connect.NetworkCard). */
+    fun best(list: List<Adapter>): Adapter? = list
+        .sortedWith(compareBy<Adapter>({ a -> virtual(a) }, { a ->
             when {
                 a.name.startsWith("wlan") || a.displayName.contains("wi-fi", ignoreCase = true) || a.displayName.contains("wireless", ignoreCase = true) -> 0
                 a.name.startsWith("eth") -> 1
                 else -> 2
             }
         }))
-        .firstOrNull()?.address
+        .firstOrNull()
 
-    private fun adapters(): List<Adapter> = runCatching {
+    /** A card a phone can't usually reach (Hyper-V, WSL, VPNs, VirtualBox, VMware…). */
+    fun virtual(a: Adapter): Boolean = virtualWords.any { a.displayName.lowercase().contains(it) || a.name.lowercase().contains(it) }
+
+    /** Every up, non-loopback card's private IPv4 addresses. */
+    fun adapters(): List<Adapter> = runCatching {
         NetworkInterface.getNetworkInterfaces().toList()
             .filter { runCatching { it.isUp && !it.isLoopback }.getOrDefault(false) }
             .flatMap { i ->
-                i.inetAddresses.toList().filterIsInstance<Inet4Address>().filter { it.isSiteLocalAddress }
-                    .mapNotNull { a -> a.hostAddress?.let { Adapter(i.name.orEmpty(), i.displayName.orEmpty(), it) } }
+                i.interfaceAddresses.filter { it.address is Inet4Address && it.address.isSiteLocalAddress }
+                    .mapNotNull { a -> a.address.hostAddress?.let { Adapter(i.name.orEmpty(), i.displayName.orEmpty(), it, a.networkPrefixLength.toInt()) } }
             }
     }.getOrDefault(emptyList())
 }

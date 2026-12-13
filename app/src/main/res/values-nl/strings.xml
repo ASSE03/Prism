@@ -1783,7 +1783,7 @@
     <string name="buttons_in_the_car">Knoppen in de auto</string>
     <string name="android_auto_car_buttons_shuffle_like">android auto auto knoppen shuffle like radio</string>
     <string name="connections">Verbindingen</string>
-    <string name="speakers_tvs_browser">Speakers, tv\'s &amp; browser</string>
+    <string name="speakers_tvs_browser">Speakers &amp; tv\'s</string>
     <string name="prism_connect_cast_remote_handoff">prism connect casten afstandsbediening doorgeven cast</string>
     <string name="rich_presence_status">rich presence status</string>
     <string name="lastfm_last_fm_scrobble_scrobbling">lastfm last.fm scrobble scrobbelen</string>
@@ -4170,7 +4170,7 @@
     <string name="tv_library_signed_out">Log in om hier je playlists, albums, artiesten en favoriete nummers van YouTube Music te zien.</string>
     <string name="tv_search_how">Druk op OK op de zoekregel om met de afstandsbediening te typen.</string>
     <string name="tv_search_voice_how">Of kies de microfoon ernaast en zeg een nummer, artiest of album.</string>
-    <string name="tv_pair_step_find">Tik op je telefoon in Prism op de apparaatregel onder de bediening (of open Instellingen → Speakers, tv\'s &amp; browser) en kies %1$s</string>
+    <string name="tv_pair_step_find">Tik op je telefoon in Prism op de apparaatregel onder de bediening (of open Instellingen → Speakers &amp; tv\'s) en kies %1$s</string>
     <string name="sing_quick_slow">Deze telefoon is te traag voor de volledige scheiding, dus Meezingen gebruikt de snelle manier: het haalt weg wat in het midden van de mix zit, waar de stem meestal zit. Dat is minder zuiver, en een monosong blijft zoals hij is.</string>
     <string name="sing_mono_song">Deze song is mono: de snelle manier kan de stem er niet uit halen, dus hij speelt zoals hij is.</string>
     <string name="tv_sing_measured">Deze tv scheidt songs %1$s× zo snel als ze spelen.</string>
@@ -5070,7 +5070,7 @@
     <string name="cn_youtube_keywords">youtube music google account inloggen aanmelden uitloggen afmelden wisselen sign in sign out switch</string>
     <string name="cn_youtube_history">YouTube Music-geschiedenis</string>
     <string name="cn_youtube_history_keywords">youtube music geschiedenis kijkgeschiedenis bijhouden live afgespeeld history watch history</string>
-    <string name="cn_discord_show">Laat op Discord zien wat je afspeelt</string>
+    <string name="cn_discord_show">Discord-status</string>
     <string name="cn_disconnect_lastfm">Last.fm ontkoppelen</string>
     <string name="cn_disconnect_spotify">Spotify ontkoppelen</string>
     <string name="cn_how_to_connect">Zo koppel je</string>
@@ -5223,7 +5223,7 @@
     <string name="root_sound_quality">Geluid &amp; kwaliteit</string>
     <string name="root_gestures_buttons">Gebaren &amp; knoppen</string>
     <string name="root_downloads_data">Downloads &amp; data</string>
-    <string name="root_recommendations_history">Aanbevelingen &amp; geschiedenis</string>
+    <string name="root_recommendations_history">Aanbevelingen</string>
     <string name="root_car">Auto</string>
     <string name="root_accounts_sharing">Accounts &amp; delen</string>
     <string name="root_crossfade_seconds">Crossfade %1$d s</string>
@@ -5647,7 +5647,7 @@
     <string name="welcome_line_looks">Looks, geluid en een speler die je van jou kunt maken</string>
     <string name="whats_new">Wat is er nieuw</string>
     <string name="back_to_whats_new">Terug naar wat er nieuw is</string>
-    <string name="whats_new_in_the_guide">Elke tip staat ook in de Gids, via Instellingen → Back-up &amp; over.</string>
+    <string name="whats_new_in_the_guide">Elke tip staat ook in de Gids, via Instellingen.</string>
     <plurals name="n_more_things_since">
         <item quantity="one">En %d ding meer sinds je laatst keek</item>
         <item quantity="other">En %d dingen meer sinds je laatst keek</item>
@@ -5681,7 +5681,7 @@
     <string name="guide_topic_devices_line">Speakers, tv, de auto, Prism Connect</string>
     <string name="guide_how_library">Je gelikete nummers staan hier.</string>
     <string name="tour_188_also_about">Een kortere rondleiding en een paar kleinere dingen.</string>
-    <string name="tour_188_also_guide">Eerste stappen voor nieuwe mensen en de Gids: elke tip per onderwerp, via Instellingen → Back-up &amp; over</string>
+    <string name="tour_188_also_guide">Eerste stappen voor nieuwe mensen en de Gids: elke tip per onderwerp, via Instellingen</string>
     <string name="tour_188_also_sing">%1$s (Songteksten &amp; Meezingen): verberg de microfoon onder de songtekst</string>
     <string name="tour_188_also_radio">\"%1$s\" meldt het als er een radio start</string>
     <string name="tour_188_also_tv">Op de tv: Instellingen → Opslag → %1$s. En fixes uit je meldingen</string>
@@ -6121,4 +6121,41 @@
     <string name="tv_ambient_keep_player">Speler in beeld houden</string>
     <string name="tv_ambient_keep_info">Speler in beeld houden: de speler blijft op het scherm terwijl er muziek speelt, in plaats van het sfeerscherm of de screensaver van de tv.</string>
     <string name="moved">“%1$s” verplaatst</string>
+    <string name="follow_the_phone">Volg de telefoon</string>
+    <string name="tv_backdrop_style">Achtergrondstijl</string>
+    <!-- 1.8.9.6 (I289, #805): Fill the screen with full-screen video -->
+    <string name="fill_the_screen_with_video">Volledigschermvideo vult het scherm</string>
+    <string name="fill_the_screen_with_video_info">Een muziekvideo op volledig scherm bedekt het hele scherm en snijdt de randen af, in plaats van tussen zwarte balken te passen. De knop Vullen op de volledigschermvideo verandert dit ook.</string>
+    <string name="fill_the_screen_with_video_keywords">vullen passen zoom bijsnijden zwarte balken letterbox volledig scherm muziekvideo beeldverhouding</string>
+    <string name="last_used">Laatst gebruikt</string>
+    <string name="hl_library_buttons">Knoppen in Bibliotheek</string>
+    <string name="hl_library_buttons_info">Kies welke knoppen boven je afspeellijsten in de Bibliotheek worden getoond.</string>
+    <string name="hl_library_buttons_keywords">verbergen tonen bibliotheek knoppen link openen nieuwe map slimme afspeellijst</string>
+    <string name="playback_face_down_stay">Gepauzeerd blijven na oppakken</string>
+    <string name="playback_face_down_stay_info">Als je de telefoon oppakt, blijft de muziek gepauzeerd tot je op afspelen drukt.</string>
+    <string name="playback_face_down_stay_keywords">scherm omlaag omdraaien oppakken gepauzeerd blijven niet hervatten</string>
+    <string name="playback_face_down_sensitivity">Gevoeligheid van scherm omlaag</string>
+    <string name="playback_face_down_sensitivity_info">Hoe lang de telefoon met het scherm omlaag moet liggen voordat de muziek pauzeert. Hoog reageert sneller. Laag wacht langer, zodat een snelle draai de muziek niet pauzeert.</string>
+    <string name="playback_face_down_sensitivity_keywords">scherm omlaag omdraaien gevoeligheid hoe lang vertraging sneller later laag gemiddeld hoog</string>
+    <string name="playback_face_down_group">Telefoon met scherm omlaag</string>
+    <string name="download_now">Nu downloaden</string>
+    <!-- 1.8.9.6 (I297, #812): holding the car's next / previous seeks -->
+    <string name="gb_car_hold_seeks">Volgende of vorige in de auto ingedrukt houden om te spoelen</string>
+    <string name="gb_car_hold_seeks_info">Als je volgende of vorige op het stuur ingedrukt houdt, spoel je door het nummer in plaats van nummer na nummer over te slaan, met dezelfde stap als bij ingedrukt houden in Prism (10 s als dat uit staat). Eén keer drukken slaat nog steeds over. Veel auto\'s sturen ingedrukt houden als snelle drukken: de eerste slaat toch over, en een heel snelle dubbele druk telt ook als ingedrukt houden.</string>
+    <string name="floating_lyrics_size">Grootte van zwevende songteksten</string>
+    <string name="floating_lyrics_size_info">Hoe groot de tekst in de zwevende songtekstballon is.</string>
+    <string name="playlist_length_format">Duur van afspeellijst</string>
+    <string name="playlist_length_format_info">Toon afspeellijsten langer dan een dag in uren en minuten in plaats van dagen.</string>
+    <string name="playlist_length_format_keywords">duur afspeellijst uren dagen minuten lengte tijd</string>
+    <string name="playlist_length_days_hours">Dagen en uren</string>
+    <string name="playlist_length_hours_minutes">Uren en minuten</string>
+    <string name="car_folders">Mappen in de auto</string>
+    <string name="car_folders_info">Kies welke mappen Android Auto op het startscherm toont, in de volgorde waarin je ze aanvinkt. Minstens één blijft aangevinkt.</string>
+    <string name="car_folders_keywords">android auto auto mappen startscherm tabs recent bibliotheek voor jou</string>
+    <string name="ls_tools">Songtekst-hulpmiddelen</string>
+    <string name="ls_tools_value">In de speler: ⋯ → Songtekst</string>
+    <string name="ls_tools_info">Synchroniseer de songtekst van een nummer met de hand, verschuif de timing of kies voor één nummer een andere bron: speel het af, open de speler en tik op ⋯ → Songtekst. Ze werken op het nummer dat speelt. Volgorde van bronnen en Songtekst eerder / later hierboven gelden voor alle nummers.</string>
+    <string name="ls_tools_keywords">songtekst zelf met de hand synchroniseren timing verschuiving verkeerde songtekst corrigeren alleen dit nummer spelermenu sync lyrics by hand timing offset</string>
+    <string name="ls_tools_play_first">Speel eerst een nummer af en open dan het ⋯-menu ervan in de speler.</string>
+    <string name="performance_pauses_stories">De verhalen van Rewind en Replay staan stil: geen driftende kleuren, geen langzame fotozoom</string>
 </resources>

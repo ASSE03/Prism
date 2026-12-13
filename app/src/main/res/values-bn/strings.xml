@@ -1783,7 +1783,7 @@
     <string name="buttons_in_the_car">গাড়িতে বোতাম</string>
     <string name="android_auto_car_buttons_shuffle_like">android auto গাড়ি বোতাম শাফেল লাইক রেডিও</string>
     <string name="connections">কানেকশন</string>
-    <string name="speakers_tvs_browser">স্পিকার, টিভি ও ব্রাউজার</string>
+    <string name="speakers_tvs_browser">স্পিকার ও টিভি</string>
     <string name="prism_connect_cast_remote_handoff">prism connect কাস্ট রিমোট হ্যান্ডঅফ</string>
     <string name="rich_presence_status">rich presence স্ট্যাটাস</string>
     <string name="lastfm_last_fm_scrobble_scrobbling">lastfm last.fm স্ক্রবল স্ক্রবলিং</string>
@@ -4170,7 +4170,7 @@
     <string name="tv_library_signed_out">YouTube Music থেকে আপনার প্লেলিস্ট, অ্যালবাম, শিল্পী আর পছন্দের গান এখানে দেখতে সাইন ইন করুন।</string>
     <string name="tv_search_how">রিমোট দিয়ে টাইপ করতে সার্চ লাইনে OK চাপুন।</string>
     <string name="tv_search_voice_how">অথবা পাশের মাইক্রোফোন বেছে নিয়ে কোনো গান, শিল্পী বা অ্যালবামের নাম বলুন।</string>
-    <string name="tv_pair_step_find">আপনার ফোনে, Prism-এ, কন্ট্রোলের নিচের ডিভাইস লাইনে ট্যাপ করুন (বা সেটিংস → স্পিকার, টিভি ও ব্রাউজার খুলুন) এবং %1$s বেছে নিন</string>
+    <string name="tv_pair_step_find">আপনার ফোনে, Prism-এ, কন্ট্রোলের নিচের ডিভাইস লাইনে ট্যাপ করুন (বা সেটিংস → স্পিকার ও টিভি খুলুন) এবং %1$s বেছে নিন</string>
     <string name="sing_quick_slow">পূর্ণ বিভাজনের জন্য এই ফোন খুব ধীর, তাই গলা মেলান দ্রুত পদ্ধতি ব্যবহার করে: মিক্সের মাঝখানে যা থাকে, যেখানে সাধারণত কণ্ঠ থাকে, তা সরিয়ে দেয়। এটা কম পরিষ্কার, আর মোনো গান যেমন আছে তেমনই থাকে।</string>
     <string name="sing_mono_song">এই গানটি মোনো: দ্রুত পদ্ধতি এর কণ্ঠ সরাতে পারে না, তাই এটি যেমন আছে তেমনই বাজবে।</string>
     <string name="tv_sing_measured">এই টিভি গান বাজার চেয়ে %1$s× গতিতে আলাদা করে।</string>
@@ -5070,7 +5070,7 @@
     <string name="cn_youtube_keywords">ইউটিউব মিউজিক গুগল অ্যাকাউন্ট সাইন ইন লগ ইন সাইন আউট বদলান youtube music google account sign in log in sign out switch</string>
     <string name="cn_youtube_history">YouTube Music ইতিহাস</string>
     <string name="cn_youtube_history_keywords">ইউটিউব মিউজিক ইতিহাস দেখার ইতিহাস মিলিয়ে রাখা প্লে youtube music history watch history live plays</string>
-    <string name="cn_discord_show">আপনি কী চালাচ্ছেন তা Discord-এ দেখান</string>
+    <string name="cn_discord_show">Discord স্ট্যাটাস</string>
     <string name="cn_disconnect_lastfm">Last.fm বিচ্ছিন্ন করুন</string>
     <string name="cn_disconnect_spotify">Spotify বিচ্ছিন্ন করুন</string>
     <string name="cn_how_to_connect">কীভাবে সংযোগ করবেন</string>
@@ -5223,7 +5223,7 @@
     <string name="root_sound_quality">সাউন্ড ও কোয়ালিটি</string>
     <string name="root_gestures_buttons">জেসচার ও বোতাম</string>
     <string name="root_downloads_data">ডাউনলোড ও ডেটা</string>
-    <string name="root_recommendations_history">সাজেশন ও ইতিহাস</string>
+    <string name="root_recommendations_history">সাজেশন</string>
     <string name="root_car">গাড়ি</string>
     <string name="root_accounts_sharing">অ্যাকাউন্ট ও শেয়ারিং</string>
     <string name="root_crossfade_seconds">ক্রসফেড %1$d সে.</string>
@@ -5647,7 +5647,7 @@
     <string name="welcome_line_looks">লুক, সাউন্ড আর নিজের মতো করা প্লেয়ার</string>
     <string name="whats_new">নতুন কী</string>
     <string name="back_to_whats_new">নতুন কী-তে ফিরুন</string>
-    <string name="whats_new_in_the_guide">প্রতিটি টিপ গাইডেও আছে, সেটিংস → ব্যাকআপ ও সম্পর্কে।</string>
+    <string name="whats_new_in_the_guide">প্রতিটি টিপ গাইডেও আছে, সেটিংস।</string>
     <plurals name="n_more_things_since">
         <item quantity="one">আর একটি জিনিস, আপনার শেষ দেখার পর</item>
         <item quantity="other">আর %d টি জিনিস, আপনার শেষ দেখার পর</item>
@@ -5681,7 +5681,7 @@
     <string name="guide_topic_devices_line">স্পিকার, টিভি, গাড়ি, Prism Connect</string>
     <string name="guide_how_library">আপনার লাইক করা গান এখানে থাকে।</string>
     <string name="tour_188_also_about">একটি ছোট ট্যুর, আর কয়েকটি ছোট জিনিস।</string>
-    <string name="tour_188_also_guide">নতুনদের জন্য প্রথম ধাপ, আর গাইড: বিষয় অনুযায়ী প্রতিটি টিপ, সেটিংস → ব্যাকআপ ও সম্পর্কে</string>
+    <string name="tour_188_also_guide">নতুনদের জন্য প্রথম ধাপ, আর গাইড: বিষয় অনুযায়ী প্রতিটি টিপ, সেটিংস</string>
     <string name="tour_188_also_sing">%1$s (লিরিক্স ও গলা মেলান): লিরিক্সের নিচের মাইক্রোফোন লুকান</string>
     <string name="tour_188_also_radio">রেডিও শুরু হলে \"%1$s\" সেটা জানায়</string>
     <string name="tour_188_also_tv">টিভিতে: সেটিংস → স্টোরেজ → %1$s। আর আপনাদের রিপোর্ট থেকে ফিক্স</string>
@@ -6121,4 +6121,41 @@
     <string name="tv_ambient_keep_player">প্লেয়ার চালু রাখুন</string>
     <string name="tv_ambient_keep_info">প্লেয়ার চালু রাখুন: গান চলার সময় অ্যাম্বিয়েন্ট স্ক্রিন বা টিভির স্ক্রিনসেভারের বদলে প্লেয়ারই স্ক্রিনে থাকে।</string>
     <string name="moved">“%1$s” স্থানান্তর করা হয়েছে</string>
+    <string name="follow_the_phone">ফোনের সাথে মেলান</string>
+    <string name="tv_backdrop_style">ব্যাকগ্রাউন্ডের ধরন</string>
+    <!-- 1.8.9.6 (I289, #805): Fill the screen with full-screen video -->
+    <string name="fill_the_screen_with_video">ফুল স্ক্রিন ভিডিও পুরো স্ক্রিন ভরে</string>
+    <string name="fill_the_screen_with_video_info">ফুল স্ক্রিনে মিউজিক ভিডিও কালো বারের ভেতরে না বসে পুরো স্ক্রিন ঢেকে দেয় এবং এর কিনারা কেটে ফেলে। ফুল স্ক্রিন ভিডিওর ফিল বোতামও এটি বদলায়।</string>
+    <string name="fill_the_screen_with_video_keywords">ফিল ফিট জুম ক্রপ কালো বার লেটারবক্স ফুল স্ক্রিন মিউজিক ভিডিও অ্যাসপেক্ট</string>
+    <string name="last_used">সর্বশেষ ব্যবহৃত</string>
+    <string name="hl_library_buttons">লাইব্রেরির বোতাম</string>
+    <string name="hl_library_buttons_info">লাইব্রেরিতে আপনার প্লেলিস্টগুলোর ওপরে কোন বোতামগুলো দেখাবে তা বেছে নিন।</string>
+    <string name="hl_library_buttons_keywords">লুকান দেখান লাইব্রেরি বোতাম লিঙ্ক খুলুন নতুন ফোল্ডার স্মার্ট প্লেলিস্ট</string>
+    <string name="playback_face_down_stay">তুলে নিলেও বিরতিতে থাকুক</string>
+    <string name="playback_face_down_stay_info">ফোনটি তুলে নিলে আপনি প্লে চাপা পর্যন্ত গান বিরতিতেই থাকবে।</string>
+    <string name="playback_face_down_stay_keywords">উপুড় উল্টানো তুলে নেওয়া বিরতিতে থাকা আবার চালু না</string>
+    <string name="playback_face_down_sensitivity">উপুড় করার সংবেদনশীলতা</string>
+    <string name="playback_face_down_sensitivity_info">গান থামার আগে ফোন কতক্ষণ উপুড় থাকতে হবে। বেশি হলে দ্রুত সাড়া দেয়। কম হলে বেশি অপেক্ষা করে, তাই দ্রুত উল্টালে গান থামে না।</string>
+    <string name="playback_face_down_sensitivity_keywords">উপুড় উল্টানো সংবেদনশীলতা কতক্ষণ দেরি দ্রুত ধীর কম মাঝারি বেশি</string>
+    <string name="playback_face_down_group">ফোন উপুড় থাকলে</string>
+    <string name="download_now">এখনই ডাউনলোড করুন</string>
+    <!-- 1.8.9.6 (I297, #812): holding the car's next / previous seeks -->
+    <string name="gb_car_hold_seeks">গাড়িতে সামনে-পেছনে যেতে পরের বা আগের ধরে রাখুন</string>
+    <string name="gb_car_hold_seeks_info">স্টিয়ারিং হুইলে পরের বা আগের ধরে রাখলে একটার পর একটা গান না বদলে গানের ভেতরে সামনে-পেছনে যায়, Prism-এ ধরে রাখার মতো একই ধাপে (সেটি বন্ধ থাকলে 10 সে.)। একবার চাপলে এখনও গান বদলায়। অনেক গাড়ি ধরে রাখাকে দ্রুত কয়েকটি চাপ হিসেবে পাঠায়: প্রথমটি তখনও গান বদলায়, আর খুব দ্রুত দুবার চাপলেও ধরে রাখা হিসেবে গোনা হয়।</string>
+    <string name="floating_lyrics_size">ভাসমান গানের কথার আকার</string>
+    <string name="floating_lyrics_size_info">ভাসমান গানের কথার বাবলে টেক্সট কতটা বড় হবে।</string>
+    <string name="playlist_length_format">প্লেলিস্টের দৈর্ঘ্য</string>
+    <string name="playlist_length_format_info">এক দিনের বেশি দীর্ঘ প্লেলিস্ট দিনের বদলে ঘণ্টা ও মিনিটে দেখান।</string>
+    <string name="playlist_length_format_keywords">প্লেলিস্ট দৈর্ঘ্য ঘণ্টা দিন মিনিট সময়</string>
+    <string name="playlist_length_days_hours">দিন ও ঘণ্টা</string>
+    <string name="playlist_length_hours_minutes">ঘণ্টা ও মিনিট</string>
+    <string name="car_folders">গাড়িতে ফোল্ডার</string>
+    <string name="car_folders_info">Android Auto তার হোম স্ক্রিনে কোন ফোল্ডারগুলো দেখাবে তা বেছে নিন, আপনি যে ক্রমে টিক দেবেন সেই ক্রমে। অন্তত একটি টিক দেওয়া থাকবে।</string>
+    <string name="car_folders_keywords">android auto গাড়ি ফোল্ডার হোম স্ক্রিন ট্যাব সাম্প্রতিক লাইব্রেরি আপনার জন্য</string>
+    <string name="ls_tools">লিরিক্স টুল</string>
+    <string name="ls_tools_value">প্লেয়ারে: ⋯ → লিরিক্স</string>
+    <string name="ls_tools_info">একটি গানের লিরিক্স নিজে সিঙ্ক করুন, তার টাইমিং সরান বা একটি গানের জন্য অন্য উৎস বেছে নিন: গানটি চালান, প্লেয়ার খুলে ⋯ → লিরিক্স-এ ট্যাপ করুন। এগুলো এখন যে গানটি চলছে তার জন্য কাজ করে। উপরের উৎসের ক্রম এবং লিরিক্স আগে / পরে সব গানের জন্য।</string>
+    <string name="ls_tools_keywords">লিরিক্স নিজে সিঙ্ক টাইমিং অফসেট ভুল লিরিক্স ঠিক করুন শুধু এই গান প্লেয়ার মেনু sync lyrics by hand timing offset</string>
+    <string name="ls_tools_play_first">আগে একটি গান চালান, তারপর প্লেয়ারে তার ⋯ মেনু খুলুন।</string>
+    <string name="performance_pauses_stories">Rewind ও Replay-এর স্টোরি স্থির থাকে: ভেসে চলা রঙ নেই, ছবির ধীর জুম নেই</string>
 </resources>

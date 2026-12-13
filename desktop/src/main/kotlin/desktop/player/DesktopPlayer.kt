@@ -149,6 +149,8 @@ class DesktopPlayer(
     @Volatile var smartSource: SmartSource? = null
     /** Each key's song (read on the deck's thread: skip silence asks what a song is, and how long). */
     private val keySong = ConcurrentHashMap<Long, Song>()
+    /** The song a deck's [key] is (a [SongStage] asks: Sing), or null. Any thread. */
+    fun songOfKey(key: Long): Song? = keySong[key]
     private val keyLengthUs = ConcurrentHashMap<Long, Long>()
     /** The speed the current song plays at. */
     private var speedNow = 1.0
@@ -308,6 +310,8 @@ class DesktopPlayer(
         cancelPrepared()
         startCurrent(positionNowLocked(), play = playWhenReady, newPlay = false)
     }
+
+    override fun setCastSilent(on: Boolean) { engine.silent = on }
 
     override fun setVolume(volume: Float) {
         val v = volume.coerceIn(0f, 1f)

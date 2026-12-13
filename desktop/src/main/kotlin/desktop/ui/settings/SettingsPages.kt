@@ -91,7 +91,7 @@ enum class SettingsPage(val key: String, val group: SettingsRootGroup, val shown
     DOWNLOADS_DATA("downloads_data", SettingsRootGroup.YOUR_MUSIC),
     RECOMMENDATIONS_HISTORY("recommendations_history", SettingsRootGroup.YOUR_MUSIC),
     CAR("car", SettingsRootGroup.CONNECTIONS, shown = false),
-    SPEAKERS_TVS_BROWSER("speakers_tvs_browser", SettingsRootGroup.CONNECTIONS, shown = false),
+    SPEAKERS_TVS_BROWSER("speakers_tvs_browser", SettingsRootGroup.CONNECTIONS),
     ACCOUNTS_SHARING("accounts_sharing", SettingsRootGroup.CONNECTIONS),
     LANGUAGE_REGION("language_region", SettingsRootGroup.APP),
     BACKUP_ABOUT("backup_about", SettingsRootGroup.APP);

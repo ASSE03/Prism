@@ -1783,7 +1783,7 @@
     <string name="buttons_in_the_car">Кнопки в машине</string>
     <string name="android_auto_car_buttons_shuffle_like">android auto машина кнопки перемешать лайк радио</string>
     <string name="connections">Подключения</string>
-    <string name="speakers_tvs_browser">Колонки, телевизоры и браузер</string>
+    <string name="speakers_tvs_browser">Колонки и телевизоры</string>
     <string name="prism_connect_cast_remote_handoff">prism connect трансляция пульт передача cast</string>
     <string name="rich_presence_status">rich presence статус</string>
     <string name="lastfm_last_fm_scrobble_scrobbling">lastfm last.fm скробблинг scrobble</string>
@@ -4276,7 +4276,7 @@
     <string name="tv_library_signed_out">Войдите, чтобы видеть здесь свои плейлисты, альбомы, исполнителей и понравившиеся треки из YouTube Music.</string>
     <string name="tv_search_how">Нажмите OK на строке поиска, чтобы печатать пультом.</string>
     <string name="tv_search_voice_how">Или выберите микрофон рядом и назовите трек, исполнителя или альбом.</string>
-    <string name="tv_pair_step_find">На телефоне, в Prism, нажмите на строку устройства под элементами управления (или откройте Настройки → Колонки, телевизоры и браузер) и выберите %1$s</string>
+    <string name="tv_pair_step_find">На телефоне, в Prism, нажмите на строку устройства под элементами управления (или откройте Настройки → Колонки и телевизоры) и выберите %1$s</string>
     <string name="sing_quick_slow">Этот телефон слишком медленный для полного разделения, поэтому «Подпевай» использует быстрый способ: убирает то, что звучит в центре микса, где обычно голос. Получается менее чисто, а моно-трек остаётся как есть.</string>
     <string name="sing_mono_song">Этот трек в моно: быстрый способ не может убрать из него голос, поэтому он звучит как есть.</string>
     <string name="tv_sing_measured">Этот телевизор разделяет треки в %1$s раза быстрее, чем они звучат.</string>
@@ -5220,7 +5220,7 @@
     <string name="cn_youtube_keywords">youtube music google аккаунт войти вход выйти выход сменить</string>
     <string name="cn_youtube_history">История YouTube Music</string>
     <string name="cn_youtube_history_keywords">youtube music история история просмотров синхронизация прослушивания онлайн</string>
-    <string name="cn_discord_show">Показывать в Discord, что ты слушаешь</string>
+    <string name="cn_discord_show">Статус в Discord</string>
     <string name="cn_disconnect_lastfm">Отключить Last.fm</string>
     <string name="cn_disconnect_spotify">Отключить Spotify</string>
     <string name="cn_how_to_connect">Как подключить</string>
@@ -5373,7 +5373,7 @@
     <string name="root_sound_quality">Звук и качество</string>
     <string name="root_gestures_buttons">Жесты и кнопки</string>
     <string name="root_downloads_data">Скачанное и трафик</string>
-    <string name="root_recommendations_history">Рекомендации и история</string>
+    <string name="root_recommendations_history">Рекомендации</string>
     <string name="root_car">Машина</string>
     <string name="root_accounts_sharing">Аккаунты и обмен</string>
     <string name="root_crossfade_seconds">Плавный переход %1$d с</string>
@@ -5805,7 +5805,7 @@
     <string name="welcome_line_looks">Стили, звук и плеер, который можно сделать своим</string>
     <string name="whats_new">Что нового</string>
     <string name="back_to_whats_new">Назад к новинкам</string>
-    <string name="whats_new_in_the_guide">Все советы есть и в Руководстве: Настройки → Резервная копия и о приложении.</string>
+    <string name="whats_new_in_the_guide">Все советы есть и в Руководстве, в Настройках.</string>
     <plurals name="n_more_things_since">
         <item quantity="one">И ещё %d новинка с вашего последнего визита</item>
         <item quantity="few">И ещё %d новинки с вашего последнего визита</item>
@@ -5841,7 +5841,7 @@
     <string name="guide_topic_devices_line">Колонки, телевизор, авто, Prism Connect</string>
     <string name="guide_how_library">Здесь хранятся ваши любимые песни.</string>
     <string name="tour_188_also_about">Тур покороче и несколько мелочей.</string>
-    <string name="tour_188_also_guide">Первые шаги для новичков и Руководство: все советы по темам, в Настройки → Резервная копия и о приложении</string>
+    <string name="tour_188_also_guide">Первые шаги для новичков и Руководство: все советы по темам, в Настройках</string>
     <string name="tour_188_also_sing">%1$s (Тексты и «Подпевай»): скрыть микрофон под текстом</string>
     <string name="tour_188_also_radio">«%1$s» сообщает, когда запускается радио</string>
     <string name="tour_188_also_tv">На телевизоре: Настройки → Хранилище → %1$s. И исправления по вашим сообщениям</string>
@@ -6303,4 +6303,41 @@
     <string name="tv_ambient_keep_player">Оставлять плеер на экране</string>
     <string name="tv_ambient_keep_info">Оставлять плеер на экране: пока играет музыка, плеер остаётся на экране вместо фонового экрана или заставки телевизора.</string>
     <string name="moved">Перемещено: «%1$s»</string>
+    <string name="follow_the_phone">Как на телефоне</string>
+    <string name="tv_backdrop_style">Стиль фона</string>
+    <!-- 1.8.9.6 (I289, #805): Fill the screen with full-screen video -->
+    <string name="fill_the_screen_with_video">Видео на весь экран заполняет экран</string>
+    <string name="fill_the_screen_with_video_info">Музыкальное видео на весь экран закрывает весь экран и обрезается по краям, а не помещается между чёрными полосами. Кнопка «Заполнить» на видео во весь экран тоже меняет это.</string>
+    <string name="fill_the_screen_with_video_keywords">заполнить вписать масштаб обрезка чёрные полосы letterbox полный экран музыкальное видео пропорции</string>
+    <string name="last_used">Последняя открытая</string>
+    <string name="hl_library_buttons">Кнопки в библиотеке</string>
+    <string name="hl_library_buttons_info">Выберите, какие кнопки показывать над вашими плейлистами в библиотеке.</string>
+    <string name="hl_library_buttons_keywords">скрыть показать библиотека кнопки открыть ссылку новая папка умный плейлист</string>
+    <string name="playback_face_down_stay">Оставаться на паузе после поднятия</string>
+    <string name="playback_face_down_stay_info">Когда вы берёте телефон в руки, музыка остаётся на паузе, пока вы не нажмёте воспроизведение.</string>
+    <string name="playback_face_down_stay_keywords">экраном вниз перевернуть поднять оставаться на паузе не продолжать</string>
+    <string name="playback_face_down_sensitivity">Чувствительность положения экраном вниз</string>
+    <string name="playback_face_down_sensitivity_info">Как долго телефон должен лежать экраном вниз, прежде чем музыка встанет на паузу. Высокая реагирует быстрее. Низкая ждёт дольше, поэтому быстрый переворот не ставит музыку на паузу.</string>
+    <string name="playback_face_down_sensitivity_keywords">экраном вниз перевернуть чувствительность как долго задержка быстрее позже низкая средняя высокая</string>
+    <string name="playback_face_down_group">Телефон экраном вниз</string>
+    <string name="download_now">Скачать сейчас</string>
+    <!-- 1.8.9.6 (I297, #812): holding the car's next / previous seeks -->
+    <string name="gb_car_hold_seeks">Удерживать «далее» или «назад» в машине для перемотки</string>
+    <string name="gb_car_hold_seeks_info">Если удерживать «далее» или «назад» на руле, песня перематывается, а не переключается одна за другой, с тем же шагом, что и при удержании в Prism (10 с, если там выключено). Одно нажатие по-прежнему переключает песню. Многие машины передают удержание как быстрые нажатия: первое всё равно переключит песню, а очень быстрое двойное нажатие тоже считается удержанием.</string>
+    <string name="floating_lyrics_size">Размер плавающего текста</string>
+    <string name="floating_lyrics_size_info">Размер шрифта в окне плавающего текста песен.</string>
+    <string name="playlist_length_format">Длительность плейлиста</string>
+    <string name="playlist_length_format_info">Показывать плейлисты длиннее суток в часах и минутах вместо дней.</string>
+    <string name="playlist_length_format_keywords">длительность плейлист часы дни минуты время</string>
+    <string name="playlist_length_days_hours">Дни и часы</string>
+    <string name="playlist_length_hours_minutes">Часы и минуты</string>
+    <string name="car_folders">Папки в автомобиле</string>
+    <string name="car_folders_info">Выберите, какие папки Android Auto показывает на главном экране, в том порядке, в котором вы их отметите. Хотя бы одна остаётся отмеченной.</string>
+    <string name="car_folders_keywords">android auto автомобиль папки главный экран вкладки недавние медиатека для вас</string>
+    <string name="ls_tools">Инструменты текста</string>
+    <string name="ls_tools_value">В плеере: ⋯ → Текст</string>
+    <string name="ls_tools_info">Синхронизируйте текст песни вручную, сдвиньте его тайминг или выберите другой источник для одной песни: включите её, откройте плеер и нажмите ⋯ → Текст. Эти инструменты работают с играющей песней. Порядок источников и Текст раньше / позже выше действуют для всех песен.</string>
+    <string name="ls_tools_keywords">синхронизация текста вручную самому тайминг смещение исправить неверный текст только эта песня меню плеера sync lyrics by hand timing offset</string>
+    <string name="ls_tools_play_first">Сначала включите песню, затем откройте её меню ⋯ в плеере.</string>
+    <string name="performance_pauses_stories">Истории Rewind и Replay стоят на месте: без плывущих цветов и без медленного приближения фото</string>
 </resources>

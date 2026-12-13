@@ -76,6 +76,10 @@ internal fun createPlayerController(
     corrections: desktop.data.HeadphoneCorrections? = null,
     eqPresets: com.prism.music.data.prefs.EqPresetStore? = null,
     podcasts: desktop.podcasts.DesktopPodcasts? = null,
+    /** desktop/sing: while Sing is on, songs play in its key. */
+    sing: desktop.sing.DesktopSing? = null,
+    // desktop/offline: downloaded songs (and later your own files) play from this computer before the stream.
+    offline: desktop.offline.Offline? = null,
 ): PlayerController {
     if (System.getProperty("prism.fakePlayer") != null) return FakePlayer.withDemoQueue()
     val resolver = StreamResolver(android.content.Context(), net.http, settings, inner).also { net.resolver = it }
@@ -84,9 +88,11 @@ internal fun createPlayerController(
     val youtubeLoudness: (com.prism.music.data.model.Song) -> Float? = { song ->
         ytm?.let { y -> kotlinx.coroutines.runBlocking { y.playerExtras(song.id, resolver.signatureTimestamp()).loudnessDb?.toFloat() } }
     }
-    // desktop/picture (B43): live stations open their HLS playlist through FFmpeg; everything else as before.
+    // desktop/picture (B43): live stations open their HLS playlist through FFmpeg; everything else as before (and your
+    // own files stand in for streams first: desktop/offline).
     val baseOpener = desktop.player.LiveTrackOpener(
-        desktop.player.StreamTrackOpener(resolver, net.streamHttp), resolver::liveManifest, { desktop.player.LiveHls.soundUrl(net.http, it) },
+        desktop.player.StreamTrackOpener(resolver, net.streamHttp).let { offline?.opener(it) ?: it },
+        resolver::liveManifest, { desktop.player.LiveHls.soundUrl(net.http, it) },
     )
     return desktop.player.DesktopPlayer(
         podcasts?.opener(baseOpener) ?: baseOpener, initialVolume = volume,
@@ -97,7 +103,7 @@ internal fun createPlayerController(
                     eq = desktop.data.EqPresetsOnDesktop.effective(it.eq, corrections?.outputNow(), eqPresets),
                     episodeSpeed = podcasts?.speed?.value ?: 1f,
                 )
-            }
+            }.let { desktop.sing.SingSetup.withSing(it, sing) }
         },
         loudness = loudness, youtubeLoudness = youtubeLoudness, heard = heard,
         songForVideo = { v -> ytm?.let { y -> kotlinx.coroutines.runBlocking { kotlinx.coroutines.withTimeoutOrNull(8_000) { y.songForVideo(v) } } } },
@@ -138,21 +144,34 @@ internal enum class WindowCloseAction { QUIT, HIDE_TO_TRAY }
 internal fun windowCloseAction(keepPlayingInTray: Boolean): WindowCloseAction =
     if (keepPlayingInTray) WindowCloseAction.HIDE_TO_TRAY else WindowCloseAction.QUIT
 
-fun main() {
+fun main(args: Array<String>) {
     val dataDir = SingleInstance.defaultDataDir()
     // An error nothing catches is written to <data>\crashes first thing (Backup & about → Diagnostics shows the last),
     // and the diagnostics log (off until its switch is on) is kept in <data>\diagnostics.
     val crashLog = desktop.diagnostics.CrashLog(File(dataDir, "crashes"), BuildInfo.VERSION).also { it.install() }
     com.prism.music.playback.AudioDiagnostics.init(File(dataDir, "diagnostics"))
+    // :core's words and logs (desktop.core): set before anything resolves a stream or reads a label.
+    desktop.core.DesktopCore.install()
     var bringToFront: (() -> Unit)? = null
+    // desktop/finish-m9 (B49): launch arguments and single-instance handoff arguments.
+    val incomingArgs = kotlinx.coroutines.flow.MutableSharedFlow<List<String>>(replay = 4, extraBufferCapacity = 16)
+    val initialArgs = args.toList()
 
-    val instance = SingleInstance.acquire(dataDir) {
-        SwingUtilities.invokeLater { bringToFront?.invoke() }
-    }
+    val instance = SingleInstance.acquire(
+        dataDir = dataDir,
+        args = initialArgs,
+        onActivate = { SwingUtilities.invokeLater { bringToFront?.invoke() } },
+        onArgs = { handedOff -> incomingArgs.tryEmit(handedOff) },
+    )
     if (instance is SingleInstance.AcquireResult.Secondary) {
         return
     }
+    if (initialArgs.isNotEmpty()) {
+        incomingArgs.tryEmit(initialArgs)
+    }
     val primaryHandle = instance as SingleInstance.AcquireResult.Primary
+    // prism:// links and "Open with" for music files, from the installed app only (never takes over a file type).
+    WindowsRegistration.registerIfInstalled()
     // A restore picked last time (Settings → Backup & about) goes in place first, before anything opens its files.
     val restored = desktop.data.backup.PendingRestore.apply(dataDir)
     // The database (%LOCALAPPDATA%\Prism\prism.db): opened once here, closed at exit. Without it (a file from a newer
@@ -233,7 +252,53 @@ fun main() {
                 val meta = database?.let { com.prism.music.data.meta.MetaRepository(net.http, desktop.foryou.CurrentMetaDao(it)) }
                 desktop.library.OwnLibrary(dataDir, database, genres = { songs -> meta?.cachedGenres(songs) ?: emptyMap() })
             }
-            val player = remember { createPlayerController(net, settingsRepo, inner, ytm, loudness, heard, corrections, eqPresets, podcasts).also { shutdown.player.set(it as? AutoCloseable) } }
+            // desktop/finish-m9 (B42): Blend taste codes and saved Blends.
+            val blends = remember(dataDir, database, signIn) {
+                desktop.blend.DesktopBlends.create(
+                    database = database,
+                    prefs = android.content.FilePrefs(File(File(dataDir, "prefs"), "${desktop.blend.DesktopBlends.PREFS}.json")),
+                    defaultDisplayName = { signIn.account.value?.name.orEmpty() },
+                )
+            }
+            // desktop/finish-m9 (B46): First steps / What's new store.
+            val tourStore = remember(dataDir) {
+                desktop.ui.tour.DesktopTourStore(
+                    android.content.FilePrefs(File(File(dataDir, "prefs"), "${desktop.ui.tour.DesktopTourStore.PREFS}.json")),
+                )
+            }
+            var whatsNewRequests by remember { mutableStateOf(0) }
+            // desktop/sing (B44): Sing, made before the player (its key rides on the player's pitch).
+            val singPlayer = remember { java.util.concurrent.atomic.AtomicReference<PlayerController?>() }
+            val singParts = remember {
+                desktop.sing.SingSetup.sing(dataDir, net.http, net.streamHttp, { net.resolver }, { settingsRepo.current }) { singPlayer.get()?.state?.value?.current?.id }
+            }
+            // desktop/offline: downloads, their covers and lyrics, kept playlists and the online check (B22-B24).
+            val offline = remember {
+                desktop.offline.Offline.create(
+                    dataDir, net.streamHttp, net.http, { net.resolver }, database, { lyricsRepo }, appScope, settingsRepo,
+                    readPlaylist = { id -> var all = true; ytm.playlistAll(id) { all = false }.songs to all },
+                    radio = { song -> ytm.next(song.id, "RDAMVM${song.id}").songs },
+                    likedIds = { libraryActions.likedIds.value },
+                )
+            }
+            DisposableEffect(offline) { openFilesTarget = offline; onDispose { openFilesTarget = null; offline.close() } }
+            // Offline mode (B24): Home, Library and pages from kept copies and downloads when there's no network.
+            val browseSource = remember(musicSource, offline) {
+                offline.musicSource(musicSource) { database?.read { db -> db.songs().liked() }?.map { it.toSong() }.orEmpty() }
+            }
+            val player = remember { createPlayerController(net, settingsRepo, inner, ytm, loudness, heard, corrections, eqPresets, podcasts, offline = offline, sing = singParts.sing).also { shutdown.player.set(it as? AutoCloseable) } }
+            LaunchedEffect(player, offline) { offline.watch(player, this) }
+            // desktop/sing (B44, B45): Sing on the player's decks, and song recognition by the search box (the microphone
+            // is opened only when the listener asks; fingerprints kept offline are looked up a little after start).
+            DisposableEffect(player) {
+                singPlayer.set(player)
+                val attached = desktop.sing.SingSetup.attach(singParts, player, settingsRepo.flow, appScope)
+                onDispose { attached.close() }
+            }
+            val recognize = remember(player) {
+                desktop.sing.SingSetup.recognize(net.http, ytm, { database?.db?.recognitions() }, player, appScope) { desktop.services.DesktopServices.browse(it) }
+            }
+            LaunchedEffect(recognize) { kotlinx.coroutines.delay(10_000); runCatching { recognize.recognizer.lookUpPending() } }
             LaunchedEffect(player, podcasts) {
                 val tracker = desktop.podcasts.EpisodeTracker(podcasts.progress)
                 try {
@@ -292,6 +357,10 @@ fun main() {
                         lastFm = services.lastFm?.let { lf ->
                             desktop.data.imports.DesktopImports.LastFmAccount({ lf.client.user.value }) { page, per, from -> lf.client.recentTracksPage(page, per, from) }
                         },
+                        // desktop/spotify-web: a Spotify download's Liked Songs and playlists, into Library as they're matched.
+                        library = desktop.data.imports.DownloadLibrary(
+                            db, File(dataDir, "imports/library.json"), desktop.spotify.SpotifyShelf(File(dataDir, "imports/spotify-library.json")),
+                        ) { com.prism.music.tr(com.prism.music.R.string.spot_session_likes) },
                     ).also { it.startMatching() }
                 }
             }
@@ -339,6 +408,17 @@ fun main() {
                     )
                 } ?: desktop.replay.Replay.None
             }
+            // desktop/devices (F3, B35-B40): Prism Connect beyond the sign-in: the web remote, casting to speakers and TVs,
+            // moving music to and from other Prisms. Off until switched on; only on the home network card.
+            val connect = remember(player) {
+                net.resolver?.let { r ->
+                    desktop.connect.DesktopConnect.create(
+                        player, settingsRepo, signIn.pairings, dataDir, net.http, desktop.player.StreamTrackOpener(r, net.streamHttp),
+                        ytm, { lyricsRepo }, appScope,
+                    )
+                }
+            }
+            DisposableEffect(connect) { onDispose { connect?.close() } }
             // Song extras (milestone 4, B12): own covers and artist photos, versions, credits, details, own best parts.
             val songExtras = remember(player) {
                 val plays = database?.let { desktop.replay.DatabaseReplay(it) }
@@ -396,6 +476,16 @@ fun main() {
                         scope = appScope,
                         openBrowser = desktop.services.DesktopServices::browse,
                         startMatching = { imports?.startMatching() },
+                        // desktop/spotify-web (B7): "Sign in to Spotify" through Edge or Chrome, its cookies sealed (DPAPI).
+                        web = desktop.spotify.SpotifyWebSession(
+                            desktop.spotify.SpotifyCookieJar(
+                                File(File(dataDir, "accounts"), desktop.spotify.SpotifyCookieJar.FILE), desktop.signin.Dpapi("spotify_web"),
+                            ),
+                            // Profiles a crash left are deleted before its first start (EdgeBrowser.open), never while one is open.
+                            desktop.web.EdgeBrowser(File(dataDir, "web")),
+                            net.http,
+                        ),
+                        downloads = imports?.library?.shelf,
                     ).also { s ->
                         services.jobs.every(desktop.spotify.DesktopSpotify.JOB_NAME, desktop.spotify.DesktopSpotify.JOB_EVERY_MS) { s.runScheduled() }
                         imports?.let { imp -> s.watchMatches(imp.statuses) }
@@ -514,7 +604,7 @@ fun main() {
                 onQuit = ::quitApp,
             )
 
-            CompositionLocalProvider(LocalDesktopImageLoader provides imageLoader, desktop.ui.shared.LocalSharedParts provides sharedParts, desktop.support.LocalSupport provides support) {
+            CompositionLocalProvider(LocalDesktopImageLoader provides imageLoader, desktop.ui.shared.LocalSharedParts provides sharedParts, desktop.support.LocalSupport provides support, desktop.connect.LocalConnect provides connect, desktop.offline.LocalOffline provides offline) {
                 PrismDesktopTheme(settings = appSettings, artworkColor = artworkColor, systemDark = systemDark, inWindow = false) {
                     if (mainVisible) {
                         Window(
@@ -537,6 +627,42 @@ fun main() {
                                 }
                             }
 
+                            // desktop/finish-m9 (B49): accept dropped music files and YouTube Music / prism:// links on the window.
+                            DisposableEffect(window) {
+                                val prev = window.dropTarget
+                                window.dropTarget = java.awt.dnd.DropTarget(
+                                    window,
+                                    java.awt.dnd.DnDConstants.ACTION_COPY_OR_MOVE,
+                                    object : java.awt.dnd.DropTargetAdapter() {
+                                        override fun drop(dtde: java.awt.dnd.DropTargetDropEvent) {
+                                            runCatching {
+                                                dtde.acceptDrop(java.awt.dnd.DnDConstants.ACTION_COPY)
+                                                val t = dtde.transferable
+                                                when {
+                                                    t.isDataFlavorSupported(java.awt.datatransfer.DataFlavor.javaFileListFlavor) -> {
+                                                        @Suppress("UNCHECKED_CAST")
+                                                        val dropped = (t.getTransferData(java.awt.datatransfer.DataFlavor.javaFileListFlavor) as? List<File>).orEmpty()
+                                                        val audio = desktop.app.LaunchLinks.filterAudioPaths(dropped.map { it.toPath() })
+                                                        if (audio.isNotEmpty()) {
+                                                            desktop.app.openFiles(audio)
+                                                        }
+                                                    }
+                                                    t.isDataFlavorSupported(java.awt.datatransfer.DataFlavor.stringFlavor) -> {
+                                                        val text = t.getTransferData(java.awt.datatransfer.DataFlavor.stringFlavor) as? String
+                                                        if (!text.isNullOrBlank()) {
+                                                            incomingArgs.tryEmit(listOf(text.trim()))
+                                                        }
+                                                    }
+                                                }
+                                                dtde.dropComplete(true)
+                                            }.onFailure { dtde.dropComplete(false) }
+                                        }
+                                    },
+                                    true,
+                                )
+                                onDispose { window.dropTarget = prev }
+                            }
+
                             // Support hardware mouse Back (button 4) and Forward (button 5)
                             DisposableEffect(window, navigator) {
                                 val listener = AWTEventListener { evt ->
@@ -555,7 +681,12 @@ fun main() {
 
                             // Holiday Mode (B13): asked once a season, the first time Prism opens in its month.
                             desktop.ui.settings.pages.HolidayModeQuestion(lookStore, looksContext, appSettings.onboarded || signedInAccount != null)
-                            CompositionLocalProvider(desktop.data.extras.LocalSongExtras provides songExtras, desktop.canvas.LocalDesktopCanvas provides canvas, desktop.video.LocalMusicVideos provides musicVideos) {
+                            // Prism Connect's pairing codes and notices, over any screen (desktop/devices).
+                            desktop.ui.connect.ConnectOverlays(connect)
+                            CompositionLocalProvider(
+                                desktop.data.extras.LocalSongExtras provides songExtras, desktop.sing.LocalSing provides singParts, desktop.recognize.LocalRecognize provides recognize,
+                                desktop.canvas.LocalDesktopCanvas provides canvas, desktop.video.LocalMusicVideos provides musicVideos,
+                            ) {
                             PrismDesktopShell(
                                 fullPlayerRequests = fullPlayerRequests,
                                 player = player,
@@ -567,7 +698,7 @@ fun main() {
                                 },
                                 searchSource = searchSource,
                                 lyricsLoader = lyricsLoader,
-                                musicSource = musicSource,
+                                musicSource = browseSource,
                                 navigator = navigator,
                                 darkTheme = dark,
                                 onToggleTheme = { settingsRepo.setThemeMode(if (dark) ThemeMode.LIGHT else ThemeMode.DARK) },
@@ -605,6 +736,15 @@ fun main() {
                                 },
                                 podcasts = podcasts,
                                 ownLibrary = ownLibrary,
+                                incomingArgs = incomingArgs,
+                                resolveVideo = { id ->
+                                    withContext(Dispatchers.IO) {
+                                        runCatching { ytm.next(id).songs.firstOrNull { it.id == id } }.getOrNull()
+                                    }
+                                },
+                                blends = blends,
+                                tourStore = tourStore,
+                                whatsNewRequests = whatsNewRequests,
                                 settingsContent = { page, onPage ->
                                     desktop.ui.settings.SettingsScreen(
                                         prefs = settingsRepo,
@@ -629,6 +769,8 @@ fun main() {
                                             playedYears = { withContext(Dispatchers.IO) { database?.read { it.plays().yearsPlayed() }.orEmpty() } },
                                             spotify = spotify,
                                             hasUploads = uploads.has.collectAsState().value,
+                                            openGuide = { navigator.navigate(Route.Guide) },
+                                            openWhatsNew = { whatsNewRequests++ },
                                         ),
                                     )
                                 },

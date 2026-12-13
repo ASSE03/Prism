@@ -1783,7 +1783,7 @@
     <string name="buttons_in_the_car">車のボタン</string>
     <string name="android_auto_car_buttons_shuffle_like">android auto 車 ボタン シャッフル いいね ラジオ</string>
     <string name="connections">接続</string>
-    <string name="speakers_tvs_browser">スピーカー、テレビ、ブラウザ</string>
+    <string name="speakers_tvs_browser">スピーカーとテレビ</string>
     <string name="prism_connect_cast_remote_handoff">prism connect キャスト リモート handoff</string>
     <string name="rich_presence_status">リッチプレゼンス ステータス rich presence</string>
     <string name="lastfm_last_fm_scrobble_scrobbling">lastfm last.fm スクロブル scrobble</string>
@@ -4117,7 +4117,7 @@
     <string name="tv_library_signed_out">ログインすると、YouTube Music のプレイリスト、アルバム、アーティスト、高く評価した曲がここに表示されます。</string>
     <string name="tv_search_how">検索欄で OK を押すと、リモコンで入力できます。</string>
     <string name="tv_search_voice_how">または横のマイクを選んで、曲名、アーティスト、アルバムを話してください。</string>
-    <string name="tv_pair_step_find">スマートフォンの Prism で、コントロールの下のデバイス表示をタップし（または［設定］→［スピーカー、テレビ、ブラウザ］を開き）、%1$s を選びます</string>
+    <string name="tv_pair_step_find">スマートフォンの Prism で、コントロールの下のデバイス表示をタップし（または［設定］→［スピーカーとテレビ］を開き）、%1$s を選びます</string>
     <string name="sing_quick_slow">このスマホは完全な分離には遅すぎるため、シングは簡易モードを使います：ふつう歌声がある、ミックスの中央の音を取り除きます。仕上がりはやや粗く、モノラルの曲はそのままです。</string>
     <string name="sing_mono_song">この曲はモノラルです：簡易モードでは歌声を取り除けないため、そのまま再生されます。</string>
     <string name="tv_sing_measured">このテレビは再生速度の%1$s倍の速さで曲を分離します。</string>
@@ -4995,7 +4995,7 @@
     <string name="cn_youtube_keywords">youtube music google アカウント ログイン サインイン ログアウト 切り替え account sign in sign out switch</string>
     <string name="cn_youtube_history">YouTube Music の履歴</string>
     <string name="cn_youtube_history_keywords">youtube music 履歴 再生履歴 視聴履歴 同期 ライブ再生 history watch history</string>
-    <string name="cn_discord_show">再生中の曲を Discord に表示</string>
+    <string name="cn_discord_show">Discord ステータス</string>
     <string name="cn_disconnect_lastfm">Last.fm との接続を解除</string>
     <string name="cn_disconnect_spotify">Spotify との接続を解除</string>
     <string name="cn_how_to_connect">接続方法</string>
@@ -5148,7 +5148,7 @@
     <string name="root_sound_quality">サウンドと音質</string>
     <string name="root_gestures_buttons">ジェスチャーとボタン</string>
     <string name="root_downloads_data">ダウンロードとデータ</string>
-    <string name="root_recommendations_history">おすすめと履歴</string>
+    <string name="root_recommendations_history">おすすめ</string>
     <string name="root_car">車</string>
     <string name="root_accounts_sharing">アカウントと共有</string>
     <string name="root_crossfade_seconds">クロスフェード %1$d 秒</string>
@@ -5568,7 +5568,7 @@
     <string name="welcome_line_looks">ルック、サウンド、自分好みにできるプレーヤー</string>
     <string name="whats_new">新機能</string>
     <string name="back_to_whats_new">新機能に戻る</string>
-    <string name="whats_new_in_the_guide">すべてのヒントは、設定 → バックアップと情報 のガイドにもあります。</string>
+    <string name="whats_new_in_the_guide">すべてのヒントは、設定のガイドにもあります。</string>
     <plurals name="n_more_things_since">
         <item quantity="other">前回から、ほかに %d 件の新しい変更があります</item>
     </plurals>
@@ -5601,7 +5601,7 @@
     <string name="guide_topic_devices_line">スピーカー、テレビ、車、Prism Connect</string>
     <string name="guide_how_library">高評価した曲はここに保存されます。</string>
     <string name="tour_188_also_about">短くなったツアーと、いくつかの小さな変更。</string>
-    <string name="tour_188_also_guide">初めての人向けのはじめの一歩と、トピック別にヒントをまとめたガイド(設定 → バックアップと情報)</string>
+    <string name="tour_188_also_guide">初めての人向けのはじめの一歩と、トピック別にヒントをまとめたガイド(設定)</string>
     <string name="tour_188_also_sing">%1$s(歌詞とシング): 歌詞の下のマイクを非表示にします</string>
     <string name="tour_188_also_radio">ラジオが始まると「%1$s」と表示されます</string>
     <string name="tour_188_also_tv">テレビでは 設定 → ストレージ → %1$s。お寄せいただいた報告からの修正もあります</string>
@@ -6030,4 +6030,41 @@
     <string name="tv_ambient_keep_player">プレーヤーを表示したままにする</string>
     <string name="tv_ambient_keep_info">プレーヤーを表示したままにする：音楽の再生中は、アンビエント画面やテレビのスクリーンセーバーに切り替わらず、プレーヤーが表示され続けます。</string>
     <string name="moved">「%1$s」を移動しました</string>
+    <string name="follow_the_phone">スマホに合わせる</string>
+    <string name="tv_backdrop_style">背景のスタイル</string>
+    <!-- 1.8.9.6 (I289, #805): Fill the screen with full-screen video -->
+    <string name="fill_the_screen_with_video">全画面の動画で画面いっぱいに表示</string>
+    <string name="fill_the_screen_with_video_info">全画面のミュージックビデオを、黒い帯の内側に収めず、端をトリミングして画面全体に表示します。全画面動画の「フィル」ボタンでも切り替えられます。</string>
+    <string name="fill_the_screen_with_video_keywords">フィル フィット ズーム トリミング 黒帯 レターボックス 全画面 ミュージックビデオ 縦横比</string>
+    <string name="last_used">最後に使ったタブ</string>
+    <string name="hl_library_buttons">ライブラリのボタン</string>
+    <string name="hl_library_buttons_info">ライブラリのプレイリストの上に表示するボタンを選びます。</string>
+    <string name="hl_library_buttons_keywords">非表示 表示 ライブラリ ボタン リンクを開く 新しいフォルダ スマートプレイリスト</string>
+    <string name="playback_face_down_stay">持ち上げても一時停止のまま</string>
+    <string name="playback_face_down_stay_info">スマートフォンを持ち上げても、再生を押すまで音楽は一時停止のままです。</string>
+    <string name="playback_face_down_stay_keywords">伏せる 裏返す 持ち上げる 一時停止のまま 再開しない</string>
+    <string name="playback_face_down_sensitivity">伏せ検出の感度</string>
+    <string name="playback_face_down_sensitivity_info">音楽が一時停止するまで、スマートフォンを伏せておく時間です。高いと早く反応します。低いと長く待つので、さっと裏返しても止まりません。</string>
+    <string name="playback_face_down_sensitivity_keywords">伏せる 裏返す 感度 どのくらい 遅れ 早く 遅く 低 中 高</string>
+    <string name="playback_face_down_group">スマートフォンを伏せたとき</string>
+    <string name="download_now">今すぐダウンロード</string>
+    <!-- 1.8.9.6 (I297, #812): holding the car's next / previous seeks -->
+    <string name="gb_car_hold_seeks">車で次へ / 前へを長押ししてシーク</string>
+    <string name="gb_car_hold_seeks_info">ハンドルの次へ・前へを長押しすると、曲を次々に飛ばす代わりに曲の中をシークします。シーク幅は Prism 内で長押ししたときと同じです（そちらがオフのときは 10 秒）。1 回押すと今まで通り曲が変わります。多くの車は長押しを素早い連続押しとして送るため、最初の 1 回は曲が変わり、とても素早いダブル押しも長押しとして扱われます。</string>
+    <string name="floating_lyrics_size">フローティング歌詞のサイズ</string>
+    <string name="floating_lyrics_size_info">フローティング歌詞バブル内の文字の大きさです。</string>
+    <string name="playlist_length_format">プレイリストの長さ</string>
+    <string name="playlist_length_format_info">1日を超えるプレイリストを日数ではなく時間と分で表示します。</string>
+    <string name="playlist_length_format_keywords">プレイリスト 長さ 時間 日数 分 再生時間</string>
+    <string name="playlist_length_days_hours">日と時間</string>
+    <string name="playlist_length_hours_minutes">時間と分</string>
+    <string name="car_folders">車のフォルダ</string>
+    <string name="car_folders_info">Android Auto のホーム画面に表示するフォルダを、チェックした順に選びます。少なくとも 1 つはチェックされたままになります。</string>
+    <string name="car_folders_keywords">android auto 車 フォルダ ホーム画面 タブ 最近 ライブラリ あなたへ</string>
+    <string name="ls_tools">歌詞ツール</string>
+    <string name="ls_tools_value">プレーヤー内：⋯ → 歌詞</string>
+    <string name="ls_tools_info">曲の歌詞を手動で同期したり、タイミングをずらしたり、1曲だけ別のソースを選んだりできます。曲を再生してプレーヤーを開き、⋯ → 歌詞 をタップしてください。再生中の曲に対して働きます。上の「ソースの順番」と「歌詞を早く / 遅く」はすべての曲に適用されます。</string>
+    <string name="ls_tools_keywords">歌詞 同期 手動 自分で タイミング オフセット 間違った歌詞 修正 この曲だけ プレーヤー メニュー sync lyrics by hand timing offset</string>
+    <string name="ls_tools_play_first">先に曲を再生してから、プレーヤーで ⋯ メニューを開いてください。</string>
+    <string name="performance_pauses_stories">RewindとReplayのストーリーは静止します：色の移ろいも、写真のゆっくりしたズームもありません</string>
 </resources>

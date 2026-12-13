@@ -143,16 +143,19 @@ class SettingsReachTest {
     // ------------------------------------------------------------------ Tests
 
     @Test fun theMapAndTheCodeAreReadWhole() {
-        assertEquals("rows in the map", 430, map.size)
+        // 440: main's ten new phone settings (1.8.9.6, six merged with :core and four on 13 Dec): C or D, none A or B.
+        assertEquals("rows in the map", 440, map.size)
         // 281: "stop when swiped away" is C on a computer (the close button has the desktop's own key, 7 Dec).
         // 284: the equalizer and Prism Spatial (eq, soft_spatial, soft_spatial_amount) are A since the desktop's own sound
         // chain runs them (milestone 4, B16 and B17).
         // 285: the Discord status (discord_presence) is B, through the Discord app on the computer (milestone 4, B5).
         // 294: Replay's nine (Replay's card and graph, hours, theme colors, the stories' type, the three notices, Finish
         // the lyric) since the desktop has Replay (milestone 4, B1-B3).
-        // 307: Canvas on, its animated covers and its sheet's seven rows since the desktop plays them (desktop/picture, B29, B30),
+        // 304: Sing's three (B44), Prism Connect's two (B35, B38), and offline's five: smart_downloads, offline_gb (B23),
+        // own_lossy_files, lossless_local (B25), embedded_lyrics (B27).
+        // 317: Canvas on, its animated covers and its sheet's seven rows since the desktop plays them (desktop/picture, B29, B30),
         // and the music videos' four (Song / Video, Keep playing videos, Music video quality, Lyrics on music videos; B28).
-        assertEquals("A and B settings in the map", 307, reachable.size)
+        assertEquals("A and B settings in the map", 317, reachable.size)
         assertTrue("setters read from Settings.kt: ${setters.size}", setters.size > 300)
         // Looks holds no setting of its own (a Look is all of the look settings): the map has no rows for it.
         assertEquals("every page of the map is known", phonePages.keys - "Looks", map.map { it.page }.toSet() - "Not on a page")

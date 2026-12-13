@@ -1783,7 +1783,7 @@
     <string name="buttons_in_the_car">Tasten im Auto</string>
     <string name="android_auto_car_buttons_shuffle_like">android auto auto tasten shuffle gefällt mir radio</string>
     <string name="connections">Verbindungen</string>
-    <string name="speakers_tvs_browser">Lautsprecher, Fernseher &amp; Browser</string>
+    <string name="speakers_tvs_browser">Lautsprecher &amp; Fernseher</string>
     <string name="prism_connect_cast_remote_handoff">prism connect streamen fernbedienung übergabe cast remote handoff</string>
     <string name="rich_presence_status">rich presence status</string>
     <string name="lastfm_last_fm_scrobble_scrobbling">lastfm last.fm scrobble scrobbling</string>
@@ -4170,7 +4170,7 @@
     <string name="tv_library_signed_out">Melde dich an, um hier deine Playlists, Alben, Künstler und Lieblingssongs aus YouTube Music zu sehen.</string>
     <string name="tv_search_how">Drück OK auf der Suchzeile, um mit der Fernbedienung zu tippen.</string>
     <string name="tv_search_voice_how">Oder wähl das Mikrofon daneben und sag einen Song, Künstler oder ein Album.</string>
-    <string name="tv_pair_step_find">Tippe auf dem Handy in Prism auf die Gerätezeile unter der Steuerung (oder öffne Einstellungen → Lautsprecher, Fernseher &amp; Browser) und wähle %1$s</string>
+    <string name="tv_pair_step_find">Tippe auf dem Handy in Prism auf die Gerätezeile unter der Steuerung (oder öffne Einstellungen → Lautsprecher &amp; Fernseher) und wähle %1$s</string>
     <string name="sing_quick_slow">Dieses Handy ist für die volle Trennung zu langsam, deshalb nutzt Mitsingen den schnellen Weg: Es nimmt heraus, was in der Mitte des Mixes liegt, wo meist die Stimme ist. Das klingt weniger sauber, und ein Mono-Song bleibt, wie er ist.</string>
     <string name="sing_mono_song">Dieser Song ist mono: Der schnelle Weg kann seine Stimme nicht herausnehmen, deshalb läuft er, wie er ist.</string>
     <string name="tv_sing_measured">Dieser Fernseher trennt Songs %1$s× so schnell, wie sie spielen.</string>
@@ -5070,7 +5070,7 @@
     <string name="cn_youtube_keywords">youtube music google konto anmelden einloggen abmelden wechseln account sign in log in sign out switch</string>
     <string name="cn_youtube_history">YouTube Music-Verlauf</string>
     <string name="cn_youtube_history_keywords">youtube music verlauf wiedergabeverlauf abgleichen live wiedergaben history watch history plays</string>
-    <string name="cn_discord_show">Auf Discord zeigen, was du hörst</string>
+    <string name="cn_discord_show">Discord-Status</string>
     <string name="cn_disconnect_lastfm">Last.fm trennen</string>
     <string name="cn_disconnect_spotify">Spotify trennen</string>
     <string name="cn_how_to_connect">So verbindest du</string>
@@ -5223,7 +5223,7 @@
     <string name="root_sound_quality">Klang &amp; Qualität</string>
     <string name="root_gestures_buttons">Gesten &amp; Tasten</string>
     <string name="root_downloads_data">Downloads &amp; Daten</string>
-    <string name="root_recommendations_history">Empfehlungen &amp; Verlauf</string>
+    <string name="root_recommendations_history">Empfehlungen</string>
     <string name="root_car">Auto</string>
     <string name="root_accounts_sharing">Konten &amp; Teilen</string>
     <string name="root_crossfade_seconds">Crossfade %1$d s</string>
@@ -5647,7 +5647,7 @@
     <string name="welcome_line_looks">Looks, Sound und ein Player nach deinem Geschmack</string>
     <string name="whats_new">Neuigkeiten</string>
     <string name="back_to_whats_new">Zurück zu den Neuigkeiten</string>
-    <string name="whats_new_in_the_guide">Jeder Tipp steht auch im Guide, unter Einstellungen → Backup &amp; Info.</string>
+    <string name="whats_new_in_the_guide">Jeder Tipp steht auch im Guide, unter Einstellungen.</string>
     <plurals name="n_more_things_since">
         <item quantity="one">Und %d weitere Neuerung seit deinem letzten Besuch</item>
         <item quantity="other">Und %d weitere Neuerungen seit deinem letzten Besuch</item>
@@ -5681,7 +5681,7 @@
     <string name="guide_topic_devices_line">Lautsprecher, TV, Auto, Prism Connect</string>
     <string name="guide_how_library">Deine gelikten Songs liegen hier.</string>
     <string name="tour_188_also_about">Eine kürzere Tour und ein paar kleinere Dinge.</string>
-    <string name="tour_188_also_guide">Erste Schritte für Neue und der Guide: jeder Tipp nach Thema, unter Einstellungen → Backup &amp; Info</string>
+    <string name="tour_188_also_guide">Erste Schritte für Neue und der Guide: jeder Tipp nach Thema, unter Einstellungen</string>
     <string name="tour_188_also_sing">%1$s (Songtexte &amp; Mitsingen): das Mikrofon unter den Songtexten ausblenden</string>
     <string name="tour_188_also_radio">\"%1$s\" sagt Bescheid, wenn ein Radio loslegt</string>
     <string name="tour_188_also_tv">Am TV: Einstellungen → Speicher → %1$s. Und Fixes aus euren Meldungen</string>
@@ -6121,4 +6121,41 @@
     <string name="tv_ambient_keep_player">Player anzeigen lassen</string>
     <string name="tv_ambient_keep_info">Player anzeigen lassen: Während Musik läuft, bleibt der Player auf dem Bildschirm, statt des Ruhebildschirms oder des Bildschirmschoners des Fernsehers.</string>
     <string name="moved">„%1$s“ verschoben</string>
+    <string name="follow_the_phone">Wie das Handy</string>
+    <string name="tv_backdrop_style">Hintergrundstil</string>
+    <!-- 1.8.9.6 (I289, #805): Fill the screen with full-screen video -->
+    <string name="fill_the_screen_with_video">Vollbildvideo füllt den Bildschirm</string>
+    <string name="fill_the_screen_with_video_info">Ein Musikvideo im Vollbild bedeckt den ganzen Bildschirm und schneidet seine Ränder ab, statt zwischen schwarzen Balken zu sitzen. Die Schaltfläche Füllen im Vollbildvideo ändert das ebenfalls.</string>
+    <string name="fill_the_screen_with_video_keywords">füllen anpassen zoom zuschneiden schwarze balken letterbox vollbild musikvideo seitenverhältnis</string>
+    <string name="last_used">Zuletzt verwendet</string>
+    <string name="hl_library_buttons">Schaltflächen in der Bibliothek</string>
+    <string name="hl_library_buttons_info">Wähle, welche Schaltflächen über deinen Playlists in der Bibliothek angezeigt werden.</string>
+    <string name="hl_library_buttons_keywords">ausblenden anzeigen bibliothek schaltflächen link öffnen neuer ordner smart playlist</string>
+    <string name="playback_face_down_stay">Nach dem Aufheben pausiert lassen</string>
+    <string name="playback_face_down_stay_info">Wenn du das Handy aufhebst, bleibt die Musik pausiert, bis du auf Wiedergabe tippst.</string>
+    <string name="playback_face_down_stay_keywords">Display nach unten umdrehen aufheben pausiert bleiben nicht fortsetzen</string>
+    <string name="playback_face_down_sensitivity">Empfindlichkeit beim Umdrehen</string>
+    <string name="playback_face_down_sensitivity_info">Wie lange das Handy mit dem Display nach unten liegen muss, bevor die Musik pausiert. Hoch reagiert früher. Niedrig wartet länger, sodass ein kurzes Umdrehen die Musik nicht pausiert.</string>
+    <string name="playback_face_down_sensitivity_keywords">Display nach unten umdrehen Empfindlichkeit wie lange Verzögerung früher später niedrig mittel hoch</string>
+    <string name="playback_face_down_group">Handy mit Display nach unten</string>
+    <string name="download_now">Jetzt herunterladen</string>
+    <!-- 1.8.9.6 (I297, #812): holding the car's next / previous seeks -->
+    <string name="gb_car_hold_seeks">Weiter oder Zurück im Auto halten zum Spulen</string>
+    <string name="gb_car_hold_seeks_info">Wenn du Weiter oder Zurück am Lenkrad hältst, spult Prism im Song, statt einen Song nach dem anderen zu überspringen, in denselben Schritten wie beim Halten in Prism (10 s, wenn das aus ist). Ein einzelner Druck überspringt weiterhin. Viele Autos senden ein Halten als schnelle Drücke: Der erste überspringt trotzdem, und ein sehr schneller Doppeldruck zählt ebenfalls als Halten.</string>
+    <string name="floating_lyrics_size">Größe der schwebenden Liedtexte</string>
+    <string name="floating_lyrics_size_info">Wie groß der Text in der schwebenden Liedtext-Blase ist.</string>
+    <string name="playlist_length_format">Playlist-Länge</string>
+    <string name="playlist_length_format_info">Playlists über einem Tag in Stunden und Minuten statt in Tagen anzeigen.</string>
+    <string name="playlist_length_format_keywords">Playlist Länge Dauer Stunden Tage Zeit</string>
+    <string name="playlist_length_days_hours">Tage und Stunden</string>
+    <string name="playlist_length_hours_minutes">Stunden und Minuten</string>
+    <string name="car_folders">Ordner im Auto</string>
+    <string name="car_folders_info">Wähle, welche Ordner Android Auto auf dem Startbildschirm anzeigt, in der Reihenfolge, in der du sie anhakst. Mindestens einer bleibt angehakt.</string>
+    <string name="car_folders_keywords">android auto auto ordner startbildschirm tabs zuletzt bibliothek für dich</string>
+    <string name="ls_tools">Songtext-Werkzeuge</string>
+    <string name="ls_tools_value">Im Player: ⋯ → Songtext</string>
+    <string name="ls_tools_info">Den Songtext eines Titels von Hand synchronisieren, sein Timing verschieben oder für einen Titel eine andere Quelle wählen: Titel abspielen, den Player öffnen und ⋯ → Songtext tippen. Das gilt für den Titel, der gerade läuft. Reihenfolge der Quellen und Songtext früher / später oben gelten für alle Titel.</string>
+    <string name="ls_tools_keywords">songtext selbst von hand synchronisieren timing versatz falschen songtext korrigieren nur dieser titel player menü sync lyrics by hand timing offset</string>
+    <string name="ls_tools_play_first">Spiele zuerst einen Titel ab und öffne dann im Player sein ⋯-Menü.</string>
+    <string name="performance_pauses_stories">Rewind- und Replay-Stories bleiben stehen: keine wandernden Farben, kein langsamer Foto-Zoom</string>
 </resources>

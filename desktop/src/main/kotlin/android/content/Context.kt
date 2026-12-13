@@ -89,6 +89,11 @@ class MemoryPrefs : SharedPreferences {
 object ContentResolver {
     fun openInputStream(uri: android.net.Uri): java.io.InputStream? = runCatching { fileOf(uri).inputStream() }.getOrNull()
 
+    // desktop/offline: a file's descriptor (the shared EmbeddedLyrics.kt's reader opens one).
+    @Suppress("UNUSED_PARAMETER")
+    fun openFileDescriptor(uri: android.net.Uri, mode: String): android.os.ParcelFileDescriptor? =
+        runCatching { android.os.ParcelFileDescriptor(fileOf(uri).inputStream()) }.getOrNull()
+
     @Suppress("UNUSED_PARAMETER")
     fun query(uri: android.net.Uri, projection: Array<String>?, selection: String?, args: Array<String>?, order: String?): Cursor? =
         runCatching { fileOf(uri).name }.getOrNull()?.let { name -> Cursor(listOf(name)) }

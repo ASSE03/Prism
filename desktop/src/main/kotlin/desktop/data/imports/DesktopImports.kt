@@ -24,6 +24,7 @@ import com.prism.music.data.model.Song
 import desktop.data.DesktopDatabase
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
@@ -68,6 +69,8 @@ class DesktopImports(
     private val autoMatch: Boolean = true,
     /** The connected Last.fm account (desktop.services.DesktopLastFm); null: Last.fm isn't offered. */
     val lastFm: LastFmAccount? = null,
+    /** A Spotify download's Liked Songs and playlists (desktop/spotify-web); null: its library isn't brought. */
+    val library: DownloadLibrary? = null,
 ) {
     /** What reading Last.fm's scrobbles needs: who is connected, and one page of `user.getRecentTracks` (JSON). */
     class LastFmAccount(val user: () -> String?, val page: suspend (page: Int, perPage: Int, from: Long?) -> String)
@@ -161,8 +164,8 @@ class DesktopImports(
             source, plays, keys.size, first.takeIf { plays > 0 }, last.takeIf { plays > 0 }, library, kinds, skipped,
             newPlays = fresh.plays, newFirstAt = fresh.firstAt, newLastAt = fresh.lastAt,
             lastImportAt = lastImport(source),
-            // The library isn't brought on the desktop: nothing of it counts as news here.
-            libraryNews = LibraryNews(),
+            // Liked Songs and playlists come into Library (albums and artists don't yet): what of them is new.
+            libraryNews = this@DesktopImports.library?.takeIf { !library.isEmpty }?.news(library) ?: LibraryNews(),
             entries = entries,
         )
     }
@@ -202,6 +205,8 @@ class DesktopImports(
                     drain()
                 }
                 val stats = session.finish()
+                // The download's Liked Songs and playlists, read with the preview: lined up for matching with the plays.
+                if (source == ImportSource.SPOTIFY) library?.add(preview.library, importer)
                 // YouTube Music (live)'s plays that a Takeout has count once (Takeout is the complete history).
                 if (source == ImportSource.TAKEOUT) runCatching { db.write { it.imports().dropYouTubeLiveTwins(YOUTUBE_LIVE_TWIN_MS) } }
                 noteImport(source)
@@ -296,6 +301,8 @@ class DesktopImports(
     suspend fun remove(source: ImportSource) = lock.withLock {
         withContext(io) {
             importer.remove(source, emptySet())
+            // What the download's library already put in Library stays, and a newer download tops it up.
+            if (source == ImportSource.SPOTIFY) library?.forgetWaiting()
             prefs.edit().remove(countKey(source)).remove(lastKey(source)).remove(remindedKey(source)).apply()
             if (source == ImportSource.LASTFM) prefs.edit().remove(LASTFM_UNFINISHED).apply()
             _counted.value = _counted.value - source
@@ -307,12 +314,14 @@ class DesktopImports(
      * "Take the best match for all" in Needs a look. Returns how many were taken. It doesn't wait for a matching run:
      * matching only takes songs not tried yet (or not found), never one waiting here.
      */
-    suspend fun takeBestForAll(): Int = importer.takeBestPaged()
+    suspend fun takeBestForAll(): Int = importer.takeBestPaged().also { library?.apply() }
 
     /** The listener's pick in "Needs a look" ([song] null: none of these). */
     suspend fun fix(key: String, song: Song?) = withContext(io) {
         val m = db.read { it.imports().match(key) } ?: return@withContext
         importer.fix(m, song)
+        // A song picked for a download's playlist or Liked Songs goes in now.
+        library?.apply()
     }
 
     // ---- Matching
@@ -365,6 +374,7 @@ class DesktopImports(
                     // Offline or refused a few times running: stop for now, tried again later.
                     if (failures >= AT_ONCE * 3) return@withContext false
                     _matching.value = done to total
+                    if (done % LIBRARY_EVERY < AT_ONCE) library?.let { l -> runCatching { l.apply() } }
                     pause(PAUSE_MS)
                     if (now() >= until || stopped()) break
                 }
@@ -372,12 +382,16 @@ class DesktopImports(
             db.read { it.imports().toMatchCount(week) } == 0
         } finally {
             _matching.value = null
+            // Songs matched for a download's Liked Songs and playlists go into their lists.
+            library?.let { l -> withContext(NonCancellable) { runCatching { l.apply() } } }
         }
     } }
 
     private fun ImportMatchEntity.toTrack() = TrackToMatch(title, artist, album, durationMs, atLeastMs, isrc, youtubeId)
 
     companion object {
+        /** A download's lists are brought up to date about every this many songs matched (and when a run ends). */
+        private const val LIBRARY_EVERY = 30
         /** The phone's preferences file for imports (its keys too), here prefs/imports.json. */
         const val PREFS = "imports"
         const val TEACH = "teach"

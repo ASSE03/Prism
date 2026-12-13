@@ -1783,7 +1783,7 @@
     <string name="buttons_in_the_car">الأزرار في السيارة</string>
     <string name="android_auto_car_buttons_shuffle_like">android auto سيارة أزرار ترتيب عشوائي إعجاب راديو</string>
     <string name="connections">الاتصالات</string>
-    <string name="speakers_tvs_browser">مكبرات الصوت والتلفزيون والمتصفح</string>
+    <string name="speakers_tvs_browser">مكبرات الصوت والتلفزيون</string>
     <string name="prism_connect_cast_remote_handoff">prism connect بث تحكم عن بُعد تسليم cast remote</string>
     <string name="rich_presence_status">rich presence حالة</string>
     <string name="lastfm_last_fm_scrobble_scrobbling">lastfm last.fm scrobble تسجيل الاستماع</string>
@@ -4382,7 +4382,7 @@
     <string name="tv_library_signed_out">سجّل الدخول لترى هنا قوائم التشغيل والألبومات والفنانين والأغاني التي أعجبتك من YouTube Music.</string>
     <string name="tv_search_how">اضغط OK على سطر البحث لتكتب باستخدام جهاز التحكم.</string>
     <string name="tv_search_voice_how">أو اختر الميكروفون بجانبه وقل اسم أغنية أو فنان أو ألبوم.</string>
-    <string name="tv_pair_step_find">على هاتفك، في Prism، انقر على سطر الجهاز أسفل عناصر التحكم (أو افتح الإعدادات ← مكبرات الصوت والتلفزيون والمتصفح) واختر %1$s</string>
+    <string name="tv_pair_step_find">على هاتفك، في Prism، انقر على سطر الجهاز أسفل عناصر التحكم (أو افتح الإعدادات ← مكبرات الصوت والتلفزيون) واختر %1$s</string>
     <string name="sing_quick_slow">هذا الهاتف أبطأ من أن يشغّل الفصل الكامل، لذا يستخدم الغناء الطريقة السريعة: يزيل ما في منتصف المزج، حيث يكون الصوت عادةً. النتيجة أقل نقاءً، والأغنية الأحادية تبقى كما هي.</string>
     <string name="sing_mono_song">هذه الأغنية أحادية: لا تستطيع الطريقة السريعة إزالة صوتها، لذا تُشغَّل كما هي.</string>
     <string name="tv_sing_measured">يفصل هذا التلفزيون الأغاني بسرعة %1$s× من سرعة تشغيلها.</string>
@@ -5370,7 +5370,7 @@
     <string name="cn_youtube_keywords">يوتيوب ميوزك حساب جوجل تسجيل الدخول تسجيل الخروج تبديل youtube music google account sign in</string>
     <string name="cn_youtube_history">سجلّ YouTube Music</string>
     <string name="cn_youtube_history_keywords">سجلّ يوتيوب ميوزك سجل المشاهدة مزامنة التشغيلات youtube music history</string>
-    <string name="cn_discord_show">إظهار ما تشغّله على Discord</string>
+    <string name="cn_discord_show">حالة Discord</string>
     <string name="cn_disconnect_lastfm">قطع الاتصال بـ Last.fm</string>
     <string name="cn_disconnect_spotify">قطع الاتصال بـ Spotify</string>
     <string name="cn_how_to_connect">طريقة الربط</string>
@@ -5523,7 +5523,7 @@
     <string name="root_sound_quality">الصوت والجودة</string>
     <string name="root_gestures_buttons">الإيماءات والأزرار</string>
     <string name="root_downloads_data">التنزيلات والبيانات</string>
-    <string name="root_recommendations_history">التوصيات والسجلّ</string>
+    <string name="root_recommendations_history">التوصيات</string>
     <string name="root_car">السيارة</string>
     <string name="root_accounts_sharing">الحسابات والمشاركة</string>
     <string name="root_crossfade_seconds">التلاشي المتداخل %1$d ث</string>
@@ -5963,7 +5963,7 @@
     <string name="welcome_line_looks">مظاهر وصوت ومشغّل تجعله لك</string>
     <string name="whats_new">الجديد</string>
     <string name="back_to_whats_new">العودة إلى الجديد</string>
-    <string name="whats_new_in_the_guide">كل نصيحة موجودة أيضًا في الدليل، في الإعدادات ← النسخ الاحتياطي وحول.</string>
+    <string name="whats_new_in_the_guide">كل نصيحة موجودة أيضًا في الدليل، في الإعدادات.</string>
     <plurals name="n_more_things_since">
         <item quantity="zero">و%d أشياء أخرى منذ آخر نظرة لك</item>
         <item quantity="one">وشيء آخر منذ آخر نظرة لك</item>
@@ -6001,7 +6001,7 @@
     <string name="guide_topic_devices_line">السماعات والتلفاز والسيارة وPrism Connect</string>
     <string name="guide_how_library">أغانيك المفضّلة محفوظة هنا.</string>
     <string name="tour_188_also_about">جولة أقصر، وبضعة أشياء أصغر.</string>
-    <string name="tour_188_also_guide">الخطوات الأولى للمستخدمين الجدد، والدليل: كل نصيحة حسب الموضوع، في الإعدادات ← النسخ الاحتياطي وحول</string>
+    <string name="tour_188_also_guide">الخطوات الأولى للمستخدمين الجدد، والدليل: كل نصيحة حسب الموضوع، في الإعدادات</string>
     <string name="tour_188_also_sing">%1$s (الكلمات والغناء): إخفاء الميكروفون أسفل الكلمات</string>
     <string name="tour_188_also_radio">\"%1$s\" يخبرك بذلك عند بدء راديو</string>
     <string name="tour_188_also_tv">على التلفاز: الإعدادات ← التخزين ← %1$s. وإصلاحات من بلاغاتك</string>
@@ -6485,4 +6485,41 @@
     <string name="tv_ambient_keep_player">إبقاء المشغّل ظاهرًا</string>
     <string name="tv_ambient_keep_info">إبقاء المشغّل ظاهرًا: يبقى المشغّل على الشاشة أثناء تشغيل الموسيقى، بدلًا من الشاشة الهادئة أو شاشة توقف التلفزيون.</string>
     <string name="moved">تم نقل «%1$s»</string>
+    <string name="follow_the_phone">اتباع الهاتف</string>
+    <string name="tv_backdrop_style">نمط الخلفية</string>
+    <!-- 1.8.9.6 (I289, #805): Fill the screen with full-screen video -->
+    <string name="fill_the_screen_with_video">الفيديو بملء الشاشة يملأ الشاشة</string>
+    <string name="fill_the_screen_with_video_info">يغطي الفيديو الموسيقي في وضع ملء الشاشة الشاشة بالكامل ويقصّ أطرافه بدلًا من أن يظهر كاملًا بين أشرطة سوداء. يغيّر زر التعبئة في الفيديو بملء الشاشة هذا الخيار أيضًا.</string>
+    <string name="fill_the_screen_with_video_keywords">تعبئة ملاءمة تكبير قص أشرطة سوداء ملء الشاشة فيديو موسيقي نسبة العرض</string>
+    <string name="last_used">آخر استخدام</string>
+    <string name="hl_library_buttons">أزرار المكتبة</string>
+    <string name="hl_library_buttons_info">اختر الأزرار التي تظهر فوق قوائم التشغيل في المكتبة.</string>
+    <string name="hl_library_buttons_keywords">إخفاء إظهار أزرار المكتبة فتح رابط مجلد جديد قائمة تشغيل ذكية</string>
+    <string name="playback_face_down_stay">البقاء متوقفًا مؤقتًا عند الالتقاط</string>
+    <string name="playback_face_down_stay_info">عند التقاط الهاتف تبقى الموسيقى متوقفة مؤقتًا حتى تضغط على تشغيل.</string>
+    <string name="playback_face_down_stay_keywords">وجه لأسفل قلب التقاط البقاء متوقفا إيقاف مؤقت عدم الاستئناف</string>
+    <string name="playback_face_down_sensitivity">حساسية الوضع المقلوب</string>
+    <string name="playback_face_down_sensitivity_info">المدة التي يجب أن يبقى فيها الهاتف مقلوبًا قبل إيقاف الموسيقى. العالية تستجيب أسرع. المنخفضة تنتظر أطول، فلا يوقفها قلب سريع.</string>
+    <string name="playback_face_down_sensitivity_keywords">وجه لأسفل قلب حساسية مدة تأخير أسرع أبطأ منخفضة متوسطة عالية</string>
+    <string name="playback_face_down_group">الهاتف مقلوب</string>
+    <string name="download_now">نزّل الآن</string>
+    <!-- 1.8.9.6 (I297, #812): holding the car's next / previous seeks -->
+    <string name="gb_car_hold_seeks">اضغط مطولًا على التالي أو السابق في السيارة للتنقل</string>
+    <string name="gb_car_hold_seeks_info">الضغط مطولًا على التالي أو السابق في عجلة القيادة ينقلك داخل الأغنية بدل تخطي الأغاني واحدة تلو الأخرى، بنفس خطوة الضغط المطول داخل Prism (10 ث إذا كانت متوقفة). الضغطة الواحدة لا تزال تتخطى. كثير من السيارات ترسل الضغط المطول كضغطات سريعة: الأولى لا تزال تتخطى، والضغطتان السريعتان جدًا تُحسبان ضغطًا مطولًا أيضًا.</string>
+    <string name="floating_lyrics_size">حجم الكلمات العائمة</string>
+    <string name="floating_lyrics_size_info">حجم النص في فقاعة الكلمات العائمة.</string>
+    <string name="playlist_length_format">مدة قائمة التشغيل</string>
+    <string name="playlist_length_format_info">عرض قوائم التشغيل الأطول من يوم بالساعات والدقائق بدلاً من الأيام.</string>
+    <string name="playlist_length_format_keywords">مدة قائمة التشغيل ساعات أيام وقت</string>
+    <string name="playlist_length_days_hours">الأيام والساعات</string>
+    <string name="playlist_length_hours_minutes">الساعات والدقائق</string>
+    <string name="car_folders">المجلدات في السيارة</string>
+    <string name="car_folders_info">اختر المجلدات التي يعرضها Android Auto على شاشته الرئيسية، بالترتيب الذي تحدده. يبقى مجلد واحد على الأقل محددًا.</string>
+    <string name="car_folders_keywords">أندرويد أوتو السيارة المجلدات الشاشة الرئيسية علامات التبويب الأخيرة المكتبة مصنوع لك</string>
+    <string name="ls_tools">أدوات الكلمات</string>
+    <string name="ls_tools_value">في المشغّل: ⋯ ← الكلمات</string>
+    <string name="ls_tools_info">زامِن كلمات الأغنية يدويًا، أو حرّك توقيتها، أو اختر مصدرًا آخر لأغنية واحدة: شغّلها، وافتح المشغّل واضغط ⋯ ← الكلمات. تعمل هذه الأدوات على الأغنية قيد التشغيل. أما ترتيب المصادر والكلمات أبكر / أبطأ أعلاه فتنطبق على كل الأغاني.</string>
+    <string name="ls_tools_keywords">مزامنة الكلمات يدويا بنفسك توقيت إزاحة تصحيح كلمات خاطئة هذه الأغنية فقط قائمة المشغل sync lyrics by hand timing offset</string>
+    <string name="ls_tools_play_first">شغّل أغنية أولًا، ثم افتح قائمة ⋯ الخاصة بها في المشغّل.</string>
+    <string name="performance_pauses_stories">تتوقف قصص Rewind وReplay عن الحركة: لا ألوان متحركة ولا تقريب بطيء للصور</string>
 </resources>

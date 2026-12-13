@@ -141,7 +141,7 @@ private fun CataloguePage(bottomPadding: Dp, find: String?) {
     val layout = settings.home.layout
     // Every section Prism can show (built-in and every shelf YouTube Music has offered) that isn't on Home yet.
     val picks = ytShelves.quickPicks(settings.accountName)
-    val available = (HomeSections.defaults + ytShelves.filterNot { it === picks }.map { HomeSectionConfig(shelfKey(it.title), it.title) })
+    val available = (HomeSections.defaults.map(HomeSections::inYourLanguage) + ytShelves.filterNot { it === picks }.map { HomeSectionConfig(shelfKey(it.title), it.title) })
         .filter { cfg -> layout.none { it.key == cfg.key } }
         .distinctBy { it.key }
     var adding by remember { mutableStateOf(false) }

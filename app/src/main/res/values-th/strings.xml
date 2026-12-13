@@ -1783,7 +1783,7 @@
     <string name="buttons_in_the_car">ปุ่มในรถยนต์</string>
     <string name="android_auto_car_buttons_shuffle_like">android auto รถยนต์ ปุ่ม สุ่ม ชอบ วิทยุ</string>
     <string name="connections">การเชื่อมต่อ</string>
-    <string name="speakers_tvs_browser">ลำโพง ทีวี และเบราว์เซอร์</string>
+    <string name="speakers_tvs_browser">ลำโพงและทีวี</string>
     <string name="prism_connect_cast_remote_handoff">prism connect แคสต์ รีโมต ส่งต่อ cast remote handoff</string>
     <string name="rich_presence_status">rich presence สถานะ</string>
     <string name="lastfm_last_fm_scrobble_scrobbling">lastfm last.fm scrobble สครอบเบิล</string>
@@ -4117,7 +4117,7 @@
     <string name="tv_library_signed_out">ลงชื่อเข้าใช้เพื่อดูเพลย์ลิสต์ อัลบั้ม ศิลปิน และเพลงที่ชอบจาก YouTube Music ที่นี่</string>
     <string name="tv_search_how">กด OK ที่บรรทัดค้นหาเพื่อพิมพ์ด้วยรีโมต</string>
     <string name="tv_search_voice_how">หรือเลือกไมโครโฟนข้างๆ แล้วพูดชื่อเพลง ศิลปิน หรืออัลบั้ม</string>
-    <string name="tv_pair_step_find">บนโทรศัพท์ ใน Prism แตะบรรทัดอุปกรณ์ใต้ปุ่มควบคุม (หรือเปิดการตั้งค่า → ลำโพง ทีวี และเบราว์เซอร์) แล้วเลือก %1$s</string>
+    <string name="tv_pair_step_find">บนโทรศัพท์ ใน Prism แตะบรรทัดอุปกรณ์ใต้ปุ่มควบคุม (หรือเปิดการตั้งค่า → ลำโพงและทีวี) แล้วเลือก %1$s</string>
     <string name="sing_quick_slow">โทรศัพท์เครื่องนี้ช้าเกินไปสำหรับการแยกเสียงแบบเต็ม ร้องตามจึงใช้วิธีด่วน: เอาเสียงที่อยู่ตรงกลางของมิกซ์ออก ซึ่งมักเป็นตำแหน่งของเสียงร้อง ผลจะไม่สะอาดเท่า และเพลงโมโนจะเล่นตามเดิม</string>
     <string name="sing_mono_song">เพลงนี้เป็นโมโน: วิธีด่วนเอาเสียงร้องออกไม่ได้ จึงเล่นตามเดิม</string>
     <string name="tv_sing_measured">ทีวีเครื่องนี้แยกเสียงเพลงได้เร็ว %1$s เท่าของความเร็วที่เพลงเล่น</string>
@@ -4995,7 +4995,7 @@
     <string name="cn_youtube_keywords">youtube music บัญชี google ลงชื่อเข้าใช้ เข้าสู่ระบบ ออกจากระบบ สลับ</string>
     <string name="cn_youtube_history">ประวัติ YouTube Music</string>
     <string name="cn_youtube_history_keywords">youtube music ประวัติ ประวัติการดู ซิงก์ การเล่นสด</string>
-    <string name="cn_discord_show">แสดงเพลงที่คุณกำลังเล่นบน Discord</string>
+    <string name="cn_discord_show">สถานะ Discord</string>
     <string name="cn_disconnect_lastfm">ตัดการเชื่อมต่อ Last.fm</string>
     <string name="cn_disconnect_spotify">ตัดการเชื่อมต่อ Spotify</string>
     <string name="cn_how_to_connect">วิธีเชื่อมต่อ</string>
@@ -5148,7 +5148,7 @@
     <string name="root_sound_quality">เสียงและคุณภาพ</string>
     <string name="root_gestures_buttons">ท่าทางและปุ่ม</string>
     <string name="root_downloads_data">ดาวน์โหลดและข้อมูล</string>
-    <string name="root_recommendations_history">คำแนะนำและประวัติ</string>
+    <string name="root_recommendations_history">คำแนะนำ</string>
     <string name="root_car">รถยนต์</string>
     <string name="root_accounts_sharing">บัญชีและการแชร์</string>
     <string name="root_crossfade_seconds">ครอสเฟด %1$d วิ</string>
@@ -5568,7 +5568,7 @@
     <string name="welcome_line_looks">ลุค เสียง และเพลเยอร์ที่ทำให้เป็นของคุณได้</string>
     <string name="whats_new">มีอะไรใหม่</string>
     <string name="back_to_whats_new">กลับไปที่มีอะไรใหม่</string>
-    <string name="whats_new_in_the_guide">เคล็ดลับทุกข้อมีในคู่มือด้วย ที่การตั้งค่า → ข้อมูลสำรองและเกี่ยวกับ</string>
+    <string name="whats_new_in_the_guide">เคล็ดลับทุกข้อมีในคู่มือด้วย ที่การตั้งค่า</string>
     <plurals name="n_more_things_since">
         <item quantity="other">และอีก %d อย่างตั้งแต่ครั้งล่าสุดที่คุณเข้ามาดู</item>
     </plurals>
@@ -5601,7 +5601,7 @@
     <string name="guide_topic_devices_line">ลำโพง ทีวี รถยนต์ Prism Connect</string>
     <string name="guide_how_library">เพลงที่คุณชอบเก็บไว้ที่นี่</string>
     <string name="tour_188_also_about">ทัวร์ที่สั้นลง และเรื่องเล็กๆ อีกเล็กน้อย</string>
-    <string name="tour_188_also_guide">ขั้นตอนแรกสำหรับคนใหม่ และคู่มือ: เคล็ดลับทุกข้อตามหัวข้อ ที่การตั้งค่า → ข้อมูลสำรองและเกี่ยวกับ</string>
+    <string name="tour_188_also_guide">ขั้นตอนแรกสำหรับคนใหม่ และคู่มือ: เคล็ดลับทุกข้อตามหัวข้อ ที่การตั้งค่า</string>
     <string name="tour_188_also_sing">%1$s (เนื้อเพลงและร้องตาม): ซ่อนไมโครโฟนใต้เนื้อเพลง</string>
     <string name="tour_188_also_radio">\"%1$s\" จะบอกเมื่อวิทยุเริ่มเล่น</string>
     <string name="tour_188_also_tv">บนทีวี การตั้งค่า → พื้นที่เก็บข้อมูล → %1$s และการแก้ไขจากรายงานของคุณ</string>
@@ -6030,4 +6030,41 @@
     <string name="tv_ambient_keep_player">แสดงเพลเยอร์ค้างไว้</string>
     <string name="tv_ambient_keep_info">แสดงเพลเยอร์ค้างไว้: ขณะเพลงเล่น เพลเยอร์จะอยู่บนหน้าจอต่อไป แทนหน้าจอบรรยากาศหรือภาพพักหน้าจอของทีวี</string>
     <string name="moved">ย้าย “%1$s” แล้ว</string>
+    <string name="follow_the_phone">ตามโทรศัพท์</string>
+    <string name="tv_backdrop_style">สไตล์พื้นหลัง</string>
+    <!-- 1.8.9.6 (I289, #805): Fill the screen with full-screen video -->
+    <string name="fill_the_screen_with_video">วิดีโอเต็มหน้าจอเติมเต็มหน้าจอ</string>
+    <string name="fill_the_screen_with_video_info">มิวสิกวิดีโอแบบเต็มหน้าจอจะคลุมทั้งหน้าจอและตัดขอบออก แทนที่จะอยู่ในแถบสีดำ ปุ่มเติมเต็มบนวิดีโอเต็มหน้าจอก็เปลี่ยนค่านี้ได้เช่นกัน</string>
+    <string name="fill_the_screen_with_video_keywords">เติมเต็ม พอดี ซูม ครอป แถบดำ เลตเตอร์บ็อกซ์ เต็มหน้าจอ มิวสิกวิดีโอ อัตราส่วน</string>
+    <string name="last_used">ใช้ล่าสุด</string>
+    <string name="hl_library_buttons">ปุ่มในคลังเพลง</string>
+    <string name="hl_library_buttons_info">เลือกปุ่มที่จะแสดงเหนือเพลย์ลิสต์ของคุณในคลังเพลง</string>
+    <string name="hl_library_buttons_keywords">ซ่อน แสดง คลังเพลง ปุ่ม เปิดลิงก์ โฟลเดอร์ใหม่ เพลย์ลิสต์อัจฉริยะ</string>
+    <string name="playback_face_down_stay">คงหยุดชั่วคราวเมื่อหยิบขึ้น</string>
+    <string name="playback_face_down_stay_info">เมื่อคุณหยิบโทรศัพท์ขึ้น เพลงจะยังคงหยุดชั่วคราวจนกว่าคุณจะกดเล่น</string>
+    <string name="playback_face_down_stay_keywords">คว่ำหน้าจอ พลิก หยิบขึ้น คงหยุดชั่วคราว ไม่เล่นต่อ</string>
+    <string name="playback_face_down_sensitivity">ความไวการคว่ำหน้าจอ</string>
+    <string name="playback_face_down_sensitivity_info">โทรศัพท์ต้องคว่ำหน้าจอนานเท่าไรก่อนที่เพลงจะหยุดชั่วคราว ระดับสูงตอบสนองเร็วกว่า ระดับต่ำรอนานกว่า การพลิกเร็ว ๆ จึงไม่ทำให้เพลงหยุด</string>
+    <string name="playback_face_down_sensitivity_keywords">คว่ำหน้าจอ พลิก ความไว นานเท่าไร หน่วงเวลา เร็วขึ้น ช้าลง ต่ำ กลาง สูง</string>
+    <string name="playback_face_down_group">เมื่อคว่ำโทรศัพท์</string>
+    <string name="download_now">ดาวน์โหลดตอนนี้</string>
+    <!-- 1.8.9.6 (I297, #812): holding the car's next / previous seeks -->
+    <string name="gb_car_hold_seeks">กดค้างที่ถัดไปหรือก่อนหน้าในรถเพื่อกรอ</string>
+    <string name="gb_car_hold_seeks_info">การกดค้างที่ถัดไปหรือก่อนหน้าบนพวงมาลัยจะกรอภายในเพลงแทนการข้ามเพลงไปทีละเพลง โดยกรอทีละช่วงเท่ากับการกดค้างใน Prism (10 วินาทีเมื่อปิดอยู่) การกดครั้งเดียวยังเปลี่ยนเพลงได้ รถหลายรุ่นส่งการกดค้างมาเป็นการกดถี่ ๆ ครั้งแรกจึงยังเปลี่ยนเพลง และการกดสองครั้งเร็วมากก็นับเป็นการกดค้างด้วย</string>
+    <string name="floating_lyrics_size">ขนาดเนื้อเพลงแบบลอย</string>
+    <string name="floating_lyrics_size_info">ขนาดข้อความในกรอบเนื้อเพลงแบบลอย</string>
+    <string name="playlist_length_format">ความยาวเพลย์ลิสต์</string>
+    <string name="playlist_length_format_info">แสดงเพลย์ลิสต์ที่ยาวเกินหนึ่งวันเป็นชั่วโมงและนาทีแทนวัน</string>
+    <string name="playlist_length_format_keywords">ความยาว เพลย์ลิสต์ ชั่วโมง วัน นาที เวลา</string>
+    <string name="playlist_length_days_hours">วันและชั่วโมง</string>
+    <string name="playlist_length_hours_minutes">ชั่วโมงและนาที</string>
+    <string name="car_folders">โฟลเดอร์ในรถ</string>
+    <string name="car_folders_info">เลือกโฟลเดอร์ที่ Android Auto แสดงบนหน้าจอหลัก ตามลำดับที่คุณติ๊ก อย่างน้อยหนึ่งโฟลเดอร์จะยังคงติ๊กอยู่</string>
+    <string name="car_folders_keywords">android auto รถ โฟลเดอร์ หน้าจอหลัก แท็บ ล่าสุด คลัง สำหรับคุณ</string>
+    <string name="ls_tools">เครื่องมือเนื้อเพลง</string>
+    <string name="ls_tools_value">ในเครื่องเล่น: ⋯ → เนื้อเพลง</string>
+    <string name="ls_tools_info">ซิงก์เนื้อเพลงของเพลงด้วยมือ เลื่อนจังหวะเวลา หรือเลือกแหล่งอื่นสำหรับเพลงเดียว: เล่นเพลงนั้น เปิดเครื่องเล่น แล้วแตะ ⋯ → เนื้อเพลง เครื่องมือเหล่านี้ใช้กับเพลงที่กำลังเล่นอยู่ ส่วนลำดับแหล่งที่มาและเนื้อเพลงเร็วขึ้น / ช้าลงด้านบนใช้กับทุกเพลง</string>
+    <string name="ls_tools_keywords">ซิงก์เนื้อเพลง ด้วยมือ เอง จังหวะเวลา ออฟเซ็ต แก้เนื้อเพลงผิด เฉพาะเพลงนี้ เมนูเครื่องเล่น sync lyrics by hand timing offset</string>
+    <string name="ls_tools_play_first">เล่นเพลงก่อน แล้วเปิดเมนู ⋯ ของเพลงนั้นในเครื่องเล่น</string>
+    <string name="performance_pauses_stories">สตอรีของ Rewind และ Replay อยู่นิ่ง: ไม่มีสีที่ลอยเลื่อน ไม่มีการซูมรูปช้า ๆ</string>
 </resources>

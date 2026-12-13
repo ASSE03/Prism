@@ -10,6 +10,7 @@ import androidx.room.OnConflictStrategy
 import androidx.room.PrimaryKey
 import androidx.room.Query
 import androidx.room.RoomDatabase
+import androidx.room.Update
 import androidx.room.Upsert
 import androidx.room.migration.Migration
 import androidx.sqlite.SQLiteConnection
@@ -291,6 +292,13 @@ interface SongDao {
 
     @Query("SELECT * FROM songs WHERE lastPlayed > 0 ORDER BY lastPlayed DESC LIMIT :limit")
     fun recentFlow(limit: Int = 30): Flow<List<SongEntity>>
+
+    // Smart Downloads' picks (desktop/offline, B23): the phone's two queries, word for word.
+    @Query("UPDATE songs SET smartDownload = :v WHERE id = :id")
+    suspend fun setSmart(id: String, v: Boolean)
+
+    @Query("SELECT * FROM songs WHERE smartDownload = 1")
+    suspend fun smartDownloads(): List<SongEntity>
 }
 
 // Replay's and Rewind's answers (milestone 4, B1-B3), the phone's word for word.
@@ -667,7 +675,7 @@ interface LyricsStampDao {
     suspend fun all(): List<LyricsStamp>
 }
 
-data class LyricsStamp(val songId: String, val rowCount: Int, val latest: Long)
+// LyricsStamp (its rows) is :core's, com.prism.music.data.db.LyricsStamp.
 
 /** How much of a library the database holds (the desktop's own question: may a phone's library replace it?). */
 @Dao
@@ -684,6 +692,41 @@ interface DesktopLibraryDao {
 
     @Query("SELECT COUNT(*) FROM play_events")
     suspend fun playCount(): Int
+}
+
+/** Saved Blends (B42): same table and queries as the phone's BlendDao. */
+@Dao
+interface BlendDao {
+    @Query("SELECT * FROM blends ORDER BY updatedAt DESC")
+    fun allFlow(): Flow<List<BlendEntity>>
+
+    @Query("SELECT * FROM blends WHERE friendWho = :who")
+    suspend fun get(who: String): BlendEntity?
+
+    @Upsert
+    suspend fun put(b: BlendEntity)
+
+    @Query("DELETE FROM blends WHERE friendWho = :who")
+    suspend fun delete(who: String)
+}
+
+/** Songs found by listening, and fingerprints kept to look up once online (the phone's RecognitionDao). */
+@Dao
+interface RecognitionDao {
+    @Query("SELECT * FROM recognitions WHERE status != 'none' ORDER BY at DESC")
+    fun historyFlow(): kotlinx.coroutines.flow.Flow<List<RecognitionEntity>>
+
+    @Query("SELECT * FROM recognitions WHERE status = 'pending' ORDER BY at")
+    suspend fun pending(): List<RecognitionEntity>
+
+    @Insert
+    suspend fun insert(r: RecognitionEntity): Long
+
+    @Update
+    suspend fun put(r: RecognitionEntity)
+
+    @Query("DELETE FROM recognitions WHERE id = :id")
+    suspend fun delete(id: Long)
 }
 
 // desktop/picture (B30): the phone's CanvasClipDao, word for word, for Canvas loops cut from music videos.
@@ -734,6 +777,10 @@ abstract class PrismDatabase : RoomDatabase() {
     abstract fun tags(): TagDao
     /** Songs' measured tempo, key and energy (the phone's TraitsDao; filled by the scan, milestone 5). */
     abstract fun traits(): TraitsDao
+    /** Saved Blends (B42, desktop/finish-m9). */
+    abstract fun blends(): BlendDao
+    /** Songs found by listening (the phone's RecognitionDao; desktop.recognize). */
+    abstract fun recognitions(): RecognitionDao
     /** desktop/picture (B30): Canvas loops cut from music videos, and the listener's choices for them (the phone's). */
     abstract fun canvasClips(): CanvasClipDao
 

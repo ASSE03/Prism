@@ -1,7 +1,10 @@
 package com.prism.music.playback
 
+import android.net.Uri
 import androidx.test.core.app.ApplicationProvider
 import com.prism.music.PrismApp
+import com.prism.music.data.local.LocalMusic
+import com.prism.music.data.model.Song
 import com.prism.music.data.SavedAlbum
 import com.prism.music.data.SavedPlaylist
 import com.prism.music.data.model.AlbumItem
@@ -77,6 +80,55 @@ class AutoLibraryTest {
         } finally {
             scope.cancel()
         }
+    }
+
+    /** Puts [songs] in the container's local music, as a scan would (`LocalMusic.publish` is private). */
+    private fun hasLocalMusic(c: com.prism.music.AppContainer, songs: List<Song>) {
+        val tracks = songs.map { LocalMusic.Track(it, Uri.parse("content://media/external/audio/media/1"), 1L, 1, 2020, 0L, "audio/mpeg", 1L) }
+        val m = LocalMusic::class.java.getDeclaredMethod("publish", List::class.java).apply { isAccessible = true }
+        m.invoke(c.localMusic, tracks)
+    }
+
+    /** I271: the music files on the phone are a "Local files" folder in the car's Library, only when there are some. */
+    @Test fun libraryListsLocalFilesOnlyWhenThereIsLocalMusic() {
+        val c = app.container
+        val tree = MediaTree(c)
+        assertFalse("no local music, no folder", runBlocking { tree.children(MediaTree.LIBRARY) }.any { it.mediaId == MediaTree.LOCAL })
+
+        hasLocalMusic(c, listOf(Song("local:1", "First file"), Song("local:2", "Second file")))
+        val library = runBlocking { tree.children(MediaTree.LIBRARY) }
+        val local = library.first { it.mediaId == MediaTree.LOCAL }
+        assertTrue(local.mediaMetadata.isBrowsable == true)
+        val songs = runBlocking { tree.children(MediaTree.LOCAL) }.filter { it.mediaMetadata.isPlayable == true && it.mediaMetadata.isBrowsable != true }
+        assertTrue(songs.toString(), songs.map { it.mediaId }.containsAll(listOf("local:1", "local:2")))
+    }
+
+    /** I262 (#791): the root is the usual four folders, or exactly the chosen ones in the chosen order; each has its own tile. */
+    @Test fun theRootListsExactlyTheChosenFolders() = runBlocking {
+        val c = app.container
+        val tree = MediaTree(c)
+        val usual = listOf(MediaTree.HOME, MediaTree.MADE_FOR_YOU, MediaTree.RECENT, MediaTree.LIBRARY)
+        assertEquals(usual, tree.children(MediaTree.ROOT).map { it.mediaId })
+        // Each has a tile of its own, not the plain playlist one (the car drew a white square for those).
+        val tiles = tree.children(MediaTree.ROOT).map { item ->
+            String(android.util.Base64.decode(item.mediaMetadata.artworkUri!!.lastPathSegment!!, android.util.Base64.URL_SAFE))
+        }
+        assertEquals(listOf("res:ic_auto_home", "res:ic_auto_foryou", "res:ic_auto_recent", "res:ic_auto_library"), tiles)
+
+        // With Recent hidden: three folders.
+        c.settings.setCarFolders("home,foryou,library")
+        waitFor { c.settings.current.behavior.carFolders == "home,foryou,library" }
+        assertEquals(listOf(MediaTree.HOME, MediaTree.MADE_FOR_YOU, MediaTree.LIBRARY), tree.children(MediaTree.ROOT).map { it.mediaId })
+
+        // In the listener's order; an id that isn't a folder, and a repeat, are left out.
+        c.settings.setCarFolders("library, nope,home,library")
+        waitFor { c.settings.current.behavior.carFolders == "library, nope,home,library" }
+        assertEquals(listOf(MediaTree.LIBRARY, MediaTree.HOME), tree.children(MediaTree.ROOT).map { it.mediaId })
+
+        // Nothing usable chosen is the usual four, not an empty car.
+        c.settings.setCarFolders("nope")
+        waitFor { c.settings.current.behavior.carFolders == "nope" }
+        assertEquals(usual, tree.children(MediaTree.ROOT).map { it.mediaId })
     }
 
     private fun waitFor(what: () -> Boolean) {

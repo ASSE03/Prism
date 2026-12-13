@@ -66,7 +66,9 @@ class DesktopImageLoader(http: OkHttpClient, private val maxBytes: Long = MAX_BY
         return withContext(Dispatchers.IO) {
             runCatching {
                 // A picture kept in Prism's own folder (a cover or photo the listener picked): read from the disk.
-                val bytes = (if (url.startsWith("file:")) localBytes(url) else fetch(url)) ?: return@runCatching null
+                // A downloaded song's cover kept on this computer (desktop/offline) comes from the disk too, offline or not.
+                val kept = desktop.offline.OfflineCovers.installed?.fileFor(url)?.let { localBytes("file:" + it.path) }
+                val bytes = kept ?: (if (url.startsWith("file:")) localBytes(url) else fetch(url)) ?: return@runCatching null
                 val image = SkiaImage.makeFromEncoded(bytes)
                 (if (trim) VideoCovers.trimmed(image) else image).toComposeImageBitmap().also { cache[key] = it }
             }.getOrNull()

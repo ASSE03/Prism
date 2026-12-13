@@ -101,7 +101,9 @@ internal fun libraryStartTab(tabs: List<LibraryTab>, start: String): LibraryTab 
 internal fun libraryAsList(s: AppSettings, tab: LibraryTab): Boolean = (s.library.views[tab.name] ?: s.library.view) == LibraryView.LIST
 
 /** The Library tiles the desktop has something behind (Downloads, local files, Listen together and others wait). */
-private val desktopTiles = setOf(LibraryTile.LIKED, LibraryTile.REPLAY, LibraryTile.HISTORY, LibraryTile.PODCASTS, LibraryTile.NEW_PLAYLIST, LibraryTile.ARTISTS, LibraryTile.UPLOADS)
+private val desktopTiles = setOf(LibraryTile.LIKED, LibraryTile.REPLAY, LibraryTile.HISTORY, LibraryTile.PODCASTS, LibraryTile.BLEND, LibraryTile.NEW_PLAYLIST, LibraryTile.ARTISTS, LibraryTile.UPLOADS,
+    // desktop/offline (B22, B25): Downloads and your music folders, where this run has them.
+    LibraryTile.DOWNLOADS, LibraryTile.LOCAL)
 
 private sealed interface LibraryUiState {
     data object Loading : LibraryUiState
@@ -139,6 +141,8 @@ fun LibraryScreen(
     onNewSmartPlaylist: (() -> Unit)? = null,
     /** Opens the Podcasts hub; null hides the button. */
     onOpenPodcasts: (() -> Unit)? = null,
+    /** Opens Blend (B42); null hides the button. */
+    onOpenBlend: (() -> Unit)? = null,
 ) {
     val tap = onPlayTapped ?: onPlaySongs
     val colors = PrismDesktopTheme.colors
@@ -188,6 +192,9 @@ fun LibraryScreen(
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 if (onOpenPodcasts != null) {
                     SecondaryActionButton(label = tr(R.string.podcasts), icon = PhoneIcons.named("Podcasts"), onClick = onOpenPodcasts, tag = "library_podcasts")
+                }
+                if (onOpenBlend != null) {
+                    SecondaryActionButton(label = tr(R.string.blend), icon = PhoneIcons.named("Blend"), onClick = onOpenBlend, tag = "library_blend")
                 }
                 if (onNewSmartPlaylist != null) {
                     SecondaryActionButton(label = tr(R.string.new_smart_playlist), icon = PrismIcons.Plus, onClick = onNewSmartPlaylist, tag = "library_new_smart")
@@ -282,7 +289,7 @@ fun LibraryScreen(
                         when (selectedTab) {
                             LibraryTab.PLAYLISTS -> {
                                 val asList = libraryAsList(settings, LibraryTab.PLAYLISTS)
-                                val tiles = libraryTiles(settings, tabs, data, likedSongs.size, onNavigate, onNewPlaylist, hasUploads) { picked = it }
+                                val tiles = libraryTiles(settings, tabs, data, likedSongs.size, onNavigate, onNewPlaylist, hasUploads, desktop.offline.LocalOffline.current != null) { picked = it }
                                 val shownPlaylists = data.playlists + spotifyItems
                                 val playlists = @Composable {
                                     if (smartLists.isNotEmpty()) {
@@ -383,7 +390,7 @@ private class LibraryTileItem(val key: String, val title: String, val subtitle: 
 /** Library tiles (Settings → Home & library → Library tiles), in their order, as far as the desktop has them. */
 private fun libraryTiles(
     s: AppSettings, tabs: List<LibraryTab>, data: LibraryData, likedCount: Int,
-    onNavigate: (Route) -> Unit, onNewPlaylist: (() -> Unit)?, hasUploads: Boolean, openTab: (LibraryTab) -> Unit,
+    onNavigate: (Route) -> Unit, onNewPlaylist: (() -> Unit)?, hasUploads: Boolean, offline: Boolean, openTab: (LibraryTab) -> Unit,
 ): List<LibraryTileItem> {
     val details = s.library.subtitles
     fun sub(text: String) = if (details) text else ""
@@ -396,6 +403,7 @@ private fun libraryTiles(
             LibraryTile.HISTORY -> if (LibraryTab.HISTORY !in tabs) null else
                 LibraryTileItem("library_tile_history", tr(R.string.history), sub(tr(R.string.everything_you_ve_played)), PhoneIcons.History) { openTab(LibraryTab.HISTORY) }
             LibraryTile.PODCASTS -> LibraryTileItem("library_tile_podcasts", tr(R.string.podcasts), sub(tr(R.string.shows_and_episodes)), PhoneIcons.named("Podcasts")) { onNavigate(Route.Podcasts) }
+            LibraryTile.BLEND -> LibraryTileItem("library_tile_blend", tr(R.string.blend), sub(tr(R.string.a_playlist_of_two_tastes)), PhoneIcons.named("Blend")) { onNavigate(Route.Blend) }
             LibraryTile.NEW_PLAYLIST -> onNewPlaylist?.let {
                 LibraryTileItem("library_tile_new_playlist", tr(R.string.new_playlist), sub(tr(R.string.make_one_on_youtube_music)), PhoneIcons.named("Add"), it)
             }
@@ -404,6 +412,11 @@ private fun libraryTiles(
                 LibraryTileItem("library_tile_uploads", tr(R.string.uploads), sub(tr(R.string.uploads_tile_subtitle)), PhoneIcons.named("Upload")) { onNavigate(Route.Uploads) }
             LibraryTile.ARTISTS -> if (data.artists.isEmpty() || LibraryTab.ARTISTS !in tabs) null else
                 LibraryTileItem("library_tile_artists", tr(R.string.your_artists), sub(trp(R.plurals.n_artists, data.artists.size)), PhoneIcons.named("Person")) { openTab(LibraryTab.ARTISTS) }
+            // desktop/offline: the songs on this computer, and your music folders.
+            LibraryTile.DOWNLOADS -> if (!offline) null else
+                LibraryTileItem("library_tile_downloads", tr(R.string.downloads), sub(tr(R.string.d_offline_tile_downloads)), PhoneIcons.named("Download")) { onNavigate(Route.Downloads) }
+            LibraryTile.LOCAL -> if (!offline) null else
+                LibraryTileItem("library_tile_local", tr(R.string.local_files), sub(tr(R.string.d_offline_tile_local)), PhoneIcons.named("Folder")) { onNavigate(Route.LocalFiles) }
             else -> null
         }
     }

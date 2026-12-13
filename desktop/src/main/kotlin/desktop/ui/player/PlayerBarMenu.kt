@@ -26,6 +26,8 @@ import com.prism.music.R
 import com.prism.music.tr
 import com.prism.music.ui.theme.PrismIcons
 import desktop.player.PlayerState
+import desktop.ui.components.accessibleButtonSemantics
+import desktop.ui.components.desktopFocusRing
 import desktop.ui.theme.PrismDesktopTheme
 
 /** Tags for tests. */
@@ -51,11 +53,15 @@ fun PlayerBarMenu(state: PlayerState, sleep: SleepTimerActions, tint: Color) {
             Spacer(Modifier.width(8.dp))
         }
         Box {
+            val moreDesc = tr(R.string.more_options)
             Box(
-                Modifier.size(30.dp).clip(PrismDesktopTheme.shapes.pill).clickable { open = true }.testTag(PlayerBarMenuTags.BUTTON),
+                Modifier.size(30.dp).clip(PrismDesktopTheme.shapes.pill)
+                    .desktopFocusRing(PrismDesktopTheme.shapes.pill)
+                    .accessibleButtonSemantics(moreDesc)
+                    .clickable { open = true }.testTag(PlayerBarMenuTags.BUTTON),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(PrismIcons.named("More"), tr(R.string.more_options), tint = tint, modifier = Modifier.size(18.dp))
+                Icon(PrismIcons.named("More"), moreDesc, tint = tint, modifier = Modifier.size(18.dp))
             }
             DropdownMenu(open, { open = false }, modifier = Modifier.testTag(PlayerBarMenuTags.MENU)) {
                 DropdownMenuItem(

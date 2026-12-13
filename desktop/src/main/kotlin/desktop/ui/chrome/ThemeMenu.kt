@@ -35,6 +35,8 @@ import androidx.compose.ui.unit.dp
 import com.prism.music.R
 import com.prism.music.data.prefs.ThemeMode
 import com.prism.music.tr
+import desktop.ui.components.accessibleButtonSemantics
+import desktop.ui.components.desktopFocusRing
 import desktop.ui.theme.DesktopLooks
 import desktop.ui.theme.PrismDesktopTheme
 import desktop.ui.theme.PrismIcons
@@ -73,6 +75,8 @@ internal fun ThemeMenuButton(actions: ThemeMenuActions, isDark: Boolean, tint: C
             modifier = Modifier
                 .size(28.dp)
                 .clip(PrismDesktopTheme.shapes.keycap)
+                .desktopFocusRing(PrismDesktopTheme.shapes.keycap)
+                .accessibleButtonSemantics(ThemeMenuStrings.THEME)
                 .clickable { open = true }
                 .testTag("title_theme_toggle"),
             contentAlignment = Alignment.Center,

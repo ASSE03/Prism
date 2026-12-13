@@ -1783,7 +1783,7 @@
     <string name="buttons_in_the_car">Tombol di mobil</string>
     <string name="android_auto_car_buttons_shuffle_like">android auto mobil tombol acak suka radio</string>
     <string name="connections">Koneksi</string>
-    <string name="speakers_tvs_browser">Speaker, TV &amp; browser</string>
+    <string name="speakers_tvs_browser">Speaker &amp; TV</string>
     <string name="prism_connect_cast_remote_handoff">prism connect cast transmisikan remote handoff</string>
     <string name="rich_presence_status">rich presence status</string>
     <string name="lastfm_last_fm_scrobble_scrobbling">lastfm last.fm scrobble scrobbling</string>
@@ -4117,7 +4117,7 @@
     <string name="tv_library_signed_out">Masuk untuk melihat playlist, album, artis, dan lagu yang Anda sukai dari YouTube Music di sini.</string>
     <string name="tv_search_how">Tekan OK pada baris pencarian untuk mengetik dengan remote.</string>
     <string name="tv_search_voice_how">Atau pilih mikrofon di sebelahnya dan sebutkan lagu, artis, atau album.</string>
-    <string name="tv_pair_step_find">Di ponsel Anda, di Prism, ketuk baris perangkat di bawah kontrol (atau buka Setelan → Speaker, TV &amp; browser) lalu pilih %1$s</string>
+    <string name="tv_pair_step_find">Di ponsel Anda, di Prism, ketuk baris perangkat di bawah kontrol (atau buka Setelan → Speaker &amp; TV) lalu pilih %1$s</string>
     <string name="sing_quick_slow">Ponsel ini terlalu lambat untuk pemisahan penuh, jadi Nyanyi memakai cara cepat: menghapus apa yang ada di tengah campuran, tempat suara biasanya berada. Hasilnya kurang bersih, dan lagu mono tetap apa adanya.</string>
     <string name="sing_mono_song">Lagu ini mono: cara cepat tidak bisa menghapus suaranya, jadi lagu diputar apa adanya.</string>
     <string name="tv_sing_measured">TV ini memisahkan lagu %1$s× lebih cepat daripada lagu diputar.</string>
@@ -4995,7 +4995,7 @@
     <string name="cn_youtube_keywords">youtube music google akun login masuk logout keluar ganti account sign in sign out switch</string>
     <string name="cn_youtube_history">Riwayat YouTube Music</string>
     <string name="cn_youtube_history_keywords">youtube music riwayat riwayat tontonan selaras putar langsung history watch history live plays</string>
-    <string name="cn_discord_show">Tampilkan yang sedang kamu putar di Discord</string>
+    <string name="cn_discord_show">Status Discord</string>
     <string name="cn_disconnect_lastfm">Putuskan Last.fm</string>
     <string name="cn_disconnect_spotify">Putuskan Spotify</string>
     <string name="cn_how_to_connect">Cara menghubungkan</string>
@@ -5148,7 +5148,7 @@
     <string name="root_sound_quality">Suara &amp; kualitas</string>
     <string name="root_gestures_buttons">Gestur &amp; tombol</string>
     <string name="root_downloads_data">Download &amp; data</string>
-    <string name="root_recommendations_history">Rekomendasi &amp; riwayat</string>
+    <string name="root_recommendations_history">Rekomendasi</string>
     <string name="root_car">Mobil</string>
     <string name="root_accounts_sharing">Akun &amp; berbagi</string>
     <string name="root_crossfade_seconds">Crossfade %1$d dtk</string>
@@ -5568,7 +5568,7 @@
     <string name="welcome_line_looks">Look, suara, dan pemutar yang bisa kamu buat jadi milikmu</string>
     <string name="whats_new">Yang baru</string>
     <string name="back_to_whats_new">Kembali ke yang baru</string>
-    <string name="whats_new_in_the_guide">Setiap tips juga ada di Panduan, di Setelan → Cadangan &amp; tentang.</string>
+    <string name="whats_new_in_the_guide">Setiap tips juga ada di Panduan, di Setelan.</string>
     <plurals name="n_more_things_since">
         <item quantity="other">Dan %d hal lagi sejak terakhir kamu melihat</item>
     </plurals>
@@ -5601,7 +5601,7 @@
     <string name="guide_topic_devices_line">Speaker, TV, mobil, Prism Connect</string>
     <string name="guide_how_library">Lagu yang kamu sukai disimpan di sini.</string>
     <string name="tour_188_also_about">Tur yang lebih singkat, dan beberapa hal kecil.</string>
-    <string name="tour_188_also_guide">Langkah pertama untuk pengguna baru, dan Panduan: semua tips menurut topik, di Setelan → Cadangan &amp; tentang</string>
+    <string name="tour_188_also_guide">Langkah pertama untuk pengguna baru, dan Panduan: semua tips menurut topik, di Setelan</string>
     <string name="tour_188_also_sing">%1$s (Lirik &amp; Nyanyi): sembunyikan mikrofon di bawah lirik</string>
     <string name="tour_188_also_radio">\"%1$s\" memberi tahu saat radio dimulai</string>
     <string name="tour_188_also_tv">Di TV, Setelan → Penyimpanan → %1$s. Dan perbaikan dari laporanmu</string>
@@ -6030,4 +6030,41 @@
     <string name="tv_ambient_keep_player">Tetap tampilkan pemutar</string>
     <string name="tv_ambient_keep_info">Tetap tampilkan pemutar: pemutar tetap ada di layar saat musik diputar, alih-alih layar ambien atau screensaver TV.</string>
     <string name="moved">“%1$s” dipindahkan</string>
+    <string name="follow_the_phone">Ikuti ponsel</string>
+    <string name="tv_backdrop_style">Gaya latar belakang</string>
+    <!-- 1.8.9.6 (I289, #805): Fill the screen with full-screen video -->
+    <string name="fill_the_screen_with_video">Video layar penuh memenuhi layar</string>
+    <string name="fill_the_screen_with_video_info">Video musik dalam layar penuh menutupi seluruh layar dan memotong tepinya, bukan pas di antara bilah hitam. Tombol Isi pada video layar penuh juga mengubahnya.</string>
+    <string name="fill_the_screen_with_video_keywords">isi pas zoom potong bilah hitam letterbox layar penuh video musik rasio</string>
+    <string name="last_used">Terakhir digunakan</string>
+    <string name="hl_library_buttons">Tombol di Perpustakaan</string>
+    <string name="hl_library_buttons_info">Pilih tombol mana yang ditampilkan di atas playlist Anda di Perpustakaan.</string>
+    <string name="hl_library_buttons_keywords">sembunyikan tampilkan perpustakaan tombol buka tautan folder baru playlist pintar</string>
+    <string name="playback_face_down_stay">Tetap jeda saat diangkat</string>
+    <string name="playback_face_down_stay_info">Saat ponsel diangkat, musik tetap dijeda sampai Anda menekan putar.</string>
+    <string name="playback_face_down_stay_keywords">telungkup balik angkat tetap jeda tidak lanjut</string>
+    <string name="playback_face_down_sensitivity">Sensitivitas telungkup</string>
+    <string name="playback_face_down_sensitivity_info">Berapa lama ponsel harus telungkup sebelum musik dijeda. Tinggi bereaksi lebih cepat. Rendah menunggu lebih lama, jadi membalik sebentar tidak menjeda musik.</string>
+    <string name="playback_face_down_sensitivity_keywords">telungkup balik sensitivitas berapa lama jeda lebih cepat lebih lambat rendah sedang tinggi</string>
+    <string name="playback_face_down_group">Ponsel telungkup</string>
+    <string name="download_now">Unduh sekarang</string>
+    <!-- 1.8.9.6 (I297, #812): holding the car's next / previous seeks -->
+    <string name="gb_car_hold_seeks">Tahan berikutnya atau sebelumnya di mobil untuk mencari</string>
+    <string name="gb_car_hold_seeks_info">Menahan berikutnya atau sebelumnya di setir akan maju atau mundur di dalam lagu, bukan melompati lagu satu per satu, dengan langkah yang sama seperti menahannya di Prism (10 dtk jika itu nonaktif). Satu tekanan tetap melompati lagu. Banyak mobil mengirim tekanan lama sebagai tekanan cepat: yang pertama tetap melompati lagu, dan tekanan ganda yang sangat cepat juga dihitung sebagai menahan.</string>
+    <string name="floating_lyrics_size">Ukuran lirik mengambang</string>
+    <string name="floating_lyrics_size_info">Seberapa besar teks di gelembung lirik mengambang.</string>
+    <string name="playlist_length_format">Durasi playlist</string>
+    <string name="playlist_length_format_info">Tampilkan playlist yang lebih dari sehari dalam jam dan menit, bukan hari.</string>
+    <string name="playlist_length_format_keywords">durasi playlist jam hari menit panjang waktu</string>
+    <string name="playlist_length_days_hours">Hari dan jam</string>
+    <string name="playlist_length_hours_minutes">Jam dan menit</string>
+    <string name="car_folders">Folder di mobil</string>
+    <string name="car_folders_info">Pilih folder yang ditampilkan Android Auto di layar beranda, sesuai urutan yang Anda centang. Minimal satu tetap tercentang.</string>
+    <string name="car_folders_keywords">android auto mobil folder layar beranda tab terbaru pustaka untuk anda</string>
+    <string name="ls_tools">Alat lirik</string>
+    <string name="ls_tools_value">Di pemutar: ⋯ → Lirik</string>
+    <string name="ls_tools_info">Sinkronkan lirik lagu secara manual, geser waktunya, atau pilih sumber lain untuk satu lagu: putar lagunya, buka pemutar, lalu ketuk ⋯ → Lirik. Alat ini bekerja pada lagu yang sedang diputar. Urutan sumber dan Lirik lebih awal / lambat di atas berlaku untuk semua lagu.</string>
+    <string name="ls_tools_keywords">sinkron lirik manual sendiri waktu offset perbaiki lirik salah hanya lagu ini menu pemutar sync lyrics by hand timing offset</string>
+    <string name="ls_tools_play_first">Putar lagu dulu, lalu buka menu ⋯ lagu itu di pemutar.</string>
+    <string name="performance_pauses_stories">Cerita Rewind dan Replay diam: tanpa warna bergeser, tanpa zoom foto yang lambat</string>
 </resources>

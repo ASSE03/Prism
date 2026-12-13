@@ -61,6 +61,8 @@ class MediaTree(private val c: AppContainer) {
         const val ARTISTS = "artists"
         /** Library's "Recent searches" (#556): the phone's own, each a folder ("sq:" + the search) of what it finds. */
         const val RECENT_SEARCHES = "searches"
+        /** Library's "Local files" (I271): the music files on the phone, listed when there are any. */
+        const val LOCAL = "local"
         const val SEARCHED = "sq:"
         /** How many recent searches the car lists. */
         private const val SEARCHES_SHOWN = 8
@@ -138,12 +140,8 @@ class MediaTree(private val c: AppContainer) {
 
     suspend fun children(parentId: String): List<MediaItem> = when {
         // Four tabs, as cars show a root's first four folders along the top (Liked songs and Downloads open Library).
-        parentId == ROOT -> listOf(
-            folder(HOME, tr(R.string.home), extras = styled(browsableGrid = true, playableGrid = true)),
-            folder(MADE_FOR_YOU, tr(R.string.made_for_you), type = MediaMetadata.MEDIA_TYPE_FOLDER_PLAYLISTS, extras = styled(browsableGrid = true, playableGrid = false)),
-            folder(RECENT, tr(R.string.recents), type = MediaMetadata.MEDIA_TYPE_PLAYLIST),
-            folder(LIBRARY, tr(R.string.library), type = MediaMetadata.MEDIA_TYPE_FOLDER_PLAYLISTS, extras = styled(browsableGrid = true, playableGrid = false)),
-        )
+        // The listener may pick which and in what order (Settings > Car, I262); nothing picked is these four.
+        parentId == ROOT -> rootFolders(c.settings.current.behavior.carFolders)
         // Home: every section's albums, playlists and songs as tiles under its heading (with the grid), like Spotify's
         // home; without the grid, the sections as folders, as before.
         parentId == HOME -> {
@@ -179,6 +177,7 @@ class MediaTree(private val c: AppContainer) {
         parentId == LIKED -> songList(parentId, tr(R.string.liked_songs), c.library.likedShown.value)
         parentId == RECENT -> songList(parentId, tr(R.string.recently_played), c.library.recent.value)
         parentId == DOWNLOADS -> songList(parentId, tr(R.string.downloads), c.downloads.completedSongs())
+        parentId == LOCAL -> songList(parentId, tr(R.string.local_files), localSongs())
         parentId == LIBRARY -> {
             var playlists = c.library.playlists.value
             if (playlists.isEmpty() && c.settings.current.isLoggedIn) playlists = runCatching { c.ytm.libraryPlaylists() }.getOrDefault(emptyList())
@@ -223,6 +222,16 @@ class MediaTree(private val c: AppContainer) {
         else -> emptyList()
     }
 
+    /** The root's folders for [chosen] ([rootFolderIds]): each with its own tile picture, in the listener's order. */
+    private fun rootFolders(chosen: String): List<MediaItem> = rootFolderIds(chosen).map { id ->
+        when (id) {
+            HOME -> folder(HOME, tr(R.string.home), extras = styled(browsableGrid = true, playableGrid = true), fallback = "ic_auto_home")
+            MADE_FOR_YOU -> folder(MADE_FOR_YOU, tr(R.string.made_for_you), type = MediaMetadata.MEDIA_TYPE_FOLDER_PLAYLISTS, extras = styled(browsableGrid = true, playableGrid = false), fallback = "ic_auto_foryou")
+            RECENT -> folder(RECENT, tr(R.string.recents), type = MediaMetadata.MEDIA_TYPE_PLAYLIST, fallback = "ic_auto_recent")
+            else -> folder(LIBRARY, tr(R.string.library), type = MediaMetadata.MEDIA_TYPE_FOLDER_PLAYLISTS, extras = styled(browsableGrid = true, playableGrid = false), fallback = "ic_auto_library")
+        }
+    }
+
     /** I169: an album's tracks YouTube greys out stay out of the car's lists and voice picks (all of them, if every one is greyed). */
     private fun withoutGreyed(songs: List<Song>): List<Song> = songs.filter { !it.unavailable }.ifEmpty { songs }
 
@@ -235,10 +244,15 @@ class MediaTree(private val c: AppContainer) {
         else -> null
     }
 
-    /** Library's fixed folders: Liked songs, Downloads, Albums, Artists, and Recent searches when there are any. */
+    /** The music files on the phone (Library's Local files), newest first. */
+    private fun localSongs(): List<Song> = c.localMusic.tracks.value.map { it.song }
+
+    /** Library's fixed folders: Liked songs, Downloads, Local files (when there is any), Albums, Artists, and Recent searches when there are any. */
     private fun libraryTop() = listOfNotNull(
         folder(LIKED, tr(R.string.liked_songs), art = c.covers.custom("liked"), type = MediaMetadata.MEDIA_TYPE_PLAYLIST, fallback = "ic_auto_liked"),
         folder(DOWNLOADS, tr(R.string.downloads), type = MediaMetadata.MEDIA_TYPE_PLAYLIST, fallback = "ic_auto_downloads"),
+        if (localSongs().isEmpty()) null
+        else folder(LOCAL, tr(R.string.local_files), type = MediaMetadata.MEDIA_TYPE_PLAYLIST, fallback = "ic_auto_local"),
         folder(ALBUMS, tr(R.string.albums), type = MediaMetadata.MEDIA_TYPE_FOLDER_ALBUMS, extras = styled(browsableGrid = true, playableGrid = false)),
         folder(ARTISTS, tr(R.string.artists), type = MediaMetadata.MEDIA_TYPE_FOLDER_ARTISTS, extras = styled(browsableGrid = true, playableGrid = false)),
         if (recentSearches().isEmpty()) null
@@ -296,7 +310,7 @@ class MediaTree(private val c: AppContainer) {
         return kotlinx.coroutines.flow.merge(
             combine(
                 c.library.playlists, c.prismLibrary.lists, c.prismLibrary.playlists, c.library.hiddenPlaylists,
-                c.settings.flow.map { it.isLoggedIn }.distinctUntilChanged(),
+                combine(c.settings.flow.map { it.isLoggedIn }.distinctUntilChanged(), c.localMusic.tracks.map { it.isNotEmpty() }.distinctUntilChanged()) { a, b -> a to b },
             ) { a, b, s, h, signedIn -> listOf(a, b, s, h, signedIn) }.changes(LIBRARY),
             combine(c.library.albums, c.prismLibrary.albums) { a, b -> a to b }.changes(ALBUMS),
             combine(c.library.artists, c.artistPrefs.favorites) { a, b -> a to b }.changes(ARTISTS),
@@ -633,6 +647,16 @@ internal fun asJpeg(bytes: ByteArray): ByteArray? {
     android.graphics.Canvas(out).apply { drawColor(ground); drawBitmap(src, 0f, 0f, null) }
     return java.io.ByteArrayOutputStream().also { out.compress(android.graphics.Bitmap.CompressFormat.JPEG, 92, it) }.toByteArray()
 }
+
+/** What the car's root can list, by folder id, in the usual order. */
+val CAR_ROOT_FOLDERS: List<String> = listOf(MediaTree.HOME, MediaTree.MADE_FOR_YOU, MediaTree.RECENT, MediaTree.LIBRARY)
+
+/**
+ * The ids the car's root lists for the stored [chosen] comma list: only known folders, each once, in the listener's order.
+ * Nothing (or nothing known) chosen is the usual four.
+ */
+fun rootFolderIds(chosen: String): List<String> =
+    chosen.split(',').map { it.trim() }.filter { it in CAR_ROOT_FOLDERS }.distinct().ifEmpty { CAR_ROOT_FOLDERS }
 
 /** A playlist's browse folder id; mixes and stations keep their seed song and params for [MediaTree]'s "mix:" folders. */
 private fun mixOrPlaylistId(item: PlaylistItem): String =

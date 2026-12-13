@@ -160,7 +160,7 @@ class Mp3Decoder(private val src: ByteSource) : Decoder {
             val start = next
             next += n
             if (durationFrames > 0 && start >= durationFrames) return null
-            val keepFrom = maxOf(0L, dropUntil - start).toInt().coerceAtMost(n)
+            val keepFrom = DecoderLimits.dropped(dropUntil, start, n)
             var keepTo = n
             if (durationFrames > 0 && start + keepTo > durationFrames) keepTo = (durationFrames - start).toInt()
             if (keepTo <= keepFrom) continue

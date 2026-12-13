@@ -35,6 +35,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -116,6 +117,8 @@ import com.prism.music.ui.theme.glassSource
 import desktop.os.ScreenAwake
 import desktop.player.PlayerState
 import desktop.ui.components.CoverArt
+import desktop.ui.components.accessibleButtonSemantics
+import desktop.ui.components.desktopFocusRing
 import desktop.ui.lyrics.FullPlayerLyricsPane
 import desktop.ui.lyrics.LyricsLoader
 import desktop.ui.lyrics.PlayerLyrics
@@ -221,6 +224,8 @@ fun FullPlayerView(
     sleep: desktop.ui.player.SleepTimerActions? = null,
     /** What a song extra changed ("Cover changed"), for the window's status line. */
     onMessage: (String) -> Unit = {},
+    /** Opens the Ambient / desk screen (B50) from the ⋯ menu; null hides the item. */
+    onOpenAmbient: (() -> Unit)? = null,
 ) {
     // A lyric line clicked keeps the keyboard with the player (Space, Esc and the rest reach the window's shortcuts).
     val keys = remember { FocusRequester() }
@@ -261,6 +266,12 @@ fun FullPlayerView(
     val extras = desktop.data.extras.LocalSongExtras.current
     var extraOpen by remember { mutableStateOf<desktop.ui.extras.SongExtra?>(null) }
     var bestPartOpen by remember { mutableStateOf(false) }
+    // desktop/sing (B44): Sing's window, from the ⋯ menu, the row's Sing button and the one under the lyrics.
+    val singParts = desktop.sing.LocalSing.current
+    var singOpen by remember { mutableStateOf(false) }
+    val singOn by (singParts?.sing?.on ?: remember { kotlinx.coroutines.flow.MutableStateFlow(false) }).collectAsState()
+    if (singOpen && singParts != null && song != null) desktop.sing.SingDialog(singParts, song) { singOpen = false }
+    val onSing: (() -> Unit)? = if (singParts != null && song != null && singParts.sing.canSing(song)) ({ singOpen = true }) else null
 
     // Keep the screen awake while the player shows (Windows' own request, let go when it closes).
     val awake = settings.behavior.playerScreenOn
@@ -411,7 +422,8 @@ fun FullPlayerView(
                             settings, song, onAddToPlaylist, onStartRadio, onOpenAlbum, onOpenArtist, { lyricsOpen = true }, { onSelectTab(FullPlayerTab.UP_NEXT) },
                             onPrevious, onNext, prefs, onSleep = if (sleep != null) ({ sleepOpen = true }) else null,
                             onExtra = if (extras != null) ({ extraOpen = it }) else null, onBestPart = if (extras != null) ({ bestPartOpen = true }) else null,
-                        ) + lyricToolActions(lyricTools, tools, song, lyrics, state.durationMs) + desktop.canvas.canvasMenuActions(canvasHub, song, canvasArt, settings)))
+                            onSing = onSing,
+                        ) + lyricToolActions(lyricTools, tools, song, lyrics, state.durationMs) + desktop.canvas.canvasMenuActions(canvasHub, song, canvasArt, settings)), onAmbient = onOpenAmbient)
                     }
                     Spacer(Modifier.height(if (roomy) 8.dp else 16.dp))
                     if (!PlayerLook.controlsHidden(settings, lyricsOpen)) Column(
@@ -425,6 +437,7 @@ fun FullPlayerView(
                             onQueue = { onSelectTab(FullPlayerTab.UP_NEXT) }, onToggleLike = onToggleLike, onAddToPlaylist = onAddToPlaylist,
                             onStartRadio = onStartRadio,
                             onShare = if (tools != null) ({ lyricTools.shareOpen = true }) else null,
+                            onSing = onSing, singOn = singOn,
                         )
                         if (settings.shows(PlayerPart.OUTPUT) && outputDevice != null) OutputLine(outputDevice)
                     }
@@ -432,10 +445,16 @@ fun FullPlayerView(
             }
 
             // Center column: the lyrics, drawn by the phone's renderer (closed: the room goes to the cover and the deck).
-            if (lyricsOpen) FullPlayerLyricsPane(
-                song = song, playing = state.playing, lyricsLoader = lyricsLoader, loaded = lyrics,
-                modifier = Modifier.weight(1f).fillMaxHeight().padding(start = 16.dp, top = 52.dp, end = 24.dp, bottom = 24.dp).graphicsLayer { alpha = flight.value },
-            ) else Spacer(Modifier.weight(1f))
+            if (lyricsOpen) Box(Modifier.weight(1f).fillMaxHeight()) {
+                FullPlayerLyricsPane(
+                    song = song, playing = state.playing, lyricsLoader = lyricsLoader, loaded = lyrics,
+                    modifier = Modifier.fillMaxSize().padding(start = 16.dp, top = 52.dp, end = 24.dp, bottom = 24.dp).graphicsLayer { alpha = flight.value },
+                )
+                // desktop/sing: Sing's button under the open lyrics (Lyrics & Sing → Show the Sing button), unless it's in the row.
+                if (onSing != null && settings.lyrics.singButton && com.prism.music.data.prefs.PlayerButton.SING !in PlayerLook.buttons(settings)) {
+                    desktop.sing.SingLyricsButton(singOn, onSing, Modifier.align(Alignment.BottomEnd).padding(end = 28.dp, bottom = 28.dp).graphicsLayer { alpha = flight.value })
+                }
+            } else Spacer(Modifier.weight(1f))
 
             // Right column: Up next / Related / About.
             CompositionLocalProvider(LocalHazeState provides haze) {
@@ -525,6 +544,7 @@ private fun menuActions(
     onSleep: (() -> Unit)? = null,
     onExtra: ((desktop.ui.extras.SongExtra) -> Unit)? = null,
     onBestPart: (() -> Unit)? = null,
+    onSing: (() -> Unit)? = null,
 ): Map<MenuAction, () -> Unit> = buildMap {
     if (song == null) return@buildMap
     onAddToPlaylist?.let { put(MenuAction.ADD_TO_PLAYLIST, it) }
@@ -544,6 +564,7 @@ private fun menuActions(
         put(MenuAction.COVER) { open(desktop.ui.extras.SongExtra.COVER) }
     }
     onBestPart?.let { put(MenuAction.BEST_PART, it) }
+    onSing?.let { put(MenuAction.SING, it) }
 }
 
 /** The small cover beside the lyrics, with "click plays or pauses" on: a click plays or pauses, a right-click closes the lyrics. */
@@ -564,6 +585,8 @@ private fun Deck(
     onAddToPlaylist: (() -> Unit)?, onStartRadio: (() -> Unit)?,
     /** The Share button: the song's share card (null: its link is copied). */
     onShare: (() -> Unit)? = null,
+    onSing: (() -> Unit)? = null,
+    singOn: Boolean = false,
 ) {
     val parts = PlayerLook.deckParts(s, lyricsOpen)
     val duration = state.durationMs
@@ -588,6 +611,7 @@ private fun Deck(
                 ButtonRowState(
                     lyricsOpen, tab == FullPlayerTab.UP_NEXT, liked, onToggleLyrics, onQueue, onToggleLike, onAddToPlaylist,
                     onShare = song?.let { sg -> onShare ?: { copyLink(sg, s.shareYoutubeLinks) } }, onRadio = onStartRadio,
+                    onSing = onSing, singOn = singOn,
                 ),
             )
         }
@@ -712,7 +736,13 @@ private fun TitleBlock(
 
 @Composable
 private fun TitleGlyph(icon: androidx.compose.ui.graphics.vector.ImageVector, description: String, tint: Color, tag: String, onClick: () -> Unit) {
-    Box(Modifier.padding(start = 6.dp).size(34.dp).clip(CircleShape).clickable(onClick = onClick).testTag(tag), contentAlignment = Alignment.Center) {
+    Box(
+        Modifier.padding(start = 6.dp).size(34.dp).clip(CircleShape)
+            .desktopFocusRing(CircleShape)
+            .accessibleButtonSemantics(description)
+            .clickable(onClick = onClick).testTag(tag),
+        contentAlignment = Alignment.Center,
+    ) {
         Icon(icon, description, tint = tint, modifier = Modifier.size(20.dp))
     }
 }

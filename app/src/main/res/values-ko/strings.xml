@@ -1783,7 +1783,7 @@
     <string name="buttons_in_the_car">자동차의 버튼</string>
     <string name="android_auto_car_buttons_shuffle_like">안드로이드 오토 자동차 버튼 셔플 좋아요 라디오 android auto</string>
     <string name="connections">연결</string>
-    <string name="speakers_tvs_browser">스피커, TV, 브라우저</string>
+    <string name="speakers_tvs_browser">스피커 및 TV</string>
     <string name="prism_connect_cast_remote_handoff">prism connect 캐스트 리모컨 이어 듣기 원격</string>
     <string name="rich_presence_status">활동 상태 rich presence</string>
     <string name="lastfm_last_fm_scrobble_scrobbling">라스트fm lastfm last.fm 스크로블 scrobble</string>
@@ -4117,7 +4117,7 @@
     <string name="tv_library_signed_out">로그인하면 YouTube Music의 재생목록, 앨범, 아티스트, 좋아요 표시한 노래를 여기서 볼 수 있어요.</string>
     <string name="tv_search_how">검색 줄에서 OK를 누르면 리모컨으로 입력할 수 있어요.</string>
     <string name="tv_search_voice_how">또는 옆의 마이크를 고르고 노래, 아티스트, 앨범을 말하세요.</string>
-    <string name="tv_pair_step_find">휴대전화의 Prism에서 컨트롤 아래의 기기 줄을 탭하고(또는 설정 → 스피커, TV, 브라우저를 열고) %1$s을(를) 고르세요</string>
+    <string name="tv_pair_step_find">휴대전화의 Prism에서 컨트롤 아래의 기기 줄을 탭하고(또는 설정 → 스피커 및 TV를 열고) %1$s을(를) 고르세요</string>
     <string name="sing_quick_slow">이 휴대전화는 전체 분리를 하기에 너무 느려서, 따라 부르기가 빠른 방식을 사용해요: 보통 목소리가 있는 믹스 가운데의 소리를 빼요. 덜 깔끔하고, 모노 곡은 그대로 재생돼요.</string>
     <string name="sing_mono_song">이 곡은 모노예요: 빠른 방식으로는 목소리를 뺄 수 없어서 그대로 재생돼요.</string>
     <string name="tv_sing_measured">이 TV는 곡이 재생되는 속도의 %1$s배로 곡을 분리합니다.</string>
@@ -4995,7 +4995,7 @@
     <string name="cn_youtube_keywords">youtube music google 계정 로그인 로그아웃 계정 전환 account sign in log in sign out switch</string>
     <string name="cn_youtube_history">YouTube Music 기록</string>
     <string name="cn_youtube_history_keywords">youtube music 기록 시청 기록 동기화 실시간 재생 history watch history live plays</string>
-    <string name="cn_discord_show">Discord에 지금 재생 중인 곡 표시</string>
+    <string name="cn_discord_show">Discord 상태</string>
     <string name="cn_disconnect_lastfm">Last.fm 연결 해제</string>
     <string name="cn_disconnect_spotify">Spotify 연결 해제</string>
     <string name="cn_how_to_connect">연결 방법</string>
@@ -5148,7 +5148,7 @@
     <string name="root_sound_quality">사운드 및 음질</string>
     <string name="root_gestures_buttons">제스처 및 버튼</string>
     <string name="root_downloads_data">다운로드 및 데이터</string>
-    <string name="root_recommendations_history">추천 및 기록</string>
+    <string name="root_recommendations_history">추천</string>
     <string name="root_car">자동차</string>
     <string name="root_accounts_sharing">계정 및 공유</string>
     <string name="root_crossfade_seconds">크로스페이드 %1$d초</string>
@@ -5568,7 +5568,7 @@
     <string name="welcome_line_looks">룩, 사운드, 내 스타일로 만드는 플레이어</string>
     <string name="whats_new">새로운 기능</string>
     <string name="back_to_whats_new">새로운 기능으로 돌아가기</string>
-    <string name="whats_new_in_the_guide">모든 팁은 설정 → 백업 및 정보의 가이드에도 있어요.</string>
+    <string name="whats_new_in_the_guide">모든 팁은 설정의 가이드에도 있어요.</string>
     <plurals name="n_more_things_since">
         <item quantity="other">마지막으로 본 이후 %d개의 변화가 더 있어요</item>
     </plurals>
@@ -5601,7 +5601,7 @@
     <string name="guide_topic_devices_line">스피커, TV, 자동차, Prism Connect</string>
     <string name="guide_how_library">좋아요 표시한 노래는 여기에 저장돼요.</string>
     <string name="tour_188_also_about">더 짧아진 둘러보기와 몇 가지 작은 변화.</string>
-    <string name="tour_188_also_guide">처음 쓰는 분을 위한 첫걸음, 그리고 주제별 팁이 모인 가이드: 설정 → 백업 및 정보</string>
+    <string name="tour_188_also_guide">처음 쓰는 분을 위한 첫걸음, 그리고 주제별 팁이 모인 가이드: 설정</string>
     <string name="tour_188_also_sing">%1$s(가사 및 따라 부르기): 가사 아래 마이크 숨기기</string>
     <string name="tour_188_also_radio">라디오가 시작되면 \"%1$s\"로 알려줘요</string>
     <string name="tour_188_also_tv">TV에서는 설정 → 저장공간 → %1$s. 제보해 주신 문제 수정도 있어요</string>
@@ -6030,4 +6030,41 @@
     <string name="tv_ambient_keep_player">플레이어 계속 표시</string>
     <string name="tv_ambient_keep_info">플레이어 계속 표시: 음악이 재생되는 동안 앰비언트 화면이나 TV 화면 보호기 대신 플레이어가 화면에 계속 표시됩니다.</string>
     <string name="moved">“%1$s” 이동됨</string>
+    <string name="follow_the_phone">휴대전화에 맞춤</string>
+    <string name="tv_backdrop_style">배경 스타일</string>
+    <!-- 1.8.9.6 (I289, #805): Fill the screen with full-screen video -->
+    <string name="fill_the_screen_with_video">전체 화면 동영상이 화면을 가득 채움</string>
+    <string name="fill_the_screen_with_video_info">전체 화면의 뮤직 비디오가 검은 띠 안에 맞추는 대신 가장자리를 잘라 화면 전체를 덮습니다. 전체 화면 동영상의 채우기 버튼으로도 바꿀 수 있습니다.</string>
+    <string name="fill_the_screen_with_video_keywords">채우기 맞춤 확대 자르기 검은 띠 레터박스 전체 화면 뮤직 비디오 화면 비율</string>
+    <string name="last_used">마지막으로 사용한 탭</string>
+    <string name="hl_library_buttons">보관함 버튼</string>
+    <string name="hl_library_buttons_info">보관함의 재생목록 위에 표시할 버튼을 선택합니다.</string>
+    <string name="hl_library_buttons_keywords">숨기기 표시 보관함 버튼 링크 열기 새 폴더 스마트 재생목록</string>
+    <string name="playback_face_down_stay">집어 들어도 일시중지 유지</string>
+    <string name="playback_face_down_stay_info">휴대전화를 집어 들어도 재생을 누를 때까지 음악이 일시중지된 상태로 있습니다.</string>
+    <string name="playback_face_down_stay_keywords">화면 아래 뒤집기 집어 들기 일시중지 유지 재개 안 함</string>
+    <string name="playback_face_down_sensitivity">화면 아래 감도</string>
+    <string name="playback_face_down_sensitivity_info">음악이 일시중지되기 전에 휴대전화를 화면이 아래로 향하게 두어야 하는 시간입니다. 높음은 더 빨리 반응합니다. 낮음은 더 오래 기다리므로 잠깐 뒤집어도 멈추지 않습니다.</string>
+    <string name="playback_face_down_sensitivity_keywords">화면 아래 뒤집기 감도 얼마나 오래 지연 빠르게 느리게 낮음 중간 높음</string>
+    <string name="playback_face_down_group">휴대전화를 엎어 둘 때</string>
+    <string name="download_now">지금 다운로드</string>
+    <!-- 1.8.9.6 (I297, #812): holding the car's next / previous seeks -->
+    <string name="gb_car_hold_seeks">차에서 다음/이전을 길게 눌러 탐색</string>
+    <string name="gb_car_hold_seeks_info">운전대의 다음 또는 이전을 길게 누르면 곡을 연달아 건너뛰는 대신 곡 안에서 탐색해요. 이동 폭은 Prism에서 길게 누를 때와 같아요(그 설정이 꺼져 있으면 10초). 한 번 누르면 그대로 곡이 바뀌어요. 많은 차가 길게 누르기를 빠른 연속 누름으로 보내서, 첫 번째는 그대로 곡이 바뀌고 아주 빠른 두 번 누름도 길게 누르기로 처리돼요.</string>
+    <string name="floating_lyrics_size">플로팅 가사 크기</string>
+    <string name="floating_lyrics_size_info">플로팅 가사 말풍선 안의 글자 크기입니다.</string>
+    <string name="playlist_length_format">재생목록 길이</string>
+    <string name="playlist_length_format_info">하루가 넘는 재생목록을 일 대신 시간과 분으로 표시합니다.</string>
+    <string name="playlist_length_format_keywords">재생목록 길이 시간 일 분 총 길이</string>
+    <string name="playlist_length_days_hours">일 및 시간</string>
+    <string name="playlist_length_hours_minutes">시간 및 분</string>
+    <string name="car_folders">차량 폴더</string>
+    <string name="car_folders_info">Android Auto 홈 화면에 표시할 폴더를 선택한 순서대로 고릅니다. 적어도 하나는 선택된 채로 남습니다.</string>
+    <string name="car_folders_keywords">android auto 차 폴더 홈 화면 탭 최근 라이브러리 맞춤</string>
+    <string name="ls_tools">가사 도구</string>
+    <string name="ls_tools_value">플레이어에서: ⋯ → 가사</string>
+    <string name="ls_tools_info">곡의 가사를 직접 싱크하거나, 타이밍을 옮기거나, 한 곡에만 다른 소스를 고를 수 있습니다. 곡을 재생하고 플레이어를 연 뒤 ⋯ → 가사를 누르세요. 재생 중인 곡에 적용됩니다. 위의 소스 순서와 가사 빠르게 / 늦게는 모든 곡에 적용됩니다.</string>
+    <string name="ls_tools_keywords">가사 싱크 직접 수동 타이밍 오프셋 잘못된 가사 수정 이 곡만 플레이어 메뉴 sync lyrics by hand timing offset</string>
+    <string name="ls_tools_play_first">먼저 곡을 재생한 다음 플레이어에서 ⋯ 메뉴를 여세요.</string>
+    <string name="performance_pauses_stories">Rewind와 Replay 스토리는 움직이지 않습니다. 흘러가는 색도, 사진의 느린 확대도 없습니다</string>
 </resources>

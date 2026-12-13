@@ -52,7 +52,8 @@ class BackupPartsTest {
         assertTrue(File(app, "data/foryou/Discover.kt").readText().contains("const val PREFS = \"discover\""))
         assertTrue(File(app, "data/imports/YouTubeLive.kt").readText().contains("const val PREFS = \"youtube_live\""))
         assertTrue(File(app, "data/spotify/SpotifyStore.kt").readText().contains("const val AUTH_PREFS = \"spotify_auth\""))
-        assertTrue(File(app, "data/lyrics/LyricsSync.kt").readText().contains("const val DIR = \"user_lyrics\""))
+        // LyricsSync.kt is :core's since the move (core/src/main/kotlin).
+        assertTrue(File("../core/src/main/kotlin/com/prism/music/data/lyrics/LyricsSync.kt").readText().contains("const val DIR = \"user_lyrics\""))
 
         val prefs = phoneTable("PREFS_PARTS")
         val files = phoneTable("FILE_PARTS")

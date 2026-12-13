@@ -1783,7 +1783,7 @@
     <string name="buttons_in_the_car">Mga button sa kotse</string>
     <string name="android_auto_car_buttons_shuffle_like">android auto kotse mga button shuffle like radio</string>
     <string name="connections">Mga koneksyon</string>
-    <string name="speakers_tvs_browser">Mga speaker, TV at browser</string>
+    <string name="speakers_tvs_browser">Mga speaker at TV</string>
     <string name="prism_connect_cast_remote_handoff">prism connect cast remote handoff</string>
     <string name="rich_presence_status">rich presence status</string>
     <string name="lastfm_last_fm_scrobble_scrobbling">lastfm last.fm scrobble scrobbling</string>
@@ -4170,7 +4170,7 @@
     <string name="tv_library_signed_out">Mag-sign in para makita rito ang mga playlist, album, artist at gusto mong kanta mula sa YouTube Music.</string>
     <string name="tv_search_how">Pindutin ang OK sa linya ng paghahanap para mag-type gamit ang remote.</string>
     <string name="tv_search_voice_how">O piliin ang mikropono sa tabi nito at sabihin ang kanta, artist o album.</string>
-    <string name="tv_pair_step_find">Sa phone mo, sa Prism, i-tap ang linya ng device sa ilalim ng mga kontrol (o buksan ang Settings → Mga speaker, TV at browser) at piliin ang %1$s</string>
+    <string name="tv_pair_step_find">Sa phone mo, sa Prism, i-tap ang linya ng device sa ilalim ng mga kontrol (o buksan ang Settings → Mga speaker at TV) at piliin ang %1$s</string>
     <string name="sing_quick_slow">Masyadong mabagal ang phone na ito para sa buong paghihiwalay, kaya ginagamit ng Kumanta ang mabilis na paraan: inaalis nito ang nasa gitna ng mix, kung saan karaniwang naroon ang boses. Hindi ito kasinglinis, at mananatili ang mono na kanta kung ano ito.</string>
     <string name="sing_mono_song">Mono ang kantang ito: hindi maalis ng mabilis na paraan ang boses nito, kaya tutugtog ito nang ganoon pa rin.</string>
     <string name="tv_sing_measured">Naghihiwalay ang TV na ito ng mga kanta nang %1$s× kasing-bilis ng pagtugtog nila.</string>
@@ -5070,7 +5070,7 @@
     <string name="cn_youtube_keywords">youtube music google account mag-sign in mag-log in mag-sign out magpalit sign in log in sign out switch</string>
     <string name="cn_youtube_history">History ng YouTube Music</string>
     <string name="cn_youtube_history_keywords">youtube music history watch history isabay live na pag-play history plays</string>
-    <string name="cn_discord_show">Ipakita sa Discord ang pinapatugtog mo</string>
+    <string name="cn_discord_show">Status sa Discord</string>
     <string name="cn_disconnect_lastfm">Idiskonekta ang Last.fm</string>
     <string name="cn_disconnect_spotify">Idiskonekta ang Spotify</string>
     <string name="cn_how_to_connect">Paano kumonekta</string>
@@ -5223,7 +5223,7 @@
     <string name="root_sound_quality">Tunog at kalidad</string>
     <string name="root_gestures_buttons">Mga galaw at button</string>
     <string name="root_downloads_data">Mga download at data</string>
-    <string name="root_recommendations_history">Mga rekomendasyon at history</string>
+    <string name="root_recommendations_history">Mga rekomendasyon</string>
     <string name="root_car">Kotse</string>
     <string name="root_accounts_sharing">Mga account at pag-share</string>
     <string name="root_crossfade_seconds">Crossfade %1$d s</string>
@@ -5647,7 +5647,7 @@
     <string name="welcome_line_looks">Mga Look, tunog at player na magagawa mong sa iyo</string>
     <string name="whats_new">Ano\'ng bago</string>
     <string name="back_to_whats_new">Bumalik sa ano\'ng bago</string>
-    <string name="whats_new_in_the_guide">Nasa Guide rin ang bawat tip, sa Mga Setting → Backup at tungkol.</string>
+    <string name="whats_new_in_the_guide">Nasa Guide rin ang bawat tip, sa Mga Setting.</string>
     <plurals name="n_more_things_since">
         <item quantity="one">At %d pang bagay mula nang huli kang tumingin</item>
         <item quantity="other">At %d pang bagay mula nang huli kang tumingin</item>
@@ -5681,7 +5681,7 @@
     <string name="guide_topic_devices_line">Mga speaker, TV, kotse, Prism Connect</string>
     <string name="guide_how_library">Dito nakatago ang mga kantang na-like mo.</string>
     <string name="tour_188_also_about">Mas maikling tour, at ilang maliliit na bagay.</string>
-    <string name="tour_188_also_guide">Mga unang hakbang para sa mga bago, at ang Guide: bawat tip ayon sa paksa, sa Mga Setting → Backup at tungkol</string>
+    <string name="tour_188_also_guide">Mga unang hakbang para sa mga bago, at ang Guide: bawat tip ayon sa paksa, sa Mga Setting</string>
     <string name="tour_188_also_sing">%1$s (Lyrics at Kumanta): itago ang mikropono sa ilalim ng lyrics</string>
     <string name="tour_188_also_radio">Sinasabi ito ng \"%1$s\" kapag nagsimula ang radio</string>
     <string name="tour_188_also_tv">Sa TV: Mga Setting → Storage → %1$s. At mga ayos mula sa mga report ninyo</string>
@@ -6121,4 +6121,41 @@
     <string name="tv_ambient_keep_player">Panatilihin ang player</string>
     <string name="tv_ambient_keep_info">Panatilihin ang player: nananatili sa screen ang player habang may tumutugtog, sa halip na ambient screen o screensaver ng TV.</string>
     <string name="moved">Inilipat ang “%1$s”</string>
+    <string name="follow_the_phone">Sundin ang telepono</string>
+    <string name="tv_backdrop_style">Istilo ng background</string>
+    <!-- 1.8.9.6 (I289, #805): Fill the screen with full-screen video -->
+    <string name="fill_the_screen_with_video">Pinupuno ng full-screen na video ang screen</string>
+    <string name="fill_the_screen_with_video_info">Tinatakpan ng music video sa full screen ang buong screen at pinuputol ang mga gilid nito, sa halip na magkasya sa loob ng mga itim na bar. Binabago rin ito ng Fill button sa full-screen na video.</string>
+    <string name="fill_the_screen_with_video_keywords">fill fit zoom crop itim na bar letterbox full screen music video aspect</string>
+    <string name="last_used">Huling ginamit</string>
+    <string name="hl_library_buttons">Mga button ng Library</string>
+    <string name="hl_library_buttons_info">Piliin kung aling mga button ang lalabas sa itaas ng iyong mga playlist sa Library.</string>
+    <string name="hl_library_buttons_keywords">itago ipakita library buttons magbukas ng link bagong folder smart playlist</string>
+    <string name="playback_face_down_stay">Manatiling naka-pause kapag kinuha</string>
+    <string name="playback_face_down_stay_info">Kapag kinuha mo ang telepono, mananatiling naka-pause ang musika hanggang pindutin mo ang play.</string>
+    <string name="playback_face_down_stay_keywords">nakataob baligtad kinuha manatiling naka-pause huwag ituloy</string>
+    <string name="playback_face_down_sensitivity">Sensitibidad ng pagtataob</string>
+    <string name="playback_face_down_sensitivity_info">Gaano katagal dapat nakataob ang telepono bago mag-pause ang musika. Mas mabilis ang Mataas. Mas matagal naghihintay ang Mababa, kaya hindi ito napapa-pause ng mabilis na pagbaliktad.</string>
+    <string name="playback_face_down_sensitivity_keywords">nakataob baligtad sensitibidad gaano katagal antala mabilis mabagal mababa katamtaman mataas</string>
+    <string name="playback_face_down_group">Nakataob na telepono</string>
+    <string name="download_now">I-download ngayon</string>
+    <!-- 1.8.9.6 (I297, #812): holding the car's next / previous seeks -->
+    <string name="gb_car_hold_seeks">Pindutin nang matagal ang susunod o nakaraan sa kotse para mag-seek</string>
+    <string name="gb_car_hold_seeks_info">Kapag pinindot nang matagal ang susunod o nakaraan sa manibela, gumagalaw ito sa loob ng kanta sa halip na lumaktaw sa sunod-sunod na kanta, sa parehong hakbang ng pagpindot nang matagal sa Prism (10 s kapag naka-off iyon). Lumalaktaw pa rin ang isang pindot. Maraming kotse ang nagpapadala ng matagal na pindot bilang mabibilis na pindot: lumalaktaw pa rin ang una, at itinuturing ding matagal na pindot ang napakabilis na dobleng pindot.</string>
+    <string name="floating_lyrics_size">Laki ng floating lyrics</string>
+    <string name="floating_lyrics_size_info">Gaano kalaki ang teksto sa bubble ng floating lyrics.</string>
+    <string name="playlist_length_format">Haba ng playlist</string>
+    <string name="playlist_length_format_info">Ipakita ang mga playlist na lampas isang araw sa oras at minuto sa halip na araw.</string>
+    <string name="playlist_length_format_keywords">haba ng playlist oras araw minuto tagal</string>
+    <string name="playlist_length_days_hours">Mga araw at oras</string>
+    <string name="playlist_length_hours_minutes">Mga oras at minuto</string>
+    <string name="car_folders">Mga folder sa kotse</string>
+    <string name="car_folders_info">Piliin kung aling mga folder ang ililista ng Android Auto sa home screen nito, ayon sa pagkakasunod ng pag-tick mo. Hindi bababa sa isa ang mananatiling naka-tick.</string>
+    <string name="car_folders_keywords">android auto kotse mga folder home screen tab kamakailan library para sa iyo</string>
+    <string name="ls_tools">Mga tool ng lyrics</string>
+    <string name="ls_tools_value">Sa player: ⋯ → Lyrics</string>
+    <string name="ls_tools_info">I-sync nang mano-mano ang lyrics ng isang kanta, ilipat ang timing nito o pumili ng ibang source para sa isang kanta: patugtugin ito, buksan ang player at i-tap ang ⋯ → Lyrics. Gumagana ang mga ito sa kantang tumutugtog. Ang Ayos ng mga source at Lyrics mas maaga / mas huli sa itaas ay para sa lahat ng kanta.</string>
+    <string name="ls_tools_keywords">i-sync ang lyrics mano-mano timing offset ayusin maling lyrics kantang ito lang menu ng player sync lyrics by hand</string>
+    <string name="ls_tools_play_first">Magpatugtog muna ng kanta, saka buksan ang ⋯ menu nito sa player.</string>
+    <string name="performance_pauses_stories">Hindi gumagalaw ang mga story ng Rewind at Replay: walang gumagalaw na kulay, walang mabagal na zoom ng larawan</string>
 </resources>
