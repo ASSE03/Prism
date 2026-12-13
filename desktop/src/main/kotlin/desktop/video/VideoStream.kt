@@ -115,6 +115,8 @@ class VideoStream(
     val seeking: Boolean get() = synchronized(lock) { pendingSeek != null || seekDropBefore != null }
     /** Frames decoded since it opened (for the cost measures and tests). */
     @Volatile var decoded = 0L; private set
+    /** Tests: Windows' decoder "refuses" the next frame once, so the switch to FFmpeg's own decoder is exercised. */
+    @Volatile internal var refuseHardware = false
 
     private val thread = Thread({ run() }, "PrismVideo").apply { isDaemon = true; priority = Thread.NORM_PRIORITY - 1; start() }
 
@@ -190,23 +192,11 @@ class VideoStream(
     private var lastRawMs = 0L
     private var frameMs = 33L
 
-    private val interrupt = object : AVIOInterruptCB.Callback_Pointer() {
-        override fun call(opaque: Pointer?): Int = if (closed) 1 else 0
-    }
-    private val pickFormat = object : AVCodecContext.Get_format_AVCodecContext_IntPointer() {
-        override fun call(s: AVCodecContext?, fmts: IntPointer): Int {
-            var i = 0L
-            var first = AV_PIX_FMT_NONE
-            while (true) {
-                val f = fmts.get(i)
-                if (f == AV_PIX_FMT_NONE) break
-                if (first == AV_PIX_FMT_NONE) first = f
-                if (f == hwFormat) return f
-                i++
-            }
-            return first
-        }
-    }
+    /** This stream's handle for FFmpeg's shared callbacks ([FfmpegCallbacks]): its interrupt and picture format. */
+    private val handle = FfmpegCallbacks.handle(object : FfmpegCallbacks.Interruptible, FfmpegCallbacks.FormatPicker {
+        override fun interrupted() = closed
+        override fun hardwareFormat() = hwFormat
+    })
 
     private fun run() {
         try {
@@ -241,7 +231,8 @@ class VideoStream(
     private fun open() {
         val f = avformat_alloc_context()
         fmt = f
-        f.interrupt_callback().callback(interrupt)
+        f.interrupt_callback().callback(FfmpegCallbacks.interrupt)
+        f.interrupt_callback().opaque(handle)
         val url: String? = when (source) {
             is VideoSource.Link -> source.url
             is VideoSource.Reader -> {
@@ -296,7 +287,8 @@ class VideoStream(
                 hwDevice = dev
                 hwFormat = pix
                 c.hw_device_ctx(av_buffer_ref(dev))
-                c.get_format(pickFormat)
+                c.opaque(handle)
+                c.get_format(FfmpegCallbacks.getFormat)
                 usingHw = true
             }
         }
@@ -334,10 +326,11 @@ class VideoStream(
     /** The next picture as a frame, or null at the end. */
     private fun decodeNext(): VideoFrame? {
         val f = fmt!!
-        val c = ctx!!
         var hwFailures = 0
         while (!closed) {
-            val got = avcodec_receive_frame(c, frame)
+            // Read afresh each time: falling back to FFmpeg's own decoder (below) frees the old context.
+            val c = ctx!!
+            val got = if (usingHw && refuseHardware) { refuseHardware = false; AVERROR_HW_REFUSED } else avcodec_receive_frame(c, frame)
             if (got == 0) {
                 val out = convert()
                 av_frame_unref(frame)
@@ -410,10 +403,13 @@ class VideoStream(
         runCatching { av_frame_free(frame) }
         runCatching { av_frame_free(swFrame) }
         runCatching { dstData.close(); dstStride.close() }
+        FfmpegCallbacks.release(handle)
         synchronized(lock) { queue.clear(); pool.clear() }
     }
 
     companion object {
+        /** What [refuseHardware] stands for: an error from Windows' decoder (AVERROR(EINVAL)). */
+        private const val AVERROR_HW_REFUSED = -22
         /** Frames decoded ahead of the clock. */
         const val QUEUE = 3
         private const val POOL = 4

@@ -62,9 +62,8 @@ import java.io.IOException
  */
 class FfmpegAudioDecoder(private val url: String, private val name: String = url.substringBefore('?')) : Decoder {
     @Volatile private var closed = false
-    private val interrupt = object : AVIOInterruptCB.Callback_Pointer() {
-        override fun call(opaque: Pointer?): Int = if (closed) 1 else 0
-    }
+    /** Its handle for FFmpeg's shared interrupt callback (desktop.video.FfmpegCallbacks). */
+    private val handle = desktop.video.FfmpegCallbacks.handle(desktop.video.FfmpegCallbacks.Interruptible { closed })
     private val fmt: AVFormatContext
     private val ctx: AVCodecContext
     private val streamIndex: Int
@@ -95,48 +94,55 @@ class FfmpegAudioDecoder(private val url: String, private val name: String = url
     val kbps: Int
 
     init {
-        Ffmpeg.require()
-        fmt = avformat_alloc_context()
-        fmt.interrupt_callback().callback(interrupt)
-        val opts = AVDictionary(null as Pointer?)
-        av_dict_set(opts, "rw_timeout", "15000000", 0)
-        // A live playlist is read again as it grows; a dropped connection is tried again rather than ending the station.
-        av_dict_set(opts, "reconnect", "1", 0)
-        av_dict_set(opts, "reconnect_streamed", "1", 0)
-        av_dict_set(opts, "reconnect_delay_max", "5", 0)
-        // One sound stream to learn about: a short look is enough (FFmpeg's default reads seconds of a live station first).
-        av_dict_set(opts, "analyzeduration", "1000000", 0)
-        av_dict_set(opts, "probesize", "65536", 0)
         try {
-            val r = avformat_open_input(fmt, url, null, opts)
-            if (r < 0) throw IOException("open $name: ${Ffmpeg.error(r)}")
-        } finally {
-            av_dict_free(opts)
-        }
-        val ok = avformat_find_stream_info(fmt, null as PointerPointer<*>?)
-        if (ok < 0) { avformat_close_input(fmt); throw IOException("stream info: ${Ffmpeg.error(ok)}") }
-        streamIndex = pickStream(fmt)
-        if (streamIndex < 0) { avformat_close_input(fmt); throw IOException("no sound in $name") }
-        for (i in 0 until fmt.nb_streams()) if (i != streamIndex) fmt.streams(i).discard(AVDISCARD_ALL)
-        val st = fmt.streams(streamIndex)
-        tbNum = st.time_base().num(); tbDen = st.time_base().den()
-        streamStart = st.start_time()
-        val par = st.codecpar()
-        val dec: AVCodec = avcodec_find_decoder(par.codec_id()) ?: run { avformat_close_input(fmt); throw IOException("no decoder") }
-        ctx = avcodec_alloc_context3(dec)
-        avcodec_parameters_to_context(ctx, par)
-        val opened = avcodec_open2(ctx, dec, null as AVDictionary?)
-        if (opened < 0) { avcodec_free_context(ctx); avformat_close_input(fmt); throw IOException("decoder: ${Ffmpeg.error(opened)}") }
-        sampleRate = ctx.sample_rate()
-        channels = ctx.ch_layout().nb_channels().coerceIn(1, 2)
-        codec = avcodec_get_name(par.codec_id()).string
-        kbps = (par.bit_rate() / 1000).toInt()
-        // A live playlist has no end, so no length; a finished one (a test's, a past broadcast) has one.
-        durationFrames = if (fmt.duration() > 0 && fmt.duration() != AV_NOPTS_VALUE) fmt.duration() * sampleRate / AV_TIME_BASE else 0
-        av_channel_layout_default(outLayout, 2)
-        swr = SwrContext(null as Pointer?)
-        if (swr_alloc_set_opts2(swr, outLayout, AV_SAMPLE_FMT_FLT, sampleRate, ctx.ch_layout(), ctx.sample_fmt(), sampleRate, 0, null) < 0 || swr_init(swr) < 0) {
-            avcodec_free_context(ctx); avformat_close_input(fmt); throw IOException("resampler")
+            Ffmpeg.require()
+            fmt = avformat_alloc_context()
+            fmt.interrupt_callback().callback(desktop.video.FfmpegCallbacks.interrupt)
+            fmt.interrupt_callback().opaque(handle)
+            val opts = AVDictionary(null as Pointer?)
+            av_dict_set(opts, "rw_timeout", "15000000", 0)
+            // A live playlist is read again as it grows; a dropped connection is tried again rather than ending the station.
+            av_dict_set(opts, "reconnect", "1", 0)
+            av_dict_set(opts, "reconnect_streamed", "1", 0)
+            av_dict_set(opts, "reconnect_delay_max", "5", 0)
+            // One sound stream to learn about: a short look is enough (FFmpeg's default reads seconds of a live station first).
+            av_dict_set(opts, "analyzeduration", "1000000", 0)
+            av_dict_set(opts, "probesize", "65536", 0)
+            try {
+                val r = avformat_open_input(fmt, url, null, opts)
+                if (r < 0) throw IOException("open $name: ${Ffmpeg.error(r)}")
+            } finally {
+                av_dict_free(opts)
+            }
+            val ok = avformat_find_stream_info(fmt, null as PointerPointer<*>?)
+            if (ok < 0) { avformat_close_input(fmt); throw IOException("stream info: ${Ffmpeg.error(ok)}") }
+            streamIndex = pickStream(fmt)
+            if (streamIndex < 0) { avformat_close_input(fmt); throw IOException("no sound in $name") }
+            for (i in 0 until fmt.nb_streams()) if (i != streamIndex) fmt.streams(i).discard(AVDISCARD_ALL)
+            val st = fmt.streams(streamIndex)
+            tbNum = st.time_base().num(); tbDen = st.time_base().den()
+            streamStart = st.start_time()
+            val par = st.codecpar()
+            val dec: AVCodec = avcodec_find_decoder(par.codec_id()) ?: run { avformat_close_input(fmt); throw IOException("no decoder") }
+            ctx = avcodec_alloc_context3(dec)
+            avcodec_parameters_to_context(ctx, par)
+            val opened = avcodec_open2(ctx, dec, null as AVDictionary?)
+            if (opened < 0) { avcodec_free_context(ctx); avformat_close_input(fmt); throw IOException("decoder: ${Ffmpeg.error(opened)}") }
+            sampleRate = ctx.sample_rate()
+            channels = ctx.ch_layout().nb_channels().coerceIn(1, 2)
+            codec = avcodec_get_name(par.codec_id()).string
+            kbps = (par.bit_rate() / 1000).toInt()
+            // A live playlist has no end, so no length; a finished one (a test's, a past broadcast) has one.
+            durationFrames = if (fmt.duration() > 0 && fmt.duration() != AV_NOPTS_VALUE) fmt.duration() * sampleRate / AV_TIME_BASE else 0
+            av_channel_layout_default(outLayout, 2)
+            swr = SwrContext(null as Pointer?)
+            if (swr_alloc_set_opts2(swr, outLayout, AV_SAMPLE_FMT_FLT, sampleRate, ctx.ch_layout(), ctx.sample_fmt(), sampleRate, 0, null) < 0 || swr_init(swr) < 0) {
+                avcodec_free_context(ctx); avformat_close_input(fmt); throw IOException("resampler")
+            }
+        } catch (e: Throwable) {
+            // Nothing of it opened: its handle goes back too.
+            desktop.video.FfmpegCallbacks.release(handle)
+            throw e
         }
     }
 
@@ -216,6 +222,7 @@ class FfmpegAudioDecoder(private val url: String, private val name: String = url
         runCatching { av_frame_free(frame) }
         runCatching { av_channel_layout_uninit(outLayout) }
         runCatching { out.close(); outPtrs.close() }
+        desktop.video.FfmpegCallbacks.release(handle)
     }
 
     companion object {

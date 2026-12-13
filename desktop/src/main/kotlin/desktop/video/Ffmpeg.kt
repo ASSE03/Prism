@@ -1,7 +1,9 @@
 package desktop.video
 
 import desktop.player.ByteSource
+import org.bytedeco.ffmpeg.avcodec.AVCodecContext
 import org.bytedeco.ffmpeg.avformat.AVIOContext
+import org.bytedeco.ffmpeg.avformat.AVIOInterruptCB
 import org.bytedeco.ffmpeg.avformat.Read_packet_Pointer_BytePointer_int
 import org.bytedeco.ffmpeg.avformat.Seek_Pointer_long_int
 import org.bytedeco.ffmpeg.avformat.Write_packet_Pointer_BytePointer_int
@@ -11,7 +13,10 @@ import org.bytedeco.ffmpeg.global.avformat.avio_alloc_context
 import org.bytedeco.ffmpeg.global.avformat.avio_context_free
 import org.bytedeco.ffmpeg.global.avutil
 import org.bytedeco.ffmpeg.global.avutil.AVERROR_EOF
+import org.bytedeco.ffmpeg.global.avutil.AV_PIX_FMT_NONE
 import org.bytedeco.javacpp.BytePointer
+import org.bytedeco.javacpp.IntPointer
+import org.bytedeco.javacpp.LongPointer
 import org.bytedeco.javacpp.Pointer
 import java.io.File
 
@@ -68,6 +73,75 @@ object Ffmpeg {
 }
 
 /**
+ * FFmpeg's callbacks into Prism, one of each kind for the whole app. JavaCPP has only a few native slots for each kind
+ * of callback: one made per stream ran out after about ten streams, and FFmpeg then called address 0 (a crash, seen in
+ * B29's tests). So each callback here is made once, and finds the stream it is for through FFmpeg's `opaque` pointer: a
+ * small native number ([handle]) standing for its owner.
+ */
+internal object FfmpegCallbacks {
+    /** What a stream answers FFmpeg's "stop waiting?" with. */
+    fun interface Interruptible { fun interrupted(): Boolean }
+    /** What a video stream answers FFmpeg's "which picture format?" with (Windows' decoder's, else FFmpeg's own). */
+    fun interface FormatPicker { fun hardwareFormat(): Int }
+
+    private val nextId = java.util.concurrent.atomic.AtomicLong(1)
+    private val owners = java.util.concurrent.ConcurrentHashMap<Long, Any>()
+
+    /** A handle for [owner], to give FFmpeg as `opaque`; [release] it once FFmpeg is done with it. */
+    fun handle(owner: Any): LongPointer {
+        val id = nextId.getAndIncrement()
+        owners[id] = owner
+        return LongPointer(1L).put(0L, id)
+    }
+
+    fun release(handle: LongPointer?) {
+        handle ?: return
+        runCatching { owners.remove(handle.get(0L)); handle.close() }
+    }
+
+    /** The owner behind an `opaque` FFmpeg passed back (null once released). */
+    fun owner(opaque: Pointer?): Any? {
+        if (opaque == null || opaque.isNull) return null
+        return owners[LongPointer(opaque).get(0L)]
+    }
+
+    /** Number of live handles (tests: every stream gives its back). */
+    fun live(): Int = owners.size
+
+    /** "Stop waiting": a closed stream (or one no longer known) says yes. */
+    val interrupt: AVIOInterruptCB.Callback_Pointer = object : AVIOInterruptCB.Callback_Pointer() {
+        override fun call(opaque: Pointer?): Int = if ((owner(opaque) as? Interruptible)?.interrupted() == false) 0 else 1
+    }
+
+    /** Windows' decoder's picture format where it is offered, else the decoder's first (FFmpeg's own). */
+    val getFormat: AVCodecContext.Get_format_AVCodecContext_IntPointer = object : AVCodecContext.Get_format_AVCodecContext_IntPointer() {
+        override fun call(s: AVCodecContext?, fmts: IntPointer): Int {
+            val want = (owner(s?.opaque()) as? FormatPicker)?.hardwareFormat() ?: AV_PIX_FMT_NONE
+            var i = 0L
+            var first = AV_PIX_FMT_NONE
+            while (true) {
+                val f = fmts.get(i)
+                if (f == AV_PIX_FMT_NONE) break
+                if (first == AV_PIX_FMT_NONE) first = f
+                if (f == want) return f
+                i++
+            }
+            return first
+        }
+    }
+
+    val read: Read_packet_Pointer_BytePointer_int = object : Read_packet_Pointer_BytePointer_int() {
+        override fun call(opaque: Pointer?, buf: BytePointer, size: Int): Int =
+            (owner(opaque) as? ByteSourceIo)?.read(buf, size) ?: AVERROR_EOF
+    }
+
+    val seek: Seek_Pointer_long_int = object : Seek_Pointer_long_int() {
+        override fun call(opaque: Pointer?, offset: Long, whence: Int): Long =
+            (owner(opaque) as? ByteSourceIo)?.seek(offset, whence) ?: -1L
+    }
+}
+
+/**
  * FFmpeg reading through Prism's own reader ([ByteSource]: [desktop.player.HttpSource] asks googlevideo only for
  * bounded ranges, renews a refused link and carries on from the same byte; FFmpeg's own http was refused there in the
  * audio spike). Kept alive by its owner as long as the format context uses it; [close] after avformat_close_input.
@@ -76,34 +150,32 @@ internal class ByteSourceIo(private val src: ByteSource) : AutoCloseable {
     private var pos = 0L
     private val tmp = ByteArray(BUFFER)
 
-    private val readCb = object : Read_packet_Pointer_BytePointer_int() {
-        override fun call(opaque: Pointer?, buf: BytePointer, size: Int): Int = try {
-            val n = src.read(pos, tmp, 0, minOf(size, tmp.size))
-            if (n <= 0) AVERROR_EOF else { buf.position(0).put(tmp, 0, n); pos += n; n }
-        } catch (e: Exception) {
-            AVERROR_EOF.also { failure = e }
-        }
+    internal fun read(buf: BytePointer, size: Int): Int = try {
+        val n = src.read(pos, tmp, 0, minOf(size, tmp.size))
+        if (n <= 0) AVERROR_EOF else { buf.position(0).put(tmp, 0, n); pos += n; n }
+    } catch (e: Exception) {
+        AVERROR_EOF.also { failure = e }
     }
 
-    private val seekCb = object : Seek_Pointer_long_int() {
-        override fun call(opaque: Pointer?, offset: Long, whence: Int): Long {
-            when (whence and AVSEEK_FORCE.inv()) {
-                AVSEEK_SIZE -> return src.length
-                0 -> pos = offset
-                1 -> pos += offset
-                2 -> pos = src.length + offset
-                else -> return -1
-            }
-            src.willRead(pos)
-            return pos
+    internal fun seek(offset: Long, whence: Int): Long {
+        when (whence and AVSEEK_FORCE.inv()) {
+            AVSEEK_SIZE -> return src.length
+            0 -> pos = offset
+            1 -> pos += offset
+            2 -> pos = src.length + offset
+            else -> return -1
         }
+        src.willRead(pos)
+        return pos
     }
+
+    private val handle = FfmpegCallbacks.handle(this)
 
     /** The reader's last failure (the network gave up), so a stop isn't taken for the file's end. */
     @Volatile var failure: Exception? = null; private set
 
     val context: AVIOContext = avio_alloc_context(
-        BytePointer(avutil.av_malloc(BUFFER.toLong())), BUFFER, 0, null, readCb, null as Write_packet_Pointer_BytePointer_int?, seekCb,
+        BytePointer(avutil.av_malloc(BUFFER.toLong())), BUFFER, 0, handle, FfmpegCallbacks.read, null as Write_packet_Pointer_BytePointer_int?, FfmpegCallbacks.seek,
     )
 
     override fun close() {
@@ -111,6 +183,7 @@ internal class ByteSourceIo(private val src: ByteSource) : AutoCloseable {
         runCatching { avutil.av_free(context.buffer()) }
         runCatching { avio_context_free(context) }
         runCatching { src.close() }
+        FfmpegCallbacks.release(handle)
     }
 
     private companion object { const val BUFFER = 64 * 1024 }

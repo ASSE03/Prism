@@ -164,4 +164,35 @@ class VideoStreamTest {
             println("hardware decoding: ${v.info?.hardware}")
         }
     }
+
+    @Test
+    fun windowsDecoderRefusingMidwayHandsOverToFFmpegsOwn() {
+        // A crash before (B29's tests): the decode loop kept the context the fallback had freed.
+        repeat(3) {
+            VideoStream(VideoSource.Link(TestMedia.mp4.absolutePath), hardware = true).use { v ->
+                val info = waitInfo(v)
+                v.refuseHardware = true
+                val times = drain(v, 200)
+                assertTrue("frames after the switch: ${times.size}", times.size >= 90)
+                assertEquals("in order", times.sorted(), times)
+                if (info.hardware) assertTrue("the refusal was used", !v.refuseHardware)
+            }
+        }
+    }
+
+    @Test
+    fun manyStreamsOneAfterAnotherShareFFmpegsCallbacks() {
+        // JavaCPP has about ten native slots per kind of callback: a callback made per stream ran out and FFmpeg called
+        // address 0. 40 streams (hardware, so the picture-format callback is used too) all decode and give their handles back.
+        val before = FfmpegCallbacks.live()
+        repeat(40) { n ->
+            VideoStream(VideoSource.Link(TestMedia.mp4.absolutePath), hardware = true).use { v ->
+                waitInfo(v)
+                assertTrue("stream $n", drain(v, 5).size == 5)
+            }
+        }
+        val until = System.currentTimeMillis() + 5_000
+        while (FfmpegCallbacks.live() > before && System.currentTimeMillis() < until) Thread.sleep(20)
+        assertEquals(before, FfmpegCallbacks.live())
+    }
 }
