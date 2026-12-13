@@ -120,8 +120,10 @@ object OwnSections {
     data class Addable(val own: List<HomeSectionConfig>, val prism: List<HomeSectionConfig>)
 
     /** [layout] with [cfg] added and shown: Speed dial at the top, where YouTube Music has it; everything else at the bottom. */
-    fun add(layout: List<HomeSectionConfig>, cfg: HomeSectionConfig): List<HomeSectionConfig> =
-        if (cfg.key == HomeSections.SPEED_DIAL) listOf(cfg.copy(visible = true)) + layout else layout + cfg.copy(visible = true)
+    fun add(layout: List<HomeSectionConfig>, cfg: HomeSectionConfig): List<HomeSectionConfig> {
+        if (layout.any { it.key == cfg.key }) return layout
+        return if (cfg.key == HomeSections.SPEED_DIAL) listOf(cfg.copy(visible = true)) + layout else layout + cfg.copy(visible = true)
+    }
 
     /**
      * The sections from the listener's own listening that Customize Home can add (the phone's rules): Liked this month,

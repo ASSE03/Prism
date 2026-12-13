@@ -361,5 +361,5 @@
     <string name="d_open_diagnostics_folder">Open the folder</string>
     <string name="d_open_diagnostics_folder_info">Where the log and the crashes are kept on this computer</string>
     <!-- Customize Home's "Add a section": how to pin an album, playlist or artist on the desktop. -->
-    <string name="d_override_to_pin_section">To pin an album, playlist, artist or mix as a section: open its page and click \"Pin to Home\".</string>
+    <string name="d_override_to_pin_section">To pin an album or playlist as a section: open its page and click \"Pin to Home\".</string>
 </resources>

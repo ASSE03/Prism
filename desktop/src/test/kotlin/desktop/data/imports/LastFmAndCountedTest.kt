@@ -10,6 +10,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -81,6 +82,44 @@ class LastFmAndCountedTest {
         assertEquals(1740000000L, asked.first().third)
         assertEquals(0, again.stored)
         assertEquals(2, db.read { it.imports().indexRows(ImportSource.LASTFM.key) }.size)
+    }
+
+    @Test fun cancellingLastFmMidImportLeavesItUnfinishedSoOlderPagesAreNotSkipped() = runBlocking {
+        // Enough plays on page 1 (HistoryImporter.BATCH = 2,000) to flush a batch to SQLite before page 2 is cancelled.
+        val page1Tracks = (0 until 2_000).joinToString(",") { idx ->
+            """{"artist":{"#text":"Mira Holt"},"name":"Glass Harbor $idx","date":{"uts":"${1740000000L - idx * 200L}"}}"""
+        }
+        val page1 = """{"recenttracks":{"track":[$page1Tracks],"@attr":{"page":"1","totalPages":"2","total":"2001"}}}"""
+        val page2 = """{"recenttracks":{"track":[
+            {"artist":{"#text":"The Velvet Orchard"},"name":"Paper Lanterns","date":{"uts":"1739000000"}}],
+            "@attr":{"page":"2","totalPages":"2","total":"2001"}}}"""
+        var cancelOnPage2 = true
+        val calls = ArrayList<Pair<Int, Long?>>()
+        var job: kotlinx.coroutines.Job? = null
+        val i = DesktopImports(
+            db, FilePrefs(prefsFile), ImportFixtures.search, scope, pause = {}, now = { now }, autoMatch = false,
+            lastFm = DesktopImports.LastFmAccount({ user }) { p, _, from ->
+                calls += p to from
+                if (p == 2 && cancelOnPage2) {
+                    job?.cancel()
+                    throw kotlinx.coroutines.CancellationException("cancelled")
+                }
+                if (p == 1) page1 else page2
+            },
+        ).also { it.lastFmPause = 1 }
+
+        job = launch { i.bringLastFm() }
+        job.join()
+        assertTrue(job.isCancelled)
+        assertTrue(db.read { it.imports().indexRows(ImportSource.LASTFM.key) }.isNotEmpty())
+
+        // Next run must NOT pass from=1740000000 (which would permanently miss page 2's older scrobble).
+        calls.clear()
+        cancelOnPage2 = false
+        val stats = i.bringLastFm()!!
+        assertTrue("expected full re-read with from=null, got $calls", calls.all { it.second == null })
+        assertTrue(stats.stored >= 1)
+        assertEquals(2_001, db.read { it.imports().indexRows(ImportSource.LASTFM.key) }.size)
     }
 
     @Test fun withoutAConnectedAccountLastFmSaysSoAndBringsNothing() = runBlocking {

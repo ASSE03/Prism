@@ -28,6 +28,7 @@ class CrashLog(val dir: File, private val version: String, private val now: () -
     }
 
     /** Writes [error], met on [thread], as the newest crash; only the last [KEEP] stay. */
+    @Synchronized
     fun write(thread: Thread, error: Throwable): File {
         dir.mkdirs()
         val at = now()
@@ -61,6 +62,7 @@ class CrashLog(val dir: File, private val version: String, private val now: () -
     /** Every saved crash, newest first, for Copy diagnostics ("" when there is none). */
     fun text(): String = all().joinToString("\n\n") { f -> "--- ${f.name} ---\n" + runCatching { f.readText() }.getOrDefault("") }
 
+    @Synchronized
     fun clear() { all().forEach { it.delete() } }
 
     private fun at(f: File): Long? = f.name.removePrefix("crash-").removeSuffix(".txt").toLongOrNull()

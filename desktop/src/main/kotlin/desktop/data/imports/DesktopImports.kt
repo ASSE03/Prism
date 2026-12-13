@@ -253,6 +253,8 @@ class DesktopImports(
             val session = importer.session(ImportSource.LASTFM)
             val page = ArrayList<ParsedPlay>()
             val from = lastFmFrom()
+            // Mark unfinished before reading so a cancellation after flushing page 1 doesn't skip older scrobbles next time.
+            prefs.edit().putBoolean(LASTFM_UNFINISHED, true).apply()
             reading.value = Reading(ImportSource.LASTFM, 0, 0 to 1)
             try {
                 var n = 0

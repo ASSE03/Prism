@@ -66,11 +66,19 @@ class DiagnosticsTest {
             "session_key: 0123456789abcdef",
             "signed in as someone.made-up@example.com",
             "GET https://rr1---sn-made-up.googlevideo.com/videoplayback?expire=1&ip=203.0.113.9&sig=AAA",
+            """{"access_token": "ya29.json-secret", "session_key": "deadbeefjson"}""",
+            "Bearer eyJhbGciOiJIUzI1NiJ9.madeup.sig",
+            """failed reading C:\Users\AliceExample\AppData\Local\Prism\prism.db and /home/bobexample/file.txt""",
         ).map(AudioDiagnostics::scrub)
         val all = said.joinToString("\n")
-        listOf("abc123", "def456", "ghi789", "deadbeef", "ya29", "0123456789abcdef", "someone.made-up", "203.0.113.9", "sig=AAA").forEach {
+        listOf(
+            "abc123", "def456", "ghi789", "deadbeef", "ya29", "0123456789abcdef", "someone.made-up", "203.0.113.9", "sig=AAA",
+            "json-secret", "deadbeefjson", "eyJhbGciOiJIUzI1NiJ9", "AliceExample", "bobexample",
+        ).forEach {
             assertFalse("$it is in: $all", all.contains(it))
         }
+        assertTrue(said[8].contains("""C:\Users\[user]\AppData"""))
+        assertTrue(said[8].contains("/home/[user]/file.txt"))
         // What helps stays: where a request went, and plain words.
         assertTrue(said[5].startsWith("GET https://rr1---sn-made-up.googlevideo.com/videoplayback?"))
         assertEquals("a song started at 0:12", AudioDiagnostics.scrub("a song started at 0:12"))
