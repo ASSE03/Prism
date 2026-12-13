@@ -53,6 +53,8 @@ class DesktopDownloads(
     private val unmarked: suspend (Collection<String>) -> Unit = {},
     workers: Int = 3,
     private val now: () -> Long = System::currentTimeMillis,
+    /** A song Prism knows by id (the songs table), to take finished files back when the list was unreadable. */
+    private val known: (String) -> Song? = { null },
 ) : AutoCloseable {
     val index = DownloadIndex(File(dataDir, "downloads.json"))
     private val prefs = android.content.FilePrefs(File(File(dataDir, "prefs"), "$PREFS.json"))
@@ -88,9 +90,39 @@ class DesktopDownloads(
 
     /** New downloads go to [dir] from now on (null: back to the data folder's). Downloads already here stay where they are. */
     fun setFolder(dir: File?) {
-        prefs.edit().apply { if (dir == null) remove(KEY_FOLDER) else putString(KEY_FOLDER, dir.absolutePath) }.apply()
+        val used = prefs.getStringSet(KEY_USED, emptySet()).orEmpty() + listOfNotNull(dir?.absolutePath)
+        prefs.edit().apply { if (dir == null) remove(KEY_FOLDER) else putString(KEY_FOLDER, dir.absolutePath) }
+            .putStringSet(KEY_USED, used).apply()
         _folderPath.value = folder.path
     }
+
+    // ------------------------------------------------------------------ Whose files these are
+
+    /**
+     * The folders Prism downloads into (the data folder's, every one picked since), real paths with links resolved.
+     * Only files directly in them are ever deleted, renamed or cleaned up: the folder picked may be the listener's own
+     * Downloads, shared with every other program.
+     */
+    private fun roots(): Set<java.nio.file.Path> =
+        (listOf(defaultFolder, folder) + prefs.getStringSet(KEY_USED, emptySet()).orEmpty().map(::File))
+            .mapNotNull { d -> runCatching { d.toPath().toRealPath() }.getOrNull() }.toSet()
+
+    /**
+     * [f] when it's one of Prism's own: directly in a download folder (reached without links), and not a link itself.
+     * Null for anything else, which is then left alone, whatever the list says.
+     */
+    internal fun ownFile(f: File?, roots: Set<java.nio.file.Path> = roots()): File? {
+        if (f == null) return null
+        return runCatching {
+            val p = f.toPath().toAbsolutePath().normalize()
+            val parent = p.parent?.toRealPath() ?: return null
+            if (parent !in roots) return null
+            if (java.nio.file.Files.isSymbolicLink(p)) return null
+            parent.resolve(p.fileName).toFile()
+        }.getOrNull()
+    }
+
+    private fun deleteOwn(f: File?, roots: Set<java.nio.file.Path> = roots()) { ownFile(f, roots)?.delete() }
 
     init {
         recover()
@@ -109,10 +141,16 @@ class DesktopDownloads(
         if (!smart) onAsked?.invoke(setOf(song.id))
         val had = index[song.id]
         if (had != null && had.kind == KeptKind.DOWNLOAD && had.state != DownloadState.FAILED) return
-        if (had != null && had.kind == KeptKind.CACHE && had.state == DownloadState.DONE) {
-            index.update(song.id) { it.copy(kind = KeptKind.DOWNLOAD, smart = smart, addedAt = now(), song = song) }
+        if (had != null && had.kind == KeptKind.CACHE && had.state != DownloadState.FAILED) {
+            // In the song cache (whole, or still coming down): it becomes a download in place, in one change of the
+            // list, so a worker writing its file and format meanwhile is never overwritten.
+            val now = index.update(song.id) { it.copy(kind = KeptKind.DOWNLOAD, smart = smart, addedAt = now(), song = song) }
             publish()
-            scope.launch(Dispatchers.IO) { runCatching { asked(song, smart); whenDone(song) } }
+            if (now?.state == DownloadState.DONE) scope.launch(Dispatchers.IO) { runCatching { asked(song, smart); whenDone(song) } }
+            else {
+                scope.launch(Dispatchers.IO) { runCatching { asked(song, smart) } }
+                start(song.id)
+            }
             return
         }
         val e = (had ?: DownloadEntry(song.id, song, DownloadState.QUEUED, addedAt = now()))
@@ -185,8 +223,9 @@ class DesktopDownloads(
 
     private fun deleteFiles(e: DownloadEntry) {
         val f = e.file?.let(::File) ?: return
-        f.delete()
-        fetcher.partOf(f).delete()
+        val roots = roots()
+        deleteOwn(f, roots)
+        deleteOwn(fetcher.partOf(f), roots)
     }
 
     // ------------------------------------------------------------------ Reading
@@ -234,7 +273,8 @@ class DesktopDownloads(
         if (stop.get()) return
         val e = index[id] ?: return
         if (e.state == DownloadState.DONE) return
-        val made = e.file?.let(::File)
+        // A part already made goes on only where Prism keeps its downloads; a list naming anywhere else starts over.
+        val made = ownFile(e.file?.let(::File))
         var current = made
         var lastPublish = 0L
         try {
@@ -256,12 +296,12 @@ class DesktopDownloads(
                     index.update(id) { it.copy(file = file.path, mime = audio.mime, itag = audio.itag, bitrate = audio.bitrate, length = audio.length) }
                 },
             )
-            if (stop.get() && index[id] == null) { done.file.delete(); return }
+            if (stop.get() && index[id] == null) { deleteOwn(done.file); return }
             val after = index.update(id) {
                 it.copy(state = DownloadState.DONE, file = done.file.path, bytes = done.bytes, length = done.bytes, failure = null,
                     mime = done.audio.mime, itag = done.audio.itag, bitrate = done.audio.bitrate)
             }
-            if (after == null) { done.file.delete(); return }
+            if (after == null) { deleteOwn(done.file); return }
             live.remove(id)
             publish()
             if (after.kind == KeptKind.DOWNLOAD) scope.launch(Dispatchers.IO) { runCatching { whenDone(after.song) } }
@@ -270,14 +310,22 @@ class DesktopDownloads(
             // Deleted, or Prism quitting: a deleted one is gone from the list (its part goes now that it's closed); a
             // quit leaves it queued with its part.
             if (index[id] != null) index.update(id) { it.copy(state = DownloadState.QUEUED) }
-            else current?.let { fetcher.partOf(it).delete() }
-            publish()
+            else deleteOwn(current?.let(fetcher::partOf))
         } catch (t: Throwable) {
-            if (index[id] == null) return
-            val why = DownloadFailureText.describe(t)
             System.err.println("download $id failed: $t")
-            if (index[id]?.kind == KeptKind.CACHE) { evict(listOf(id)); return }
-            index.update(id) { it.copy(state = DownloadState.FAILED, failure = why) }
+            val entry = index[id]
+            when {
+                // Deleted while it failed: nothing of it stays.
+                entry == null -> deleteOwn(current?.let(fetcher::partOf))
+                entry.kind == KeptKind.CACHE -> evict(listOf(id))
+                else -> {
+                    val why = runCatching { DownloadFailureText.describe(t) }.getOrNull()
+                    index.update(id) { it.copy(state = DownloadState.FAILED, failure = why) }
+                }
+            }
+        } finally {
+            // However it ended, the screens hear of it (never left showing a download that stopped).
+            live.remove(id)
             publish()
         }
     }
@@ -323,6 +371,8 @@ class DesktopDownloads(
      * queue starts again.
      */
     fun recover() {
+        val roots = roots()
+        if (index.wasUnreadable) refind(roots)
         val all = index.all()
         val fixed = ArrayList<DownloadEntry>()
         val gone = ArrayList<String>()
@@ -334,7 +384,7 @@ class DesktopDownloads(
                     if (f != null && f.isFile && e.length > 0 && f.length() == e.length && !fetcher.partOf(f).exists()) {
                         fixed += e.copy(state = DownloadState.DONE, bytes = f.length(), failure = null)
                     } else {
-                        if (f != null && f.isFile) f.delete() // not whole: a finished name only ever holds a whole file
+                        if (f != null && f.isFile) deleteOwn(f, roots) // not whole: a finished name only ever holds a whole file
                         if (e.state == DownloadState.DOWNLOADING) fixed += e.copy(state = DownloadState.QUEUED)
                     }
                 }
@@ -343,12 +393,38 @@ class DesktopDownloads(
         }
         index.putAll(fixed)
         index.remove(gone)
-        // Part files the list doesn't name (a download deleted while a worker still wrote it).
-        val named = index.all().mapNotNull { it.file?.let { p -> fetcher.partOf(File(p)).absolutePath } }.toSet()
-        (listOf(defaultFolder, folder) + index.all().mapNotNull { it.file?.let(::File)?.parentFile }).distinct().forEach { dir ->
-            dir.listFiles { f -> f.name.endsWith(".part") }?.forEach { if (it.absolutePath !in named) it.delete() }
+        // Prism's own part files the list doesn't name (a download deleted while a worker still wrote it), in Prism's
+        // download folders only. Another program's .part files are never touched.
+        val named = index.all().mapNotNull { it.file?.let { p -> ownFile(fetcher.partOf(File(p)), roots)?.path } }.toSet()
+        roots.forEach { dir ->
+            dir.toFile().listFiles { f -> f.name.endsWith(FileFetcher.PART_SUFFIX) }?.forEach { part ->
+                val own = ownFile(part, roots)
+                if (own != null && own.path !in named) own.delete()
+            }
         }
         index.all().filter { it.state == DownloadState.QUEUED }.forEach { start(it.id) }
+    }
+
+    /**
+     * The list was unreadable: finished files in Prism's download folders whose song Prism knows ([known]) come back
+     * as downloads (a finished name only ever holds a whole file). Nothing is deleted for it.
+     */
+    private fun refind(roots: Set<java.nio.file.Path>) {
+        val found = ArrayList<DownloadEntry>()
+        roots.forEach { dir ->
+            dir.toFile().listFiles()?.forEach { f ->
+                val own = ownFile(f, roots) ?: return@forEach
+                if (!own.isFile || FileFetcher.mimeOfExtension(own.extension) == null) return@forEach
+                val id = own.nameWithoutExtension
+                if (index[id] != null || found.any { it.id == id }) return@forEach
+                val song = runCatching { known(id) }.getOrNull() ?: return@forEach
+                found += DownloadEntry(
+                    id, song, DownloadState.DONE, file = own.path, mime = FileFetcher.mimeOfExtension(own.extension),
+                    length = own.length(), bytes = own.length(), addedAt = own.lastModified(),
+                )
+            }
+        }
+        index.putAll(found)
     }
 
     private fun publish() {
@@ -383,6 +459,8 @@ class DesktopDownloads(
     companion object {
         const val PREFS = "download_place"
         private const val KEY_FOLDER = "folder"
+        /** Every folder picked for downloads (files may still be there): where Prism may tidy its own files. */
+        private const val KEY_USED = "folders_used"
 
         /** The phone's rule: a file on this computer is offline already; episodes from a feed and live streams don't download. */
         fun canDownload(song: Song) = !song.isLocal && !song.isRss && !song.isLive

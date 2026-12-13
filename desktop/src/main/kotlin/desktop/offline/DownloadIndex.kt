@@ -53,6 +53,10 @@ data class DownloadEntry(
 class DownloadIndex(private val file: File) {
     private val entries = LinkedHashMap<String, DownloadEntry>()
 
+    /** The list on disk couldn't be read (set aside as `.bad`): finished files are looked for again ([DesktopDownloads.recover]). */
+    var wasUnreadable = false
+        private set
+
     init {
         if (file.isFile) {
             runCatching { JSON.decodeFromString(SERIALIZER, file.readText()) }
@@ -60,6 +64,7 @@ class DownloadIndex(private val file: File) {
                 .onFailure {
                     System.err.println("downloads: couldn't read ${file.name}, starting a new list: $it")
                     runCatching { file.copyTo(File(file.path + ".bad"), overwrite = true) }
+                    wasUnreadable = true
                 }
         }
     }
@@ -93,7 +98,18 @@ class DownloadIndex(private val file: File) {
         return gone
     }
 
-    private fun save() = writeWhole(file, JSON.encodeToString(SERIALIZER, entries.values.toList()))
+    /**
+     * Writes the list. A write that fails (a full disk, the folder locked) is said and leaves the list as it is in
+     * memory, written whole at the next change: never an exception out of a list change, so callers' error paths
+     * (and the screens they update) always finish.
+     */
+    private fun save() {
+        try {
+            writeWhole(file, JSON.encodeToString(SERIALIZER, entries.values.toList()))
+        } catch (e: Exception) {
+            System.err.println("downloads: couldn't write ${file.name}: $e")
+        }
+    }
 
     private companion object {
         val JSON = Json { ignoreUnknownKeys = true; encodeDefaults = false }

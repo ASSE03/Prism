@@ -74,7 +74,7 @@ class DownloadQueueTest {
         val f = finished(d)
         assertEquals("dlSong01.webm", f.name)
         assertArrayEquals(bytes, f.readBytes())
-        assertFalse("no part left", File(f.path + ".part").exists())
+        assertFalse("no part left", File(f.path + ".prism.part").exists())
         // Fetched in bounded ranges, never one open-ended request.
         assertTrue(server.requests.all { it.end - it.start + 1 <= (1L shl 20) })
         d.close()
@@ -86,7 +86,7 @@ class DownloadQueueTest {
     @Test fun aPartLeftByACrashGoesOnFromItsLastByte() {
         val folder = File(data, "downloads").apply { mkdirs() }
         val target = File(folder, "dlSong01.webm")
-        File(target.path + ".part").writeBytes(bytes.copyOf(1_500_000))
+        File(target.path + ".prism.part").writeBytes(bytes.copyOf(1_500_000))
         DownloadIndex(File(data, "downloads.json")).put(
             DownloadEntry(song.id, song, DownloadState.DOWNLOADING, file = target.path, itag = 251, length = bytes.size.toLong()),
         )
@@ -100,7 +100,7 @@ class DownloadQueueTest {
     @Test fun aPartFromAnotherFormatStartsOver() {
         val folder = File(data, "downloads").apply { mkdirs() }
         val target = File(folder, "dlSong01.webm")
-        File(target.path + ".part").writeBytes(ByteArray(900_000) { 1 })
+        File(target.path + ".prism.part").writeBytes(ByteArray(900_000) { 1 })
         DownloadIndex(File(data, "downloads.json")).put(
             DownloadEntry(song.id, song, DownloadState.DOWNLOADING, file = target.path, itag = 140, length = bytes.size.toLong()),
         )
@@ -135,7 +135,7 @@ class DownloadQueueTest {
 
     @Test fun aFinishedDownloadWhoseFileIsGoneIsDroppedAndStrayPartsGo() {
         val folder = File(data, "downloads").apply { mkdirs() }
-        val stray = File(folder, "other.webm.part").apply { writeBytes(ByteArray(10)) }
+        val stray = File(folder, "other.webm.prism.part").apply { writeBytes(ByteArray(10)) }
         DownloadIndex(File(data, "downloads.json")).put(
             DownloadEntry(song.id, song, DownloadState.DONE, file = File(folder, "dlSong01.webm").path, length = 5, bytes = 5),
         )
@@ -229,5 +229,104 @@ class DownloadQueueTest {
         val fresh = DownloadIndex(broken)
         assertTrue(fresh.all().isEmpty())
         assertTrue(File(broken.path + ".bad").isFile)
+    }
+
+    // ------------------------------------------------------------------ Other programs' files (review finding 1)
+
+    @Test fun anotherProgramsPartFilesInTheFolderAreNeverTouched() {
+        // The folder picked is the listener's own Downloads, with a browser's file coming down in it.
+        val shared = tmp.newFolder("MyDownloads")
+        val browsers = File(shared, "holiday-photos.zip.part").apply { writeBytes(ByteArray(10)) }
+        val ours = File(shared, "gone.webm.prism.part").apply { writeBytes(ByteArray(10)) }
+        downloads().setFolder(shared)
+        opened.forEach { it.close() }; opened.clear()
+        downloads()
+        assertTrue("another program's .part stays", browsers.exists())
+        assertFalse("Prism's own stray part goes", ours.exists())
+    }
+
+    @Test fun aListEntryPointingOutsideTheDownloadFoldersNeverDeletesThatFile() {
+        val elsewhere = tmp.newFolder("Documents")
+        val precious = File(elsewhere, "thesis.webm").apply { writeBytes(ByteArray(1000) { 7 }) }
+        val alsoPrecious = File(elsewhere, "thesis.webm.prism.part").apply { writeBytes(ByteArray(10)) }
+        val idx = DownloadIndex(File(data, "downloads.json"))
+        idx.put(DownloadEntry("evil1", song.copy(id = "evil1"), DownloadState.QUEUED, file = precious.path, itag = 251, length = 5))
+        val d = downloads()
+        assertTrue("a not-whole file outside isn't deleted at start", precious.exists())
+        d.remove("evil1")
+        assertTrue(d.awaitIdle())
+        assertTrue("deleting the entry leaves a file outside alone", precious.exists())
+        assertTrue(alsoPrecious.exists())
+    }
+
+    // ------------------------------------------------------------------ Errors (review finding 3)
+
+    @Test fun aFullDiskTakesThePartAway() {
+        // The disk fills after the first range: the write fails as Windows says it.
+        val full = OkHttpClient.Builder().addNetworkInterceptor { chain ->
+            val r = chain.request()
+            if (r.header("Range")?.startsWith("bytes=0-") == false) throw java.io.IOException("There is not enough space on the disk")
+            chain.proceed(r)
+        }.build()
+        val d = downloads(FileFetcher(full, source(), retryPausesMs = listOf(10, 10, 10)))
+        d.download(song)
+        assertTrue(d.awaitIdle())
+        val info = d.downloads.value[song.id]!!
+        assertEquals(DownloadState.FAILED, info.state)
+        val folder = File(data, "downloads")
+        assertTrue("no part left: ${folder.list()?.toList()}", folder.listFiles().orEmpty().none { it.name.endsWith(".part") })
+    }
+
+    @Test fun aListThatCantBeWrittenStillLetsTheScreenHearTheFailure() {
+        server.answer = { _, _, _ -> 404 }
+        val d = downloads()
+        // From here the list can't be written: its name is taken by a folder with something in it.
+        File(data, "downloads.json").apply { delete(); mkdirs(); File(this, "x").writeText("x") }
+        d.download(song)
+        assertTrue(d.awaitIdle())
+        assertEquals(DownloadState.FAILED, d.downloads.value[song.id]!!.state)
+    }
+
+    @Test fun anUnreadableListFindsTheFinishedFilesAgain() {
+        val folder = File(data, "downloads").apply { mkdirs() }
+        File(folder, "dlSong01.webm").writeBytes(bytes)
+        File(data, "downloads.json").writeText("{ this is not a list")
+        val d = DesktopDownloads(data, FileFetcher(OkHttpClient(), source()), scope, known = { if (it == song.id) song else null }).also { opened += it }
+        assertEquals(DownloadState.DONE, d.downloads.value[song.id]?.state)
+        assertEquals(bytes.size.toLong(), d.fileOf(song.id)!!.length())
+        assertTrue(File(data, "downloads.json.bad").isFile)
+    }
+
+    @Test fun downloadingASongTheCacheIsFetchingKeepsItsFileAndFinishesAsADownload() {
+        server.answer = { _, _, start -> if (start > 0) { Thread.sleep(60); null } else null }
+        var done = 0
+        val d = DesktopDownloads(data, FileFetcher(OkHttpClient(), source(), retryPausesMs = listOf(10)), scope, whenDone = { done++ }).also { opened += it }
+        d.cache(song)
+        Thread.sleep(150)
+        d.download(song)
+        assertTrue(d.awaitIdle())
+        val e = d.index[song.id]!!
+        assertEquals(KeptKind.DOWNLOAD, e.kind)
+        assertEquals(DownloadState.DONE, e.state)
+        assertEquals(251, e.itag)
+        assertArrayEquals(bytes, File(e.file!!).readBytes())
+        Thread.sleep(100)
+        assertEquals(1, done)
+    }
+
+    @Test fun aSongDeletedWhileItFailsLeavesNoPart() {
+        // The second range is refused; while the fresh link is looked up the listener deletes the song, and the
+        // lookup fails too.
+        server.answer = { _, _, start -> if (start > 0) 403 else null }
+        lateinit var d: DesktopDownloads
+        val failing = SongSource { _, refused ->
+            if (refused > 0) { d.remove(song.id); throw FetchRefusedException(404) }
+            RemoteAudio(server.url("a", 1), bytes.size.toLong(), "audio/webm; codecs=\"opus\"", itag, 160)
+        }
+        d = downloads(FileFetcher(OkHttpClient(), failing, retryPausesMs = listOf(10), refreshPauseMs = 0))
+        d.download(song)
+        assertTrue(d.awaitIdle())
+        val folder = File(data, "downloads")
+        assertTrue("nothing left: ${folder.list()?.toList()}", folder.listFiles().orEmpty().isEmpty())
     }
 }

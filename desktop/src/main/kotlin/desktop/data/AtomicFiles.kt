@@ -17,7 +17,12 @@ internal fun writeWhole(target: File, text: String) {
     target.parentFile?.mkdirs()
     val tmp = File.createTempFile(target.name + ".", ".tmp", target.absoluteFile.parentFile)
     try {
-        tmp.writeText(text)
+        // On the disk before the rename, so a power cut never leaves the new name on a file of holes.
+        java.io.FileOutputStream(tmp).use { out ->
+            out.write(text.toByteArray(Charsets.UTF_8))
+            out.flush()
+            out.fd.sync()
+        }
         moveIntoPlace(tmp, target)
     } finally {
         tmp.delete()

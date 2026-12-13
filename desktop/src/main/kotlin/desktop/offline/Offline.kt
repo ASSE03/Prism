@@ -219,6 +219,8 @@ class Offline(
                     if (network.isOnline()) lyricGate.withPermit { runCatching { lyrics()?.download(song) } }
                 },
                 unmarked = { ids -> database?.write { db -> ids.forEach { db.songs().setSmart(it, false) } } },
+                // An unreadable list: finished files come back for the songs the songs table knows.
+                known = { id -> database?.read { db -> db.songs().get(id) }?.toSong() },
             )
             // Downloads that failed for want of a network try again when it's back; covers missed then come now.
             scope.launch(Dispatchers.Default) {

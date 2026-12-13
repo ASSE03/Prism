@@ -52,15 +52,21 @@ class FileFetcher(
     private val rangeBytes: Long = 1L shl 20,
     private val retryPausesMs: List<Long> = listOf(1000, 2000, 4000),
     private val maxRefreshes: Int = 3,
+    private val refreshPauseMs: Long = 500,
 ) {
+    private fun pause(ms: Long) {
+        if (ms <= 0) return
+        try { Thread.sleep(ms) } catch (_: InterruptedException) { throw FetchStoppedException() }
+    }
+
     /** Progress: bytes on disk so far and the whole length (-1 when not known). */
     fun interface Progress { fun at(bytes: Long, length: Long) }
 
     /** What came down: the finished file and what it is. */
     data class Done(val file: File, val audio: RemoteAudio, val bytes: Long)
 
-    /** Where [target]'s bytes wait while they come down. */
-    fun partOf(target: File) = File(target.path + ".part")
+    /** Where [target]'s bytes wait while they come down: a name only Prism uses, so no other program's part is touched. */
+    fun partOf(target: File) = File(target.path + PART_SUFFIX)
 
     /**
      * Fetches [song] to the file [targetFor] names for its link (the extension follows the format), the part beside it.
@@ -102,7 +108,7 @@ class FileFetcher(
         if (length in 1 until pos) { part.delete(); pos = 0 }
         var refreshes = 0
         var failures = 0
-        FileOutputStream(part, true).use { out ->
+        try { FileOutputStream(part, true).use { out ->
             while (length < 0 || pos < length) {
                 if (stop.get()) throw FetchStoppedException()
                 val end = pos + rangeBytes - 1
@@ -137,6 +143,8 @@ class FileFetcher(
                             code == 403 || code in 500..599 || code == 404 || code == 410 -> {
                                 if (code == 404 || code == 410 || refreshes >= maxRefreshes) throw FetchRefusedException(code)
                                 refreshes++
+                                // A moment between fresh links, longer each time, so a refusing server isn't hammered.
+                                pause(refreshPauseMs * refreshes)
                                 val fresh = source.link(song, code)
                                 if (fresh.itag != audio.itag) throw FormatChanged(fresh)
                                 audio = fresh
@@ -149,7 +157,7 @@ class FileFetcher(
                     if (stop.get()) throw FetchStoppedException()
                     if (isOutOfSpace(e)) throw e
                     if (failures >= retryPausesMs.size) throw e
-                    try { Thread.sleep(retryPausesMs[failures]) } catch (_: InterruptedException) { throw FetchStoppedException() }
+                    pause(retryPausesMs[failures])
                     failures++
                     // What reached the disk stays; the next range starts after it.
                     out.flush()
@@ -158,6 +166,10 @@ class FileFetcher(
             }
             out.flush()
             out.fd.sync()
+        } } catch (e: IOException) {
+            // A full disk: what came down so far goes, or the part would keep the disk full.
+            if (isOutOfSpace(e)) part.delete()
+            throw e
         }
         if (length >= 0 && part.length() != length) throw IOException("the file is ${part.length()} bytes, not $length")
         Files.move(part.toPath(), target.toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE)
@@ -165,6 +177,9 @@ class FileFetcher(
     }
 
     companion object {
+        /** The part file's ending: Prism's own, so cleaning up never takes another program's `.part`. */
+        const val PART_SUFFIX = ".prism.part"
+
         /** "bytes 0-1023/52341" -> 52341. */
         fun totalOf(contentRange: String?): Long? = contentRange?.substringAfterLast('/')?.trim()?.toLongOrNull()
 
