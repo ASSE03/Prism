@@ -6121,4 +6121,7 @@
     <string name="tv_ambient_keep_player">پخش‌کننده روی صفحه بماند</string>
     <string name="tv_ambient_keep_info">پخش‌کننده روی صفحه بماند: وقتی موسیقی پخش می‌شود، پخش‌کننده روی صفحه می‌ماند، به‌جای صفحهٔ آرام یا محافظ صفحهٔ تلویزیون.</string>
     <string name="moved">«%1$s» جابه‌جا شد</string>
+    <string name="car_folders">پوشه‌ها در خودرو</string>
+    <string name="car_folders_info">انتخاب کنید Android Auto کدام پوشه‌ها را در صفحه اصلی خود نشان دهد، به ترتیبی که علامت می‌زنید. دست‌کم یکی علامت‌دار می‌ماند.</string>
+    <string name="car_folders_keywords">اندروید اوتو خودرو پوشه‌ها صفحه اصلی زبانه‌ها اخیر کتابخانه برای شما</string>
 </resources>

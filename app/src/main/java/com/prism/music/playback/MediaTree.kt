@@ -140,12 +140,8 @@ class MediaTree(private val c: AppContainer) {
 
     suspend fun children(parentId: String): List<MediaItem> = when {
         // Four tabs, as cars show a root's first four folders along the top (Liked songs and Downloads open Library).
-        parentId == ROOT -> listOf(
-            folder(HOME, tr(R.string.home), extras = styled(browsableGrid = true, playableGrid = true)),
-            folder(MADE_FOR_YOU, tr(R.string.made_for_you), type = MediaMetadata.MEDIA_TYPE_FOLDER_PLAYLISTS, extras = styled(browsableGrid = true, playableGrid = false)),
-            folder(RECENT, tr(R.string.recents), type = MediaMetadata.MEDIA_TYPE_PLAYLIST),
-            folder(LIBRARY, tr(R.string.library), type = MediaMetadata.MEDIA_TYPE_FOLDER_PLAYLISTS, extras = styled(browsableGrid = true, playableGrid = false)),
-        )
+        // The listener may pick which and in what order (Settings > Car, I262); nothing picked is these four.
+        parentId == ROOT -> rootFolders(c.settings.current.behavior.carFolders)
         // Home: every section's albums, playlists and songs as tiles under its heading (with the grid), like Spotify's
         // home; without the grid, the sections as folders, as before.
         parentId == HOME -> {
@@ -224,6 +220,16 @@ class MediaTree(private val c: AppContainer) {
             }
             ?: emptyList()
         else -> emptyList()
+    }
+
+    /** The root's folders for [chosen] ([rootFolderIds]): each with its own tile picture, in the listener's order. */
+    private fun rootFolders(chosen: String): List<MediaItem> = rootFolderIds(chosen).map { id ->
+        when (id) {
+            HOME -> folder(HOME, tr(R.string.home), extras = styled(browsableGrid = true, playableGrid = true), fallback = "ic_auto_home")
+            MADE_FOR_YOU -> folder(MADE_FOR_YOU, tr(R.string.made_for_you), type = MediaMetadata.MEDIA_TYPE_FOLDER_PLAYLISTS, extras = styled(browsableGrid = true, playableGrid = false), fallback = "ic_auto_foryou")
+            RECENT -> folder(RECENT, tr(R.string.recents), type = MediaMetadata.MEDIA_TYPE_PLAYLIST, fallback = "ic_auto_recent")
+            else -> folder(LIBRARY, tr(R.string.library), type = MediaMetadata.MEDIA_TYPE_FOLDER_PLAYLISTS, extras = styled(browsableGrid = true, playableGrid = false), fallback = "ic_auto_library")
+        }
     }
 
     /** I169: an album's tracks YouTube greys out stay out of the car's lists and voice picks (all of them, if every one is greyed). */
@@ -641,6 +647,16 @@ internal fun asJpeg(bytes: ByteArray): ByteArray? {
     android.graphics.Canvas(out).apply { drawColor(ground); drawBitmap(src, 0f, 0f, null) }
     return java.io.ByteArrayOutputStream().also { out.compress(android.graphics.Bitmap.CompressFormat.JPEG, 92, it) }.toByteArray()
 }
+
+/** What the car's root can list, by folder id, in the usual order. */
+val CAR_ROOT_FOLDERS: List<String> = listOf(MediaTree.HOME, MediaTree.MADE_FOR_YOU, MediaTree.RECENT, MediaTree.LIBRARY)
+
+/**
+ * The ids the car's root lists for the stored [chosen] comma list: only known folders, each once, in the listener's order.
+ * Nothing (or nothing known) chosen is the usual four.
+ */
+fun rootFolderIds(chosen: String): List<String> =
+    chosen.split(',').map { it.trim() }.filter { it in CAR_ROOT_FOLDERS }.distinct().ifEmpty { CAR_ROOT_FOLDERS }
 
 /** A playlist's browse folder id; mixes and stations keep their seed song and params for [MediaTree]'s "mix:" folders. */
 private fun mixOrPlaylistId(item: PlaylistItem): String =

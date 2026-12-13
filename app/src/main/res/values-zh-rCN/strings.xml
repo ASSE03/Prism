@@ -6030,4 +6030,7 @@
     <string name="tv_ambient_keep_player">保持显示播放器</string>
     <string name="tv_ambient_keep_info">保持显示播放器：音乐播放时，屏幕上一直显示播放器，而不是氛围屏幕或电视的屏保。</string>
     <string name="moved">已移动“%1$s”</string>
+    <string name="car_folders">车内文件夹</string>
+    <string name="car_folders_info">选择 Android Auto 主屏幕上列出的文件夹，顺序按你勾选的先后。至少保留一个勾选。</string>
+    <string name="car_folders_keywords">android auto 车 文件夹 主屏幕 标签 最近 资料库 为你推荐</string>
 </resources>

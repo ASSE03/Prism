@@ -6303,4 +6303,7 @@
     <string name="tv_ambient_keep_player">Zostaw odtwarzacz na ekranie</string>
     <string name="tv_ambient_keep_info">Zostaw odtwarzacz na ekranie: gdy gra muzyka, odtwarzacz pozostaje na ekranie, zamiast ekranu wyciszenia lub wygaszacza telewizora.</string>
     <string name="moved">Przeniesiono „%1$s”</string>
+    <string name="car_folders">Foldery w samochodzie</string>
+    <string name="car_folders_info">Wybierz, które foldery Android Auto pokazuje na ekranie głównym, w kolejności zaznaczania. Co najmniej jeden pozostaje zaznaczony.</string>
+    <string name="car_folders_keywords">android auto samochód foldery ekran główny karty ostatnie biblioteka dla ciebie</string>
 </resources>

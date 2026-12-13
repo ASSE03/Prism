@@ -6195,4 +6195,7 @@
     <string name="gb_cover_tap">Tap</string>
     <string name="gb_cover_tap_info">What a single tap on the player\'s cover does. In Cover layout or over a full-screen video, tapping still shows or hides the controls.</string>
     <string name="gb_cover_tap_keywords">tap cover single tap artwork action play pause lyrics queue like full bleed immersive</string>
+    <string name="car_folders">Folders in the car</string>
+    <string name="car_folders_info">Choose which folders Android Auto lists on its home screen, in the order you tick them. At least one stays ticked.</string>
+    <string name="car_folders_keywords">android auto car folders home screen tabs root recents library made for you</string>
 </resources>

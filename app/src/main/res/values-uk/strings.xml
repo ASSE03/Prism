@@ -6303,4 +6303,7 @@
     <string name="tv_ambient_keep_player">Залишати плеєр на екрані</string>
     <string name="tv_ambient_keep_info">Залишати плеєр на екрані: поки грає музика, плеєр залишається на екрані замість фонового екрана або заставки телевізора.</string>
     <string name="moved">Переміщено «%1$s»</string>
+    <string name="car_folders">Папки в автомобілі</string>
+    <string name="car_folders_info">Виберіть, які папки Android Auto показує на головному екрані, у порядку, в якому ви їх позначите. Принаймні одна залишається позначеною.</string>
+    <string name="car_folders_keywords">android auto автомобіль папки головний екран вкладки нещодавні бібліотека для вас</string>
 </resources>

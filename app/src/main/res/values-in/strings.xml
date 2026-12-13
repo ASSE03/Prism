@@ -6030,4 +6030,7 @@
     <string name="tv_ambient_keep_player">Tetap tampilkan pemutar</string>
     <string name="tv_ambient_keep_info">Tetap tampilkan pemutar: pemutar tetap ada di layar saat musik diputar, alih-alih layar ambien atau screensaver TV.</string>
     <string name="moved">“%1$s” dipindahkan</string>
+    <string name="car_folders">Folder di mobil</string>
+    <string name="car_folders_info">Pilih folder yang ditampilkan Android Auto di layar beranda, sesuai urutan yang Anda centang. Minimal satu tetap tercentang.</string>
+    <string name="car_folders_keywords">android auto mobil folder layar beranda tab terbaru pustaka untuk anda</string>
 </resources>

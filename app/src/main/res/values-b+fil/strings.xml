@@ -6121,4 +6121,7 @@
     <string name="tv_ambient_keep_player">Panatilihin ang player</string>
     <string name="tv_ambient_keep_info">Panatilihin ang player: nananatili sa screen ang player habang may tumutugtog, sa halip na ambient screen o screensaver ng TV.</string>
     <string name="moved">Inilipat ang “%1$s”</string>
+    <string name="car_folders">Mga folder sa kotse</string>
+    <string name="car_folders_info">Piliin kung aling mga folder ang ililista ng Android Auto sa home screen nito, ayon sa pagkakasunod ng pag-tick mo. Hindi bababa sa isa ang mananatiling naka-tick.</string>
+    <string name="car_folders_keywords">android auto kotse mga folder home screen tab kamakailan library para sa iyo</string>
 </resources>

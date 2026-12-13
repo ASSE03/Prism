@@ -431,6 +431,8 @@ data class BehaviorPrefs(
     val carDeviceKey: String = "",
     /** #616: that device's name, as it was when marked (shown on the Car page). */
     val carDeviceName: String = "",
+    /** I262 (1.8.9.6, #791): the folders Android Auto's root lists, by id ("home,foryou,recent,library"), in the listener's order; "" is the usual four. */
+    val carFolders: String = "",
     /**
      * #484 (1.8.8.5): "Keep the screen on in the player": the screen stays on while the full player is open and music
      * plays. Off by default. See [com.prism.music.ui.player.playerKeepsScreenOn].
@@ -2624,6 +2626,7 @@ class SettingsRepository(
         val carScreenOn = booleanPreferencesKey("car_screen_on")
         val carDeviceKey = stringPreferencesKey("car_device_key")
         val carDeviceName = stringPreferencesKey("car_device_name")
+        val carFolders = stringPreferencesKey("car_folders")
         // 1.8.8.5 (#484, [BehaviorPrefs.playerScreenOn]).
         val playerScreenOn = booleanPreferencesKey("player_screen_on")
         // 1.8.8.5 (#422, [BehaviorPrefs.sidewaysVideoFull]).
@@ -2850,7 +2853,7 @@ class SettingsRepository(
                 // 1.8.8: whether Sing's button shows on the lyrics is how you use Sing, not a look.
                 "lyrics_sing_button",
                 // 1.8.8.5 (#616): the screen in a car without Android Auto, and which Bluetooth device is the car: this phone's own.
-                "car_screen_on", "car_device_key", "car_device_name",
+                "car_screen_on", "car_device_key", "car_device_name", "car_folders",
                 // 1.8.8.5 (#550): Canvas moving in battery saver is about the phone's battery, not a look.
                 "canvas_moves_in_saver",
                 // 1.8.8.5 (#484): whether the player keeps the screen on is about this phone's screen, not a look.
@@ -3180,6 +3183,7 @@ class SettingsRepository(
                 carScreenOn = p[K.carScreenOn] ?: d.behavior.carScreenOn,
                 carDeviceKey = p[K.carDeviceKey] ?: d.behavior.carDeviceKey,
                 carDeviceName = p[K.carDeviceName] ?: d.behavior.carDeviceName,
+                carFolders = p[K.carFolders] ?: d.behavior.carFolders,
                 playerScreenOn = p[K.playerScreenOn] ?: d.behavior.playerScreenOn,
                 sidewaysVideoFull = p[K.sidewaysVideoFull] ?: d.behavior.sidewaysVideoFull,
                 locatePlaying = p[K.locatePlaying] ?: d.behavior.locatePlaying,
@@ -4159,6 +4163,8 @@ class SettingsRepository(
     fun setQueueTapSkips(v: Boolean) = edit { it[K.queueTapSkips] = v }
     fun setCarLyricsLines(v: CarLyricsLines) = edit { it[K.carLyricsLines] = v.name }
     fun setCarScreenOn(v: Boolean) = edit { it[K.carScreenOn] = v }
+    /** I262: the car's root folders, a comma list of ids; blank puts the usual four back. */
+    fun setCarFolders(v: String) = edit { if (v.isBlank()) it.remove(K.carFolders) else it[K.carFolders] = v }
     fun setPlayerScreenOn(v: Boolean) = edit { it[K.playerScreenOn] = v }
     fun setSidewaysVideoFull(v: Boolean) = edit { it[K.sidewaysVideoFull] = v }
     /** #616: marks [key] (a Bluetooth output's) as the car, with its [name]; a blank key forgets the car. */

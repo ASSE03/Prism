@@ -103,6 +103,34 @@ class AutoLibraryTest {
         assertTrue(songs.toString(), songs.map { it.mediaId }.containsAll(listOf("local:1", "local:2")))
     }
 
+    /** I262 (#791): the root is the usual four folders, or exactly the chosen ones in the chosen order; each has its own tile. */
+    @Test fun theRootListsExactlyTheChosenFolders() = runBlocking {
+        val c = app.container
+        val tree = MediaTree(c)
+        val usual = listOf(MediaTree.HOME, MediaTree.MADE_FOR_YOU, MediaTree.RECENT, MediaTree.LIBRARY)
+        assertEquals(usual, tree.children(MediaTree.ROOT).map { it.mediaId })
+        // Each has a tile of its own, not the plain playlist one (the car drew a white square for those).
+        val tiles = tree.children(MediaTree.ROOT).map { item ->
+            String(android.util.Base64.decode(item.mediaMetadata.artworkUri!!.lastPathSegment!!, android.util.Base64.URL_SAFE))
+        }
+        assertEquals(listOf("res:ic_auto_home", "res:ic_auto_foryou", "res:ic_auto_recent", "res:ic_auto_library"), tiles)
+
+        // With Recent hidden: three folders.
+        c.settings.setCarFolders("home,foryou,library")
+        waitFor { c.settings.current.behavior.carFolders == "home,foryou,library" }
+        assertEquals(listOf(MediaTree.HOME, MediaTree.MADE_FOR_YOU, MediaTree.LIBRARY), tree.children(MediaTree.ROOT).map { it.mediaId })
+
+        // In the listener's order; an id that isn't a folder, and a repeat, are left out.
+        c.settings.setCarFolders("library, nope,home,library")
+        waitFor { c.settings.current.behavior.carFolders == "library, nope,home,library" }
+        assertEquals(listOf(MediaTree.LIBRARY, MediaTree.HOME), tree.children(MediaTree.ROOT).map { it.mediaId })
+
+        // Nothing usable chosen is the usual four, not an empty car.
+        c.settings.setCarFolders("nope")
+        waitFor { c.settings.current.behavior.carFolders == "nope" }
+        assertEquals(usual, tree.children(MediaTree.ROOT).map { it.mediaId })
+    }
+
     private fun waitFor(what: () -> Boolean) {
         val end = System.currentTimeMillis() + 5_000
         while (!what()) {

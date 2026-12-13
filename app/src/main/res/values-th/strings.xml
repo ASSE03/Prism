@@ -6030,4 +6030,7 @@
     <string name="tv_ambient_keep_player">แสดงเพลเยอร์ค้างไว้</string>
     <string name="tv_ambient_keep_info">แสดงเพลเยอร์ค้างไว้: ขณะเพลงเล่น เพลเยอร์จะอยู่บนหน้าจอต่อไป แทนหน้าจอบรรยากาศหรือภาพพักหน้าจอของทีวี</string>
     <string name="moved">ย้าย “%1$s” แล้ว</string>
+    <string name="car_folders">โฟลเดอร์ในรถ</string>
+    <string name="car_folders_info">เลือกโฟลเดอร์ที่ Android Auto แสดงบนหน้าจอหลัก ตามลำดับที่คุณติ๊ก อย่างน้อยหนึ่งโฟลเดอร์จะยังคงติ๊กอยู่</string>
+    <string name="car_folders_keywords">android auto รถ โฟลเดอร์ หน้าจอหลัก แท็บ ล่าสุด คลัง สำหรับคุณ</string>
 </resources>

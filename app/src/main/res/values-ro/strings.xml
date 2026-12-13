@@ -6212,4 +6212,7 @@
     <string name="tv_ambient_keep_player">Păstrează playerul pe ecran</string>
     <string name="tv_ambient_keep_info">Păstrează playerul pe ecran: playerul rămâne pe ecran cât cântă muzica, în locul ecranului ambiental sau al economizorului de ecran al televizorului.</string>
     <string name="moved">„%1$s” a fost mutat</string>
+    <string name="car_folders">Foldere în mașină</string>
+    <string name="car_folders_info">Alege ce foldere afișează Android Auto pe ecranul de pornire, în ordinea în care le bifezi. Cel puțin unul rămâne bifat.</string>
+    <string name="car_folders_keywords">android auto mașină foldere ecran de pornire file recente bibliotecă pentru tine</string>
 </resources>

@@ -6030,4 +6030,7 @@
     <string name="tv_ambient_keep_player">プレーヤーを表示したままにする</string>
     <string name="tv_ambient_keep_info">プレーヤーを表示したままにする：音楽の再生中は、アンビエント画面やテレビのスクリーンセーバーに切り替わらず、プレーヤーが表示され続けます。</string>
     <string name="moved">「%1$s」を移動しました</string>
+    <string name="car_folders">車のフォルダ</string>
+    <string name="car_folders_info">Android Auto のホーム画面に表示するフォルダを、チェックした順に選びます。少なくとも 1 つはチェックされたままになります。</string>
+    <string name="car_folders_keywords">android auto 車 フォルダ ホーム画面 タブ 最近 ライブラリ あなたへ</string>
 </resources>

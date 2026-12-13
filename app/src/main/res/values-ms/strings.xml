@@ -6030,4 +6030,7 @@
     <string name="tv_ambient_keep_player">Kekalkan pemain</string>
     <string name="tv_ambient_keep_info">Kekalkan pemain: pemain kekal pada skrin semasa muzik dimainkan, menggantikan skrin ambien atau penyelamat skrin TV.</string>
     <string name="moved">“%1$s” dialihkan</string>
+    <string name="car_folders">Folder dalam kereta</string>
+    <string name="car_folders_info">Pilih folder yang disenaraikan Android Auto pada skrin utamanya, mengikut urutan anda menandakannya. Sekurang-kurangnya satu kekal ditanda.</string>
+    <string name="car_folders_keywords">android auto kereta folder skrin utama tab terkini pustaka untuk anda</string>
 </resources>

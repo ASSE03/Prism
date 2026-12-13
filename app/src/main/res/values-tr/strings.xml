@@ -6121,4 +6121,7 @@
     <string name="tv_ambient_keep_player">Oynatıcı ekranda kalsın</string>
     <string name="tv_ambient_keep_info">Oynatıcı ekranda kalsın: müzik çalarken ortam ekranı veya TV\'nin ekran koruyucusu yerine oynatıcı ekranda kalır.</string>
     <string name="moved">“%1$s” taşındı</string>
+    <string name="car_folders">Arabadaki klasörler</string>
+    <string name="car_folders_info">Android Auto\'nun ana ekranında hangi klasörleri göstereceğini, işaretlediğiniz sırayla seçin. En az biri işaretli kalır.</string>
+    <string name="car_folders_keywords">android auto araba klasörler ana ekran sekmeler son kütüphane sizin için</string>
 </resources>

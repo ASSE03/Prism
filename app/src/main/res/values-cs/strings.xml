@@ -6303,4 +6303,7 @@
     <string name="tv_ambient_keep_player">Nechat přehrávač zobrazený</string>
     <string name="tv_ambient_keep_info">Nechat přehrávač zobrazený: když hraje hudba, na obrazovce zůstává přehrávač místo klidné obrazovky nebo spořiče obrazovky televize.</string>
     <string name="moved">Přesunuto „%1$s“</string>
+    <string name="car_folders">Složky v autě</string>
+    <string name="car_folders_info">Vyberte, které složky Android Auto zobrazí na úvodní obrazovce, v pořadí, v jakém je zaškrtnete. Alespoň jedna zůstane zaškrtnutá.</string>
+    <string name="car_folders_keywords">android auto auto složky úvodní obrazovka karty nedávné knihovna pro vás</string>
 </resources>

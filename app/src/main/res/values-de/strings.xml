@@ -6121,4 +6121,7 @@
     <string name="tv_ambient_keep_player">Player anzeigen lassen</string>
     <string name="tv_ambient_keep_info">Player anzeigen lassen: Während Musik läuft, bleibt der Player auf dem Bildschirm, statt des Ruhebildschirms oder des Bildschirmschoners des Fernsehers.</string>
     <string name="moved">„%1$s“ verschoben</string>
+    <string name="car_folders">Ordner im Auto</string>
+    <string name="car_folders_info">Wähle, welche Ordner Android Auto auf dem Startbildschirm anzeigt, in der Reihenfolge, in der du sie anhakst. Mindestens einer bleibt angehakt.</string>
+    <string name="car_folders_keywords">android auto auto ordner startbildschirm tabs zuletzt bibliothek für dich</string>
 </resources>

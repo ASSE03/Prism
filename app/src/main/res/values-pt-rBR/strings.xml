@@ -6212,4 +6212,7 @@
     <string name="tv_ambient_keep_player">Manter o player na tela</string>
     <string name="tv_ambient_keep_info">Manter o player na tela: o player continua na tela enquanto a música toca, no lugar da tela ambiente ou do protetor de tela da TV.</string>
     <string name="moved">“%1$s” movida</string>
+    <string name="car_folders">Pastas no carro</string>
+    <string name="car_folders_info">Escolha quais pastas o Android Auto lista na tela inicial, na ordem em que você marcar. Pelo menos uma continua marcada.</string>
+    <string name="car_folders_keywords">android auto carro pastas tela inicial abas recentes biblioteca para você</string>
 </resources>

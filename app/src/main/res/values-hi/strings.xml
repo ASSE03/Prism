@@ -6121,4 +6121,7 @@
     <string name="tv_ambient_keep_player">प्लेयर चालू रखें</string>
     <string name="tv_ambient_keep_info">प्लेयर चालू रखें: संगीत चलते समय एम्बिएंट स्क्रीन या टीवी के स्क्रीनसेवर की जगह प्लेयर ही स्क्रीन पर रहता है।</string>
     <string name="moved">“%1$s” खिसकाया गया</string>
+    <string name="car_folders">कार में फ़ोल्डर</string>
+    <string name="car_folders_info">चुनें कि Android Auto अपनी होम स्क्रीन पर कौन-से फ़ोल्डर दिखाए, उसी क्रम में जिसमें आप उन्हें चुनते हैं। कम से कम एक चुना हुआ रहता है।</string>
+    <string name="car_folders_keywords">android auto कार फ़ोल्डर होम स्क्रीन टैब हाल के लाइब्रेरी आपके लिए</string>
 </resources>
