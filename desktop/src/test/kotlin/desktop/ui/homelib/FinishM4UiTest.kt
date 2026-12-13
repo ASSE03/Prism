@@ -40,7 +40,8 @@ class FinishM4UiTest {
 
     private var s by mutableStateOf(AppSettings())
 
-    private fun exists(tag: String) = rule.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()
+    private fun exists(tag: String, useUnmergedTree: Boolean = false) =
+        rule.onAllNodesWithTag(tag, useUnmergedTree = useUnmergedTree).fetchSemanticsNodes().isNotEmpty()
     private fun hasText(text: String) = rule.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty()
 
     // ------------------------------------------------------------------ The rules
@@ -135,9 +136,9 @@ class FinishM4UiTest {
             }
         }
         rule.waitForIdle()
-        assertTrue(exists("queue_pick_2"))
-        assertFalse(exists("queue_pick_1"))
-        assertFalse(exists("queue_pick_3"))
+        assertTrue(exists("queue_pick_2", useUnmergedTree = true))
+        assertFalse(exists("queue_pick_1", useUnmergedTree = true))
+        assertFalse(exists("queue_pick_3", useUnmergedTree = true))
         rule.onNodeWithTag("queue_pick_2", useUnmergedTree = true).assertTextEquals(tr(R.string.pick))
     }
 }

@@ -167,7 +167,7 @@ class FinishM4SettingsUiTest {
         rule.waitUntil(5_000) { repo.current.home.layout.size == 1 }
         show(SettingsPage.HOME_LIBRARY, SettingsActions(playedYears = { listOf(2025) }), repo)
         rule.onNodeWithText(tr(R.string.customize_home)).performScrollTo().performClick()
-        rule.onNode(hasClickAction() and hasText(tr(R.string.sections), substring = true)).performScrollTo().performClick()
+        rule.onNode(hasClickAction() and hasText(tr(R.string.sections))).performScrollTo().performClick()
         rule.onNodeWithTag(HOME_ADD_SECTION).performScrollTo().performClick()
         waitFor("home_add_${HomeSections.NEW_RELEASES}")
         assertTrue(exists("home_add_${HomeSections.yearKey(2025)}"))
