@@ -24,6 +24,7 @@ import com.prism.music.BuildConfig
 import com.prism.music.R
 import com.prism.music.data.prefs.AudioQuality
 import com.prism.music.tr
+import com.prism.music.trp
 import com.prism.music.ui.theme.LocalContainer
 import com.prism.music.ui.theme.PrismIcons
 import kotlinx.coroutines.launch
@@ -261,7 +262,11 @@ fun TvSettingsPlace(nav: TvNav) {
                     ),
                 ),
             ),
-            tvDeleteDownloadsRow(downloadsNow.size, c.downloads.totalBytes) { c.downloads.removeAll(); say(tr(R.string.delete_all_downloads)) },
+            tvDeleteDownloadsRow(downloadsNow.size, c.downloads.totalBytes) {
+                val n = downloadsNow.size
+                c.downloads.removeAll()
+                say(trp(R.plurals.removed_n_downloads, n))
+            },
         ),
         TvSettingGroup(tr(R.string.about_3), PrismIcons.Info, emptyList()) to listOf(
             TvSettingRow(TvSetting(tr(R.string.tv_version, BuildConfig.VERSION_NAME)), TvSettingAction.Run {}),
