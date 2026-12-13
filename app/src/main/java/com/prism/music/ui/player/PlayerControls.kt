@@ -642,13 +642,15 @@ fun TransportRow(
     isPlaying: Boolean, isLoading: Boolean, previousEnabled: Boolean, nextEnabled: Boolean, compact: Boolean = false, episode: Boolean = false,
     /** Previous and next on the player: What's on the player can hide them (1.8.0). An episode keeps its back / ahead skips. */
     skips: Boolean = true,
+    /** I291 (#809): a compact window (a Razr's cover screen): smaller still, so the cover and the title keep their room. */
+    snug: Boolean = false,
 ) {
     val pc = LocalContainer.current.player
     val style = LocalAppSettings.current.transportStyle
-    val playSize = if (compact) 58.dp else 74.dp
+    val playSize = if (snug) 50.dp else if (compact) 58.dp else 74.dp
     // With shuffle and repeat beside it, play's touch area gives a little room back (narrow phones).
-    val playTouch = if (compact) 76.dp else if (LocalAppSettings.current.player.shuffleRepeat) 80.dp else 92.dp
-    val skipSize = if (compact) 44.dp else 53.dp
+    val playTouch = if (snug) 58.dp else if (compact) 76.dp else if (LocalAppSettings.current.player.shuffleRepeat) 80.dp else 92.dp
+    val skipSize = if (snug) 38.dp else if (compact) 44.dp else 53.dp
     // Settings → Player: shuffle and repeat either side of the transport.
     val modes = LocalAppSettings.current.player.shuffleRepeat
     val shuffle by pc.shuffle.collectAsState()
@@ -677,7 +679,7 @@ fun TransportRow(
                 TransportGlyph(if (isPlaying) PrismIcons.Pause else PrismIcons.Play, if (isPlaying) tr(R.string.widget_pause) else tr(R.string.widget_play), playSize, playTouch) { pc.togglePlay() }
             }
         } else {
-            PlayDisc(isPlaying, isLoading, filled = style == TransportStyle.BUTTON, size = if (compact) 64.dp else 78.dp) { pc.togglePlay() }
+            PlayDisc(isPlaying, isLoading, filled = style == TransportStyle.BUTTON, size = if (snug) 52.dp else if (compact) 64.dp else 78.dp) { pc.togglePlay() }
         }
         if (skips || episode) {
             if (episode) SkipGlyph(EPISODE_AHEAD_S, ahead = true, touch = 53.dp) { pc.seekBy(EPISODE_AHEAD_S * 1000L) }

@@ -567,7 +567,7 @@ internal fun CurrentLyricStripBox(
  * the line is centred vertically in its box with balanced padding (#651).
  */
 @Composable
-fun CurrentLyricStrip(state: LyricsState, isPlaying: Boolean, overScrubber: Boolean = true, onClick: () -> Unit) {
+fun CurrentLyricStrip(state: LyricsState, isPlaying: Boolean, overScrubber: Boolean = true, singleLine: Boolean = false, onClick: () -> Unit) {
     // Romanized "instead": the strip sings the Latin spelling too (same timings).
     val roman = rememberRomanized(state)
     val instead = romanizeMode(state.song.id) == com.prism.music.data.prefs.RomanizeMode.INSTEAD
@@ -580,7 +580,8 @@ fun CurrentLyricStrip(state: LyricsState, isPlaying: Boolean, overScrubber: Bool
     // Centered and up to two lines (#121), as the listener picks. Two lines keep their room all the time, so the
     // player doesn't move up and down as lines change length; the line sits centred vertically in its box (#651).
     val centered = settings.lyrics.stripAlign == com.prism.music.data.prefs.LyricsAlign.CENTER
-    val rows = if (settings.lyrics.stripTwoLines) 2 else 1
+    // I291 (#809): one line in a compact window, whatever the listener's two-line choice.
+    val rows = if (settings.lyrics.stripTwoLines && !singleLine) 2 else 1
     val baseStyle = MaterialTheme.typography.titleMedium.let { if (centered) it.copy(textAlign = TextAlign.Center) else it }
     CurrentLyricStripBox(centered = centered, twoLines = rows > 1, baseStyle = baseStyle) {
         when {
