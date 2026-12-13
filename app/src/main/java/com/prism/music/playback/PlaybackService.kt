@@ -3868,8 +3868,14 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
             "${AudioEffects.encodingName(cfg.encoding)} ${cfg.sampleRate} Hz, channel mask ${cfg.channelConfig}, buffer ${cfg.bufferSize} bytes" +
                 (if (cfg.offload) ", offload" else "") + (if (cfg.tunneling) ", tunneling" else "")
 
-        override fun onAudioTrackInitialized(eventTime: AnalyticsListener.EventTime, audioTrackConfig: AudioSink.AudioTrackConfig) =
-            AudioDiagnostics.log("track", "made: ${track(audioTrackConfig)} ${at(eventTime)}; outputs ${AudioDiagnostics.devices(this@PlaybackService)}")
+        override fun onAudioTrackInitialized(eventTime: AnalyticsListener.EventTime, audioTrackConfig: AudioSink.AudioTrackConfig) {
+            // I310: the track's buffer in ms, for the next output change's line.
+            val cfg = audioTrackConfig
+            val frameBytes = if (androidx.media3.common.util.Util.isEncodingLinearPcm(cfg.encoding))
+                androidx.media3.common.util.Util.getPcmFrameSize(cfg.encoding, Integer.bitCount(cfg.channelConfig)) else 0
+            AudioDiagnostics.trackMade(cfg.bufferSize, cfg.sampleRate, frameBytes)
+            AudioDiagnostics.log("track", "made: ${track(cfg)} ${at(eventTime)}; outputs ${AudioDiagnostics.devices(this@PlaybackService)}")
+        }
 
         override fun onAudioTrackReleased(eventTime: AnalyticsListener.EventTime, audioTrackConfig: AudioSink.AudioTrackConfig) =
             AudioDiagnostics.log("track", "released: ${track(audioTrackConfig)} ${at(eventTime)}")
