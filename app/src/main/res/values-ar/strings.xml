@@ -6522,4 +6522,11 @@
     <string name="ls_tools_keywords">مزامنة الكلمات يدويا بنفسك توقيت إزاحة تصحيح كلمات خاطئة هذه الأغنية فقط قائمة المشغل sync lyrics by hand timing offset</string>
     <string name="ls_tools_play_first">شغّل أغنية أولًا، ثم افتح قائمة ⋯ الخاصة بها في المشغّل.</string>
     <string name="performance_pauses_stories">تتوقف قصص Rewind وReplay عن الحركة: لا ألوان متحركة ولا تقريب بطيء للصور</string>
+    <string name="playback_songs_and_videos">الأغاني والفيديوهات</string>
+    <string name="prefer_explicit_title">تفضيل النسخة الصريحة</string>
+    <string name="prefer_explicit_info">عند تشغيل أغنية نظيفة وكان لدى YouTube Music النسخة الصريحة من التسجيل نفسه، تُشغَّل تلك النسخة بدلًا منها. يعمل هذا فقط عندما يكون خيار الأغاني الصريحة على «إظهار» وعند توفر اتصال بالشبكة. الأغاني المحفوظة على الهاتف تُشغَّل كما هي، وإذا كان البحث بطيئًا تبدأ النسخة النظيفة فورًا.</string>
+    <string name="prefer_explicit_keywords">صريح نظيف غير منقح الأصلية نسخة استبدال تفضيل علامة e</string>
+    <string name="video_as_song_title">فتح الفيديوهات كأغانٍ</string>
+    <string name="video_as_song_info">عند الضغط على فيديو موسيقي في البحث أو في الرئيسية، تُشغَّل أغنيته بدلًا منه ودون الصورة متى توفرت الأغنية في YouTube Music. الفيديو الذي لا توجد له أغنية يُشغَّل كما هو. ويمكنك التبديل إلى الفيديو من المشغّل.</string>
+    <string name="video_as_song_keywords">فيديو أغنية صوت فيديو موسيقي بحث الرئيسية ضغط فتح تشغيل كأغنية صورة</string>
 </resources>

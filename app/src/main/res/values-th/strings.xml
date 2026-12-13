@@ -6067,4 +6067,11 @@
     <string name="ls_tools_keywords">ซิงก์เนื้อเพลง ด้วยมือ เอง จังหวะเวลา ออฟเซ็ต แก้เนื้อเพลงผิด เฉพาะเพลงนี้ เมนูเครื่องเล่น sync lyrics by hand timing offset</string>
     <string name="ls_tools_play_first">เล่นเพลงก่อน แล้วเปิดเมนู ⋯ ของเพลงนั้นในเครื่องเล่น</string>
     <string name="performance_pauses_stories">สตอรีของ Rewind และ Replay อยู่นิ่ง: ไม่มีสีที่ลอยเลื่อน ไม่มีการซูมรูปช้า ๆ</string>
+    <string name="playback_songs_and_videos">เพลงและวิดีโอ</string>
+    <string name="prefer_explicit_title">เลือกเวอร์ชันที่มีเนื้อหาไม่เหมาะสมก่อน</string>
+    <string name="prefer_explicit_info">เมื่อคุณเล่นเพลงเวอร์ชันสะอาด และ YouTube Music มีเวอร์ชันที่มีเนื้อหาไม่เหมาะสมของการบันทึกเสียงเดียวกัน ระบบจะเล่นเวอร์ชันนั้นแทน ใช้ได้เฉพาะเมื่อตั้งค่าเพลงที่มีเนื้อหาไม่เหมาะสมเป็นแสดง และมีการเชื่อมต่อเครือข่าย เพลงที่เก็บไว้ในโทรศัพท์จะเล่นตามเดิม และถ้าการค้นหาช้า เวอร์ชันสะอาดจะเริ่มเล่นทันที</string>
+    <string name="prefer_explicit_keywords">explicit เนื้อหาไม่เหมาะสม สะอาด ไม่เซ็นเซอร์ ต้นฉบับ เวอร์ชัน สลับ เลือกก่อน เครื่องหมาย e</string>
+    <string name="video_as_song_title">เปิดวิดีโอเป็นเพลง</string>
+    <string name="video_as_song_info">เมื่อคุณแตะมิวสิกวิดีโอในการค้นหาหรือหน้าแรก ระบบจะเล่นเพลงของวิดีโอนั้นแทนโดยไม่มีภาพ หาก YouTube Music มีเพลงนั้น วิดีโอที่ไม่มีเพลงจะเล่นตามเดิม และคุณยังสลับไปดูวิดีโอได้จากเพลเยอร์</string>
+    <string name="video_as_song_keywords">วิดีโอ เพลง เสียง มิวสิกวิดีโอ ค้นหา หน้าแรก แตะ เปิด เล่นเป็นเพลง ภาพ</string>
 </resources>

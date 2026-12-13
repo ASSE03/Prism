@@ -6158,4 +6158,11 @@
     <string name="ls_tools_keywords">লিরিক্স নিজে সিঙ্ক টাইমিং অফসেট ভুল লিরিক্স ঠিক করুন শুধু এই গান প্লেয়ার মেনু sync lyrics by hand timing offset</string>
     <string name="ls_tools_play_first">আগে একটি গান চালান, তারপর প্লেয়ারে তার ⋯ মেনু খুলুন।</string>
     <string name="performance_pauses_stories">Rewind ও Replay-এর স্টোরি স্থির থাকে: ভেসে চলা রঙ নেই, ছবির ধীর জুম নেই</string>
+    <string name="playback_songs_and_videos">গান ও ভিডিও</string>
+    <string name="prefer_explicit_title">এক্সপ্লিসিট সংস্করণ অগ্রাধিকার দিন</string>
+    <string name="prefer_explicit_info">আপনি কোনো ক্লিন গান চালালে এবং YouTube Music-এ একই রেকর্ডিংয়ের এক্সপ্লিসিট সংস্করণ থাকলে সেটিই চলবে। এটি কেবল তখনই কাজ করে যখন \"এক্সপ্লিসিট গান\" \"দেখান\"-এ থাকে এবং নেটওয়ার্ক সংযোগ থাকে। ফোনে রাখা গান যেমন আছে তেমনই চলে, আর খুঁজতে দেরি হলে ক্লিন গানটি সঙ্গে সঙ্গে শুরু হয়।</string>
+    <string name="prefer_explicit_keywords">এক্সপ্লিসিট ক্লিন আসল সংস্করণ বদল অগ্রাধিকার e চিহ্ন</string>
+    <string name="video_as_song_title">ভিডিও গান হিসেবে খুলুন</string>
+    <string name="video_as_song_info">সার্চ বা হোমে কোনো মিউজিক ভিডিওতে ট্যাপ করলে YouTube Music-এ গানটি থাকলে ছবি ছাড়াই সেই গান চলবে। যে ভিডিওর গান নেই সেটি যেমন আছে তেমনই চলবে। প্লেয়ার থেকে আপনি তখনও ভিডিওতে যেতে পারবেন।</string>
+    <string name="video_as_song_keywords">ভিডিও গান অডিও মিউজিক ভিডিও সার্চ হোম ট্যাপ খুলুন গান হিসেবে চালান ছবি</string>
 </resources>

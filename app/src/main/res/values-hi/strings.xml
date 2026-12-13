@@ -6158,4 +6158,11 @@
     <string name="ls_tools_keywords">बोल खुद सिंक करें हाथ से टाइमिंग ऑफसेट गलत बोल ठीक करें सिर्फ यह गाना प्लेयर मेनू sync lyrics by hand timing offset</string>
     <string name="ls_tools_play_first">पहले कोई गाना चलाएँ, फिर प्लेयर में उसका ⋯ मेनू खोलें।</string>
     <string name="performance_pauses_stories">Rewind और Replay की स्टोरी स्थिर रहती हैं: बहते रंग नहीं, तस्वीरों का धीमा ज़ूम नहीं</string>
+    <string name="playback_songs_and_videos">गाने और वीडियो</string>
+    <string name="prefer_explicit_title">एक्सप्लिसिट वर्शन को प्राथमिकता दें</string>
+    <string name="prefer_explicit_info">जब आप कोई क्लीन गाना चलाते हैं और YouTube Music पर उसी रिकॉर्डिंग का एक्सप्लिसिट वर्शन मौजूद होता है, तो वही चलता है। यह तभी काम करता है जब \"एक्सप्लिसिट गाने\" \"दिखाएँ\" पर हो और नेटवर्क कनेक्शन हो। फ़ोन में रखे गाने जैसे हैं वैसे ही चलते हैं, और खोज धीमी हो तो क्लीन गाना तुरंत शुरू हो जाता है।</string>
+    <string name="prefer_explicit_keywords">एक्सप्लिसिट क्लीन असली वर्शन बदलें प्राथमिकता e निशान</string>
+    <string name="video_as_song_title">वीडियो को गाने के रूप में खोलें</string>
+    <string name="video_as_song_info">खोज या होम में किसी म्यूज़िक वीडियो पर टैप करने पर, अगर YouTube Music पर उसका गाना है तो बिना तस्वीर के वही गाना चलता है। जिस वीडियो का गाना नहीं है वह जैसा है वैसा चलता है। आप प्लेयर से अब भी वीडियो पर जा सकते हैं।</string>
+    <string name="video_as_song_keywords">वीडियो गाना ऑडियो म्यूज़िक वीडियो खोज होम टैप खोलें गाने के रूप में चलाएँ तस्वीर</string>
 </resources>

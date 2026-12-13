@@ -6249,4 +6249,11 @@
     <string name="ls_tools_keywords">sincronizar letra à mão você mesmo tempo deslocamento corrigir letra errada só esta música menu do player sync lyrics by hand timing offset</string>
     <string name="ls_tools_play_first">Toque uma música primeiro e depois abra o menu ⋯ dela no player.</string>
     <string name="performance_pauses_stories">As histórias do Rewind e do Replay ficam paradas: sem cores à deriva e sem zoom lento nas fotos</string>
+    <string name="playback_songs_and_videos">Músicas e vídeos</string>
+    <string name="prefer_explicit_title">Preferir a versão explícita</string>
+    <string name="prefer_explicit_info">Quando você toca uma música limpa e o YouTube Music tem a versão explícita da mesma gravação, essa versão toca no lugar. Só funciona com Músicas explícitas em Mostrar e com conexão de rede. Músicas salvas no celular tocam como estão e, se a busca demorar, a versão limpa começa na hora.</string>
+    <string name="prefer_explicit_keywords">explícita limpa sem censura original versão trocar preferir marca e</string>
+    <string name="video_as_song_title">Abrir vídeos como músicas</string>
+    <string name="video_as_song_info">Quando você toca em um videoclipe na busca ou no Início, a música dele toca no lugar, sem a imagem, se o YouTube Music tiver a música. Um vídeo sem música toca como está. Você ainda pode mudar para o vídeo pelo player.</string>
+    <string name="video_as_song_keywords">vídeo música áudio videoclipe busca início tocar abrir reproduzir como música imagem</string>
 </resources>

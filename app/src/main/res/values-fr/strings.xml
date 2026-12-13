@@ -6249,4 +6249,11 @@
     <string name="ls_tools_keywords">synchroniser paroles à la main soi-même timing décalage corriger mauvaises paroles ce titre seulement menu du lecteur sync lyrics by hand timing offset</string>
     <string name="ls_tools_play_first">Lancez d\'abord un titre, puis ouvrez son menu ⋯ dans le lecteur.</string>
     <string name="performance_pauses_stories">Les stories Rewind et Replay restent immobiles : plus de couleurs qui dérivent ni de zoom lent sur les photos</string>
+    <string name="playback_songs_and_videos">Titres et vidéos</string>
+    <string name="prefer_explicit_title">Préférer la version explicite</string>
+    <string name="prefer_explicit_info">Quand vous lancez un titre censuré et que YouTube Music a la version explicite du même enregistrement, c\'est celle-ci qui est lue. Cela ne fonctionne que si Titres explicites est sur Afficher et avec une connexion réseau. Les titres enregistrés sur le téléphone sont lus tels quels, et si la recherche est lente, la version censurée démarre tout de suite.</string>
+    <string name="prefer_explicit_keywords">explicite censurée clean non censurée originale version remplacer préférer marque e</string>
+    <string name="video_as_song_title">Ouvrir les vidéos comme des titres</string>
+    <string name="video_as_song_info">Quand vous touchez un clip dans la recherche ou sur l\'accueil, son titre est lu à la place, sans l\'image, si YouTube Music l\'a. Une vidéo sans titre est lue telle quelle. Vous pouvez toujours passer à la vidéo depuis le lecteur.</string>
+    <string name="video_as_song_keywords">vidéo titre chanson audio clip recherche accueil toucher ouvrir lire comme titre image</string>
 </resources>

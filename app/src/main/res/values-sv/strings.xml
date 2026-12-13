@@ -6158,4 +6158,11 @@
     <string name="ls_tools_keywords">synka låttext för hand själv timing förskjutning rätta fel låttext bara denna låt spelarmeny sync lyrics by hand timing offset</string>
     <string name="ls_tools_play_first">Spela en låt först och öppna sedan dess ⋯-meny i spelaren.</string>
     <string name="performance_pauses_stories">Rewind- och Replay-berättelserna står stilla: inga svävande färger, ingen långsam fotozoom</string>
+    <string name="playback_songs_and_videos">Låtar och videor</string>
+    <string name="prefer_explicit_title">Föredra den explicita versionen</string>
+    <string name="prefer_explicit_info">När du spelar en ren låt och YouTube Music har den explicita versionen av samma inspelning spelas den i stället. Det fungerar bara när Explicita låtar är satt till Visa och det finns en nätverksanslutning. Låtar som ligger på telefonen spelas som de är, och går sökningen långsamt startar den rena versionen direkt.</string>
+    <string name="prefer_explicit_keywords">explicit ren osensurerad original version byta föredra e märkning</string>
+    <string name="video_as_song_title">Öppna videor som låtar</string>
+    <string name="video_as_song_info">När du trycker på en musikvideo i sökningen eller på Hem spelas i stället dess låt utan bild, om YouTube Music har låten. En video utan låt spelas som den är. Du kan fortfarande byta till videon i spelaren.</string>
+    <string name="video_as_song_keywords">video låt ljud musikvideo sökning hem tryck öppna spela som låt bild</string>
 </resources>

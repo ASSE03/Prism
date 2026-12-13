@@ -6067,4 +6067,11 @@
     <string name="ls_tools_keywords">歌词 手动同步 自己 时间 偏移 修正错误歌词 仅这首歌 播放器菜单 sync lyrics by hand timing offset</string>
     <string name="ls_tools_play_first">请先播放一首歌，再在播放器中打开它的 ⋯ 菜单。</string>
     <string name="performance_pauses_stories">Rewind 和 Replay 的故事保持静止：没有漂移的颜色，也没有缓慢的照片缩放</string>
+    <string name="playback_songs_and_videos">歌曲和视频</string>
+    <string name="prefer_explicit_title">优先播放含脏话版本</string>
+    <string name="prefer_explicit_info">播放净化版歌曲时，如果 YouTube Music 有同一录音的含脏话版本，就改为播放该版本。仅在“含脏话歌曲”设为“显示”且已连接网络时有效。保存在手机上的歌曲照原样播放，查找太慢时会立即开始播放净化版。</string>
+    <string name="prefer_explicit_keywords">含脏话 explicit 净化 未删减 原版 版本 替换 优先 e 标记</string>
+    <string name="video_as_song_title">将视频作为歌曲打开</string>
+    <string name="video_as_song_info">在搜索或首页点按音乐视频时，如果 YouTube Music 有对应的歌曲，就改为播放歌曲，不显示画面。没有歌曲的视频照常播放。你仍然可以在播放器中切换到视频。</string>
+    <string name="video_as_song_keywords">视频 歌曲 音频 音乐视频 搜索 首页 点按 打开 作为歌曲播放 画面</string>
 </resources>

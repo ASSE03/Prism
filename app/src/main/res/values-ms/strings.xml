@@ -6067,4 +6067,11 @@
     <string name="ls_tools_keywords">segerak lirik manual sendiri masa offset betulkan lirik salah lagu ini sahaja menu pemain sync lyrics by hand timing offset</string>
     <string name="ls_tools_play_first">Mainkan lagu dahulu, kemudian buka menu ⋯ lagu itu dalam pemain.</string>
     <string name="performance_pauses_stories">Cerita Rewind dan Replay kekal diam: tiada warna beralih, tiada zum foto yang perlahan</string>
+    <string name="playback_songs_and_videos">Lagu dan video</string>
+    <string name="prefer_explicit_title">Utamakan versi eksplisit</string>
+    <string name="prefer_explicit_info">Apabila anda memainkan lagu versi bersih dan YouTube Music mempunyai versi eksplisit bagi rakaman yang sama, versi itu dimainkan. Ia hanya berfungsi apabila Lagu eksplisit ditetapkan kepada Tunjukkan dan ada sambungan rangkaian. Lagu yang disimpan dalam telefon dimainkan seperti biasa, dan jika carian perlahan, versi bersih bermula serta-merta.</string>
+    <string name="prefer_explicit_keywords">eksplisit bersih tanpa tapisan asal versi tukar utamakan tanda e</string>
+    <string name="video_as_song_title">Buka video sebagai lagu</string>
+    <string name="video_as_song_info">Apabila anda mengetik video muzik dalam carian atau Laman Utama, lagunya dimainkan, tanpa gambar, jika YouTube Music mempunyainya. Video tanpa lagu dimainkan seperti biasa. Anda masih boleh beralih kepada video daripada pemain.</string>
+    <string name="video_as_song_keywords">video lagu audio video muzik carian laman utama ketik buka main sebagai lagu gambar</string>
 </resources>

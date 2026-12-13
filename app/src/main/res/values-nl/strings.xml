@@ -6158,4 +6158,11 @@
     <string name="ls_tools_keywords">songtekst zelf met de hand synchroniseren timing verschuiving verkeerde songtekst corrigeren alleen dit nummer spelermenu sync lyrics by hand timing offset</string>
     <string name="ls_tools_play_first">Speel eerst een nummer af en open dan het ⋯-menu ervan in de speler.</string>
     <string name="performance_pauses_stories">De verhalen van Rewind en Replay staan stil: geen driftende kleuren, geen langzame fotozoom</string>
+    <string name="playback_songs_and_videos">Nummers en video\'s</string>
+    <string name="prefer_explicit_title">Voorkeur voor de expliciete versie</string>
+    <string name="prefer_explicit_info">Als je een cleane versie van een nummer afspeelt en YouTube Music heeft de expliciete versie van dezelfde opname, wordt die afgespeeld. Dit werkt alleen als Expliciete nummers op Tonen staat en er een netwerkverbinding is. Nummers die op de telefoon staan, worden gewoon afgespeeld, en als het zoeken traag is, begint meteen de cleane versie.</string>
+    <string name="prefer_explicit_keywords">expliciet clean ongecensureerd origineel versie wisselen voorkeur e markering</string>
+    <string name="video_as_song_title">Video\'s openen als nummers</string>
+    <string name="video_as_song_info">Als je in zoeken of op Start een muziekvideo aantikt, wordt in plaats daarvan het nummer zonder beeld afgespeeld, als YouTube Music het nummer heeft. Een video zonder nummer wordt gewoon afgespeeld. Vanuit de speler kun je nog steeds naar de video overschakelen.</string>
+    <string name="video_as_song_keywords">video nummer audio muziekvideo zoeken start aantikken openen afspelen als nummer beeld</string>
 </resources>

@@ -6249,4 +6249,11 @@
     <string name="ls_tools_keywords">sincronizzare testo a mano da solo temporizzazione scostamento correggere testo sbagliato solo questo brano menu del lettore sync lyrics by hand timing offset</string>
     <string name="ls_tools_play_first">Riproduci prima un brano, poi apri il suo menu ⋯ nel lettore.</string>
     <string name="performance_pauses_stories">Le storie di Rewind e Replay restano ferme: niente colori che scorrono, niente zoom lento sulle foto</string>
+    <string name="playback_songs_and_videos">Brani e video</string>
+    <string name="prefer_explicit_title">Preferisci la versione esplicita</string>
+    <string name="prefer_explicit_info">Quando riproduci un brano pulito e YouTube Music ha la versione esplicita della stessa registrazione, viene riprodotta quella. Funziona solo con Brani espliciti su Mostra e con una connessione di rete. I brani salvati sul telefono vengono riprodotti così come sono e, se la ricerca è lenta, parte subito la versione pulita.</string>
+    <string name="prefer_explicit_keywords">esplicito pulito censurato originale versione sostituire preferire marchio e</string>
+    <string name="video_as_song_title">Apri i video come brani</string>
+    <string name="video_as_song_info">Quando tocchi un video musicale nella ricerca o nella Home, viene riprodotto il suo brano, senza immagine, se YouTube Music ce l\'ha. Un video senza brano viene riprodotto così com\'è. Dal player puoi comunque passare al video.</string>
+    <string name="video_as_song_keywords">video brano audio video musicale ricerca home tocco apri riproduci come brano immagine</string>
 </resources>
