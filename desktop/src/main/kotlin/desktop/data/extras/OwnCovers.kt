@@ -5,6 +5,9 @@ import androidx.compose.runtime.mutableStateMapOf
 import com.prism.music.data.SongVersions
 import com.prism.music.data.model.Song
 import java.io.File
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
+import java.util.UUID
 
 /**
  * Pictures the listener picked (the phone's PlaylistCovers, #305 and 1.7.6): a song's or an album's own cover, an artist's
@@ -36,15 +39,44 @@ class OwnCovers(val dir: File) {
     /** Another version's cover (a web address) for [key]. */
     fun useImage(key: String, url: String) = put(key, url)
 
-    /** Keeps [photo] (a picture file) for [key], cut to a centered square; false when it isn't a picture. */
-    fun usePhoto(key: String, photo: File): Boolean {
-        val bytes = runCatching { photo.readBytes() }.getOrNull() ?: return false
-        val jpeg = Pictures.squareJpeg(bytes, MAX_PX) ?: return false
+    /**
+     * Reads [photo], cuts it to a centered square JPEG, and writes it atomically into [dir]. Safe to call on
+     * `Dispatchers.IO`; follow with [commitPhoto] on the UI thread to update Compose state. Null when [photo] isn't a
+     * usable picture (missing, too large, invalid format, or I/O error).
+     */
+    fun preparePhoto(key: String, photo: File): String? {
+        if (!photo.isFile) return null
+        val len = runCatching { photo.length() }.getOrDefault(0L)
+        if (len !in 1L..MAX_INPUT_BYTES) return null
+        val bytes = runCatching { photo.readBytes() }.getOrNull() ?: return null
+        val jpeg = Pictures.squareJpeg(bytes, MAX_PX) ?: return null
         dir.mkdirs()
         // A fresh name each time, so the new picture isn't served from the image cache.
-        val file = File(dir, "${safe(key)}-${System.currentTimeMillis()}.jpg")
-        if (runCatching { file.writeBytes(jpeg) }.isFailure) return false
-        put(key, OWN + file.name)
+        val name = "${safe(key)}-${System.currentTimeMillis()}-${UUID.randomUUID().toString().take(8)}.jpg"
+        val target = File(dir, name)
+        val tmp = File(dir, ".$name.tmp")
+        val moved = runCatching {
+            tmp.writeBytes(jpeg)
+            try {
+                Files.move(tmp.toPath(), target.toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE)
+            } catch (_: Exception) {
+                Files.move(tmp.toPath(), target.toPath(), StandardCopyOption.REPLACE_EXISTING)
+            }
+        }
+        if (moved.isFailure) {
+            runCatching { tmp.delete() }
+            return null
+        }
+        return OWN + name
+    }
+
+    /** Commits a photo prepared by [preparePhoto] into Compose state and prefs (call on the UI thread). */
+    fun commitPhoto(key: String, value: String) = put(key, value)
+
+    /** Keeps [photo] (a picture file) for [key], cut to a centered square; false when it isn't a picture. */
+    fun usePhoto(key: String, photo: File): Boolean {
+        val value = preparePhoto(key, photo) ?: return false
+        commitPhoto(key, value)
         return true
     }
 
@@ -63,19 +95,30 @@ class OwnCovers(val dir: File) {
     }
 
     /** A kept value as it's drawn: our own photos are kept by file name (a restore on another computer finds them). */
-    private fun shown(value: String): String =
-        if (value.startsWith(OWN)) "file:" + File(dir, value.removePrefix(OWN)).absolutePath else value
+    private fun shown(value: String): String? {
+        if (!value.startsWith(OWN)) return value
+        val f = ownFileInsideDir(value) ?: return null
+        return "file:" + f.absolutePath
+    }
+
+    private fun ownFileInsideDir(value: String): File? = runCatching {
+        val rel = value.removePrefix(OWN)
+        if (rel.isBlank()) return@runCatching null
+        val f = File(dir, rel).canonicalFile
+        val base = dir.canonicalFile
+        if (f.parentFile == base) f else null
+    }.getOrNull()
 
     private fun deleteIfOurs(value: String) {
         if (!value.startsWith(OWN)) return
-        val f = File(dir, value.removePrefix(OWN))
-        if (f.canonicalFile.parentFile == dir.canonicalFile) f.delete()
+        runCatching { ownFileInsideDir(value)?.delete() }
     }
 
     init { shared = this }
 
     companion object {
         const val MAX_PX = 1200
+        const val MAX_INPUT_BYTES = 25L * 1024L * 1024L
         private const val INDEX = "covers.json"
         private const val OWN = "own:"
 
@@ -83,7 +126,7 @@ class OwnCovers(val dir: File) {
         fun albumKey(id: String) = "album:$id"
         fun artistKey(id: String) = "artist:$id"
 
-        private fun safe(key: String) = key.replace(Regex("[^A-Za-z0-9_-]"), "_")
+        private fun safe(key: String) = key.replace(Regex("[^A-Za-z0-9_-]"), "_").take(64)
 
         /** This computer's covers, for what draws a song without them at hand (a row, the player bar). */
         @Volatile var shared: OwnCovers? = null
@@ -113,17 +156,21 @@ val Song.art: String? get() = OwnCovers.artOf(this)
 object Pictures {
     /** [bytes] (a JPEG, PNG, WebP, BMP or GIF) cut to a centered square at most [max] px, as a JPEG; null when it isn't a picture. */
     fun squareJpeg(bytes: ByteArray, max: Int): ByteArray? = runCatching {
-        val image = org.jetbrains.skia.Image.makeFromEncoded(bytes)
-        val side = minOf(image.width, image.height)
-        if (side <= 0) return null
-        val out = minOf(side, max)
-        val surface = org.jetbrains.skia.Surface.makeRasterN32Premul(out, out)
-        val left = (image.width - side) / 2f
-        val top = (image.height - side) / 2f
-        surface.canvas.drawImageRect(
-            image, org.jetbrains.skia.Rect.makeXYWH(left, top, side.toFloat(), side.toFloat()), org.jetbrains.skia.Rect.makeWH(out.toFloat(), out.toFloat()),
-            org.jetbrains.skia.SamplingMode.MITCHELL, null, true,
-        )
-        surface.makeImageSnapshot().encodeToData(org.jetbrains.skia.EncodedImageFormat.JPEG, 90)?.bytes
+        org.jetbrains.skia.Image.makeFromEncoded(bytes).use { image ->
+            val side = minOf(image.width, image.height)
+            if (side <= 0) return null
+            val out = minOf(side, max)
+            org.jetbrains.skia.Surface.makeRasterN32Premul(out, out).use { surface ->
+                val left = (image.width - side) / 2f
+                val top = (image.height - side) / 2f
+                surface.canvas.drawImageRect(
+                    image, org.jetbrains.skia.Rect.makeXYWH(left, top, side.toFloat(), side.toFloat()), org.jetbrains.skia.Rect.makeWH(out.toFloat(), out.toFloat()),
+                    org.jetbrains.skia.SamplingMode.MITCHELL, null, true,
+                )
+                surface.makeImageSnapshot().use { snapshot ->
+                    snapshot.encodeToData(org.jetbrains.skia.EncodedImageFormat.JPEG, 90)?.use { data -> data.bytes }
+                }
+            }
+        }
     }.getOrNull()
 }

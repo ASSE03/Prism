@@ -48,7 +48,7 @@ object SongExtrasSetup {
 
     /** The song [id] plays again from where it is (its version changed), if it's the one playing. */
     fun replayIfCurrent(player: PlayerController, id: String) {
-        if (player.state.value.current?.id == id) player.reloadCurrent()
+        if (player.state.value.current?.id == id) player.reloadCurrent(id)
     }
 
     const val COVERS = "covers"

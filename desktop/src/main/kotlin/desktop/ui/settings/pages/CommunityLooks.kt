@@ -267,8 +267,12 @@ fun HolidayModeQuestion(looks: LookStore, prompts: android.content.Context, onbo
 /** Windows' file dialog for a Look file (`.prismlook`). Null when the listener cancels. */
 fun pickLookFile(): java.io.File? = runCatching {
     val dialog = java.awt.FileDialog(null as java.awt.Frame?, tr(R.string.open_a_look_file), java.awt.FileDialog.LOAD)
-    dialog.file = "*.${LookStore.FILE_EXTENSION}"
-    dialog.isVisible = true
-    val name = dialog.file ?: return null
-    java.io.File(dialog.directory, name)
+    try {
+        dialog.file = "*.${LookStore.FILE_EXTENSION}"
+        dialog.isVisible = true
+        val name = dialog.file ?: return null
+        java.io.File(dialog.directory, name)
+    } finally {
+        dialog.dispose()
+    }
 }.getOrNull()

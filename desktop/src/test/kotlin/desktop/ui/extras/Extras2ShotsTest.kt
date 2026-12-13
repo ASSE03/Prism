@@ -62,6 +62,7 @@ class Extras2ShotsTest {
 
     @After fun reset() {
         OwnCovers.shared = null
+        SongVersions.shared = null
         Seasons.clock = null
         communityGallery.value = CommunityGallery.Loading
     }

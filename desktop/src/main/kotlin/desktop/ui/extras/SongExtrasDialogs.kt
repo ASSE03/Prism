@@ -175,8 +175,11 @@ fun SongDetailsDialog(song: Song, extras: SongExtras, onDismiss: () -> Unit) {
 /** The details themselves (also in the full player's About). */
 @Composable
 internal fun DetailsBody(song: Song, extras: SongExtras) {
+    val picks by extras.versions.picks.collectAsState()
+    val pickedId = picks[song.id]?.id
     val shown = SongVersions.shownOf(song)
-    val facts by produceState<Result<SongFacts>?>(null, song.id) {
+    val facts by produceState<Result<SongFacts>?>(null, song.id, pickedId) {
+        value = null
         value = withContext(Dispatchers.IO) { runCatching { extras.facts(song) } }
     }
     val mine by produceState(0, song.id) {
@@ -313,7 +316,9 @@ fun ChangeCoverDialog(
             Button(onClick = {
                 scope.launch {
                     val file = withContext(Dispatchers.IO) { pickFile() } ?: return@launch
-                    val ok = withContext(Dispatchers.IO) { extras.covers.usePhoto(target.key, file) }
+                    val prepared = withContext(Dispatchers.IO) { extras.covers.preparePhoto(target.key, file) }
+                    val ok = prepared != null
+                    if (prepared != null) extras.covers.commitPhoto(target.key, prepared)
                     onMessage(if (ok) tr(R.string.cover_changed) else tr(R.string.couldn_t_use_that_picture))
                     if (ok) onDismiss()
                 }

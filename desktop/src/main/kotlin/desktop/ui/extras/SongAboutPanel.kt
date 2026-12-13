@@ -84,7 +84,9 @@ fun SongAboutPanel(
             val picks by extras.versions.picks.collectAsState()
             val pick = picks[song.id]
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                AboutAction(PrismIcons.named("SwapVertical"), tr(R.string.play_a_different_version), pick?.label?.ifBlank { null } ?: tr(R.string.version_original), mutedColor, AboutTags.VERSION) { onExtra(SongExtra.VERSIONS) }
+                if (!song.isLocal && !song.isEpisode) {
+                    AboutAction(PrismIcons.named("SwapVertical"), tr(R.string.play_a_different_version), pick?.label?.ifBlank { null } ?: tr(R.string.version_original), mutedColor, AboutTags.VERSION) { onExtra(SongExtra.VERSIONS) }
+                }
                 AboutAction(PrismIcons.named("Flame"), tr(R.string.your_best_part), bestMs?.let(::clock) ?: tr(R.string.pick_a_moment_on_the_bar), mutedColor, AboutTags.BEST_PART, onBestPart)
                 AboutAction(PrismIcons.named("Photo"), tr(R.string.change_cover), if (extras.covers.picked(song) != null) tr(R.string.yours) else tr(R.string.its_own_cover), mutedColor, AboutTags.COVER) { onExtra(SongExtra.COVER) }
             }

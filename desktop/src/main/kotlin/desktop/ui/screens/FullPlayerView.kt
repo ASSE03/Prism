@@ -381,12 +381,8 @@ fun FullPlayerView(
                         PlayerMenu(menuOpen, { menuOpen = false }, settings, PlayerMenuActions(menuActions(
                             settings, song, onAddToPlaylist, onStartRadio, onOpenAlbum, onOpenArtist, { lyricsOpen = true }, { onSelectTab(FullPlayerTab.UP_NEXT) },
                             onPrevious, onNext, prefs, onSleep = if (sleep != null) ({ sleepOpen = true }) else null,
-<<<<<<< HEAD
-                        ) + lyricToolActions(lyricTools, tools, song, lyrics, state.durationMs)))
-=======
                             onExtra = if (extras != null) ({ extraOpen = it }) else null, onBestPart = if (extras != null) ({ bestPartOpen = true }) else null,
-                        )))
->>>>>>> desktop/extras2
+                        ) + lyricToolActions(lyricTools, tools, song, lyrics, state.durationMs)))
                     }
                     Spacer(Modifier.height(if (roomy) 8.dp else 16.dp))
                     if (!PlayerLook.controlsHidden(settings, lyricsOpen)) Column(

@@ -127,7 +127,9 @@ object LooksPage : PageSpec {
                 ) {
                     scope.launch {
                         val file = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { pickLookFile() } ?: return@launch
-                        val r = runCatching { file.inputStream().use { looks.readFile(it) } }
+                        val r = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                            runCatching { file.inputStream().use { looks.readFile(it) } }
+                        }
                         fileProblem = if (r.isSuccess) null else r.exceptionOrNull()?.message ?: tr(R.string.that_file_isn_t_a_prism)
                         r.getOrNull()?.let { pending = it }
                     }

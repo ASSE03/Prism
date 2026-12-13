@@ -64,7 +64,10 @@ object ExtrasKit {
 class SongExtrasDataTest {
     @get:Rule val tmp = TemporaryFolder()
 
-    @After fun clearShared() { OwnCovers.shared = null }
+    @After fun clearShared() {
+        OwnCovers.shared = null
+        SongVersions.shared = null
+    }
 
     @Test fun aPhotoIsKeptAsAScaledSquareJpeg() {
         val covers = OwnCovers(File(tmp.root, "covers"))
@@ -216,5 +219,53 @@ class SongExtrasDataTest {
         assertFalse("s2" in out)
         // A picked version's text goes out as it is.
         assertEquals(AndroidPrefs.Kind.STRING, AndroidPrefs.fromDesktop(mapOf("s1" to "v1\tlabel"), DesktopParts.PHONE_KINDS.getValue("song_versions")).getValue("s1").kind)
+    }
+
+    @Test fun pathTraversalAndOversizedPhotosAreRejected() {
+        val outside = ExtrasKit.picture(tmp.root, 64, 64, "secret.png")
+        val dir = File(tmp.root, "covers").apply { mkdirs() }
+        // Tampered covers.json pointing outside the covers directory must never resolve or delete outside files.
+        FilePrefs(File(dir, "covers.json")).edit().putString(OwnCovers.songKey("escape"), "own:../secret.png").apply()
+        val covers = OwnCovers(dir)
+        assertNull(covers.custom(OwnCovers.songKey("escape")))
+        covers.reset(OwnCovers.songKey("escape"))
+        assertTrue("outside file must not be deleted", outside.isFile)
+
+        // Oversized file (> MAX_INPUT_BYTES) is rejected before reading into memory.
+        val huge = File(tmp.root, "huge.png")
+        java.io.RandomAccessFile(huge, "rw").use { it.setLength(OwnCovers.MAX_INPUT_BYTES + 1L) }
+        assertFalse(covers.usePhoto(OwnCovers.songKey("huge"), huge))
+        assertNull(covers.custom(OwnCovers.songKey("huge")))
+
+        // Missing file / directory is rejected cleanly.
+        assertFalse(covers.usePhoto(OwnCovers.songKey("dir"), dir))
+    }
+
+    @Test fun replayIfCurrentPassesExpectedSongId() {
+        val reloaded = mutableListOf<String?>()
+        val playing = ExtrasKit.song("s1")
+        val player = object : desktop.player.PlayerController {
+            override val state = kotlinx.coroutines.flow.MutableStateFlow(desktop.player.PlayerState(queue = listOf(playing), index = 0))
+            override fun playQueue(songs: List<Song>, startIndex: Int, startMs: Long) {}
+            override fun playNext(songs: List<Song>) {}
+            override fun addToQueue(songs: List<Song>) {}
+            override fun removeAt(index: Int) {}
+            override fun move(from: Int, to: Int) {}
+            override fun skipTo(index: Int) {}
+            override fun play() {}
+            override fun pause() {}
+            override fun next() {}
+            override fun previous() {}
+            override fun seekTo(ms: Long) {}
+            override fun setVolume(volume: Float) {}
+            override fun setShuffle(on: Boolean) {}
+            override fun setRepeat(mode: desktop.player.RepeatMode) {}
+            override fun positionNow(): Long = 0L
+            override fun reloadCurrent(expectedSongId: String?) { reloaded += expectedSongId }
+        }
+        SongExtrasSetup.replayIfCurrent(player, "other")
+        assertTrue(reloaded.isEmpty())
+        SongExtrasSetup.replayIfCurrent(player, "s1")
+        assertEquals(listOf("s1"), reloaded)
     }
 }

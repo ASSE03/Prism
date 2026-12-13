@@ -44,7 +44,10 @@ class SongExtrasUiTest {
     @get:Rule val rule = createComposeRule()
     @get:Rule val tmp = TemporaryFolder()
 
-    @After fun clearShared() { OwnCovers.shared = null }
+    @After fun clearShared() {
+        OwnCovers.shared = null
+        SongVersions.shared = null
+    }
 
     private val song = ExtrasKit.song("s1")
     private val live = ExtrasKit.song("live", title = "Paper Lanterns (Live)", album = "Made-up Live")
