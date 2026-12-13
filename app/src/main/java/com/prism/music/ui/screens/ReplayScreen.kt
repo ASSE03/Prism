@@ -712,9 +712,9 @@ internal fun inkOn(bg: Color): Color = if (bg.luminance() > 0.18f) Color(0xFF111
 
 /**
  * One bar in Replay's "Top genres" list: [fraction] filled with [fillStart] → [fillEnd] over the
- * card's [trackBg]. Both label copies are cleanly partitioned at the fill edge (outside ink chosen
- * from the card behind, fill ink chosen from the fill's luminance) and cleared from semantics so
- * TalkBack reads each genre once.
+ * card's [trackBg]. Both label copies are cleanly partitioned at the fill edge (outside, the page's
+ * own [outsideInk], which follows the look's backdrop; over the fill, ink chosen from the fill's
+ * luminance) and cleared from semantics so TalkBack reads each genre once.
  */
 @Composable
 internal fun GenreBarRow(
@@ -726,10 +726,10 @@ internal fun GenreBarRow(
     fillEnd: Color = MaterialTheme.colorScheme.tertiary,
     trackBg: Color = com.prism.music.ui.components.quietFill(),
     surfaceBg: Color = MaterialTheme.colorScheme.surface,
+    outsideInk: Color = androidx.compose.material3.LocalContentColor.current,
 ) {
     val clamped = fraction.coerceIn(0f, 1f)
     val cardBg = trackBg.compositeOver(surfaceBg)
-    val outsideInk = inkOn(cardBg)
     val barInk = inkOn(fillStart.compositeOver(cardBg))
     val endInk = inkOn(fillEnd.compositeOver(cardBg))
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl

@@ -74,7 +74,7 @@ class ReplayGenreBarTest {
         val darkCard = Color(0xFF1C1C20)
         compose.setContent {
             PrismTheme(AppSettings(themeMode = ThemeMode.DARK), null) {
-                // Force a contrasting LocalContentColor to ensure outside ink comes from the card, not ambient white.
+                // The page's ink on a dark page is light: outside the fill the label keeps it.
                 CompositionLocalProvider(LocalContentColor provides Color.White) {
                     Box(Modifier.width(320.dp).background(darkCard)) {
                         GenreBarRow(
@@ -123,8 +123,9 @@ class ReplayGenreBarTest {
         val lightCard = Color(0xFFF0F0F5)
         compose.setContent {
             PrismTheme(AppSettings(themeMode = ThemeMode.LIGHT), null) {
-                // Even if LocalContentColor were White (wrong for a light card), outside ink must still be dark.
-                CompositionLocalProvider(LocalContentColor provides Color.White) {
+                // The page's ink on a light page is dark: outside the fill the label keeps it (the old code
+                // drew a second, unclipped copy under the fill, so light ink bled over it).
+                CompositionLocalProvider(LocalContentColor provides Color(0xFF111111)) {
                     Box(Modifier.width(320.dp).background(lightCard)) {
                         GenreBarRow(
                             name = "Indie & alternative",
