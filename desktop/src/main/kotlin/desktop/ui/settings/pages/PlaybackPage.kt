@@ -182,7 +182,7 @@ object PlaybackPage : PageSpec {
                 val automix = crossfade == Crossfade.AUTOMIX
                 PickCardsRow(
                     tr(R.string.crossfade), Crossfade.entries, crossfade, { it.label },
-                    info = Crossfade.info(null), changed = crossfade != Crossfade.of(d),
+                    info = Crossfade.info(desktop.ui.mix.LocalMixItYourself.current?.lastWhy?.invoke()), changed = crossfade != Crossfade.of(d),
                     exampleScale = 1f, onPick = { setCrossfade(prefs, it) },
                 ) { x ->
                     androidx.compose.foundation.layout.Column {
@@ -195,7 +195,7 @@ object PlaybackPage : PageSpec {
                     tr(R.string.skip_blend), s.sound.skipBlend, info = tr(R.string.skip_blend_info), changed = s.sound.skipBlend != d.sound.skipBlend,
                 ) { prefs.setSkipBlend(it) }
                 if (s.mix.on && !s.mix.auto && !automix) SliderRow(
-                    tr(R.string.length), s.mix.seconds.toFloat(), 1f..MAX_CROSSFADE_SECONDS.toFloat(), { "${it.roundToInt()} s" },
+                    tr(R.string.length), s.mix.seconds.toFloat(), 1f..MAX_CROSSFADE_SECONDS.toFloat(), { tr(R.string.transition_seconds, it.roundToInt()) },
                     steps = MAX_CROSSFADE_SECONDS - 2, changed = s.mix.seconds != d.mix.seconds,
                 ) { prefs.setMixSeconds(it.roundToInt()) }
                 if (s.mix.on) {

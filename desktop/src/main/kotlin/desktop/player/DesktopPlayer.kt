@@ -92,6 +92,8 @@ class DesktopPlayer(
     private val scans: SongScans? = null,
     /** Mix it yourself's saved transitions ([TransitionBook]): a playlist's pairs play as the listener made them. */
     private val transitions: TransitionBook? = null,
+    /** Sing is on (desktop.sing): each song plays whole, with no crossfade, as on the phone. */
+    private val singing: () -> Boolean = { false },
 ) : PlayerController, Closeable {
     val engine = AudioEngine(output)
     /** Mix it yourself's parts, for its editor (desktop.ui.mix): where transitions are kept, the scans, the opener. */
@@ -146,10 +148,18 @@ class DesktopPlayer(
     private class Prepared(val uid: Long, val key: Long, val blend: EndPlan? = null) { var track: Track? = null; var failed = false }
 
     /** "Blend when I skip": the song left plays on (on the other deck) while the chosen one loads, until it's heard. */
-    private class SkipRun(val fromKey: Long, val toKey: Long, val fromDeck: Int)
+    private class SkipRun(val fromKey: Long, val toKey: Long, val fromDeck: Int, val song: Song)
     private var skipRun: SkipRun? = null
     /** No crossfade after song [Pair.first] as things stood [Pair.second] ms into it (the phone's Refusal, #432). */
-    private var refusal: Pair<Long, Long>? = null
+    private var refusal: Refusal? = null
+    /** No crossfade after song [uid] as things stood [atMs] into it, with [nextUid] up next (the phone's Refusal, #432). */
+    private class Refusal(val uid: Long, val atMs: Long, val nextUid: Long?)
+
+    /**
+     * Blends wait (the phone's maySkipBlend and mayBlend): while casting (the speaker plays, this player is the silent
+     * clock: a blend here would cut the speaker's song short) and while singing along (each song whole, its voice out).
+     */
+    private val blendsHeld: Boolean get() = engine.silent || runCatching { singing() }.getOrDefault(false)
     /** Why the last two songs didn't blend (null once one does). */
     private var mixWhy: MixWhy? = null
     /** The blend planned into the next song: where it starts in the song playing. */
@@ -268,7 +278,7 @@ class DesktopPlayer(
     /** A new queue: with "Blend when I skip" the music playing fades out over 200 ms first (the phone's). */
     private fun newQueue(start: () -> Unit) {
         val mix = freshPrefs().mix
-        if (mix.skipBlend && queue.current != null) fadeOutThen(start) else start()
+        if (mix.skipBlend && queue.current != null && !blendsHeld) fadeOutThen(start) else start()
     }
 
     override fun playTapped(songs: List<Song>, index: Int, source: QueueSource) = post {
@@ -278,7 +288,7 @@ class DesktopPlayer(
         if (song == null || pr.tapSong != TapSong.KEEPS_THE_QUEUE || queue.current == null) {
             // I96: with "Keep the order", a song already played of the list playing shuffled just plays again.
             val played = song?.let { playedAgain(it, source, pr) }
-            if (played != null) skipToLocked(played) else startList(songs, index, 0, source, asked = false)
+            if (played != null) skipToLocked(played) else newQueue { startList(songs, index, 0, source, asked = false) }
             return@post
         }
         val allowed = playable(listOf(song), pr) ?: return@post
@@ -358,8 +368,10 @@ class DesktopPlayer(
         val ask = com.prism.music.playback.SkipAsk(
             on = mix.skipBlend, underWay = skipRun != null, mixHeard = engine.blendHeard,
             playing = playWhenReady && engine.isPlaying && currentTrack != null, sameSong = from?.uid == to.uid,
-            allowed = from != null && MixRules.maySkipBlend(from.song, to.song), light = mix.light,
+            allowed = from != null && MixRules.maySkipBlend(from.song, to.song) && !blendsHeld, light = mix.light,
         )
+        // Casting or singing: a plain skip (no blend, and no fade-out either).
+        if (blendsHeld) { startCurrent(0, play = playWhenReady); return }
         when (com.prism.music.playback.SkipFadeRules.choose(ask)) {
             com.prism.music.playback.SkipChoice.BLEND -> startCurrent(0, play = true, blendIn = true)
             com.prism.music.playback.SkipChoice.FADE_OUT -> fadeOutThen { startCurrent(0, play = playWhenReady) }
@@ -649,6 +661,8 @@ class DesktopPlayer(
     fun <T> callOnPlayer(block: () -> T): T = control.submit<T> { block() }.get(10, TimeUnit.SECONDS)
 
     override fun close() {
+        // The song scan made for this player (createPlayerController's) stops with it.
+        (scans as? Closeable)?.let { runCatching { it.close() } }
         watcher?.close()
         ticker.cancel(false)
         runCatching { control.submit { currentTrack = null; prepared = null }.get(2, TimeUnit.SECONDS) }
@@ -948,6 +962,7 @@ class DesktopPlayer(
         engine.deckFx.forEach { it.disarm() }
         blendPlan = null
         if (engine.lead != cur) { engine.switchTo(cur); spare.clear() }
+        cutHeardBlend()
         deck.clear()
         // Nothing of the songs before is on the deck any more: only the new one's figures are kept.
         forgetKeysBut(key, reuse?.key)
@@ -997,6 +1012,9 @@ class DesktopPlayer(
             diag("opened $uid: ${t.format}, ${durationMs} ms")
         }.onFailure { e ->
             diag("couldn't open $uid: $e")
+            // A skip-blend's chosen song didn't open: the song left stops here (it'd never be let go, and the end of the
+            // queue would never be reached), and what follows is as for any song that won't open.
+            skipRun?.takeIf { it.toKey == key }?.let { endSkipRun(it) }
             tryAgainOrSkip(uid, key, e as? Exception ?: RuntimeException(e), startMs, midSong = false)
         }
         publish()
@@ -1010,8 +1028,7 @@ class DesktopPlayer(
      */
     private fun startBlended(e: QueueEntry) {
         val myToken = ++token
-        playKey++
-        heard?.note(e.song)
+        // (The play is counted when the chosen song is heard, or the skip turns plain: [countSkipPlay].)
         retries.clear()
         failing = null; ended = false; recovering = false
         playWhenReady = true
@@ -1032,7 +1049,7 @@ class DesktopPlayer(
         startNs = System.nanoTime(); firstSoundMs = null
         forgetKeysBut(key, fromKey)
         chainFor(e.song)
-        skipRun = SkipRun(fromKey, key, fromDeck)
+        skipRun = SkipRun(fromKey, key, fromDeck, e.song)
         refusal = null
         diag("skip blend into ${e.song.id} \"${e.song.title}\" from $startMs ms")
         opening = true
@@ -1054,13 +1071,42 @@ class DesktopPlayer(
     private fun skipTimedOut(key: Long) {
         val run = skipRun ?: return
         if (run.toKey != key) return
-        skipRun = null
         diag("skip blend: the chosen song wasn't ready in time: a plain skip")
-        engine.switchTo(cur)
-        if (spare.currentKey == run.fromKey) spare.clear()
+        endSkipRun(run)
+        countSkipPlay(run)
         engine.flush(key, positionMs * 1000.0)
         if (playWhenReady) engine.play()
         publish()
+    }
+
+    /** A skip-blend over without its blend: the song left stops, the chosen song's deck alone. */
+    private fun endSkipRun(run: SkipRun) {
+        skipRun = null
+        engine.switchTo(cur)
+        if (spare.currentKey == run.fromKey) spare.clear()
+    }
+
+    /** A skip-blend's chosen song counts as played (history, "heard this session") once it's heard, or the skip turns plain. */
+    private fun countSkipPlay(run: SkipRun) {
+        if (currentKey != run.toKey) return
+        playKey++
+        heard?.note(run.song)
+    }
+
+    /**
+     * A blend being heard stops here, at once (a skip, a seek, the device opened again): the deck heard alone, the
+     * other emptied, its effects and beat-matched speed let go. Let go over a moment instead, the outgoing song's sound
+     * (dropped with the rest at the flush) would come back over the new sound as a burst.
+     */
+    private fun cutHeardBlend() {
+        if (!engine.blendHeard) return
+        val plan = blendPlan
+        engine.switchTo(cur)
+        spare.clear()
+        engine.deckFx.forEach { it.disarm() }
+        blendPlan = null
+        if (plan != null && plan.beats && plan.ratio != 1f) queue.current?.song?.let { deck.setSpeedPitch(blendSpeed, applied.speedOf(it).second) }
+        diag("the blend under way stops here")
     }
 
     // ---------------------------------------------------------------- blends (the engine's events)
@@ -1071,6 +1117,7 @@ class DesktopPlayer(
         val run = skipRun
         if (run != null && run.toKey == toKey) {
             skipRun = null
+            countSkipPlay(run)
             diag("skip blend: the chosen song is heard")
             publish()
             return
@@ -1094,7 +1141,8 @@ class DesktopPlayer(
         engine.deckFx.forEach { it.disarm() }
         val plan = blendPlan
         blendPlan = null
-        if (plan != null && plan.beats && plan.ratio != 1f) queue.current?.song?.let { deck.setSpeedPitch(blendSpeed, applied.speedOf(it).second) }
+        // Eased back over the phone's settle time, in place (nothing buffered dropped, no jump in tempo).
+        if (plan != null && plan.beats && plan.ratio != 1f) queue.current?.song?.let { deck.glideSpeed(blendSpeed, applied.speedOf(it).second, BEAT_SETTLE_MS) }
         // (Unless the deck has another song by now: the next one already loaded on it.)
         if (fromDeck != cur && d.currentKey == fromKey) d.clear()
         diag("blend done (key $fromKey let go)")
@@ -1105,7 +1153,7 @@ class DesktopPlayer(
         val p = prepared ?: return
         if (p.key != toKey) return
         diag("no blend after this song: too late to start it")
-        if (fromKey == currentKey) { mixWhy = MixWhy.TOO_LATE; refusal = currentUid to positionNowLocked() }
+        if (fromKey == currentKey) { mixWhy = MixWhy.TOO_LATE; refusal = Refusal(currentUid, positionNowLocked(), p.uid) }
         cancelPrepared()
         publish()
     }
@@ -1203,6 +1251,7 @@ class DesktopPlayer(
         ended = false
         if (t == null || deck.currentKey != currentKey) { startCurrent(target, playWhenReady, newPlay = false); return }
         positionMs = target
+        cutHeardBlend()
         deck.seek(target * t.decoder.sampleRate / 1000)
         engine.flush(currentKey, target * 1000.0)
         if (playWhenReady) engine.play()
@@ -1281,6 +1330,8 @@ class DesktopPlayer(
      * the same song again, the album rule, a blend refused for this song as it stands, or the songs too short for one.
      */
     private fun endPlanFor(now: QueueEntry, next: QueueEntry): EndPlan? {
+        // Casting or singing: the songs join gaplessly, as on the phone.
+        if (blendsHeld) return null
         // The listener's own transition for this pair of the playlist comes before anything automatic, and plays with
         // Crossfade off too (the phone's).
         savedFor(now, next)?.let { t ->
@@ -1297,8 +1348,8 @@ class DesktopPlayer(
             else -> null
         }
         if (why != null) { noBlend(why); return null }
-        refusal?.let { (uid, atMs) ->
-            if (uid == now.uid && com.prism.music.playback.MixEngine.stillRefused(atMs, null, positionNowLocked(), null)) return null
+        refusal?.let { r ->
+            if (r.uid == now.uid && com.prism.music.playback.MixEngine.stillRefused(r.atMs, r.nextUid?.toString(), positionNowLocked(), next.uid.toString())) return null
             refusal = null
         }
         val a = runCatching { scans?.cached(now.song.id) }.getOrNull()
@@ -1359,6 +1410,8 @@ class DesktopPlayer(
 
     private fun outputReopened(reason: String, at: Pair<Long, Double>?) {
         diag("sound output reopened: $reason")
+        // A blend under way can't be kept in step: what both decks had queued is gone, and only the song heard goes back.
+        cutHeardBlend()
         if (at == null || at.first != currentKey) return
         val t = currentTrack ?: return
         if (deck.currentKey == currentKey) {
@@ -1413,6 +1466,8 @@ class DesktopPlayer(
             val songs = listOfNotNull(queue.current?.song, queue.nextIndex(auto = true)?.let { queue.entries.getOrNull(it)?.song })
             runCatching { scans?.want(songs, false) }
         }
+        // Casting or Sing came on with a blend armed and not yet heard: it won't be (the next song opens afresh, gapless).
+        if (blendsHeld && prepared?.blend != null && !engine.blendHeard) { diag("no blend: casting or singing"); cancelPrepared() }
         // DJ mode looks at the songs ahead again for each new song (the window moves on).
         if (djOn && t != null && currentUid != djLookedAt) djLook()
         // A saved transition may start up to 90 s before the end: the next song is got ready in time for it.
@@ -1438,6 +1493,8 @@ class DesktopPlayer(
         queue.current?.song?.let { heard?.note(it) }
         currentUid = uid; currentKey = key
         currentTrack = p?.track
+        // Where the song came in (a blend's way in, else its start): the tick's "near the end" reads this until its sound is heard.
+        positionMs = p?.blend?.inMs ?: 0L
         prepared = null
         format = currentTrack?.format
         durationMs = currentTrack?.decoder?.durationUs?.takeIf { it > 0 }?.div(1000) ?: (queue.current!!.song.durationSec * 1000L)
@@ -1481,7 +1538,7 @@ class DesktopPlayer(
 
     private fun publish() {
         // (While a skip-blend's chosen song loads, the song left is heard: that's music playing, not loading.)
-        val buffering = playWhenReady && !ended && failing == null && skipRun == null && (currentTrack == null || engine.position()?.first != currentKey ||
+        val buffering = playWhenReady && !ended && failing == null && (currentTrack == null || engine.position()?.first != currentKey ||
             deck.readyFrames == 0 && !deck.drained)
         val blendNow = engine.blendNow
         _state.value = PlayerState(
@@ -1533,6 +1590,8 @@ class DesktopPlayer(
         const val PAUSE_FADE_MS = 240L
         /** A song's level can still be set this far into it (the phone's SETTLE_MS). */
         const val SETTLE_MS = 2_000L
+        /** A beat-matched song eases back to its own tempo over this long after its blend (the phone's settle). */
+        const val BEAT_SETTLE_MS = 4_000L
         /** Mid-song, a smaller change of level isn't worth one heard (the phone's MIN_MIDSONG_CHANGE_DB). */
         const val MIN_MIDSONG_CHANGE_DB = 1.5f
 

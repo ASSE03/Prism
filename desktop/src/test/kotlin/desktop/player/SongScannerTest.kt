@@ -144,11 +144,11 @@ class SongScannerTest {
         ).also { scanners += it }
         scanner.onScanned = { id, _ -> done += id }
         scanner.want(listOf(Song("a", "Made-up a"), Song("live", "Made-up live", isLive = true), Song("ep", "Made-up ep", isEpisode = true)))
-        // Busy: it has begun the song (opened it) but waits.
-        val until = System.currentTimeMillis() + 5_000
-        while (opened.isEmpty() && System.currentTimeMillis() < until) Thread.sleep(10)
-        Thread.sleep(300)
+        // Busy: it waits, without even opening the song (a whole song fetched while the listener is busy).
+        Thread.sleep(500)
         assertTrue("it waits while the listener is busy", done.isEmpty())
+        assertTrue("not even opened meanwhile", opened.isEmpty())
+        assertTrue("still to come", scanner.pending("a"))
         busy.set(false)
         val until2 = System.currentTimeMillis() + 30_000
         while (done.isEmpty() && System.currentTimeMillis() < until2) Thread.sleep(10)
@@ -168,5 +168,30 @@ class SongScannerTest {
         scanner.want(listOf(Song("a", "Made-up a")))
         Thread.sleep(200)
         assertEquals(1, opened.size)
+    }
+
+    /**
+     * A song under 20 s has nothing to read, and is kept as such: asked again it isn't fetched again, and Mix it
+     * yourself's editor stops waiting for it ([SongScanner.pending]). A decoder with no rate is no scan, not a crash.
+     */
+    @Test fun aShortSongIsReadOnce() {
+        val prefs = HashMap<String, MemoryPrefs>()
+        val opened = CopyOnWriteArrayList<String>()
+        val done = CopyOnWriteArrayList<String>()
+        val scanner = SongScanner(
+            open = { s -> opened += s.id; Track(1, ArrayDecoder(drums(120.0, 15, 0.5, 0.5))) },
+            prefs = { name -> prefs.getOrPut(name) { MemoryPrefs() } },
+        ).also { scanners += it }
+        scanner.onScanned = { id, _ -> done += id }
+        scanner.want(listOf(Song("short", "Made-up short")))
+        val until = System.currentTimeMillis() + 10_000
+        while (done.isEmpty() && System.currentTimeMillis() < until) Thread.sleep(10)
+        assertTrue("read, nothing found, and kept as such", scanner.scanned("short"))
+        assertTrue("not waited for any more", !scanner.pending("short"))
+        assertNull(scanner.cached("short")); assertNull(scanner.key("short")); assertNull(scanner.loudness("short"))
+        scanner.want(listOf(Song("short", "Made-up short")))
+        Thread.sleep(300)
+        assertEquals("not fetched again", 1, opened.size)
+        assertNull(SongScanner.scan(ArrayDecoder(drums(120.0, 30, 0.5, 0.5), sampleRate = 0)))
     }
 }

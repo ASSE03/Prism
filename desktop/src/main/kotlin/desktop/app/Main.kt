@@ -111,6 +111,8 @@ internal fun createPlayerController(
         correction = { corrections?.activeNow()?.let { it.profile to it.strength } ?: (null to 1f) },
         resumeAt = podcasts?.let { it::resumeAt } ?: { 0L },
         scans = scanner, transitions = database?.let { desktop.player.TransitionBook.forDatabase(it) },
+        // desktop/sound: no crossfade while singing along (each song whole, as on the phone).
+        singing = { sing?.onNow == true },
     ).also { p ->
         desktop.player.VisualizerFeed.attach(p.engine)
         scanFor = p

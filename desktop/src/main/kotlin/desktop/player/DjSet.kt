@@ -17,6 +17,8 @@ interface SongScans {
     fun scanned(id: String): Boolean
     /** Asks for [songs] to be scanned; [urgent]: a song's end waits for them. */
     fun want(songs: List<Song>, urgent: Boolean = false)
+    /** Whether song [id] is waiting for its scan or being scanned now (false once it's done, or given up on). */
+    fun pending(id: String): Boolean = true
 }
 
 /**

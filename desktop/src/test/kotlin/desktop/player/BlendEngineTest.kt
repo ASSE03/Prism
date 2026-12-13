@@ -188,10 +188,11 @@ class BlendEngineTest {
     }
 
     /**
-     * The song heard starts afresh mid-blend (a skip, a seek: a flush): the outgoing song is let go over
-     * [AudioEngine.RELEASE_MS] instead of stopping dead, and the incoming deck comes up to full over the same time.
+     * The song heard starts afresh mid-blend (a skip, a seek: a flush): the blend ends there. What the outgoing song had
+     * queued went with the flush, so letting it go over the new sound would bring it back as a burst: from the new place
+     * on only the song heard, at full, and the player is told the outgoing deck can be emptied.
      */
-    @Test fun aFlushMidBlendReleasesTheOutgoingSong() {
+    @Test fun aFlushMidBlendEndsIt() {
         val e = engine(NullOutput(paced = true, speed = 4.0))
         val ev = Events().also { e.listener = it }
         val heard = Heard(e).also { e.taps += it }
@@ -204,15 +205,16 @@ class BlendEngineTest {
         val before = heard.frames()
         e.decks[1].seek(48000L * 4)
         e.flush(2, 4_000_000.0)
-        await("released") { ev.ended.isNotEmpty() }
+        assertEquals("ended at the flush", listOf(0 to 1L), ev.ended.toList())
+        assertEquals(null, e.blendNow)
         await("after") { heard.frames() > before + 48000 }
         val pcm = heard.samples()
-        // The first frame of the incoming song's new place (4 s in), then: the outgoing song gone within the release.
+        // From the first frame of the incoming song's new place (4 s in): it alone, at full.
         val restart = synchronized(heard) { heard.times.first { it.first >= before && it.second >= 3_999_000.0 }.first }
-        val gone = (restart until heard.frames()).first { left(pcm, it) == 0f }
-        assertTrue("let go within ${AudioEngine.RELEASE_MS} ms (${(gone - restart) * 1000 / 48000} ms)", gone - restart <= AudioEngine.RELEASE_MS * 48 + 480)
-        assertTrue("let go, not cut: still heard a moment after the restart", left(pcm, restart + 240) > 0f)
-        assertEquals("the incoming song at full after it", 0.5f, right(pcm, gone + 480), 1e-6f)
+        for (f in restart until heard.frames()) {
+            assertEquals("the outgoing song not heard again (frame ${f - restart})", 0f, left(pcm, f), 0f)
+            assertEquals("the song heard at full", 0.5f, right(pcm, f), 1e-6f)
+        }
     }
 
     /** "Blend when I skip"'s law: the song left held full for its first 35 %, the chosen one matched to its level at first. */

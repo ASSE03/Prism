@@ -76,6 +76,8 @@ class SongScanner(
         }
     }
 
+    override fun pending(id: String): Boolean = id in queued || scanning == id
+
     override fun close() {
         running = false
         thread.interrupt()
@@ -84,9 +86,10 @@ class SongScanner(
     private fun run() {
         while (running) {
             val song = try { queue.take() } catch (_: InterruptedException) { continue }
-            queued.remove(song.id)
-            if (scanned(song.id) || song.id in failed) continue
+            // Marked as being scanned before it leaves the queue, so [pending] never reads false in between.
             scanning = song.id
+            queued.remove(song.id)
+            if (scanned(song.id) || song.id in failed) { scanning = null; continue }
             val started = System.nanoTime()
             val found = runCatching { scanNow(song) }
             scanning = null
@@ -96,6 +99,8 @@ class SongScanner(
                 failed += song.id
                 log("song scan of ${song.id} failed after $ms ms: $it")
             }
+            // Too short (under 20 s of sound) or not read at all: kept as such, so it isn't fetched and read again each time.
+            if (found.isSuccess && found.getOrNull() == null) { storeNone(song.id); log("scanned ${song.id} in $ms ms: too short to read") }
             found.getOrNull()?.let { s ->
                 store(song.id, s)
                 val t = s.tempo
@@ -107,6 +112,8 @@ class SongScanner(
     }
 
     private fun scanNow(song: Song): MixTempo.Scan? {
+        // Not even opened (a whole song fetched) while the listener is busy.
+        waitWhileBusy()
         val t = open(song)
         try {
             return scan(t.decoder, onWave = { w -> waves?.let { runCatching { it.put(song.id, w) } } }) { waitWhileBusy() }
@@ -120,6 +127,13 @@ class SongScanner(
         var waited = 0
         while (running && waited < 60_000 && runCatching { busy() }.getOrDefault(false)) { Thread.sleep(100); waited += 100 }
         if (Thread.interrupted()) throw InterruptedException()
+    }
+
+    /** Read, and nothing to find (under 20 s of sound): no beat, no key, no loudness, but [scanned]. */
+    private fun storeNone(id: String) {
+        tempoPrefs.edit().putString(id, "none").apply()
+        loudPrefs.edit().putFloat(id, Float.NaN).apply()
+        keyPrefs.edit().putString(id, "none:${MusicKey.VERSION}").apply()
     }
 
     private fun store(id: String, s: MixTempo.Scan) {
@@ -150,7 +164,8 @@ class SongScanner(
          * rate/11025-th average, [Downmix]), at most 15 minutes, in [MixTempo.STREAM_CHUNK] pieces; [step] between
          * pieces. Null under 20 s of sound.
          */
-        internal fun scan(d: Decoder, onWave: (FloatArray) -> Unit = {}, step: () -> Unit = {}): MixTempo.Scan? = MixTempo.analyseStream(
+        internal fun scan(d: Decoder, onWave: (FloatArray) -> Unit = {}, step: () -> Unit = {}): MixTempo.Scan? =
+            if (d.sampleRate <= 0) null else MixTempo.analyseStream(
             feed = { onChunk ->
                 val factor = max(1, d.sampleRate / 11025)
                 val sr = d.sampleRate / factor

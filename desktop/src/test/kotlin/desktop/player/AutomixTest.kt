@@ -51,7 +51,11 @@ class AutomixTest {
     @Test fun theMovesVolumesAreThePhones() {
         for (m in Move.entries) {
             val law = BlendLaws.move(m, 0.5f, CrossfadeCurve.EQUAL_POWER)
-            for (p in listOf(0f, 0.3f, 0.5f, 0.8f, 1f)) assertEquals(MixMoves.fullScale(m, p, 0.5f), law.gains(p, -20f, -20f))
+            // Sampled into a table where it's made (nothing made on the render thread): the phone's within a hair.
+            for (p in listOf(0f, 0.3f, 0.5f, 0.8f, 1f)) {
+                val (wi, wo) = MixMoves.fullScale(m, p, 0.5f); val (gi, go) = law.gains(p, -20f, -20f)
+                assertEquals("$m in at $p", wi, gi, 1e-3f); assertEquals("$m out at $p", wo, go, 1e-3f)
+            }
         }
     }
 

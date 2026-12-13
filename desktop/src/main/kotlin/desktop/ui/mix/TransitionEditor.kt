@@ -74,6 +74,8 @@ class MixItYourself(
     /** Pauses the queue's song; true when it was playing (it comes back when the editor closes). */
     val pauseQueue: () -> Boolean,
     val resumeQueue: () -> Unit,
+    /** Why the player didn't blend into the last song (Settings' Crossfade ⓘ says so), or null. */
+    val lastWhy: () -> desktop.player.MixWhy? = { null },
 ) {
     companion object {
         /** Mix it yourself for the app's player ([desktop.player.DesktopPlayer] with a [TransitionBook]); null for any other. */
@@ -87,6 +89,7 @@ class MixItYourself(
                 curve = { settings.current.sound.crossfadeCurve },
                 pauseQueue = { val was = p.state.value.playing; if (was) p.pause(); was },
                 resumeQueue = { p.play() },
+                lastWhy = { p.state.value.mixWhy },
             )
         }
     }
@@ -97,6 +100,9 @@ val LocalMixItYourself = staticCompositionLocalOf<MixItYourself?> { null }
 
 /** The editor's rules apart from the screen (the phone's TransitionEditing, and the mouse's zoom), tested on their own. */
 object TransitionEditing {
+    /** Saves and resets, one after another in the order made (a reset can't land before the save it follows). */
+    val io: java.util.concurrent.Executor = java.util.concurrent.Executors.newSingleThreadExecutor { r -> Thread(r, "prism-transition-save").apply { isDaemon = true } }
+
     /** The first song's handle stays in its last 90 s, and a second before its end. */
     fun outRange(fromMs: Long): LongRange = (fromMs - Transitions.WINDOW_MS).coerceAtLeast(0)..(fromMs - 1_000).coerceAtLeast(0)
 
@@ -133,7 +139,7 @@ object TransitionEditing {
     /** "12.5 s" (one decimal, none when whole). */
     fun seconds(ms: Long): String {
         val tenths = (ms / 100.0).roundToLong()
-        return if (tenths % 10 == 0L) "${tenths / 10} s" else "${tenths / 10}.${kotlin.math.abs(tenths % 10)} s"
+        return tr(R.string.d_sound_seconds, if (tenths % 10 == 0L) "${tenths / 10}" else "${tenths / 10}.${kotlin.math.abs(tenths % 10)}")
     }
 
     /**
@@ -222,8 +228,9 @@ fun TransitionEditorDialog(pair: TransitionPair, mix: MixItYourself, onClose: ()
         if (missing.isNotEmpty()) {
             measuring = true
             mix.scans?.want(missing, true)
+            // Until they're read, or the scan has let them go (it couldn't read one), at most two minutes.
             val until = System.currentTimeMillis() + 120_000
-            while (missing.any { mix.scans?.scanned(it.id) == false } && System.currentTimeMillis() < until) kotlinx.coroutines.delay(500)
+            while (missing.any { mix.scans?.let { sc -> !sc.scanned(it.id) && sc.pending(it.id) } == true } && System.currentTimeMillis() < until) kotlinx.coroutines.delay(500)
             measuring = false
             readSides()
         }
@@ -237,7 +244,7 @@ fun TransitionEditorDialog(pair: TransitionPair, mix: MixItYourself, onClose: ()
 
     fun save(next: Transition) {
         t = next
-        Thread({ runCatching { mix.book.save(pair.playlistId, pair.from.id, pair.to.id, next) } }, "prism-transition-save").start()
+        TransitionEditing.io.execute { runCatching { mix.book.save(pair.playlistId, pair.from.id, pair.to.id, next) } }
     }
 
     AlertDialog(
@@ -258,7 +265,7 @@ fun TransitionEditorDialog(pair: TransitionPair, mix: MixItYourself, onClose: ()
                 onSave = ::save,
                 onReset = {
                     mix.preview.stop()
-                    Thread({ runCatching { mix.book.reset(pair.playlistId, pair.from.id, pair.to.id) } }, "prism-transition-save").start()
+                    TransitionEditing.io.execute { runCatching { mix.book.reset(pair.playlistId, pair.from.id, pair.to.id) } }
                     t = Transitions.automatic(a, b, fromMs)
                 },
                 onListen = {

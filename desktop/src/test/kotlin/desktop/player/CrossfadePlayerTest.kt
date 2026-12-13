@@ -33,10 +33,28 @@ class CrossfadePlayerTest {
 
     private var opener: SideOpener? = null
 
-    private fun player(songs: Map<String, Triple<Float, Float, Double>>) = DesktopPlayer(
-        SideOpener(songs).also { opener = it }, NullOutput(paced = true, speed = 4.0), initialVolume = 0f, skipAfterFailureMs = 300,
-        tickMs = 50, watch = false, prefs = { prefs },
+    private fun player(
+        songs: Map<String, Triple<Float, Float, Double>>, singing: () -> Boolean = { false }, wrap: (TrackOpener) -> TrackOpener = { it },
+        bufferFrames: Int = 4800,
+    ) = DesktopPlayer(
+        wrap(SideOpener(songs).also { opener = it }), NullOutput(paced = true, bufferFrames = bufferFrames, speed = 4.0), initialVolume = 0f, skipAfterFailureMs = 300,
+        tickMs = 50, watch = false, prefs = { prefs }, singing = singing,
     ).also { players += it; assertEquals("tests are silent", 0f, it.engine.volume) }
+
+    /** Opens through [inner], [delayMs] later for the songs in [slow], and fails for those in [broken]. */
+    class SlowOpener(private val inner: TrackOpener, private val slow: Set<String> = emptySet(), private val delayMs: Long = 0,
+                     private val broken: Set<String> = emptySet(), private val onFail: () -> Unit = {}) : TrackOpener {
+        override fun open(song: Song, startMs: Long, key: Long): Track {
+            if (song.id in broken) { onFail(); throw java.io.IOException("made-up failure") }
+            if (song.id in slow) Thread.sleep(delayMs)
+            return inner.open(song, startMs, key)
+        }
+        override fun forget(song: Song, refused: Boolean, unavailable: Boolean) = inner.forget(song, refused, unavailable)
+    }
+
+    /** The first frame of the block where song [key] is at [us] or later, after frame [after]. */
+    private fun frameAt(cap: PlayerTest.Capture, key: Long, us: Double, after: Int = 0): Int =
+        synchronized(cap) { cap.blocks.first { it.first >= after && it.second == key && it.third >= us }.first }
 
     private fun await(what: String, timeoutMs: Long = 30_000, cond: () -> Boolean) {
         val until = System.currentTimeMillis() + timeoutMs
@@ -172,7 +190,7 @@ class CrossfadePlayerTest {
         assertTrue("faded, not cut: some of the song at part volume", (0 until frames).any { pcm[2 * it] in 0.05f..0.4f })
     }
 
-    /** A skip during a skip's blend: a plain cut to the newest song, the one being left let go over a moment. */
+    /** A skip during a skip's blend: a plain cut to the newest song (both it was blending stop there, as at a seek). */
     @Test fun aSecondSkipCutsToTheNewest() {
         prefs = PlayerPrefs(spatial = false, mix = mix(on = false, skipBlend = true))
         val p = player(mapOf("a" to left, "b" to right, "c" to Triple(0.2f, 0.2f, 32.0)))
@@ -186,11 +204,9 @@ class CrossfadePlayerTest {
         await("it plays") { p.positionNow() > 1_000 && p.state.value.blendProgress < 0 }
         val pcm = cap.samples()
         val frames = pcm.size / 2
-        // From c's first sound, within the let-go, only c: the same on both sides.
-        val (cKey, cFrom) = synchronized(cap) { val k = cap.blocks.last().second; k to cap.blocks.first { it.second == k }.first }
-        val after = cFrom + (AudioEngine.RELEASE_MS * 48).toInt() + 960
-        for (f in after until frames step 101) assertEquals("only the newest at frame $f", pcm[2 * f], pcm[2 * f + 1], 1e-4f)
-        assertTrue("the song left wasn't stopped dead", pcm[2 * (cFrom + 240)] != pcm[2 * (cFrom + 240) + 1])
+        // From c's first sound, only c: the same on both sides.
+        val (_, cFrom) = synchronized(cap) { val k = cap.blocks.last().second; k to cap.blocks.first { it.second == k }.first }
+        for (f in cFrom until frames) assertEquals("only the newest at frame ${f - cFrom}", pcm[2 * f], pcm[2 * f + 1], 1e-6f)
     }
 
     /** Crossfade off: songs join gaplessly as before, never together. */
@@ -223,5 +239,137 @@ class CrossfadePlayerTest {
         val order = p.playOrder()
         val after = order.drop(order.indexOf(p.state.value.index) + 1).map { ids[it] }
         assertEquals(after.take(3), p.upcoming(3).map { it.id })
+    }
+
+    /**
+     * A seek in the middle of a blend stops it there: from the new place on, only the song sought in is heard (the song
+     * it was leaving isn't let go over the new sound: what it had queued went with the flush, so it would come back as a burst).
+     */
+    @Test fun aSeekMidBlendCutsTheOutgoingSong() {
+        prefs = PlayerPrefs(spatial = false, mix = mix(seconds = 8))
+        val p = player(mapOf("a" to left, "b" to right))
+        val cap = PlayerTest.Capture(p.engine).also { p.engine.taps += it }
+        p.playQueue(listOf(song("a"), song("b")))
+        await("playing") { p.state.value.playing && p.positionNow() > 100 }
+        p.seekTo(21_000)
+        await("blending") { p.state.value.blendProgress > 0.3f }
+        val bKey = p.engine.position()!!.first
+        val before = cap.frames()
+        p.seekTo(15_000)
+        await("playing from 15 s") { p.positionNow() > 15_500 && p.state.value.blendProgress < 0 }
+        val from = frameAt(cap, bKey, 14_999_000.0, before)
+        val pcm = cap.samples()
+        for (f in from until pcm.size / 2) assertEquals("only the song sought in, from its first frame (frame ${f - from})", 0f, pcm[2 * f], 1e-6f)
+        assertEquals(0.5f, pcm[2 * (from + 2_000) + 1], 1e-4f)
+    }
+
+    /** The sound device opened again in the middle of a blend: it can't be kept in step, so the song heard goes on alone. */
+    @Test fun aDeviceChangeMidBlendCutsItToo() {
+        prefs = PlayerPrefs(spatial = false, mix = mix(seconds = 8))
+        val p = player(mapOf("a" to left, "b" to right))
+        val cap = PlayerTest.Capture(p.engine).also { p.engine.taps += it }
+        p.playQueue(listOf(song("a"), song("b")))
+        await("playing") { p.state.value.playing && p.positionNow() > 100 }
+        p.seekTo(21_000)
+        await("blending") { p.state.value.blendProgress > 0.3f }
+        val n0 = cap.frames()
+        (p.engine.output as NullOutput).failNextWrite = java.io.IOException("made-up device gone")
+        await("opened again") { p.engine.reopens > 0 }
+        await("the blend let go") { p.state.value.blendProgress < 0 }
+        val n = cap.frames()
+        await("a while after") { cap.frames() > n + 48_000 }
+        val pcm = cap.samples()
+        // The song heard goes back to what was lost with the device: the first block of it after a jump back in its time.
+        val restart = synchronized(cap) {
+            val bs = cap.blocks.filter { it.first >= n0 }
+            bs.zipWithNext().first { (x, y) -> y.second == x.second && y.third < x.third }.second.first
+        }
+        for (f in restart until pcm.size / 2) assertEquals("the song left isn't heard from there (frame ${f - restart})", 0f, pcm[2 * f], 1e-6f)
+    }
+
+    /** Casting (this player the silent clock, the speaker playing): songs join gaplessly, and a skip doesn't blend or fade. */
+    @Test fun noBlendsWhileCasting() {
+        prefs = PlayerPrefs(spatial = false, mix = mix(skipBlend = true))
+        // c on the left like a: any two songs next to each other are on different sides.
+        val p = player(mapOf("a" to left, "b" to right, "c" to left))
+        val cap = PlayerTest.Capture(p.engine).also { p.engine.taps += it }
+        p.setCastSilent(true)
+        p.playQueue(listOf(song("a"), song("b"), song("c")))
+        await("playing") { p.state.value.playing && p.positionNow() > 100 }
+        p.seekTo(26_000)
+        await("on the next song") { p.state.value.index == 1 && p.positionNow() > 1_000 }
+        assertEquals("no blend planned", -1L, p.state.value.crossfadeAtMs ?: -1L)
+        p.next()
+        await("on the third") { p.state.value.index == 2 && p.positionNow() > 1_000 }
+        assertEquals("never two songs at once", null, together(cap.samples()))
+        p.setCastSilent(false)
+    }
+
+    /** Singing along (Sing on): each song plays whole, no crossfade and no skip blend, as on the phone. */
+    @Test fun noBlendsWhileSinging() {
+        prefs = PlayerPrefs(spatial = false, mix = mix(skipBlend = true))
+        val p = player(mapOf("a" to left, "b" to right, "c" to left), singing = { true })
+        val cap = PlayerTest.Capture(p.engine).also { p.engine.taps += it }
+        p.playQueue(listOf(song("a"), song("b"), song("c")))
+        await("playing") { p.state.value.playing && p.positionNow() > 100 }
+        p.seekTo(26_000)
+        await("on the next song") { p.state.value.index == 1 && p.positionNow() > 1_000 }
+        p.next()
+        await("on the third") { p.state.value.index == 2 && p.positionNow() > 1_000 }
+        assertEquals("never two songs at once", null, together(cap.samples()))
+    }
+
+    /**
+     * After a blend the song that came in is where it came in, not where the song before it was: the song after it isn't
+     * opened until it's near its own end.
+     */
+    @Test fun theNextSongWaitsForItsTimeAfterABlend() {
+        prefs = PlayerPrefs(spatial = false, mix = mix())
+        // A device holding a second of sound: what's heard lags the blend's start by that much (several of the player's ticks).
+        val p = player(mapOf("a" to left, "b" to right, "c" to Triple(0.2f, 0.2f, 32.0)), bufferFrames = 48_000)
+        p.playQueue(listOf(song("a"), song("b"), song("c")))
+        await("playing") { p.state.value.playing && p.positionNow() > 100 }
+        p.seekTo(25_000)
+        await("on the next song") { p.state.value.index == 1 }
+        await("a few seconds into it") { p.positionNow() > 4_000 }
+        assertTrue("the third song isn't opened 28 s before its time: ${opener!!.opens}", opener!!.opens.none { it.startsWith("c@") })
+    }
+
+    /**
+     * "Blend when I skip" counts the chosen song as played once it's heard (history, "No repeats this session"), not at
+     * the press while the song left still plays.
+     */
+    @Test fun aSkipBlendCountsThePlayWhenHeard() {
+        prefs = PlayerPrefs(spatial = false, mix = mix(on = false, skipBlend = true))
+        val p = player(mapOf("a" to left, "b" to right), wrap = { SlowOpener(it, slow = setOf("b"), delayMs = 600) })
+        p.playQueue(listOf(song("a"), song("b")))
+        await("playing") { p.state.value.playing && p.positionNow() > 500 }
+        val key0 = p.state.value.playKey
+        p.next()
+        await("showing the chosen song") { p.state.value.index == 1 }
+        Thread.sleep(200)
+        assertEquals("not counted while the song left plays on", key0, p.state.value.playKey)
+        assertTrue("and shown as loading meanwhile", p.state.value.buffering)
+        await("heard") { !p.state.value.buffering && p.positionNow() > 300 }
+        await("counted once heard") { p.state.value.playKey == key0 + 1 }
+    }
+
+    /** The chosen song of a skip blend can't open: the song left stops there, so the end of the queue is reached. */
+    @Test fun aSkipBlendWhoseSongWontOpenLetsTheOldOneGo() {
+        prefs = PlayerPrefs(spatial = false, mix = mix(on = false, skipBlend = true))
+        var cap: PlayerTest.Capture? = null
+        val failedAt = java.util.concurrent.atomic.AtomicInteger(-1)
+        val p = player(mapOf("a" to left, "b" to right), wrap = { SlowOpener(it, broken = setOf("b")) { failedAt.compareAndSet(-1, cap!!.frames()) } })
+        cap = PlayerTest.Capture(p.engine).also { p.engine.taps += it }
+        p.playQueue(listOf(song("a"), song("b")))
+        await("playing") { p.state.value.playing && p.positionNow() > 500 }
+        p.next()
+        await("failed") { failedAt.get() >= 0 }
+        Thread.sleep(1_000)
+        val pcm = cap.samples()
+        val after = (failedAt.get() until pcm.size / 2).count { pcm[2 * it] != 0f }
+        println("the song left heard for ${after * 1000 / 48_000} ms after the chosen one failed")
+        // Let go at once (the next block or two), not after the try again and the skip's wait.
+        assertTrue("the song left stops when the chosen one fails (${after * 1000 / 48_000} ms of it after)", after < 9_600)
     }
 }

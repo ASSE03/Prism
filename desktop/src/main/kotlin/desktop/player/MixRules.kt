@@ -217,17 +217,17 @@ object MixPlanner {
     const val PREPARE_MS = 12_000L
 }
 
-/** How a blend's volumes go, on the decks. */
+/** How a blend's volumes go, on the decks: each sampled once into a table where it's made, not on the render thread. */
 object BlendLaws {
     /** A crossfade at a song's end along the listener's [curve]. */
-    fun curve(curve: CrossfadeCurve) = BlendLaw { p, _, _ -> curve.gains(p) }
+    fun curve(curve: CrossfadeCurve): BlendLaw = BlendLaw.table { p -> curve.gains(p) }
 
     /** A saved transition's volumes, as the phone plays them ([com.prism.music.playback.TransitionSound.gains]). */
-    fun style(style: com.prism.music.playback.TransitionStyle, pivot: Float, curve: CrossfadeCurve) =
-        BlendLaw { p, _, _ -> com.prism.music.playback.TransitionSound.gains(style, p, pivot, curve) }
+    fun style(style: com.prism.music.playback.TransitionStyle, pivot: Float, curve: CrossfadeCurve): BlendLaw =
+        BlendLaw.table { p -> com.prism.music.playback.TransitionSound.gains(style, p, pivot, curve) }
 
     /** An Automix move's volumes, as the phone's players get them ([MixMoves.fullScale]: within full scale together). */
-    fun move(move: Move, pivot: Float, curve: CrossfadeCurve) = BlendLaw { p, _, _ -> MixMoves.fullScale(move, p, pivot, curve) }
+    fun move(move: Move, pivot: Float, curve: CrossfadeCurve): BlendLaw = BlendLaw.table { p -> MixMoves.fullScale(move, p, pivot, curve) }
 
     /**
      * "Blend when I skip" (the phone's SkipFadeRules FADING phase): the chosen song comes up along the curve while the
@@ -235,18 +235,18 @@ object BlendLaws {
      * the one it leaves ([SkipFadeRules.matchGain], up to 12 dB down), gliding to its own by the end. Over
      * [SkipFadeRules.FADE_MS].
      */
-    class Skip(private val curve: CrossfadeCurve) : BlendLaw {
+    class Skip(curve: CrossfadeCurve) : BlendLaw {
+        private val table = GainTable { p -> curve.gains(p) }
         private var match = Float.NaN
         private var lastP = 0f
 
-        override fun gains(p: Float, outDb: Float, inDb: Float): Pair<Float, Float> {
+        override fun gains(p: Float, outDb: Float, inDb: Float, out: FloatArray) {
             val want = SkipFadeRules.matchGain(outDb, inDb)
             match = if (match.isNaN()) want
             else SkipFadeRules.matchStep(match, want, ((p - lastP).coerceAtLeast(0f) * SkipFadeRules.FADE_MS).toLong())
             lastP = p
-            val incoming = curve.gains(p).first
-            val outgoing = curve.gains(SkipFadeRules.holdOut(p)).second
-            return incoming * (match + (1f - match) * p) to outgoing
+            out[0] = table.incoming(p) * (match + (1f - match) * p)
+            out[1] = table.outgoing(SkipFadeRules.holdOut(p))
         }
     }
 }

@@ -24,26 +24,53 @@ class TimedPiece(val data: FloatArray, val frames: Int, val key: Long, val start
  *
  * Stereo, interleaved, at [rate]. Not thread-safe: the deck's decode thread is its only caller.
  */
-class SpeedPitch(val rate: Int, val speed: Double, val semitones: Int) {
+class SpeedPitch(val rate: Int, speed: Double, val semitones: Int) {
+    /** The speed asked for (where a [glideTo] is going). */
+    var speed: Double = speed
+        private set
     /** The pitch as a ratio, rounded to the resampler's steps of 1/[PITCH_STEPS] (under a cent off). */
     private val pitchSteps = (rate / 100.0 * 2.0.pow(semitones / 12.0)).roundToInt()
     private val pitchResampler: Resampler? = if (semitones == 0) null else Resampler(pitchSteps * 100, rate)
     /** The pitch ratio actually played (input frames per output frame of the resampler). */
     val pitch: Double = if (pitchResampler == null) 1.0 else pitchSteps * 100.0 / rate
+    /** The speed playing now (on its way to [speed] during a [glideTo]). */
+    private var speedNow = speed
     /** The stretch: input frames per stretched frame. */
-    private val tempo = speed / pitch
-    private val stretch: TimeStretch? = if (abs(tempo - 1.0) < 1e-9) null else TimeStretch(rate, tempo)
+    private val stretch: TimeStretch? = if (abs(speed / pitch - 1.0) < 1e-9) null else TimeStretch(rate, speed / pitch)
 
     /** Content µs per output frame. */
-    val usPerFrame = 1e6 / rate * speed
+    val usPerFrame: Double get() = 1e6 / rate * speedNow
 
     private class Mark(val at: Long, val key: Long, val startUs: Double)
     /** Where each run of input came from (absolute input frames since the start). */
     private val marks = ArrayDeque<Mark>()
     private var inputFrames = 0L
     private var outputFrames = 0L
-    /** Input frames per output frame, exactly: the stretch times the resampler's own ratio. */
-    private val inPerOut = tempo * pitch
+    /** The input frame the next output frame comes from (moved on at the speed playing as frames go out). */
+    private var inAt = 0.0
+    /** Input frames per output frame: the stretch times the resampler's own ratio, i.e. the speed playing. */
+    private val inPerOut: Double get() = speedNow
+
+    // A glide: from [glideFrom] to [speed] over [glideTotal] input frames, [glideLeft] of them still to go.
+    private var glideFrom = speed
+    private var glideTotal = 0L
+    private var glideLeft = 0L
+
+    /**
+     * Eases the speed to [target] over [frames] of the song as it comes in, in place: nothing buffered is dropped and the
+     * pitch stays (a beat-matched song going back to its own tempo after a blend, the phone's settle). Only with a
+     * stretch ([canGlide]); the decode thread, under the deck's lock.
+     */
+    fun glideTo(target: Double, frames: Long) {
+        if (stretch == null) return
+        speed = target
+        glideFrom = speedNow
+        glideTotal = frames.coerceAtLeast(1)
+        glideLeft = glideTotal
+    }
+
+    /** Whether the speed can be eased in place (it time-stretches). */
+    val canGlide: Boolean get() = stretch != null
 
     /** Adds [frames] frames of [key] starting at [startUs]; what can be made now goes to [out]. */
     fun process(data: FloatArray, frames: Int, key: Long, startUs: Double, out: (TimedPiece) -> Unit) {
@@ -52,6 +79,11 @@ class SpeedPitch(val rate: Int, val speed: Double, val semitones: Int) {
         val expectUs = last?.let { it.startUs + (inputFrames - it.at) * 1e6 / rate }
         if (last == null || last.key != key || abs(expectUs!! - startUs) > 1.0) marks.addLast(Mark(inputFrames, key, startUs))
         inputFrames += frames
+        if (glideLeft > 0) {
+            glideLeft = (glideLeft - frames).coerceAtLeast(0)
+            speedNow = speed + (glideFrom - speed) * (glideLeft.toDouble() / glideTotal)
+            stretch?.tempo = speedNow / pitch
+        }
         emit(run(data, frames), out, limit = Long.MAX_VALUE)
     }
 
@@ -65,7 +97,9 @@ class SpeedPitch(val rate: Int, val speed: Double, val semitones: Int) {
 
     fun reset() {
         stretch?.reset()
-        marks.clear(); inputFrames = 0; outputFrames = 0
+        marks.clear(); inputFrames = 0; outputFrames = 0; inAt = 0.0
+        // What a glide was going to: from here at once.
+        if (glideLeft > 0) { glideLeft = 0; speedNow = speed; stretch?.tempo = speed / pitch }
     }
 
     private fun run(data: FloatArray, frames: Int): FloatArray {
@@ -76,22 +110,24 @@ class SpeedPitch(val rate: Int, val speed: Double, val semitones: Int) {
     /** Hands [pcm] on split by the song each frame belongs to; frames past input frame [limit] (padding) are left out. */
     private fun emit(pcm: FloatArray, out: (TimedPiece) -> Unit, limit: Long) {
         var total = pcm.size / 2
-        // Output frame n is input frame n × inPerOut; nothing at or past the input's end.
-        if (limit != Long.MAX_VALUE) total = minOf(total.toLong(), maxOf(0L, Math.ceil(limit / inPerOut).toLong() - outputFrames)).toInt()
+        val per = inPerOut
+        // Each output frame is [per] input frames on from the last; nothing at or past the input's end.
+        if (limit != Long.MAX_VALUE) total = minOf(total.toLong(), maxOf(0L, Math.ceil((limit - inAt) / per - 1e-6).toLong())).toInt()
         var done = 0
         while (done < total) {
-            val u = (outputFrames + done) * inPerOut
+            val u = inAt + done * per
             while (marks.size > 1 && marks[1].at <= u) marks.removeFirst()
             val m = marks.firstOrNull() ?: break
             val next = marks.getOrNull(1)
             // Up to the next mark (another song, or a jump in time).
             val n = if (next == null) total - done
-                else minOf(total - done, maxOf(1, Math.ceil((next.at / inPerOut) - (outputFrames + done)).toInt()))
+                else minOf(total - done, maxOf(1, Math.ceil((next.at - u) / per).toInt()))
             val us = m.startUs + (u - m.at) * 1e6 / rate
             out(TimedPiece(pcm.copyOfRange(done * 2, (done + n) * 2), n, m.key, us, usPerFrame))
             done += n
         }
         outputFrames += total
+        inAt += total * per
     }
 
     private fun concat(a: FloatArray, b: FloatArray) = if (b.isEmpty()) a else if (a.isEmpty()) b else a + b
@@ -108,13 +144,16 @@ class SpeedPitch(val rate: Int, val speed: Double, val semitones: Int) {
  * where it matches the end of the last one best (within 15 ms), so the joins fall in step with the music and don't
  * click (WSOLA, as SoundTouch and Sonic do it). [tempo] input frames go by for every frame that comes out.
  */
-class TimeStretch(rate: Int, private val tempo: Double) {
+class TimeStretch(rate: Int, tempo: Double) {
+    /** Input frames per output frame; may change as it goes (a glide), taking effect from the next piece. */
+    var tempo: Double = tempo
+        set(v) { field = v; nominalSkip = v * step }
     private val seq = rate * 40 / 1000
     private val overlap = rate * 8 / 1000
     private val seek = rate * 15 / 1000
     /** Input frames per piece: what comes out of each piece, minus its overlap. */
     private val step = seq - overlap
-    private val nominalSkip = tempo * step
+    private var nominalSkip = tempo * step
 
     private var buf = FloatArray(0)
     private var len = 0 // frames in buf

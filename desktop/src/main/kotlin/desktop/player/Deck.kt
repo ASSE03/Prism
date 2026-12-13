@@ -70,6 +70,10 @@ class Deck(val name: String, val outRate: Int = 48000, private val capacityFrame
     /** While the decode thread is in the lock with a [songStage]: the pieces it collects for it, taken outside the lock. */
     private var staged: ArrayList<Staged>? = null
     private class Staged(val data: FloatArray, val n: Int, val key: Long, val us: Double)
+    /** Sound is out at the [songStage] and comes back to the queue next: the deck isn't drained meanwhile. */
+    private var inStage = false
+    /** A next song set after the current one ended ([setNext]): the decode thread takes it (Sing's step lives there). */
+    private var takeLate = false
 
     private val lock = ReentrantLock()
     private val changed = lock.newCondition()
@@ -116,11 +120,11 @@ class Deck(val name: String, val outRate: Int = 48000, private val capacityFrame
     /** Nothing more will come: the last song was decoded to its end (or failed) and all of it was taken. */
     val drained: Boolean get() = lock.withLock {
         if (fenced != null) blocks.all { it.key == fenced }
-        else (current == null || (currentEnded || failed) && next == null) && blocks.isEmpty() && !endPending
+        else (current == null || (currentEnded || failed) && next == null) && blocks.isEmpty() && !endPending && !inStage
     }
 
     /** The current song was decoded to its end, nothing follows, and all of it was taken (not just an empty deck). */
-    val finished: Boolean get() = lock.withLock { current != null && currentEnded && next == null && blocks.isEmpty() && !endPending }
+    val finished: Boolean get() = lock.withLock { current != null && currentEnded && next == null && blocks.isEmpty() && !endPending && !inStage }
 
     /** Frames ready for the mixer. */
     val readyFrames: Int get() = lock.withLock { if (fenced == null) queued else blocks.filter { it.key != fenced }.sumOf { it.frames - it.read } }
@@ -139,9 +143,10 @@ class Deck(val name: String, val outRate: Int = 48000, private val capacityFrame
         next?.close()
         next = track
         if (track != null && current != null && currentEnded && !failed && fenced == null) {
-            // Late: the current one already ended; take it now (the mixer was waiting). Not behind a song that was let
-            // go ([stopBefore]): its sound stays fenced, so this one stays next and the player starts it from there.
-            takeNext()
+            // Late: the current one already ended; the decode thread takes it now (the mixer is waiting), where a song
+            // step runs. Not behind a song that was let go ([stopBefore]): its sound stays fenced, so this one stays next
+            // and the player starts it from there.
+            takeLate = true
         }
         changed.signalAll()
     }
@@ -195,6 +200,16 @@ class Deck(val name: String, val outRate: Int = 48000, private val capacityFrame
         speedPitch = if (SpeedPitch.changes(speed, semitones)) SpeedPitch(outRate, speed, semitones) else null
     }
 
+    /**
+     * Eases the speed to [speed] over [overMs] of the song, in place, keeping what is buffered (a beat-matched song back
+     * to its own tempo after a blend); where it can't ease (no stretch running, another pitch), as [setSpeedPitch].
+     */
+    fun glideSpeed(speed: Double, semitones: Int, overMs: Long) = lock.withLock {
+        val now = speedPitch
+        if (now != null && now.semitones == semitones && now.canGlide) now.glideTo(speed, overMs * outRate / 1000)
+        else setSpeedPitch(speed, semitones)
+    }
+
     /** Skip silence on or off for what is decoded from now on (what each song is: [SilenceTrim.kindOf]). */
     fun setSilence(on: Boolean) = lock.withLock {
         if (trimOn == on) return@withLock
@@ -219,17 +234,28 @@ class Deck(val name: String, val outRate: Int = 48000, private val capacityFrame
      * Takes up to [frames] frames into [dst] (interleaved, from [offset] frames in) for the mixer; [onPiece] hears each
      * piece's key, content time and frame count, in order. Returns the frames taken (0: nothing ready).
      */
-    fun pull(dst: FloatArray, offset: Int, frames: Int, onPiece: (key: Long, startUs: Double, frames: Int, usPerFrame: Double) -> Unit): Int {
+    fun pull(dst: FloatArray, offset: Int, frames: Int, onPiece: (key: Long, startUs: Double, frames: Int, usPerFrame: Double) -> Unit): Int =
+        pullEach(dst, offset, frames) { _, key, us, n, per -> onPiece(key, us, n, per) }
+
+    /**
+     * The same for the render thread: each piece goes in [into] (where it starts in [dst], counted in frames), with
+     * nothing made; the deck's lock is held only while the sound is copied.
+     */
+    fun pull(dst: FloatArray, offset: Int, frames: Int, into: PieceList): Int =
+        pullEach(dst, offset, frames) { at, key, us, n, per -> into.add(at, key, us, n, per) }
+
+    private inline fun pullEach(dst: FloatArray, offset: Int, frames: Int, onPiece: (at: Int, key: Long, startUs: Double, frames: Int, usPerFrame: Double) -> Unit): Int {
         lock.withLock {
             // The last of the song: what the stages still hold comes out now (nothing came to follow it).
-            if (endPending && next == null && queued < frames) { endPending = false; endStream() }
+            if (endPending && next == null && queued < frames && !inStage) { endPending = false; endStream() }
             var got = 0
+            val f = fenced
             while (got < frames && blocks.isNotEmpty()) {
                 val b = blocks.first()
-                if (b.key == fenced) break
+                if (f != null && b.key == f) break
                 val n = minOf(frames - got, b.frames - b.read)
                 System.arraycopy(b.data, b.read * 2, dst, (offset + got) * 2, n * 2)
-                onPiece(b.key, b.startUs + b.read * b.usPerFrame, n, b.usPerFrame)
+                onPiece(offset + got, b.key, b.startUs + b.read * b.usPerFrame, n, b.usPerFrame)
                 b.read += n; got += n
                 if (b.read == b.frames) blocks.removeFirst()
             }
@@ -238,6 +264,9 @@ class Deck(val name: String, val outRate: Int = 48000, private val capacityFrame
             return got
         }
     }
+
+    /** Whether the calling thread holds the deck's lock (tests: the mixer's work and a song step run outside it). */
+    internal val lockHeldHere: Boolean get() = lock.isHeldByCurrentThread
 
     fun close() {
         running = false
@@ -255,8 +284,11 @@ class Deck(val name: String, val outRate: Int = 48000, private val capacityFrame
 
     private fun restart() {
         pendingSeek = null
+        takeLate = false
         blocks.clear(); queued = 0
         trim.reset(); speedPitch?.reset()
+        // A stretch eased back to 1× and no shift ([glideSpeed]) has nothing left to do: out of the chain from here.
+        speedPitch?.let { if (!SpeedPitch.changes(it.speed, it.semitones)) speedPitch = null }
         meter = null; meterKey = Long.MIN_VALUE
         endPending = false
         currentEnded = false; failed = false
@@ -369,10 +401,30 @@ class Deck(val name: String, val outRate: Int = 48000, private val capacityFrame
             var seekTo: Long?
             lock.lock()
             try {
-                while (running && (current == null || currentEnded || failed || queued >= capacityFrames || current?.key == fenced)) {
+                while (running && !takeLate && (current == null || currentEnded || failed || queued >= capacityFrames || current?.key == fenced)) {
                     try { changed.await() } catch (_: InterruptedException) {}
                 }
                 if (!running) return
+                if (takeLate) {
+                    // The next song set late ([setNext]): taken here, a rate change's last resampled sound staged like any.
+                    takeLate = false
+                    val g = gen
+                    val st = songStage
+                    if (next != null && current != null && currentEnded && !failed && fenced == null) {
+                        if (st != null) staged = pieces
+                        try { takeNext() } finally { staged = null }
+                    }
+                    if (st != null && pieces.isNotEmpty()) {
+                        inStage = true
+                        lock.unlock()
+                        try { for (p in pieces) runCatching { st.process(p.data, p.n, p.key, p.us) } } finally { lock.lock() }
+                        inStage = false
+                        if (gen == g) for (p in pieces) onward(p.data, p.n, p.key, p.us)
+                        pieces.clear()
+                    }
+                    changed.signalAll()
+                    continue
+                }
                 track = current!!
                 myGen = gen
                 seekTo = pendingSeek
@@ -402,14 +454,18 @@ class Deck(val name: String, val outRate: Int = 48000, private val capacityFrame
                 if (chunk == null) {
                     currentEnded = true
                     listener?.let { l -> runCatching { l.onDecodedToEnd(this, track.key) } }
-                    // A let-go song's end doesn't take the next one either (see [setNext]).
-                    if (next != null && fenced == null) takeNext()
-                    else {
-                        resampler?.let { push(it.flush()); resampler = null; segments.clear() }
-                        endMeter()
-                        // Left in the stages until the queue runs low ([pull]): a late next song still joins gaplessly.
-                        if (trimOn || speedPitch != null) endPending = true
-                    }
+                    // The resampler's last sound (a rate change, or the end) goes through the song step outside the lock too.
+                    if (stage != null) { staged = pieces; inStage = true }
+                    try {
+                        // A let-go song's end doesn't take the next one either (see [setNext]).
+                        if (next != null && fenced == null) takeNext()
+                        else {
+                            resampler?.let { push(it.flush()); resampler = null; segments.clear() }
+                            endMeter()
+                            // Left in the stages until the queue runs low ([pull]): a late next song still joins gaplessly.
+                            if (trimOn || speedPitch != null) endPending = true
+                        }
+                    } finally { staged = null; if (pieces.isEmpty()) inStage = false }
                     return@withLock
                 }
                 val rate = track.decoder.sampleRate
@@ -417,13 +473,18 @@ class Deck(val name: String, val outRate: Int = 48000, private val capacityFrame
                 if (chunk.startFrame != expectFrame || segments.isEmpty()) segments += Segment(r.inputFrames, track.key, chunk.startFrame, rate)
                 expectFrame = chunk.startFrame + chunk.frames
                 decodedEndFrame = expectFrame
-                if (stage != null) staged = pieces
-                try { push(r.process(chunk.data, chunk.frames)) } finally { staged = null }
+                if (stage != null) { staged = pieces; inStage = true }
+                try { push(r.process(chunk.data, chunk.frames)) } finally { staged = null; if (pieces.isEmpty()) inStage = false }
             }
             // The song step runs outside the lock; what it hands back goes on only if nothing moved meanwhile (a seek).
+            // (Not [current]: the song's end may have taken the next one, and its last sound is still this song's.)
             if (stage != null && pieces.isNotEmpty()) {
                 for (p in pieces) runCatching { stage.process(p.data, p.n, p.key, p.us) }
-                lock.withLock { if (gen == myGen && current === track) for (p in pieces) onward(p.data, p.n, p.key, p.us) }
+                lock.withLock {
+                    if (gen == myGen) for (p in pieces) onward(p.data, p.n, p.key, p.us)
+                    inStage = false
+                    changed.signalAll()
+                }
                 pieces.clear()
             }
         }

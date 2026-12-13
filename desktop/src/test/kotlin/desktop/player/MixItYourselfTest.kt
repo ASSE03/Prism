@@ -23,6 +23,9 @@ class MixItYourselfTest {
         override fun put(e: TransitionEntity) { synchronized(rows) { rows.removeAll { it.playlistId == e.playlistId && it.fromId == e.fromId && it.toId == e.toId }; rows += e } }
         override fun delete(playlistId: String, from: String, to: String) { synchronized(rows) { rows.removeAll { it.playlistId == playlistId && it.fromId == from && it.toId == to } } }
         override fun all() = synchronized(rows) { rows.toList() }
+        override fun used(playlistId: String, from: String, to: String, at: Long) {
+            synchronized(rows) { rows.replaceAll { if (it.playlistId == playlistId && it.fromId == from && it.toId == to) it.copy(usedAt = at) else it } }
+        }
     }
 
     /** The phone's backup file of transitions (as its TransitionStore.exportJson writes it), made-up ids. */
@@ -141,5 +144,60 @@ class MixItYourselfTest {
         val pcm = cap.samples()
         val both = (0 until pcm.size / 2).count { pcm[2 * it] > 1e-4f && pcm[2 * it + 1] > 1e-4f }
         assertEquals("together for its 3 s", 144_000.0, both.toDouble(), 960.0)
+    }
+
+    /**
+     * The player's thread never reads the database: with a reader of its own, a playlist's transitions are read there
+     * and the player has none until they're in. A playlist known with and without "VL" is one playlist when saving,
+     * resetting and marking a transition used.
+     */
+    @Test fun readOffThePlayersThreadAndBothIds() {
+        val readOn = java.util.concurrent.CopyOnWriteArrayList<String>()
+        val rows = object : TransitionBook.Rows by MemoryRows() {
+            val inner = MemoryRows()
+            override fun forPlaylist(playlistId: String) = inner.forPlaylist(playlistId).also { readOn += Thread.currentThread().name }
+            override fun get(playlistId: String, from: String, to: String) = inner.get(playlistId, from, to)
+            override fun put(e: TransitionEntity) = inner.put(e)
+            override fun delete(playlistId: String, from: String, to: String) = inner.delete(playlistId, from, to)
+            override fun used(playlistId: String, from: String, to: String, at: Long) = inner.used(playlistId, from, to, at)
+            override fun all() = inner.all()
+        }
+        val reader = java.util.concurrent.Executors.newSingleThreadExecutor { r -> Thread(r, "made-up-reader").apply { isDaemon = true } }
+        try {
+            rows.inner.put(TransitionEntity("VLPL9", "a", "b", 100_000, 0, 4_000, TransitionStyle.SMOOTH.key, false, 1, 0))
+            val book = TransitionBook(rows, loadOn = reader) { 77L }
+            assertNull("not read yet: none for now", book.cached("VLPL9", "a", "b"))
+            await("read on its own thread") { book.cached("VLPL9", "a", "b") != null }
+            assertTrue("only ever there: $readOn", readOn.all { it == "made-up-reader" })
+            assertEquals("by the other id too, from memory", TransitionStyle.SMOOTH, book.cached("PL9", "a", "b")?.style)
+            // Saved under the id without "VL" while the playlist was read with it: what's in memory follows.
+            book.save("PL9", "a", "b", Transition(110_000, 0, 6_000, TransitionStyle.ECHO_OUT))
+            assertEquals(TransitionStyle.ECHO_OUT, book.cached("VLPL9", "a", "b")?.style)
+            book.used("PL9", "a", "b")
+            assertTrue("marked used where it's kept", rows.inner.all().all { it.usedAt == 77L })
+            book.reset("VLPL9", "a", "b")
+            assertNull(book.cached("PL9", "a", "b"))
+        } finally { reader.shutdownNow() }
+    }
+
+    /**
+     * A saved quick blend (200 ms, over before it's heard) into the next song: the song that came in is at its start, not
+     * where the one before it was, so the song after it isn't opened at once (the device holds a second of sound, so
+     * what's heard lags the blend).
+     */
+    @Test fun afterAQuickBlendTheSongAfterWaitsForItsTime() {
+        val book = TransitionBook(MemoryRows())
+        book.save("PLmine", "a", "b", Transition(30_000, 0, 200, TransitionStyle.STRAIGHT))
+        val opener = CrossfadePlayerTest.SideOpener(mapOf("a" to Triple(0.5f, 0f, 40.0), "b" to Triple(0f, 0.5f, 40.0), "c" to Triple(0.5f, 0f, 40.0)))
+        val p = DesktopPlayer(
+            opener, NullOutput(paced = true, bufferFrames = 48_000, speed = 4.0),
+            initialVolume = 0f, tickMs = 50, watch = false, prefs = { PlayerPrefs(spatial = false) }, transitions = book,
+        ).also { closers += it; assertEquals("tests are silent", 0f, it.engine.volume) }
+        p.playList(listOf(song("a"), song("b"), song("c")), 0, QueueSource(QueueSource.Kind.PLAYLIST, "PLmine"), shuffle = false)
+        await("playing") { p.state.value.playing && p.positionNow() > 100 }
+        p.seekTo(27_000)
+        await("on the next song") { p.state.value.index == 1 }
+        await("a few seconds into it") { p.positionNow() > 4_000 }
+        assertTrue("the third song isn't opened 35 s before its time: ${opener.opens}", opener.opens.none { it.startsWith("c@") })
     }
 }
