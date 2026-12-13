@@ -327,7 +327,8 @@ class LibraryRepository(private val c: AppContainer) {
                         gate.acquire()
                         try {
                             val page = runCatching { c.ytm.artist(id) }.getOrNull()
-                            if (page?.thumbnail != null) keepThumbs(pageNamed(id, page.name) + (id to page.thumbnail))
+                            val thumb = page?.thumbnail
+                            if (page != null && thumb != null) keepThumbs(pageNamed(id, page.name) + (id to thumb))
                         } finally { gate.release() }
                     }
                 }

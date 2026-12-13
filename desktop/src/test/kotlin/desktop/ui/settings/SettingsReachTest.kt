@@ -143,7 +143,8 @@ class SettingsReachTest {
     // ------------------------------------------------------------------ Tests
 
     @Test fun theMapAndTheCodeAreReadWhole() {
-        assertEquals("rows in the map", 430, map.size)
+        // 436: main's six new phone settings (1.8.9.6), merged in with :core (desktop/on-core): C or D, none A or B.
+        assertEquals("rows in the map", 436, map.size)
         // 281: "stop when swiped away" is C on a computer (the close button has the desktop's own key, 7 Dec).
         // 284: the equalizer and Prism Spatial (eq, soft_spatial, soft_spatial_amount) are A since the desktop's own sound
         // chain runs them (milestone 4, B16 and B17).

@@ -731,7 +731,7 @@ interface LyricsStampDao {
     suspend fun all(): List<LyricsStamp>
 }
 
-data class LyricsStamp(val songId: String, val rowCount: Int, val latest: Long)
+// LyricsStamp (this query's rows) is in :core (core/.../data/db/LyricsStamp.kt), in this package: the lyric code there reads it.
 
 @Dao
 interface MetaDao {

@@ -44,19 +44,7 @@ val sharedSrc = layout.buildDirectory.dir("shared-src")
 val copyShared by tasks.registering(Sync::class) {
     from("../app/src/main/java") {
         include(
-            "com/prism/music/data/innertube/**",
-            "com/prism/music/data/model/**",
-            "com/prism/music/data/stream/StreamResolver.kt",
-            "com/prism/music/data/stream/AudioPick.kt",
-            "com/prism/music/data/stream/CachedFormat.kt",
-            "com/prism/music/data/stream/NetPath.kt",
-            "com/prism/music/data/lyrics/Lyrics.kt",
-            "com/prism/music/data/lyrics/SongMatch.kt",
-            "com/prism/music/data/lyrics/WordTiming.kt",
-            "com/prism/music/data/lyrics/roman/**",
-            "com/prism/music/data/lyrics/HanForms.kt",
-            "com/prism/music/data/lyrics/LyricsSync.kt",
-            "com/prism/music/data/MoodsCache.kt",
+            // data/innertube, data/model, data/lyrics, data/stream and MoodsCache are :core's now (project(":core") below).
             "com/prism/music/data/BestPart.kt",
             // What counts as a play, and pausing history: the phone's own rules (desktop.data.PlayHistory).
             "com/prism/music/data/HistoryRules.kt",
@@ -110,6 +98,8 @@ val copyShared by tasks.registering(Sync::class) {
             "com/prism/music/data/looks/Looks.kt",
             "com/prism/music/data/looks/Seasons.kt",
             "com/prism/music/data/looks/LookStore.kt",
+            // What a scheduled Day and night turn still changes over the listener's own changes (main, 1.8.9.6 I274).
+            "com/prism/music/data/looks/LookColors.kt",
             "com/prism/music/data/looks/SunClock.kt",
             "com/prism/music/data/AutoplayLength.kt",
             // The player's queue rules (desktop.player): the explicit filter, and the songs heard this session.
@@ -153,7 +143,6 @@ val copyShared by tasks.registering(Sync::class) {
             "com/prism/music/ui/player/Cassette.kt",
             "com/prism/music/ui/player/VisualizerViews.kt",
             "com/prism/music/playback/Visualizer.kt",
-            "com/prism/music/data/lyrics/LyricsTranslator.kt",
             "com/prism/music/ui/theme/Backdrops.kt",
             "com/prism/music/ui/theme/Designs.kt",
             "com/prism/music/ui/theme/SeasonalDesigns.kt",
@@ -338,6 +327,9 @@ tasks.processResources {
 val graalSpike by configurations.creating
 
 dependencies {
+    // Prism's engine, the phone's own :core (settings.gradle.kts). Kuromoji's dictionary is downloaded on first use, as
+    // below, so it isn't packed.
+    implementation(project(":core")) { exclude(group = "com.atilika.kuromoji") }
     implementation(compose.desktop.currentOs)
     implementation(compose.material3)
     implementation("com.squareup.okhttp3:okhttp:5.5.0")

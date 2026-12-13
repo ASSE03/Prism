@@ -6121,4 +6121,22 @@
     <string name="tv_ambient_keep_player">প্লেয়ার চালু রাখুন</string>
     <string name="tv_ambient_keep_info">প্লেয়ার চালু রাখুন: গান চলার সময় অ্যাম্বিয়েন্ট স্ক্রিন বা টিভির স্ক্রিনসেভারের বদলে প্লেয়ারই স্ক্রিনে থাকে।</string>
     <string name="moved">“%1$s” স্থানান্তর করা হয়েছে</string>
+    <string name="follow_the_phone">ফোনের সাথে মেলান</string>
+    <string name="tv_backdrop_style">ব্যাকগ্রাউন্ডের ধরন</string>
+    <!-- 1.8.9.6 (I289, #805): Fill the screen with full-screen video -->
+    <string name="fill_the_screen_with_video">ফুল স্ক্রিন ভিডিও পুরো স্ক্রিন ভরে</string>
+    <string name="fill_the_screen_with_video_info">ফুল স্ক্রিনে মিউজিক ভিডিও কালো বারের ভেতরে না বসে পুরো স্ক্রিন ঢেকে দেয় এবং এর কিনারা কেটে ফেলে। ফুল স্ক্রিন ভিডিওর ফিল বোতামও এটি বদলায়।</string>
+    <string name="fill_the_screen_with_video_keywords">ফিল ফিট জুম ক্রপ কালো বার লেটারবক্স ফুল স্ক্রিন মিউজিক ভিডিও অ্যাসপেক্ট</string>
+    <string name="last_used">সর্বশেষ ব্যবহৃত</string>
+    <string name="hl_library_buttons">লাইব্রেরির বোতাম</string>
+    <string name="hl_library_buttons_info">লাইব্রেরিতে আপনার প্লেলিস্টগুলোর ওপরে কোন বোতামগুলো দেখাবে তা বেছে নিন।</string>
+    <string name="hl_library_buttons_keywords">লুকান দেখান লাইব্রেরি বোতাম লিঙ্ক খুলুন নতুন ফোল্ডার স্মার্ট প্লেলিস্ট</string>
+    <string name="playback_face_down_stay">তুলে নিলেও বিরতিতে থাকুক</string>
+    <string name="playback_face_down_stay_info">ফোনটি তুলে নিলে আপনি প্লে চাপা পর্যন্ত গান বিরতিতেই থাকবে।</string>
+    <string name="playback_face_down_stay_keywords">উপুড় উল্টানো তুলে নেওয়া বিরতিতে থাকা আবার চালু না</string>
+    <string name="playback_face_down_sensitivity">উপুড় করার সংবেদনশীলতা</string>
+    <string name="playback_face_down_sensitivity_info">গান থামার আগে ফোন কতক্ষণ উপুড় থাকতে হবে। বেশি হলে দ্রুত সাড়া দেয়। কম হলে বেশি অপেক্ষা করে, তাই দ্রুত উল্টালে গান থামে না।</string>
+    <string name="playback_face_down_sensitivity_keywords">উপুড় উল্টানো সংবেদনশীলতা কতক্ষণ দেরি দ্রুত ধীর কম মাঝারি বেশি</string>
+    <string name="playback_face_down_group">ফোন উপুড় থাকলে</string>
+    <string name="download_now">এখনই ডাউনলোড করুন</string>
 </resources>

@@ -24,6 +24,7 @@ import com.prism.music.BuildConfig
 import com.prism.music.R
 import com.prism.music.data.prefs.AudioQuality
 import com.prism.music.tr
+import com.prism.music.trp
 import com.prism.music.ui.theme.LocalContainer
 import com.prism.music.ui.theme.PrismIcons
 import kotlinx.coroutines.launch
@@ -202,6 +203,11 @@ fun TvSettingsPlace(nav: TvNav) {
                 TvSetting(tr(R.string.tv_backdrop), tvBackdropLabel(settings.tv.backdropDim), info = tr(R.string.tv_backdrop_info)),
                 TvSettingAction.Choose(TV_BACKDROP_DIMS.map { d -> tvBackdropLabel(d) to { c.settings.setTvBackdropDim(d) } }),
             ),
+            // I293 (#807): the color mesh as it comes, or the blurred cover itself.
+            TvSettingRow(
+                TvSetting(tr(R.string.tv_backdrop_style), settings.tv.backdropStyle.label),
+                TvSettingAction.Choose(com.prism.music.data.prefs.TvBackdropStyle.entries.map { st -> st.label to { c.settings.setTvBackdropStyle(st) } }),
+            ),
             TvSettingRow(
                 TvSetting(tr(R.string.lyrics_source), settings.lyricsSources.firstOrNull()?.label),
                 TvSettingAction.Choose(settings.lyricsSources.map { s -> s.label to { c.settings.setLyricsOrder(listOf(s) + settings.lyrics.order.filter { it != s }) } }),
@@ -261,7 +267,11 @@ fun TvSettingsPlace(nav: TvNav) {
                     ),
                 ),
             ),
-            tvDeleteDownloadsRow(downloadsNow.size, c.downloads.totalBytes) { c.downloads.removeAll(); say(tr(R.string.delete_all_downloads)) },
+            tvDeleteDownloadsRow(downloadsNow.size, c.downloads.totalBytes) {
+                val n = downloadsNow.size
+                c.downloads.removeAll()
+                say(trp(R.plurals.removed_n_downloads, n))
+            },
         ),
         TvSettingGroup(tr(R.string.about_3), PrismIcons.Info, emptyList()) to listOf(
             TvSettingRow(TvSetting(tr(R.string.tv_version, BuildConfig.VERSION_NAME)), TvSettingAction.Run {}),

@@ -463,6 +463,7 @@ internal val playerSettings: List<PlayerSetting<*>> by lazy {
         // 1.8.8.5 (#484, #422): the two screen switches share one "Screen" row, so Modes keeps to seven rows.
         flag(listOf("player_screen_on"), g.modes, R.string.player_screen_on, { it.behavior.playerScreenOn }, screenSheet) { p, v -> p.setPlayerScreenOn(v) },
         flag(listOf("sideways_video_full"), g.modes, R.string.sideways_video_full, { it.behavior.sidewaysVideoFull }, screenSheet) { p, v -> p.setSidewaysVideoFull(v) },
+        flag(listOf("video_fill_fullscreen"), g.modes, R.string.fill_the_screen_with_video, { it.player.videoFillFullscreen }, screenSheet) { p, v -> p.setVideoFillFullscreen(v) },
     )
 }
 

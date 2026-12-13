@@ -145,6 +145,8 @@ fun main(args: Array<String>) {
     // and the diagnostics log (off until its switch is on) is kept in <data>\diagnostics.
     val crashLog = desktop.diagnostics.CrashLog(File(dataDir, "crashes"), BuildInfo.VERSION).also { it.install() }
     com.prism.music.playback.AudioDiagnostics.init(File(dataDir, "diagnostics"))
+    // :core's words and logs (desktop.core): set before anything resolves a stream or reads a label.
+    desktop.core.DesktopCore.install()
     var bringToFront: (() -> Unit)? = null
     // desktop/finish-m9 (B49): launch arguments and single-instance handoff arguments.
     val incomingArgs = kotlinx.coroutines.flow.MutableSharedFlow<List<String>>(replay = 4, extraBufferCapacity = 16)

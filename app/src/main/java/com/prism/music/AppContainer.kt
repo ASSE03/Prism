@@ -122,6 +122,8 @@ class PrismApp : Application(), coil3.SingletonImageLoader.Factory {
         super.onCreate()
         // Before anything shows a word: Prism's text in the listener's language (Strings.kt).
         Strings.resources = resources
+        // :core's text, logs and diagnostics through the phone's own (CoreWiring.kt).
+        CoreWiring.install()
         language = AppLanguage.shown(this)
         // A crash's details kept on the phone (Settings → About → Diagnostics), from the very start.
         CrashLog.install(this)
@@ -351,7 +353,7 @@ class AppContainer(val app: Application) {
         val ipv4 = chunks.newBuilder().dns(com.prism.music.data.stream.Ipv4OnlyDns()).build()
         val watch = com.prism.music.data.stream.StreamWatch { url, code, family -> resolverMade?.fetched(url, code, family) }
         http.newBuilder()
-            .addInterceptor(YouTubeStreamInterceptor(chunks, ipv4Client = ipv4, watch = watch))
+            .addInterceptor(YouTubeStreamInterceptor(chunks, ipv4Client = ipv4, watch = watch, refusedChunk = com.prism.music.data.stream.Media3RefusedChunk))
             .addNetworkInterceptor(com.prism.music.data.stream.NetFamily.Tag)
             .build()
     }
@@ -396,12 +398,12 @@ class AppContainer(val app: Application) {
     /** Per-song lyrics synced by the listener on this phone (1.8.9, S1). */
     val userLyrics = com.prism.music.data.lyrics.UserLyricsStore(File(app.filesDir, com.prism.music.data.lyrics.UserLyricsStore.DIR))
     val lyrics = LyricsRepository(http, db.lyrics(), ytm) { settings.current }.apply {
-        choices = app.getSharedPreferences("lyrics_choice", android.content.Context.MODE_PRIVATE)
-        searchNames = app.getSharedPreferences("lyrics_search_as", android.content.Context.MODE_PRIVATE)
-        wordShifts = app.getSharedPreferences("lyrics_word_shift", android.content.Context.MODE_PRIVATE)
+        choices = app.getSharedPreferences("lyrics_choice", android.content.Context.MODE_PRIVATE).asStore()
+        searchNames = app.getSharedPreferences("lyrics_search_as", android.content.Context.MODE_PRIVATE).asStore()
+        wordShifts = app.getSharedPreferences("lyrics_word_shift", android.content.Context.MODE_PRIVATE).asStore()
         userLyrics = this@AppContainer.userLyrics
         // I122: Downloads' lyric counts, worked out once per song and kept.
-        levelCache = app.getSharedPreferences("lyrics_level", android.content.Context.MODE_PRIVATE)
+        levelCache = app.getSharedPreferences("lyrics_level", android.content.Context.MODE_PRIVATE).asStore()
         rowStamps = { db.lyricsStamps().all() }
         online = { network.isOnline() }
         // #344: the same files "Save lyrics into your music files" writes to, read only once they're switched on.

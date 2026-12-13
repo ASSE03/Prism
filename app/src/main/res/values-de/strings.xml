@@ -6121,4 +6121,22 @@
     <string name="tv_ambient_keep_player">Player anzeigen lassen</string>
     <string name="tv_ambient_keep_info">Player anzeigen lassen: Während Musik läuft, bleibt der Player auf dem Bildschirm, statt des Ruhebildschirms oder des Bildschirmschoners des Fernsehers.</string>
     <string name="moved">„%1$s“ verschoben</string>
+    <string name="follow_the_phone">Wie das Handy</string>
+    <string name="tv_backdrop_style">Hintergrundstil</string>
+    <!-- 1.8.9.6 (I289, #805): Fill the screen with full-screen video -->
+    <string name="fill_the_screen_with_video">Vollbildvideo füllt den Bildschirm</string>
+    <string name="fill_the_screen_with_video_info">Ein Musikvideo im Vollbild bedeckt den ganzen Bildschirm und schneidet seine Ränder ab, statt zwischen schwarzen Balken zu sitzen. Die Schaltfläche Füllen im Vollbildvideo ändert das ebenfalls.</string>
+    <string name="fill_the_screen_with_video_keywords">füllen anpassen zoom zuschneiden schwarze balken letterbox vollbild musikvideo seitenverhältnis</string>
+    <string name="last_used">Zuletzt verwendet</string>
+    <string name="hl_library_buttons">Schaltflächen in der Bibliothek</string>
+    <string name="hl_library_buttons_info">Wähle, welche Schaltflächen über deinen Playlists in der Bibliothek angezeigt werden.</string>
+    <string name="hl_library_buttons_keywords">ausblenden anzeigen bibliothek schaltflächen link öffnen neuer ordner smart playlist</string>
+    <string name="playback_face_down_stay">Nach dem Aufheben pausiert lassen</string>
+    <string name="playback_face_down_stay_info">Wenn du das Handy aufhebst, bleibt die Musik pausiert, bis du auf Wiedergabe tippst.</string>
+    <string name="playback_face_down_stay_keywords">Display nach unten umdrehen aufheben pausiert bleiben nicht fortsetzen</string>
+    <string name="playback_face_down_sensitivity">Empfindlichkeit beim Umdrehen</string>
+    <string name="playback_face_down_sensitivity_info">Wie lange das Handy mit dem Display nach unten liegen muss, bevor die Musik pausiert. Hoch reagiert früher. Niedrig wartet länger, sodass ein kurzes Umdrehen die Musik nicht pausiert.</string>
+    <string name="playback_face_down_sensitivity_keywords">Display nach unten umdrehen Empfindlichkeit wie lange Verzögerung früher später niedrig mittel hoch</string>
+    <string name="playback_face_down_group">Handy mit Display nach unten</string>
+    <string name="download_now">Jetzt herunterladen</string>
 </resources>

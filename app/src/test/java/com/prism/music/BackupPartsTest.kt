@@ -297,4 +297,21 @@ class BackupPartsTest {
         assertEquals(BackupPart.LIBRARY, Backup.prefsPart("song_versions"))
         assertEquals(BackupPart.DOWNLOADS, Backup.prefsPart("download_standins"))
     }
+
+    /**
+     * 1.8.9.6 (I274): a restore never turns Smart Downloads on by itself. A backup without its answer (made before
+     * 1.8.1.1) restored onto a set-up phone used to lose the "already decided" flag, and the next start wrote it as on.
+     */
+    @Test fun aRestoreNeverTurnsSmartDownloadsOn(): Unit = kotlinx.coroutines.runBlocking {
+        val scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Default)
+        val settings = com.prism.music.data.prefs.SettingsRepository(app, scope)
+        try {
+            settings.editNow { it[androidx.datastore.preferences.core.booleanPreferencesKey("onboarded")] = true }
+            settings.fromBackup(mapOf("onboarded" to "b:true", "pure_black" to "b:true"), settings = true, accounts = false)
+            // The next start's one-time rule for people who used the old default.
+            settings.editNow { com.prism.music.data.prefs.SettingsRepository.keepSmartDownloads(it) }
+            assertEquals(null, settings.forBackup(settings = true, accounts = false)["smart_downloads"])
+            assertFalse(settings.smartDownloadsChosen())
+        } finally { settings.editNow { it.clear() } }
+    }
 }

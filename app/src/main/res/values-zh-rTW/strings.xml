@@ -6030,4 +6030,22 @@
     <string name="tv_ambient_keep_player">持續顯示播放器</string>
     <string name="tv_ambient_keep_info">持續顯示播放器：音樂播放時，螢幕會一直顯示播放器，而不是氛圍螢幕或電視的螢幕保護程式。</string>
     <string name="moved">已移動「%1$s」</string>
+    <string name="follow_the_phone">跟隨手機</string>
+    <string name="tv_backdrop_style">背景樣式</string>
+    <!-- 1.8.9.6 (I289, #805): Fill the screen with full-screen video -->
+    <string name="fill_the_screen_with_video">全螢幕影片填滿螢幕</string>
+    <string name="fill_the_screen_with_video_info">全螢幕播放的音樂影片會裁掉邊緣並填滿整個螢幕，而不是縮在黑邊之間。全螢幕影片上的「填滿」按鈕也能切換這個選項。</string>
+    <string name="fill_the_screen_with_video_keywords">填滿 符合 縮放 裁切 黑邊 寬螢幕 全螢幕 音樂影片 比例</string>
+    <string name="last_used">上次使用</string>
+    <string name="hl_library_buttons">媒體庫按鈕</string>
+    <string name="hl_library_buttons_info">選擇在媒體庫播放清單上方顯示哪些按鈕。</string>
+    <string name="hl_library_buttons_keywords">隱藏 顯示 媒體庫 按鈕 開啟連結 新增資料夾 智慧播放清單</string>
+    <string name="playback_face_down_stay">拿起後保持暫停</string>
+    <string name="playback_face_down_stay_info">拿起手機後，音樂會保持暫停，直到你點按播放。</string>
+    <string name="playback_face_down_stay_keywords">螢幕朝下 翻轉 拿起 保持暫停 不恢復</string>
+    <string name="playback_face_down_sensitivity">螢幕朝下靈敏度</string>
+    <string name="playback_face_down_sensitivity_info">手機螢幕朝下放置多久後音樂才會暫停。高會更快回應。低會等待更久，所以快速翻一下不會暫停音樂。</string>
+    <string name="playback_face_down_sensitivity_keywords">螢幕朝下 翻轉 靈敏度 多久 延遲 更快 更慢 低 中 高</string>
+    <string name="playback_face_down_group">手機螢幕朝下時</string>
+    <string name="download_now">立即下載</string>
 </resources>

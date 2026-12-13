@@ -18,7 +18,7 @@ import java.util.concurrent.TimeUnit
 
 /**
  * The desktop spike's checks, on Prism's real engine code: search, resolve a song's audio (direct, NewPipe, and the
- * player-JS solver on Rhino), lyrics from a word-synced and a line-synced source. Prints measurements only, never
+ * player-JS solver on V8), lyrics from a word-synced and a line-synced source. Prints measurements only, never
  * lyrics text. Run: gradlew -p desktop spike -Pargs="search|resolve|solver|newpipe|lyrics|all <query or id>"
  */
 fun main(args: Array<String>) {
@@ -80,7 +80,7 @@ fun main(args: Array<String>) {
         println("PLAYER JS $id sts $sts fetched in ${ms(t0)} ms")
         val t1 = System.nanoTime()
         val r = runCatching { solver.solve(id, "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA", "ZdZIqFPQK-Ty8wId") }
-        r.onSuccess { (sig, n) -> println("SOLVE (engine ${System.getProperty("prism.js", "v8")}): total ${ms(t1)} ms (EJS load ${solver.lastLoadEjsMs} ms, player prepare ${solver.lastPrepareMs} ms, solve ${solver.lastSolveMs} ms); sig ${sig?.length} chars, n '$n'") }
+        r.onSuccess { (sig, n) -> println("SOLVE (V8): total ${ms(t1)} ms (EJS load, player prepare and solve); sig ${sig?.length} chars, n '$n'") }
             .onFailure { println("SOLVE failed after ${ms(t1)} ms: ${it.message?.take(600)}") }
         val t2 = System.nanoTime()
         runCatching { solver.solve(id, null, "abcdefghijklmnop") }.onSuccess { println("  second solve ${ms(t2)} ms -> n '${it.second}'") }
