@@ -61,6 +61,8 @@ class MediaTree(private val c: AppContainer) {
         const val ARTISTS = "artists"
         /** Library's "Recent searches" (#556): the phone's own, each a folder ("sq:" + the search) of what it finds. */
         const val RECENT_SEARCHES = "searches"
+        /** Library's "Local files" (I271): the music files on the phone, listed when there are any. */
+        const val LOCAL = "local"
         const val SEARCHED = "sq:"
         /** How many recent searches the car lists. */
         private const val SEARCHES_SHOWN = 8
@@ -179,6 +181,7 @@ class MediaTree(private val c: AppContainer) {
         parentId == LIKED -> songList(parentId, tr(R.string.liked_songs), c.library.likedShown.value)
         parentId == RECENT -> songList(parentId, tr(R.string.recently_played), c.library.recent.value)
         parentId == DOWNLOADS -> songList(parentId, tr(R.string.downloads), c.downloads.completedSongs())
+        parentId == LOCAL -> songList(parentId, tr(R.string.local_files), localSongs())
         parentId == LIBRARY -> {
             var playlists = c.library.playlists.value
             if (playlists.isEmpty() && c.settings.current.isLoggedIn) playlists = runCatching { c.ytm.libraryPlaylists() }.getOrDefault(emptyList())
@@ -235,10 +238,15 @@ class MediaTree(private val c: AppContainer) {
         else -> null
     }
 
-    /** Library's fixed folders: Liked songs, Downloads, Albums, Artists, and Recent searches when there are any. */
+    /** The music files on the phone (Library's Local files), newest first. */
+    private fun localSongs(): List<Song> = c.localMusic.tracks.value.map { it.song }
+
+    /** Library's fixed folders: Liked songs, Downloads, Local files (when there is any), Albums, Artists, and Recent searches when there are any. */
     private fun libraryTop() = listOfNotNull(
         folder(LIKED, tr(R.string.liked_songs), art = c.covers.custom("liked"), type = MediaMetadata.MEDIA_TYPE_PLAYLIST, fallback = "ic_auto_liked"),
         folder(DOWNLOADS, tr(R.string.downloads), type = MediaMetadata.MEDIA_TYPE_PLAYLIST, fallback = "ic_auto_downloads"),
+        if (localSongs().isEmpty()) null
+        else folder(LOCAL, tr(R.string.local_files), type = MediaMetadata.MEDIA_TYPE_PLAYLIST, fallback = "ic_auto_local"),
         folder(ALBUMS, tr(R.string.albums), type = MediaMetadata.MEDIA_TYPE_FOLDER_ALBUMS, extras = styled(browsableGrid = true, playableGrid = false)),
         folder(ARTISTS, tr(R.string.artists), type = MediaMetadata.MEDIA_TYPE_FOLDER_ARTISTS, extras = styled(browsableGrid = true, playableGrid = false)),
         if (recentSearches().isEmpty()) null
@@ -296,7 +304,7 @@ class MediaTree(private val c: AppContainer) {
         return kotlinx.coroutines.flow.merge(
             combine(
                 c.library.playlists, c.prismLibrary.lists, c.prismLibrary.playlists, c.library.hiddenPlaylists,
-                c.settings.flow.map { it.isLoggedIn }.distinctUntilChanged(),
+                combine(c.settings.flow.map { it.isLoggedIn }.distinctUntilChanged(), c.localMusic.tracks.map { it.isNotEmpty() }.distinctUntilChanged()) { a, b -> a to b },
             ) { a, b, s, h, signedIn -> listOf(a, b, s, h, signedIn) }.changes(LIBRARY),
             combine(c.library.albums, c.prismLibrary.albums) { a, b -> a to b }.changes(ALBUMS),
             combine(c.library.artists, c.artistPrefs.favorites) { a, b -> a to b }.changes(ARTISTS),

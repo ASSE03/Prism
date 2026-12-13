@@ -1,7 +1,10 @@
 package com.prism.music.playback
 
+import android.net.Uri
 import androidx.test.core.app.ApplicationProvider
 import com.prism.music.PrismApp
+import com.prism.music.data.local.LocalMusic
+import com.prism.music.data.model.Song
 import com.prism.music.data.SavedAlbum
 import com.prism.music.data.SavedPlaylist
 import com.prism.music.data.model.AlbumItem
@@ -77,6 +80,27 @@ class AutoLibraryTest {
         } finally {
             scope.cancel()
         }
+    }
+
+    /** Puts [songs] in the container's local music, as a scan would (`LocalMusic.publish` is private). */
+    private fun hasLocalMusic(c: com.prism.music.AppContainer, songs: List<Song>) {
+        val tracks = songs.map { LocalMusic.Track(it, Uri.parse("content://media/external/audio/media/1"), 1L, 1, 2020, 0L, "audio/mpeg", 1L) }
+        val m = LocalMusic::class.java.getDeclaredMethod("publish", List::class.java).apply { isAccessible = true }
+        m.invoke(c.localMusic, tracks)
+    }
+
+    /** I271: the music files on the phone are a "Local files" folder in the car's Library, only when there are some. */
+    @Test fun libraryListsLocalFilesOnlyWhenThereIsLocalMusic() {
+        val c = app.container
+        val tree = MediaTree(c)
+        assertFalse("no local music, no folder", runBlocking { tree.children(MediaTree.LIBRARY) }.any { it.mediaId == MediaTree.LOCAL })
+
+        hasLocalMusic(c, listOf(Song("local:1", "First file"), Song("local:2", "Second file")))
+        val library = runBlocking { tree.children(MediaTree.LIBRARY) }
+        val local = library.first { it.mediaId == MediaTree.LOCAL }
+        assertTrue(local.mediaMetadata.isBrowsable == true)
+        val songs = runBlocking { tree.children(MediaTree.LOCAL) }.filter { it.mediaMetadata.isPlayable == true && it.mediaMetadata.isBrowsable != true }
+        assertTrue(songs.toString(), songs.map { it.mediaId }.containsAll(listOf("local:1", "local:2")))
     }
 
     private fun waitFor(what: () -> Boolean) {
