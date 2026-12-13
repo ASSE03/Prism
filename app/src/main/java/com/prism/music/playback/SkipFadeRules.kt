@@ -512,9 +512,12 @@ class SkipFadeRules(private val curve: () -> CrossfadeCurve = { CrossfadeCurve.E
          * volumes) under [CEILING]; 1 when there's room, or while a peak isn't known yet.
          */
         fun fullScale(mainVolume: Float, headVolume: Float, mainPeak: Float, headPeak: Float): Float {
-            if (mainPeak.isNaN() || headPeak.isNaN()) return 1f
+            if (mainPeak.isNaN() || headPeak.isNaN() || mainPeak.isInfinite() || headPeak.isInfinite()) return 1f
+            // A song already over full scale on its own (float output, untouched by the normalizer) sets the ceiling, so
+            // it doesn't drop the moment the fade starts nor the chosen one jump at its end: only the sum is kept down.
+            val ceiling = maxOf(CEILING, mainVolume * mainPeak, headVolume * headPeak)
             val sum = mainVolume * mainPeak + headVolume * headPeak
-            return if (sum <= CEILING) 1f else CEILING / sum
+            return if (sum <= ceiling) 1f else ceiling / sum
         }
 
         /** Where the song left is on the curve at the fade's [p]: at its start until [HOLD_SHARE], then over the rest. */

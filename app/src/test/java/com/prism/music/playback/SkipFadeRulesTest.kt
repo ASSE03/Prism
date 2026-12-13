@@ -218,6 +218,10 @@ class SkipFadeRulesTest {
         assertEquals(1f / 1.5f, SkipFadeRules.fullScale(1f, 0.5f, 1f, 1f), 1e-6f)
         assertEquals(1f, SkipFadeRules.fullScale(1f, 0.9f, Float.NaN, 1f), 0f)
         assertEquals(1f, SkipFadeRules.fullScale(1f, 0.9f, 1f, Float.NaN), 0f)
+        // A song over full scale on its own (float output) isn't dropped as the fade starts, and an endless peak changes nothing.
+        assertEquals(1f, SkipFadeRules.fullScale(1f, 0f, 1.3f, 1f), 0f)
+        assertEquals(1.3f / 1.8f, SkipFadeRules.fullScale(1f, 0.5f, 1.3f, 1f), 1e-6f)
+        assertEquals(1f, SkipFadeRules.fullScale(1f, 0.5f, Float.POSITIVE_INFINITY, 1f), 0f)
     }
 
     @Test fun theLevelMatchOnlyTurnsTheChosenSongDownAndNoFurtherThan12Db() {
