@@ -4,13 +4,11 @@ import android.content.FilePrefs
 import androidx.compose.runtime.staticCompositionLocalOf
 import com.prism.music.data.canvas.CanvasArtwork
 import com.prism.music.data.canvas.CanvasRepository
-import com.prism.music.data.canvas.SpotifyCanvasSource
 import com.prism.music.data.canvas.playerCanvas
 import com.prism.music.data.canvas.playerLoopFirst
 import com.prism.music.data.canvas.spotifyCanvasOn
 import com.prism.music.data.model.Song
 import com.prism.music.data.prefs.AppSettings
-import com.prism.music.data.spotify.SpotifyCanvas
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -19,8 +17,9 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
-import kotlinx.serialization.json.JsonObject
+import kotlinx.coroutines.withTimeoutOrNull
 import okhttp3.OkHttpClient
 import java.io.File
 
@@ -31,8 +30,8 @@ import java.io.File
  * the song's still cover); the full player draws it ([CanvasLoop]).
  *
  * Two seams for later work:
- * - **Spotify's canvas** ([connectSpotify]): the phone's [SpotifyCanvasSource], asked first while "Spotify's canvas
- *   first" is on and Prism is signed in with the web-player session. The session (B7) gives its GraphQL reader; nothing
+ * - **Spotify's canvas** ([connectSpotify]): the Spotify connection's canvas finder (desktop.spotify, B31), asked first
+ *   while "Spotify's canvas first" is on and Prism is signed in with the web-player session. Nothing
  *   else here changes.
  * - **Loops cut from music videos** ([loops], B30): set by the clip finder; null asks for none.
  *
@@ -78,22 +77,24 @@ class DesktopCanvas(
             loops = value?.let { c -> { song, hasCover, spotifys -> c.loop(song, hasCover, spotifys, hidden = song.id in repo.hiddenLoops.value) } }
         }
 
+    @Volatile private var spotifyFinder: desktop.spotify.CanvasFinder? = null
+    @Volatile private var spotifySignedIn: () -> Boolean = { false }
+
     /**
-     * The seam for Spotify's own canvas (B31): [read] is the web-player session's GraphQL reader (the phone's
-     * `SpotifyCanvas(read)`), [signedIn] whether that session is there now. Spotify is then asked first while "Spotify's
-     * canvas first" is on, as on the phone; its answers are kept in `spotify_canvas.json` beside the covers' index.
+     * Spotify's own canvas (B31): [finder] is the Spotify connection's (desktop.spotify: the phone's SpotifyCanvas
+     * through the web-player session's reads, with its quiet and pause rules), [signedIn] whether that session is there
+     * now. While "Spotify's canvas first" is on (Canvas's sheet, the phone's `canvas_spotify_first`; Performance mode
+     * pauses it) Spotify is asked first, as on the phone: up to [SPOTIFY_WAIT_MS], then Prism's own canvas carries on and
+     * a later answer from Spotify takes its place.
      */
-    fun connectSpotify(read: suspend (op: String, variables: JsonObject) -> JsonObject, signedIn: () -> Boolean, dir: File) {
-        repo.spotify = SpotifyCanvasSource(
-            scope,
-            enabled = { spotifyCanvasOn(settings(), signedIn()) },
-            finder = { SpotifyCanvas(read) },
-            file = File(dir, "spotify_canvas.json"),
-        )
+    fun connectSpotify(finder: desktop.spotify.CanvasFinder, signedIn: () -> Boolean) {
+        spotifyFinder = finder
+        spotifySignedIn = signedIn
+        refresh()
     }
 
     /** Spotify's canvas may be asked (its switch, and the session). */
-    fun spotifyAsked(): Boolean = repo.spotifyAsked()
+    fun spotifyAsked(): Boolean = spotifyFinder != null && spotifyCanvasOn(settings(), spotifySignedIn())
 
     /** The song playing changed (or played again): what shows is looked up afresh, the last lookup dropped. */
     fun follow(song: Song?) {
@@ -108,7 +109,20 @@ class DesktopCanvas(
             val loopHidden = song.id in repo.hiddenLoops.value
             val coverHidden = song.id in repo.hidden.value
             val spotifyHidden = song.id in repo.hiddenSpotify.value
-            val spotifyTried = repo.spotifyAsked() && !spotifyHidden
+            val spotifyTried = spotifyAsked() && !spotifyHidden
+            // Spotify's canvas first (B31): a quick answer is what shows; a slow one takes over from Prism's when it comes.
+            val finder = spotifyFinder
+            if (spotifyTried && finder != null) {
+                val asked = async { runCatching { finder.find(song) }.getOrNull() }
+                val quick = withTimeoutOrNull(SPOTIFY_WAIT_MS) { asked.await() }
+                if (quick != null) { _shown.value = CanvasArtwork(quick, spotify = true); return@launch }
+                if (!asked.isCompleted) launch {
+                    val late = asked.await() ?: return@launch
+                    val now = _shown.value
+                    // Not over a loop from the song's own video, nor a canvas of Spotify's already up.
+                    if (following?.id == song.id && now?.clip == null && now?.spotify != true) _shown.value = CanvasArtwork(late, spotify = true)
+                }
+            }
             val clips = clips
             // The video's look-up runs beside the cover's (the phone's 1.8.7: seconds less before a loop shows).
             if (clips != null && !loopHidden) launch { clips.findAhead(song) }
@@ -156,6 +170,17 @@ class DesktopCanvas(
             if (following?.id == song.id) refresh()
         }
     }
+}
+
+/** How long the player waits for Spotify's canvas before Prism's own shows (the phone's SpotifyCanvasSource.WAIT_MS). */
+const val SPOTIFY_WAIT_MS = 4_000L
+
+/**
+ * Whether Prism is signed in to Spotify with the web-player session now (the phone's SpotifySessionNow): Canvas's sheet
+ * shows "Spotify's canvas first" only then. Main keeps it in step with the Spotify connection.
+ */
+object SpotifyCanvasSession {
+    val on = MutableStateFlow(false)
 }
 
 /** A song a canvas is looked up for (the phone's ClipGate.isSong): not a feed's episode, a file, an upload or a live station. */

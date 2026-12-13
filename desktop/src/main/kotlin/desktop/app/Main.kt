@@ -493,6 +493,23 @@ fun main(args: Array<String>) {
                 }
             }
             DisposableEffect(spotify) { onDispose { spotify?.cancelConnect() } }
+            // desktop/picture (B31): Spotify's canvas through the connection's finder, first while "Spotify's canvas first"
+            // (Canvas's sheet, the phone's canvas_spotify_first) is on and the web-player session is signed in. The
+            // connection's own switch follows Canvas's (off forgets what it found).
+            LaunchedEffect(spotify, canvas) {
+                val s = spotify ?: return@LaunchedEffect
+                val finder = s.canvas ?: return@LaunchedEffect
+                canvas.connectSpotify(finder) { desktop.canvas.SpotifyCanvasSession.on.value }
+                launch {
+                    s.connection.collect { c ->
+                        desktop.canvas.SpotifyCanvasSession.on.value = s.bySession && c is desktop.spotify.DesktopSpotify.Connection.Connected
+                    }
+                }
+                settingsRepo.flow.map { it.behavior.canvas.spotifyFirst }.distinctUntilChanged().collect { on ->
+                    if (s.options.value.canvas != on) s.setCanvas(on)
+                    canvas.refresh()
+                }
+            }
             // Uploads (B9): the listener's own songs on YouTube Music, kept between starts in uploads.json.
             val uploads = remember(ytm, signIn) {
                 desktop.data.DesktopUploads(

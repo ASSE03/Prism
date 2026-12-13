@@ -145,7 +145,7 @@ Player	canvas_keep_controls	A		Controls stay over Canvas	Canvas sheet (desktop/p
 Player	canvas_lyrics	A		Sung line over Canvas	Canvas sheet (desktop/picture)
 Player	canvas_lighter	A		Lower-resolution loops	Canvas sheet (desktop/picture)
 Player	canvas_videos_cellular	C		Video loops on mobile data	
-Player	canvas_spotify_first	D		Spotify's canvas first	Canvas
+Player	canvas_spotify_first	A		Spotify's canvas first	Canvas sheet, while signed in with the Spotify session (desktop/picture)
 Player	canvas_spotify_offered	X		Spotify canvas offer answered	
 Player	canvas_moves_in_saver	D		Canvas moves in battery saver	Canvas
 Player	canvas_immersive_source	D		Canvas source in immersive	Canvas

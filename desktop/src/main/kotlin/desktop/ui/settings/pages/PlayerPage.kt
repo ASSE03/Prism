@@ -1,10 +1,13 @@
 package desktop.ui.settings.pages
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import com.prism.music.R
 import com.prism.music.data.prefs.AppSettings
 import com.prism.music.data.prefs.BleedFit
@@ -190,7 +193,7 @@ object PlayerPage : PageSpec {
         "player_title_align", "player_title_size", "player_title_weight", "player_title_scroll", "player_artist_links",
         "cover_size", "player_art_corners", "cover_shape_player", "full_bleed_artwork", "bleed_fit", "bleed_roomy", "art_shrink_on_pause",
         "canvas_enabled", "canvas_covers", "canvas_use_videos", "canvas_video_first", "canvas_lighter", "canvas_fills_background",
-        "canvas_brightness", "canvas_keep_controls", "canvas_lyrics", "show_video_switch",
+        "canvas_brightness", "canvas_keep_controls", "canvas_lyrics", "canvas_spotify_first", "show_video_switch",
         "player_hidden_parts", "show_playing_from", "lyrics_on_player", "show_quality", "best_part_button", "player_shuffle_repeat", "hide_volume_bar",
         "show_output_device", "player_deck", "player_buttons", "player_menu_hidden", "player_menu_tiles", "panel_player",
         "scroll_shows_controls", "player_remembers_page", "lyrics_steady", "queue_headings", "queue_lengths", "queue_played_moves", "queue_tidy",
@@ -465,10 +468,14 @@ private fun ImmersiveRow(ctx: PageContext) {
     }
 }
 
+/** desktop/picture (B31): the test tag of "Spotify's canvas first" in Canvas's sheet. */
+internal const val CANVAS_SPOTIFY_FIRST_TAG = "canvas_spotify_first"
+
 /**
  * desktop/picture (B30): Canvas's row and sheet, as on the phone (plan-canvas §3.1): its switch (loops cut from music
- * videos) and the rows that only matter with it. Not here: mobile data (a computer is never on it here), Spotify's
- * canvas first (comes with the Spotify session), battery saver (none on a computer).
+ * videos) and the rows that only matter with it, and Spotify's canvas first while signed in with the Spotify session
+ * (owner: everything Canvas under Canvas). Not here: mobile data (a computer is never on it here), battery saver (none
+ * on a computer).
  */
 @Composable
 private fun CanvasRow(ctx: PageContext) {
@@ -483,12 +490,20 @@ private fun CanvasRow(ctx: PageContext) {
     PickRow(
         tr(R.string.canvas), if (kinds.videos) place else tr(R.string.off),
         changed = kinds.videos != CanvasKinds.shown(d).videos || c.videoFirst != dc.videoFirst || c.lighter != dc.lighter ||
-            c.fillsBackground != dc.fillsBackground || c.brightness != dc.brightness || c.keepControls != dc.keepControls || c.lyrics != dc.lyrics,
+            c.fillsBackground != dc.fillsBackground || c.brightness != dc.brightness || c.keepControls != dc.keepControls || c.lyrics != dc.lyrics ||
+            c.spotifyFirst != dc.spotifyFirst,
     ) { open = true }
     if (open) SheetOfRows(tr(R.string.canvas), { open = false }) {
         SwitchRow(
             tr(R.string.canvas_loops_from_videos), kinds.videos, info = tr(R.string.canvas_use_videos_info), changed = kinds.videos != CanvasKinds.shown(d).videos,
         ) { prefs.setCanvasKinds(covers = kinds.covers, videos = it) }
+        // Spotify's own canvas first (B31), as on the phone: for those signed in to Spotify with the session sign-in
+        // (hidden otherwise), whatever Canvas and "Animated covers" say. Off until turned on.
+        val spotifySession by desktop.canvas.SpotifyCanvasSession.on.collectAsState()
+        if (spotifySession) SwitchRow(
+            tr(R.string.spot_canvas_first), c.spotifyFirst, Modifier.testTag(CANVAS_SPOTIFY_FIRST_TAG), info = tr(R.string.spot_canvas_first_info),
+            changed = c.spotifyFirst != dc.spotifyFirst,
+        ) { prefs.setCanvasSpotifyFirst(it) }
         if (kinds.videos) {
             ChoiceRow(
                 tr(R.string.canvas_both), listOf(false, true), c.videoFirst, { if (it) tr(R.string.music_video_3) else tr(R.string.animated_cover) },

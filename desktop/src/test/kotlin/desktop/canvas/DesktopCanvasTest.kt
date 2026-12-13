@@ -37,8 +37,8 @@ class DesktopCanvasTest {
 
     @After fun end() = scope.cancel()
 
-    private fun until(what: () -> Boolean) {
-        val end = System.currentTimeMillis() + 5_000
+    private fun until(ms: Long = 5_000, what: () -> Boolean) {
+        val end = System.currentTimeMillis() + ms
         while (!what() && System.currentTimeMillis() < end) Thread.sleep(10)
     }
 
@@ -111,5 +111,46 @@ class DesktopCanvasTest {
         assertTrue(again.coverHidden(song))
         again.setCoverHidden(song, false)
         assertTrue(!again.coverHidden(song))
+    }
+
+    private fun spotifyOn(on: Boolean = true) {
+        settings = settings.copy(behavior = settings.behavior.copy(canvas = settings.behavior.canvas.copy(spotifyFirst = on)))
+    }
+
+    @Test
+    fun spotifysCanvasComesFirstWhileItsSwitchIsOnAndSignedIn() {
+        canvasOn(covers = false); spotifyOn()
+        val canvas = DesktopCanvas(http, tmp.root, { settings }, scope)
+        canvas.loops = { _, _, _ -> CanvasArtwork(url = "prism-loop") }
+        var signedIn = true
+        val asked = CopyOnWriteArrayList<String>()
+        canvas.connectSpotify({ song -> asked += song.id; "https://canvaz.scdn.co/made-up/${song.id}.mp4" }) { signedIn }
+        canvas.follow(Song("a", "Made-up song"))
+        until { canvas.shown.value != null }
+        assertEquals(CanvasArtwork("https://canvaz.scdn.co/made-up/a.mp4", spotify = true), canvas.shown.value)
+        // Signed out (or the switch off): Spotify isn't asked, Prism's own shows.
+        signedIn = false
+        canvas.follow(Song("b", "Another"))
+        until { canvas.shown.value?.url == "prism-loop" }
+        assertEquals("prism-loop", canvas.shown.value?.url)
+        assertEquals(listOf("a"), asked.toList())
+        signedIn = true; spotifyOn(false)
+        canvas.follow(Song("c", "A third"))
+        until { canvas.shown.value?.url == "prism-loop" }
+        assertEquals(listOf("a"), asked.toList())
+    }
+
+    @Test
+    fun aSlowSpotifyLetsPrismsCanvasShowThenTakesOver() {
+        canvasOn(covers = false); spotifyOn()
+        val canvas = DesktopCanvas(http, tmp.root, { settings }, scope)
+        canvas.loops = { _, _, _ -> CanvasArtwork(url = "prism-loop") }
+        canvas.connectSpotify({ kotlinx.coroutines.delay(SPOTIFY_WAIT_MS + 800); "https://canvaz.scdn.co/made-up/late.mp4" }) { true }
+        canvas.follow(Song("a", "Made-up song"))
+        until(SPOTIFY_WAIT_MS + 3_000) { canvas.shown.value?.url == "prism-loop" }
+        assertEquals("prism-loop", canvas.shown.value?.url)
+        val end = System.currentTimeMillis() + SPOTIFY_WAIT_MS + 5_000
+        while (canvas.shown.value?.spotify != true && System.currentTimeMillis() < end) Thread.sleep(20)
+        assertEquals(CanvasArtwork("https://canvaz.scdn.co/made-up/late.mp4", spotify = true), canvas.shown.value)
     }
 }
