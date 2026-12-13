@@ -178,4 +178,14 @@ class PlaylistPageTest {
         compose.onNodeWithTag("collectionLength").assertIsDisplayed()
         compose.onNodeWithText("73 hr 16 min").assertIsDisplayed()
     }
+
+    @Test fun aPlaylistRowShowsEachSongsLength() {
+        val track = Song(
+            "s1", "Tidewater", listOf(ArtistRef("Mira Vale")),
+            album = com.prism.music.data.model.AlbumRef("al1", "Salt Air"),
+            durationSec = 200,
+        )
+        showPage(CollectionType.PLAYLIST, page("PL_len", owned = false, songs = listOf(track)))
+        compose.onNodeWithText("3:20", substring = true).assertIsDisplayed()
+    }
 }

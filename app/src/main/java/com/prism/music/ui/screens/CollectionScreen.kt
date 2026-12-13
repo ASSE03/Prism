@@ -1111,7 +1111,11 @@ internal fun CollectionContent(type: CollectionType, live: LiveCollection, initi
                             songs.forEachIndexed { i, s -> if (s.id !in firstRows) firstRows[s.id] = from + i }
                             itemsIndexed(songs, key = { i, s -> "g:$g:${s.id}:$i" }) { gi, s ->
                                 com.prism.music.ui.components.SwipeToQueue(s, Modifier.locatePulse(locate, s.id)) {
-                                    SongRow(s, dim(s), playing = playingRowId == s.id, trailingInfo = null, extraActions = removeAction(s) + skipAction(s), showAlbum = showAlbums, position = gi) {
+                                    SongRow(
+                                        s, dim(s), playing = playingRowId == s.id,
+                                        trailingInfo = if (type != CollectionType.DOWNLOADS) listOfNotNull(formatDuration(s.durationSec).takeIf { it.isNotEmpty() }, s.album?.title?.takeIf { showAlbums }).joinToString(" · ").ifEmpty { null } else null,
+                                        extraActions = removeAction(s) + skipAction(s), showAlbum = showAlbums, position = gi,
+                                    ) {
                                         playFrom(songs, s, source.copy(title = "$title · $g"))
                                     }
                                 }
@@ -1134,6 +1138,11 @@ internal fun CollectionContent(type: CollectionType, live: LiveCollection, initi
                                 trailingInfo = if (skippedCount > 0 && type != CollectionType.DOWNLOADS && com.prism.music.download.PlaylistDownloads.isSkipped(s.id, skipped, standIns)) tr(R.string.skipped_in_downloads)
                                 else if (type == CollectionType.ALBUM) formatDuration(s.durationSec)
                                 else if (type == CollectionType.DOWNLOADS && downloads[s.id]?.ownFile != null) tr(R.string.x_from_your_file, downloads[s.id]?.ownFile)
+                                else if (type != CollectionType.DOWNLOADS) listOfNotNull(
+                                    formatDuration(s.durationSec).takeIf { it.isNotEmpty() },
+                                    s.album?.title?.takeIf { showAlbums },
+                                    genreVersion.let { genres[s.id] }?.takeIf { sort == SortMode.GENRE || genreFilter == null && showGenres }?.let { com.prism.music.data.meta.Genres.shown(it) },
+                                ).joinToString(" · ").ifEmpty { null }
                                 else genreVersion.let { genres[s.id] }?.takeIf { sort == SortMode.GENRE || genreFilter == null && showGenres }?.let { g -> listOfNotNull(s.album?.title?.takeIf { showAlbums }, com.prism.music.data.meta.Genres.shown(g)).joinToString(" • ") },
                                 extraActions = removeAction(s) + skipAction(s) + transitionAction(i),
                                 showAlbum = showAlbums,
