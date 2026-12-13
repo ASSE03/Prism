@@ -15,19 +15,19 @@ class CanvasStallLineTest {
     private val square = "https://mvod.itunes.apple.com/itunes-assets/HLSVideo116/v4/22/9d/a9/x/P629560320_default.m3u8"
 
     @Test fun loadedButNoFrameAfterALiveSwitch() {
-        val line = clipStallLine(square, CLIP_STALL_LOG_MS, Player.STATE_READY, true, "video/avc 360x360 avc1.64001f", 9_800, null, liveSwitch = true)
+        val line = com.prism.music.data.canvas.clipStallLine(square, CLIP_STALL_LOG_MS, Player.STATE_READY, true, "video/avc 360x360 avc1.64001f", 9_800, null, liveSwitch = true)
         assertEquals("no frame 5000 ms after P629560320_default.m3u8: ready, video video/avc 360x360 avc1.64001f, loaded 9800 ms, set over another clip", line)
     }
 
     @Test fun stillLoadingOnAFreshPlayer() {
-        val line = clipStallLine("$square?x=1", CLIP_STALL_LOG_MS, Player.STATE_BUFFERING, true, null, 0, null, liveSwitch = false)
+        val line = com.prism.music.data.canvas.clipStallLine("$square?x=1", CLIP_STALL_LOG_MS, Player.STATE_BUFFERING, true, null, 0, null, liveSwitch = false)
         assertTrue(line, line.contains(": buffering, video none chosen, loaded 0 ms"))
         assertTrue(line, line.endsWith(", fresh player"))
         assertFalse("only the file's name, no query", line.contains("x=1"))
     }
 
     @Test fun failedAndHeld() {
-        val line = clipStallLine("file:///data/clip.mp4#0", 5_000, Player.STATE_IDLE, false, null, 0, "ERROR_CODE_DECODER_INIT_FAILED", liveSwitch = true)
+        val line = com.prism.music.data.canvas.clipStallLine("file:///data/clip.mp4#0", 5_000, Player.STATE_IDLE, false, null, 0, "ERROR_CODE_DECODER_INIT_FAILED", liveSwitch = true)
         assertTrue(line, line.startsWith("no frame 5000 ms after clip.mp4: idle (held)"))
         assertTrue(line, line.contains(", error ERROR_CODE_DECODER_INIT_FAILED"))
     }
