@@ -184,10 +184,9 @@ fun CanvasPlayer(
         }
         // 1.8.7: the loop's wait ([com.prism.music.data.canvas.CanvasTimes]): handed to its player now.
         c.canvasClips.times.step(url, "handed")
-        // C13 (1.8.9.6): set over another clip still loaded (a song change with both songs' clips), not on a fresh player.
-        switchedLive[0] = player.currentMediaItem != null && player.playbackState != Player.STATE_IDLE
-        player.setMediaItem(item.build())
-        player.prepare()
+        // C13 (1.8.9.6): set over another clip still loaded (a song change with both songs' clips), not on a fresh player;
+        // stopped first then ([loadClip]).
+        switchedLive[0] = loadClip(player, item.build())
         watchTheEnd()
     }
 
@@ -334,6 +333,25 @@ internal object CanvasStats {
     @Volatile var lyricLine: String? = null
     /** C13 (1.8.9.6): the last clip that drew no frame in [CLIP_STALL_LOG_MS] ([clipStallLine]). */
     @Volatile var lastStall: String? = null
+}
+
+/**
+ * C13a (1.8.9.6): puts a new clip on [player], stopping it first when another clip is still loaded there. True when it
+ * was set over another clip.
+ *
+ * Set straight over a playing clip, the player keeps the video decoder it has and only reconfigures it for the new
+ * clip. On the A16 (Exynos H.264) that decoder, set up for Dance The Night's 1080 px cover, put out no frame at all of
+ * Get Lucky's 360 px one in 2 of 3 switches (and in both of the 1.8.9.5 check's): "buffering" with the 10 s buffer full,
+ * 30 s and more, the still cover in its place (confirmed with the stall line). Going up in size (360 to 1080) worked, because the decoder is made again there, and so
+ * did a fresh player (0.5 s). Stopped first, the old decoder is let go and the new clip gets its own, as a player taken
+ * back from [CanvasPlayers] always did; the same clip coming back (the player opened again) never gets here.
+ */
+internal fun loadClip(player: Player, item: MediaItem): Boolean {
+    val over = player.currentMediaItem != null && player.playbackState != Player.STATE_IDLE
+    if (over) player.stop()
+    player.setMediaItem(item)
+    player.prepare()
+    return over
 }
 
 /** C13 (1.8.9.6): how long a clip that should move may show no frame before its player's state is logged. */
