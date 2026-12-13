@@ -6121,4 +6121,22 @@
     <string name="tv_ambient_keep_player">Lejátszó megtartása</string>
     <string name="tv_ambient_keep_info">Lejátszó megtartása: amíg szól a zene, a lejátszó marad a képernyőn a nyugalmi képernyő vagy a tévé képernyővédője helyett.</string>
     <string name="moved">Áthelyezve: „%1$s”</string>
+    <string name="follow_the_phone">A telefont követi</string>
+    <string name="tv_backdrop_style">Háttér stílusa</string>
+    <!-- 1.8.9.6 (I289, #805): Fill the screen with full-screen video -->
+    <string name="fill_the_screen_with_video">A teljes képernyős videó kitölti a képernyőt</string>
+    <string name="fill_the_screen_with_video_info">A teljes képernyős zenei videó az egész képernyőt beborítja, és levágja a széleit, ahelyett hogy fekete sávok között férne el. A teljes képernyős videó Kitöltés gombja ezt is módosítja.</string>
+    <string name="fill_the_screen_with_video_keywords">kitöltés illesztés zoom vágás fekete sáv letterbox teljes képernyő zenei videó képarány</string>
+    <string name="last_used">Utoljára használt</string>
+    <string name="hl_library_buttons">Könyvtár gombjai</string>
+    <string name="hl_library_buttons_info">Válaszd ki, mely gombok jelenjenek meg a lejátszási listáid felett a Könyvtárban.</string>
+    <string name="hl_library_buttons_keywords">elrejtés megjelenítés könyvtár gombok hivatkozás megnyitása új mappa okos lejátszási lista</string>
+    <string name="playback_face_down_stay">Maradjon szüneteltetve felvétel után</string>
+    <string name="playback_face_down_stay_info">Ha felveszed a telefont, a zene szüneteltetve marad, amíg meg nem nyomod a lejátszást.</string>
+    <string name="playback_face_down_stay_keywords">képernyő lefelé megfordít felvesz szüneteltetve marad nem folytatja</string>
+    <string name="playback_face_down_sensitivity">Lefelé fordítás érzékenysége</string>
+    <string name="playback_face_down_sensitivity_info">Mennyi ideig kell a telefonnak képernyővel lefelé feküdnie, mielőtt a zene szünetel. A Magas hamarabb reagál. Az Alacsony tovább vár, így egy gyors megfordítás nem szünetelteti.</string>
+    <string name="playback_face_down_sensitivity_keywords">képernyő lefelé megfordít érzékenység mennyi ideig késleltetés hamarabb később alacsony közepes magas</string>
+    <string name="playback_face_down_group">Telefon képernyővel lefelé</string>
+    <string name="download_now">Letöltés most</string>
 </resources>

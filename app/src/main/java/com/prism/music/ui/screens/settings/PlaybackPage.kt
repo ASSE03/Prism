@@ -119,6 +119,8 @@ fun PlaybackPage(bottomPadding: Dp, find: String? = null, showBack: Boolean = tr
     val pauseOnMuteChanged = reset.add(tr(R.string.pause_when_muted), s.behavior.pauseOnMute, d.behavior.pauseOnMute, onOff) { prefs.setPauseOnMute(it) }
     val pauseOnDuckChanged = reset.add(tr(R.string.playback_pause_on_duck), s.behavior.pauseOnDuck, d.behavior.pauseOnDuck, onOff) { prefs.setPauseOnDuck(it) }
     val faceDownChanged = reset.add(tr(R.string.playback_face_down_pause), s.behavior.faceDownPause, d.behavior.faceDownPause, onOff) { prefs.setFaceDownPause(it) }
+    val faceDownStayChanged = reset.add(tr(R.string.playback_face_down_stay), s.behavior.faceDownStayPaused, d.behavior.faceDownStayPaused, onOff) { prefs.setFaceDownStayPaused(it) }
+    val faceDownSensChanged = reset.add(tr(R.string.playback_face_down_sensitivity), s.behavior.faceDownSensitivity, d.behavior.faceDownSensitivity, { faceDownSensLabel(it) }) { prefs.setFaceDownSensitivity(it) }
 
     SettingsPageScaffold(page.title, bottomPadding, showBack = showBack, onSearch = onSearch, find = find, reset = reset.pageReset()) {
         group(tr(R.string.what_plays_next)) {
@@ -251,8 +253,19 @@ fun PlaybackPage(bottomPadding: Dp, find: String? = null, showBack: Boolean = tr
             SwitchRow(tr(R.string.pause_when_muted), s.behavior.pauseOnMute, info = tr(R.string.only_the_phone_s_media_volume), changed = pauseOnMuteChanged) { prefs.setPauseOnMute(it) }
             // I41 (1.8.9.5, #627): pause instead of lowering volume when navigation speaks (playback/PauseOnDuckFocus.kt).
             SwitchRow(tr(R.string.playback_pause_on_duck), s.behavior.pauseOnDuck, info = tr(R.string.playback_pause_on_duck_info), changed = pauseOnDuckChanged) { prefs.setPauseOnDuck(it) }
+        }
+        // A group of its own (I287, 1.8.9.6): with its two rows the stopping group would pass the page's seven-row budget.
+        group(tr(R.string.playback_face_down_group)) {
             // 1.8.5: the accelerometer, only while this is on and music plays (playback/FaceDown.kt).
             SwitchRow(tr(R.string.playback_face_down_pause), s.behavior.faceDownPause, info = tr(R.string.playback_face_down_pause_info), changed = faceDownChanged) { prefs.setFaceDownPause(it) }
+            // I287 (1.8.9.6): only while the switch above is on.
+            if (s.behavior.faceDownPause) {
+                SwitchRow(tr(R.string.playback_face_down_stay), s.behavior.faceDownStayPaused, info = tr(R.string.playback_face_down_stay_info), changed = faceDownStayChanged) { prefs.setFaceDownStayPaused(it) }
+                ChoiceRow(
+                    tr(R.string.playback_face_down_sensitivity), listOf(0, 1, 2), s.behavior.faceDownSensitivity, { faceDownSensLabel(it) },
+                    info = tr(R.string.playback_face_down_sensitivity_info), changed = faceDownSensChanged,
+                ) { prefs.setFaceDownSensitivity(it) }
+            }
         }
     }
 }
@@ -325,6 +338,9 @@ internal class ListeningResets {
     }
 }
 
+/** Face-down sensitivity 0..2 as Low / Medium / High. */
+internal fun faceDownSensLabel(v: Int): String = tr(when (v) { 0 -> R.string.low; 2 -> R.string.high; else -> R.string.medium })
+
 /** The root's line for Playback: the crossfade, and "No repeats" when it's on ("Crossfade 6 s · No repeats this session"). */
 fun playbackValue(s: AppSettings, dark: Boolean): String = listOfNotNull(
     when {
@@ -359,6 +375,7 @@ val playbackIndex: List<SettingEntry> by lazy {
     val between = tr(R.string.playback_song_to_song)
     val speed = tr(R.string.playback_speed_and_pitch)
     val stopping = tr(R.string.stopping_and_pausing)
+    val faceDownGroup = tr(R.string.playback_face_down_group)
     with(SettingNeeds) {
         listOf(
             // 1.8.0 (#210): merged choices; the old titles stay as search words.
@@ -398,7 +415,10 @@ val playbackIndex: List<SettingEntry> by lazy {
             SettingEntry(page, stopping, tr(R.string.stop_when_swiped_away), tr(R.string.recents_background)),
             SettingEntry(page, stopping, tr(R.string.pause_when_muted), tr(R.string.volume_zero_mute_pause_resume)),
             SettingEntry(page, stopping, tr(R.string.playback_pause_on_duck), tr(R.string.playback_pause_on_duck_keywords)),
-            SettingEntry(page, stopping, tr(R.string.playback_face_down_pause), tr(R.string.playback_face_down_keywords)),
+            SettingEntry(page, faceDownGroup, faceDownGroup),
+            SettingEntry(page, faceDownGroup, tr(R.string.playback_face_down_pause), tr(R.string.playback_face_down_keywords)),
+            SettingEntry(page, faceDownGroup, tr(R.string.playback_face_down_stay), tr(R.string.playback_face_down_stay_keywords), needs = SettingNeeds.turnOn(tr(R.string.playback_face_down_pause)) { it.behavior.faceDownPause }),
+            SettingEntry(page, faceDownGroup, tr(R.string.playback_face_down_sensitivity), tr(R.string.playback_face_down_sensitivity_keywords), needs = SettingNeeds.turnOn(tr(R.string.playback_face_down_pause)) { it.behavior.faceDownPause }),
         )
     }
 }

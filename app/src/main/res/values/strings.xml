@@ -6195,4 +6195,22 @@
     <string name="gb_cover_tap">Tap</string>
     <string name="gb_cover_tap_info">What a single tap on the player\'s cover does. In Cover layout or over a full-screen video, tapping still shows or hides the controls.</string>
     <string name="gb_cover_tap_keywords">tap cover single tap artwork action play pause lyrics queue like full bleed immersive</string>
+    <string name="follow_the_phone">Follow the phone</string>
+    <string name="tv_backdrop_style">Background style</string>
+    <!-- 1.8.9.6 (I289, #805): Fill the screen with full-screen video -->
+    <string name="fill_the_screen_with_video">Full-screen video fills the screen</string>
+    <string name="fill_the_screen_with_video_info">A music video in full screen covers the whole screen, cropping its edges, instead of fitting inside black bars. The Fill button on the full-screen video changes this too.</string>
+    <string name="fill_the_screen_with_video_keywords">fill fit zoom crop black bars letterbox full screen music video aspect</string>
+    <string name="last_used">Last used</string>
+    <string name="hl_library_buttons">Library\'s buttons</string>
+    <string name="hl_library_buttons_info">Choose which buttons show above your playlists in Library.</string>
+    <string name="hl_library_buttons_keywords">hide show library buttons open a link new folder smart playlist</string>
+    <string name="playback_face_down_stay">Stay paused when picked up</string>
+    <string name="playback_face_down_stay_info">When you pick the phone up, the music stays paused until you press play.</string>
+    <string name="playback_face_down_stay_keywords">face down flip pick up stay paused keep paused no resume</string>
+    <string name="playback_face_down_sensitivity">Face-down sensitivity</string>
+    <string name="playback_face_down_sensitivity_info">How long the phone must lie face down before the music pauses. High reacts sooner. Low waits longer, so a quick flip never pauses it.</string>
+    <string name="playback_face_down_sensitivity_keywords">face down flip sensitivity sensitive how long delay sooner later low medium high</string>
+    <string name="playback_face_down_group">Phone face down</string>
+    <string name="download_now">Download now</string>
 </resources>

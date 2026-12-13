@@ -6121,4 +6121,22 @@
     <string name="tv_ambient_keep_player">Διατήρηση οθόνης αναπαραγωγής</string>
     <string name="tv_ambient_keep_info">Διατήρηση οθόνης αναπαραγωγής: όσο παίζει μουσική, μένει η οθόνη αναπαραγωγής, αντί για την ήρεμη οθόνη ή την προφύλαξη οθόνης της τηλεόρασης.</string>
     <string name="moved">Μετακινήθηκε το «%1$s»</string>
+    <string name="follow_the_phone">Όπως το τηλέφωνο</string>
+    <string name="tv_backdrop_style">Στυλ φόντου</string>
+    <!-- 1.8.9.6 (I289, #805): Fill the screen with full-screen video -->
+    <string name="fill_the_screen_with_video">Το βίντεο πλήρους οθόνης γεμίζει την οθόνη</string>
+    <string name="fill_the_screen_with_video_info">Ένα μουσικό βίντεο σε πλήρη οθόνη καλύπτει ολόκληρη την οθόνη και κόβει τις άκρες του, αντί να χωράει ανάμεσα σε μαύρες γραμμές. Το κουμπί Γέμισμα στο βίντεο πλήρους οθόνης το αλλάζει κι αυτό.</string>
+    <string name="fill_the_screen_with_video_keywords">γέμισμα προσαρμογή ζουμ περικοπή μαύρες γραμμές letterbox πλήρης οθόνη μουσικό βίντεο αναλογία</string>
+    <string name="last_used">Τελευταία χρήση</string>
+    <string name="hl_library_buttons">Κουμπιά στη Βιβλιοθήκη</string>
+    <string name="hl_library_buttons_info">Επιλέξτε ποια κουμπιά εμφανίζονται πάνω από τις λίστες σας στη Βιβλιοθήκη.</string>
+    <string name="hl_library_buttons_keywords">απόκρυψη εμφάνιση βιβλιοθήκη κουμπιά άνοιγμα συνδέσμου νέος φάκελος έξυπνη λίστα</string>
+    <string name="playback_face_down_stay">Παραμονή σε παύση μετά το σήκωμα</string>
+    <string name="playback_face_down_stay_info">Όταν σηκώσετε το τηλέφωνο, η μουσική μένει σε παύση μέχρι να πατήσετε αναπαραγωγή.</string>
+    <string name="playback_face_down_stay_keywords">οθόνη προς τα κάτω αναποδογύρισμα σήκωμα παραμονή σε παύση χωρίς συνέχιση</string>
+    <string name="playback_face_down_sensitivity">Ευαισθησία οθόνης προς τα κάτω</string>
+    <string name="playback_face_down_sensitivity_info">Πόση ώρα πρέπει να μείνει το τηλέφωνο με την οθόνη προς τα κάτω πριν κάνει παύση η μουσική. Η Υψηλή αντιδρά νωρίτερα. Η Χαμηλή περιμένει περισσότερο, ώστε ένα γρήγορο γύρισμα να μην τη σταματά.</string>
+    <string name="playback_face_down_sensitivity_keywords">οθόνη προς τα κάτω αναποδογύρισμα ευαισθησία πόση ώρα καθυστέρηση νωρίτερα αργότερα χαμηλή μεσαία υψηλή</string>
+    <string name="playback_face_down_group">Τηλέφωνο με την οθόνη προς τα κάτω</string>
+    <string name="download_now">Λήψη τώρα</string>
 </resources>

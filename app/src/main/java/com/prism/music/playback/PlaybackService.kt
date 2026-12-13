@@ -195,6 +195,15 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
     private lateinit var carLyrics: CarLyrics
     /** Android Auto's connections to Prism. */
     private val carControllers = HashSet<MediaSession.ControllerInfo>()
+    /** I203: the song [id] can play with no connection: a download (lossless files count), a file on the phone, or fully cached. */
+    private fun canPlayHere(id: String?): Boolean {
+        if (c.network.isOnline()) return true
+        if (id.isNullOrBlank()) return false
+        // Downloaded or a file on the phone or fully cached; or a music video kept under its song's download.
+        return c.availableOffline(id) || c.downloadStandIns.value[id]?.let { c.downloads.isDownloaded(it) } == true
+    }
+
+
     /**
      * #741: the restored queue was got ready for a car that connected ([prepareForCar]) and hasn't been ready or played
      * since. An error now leaves it where it is, paused ([onPlayerError]): nothing skips or starts by itself.
@@ -463,6 +472,8 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
             }
         }
         scope.launch { c.library.likedIds.collect { updateButtons() } }
+        // I203: the download list loads in the background; a car that connected before it arrived gets the restored song when it does.
+        scope.launch { c.downloads.downloads.collect { if (carControllers.isNotEmpty()) prepareForCar() } }
         // Sing: getting the playing and next songs ready, and the key moved for the singer.
         scope.launch {
             kotlinx.coroutines.flow.combine(c.sing.on, c.sing.semitones) { on, st -> on to st }.collect { (on, _) ->
@@ -536,6 +547,8 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
             // 1.8.8.5: the chosen song comes in at the level of the one it leaves.
             mainDb = { mainLevel.db },
             headDb = { headLevel?.db ?: Float.NaN },
+            mainPeak = { mainLevel.peak },
+            headPeak = { headLevel?.peak ?: Float.NaN },
             firstSoundMs = { id -> c.mixTempo.cached(id)?.firstSoundMs ?: 0L },
             on = { c.settings.current.sound.skipBlend },
             light = { c.settings.current.performanceMode || (getSystemService(POWER_SERVICE) as? android.os.PowerManager)?.isPowerSaveMode == true },
@@ -2854,7 +2867,8 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
             override val blocked get() = c.cast.casting || carControllers.isNotEmpty() || inCall()
             override fun pause() = player.pause()
             override fun play() = player.play()
-        }).also { faceDown = it; player.addListener(it) }
+        }, stayPaused = { c.settings.current.behavior.faceDownStayPaused }, sensitivity = { c.settings.current.behavior.faceDownSensitivity })
+            .also { faceDown = it; player.addListener(it) }
         f.update()
     }
 
@@ -3221,12 +3235,13 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
      * #741: a queue restored after a restart sits idle ([restoreQueue] doesn't prepare it), and Android Auto reads an idle
      * session as "nothing playing" (Media3 maps STATE_IDLE to the legacy STATE_NONE): the car showed nothing to resume.
      * When a car connects, the restored song is got ready at its place, paused, as on every good reconnect: the car shows
-     * it and one tap resumes it. Offline it stays as it was (its stream couldn't be had); an error while getting it
+     * it and one tap resumes it. Offline it is only got ready when the song plays from here (downloaded, or a file on the phone: I203); otherwise it
+     * stays as it was (its stream couldn't be had). An error while getting it
      * ready leaves it paused on the same song ([carQuietPrepare]).
      */
     private fun prepareForCar() {
         if (player.playbackState != Player.STATE_IDLE || player.mediaItemCount == 0 || player.playerError != null) return
-        if (player.playWhenReady || !c.network.isOnline()) return
+        if (player.playWhenReady || !canPlayHere(player.currentMediaItem?.mediaId)) return
         carQuietPrepare = true
         AudioDiagnostics.log("control", "a car connected to the restored queue: getting ${player.currentMediaItem?.mediaId} ready at ${player.currentPosition / 1000} s, paused")
         player.prepare()

@@ -513,6 +513,16 @@ fun HomeScreen(bottomPadding: androidx.compose.ui.unit.Dp) {
                             val songs = remember(dls) { if (dls.isEmpty()) emptyList() else c.downloads.completedSongs() }
                             if (songs.isNotEmpty()) SongSection(cfg, cfg.titled(tr(R.string.downloads)), null, songs.take(20)) { nav.go(Routes.DOWNLOADS) }
                         }
+                        HomeSections.LOCAL_FILES -> {
+                            val tracks by c.localMusic.tracks.collectAsState()
+                            val songs = remember(tracks) { tracks.take(20).map { it.song } }
+                            if (songs.isNotEmpty()) SongSection(cfg, cfg.titled(tr(R.string.local_files)), null, songs) { nav.go(Routes.LOCAL) }
+                        }
+                        HomeSections.SEARCH -> HomeSearchSection(
+                            placeholder = cfg.name ?: tr(R.string.songs_albums_artists_lyrics),
+                            onSearch = { nav.go(Routes.SEARCH) },
+                            onRecognize = { nav.go(Routes.RECOGNIZE) },
+                        )
                         HomeSections.SPEED_DIAL -> SpeedDialSection(cfg, if (online) dialItems else dialItems.filter { it is SongItem && c.availableOffline(it.id) }, youtubeDialOnly, settings.home.speedDialRows, openItem)
                         HomeSections.MADE_FOR_YOU -> MadeForYouSection(cfg, offline = !online, yours = yours?.mixes.orEmpty())
                         HomeSections.NEW_RELEASES -> if (online) NewReleasesSection(cfg)
@@ -595,6 +605,40 @@ fun HomeScreen(bottomPadding: androidx.compose.ui.unit.Dp) {
         }
     }
     TopScrollEdge({ edge })
+    }
+}
+
+/**
+ * Search as a Home section (1.8.9.6, #791): the same glass pill Search uses, opening Search on tap (which honors
+ * Settings → Home & Library → Search → "Open the keyboard") and song recognition on the trailing button.
+ */
+@Composable
+internal fun HomeSearchSection(
+    placeholder: String,
+    onSearch: () -> Unit,
+    onRecognize: () -> Unit,
+) {
+    val ui = com.prism.music.ui.theme.LocalUi.current
+    com.prism.music.ui.theme.GlassSurface(
+        Modifier.padding(horizontal = 16.dp, vertical = ui.gap(10.dp)).fillMaxWidth().height(54.dp).testTag("homeSearchBar"),
+        shape = ui.shape(27.dp), elevation = 6.dp, inPage = true,
+    ) {
+        Row(
+            Modifier.fillMaxSize().clickable(onClickLabel = tr(R.string.search), onClick = onSearch).padding(start = 16.dp, end = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(PrismIcons.Search, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            Spacer(Modifier.width(12.dp))
+            Text(
+                placeholder, Modifier.weight(1f),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1, overflow = TextOverflow.Ellipsis,
+            )
+            IconButton(onClick = onRecognize, modifier = Modifier.testTag("homeSearchRecognize")) {
+                Icon(PrismIcons.Recognize, tr(R.string.widget_recognize_empty), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
     }
 }
 

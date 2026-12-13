@@ -6030,4 +6030,22 @@
     <string name="tv_ambient_keep_player">プレーヤーを表示したままにする</string>
     <string name="tv_ambient_keep_info">プレーヤーを表示したままにする：音楽の再生中は、アンビエント画面やテレビのスクリーンセーバーに切り替わらず、プレーヤーが表示され続けます。</string>
     <string name="moved">「%1$s」を移動しました</string>
+    <string name="follow_the_phone">スマホに合わせる</string>
+    <string name="tv_backdrop_style">背景のスタイル</string>
+    <!-- 1.8.9.6 (I289, #805): Fill the screen with full-screen video -->
+    <string name="fill_the_screen_with_video">全画面の動画で画面いっぱいに表示</string>
+    <string name="fill_the_screen_with_video_info">全画面のミュージックビデオを、黒い帯の内側に収めず、端をトリミングして画面全体に表示します。全画面動画の「フィル」ボタンでも切り替えられます。</string>
+    <string name="fill_the_screen_with_video_keywords">フィル フィット ズーム トリミング 黒帯 レターボックス 全画面 ミュージックビデオ 縦横比</string>
+    <string name="last_used">最後に使ったタブ</string>
+    <string name="hl_library_buttons">ライブラリのボタン</string>
+    <string name="hl_library_buttons_info">ライブラリのプレイリストの上に表示するボタンを選びます。</string>
+    <string name="hl_library_buttons_keywords">非表示 表示 ライブラリ ボタン リンクを開く 新しいフォルダ スマートプレイリスト</string>
+    <string name="playback_face_down_stay">持ち上げても一時停止のまま</string>
+    <string name="playback_face_down_stay_info">スマートフォンを持ち上げても、再生を押すまで音楽は一時停止のままです。</string>
+    <string name="playback_face_down_stay_keywords">伏せる 裏返す 持ち上げる 一時停止のまま 再開しない</string>
+    <string name="playback_face_down_sensitivity">伏せ検出の感度</string>
+    <string name="playback_face_down_sensitivity_info">音楽が一時停止するまで、スマートフォンを伏せておく時間です。高いと早く反応します。低いと長く待つので、さっと裏返しても止まりません。</string>
+    <string name="playback_face_down_sensitivity_keywords">伏せる 裏返す 感度 どのくらい 遅れ 早く 遅く 低 中 高</string>
+    <string name="playback_face_down_group">スマートフォンを伏せたとき</string>
+    <string name="download_now">今すぐダウンロード</string>
 </resources>
