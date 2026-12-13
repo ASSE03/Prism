@@ -22,6 +22,9 @@ object SingleInstance {
     private const val PORT_FILE = "instance.port"
     private const val CMD_SHOW = "SHOW"
     private const val CMD_ARG_PREFIX = "ARG:"
+    /** At most this many lines (and this long) are read from a second launch: a bound on what another local process can send. */
+    internal const val MAX_LINES = 33
+    internal const val MAX_LINE = 16_384
 
     sealed interface AcquireResult {
         class Primary(private val handle: PrimaryHandle) : AcquireResult, Closeable by handle {
@@ -88,7 +91,7 @@ object SingleInstance {
                 client.use { sock ->
                     sock.soTimeout = 1000
                     val lines = runCatching {
-                        BufferedReader(InputStreamReader(sock.getInputStream(), Charsets.UTF_8)).readLines()
+                        BufferedReader(InputStreamReader(sock.getInputStream(), Charsets.UTF_8)).lineSequence().take(MAX_LINES).filter { it.length <= MAX_LINE }.toList()
                     }.getOrDefault(emptyList())
                     if (lines.firstOrNull() == CMD_SHOW) {
                         val received = lines.drop(1)

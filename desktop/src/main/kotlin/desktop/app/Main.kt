@@ -159,6 +159,8 @@ fun main(args: Array<String>) {
         incomingArgs.tryEmit(initialArgs)
     }
     val primaryHandle = instance as SingleInstance.AcquireResult.Primary
+    // prism:// links and "Open with" for music files, from the installed app only (never takes over a file type).
+    WindowsRegistration.registerIfInstalled()
     // A restore picked last time (Settings → Backup & about) goes in place first, before anything opens its files.
     val restored = desktop.data.backup.PendingRestore.apply(dataDir)
     // The database (%LOCALAPPDATA%\Prism\prism.db): opened once here, closed at exit. Without it (a file from a newer

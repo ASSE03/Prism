@@ -165,27 +165,15 @@ class LaunchLinksTest {
     }
 
     @Test
-    fun installerConfigRegistersPerUserFileAssociationsAndPrismProtocol() {
+    fun installerStaysPerUserAndNeverTakesOverAMusicType() {
         val root = listOf(File("."), File("desktop")).firstOrNull { File(it, "build.gradle.kts").isFile }
             ?: error("desktop/build.gradle.kts not found")
         val gradleText = File(root, "build.gradle.kts").readText()
-
         assertTrue("Installer must stay per-user", gradleText.contains("perUserInstall = true"))
-        for (ext in SUPPORTED_AUDIO_EXTENSIONS) {
-            assertTrue(
-                "Missing fileAssociation for .$ext in build.gradle.kts",
-                gradleText.contains("\"$ext\""),
-            )
-        }
-
-        val wxs = File(root, "installer/windows/prism-protocol.wxs")
-        assertTrue("Missing prism-protocol.wxs", wxs.isFile)
-        val doc = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(wxs)
-        assertNotNull(doc.documentElement)
-        val wxsText = wxs.readText()
-        assertTrue("Protocol must be per-user (HKCU)", wxsText.contains("Root=\"HKCU\""))
-        assertTrue("Protocol must register Software\\Classes\\prism", wxsText.contains("Software\\Classes\\prism"))
-        assertTrue("Protocol must set URL Protocol value", wxsText.contains("Name=\"URL Protocol\""))
-        assertTrue("Protocol command must pass %1 to Prism.exe", wxsText.contains("Prism.exe") && wxsText.contains("%1"))
+        // File types are never associated by the installer (that can make Prism a type's default); the installed app
+        // only adds itself to "Open with" and registers prism:// (WindowsRegistrationTest).
+        assertTrue("No installer file associations", !gradleText.contains("fileAssociation("))
+        assertTrue("prism:// is registered by the app, not a WiX fragment jpackage never includes",
+            !File(root, "installer/windows/prism-protocol.wxs").exists())
     }
 }

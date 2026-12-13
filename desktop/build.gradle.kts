@@ -349,16 +349,8 @@ compose.desktop {
             description = "Prism"
             licenseFile.set(file("../LICENSE"))
             modules("java.instrument", "java.management", "java.net.http", "jdk.dynalink", "jdk.unsupported", "java.naming", "jdk.crypto.ec", "java.sql")
-            // desktop/finish-m9 (B49): per-user music file associations (registered at install time; prism:// protocol in installer/windows/prism-protocol.wxs).
-            fileAssociation("audio/mpeg", "mp3", "MP3 Audio")
-            fileAssociation("audio/flac", "flac", "FLAC Audio")
-            fileAssociation("audio/mp4", "m4a", "M4A Audio")
-            fileAssociation("audio/aac", "aac", "AAC Audio")
-            fileAssociation("audio/ogg", "ogg", "OGG Audio")
-            fileAssociation("audio/opus", "opus", "Opus Audio")
-            fileAssociation("audio/wav", "wav", "WAV Audio")
-            fileAssociation("audio/x-ms-wma", "wma", "WMA Audio")
-            fileAssociation("audio/webm", "webm", "WebM Audio")
+            // B49: no installer file associations (they can take a music type over); the installed app adds itself to
+            // "Open with" and registers prism:// links instead (desktop.app.WindowsRegistration).
             windows { iconFile.set(file("icons/prism.ico")); menuGroup = "Prism"; upgradeUuid = "6f1b8c1e-3d0a-4c55-9a77-2b0b3f8e9a10"; shortcut = true; perUserInstall = true }
         }
     }
