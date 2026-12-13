@@ -17,7 +17,11 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.isActive
+import kotlinx.coroutines.runInterruptible
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.Base64
@@ -87,6 +91,10 @@ class DesktopRecognizer(
                 _state.value = State.Failed(e.message ?: tr(R.string.couldn_t_listen), blocked = e is MicProblem.Blocked)
             } catch (e: Exception) {
                 _state.value = State.Failed(e.message ?: tr(R.string.couldn_t_listen))
+            } catch (e: Throwable) {
+                // Never left showing "Listening" after something went badly wrong.
+                _state.value = State.Failed(tr(R.string.couldn_t_listen))
+                throw e
             } finally {
                 if (resumeAfter) { resumeAfter = false; withContext(NonCancellable) { setPlaying(true) } }
             }
@@ -97,13 +105,16 @@ class DesktopRecognizer(
 
     private suspend fun listen(): State = withContext(Dispatchers.IO) {
         val mic = microphone.open()
+        // A read waiting on the microphone doesn't see a cancel: the microphone is closed the moment this is cancelled
+        // (Cancel, or Prism quitting), which lets the read go. Closed once, here, either way.
+        val closer = launch(start = CoroutineStart.UNDISPATCHED) { try { awaitCancellation() } finally { runCatching { mic.close() } } }
         val rate = mic.rate
         val all = ShortArray((rate * MAX_MS / 1000).toInt())
         var have = 0
         val chunk = ShortArray(rate / 10)
         val tries = ArrayList<Deferred<ShazamResult?>>()
         var nextTry = 0
-        var offline = false
+        val offline = AtomicBoolean(false)
         var rateLimited = false
         var loudest = 0
         var heardAt = now()
@@ -123,22 +134,32 @@ class DesktopRecognizer(
                 if (nextTry < TRIES_MS.size && have * 1000L / rate >= TRIES_MS[nextTry]) {
                     nextTry++
                     val samples = to16k(all, have, rate)
-                    tries += async { runCatching { lookup(ShazamSignature.of(samples)) }.onFailure { offline = true }.getOrNull() }
+                    tries += async {
+                        try {
+                            runInterruptible { lookup(ShazamSignature.of(samples)) }
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (e: Exception) {
+                            offline.set(true); null
+                        }
+                    }
                 }
-                tries.firstOrNull { it.isCompleted && it.getCompleted() is ShazamResult.Match }?.let { return@withContext found(it.getCompleted() as ShazamResult.Match, heardAt) }
+                matched(tries)?.let { m -> tries.forEach { it.cancel() }; return@withContext found(m, heardAt) }
                 if (tries.any { it.isCompleted && it.getCompleted() == ShazamResult.RateLimited }) { rateLimited = true; break }
             }
         } finally {
-            runCatching { mic.close() }
+            closer.cancel()
         }
-        for (t in tries) {
-            val r = t.await()
-            if (r is ShazamResult.Match) return@withContext found(r, heardAt)
-            if (r == ShazamResult.RateLimited) rateLimited = true
+        // The tries still out: the first match wins (the others are called off); a slow one doesn't hold up a found one.
+        while (true) {
+            matched(tries)?.let { m -> tries.forEach { it.cancel() }; return@withContext found(m, heardAt) }
+            if (tries.all { it.isCompleted }) break
+            kotlinx.coroutines.delay(20)
         }
+        if (tries.any { it.getCompleted() == ShazamResult.RateLimited }) rateLimited = true
         when {
             rateLimited -> State.RateLimited
-            offline && have >= rate * 3 -> {
+            offline.get() && have >= rate * 3 -> {
                 // Kept for later: only the fingerprint.
                 val sig = ShazamSignature.of(to16k(all, have, rate))
                 history()?.insert(RecognitionEntity(at = now(), status = "pending", signature = Base64.getEncoder().encodeToString(sig.encode())))
@@ -147,6 +168,9 @@ class DesktopRecognizer(
             else -> State.NotFound
         }
     }
+
+    private fun matched(tries: List<Deferred<ShazamResult?>>): ShazamResult.Match? =
+        tries.firstNotNullOfOrNull { t -> if (t.isCompleted && !t.isCancelled) t.getCompleted() as? ShazamResult.Match else null }
 
     private suspend fun found(m: ShazamResult.Match, heardAt: Long): State {
         val song = runCatching { findSong(m) }.getOrNull()

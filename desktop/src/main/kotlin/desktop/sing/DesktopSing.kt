@@ -14,6 +14,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.asCoroutineDispatcher
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -359,12 +360,32 @@ class DesktopSing(
     /** Clears every song's separated vocals (Settings). */
     fun clearStore() = store.clear()
 
+    /**
+     * Sing's model removed (Settings): Sing switched off, the song in hand let go and the networks closed on Sing's own
+     * thread (never under a separation that's using them), and only then the files deleted.
+     */
+    suspend fun removeModel(model: SingModel) {
+        setOn(false)
+        letGoNow()
+        withContext(dispatcher) { letGoOfHeld(); networks.close() }
+        model.delete()
+        rechoose()
+    }
+
+    private fun letGoOfHeld() {
+        held?.second?.let { runCatching { it.close() } }
+        held = null
+    }
+
     override fun close() {
         closed = true
         letGoNow()
-        scope.launch { withContext(dispatcher) { held?.second?.close(); held = null; networks.close() } }
+        releaseJob?.cancel()
+        // Handed to Sing's thread before it's told to stop, so it runs (after a separation still under way stops).
+        runCatching { worker.execute { letGoOfHeld(); runCatching { networks.close() } } }
         worker.shutdown()
         runCatching { worker.awaitTermination(2, TimeUnit.SECONDS) }
+        scope.cancel()
     }
 
     companion object {

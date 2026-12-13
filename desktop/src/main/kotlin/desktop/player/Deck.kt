@@ -26,7 +26,7 @@ class Track(
 /**
  * A step on one song's own sound, in place, before skip silence and speed & pitch (Sing takes the song's voice out
  * here, desktop.sing.VocalStage): [frames] stereo frames of song [key], the first at content time [startUs], at the
- * deck's rate. Called on the deck's decode thread.
+ * deck's rate. Called on the deck's decode thread, outside the deck's lock (the mixer never waits for it).
  */
 fun interface SongStage {
     fun process(data: FloatArray, frames: Int, key: Long, startUs: Double)
@@ -67,6 +67,9 @@ class Deck(val name: String, val outRate: Int = 48000, private val capacityFrame
     @Volatile var listener: DeckListener? = null
     /** The step on each song's own sound ([SongStage]; Sing), or null. */
     @Volatile var songStage: SongStage? = null
+    /** While the decode thread is in the lock with a [songStage]: the pieces it collects for it, taken outside the lock. */
+    private var staged: ArrayList<Staged>? = null
+    private class Staged(val data: FloatArray, val n: Int, val key: Long, val us: Double)
 
     private val lock = ReentrantLock()
     private val changed = lock.newCondition()
@@ -306,7 +309,13 @@ class Deck(val name: String, val outRate: Int = 48000, private val capacityFrame
     /** Resampled sound on to the meter, then through skip silence and speed & pitch (when on) into the queue. */
     private fun feed(data: FloatArray, n: Int, key: Long, us: Double) {
         measure(data, n, key, us)
+        staged?.let { it += Staged(data, n, key, us); return }
         songStage?.let { st -> runCatching { st.process(data, n, key, us) } }
+        onward(data, n, key, us)
+    }
+
+    /** Through skip silence and speed & pitch (when on) into the queue. */
+    private fun onward(data: FloatArray, n: Int, key: Long, us: Double) {
         val sp = speedPitch
         if (!trimOn && sp == null) { add(data, n, key, us, 1e6 / outRate); return }
         val onward: (TimedPiece) -> Unit = if (sp == null) { p -> add(p) } else { p -> sp.process(p.data, p.frames, p.key, p.startUs) { add(it) } }
@@ -353,6 +362,7 @@ class Deck(val name: String, val outRate: Int = 48000, private val capacityFrame
     // ---------------------------------------------------------------- decode thread
 
     private fun runDecoder() {
+        val pieces = ArrayList<Staged>()
         while (running) {
             var track: Track
             var myGen: Long
@@ -386,6 +396,7 @@ class Deck(val name: String, val outRate: Int = 48000, private val capacityFrame
                 }
                 continue
             }
+            val stage = songStage
             lock.withLock {
                 if (gen != myGen || current !== track) return@withLock
                 if (chunk == null) {
@@ -406,7 +417,14 @@ class Deck(val name: String, val outRate: Int = 48000, private val capacityFrame
                 if (chunk.startFrame != expectFrame || segments.isEmpty()) segments += Segment(r.inputFrames, track.key, chunk.startFrame, rate)
                 expectFrame = chunk.startFrame + chunk.frames
                 decodedEndFrame = expectFrame
-                push(r.process(chunk.data, chunk.frames))
+                if (stage != null) staged = pieces
+                try { push(r.process(chunk.data, chunk.frames)) } finally { staged = null }
+            }
+            // The song step runs outside the lock; what it hands back goes on only if nothing moved meanwhile (a seek).
+            if (stage != null && pieces.isNotEmpty()) {
+                for (p in pieces) runCatching { stage.process(p.data, p.n, p.key, p.us) }
+                lock.withLock { if (gen == myGen && current === track) for (p in pieces) onward(p.data, p.n, p.key, p.us) }
+                pieces.clear()
             }
         }
     }

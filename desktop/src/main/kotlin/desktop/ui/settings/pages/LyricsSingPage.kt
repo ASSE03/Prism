@@ -406,7 +406,7 @@ private fun SingModelRows(parts: desktop.sing.SingParts) {
         info = tr(R.string.d_takes_the_singer_s_voice_out), action = true,
     ) {
         when (state) {
-            desktop.sing.SingModel.State.Ready -> { parts.sing.setOn(false); parts.model.delete(); parts.sing.rechoose() }
+            desktop.sing.SingModel.State.Ready -> { scope.launch { parts.sing.removeModel(parts.model) } }
             is desktop.sing.SingModel.State.Downloading -> {}
             else -> scope.launch { parts.sing.downloadModel(parts.model) }
         }

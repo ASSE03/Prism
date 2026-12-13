@@ -62,10 +62,9 @@ object SingSetup {
     fun attach(parts: SingParts, player: PlayerController, settings: StateFlow<AppSettings>, scope: CoroutineScope): AutoCloseable {
         val sing = parts.sing
         val desktop = player as? DesktopPlayer
-        val stage = desktop?.let { p ->
-            VocalStage(sing, { key -> p.songOfKey(key)?.takeIf { sing.canSing(it) }?.id }, p.engine.rate).also { st ->
-                p.engine.decks.forEach { it.songStage = st }
-            }
+        // Each deck its own step: a step follows one song at a time (a crossfade plays two).
+        val stages = if (desktop == null) emptyMap() else desktop.engine.decks.associateWith { deck ->
+            VocalStage(sing, { key -> desktop.songOfKey(key)?.takeIf { sing.canSing(it) }?.id }, desktop.engine.rate).also { deck.songStage = it }
         }
         val upcoming = player.state.map { s -> listOfNotNull(s.current, s.queue.getOrNull(s.index + 1)) }
             .distinctUntilChanged { a, b -> a.map { it.id } == b.map { it.id } }
@@ -75,8 +74,7 @@ object SingSetup {
         }
         return AutoCloseable {
             job.cancel()
-            desktop?.engine?.decks?.forEach { if (it.songStage === stage) it.songStage = null }
-            stage?.close()
+            stages.forEach { (deck, stage) -> if (deck.songStage === stage) deck.songStage = null; stage.close() }
             sing.close()
         }
     }

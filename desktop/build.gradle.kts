@@ -1,4 +1,5 @@
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
+import java.security.MessageDigest
 import java.util.Properties
 
 plugins {
@@ -576,12 +577,21 @@ sourceSets.test { resources.srcDir(licenseModules) }
 // version as the phone's. Loaded only when Sing first separates a song.
 val ortFull by configurations.creating { isTransitive = false }
 dependencies { ortFull("com.microsoft.onnxruntime:onnxruntime:1.31.0") }
+// desktop/sing: the jar as Maven Central has it (its SHA-1 there, b7a30ddd…, matched on 13 Dec 2026), checked before
+// it's repacked with only its Windows x64 libraries and without any signature files (a repacked jar isn't signed).
+val ortSha256 = "d3f903af31fe8f01300adb6b2b67297aa5bee7895909afc32e76ef29a3921149"
 val ortWindowsJar by tasks.registering(Jar::class) {
     archiveFileName.set("onnxruntime-1.31.0-win-x64.jar")
     destinationDirectory.set(layout.buildDirectory.dir("onnxruntime"))
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    inputs.property("ortSha256", ortSha256)
+    doFirst {
+        val sha = MessageDigest.getInstance("SHA-256").digest(ortFull.singleFile.readBytes()).joinToString("") { "%02x".format(it) }
+        check(sha == ortSha256) { "onnxruntime-1.31.0.jar isn't the one checked (SHA-256 $sha)" }
+    }
     from({ zipTree(ortFull.singleFile) }) {
         exclude { it.path.startsWith("ai/onnxruntime/native/") && !it.path.startsWith("ai/onnxruntime/native/win-x64") }
+        exclude("META-INF/*.SF", "META-INF/*.DSA", "META-INF/*.RSA", "META-INF/*.EC")
     }
 }
 dependencies { implementation(files(ortWindowsJar)) }

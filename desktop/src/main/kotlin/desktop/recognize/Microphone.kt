@@ -63,25 +63,45 @@ object MicPrivacy {
  * 48 / 44.1 kHz where 16 kHz isn't offered (brought down after). Only ever opened when the listener asks to recognize
  * a song.
  */
-class JavaSoundMicrophone(private val privacyBlocked: () -> Boolean = { MicPrivacy.blocked() }) : Microphone {
+class JavaSoundMicrophone(
+    private val privacyBlocked: () -> Boolean = { MicPrivacy.blocked() },
+    /** The system's input line for a format, or null where it isn't offered (tests hand in their own). */
+    private val lineFor: (AudioFormat) -> TargetDataLine? = ::systemLine,
+) : Microphone {
     override fun open(): MicStream {
         if (privacyBlocked()) throw MicProblem.Blocked()
+        // Busy at one rate may still open at another: busy is only said once none would open.
+        var busy = false
         for (rate in intArrayOf(16_000, 48_000, 44_100)) {
             val format = AudioFormat(rate.toFloat(), 16, 1, true, false)
-            val info = DataLine.Info(TargetDataLine::class.java, format)
-            if (!AudioSystem.isLineSupported(info)) continue
-            val line = try {
-                AudioSystem.getLine(info) as TargetDataLine
-            } catch (_: Exception) { continue }
+            val line = runCatching { lineFor(format) }.getOrNull() ?: continue
             try {
                 line.open(format, rate / 5 * 2)
             } catch (_: LineUnavailableException) {
-                throw MicProblem.Busy()
-            } catch (_: Exception) { continue }
-            line.start()
+                busy = true
+                runCatching { line.close() }
+                continue
+            } catch (_: Exception) {
+                runCatching { line.close() }
+                continue
+            }
+            try {
+                line.start()
+            } catch (_: Exception) {
+                runCatching { line.close() }
+                continue
+            }
             return LineStream(line, rate)
         }
-        throw MicProblem.Missing()
+        throw if (busy) MicProblem.Busy() else MicProblem.Missing()
+    }
+
+    companion object {
+        fun systemLine(format: AudioFormat): TargetDataLine? {
+            val info = DataLine.Info(TargetDataLine::class.java, format)
+            if (!AudioSystem.isLineSupported(info)) return null
+            return AudioSystem.getLine(info) as TargetDataLine
+        }
     }
 
     private class LineStream(private val line: TargetDataLine, override val rate: Int) : MicStream {

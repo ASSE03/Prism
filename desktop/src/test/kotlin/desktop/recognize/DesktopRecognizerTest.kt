@@ -122,11 +122,12 @@ class DesktopRecognizerTest {
     }
 
     @Test fun aMicrophoneAt48kHzIsBroughtDownForTheFingerprint() {
-        var rate = 0
-        val r = recognizer(FakeMic(rate = 48_000), lookup = { rate = ShazamSignature.RATE; assertTrue(it.sampleMs in 3_900..4_100); match })
+        val asked = Collections.synchronizedList(ArrayList<ShazamSignature>())
+        val r = recognizer(FakeMic(rate = 48_000), lookup = { asked += it; match })
         r.start()
         assertTrue(r.await() is DesktopRecognizer.State.Found)
-        assertEquals(16_000, rate)
+        assertEquals(16_000, ShazamSignature.RATE)
+        assertTrue("4 s of it at 16 kHz: ${asked.map { it.sampleMs }}", asked.minOf { it.sampleMs } in 3_900..4_100)
     }
 
     @Test fun shazamAskingToWaitIsSaid() {
@@ -211,5 +212,86 @@ class DesktopRecognizerTest {
         val sig = ShazamSignature.of(samples)
         val back = ShazamSignature.decode(sig.encode())
         assertEquals(sig.uri(), back.uri())
+    }
+
+    /** A stand-in for a Windows input line (never the real one): busy, or failing to start, as asked. */
+    private class FakeLine(val busy: Boolean = false, val failStart: Boolean = false) {
+        @Volatile var opened = false
+        @Volatile var closed = false
+        val line: javax.sound.sampled.TargetDataLine = java.lang.reflect.Proxy.newProxyInstance(
+            javaClass.classLoader, arrayOf(javax.sound.sampled.TargetDataLine::class.java),
+        ) { _, m, _ ->
+            when (m.name) {
+                "open" -> { if (busy) throw javax.sound.sampled.LineUnavailableException("made-up: in use"); opened = true; null }
+                "start" -> { if (failStart) throw IllegalStateException("made-up: won't start"); null }
+                "close" -> { closed = true; null }
+                "isOpen" -> opened && !closed
+                else -> when (m.returnType) {
+                    java.lang.Boolean.TYPE -> false
+                    Integer.TYPE -> 0
+                    java.lang.Long.TYPE -> 0L
+                    java.lang.Float.TYPE -> 0f
+                    else -> null
+                }
+            }
+        } as javax.sound.sampled.TargetDataLine
+    }
+
+    @Test fun aMicrophoneBusyAtOneRateStillOpensAtAnother() {
+        val lines = HashMap<Int, FakeLine>()
+        val mic = JavaSoundMicrophone({ false }) { f -> FakeLine(busy = f.sampleRate == 16_000f).also { lines[f.sampleRate.toInt()] = it }.line }
+        val stream = mic.open()
+        assertEquals(48_000, stream.rate)
+        assertTrue("the busy one let go", lines.getValue(16_000).closed)
+        stream.close()
+        assertTrue(lines.getValue(48_000).closed)
+    }
+
+    @Test fun busyOnlyWhenNoRateOpens() {
+        val mic = JavaSoundMicrophone({ false }) { FakeLine(busy = true).line }
+        val e = runCatching { mic.open() }.exceptionOrNull()
+        assertTrue("busy: $e", e is MicProblem.Busy)
+    }
+
+    @Test fun aLineThatWontStartIsClosed() {
+        val made = ArrayList<FakeLine>()
+        val mic = JavaSoundMicrophone({ false }) { FakeLine(failStart = true).also { made += it }.line }
+        assertTrue(runCatching { mic.open() }.exceptionOrNull() is MicProblem.Missing)
+        assertEquals(3, made.size)
+        assertTrue("each one closed", made.all { it.closed })
+    }
+
+    @Test fun cancelLetsGoOfAMicrophoneStillWaiting() {
+        val letGo = java.util.concurrent.CountDownLatch(1)
+        val stuck = Microphone {
+            object : MicStream {
+                override val rate = 16_000
+                // A read that waits until the microphone is closed (a Windows line with nothing to hand over yet).
+                override fun read(buf: ShortArray, off: Int, len: Int): Int { letGo.await(); return -1 }
+                override fun close() { letGo.countDown() }
+            }
+        }
+        val r = recognizer(stuck, lookup = { ShazamResult.NoMatch })
+        r.start()
+        Thread.sleep(200)
+        assertTrue(r.listening)
+        r.cancel()
+        assertTrue("the microphone was closed", letGo.await(2, java.util.concurrent.TimeUnit.SECONDS))
+        assertEquals(DesktopRecognizer.State.Idle, r.await())
+    }
+
+    @Test fun aFoundSongDoesntWaitForAnEarlierSlowTry() {
+        val calledOff = java.util.concurrent.CountDownLatch(1)
+        var asks = 0
+        val r = recognizer(FakeMic(), lookup = {
+            if (++asks == 1) {
+                // The first try hangs (a slow network); it's called off once the second finds the song.
+                try { Thread.sleep(30_000) } catch (_: InterruptedException) { calledOff.countDown() }
+                ShazamResult.NoMatch
+            } else match
+        })
+        r.start()
+        assertTrue(r.await() is DesktopRecognizer.State.Found)
+        assertTrue("the slow try was called off", calledOff.await(2, java.util.concurrent.TimeUnit.SECONDS))
     }
 }

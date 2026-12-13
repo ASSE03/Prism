@@ -7,6 +7,8 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.util.Collections
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 
 /**
  * The deck's hook for Sing ([Deck.songStage]): each song's own sound passes through it before speed and pitch, with the
@@ -54,5 +56,25 @@ class DeckSongStageTest {
             // The stage hears the song before the pitch: its pieces end at song time, never past the song's 1 s.
             assertTrue(seen.isNotEmpty() && seen.all { it <= 1_000_000.0 + 1 })
         } finally { deck.close() }
+    }
+
+    @Test fun aStageThatTakesItsTimeNeverHoldsUpThePlayersSound() {
+        val inStage = CountDownLatch(1)
+        val letGo = CountDownLatch(1)
+        val deck = Deck("B")
+        try {
+            // The first piece is let through at once; the second waits in the stage (Sing reading a slow disk, say).
+            var pieces = 0
+            deck.songStage = SongStage { _, _, _, _ -> if (++pieces == 2) { inStage.countDown(); letGo.await(10, TimeUnit.SECONDS) } }
+            deck.load(Track(7, SingTestAudio.GenDecoder(48_000 * 4, left = { 0.1f }, right = { 0.1f })))
+            assertTrue("the stage is busy", inStage.await(10, TimeUnit.SECONDS))
+            // The mixer's pull (every 10 ms on the sound thread) still answers at once, with what was ready.
+            val out = FloatArray(480 * 2)
+            val t0 = System.nanoTime()
+            deck.pull(out, 0, 480) { _, _, _, _ -> }
+            deck.readyFrames
+            val ms = (System.nanoTime() - t0) / 1_000_000
+            assertTrue("pull waited $ms ms on the stage", ms < 50)
+        } finally { letGo.countDown(); deck.close() }
     }
 }

@@ -19,6 +19,7 @@ class SingEngineTest {
         assertTrue("its Java bridge too", "ai/onnxruntime/native/win-x64/onnxruntime4j_jni.dll" in natives)
         assertFalse("no Linux or Mac libraries: $natives", natives.any { "/linux-" in it || "/osx-" in it })
         assertTrue("the Java classes are all there", names.count { it.endsWith(".class") } > 50)
+        assertFalse("no signature files (it's repacked): $names", names.any { Regex("META-INF/[^/]+\\.(SF|DSA|RSA|EC)").matches(it) })
     }
 
     @Test fun theEngineStartsFromThem() {

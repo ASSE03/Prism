@@ -47,7 +47,10 @@ class VocalStageTest {
 
     private fun stage(src: Src) = VocalStage(src, { key -> if (key == KEY) ID else null }, RATE).also { stages += it }
 
-    /** Feeds the made-up song through [stage] from [from] for [frames] frames, in decks' blocks; what came out. */
+    /**
+     * Feeds the made-up song through [stage] from [from] for [frames] frames, in decks' blocks at ten times the pace a
+     * deck plays (a deck decodes a little ahead, never minutes at once); what came out.
+     */
     private fun feed(stage: VocalStage, from: Long, frames: Int): FloatArray {
         val out = FloatArray(frames * 2)
         var done = 0
@@ -63,6 +66,7 @@ class VocalStageTest {
             stage.process(block, n, KEY, (from + done) * 1e6 / RATE)
             System.arraycopy(block, 0, out, done * 2, n * 2)
             done += n
+            Thread.sleep(1)
         }
         return out
     }
@@ -150,7 +154,20 @@ class VocalStageTest {
         assertTrue(block.all { it == 0.25f })
     }
 
+    @Test fun aNewTrackStartsWithTheVoiceInUntilItLinesUpAgain() {
+        keepVocals(ID, 30)
+        val stage = VocalStage(Src(store), { key -> if (key == KEY || key == AGAIN) ID else null }, RATE).also { stages += it }
+        var at = playUntilLinedUp(stage)
+        feed(stage, at, RATE / 2); at += RATE / 2
+        assertTrue("the voice is out (${stage.gainNow})", stage.gainNow > 0.9f)
+        // The same song again, as the deck's next track: nothing carried over from the last time it played.
+        stage.process(FloatArray(2), 1, AGAIN, 0.0)
+        assertEquals("lined up afresh", null, stage.alignment.first)
+        assertTrue("the voice is back in until then (${stage.gainNow})", stage.gainNow < 0.01f)
+    }
+
     private companion object {
+        const val AGAIN = 8L
         const val KEY = 7L
         const val ID = "madeupvoc"
         const val BLOCK = 480

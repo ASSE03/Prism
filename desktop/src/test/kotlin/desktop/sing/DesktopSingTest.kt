@@ -194,4 +194,35 @@ class DesktopSingTest {
         assertFalse("x made room for y", s.quickStore.complete("x"))
         assertNotNull("y, the one in hand, stays", s.quickStore.meta("y"))
     }
+
+    /** Networks that note when they're closed, and whether the model's files were still there then. */
+    private class Watched(private val model: SingModel? = null) : SingNetworks {
+        @Volatile var closes = 0
+        @Volatile var filesThereAtClose: Boolean? = null
+        override val available = true
+        override fun load(way: Separation) = Networks(null, null, null)
+        override fun close() { closes++; if (filesThereAtClose == null) filesThereAtClose = model?.ready() }
+    }
+
+    @Test fun closingSingClosesTheEngine() {
+        val nets = Watched()
+        val s = DesktopSing(dir, SingTestAudio.FakeAudio { SingTestAudio.mixed(48_000) }, nets)
+        s.close()
+        assertTrue("the engine was closed (${nets.closes})", nets.closes >= 1)
+    }
+
+    @Test fun removingTheModelLetsGoOfTheEngineBeforeItsFilesGo() {
+        val model = SingModel(dir, okhttp3.OkHttpClient(), base = "http://127.0.0.1:9")
+        model.dir.mkdirs()
+        File(model.dir, "vocals.fp16.onnx").writeText("made-up")
+        File(model.dir, ".ready").writeText("x")
+        assertTrue(model.ready())
+        val nets = Watched(model)
+        val s = DesktopSing(dir, SingTestAudio.FakeAudio { SingTestAudio.mixed(48_000) }, nets).also { made += it }
+        s.setOn(true)
+        kotlinx.coroutines.runBlocking { s.removeModel(model) }
+        assertEquals("closed while its files were still there", true, nets.filesThereAtClose)
+        assertFalse("the model is gone", model.ready())
+        assertFalse("Sing is off", s.onNow)
+    }
 }

@@ -78,6 +78,11 @@ class SingModel(
     private fun fetch() {
         modelsDir.mkdirs()
         val part = File(modelsDir, spec.file + ".part")
+        // Whatever happens (the network drops, it won't unpack), the half file doesn't stay (it can be 36 MB).
+        try { fetchInto(part) } finally { part.delete() }
+    }
+
+    private fun fetchInto(part: File) {
         val req = Request.Builder().url("$base/${spec.file}").build()
         http.newCall(req).execute().use { resp ->
             if (!resp.isSuccessful) throw IOException(tr(R.string.the_download_answered_http, resp.code))
@@ -101,7 +106,7 @@ class SingModel(
                 }
             }
             val sha = digest.digest().joinToString("") { "%02x".format(it) }
-            if (sha != spec.sha256) { part.delete(); throw IOException(tr(R.string.the_download_didn_t_check_out)) }
+            if (sha != spec.sha256) throw IOException(tr(R.string.the_download_didn_t_check_out))
         }
         install(part)
     }
@@ -111,13 +116,19 @@ class SingModel(
         val dir = dir
         dir.deleteRecursively()
         dir.mkdirs()
-        ZipInputStream(zip.inputStream().buffered()).use { z ->
-            while (true) {
-                val e = z.nextEntry ?: break
-                val name = File(e.name).name
-                if (e.isDirectory || name.isBlank()) continue
-                File(dir, name).outputStream().use { z.copyTo(it) }
+        try {
+            ZipInputStream(zip.inputStream().buffered()).use { z ->
+                while (true) {
+                    val e = z.nextEntry ?: break
+                    val name = File(e.name).name
+                    if (e.isDirectory || name.isBlank()) continue
+                    File(dir, name).outputStream().use { z.copyTo(it) }
+                }
             }
+        } catch (t: Throwable) {
+            // A half-unpacked model is no model: nothing of it stays.
+            dir.deleteRecursively()
+            throw t
         }
         zip.delete()
         File(dir, READY).writeText(spec.sha256)

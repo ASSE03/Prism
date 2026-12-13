@@ -49,8 +49,9 @@ class OrtNetworks(private val model: SingModel) : SingNetworks {
         if (way == Separation.QUICK) return Networks(null, null, null)
         val e = env ?: environment().also { env = it }
         val dir = model.dir
-        val v = vocals ?: e.createSession(File(dir, "vocals.fp16.onnx").path, options()).also { vocals = it }
-        val b = if (way == Separation.FULL) backing ?: e.createSession(File(dir, "accompaniment.fp16.onnx").path, options()).also { backing = it }
+        // The options are native too: let go of them once the sessions are made (sessions keep what they need).
+        val v = vocals ?: options().use { o -> e.createSession(File(dir, "vocals.fp16.onnx").path, o) }.also { vocals = it }
+        val b = if (way == Separation.FULL) backing ?: options().use { o -> e.createSession(File(dir, "accompaniment.fp16.onnx").path, o) }.also { backing = it }
         else backing
         return Networks(e, v, b)
     }
