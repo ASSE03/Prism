@@ -12,6 +12,8 @@ interface HandoffLocal {
     val device: String
     /** A TV (it says so in its hello: a phone offers it a remote and its sign-in). */
     val isTv: Boolean get() = false
+    /** What this device says it is in its hello: "tv" or "phone" (a computer says "computer"). */
+    val kind: String get() = if (isTv) "tv" else "phone"
     /** The pairing key shared with [device] (hex), or null. */
     fun secretFor(device: String): String?
     fun savePairing(device: String, name: String, secret: String)
@@ -72,7 +74,7 @@ interface HandoffLocal {
 }
 
 /** The device at the other end, as it proved itself (a pairing's result). */
-data class LinkPeer(val device: String, val name: String, val tv: Boolean)
+data class LinkPeer(val device: String, val name: String, val tv: Boolean, val computer: Boolean = false)
 
 sealed interface HandoffResult {
     /** [note]: something to say (songs that couldn't come). [peer]: who answered, for a [HandoffRequest.Pair]. */
@@ -149,8 +151,10 @@ class HandoffPeer(
     }
 
     /** Everything both sides said (TV or not too), which every key and proof is bound to. */
-    private fun transcript(callerDevice: String, receiverDevice: String, callerKey: String, receiverKey: String, callerNonce: String, receiverNonce: String, callerTv: Boolean, receiverTv: Boolean) =
-        "v${Handoff.VERSION}|$callerDevice|$receiverDevice|$callerKey|$receiverKey|$callerNonce|$receiverNonce|${if (callerTv) 1 else 0}${if (receiverTv) 1 else 0}"
+    internal fun transcript(callerDevice: String, receiverDevice: String, callerKey: String, receiverKey: String, callerNonce: String, receiverNonce: String, callerTv: Boolean, receiverTv: Boolean, callerKind: String = "", receiverKind: String = "") =
+        "v${Handoff.VERSION}|$callerDevice|$receiverDevice|$callerKey|$receiverKey|$callerNonce|$receiverNonce|${if (callerTv) 1 else 0}${if (receiverTv) 1 else 0}" +
+            // Only when both sides say what they are, so a device without a kind (an older one) pairs as it always did.
+            if (callerKind.isNotEmpty() && receiverKind.isNotEmpty()) "|k:$callerKind,$receiverKind" else ""
 
     /**
      * The receiving side, for one connection. Blocking. Until the caller has proved its key (or paired) the connection
@@ -168,9 +172,9 @@ class HandoffPeer(
         val mine = X25519.newPrivateKey()
         val myKey = LinkKeys.hex(X25519.publicKey(mine))
         val nonce = LinkKeys.hex(LinkKeys.nonce())
-        link.send(HMsg.Challenge(local.name, local.device, nonce, myKey, local.isTv))
+        link.send(HMsg.Challenge(local.name, local.device, nonce, myKey, local.isTv, local.kind))
         val shared = X25519.shared(mine, theirKey) ?: return
-        val t = transcript(hello.device, local.device, hello.key, myKey, hello.nonce, nonce, hello.tv, local.isTv)
+        val t = transcript(hello.device, local.device, hello.key, myKey, hello.nonce, nonce, hello.tv, local.isTv, hello.kind, local.kind)
         val pairingKey: ByteArray = when (val m = link.read()) {
             is HMsg.Auth -> {
                 val key = local.secretFor(hello.device)?.let(LinkKeys::unhex)
@@ -274,7 +278,7 @@ class HandoffPeer(
         val mine = X25519.newPrivateKey()
         val myKey = LinkKeys.hex(X25519.publicKey(mine))
         val nonce = LinkKeys.hex(LinkKeys.nonce())
-        if (!link.send(HMsg.Hello(local.name, local.device, Handoff.VERSION, myKey, nonce, local.isTv))) return HandoffResult.Failed(tr(R.string.couldn_t_reach_it))
+        if (!link.send(HMsg.Hello(local.name, local.device, Handoff.VERSION, myKey, nonce, local.isTv, local.kind))) return HandoffResult.Failed(tr(R.string.couldn_t_reach_it))
         val ch = when (val m = link.read()) {
             is HMsg.Challenge -> m
             is HMsg.Denied -> return HandoffResult.Failed(m.reason)
@@ -285,11 +289,11 @@ class HandoffPeer(
         val shared = X25519.shared(mine, theirKey) ?: return HandoffResult.Failed(tr(R.string.it_didn_t_answer))
         // Someone else answering where the expected device was (another device, or one pretending).
         if (expect.device != null && ch.device != expect.device) return HandoffResult.Failed(tr(R.string.didn_t_answer, them))
-        val t = transcript(local.device, ch.device, myKey, ch.key, nonce, ch.nonce, local.isTv, ch.tv)
+        val t = transcript(local.device, ch.device, myKey, ch.key, nonce, ch.nonce, local.isTv, ch.tv, local.kind, ch.kind)
         var pairingKey = if (expect.repair) null else local.secretFor(ch.device)?.let(LinkKeys::unhex)
         // The account goes only to a TV paired already (never to one paired on the way, nor to a phone).
         if (request is HandoffRequest.SignIn) {
-            if (!ch.tv) return HandoffResult.Failed(tr(R.string.tv_not_a_tv, them))
+            if (!ch.tv && ch.kind != KIND_COMPUTER) return HandoffResult.Failed(tr(R.string.tv_not_a_tv, them))
             if (pairingKey == null) return HandoffResult.Failed(tr(R.string.tv_sign_in_pair_first, them))
         }
         // So does the listening (1.8.0, "Bring your Prism"): only to a TV this phone was paired with before.
@@ -335,7 +339,7 @@ class HandoffPeer(
         link.channel = SealedChannel(sendKey = toReceiver, receiveKey = toCaller)
         link.timeout(20_000)
         return when (request) {
-            HandoffRequest.Pair -> { link.send(HMsg.Ok); HandoffResult.Done(peer = LinkPeer(ch.device, them, ch.tv)) }
+            HandoffRequest.Pair -> { link.send(HMsg.Ok); HandoffResult.Done(peer = LinkPeer(ch.device, them, ch.tv, computer = ch.kind == KIND_COMPUTER)) }
             HandoffRequest.Move -> {
                 val s = local.snapshot() ?: return HandoffResult.Failed(tr(R.string.nothing_s_playing_here))
                 val clean = s.cleaned() ?: return HandoffResult.Failed(tr(R.string.this_song_is_a_file_on))
@@ -424,6 +428,8 @@ class HandoffPeer(
     }
 
     companion object {
+        /** What a computer (Prism for Windows) says it is. */
+        const val KIND_COMPUTER = "computer"
         const val PAIR_WAIT_MS = 180_000
         /** A stranger's whole handshake, up to the code (or the proof of a pairing). */
         const val HANDSHAKE_MS = 15_000L

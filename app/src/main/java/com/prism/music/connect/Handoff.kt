@@ -41,6 +41,8 @@ import kotlin.coroutines.resume
 data class PrismDevice(
     val name: String, val host: String, val port: Int, val id: String?, val key: String, val paired: Boolean, val tv: Boolean = false,
     val hosts: List<String> = listOf(host),
+    /** A computer (Prism for Windows): it takes a sign-in, nothing else (never "Bring your Prism"). */
+    val computer: Boolean = false,
 )
 
 /** A code this device is showing for another to type in, while it pairs. */
@@ -289,9 +291,10 @@ class Handoff(private val app: Application, private val c: AppContainer) : Hando
                     _events.tryEmit(tr(R.string.tv_paired_with, them.name))
                     // The sign-in is offered to the device that just proved itself, and only if it says it's a TV (and
                     // there's a sign-in here to give); then, as without one, bringing the listener's Prism there.
-                    if (them.tv) {
-                        val tv = PrismDevice(them.name, ask.shownAddress, ask.port, them.device, "link:${them.device}", true, tv = true)
-                        if (ask.signIn && c.settings.current.isLoggedIn) _signInAsk.value = tv else _bringAsk.value = tv
+                    val next = afterPair(them, ask.signIn, c.settings.current.isLoggedIn)
+                    if (next != AfterPair.NOTHING) {
+                        val d = PrismDevice(them.name, ask.shownAddress, ask.port, them.device, "link:${them.device}", true, tv = them.tv, computer = them.computer)
+                        if (next == AfterPair.SIGN_IN) _signInAsk.value = d else _bringAsk.value = d
                     }
                 }
                 is HandoffResult.Failed -> _events.tryEmit(r.reason)
@@ -311,7 +314,7 @@ class Handoff(private val app: Application, private val c: AppContainer) : Hando
         return when (val r = ask(d, HandoffRequest.SignIn(values, account))) {
             is HandoffResult.Done -> {
                 // Signed in: the same flow then asks about the listening, likes and Prism playlists.
-                _bringAsk.value = d
+                if (d.tv) _bringAsk.value = d
                 tr(R.string.tv_signed_in_on, d.name)
             }
             is HandoffResult.Failed -> r.reason
@@ -780,7 +783,20 @@ class Handoff(private val app: Application, private val c: AppContainer) : Hando
 
     override fun follow(link: HLink, first: FollowState, from: String) = TvFollower(c, link, from).run(first)
 
+    /** What a link pairing leads to for the device that just proved itself. */
+    enum class AfterPair { SIGN_IN, BRING, NOTHING }
+
     companion object {
+        /**
+         * A TV or a computer is offered the sign-in (when the link asked for it and there's one here to give); a TV is
+         * otherwise offered "Bring your Prism". A computer never is.
+         */
+        internal fun afterPair(them: LinkPeer, signInAsked: Boolean, loggedIn: Boolean): AfterPair = when {
+            !them.tv && !them.computer -> AfterPair.NOTHING
+            signInAsked && loggedIn -> AfterPair.SIGN_IN
+            them.tv -> AfterPair.BRING
+            else -> AfterPair.NOTHING
+        }
         private const val TAG = "PrismHandoff"
         /** 2 (1.8.0): X25519 + AES-GCM; a version 1 Prism is told both need the latest. */
         const val VERSION = 2
