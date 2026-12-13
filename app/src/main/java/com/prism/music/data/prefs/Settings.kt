@@ -1796,6 +1796,9 @@ val defaultLyricsOrder = listOf(
 /** "Room for sung songs" at its last step: no limit (#238). */
 const val SING_ROOM_UNLIMITED = Int.MAX_VALUE
 
+/** [AppSettings] fields its text ([AppSettings.toString]) never shows: the sign-in and who is signed in. */
+private val HIDDEN_IN_TEXT = setOf("cookie", "visitorData", "dataSyncId", "accountName", "accountEmail", "accountAvatar")
+
 data class AppSettings(
     val onboarded: Boolean = false,
     // Account
@@ -2120,6 +2123,19 @@ data class AppSettings(
     val performanceOffered: Boolean = false,
 ) : CoreSettings {
     override val isLoggedIn: Boolean get() = cookie.contains("SAPISID")
+
+    /**
+     * The generated data-class text, with the sign-in and the account's identity left out, so settings written to a log
+     * or a crash report never carry the cookie (hardening from the desktop review, 1.8.9.6). Each value hidden shows only
+     * whether it is set.
+     */
+    override fun toString(): String = javaClass.declaredFields
+        .filter { !java.lang.reflect.Modifier.isStatic(it.modifiers) && !it.isSynthetic }
+        .joinToString(", ", prefix = javaClass.simpleName + "(", postfix = ")") { f ->
+            f.isAccessible = true
+            val v = f.get(this)
+            if (f.name in HIDDEN_IN_TEXT) "${f.name}=${if (v is String && v.isEmpty()) "" else "<hidden>"}" else "${f.name}=$v"
+        }
     /** :core's name for [BehaviorPrefs.embeddedLyrics] ([LyricsSettings]); a getter, so no slot in the constructor. */
     override val embeddedLyrics: Boolean get() = behavior.embeddedLyrics
 
