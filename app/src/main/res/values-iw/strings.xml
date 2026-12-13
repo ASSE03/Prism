@@ -6249,4 +6249,8 @@
     <string name="ls_tools_keywords">סנכרון מילים ידני בעצמך תזמון הסטה תיקון מילים שגויות רק השיר הזה תפריט הנגן sync lyrics by hand timing offset</string>
     <string name="ls_tools_play_first">נגנו קודם שיר, ואז פתחו את תפריט ⋯ שלו בנגן.</string>
     <string name="performance_pauses_stories">הסיפורים של Rewind ו-Replay נשארים נייחים: בלי צבעים נעים ובלי זום איטי בתמונות</string>
+    <string name="playback_songs_and_videos">שירים וסרטונים</string>
+    <string name="prefer_explicit_title">להעדיף את הגרסה המפורשת</string>
+    <string name="prefer_explicit_info">כשמנגנים שיר נקי ול-YouTube Music יש את הגרסה המפורשת של אותה הקלטה, היא תתנגן במקומו. זה עובד רק כש\"שירים מפורשים\" מוגדר ל\"הצגה\" ויש חיבור לרשת. שירים ששמורים בטלפון מתנגנים כמות שהם, ואם החיפוש איטי, הגרסה הנקייה מתחילה מיד.</string>
+    <string name="prefer_explicit_keywords">מפורש נקי מקורי גרסה החלפה להעדיף סימון e</string>
 </resources>

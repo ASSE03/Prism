@@ -6340,4 +6340,8 @@
     <string name="ls_tools_keywords">синхронизация текста вручную самому тайминг смещение исправить неверный текст только эта песня меню плеера sync lyrics by hand timing offset</string>
     <string name="ls_tools_play_first">Сначала включите песню, затем откройте её меню ⋯ в плеере.</string>
     <string name="performance_pauses_stories">Истории Rewind и Replay стоят на месте: без плывущих цветов и без медленного приближения фото</string>
+    <string name="playback_songs_and_videos">Песни и видео</string>
+    <string name="prefer_explicit_title">Предпочитать версию с ненормативной лексикой</string>
+    <string name="prefer_explicit_info">Если вы включаете цензурную версию песни, а у YouTube Music есть версия того же трека с пометкой Explicit, будет играть она. Работает только при значении «Показывать» у параметра «Песни с пометкой Explicit» и при наличии сети. Песни, сохранённые на телефоне, играют как есть, а если поиск идёт долго, сразу начинается цензурная версия.</string>
+    <string name="prefer_explicit_keywords">explicit эксплицитная цензурная чистая оригинал версия замена предпочитать пометка e</string>
 </resources>

@@ -6340,4 +6340,8 @@
     <string name="ls_tools_keywords">synchronizacja tekstu ręcznie samodzielnie czas przesunięcie poprawa złego tekstu tylko ten utwór menu odtwarzacza sync lyrics by hand timing offset</string>
     <string name="ls_tools_play_first">Najpierw odtwórz utwór, potem otwórz jego menu ⋯ w odtwarzaczu.</string>
     <string name="performance_pauses_stories">Historie Rewind i Replay stoją w miejscu: bez płynących kolorów i bez powolnego zbliżania zdjęć</string>
+    <string name="playback_songs_and_videos">Utwory i filmy</string>
+    <string name="prefer_explicit_title">Preferuj wersję z wulgaryzmami</string>
+    <string name="prefer_explicit_info">Gdy odtwarzasz wersję oczyszczoną utworu, a YouTube Music ma wersję z wulgaryzmami tego samego nagrania, odtworzy się ta druga. Działa tylko wtedy, gdy Utwory z wulgaryzmami są ustawione na Pokazuj i jest połączenie z siecią. Utwory zapisane w telefonie odtwarzają się bez zmian, a gdy wyszukiwanie jest wolne, od razu startuje wersja oczyszczona.</string>
+    <string name="prefer_explicit_keywords">explicit wulgaryzmy oczyszczona clean oryginał wersja zamiana preferuj oznaczenie e</string>
 </resources>

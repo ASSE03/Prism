@@ -6158,4 +6158,8 @@
     <string name="ls_tools_keywords">sözleri elle eşitle kendin zamanlama kaydırma yanlış sözleri düzelt yalnızca bu şarkı oynatıcı menüsü sync lyrics by hand timing offset</string>
     <string name="ls_tools_play_first">Önce bir şarkı çalın, sonra oynatıcıda onun ⋯ menüsünü açın.</string>
     <string name="performance_pauses_stories">Rewind ve Replay hikâyeleri sabit kalır: kayan renkler ve fotoğraflarda yavaş yakınlaşma yok</string>
+    <string name="playback_songs_and_videos">Şarkılar ve videolar</string>
+    <string name="prefer_explicit_title">Müstehcen sürümü tercih et</string>
+    <string name="prefer_explicit_info">Temiz bir şarkıyı çaldığınızda ve YouTube Music\'te aynı kaydın müstehcen sürümü varsa onun yerine o çalınır. Yalnızca Müstehcen şarkılar Göster olarak ayarlıysa ve ağ bağlantısı varsa çalışır. Telefonda kayıtlı şarkılar olduğu gibi çalar, arama yavaşsa temiz sürüm hemen başlar.</string>
+    <string name="prefer_explicit_keywords">müstehcen explicit temiz sansürsüz orijinal sürüm değiştir tercih e işareti</string>
 </resources>

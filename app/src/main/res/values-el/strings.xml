@@ -6158,4 +6158,8 @@
     <string name="ls_tools_keywords">συγχρονισμός στίχων χειροκίνητα μόνος timing μετατόπιση διόρθωση λάθος στίχων μόνο αυτό το τραγούδι μενού player sync lyrics by hand timing offset</string>
     <string name="ls_tools_play_first">Παίξτε πρώτα ένα τραγούδι και μετά ανοίξτε το μενού ⋯ του στον player.</string>
     <string name="performance_pauses_stories">Οι ιστορίες Rewind και Replay μένουν ακίνητες: χωρίς κινούμενα χρώματα, χωρίς αργό ζουμ στις φωτογραφίες</string>
+    <string name="playback_songs_and_videos">Τραγούδια και βίντεο</string>
+    <string name="prefer_explicit_title">Προτίμηση της ανεπεξέργαστης έκδοσης</string>
+    <string name="prefer_explicit_info">Όταν παίζετε ένα επεξεργασμένο (clean) τραγούδι και το YouTube Music έχει την ανεπεξέργαστη (explicit) έκδοση της ίδιας ηχογράφησης, παίζει εκείνη. Λειτουργεί μόνο όταν τα Τραγούδια με ακατάλληλο περιεχόμενο είναι στο Εμφάνιση και υπάρχει σύνδεση δικτύου. Τα τραγούδια στο τηλέφωνο παίζουν όπως είναι, και αν η αναζήτηση αργεί, ξεκινά αμέσως η επεξεργασμένη έκδοση.</string>
+    <string name="prefer_explicit_keywords">explicit clean ανεπεξέργαστη επεξεργασμένη πρωτότυπη έκδοση αλλαγή προτίμηση σήμανση e</string>
 </resources>

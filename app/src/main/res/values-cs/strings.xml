@@ -6340,4 +6340,8 @@
     <string name="ls_tools_keywords">synchronizace textů ručně sám načasování posun oprava špatných textů jen tato píseň nabídka přehrávače sync lyrics by hand timing offset</string>
     <string name="ls_tools_play_first">Nejdřív pusťte písničku, pak v přehrávači otevřete její nabídku ⋯.</string>
     <string name="performance_pauses_stories">Příběhy Rewind a Replay stojí: žádné plynoucí barvy, žádné pomalé přibližování fotek</string>
+    <string name="playback_songs_and_videos">Písně a videa</string>
+    <string name="prefer_explicit_title">Upřednostnit explicitní verzi</string>
+    <string name="prefer_explicit_info">Když přehráváte cenzurovanou píseň a YouTube Music má explicitní verzi téhož záznamu, přehraje se ta. Funguje to jen při nastavení Explicitní písně na Zobrazit a s připojením k síti. Písně uložené v telefonu se přehrají tak, jak jsou, a když je vyhledání pomalé, začne hned cenzurovaná verze.</string>
+    <string name="prefer_explicit_keywords">explicitní cenzurovaná originál verze nahradit upřednostnit značka e</string>
 </resources>

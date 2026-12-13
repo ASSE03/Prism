@@ -6158,4 +6158,8 @@
     <string name="ls_tools_keywords">dalszöveg szinkronizálás kézzel magad időzítés eltolás rossz dalszöveg javítása csak ez a dal lejátszó menü sync lyrics by hand timing offset</string>
     <string name="ls_tools_play_first">Előbb játssz le egy dalt, utána nyisd meg a lejátszóban a ⋯ menüjét.</string>
     <string name="performance_pauses_stories">A Rewind és Replay történetek mozdulatlanok maradnak: nincs sodródó szín, nincs lassú fotónagyítás</string>
+    <string name="playback_songs_and_videos">Dalok és videók</string>
+    <string name="prefer_explicit_title">Az explicit verzió előnyben részesítése</string>
+    <string name="prefer_explicit_info">Ha egy cenzúrázott dalt játszol le, és a YouTube Music rendelkezik ugyanennek a felvételnek az explicit változatával, az játszódik le helyette. Csak akkor működik, ha az Explicit dalok beállítása Megjelenítés, és van hálózati kapcsolat. A telefonon tárolt dalok változatlanul szólnak, és ha lassú a keresés, a cenzúrázott változat azonnal elindul.</string>
+    <string name="prefer_explicit_keywords">explicit cenzúrázott tiszta eredeti verzió csere előnyben e jelölés</string>
 </resources>

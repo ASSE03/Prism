@@ -6249,4 +6249,8 @@
     <string name="ls_tools_keywords">sincronizare versuri manual singur sincronizare decalaj corectare versuri greșite doar această melodie meniul playerului sync lyrics by hand timing offset</string>
     <string name="ls_tools_play_first">Redă mai întâi o melodie, apoi deschide meniul ei ⋯ în player.</string>
     <string name="performance_pauses_stories">Poveștile Rewind și Replay rămân nemișcate: fără culori în derivă, fără zoom lent pe fotografii</string>
+    <string name="playback_songs_and_videos">Melodii și videoclipuri</string>
+    <string name="prefer_explicit_title">Preferă versiunea explicită</string>
+    <string name="prefer_explicit_info">Când redai o melodie curată și YouTube Music are versiunea explicită a aceleiași înregistrări, se redă aceea. Funcționează doar cu Melodii explicite pe Afișează și cu conexiune la rețea. Melodiile păstrate pe telefon se redau ca atare, iar dacă căutarea durează, versiunea curată pornește imediat.</string>
+    <string name="prefer_explicit_keywords">explicit curat necenzurat original versiune înlocuire preferă marcaj e</string>
 </resources>

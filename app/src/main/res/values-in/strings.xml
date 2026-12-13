@@ -6067,4 +6067,8 @@
     <string name="ls_tools_keywords">sinkron lirik manual sendiri waktu offset perbaiki lirik salah hanya lagu ini menu pemutar sync lyrics by hand timing offset</string>
     <string name="ls_tools_play_first">Putar lagu dulu, lalu buka menu ⋯ lagu itu di pemutar.</string>
     <string name="performance_pauses_stories">Cerita Rewind dan Replay diam: tanpa warna bergeser, tanpa zoom foto yang lambat</string>
+    <string name="playback_songs_and_videos">Lagu dan video</string>
+    <string name="prefer_explicit_title">Utamakan versi eksplisit</string>
+    <string name="prefer_explicit_info">Saat Anda memutar lagu versi bersih dan YouTube Music memiliki versi eksplisit dari rekaman yang sama, versi itulah yang diputar. Ini hanya berfungsi jika Lagu eksplisit diatur ke Tampilkan dan ada koneksi jaringan. Lagu yang disimpan di ponsel diputar apa adanya, dan jika pencarian lambat, versi bersih langsung dimulai.</string>
+    <string name="prefer_explicit_keywords">eksplisit bersih tanpa sensor asli versi ganti utamakan tanda e</string>
 </resources>

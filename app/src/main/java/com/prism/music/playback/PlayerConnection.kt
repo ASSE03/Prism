@@ -16,6 +16,7 @@ import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
 import com.google.common.util.concurrent.ListenableFuture
 import com.prism.music.AppContainer
+import com.prism.music.data.SongVersions
 import com.prism.music.data.model.Song
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -114,6 +115,9 @@ fun lyricShiftOf(songOffsetMs: Long, settingMs: Int, videoLagMs: Long): Long = s
 private const val FILL_BATCH = 400
 /** With this little of the song left, the song after it stays where it is while a list fills in (#356). */
 private const val SOON_MS = 30_000L
+
+/** I294: how long a tapped clean song waits for the search for its explicit copy before the clean one plays (ms). */
+private const val EXPLICIT_LOOKUP_MS = 1_500L
 
 /** Outputs that take over when they connect (not microphones, call channels or the phone's own parts). */
 private val NEW_OUTPUTS = setOf(
@@ -492,6 +496,45 @@ class PlayerConnection(private val context: Context, private val c: AppContainer
         source.page?.let { c.recentCollections.played(it) }
         val token = ++playToken
         val first = if (shuffle) songs.indices.random() else startIndex.coerceIn(0, songs.lastIndex)
+        val tapped = songs[first]
+        // I294 (#810): a clean song tapped plays as its explicit copy (same recording) when the switch is on and YouTube
+        // has one: one search, kept for the session. A copy found before starts at once; otherwise the lookup gets
+        // EXPLICIT_LOOKUP_MS, and when it's slower the clean copy plays (nothing waits on a slow network).
+        if (SongVersions.looksForExplicit(tapped, c.settings.current.behavior.preferExplicit, mode, c.network.isOnline(), c.availableOffline(tapped.id))) {
+            if (explicitCopies.containsKey(tapped.id)) {
+                startResolved(withCopy(songs, first, explicitCopies[tapped.id]), first, source, shuffle, rest, token)
+                return
+            }
+            scope.launch {
+                val copy = kotlinx.coroutines.withTimeoutOrNull(EXPLICIT_LOOKUP_MS) {
+                    SongVersions.preferringExplicit(tapped, true, mode, true, false) { s -> explicitSearch(s) }
+                }
+                if (token != playToken) return@launch
+                startResolved(withCopy(songs, first, copy?.takeIf { it.id != tapped.id }), first, source, shuffle, rest, token)
+            }
+            return
+        }
+        startResolved(songs, first, source, shuffle, rest, token)
+    }
+
+    private fun withCopy(songs: List<Song>, at: Int, copy: Song?): List<Song> =
+        if (copy == null) songs else songs.toMutableList().also { it[at] = copy }
+
+    /** I294: songs' explicit copies found this session (a song with none is kept as null, so it's asked once). */
+    private val explicitCopies = HashMap<String, Song?>()
+
+    /** One search of YouTube Music for [song]'s other recordings; keeps what it gives. Null when it didn't answer (asked again next time). */
+    private suspend fun explicitSearch(song: Song): List<Song>? {
+        val found = withContext(Dispatchers.IO) {
+            runCatching { c.ytm.search("${song.title} ${song.primaryArtist}".trim(), com.prism.music.data.innertube.SearchFilter.SONGS).items }.getOrNull()
+        }?.filterIsInstance<com.prism.music.data.model.SongItem>()?.map { it.song } ?: return null
+        if (explicitCopies.size > 300) explicitCopies.clear()
+        explicitCopies[song.id] = SongVersions.explicitSibling(song, found)
+        return found
+    }
+
+    /** [startFiltered]'s rest: the song to start on is settled ([first] in [songs], with its token). */
+    private fun startResolved(songs: List<Song>, first: Int, source: QueueSource, shuffle: Boolean, rest: (suspend () -> List<Song>?)?, token: Int) {
         val tapped = songs[first]
         val everywhere = songsEverywhere()
         // #383: a playlist's videos, as YouTube pairs them with their songs (one request), for when each comes up.

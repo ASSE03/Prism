@@ -6158,4 +6158,8 @@
     <string name="ls_tools_keywords">بول خود ہاتھ سے سنک ٹائمنگ آفسیٹ غلط بول درست کریں صرف یہ گانا پلیئر مینو sync lyrics by hand timing offset</string>
     <string name="ls_tools_play_first">پہلے کوئی گانا چلائیں، پھر پلیئر میں اس کا ⋯ مینو کھولیں۔</string>
     <string name="performance_pauses_stories">Rewind اور Replay کی کہانیاں ساکن رہتی ہیں: بہتے رنگ نہیں، تصویروں کا آہستہ زوم نہیں</string>
+    <string name="playback_songs_and_videos">گانے اور ویڈیوز</string>
+    <string name="prefer_explicit_title">واضح ورژن کو ترجیح دیں</string>
+    <string name="prefer_explicit_info">جب آپ کلین گانا چلاتے ہیں اور YouTube Music کے پاس اسی ریکارڈنگ کا واضح (explicit) ورژن ہو تو وہی چلتا ہے۔ یہ صرف اس وقت کام کرتا ہے جب \"واضح گانے\" \"دکھائیں\" پر ہو اور نیٹ ورک کنکشن ہو۔ فون میں محفوظ گانے جیسے ہیں ویسے ہی چلتے ہیں، اور تلاش سست ہو تو کلین گانا فوراً شروع ہو جاتا ہے۔</string>
+    <string name="prefer_explicit_keywords">واضح explicit کلین اصل ورژن تبدیل ترجیح نشان e</string>
 </resources>

@@ -6067,4 +6067,8 @@
     <string name="ls_tools_keywords">歌詞 同期 手動 自分で タイミング オフセット 間違った歌詞 修正 この曲だけ プレーヤー メニュー sync lyrics by hand timing offset</string>
     <string name="ls_tools_play_first">先に曲を再生してから、プレーヤーで ⋯ メニューを開いてください。</string>
     <string name="performance_pauses_stories">RewindとReplayのストーリーは静止します：色の移ろいも、写真のゆっくりしたズームもありません</string>
+    <string name="playback_songs_and_videos">曲と動画</string>
+    <string name="prefer_explicit_title">露骨な表現版を優先</string>
+    <string name="prefer_explicit_info">クリーン版の曲を再生するとき、同じ録音の露骨な表現版が YouTube Music にあれば、そちらを再生します。「露骨な表現を含む曲」が「表示」で、ネットワークに接続しているときだけ動作します。スマートフォンに保存した曲はそのまま再生され、検索に時間がかかるときはクリーン版がすぐに始まります。</string>
+    <string name="prefer_explicit_keywords">露骨 エクスプリシット クリーン 検閲なし オリジナル 版 切り替え 優先 Eマーク</string>
 </resources>

@@ -6067,4 +6067,8 @@
     <string name="ls_tools_keywords">가사 싱크 직접 수동 타이밍 오프셋 잘못된 가사 수정 이 곡만 플레이어 메뉴 sync lyrics by hand timing offset</string>
     <string name="ls_tools_play_first">먼저 곡을 재생한 다음 플레이어에서 ⋯ 메뉴를 여세요.</string>
     <string name="performance_pauses_stories">Rewind와 Replay 스토리는 움직이지 않습니다. 흘러가는 색도, 사진의 느린 확대도 없습니다</string>
+    <string name="playback_songs_and_videos">노래와 동영상</string>
+    <string name="prefer_explicit_title">선정적 표현 버전 우선</string>
+    <string name="prefer_explicit_info">클린 버전 노래를 재생할 때 같은 녹음의 선정적 표현 버전이 YouTube Music에 있으면 그 버전을 재생합니다. \'선정적 표현 노래\'가 \'표시\'로 설정되어 있고 네트워크에 연결되어 있을 때만 작동합니다. 휴대전화에 저장된 노래는 그대로 재생되며, 검색이 느리면 클린 버전이 바로 시작됩니다.</string>
+    <string name="prefer_explicit_keywords">선정적 익스플리싯 클린 원본 버전 교체 우선 e 표시</string>
 </resources>
