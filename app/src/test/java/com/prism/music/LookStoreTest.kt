@@ -178,7 +178,10 @@ class LookStoreTest {
         withTimeout(5_000) { settings.flow.first { it.corners == Corners.EXTRA } }
         val midnight = BuiltInLooks.of("midnight")!!
         looks.apply(midnight, "Midnight for the night", scheduled = true)
-        assertEquals("Midnight", looks.keptBySchedule.value)
+        // 1.8.9.6 (I274): the turn changed only colors and backdrop; the corners stay, so nothing needs a notice. The old
+        // settings are still kept as "Before Midnight".
+        assertEquals(null, looks.keptBySchedule.value)
+        assertEquals("s:EXTRA", settings.lookValues.value["corners"])
         val before = looks.mine.value.single { it.id == LookStore.BEFORE_ID }
         assertEquals("Before Midnight", before.name)
         assertEquals(true, before.note.contains("Day and night"))
@@ -187,6 +190,76 @@ class LookStoreTest {
         looks.bringBackKept()
         assertEquals(null, looks.keptBySchedule.value)
         withTimeout(5_000) { settings.lookValues.first { it["corners"] == "s:EXTRA" } }
+        looks.delete(LookStore.BEFORE_ID)
+    }
+
+    // ------------------------------------------------ 1.8.9.6 (I274): Day and night keeps what you changed on top
+
+    private suspend fun dayAndNight(): Triple<LookStore, SettingsRepository, com.prism.music.data.looks.Look> {
+        val app = org.robolectric.RuntimeEnvironment.getApplication()
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        val settings = SettingsRepository(app, scope)
+        settings.applyLook(emptyMap())
+        withTimeout(5_000) { settings.lookValues.first { it.isEmpty() } }
+        val looks = LookStore(app, settings, scope)
+        looks.dismissKept()
+        looks.mine.value.forEach { looks.delete(it.id) }
+        // Day is Paper; it goes on as a Look.
+        looks.apply(BuiltInLooks.of("paper")!!)
+        withTimeout(5_000) { settings.lookValues.first { it["theme_mode"] == "s:LIGHT" } }
+        return Triple(looks, settings, BuiltInLooks.of("midnight")!!)
+    }
+
+    private suspend fun handMade(settings: SettingsRepository) {
+        settings.setPlayerButtons(listOf(com.prism.music.data.prefs.PlayerButton.LYRICS, com.prism.music.data.prefs.PlayerButton.QUEUE))
+        settings.setNavTabs(listOf(com.prism.music.data.prefs.NavTab.HOME, com.prism.music.data.prefs.NavTab.SEARCH, com.prism.music.data.prefs.NavTab.LIBRARY))
+        settings.setCoverSize(com.prism.music.data.prefs.CoverSize.FULL)
+        settings.setHomeHeader(com.prism.music.data.prefs.HomeHeader.NONE)
+        withTimeout(5_000) { settings.lookValues.first { it["cover_size"] == "s:FULL" && it["home_header"] == "s:NONE" && it.containsKey("nav_tabs") && it.containsKey("player_buttons") } }
+        withTimeout(5_000) { settings.flow.first { it.coverSize == com.prism.music.data.prefs.CoverSize.FULL } }
+    }
+
+    @Test
+    fun theScheduledTurnKeepsWhatYouChangedAndChangesOnlyColorsAndBackdrop(): Unit = runBlocking {
+        val (looks, settings, night) = dayAndNight()
+        handMade(settings)
+        val tabs = settings.lookValues.value["nav_tabs"]
+        val buttons = settings.lookValues.value["player_buttons"]
+
+        looks.apply(night, "Midnight for the night", scheduled = true)
+        val now = settings.lookValues.value
+        // Hand-made: kept.
+        assertEquals("s:FULL", now["cover_size"])
+        assertEquals("s:NONE", now["home_header"])
+        assertEquals(tabs, now["nav_tabs"])
+        assertEquals(buttons, now["player_buttons"])
+        // Colors and backdrop: Midnight's.
+        assertEquals("s:DARK", now["theme_mode"])
+        val midnight = settings.lookAfter(night.values)
+        com.prism.music.data.looks.LookColors.names.forEach { k -> assertEquals("color key $k", midnight[k], now[k]) }
+        // Nothing is put out of sight, so there's no notice.
+        assertEquals(null, looks.keptBySchedule.value)
+        looks.delete(LookStore.BEFORE_ID)
+    }
+
+    @Test
+    fun theScheduledTurnFromAnUnchangedLookAppliesTheNewLookInFull(): Unit = runBlocking {
+        val (looks, settings, night) = dayAndNight()
+        looks.apply(night, "Midnight for the night", scheduled = true)
+        withTimeout(5_000) { settings.lookValues.first { it["theme_mode"] == "s:DARK" } }
+        assertEquals(true, looks.isOn(night))
+        assertEquals(null, looks.keptBySchedule.value)
+    }
+
+    @Test
+    fun pickingALookByHandStillReplacesWhatYouChanged(): Unit = runBlocking {
+        val (looks, settings, night) = dayAndNight()
+        handMade(settings)
+        looks.apply(night)
+        withTimeout(5_000) { settings.lookValues.first { it["theme_mode"] == "s:DARK" } }
+        assertEquals(true, looks.isOn(night))
+        assertEquals(null, settings.lookValues.value["cover_size"])
+        assertEquals(null, settings.lookValues.value["home_header"])
         looks.delete(LookStore.BEFORE_ID)
     }
 }
