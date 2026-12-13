@@ -109,10 +109,17 @@ fun UploadsScreen(
     var message by remember { mutableStateOf<String?>(null) }
     var deleting by remember { mutableStateOf<Song?>(null) }
 
-    LaunchedEffect(isLoggedIn) { if (isLoggedIn) uploads.load() }
+    LaunchedEffect(isLoggedIn, state) {
+        if (!isLoggedIn) {
+            deleting = null
+            message = null
+        } else if (state is DesktopUploads.State.Idle) {
+            uploads.load()
+        }
+    }
 
     fun send(file: File) {
-        if (uploading != null) return
+        if (uploads.uploading.value != null) return
         message = null
         scope.launch {
             message = uploads.upload(file).fold(
@@ -122,7 +129,7 @@ fun UploadsScreen(
         }
     }
 
-    deleting?.let { song ->
+    if (isLoggedIn) deleting?.let { song ->
         AlertDialog(
             onDismissRequest = { deleting = null },
             title = { Text(tr(R.string.delete_s_from_youtube_music, song.title)) },
@@ -142,12 +149,13 @@ fun UploadsScreen(
         )
     }
 
-    val dropTarget = remember {
+    val currentSend by androidx.compose.runtime.rememberUpdatedState(::send)
+    val dropTarget = remember(uploads) {
         object : DragAndDropTarget {
             override fun onDrop(event: DragAndDropEvent): Boolean {
                 val files = (event.dragData() as? DragData.FilesList)?.readFiles().orEmpty()
                 val file = files.firstNotNullOfOrNull { runCatching { File(java.net.URI(it)) }.getOrNull() } ?: return false
-                send(file)
+                currentSend(file)
                 return true
             }
         }
@@ -275,10 +283,14 @@ private fun Items(items: List<BrowseItem>, open: (BrowseItem) -> Unit) {
 /** Windows' open dialog for a song to upload to YouTube Music (MP3, M4A, WMA, FLAC or OGG); null when cancelled. */
 fun openUploadFile(title: String = tr(R.string.upload_a_song)): File? = runCatching {
     val dialog = java.awt.FileDialog(null as java.awt.Frame?, title, java.awt.FileDialog.LOAD)
-    dialog.setFilenameFilter { _, name -> name.substringAfterLast('.', "").lowercase() in DesktopUploads.UPLOAD_TYPES }
-    dialog.file = DesktopUploads.UPLOAD_TYPES.joinToString(";") { "*.$it" }
-    dialog.isVisible = true
-    dialog.files.firstOrNull()?.takeIf { it.isFile }
+    try {
+        dialog.setFilenameFilter { _, name -> name.substringAfterLast('.', "").lowercase() in DesktopUploads.UPLOAD_TYPES }
+        dialog.file = DesktopUploads.UPLOAD_TYPES.joinToString(";") { "*.$it" }
+        dialog.isVisible = true
+        dialog.files.firstOrNull()?.takeIf { it.isFile }
+    } finally {
+        dialog.dispose()
+    }
 }.getOrNull()
 
 /** What Library adds beside the account's library: Spotify's playlists (B6) and the Uploads tile (B9); none by default. */

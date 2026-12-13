@@ -356,7 +356,7 @@
     <string name="d_spot_about">Spotify\'s official Web API, through a developer app you make for yourself in Spotify\'s dashboard. Spotify allows a developer app in Development Mode up to 5 users and needs its owner to have Spotify Premium; yours is for you alone. You sign in on Spotify\'s own page in your browser, so Prism never sees your password, and it keeps the access on this computer only, sealed for your Windows account, never in backups. Nothing goes anywhere but Spotify and, to find each song, YouTube Music\'s search.</string>
     <string name="d_spot_step_2">2. Click Create app. Give it any name and description (for example \"My Prism\"). The website can stay empty.</string>
     <string name="d_spot_step_3">3. Under Redirect URIs, add this address exactly (click Copy), then click Add. If your app already works with Prism on your phone, it\'s there already: the same app and address work on both.</string>
-    <string name="d_spot_step_4">4. Under \"Which API/SDKs are you planning to use?\", tick Web API. Agree to Spotify\'s terms and click Save.</string>
+    <string name="d_spot_step_4">4. Under \"Which API/SDKs are you planning to use?\", check Web API. Agree to Spotify\'s terms and click Save.</string>
     <string name="d_spot_step_6">6. Paste the Client ID here and click Connect. Spotify asks you to agree in your browser; then you can close that tab.</string>
     <string name="d_spot_browser_done">Spotify answered. You can close this tab and go back to Prism.</string>
     <string name="d_spot_no_browser">Prism couldn\'t open your browser. Try again.</string>

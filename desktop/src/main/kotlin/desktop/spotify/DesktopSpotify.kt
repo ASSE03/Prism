@@ -34,6 +34,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -150,6 +151,13 @@ class DesktopSpotify(
         }
         listener = l
         val redirect = SpotifyOAuth.redirectUri(l.port)
+        val url = SpotifyOAuth.authorizeUrl(id, redirect, state, Pkce.challenge(verifier))
+        if (!openBrowser(url)) {
+            l.close()
+            if (listener === l) listener = null
+            _connection.value = Connection.Failed(tr(R.string.d_spot_no_browser))
+            return true
+        }
         _connection.value = Connection.Waiting
         waiting = scope.launch(Dispatchers.IO) {
             try {
@@ -157,6 +165,7 @@ class DesktopSpotify(
                 while (true) {
                     val left = end - now()
                     val query = if (left > 0) l.await(left) else null
+                    if (!isActive || synchronized(this@DesktopSpotify) { listener !== l }) return@launch
                     // Timed out (the tab was left): back to as it was.
                     if (query == null) { _connection.value = connectionNow(); return@launch }
                     when (val cb = SpotifyOAuth.parseCallback(query, state)) {
@@ -175,11 +184,6 @@ class DesktopSpotify(
                 l.close()
                 synchronized(this@DesktopSpotify) { if (listener === l) listener = null }
             }
-        }
-        val url = SpotifyOAuth.authorizeUrl(id, redirect, state, Pkce.challenge(verifier))
-        if (!openBrowser(url)) {
-            cancelConnect()
-            _connection.value = Connection.Failed(tr(R.string.d_spot_no_browser))
         }
         return true
     }
@@ -249,7 +253,12 @@ class DesktopSpotify(
         guard.reset()
         return scope.launch {
             if (on) run()
-            else running.withLock { playlists()?.let { runCatching { it.forget(keep = false) } }; changed() }
+            else running.withLock {
+                if (!_options.value.playlists) {
+                    playlists()?.let { runCatching { it.forget(keep = false) } }
+                    changed()
+                }
+            }
         }
     }
 

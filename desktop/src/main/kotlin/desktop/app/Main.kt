@@ -584,6 +584,7 @@ fun main() {
                                             diagnostics = diagnostics,
                                             playedYears = { withContext(Dispatchers.IO) { database?.read { it.plays().yearsPlayed() }.orEmpty() } },
                                             spotify = spotify,
+                                            hasUploads = uploads.has.collectAsState().value,
                                         ),
                                     )
                                 },

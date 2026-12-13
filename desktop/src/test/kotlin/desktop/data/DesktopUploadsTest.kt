@@ -7,6 +7,7 @@ import com.prism.music.data.model.AlbumRef
 import com.prism.music.data.model.ArtistItem
 import com.prism.music.data.model.ArtistRef
 import com.prism.music.data.model.Song
+import kotlinx.coroutines.async
 import kotlinx.coroutines.runBlocking
 import okhttp3.RequestBody
 import okio.Buffer
@@ -173,5 +174,62 @@ class DesktopUploadsTest {
         account = "2|other"
         u.check(force = true)
         assertEquals(1, added)
+    }
+
+    @Test fun forgetDuringInFlightLoadPreventsStaleAccountWrite() = runBlocking<Unit> {
+        val gate = kotlinx.coroutines.CompletableDeferred<Unit>()
+        val started = kotlinx.coroutines.CompletableDeferred<Unit>()
+        val slowRemote = object : UploadsRemote {
+            override suspend fun songsPage(token: String?): com.prism.music.data.innertube.Parser.UploadRows<Song> {
+                started.complete(Unit)
+                gate.await()
+                return com.prism.music.data.innertube.Parser.UploadRows(listOf(song(1)), 1, null, mapOf("u1" to "ent1"))
+            }
+            override suspend fun albums() = com.prism.music.data.innertube.Parser.UploadRows<com.prism.music.data.model.AlbumItem>(emptyList(), 0, null)
+            override suspend fun artists() = com.prism.music.data.innertube.Parser.UploadRows<com.prism.music.data.model.ArtistItem>(emptyList(), 0, null)
+            override suspend fun delete(entityId: String) {}
+            override suspend fun upload(name: String, size: Long, body: okhttp3.RequestBody) {}
+        }
+        val u = DesktopUploads(slowRemote, android.content.FilePrefs(File(tmp.root, "prefs/uploads_race.json")), File(tmp.root, "uploads_race.json"), { account })
+        val job = async(kotlinx.coroutines.Dispatchers.IO) { u.load() }
+        started.await()
+        account = null
+        u.forget()
+        gate.complete(Unit)
+        job.await()
+        assertTrue(u.lists.value.songs.isEmpty())
+        assertEquals(DesktopUploads.State.Idle, u.state.value)
+        assertFalse(u.has.value)
+        assertFalse(File(tmp.root, "uploads_race.json").exists())
+    }
+
+    @Test fun concurrentUploadsAndSignedOutUploadsAreRejected() = runBlocking<Unit> {
+        val f = File(tmp.root, "track.mp3").apply { writeBytes(ByteArray(32)) }
+        account = null
+        val signedOut = uploads()
+        assertTrue(signedOut.upload(f).isFailure)
+
+        account = "0|a"
+        val gate = kotlinx.coroutines.CompletableDeferred<Unit>()
+        val started = kotlinx.coroutines.CompletableDeferred<Unit>()
+        val slowRemote = object : UploadsRemote {
+            override suspend fun songsPage(token: String?) = com.prism.music.data.innertube.Parser.UploadRows<Song>(emptyList(), 0, null)
+            override suspend fun albums() = com.prism.music.data.innertube.Parser.UploadRows<com.prism.music.data.model.AlbumItem>(emptyList(), 0, null)
+            override suspend fun artists() = com.prism.music.data.innertube.Parser.UploadRows<com.prism.music.data.model.ArtistItem>(emptyList(), 0, null)
+            override suspend fun delete(entityId: String) {}
+            override suspend fun upload(name: String, size: Long, body: okhttp3.RequestBody) {
+                started.complete(Unit)
+                gate.await()
+            }
+        }
+        val u = DesktopUploads(slowRemote, android.content.FilePrefs(File(tmp.root, "prefs/uploads_up.json")), File(tmp.root, "uploads_up.json"), { account })
+        val first = async(kotlinx.coroutines.Dispatchers.IO) { u.upload(f) }
+        started.await()
+        val second = u.upload(File(tmp.root, "second.mp3").apply { writeBytes(ByteArray(32)) })
+        assertTrue(second.isFailure)
+        assertEquals("track.mp3", u.uploading.value)
+        gate.complete(Unit)
+        assertTrue(first.await().isSuccess)
+        assertNull(u.uploading.value)
     }
 }

@@ -110,6 +110,8 @@ class SettingsActions(
     val playedYears: suspend () -> List<Int> = { emptyList() },
     /** Spotify with the listener's own developer app (Accounts & sharing → Other services); null hides its row. */
     val spotify: desktop.spotify.DesktopSpotify? = null,
+    /** Whether this account has uploads (keeps Uploads in Library tiles even after it's unchecked). */
+    val hasUploads: Boolean = false,
 )
 
 /** The group a search result opened its page at: it scrolls into view and is ringed for a moment. */

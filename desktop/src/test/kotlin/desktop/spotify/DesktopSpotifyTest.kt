@@ -219,6 +219,16 @@ class DesktopSpotifyTest {
         assertTrue(refused)
     }
 
+    @Test fun browserOpenFailureKeepsFailedStateAndClosesListener() = runBlocking<Unit> {
+        var redirect = ""
+        val s = spotify(openBrowser = { url -> redirect = SpotifyOAuth.parseQuery(URI(url).rawQuery).getValue("redirect_uri"); false })
+        assertTrue(s.connect("0123456789abcdef0123456789abcdef"))
+        assertTrue(s.connection.value is DesktopSpotify.Connection.Failed)
+        // Port was closed immediately when openBrowser returned false.
+        val refused = runCatching { (URL(redirect).openConnection() as HttpURLConnection).apply { connectTimeout = 2000 }.inputStream.close() }.isFailure
+        assertTrue(refused)
+    }
+
     @Test fun yourPlaylistsComeIntoLibraryInSpotifysOrder() = runBlocking<Unit> {
         val s = connected()
         s.setPlaylists(true).join()

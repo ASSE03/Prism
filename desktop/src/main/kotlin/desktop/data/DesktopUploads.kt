@@ -19,6 +19,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -98,12 +99,15 @@ class DesktopUploads(
     private val entities = java.util.concurrent.ConcurrentHashMap<String, String>()
     private val loading = Mutex()
     @Volatile private var listedFor: String? = null
+    private val epoch = java.util.concurrent.atomic.AtomicLong(0L)
+    private fun current(gen: Long, acc: String): Boolean = epoch.get() == gen && account() == acc
 
     /**
      * Looks once in a while (one request) whether the account has uploads. Signed out, or since the last look within
      * [CHECK_EVERY_MS], what was found then stands.
      */
     suspend fun check(force: Boolean = false): Unit = withContext(io) {
+        val gen = epoch.get()
         val account = account() ?: run { _has.value = false; return@withContext }
         _has.value = prefs.getBoolean("has:$account", false)
         val t = now()
@@ -113,6 +117,7 @@ class DesktopUploads(
             log("check failed: ${e.javaClass.simpleName}")
             return@withContext
         }
+        if (!current(gen, account)) return@withContext
         prefs.edit().putLong("checked:$account", t).apply()
         noted("check", page.rows, page.items.size)
         found(account, page.items.isNotEmpty())
@@ -132,16 +137,21 @@ class DesktopUploads(
      * kept: it would replace a fuller copy.
      */
     suspend fun load(force: Boolean = false): Unit = withContext(io) {
+        val gen = epoch.get()
         val account = account() ?: run { _state.value = State.Idle; _lists.value = Lists(); return@withContext }
         if (force) { if (!loading.tryLock()) return@withContext } else loading.lock()
         try {
+            if (!current(gen, account)) return@withContext
             // Another account's lists don't stay on show.
             if (listedFor != account) { _lists.value = Lists(); _state.value = State.Idle }
             if (!force && (_state.value as? State.Ready)?.more == false) return@withContext
             listedFor = account
             val kept = readKept(account)
             if (kept != null) _lists.value = kept
-            fun fallback(message: String) { _state.value = if (kept != null) State.Ready(false) else State.Failed(message) }
+            fun fallback(message: String) {
+                if (!current(gen, account)) return
+                _state.value = if (kept != null) State.Ready(false) else State.Failed(message)
+            }
             if (kept == null) _state.value = State.Loading
             coroutineScope {
                 val albums = async { runCatching { remote.albums() }.onSuccess { noted("albums", it.rows, it.items.size) }.onFailure { failedLine("albums", it) }.getOrNull() }
@@ -152,6 +162,7 @@ class DesktopUploads(
                     albums.cancel(); artists.cancel()
                     return@coroutineScope fallback(tr(R.string.uploads_couldn_t_load))
                 }
+                if (!current(gen, account)) { albums.cancel(); artists.cancel(); return@coroutineScope }
                 noted("songs", page.rows, page.items.size)
                 entities.putAll(page.entities)
                 val songs = page.items.toMutableList()
@@ -166,6 +177,7 @@ class DesktopUploads(
                         stopped = true
                         break
                     }
+                    if (!current(gen, account)) { albums.cancel(); artists.cancel(); return@coroutineScope }
                     songs += page.items
                     entities.putAll(page.entities)
                     _lists.value = _lists.value.copy(songs = songs.distinctBy { it.id })
@@ -173,6 +185,7 @@ class DesktopUploads(
                 val all = songs.distinctBy { it.id }
                 val albumRows = albums.await()
                 val artistRows = artists.await()
+                if (!current(gen, account)) return@coroutineScope
                 val final = Lists(
                     // What was kept that this look didn't reach stays on show until one does.
                     if (stopped) (all + kept?.songs.orEmpty()).distinctBy { it.id } else all,
@@ -197,13 +210,25 @@ class DesktopUploads(
      */
     suspend fun delete(song: Song): Result<Unit> = withContext(io) {
         runCatching {
-            val id = entities[song.id] ?: run { load(force = true); entities[song.id] }
-                ?: throw IOException(tr(R.string.uploads_couldn_t_find_it))
+            val gen = epoch.get()
+            val acc = account() ?: throw IOException(tr(R.string.uploads_couldn_t_find_it))
+            var id = entities[song.id]
+            if (id == null) {
+                // If a load is already running, wait for it before forcing a fresh one so we don't skip it via tryLock.
+                loading.withLock {}
+                id = entities[song.id]
+                if (id == null) {
+                    load(force = true)
+                    id = entities[song.id]
+                }
+            }
+            if (!current(gen, acc) || id == null) throw IOException(tr(R.string.uploads_couldn_t_find_it))
             remote.delete(id)
+            if (!current(gen, acc)) return@runCatching Unit
             entities.remove(song.id)
             val next = _lists.value.let { it.copy(songs = it.songs.filterNot { s -> s.id == song.id }) }
             _lists.value = next
-            account()?.let { saveKept(it, next) }
+            saveKept(acc, next)
             log("deleted a song")
             Unit
         }.onFailure { if (it is CancellationException) throw it; failedLine("delete", it) }
@@ -216,10 +241,11 @@ class DesktopUploads(
     suspend fun upload(file: File): Result<String> = withContext(io) {
         val name = file.name
         val size = if (file.isFile) file.length() else -1L
+        if (account() == null) return@withContext Result.failure(IOException(tr(R.string.uploads_sign_in_body)))
+        if (!_uploading.compareAndSet(null, name)) return@withContext Result.failure(IOException(tr(R.string.uploading_s, _uploading.value ?: name)))
         try {
             runCatching {
                 uploadable(name, size)?.let { why -> throw IOException(why) }
-                _uploading.value = name
                 val type = "application/x-www-form-urlencoded;charset=utf-8".toMediaType()
                 val body = object : RequestBody() {
                     override fun contentType() = type
@@ -230,7 +256,7 @@ class DesktopUploads(
                 log("uploaded a ${name.substringAfterLast('.', "").lowercase()} file of ${size / 1_048_576} MB")
                 name
             }.onFailure { if (it is CancellationException) throw it; failedLine("upload", it) }
-        } finally { _uploading.value = null }
+        } finally { _uploading.compareAndSet(name, null) }
     }
 
     private fun failedLine(what: String, e: Throwable) = log("$what failed: ${e.javaClass.simpleName}")
@@ -272,6 +298,7 @@ class DesktopUploads(
 
     /** The kept lists go (signed out: they were that account's). */
     fun forget() {
+        epoch.incrementAndGet()
         keptFile.delete()
         _lists.value = Lists()
         _state.value = State.Idle
