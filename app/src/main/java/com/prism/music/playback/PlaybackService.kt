@@ -2105,8 +2105,9 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
      * couldn't be reached (worth trying again); otherwise there simply isn't one.
      */
     suspend fun videoIdFor(song: Song): VideoLookup {
-        // An episode from a feed is only sound.
-        if (song.isRss) return VideoLookup(null)
+        // An episode from a feed has a picture only when its feed publishes a video file for it (I307b): its video is
+        // that file, kept under the episode's own id.
+        if (song.isRss) return VideoLookup(song.id.takeIf { c.hasRssVideo(song) })
         // An episode is a YouTube video already: its video is itself.
         if (song.isVideo || song.isEpisode) return VideoLookup(song.id)
         // A file on the phone has no music video, and neither has the listener's own upload (#101: the lookup found the
@@ -2129,7 +2130,8 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
      * offset is measured, so the video button switches straight away.
      */
     fun prefetchVideo(song: Song, videoId: String) {
-        if (song.isLocal || videoId in prefetched) return
+        // A feed's video file is a plain link: there are no streams to resolve ahead.
+        if (song.isLocal || song.isRss || videoId in prefetched) return
         // Nobody taps Video on a screen that isn't showing, unless videos are what they watch.
         val watches = videoWanted || c.videoSync.watchesVideos()
         if (!watches && !c.visible.value) return
@@ -2574,7 +2576,8 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
      */
     private fun applyLiveVideo() {
         val item = player.currentMediaItem
-        val off = item != null && item.toSong()?.isLive == true && item.videoModeId == null
+        // A feed's video file played for its sound (I307b) has its picture turned off the same way.
+        val off = item != null && item.toSong()?.let { it.isLive || (it.isRss && c.hasRssVideo(it)) } == true && item.videoModeId == null
         val params = player.trackSelectionParameters
         if ((C.TRACK_TYPE_VIDEO in params.disabledTrackTypes) != off) {
             player.trackSelectionParameters = params.buildUpon().setTrackTypeDisabled(C.TRACK_TYPE_VIDEO, off).build()
