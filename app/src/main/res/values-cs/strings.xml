@@ -6303,4 +6303,5 @@
     <string name="tv_ambient_keep_player">Nechat přehrávač zobrazený</string>
     <string name="tv_ambient_keep_info">Nechat přehrávač zobrazený: když hraje hudba, na obrazovce zůstává přehrávač místo klidné obrazovky nebo spořiče obrazovky televize.</string>
     <string name="moved">Přesunuto „%1$s“</string>
+    <string name="last_used">Naposledy použitá</string>
 </resources>

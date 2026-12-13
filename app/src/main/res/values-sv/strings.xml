@@ -6121,4 +6121,5 @@
     <string name="tv_ambient_keep_player">Behåll spelaren på skärmen</string>
     <string name="tv_ambient_keep_info">Behåll spelaren på skärmen: spelaren ligger kvar medan musik spelas, i stället för vilskärmen eller tv:ns skärmsläckare.</string>
     <string name="moved">Flyttade “%1$s”</string>
+    <string name="last_used">Senast använd</string>
 </resources>

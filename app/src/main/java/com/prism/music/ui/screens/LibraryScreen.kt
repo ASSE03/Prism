@@ -103,9 +103,26 @@ internal fun visibleLibraryTabs(hiddenTabs: Set<String>, hasTags: Boolean): List
         }
     }
 
-/** I167 (#711): the initial page index in [tabs] for [startTab], falling back to Playlists (0) if hidden or unknown. */
-internal fun libraryStartPage(tabs: List<LibTab>, startTab: String): Int =
-    tabs.indexOfFirst { it.name == startTab && it != LibTab.TAGS }.coerceAtLeast(0)
+internal const val LIBRARY_START_LAST = "LAST"
+
+/** I167 (#711), I285 (#799): the initial page index in [tabs] for [startTab] (or [last] when "LAST"), falling back to Playlists (0) if hidden or unknown. */
+internal fun libraryStartPage(tabs: List<LibTab>, startTab: String, last: String = "PLAYLISTS"): Int {
+    val wanted = if (startTab == LIBRARY_START_LAST) last else startTab
+    return tabs.indexOfFirst { it.name == wanted && it != LibTab.TAGS }.coerceAtLeast(0)
+}
+
+/** I285 (#799): each Library tab's last scroll position (index, offset) kept while the app runs. */
+internal object LibraryScrollMemory {
+    private val positions = java.util.concurrent.ConcurrentHashMap<LibTab, Pair<Int, Int>>()
+
+    fun get(tab: LibTab): Pair<Int, Int> = positions[tab] ?: (0 to 0)
+
+    fun save(tab: LibTab, index: Int, offset: Int) {
+        positions[tab] = index.coerceAtLeast(0) to offset.coerceAtLeast(0)
+    }
+
+    fun clear() = positions.clear()
+}
 
 /** One row of History (#118): a play, or a run of plays of the same song one after another. */
 private data class HistoryEntry(val song: com.prism.music.data.model.Song, val at: Long, val times: Int, val ids: List<Long> = emptyList())
@@ -245,7 +262,7 @@ fun LibraryScreen(bottomPadding: Dp) {
     if (newSmart) com.prism.music.ui.components.SmartEditorSheet(null) { newSmart = false }
     val tagList by c.tags.summaries.collectAsState()
     val tabs = remember(settings.library.hiddenTabs, tagList.isNotEmpty()) { visibleLibraryTabs(settings.library.hiddenTabs, tagList.isNotEmpty()) }
-    val startPage = remember { libraryStartPage(tabs, settings.library.startTab) }
+    val startPage = remember { libraryStartPage(tabs, settings.library.startTab, settings.library.lastTab) }
     val pager = rememberPagerState(initialPage = startPage) { tabs.size }
     // The tab, not its place (I167): hiding tabs while Library waits in the back stack moves the places. Back to that tab,
     // or to Playlists when it is hidden now.
@@ -253,7 +270,12 @@ fun LibraryScreen(bottomPadding: Dp) {
     LaunchedEffect(tabs) {
         val target = tabs.indexOfFirst { it.name == activeTab }.coerceAtLeast(0)
         if (pager.currentPage != target) pager.scrollToPage(target)
-        androidx.compose.runtime.snapshotFlow { pager.settledPage }.collect { page -> tabs.getOrNull(page)?.let { activeTab = it.name } }
+        androidx.compose.runtime.snapshotFlow { pager.settledPage }.collect { page ->
+            tabs.getOrNull(page)?.let { tab ->
+                activeTab = tab.name
+                if (tab != LibTab.TAGS && c.settings.current.library.lastTab != tab.name) c.settings.setLibraryLastTab(tab.name)
+            }
+        }
     }
     // Each of Playlists, Albums and Artists can be a list or a grid of its own (1.7.6).
     fun listFor(tab: LibTab) = (settings.library.views[tab.name] ?: settings.library.view) == com.prism.music.data.prefs.LibraryView.LIST
@@ -570,9 +592,28 @@ fun LibraryScreen(bottomPadding: Dp) {
         HorizontalPager(pager, Modifier.weight(1f), beyondViewportPageCount = 1, key = { tabs.getOrNull(it)?.name ?: it }) { page ->
             val tab = tabs.getOrElse(page) { LibTab.PLAYLISTS }
             @Suppress("NAME_SHADOWING") val asList = listFor(tab)
-            val gridState = androidx.compose.foundation.lazy.grid.rememberLazyGridState()
+            val savedScroll = remember(tab) { LibraryScrollMemory.get(tab) }
+            val gridState = androidx.compose.foundation.lazy.grid.rememberLazyGridState(
+                initialFirstVisibleItemIndex = savedScroll.first,
+                initialFirstVisibleItemScrollOffset = savedScroll.second,
+            )
+            androidx.compose.runtime.DisposableEffect(tab, gridState) {
+                onDispose { LibraryScrollMemory.save(tab, gridState.firstVisibleItemIndex, gridState.firstVisibleItemScrollOffset) }
+            }
+            LaunchedEffect(tab, gridState) {
+                androidx.compose.runtime.snapshotFlow { gridState.firstVisibleItemIndex to gridState.firstVisibleItemScrollOffset }
+                    .collect { (index, offset) -> LibraryScrollMemory.save(tab, index, offset) }
+            }
             // Swapping playlists and tiles: back to the top, or the list would stay on the tile it showed and hide what moved above.
-            if (tab == LibTab.PLAYLISTS) LaunchedEffect(settings.library.playlistsFirst) { gridState.scrollToItem(0) }
+            if (tab == LibTab.PLAYLISTS) {
+                var lastPlaylistsFirst by remember { mutableStateOf(settings.library.playlistsFirst) }
+                LaunchedEffect(settings.library.playlistsFirst) {
+                    if (settings.library.playlistsFirst != lastPlaylistsFirst) {
+                        lastPlaylistsFirst = settings.library.playlistsFirst
+                        gridState.scrollToItem(0)
+                    }
+                }
+            }
             // History (#118): this phone's plays, or the account's (YouTube Music's own history: the app and the web too).
             var fromAccount by rememberSaveable { mutableStateOf(false) }
             var historyLimit by rememberSaveable { androidx.compose.runtime.mutableIntStateOf(300) }
@@ -660,7 +701,7 @@ fun LibraryScreen(bottomPadding: Dp) {
                     settings.library.columns.count > 0 -> GridCells.Fixed(settings.library.columns.count)
                     else -> GridCells.Adaptive(160.dp)
                 },
-                Modifier.fillMaxSize(),
+                Modifier.fillMaxSize().testTag("libraryGrid:${tab.name}"),
                 state = gridState,
                 contentPadding = PaddingValues(start = if (asList) 0.dp else 12.dp, end = if (asList) 0.dp else 12.dp, top = 4.dp, bottom = bottomPadding + 16.dp),
             ) {
