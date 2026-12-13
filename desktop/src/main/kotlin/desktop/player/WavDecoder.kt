@@ -32,28 +32,38 @@ class WavDecoder(private val src: ByteSource) : Decoder, HiResInfo {
             val id = String(h, 0, 4, Charsets.ISO_8859_1)
             var size = le32(h, 4).toLong() and 0xFFFFFFFFL
             when (id) {
-                "ds64" -> ds64Data = le64(src.readFully(p + 8, 16), 8)
-                "fmt " -> fmt = src.readFully(p + 8, minOf(size, 64L).toInt())
+                "ds64" -> {
+                    if (size < 16) throw IOException("a WAV ds64 of $size bytes")
+                    ds64Data = le64(src.readFully(p + 8, 16), 8)
+                }
+                "fmt " -> {
+                    if (size < 16) throw IOException("a WAV fmt of $size bytes")
+                    fmt = src.readFully(p + 8, minOf(size, 64L).toInt())
+                }
                 "data" -> {
                     if (size == 0xFFFFFFFFL && ds64Data >= 0) size = ds64Data
-                    start = p + 8; end = minOf(src.length, start + size)
+                    start = p + 8; end = if (size > src.length - start) src.length else start + size
                 }
             }
             if (start >= 0 && fmt != null) break
+            // A size below 0 (RF64's 64 bits) or past the file: the next chunk would be behind or beyond (an endless loop).
+            if (size < 0 || size > src.length - p) break
             p += 8 + size + (size and 1)
         }
         val f = fmt ?: throw IOException("WAV without fmt")
         if (start < 0) throw IOException("WAV without data")
         var format = le16(f, 0)
         streamChannels = le16(f, 2).coerceAtLeast(1)
-        sampleRate = le32(f, 4)
-        blockAlign = le16(f, 12).coerceAtLeast(1)
+        sampleRate = DecoderLimits.rate(le32(f, 4), "WAV")
+        blockAlign = le16(f, 12)
         bitsPerSample = le16(f, 14)
         if (format == 0xFFFE && f.size >= 26) format = le16(f, 24) // the extensible header's sub-format
         float = format == 3
         if (format != 1 && format != 3) throw IOException("WAV format $format isn't PCM")
         if (float && bitsPerSample != 32 && bitsPerSample != 64) throw IOException("float WAV of $bitsPerSample bits")
         if (!float && bitsPerSample !in listOf(8, 16, 24, 32)) throw IOException("$bitsPerSample-bit WAV")
+        // Each frame holds the samples read from it (the first two channels).
+        if (blockAlign < (bitsPerSample / 8) * minOf(streamChannels, 2)) throw IOException("WAV frames of $blockAlign bytes")
         channels = minOf(streamChannels, 2)
         codec = if (float) "pcm-float" else "pcm"
         dataStart = start; dataEnd = end
@@ -67,7 +77,8 @@ class WavDecoder(private val src: ByteSource) : Decoder, HiResInfo {
 
     override fun read(): PcmChunk? {
         if (frame >= durationFrames) return null
-        val n = minOf(4096L, durationFrames - frame).toInt()
+        // At most 1 MB at a time, however wide a frame (65535 bytes in a damaged header).
+        val n = minOf(maxOf(1, (1 shl 20) / blockAlign).toLong(), 4096L, durationFrames - frame).toInt()
         val bytes = src.readFully(dataStart + frame * blockAlign, n * blockAlign)
         val out = FloatArray(n * 2)
         val bps = bitsPerSample / 8

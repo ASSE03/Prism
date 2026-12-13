@@ -54,6 +54,8 @@ class OggDecoder(private val src: ByteSource) : Decoder {
     /** After a seek: the rest of a packet that began before the first page read is dropped. */
     private var skipContinued = false
     private var skipping = false
+    /** Reading started at the first audio page, so sound with no granule yet can be placed from 0. */
+    private var fromStart = true
 
     // Where decoded samples belong.
     private var known = Long.MIN_VALUE
@@ -85,7 +87,8 @@ class OggDecoder(private val src: ByteSource) : Decoder {
             else afterHeaders = page!!.pos
         }
         audioStart = afterHeaders
-        sampleRate = impl.rate
+        sampleRate = DecoderLimits.rate(impl.rate, "Ogg")
+        if (impl.channels < 1) throw IOException("an Ogg stream of no channels")
         channels = impl.channels
         durationFrames = (lastGranule() - impl.preSkip).coerceAtLeast(0)
         restartAt(audioStart, fromStart = true)
@@ -153,12 +156,18 @@ class OggDecoder(private val src: ByteSource) : Decoder {
                 pagePos = n.end
                 if (n.serial != serial) { page = null; continue }
                 page = n; segment = 0; segPos = n.dataStart
+                // A page with no segments (allowed) carries nothing: on to the next.
+                if (n.lacing.isEmpty()) continue
                 if (n.headerType and 1 == 0) { partial.reset(); skipping = false } else if (skipContinued) skipping = true
                 skipContinued = false
                 pg = n
             }
             val l = pg.lacing[segment++]
-            if (!skipping) partial.write(src.readFully(segPos, l), 0, l)
+            if (!skipping) {
+                // A packet that never ends (a damaged file) would be held whole: refused past 16 MB.
+                if (partial.size() + l > DecoderLimits.MAX_PACKET) throw IOException("an Ogg packet over 16 MB")
+                partial.write(src.readFully(segPos, l), 0, l)
+            }
             segPos += l
             if (l < 255) {
                 if (skipping) { skipping = false; partial.reset(); continue }
@@ -175,6 +184,7 @@ class OggDecoder(private val src: ByteSource) : Decoder {
         pagePos = pos; page = null; segment = 0
         partial.reset()
         skipContinued = !fromStart
+        this.fromStart = fromStart
         skipping = false
         known = Long.MIN_VALUE
         pending.clear(); pendingFrames = 0
@@ -211,6 +221,13 @@ class OggDecoder(private val src: ByteSource) : Decoder {
                 if (pcm.isNotEmpty()) { emit(pcm, known); known += pcm.size / 2 }
             } else {
                 if (pcm.isNotEmpty()) { pending += pcm; pendingFrames += pcm.size / 2 }
+                // Pages without granules (damaged): 5 s waiting is far past any real page. From the start it plays on
+                // from 0, as at the end; elsewhere there's no telling where it belongs.
+                if (pendingFrames > sampleRate * 5L) {
+                    if (!fromStart) throw IOException("Ogg pages without positions")
+                    known = 0; pending.forEach { emit(it, known); known += it.size / 2 }; pending.clear(); pendingFrames = 0
+                    continue
+                }
                 if (lastOnPage && pg!!.granule >= 0 && pg.granule != -1L) {
                     var at = pg.granule - impl.preSkip - pendingFrames
                     for (c in pending) { emit(c, at); at += c.size / 2 }
@@ -286,8 +303,16 @@ class OggDecoder(private val src: ByteSource) : Decoder {
 
         override fun header(packet: ByteArray, index: Int): Boolean {
             if (index >= 3) return false
-            if (info.synthesis_headerin(comment, packet(packet, index == 0)) < 0) throw IOException("bad Vorbis header $index")
+            // The comments aren't used, and JOrbis takes their lengths on trust (a damaged one asked for gigabytes):
+            // it is given an empty comment header instead, once the packet is seen to be one.
+            val p = if (index == 1 && packet.size >= 7 && packet[0].toInt() == 3) EMPTY_COMMENTS else packet
+            if (info.synthesis_headerin(comment, packet(p, index == 0)) < 0) throw IOException("bad Vorbis header $index")
             return true
+        }
+
+        private companion object {
+            /** Type 3, "vorbis", a vendor of 0 bytes, 0 comments, the framing bit. */
+            val EMPTY_COMMENTS = byteArrayOf(3) + "vorbis".toByteArray(Charsets.ISO_8859_1) + ByteArray(8) + byteArrayOf(1)
         }
 
         override fun start() {
@@ -332,6 +357,7 @@ class OggDecoder(private val src: ByteSource) : Decoder {
 
         override fun header(packet: ByteArray, index: Int): Boolean = when (index) {
             0 -> {
+                if (packet.size < 19) throw IOException("a short OpusHead")
                 streamChannels = packet[9].toInt() and 0xFF
                 if (streamChannels !in 1..2 || (packet.size > 18 && packet[18].toInt() != 0)) throw IOException("Opus with $streamChannels channels")
                 channels = streamChannels

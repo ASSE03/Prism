@@ -48,13 +48,18 @@ class OfflineTrackOpener(
     override fun forget(song: Song, refused: Boolean, unavailable: Boolean) = inner.forget(song, refused, unavailable)
 
     companion object {
+        /** How a file's decoder is made (a test puts one that fails in its place). */
+        internal var decoderFor: (desktop.player.ByteSource, String?) -> desktop.player.Decoder = { s, m -> Decoders.open(s, m) }
+
         fun openFile(f: PlayFile, startMs: Long, key: Long): Track {
             val src = FileSource(f.file)
             try {
-                val dec = Decoders.open(src, f.mime)
+                val dec = decoderFor(src, f.mime)
                 if (startMs > 0) dec.seek(startMs * dec.sampleRate / 1000)
                 return Track(key, dec, "${f.label} · ${Decoders.describe(dec)}") { src.close() }
-            } catch (e: Exception) {
+            } catch (e: Throwable) {
+                // Errors too (a damaged file that ran out of memory): the file is never left open, so it can be
+                // deleted, moved or downloaded again.
                 src.close()
                 throw e
             }

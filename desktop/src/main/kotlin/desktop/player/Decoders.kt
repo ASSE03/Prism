@@ -138,7 +138,7 @@ class WebmOpusDecoder(private val src: ByteSource) : Decoder {
             val n = dec.decode(f.data, 0, f.data.size, pcm, 0, 5760, false)
             val start = next
             next += n
-            val keepFrom = maxOf(0L, dropUntil - start).toInt().coerceAtMost(n)
+            val keepFrom = DecoderLimits.dropped(dropUntil, start, n)
             var keepTo = n
             if (f.discardPaddingNs > 0) { sawDiscardPadding = true; keepTo -= Math.round(f.discardPaddingNs * 48000.0 / 1e9).toInt().coerceIn(0, n) }
             if (durationFrames > 0 && start + keepTo > durationFrames) keepTo = (durationFrames - start).toInt().coerceAtLeast(0)
@@ -214,7 +214,7 @@ class Mp4AacDecoder(private val src: ByteSource) : Decoder {
             if (n == 0) continue
             val start = toFrames(s.dts) - priming
             if (durationFrames > 0 && start >= durationFrames) return null
-            val keepFrom = maxOf(0L, dropUntil - start).toInt().coerceAtMost(n)
+            val keepFrom = DecoderLimits.dropped(dropUntil, start, n)
             var keepTo = n
             if (durationFrames > 0 && start + keepTo > durationFrames) keepTo = (durationFrames - start).toInt()
             if (keepTo <= keepFrom) continue

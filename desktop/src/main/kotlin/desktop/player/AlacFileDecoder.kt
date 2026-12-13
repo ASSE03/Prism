@@ -12,10 +12,17 @@ import java.io.IOException
 class AlacFileDecoder(private val src: ByteSource) : Decoder, HiResInfo {
     private val dmx = Mp4Demuxer(src)
     private val config = dmx.asc
+
+    init {
+        // Before any of the config is read: it is ALAC's own 24 bytes, and the track has a timescale.
+        if (dmx.codec != "alac" || config.size < 24) throw IOException("not an Apple Lossless file")
+        if (dmx.timescale <= 0) throw IOException("ALAC without a timescale")
+    }
+
     override val bitsPerSample: Int = config[5].toInt() and 0xFF
     private val streamChannels: Int = config[9].toInt() and 0xFF
     private val frameLength: Int = be32(config, 0)
-    override val sampleRate: Int = be32(config, 20).takeIf { it > 0 } ?: dmx.sampleRate
+    override val sampleRate: Int = DecoderLimits.rate(be32(config, 20).takeIf { it > 0 } ?: dmx.sampleRate, "ALAC")
     override val channels = streamChannels.coerceIn(1, 2)
     override val codec = "alac"
     private val ratio = sampleRate.toDouble() / dmx.timescale
@@ -27,7 +34,8 @@ class AlacFileDecoder(private val src: ByteSource) : Decoder, HiResInfo {
     private var dropUntil = 0L
 
     init {
-        if (dmx.codec != "alac") throw IOException("not an Apple Lossless file")
+        // The decoder's own buffers hold 16384 samples a frame (real files: 4096).
+        if (frameLength !in 1..16384) throw IOException("ALAC frames of $frameLength samples")
         if (bitsPerSample != 16 && bitsPerSample != 24) throw IOException("$bitsPerSample-bit ALAC")
         if (streamChannels !in 1..2) throw IOException("ALAC with $streamChannels channels")
         alac = AlacDecodeUtils.create_alac(bitsPerSample, streamChannels)
@@ -62,7 +70,7 @@ class AlacFileDecoder(private val src: ByteSource) : Decoder, HiResInfo {
             if (n <= 0) continue
             var keepTo = n
             if (durationFrames > 0 && start + keepTo > durationFrames) keepTo = (durationFrames - start).toInt()
-            val keepFrom = maxOf(0L, dropUntil - start).toInt().coerceAtMost(keepTo)
+            val keepFrom = DecoderLimits.dropped(dropUntil, start, keepTo)
             if (keepTo <= keepFrom) continue
             dropUntil = 0
             val frames = keepTo - keepFrom

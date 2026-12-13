@@ -77,6 +77,22 @@ class OfflineModeTest {
         assertEquals(listOf("d2"), shelves[1].items.map { (it as SongItem).id })
     }
 
+    @Test fun aFileWhoseDecoderFailsHardIsLeftClosed() {
+        val f = tmp.newFile("broken.flac").apply { writeBytes(ByteArray(64) { it.toByte() }) }
+        val was = OfflineTrackOpener.decoderFor
+        OfflineTrackOpener.decoderFor = { _, _ -> throw OutOfMemoryError("made up for the test") }
+        try {
+            OfflineTrackOpener.openFile(PlayFile(f, null, "test"), 0, 1)
+            fail("it opened")
+        } catch (e: OutOfMemoryError) {
+            // expected
+        } finally {
+            OfflineTrackOpener.decoderFor = was
+        }
+        // On Windows a file still held open can't be deleted.
+        assertTrue("the file was let go", f.delete())
+    }
+
     @Test fun offlineASongWithNoFileFailsInWords() {
         var streamed = 0
         val stream = object : TrackOpener {

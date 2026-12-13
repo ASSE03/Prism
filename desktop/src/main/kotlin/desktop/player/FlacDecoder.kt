@@ -49,6 +49,7 @@ class FlacDecoder(private val src: ByteSource) : Decoder, HiResInfo {
             val type = b[0].toInt() and 0x7F
             val len = ((b[1].toInt() and 0xFF) shl 16) or ((b[2].toInt() and 0xFF) shl 8) or (b[3].toInt() and 0xFF)
             p += 4
+            if (len > src.length - p) throw IOException("a FLAC metadata block past the file's end")
             when (type) {
                 0 -> {
                     val s = src.readFully(p, 34)
@@ -71,11 +72,13 @@ class FlacDecoder(private val src: ByteSource) : Decoder, HiResInfo {
             p += len
             if (last) break
         }
-        require(rate > 0 && ch > 0) { "FLAC without STREAMINFO" }
-        sampleRate = rate; streamChannels = ch; channels = minOf(ch, 2); bitsPerSample = bits
+        if (rate == 0 || ch == 0) throw IOException("FLAC without STREAMINFO")
+        if (bits < 4) throw IOException("$bits-bit FLAC")
+        sampleRate = DecoderLimits.rate(rate, "FLAC"); streamChannels = ch; channels = minOf(ch, 2); bitsPerSample = bits
         durationFrames = total; minBlock = minB; maxBlock = maxB
         firstFrame = p; pos = p
-        seekPoints = points.sortedBy { it.first }
+        // Points before the start or past the file's end are damage, never a place to go.
+        seekPoints = points.filter { it.first >= 0 && it.second >= 0 && it.second < src.length - p }.sortedBy { it.first }
     }
 
     // ------------------------------------------------------------------ Frames
@@ -132,6 +135,8 @@ class FlacDecoder(private val src: ByteSource) : Decoder, HiResInfo {
         val bits = when (ssCode) { 0 -> bitsPerSample; 1 -> 8; 2 -> 12; 4 -> 16; 5 -> 20; 6 -> 24; else -> 32 }
         if (i >= n) return null
         if (crc8(h, i) != (h[i].toInt() and 0xFF)) return null
+        // A header for another channel count isn't one of this stream's frames.
+        if ((if (assignment < 8) assignment + 1 else 2) != streamChannels) return null
         val firstSample = if (variable) num else num * (if (minBlock == maxBlock && minBlock > 0) minBlock else blockSize)
         return Header(blockSize, rate, assignment, bits, firstSample, i + 1)
     }
@@ -182,11 +187,13 @@ class FlacDecoder(private val src: ByteSource) : Decoder, HiResInfo {
         var wasted = 0
         if (r.bits(1) == 1) wasted = r.unary() + 1
         val bps = bps0 - wasted
+        if (bps !in 1..33) throw IOException("a FLAC subframe of $bps bits")
         when {
             type == 0 -> { val v = r.signed(bps); for (i in 0 until n) out[i] = v }
             type == 1 -> for (i in 0 until n) out[i] = r.signed(bps)
             type in 8..12 -> {
                 val order = type - 8
+                if (order > n) throw IOException("FLAC order $order over a block of $n")
                 for (i in 0 until order) out[i] = r.signed(bps)
                 residual(r, out, n, order)
                 when (order) {
@@ -198,16 +205,18 @@ class FlacDecoder(private val src: ByteSource) : Decoder, HiResInfo {
             }
             type >= 32 -> {
                 val order = type - 31
+                if (order > n) throw IOException("FLAC order $order over a block of $n")
                 for (i in 0 until order) out[i] = r.signed(bps)
                 val precision = r.bits(4) + 1
                 if (precision == 16) throw IOException("bad LPC precision")
                 val shift = r.signed(5)
+                if (shift < 0) throw IOException("a negative LPC shift")
                 val coefs = IntArray(order) { r.signed(precision) }
                 residual(r, out, n, order)
                 for (i in order until n) {
                     var sum = 0L
                     for (j in 0 until order) sum += coefs[j].toLong() * out[i - j - 1]
-                    out[i] += (if (shift >= 0) sum shr shift else sum shl -shift).toInt()
+                    out[i] += (sum shr shift).toInt()
                 }
             }
             else -> throw IOException("reserved subframe type $type")
@@ -222,6 +231,8 @@ class FlacDecoder(private val src: ByteSource) : Decoder, HiResInfo {
         val escape = (1 shl paramBits) - 1
         val partOrder = r.bits(4)
         val parts = 1 shl partOrder
+        // Every partition the same size, the first one big enough for the warm-up samples: else writes past the block.
+        if ((n shr partOrder) shl partOrder != n || (n shr partOrder) < order) throw IOException("FLAC partitions don't fit the block")
         var i = order
         for (p in 0 until parts) {
             val count = (n shr partOrder) - if (p == 0) order else 0
@@ -279,7 +290,7 @@ class FlacDecoder(private val src: ByteSource) : Decoder, HiResInfo {
             var keepTo = n
             if (durationFrames > 0 && start >= durationFrames) { ended = true; return null }
             if (durationFrames > 0 && start + keepTo > durationFrames) keepTo = (durationFrames - start).toInt()
-            val keepFrom = maxOf(0L, dropUntil - start).toInt().coerceAtMost(keepTo)
+            val keepFrom = DecoderLimits.dropped(dropUntil, start, keepTo)
             if (keepTo <= keepFrom) continue
             dropUntil = 0
             val frames = keepTo - keepFrom

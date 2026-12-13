@@ -1,5 +1,7 @@
 package desktop.player
 
+import java.io.IOException
+
 /**
  * MP4 reader for one AAC track: plain files (moov at the start or the end; stbl tables) and fragmented/DASH files
  * (moof/traf/trun; sidx for seeking when present, else hopping moof headers), as YouTube (itag 140/141) and FFmpeg
@@ -47,7 +49,16 @@ class Mp4Demuxer(private val src: ByteSource) {
         var size = c.u32()
         val type = String(c.bytes(4), Charsets.ISO_8859_1)
         if (size == 1L) size = c.u64() else if (size == 0L) size = src.length - start
+        // Smaller than its own header, or below 0 (64 bits): the walk would stand still or go back (an endless loop).
+        if (size < c.pos - start || start + size < start) throw IOException("a damaged MP4 box ($type, $size bytes)")
         return Box(type, start, c.pos, start + size)
+    }
+
+    /** A table's entry count, which its box must have room for ([entry] bytes each): else damage, never an allocation. */
+    private fun entries(b: Box, entry: Int): Int {
+        val n = c.u32()
+        if (n > (b.end - c.pos) / entry || n > DecoderLimits.MAX_SAMPLES) throw IOException("an MP4 table of $n entries in ${b.end - b.start} bytes")
+        return n.toInt()
     }
     private fun children(parent: Box, f: (Box) -> Unit) {
         c.pos = parent.dataStart
@@ -67,9 +78,10 @@ class Mp4Demuxer(private val src: ByteSource) {
             if (moov != null && (fragmented || sidx.isNotEmpty() || b.type == "mdat")) break
             c.pos = b.end
         }
-        requireNotNull(moov) { "no moov box" }
+        if (moov == null) throw IOException("no moov box")
         parseMoov(moov)
-        require(asc.isNotEmpty()) { "no AAC track" }
+        if (asc.isEmpty()) throw IOException("no AAC track")
+        if (timescale <= 0) throw IOException("a track without a timescale")
         if (samples.isEmpty()) {
             fragmented = true
             if (nextFragPos == 0L) nextFragPos = moovEnd
@@ -130,7 +142,7 @@ class Mp4Demuxer(private val src: ByteSource) {
                 "elst" -> {
                     // The first edit that plays media: its media time is the priming to drop, its length the real end.
                     // Empty edits (media time -1) before it would delay the start; YouTube and FFmpeg don't write them.
-                    c.pos = b.dataStart; val v = c.u8(); c.skip(3); val n = c.u32()
+                    c.pos = b.dataStart; val v = c.u8(); c.skip(3); val n = entries(b, if (v == 1) 20 else 12)
                     for (k in 0 until n) {
                         val seg = if (v == 1) c.u64() else c.u32()
                         val mt = if (v == 1) c.u64() else c.u32().toInt().toLong()
@@ -139,11 +151,15 @@ class Mp4Demuxer(private val src: ByteSource) {
                     }
                 }
                 "stsd" -> { c.pos = b.dataStart + 8; val entry = box(); entryType = entry.type; val (a, ch, r) = readEntry(entry); localAsc = a; chans = ch; rate = r }
-                "stts" -> { c.pos = b.dataStart + 4; val n = c.u32().toInt(); stts = LongArray(n * 2) { c.u32() } }
-                "stsc" -> { c.pos = b.dataStart + 4; val n = c.u32().toInt(); stsc = LongArray(n * 3) { c.u32() } }
-                "stsz" -> { c.pos = b.dataStart + 4; fixedSize = c.u32(); count = c.u32().toInt(); if (fixedSize == 0L) stsz = LongArray(count) { c.u32() } }
-                "stco" -> { c.pos = b.dataStart + 4; val n = c.u32().toInt(); stco = LongArray(n) { c.u32() } }
-                "co64" -> { c.pos = b.dataStart + 4; val n = c.u32().toInt(); stco = LongArray(n) { c.u64() } }
+                "stts" -> { c.pos = b.dataStart + 4; val n = entries(b, 8); stts = LongArray(n * 2) { c.u32() } }
+                "stsc" -> { c.pos = b.dataStart + 4; val n = entries(b, 12); stsc = LongArray(n * 3) { c.u32() } }
+                "stsz" -> {
+                    c.pos = b.dataStart + 4; fixedSize = c.u32()
+                    count = if (fixedSize == 0L) entries(b, 4) else c.u32().also { if (it > DecoderLimits.MAX_SAMPLES) throw IOException("$it MP4 samples") }.toInt()
+                    if (fixedSize == 0L) stsz = LongArray(count) { c.u32() }
+                }
+                "stco" -> { c.pos = b.dataStart + 4; val n = entries(b, 4); stco = LongArray(n) { c.u32() } }
+                "co64" -> { c.pos = b.dataStart + 4; val n = entries(b, 8); stco = LongArray(n) { c.u64() } }
             }
         }
         children(trak) { walk(it) }
@@ -152,6 +168,7 @@ class Mp4Demuxer(private val src: ByteSource) {
         codec = entryType
         editMediaTime = maxOf(editTime, 0); editSegmentMovie = editSeg
         if (count == 0) return
+        if (stsc.size < 3) throw IOException("an MP4 track without chunks")
         // The plain sample table.
         var dts = 0L; var sttsI = 0; var sttsLeft = if (stts.isNotEmpty()) stts[0] else 0L
         var s = 0
@@ -159,9 +176,10 @@ class Mp4Demuxer(private val src: ByteSource) {
             var e = 0
             while (e + 3 < stsc.size && stsc[e + 3] <= chunk + 1) e += 3
             var off = stco[chunk]
-            repeat(stsc[e + 1].toInt()) {
-                if (s >= count) return@repeat
-                val size = (if (fixedSize != 0L) fixedSize else stsz[s]).toInt()
+            // Up to the chunk's own sample count, and never past the table (a damaged count of billions spun through).
+            var k = 0L
+            while (k++ < stsc[e + 1] && s < count) {
+                val size = (if (fixedSize != 0L) fixedSize else stsz[s]).coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
                 val d = if (stts.isNotEmpty()) stts[sttsI * 2 + 1] else 1024
                 samples += Sample(off, size, dts, d)
                 off += size; s++
@@ -183,6 +201,7 @@ class Mp4Demuxer(private val src: ByteSource) {
             // Apple Lossless (desktop/offline, B26): its config, after the box's version and flags.
             if (b.type == "alac" && b.end - b.dataStart >= 28) return Triple(src.readFully(b.dataStart + 4, 24), chans, rate)
             if (b.type == "esds") {
+                if (b.end - b.dataStart - 4 !in 0..(1 shl 20)) throw IOException("an esds of ${b.end - b.dataStart} bytes")
                 val d = src.readFully(b.dataStart + 4, (b.end - b.dataStart - 4).toInt())
                 var i = 0
                 fun len(): Int { var l = 0; repeat(4) { val x = d[i++].toInt() and 0xFF; l = (l shl 7) or (x and 0x7F); if (x and 0x80 == 0) return l }; return l }
@@ -232,7 +251,9 @@ class Mp4Demuxer(private val src: ByteSource) {
                 "tfdt" -> { val v = c.u8(); c.skip(3); dts = if (v == 1) c.u64() else c.u32() }
                 "trun" -> {
                     if (tid != trackId && trackId != 0L) return@children
-                    val fl = c.u32() and 0xFFFFFF; val n = c.u32().toInt()
+                    val fl = c.u32() and 0xFFFFFF; val n0 = c.u32()
+                    if (n0 > DecoderLimits.MAX_SAMPLES - samples.size) throw IOException("an MP4 fragment of $n0 samples")
+                    val n = n0.toInt()
                     var off = base + if (fl and 0x1 != 0L) c.u32().toInt().toLong() else 0L
                     if (fl and 0x4 != 0L) c.skip(4)
                     if (dts < 0) dts = samples.lastOrNull()?.let { it.dts + it.duration } ?: nextFragDts
@@ -241,7 +262,7 @@ class Mp4Demuxer(private val src: ByteSource) {
                         val s = if (fl and 0x200 != 0L) c.u32() else defSize
                         if (fl and 0x400 != 0L) c.skip(4)
                         if (fl and 0x800 != 0L) c.skip(4)
-                        samples += Sample(off, s.toInt(), dts, d); off += s; dts += d
+                        samples += Sample(off, s.coerceAtMost(Int.MAX_VALUE.toLong()).toInt(), dts, d); off += s; dts += d
                     }
                 }
             }
@@ -289,6 +310,8 @@ class Mp4Demuxer(private val src: ByteSource) {
             if (!loadFragment(nextFragPos)) return null
         }
         val s = samples[index++]
+        // A sample that isn't in the file, or bigger than any real frame, is damage: never read or allocated.
+        if (s.offset < 0 || s.size !in 0..DecoderLimits.MAX_PACKET || s.offset > src.length - s.size) throw IOException("an MP4 sample of ${s.size} bytes at ${s.offset}")
         return s to src.readFully(s.offset, s.size)
     }
 
