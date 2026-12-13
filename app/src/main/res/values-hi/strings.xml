@@ -5647,7 +5647,7 @@
     <string name="welcome_line_looks">लुक, साउंड और ऐसा प्लेयर जिसे आप अपना बना सकें</string>
     <string name="whats_new">नया क्या है</string>
     <string name="back_to_whats_new">नया क्या है पर वापस जाएं</string>
-    <string name="whats_new_in_the_guide">हर टिप गाइड में भी है: सेटिंग → बैकअप &amp; जानकारी।</string>
+    <string name="whats_new_in_the_guide">हर टिप गाइड में भी है: सेटिंग में।</string>
     <plurals name="n_more_things_since">
         <item quantity="one">आपके पिछली बार देखने के बाद %d और चीज़</item>
         <item quantity="other">आपके पिछली बार देखने के बाद %d और चीज़ें</item>
@@ -5681,7 +5681,7 @@
     <string name="guide_topic_devices_line">स्पीकर, टीवी, कार, Prism Connect</string>
     <string name="guide_how_library">आपके पसंद किए गाने यहां रहते हैं।</string>
     <string name="tour_188_also_about">एक छोटा टूर, और कुछ छोटी बातें।</string>
-    <string name="tour_188_also_guide">नए लोगों के लिए पहले कदम, और गाइड: हर टिप विषय के अनुसार, सेटिंग → बैकअप &amp; जानकारी में</string>
+    <string name="tour_188_also_guide">नए लोगों के लिए पहले कदम, और गाइड: हर टिप विषय के अनुसार, सेटिंग में</string>
     <string name="tour_188_also_sing">%1$s (बोल &amp; साथ गाएं): बोल के नीचे का माइक्रोफ़ोन छिपाएं</string>
     <string name="tour_188_also_radio">रेडियो शुरू होने पर \"%1$s\" यही बताता है</string>
     <string name="tour_188_also_tv">टीवी पर, सेटिंग → स्टोरेज → %1$s। और आपकी रिपोर्ट से मिले सुधार</string>

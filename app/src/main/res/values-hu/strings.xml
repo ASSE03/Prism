@@ -5647,7 +5647,7 @@
     <string name="welcome_line_looks">Arculatok, hang és egy lejátszó, amit a magadévá tehetsz</string>
     <string name="whats_new">Újdonságok</string>
     <string name="back_to_whats_new">Vissza az újdonságokhoz</string>
-    <string name="whats_new_in_the_guide">Minden tipp megtalálható az Útmutatóban is: Beállítások → Biztonsági mentés és névjegy.</string>
+    <string name="whats_new_in_the_guide">Minden tipp megtalálható az Útmutatóban is, a Beállításokban.</string>
     <plurals name="n_more_things_since">
         <item quantity="one">És még %d dolog az utolsó látogatásod óta</item>
         <item quantity="other">És még %d dolog az utolsó látogatásod óta</item>
@@ -5681,7 +5681,7 @@
     <string name="guide_topic_devices_line">Hangszórók, TV, autó, Prism Connect</string>
     <string name="guide_how_library">A kedvelt daljaid itt vannak.</string>
     <string name="tour_188_also_about">Rövidebb bemutató és néhány apróbb újdonság.</string>
-    <string name="tour_188_also_guide">Első lépések az újaknak, és az Útmutató: minden tipp témák szerint, a Beállítások → Biztonsági mentés és névjegy alatt</string>
+    <string name="tour_188_also_guide">Első lépések az újaknak, és az Útmutató: minden tipp témák szerint, a Beállítások alatt</string>
     <string name="tour_188_also_sing">%1$s (Dalszöveg és Éneklés): a dalszöveg alatti mikrofon elrejtése</string>
     <string name="tour_188_also_radio">A(z) \"%1$s\" jelzi, amikor elindul egy rádió</string>
     <string name="tour_188_also_tv">TV-n: Beállítások → Tárhely → %1$s. És javítások a visszajelzéseid alapján</string>

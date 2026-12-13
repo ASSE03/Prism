@@ -5647,7 +5647,7 @@
     <string name="welcome_line_looks">لُکس، آواز اور ایسا پلیئر جسے آپ اپنا بنا سکیں</string>
     <string name="whats_new">نیا کیا ہے</string>
     <string name="back_to_whats_new">نیا کیا ہے پر واپس</string>
-    <string name="whats_new_in_the_guide">ہر ٹپ گائیڈ میں بھی ہے، ترتیبات ← بیک اپ اور بارے میں میں۔</string>
+    <string name="whats_new_in_the_guide">ہر ٹپ گائیڈ میں بھی ہے، ترتیبات میں۔</string>
     <plurals name="n_more_things_since">
         <item quantity="one">اور آخری بار دیکھنے کے بعد %d چیز مزید</item>
         <item quantity="other">اور آخری بار دیکھنے کے بعد %d چیزیں مزید</item>
@@ -5681,7 +5681,7 @@
     <string name="guide_topic_devices_line">اسپیکرز، ٹی وی، کار، Prism Connect</string>
     <string name="guide_how_library">آپ کے پسندیدہ گانے یہاں رکھے جاتے ہیں۔</string>
     <string name="tour_188_also_about">ایک مختصر ٹور، اور چند چھوٹی چیزیں۔</string>
-    <string name="tour_188_also_guide">نئے لوگوں کے لیے پہلے قدم، اور گائیڈ: ہر ٹپ موضوع کے لحاظ سے، ترتیبات ← بیک اپ اور بارے میں میں</string>
+    <string name="tour_188_also_guide">نئے لوگوں کے لیے پہلے قدم، اور گائیڈ: ہر ٹپ موضوع کے لحاظ سے، ترتیبات میں</string>
     <string name="tour_188_also_sing">%1$s (بول اور گائیں): بول کے نیچے مائیکروفون چھپائیں</string>
     <string name="tour_188_also_radio">ریڈیو شروع ہونے پر \"%1$s\" یہ بتاتا ہے</string>
     <string name="tour_188_also_tv">ٹی وی پر، ترتیبات ← اسٹوریج ← %1$s۔ اور آپ کی رپورٹس سے اصلاحات</string>

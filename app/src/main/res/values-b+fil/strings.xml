@@ -5647,7 +5647,7 @@
     <string name="welcome_line_looks">Mga Look, tunog at player na magagawa mong sa iyo</string>
     <string name="whats_new">Ano\'ng bago</string>
     <string name="back_to_whats_new">Bumalik sa ano\'ng bago</string>
-    <string name="whats_new_in_the_guide">Nasa Guide rin ang bawat tip, sa Mga Setting → Backup at tungkol.</string>
+    <string name="whats_new_in_the_guide">Nasa Guide rin ang bawat tip, sa Mga Setting.</string>
     <plurals name="n_more_things_since">
         <item quantity="one">At %d pang bagay mula nang huli kang tumingin</item>
         <item quantity="other">At %d pang bagay mula nang huli kang tumingin</item>
@@ -5681,7 +5681,7 @@
     <string name="guide_topic_devices_line">Mga speaker, TV, kotse, Prism Connect</string>
     <string name="guide_how_library">Dito nakatago ang mga kantang na-like mo.</string>
     <string name="tour_188_also_about">Mas maikling tour, at ilang maliliit na bagay.</string>
-    <string name="tour_188_also_guide">Mga unang hakbang para sa mga bago, at ang Guide: bawat tip ayon sa paksa, sa Mga Setting → Backup at tungkol</string>
+    <string name="tour_188_also_guide">Mga unang hakbang para sa mga bago, at ang Guide: bawat tip ayon sa paksa, sa Mga Setting</string>
     <string name="tour_188_also_sing">%1$s (Lyrics at Kumanta): itago ang mikropono sa ilalim ng lyrics</string>
     <string name="tour_188_also_radio">Sinasabi ito ng \"%1$s\" kapag nagsimula ang radio</string>
     <string name="tour_188_also_tv">Sa TV: Mga Setting → Storage → %1$s. At mga ayos mula sa mga report ninyo</string>

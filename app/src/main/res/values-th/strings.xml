@@ -5568,7 +5568,7 @@
     <string name="welcome_line_looks">ลุค เสียง และเพลเยอร์ที่ทำให้เป็นของคุณได้</string>
     <string name="whats_new">มีอะไรใหม่</string>
     <string name="back_to_whats_new">กลับไปที่มีอะไรใหม่</string>
-    <string name="whats_new_in_the_guide">เคล็ดลับทุกข้อมีในคู่มือด้วย ที่การตั้งค่า → ข้อมูลสำรองและเกี่ยวกับ</string>
+    <string name="whats_new_in_the_guide">เคล็ดลับทุกข้อมีในคู่มือด้วย ที่การตั้งค่า</string>
     <plurals name="n_more_things_since">
         <item quantity="other">และอีก %d อย่างตั้งแต่ครั้งล่าสุดที่คุณเข้ามาดู</item>
     </plurals>
@@ -5601,7 +5601,7 @@
     <string name="guide_topic_devices_line">ลำโพง ทีวี รถยนต์ Prism Connect</string>
     <string name="guide_how_library">เพลงที่คุณชอบเก็บไว้ที่นี่</string>
     <string name="tour_188_also_about">ทัวร์ที่สั้นลง และเรื่องเล็กๆ อีกเล็กน้อย</string>
-    <string name="tour_188_also_guide">ขั้นตอนแรกสำหรับคนใหม่ และคู่มือ: เคล็ดลับทุกข้อตามหัวข้อ ที่การตั้งค่า → ข้อมูลสำรองและเกี่ยวกับ</string>
+    <string name="tour_188_also_guide">ขั้นตอนแรกสำหรับคนใหม่ และคู่มือ: เคล็ดลับทุกข้อตามหัวข้อ ที่การตั้งค่า</string>
     <string name="tour_188_also_sing">%1$s (เนื้อเพลงและร้องตาม): ซ่อนไมโครโฟนใต้เนื้อเพลง</string>
     <string name="tour_188_also_radio">\"%1$s\" จะบอกเมื่อวิทยุเริ่มเล่น</string>
     <string name="tour_188_also_tv">บนทีวี การตั้งค่า → พื้นที่เก็บข้อมูล → %1$s และการแก้ไขจากรายงานของคุณ</string>

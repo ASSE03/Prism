@@ -5568,7 +5568,7 @@
     <string name="welcome_line_looks">룩, 사운드, 내 스타일로 만드는 플레이어</string>
     <string name="whats_new">새로운 기능</string>
     <string name="back_to_whats_new">새로운 기능으로 돌아가기</string>
-    <string name="whats_new_in_the_guide">모든 팁은 설정 → 백업 및 정보의 가이드에도 있어요.</string>
+    <string name="whats_new_in_the_guide">모든 팁은 설정의 가이드에도 있어요.</string>
     <plurals name="n_more_things_since">
         <item quantity="other">마지막으로 본 이후 %d개의 변화가 더 있어요</item>
     </plurals>
@@ -5601,7 +5601,7 @@
     <string name="guide_topic_devices_line">스피커, TV, 자동차, Prism Connect</string>
     <string name="guide_how_library">좋아요 표시한 노래는 여기에 저장돼요.</string>
     <string name="tour_188_also_about">더 짧아진 둘러보기와 몇 가지 작은 변화.</string>
-    <string name="tour_188_also_guide">처음 쓰는 분을 위한 첫걸음, 그리고 주제별 팁이 모인 가이드: 설정 → 백업 및 정보</string>
+    <string name="tour_188_also_guide">처음 쓰는 분을 위한 첫걸음, 그리고 주제별 팁이 모인 가이드: 설정</string>
     <string name="tour_188_also_sing">%1$s(가사 및 따라 부르기): 가사 아래 마이크 숨기기</string>
     <string name="tour_188_also_radio">라디오가 시작되면 \"%1$s\"로 알려줘요</string>
     <string name="tour_188_also_tv">TV에서는 설정 → 저장공간 → %1$s. 제보해 주신 문제 수정도 있어요</string>

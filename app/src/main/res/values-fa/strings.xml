@@ -5647,7 +5647,7 @@
     <string name="welcome_line_looks">پوسته، صدا و پخش‌کننده‌ای که مال خودتان می‌شود</string>
     <string name="whats_new">تازه‌ها</string>
     <string name="back_to_whats_new">بازگشت به تازه‌ها</string>
-    <string name="whats_new_in_the_guide">هر نکته در راهنما هم هست، در تنظیمات ← پشتیبان و درباره.</string>
+    <string name="whats_new_in_the_guide">هر نکته در راهنما هم هست، در تنظیمات.</string>
     <plurals name="n_more_things_since">
         <item quantity="one">و %d مورد دیگر از آخرین باری که سر زدید</item>
         <item quantity="other">و %d مورد دیگر از آخرین باری که سر زدید</item>
@@ -5681,7 +5681,7 @@
     <string name="guide_topic_devices_line">بلندگوها، تلویزیون، ماشین، Prism Connect</string>
     <string name="guide_how_library">آهنگ‌های پسندیده شما اینجا نگه‌داری می‌شوند.</string>
     <string name="tour_188_also_about">یک تور کوتاه‌تر و چند چیز کوچک‌تر.</string>
-    <string name="tour_188_also_guide">قدم‌های اول برای تازه‌واردها، و راهنما: هر نکته بر اساس موضوع، در تنظیمات ← پشتیبان و درباره</string>
+    <string name="tour_188_also_guide">قدم‌های اول برای تازه‌واردها، و راهنما: هر نکته بر اساس موضوع، در تنظیمات</string>
     <string name="tour_188_also_sing">%1$s (متن آهنگ و همخوانی): مخفی کردن میکروفون زیر متن آهنگ</string>
     <string name="tour_188_also_radio">«%1$s» وقتی رادیو شروع می‌شود خبر می‌دهد</string>
     <string name="tour_188_also_tv">روی تلویزیون: تنظیمات ← فضای ذخیره‌سازی ← %1$s. و رفع اشکال از گزارش‌های شما</string>

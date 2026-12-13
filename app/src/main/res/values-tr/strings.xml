@@ -5647,7 +5647,7 @@
     <string name="welcome_line_looks">Görünümler, ses ve kendine ait yapabileceğin bir oynatıcı</string>
     <string name="whats_new">Yenilikler</string>
     <string name="back_to_whats_new">Yeniliklere dön</string>
-    <string name="whats_new_in_the_guide">Her ipucu Rehber\'de de var: Ayarlar → Yedek ve hakkında.</string>
+    <string name="whats_new_in_the_guide">Her ipucu Rehber\'de de var: Ayarlar.</string>
     <plurals name="n_more_things_since">
         <item quantity="one">Ve son baktığından beri %d şey daha</item>
         <item quantity="other">Ve son baktığından beri %d şey daha</item>
@@ -5681,7 +5681,7 @@
     <string name="guide_topic_devices_line">Hoparlörler, TV, araba, Prism Connect</string>
     <string name="guide_how_library">Beğendiğin şarkılar burada tutulur.</string>
     <string name="tour_188_also_about">Daha kısa bir tur ve birkaç küçük şey.</string>
-    <string name="tour_188_also_guide">Yeni gelenler için İlk adımlar ve Rehber: konuya göre her ipucu, Ayarlar → Yedek ve hakkında</string>
+    <string name="tour_188_also_guide">Yeni gelenler için İlk adımlar ve Rehber: konuya göre her ipucu, Ayarlar\'da</string>
     <string name="tour_188_also_sing">%1$s (Sözler ve Sing): sözlerin altındaki mikrofonu gizle</string>
     <string name="tour_188_also_radio">Bir radyo başlayınca \"%1$s\" bunu söyler</string>
     <string name="tour_188_also_tv">TV\'de Ayarlar → Depolama → %1$s. Ve raporlarından gelen düzeltmeler</string>

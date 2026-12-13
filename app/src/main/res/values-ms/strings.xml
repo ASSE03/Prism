@@ -5568,7 +5568,7 @@
     <string name="welcome_line_looks">Gaya, bunyi dan pemain yang boleh anda jadikan milik anda</string>
     <string name="whats_new">Apa yang baharu</string>
     <string name="back_to_whats_new">Kembali ke apa yang baharu</string>
-    <string name="whats_new_in_the_guide">Setiap petua juga ada dalam Panduan, di Tetapan → Sandaran &amp; perihal.</string>
+    <string name="whats_new_in_the_guide">Setiap petua juga ada dalam Panduan, di Tetapan.</string>
     <plurals name="n_more_things_since">
         <item quantity="other">Dan %d perkara lagi sejak kali terakhir anda melihat</item>
     </plurals>
@@ -5601,7 +5601,7 @@
     <string name="guide_topic_devices_line">Pembesar suara, TV, kereta, Prism Connect</string>
     <string name="guide_how_library">Lagu yang anda suka disimpan di sini.</string>
     <string name="tour_188_also_about">Lawatan yang lebih ringkas, dan beberapa perkara kecil.</string>
-    <string name="tour_188_also_guide">Langkah pertama untuk orang baharu, dan Panduan: setiap petua mengikut topik, di Tetapan → Sandaran &amp; perihal</string>
+    <string name="tour_188_also_guide">Langkah pertama untuk orang baharu, dan Panduan: setiap petua mengikut topik, di Tetapan</string>
     <string name="tour_188_also_sing">%1$s (Lirik &amp; Nyanyi): sembunyikan mikrofon di bawah lirik</string>
     <string name="tour_188_also_radio">\"%1$s\" memberitahu apabila radio bermula</string>
     <string name="tour_188_also_tv">Pada TV, Tetapan → Storan → %1$s. Dan pembetulan daripada laporan anda</string>

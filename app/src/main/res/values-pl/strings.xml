@@ -5805,7 +5805,7 @@
     <string name="welcome_line_looks">Looki, dźwięk i odtwarzacz, który możesz uczynić swoim</string>
     <string name="whats_new">Co nowego</string>
     <string name="back_to_whats_new">Wróć do nowości</string>
-    <string name="whats_new_in_the_guide">Każda wskazówka jest też w Przewodniku, w Ustawienia → Kopia zapasowa i informacje.</string>
+    <string name="whats_new_in_the_guide">Każda wskazówka jest też w Przewodniku, w Ustawieniach.</string>
     <plurals name="n_more_things_since">
         <item quantity="one">I %d rzecz więcej od ostatniego razu</item>
         <item quantity="few">I %d rzeczy więcej od ostatniego razu</item>
@@ -5841,7 +5841,7 @@
     <string name="guide_topic_devices_line">Głośniki, telewizor, samochód, Prism Connect</string>
     <string name="guide_how_library">Tu trafiają utwory, które polubisz.</string>
     <string name="tour_188_also_about">Krótsza wycieczka i kilka drobniejszych rzeczy.</string>
-    <string name="tour_188_also_guide">Pierwsze kroki dla nowych osób i Przewodnik: każda wskazówka według tematu, w Ustawienia → Kopia zapasowa i informacje</string>
+    <string name="tour_188_also_guide">Pierwsze kroki dla nowych osób i Przewodnik: każda wskazówka według tematu, w Ustawieniach</string>
     <string name="tour_188_also_sing">%1$s (Tekst i Śpiewaj): ukryj mikrofon pod tekstem</string>
     <string name="tour_188_also_radio">\"%1$s\" informuje, gdy radio się rozkręca</string>
     <string name="tour_188_also_tv">Na telewizorze: Ustawienia → Pamięć → %1$s. I poprawki z waszych zgłoszeń</string>

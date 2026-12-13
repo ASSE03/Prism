@@ -5928,7 +5928,7 @@
     <!-- 1.8.8 tour, parts C and D (plan-tour.md): What's new and the Guide. -->
     <string name="whats_new">What\'s new</string>
     <string name="back_to_whats_new">Back to what\'s new</string>
-    <string name="whats_new_in_the_guide">Every tip is also in the Guide, in Settings → Backup &amp; about.</string>
+    <string name="whats_new_in_the_guide">Every tip is also in the Guide, in Settings.</string>
     <plurals name="n_more_things_since">
         <item quantity="one">And %d more thing since you last looked</item>
         <item quantity="other">And %d more things since you last looked</item>
@@ -5971,7 +5971,7 @@
     <string name="tour_188_mix_point_4">All off until you turn them on</string>
     <string name="tour_188_mix_coach">Pick Automix here. Blend when I skip is just below.</string>
     <string name="tour_188_also_about">A shorter tour, and a few smaller things.</string>
-    <string name="tour_188_also_guide">First steps for new people, and the Guide: every tip by topic, in Settings → Backup &amp; about</string>
+    <string name="tour_188_also_guide">First steps for new people, and the Guide: every tip by topic, in Settings</string>
     <string name="tour_188_also_sing">%1$s (Lyrics &amp; Sing): hide the microphone under the lyrics</string>
     <string name="tour_188_also_radio">\"%1$s\" says so when a radio gets going</string>
     <string name="tour_188_also_tv">On the TV, Settings → Storage → %1$s. And fixes from your reports</string>

@@ -5805,7 +5805,7 @@
     <string name="welcome_line_looks">Стилі, звук і плеєр, який можна зробити своїм</string>
     <string name="whats_new">Що нового</string>
     <string name="back_to_whats_new">Назад до «Що нового»</string>
-    <string name="whats_new_in_the_guide">Кожна порада є й у Посібнику: Налаштування → Резервна копія й про застосунок.</string>
+    <string name="whats_new_in_the_guide">Кожна порада є й у Посібнику, у Налаштуваннях.</string>
     <plurals name="n_more_things_since">
         <item quantity="one">І ще %d річ від останнього візиту</item>
         <item quantity="few">І ще %d речі від останнього візиту</item>
@@ -5841,7 +5841,7 @@
     <string name="guide_topic_devices_line">Колонки, телевізор, авто, Prism Connect</string>
     <string name="guide_how_library">Пісні, що тобі сподобалися, зберігаються тут.</string>
     <string name="tour_188_also_about">Коротший тур і кілька дрібниць.</string>
-    <string name="tour_188_also_guide">«Перші кроки» для нових людей і Посібник: усі поради за темами, у Налаштування → Резервна копія й про застосунок</string>
+    <string name="tour_188_also_guide">«Перші кроки» для нових людей і Посібник: усі поради за темами, у Налаштуваннях</string>
     <string name="tour_188_also_sing">%1$s (Тексти й Спів): сховати мікрофон під текстом</string>
     <string name="tour_188_also_radio">\"%1$s\" повідомляє про це, коли запускається радіо</string>
     <string name="tour_188_also_tv">На телевізорі: Налаштування → Сховище → %1$s. І виправлення за твоїми звітами</string>

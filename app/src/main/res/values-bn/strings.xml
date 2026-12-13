@@ -5647,7 +5647,7 @@
     <string name="welcome_line_looks">লুক, সাউন্ড আর নিজের মতো করা প্লেয়ার</string>
     <string name="whats_new">নতুন কী</string>
     <string name="back_to_whats_new">নতুন কী-তে ফিরুন</string>
-    <string name="whats_new_in_the_guide">প্রতিটি টিপ গাইডেও আছে, সেটিংস → ব্যাকআপ ও সম্পর্কে।</string>
+    <string name="whats_new_in_the_guide">প্রতিটি টিপ গাইডেও আছে, সেটিংস।</string>
     <plurals name="n_more_things_since">
         <item quantity="one">আর একটি জিনিস, আপনার শেষ দেখার পর</item>
         <item quantity="other">আর %d টি জিনিস, আপনার শেষ দেখার পর</item>
@@ -5681,7 +5681,7 @@
     <string name="guide_topic_devices_line">স্পিকার, টিভি, গাড়ি, Prism Connect</string>
     <string name="guide_how_library">আপনার লাইক করা গান এখানে থাকে।</string>
     <string name="tour_188_also_about">একটি ছোট ট্যুর, আর কয়েকটি ছোট জিনিস।</string>
-    <string name="tour_188_also_guide">নতুনদের জন্য প্রথম ধাপ, আর গাইড: বিষয় অনুযায়ী প্রতিটি টিপ, সেটিংস → ব্যাকআপ ও সম্পর্কে</string>
+    <string name="tour_188_also_guide">নতুনদের জন্য প্রথম ধাপ, আর গাইড: বিষয় অনুযায়ী প্রতিটি টিপ, সেটিংস</string>
     <string name="tour_188_also_sing">%1$s (লিরিক্স ও গলা মেলান): লিরিক্সের নিচের মাইক্রোফোন লুকান</string>
     <string name="tour_188_also_radio">রেডিও শুরু হলে \"%1$s\" সেটা জানায়</string>
     <string name="tour_188_also_tv">টিভিতে: সেটিংস → স্টোরেজ → %1$s। আর আপনাদের রিপোর্ট থেকে ফিক্স</string>

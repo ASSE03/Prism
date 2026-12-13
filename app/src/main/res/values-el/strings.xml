@@ -5647,7 +5647,7 @@
     <string name="welcome_line_looks">Στυλ, ήχος και ένα πρόγραμμα αναπαραγωγής δικό σου</string>
     <string name="whats_new">Τι νέο υπάρχει</string>
     <string name="back_to_whats_new">Πίσω στα νέα</string>
-    <string name="whats_new_in_the_guide">Κάθε συμβουλή υπάρχει και στον Οδηγό, στις Ρυθμίσεις → Αντίγραφο ασφαλείας &amp; σχετικά.</string>
+    <string name="whats_new_in_the_guide">Κάθε συμβουλή υπάρχει και στον Οδηγό, στις Ρυθμίσεις.</string>
     <plurals name="n_more_things_since">
         <item quantity="one">Και %d ακόμη πράγμα από την τελευταία φορά που κοίταξες</item>
         <item quantity="other">Και %d ακόμη πράγματα από την τελευταία φορά που κοίταξες</item>
@@ -5681,7 +5681,7 @@
     <string name="guide_topic_devices_line">Ηχεία, τηλεόραση, αυτοκίνητο, Prism Connect</string>
     <string name="guide_how_library">Τα τραγούδια που σου αρέσουν μένουν εδώ.</string>
     <string name="tour_188_also_about">Μια πιο σύντομη περιήγηση και μερικά μικρότερα πράγματα.</string>
-    <string name="tour_188_also_guide">Πρώτα βήματα για νέους χρήστες και ο Οδηγός: κάθε συμβουλή ανά θέμα, στις Ρυθμίσεις → Αντίγραφο ασφαλείας &amp; σχετικά</string>
+    <string name="tour_188_also_guide">Πρώτα βήματα για νέους χρήστες και ο Οδηγός: κάθε συμβουλή ανά θέμα, στις Ρυθμίσεις</string>
     <string name="tour_188_also_sing">%1$s (Στίχοι &amp; Τραγούδα): απόκρυψη του μικροφώνου κάτω από τους στίχους</string>
     <string name="tour_188_also_radio">Το «%1$s» το λέει όταν ξεκινά ένα ραδιόφωνο</string>
     <string name="tour_188_also_tv">Στην τηλεόραση: Ρυθμίσεις → Αποθήκευση → %1$s. Και διορθώσεις από τις αναφορές σας</string>

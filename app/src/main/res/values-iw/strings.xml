@@ -5726,7 +5726,7 @@
     <string name="welcome_line_looks">מראות, סאונד ונגן שאפשר להפוך לשלך</string>
     <string name="whats_new">מה חדש</string>
     <string name="back_to_whats_new">חזרה אל מה חדש</string>
-    <string name="whats_new_in_the_guide">כל טיפ נמצא גם במדריך, בהגדרות → גיבוי ומידע.</string>
+    <string name="whats_new_in_the_guide">כל טיפ נמצא גם במדריך, בהגדרות.</string>
     <plurals name="n_more_things_since">
         <item quantity="one">ועוד דבר אחד מאז הביקור האחרון שלך</item>
         <item quantity="two">ועוד %d דברים מאז הביקור האחרון שלך</item>
@@ -5761,7 +5761,7 @@
     <string name="guide_topic_devices_line">רמקולים, טלוויזיה, הרכב, Prism Connect</string>
     <string name="guide_how_library">השירים שאהבת נשמרים כאן.</string>
     <string name="tour_188_also_about">סיור קצר יותר, ועוד כמה דברים קטנים.</string>
-    <string name="tour_188_also_guide">צעדים ראשונים למצטרפים חדשים, והמדריך: כל טיפ לפי נושא, בהגדרות → גיבוי ומידע</string>
+    <string name="tour_188_also_guide">צעדים ראשונים למצטרפים חדשים, והמדריך: כל טיפ לפי נושא, בהגדרות</string>
     <string name="tour_188_also_sing">%1$s (מילים ושירה): הסתרת המיקרופון מתחת למילים</string>
     <string name="tour_188_also_radio">\"%1$s\" אומר זאת כשרדיו מתחיל</string>
     <string name="tour_188_also_tv">בטלוויזיה: הגדרות → אחסון → %1$s. ותיקונים מהדיווחים שלכם</string>

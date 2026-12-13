@@ -5805,7 +5805,7 @@
     <string name="welcome_line_looks">Стили, звук и плеер, который можно сделать своим</string>
     <string name="whats_new">Что нового</string>
     <string name="back_to_whats_new">Назад к новинкам</string>
-    <string name="whats_new_in_the_guide">Все советы есть и в Руководстве: Настройки → Резервная копия и о приложении.</string>
+    <string name="whats_new_in_the_guide">Все советы есть и в Руководстве, в Настройках.</string>
     <plurals name="n_more_things_since">
         <item quantity="one">И ещё %d новинка с вашего последнего визита</item>
         <item quantity="few">И ещё %d новинки с вашего последнего визита</item>
@@ -5841,7 +5841,7 @@
     <string name="guide_topic_devices_line">Колонки, телевизор, авто, Prism Connect</string>
     <string name="guide_how_library">Здесь хранятся ваши любимые песни.</string>
     <string name="tour_188_also_about">Тур покороче и несколько мелочей.</string>
-    <string name="tour_188_also_guide">Первые шаги для новичков и Руководство: все советы по темам, в Настройки → Резервная копия и о приложении</string>
+    <string name="tour_188_also_guide">Первые шаги для новичков и Руководство: все советы по темам, в Настройках</string>
     <string name="tour_188_also_sing">%1$s (Тексты и «Подпевай»): скрыть микрофон под текстом</string>
     <string name="tour_188_also_radio">«%1$s» сообщает, когда запускается радио</string>
     <string name="tour_188_also_tv">На телевизоре: Настройки → Хранилище → %1$s. И исправления по вашим сообщениям</string>

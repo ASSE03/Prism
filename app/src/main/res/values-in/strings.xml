@@ -5568,7 +5568,7 @@
     <string name="welcome_line_looks">Look, suara, dan pemutar yang bisa kamu buat jadi milikmu</string>
     <string name="whats_new">Yang baru</string>
     <string name="back_to_whats_new">Kembali ke yang baru</string>
-    <string name="whats_new_in_the_guide">Setiap tips juga ada di Panduan, di Setelan → Cadangan &amp; tentang.</string>
+    <string name="whats_new_in_the_guide">Setiap tips juga ada di Panduan, di Setelan.</string>
     <plurals name="n_more_things_since">
         <item quantity="other">Dan %d hal lagi sejak terakhir kamu melihat</item>
     </plurals>
@@ -5601,7 +5601,7 @@
     <string name="guide_topic_devices_line">Speaker, TV, mobil, Prism Connect</string>
     <string name="guide_how_library">Lagu yang kamu sukai disimpan di sini.</string>
     <string name="tour_188_also_about">Tur yang lebih singkat, dan beberapa hal kecil.</string>
-    <string name="tour_188_also_guide">Langkah pertama untuk pengguna baru, dan Panduan: semua tips menurut topik, di Setelan → Cadangan &amp; tentang</string>
+    <string name="tour_188_also_guide">Langkah pertama untuk pengguna baru, dan Panduan: semua tips menurut topik, di Setelan</string>
     <string name="tour_188_also_sing">%1$s (Lirik &amp; Nyanyi): sembunyikan mikrofon di bawah lirik</string>
     <string name="tour_188_also_radio">\"%1$s\" memberi tahu saat radio dimulai</string>
     <string name="tour_188_also_tv">Di TV, Setelan → Penyimpanan → %1$s. Dan perbaikan dari laporanmu</string>

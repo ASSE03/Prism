@@ -5647,7 +5647,7 @@
     <string name="welcome_line_looks">Looks, ljud och en spelare du kan göra till din</string>
     <string name="whats_new">Nytt</string>
     <string name="back_to_whats_new">Tillbaka till nyheterna</string>
-    <string name="whats_new_in_the_guide">Varje tips finns också i Guiden, under Inställningar → Säkerhetskopia &amp; om.</string>
+    <string name="whats_new_in_the_guide">Varje tips finns också i Guiden, under Inställningar.</string>
     <plurals name="n_more_things_since">
         <item quantity="one">Och %d sak till sedan du senast tittade</item>
         <item quantity="other">Och %d saker till sedan du senast tittade</item>
@@ -5681,7 +5681,7 @@
     <string name="guide_topic_devices_line">Högtalare, tv, bilen, Prism Connect</string>
     <string name="guide_how_library">Dina gillade låtar sparas här.</string>
     <string name="tour_188_also_about">En kortare tur och några mindre saker.</string>
-    <string name="tour_188_also_guide">Första stegen för nya användare och Guiden: varje tips per ämne, under Inställningar → Säkerhetskopia &amp; om</string>
+    <string name="tour_188_also_guide">Första stegen för nya användare och Guiden: varje tips per ämne, under Inställningar</string>
     <string name="tour_188_also_sing">%1$s (Låttexter &amp; Sjung): dölj mikrofonen under låttexten</string>
     <string name="tour_188_also_radio">\"%1$s\" säger till när en radio startar</string>
     <string name="tour_188_also_tv">På tv:n: Inställningar → Lagring → %1$s. Och rättningar från era rapporter</string>

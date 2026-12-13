@@ -5568,7 +5568,7 @@
     <string name="welcome_line_looks">Phong cách, âm thanh và trình phát do bạn tạo nên</string>
     <string name="whats_new">Có gì mới</string>
     <string name="back_to_whats_new">Quay lại Có gì mới</string>
-    <string name="whats_new_in_the_guide">Mọi mẹo cũng có trong Hướng dẫn, tại Cài đặt → Sao lưu &amp; giới thiệu.</string>
+    <string name="whats_new_in_the_guide">Mọi mẹo cũng có trong Hướng dẫn, tại Cài đặt.</string>
     <plurals name="n_more_things_since">
         <item quantity="other">Và %d điều nữa kể từ lần bạn xem gần nhất</item>
     </plurals>
@@ -5601,7 +5601,7 @@
     <string name="guide_topic_devices_line">Loa, TV, ô tô, Prism Connect</string>
     <string name="guide_how_library">Các bài hát bạn đã thích được lưu ở đây.</string>
     <string name="tour_188_also_about">Một chuyến tham quan ngắn hơn và vài điều nhỏ khác.</string>
-    <string name="tour_188_also_guide">Bước đầu tiên cho người mới, và Hướng dẫn: mọi mẹo theo chủ đề, tại Cài đặt → Sao lưu &amp; giới thiệu</string>
+    <string name="tour_188_also_guide">Bước đầu tiên cho người mới, và Hướng dẫn: mọi mẹo theo chủ đề, tại Cài đặt</string>
     <string name="tour_188_also_sing">%1$s (Lời bài hát &amp; Hát cùng): ẩn micro dưới lời bài hát</string>
     <string name="tour_188_also_radio">\"%1$s\" thông báo khi một đài phát bắt đầu</string>
     <string name="tour_188_also_tv">Trên TV, Cài đặt → Bộ nhớ → %1$s. Và các bản sửa lỗi từ báo cáo của bạn</string>

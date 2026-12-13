@@ -5568,7 +5568,7 @@
     <string name="welcome_line_looks">风格、音效，以及由你定制的播放器</string>
     <string name="whats_new">新功能</string>
     <string name="back_to_whats_new">返回新功能</string>
-    <string name="whats_new_in_the_guide">所有提示也在指南中，位于“设置 → 备份和关于”。</string>
+    <string name="whats_new_in_the_guide">所有提示也在指南中，位于“设置”。</string>
     <plurals name="n_more_things_since">
         <item quantity="other">另有 %d 项自你上次查看以来的更新</item>
     </plurals>
@@ -5601,7 +5601,7 @@
     <string name="guide_topic_devices_line">音箱、电视、汽车、Prism Connect</string>
     <string name="guide_how_library">你喜欢的歌曲保存在这里。</string>
     <string name="tour_188_also_about">更短的导览，以及一些小改动。</string>
-    <string name="tour_188_also_guide">面向新用户的“第一步”和指南：按主题整理的所有提示，位于“设置 → 备份和关于”</string>
+    <string name="tour_188_also_guide">面向新用户的“第一步”和指南：按主题整理的所有提示，位于“设置”</string>
     <string name="tour_188_also_sing">%1$s（歌词和跟唱）：隐藏歌词下方的麦克风</string>
     <string name="tour_188_also_radio">电台开始时，“%1$s”会提示你</string>
     <string name="tour_188_also_tv">在电视上：设置 → 存储空间 → %1$s。另有根据你的反馈做出的修复</string>

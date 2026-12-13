@@ -5726,7 +5726,7 @@
     <string name="welcome_line_looks">Look-uri, sunet și un player pe care îl faci al tău</string>
     <string name="whats_new">Noutăți</string>
     <string name="back_to_whats_new">Înapoi la noutăți</string>
-    <string name="whats_new_in_the_guide">Fiecare sfat se găsește și în Ghid, la Setări → Backup și despre.</string>
+    <string name="whats_new_in_the_guide">Fiecare sfat se găsește și în Ghid, la Setări.</string>
     <plurals name="n_more_things_since">
         <item quantity="one">Și încă %d lucru de la ultima ta vizită</item>
         <item quantity="few">Și încă %d lucruri de la ultima ta vizită</item>
@@ -5761,7 +5761,7 @@
     <string name="guide_topic_devices_line">Boxe, TV, mașina, Prism Connect</string>
     <string name="guide_how_library">Melodiile apreciate de tine sunt păstrate aici.</string>
     <string name="tour_188_also_about">Un tur mai scurt și câteva lucruri mai mici.</string>
-    <string name="tour_188_also_guide">Primii pași pentru oamenii noi și Ghidul: fiecare sfat pe subiecte, la Setări → Backup și despre</string>
+    <string name="tour_188_also_guide">Primii pași pentru oamenii noi și Ghidul: fiecare sfat pe subiecte, la Setări</string>
     <string name="tour_188_also_sing">%1$s (Versuri și Cântă): ascunde microfonul de sub versuri</string>
     <string name="tour_188_also_radio">\"%1$s\" anunță când pornește un radio</string>
     <string name="tour_188_also_tv">Pe TV, Setări → Stocare → %1$s. Și remedieri din raportările voastre</string>

@@ -5726,7 +5726,7 @@
     <string name="welcome_line_looks">Visuais, som e um leitor que pode tornar seu</string>
     <string name="whats_new">Novidades</string>
     <string name="back_to_whats_new">Voltar às novidades</string>
-    <string name="whats_new_in_the_guide">Todas as dicas estão também no Guia, em Definições → Cópia de segurança e sobre.</string>
+    <string name="whats_new_in_the_guide">Todas as dicas estão também no Guia, em Definições.</string>
     <plurals name="n_more_things_since">
         <item quantity="one">E mais %d coisa desde a sua última visita</item>
         <item quantity="many">E mais %d de coisas desde a sua última visita</item>
@@ -5761,7 +5761,7 @@
     <string name="guide_topic_devices_line">Colunas, TV, o carro, Prism Connect</string>
     <string name="guide_how_library">As músicas de que gosta ficam aqui.</string>
     <string name="tour_188_also_about">Uma visita mais curta e algumas coisas mais pequenas.</string>
-    <string name="tour_188_also_guide">Primeiros passos para quem é novo, e o Guia: todas as dicas por tema, em Definições → Cópia de segurança e sobre</string>
+    <string name="tour_188_also_guide">Primeiros passos para quem é novo, e o Guia: todas as dicas por tema, em Definições</string>
     <string name="tour_188_also_sing">%1$s (Letra e Cantar): oculte o microfone por baixo da letra</string>
     <string name="tour_188_also_radio">\"%1$s\" avisa quando um rádio arranca</string>
     <string name="tour_188_also_tv">Na TV, Definições → Armazenamento → %1$s. E correções a partir dos seus relatos</string>

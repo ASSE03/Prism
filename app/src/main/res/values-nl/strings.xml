@@ -5647,7 +5647,7 @@
     <string name="welcome_line_looks">Looks, geluid en een speler die je van jou kunt maken</string>
     <string name="whats_new">Wat is er nieuw</string>
     <string name="back_to_whats_new">Terug naar wat er nieuw is</string>
-    <string name="whats_new_in_the_guide">Elke tip staat ook in de Gids, via Instellingen → Back-up &amp; over.</string>
+    <string name="whats_new_in_the_guide">Elke tip staat ook in de Gids, via Instellingen.</string>
     <plurals name="n_more_things_since">
         <item quantity="one">En %d ding meer sinds je laatst keek</item>
         <item quantity="other">En %d dingen meer sinds je laatst keek</item>
@@ -5681,7 +5681,7 @@
     <string name="guide_topic_devices_line">Speakers, tv, de auto, Prism Connect</string>
     <string name="guide_how_library">Je gelikete nummers staan hier.</string>
     <string name="tour_188_also_about">Een kortere rondleiding en een paar kleinere dingen.</string>
-    <string name="tour_188_also_guide">Eerste stappen voor nieuwe mensen en de Gids: elke tip per onderwerp, via Instellingen → Back-up &amp; over</string>
+    <string name="tour_188_also_guide">Eerste stappen voor nieuwe mensen en de Gids: elke tip per onderwerp, via Instellingen</string>
     <string name="tour_188_also_sing">%1$s (Songteksten &amp; Meezingen): verberg de microfoon onder de songtekst</string>
     <string name="tour_188_also_radio">\"%1$s\" meldt het als er een radio start</string>
     <string name="tour_188_also_tv">Op de tv: Instellingen → Opslag → %1$s. En fixes uit je meldingen</string>
