@@ -15,3 +15,8 @@ dependencyResolutionManagement {
     }
 }
 rootProject.name = "prism-desktop"
+
+// The phone's engine as plain Kotlin/JVM (:core, the repo root's core/): innertube, models, lyrics and streams, shared
+// with the phone app instead of copied. Its plugins take this build's versions (build.gradle.kts).
+include(":core")
+project(":core").projectDir = file("../core")

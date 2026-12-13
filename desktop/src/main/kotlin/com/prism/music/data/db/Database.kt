@@ -667,7 +667,7 @@ interface LyricsStampDao {
     suspend fun all(): List<LyricsStamp>
 }
 
-data class LyricsStamp(val songId: String, val rowCount: Int, val latest: Long)
+// LyricsStamp (its rows) is :core's, com.prism.music.data.db.LyricsStamp.
 
 /** How much of a library the database holds (the desktop's own question: may a phone's library replace it?). */
 @Dao
