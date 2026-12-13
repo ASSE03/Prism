@@ -160,7 +160,8 @@ object LaunchLinks {
             "bring", "connect", "spotify", "lastfm" -> LaunchTarget.PrismRoute(Route.Settings("accounts_sharing"))
             "settings" -> LaunchTarget.PrismRoute(Route.Settings(path.firstOrNull()))
             "mix" -> path.firstOrNull()?.let { LaunchTarget.PrismRoute(Route.Mix(it)) }
-            "blends" -> LaunchTarget.PrismRoute(Route.Home)
+            "blends" -> LaunchTarget.PrismRoute(Route.Blend)
+            "blend" -> path.firstOrNull()?.let { LaunchTarget.PrismRoute(Route.BlendDetail(it)) } ?: LaunchTarget.PrismRoute(Route.Blend)
             else -> null
         }
     }

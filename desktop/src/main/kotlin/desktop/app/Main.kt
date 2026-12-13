@@ -239,6 +239,14 @@ fun main(args: Array<String>) {
                 val meta = database?.let { com.prism.music.data.meta.MetaRepository(net.http, desktop.foryou.CurrentMetaDao(it)) }
                 desktop.library.OwnLibrary(dataDir, database, genres = { songs -> meta?.cachedGenres(songs) ?: emptyMap() })
             }
+            // desktop/finish-m9 (B42): Blend taste codes and saved Blends.
+            val blends = remember(dataDir, database, signIn) {
+                desktop.blend.DesktopBlends.create(
+                    database = database,
+                    prefs = android.content.FilePrefs(File(File(dataDir, "prefs"), "${desktop.blend.DesktopBlends.PREFS}.json")),
+                    defaultDisplayName = { signIn.account.value?.name.orEmpty() },
+                )
+            }
             val player = remember { createPlayerController(net, settingsRepo, inner, ytm, loudness, heard, corrections, eqPresets, podcasts).also { shutdown.player.set(it as? AutoCloseable) } }
             LaunchedEffect(player, podcasts) {
                 val tracker = desktop.podcasts.EpisodeTracker(podcasts.progress)
@@ -640,6 +648,7 @@ fun main(args: Array<String>) {
                                         runCatching { ytm.next(id).songs.firstOrNull { it.id == id } }.getOrNull()
                                     }
                                 },
+                                blends = blends,
                                 settingsContent = { page, onPage ->
                                     desktop.ui.settings.SettingsScreen(
                                         prefs = settingsRepo,

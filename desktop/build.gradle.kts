@@ -235,6 +235,9 @@ val copyShared by tasks.registering(Sync::class) {
             "com/prism/music/data/db/Traits.kt",
             "com/prism/music/playback/MusicKey.kt",
             "com/prism/music/playback/sing/Fft.kt",
+            // desktop/finish-m9 (B42): Blend taste-code encoding/decoding and deterministic matching maths.
+            "com/prism/music/data/blend/BlendCode.kt",
+            "com/prism/music/data/blend/BlendMaths.kt",
         )
     }
     into(sharedSrc)

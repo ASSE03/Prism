@@ -686,6 +686,22 @@ interface DesktopLibraryDao {
     suspend fun playCount(): Int
 }
 
+/** Saved Blends (B42): same table and queries as the phone's BlendDao. */
+@Dao
+interface BlendDao {
+    @Query("SELECT * FROM blends ORDER BY updatedAt DESC")
+    fun allFlow(): Flow<List<BlendEntity>>
+
+    @Query("SELECT * FROM blends WHERE friendWho = :who")
+    suspend fun get(who: String): BlendEntity?
+
+    @Upsert
+    suspend fun put(b: BlendEntity)
+
+    @Query("DELETE FROM blends WHERE friendWho = :who")
+    suspend fun delete(who: String)
+}
+
 @Database(
     entities = [SongEntity::class, PlayEventEntity::class, LyricsEntity::class, GenreEntity::class, MotionArtEntity::class, HeatmapEntity::class,
         RomanizedEntity::class, ReleaseEntity::class, MixEntity::class, BlendEntity::class, RecognitionEntity::class,
@@ -714,6 +730,8 @@ abstract class PrismDatabase : RoomDatabase() {
     abstract fun tags(): TagDao
     /** Songs' measured tempo, key and energy (the phone's TraitsDao; filled by the scan, milestone 5). */
     abstract fun traits(): TraitsDao
+    /** Saved Blends (B42, desktop/finish-m9). */
+    abstract fun blends(): BlendDao
 
     companion object {
         /** The schema version this build reads and writes (the phone's newest exported schema). */

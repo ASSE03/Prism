@@ -377,4 +377,7 @@
     <string name="d_open_files_not_ready">Can\'t open local music files yet.</string>
     <string name="d_link_opening">Opening link…</string>
     <string name="d_link_invalid">Couldn\'t open that link.</string>
+    <string name="d_blend_subtitle">A playlist of two tastes. Let a friend scan your QR code on their phone, or paste their code here.</string>
+    <string name="d_blend_copy_code">Copy my code</string>
+    <string name="d_blend_paste_hint">Paste a PRISMBLEND1: code</string>
 </resources>

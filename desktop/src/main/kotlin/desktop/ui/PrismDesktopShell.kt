@@ -151,6 +151,8 @@ fun PrismDesktopShell(
     incomingArgs: kotlinx.coroutines.flow.Flow<List<String>>? = null,
     /** Resolves a single YouTube video id to a [Song] when a watch/youtu.be link is opened. */
     resolveVideo: (suspend (String) -> Song?)? = null,
+    // desktop/finish-m9 (B42): Blend controller; null hides Blend entry points.
+    blends: desktop.blend.DesktopBlends? = null,
 ) {
     val playerState by player.state.collectAsState()
     val sleepActions = remember(player) { desktop.ui.player.SleepTimerActions.of(player) }
@@ -568,6 +570,7 @@ fun PrismDesktopShell(
                             ownLibrary = ownLibrary,
                             onNewSmartPlaylist = ownLibrary?.let { { newSmartOpen = true } },
                             onOpenPodcasts = podcasts?.let { { navigator.navigate(Route.Podcasts) } },
+                            onOpenBlend = blends?.let { { navigator.navigate(Route.Blend) } },
                             onNewPlaylist = {
                                 if (signedIn) {
                                     newPlaylistFirstSong = null
@@ -743,6 +746,22 @@ fun PrismDesktopShell(
                             subtitle = SignInStrings.TITLE,
                             tag = "screen_signin",
                         )
+                        // desktop/finish-m9 (B42): Blend hub and saved Blend detail.
+                        Route.Blend -> if (blends != null) {
+                            desktop.ui.blend.BlendScreen(
+                                blends = blends,
+                                onNavigate = { navigator.navigate(it) },
+                            )
+                        } else PlaceholderSectionScreen(title = com.prism.music.tr(com.prism.music.R.string.blend), subtitle = "", tag = "screen_blend")
+                        is Route.BlendDetail -> if (blends != null) {
+                            desktop.ui.blend.BlendDetailScreen(
+                                who = route.who,
+                                blends = blends,
+                                onPlaySongs = { songs, startIndex -> player.playList(songs, startIndex, playlistSource("blend:${route.who}")) },
+                                onShuffleSongs = { songs -> player.playList(songs, 0, playlistSource("blend:${route.who}"), shuffle = true) },
+                                onBack = { if (!navigator.back()) navigator.navigate(Route.Blend) },
+                            )
+                        } else PlaceholderSectionScreen(title = com.prism.music.tr(com.prism.music.R.string.blend), subtitle = "", tag = "screen_blend_detail")
                     }
 
                     val toast = statusMessage
