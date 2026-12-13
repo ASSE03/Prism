@@ -1783,7 +1783,7 @@
     <string name="buttons_in_the_car">कार में बटन</string>
     <string name="android_auto_car_buttons_shuffle_like">android auto कार बटन शफ़ल पसंद रेडियो</string>
     <string name="connections">कनेक्शन</string>
-    <string name="speakers_tvs_browser">स्पीकर, टीवी &amp; ब्राउज़र</string>
+    <string name="speakers_tvs_browser">स्पीकर &amp; टीवी</string>
     <string name="prism_connect_cast_remote_handoff">prism connect कास्ट रिमोट हैंडऑफ़ cast</string>
     <string name="rich_presence_status">rich presence स्टेटस</string>
     <string name="lastfm_last_fm_scrobble_scrobbling">lastfm last.fm स्क्रॉबल स्क्रॉबलिंग scrobble</string>
@@ -4170,7 +4170,7 @@
     <string name="tv_library_signed_out">YouTube Music से अपनी प्लेलिस्ट, एल्बम, कलाकार और पसंद किए गाने यहां देखने के लिए साइन इन करें।</string>
     <string name="tv_search_how">रिमोट से टाइप करने के लिए सर्च लाइन पर OK दबाएं।</string>
     <string name="tv_search_voice_how">या पास वाला माइक्रोफ़ोन चुनें और कोई गाना, कलाकार या एल्बम बोलें।</string>
-    <string name="tv_pair_step_find">अपने फ़ोन पर, Prism में, कंट्रोल के नीचे डिवाइस वाली लाइन पर टैप करें (या सेटिंग → स्पीकर, टीवी &amp; ब्राउज़र खोलें) और %1$s चुनें</string>
+    <string name="tv_pair_step_find">अपने फ़ोन पर, Prism में, कंट्रोल के नीचे डिवाइस वाली लाइन पर टैप करें (या सेटिंग → स्पीकर &amp; टीवी खोलें) और %1$s चुनें</string>
     <string name="sing_quick_slow">यह फ़ोन पूरे अलगाव के लिए बहुत धीमा है, इसलिए साथ गाएं तेज़ तरीका इस्तेमाल करता है: मिक्स के बीच में जो है, जहाँ आमतौर पर आवाज़ होती है, उसे हटा देता है। यह कम साफ़ है, और मोनो गाना जैसा है वैसा ही रहता है।</string>
     <string name="sing_mono_song">यह गाना मोनो है: तेज़ तरीका इसकी आवाज़ नहीं हटा सकता, इसलिए यह जैसा है वैसा ही बजेगा।</string>
     <string name="tv_sing_measured">यह टीवी गानों को उनके बजने से %1$s× तेज़ी से अलग करता है।</string>
@@ -5070,7 +5070,7 @@
     <string name="cn_youtube_keywords">youtube music google खाता साइन इन लॉग इन साइन आउट खाता बदलें account sign in log in sign out switch</string>
     <string name="cn_youtube_history">YouTube Music इतिहास</string>
     <string name="cn_youtube_history_keywords">youtube music इतिहास देखने का इतिहास साथ रखें लाइव प्ले history watch history live plays</string>
-    <string name="cn_discord_show">Discord पर दिखाएं कि आप क्या चला रहे हैं</string>
+    <string name="cn_discord_show">Discord स्टेटस</string>
     <string name="cn_disconnect_lastfm">Last.fm डिस्कनेक्ट करें</string>
     <string name="cn_disconnect_spotify">Spotify डिस्कनेक्ट करें</string>
     <string name="cn_how_to_connect">कनेक्ट कैसे करें</string>
@@ -5223,7 +5223,7 @@
     <string name="root_sound_quality">साउंड &amp; क्वालिटी</string>
     <string name="root_gestures_buttons">जेस्चर &amp; बटन</string>
     <string name="root_downloads_data">डाउनलोड &amp; डेटा</string>
-    <string name="root_recommendations_history">सुझाव &amp; इतिहास</string>
+    <string name="root_recommendations_history">सुझाव</string>
     <string name="root_car">कार</string>
     <string name="root_accounts_sharing">खाते &amp; शेयरिंग</string>
     <string name="root_crossfade_seconds">क्रॉसफ़ेड %1$d सेकंड</string>
@@ -5647,7 +5647,7 @@
     <string name="welcome_line_looks">लुक, साउंड और ऐसा प्लेयर जिसे आप अपना बना सकें</string>
     <string name="whats_new">नया क्या है</string>
     <string name="back_to_whats_new">नया क्या है पर वापस जाएं</string>
-    <string name="whats_new_in_the_guide">हर टिप गाइड में भी है: सेटिंग → बैकअप &amp; जानकारी।</string>
+    <string name="whats_new_in_the_guide">हर टिप गाइड में भी है: सेटिंग में।</string>
     <plurals name="n_more_things_since">
         <item quantity="one">आपके पिछली बार देखने के बाद %d और चीज़</item>
         <item quantity="other">आपके पिछली बार देखने के बाद %d और चीज़ें</item>
@@ -5681,7 +5681,7 @@
     <string name="guide_topic_devices_line">स्पीकर, टीवी, कार, Prism Connect</string>
     <string name="guide_how_library">आपके पसंद किए गाने यहां रहते हैं।</string>
     <string name="tour_188_also_about">एक छोटा टूर, और कुछ छोटी बातें।</string>
-    <string name="tour_188_also_guide">नए लोगों के लिए पहले कदम, और गाइड: हर टिप विषय के अनुसार, सेटिंग → बैकअप &amp; जानकारी में</string>
+    <string name="tour_188_also_guide">नए लोगों के लिए पहले कदम, और गाइड: हर टिप विषय के अनुसार, सेटिंग में</string>
     <string name="tour_188_also_sing">%1$s (बोल &amp; साथ गाएं): बोल के नीचे का माइक्रोफ़ोन छिपाएं</string>
     <string name="tour_188_also_radio">रेडियो शुरू होने पर \"%1$s\" यही बताता है</string>
     <string name="tour_188_also_tv">टीवी पर, सेटिंग → स्टोरेज → %1$s। और आपकी रिपोर्ट से मिले सुधार</string>

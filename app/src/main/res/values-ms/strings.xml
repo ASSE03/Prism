@@ -1783,7 +1783,7 @@
     <string name="buttons_in_the_car">Butang dalam kereta</string>
     <string name="android_auto_car_buttons_shuffle_like">android auto kereta butang rombak suka radio</string>
     <string name="connections">Sambungan</string>
-    <string name="speakers_tvs_browser">Pembesar suara, TV &amp; pelayar</string>
+    <string name="speakers_tvs_browser">Pembesar suara &amp; TV</string>
     <string name="prism_connect_cast_remote_handoff">prism connect hantar alat kawalan jauh serahan cast remote handoff</string>
     <string name="rich_presence_status">rich presence status</string>
     <string name="lastfm_last_fm_scrobble_scrobbling">lastfm last.fm scrobble scrobbling</string>
@@ -4117,7 +4117,7 @@
     <string name="tv_library_signed_out">Log masuk untuk melihat senarai main, album, artis dan lagu yang anda suka dari YouTube Music di sini.</string>
     <string name="tv_search_how">Tekan OK pada baris carian untuk menaip dengan alat kawalan jauh.</string>
     <string name="tv_search_voice_how">Atau pilih mikrofon di sebelahnya dan sebut lagu, artis atau album.</string>
-    <string name="tv_pair_step_find">Pada telefon anda, dalam Prism, ketik baris peranti di bawah kawalan (atau buka Tetapan → Pembesar suara, TV &amp; pelayar) dan pilih %1$s</string>
+    <string name="tv_pair_step_find">Pada telefon anda, dalam Prism, ketik baris peranti di bawah kawalan (atau buka Tetapan → Pembesar suara &amp; TV) dan pilih %1$s</string>
     <string name="sing_quick_slow">Telefon ini terlalu perlahan untuk pemisahan penuh, jadi Nyanyi menggunakan cara pantas: ia membuang apa yang berada di tengah campuran, tempat suara biasanya berada. Hasilnya kurang bersih, dan lagu mono kekal seperti asal.</string>
     <string name="sing_mono_song">Lagu ini mono: cara pantas tidak dapat membuang suaranya, jadi ia dimainkan seperti asal.</string>
     <string name="tv_sing_measured">TV ini memisahkan lagu %1$s× lebih laju daripada lagu dimainkan.</string>
@@ -4995,7 +4995,7 @@
     <string name="cn_youtube_keywords">youtube music google akaun log masuk daftar masuk log keluar tukar account sign in sign out switch</string>
     <string name="cn_youtube_history">Sejarah YouTube Music</string>
     <string name="cn_youtube_history_keywords">youtube music sejarah sejarah tontonan selaras main langsung history watch history live plays</string>
-    <string name="cn_discord_show">Tunjukkan apa yang anda mainkan di Discord</string>
+    <string name="cn_discord_show">Status Discord</string>
     <string name="cn_disconnect_lastfm">Putuskan Last.fm</string>
     <string name="cn_disconnect_spotify">Putuskan Spotify</string>
     <string name="cn_how_to_connect">Cara menyambung</string>
@@ -5148,7 +5148,7 @@
     <string name="root_sound_quality">Bunyi &amp; kualiti</string>
     <string name="root_gestures_buttons">Gerak isyarat &amp; butang</string>
     <string name="root_downloads_data">Muat turun &amp; data</string>
-    <string name="root_recommendations_history">Cadangan &amp; sejarah</string>
+    <string name="root_recommendations_history">Cadangan</string>
     <string name="root_car">Kereta</string>
     <string name="root_accounts_sharing">Akaun &amp; perkongsian</string>
     <string name="root_crossfade_seconds">Pudar silang %1$d s</string>
@@ -5568,7 +5568,7 @@
     <string name="welcome_line_looks">Gaya, bunyi dan pemain yang boleh anda jadikan milik anda</string>
     <string name="whats_new">Apa yang baharu</string>
     <string name="back_to_whats_new">Kembali ke apa yang baharu</string>
-    <string name="whats_new_in_the_guide">Setiap petua juga ada dalam Panduan, di Tetapan → Sandaran &amp; perihal.</string>
+    <string name="whats_new_in_the_guide">Setiap petua juga ada dalam Panduan, di Tetapan.</string>
     <plurals name="n_more_things_since">
         <item quantity="other">Dan %d perkara lagi sejak kali terakhir anda melihat</item>
     </plurals>
@@ -5601,7 +5601,7 @@
     <string name="guide_topic_devices_line">Pembesar suara, TV, kereta, Prism Connect</string>
     <string name="guide_how_library">Lagu yang anda suka disimpan di sini.</string>
     <string name="tour_188_also_about">Lawatan yang lebih ringkas, dan beberapa perkara kecil.</string>
-    <string name="tour_188_also_guide">Langkah pertama untuk orang baharu, dan Panduan: setiap petua mengikut topik, di Tetapan → Sandaran &amp; perihal</string>
+    <string name="tour_188_also_guide">Langkah pertama untuk orang baharu, dan Panduan: setiap petua mengikut topik, di Tetapan</string>
     <string name="tour_188_also_sing">%1$s (Lirik &amp; Nyanyi): sembunyikan mikrofon di bawah lirik</string>
     <string name="tour_188_also_radio">\"%1$s\" memberitahu apabila radio bermula</string>
     <string name="tour_188_also_tv">Pada TV, Tetapan → Storan → %1$s. Dan pembetulan daripada laporan anda</string>

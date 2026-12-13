@@ -1783,7 +1783,7 @@
     <string name="buttons_in_the_car">Mga button sa kotse</string>
     <string name="android_auto_car_buttons_shuffle_like">android auto kotse mga button shuffle like radio</string>
     <string name="connections">Mga koneksyon</string>
-    <string name="speakers_tvs_browser">Mga speaker, TV at browser</string>
+    <string name="speakers_tvs_browser">Mga speaker at TV</string>
     <string name="prism_connect_cast_remote_handoff">prism connect cast remote handoff</string>
     <string name="rich_presence_status">rich presence status</string>
     <string name="lastfm_last_fm_scrobble_scrobbling">lastfm last.fm scrobble scrobbling</string>
@@ -4170,7 +4170,7 @@
     <string name="tv_library_signed_out">Mag-sign in para makita rito ang mga playlist, album, artist at gusto mong kanta mula sa YouTube Music.</string>
     <string name="tv_search_how">Pindutin ang OK sa linya ng paghahanap para mag-type gamit ang remote.</string>
     <string name="tv_search_voice_how">O piliin ang mikropono sa tabi nito at sabihin ang kanta, artist o album.</string>
-    <string name="tv_pair_step_find">Sa phone mo, sa Prism, i-tap ang linya ng device sa ilalim ng mga kontrol (o buksan ang Settings → Mga speaker, TV at browser) at piliin ang %1$s</string>
+    <string name="tv_pair_step_find">Sa phone mo, sa Prism, i-tap ang linya ng device sa ilalim ng mga kontrol (o buksan ang Settings → Mga speaker at TV) at piliin ang %1$s</string>
     <string name="sing_quick_slow">Masyadong mabagal ang phone na ito para sa buong paghihiwalay, kaya ginagamit ng Kumanta ang mabilis na paraan: inaalis nito ang nasa gitna ng mix, kung saan karaniwang naroon ang boses. Hindi ito kasinglinis, at mananatili ang mono na kanta kung ano ito.</string>
     <string name="sing_mono_song">Mono ang kantang ito: hindi maalis ng mabilis na paraan ang boses nito, kaya tutugtog ito nang ganoon pa rin.</string>
     <string name="tv_sing_measured">Naghihiwalay ang TV na ito ng mga kanta nang %1$s× kasing-bilis ng pagtugtog nila.</string>
@@ -5070,7 +5070,7 @@
     <string name="cn_youtube_keywords">youtube music google account mag-sign in mag-log in mag-sign out magpalit sign in log in sign out switch</string>
     <string name="cn_youtube_history">History ng YouTube Music</string>
     <string name="cn_youtube_history_keywords">youtube music history watch history isabay live na pag-play history plays</string>
-    <string name="cn_discord_show">Ipakita sa Discord ang pinapatugtog mo</string>
+    <string name="cn_discord_show">Status sa Discord</string>
     <string name="cn_disconnect_lastfm">Idiskonekta ang Last.fm</string>
     <string name="cn_disconnect_spotify">Idiskonekta ang Spotify</string>
     <string name="cn_how_to_connect">Paano kumonekta</string>
@@ -5223,7 +5223,7 @@
     <string name="root_sound_quality">Tunog at kalidad</string>
     <string name="root_gestures_buttons">Mga galaw at button</string>
     <string name="root_downloads_data">Mga download at data</string>
-    <string name="root_recommendations_history">Mga rekomendasyon at history</string>
+    <string name="root_recommendations_history">Mga rekomendasyon</string>
     <string name="root_car">Kotse</string>
     <string name="root_accounts_sharing">Mga account at pag-share</string>
     <string name="root_crossfade_seconds">Crossfade %1$d s</string>
@@ -5647,7 +5647,7 @@
     <string name="welcome_line_looks">Mga Look, tunog at player na magagawa mong sa iyo</string>
     <string name="whats_new">Ano\'ng bago</string>
     <string name="back_to_whats_new">Bumalik sa ano\'ng bago</string>
-    <string name="whats_new_in_the_guide">Nasa Guide rin ang bawat tip, sa Mga Setting → Backup at tungkol.</string>
+    <string name="whats_new_in_the_guide">Nasa Guide rin ang bawat tip, sa Mga Setting.</string>
     <plurals name="n_more_things_since">
         <item quantity="one">At %d pang bagay mula nang huli kang tumingin</item>
         <item quantity="other">At %d pang bagay mula nang huli kang tumingin</item>
@@ -5681,7 +5681,7 @@
     <string name="guide_topic_devices_line">Mga speaker, TV, kotse, Prism Connect</string>
     <string name="guide_how_library">Dito nakatago ang mga kantang na-like mo.</string>
     <string name="tour_188_also_about">Mas maikling tour, at ilang maliliit na bagay.</string>
-    <string name="tour_188_also_guide">Mga unang hakbang para sa mga bago, at ang Guide: bawat tip ayon sa paksa, sa Mga Setting → Backup at tungkol</string>
+    <string name="tour_188_also_guide">Mga unang hakbang para sa mga bago, at ang Guide: bawat tip ayon sa paksa, sa Mga Setting</string>
     <string name="tour_188_also_sing">%1$s (Lyrics at Kumanta): itago ang mikropono sa ilalim ng lyrics</string>
     <string name="tour_188_also_radio">Sinasabi ito ng \"%1$s\" kapag nagsimula ang radio</string>
     <string name="tour_188_also_tv">Sa TV: Mga Setting → Storage → %1$s. At mga ayos mula sa mga report ninyo</string>

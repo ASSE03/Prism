@@ -1783,7 +1783,7 @@
     <string name="buttons_in_the_car">Botones en el auto</string>
     <string name="android_auto_car_buttons_shuffle_like">android auto auto botones aleatorio me gusta radio</string>
     <string name="connections">Conexiones</string>
-    <string name="speakers_tvs_browser">Altavoces, TV y navegador</string>
+    <string name="speakers_tvs_browser">Altavoces y TV</string>
     <string name="prism_connect_cast_remote_handoff">prism connect transmitir control remoto traspaso cast</string>
     <string name="rich_presence_status">rich presence estado</string>
     <string name="lastfm_last_fm_scrobble_scrobbling">lastfm last.fm scrobble scrobbling</string>
@@ -4223,7 +4223,7 @@
     <string name="tv_library_signed_out">Inicia sesión para ver aquí tus listas, álbumes, artistas y canciones que te gustan de YouTube Music.</string>
     <string name="tv_search_how">Pulsa OK en la línea de búsqueda para escribir con el mando.</string>
     <string name="tv_search_voice_how">O elige el micrófono de al lado y di una canción, un artista o un álbum.</string>
-    <string name="tv_pair_step_find">En tu teléfono, en Prism, toca la línea de dispositivo bajo los controles (o abre Ajustes → Altavoces, TV y navegador) y elige %1$s</string>
+    <string name="tv_pair_step_find">En tu teléfono, en Prism, toca la línea de dispositivo bajo los controles (o abre Ajustes → Altavoces y TV) y elige %1$s</string>
     <string name="sing_quick_slow">Este teléfono es demasiado lento para la separación completa, así que Cantar usa la forma rápida: quita lo que está en el centro de la mezcla, donde suele estar la voz. Es menos limpia, y una canción mono se queda como está.</string>
     <string name="sing_mono_song">Esta canción es mono: la forma rápida no puede quitarle la voz, así que suena como está.</string>
     <string name="tv_sing_measured">Esta TV separa las canciones %1$s× más rápido de lo que suenan.</string>
@@ -5145,7 +5145,7 @@
     <string name="cn_youtube_keywords">youtube music cuenta de google iniciar sesión entrar cerrar sesión cambiar account sign in log in sign out switch</string>
     <string name="cn_youtube_history">Historial de YouTube Music</string>
     <string name="cn_youtube_history_keywords">youtube music historial historial de reproducciones sincronizar reproducciones history watch history live plays</string>
-    <string name="cn_discord_show">Mostrar en Discord lo que escuchas</string>
+    <string name="cn_discord_show">Estado en Discord</string>
     <string name="cn_disconnect_lastfm">Desconectar Last.fm</string>
     <string name="cn_disconnect_spotify">Desconectar Spotify</string>
     <string name="cn_how_to_connect">Cómo conectar</string>
@@ -5298,7 +5298,7 @@
     <string name="root_sound_quality">Sonido y calidad</string>
     <string name="root_gestures_buttons">Gestos y botones</string>
     <string name="root_downloads_data">Descargas y datos</string>
-    <string name="root_recommendations_history">Recomendaciones e historial</string>
+    <string name="root_recommendations_history">Recomendaciones</string>
     <string name="root_car">Auto</string>
     <string name="root_accounts_sharing">Cuentas y compartir</string>
     <string name="root_crossfade_seconds">Fundido %1$d s</string>
@@ -5726,7 +5726,7 @@
     <string name="welcome_line_looks">Looks, sonido y un reproductor a tu manera</string>
     <string name="whats_new">Novedades</string>
     <string name="back_to_whats_new">Volver a las novedades</string>
-    <string name="whats_new_in_the_guide">Cada consejo también está en la Guía, en Configuración → Copia de seguridad y acerca de.</string>
+    <string name="whats_new_in_the_guide">Cada consejo también está en la Guía, en Configuración.</string>
     <plurals name="n_more_things_since">
         <item quantity="one">Y %d cosa más desde la última vez que miraste</item>
         <item quantity="many">Y %d cosas más desde la última vez que miraste</item>
@@ -5761,7 +5761,7 @@
     <string name="guide_topic_devices_line">Altavoces, TV, el coche, Prism Connect</string>
     <string name="guide_how_library">Tus canciones con Me gusta se guardan aquí.</string>
     <string name="tour_188_also_about">Un recorrido más corto y algunas cosas más pequeñas.</string>
-    <string name="tour_188_also_guide">Primeros pasos para quien llega, y la Guía: cada consejo por tema, en Configuración → Copia de seguridad y acerca de</string>
+    <string name="tour_188_also_guide">Primeros pasos para quien llega, y la Guía: cada consejo por tema, en Configuración</string>
     <string name="tour_188_also_sing">%1$s (Letras y Cantar): oculta el micrófono bajo la letra</string>
     <string name="tour_188_also_radio">\"%1$s\" avisa cuando arranca una radio</string>
     <string name="tour_188_also_tv">En la TV: Configuración → Almacenamiento → %1$s. Y arreglos de vuestros reportes</string>

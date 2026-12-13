@@ -1783,7 +1783,7 @@
     <string name="buttons_in_the_car">车载按钮</string>
     <string name="android_auto_car_buttons_shuffle_like">android auto 车载 按钮 随机播放 喜欢 电台</string>
     <string name="connections">连接</string>
-    <string name="speakers_tvs_browser">音箱、电视和浏览器</string>
+    <string name="speakers_tvs_browser">音箱和电视</string>
     <string name="prism_connect_cast_remote_handoff">prism connect 投放 投屏 遥控 接力</string>
     <string name="rich_presence_status">动态 状态 rich presence</string>
     <string name="lastfm_last_fm_scrobble_scrobbling">lastfm last.fm scrobble 播放记录</string>
@@ -4117,7 +4117,7 @@
     <string name="tv_library_signed_out">登录后可在这里看到你在 YouTube Music 的播放列表、专辑、艺人和赞过的歌曲。</string>
     <string name="tv_search_how">在搜索栏上按 OK，即可用遥控器输入。</string>
     <string name="tv_search_voice_how">或者选择旁边的麦克风，说出歌曲、艺人或专辑名称。</string>
-    <string name="tv_pair_step_find">在手机上的 Prism 中，点按控制按钮下方的设备栏（或打开“设置”→“音箱、电视和浏览器”），然后选择 %1$s</string>
+    <string name="tv_pair_step_find">在手机上的 Prism 中，点按控制按钮下方的设备栏（或打开“设置”→“音箱和电视”），然后选择 %1$s</string>
     <string name="sing_quick_slow">这台手机太慢，跑不动完整分离，所以跟唱改用快速方式：去掉混音中间的声音，人声通常就在那里。效果没那么干净，单声道歌曲会保持原样。</string>
     <string name="sing_mono_song">这首歌是单声道：快速方式无法去掉其中的人声，所以按原样播放。</string>
     <string name="tv_sing_measured">这台电视分离歌曲的速度是播放速度的 %1$s 倍。</string>
@@ -4995,7 +4995,7 @@
     <string name="cn_youtube_keywords">youtube music google 账号 登录 退出 切换</string>
     <string name="cn_youtube_history">YouTube Music 历史记录</string>
     <string name="cn_youtube_history_keywords">youtube music 历史记录 观看记录 保持同步 实时 播放</string>
-    <string name="cn_discord_show">在 Discord 上显示你正在播放的内容</string>
+    <string name="cn_discord_show">Discord 状态</string>
     <string name="cn_disconnect_lastfm">断开 Last.fm</string>
     <string name="cn_disconnect_spotify">断开 Spotify</string>
     <string name="cn_how_to_connect">如何连接</string>
@@ -5148,7 +5148,7 @@
     <string name="root_sound_quality">声音和音质</string>
     <string name="root_gestures_buttons">手势和按钮</string>
     <string name="root_downloads_data">下载和数据</string>
-    <string name="root_recommendations_history">推荐和历史记录</string>
+    <string name="root_recommendations_history">推荐</string>
     <string name="root_car">车载</string>
     <string name="root_accounts_sharing">账号和分享</string>
     <string name="root_crossfade_seconds">交叉淡入淡出 %1$d 秒</string>
@@ -5568,7 +5568,7 @@
     <string name="welcome_line_looks">风格、音效，以及由你定制的播放器</string>
     <string name="whats_new">新功能</string>
     <string name="back_to_whats_new">返回新功能</string>
-    <string name="whats_new_in_the_guide">所有提示也在指南中，位于“设置 → 备份和关于”。</string>
+    <string name="whats_new_in_the_guide">所有提示也在指南中，位于“设置”。</string>
     <plurals name="n_more_things_since">
         <item quantity="other">另有 %d 项自你上次查看以来的更新</item>
     </plurals>
@@ -5601,7 +5601,7 @@
     <string name="guide_topic_devices_line">音箱、电视、汽车、Prism Connect</string>
     <string name="guide_how_library">你喜欢的歌曲保存在这里。</string>
     <string name="tour_188_also_about">更短的导览，以及一些小改动。</string>
-    <string name="tour_188_also_guide">面向新用户的“第一步”和指南：按主题整理的所有提示，位于“设置 → 备份和关于”</string>
+    <string name="tour_188_also_guide">面向新用户的“第一步”和指南：按主题整理的所有提示，位于“设置”</string>
     <string name="tour_188_also_sing">%1$s（歌词和跟唱）：隐藏歌词下方的麦克风</string>
     <string name="tour_188_also_radio">电台开始时，“%1$s”会提示你</string>
     <string name="tour_188_also_tv">在电视上：设置 → 存储空间 → %1$s。另有根据你的反馈做出的修复</string>

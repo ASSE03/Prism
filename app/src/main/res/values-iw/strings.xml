@@ -1783,7 +1783,7 @@
     <string name="buttons_in_the_car">כפתורים ברכב</string>
     <string name="android_auto_car_buttons_shuffle_like">android auto רכב כפתורים ערבוב לייק רדיו</string>
     <string name="connections">חיבורים</string>
-    <string name="speakers_tvs_browser">רמקולים, טלוויזיות ודפדפן</string>
+    <string name="speakers_tvs_browser">רמקולים וטלוויזיות</string>
     <string name="prism_connect_cast_remote_handoff">prism connect העברה לטלוויזיה שלט העברה cast</string>
     <string name="rich_presence_status">סטטוס נוכחות rich presence</string>
     <string name="lastfm_last_fm_scrobble_scrobbling">lastfm last.fm scrobble סקרובלינג</string>
@@ -4223,7 +4223,7 @@
     <string name="tv_library_signed_out">אפשר להתחבר כדי לראות כאן את הפלייליסטים, האלבומים, האומנים והשירים שאהבת ב-YouTube Music.</string>
     <string name="tv_search_how">לחיצה על OK בשורת החיפוש מאפשרת להקליד עם השלט.</string>
     <string name="tv_search_voice_how">אפשר גם לבחור במיקרופון שלידה ולומר שם של שיר, אומן או אלבום.</string>
-    <string name="tv_pair_step_find">בטלפון, ב-Prism, יש להקיש על שורת המכשיר שמתחת לפקדים (או לפתוח את הגדרות ← רמקולים, טלוויזיות ודפדפן) ולבחור ב-%1$s</string>
+    <string name="tv_pair_step_find">בטלפון, ב-Prism, יש להקיש על שורת המכשיר שמתחת לפקדים (או לפתוח את הגדרות ← רמקולים וטלוויזיות) ולבחור ב-%1$s</string>
     <string name="sing_quick_slow">הטלפון הזה איטי מדי להפרדה המלאה, לכן שירה משתמשת בדרך המהירה: היא מסירה את מה שנמצא באמצע המיקס, היכן שהקול נמצא בדרך כלל. התוצאה פחות נקייה, ושיר מונו נשאר כמו שהוא.</string>
     <string name="sing_mono_song">השיר הזה במונו: הדרך המהירה לא יכולה להסיר ממנו את הקול, לכן הוא מתנגן כמו שהוא.</string>
     <string name="tv_sing_measured">הטלוויזיה הזו מפרידה שירים פי %1$s מהר יותר מקצב ההשמעה שלהם.</string>
@@ -5145,7 +5145,7 @@
     <string name="cn_youtube_keywords">יוטיוב מיוזיק חשבון גוגל כניסה התחברות התנתקות החלפה youtube music google account sign in log in sign out switch</string>
     <string name="cn_youtube_history">היסטוריית YouTube Music</string>
     <string name="cn_youtube_history_keywords">יוטיוב מיוזיק היסטוריה היסטוריית צפייה סנכרון השמעות youtube music history watch history live plays</string>
-    <string name="cn_discord_show">להציג ב-Discord מה אתה שומע</string>
+    <string name="cn_discord_show">סטטוס Discord</string>
     <string name="cn_disconnect_lastfm">ניתוק Last.fm</string>
     <string name="cn_disconnect_spotify">ניתוק Spotify</string>
     <string name="cn_how_to_connect">איך מתחברים</string>
@@ -5298,7 +5298,7 @@
     <string name="root_sound_quality">צליל ואיכות</string>
     <string name="root_gestures_buttons">מחוות וכפתורים</string>
     <string name="root_downloads_data">הורדות ונתונים</string>
-    <string name="root_recommendations_history">המלצות והיסטוריה</string>
+    <string name="root_recommendations_history">המלצות</string>
     <string name="root_car">רכב</string>
     <string name="root_accounts_sharing">חשבונות ושיתוף</string>
     <string name="root_crossfade_seconds">מעבר הדרגתי %1$d שנ׳</string>
@@ -5726,7 +5726,7 @@
     <string name="welcome_line_looks">מראות, סאונד ונגן שאפשר להפוך לשלך</string>
     <string name="whats_new">מה חדש</string>
     <string name="back_to_whats_new">חזרה אל מה חדש</string>
-    <string name="whats_new_in_the_guide">כל טיפ נמצא גם במדריך, בהגדרות → גיבוי ומידע.</string>
+    <string name="whats_new_in_the_guide">כל טיפ נמצא גם במדריך, בהגדרות.</string>
     <plurals name="n_more_things_since">
         <item quantity="one">ועוד דבר אחד מאז הביקור האחרון שלך</item>
         <item quantity="two">ועוד %d דברים מאז הביקור האחרון שלך</item>
@@ -5761,7 +5761,7 @@
     <string name="guide_topic_devices_line">רמקולים, טלוויזיה, הרכב, Prism Connect</string>
     <string name="guide_how_library">השירים שאהבת נשמרים כאן.</string>
     <string name="tour_188_also_about">סיור קצר יותר, ועוד כמה דברים קטנים.</string>
-    <string name="tour_188_also_guide">צעדים ראשונים למצטרפים חדשים, והמדריך: כל טיפ לפי נושא, בהגדרות → גיבוי ומידע</string>
+    <string name="tour_188_also_guide">צעדים ראשונים למצטרפים חדשים, והמדריך: כל טיפ לפי נושא, בהגדרות</string>
     <string name="tour_188_also_sing">%1$s (מילים ושירה): הסתרת המיקרופון מתחת למילים</string>
     <string name="tour_188_also_radio">\"%1$s\" אומר זאת כשרדיו מתחיל</string>
     <string name="tour_188_also_tv">בטלוויזיה: הגדרות → אחסון → %1$s. ותיקונים מהדיווחים שלכם</string>

@@ -1783,7 +1783,7 @@
     <string name="buttons_in_the_car">Knappar i bilen</string>
     <string name="android_auto_car_buttons_shuffle_like">android auto bil knappar blanda gilla radio</string>
     <string name="connections">Anslutningar</string>
-    <string name="speakers_tvs_browser">Högtalare, tv-apparater &amp; webbläsare</string>
+    <string name="speakers_tvs_browser">Högtalare &amp; tv</string>
     <string name="prism_connect_cast_remote_handoff">prism connect casta fjärrkontroll överlämning cast</string>
     <string name="rich_presence_status">rich presence status</string>
     <string name="lastfm_last_fm_scrobble_scrobbling">lastfm last.fm scrobbla scrobbling</string>
@@ -4170,7 +4170,7 @@
     <string name="tv_library_signed_out">Logga in för att se dina spellistor, album, artister och gillade låtar från YouTube Music här.</string>
     <string name="tv_search_how">Tryck på OK på sökraden för att skriva med fjärrkontrollen.</string>
     <string name="tv_search_voice_how">Eller välj mikrofonen bredvid och säg en låt, artist eller ett album.</string>
-    <string name="tv_pair_step_find">Tryck på telefonen i Prism på enhetsraden under kontrollerna (eller öppna Inställningar → Högtalare, tv-apparater &amp; webbläsare) och välj %1$s</string>
+    <string name="tv_pair_step_find">Tryck på telefonen i Prism på enhetsraden under kontrollerna (eller öppna Inställningar → Högtalare &amp; tv) och välj %1$s</string>
     <string name="sing_quick_slow">Den här telefonen är för långsam för den fullständiga separeringen, så Sjung använder det snabba sättet: det tar bort det som ligger mitt i mixen, där rösten brukar ligga. Det blir mindre rent, och en monolåt förblir som den är.</string>
     <string name="sing_mono_song">Den här låten är i mono: det snabba sättet kan inte ta bort rösten, så den spelas som den är.</string>
     <string name="tv_sing_measured">Den här tv:n separerar låtar %1$s× så snabbt som de spelas.</string>
@@ -5070,7 +5070,7 @@
     <string name="cn_youtube_keywords">youtube music google konto logga in logga ut byt</string>
     <string name="cn_youtube_history">YouTube Music-historik</string>
     <string name="cn_youtube_history_keywords">youtube music historik visningshistorik håll i takt live spelningar</string>
-    <string name="cn_discord_show">Visa vad du spelar på Discord</string>
+    <string name="cn_discord_show">Discord-status</string>
     <string name="cn_disconnect_lastfm">Koppla från Last.fm</string>
     <string name="cn_disconnect_spotify">Koppla från Spotify</string>
     <string name="cn_how_to_connect">Så ansluter du</string>
@@ -5223,7 +5223,7 @@
     <string name="root_sound_quality">Ljud &amp; kvalitet</string>
     <string name="root_gestures_buttons">Gester &amp; knappar</string>
     <string name="root_downloads_data">Nedladdningar &amp; data</string>
-    <string name="root_recommendations_history">Rekommendationer &amp; historik</string>
+    <string name="root_recommendations_history">Rekommendationer</string>
     <string name="root_car">Bil</string>
     <string name="root_accounts_sharing">Konton &amp; delning</string>
     <string name="root_crossfade_seconds">Övertoning %1$d s</string>
@@ -5647,7 +5647,7 @@
     <string name="welcome_line_looks">Looks, ljud och en spelare du kan göra till din</string>
     <string name="whats_new">Nytt</string>
     <string name="back_to_whats_new">Tillbaka till nyheterna</string>
-    <string name="whats_new_in_the_guide">Varje tips finns också i Guiden, under Inställningar → Säkerhetskopia &amp; om.</string>
+    <string name="whats_new_in_the_guide">Varje tips finns också i Guiden, under Inställningar.</string>
     <plurals name="n_more_things_since">
         <item quantity="one">Och %d sak till sedan du senast tittade</item>
         <item quantity="other">Och %d saker till sedan du senast tittade</item>
@@ -5681,7 +5681,7 @@
     <string name="guide_topic_devices_line">Högtalare, tv, bilen, Prism Connect</string>
     <string name="guide_how_library">Dina gillade låtar sparas här.</string>
     <string name="tour_188_also_about">En kortare tur och några mindre saker.</string>
-    <string name="tour_188_also_guide">Första stegen för nya användare och Guiden: varje tips per ämne, under Inställningar → Säkerhetskopia &amp; om</string>
+    <string name="tour_188_also_guide">Första stegen för nya användare och Guiden: varje tips per ämne, under Inställningar</string>
     <string name="tour_188_also_sing">%1$s (Låttexter &amp; Sjung): dölj mikrofonen under låttexten</string>
     <string name="tour_188_also_radio">\"%1$s\" säger till när en radio startar</string>
     <string name="tour_188_also_tv">På tv:n: Inställningar → Lagring → %1$s. Och rättningar från era rapporter</string>
