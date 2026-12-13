@@ -149,6 +149,34 @@ class LastFmTest {
         }
     }
 
+    // I339 review: the mark expires like love's, so a key that gets Pro (or Last.fm opening the call again) is noticed.
+    @Test fun error33OnRecentTracksIsAskedAgainAfterAWeek() = runBlocking {
+        val ctx = RuntimeEnvironment.getApplication()
+        val prefs = ctx.getSharedPreferences("lastfm", Context.MODE_PRIVATE)
+        prefs.edit().clear().putString("user", "alice").putString("session", "sess_key").commit()
+        val calls = AtomicInteger(0)
+        val http = OkHttpClient.Builder().addInterceptor { chain ->
+            calls.incrementAndGet()
+            Response.Builder().request(chain.request()).protocol(Protocol.HTTP_1_1).code(403).message("Forbidden")
+                .body("""{"error":33,"message":"Pro Required"}""".toResponseBody("application/json".toMediaType())).build()
+        }.build()
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
+        try {
+            val lfm = LastFm(ctx, http, scope, apiKey = "week-key", apiSecret = "s")
+            runCatching { lfm.recentTracksPage(1, 2) }
+            assertTrue(lfm.historyUnavailable.value)
+            assertEquals(1, calls.get())
+            // Eight days later.
+            prefs.edit().putLong("history_pro_at", System.currentTimeMillis() - 8L * 24 * 60 * 60_000).commit()
+            assertFalse("a week-old mark doesn't hold at start", LastFm(ctx, http, scope, apiKey = "week-key", apiSecret = "s").historyUnavailable.value)
+            runCatching { lfm.recentTracksPage(1, 2) }
+            assertEquals("a week-old mark lets the running copy ask again", 2, calls.get())
+            assertTrue("and marks it afresh", lfm.historyUnavailable.value)
+        } finally {
+            scope.cancel()
+        }
+    }
+
     @Test fun error33OnRecentTracksParsedForHttp200AndHttp403AndStopsHammering() = runBlocking {
         for (httpCode in listOf(200, 403)) {
             val ctx = RuntimeEnvironment.getApplication()

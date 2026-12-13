@@ -89,6 +89,19 @@ class LastFmMetaFallbackTest {
         assertEquals("new key tries once", 2, lastFmCalls.get())
     }
 
+    // I339 review: a mark older than a week is asked again (as love's), in case Prism's key gets Pro.
+    @Test fun aWeekOldProMarkIsAskedAgain() = runBlocking {
+        val dao = fakeDao()
+        val week = com.prism.music.data.lastfm.LastFm.PRO_RETRY_MS
+        dao.putGenre(GenreEntity("lastfm:pro_required", com.prism.music.data.lastfm.LastFm.keyHash("test-key"), System.currentTimeMillis() - week - 60_000))
+        val lastFmCalls = AtomicInteger(0)
+        MetaRepository(stubHttp(200, lastFmCalls), dao, lastFmKey = "test-key").artistExtraGenres("Artist One", "Pop")
+        assertEquals("an old mark doesn't stop the call", 1, lastFmCalls.get())
+        // A fresh one (just written by that call) does.
+        MetaRepository(stubHttp(200, lastFmCalls), dao, lastFmKey = "test-key").artistExtraGenres("Artist Two", "Pop")
+        assertEquals(1, lastFmCalls.get())
+    }
+
     @Test fun http403Error33FallsBackToDeezerAndStopsCallingLastFm() = runBlocking {
         val dao = fakeDao()
         val lastFmCalls = AtomicInteger(0)

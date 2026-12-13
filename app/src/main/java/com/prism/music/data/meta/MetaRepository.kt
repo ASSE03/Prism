@@ -297,7 +297,9 @@ class MetaRepository(
 
     private val lastFmLock = Mutex()
     private var lastLastFm = 0L
-    @Volatile private var lastFmProRequired = false
+    /** Until when Last.fm's tags are left alone after error 33 (Pro required); asked again after [LastFm.PRO_RETRY_MS]. */
+    @Volatile private var lastFmProUntil = 0L
+    private val lastFmProRequired get() = System.currentTimeMillis() < lastFmProUntil
     private var lastFmProChecked = false
 
     private fun extrasKey(name: String) = "artistx1:${key(name)}"
@@ -313,9 +315,10 @@ class MetaRepository(
             if (lastFmProRequired) return@withLock null
             if (!lastFmProChecked) {
                 lastFmProChecked = true
-                if (dao.genre(LASTFM_PRO_KEY)?.genre == com.prism.music.data.lastfm.LastFm.keyHash(lastFmKey)) {
-                    lastFmProRequired = true
-                    return@withLock null
+                val marked = dao.genre(LASTFM_PRO_KEY)
+                if (marked?.genre == com.prism.music.data.lastfm.LastFm.keyHash(lastFmKey)) {
+                    lastFmProUntil = marked.fetchedAt + com.prism.music.data.lastfm.LastFm.PRO_RETRY_MS
+                    if (lastFmProRequired) return@withLock null
                 }
             }
             val wait = 260 - (System.currentTimeMillis() - lastLastFm)
@@ -329,7 +332,7 @@ class MetaRepository(
                 val err = com.prism.music.data.lastfm.LastFm.parseError(body)
                 if (err != null) {
                     if (err.first == com.prism.music.data.lastfm.LastFm.ERROR_PRO_REQUIRED) {
-                        lastFmProRequired = true
+                        lastFmProUntil = System.currentTimeMillis() + com.prism.music.data.lastfm.LastFm.PRO_RETRY_MS
                         dao.putGenre(GenreEntity(LASTFM_PRO_KEY, com.prism.music.data.lastfm.LastFm.keyHash(lastFmKey), System.currentTimeMillis()))
                         val note = "lastfm artist.gettoptags unavailable (error 33, Pro required); falling back to Deezer"
                         com.prism.music.playback.AudioDiagnostics.log("meta", note)
