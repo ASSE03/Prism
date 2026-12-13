@@ -64,11 +64,14 @@ fun LyricToolsWindows(
 ) {
     if (tools == null) return
     val now by rememberUpdatedState(state)
+    val latestPos by rememberUpdatedState(positionNow)
+    val latestToggle by rememberUpdatedState(onTogglePlay)
+    val latestSeek by rememberUpdatedState(onSeek)
     st.sync?.let { open ->
         val player = remember(open) {
             SyncPlayer(
-                playingId = { now.current?.id }, playing = { now.playing }, positionNow = positionNow,
-                durationMs = { now.durationMs }, togglePlay = onTogglePlay, seekTo = onSeek,
+                playingId = { now.current?.id }, playing = { now.playing }, positionNow = { latestPos() },
+                durationMs = { now.durationMs }, togglePlay = { latestToggle() }, seekTo = { latestSeek(it) },
             )
         }
         LyricsSyncWindow(

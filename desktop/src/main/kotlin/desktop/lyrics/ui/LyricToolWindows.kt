@@ -3,7 +3,8 @@ package desktop.lyrics.ui
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -37,6 +38,7 @@ import desktop.lyrics.LrclibPayload
 import desktop.lyrics.LrclibPublisher
 import desktop.replay.ui.SharePicture
 import desktop.ui.theme.PrismWindowLocals
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 
 /** The sync editor in a window of its own (the phone's full-screen sheet), so its keys never reach the player's. */
@@ -103,6 +105,7 @@ fun songCardOf(song: Song, youtubeLinks: Boolean): SongCard = SongCard(
  * Copy the picture (the phone's ShareSheet; a computer has no share sheet to send through). [link] is the song's link
  * in the listener's kind; [cover] fetches the cover's bytes so the picture can be drawn off screen.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SongShareDialog(
     song: Song,
@@ -116,7 +119,12 @@ fun SongShareDialog(
     copy: (ByteArray) -> Unit = SharePicture::copy,
 ) {
     val card = remember(song.id, youtubeLinks) { songCardOf(song, youtubeLinks) }
-    val art by produceState<ImageBitmap?>(null, song.thumbnail) { value = song.thumbnail?.let { ShareCards.decode(runCatching { cover(it) }.getOrNull()) } }
+    val art by produceState<ImageBitmap?>(null, song.thumbnail) {
+        value = null
+        value = song.thumbnail?.let {
+            ShareCards.decode(runCatching { cover(it) }.onFailure { e -> if (e is CancellationException) throw e }.getOrNull())
+        }
+    }
     var done by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(done) { if (done != null) { delay(3_000); done = null } }
     val title = listOf(song.title, song.artistText).filter { it.isNotBlank() }.joinToString(" - ")
@@ -130,7 +138,10 @@ fun SongShareDialog(
                     Modifier.size(ShareCards.SONG_WIDTH_DP.dp, ShareCards.SONG_HEIGHT_DP.dp).shadow(18.dp, RoundedCornerShape(22.dp))
                         .clip(RoundedCornerShape(22.dp)).testTag(SongShareTags.CARD),
                 ) { SongStoryCard(card, art) }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
                     OutlinedButton(onClick = { onCopyLink(link); done = tr(R.string.link_copied) }, modifier = Modifier.testTag(SongShareTags.COPY_LINK)) { Text(tr(R.string.copy_link)) }
                     OutlinedButton(onClick = {
                         done = runCatching { save(ShareCards.songPng(card, art), title)?.let { tr(R.string.d_share_saved, it) } }.getOrElse { tr(R.string.d_share_failed) }

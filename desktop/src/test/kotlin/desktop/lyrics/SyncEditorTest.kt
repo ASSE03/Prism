@@ -123,4 +123,16 @@ class SyncEditorTest {
         assertEquals(0, fresh.session.stampedCount)
         assertFalse(SyncEditorState(plain, keepTimings = true).hadTimings)
     }
+
+    @Test fun undoAfterKeepTimingsMarksDirtyWhenMarksRemain() {
+        val synced = listOf(line("One made-up", 1_000), line("Two made-up", 3_000))
+        val adjusting = SyncEditorState(synced, keepTimings = true)
+        assertFalse(adjusting.wouldLoseMarks)
+        adjusting.undo()
+        assertEquals(1, adjusting.session.stampedCount)
+        assertTrue(adjusting.wouldLoseMarks)
+        adjusting.undo()
+        assertEquals(0, adjusting.session.stampedCount)
+        assertFalse(adjusting.wouldLoseMarks)
+    }
 }

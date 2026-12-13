@@ -112,7 +112,7 @@ class SyncEditorState(private val sourceLines: List<LyricLine>, keepTimings: Boo
         if (!session.canUndo) return
         session = session.undo()
         picked = (session.cursor - 1).coerceAtLeast(-1)
-        if (session.stampedCount == 0) dirty = false
+        dirty = session.stampedCount > 0
     }
 
     /** Picks line [index] (clamped to the lyrics). */

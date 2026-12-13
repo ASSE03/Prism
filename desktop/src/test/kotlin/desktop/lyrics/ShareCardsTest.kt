@@ -152,6 +152,30 @@ class ShareCardsTest {
         assertEquals(listOf("https://music.youtube.com/watch?v=v1"), links)
     }
 
+    @Test fun lyricShareRethrowsCancellationDuringCoverFetch() {
+        val prevCover = com.prism.music.ui.player.LyricShare.cover
+        val prevAction = com.prism.music.ui.player.LyricShare.action
+        try {
+            com.prism.music.ui.player.LyricShare.action = com.prism.music.ui.player.LyricShare.Action.COPY_PICTURE
+            com.prism.music.ui.player.LyricShare.cover = { throw kotlinx.coroutines.CancellationException("closed") }
+            var cancelled = false
+            try {
+                kotlinx.coroutines.runBlocking {
+                    com.prism.music.ui.player.LyricShare.share(
+                        android.content.Context(), listOf("A made-up line"), "Made-up Song", "Made-up Artist",
+                        "https://example.invalid/cover.png", LyricCardShape.STORY, LyricCardGround.COLORS, "Share",
+                    )
+                }
+            } catch (_: kotlinx.coroutines.CancellationException) {
+                cancelled = true
+            }
+            org.junit.Assert.assertTrue("CancellationException during cover fetch must propagate", cancelled)
+        } finally {
+            com.prism.music.ui.player.LyricShare.cover = prevCover
+            com.prism.music.ui.player.LyricShare.action = prevAction
+        }
+    }
+
     /** The sync editor and the LRCLIB screen, light and dark, as pictures. */
     @Test fun pictures() {
         val song = Song("s", "Made-up Song", listOf(ArtistRef("Made-up Artist")), durationSec = 200)
@@ -176,8 +200,12 @@ class ShareCardsTest {
         }
         try {
             var t = 0L
-            repeat(10) { scene.render(t); t += 50_000_000L }
-            File(dir, "$name.png").writeBytes(scene.render(t).encodeToData(EncodedImageFormat.PNG)!!.bytes)
+            repeat(10) { scene.render(t).close(); t += 50_000_000L }
+            scene.render(t).use { img ->
+                img.encodeToData(EncodedImageFormat.PNG)!!.use { data ->
+                    File(dir, "$name.png").writeBytes(data.bytes)
+                }
+            }
         } finally {
             scene.close()
         }

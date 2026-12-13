@@ -189,4 +189,49 @@ class LyricsSyncUiTest {
         rule.waitForIdle()
         rule.onNodeWithTag(SyncTags.LRCLIB_DONE).assertExists()
     }
+
+    @Test fun keyboardFocusSurvivesClickingUndoStartOverAndTransport() {
+        val fake = Fake()
+        show(fake)
+        fake.position = 1_000; press(Key.Spacebar)
+        rule.onNodeWithTag(SyncTags.UNDO).performClick()
+        rule.waitForIdle()
+        fake.position = 2_000; press(Key.Spacebar)
+        rule.onNodeWithTag(SyncTags.lineTime(0), useUnmergedTree = true).assertTextEquals("0:02.00")
+        rule.onNodeWithTag(SyncTags.START_OVER).performClick()
+        rule.waitForIdle()
+        rule.onNodeWithTag(SyncTags.PLAY).performClick()
+        rule.waitForIdle()
+        fake.position = 3_500; press(Key.Spacebar)
+        rule.onNodeWithTag(SyncTags.lineTime(0), useUnmergedTree = true).assertTextEquals("0:03.50")
+    }
+
+    @Test fun lrclibCancelWhileSendingReturnsToConfirm() {
+        val gate = kotlinx.coroutines.CompletableDeferred<Unit>()
+        var lateStep: ((LrclibPublisher.Step) -> Unit)? = null
+        val payload = LrclibPayload("Made-up Song", "Made-up Artist", "", 200, "a made-up line", "[00:01.00]a made-up line")
+        rule.setContent {
+            PrismDesktopTheme(settings = AppSettings()) {
+                LrclibShareContent(
+                    payload, justSaved = false,
+                    onPublish = { _, onStep ->
+                        lateStep = onStep
+                        onStep(LrclibPublisher.Step.Solving(1))
+                        gate.await()
+                        LrclibPublisher.Result.Published
+                    },
+                    onClose = {},
+                )
+            }
+        }
+        rule.onNodeWithTag(SyncTags.LRCLIB_SEND).performClick()
+        rule.waitForIdle()
+        rule.onNodeWithTag(SyncTags.LRCLIB_STEP).assertExists()
+        rule.onNodeWithText("Cancel").performClick()
+        rule.waitForIdle()
+        // A late progress callback from the cancelled worker cannot put Sending back.
+        lateStep?.invoke(LrclibPublisher.Step.Solving(25_000))
+        rule.waitForIdle()
+        rule.onNodeWithTag(SyncTags.LRCLIB_SEND).assertExists()
+    }
 }

@@ -1,7 +1,9 @@
 package desktop.lyrics
 
 import com.prism.music.data.lyrics.UserLyricsStore
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -32,11 +34,15 @@ class LyricTools(
 
         /** [url]'s bytes at a size a card needs (YouTube's covers come in any size asked for). */
         suspend fun fetch(http: OkHttpClient, url: String): ByteArray? = withContext(Dispatchers.IO) {
-            runCatching {
-                http.newCall(Request.Builder().url(com.prism.music.data.model.hiRes(url, 900) ?: url).build()).execute().use { r ->
-                    if (r.isSuccessful) r.body.bytes() else null
-                }
-            }.getOrNull()
+            val call = http.newCall(Request.Builder().url(com.prism.music.data.model.hiRes(url, 900) ?: url).build())
+            val handle = coroutineContext[Job]?.invokeOnCompletion { if (it is CancellationException) call.cancel() }
+            try {
+                runCatching {
+                    call.execute().use { r -> if (r.isSuccessful) r.body.bytes() else null }
+                }.onFailure { if (it is CancellationException) throw it }.getOrNull()
+            } finally {
+                handle?.dispose()
+            }
         }
     }
 }

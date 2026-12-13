@@ -68,6 +68,7 @@ import desktop.lyrics.SyncKeys
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import java.util.Locale
 import kotlin.math.abs
@@ -218,10 +219,10 @@ fun LyricsSyncEditor(
             TextButton(onClick = ::requestClose, modifier = Modifier.testTag(SyncTags.CLOSE)) { Text(tr(R.string.close)) }
         }
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Chip(tr(R.string.sync_lyrics_restart), SyncTags.RESTART, here) { run(SyncCommand.Restart) }
-            Chip(tr(R.string.sync_lyrics_rewind), SyncTags.BACK, here) { run(SyncCommand.SeekBy(-SyncKeys.SEEK_STEP_MS)) }
-            Chip(if (isPlaying) tr(R.string.widget_pause) else tr(R.string.widget_play), SyncTags.PLAY, here, strong = true) { run(SyncCommand.PlayPause) }
-            Chip(tr(R.string.sync_lyrics_forward), SyncTags.FORWARD, here) { run(SyncCommand.SeekBy(SyncKeys.SEEK_STEP_MS)) }
+            Chip(tr(R.string.sync_lyrics_restart), SyncTags.RESTART, here) { run(SyncCommand.Restart); runCatching { focus.requestFocus() } }
+            Chip(tr(R.string.sync_lyrics_rewind), SyncTags.BACK, here) { run(SyncCommand.SeekBy(-SyncKeys.SEEK_STEP_MS)); runCatching { focus.requestFocus() } }
+            Chip(if (isPlaying) tr(R.string.widget_pause) else tr(R.string.widget_play), SyncTags.PLAY, here, strong = true) { run(SyncCommand.PlayPause); runCatching { focus.requestFocus() } }
+            Chip(tr(R.string.sync_lyrics_forward), SyncTags.FORWARD, here) { run(SyncCommand.SeekBy(SyncKeys.SEEK_STEP_MS)); runCatching { focus.requestFocus() } }
             Spacer(Modifier.weight(1f))
             Text(
                 "${LyricsSyncSession.formatDisplayTime(positionMs)} / ${LyricsSyncSession.formatDisplayTime(durationMs)}",
@@ -301,15 +302,15 @@ fun LyricsSyncEditor(
         Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(tr(R.string.sync_lyrics_nudge_all), style = MaterialTheme.typography.titleSmall)
             listOf(-SyncKeys.ALL_BIG_STEP_MS, -SyncKeys.ALL_STEP_MS, SyncKeys.ALL_STEP_MS, SyncKeys.ALL_BIG_STEP_MS).forEach { d ->
-                Chip(seconds(d, signed = true), SyncTags.shiftAll(d), state.session.stampedCount > 0) { state.shiftAll(d) }
+                Chip(seconds(d, signed = true), SyncTags.shiftAll(d), state.session.stampedCount > 0) { state.shiftAll(d); runCatching { focus.requestFocus() } }
             }
             if (state.shiftedMs != 0L) Text(tr(R.string.sync_lyrics_nudge_by, seconds(state.shiftedMs, signed = true)), style = MaterialTheme.typography.labelMedium,
                 color = scheme.onSurfaceVariant, modifier = Modifier.testTag(SyncTags.SHIFTED))
         }
         Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, bottom = 16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedButton(onClick = { state.undo() }, enabled = state.session.canUndo, modifier = Modifier.testTag(SyncTags.UNDO)) { Text(tr(R.string.undo)) }
-            OutlinedButton(onClick = { state.startOver() }, enabled = state.session.stampedCount > 0, modifier = Modifier.testTag(SyncTags.START_OVER)) { Text(tr(R.string.sync_lyrics_re_tap)) }
-            if (state.hadTimings) OutlinedButton(onClick = { state.adjustExisting() }, modifier = Modifier.testTag(SyncTags.ADJUST)) { Text(tr(R.string.sync_lyrics_adjust_existing)) }
+            OutlinedButton(onClick = { state.undo(); runCatching { focus.requestFocus() } }, enabled = state.session.canUndo, modifier = Modifier.testTag(SyncTags.UNDO)) { Text(tr(R.string.undo)) }
+            OutlinedButton(onClick = { state.startOver(); runCatching { focus.requestFocus() } }, enabled = state.session.stampedCount > 0, modifier = Modifier.testTag(SyncTags.START_OVER)) { Text(tr(R.string.sync_lyrics_re_tap)) }
+            if (state.hadTimings) OutlinedButton(onClick = { state.adjustExisting(); runCatching { focus.requestFocus() } }, modifier = Modifier.testTag(SyncTags.ADJUST)) { Text(tr(R.string.sync_lyrics_adjust_existing)) }
             Spacer(Modifier.weight(1f))
             val untimed = state.session.untimedCount
             if (state.canSave && untimed > 0) Text(trp(R.plurals.sync_lyrics_untimed_lines, untimed, untimed), style = MaterialTheme.typography.labelMedium, color = scheme.onSurfaceVariant)
@@ -319,7 +320,7 @@ fun LyricsSyncEditor(
     }
 
     if (confirmDiscard) AlertDialog(
-        onDismissRequest = { confirmDiscard = false },
+        onDismissRequest = { confirmDiscard = false; runCatching { focus.requestFocus() } },
         title = { Text(tr(R.string.sync_lyrics_discard_title)) },
         confirmButton = { TextButton(onClick = { confirmDiscard = false; onClose() }, modifier = Modifier.testTag(SyncTags.DISCARD)) { Text(tr(R.string.sync_lyrics_discard)) } },
         dismissButton = { TextButton(onClick = { confirmDiscard = false; runCatching { focus.requestFocus() } }, modifier = Modifier.testTag(SyncTags.KEEP)) { Text(tr(R.string.sync_lyrics_keep_timing)) } },
@@ -378,8 +379,14 @@ fun LrclibShareContent(
         if (!payload.canPublish || ui is ShareUi.Sending) return
         ui = ShareUi.Sending(LrclibPublisher.Step.RequestingChallenge)
         job = scope.launch {
-            val result = try { publish(payload) { step -> ui = ShareUi.Sending(step) } }
-                catch (e: CancellationException) { throw e } catch (e: Exception) { LrclibPublisher.Result.Failed(e.message) }
+            val result = try {
+                publish(payload) { step -> if (isActive && ui is ShareUi.Sending) ui = ShareUi.Sending(step) }
+            } catch (e: CancellationException) {
+                if (ui is ShareUi.Sending) ui = ShareUi.Confirm
+                throw e
+            } catch (e: Exception) {
+                LrclibPublisher.Result.Failed(e.message)
+            }
             ui = when (result) {
                 LrclibPublisher.Result.Published -> ShareUi.Done
                 is LrclibPublisher.Result.Failed -> ShareUi.Failed(result.reason)

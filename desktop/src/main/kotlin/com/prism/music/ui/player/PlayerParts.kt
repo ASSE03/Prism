@@ -129,9 +129,11 @@ object LyricShare {
             java.awt.Toolkit.getDefaultToolkit().systemClipboard.setContents(java.awt.datatransfer.StringSelection(texts.joinToString("\n")), null)
             done.value = tr(R.string.d_lyric_lines_copied)
         }.isSuccess
-        val bytes = art?.let { runCatching { cover(it) }.getOrNull() }
+        val bytes = art?.let {
+            runCatching { cover(it) }.onFailure { e -> if (e is kotlinx.coroutines.CancellationException) throw e }.getOrNull()
+        }
         val png = runCatching { desktop.lyrics.ui.ShareCards.lyricPng(texts, title, artist, desktop.lyrics.ui.ShareCards.decode(bytes), shape, ground) }.getOrNull()
-            ?: return false
+            ?: run { done.value = tr(R.string.d_share_failed); return false }
         return runCatching {
             if (asked == Action.SAVE) {
                 val file = desktop.replay.ui.SharePicture.saveAs(png, listOf(title, artist).filter { it.isNotBlank() }.joinToString(" - "))
@@ -141,7 +143,10 @@ object LyricShare {
                 desktop.replay.ui.SharePicture.copy(png)
                 done.value = tr(R.string.d_share_copied)
             }
-        }.onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }.isSuccess
+        }.onFailure {
+            if (it is kotlinx.coroutines.CancellationException) throw it
+            done.value = tr(R.string.d_share_failed)
+        }.isSuccess
     }
 }
 

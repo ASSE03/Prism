@@ -43,6 +43,7 @@ import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.em
@@ -70,7 +71,7 @@ object ShareCards {
 
     /** A cover's bytes as a picture, or null when they aren't one. */
     fun decode(bytes: ByteArray?): ImageBitmap? = bytes?.let {
-        runCatching { org.jetbrains.skia.Image.makeFromEncoded(it).toComposeImageBitmap() }.getOrNull()
+        runCatching { org.jetbrains.skia.Image.makeFromEncoded(it).use { img -> img.toComposeImageBitmap() } }.getOrNull()
     }
 
     /** [lines] of [title] by [artist] on a card of [shape] and [ground], as PNG bytes (1080 px wide). */
@@ -169,8 +170,8 @@ fun LyricCard(lines: List<String>, title: String, artist: String, cover: ImageBi
             val bottom = size.height - margin - footerH - 20.dp.toPx()
             val room = (bottom - top).toInt()
             val gap = 17.dp.toPx().toInt()
-            fun style(sp: Float) = TextStyle(color = Color.White, fontSize = sp.sp, fontFamily = font, fontWeight = FontWeight.Bold, lineHeight = (sp * 1.08f * 1.2f).sp)
-            fun layout(text: String, sp: Float): TextLayoutResult = measurer.measure(text, style(sp), constraints = Constraints(maxWidth = textW))
+            fun style(sp: Float) = TextStyle(color = Color.White, fontSize = sp.sp, fontFamily = font, fontWeight = FontWeight.Bold, lineHeight = (sp * 1.08f * 1.2f).sp, textDirection = TextDirection.Content)
+            fun layout(text: String, sp: Float): TextLayoutResult = measurer.measure(text, style(sp), constraints = Constraints(minWidth = textW, maxWidth = textW))
             val sp = ShareCards.fitSize({ t, s -> layout(t, s).size.height }, lines, room, gap, if (story) 42f else 34f, 15f)
             val layouts = lines.map { layout(it, sp) }
             val total = layouts.sumOf { it.size.height } + gap * (layouts.size - 1).coerceAtLeast(0)
@@ -210,10 +211,10 @@ private fun LyricFooter(title: String, artist: String, cover: ImageBitmap?, meas
         }
         val textLeft = if (rtl) margin else artLeft + art + 16.dp.toPx()
         val textW = (width - art - 16.dp.toPx()).toInt().coerceAtLeast(1)
-        val t = measurer.measure(title, TextStyle(color = Color.White, fontSize = 23.sp, fontFamily = font, fontWeight = FontWeight.Bold),
-            overflow = TextOverflow.Ellipsis, maxLines = 1, constraints = Constraints(maxWidth = textW))
-        val a = measurer.measure(artist, TextStyle(color = Color.White.copy(alpha = 190f / 255f), fontSize = 18.sp, fontFamily = font),
-            overflow = TextOverflow.Ellipsis, maxLines = 1, constraints = Constraints(maxWidth = textW))
+        val t = measurer.measure(title, TextStyle(color = Color.White, fontSize = 23.sp, fontFamily = font, fontWeight = FontWeight.Bold, textDirection = TextDirection.Content),
+            overflow = TextOverflow.Ellipsis, maxLines = 1, constraints = Constraints(minWidth = textW, maxWidth = textW))
+        val a = measurer.measure(artist, TextStyle(color = Color.White.copy(alpha = 190f / 255f), fontSize = 18.sp, fontFamily = font, textDirection = TextDirection.Content),
+            overflow = TextOverflow.Ellipsis, maxLines = 1, constraints = Constraints(minWidth = textW, maxWidth = textW))
         val gap = 5.dp.toPx()
         var y = artTop + (art - (t.size.height + gap + a.size.height)) / 2f
         drawText(t, topLeft = Offset(textLeft, y))
