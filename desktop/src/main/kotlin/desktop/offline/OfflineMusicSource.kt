@@ -106,9 +106,9 @@ class OfflineMusicSource(
         return ArtistPage(
             id = id, name = name, thumbnail = songs.firstNotNullOfOrNull { it.thumbnail }, description = null, subscribers = null,
             shelves = listOfNotNull(
-                Shelf("Songs", items = tracks.map(::SongItem)).takeIf { tracks.isNotEmpty() },
-                Shelf("Albums", items = albums).takeIf { albums.isNotEmpty() },
-                Shelf("Videos", items = videos.map(::SongItem)).takeIf { videos.isNotEmpty() },
+                Shelf(tr(R.string.songs), items = tracks.map(::SongItem)).takeIf { tracks.isNotEmpty() },
+                Shelf(tr(R.string.albums), items = albums).takeIf { albums.isNotEmpty() },
+                Shelf(tr(R.string.videos), items = videos.map(::SongItem)).takeIf { videos.isNotEmpty() },
             ),
             radioPlaylistId = null, shufflePlaylistId = null,
         )

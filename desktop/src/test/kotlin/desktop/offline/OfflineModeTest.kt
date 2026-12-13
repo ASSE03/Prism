@@ -108,4 +108,18 @@ class OfflineModeTest {
         // The stream is still tried (the network check could be wrong); its failure is told in words.
         assertEquals(1, streamed)
     }
+
+    @Test fun anArtistsShelvesAndSizesAreInTheListenersLanguage() {
+        val video = song("v").copy(isVideo = true)
+        com.prism.music.Strings.withLanguage("fr") {
+            val page = source(listOf(song("a"), video)).artistFromHere(artist.id!!)!!
+            assertEquals(listOf("Titres", "Albums", "Vidéos"), page.shelves.map { it.title })
+            assertEquals("1,5 GB", desktop.ui.offline.sizeText(3L shl 29))
+            assertEquals("48 MB", desktop.ui.offline.sizeText(48L shl 20))
+        }
+        com.prism.music.Strings.withLanguage("en") {
+            assertEquals(listOf("Songs", "Albums", "Videos"), source(listOf(song("a"), video)).artistFromHere(artist.id!!)!!.shelves.map { it.title })
+            assertEquals("1.5 GB", desktop.ui.offline.sizeText(3L shl 29))
+        }
+    }
 }

@@ -204,10 +204,12 @@ private fun Failed(d: DownloadInfo, onRemove: () -> Unit) {
     }
 }
 
-/** "48 MB", "1.2 GB". */
+/** "48 MB", "1.2 GB" (the number in the language's own way, the unit through the strings). */
 fun sizeText(bytes: Long): String = when {
-    bytes >= 1L shl 30 -> "%.1f GB".format(java.util.Locale.ROOT, bytes / 1073741824.0)
-    else -> "${(bytes + (1 shl 19)) shr 20} MB"
+    bytes >= 1L shl 30 -> tr(R.string.d_offline_size_gb, java.text.NumberFormat.getNumberInstance(com.prism.music.Strings.activeLocale()).apply {
+        minimumFractionDigits = 1; maximumFractionDigits = 1
+    }.format(bytes / 1073741824.0))
+    else -> tr(R.string.d_offline_size_mb, java.text.NumberFormat.getIntegerInstance(com.prism.music.Strings.activeLocale()).format((bytes + (1 shl 19)) shr 20))
 }
 
 /** Windows' folder dialog (Swing's, folders only) for where downloads go; null when cancelled. */
