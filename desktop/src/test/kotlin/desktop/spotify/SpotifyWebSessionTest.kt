@@ -194,6 +194,26 @@ class SpotifyWebSessionTest {
         assertEquals(agent, w.userAgent)
     }
 
+    /** As in real Edge: with every request held, the page's navigation answers only once its document is let through. */
+    @Test fun theNavigationIsNotWaitedForBeforeHeldRequestsAreAnswered() = runBlocking<Unit> {
+        val released = java.util.concurrent.CountDownLatch(1)
+        val b = FakeBrowser { method, p ->
+            when (method) {
+                "Page.navigate" -> {
+                    emit("Fetch.requestPaused", obj("requestId" to "doc", "resourceType" to "Document", "request" to mapOf("url" to "https://open.spotify.com/")))
+                    emit("Fetch.requestPaused", obj("requestId" to "tok", "resourceType" to "Fetch", "request" to mapOf("url" to tokenUrl)))
+                    if (!released.await(3, java.util.concurrent.TimeUnit.SECONDS)) throw java.io.IOException("the navigation never committed")
+                    obj("frameId" to "f1")
+                }
+                "Fetch.continueRequest" -> { if ((p["requestId"] as JsonPrimitive).content == "doc") released.countDown(); obj() }
+                else -> obj()
+            }
+        }
+        val started = System.currentTimeMillis()
+        assertIs<SessionFetch.Got>(web(b, jar().apply { save(listOf(session)) }).fresh())
+        assertTrue(System.currentTimeMillis() - started < 2_500, "not stuck behind the navigation")
+    }
+
     @Test fun anAnswerForNobodyMeansSignedOut() = runBlocking<Unit> {
         tokenAnswer = """{"accessToken":"MADEUP-ANON","accessTokenExpirationTimestampMs":1800003600000,"isAnonymous":true}"""
         assertEquals(SessionFetch.SignedOut, web(page(), jar().apply { save(listOf(session)) }).fresh())

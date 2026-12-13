@@ -55,6 +55,11 @@ class CdpTest {
         assertTrue(e is CdpException && e.code == -32000)
     }
 
+    @Test fun aBrowserThatDoesntAnswerIsAnIoErrorNotACancellation() = runBlocking<Unit> {
+        val slow = WebSocketCdp.forTest(timeoutMs = 50) { true }
+        assertFailsWith<java.io.IOException> { slow.call("Page.navigate") }
+    }
+
     @Test fun commandsFailOnceTheBrowserHasGone() = runBlocking<Unit> {
         cdp.close()
         assertFailsWith<java.io.IOException> { cdp.call("Browser.getVersion") }

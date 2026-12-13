@@ -11,6 +11,7 @@ import desktop.web.obj
 import desktop.web.str
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
@@ -129,7 +130,8 @@ class SpotifyWebSession(
             w.cdp.call("Storage.setCookies", obj("cookies" to cookies.map(::cookieParam)))
             w.cdp.call("Emulation.setUserAgentOverride", obj("userAgent" to userAgent), page)
             w.cdp.call("Fetch.enable", obj("patterns" to listOf(mapOf("urlPattern" to "*"))), page)
-            w.cdp.call("Page.navigate", obj("url" to PLAYER), page)
+            // Not waited for here: its answer comes only once the page's own document request, held, is let through below.
+            val navigate = async { runCatching { w.cdp.call("Page.navigate", obj("url" to PLAYER), page) } }
             val got = withTimeoutOrNull(limitMs) {
                 for (e in w.cdp.events) {
                     if (e.method != "Fetch.requestPaused") continue
@@ -138,6 +140,7 @@ class SpotifyWebSession(
                 }
                 null
             } ?: SessionFetch.Failed("the page asked for no token in ${limitMs / 1000} s")
+            navigate.cancel()
             // Spotify may have renewed its cookies on the way: the renewed ones are kept.
             if (got is SessionFetch.Got) runCatching { cookiesOf(w.cdp) }.getOrNull()
                 ?.filter { SpotifyCookieJar.isSpotify(it.domain) }

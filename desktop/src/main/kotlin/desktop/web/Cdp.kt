@@ -3,7 +3,7 @@ package desktop.web
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.ReceiveChannel
-import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -104,7 +104,8 @@ class WebSocketCdp private constructor(private val timeoutMs: Long) : Cdp {
         waiting[id] = d
         val msg = obj("id" to id, "method" to method, "params" to params, "sessionId" to session).toString()
         if (socket?.send(msg) != true) { waiting.remove(id); throw IOException("the browser closed") }
-        return try { withTimeout(timeoutMs) { d.await() } } finally { waiting.remove(id) }
+        // Out of time is the browser not answering (an IOException), never a cancellation of the caller.
+        return try { withTimeoutOrNull(timeoutMs) { d.await() } ?: throw IOException("$method: no answer in $timeoutMs ms") } finally { waiting.remove(id) }
     }
 
     override fun close() {
