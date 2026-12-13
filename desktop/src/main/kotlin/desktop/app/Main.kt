@@ -367,6 +367,17 @@ fun main(args: Array<String>) {
                     )
                 } ?: desktop.replay.Replay.None
             }
+            // desktop/devices (F3, B35-B40): Prism Connect beyond the sign-in: the web remote, casting to speakers and TVs,
+            // moving music to and from other Prisms. Off until switched on; only on the home network card.
+            val connect = remember(player) {
+                net.resolver?.let { r ->
+                    desktop.connect.DesktopConnect.create(
+                        player, settingsRepo, signIn.pairings, dataDir, net.http, desktop.player.StreamTrackOpener(r, net.streamHttp),
+                        ytm, { lyricsRepo }, appScope,
+                    )
+                }
+            }
+            DisposableEffect(connect) { onDispose { connect?.close() } }
             // Song extras (milestone 4, B12): own covers and artist photos, versions, credits, details, own best parts.
             val songExtras = remember(player) {
                 val plays = database?.let { desktop.replay.DatabaseReplay(it) }
@@ -542,7 +553,7 @@ fun main(args: Array<String>) {
                 onQuit = ::quitApp,
             )
 
-            CompositionLocalProvider(LocalDesktopImageLoader provides imageLoader, desktop.ui.shared.LocalSharedParts provides sharedParts, desktop.support.LocalSupport provides support) {
+            CompositionLocalProvider(LocalDesktopImageLoader provides imageLoader, desktop.ui.shared.LocalSharedParts provides sharedParts, desktop.support.LocalSupport provides support, desktop.connect.LocalConnect provides connect) {
                 PrismDesktopTheme(settings = appSettings, artworkColor = artworkColor, systemDark = systemDark, inWindow = false) {
                     if (mainVisible) {
                         Window(
@@ -619,6 +630,8 @@ fun main(args: Array<String>) {
 
                             // Holiday Mode (B13): asked once a season, the first time Prism opens in its month.
                             desktop.ui.settings.pages.HolidayModeQuestion(lookStore, looksContext, appSettings.onboarded || signedInAccount != null)
+                            // Prism Connect's pairing codes and notices, over any screen (desktop/devices).
+                            desktop.ui.connect.ConnectOverlays(connect)
                             CompositionLocalProvider(desktop.data.extras.LocalSongExtras provides songExtras, desktop.sing.LocalSing provides singParts, desktop.recognize.LocalRecognize provides recognize) {
                             PrismDesktopShell(
                                 fullPlayerRequests = fullPlayerRequests,

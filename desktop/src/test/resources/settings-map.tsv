@@ -392,8 +392,8 @@ Car	car_screen_on	C		Screen on in car
 Car	car_device_key	C		Which Bluetooth device is the car	
 Car	car_device_name	C		Car device's name	
 Car	car_lyrics_translation	C		Translation in car	
-Speakers, TVs & browser	web_remote	D		Browser remote	Connect and casting
-Speakers, TVs & browser	handoff_available	D		Others can move playback here	Connect and casting
+Speakers, TVs & browser	web_remote	A		Browser remote	Connect and casting
+Speakers, TVs & browser	handoff_available	A		Others can move playback here	Connect and casting
 Accounts & sharing	discord_presence	B		Discord status	Through the Discord app on this computer (local pipe), no Discord sign-in
 Accounts & sharing	share_youtube_links	A		Share youtube.com links	
 Accounts & sharing	spotify_mobile_data	C		Spotify refresh on mobile data	

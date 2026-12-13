@@ -20,7 +20,8 @@ fun pageSpec(page: SettingsPage): PageSpec = when (page) {
     SettingsPage.KEYS_MOUSE -> KeysMousePage
     SettingsPage.DOWNLOADS_DATA -> DownloadsDataPage
     SettingsPage.RECOMMENDATIONS_HISTORY -> RecommendationsHistoryPage
-    SettingsPage.CAR, SettingsPage.SPEAKERS_TVS_BROWSER -> Todo(page)
+    SettingsPage.SPEAKERS_TVS_BROWSER -> SpeakersTvsBrowserPage
+    SettingsPage.CAR -> Todo(page)
     SettingsPage.ACCOUNTS_SHARING -> AccountsSharingPage
     SettingsPage.LANGUAGE_REGION -> LanguageRegionPage
     SettingsPage.BACKUP_ABOUT -> BackupAboutPage

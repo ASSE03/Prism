@@ -311,6 +311,8 @@ class DesktopPlayer(
         startCurrent(positionNowLocked(), play = playWhenReady, newPlay = false)
     }
 
+    override fun setCastSilent(on: Boolean) { engine.silent = on }
+
     override fun setVolume(volume: Float) {
         val v = volume.coerceIn(0f, 1f)
         val was = engine.volume

@@ -246,7 +246,26 @@ val copyShared by tasks.registering(Sync::class) {
             "com/prism/music/playback/sing/StemStore.kt",
             "com/prism/music/data/recognize/ShazamSignature.kt",
             "com/prism/music/data/recognize/Shazam.kt",
+            // desktop/devices (F3, B35-B41): Prism Connect beyond the sign-in, as on the phone: reaching another Prism, the
+            // web remote's server and pairing, casting to UPnP / DLNA speakers, TVs and Sonos (SSDP, descriptions, SOAP, the
+            // media server) and Google Cast (Prism's own Cast protocol over TLS). The desktop's doors are in desktop.connect.
+            "com/prism/music/connect/LinkReach.kt",
+            "com/prism/music/connect/RemoteServer.kt",
+            "com/prism/music/connect/Upnp.kt",
+            "com/prism/music/connect/Discovery.kt",
+            "com/prism/music/connect/LanHttp.kt",
+            "com/prism/music/connect/MediaServer.kt",
+            "com/prism/music/connect/RendererControl.kt",
+            "com/prism/music/connect/RendererLink.kt",
+            "com/prism/music/connect/CastBodies.kt",
+            "com/prism/music/connect/GoogleCast.kt",
         )
+        // desktop/devices: the shared servers (the web remote, the casting media server) listen on the one address
+        // DesktopBind names (this computer's home network card; 127.0.0.1 until one is picked, and in every test), never on
+        // every address as the phone does. Only the two lines that open the server change; DesktopBindTest checks both.
+        filesMatching("com/prism/music/connect/HttpServer.kt") {
+            filter { it.replace("ServerSocket(preferredPort)", "DesktopBind.server(preferredPort)").replace("ServerSocket(0)", "DesktopBind.server(0)") }
+        }
     }
     into(sharedSrc)
 }
@@ -292,6 +311,8 @@ tasks.processResources {
     from("icons") { include("prism.png"); into("icons") }
     // Prism's icon drawings, read by the desktop's PrismIcons (com.prism.music.ui.theme) as the phone's generator reads them.
     from("../design/icons") { include("*.svg"); into("icons/prism") }
+    // desktop/devices: the web remote's page, as the phone serves it (read only).
+    from("../app/src/main/assets") { include("remote/**") }
 }
 
 val graalSpike by configurations.creating
@@ -337,6 +358,9 @@ dependencies {
     // The database: Room with SQLite built in (the phone's Room version; Apache-2.0, SQLite itself public domain).
     implementation("androidx.room:room-runtime:2.8.5")
     implementation("androidx.sqlite:sqlite-bundled:2.6.2")
+    // desktop/devices (F3): finding Prisms and Google Cast devices on the home network in place of Android's NSD (mDNS /
+    // DNS-SD); JmDNS is Apache-2.0, its logging facade slf4j-api MIT.
+    implementation("org.jmdns:jmdns:3.6.5")
     ksp("androidx.room:room-compiler:2.8.5")
     testImplementation("androidx.room:room-testing:2.8.5")
     testImplementation(kotlin("test"))

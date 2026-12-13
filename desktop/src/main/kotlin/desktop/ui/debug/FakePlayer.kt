@@ -20,6 +20,11 @@ class FakePlayer(initialState: PlayerState = PlayerState()) : PlayerController {
     override val state: StateFlow<PlayerState> = _state.asStateFlow()
 
     val playQueueCalls = mutableListOf<Pair<List<Song>, Int>>()
+    /** Silenced for casting ([setCastSilent]). */
+    @Volatile var castSilent = false
+        private set
+
+    override fun setCastSilent(on: Boolean) { castSilent = on }
 
     override fun playQueue(songs: List<Song>, startIndex: Int, startMs: Long) {
         playQueueCalls += songs to startIndex

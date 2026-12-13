@@ -27,7 +27,8 @@ data class PhoneLink(val link: String?, val code: String?, val problem: String?)
  */
 class SignInController(
     val store: SignInStore,
-    private val pairings: PairingStore,
+    /** This computer's Connect pairings, shared with desktop.connect (moves, a TV's remote): one store, one id. */
+    val pairings: PairingStore,
     private val fillIn: suspend (SignInStore) -> Unit = {},
     /**
      * Where to listen: null (the app) is this computer's address on the home network ([address]), so nothing on

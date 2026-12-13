@@ -38,6 +38,11 @@ interface PlayerController {
     fun seekTo(ms: Long)
     /** 0..1, the player's own volume (never the system's). */
     fun setVolume(volume: Float)
+    /**
+     * While casting (desktop.connect.DesktopCast): the player plays on as the clock with no sound of its own. Its volume,
+     * and "Volume at zero pauses", are left as they are. (desktop/devices; a player without sound ignores it.)
+     */
+    fun setCastSilent(on: Boolean) {}
     fun setShuffle(on: Boolean)
     /**
      * Shuffle's button: off → shuffle → Smart Shuffle (where the queue allows it, and Settings → Playback → Shuffle
