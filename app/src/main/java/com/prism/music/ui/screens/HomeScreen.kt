@@ -985,14 +985,14 @@ private fun GreetingSection(cfg: HomeSectionConfig, recent: List<Song>) {
         // One tile per album: by its id, or (music files on the phone have no album id) by its title and artist.
         recent.distinctBy { s -> s.album?.id ?: s.album?.title?.takeIf { it.isNotBlank() }?.let { "t:${it.lowercase()}|${s.primaryArtist.lowercase()}" } ?: s.id }
             .take(settings.home.recentTiles).forEach { s ->
-                val album = s.album?.id?.let { AlbumItem(it, s.album.title, s.primaryArtist, s.thumbnail) }
+                val album = s.album?.id?.let { AlbumItem(it, s.album!!.title, s.primaryArtist, s.thumbnail) }
                 add(Tile(s.album?.title ?: s.title, null, s.thumbnail, Playable.Of(album ?: SongItem(s))) {
                     when {
                         album != null -> nav.go(Routes.album(album.id))
                         // A file's album: its songs on the phone, in order.
                         s.isLocal && s.album?.title != null -> {
-                            val songs = c.localMusic.tracks.value.map { it.song }.filter { it.album?.title == s.album.title && it.primaryArtist == s.primaryArtist }
-                            if (songs.size > 1) c.player.playQueue(songs, songs.indexOfFirst { it.id == s.id }.coerceAtLeast(0), com.prism.music.playback.QueueSource(com.prism.music.playback.QueueKind.ALBUM, s.album.title))
+                            val songs = c.localMusic.tracks.value.map { it.song }.filter { it.album?.title == s.album!!.title && it.primaryArtist == s.primaryArtist }
+                            if (songs.size > 1) c.player.playQueue(songs, songs.indexOfFirst { it.id == s.id }.coerceAtLeast(0), com.prism.music.playback.QueueSource(com.prism.music.playback.QueueKind.ALBUM, s.album!!.title))
                             else c.player.playTappedSingle(s)
                         }
                         else -> c.player.playTappedSingle(s)
@@ -1195,7 +1195,7 @@ internal suspend fun speedDialFromHistory(c: com.prism.music.AppContainer): List
     val perAlbum = songs.filter { it.album?.id != null }.groupingBy { it.album!!.id!! }.eachCount()
     return songs.map { s ->
         val album = s.album?.id?.takeIf { (perAlbum[it] ?: 0) >= 2 }
-        if (album != null) AlbumItem(album, s.album.title, s.primaryArtist, s.thumbnail) else SongItem(s)
+        if (album != null) AlbumItem(album, s.album!!.title, s.primaryArtist, s.thumbnail) else SongItem(s)
     }.distinctBy { it.id }
 }
 

@@ -1,6 +1,6 @@
 package com.prism.music.data.stream
 
-import android.content.SharedPreferences
+import com.prism.music.core.KeyValueStore
 import okhttp3.Dns
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
@@ -16,7 +16,7 @@ import java.net.InetAddress
  * request over IPv6, the stream over IPv4, or another address of a carrier's pool). What's written down to tell is only
  * an address's family, v4 or v6: an address itself is read to classify it and dropped, never logged or kept.
  */
-internal object NetFamily {
+object NetFamily {
     const val V4 = "v4"
     const val V6 = "v6"
 
@@ -91,7 +91,7 @@ class Ipv4OnlyDns(private val inner: Dns = Dns.SYSTEM) : Dns {
  * Links asked for over IPv4 only carry a mark ([PARAM]), so the stream interceptor fetches them over IPv4 too
  * ([YouTubeStreamInterceptor]), and takes the mark off before googlevideo sees it.
  */
-internal object Ipv4Links {
+object Ipv4Links {
     const val PARAM = "prism_v4"
 
     fun mark(url: String): String = url.toHttpUrlOrNull()?.newBuilder()?.setQueryParameter(PARAM, "1")?.build()?.toString() ?: url
@@ -106,7 +106,7 @@ fun interface StreamWatch {
 }
 
 /** A way of getting a song's link ([StreamResolver]'s ladder) and whether it was asked over IPv4 only. */
-internal data class StreamWay(val name: String, val ipv4: Boolean) {
+data class StreamWay(val name: String, val ipv4: Boolean) {
     override fun toString() = if (ipv4) "$name over IPv4 only" else name
 
     companion object {
@@ -121,12 +121,12 @@ internal data class StreamWay(val name: String, val ipv4: Boolean) {
  * forgotten when it's refused. Keyed by the resolver's opaque network id; at most [cap] networks, the least recently
  * used going first. Kept in [prefs] (never in a backup: Backup's PREFS_PARTS maps [PREFS] to null).
  */
-internal class WayMemory(private val prefs: SharedPreferences?, private val cap: Int = CAP) {
+class WayMemory(private val prefs: KeyValueStore?, private val cap: Int = CAP) {
     private val ways = LinkedHashMap<String, StreamWay>(16, 0.75f, true)
 
     init {
         // Oldest first, by when each was written: the access order starts as it was.
-        prefs?.all?.mapNotNull { (k, v) -> (v as? String)?.let { k to it } }
+        prefs?.all()?.toList()
             ?.mapNotNull { (k, v) -> decode(v)?.let { Triple(k, it.first, it.second) } }
             ?.sortedBy { it.third }
             ?.forEach { (k, way, _) -> ways[k] = way }
@@ -137,7 +137,7 @@ internal class WayMemory(private val prefs: SharedPreferences?, private val cap:
 
     @Synchronized fun worked(network: String, way: StreamWay) {
         ways[network] = way
-        prefs?.edit()?.putString(network, encode(way, System.currentTimeMillis()))?.apply()
+        prefs?.putString(network, encode(way, System.currentTimeMillis()))
         trim()
     }
 
@@ -145,7 +145,7 @@ internal class WayMemory(private val prefs: SharedPreferences?, private val cap:
     @Synchronized fun refused(network: String, way: StreamWay): Boolean {
         if (ways[network]?.name != way.name) return false
         ways.remove(network)
-        prefs?.edit()?.remove(network)?.apply()
+        prefs?.remove(network)
         return true
     }
 
@@ -155,7 +155,7 @@ internal class WayMemory(private val prefs: SharedPreferences?, private val cap:
         while (ways.size > cap) {
             val oldest = ways.keys.first()
             ways.remove(oldest)
-            prefs?.edit()?.remove(oldest)?.apply()
+            prefs?.remove(oldest)
         }
     }
 

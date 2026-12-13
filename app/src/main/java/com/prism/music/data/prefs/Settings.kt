@@ -44,7 +44,7 @@ enum class ContrastLevel(val label: String, val minRatio: Float) { STANDARD(tr(R
 enum class ArtworkSwatch(val label: String) { VIBRANT(tr(R.string.vibrant)), MUTED(tr(R.string.muted)), DOMINANT(tr(R.string.main_color)) }
 /** How the "Now playing" color moves between songs. */
 enum class ArtworkChange(val label: String, val ms: Int) { INSTANT(tr(R.string.at_once), 0), FADE(tr(R.string.fade), 900), SLOW(tr(R.string.slow_fade), 2400), ALBUM(tr(R.string.new_albums_only), 900) }
-enum class AudioQuality(val label: String) { HIGH(tr(R.string.high)), NORMAL(tr(R.string.normal)), LOW(tr(R.string.low)) }
+// AudioQuality is in :core (core/.../prefs/CoreSettings.kt), in this same package.
 /** How lyrics show on Android Auto's player. */
 enum class CarLyricsStyle(val label: String, val detail: String) {
     KARAOKE(tr(R.string.karaoke_2), tr(R.string.the_line_on_the_cover_art)),
@@ -52,23 +52,7 @@ enum class CarLyricsStyle(val label: String, val detail: String) {
     TEXT(tr(R.string.title_only), tr(R.string.the_current_line_in_place_of)),
 }
 
-/** Where lyrics come from; [detail] says what each is good for, in Settings → Lyrics → Sources (#51). */
-enum class LyricsSource(val label: String, val detail: String) {
-    APPLE(tr(R.string.better_lyrics), tr(R.string.apple_music_s_lyrics_word_by)),
-    LYRICSPLUS(tr(R.string.lyricsplus), tr(R.string.apple_music_musixmatch_and_spotify_s)),
-    BINI(tr(R.string.bini), tr(R.string.bini_detail)),
-    QQ(tr(R.string.qq_portato), tr(R.string.qq_music_word_by_word_the)),
-    LRCLIB("LRCLIB", tr(R.string.open_lyrics_database_line_by_line)),
-    NETEASE(tr(R.string.netease), tr(R.string.netease_cloud_music_word_by_word)),
-    KUGOU(tr(R.string.kugou), tr(R.string.kugou_word_by_word_many_asian)),
-    UNISON(tr(R.string.unison), tr(R.string.lyrics_listeners_submit_few_songs_so)),
-    YTMUSIC(tr(R.string.lyrics_source_ytm), tr(R.string.lyricfind_lines_or_plain)),
-    GENIUS(tr(R.string.genius), tr(R.string.plain_text_also_fills_in_starred)),
-    /** #344 (1.8.2): the lyrics in the song's own file's tags. Off until asked for ([AppSettings.lyricsSourceOn]). Keep it last in [defaultLyricsOrder]. */
-    EMBEDDED(tr(R.string.your_music_files), tr(R.string.the_lyrics_saved_inside_the_song_s_file)),
-    /** 1.8.9 (S1): synced line by line by the listener on this phone; per-song only, not in [defaultLyricsOrder]. */
-    USER(tr(R.string.synced_by_you), tr(R.string.lyrics_you_synced_on_this_phone)),
-}
+// LyricsSource is in :core (core/.../prefs/CoreSettings.kt), in this same package.
 
 /** Tiles in Home's greeting section. */
 enum class HomeShortcut(val label: String) {
@@ -1815,11 +1799,11 @@ const val SING_ROOM_UNLIMITED = Int.MAX_VALUE
 data class AppSettings(
     val onboarded: Boolean = false,
     // Account
-    val cookie: String = "",
-    val visitorData: String = "",
-    val dataSyncId: String = "",
+    override val cookie: String = "",
+    override val visitorData: String = "",
+    override val dataSyncId: String = "",
     /** Which of the Google accounts signed in on this phone's session requests go out as (X-Goog-AuthUser). */
-    val authUser: Int = 0,
+    override val authUser: Int = 0,
     /** Discord shows what's playing (Settings → Discord). Off until the listener signs in to Discord there. */
     val discordPresence: Boolean = false,
     val accountName: String = "",
@@ -1885,9 +1869,9 @@ data class AppSettings(
     val backdropDim: Float = 0.35f,
     val backdropMotion: Boolean = true,
     // Lyrics
-    val preferSynced: Boolean = true,
+    override val preferSynced: Boolean = true,
     /** Pass over sources whose lyrics star out swear words when another has them in full. */
-    val skipCensored: Boolean = true,
+    override val skipCensored: Boolean = true,
     /** Romanized lyrics (Lyrics → Display). */
     val romanize: RomanizeMode = RomanizeMode.UNDER,
     /** Also scripts of the phone's own language (off: a Korean phone isn't shown Korean in Latin letters). */
@@ -1934,10 +1918,10 @@ data class AppSettings(
     val showVideoSwitch: Boolean = true,
     /** Holding previous / next seeks back / forward this many seconds, again every moment it's held (0 = off). */
     val holdSeekSeconds: Int = 10,
-    val audioQuality: AudioQuality = AudioQuality.HIGH,
-    val cellularQuality: AudioQuality = AudioQuality.HIGH,
+    override val audioQuality: AudioQuality = AudioQuality.HIGH,
+    override val cellularQuality: AudioQuality = AudioQuality.HIGH,
     /** Ask for songs as the signed-in account so Music Premium's 256 kbps streams come (StreamResolver.premiumFormats). */
-    val premiumStream: Boolean = false,
+    override val premiumStream: Boolean = false,
     val autoplay: Boolean = true,
     /** Where Autoplay's songs come from: your own music, YouTube Music's radio, or both (offline it's always yours). */
     val autoplaySource: AutoplaySource = AutoplaySource.MIXED,
@@ -1964,21 +1948,21 @@ data class AppSettings(
      * Data saver, on mobile data (#40): smaller pictures, no artist header photos or animated covers, and covers
      * and lyrics only fetched for what's on screen. Wi-Fi is unaffected.
      */
-    val dataSaver: Boolean = false,
+    override val dataSaver: Boolean = false,
     /** With a music video showing, the next song plays as its video too (until switched back to the song). */
     val videoContinues: Boolean = true,
     /** Lossless playback: always the best stream, hi-res output, and the lossless add-on when it's on. */
-    val lossless: Boolean = true,
+    override val lossless: Boolean = true,
     /** The lossless add-on: play matching FLAC/WAV/AIFF files on the phone instead of the stream. */
     val losslessLocal: Boolean = false,
     val normalize: Boolean = true,
     val skipSilence: Boolean = false,
-    val videoMaxHeight: Int = 1080,
+    override val videoMaxHeight: Int = 1080,
     /**
      * The country YouTube Music is asked as (ISO code, e.g. "US"); blank follows the phone. Where YouTube Music
      * isn't offered, asking as a country where it is brings Home, charts and search back.
      */
-    val contentCountry: String = "",
+    override val contentCountry: String = "",
     // Storage & downloads
     val cacheSizeMb: Int = 4096,
     val downloadWifiOnly: Boolean = true,
@@ -2134,8 +2118,10 @@ data class AppSettings(
      */
     val performanceMode: Boolean = false,
     val performanceOffered: Boolean = false,
-) {
-    val isLoggedIn: Boolean get() = cookie.contains("SAPISID")
+) : CoreSettings {
+    override val isLoggedIn: Boolean get() = cookie.contains("SAPISID")
+    /** :core's name for [BehaviorPrefs.embeddedLyrics] ([LyricsSettings]); a getter, so no slot in the constructor. */
+    override val embeddedLyrics: Boolean get() = behavior.embeddedLyrics
 
     // The lyrics' look, read as before (1.7.7 moved them into [lyricsLook]; see [LyricsLookPrefs]).
     val lyricsStyle: LyricsStyle get() = lyricsLook.style
@@ -2233,7 +2219,7 @@ data class AppSettings(
     val fullWidthPictures: FullWidthPictures get() = FullWidthPictures.of(playlistHeroCover, view.albumHeroCover)
 
     /** The lyric sources Prism asks, in the listener's order: the ones turned off are left out (#51). */
-    val lyricsSources: List<LyricsSource> get() = lyrics.order.filter(::lyricsSourceOn).ifEmpty { lyrics.order.filter { it != LyricsSource.EMBEDDED && it != LyricsSource.USER } }
+    override val lyricsSources: List<LyricsSource> get() = lyrics.order.filter(::lyricsSourceOn).ifEmpty { lyrics.order.filter { it != LyricsSource.EMBEDDED && it != LyricsSource.USER } }
 
     /** Whether [src] is asked: every source until it's switched off, but a file's own lyrics only once they're switched on (#344), and per-song user sync is never a global source. */
     fun lyricsSourceOn(src: LyricsSource) = when (src) {
@@ -2248,7 +2234,7 @@ class SettingsRepository(
     private val context: Context,
     scope: CoroutineScope,
     writer: kotlinx.coroutines.CoroutineDispatcher = kotlinx.coroutines.Dispatchers.IO,
-) {
+) : CurrentSettings {
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
 
     private object K {
@@ -3501,7 +3487,7 @@ class SettingsRepository(
         scope, SharingStarted.Eagerly, read(raw).effective()
     )
 
-    val current: AppSettings get() = flow.value
+    override val current: AppSettings get() = flow.value
 
     /** The settings as the listener set them (Settings shows these: Performance mode doesn't change a switch). */
     val stored: StateFlow<AppSettings> = context.dataStore.data.map { read(it) }.stateIn(scope, SharingStarted.Eagerly, read(raw))

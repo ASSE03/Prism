@@ -41,7 +41,7 @@ object JapaneseKanji {
     }
 
     /** The pairs, for its test. */
-    internal val pairs: Map<Char, Char> get() = toJapanese
+    val pairs: Map<Char, Char> get() = toJapanese
 
     /** [text] with the Chinese forms put back to Japanese kanji: the same length, every character in its place. */
     fun fromChinese(text: String): String {

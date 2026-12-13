@@ -136,7 +136,7 @@ object SearchRank {
     private val titleTails = Regex("[(\\[]([^)\\]]*)[)\\]]|\\s-\\s(.*)$")
 
     /** Such words in [title]'s brackets or " - …" tail that the query [q] (normalised) doesn't ask for. */
-    internal fun knockoffMarks(title: String, q: String): List<String> {
+    fun knockoffMarks(title: String, q: String): List<String> {
         val tails = titleTails.findAll(title).map { norm(it.value) }.joinToString(" ")
         val asked = q.split(" ").toSet()
         return knockoff.findAll(tails).map { it.value }.filter { m -> m.split(" ").any { it !in asked } }.toList()
@@ -160,7 +160,7 @@ object SearchRank {
      * "65 Mio. Zuschauer/Monat", "72,5 jt audiens bulanan", "มีผู้ชมรายเดือน 65 ล้าน คน"): the first number in the
      * artist's subtitle with the size word right after it.
      */
-    internal fun audience(subtitle: String): Long = count(subtitle.substringAfter(" • ", subtitle))
+    fun audience(subtitle: String): Long = count(subtitle.substringAfter(" • ", subtitle))
 
     /**
      * The first number in [text] with its size word ("189M plays", "189 M reproducciones", "7963만회 재생",

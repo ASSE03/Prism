@@ -1,13 +1,6 @@
 package com.prism.music.data.stream
 
-import android.content.Context
-import android.os.Looper
-import android.os.ParcelFileDescriptor
-import android.util.Log
-import androidx.javascriptengine.EvaluationFailedException
-import androidx.javascriptengine.IsolateStartupParameters
-import androidx.javascriptengine.JavaScriptIsolate
-import androidx.javascriptengine.JavaScriptSandbox
+import com.prism.music.core.CoreLog
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -17,18 +10,16 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonPrimitive
 import okhttp3.OkHttpClient
 import okhttp3.Request
-import java.io.File
 import java.io.IOException
-import java.util.concurrent.ExecutionException
-import java.util.concurrent.TimeUnit
 
 /**
  * Solves the challenges in signed-in stream URLs (the "s" signature and the "n" throttling parameter)
  * with YouTube's own player JS. NewPipe's regexes no longer find those functions, so this runs yt-dlp's
- * EJS solver (assets/ejs, Unlicense), which finds them in the player's syntax tree, on WebView's V8
- * through androidx.javascriptengine. Blocking: never call it on the main thread.
+ * EJS solver (assets/ejs, Unlicense), which finds them in the player's syntax tree, in [engine]: WebView's V8
+ * through Jetpack's JavaScriptEngine on the phone (`AndroidJsEngine` in :app), V8 on the desktop. Blocking: never call
+ * it on a UI thread.
  */
-class PlayerJsSolver(private val context: Context, private val http: OkHttpClient) {
+class PlayerJsSolver(private val http: OkHttpClient, private val engine: JsEngine) {
     /** [variant]: which of [VARIANTS] the code is. */
     private class Player(val id: String, val code: String, val sts: Int, val variant: Int = 0)
 
@@ -37,9 +28,9 @@ class PlayerJsSolver(private val context: Context, private val http: OkHttpClien
     private val players = LinkedHashMap<String, Player>()
     private var latestId: String? = null
     private var checkedAt = 0L
-    private var sandbox: JavaScriptSandbox? = null
-    private var isolate: JavaScriptIsolate? = null
-    /** The player whose solvers the isolate holds. */
+    /** The context EJS and the player's solvers are loaded in. */
+    private var context: JsContext? = null
+    /** The player whose solvers the context holds. */
     private var loadedId: String? = null
 
     /** The current player's id and signature timestamp; player requests send the timestamp so their ciphers match it. */
@@ -47,10 +38,10 @@ class PlayerJsSolver(private val context: Context, private val http: OkHttpClien
 
     /** Solves [sig] and [n] (either may be null) with player [playerId]'s functions. */
     fun solve(playerId: String, sig: String?, n: String?): Pair<String?, String?> = synchronized(lock) {
-        check(Looper.myLooper() != Looper.getMainLooper()) { "PlayerJsSolver.solve on the main thread" }
-        val iso = isolateFor(playerId)
+        engine.checkThread()
+        val cx = contextFor(playerId)
         val args = buildJsonArray { add(sig); add(n) }.toString()
-        val out = Json.parseToJsonElement(evaluate(iso, "prismSolve.apply(null, $args)", SOLVE_TIMEOUT_S)) as JsonObject
+        val out = Json.parseToJsonElement(evaluate(cx, "prismSolve.apply(null, $args)", SOLVE_TIMEOUT_S)) as JsonObject
         out["error"]?.jsonPrimitive?.contentOrNull?.let { throw IOException("Player JS: $it") }
         out["sig"]?.jsonPrimitive?.contentOrNull to out["n"]?.jsonPrimitive?.contentOrNull
     }
@@ -93,95 +84,67 @@ class PlayerJsSolver(private val context: Context, private val http: OkHttpClien
         }
     }
 
-    private fun isolateFor(playerId: String): JavaScriptIsolate {
-        isolate?.let { if (loadedId == playerId) return it }
+    private fun contextFor(playerId: String): JsContext {
+        context?.let { if (loadedId == playerId) return it }
         var p = player(playerId)
         while (true) {
-            val iso = isolate ?: newIsolate()
-            val result = evaluateLarge(iso, "prismLoad(${JsonPrimitive(p.code)})")
+            val cx = context ?: newContext()
+            val result = evaluate(cx, "prismLoad(${JsonPrimitive(p.code)})", LOAD_TIMEOUT_S, large = true)
             if (result == "ok") {
                 loadedId = playerId
-                return iso
+                return cx
             }
             // This copy of the player doesn't load in EJS: the next variant, if there is one (yt-dlp #18123).
             if (p.variant + 1 >= VARIANTS.size) throw IOException("Player JS $playerId: $result")
-            Log.w("PlayerJsSolver", "Player $playerId (${VARIANTS[p.variant]}) didn't load: ${result.take(120)}; trying ${VARIANTS[p.variant + 1]}")
+            CoreLog.w("PlayerJsSolver", "Player $playerId (${VARIANTS[p.variant]}) didn't load: ${result.take(120)}; trying ${VARIANTS[p.variant + 1]}")
             p = player(playerId, p.variant + 1)
         }
     }
 
-    private fun newIsolate(): JavaScriptIsolate {
-        if (!JavaScriptSandbox.isSupported()) throw StreamException("Update Android System WebView to play this song")
-        val sb = sandbox ?: try {
-            JavaScriptSandbox.createConnectedInstanceAsync(context.applicationContext).get(CONNECT_TIMEOUT_S, TimeUnit.SECONDS)
-        } catch (e: ExecutionException) {
-            throw IOException("Couldn't start the JavaScript sandbox", e.cause)
-        }.also { sandbox = it }
-        // A heap of its own, set outright: left to the sandbox's default, it was killed for running out of memory while
-        // EJS parsed YouTube's 2.5 MB player (GitHub #179, a OnePlus on Android 16: "isolate exceeded its heap memory
-        // limit", every Premium and account-only song failed). Phones with little memory get less.
-        val iso = sb.createIsolate(IsolateStartupParameters().apply {
-            if (sb.isFeatureSupported(JavaScriptSandbox.JS_FEATURE_ISOLATE_MAX_HEAP_SIZE)) setMaxHeapSizeBytes(heapBytes())
-        })
-        isolate = iso
-        loadedId = null
-        val lib = context.assets.open("ejs/yt.solver.lib.min.js").use { it.readBytes().decodeToString() }
-        val core = context.assets.open("ejs/yt.solver.core.min.js").use { it.readBytes().decodeToString() }
-        evaluate(iso, "$LOCALE_GUARD\n$lib\nvar meriyah = lib.meriyah, astring = lib.astring;\n$core\n$GLUE", LOAD_TIMEOUT_S)
-        return iso
-    }
-
-    /** The solver's heap: 512 MB, or 256 MB on a phone with under 4 GB of memory or marked low-RAM. */
-    private fun heapBytes(): Long {
-        val am = context.getSystemService(android.app.ActivityManager::class.java)
-        val info = android.app.ActivityManager.MemoryInfo().also { am?.getMemoryInfo(it) }
-        val small = am?.isLowRamDevice == true || info.totalMem in 1 until 4L * 1024 * 1024 * 1024
-        return (if (small) 256L else 512L) * 1024 * 1024
-    }
-
-    /** The player is ~2.5 MB, past the binder limit older sandboxes have, so it goes through a file there. */
-    private fun evaluateLarge(iso: JavaScriptIsolate, script: String): String {
-        val sb = sandbox!!
-        if (sb.isFeatureSupported(JavaScriptSandbox.JS_FEATURE_EVALUATE_WITHOUT_TRANSACTION_LIMIT)) {
-            return evaluate(iso, script, LOAD_TIMEOUT_S)
-        }
-        if (!sb.isFeatureSupported(JavaScriptSandbox.JS_FEATURE_EVALUATE_FROM_FD)) {
-            throw StreamException("Update Android System WebView to play this song")
-        }
-        val file = File(context.cacheDir, "player-solver.js")
+    /**
+     * A context with EJS loaded. It becomes [context] only once EJS has loaded: one that failed half way (EJS threw, or
+     * the engine gave up) is closed here, so the next solve opens a fresh one rather than calling a context without
+     * `prismLoad` in it.
+     */
+    private fun newContext(): JsContext {
+        val lib = engine.ejs("yt.solver.lib.min.js")
+        val core = engine.ejs("yt.solver.core.min.js")
+        val cx = engine.open()
         try {
-            file.writeText(script)
-            return ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY).use { fd ->
-                await(iso.evaluateJavaScriptAsync(fd), LOAD_TIMEOUT_S)
-            }
-        } finally {
-            file.delete()
+            evaluate(cx, "$LOCALE_GUARD\n$lib\nvar meriyah = lib.meriyah, astring = lib.astring;\n$core\n$GLUE", LOAD_TIMEOUT_S)
+        } catch (e: Throwable) {
+            runCatching { cx.close() }
+            throw e
         }
+        context = cx
+        loadedId = null
+        return cx
     }
 
-    private fun evaluate(iso: JavaScriptIsolate, script: String, timeoutS: Long): String =
-        await(iso.evaluateJavaScriptAsync(script), timeoutS)
-
-    /** Waits for an evaluation; anything but a JS exception means the isolate is gone or stuck, so it's dropped. */
-    private fun await(future: java.util.concurrent.Future<String>, timeoutS: Long): String = try {
-        future.get(timeoutS, TimeUnit.SECONDS)
-    } catch (e: ExecutionException) {
-        if (e.cause !is EvaluationFailedException) reset()
-        throw IOException("Player JS failed: ${e.cause?.message}", e.cause)
+    /**
+     * Evaluates [script] in [cx]. A script that threw ([JsScriptException]) leaves the context as it was; any other failure
+     * means the context is gone or stuck, so it's dropped (the next solve opens a fresh one).
+     */
+    private fun evaluate(cx: JsContext, script: String, timeoutS: Long, large: Boolean = false): String = try {
+        cx.evaluate(script, timeoutS, large)
+    } catch (e: JsScriptException) {
+        throw e
+    } catch (e: StreamException) {
+        // The device can't run it at all ("Update Android System WebView"): said as it is, and the context let go.
+        reset()
+        throw e
     } catch (e: Exception) {
         reset()
-        throw IOException("Player JS failed: $e", e)
+        throw e as? IOException ?: IOException("Player JS failed: $e", e)
     }
 
     /** Lets the sandbox go (the self-test's own solver, once it has solved its one signature). */
     fun close() = synchronized(lock) { reset() }
 
     private fun reset() {
-        runCatching { isolate?.close() }
-        isolate = null
+        runCatching { context?.close() }
+        context = null
         loadedId = null
-        runCatching { sandbox?.close() }
-        sandbox = null
     }
 
     companion object {
@@ -199,7 +162,6 @@ class PlayerJsSolver(private val context: Context, private val http: OkHttpClien
 
         internal fun playerUrl(id: String, variant: String) = "https://www.youtube.com/s/player/$id/$variant"
         private const val RECHECK_MS = 60 * 60_000L
-        private const val CONNECT_TIMEOUT_S = 20L
         private const val LOAD_TIMEOUT_S = 60L
         private const val SOLVE_TIMEOUT_S = 15L
 
@@ -209,7 +171,7 @@ class PlayerJsSolver(private val context: Context, private val http: OkHttpClien
          * be solved: Premium quality and every song only the account may play failed (GitHub #179). Each locale call
          * falls back to its plain form when the real one throws; with locale data present nothing changes.
          */
-        internal val LOCALE_GUARD = """
+        val LOCALE_GUARD = """
             (function () {
               function guard(proto, name, plain) {
                 var real = proto && proto[name];

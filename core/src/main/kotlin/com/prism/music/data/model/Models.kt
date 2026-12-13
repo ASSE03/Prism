@@ -1,5 +1,8 @@
 package com.prism.music.data.model
 
+import com.prism.music.core.CorePlural
+import com.prism.music.core.CoreStrings
+import com.prism.music.core.CoreText
 import kotlinx.serialization.Serializable
 
 /** What a song without an artist (a file with no artist tag) shows. Shown only: never counted as an artist. */
@@ -390,7 +393,7 @@ private val GOOGLE_SIZE = Regex("=(w\\d+-h\\d+|s\\d+)[^/]*$")
 private val YTIMG_NAME = Regex("/[a-z0-9_]+default\\.jpg.*$")
 
 /** "1 song", "12 songs". */
-fun songCount(n: Int): String = com.prism.music.trp(com.prism.music.R.plurals.n_songs, n)
+fun songCount(n: Int): String = CoreStrings.plural(CorePlural.N_SONGS, n)
 
 fun formatDuration(sec: Int): String {
     if (sec <= 0) return ""
@@ -426,19 +429,19 @@ fun shownKinds(subtitle: String): String {
 val RELEASE_KINDS = setOf("Album", "Single", "EP")
 
 fun kindName(kind: String): String? = when (kind) {
-    "Song" -> com.prism.music.R.string.kind_song
-    "Video" -> com.prism.music.R.string.kind_video
-    "Album" -> com.prism.music.R.string.kind_album
-    "Single" -> com.prism.music.R.string.kind_single
-    "EP" -> com.prism.music.R.string.kind_ep
-    "Artist" -> com.prism.music.R.string.kind_artist
-    "Playlist" -> com.prism.music.R.string.kind_playlist
-    "Episode" -> com.prism.music.R.string.kind_episode
-    "Podcast" -> com.prism.music.R.string.kind_podcast
-    "Profile" -> com.prism.music.R.string.kind_profile
-    "Station" -> com.prism.music.R.string.kind_station
+    "Song" -> CoreText.KIND_SONG
+    "Video" -> CoreText.KIND_VIDEO
+    "Album" -> CoreText.KIND_ALBUM
+    "Single" -> CoreText.KIND_SINGLE
+    "EP" -> CoreText.KIND_EP
+    "Artist" -> CoreText.KIND_ARTIST
+    "Playlist" -> CoreText.KIND_PLAYLIST
+    "Episode" -> CoreText.KIND_EPISODE
+    "Podcast" -> CoreText.KIND_PODCAST
+    "Profile" -> CoreText.KIND_PROFILE
+    "Station" -> CoreText.KIND_STATION
     else -> null
-}?.let { com.prism.music.tr(it) }
+}?.let { CoreStrings.text(it) }
 
 /** A song's Related tab (1.7.9): songs YouTube Music puts beside it, and artists like its own. */
 data class Related(val songs: List<Song>, val artists: List<ArtistItem>)
