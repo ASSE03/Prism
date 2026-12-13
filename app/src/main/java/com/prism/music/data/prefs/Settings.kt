@@ -1348,6 +1348,11 @@ enum class TransportStyle(val label: String) { GLYPHS(tr(R.string.classic)), BUT
 /** How wide the player's cover is: [extra] is how far it reaches into each side margin. */
 enum class CoverSize(val label: String, val extra: Float) { STANDARD(tr(R.string.standard), 0f), LARGE(tr(R.string.large), 18f), FULL(tr(R.string.full_width), 30f) }
 /** Immersive mode's cover: [zoom] 1 fills the screen (its sides cut off), 0 shows all of it across the width. */
+    /** I272 (#797): [BLACK] while the phone is in dark mode, [WHITE] in light mode ([resolve]). Only when picked. */
+    FOLLOW_PHONE(tr(R.string.follow_the_phone));
+
+    /** What is drawn: [FOLLOW_PHONE] becomes Black or White by the phone's mode; every other pick is itself. */
+    fun resolve(phoneDark: Boolean): PlayerBackground = if (this == FOLLOW_PHONE) (if (phoneDark) BLACK else WHITE) else this
 /** How much of the queue is loaded ahead while a song plays: the next song's first seconds, or whole songs. */
 enum class Preload(val label: String, val songs: Int) { START(tr(R.string.next_song_s_start), 0), NEXT(tr(R.string.next_song), 1), NEXT3(tr(R.string.next_3_songs), 3) }
 
