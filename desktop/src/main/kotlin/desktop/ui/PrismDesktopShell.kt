@@ -191,6 +191,10 @@ fun PrismDesktopShell(
     var tagTarget by remember { mutableStateOf<Song?>(null) }
     var newSmartOpen by remember { mutableStateOf(false) }
 
+    // desktop/offline: its notices (a lyrics save, files that won't open) show in the status line.
+    val offlineNotices = desktop.offline.LocalOffline.current
+    LaunchedEffect(offlineNotices) { offlineNotices?.notices?.collect { statusMessage = it } }
+
     LaunchedEffect(statusMessage) {
         if (statusMessage != null) {
             delay(3_500)

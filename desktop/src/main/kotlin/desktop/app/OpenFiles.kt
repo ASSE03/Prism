@@ -20,5 +20,8 @@ internal var openFilesTarget: desktop.offline.Offline? = null
 fun openFiles(paths: List<Path>) {
     if (paths.isEmpty()) return
     val target = openFilesTarget ?: return
-    target.openFiles(paths) { openFilesNoticeSink?.invoke(tr(R.string.d_offline_nothing_to_play)) }
+    target.openFiles(paths) {
+        val words = tr(R.string.d_offline_nothing_to_play)
+        openFilesNoticeSink?.invoke(words) ?: target.notice(words)
+    }
 }

@@ -85,4 +85,51 @@ class FileLyricsTest {
         )
         assertEquals("Moths that hum in borrowed light", FileLyrics.read(f))
     }
+
+    // ------------------------------------------------------------------ Review finding 2
+
+    private fun small(name: String, vararg codec: String) = TestMedia.file(
+        name, "-f", "lavfi", "-i", "sine=frequency=330:sample_rate=44100:duration=3", "-ac", "2", "-metadata", "title=Made-up Tune", *codec,
+    ).copyTo(File(tmp.root, name))
+
+    @Test fun aSmallFileTakesLyricsToo() {
+        // Under 1 MB: the shared tail check refused these; the desktop's own audio check doesn't need it.
+        val f = small("small.flac", "-c:a", "flac")
+        assertTrue(f.length() < 1L shl 20)
+        roundTrip(f)
+    }
+
+    @Test fun aFileChangedMeanwhileKeepsTheChange() {
+        val f = small("changed.mp3", "-c:a", "libmp3lame", "-b:a", "128k")
+        var theirs: ByteArray? = null
+        val ok = FileLyrics.writeText(f, "[00:01.00]Paper boats along the copper river", beforeReplace = {
+            // A tag editor saves the file just before Prism would replace it.
+            f.appendBytes(ByteArray(3) { 9 })
+            f.setLastModified(f.lastModified() + 2_000)
+            theirs = f.readBytes()
+        })
+        assertFalse(ok)
+        assertTrue(theirs!!.contentEquals(f.readBytes()))
+        assertFalse(tmp.root.listFiles()!!.any { it.name.endsWith(".tmp") })
+    }
+
+    @Test fun aFileThatIsPlayingIsLeftAsItIs() {
+        val f = small("playing.flac", "-c:a", "flac")
+        val before = f.readBytes()
+        FileSource(f).use {
+            assertFalse(FileLyrics.write(f, madeUp))
+        }
+        assertTrue(before.contentEquals(f.readBytes()))
+        assertFalse(tmp.root.listFiles()!!.any { it.name.endsWith(".tmp") })
+    }
+
+    @Test fun aChangedAudioByteIsCaught() {
+        val f = small("check.flac", "-c:a", "flac")
+        val a = FileLyrics.audioOf(f, com.prism.music.data.local.LyricsTags.Kind.FLAC)!!
+        val bytes = f.readBytes()
+        bytes[bytes.size - 100] = (bytes[bytes.size - 100] + 1).toByte()
+        val g = File(tmp.root, "check2.flac").apply { writeBytes(bytes) }
+        val b = FileLyrics.audioOf(g, com.prism.music.data.local.LyricsTags.Kind.FLAC)
+        assertTrue(b == null || b != a)
+    }
 }

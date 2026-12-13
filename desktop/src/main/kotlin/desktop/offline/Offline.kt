@@ -54,6 +54,12 @@ class Offline(
 ) : AutoCloseable {
     @Volatile private var player: PlayerController? = null
 
+    private val _notices = kotlinx.coroutines.flow.MutableSharedFlow<String>(extraBufferCapacity = 8)
+    /** Short words for the listener (the window's status line): a lyrics save, files that won't open. */
+    val notices: kotlinx.coroutines.flow.SharedFlow<String> = _notices
+
+    fun notice(words: String) { _notices.tryEmit(words) }
+
     /** Download on a playlist's page: it stays downloaded (its new songs come down by themselves), or stops. */
     fun keepPlaylist(id: String, keep: Boolean) {
         val k = kept ?: return
@@ -90,7 +96,7 @@ class Offline(
             val l = runCatching { repo.best(song, fetch = network.isOnline()) }.getOrNull()
                 ?.takeIf { it.lines.any { line -> !line.isGap && line.text.isNotBlank() } }
             val ok = l != null && FileLyrics.write(file, l, words = settings()?.lyrics?.fileWords == true)
-            if (!ok) System.err.println("lyrics: ${tr(R.string.couldn_t_save_the_lyrics_into)} (${file.name})")
+            notice(if (ok) com.prism.music.trp(R.plurals.lyrics_saved_into_n_files, 1, 1) else tr(R.string.d_offline_lyrics_not_saved))
         }
     }
 

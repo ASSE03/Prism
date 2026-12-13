@@ -393,5 +393,6 @@
     <string name="d_offline_remove_folder">Take this folder out (its files stay)</string>
     <string name="d_offline_local_empty">Add a folder with your music: its songs show here and play from this computer.</string>
     <string name="d_offline_nothing_to_play">Prism can\'t play those files</string>
+    <string name="d_offline_lyrics_not_saved">Couldn\'t save the lyrics into this file. It may be playing or open in another program.</string>
     <!-- /desktop/offline -->
 </resources>
