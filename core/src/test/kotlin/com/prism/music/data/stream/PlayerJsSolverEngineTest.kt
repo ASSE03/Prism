@@ -44,6 +44,10 @@ class PlayerJsSolverEngineTest {
         var wontLoad = setOf<String>()
         /** The next prismSolve throws this. */
         var nextSolveThrows: IOException? = null
+        /** The next EJS load throws this (EJS itself threw, or the engine gave up while loading it). */
+        var nextEjsThrows: IOException? = null
+        /** The next prismLoad throws this (the device can't take the large player script). */
+        var nextLoadThrows: Exception? = null
         val loaded = mutableListOf<String>()
 
         override fun ejs(name: String): String = name.also { ejsRead += it }
@@ -55,6 +59,7 @@ class PlayerJsSolverEngineTest {
                 var ejsLoaded = false
                 override fun evaluate(script: String, timeoutS: Long, large: Boolean): String = when {
                     script.startsWith("prismLoad(") -> {
+                        nextLoadThrows?.let { nextLoadThrows = null; throw it }
                         check(ejsLoaded) { "the player was loaded before EJS" }
                         assertTrue("the player goes the large way", large)
                         val copy = Regex("""/\* (\S+) \*/""").find(script)!!.groupValues[1]
@@ -67,6 +72,7 @@ class PlayerJsSolverEngineTest {
                         """{"sig":"${sig.reversed()}","n":"${n.uppercase()}"}"""
                     }
                     else -> {
+                        nextEjsThrows?.let { nextEjsThrows = null; throw it }
                         assertTrue("EJS comes with the locale guard", script.startsWith(PlayerJsSolver.LOCALE_GUARD))
                         assertTrue(script.contains("yt.solver.lib.min.js") && script.contains("yt.solver.core.min.js"))
                         ejsLoaded = true
@@ -155,5 +161,42 @@ class PlayerJsSolverEngineTest {
         } catch (e: StreamException) {
             assertEquals("Update Android System WebView to play this song", e.message)
         }
+    }
+
+    /**
+     * Neon's read of the :core move: a context whose EJS load failed was kept, so every later solve called a context
+     * without prismLoad in it ("prismLoad is not defined") until Prism restarted. Now it's closed, and the next solve
+     * opens a fresh one, whether EJS itself threw or the engine gave up.
+     */
+    @Test fun aContextWhoseEjsFailedToLoadIsClosedAndTheNextSolveStartsAfresh() {
+        for (failure in listOf(JsScriptException("SyntaxError: Unexpected token"), IOException("Player JS failed: timed out"))) {
+            val engine = FakeEngine().apply { nextEjsThrows = failure }
+            val solver = PlayerJsSolver(http, engine)
+            try {
+                solver.solve(playerId, "abc", "xyz")
+                fail("EJS didn't load")
+            } catch (e: IOException) {
+                assertEquals(failure.message, e.message)
+            }
+            assertEquals("the half-made context is let go ($failure)", 1, engine.closed)
+            assertEquals("cba" to "XYZ", solver.solve(playerId, "abc", "xyz"))
+            assertEquals(2, engine.opened)
+            assertEquals("the player loads in the fresh context only", listOf("tv-player-ias.js"), engine.loaded)
+        }
+    }
+
+    /** The device can't take the player's large script: said as it is, and the context is let go (Neon's read). */
+    @Test fun aDeviceThatCantTakeThePlayerLetsTheContextGo() {
+        val engine = FakeEngine().apply { nextLoadThrows = StreamException("Update Android System WebView to play this song") }
+        val solver = PlayerJsSolver(http, engine)
+        try {
+            solver.solve(playerId, "abc", "xyz")
+            fail("nothing could be solved")
+        } catch (e: StreamException) {
+            assertEquals("Update Android System WebView to play this song", e.message)
+        }
+        assertEquals(1, engine.closed)
+        assertEquals("cba" to "XYZ", solver.solve(playerId, "abc", "xyz"))
+        assertEquals(2, engine.opened)
     }
 }

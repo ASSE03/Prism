@@ -101,13 +101,23 @@ class PlayerJsSolver(private val http: OkHttpClient, private val engine: JsEngin
         }
     }
 
+    /**
+     * A context with EJS loaded. It becomes [context] only once EJS has loaded: one that failed half way (EJS threw, or
+     * the engine gave up) is closed here, so the next solve opens a fresh one rather than calling a context without
+     * `prismLoad` in it.
+     */
     private fun newContext(): JsContext {
-        val cx = engine.open()
-        context = cx
-        loadedId = null
         val lib = engine.ejs("yt.solver.lib.min.js")
         val core = engine.ejs("yt.solver.core.min.js")
-        evaluate(cx, "$LOCALE_GUARD\n$lib\nvar meriyah = lib.meriyah, astring = lib.astring;\n$core\n$GLUE", LOAD_TIMEOUT_S)
+        val cx = engine.open()
+        try {
+            evaluate(cx, "$LOCALE_GUARD\n$lib\nvar meriyah = lib.meriyah, astring = lib.astring;\n$core\n$GLUE", LOAD_TIMEOUT_S)
+        } catch (e: Throwable) {
+            runCatching { cx.close() }
+            throw e
+        }
+        context = cx
+        loadedId = null
         return cx
     }
 
@@ -120,7 +130,8 @@ class PlayerJsSolver(private val http: OkHttpClient, private val engine: JsEngin
     } catch (e: JsScriptException) {
         throw e
     } catch (e: StreamException) {
-        // The device can't run it at all ("Update Android System WebView"): said as it is.
+        // The device can't run it at all ("Update Android System WebView"): said as it is, and the context let go.
+        reset()
         throw e
     } catch (e: Exception) {
         reset()
@@ -147,9 +158,9 @@ class PlayerJsSolver(private val http: OkHttpClient, private val engine: JsEngin
          * account may play failed. yt-dlp 2026.11.23 asks for the TV copy instead (yt-dlp #18123, #18124); the
          * desktop copy stays as the fallback.
          */
-        val VARIANTS = listOf("tv-player-ias.vflset/tv-player-ias.js", "player_ias.vflset/en_US/base.js")
+        internal val VARIANTS = listOf("tv-player-ias.vflset/tv-player-ias.js", "player_ias.vflset/en_US/base.js")
 
-        fun playerUrl(id: String, variant: String) = "https://www.youtube.com/s/player/$id/$variant"
+        internal fun playerUrl(id: String, variant: String) = "https://www.youtube.com/s/player/$id/$variant"
         private const val RECHECK_MS = 60 * 60_000L
         private const val LOAD_TIMEOUT_S = 60L
         private const val SOLVE_TIMEOUT_S = 15L

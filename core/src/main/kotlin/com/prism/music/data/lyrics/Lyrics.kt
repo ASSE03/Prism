@@ -578,7 +578,7 @@ class LyricsRepository(
      * The app's version (the phone's versionCode): part of [savedLevels]' stamp, so a new version of Prism, which may read
      * saved lyrics differently, works their levels out again.
      */
-    var appVersion: Int = 0
+    @Volatile var appVersion: Int = 0
 
     private val browserUa = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36"
 
@@ -1370,7 +1370,7 @@ class LyricsRepository(
      * sources in the user's order, preferring karaoke (word by word), then time-synced lines, when enabled.
      */
     /** How long [auto] waits on the sources all told ([DEADLINE_MS]; tests shorten it). */
-    var deadlineMs = DEADLINE_MS
+    @Volatile var deadlineMs = DEADLINE_MS
 
     suspend fun auto(song: Song, force: Boolean = false): Lyrics? {
         if (song.isEpisode) return null
