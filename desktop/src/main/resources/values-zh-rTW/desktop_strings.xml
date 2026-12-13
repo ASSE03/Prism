@@ -373,4 +373,8 @@
     <string name="d_smart_unmeasured_note">有 %1$d 首歌曲尚未儲存節奏、調或活躍度（音訊掃描功能稍後推出）。</string>
     <string name="d_smart_days">天</string>
     <string name="d_tag_delete_confirm">要從所有歌曲移除標籤「%1$s」嗎？</string>
+    <!-- desktop/finish-m9 -->
+    <string name="d_open_files_not_ready">Can\'t open local music files yet.</string>
+    <string name="d_link_opening">Opening link…</string>
+    <string name="d_link_invalid">Couldn\'t open that link.</string>
 </resources>

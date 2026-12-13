@@ -374,4 +374,8 @@
     <string name="d_smart_unmeasured_note">%1$d dalhoz még nincs elmentve tempó, hangnem vagy energia (a hangvizsgálat később érkezik).</string>
     <string name="d_smart_days">Nap</string>
     <string name="d_tag_delete_confirm">Eltávolítod a(z) „%1$s” címkét minden dalról?</string>
+    <!-- desktop/finish-m9 -->
+    <string name="d_open_files_not_ready">Can\'t open local music files yet.</string>
+    <string name="d_link_opening">Opening link…</string>
+    <string name="d_link_invalid">Couldn\'t open that link.</string>
 </resources>

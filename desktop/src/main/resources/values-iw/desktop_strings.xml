@@ -376,4 +376,8 @@
     <string name="d_smart_unmeasured_note">ל-%1$d שירים עדיין אין קצב, סולם או אנרגיה שמורים (סריקת שמע תגיע בהמשך).</string>
     <string name="d_smart_days">ימים</string>
     <string name="d_tag_delete_confirm">להסיר את התגית \"%1$s\" מכל השירים?</string>
+    <!-- desktop/finish-m9 -->
+    <string name="d_open_files_not_ready">Can\'t open local music files yet.</string>
+    <string name="d_link_opening">Opening link…</string>
+    <string name="d_link_invalid">Couldn\'t open that link.</string>
 </resources>

@@ -374,4 +374,8 @@
     <string name="d_smart_unmeasured_note">%1$d गानों का टेम्पो, की या एनर्जी अभी सहेजा नहीं गया है (ऑडियो स्कैनिंग बाद में आएगी)।</string>
     <string name="d_smart_days">दिन</string>
     <string name="d_tag_delete_confirm">क्या हर गाने से \"%1$s\" टैग हटाएँ?</string>
+    <!-- desktop/finish-m9 -->
+    <string name="d_open_files_not_ready">Can\'t open local music files yet.</string>
+    <string name="d_link_opening">Opening link…</string>
+    <string name="d_link_invalid">Couldn\'t open that link.</string>
 </resources>

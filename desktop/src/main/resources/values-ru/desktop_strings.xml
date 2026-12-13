@@ -376,4 +376,8 @@
     <string name="d_smart_unmeasured_note">У %1$d песен ещё не сохранены темп, тональность или энергичность (анализ звука появится позже).</string>
     <string name="d_smart_days">Дни</string>
     <string name="d_tag_delete_confirm">Удалить тег «%1$s» со всех песен?</string>
+    <!-- desktop/finish-m9 -->
+    <string name="d_open_files_not_ready">Can\'t open local music files yet.</string>
+    <string name="d_link_opening">Opening link…</string>
+    <string name="d_link_invalid">Couldn\'t open that link.</string>
 </resources>

@@ -375,4 +375,8 @@
     <string name="d_smart_unmeasured_note">%1$d brani non hanno ancora tempo, tonalità o energia salvati (la scansione audio arriverà più avanti).</string>
     <string name="d_smart_days">Giorni</string>
     <string name="d_tag_delete_confirm">Rimuovere il tag \"%1$s\" da tutti i brani?</string>
+    <!-- desktop/finish-m9 -->
+    <string name="d_open_files_not_ready">Can\'t open local music files yet.</string>
+    <string name="d_link_opening">Opening link…</string>
+    <string name="d_link_invalid">Couldn\'t open that link.</string>
 </resources>

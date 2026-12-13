@@ -375,4 +375,8 @@
     <string name="d_smart_unmeasured_note">%1$d músicas ainda não têm andamento, tonalidade ou energia salvos (a análise de áudio vem depois).</string>
     <string name="d_smart_days">Dias</string>
     <string name="d_tag_delete_confirm">Remover a tag \"%1$s\" de todas as músicas?</string>
+    <!-- desktop/finish-m9 -->
+    <string name="d_open_files_not_ready">Can\'t open local music files yet.</string>
+    <string name="d_link_opening">Opening link…</string>
+    <string name="d_link_invalid">Couldn\'t open that link.</string>
 </resources>

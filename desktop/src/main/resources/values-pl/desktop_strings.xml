@@ -376,4 +376,8 @@
     <string name="d_smart_unmeasured_note">%1$d utworów nie ma jeszcze zapisanego tempa, tonacji ani energii (skanowanie dźwięku pojawi się później).</string>
     <string name="d_smart_days">Dni</string>
     <string name="d_tag_delete_confirm">Usunąć tag „%1$s” ze wszystkich utworów?</string>
+    <!-- desktop/finish-m9 -->
+    <string name="d_open_files_not_ready">Can\'t open local music files yet.</string>
+    <string name="d_link_opening">Opening link…</string>
+    <string name="d_link_invalid">Couldn\'t open that link.</string>
 </resources>

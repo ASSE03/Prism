@@ -378,4 +378,8 @@
     <string name="d_smart_unmeasured_note">%1$d أغنية ليس لها إيقاع أو مقام أو طاقة محفوظة بعد (فحص الصوت سيأتي لاحقًا).</string>
     <string name="d_smart_days">أيام</string>
     <string name="d_tag_delete_confirm">هل تريد إزالة الوسم \"%1$s\" من كل أغنية؟</string>
+    <!-- desktop/finish-m9 -->
+    <string name="d_open_files_not_ready">Can\'t open local music files yet.</string>
+    <string name="d_link_opening">Opening link…</string>
+    <string name="d_link_invalid">Couldn\'t open that link.</string>
 </resources>

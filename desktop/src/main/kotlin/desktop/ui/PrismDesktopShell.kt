@@ -147,6 +147,10 @@ fun PrismDesktopShell(
     podcasts: desktop.podcasts.DesktopPodcasts? = null,
     /** Smart playlists and tags on the desktop database; null hides Smart playlists and tag editing. */
     ownLibrary: desktop.library.OwnLibrary? = null,
+    // desktop/finish-m9 (B49): links and files handed in from CLI, single-instance handoff, or drag-and-drop.
+    incomingArgs: kotlinx.coroutines.flow.Flow<List<String>>? = null,
+    /** Resolves a single YouTube video id to a [Song] when a watch/youtu.be link is opened. */
+    resolveVideo: (suspend (String) -> Song?)? = null,
 ) {
     val playerState by player.state.collectAsState()
     val sleepActions = remember(player) { desktop.ui.player.SleepTimerActions.of(player) }
@@ -197,6 +201,58 @@ fun PrismDesktopShell(
         if (statusMessage != null) {
             delay(3_500)
             statusMessage = null
+        }
+    }
+
+    // desktop/finish-m9 (B49): route openFiles() notices to the window's status toast and dispatch links/files.
+    androidx.compose.runtime.DisposableEffect(Unit) {
+        desktop.app.openFilesNoticeSink = { msg -> statusMessage = msg }
+        onDispose { desktop.app.openFilesNoticeSink = null }
+    }
+
+    fun openLaunchTarget(target: desktop.app.LaunchTarget) {
+        when (target) {
+            is desktop.app.LaunchTarget.Song -> {
+                statusMessage = com.prism.music.tr(com.prism.music.R.string.d_link_opening)
+                scope.launch {
+                    val song = runCatching { resolveVideo?.invoke(target.videoId) }.getOrNull()
+                        ?: Song(id = target.videoId, title = target.videoId)
+                    player.playQueue(listOf(song), 0)
+                    fullPlayerOpen = true
+                }
+            }
+            is desktop.app.LaunchTarget.Playlist -> {
+                fullPlayerOpen = false
+                navigator.navigate(Route.PlaylistPage(target.listId))
+            }
+            is desktop.app.LaunchTarget.Album -> {
+                fullPlayerOpen = false
+                navigator.navigate(Route.Album(target.browseId))
+            }
+            is desktop.app.LaunchTarget.Podcast -> {
+                fullPlayerOpen = false
+                navigator.navigate(Route.Podcast(target.browseId))
+            }
+            is desktop.app.LaunchTarget.Artist -> {
+                fullPlayerOpen = false
+                navigator.navigate(Route.Artist(target.channelId))
+            }
+            is desktop.app.LaunchTarget.PrismRoute -> {
+                target.replayLink?.let { replay.open(it) }
+                if (target.openPlayer) {
+                    fullPlayerOpen = true
+                } else if (target.route != null) {
+                    fullPlayerOpen = false
+                    navigator.navigate(target.route)
+                }
+            }
+            is desktop.app.LaunchTarget.Files -> desktop.app.openFiles(target.paths)
+        }
+    }
+
+    LaunchedEffect(incomingArgs) {
+        incomingArgs?.collect { argList ->
+            desktop.app.LaunchLinks.parseArgs(argList).forEach(::openLaunchTarget)
         }
     }
 
@@ -452,8 +508,14 @@ fun PrismDesktopShell(
                         }
                     },
                     onSearchSubmit = { q ->
-                        recentSearches.add(q, com.prism.music.data.HistoryPause.paused(shellSettings.behavior))
-                        navigator.navigate(Route.Search(q))
+                        val link = desktop.app.LaunchLinks.parseLink(q)
+                        if (link != null) {
+                            searchQuery = ""
+                            openLaunchTarget(link)
+                        } else {
+                            recentSearches.add(q, com.prism.music.data.HistoryPause.paused(shellSettings.behavior))
+                            navigator.navigate(Route.Search(q))
+                        }
                     },
                     onSearchFocusChanged = { isSearchFocused = it },
                     onNavigate = { route ->

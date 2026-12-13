@@ -373,4 +373,8 @@
     <string name="d_smart_unmeasured_note">%1$d곡에 아직 템포, 키, 에너지가 저장되지 않았어요(오디오 분석은 나중에 지원돼요).</string>
     <string name="d_smart_days">일</string>
     <string name="d_tag_delete_confirm">모든 곡에서 \"%1$s\" 태그를 제거할까요?</string>
+    <!-- desktop/finish-m9 -->
+    <string name="d_open_files_not_ready">Can\'t open local music files yet.</string>
+    <string name="d_link_opening">Opening link…</string>
+    <string name="d_link_invalid">Couldn\'t open that link.</string>
 </resources>
