@@ -16,9 +16,26 @@ data class PlayFile(val file: File, val mime: String?, val label: String)
  * behind Prism's back, broken) falls back to the stream, as a download whose file is gone does on the phone; a song
  * from the listener's folders ([Song.isLocal]) has no stream, so its error is the player's to show.
  */
-class OfflineTrackOpener(private val inner: TrackOpener, private val fileFor: (Song) -> PlayFile?) : TrackOpener {
+class OfflineTrackOpener(
+    private val inner: TrackOpener,
+    private val fileFor: (Song) -> PlayFile?,
+    /**
+     * No network (B24): a song with no file here that fails to stream says so in words (the phone's "You're offline,
+     * and this song isn't downloaded"). The stream is still tried first, so a wrong guess about the network never stops
+     * a song that would play.
+     */
+    private val offline: () -> Boolean = { false },
+) : TrackOpener {
     override fun open(song: Song, startMs: Long, key: Long): Track {
-        val f = runCatching { fileFor(song) }.getOrNull() ?: return inner.open(song, startMs, key)
+        val f = runCatching { fileFor(song) }.getOrNull()
+        if (f == null) {
+            return try {
+                inner.open(song, startMs, key)
+            } catch (e: Exception) {
+                if (!song.isLocal && offline()) throw java.io.IOException(com.prism.music.tr(com.prism.music.R.string.you_re_offline_and_this_song), e)
+                throw e
+            }
+        }
         return try {
             openFile(f, startMs, key)
         } catch (e: Exception) {

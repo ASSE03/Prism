@@ -103,7 +103,7 @@ internal fun libraryAsList(s: AppSettings, tab: LibraryTab): Boolean = (s.librar
 /** The Library tiles the desktop has something behind (Downloads, local files, Listen together and others wait). */
 private val desktopTiles = setOf(LibraryTile.LIKED, LibraryTile.REPLAY, LibraryTile.HISTORY, LibraryTile.PODCASTS, LibraryTile.NEW_PLAYLIST, LibraryTile.ARTISTS, LibraryTile.UPLOADS,
     // desktop/offline (B22, B25): Downloads and your music folders, where this run has them.
-    LibraryTile.DOWNLOADS)
+    LibraryTile.DOWNLOADS, LibraryTile.LOCAL)
 
 private sealed interface LibraryUiState {
     data object Loading : LibraryUiState
@@ -409,6 +409,8 @@ private fun libraryTiles(
             // desktop/offline: the songs on this computer, and your music folders.
             LibraryTile.DOWNLOADS -> if (!offline) null else
                 LibraryTileItem("library_tile_downloads", tr(R.string.downloads), sub(tr(R.string.d_offline_tile_downloads)), PhoneIcons.named("Download")) { onNavigate(Route.Downloads) }
+            LibraryTile.LOCAL -> if (!offline) null else
+                LibraryTileItem("library_tile_local", tr(R.string.local_files), sub(tr(R.string.d_offline_tile_local)), PhoneIcons.named("Folder")) { onNavigate(Route.LocalFiles) }
             else -> null
         }
     }

@@ -241,6 +241,11 @@ val copyShared by tasks.registering(Sync::class) {
             "com/prism/music/playback/OfflineQueue.kt",
             "com/prism/music/data/local/EmbeddedLyrics.kt",
             "com/prism/music/data/local/LyricsTags.kt",
+            // Pages kept for offline (B24): the account's lists and the playlists, albums and artists opened.
+            "com/prism/music/data/OfflineLibrary.kt",
+            "com/prism/music/data/PlaylistMembership.kt",
+            // Your own files standing in for streams (B25): the phone's matching and which file wins.
+            "com/prism/music/data/local/OwnFiles.kt",
         )
     }
     into(sharedSrc)

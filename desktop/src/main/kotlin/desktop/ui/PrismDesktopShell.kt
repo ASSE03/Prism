@@ -524,7 +524,16 @@ fun PrismDesktopShell(
                                 songActions = songActions,
                             )
                         } ?: PlaceholderSectionScreen(title = com.prism.music.tr(com.prism.music.R.string.downloads), subtitle = "", tag = "screen_downloads")
-                        Route.LocalFiles -> PlaceholderSectionScreen(title = com.prism.music.tr(com.prism.music.R.string.local_files), subtitle = "", tag = "screen_local_files")
+                        Route.LocalFiles -> desktop.offline.LocalOffline.current?.takeIf { it.local != null }?.let { off ->
+                            desktop.ui.offline.LocalFilesScreen(
+                                library = off.local!!,
+                                onPlaySongs = { songs, startIndex -> player.playList(songs, startIndex, LIBRARY_SOURCE) },
+                                onPlayTapped = { songs, i -> player.playTapped(songs, i, LIBRARY_SOURCE) },
+                                onShuffleSongs = { songs -> player.playList(songs, 0, LIBRARY_SOURCE, shuffle = true) },
+                                songActions = songActions,
+                                rescan = off::rescanLocal,
+                            )
+                        } ?: PlaceholderSectionScreen(title = com.prism.music.tr(com.prism.music.R.string.local_files), subtitle = "", tag = "screen_local_files")
                         Route.Replay -> desktop.replay.ui.ReplayPage(
                             onPlaySongs = { songs, startIndex -> player.playQueue(songs, startIndex) },
                             onNavigate = { navigator.navigate(it) },

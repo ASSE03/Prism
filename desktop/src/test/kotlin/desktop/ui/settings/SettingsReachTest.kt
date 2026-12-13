@@ -150,7 +150,10 @@ class SettingsReachTest {
         // 285: the Discord status (discord_presence) is B, through the Discord app on the computer (milestone 4, B5).
         // 294: Replay's nine (Replay's card and graph, hours, theme colors, the stories' type, the three notices, Finish
         // the lyric) since the desktop has Replay (milestone 4, B1-B3).
-        assertEquals("A and B settings in the map", 294, reachable.size)
+        // 296: Smart Downloads and its space (smart_downloads, offline_gb) since the desktop downloads (desktop/offline, B23).
+        // 298: your own files and lossless files in place of the stream (own_lossy_files, lossless_local; B25).
+        // 299: lyrics in your files (embedded_lyrics, B27).
+        assertEquals("A and B settings in the map", 299, reachable.size)
         assertTrue("setters read from Settings.kt: ${setters.size}", setters.size > 300)
         // Looks holds no setting of its own (a Look is all of the look settings): the map has no rows for it.
         assertEquals("every page of the map is known", phonePages.keys - "Looks", map.map { it.page }.toSet() - "Not on a page")

@@ -23,6 +23,9 @@ import java.security.MessageDigest
 /** Offline and your files for the screens (null where this run has none: tests, or no data folder). */
 val LocalOffline = staticCompositionLocalOf<Offline?> { null }
 
+/** How far into the queue the player is followed for Load ahead (its largest choice is 3). */
+private const val UP_NEXT = 3
+
 /**
  * Offline and your files (milestone 6, B22-B27), put together once in Main: the downloads, the network check, and what
  * the player plays a song from when a file of it is here. The screens reach it through [LocalOffline]; the player
@@ -35,7 +38,22 @@ class Offline(
     /** Playlists kept downloaded (B23); null without the settings to keep them in. */
     val kept: KeptPlaylists? = null,
     private val scope: CoroutineScope? = null,
+    /** Load ahead and the song cache's space (B23); null without the settings. */
+    val songCache: SongCache? = null,
+    /** Smart Downloads (B23); null without a database or the settings. */
+    val smart: DesktopSmartDownloads? = null,
+    /** The data folder (pages kept for offline live in <data>\offline). */
+    private val dataDir: File = File(System.getProperty("java.io.tmpdir"), "prism-offline"),
+    /** Your music folders (B25); null in tests that don't need them. */
+    val local: LocalLibrary? = null,
+    /** Your files in place of streams (B25). */
+    private val ownFiles: OwnFileMatcher? = null,
+    /** The lyrics (B27: saved into files from there). */
+    private val lyrics: () -> com.prism.music.data.lyrics.LyricsRepository? = { null },
+    private val settings: () -> com.prism.music.data.prefs.AppSettings? = { null },
 ) : AutoCloseable {
+    @Volatile private var player: PlayerController? = null
+
     /** Download on a playlist's page: it stays downloaded (its new songs come down by themselves), or stops. */
     fun keepPlaylist(id: String, keep: Boolean) {
         val k = kept ?: return
@@ -46,26 +64,112 @@ class Offline(
 
     /** The file [song] plays from on this computer, or null for the stream. */
     fun playFile(song: Song): PlayFile? {
+        // A file from your folders (or opened from outside) plays as it is: its decoder is found from its first bytes.
+        if (song.isLocal) return local?.fileOf(song.id)?.let { PlayFile(it, null, com.prism.music.data.local.OwnFiles.SOURCE) }
+        // Your own file of a streamed song, when its switch is on and it beats the stream (the phone's PlaySourceRule).
+        ownFiles?.fileFor(song)?.let { t ->
+            val f = File(t.path)
+            if (f.isFile) return PlayFile(f, null, com.prism.music.data.local.OwnFiles.source(t.forMatching))
+        }
         downloads.fileOf(song.id)?.let { f -> return PlayFile(f, FileFetcher.mimeOfExtension(f.extension), tr(R.string.downloaded)) }
         return null
+    }
+
+    /** The file of yours whose tags hold [song]'s lyrics (B27): one in your folders, or your own file of it. */
+    fun lyricsFileOf(song: Song): File? =
+        if (song.isLocal) local?.fileOf(song.id) else ownFiles?.fileFor(song)?.let { File(it.path) }?.takeIf { it.isFile }
+
+    /** The lyrics stored in [song]'s file, when Lyrics & Sing's "Lyrics in your files" source is on (the phone's hook). */
+    fun lyricsInFile(song: Song): String? =
+        if (settings()?.behavior?.embeddedLyrics == true) lyricsFileOf(song)?.let(FileLyrics::read) else null
+
+    /** Saves [song]'s lyrics (the ones Prism shows) into [file] (B27), off the caller's thread; a word said when it can't. */
+    fun saveLyricsIntoFile(song: Song, file: File) {
+        val repo = lyrics() ?: return
+        scope?.launch(Dispatchers.IO) {
+            val l = runCatching { repo.best(song, fetch = network.isOnline()) }.getOrNull()
+                ?.takeIf { it.lines.any { line -> !line.isGap && line.text.isNotBlank() } }
+            val ok = l != null && FileLyrics.write(file, l, words = settings()?.lyrics?.fileWords == true)
+            if (!ok) System.err.println("lyrics: ${tr(R.string.couldn_t_save_the_lyrics_into)} (${file.name})")
+        }
+    }
+
+    /** Reads your music folders again (Local files → Scan again). */
+    fun rescanLocal() {
+        val lib = local ?: return
+        scope?.launch(Dispatchers.IO) { runCatching { lib.scan() } }
+    }
+
+    /** Every song that plays here: downloads first, then your files. */
+    fun songsHere(): List<Song> = downloads.completedSongs() + local?.tracks?.value.orEmpty().map { it.song }
+
+    /**
+     * Plays files given from outside Prism (Open with, a drop on the window, B25): folders are opened to the songs in
+     * them, files Prism can't play are left out, and what's left plays from the first. Off the caller's thread.
+     */
+    fun openFiles(paths: List<java.nio.file.Path>, onNothing: () -> Unit = {}) {
+        val lib = local ?: return
+        val p = player ?: return
+        val s = scope ?: return
+        s.launch(Dispatchers.IO) {
+            val files = paths.map { it.toFile() }.flatMap { f ->
+                if (f.isDirectory) f.walkTopDown().filter { it.isFile && LocalLibrary.isAudio(it) }.sortedBy { it.path.lowercase() }.toList()
+                else listOf(f).filter { it.isFile }
+            }
+            val songs = files.mapNotNull { runCatching { lib.open(it) }.getOrNull()?.song }
+            if (songs.isNotEmpty()) p.playQueue(songs, 0) else onNothing()
+        }
     }
 
     /** Whether [song] plays without a network (the phone's availableOffline). */
     fun availableOffline(song: Song): Boolean = playFile(song) != null
 
     /** The player's opener with this computer's files first. */
-    fun opener(inner: TrackOpener): TrackOpener = OfflineTrackOpener(inner, ::playFile)
+    fun opener(inner: TrackOpener): TrackOpener = OfflineTrackOpener(inner, ::playFile) { !network.isOnline() }
 
-    /** Follows the player: a played song counts as played for the song cache. */
+    /** Pages kept for offline (B24): the phone's OfflineLibrary, in <data>\offline. */
+    val pages: com.prism.music.data.OfflineLibrary by lazy { com.prism.music.data.OfflineLibrary(android.content.Context(dataDir)) }
+
+    /** [inner] with offline mode (B24): kept pages and pages made from the downloads when there's no network. */
+    fun musicSource(inner: desktop.data.MusicSource, liked: () -> List<Song> = { emptyList() }): desktop.data.MusicSource =
+        OfflineMusicSource(inner, pages, ::songsHere, network::isOnline, liked)
+
+    /**
+     * Follows the player: a played song counts as played for the song cache, and the songs coming up are loaded ahead
+     * (in queue order; with Shuffle on the player doesn't say what's next, so nothing is loaded ahead then).
+     */
     fun watch(player: PlayerController, scope: CoroutineScope) {
+        this.player = player
         scope.launch(Dispatchers.Default) {
             player.state.map { it.current?.id to it.playKey }.distinctUntilChanged().collect { (id, _) ->
                 if (id != null) downloads.played(id)
             }
         }
+        val cache = songCache ?: return
+        scope.launch(Dispatchers.IO) {
+            player.state.map { st ->
+                st.current to (if (st.shuffle || st.index < 0) emptyList() else st.queue.drop(st.index + 1).take(UP_NEXT))
+            }.distinctUntilChanged().collect { (current, next) -> runCatching { cache.follow(current, next) } }
+        }
+    }
+
+    /** Smart Downloads switched or its space changed (the phone's setSmart / setSpace). */
+    fun smartChanged(on: Boolean) {
+        scope?.launch(Dispatchers.IO) {
+            if (on) runCatching { smart?.run(force = true) } else songCache?.trim()
+        }
+    }
+
+    fun spaceChanged() {
+        scope?.launch(Dispatchers.IO) {
+            songCache?.trim()
+            runCatching { smart?.run(force = true) }
+        }
     }
 
     override fun close() {
+        smart?.close()
+        local?.close()
         downloads.close()
         network.close()
     }
@@ -87,10 +191,16 @@ class Offline(
             settings: com.prism.music.data.prefs.SettingsRepository? = null,
             /** A playlist's songs, and whether that's all of it (YouTube Music's playlistAll); null when unreadable. */
             readPlaylist: (suspend (String) -> Pair<List<Song>, Boolean>?)? = null,
+            /** Radio from a song, for Smart Downloads' candidates; null when it can't be read. */
+            radio: (suspend (Song) -> List<Song>?)? = null,
+            /** The liked songs' ids (the song cache keeps them longer). */
+            likedIds: () -> Set<String> = { emptySet() },
         ): Offline {
             val covers = OfflineCovers(File(dataDir, "covers"), http)
             OfflineCovers.installed = covers
-            val network = DesktopNetwork(scope).also { it.start() }
+            val network = DesktopNetwork(scope, probe = {
+                DesktopNetwork.cardsUp() && (DesktopNetwork.reachable("music.youtube.com", 443, 3_000) || DesktopNetwork.throughClient(http))
+            }).also { it.start() }
             val lyricGate = Semaphore(2)
             val downloads = DesktopDownloads(
                 dataDir,
@@ -135,7 +245,27 @@ class Offline(
                     kotlinx.coroutines.delay(15 * 60_000L)
                 }
             }
-            return Offline(downloads, network, covers, kept, scope)
+            val songCache = settings?.let { st ->
+                SongCache(
+                    downloads,
+                    aheadCount = { st.current.preload.songs },
+                    spaceBytes = { (st.current.offlineGb * CacheRoom.GB).toLong() },
+                    liked = likedIds,
+                    mayFetch = network::isOnline,
+                )
+            }
+            val smart = if (settings != null && database != null && radio != null) {
+                val exclusions = com.prism.music.data.foryou.Exclusions(android.content.FilePrefsContext(File(dataDir, "prefs")))
+                DesktopSmartDownloads(
+                    database, downloads, { settings.current }, radio, exclusions::blocks,
+                    android.content.FilePrefs(File(File(dataDir, "prefs"), "${DesktopSmartDownloads.PREFS}.json")),
+                    mayFetch = network::isOnline,
+                ).also { it.start(scope) }
+            } else null
+            val local = LocalLibrary(dataDir, scope).also { it.start() }
+            val own = OwnFileMatcher({ local.tracks.value }, { settings?.current })
+            return Offline(downloads, network, covers, kept, scope, songCache, smart, dataDir, local, own, lyrics, { settings?.current })
+                .also { off -> lyrics()?.fileLyrics = off::lyricsInFile }
         }
     }
 }
@@ -146,7 +276,13 @@ class Offline(
  * ([installed]).
  */
 class OfflineCovers(private val dir: File, private val http: OkHttpClient) {
-    fun fileFor(url: String?): File? = url?.takeIf { it.startsWith("http") }?.let { File(dir, nameOf(it)) }?.takeIf { it.isFile }
+    fun fileFor(url: String?): File? = when {
+        url == null -> null
+        // Your files' covers (B25), taken out of their tags and kept in <data>\local_art.
+        url.startsWith("file:") -> runCatching { File(java.net.URI(url)) }.getOrNull()?.takeIf { it.isFile }
+        url.startsWith("http") -> File(dir, nameOf(url)).takeIf { it.isFile }
+        else -> null
+    }
 
     /** Keeps [url]'s picture (nothing when it's kept already or can't be fetched). Blocking. */
     fun save(url: String?) {

@@ -61,6 +61,15 @@ class DesktopNetwork(
             }
         }.getOrDefault(true)
 
+        /**
+         * The same check through Prism's own HTTP client, so a computer that reaches YouTube only through a proxy still
+         * counts as online: a quick HEAD to YouTube Music, any answer at all.
+         */
+        fun throughClient(http: okhttp3.OkHttpClient): Boolean = runCatching {
+            val quick = http.newBuilder().callTimeout(5, java.util.concurrent.TimeUnit.SECONDS).build()
+            quick.newCall(okhttp3.Request.Builder().url("https://music.youtube.com/").head().build()).execute().use { true }
+        }.getOrDefault(false)
+
         /** A TCP connection to [host] opens within [timeoutMs] (its name resolving included). */
         fun reachable(host: String, port: Int, timeoutMs: Int): Boolean = runCatching {
             Socket().use { it.connect(InetSocketAddress(host, port), timeoutMs) }

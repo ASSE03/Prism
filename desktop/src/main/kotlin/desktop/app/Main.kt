@@ -237,9 +237,15 @@ fun main() {
                 desktop.offline.Offline.create(
                     dataDir, net.streamHttp, net.http, { net.resolver }, database, { lyricsRepo }, appScope, settingsRepo,
                     readPlaylist = { id -> var all = true; ytm.playlistAll(id) { all = false }.songs to all },
+                    radio = { song -> ytm.next(song.id, "RDAMVM${song.id}").songs },
+                    likedIds = { libraryActions.likedIds.value },
                 )
             }
-            DisposableEffect(offline) { onDispose { offline.close() } }
+            DisposableEffect(offline) { openFilesTarget = offline; onDispose { openFilesTarget = null; offline.close() } }
+            // Offline mode (B24): Home, Library and pages from kept copies and downloads when there's no network.
+            val browseSource = remember(musicSource, offline) {
+                offline.musicSource(musicSource) { database?.read { db -> db.songs().liked() }?.map { it.toSong() }.orEmpty() }
+            }
             val player = remember { createPlayerController(net, settingsRepo, inner, ytm, loudness, heard, corrections, eqPresets, podcasts, offline).also { shutdown.player.set(it as? AutoCloseable) } }
             LaunchedEffect(player, offline) { offline.watch(player, this) }
             LaunchedEffect(player, podcasts) {
@@ -562,7 +568,7 @@ fun main() {
                                 },
                                 searchSource = searchSource,
                                 lyricsLoader = lyricsLoader,
-                                musicSource = musicSource,
+                                musicSource = browseSource,
                                 navigator = navigator,
                                 darkTheme = dark,
                                 onToggleTheme = { settingsRepo.setThemeMode(if (dark) ThemeMode.LIGHT else ThemeMode.DARK) },

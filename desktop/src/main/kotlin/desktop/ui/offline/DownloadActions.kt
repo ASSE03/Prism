@@ -16,10 +16,22 @@ import desktop.offline.DownloadState
 import desktop.offline.LocalOffline
 import desktop.ui.components.SecondaryActionButton
 
-/** A song menu's Download, or Remove download once it's here or on its way (nothing where it can't download). */
+/**
+ * A song menu's Download, or Remove download once it's here or on its way (nothing where it can't download). For one of
+ * your own files (B27): Save lyrics into the file, where its kind takes them (FLAC, MP3, M4A).
+ */
 @Composable
 fun DownloadMenuItem(song: Song, close: () -> Unit) {
     val offline = LocalOffline.current ?: return
+    if (song.isLocal) {
+        val file = offline.lyricsFileOf(song)?.takeIf { desktop.offline.FileLyrics.canWrite(it) } ?: return
+        DropdownMenuItem(
+            text = { Text(tr(R.string.save_lyrics_into_the_file)) },
+            onClick = { close(); offline.saveLyricsIntoFile(song, file) },
+            modifier = Modifier.testTag("song_menu_lyrics_into_file"),
+        )
+        return
+    }
     if (!DesktopDownloads.canDownload(song)) return
     val all by offline.downloads.downloads.collectAsState()
     val have = all[song.id]

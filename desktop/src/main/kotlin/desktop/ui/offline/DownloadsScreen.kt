@@ -204,10 +204,13 @@ fun sizeText(bytes: Long): String = when {
 }
 
 /** Windows' folder dialog (Swing's, folders only) for where downloads go; null when cancelled. */
-fun pickDownloadFolder(): File? = runCatching {
+fun pickDownloadFolder(): File? = pickFolder(tr(R.string.d_offline_pick_folder))
+
+/** Windows' folder dialog (Swing's, folders only) titled [title]; null when cancelled. */
+fun pickFolder(title: String): File? = runCatching {
     val chooser = javax.swing.JFileChooser().apply {
         fileSelectionMode = javax.swing.JFileChooser.DIRECTORIES_ONLY
-        dialogTitle = tr(R.string.d_offline_pick_folder)
+        dialogTitle = title
     }
     if (chooser.showOpenDialog(null) == javax.swing.JFileChooser.APPROVE_OPTION) chooser.selectedFile else null
 }.getOrNull()

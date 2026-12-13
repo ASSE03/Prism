@@ -289,6 +289,27 @@ class DesktopDownloads(
     /** Every id with a download of any kind (finished, on its way or failed), the cache's left out. */
     fun knownIds(): Set<String> = index.all().filter { it.kind == KeptKind.DOWNLOAD }.map { it.id }.toSet()
 
+    /** The song cache's entries, for its space ([CacheRoom]): a finished one's size, or the size on its way. */
+    internal fun cacheItems(): List<CacheRoom.Item> = index.all().filter { it.kind == KeptKind.CACHE }.map {
+        CacheRoom.Item(it.id, if (it.state == DownloadState.DONE) it.bytes else maxOf(it.length, it.bytes, 0L), it.lastPlayed)
+    }
+
+    /** Smart Downloads' picks (finished or on their way) and the space the finished ones take. */
+    fun smartIds(): Set<String> = index.all().filter { it.kind == KeptKind.DOWNLOAD && it.smart }.map { it.id }.toSet()
+    fun smartBytes(): Long = index.all().filter { it.kind == KeptKind.DOWNLOAD && it.smart }.sumOf { it.bytes }
+
+    /** A download's state (the song cache's left out), or null. */
+    fun stateOf(id: String): DownloadState? = index[id]?.takeIf { it.kind == KeptKind.DOWNLOAD }?.state
+
+    /** A finished download's size, or null. */
+    fun bytesOf(id: String): Long? = index[id]?.takeIf { it.state == DownloadState.DONE }?.bytes
+
+    /** Smart Downloads tidying up, or the song cache cleared: not the listener's choice, so kept lists don't hear of it. */
+    internal fun removeQuietly(ids: Collection<String>) = removeMany(ids, byListener = false)
+
+    /** Clear Smart Downloads: its picks and the song cache go; downloads you asked for stay (the phone's rule). */
+    fun clearSmart() = removeQuietly(smartIds() + index.all().filter { it.kind == KeptKind.CACHE }.map { it.id })
+
     /** Ids of failed downloads. */
     fun failedIds(): Set<String> = index.all().filter { it.state == DownloadState.FAILED }.map { it.id }.toSet()
 

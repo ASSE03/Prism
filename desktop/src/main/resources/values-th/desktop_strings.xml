@@ -380,5 +380,17 @@
     <string name="d_offline_downloads_empty">Songs you download play here without the internet.</string>
     <string name="d_offline_pick_folder">Pick a folder for downloads</string>
     <string name="d_offline_tile_downloads">Songs on this computer</string>
+    <string name="d_offline_smart_info">One space for music on this computer: songs loaded ahead stay, and the songs you\'re most likely to play next are downloaded ahead, a little at a time. When it\'s full, the songs you\'re least likely to come back to make room. Learned on this computer from what you play, finish, skip and like.</string>
+    <string name="d_offline_space_info">Room for about %1$s songs · %2$s used · %3$s free on this computer</string>
+    <string name="d_offline_not_here">You\'re offline, and this isn\'t on this computer</string>
+    <string name="d_offline_own_files_info">Songs you have as MP3, AAC (.m4a) or Ogg/Opus files in your music folders (Library → Local files) play from your file instead of the stream. Prism only uses a file it is sure is the same song (same title, artist and length), and only when it isn\'t worse than the stream: under 128 kbps (96 for Opus) or 44.1 kHz, the stream plays. A lossless file of the same song comes first. Your files are never changed, moved or deleted.</string>
+    <string name="d_offline_lossless_files">Play your lossless files</string>
+    <string name="d_offline_lossless_files_info">Matching FLAC, ALAC and WAV files in your music folders (Library → Local files) play instead of the stream, at their full resolution.</string>
+    <string name="d_offline_tile_local">Songs in your folders</string>
+    <string name="d_offline_pick_music_folder">Pick a folder with your music</string>
+    <string name="d_offline_add_folder">Add a folder</string>
+    <string name="d_offline_remove_folder">Take this folder out (its files stay)</string>
+    <string name="d_offline_local_empty">Add a folder with your music: its songs show here and play from this computer.</string>
+    <string name="d_offline_nothing_to_play">Prism can\'t play those files</string>
     <!-- /desktop/offline -->
 </resources>
