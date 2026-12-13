@@ -6074,4 +6074,17 @@
     <string name="video_as_song_title">將影片作為歌曲開啟</string>
     <string name="video_as_song_info">在搜尋或首頁點選音樂影片時，如果 YouTube Music 有對應的歌曲，就改為播放歌曲，不顯示畫面。沒有歌曲的影片照常播放。你仍然可以在播放器中切換到影片。</string>
     <string name="video_as_song_keywords">影片 歌曲 音訊 音樂影片 搜尋 首頁 點選 開啟 作為歌曲播放 畫面</string>
+    <!-- Import public Spotify playlist by link -->
+    <string name="imp_link_group">透過 Spotify 連結</string>
+    <string name="imp_link_info">貼上任一公開 Spotify 播放清單的連結。Prism 不需登入，會從連結的公開頁面讀取前 100 首歌曲，並在 YouTube Music 中逐一比對。如果你已在 Prism 中登入 Spotify，則會用你自己的工作階段讀取整份播放清單。這不是 Spotify 的官方功能。播放清單會保留在這支手機上。</string>
+    <string name="imp_link_paste">貼上</string>
+    <string name="imp_link_load">載入播放清單</string>
+    <string name="imp_link_reading">正在讀取播放清單…</string>
+    <string name="imp_link_truncated">這份播放清單的歌曲比連結顯示的更多，因此只讀取了前 %1$s 首。在 Prism 中登入 Spotify 即可匯入全部。</string>
+    <string name="imp_link_already_here">此播放清單中的所有歌曲都已在 Prism 中。</string>
+    <string name="imp_link_bad">這看起來不是 Spotify 播放清單連結。</string>
+    <string name="imp_link_private">無法開啟此播放清單。請確認它已在 Spotify 中設為公開。</string>
+    <string name="imp_link_empty">此播放清單中找不到歌曲。</string>
+    <string name="imp_link_failed">無法載入此播放清單。請檢查連線並重試。</string>
+    <string name="imp_link_tunemymusic">從其他服務</string>
 </resources>

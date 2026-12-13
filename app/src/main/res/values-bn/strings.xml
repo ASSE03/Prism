@@ -6165,4 +6165,17 @@
     <string name="video_as_song_title">ভিডিও গান হিসেবে খুলুন</string>
     <string name="video_as_song_info">সার্চ বা হোমে কোনো মিউজিক ভিডিওতে ট্যাপ করলে YouTube Music-এ গানটি থাকলে ছবি ছাড়াই সেই গান চলবে। যে ভিডিওর গান নেই সেটি যেমন আছে তেমনই চলবে। প্লেয়ার থেকে আপনি তখনও ভিডিওতে যেতে পারবেন।</string>
     <string name="video_as_song_keywords">ভিডিও গান অডিও মিউজিক ভিডিও সার্চ হোম ট্যাপ খুলুন গান হিসেবে চালান ছবি</string>
+    <!-- Import public Spotify playlist by link -->
+    <string name="imp_link_group">Spotify লিংক থেকে</string>
+    <string name="imp_link_info">যেকোনো পাবলিক Spotify প্লেলিস্টের লিংক পেস্ট করুন। Prism সাইন ইন ছাড়াই লিংকের পাবলিক পেজ থেকে প্রথম ১০০টি গান পড়ে এবং প্রতিটি YouTube Music-এ মেলায়। Prism-এ Spotify-তে সাইন ইন করা থাকলে এটি আপনার নিজের সেশন দিয়ে পুরো প্লেলিস্ট পড়ে। এটি Spotify-এর অফিসিয়াল ফিচার নয়। প্লেলিস্ট এই ফোনেই থাকে।</string>
+    <string name="imp_link_paste">পেস্ট করুন</string>
+    <string name="imp_link_load">প্লেলিস্ট লোড করুন</string>
+    <string name="imp_link_reading">প্লেলিস্ট পড়া হচ্ছে…</string>
+    <string name="imp_link_truncated">এই প্লেলিস্টে লিংকে দেখানোর চেয়ে বেশি গান আছে, তাই শুধু প্রথম %1$sটি পড়া হয়েছে। Prism-এ Spotify-তে সাইন ইন করলে সবগুলো আসবে।</string>
+    <string name="imp_link_already_here">এই প্লেলিস্টের সব গান ইতিমধ্যেই Prism-এ রয়েছে।</string>
+    <string name="imp_link_bad">এটি Spotify প্লেলিস্ট লিংক বলে মনে হচ্ছে না।</string>
+    <string name="imp_link_private">এই প্লেলিস্টটি খোলা যায়নি। Spotify-এ এটি পাবলিক করা আছে কিনা দেখুন।</string>
+    <string name="imp_link_empty">এই প্লেলিস্টে কোনো গান পাওয়া যায়নি।</string>
+    <string name="imp_link_failed">এই প্লেলিস্টটি লোড করা যায়নি। সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।</string>
+    <string name="imp_link_tunemymusic">অন্য পরিষেবা থেকে</string>
 </resources>

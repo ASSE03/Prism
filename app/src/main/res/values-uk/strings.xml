@@ -6347,4 +6347,17 @@
     <string name="video_as_song_title">Відкривати відео як пісні</string>
     <string name="video_as_song_info">Якщо торкнутися музичного відео в пошуку або на головній, замість нього гратиме пісня без зображення, коли вона є в YouTube Music. Відео без пісні грає як є. У програвачі все одно можна перемкнутися на відео.</string>
     <string name="video_as_song_keywords">відео пісня аудіо кліп пошук головна дотик відкрити грати як пісню зображення</string>
+    <!-- Import public Spotify playlist by link -->
+    <string name="imp_link_group">За посиланням Spotify</string>
+    <string name="imp_link_info">Вставте посилання на будь-який публічний плейлист Spotify. Prism без входу читає перші 100 треків із публічної сторінки посилання й добирає кожен у YouTube Music. Якщо ви ввійшли в Spotify у Prism, він читає весь плейлист у вашій власній сесії. Це не офіційна функція Spotify. Плейлист залишається на цьому телефоні.</string>
+    <string name="imp_link_paste">Вставити</string>
+    <string name="imp_link_load">Завантажити плейлист</string>
+    <string name="imp_link_reading">Читання плейлиста…</string>
+    <string name="imp_link_truncated">У цьому плейлисті більше треків, ніж показує посилання, тож прочитано лише перші %1$s. Вхід у Spotify у Prism завантажить усі.</string>
+    <string name="imp_link_already_here">Усі треки цього плейлиста вже є в Prism.</string>
+    <string name="imp_link_bad">Це не схоже на посилання на плейлист Spotify.</string>
+    <string name="imp_link_private">Не вдалося відкрити цей плейлист. Переконайтеся, що він публічний у Spotify.</string>
+    <string name="imp_link_empty">У цьому плейлисті не знайдено треків.</string>
+    <string name="imp_link_failed">Не вдалося завантажити цей плейлист. Перевірте з\'єднання та спробуйте знову.</string>
+    <string name="imp_link_tunemymusic">З іншого сервісу</string>
 </resources>

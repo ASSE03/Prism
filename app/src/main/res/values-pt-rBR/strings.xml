@@ -6256,4 +6256,17 @@
     <string name="video_as_song_title">Abrir vídeos como músicas</string>
     <string name="video_as_song_info">Quando você toca em um videoclipe na busca ou no Início, a música dele toca no lugar, sem a imagem, se o YouTube Music tiver a música. Um vídeo sem música toca como está. Você ainda pode mudar para o vídeo pelo player.</string>
     <string name="video_as_song_keywords">vídeo música áudio videoclipe busca início tocar abrir reproduzir como música imagem</string>
+    <!-- Import public Spotify playlist by link -->
+    <string name="imp_link_group">De um link do Spotify</string>
+    <string name="imp_link_info">Cole o link de qualquer playlist pública do Spotify. O Prism lê, sem login, as primeiras 100 músicas da página pública do link e procura cada uma no YouTube Music. Se você entrou no Spotify no Prism, ele lê a playlist inteira com a sua própria sessão. Não é um recurso oficial do Spotify. A playlist fica neste celular.</string>
+    <string name="imp_link_paste">Colar</string>
+    <string name="imp_link_load">Carregar playlist</string>
+    <string name="imp_link_reading">Lendo playlist…</string>
+    <string name="imp_link_truncated">Esta playlist tem mais músicas do que um link mostra, então só as primeiras %1$s foram lidas. Entrar no Spotify no Prism traz todas.</string>
+    <string name="imp_link_already_here">Todas as músicas desta playlist já estão no Prism.</string>
+    <string name="imp_link_bad">Isso não parece um link de playlist do Spotify.</string>
+    <string name="imp_link_private">Não foi possível abrir esta playlist. Verifique se ela está pública no Spotify.</string>
+    <string name="imp_link_empty">Nenhuma música encontrada nesta playlist.</string>
+    <string name="imp_link_failed">Não foi possível carregar esta playlist. Verifique sua conexão e tente novamente.</string>
+    <string name="imp_link_tunemymusic">De outro serviço</string>
 </resources>

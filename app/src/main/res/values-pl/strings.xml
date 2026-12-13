@@ -6347,4 +6347,17 @@
     <string name="video_as_song_title">Otwieraj filmy jako utwory</string>
     <string name="video_as_song_info">Gdy w wyszukiwaniu lub na stronie głównej klikniesz teledysk, odtworzy się jego utwór, bez obrazu, jeśli YouTube Music go ma. Film bez utworu odtwarza się bez zmian. W odtwarzaczu nadal możesz przełączyć się na film.</string>
     <string name="video_as_song_keywords">film wideo utwór dźwięk teledysk wyszukiwanie strona główna kliknięcie otwórz odtwórz jako utwór obraz</string>
+    <!-- Import public Spotify playlist by link -->
+    <string name="imp_link_group">Z linku Spotify</string>
+    <string name="imp_link_info">Wklej link do dowolnej publicznej playlisty Spotify. Prism bez logowania czyta pierwsze 100 utworów z publicznej strony linku i dopasowuje każdy w YouTube Music. Jeśli w Prismie jesteś zalogowany do Spotify, czyta całą playlistę w twojej własnej sesji. To nie jest oficjalna funkcja Spotify. Playlista zostaje na tym telefonie.</string>
+    <string name="imp_link_paste">Wklej</string>
+    <string name="imp_link_load">Wczytaj playlistę</string>
+    <string name="imp_link_reading">Wczytywanie playlisty…</string>
+    <string name="imp_link_truncated">Ta playlista ma więcej utworów, niż pokazuje link, więc przeczytano tylko pierwsze %1$s. Zalogowanie do Spotify w Prismie sprowadzi wszystkie.</string>
+    <string name="imp_link_already_here">Wszystkie utwory z tej playlisty są już w Prism.</string>
+    <string name="imp_link_bad">To nie wygląda na link do playlisty Spotify.</string>
+    <string name="imp_link_private">Nie udało się otworzyć tej playlisty. Upewnij się, że jest publiczna na Spotify.</string>
+    <string name="imp_link_empty">Nie znaleziono utworów na tej playliście.</string>
+    <string name="imp_link_failed">Nie udało się wczytać tej playlisty. Sprawdź połączenie i spróbuj ponownie.</string>
+    <string name="imp_link_tunemymusic">Z innej usługi</string>
 </resources>

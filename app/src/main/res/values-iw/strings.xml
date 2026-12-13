@@ -6256,4 +6256,17 @@
     <string name="video_as_song_title">לפתוח סרטונים כשירים</string>
     <string name="video_as_song_info">כשמקישים על סרטון מוזיקה בחיפוש או במסך הבית, השיר שלו מתנגן במקומו, בלי תמונה, אם יש לו שיר ב-YouTube Music. סרטון בלי שיר מתנגן כמו שהוא. אפשר עדיין לעבור לסרטון מהנגן.</string>
     <string name="video_as_song_keywords">סרטון שיר שמע קליפ חיפוש בית הקשה פתיחה ניגון כשיר תמונה</string>
+    <!-- Import public Spotify playlist by link -->
+    <string name="imp_link_group">מקישור Spotify</string>
+    <string name="imp_link_info">הדביקו קישור לכל פלייליסט ציבורי של Spotify. Prism קורא, בלי התחברות, את 100 השירים הראשונים מהדף הציבורי של הקישור ומחפש כל אחד מהם ב-YouTube Music. אם התחברתם ל-Spotify בתוך Prism, הוא קורא את כל הפלייליסט עם ההתחברות שלכם. זו אינה תכונה רשמית של Spotify. הפלייליסט נשאר בטלפון הזה.</string>
+    <string name="imp_link_paste">הדבקה</string>
+    <string name="imp_link_load">טעינת פלייליסט</string>
+    <string name="imp_link_reading">קורא פלייליסט…</string>
+    <string name="imp_link_truncated">בפלייליסט הזה יש יותר שירים ממה שקישור מציג, ולכן נקראו רק %1$s הראשונים. התחברות ל-Spotify בתוך Prism תביא את כולם.</string>
+    <string name="imp_link_already_here">כל השירים בפלייליסט הזה כבר נמצאים ב-Prism.</string>
+    <string name="imp_link_bad">זה לא נראה כמו קישור לפלייליסט של Spotify.</string>
+    <string name="imp_link_private">לא ניתן לפתוח את הפלייליסט הזה. ודא שהוא מוגדר כציבורי ב-Spotify.</string>
+    <string name="imp_link_empty">לא נמצאו שירים בפלייליסט הזה.</string>
+    <string name="imp_link_failed">לא ניתן לטעון את הפלייליסט הזה. בדוק את החיבור ונסה שוב.</string>
+    <string name="imp_link_tunemymusic">משירות אחר</string>
 </resources>

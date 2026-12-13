@@ -6165,4 +6165,17 @@
     <string name="video_as_song_title">Videók megnyitása dalként</string>
     <string name="video_as_song_info">Ha a keresésben vagy a Kezdőlapon egy zenei videóra koppintasz, helyette a dala szól kép nélkül, ha a YouTube Music rendelkezik vele. A dal nélküli videó változatlanul játszódik le. A lejátszóból továbbra is átválthatsz a videóra.</string>
     <string name="video_as_song_keywords">videó dal hang zenei videó keresés kezdőlap koppintás megnyitás lejátszás dalként kép</string>
+    <!-- Import public Spotify playlist by link -->
+    <string name="imp_link_group">Spotify-hivatkozásból</string>
+    <string name="imp_link_info">Illessz be egy nyilvános Spotify-lejátszási lista linkjét. A Prism bejelentkezés nélkül beolvassa a link nyilvános oldaláról az első 100 számot, és mindegyiket megkeresi a YouTube Music-on. Ha a Prismben be vagy jelentkezve a Spotifyba, a saját munkameneteddel az egész listát beolvassa. Ez nem hivatalos Spotify-funkció. A lista ezen a telefonon marad.</string>
+    <string name="imp_link_paste">Beillesztés</string>
+    <string name="imp_link_load">Lista betöltése</string>
+    <string name="imp_link_reading">Lejátszási lista olvasása…</string>
+    <string name="imp_link_truncated">Ennek a listának több száma van, mint amennyit egy link mutat, ezért csak az első %1$s lett beolvasva. Ha a Prismben bejelentkezel a Spotifyba, mind bekerül.</string>
+    <string name="imp_link_already_here">A lista minden dala már benne van a Prismben.</string>
+    <string name="imp_link_bad">Ez nem tűnik Spotify-lejátszási lista hivatkozásának.</string>
+    <string name="imp_link_private">Nem sikerült megnyitni a listát. Ellenőrizd, hogy nyilvános-e a Spotify-on.</string>
+    <string name="imp_link_empty">Nem találhatók dalok ebben a listában.</string>
+    <string name="imp_link_failed">Nem sikerült betölteni a listát. Ellenőrizd a kapcsolatot, és próbáld újra.</string>
+    <string name="imp_link_tunemymusic">Másik szolgáltatásból</string>
 </resources>

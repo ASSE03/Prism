@@ -6529,4 +6529,17 @@
     <string name="video_as_song_title">فتح الفيديوهات كأغانٍ</string>
     <string name="video_as_song_info">عند الضغط على فيديو موسيقي في البحث أو في الرئيسية، تُشغَّل أغنيته بدلًا منه ودون الصورة متى توفرت الأغنية في YouTube Music. الفيديو الذي لا توجد له أغنية يُشغَّل كما هو. ويمكنك التبديل إلى الفيديو من المشغّل.</string>
     <string name="video_as_song_keywords">فيديو أغنية صوت فيديو موسيقي بحث الرئيسية ضغط فتح تشغيل كأغنية صورة</string>
+    <!-- Import public Spotify playlist by link -->
+    <string name="imp_link_group">من رابط Spotify</string>
+    <string name="imp_link_info">الصق رابط أي قائمة تشغيل عامة على Spotify. يقرأ Prism أول 100 أغنية من الصفحة العامة للرابط دون تسجيل الدخول، ويطابق كل أغنية على YouTube Music. وإذا سجّلت الدخول إلى Spotify في Prism فإنه يقرأ القائمة كاملة بجلستك أنت. هذه ليست ميزة رسمية من Spotify. تبقى القائمة على هذا الهاتف.</string>
+    <string name="imp_link_paste">لصق</string>
+    <string name="imp_link_load">تحميل القائمة</string>
+    <string name="imp_link_reading">جارٍ قراءة القائمة…</string>
+    <string name="imp_link_truncated">تحتوي هذه القائمة على أغانٍ أكثر مما يعرضه الرابط، لذا قُرئت أول %1$s فقط. تسجيل الدخول إلى Spotify في Prism يجلبها كلها.</string>
+    <string name="imp_link_already_here">كل أغاني هذه القائمة موجودة بالفعل في Prism.</string>
+    <string name="imp_link_bad">لا يبدو هذا كرابط قائمة تشغيل Spotify.</string>
+    <string name="imp_link_private">تعذر فتح هذه القائمة. تأكد من أنها عامة على Spotify.</string>
+    <string name="imp_link_empty">لم يتم العثور على أغانٍ في هذه القائمة.</string>
+    <string name="imp_link_failed">تعذر تحميل هذه القائمة. تحقق من اتصالك وحاول مرة أخرى.</string>
+    <string name="imp_link_tunemymusic">من خدمة أخرى</string>
 </resources>

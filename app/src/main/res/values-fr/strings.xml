@@ -6256,4 +6256,17 @@
     <string name="video_as_song_title">Ouvrir les vidéos comme des titres</string>
     <string name="video_as_song_info">Quand vous touchez un clip dans la recherche ou sur l\'accueil, son titre est lu à la place, sans l\'image, si YouTube Music l\'a. Une vidéo sans titre est lue telle quelle. Vous pouvez toujours passer à la vidéo depuis le lecteur.</string>
     <string name="video_as_song_keywords">vidéo titre chanson audio clip recherche accueil toucher ouvrir lire comme titre image</string>
+    <!-- Import public Spotify playlist by link -->
+    <string name="imp_link_group">Depuis un lien Spotify</string>
+    <string name="imp_link_info">Collez le lien de n\'importe quelle playlist Spotify publique. Prism lit, sans connexion, les 100 premiers titres de la page publique du lien et retrouve chacun sur YouTube Music. Si vous êtes connecté à Spotify dans Prism, il lit toute la playlist avec votre propre session. Ce n\'est pas une fonction officielle de Spotify. La playlist reste sur ce téléphone.</string>
+    <string name="imp_link_paste">Coller</string>
+    <string name="imp_link_load">Charger la playlist</string>
+    <string name="imp_link_reading">Lecture de la playlist…</string>
+    <string name="imp_link_truncated">Cette playlist contient plus de titres que n\'en montre un lien, donc seuls les %1$s premiers ont été lus. Se connecter à Spotify dans Prism les ramène tous.</string>
+    <string name="imp_link_already_here">Tous les titres de cette playlist sont déjà dans Prism.</string>
+    <string name="imp_link_bad">Cela ne ressemble pas à un lien de playlist Spotify.</string>
+    <string name="imp_link_private">Impossible d\'ouvrir cette playlist. Vérifiez qu\'elle est publique sur Spotify.</string>
+    <string name="imp_link_empty">Aucun titre trouvé dans cette playlist.</string>
+    <string name="imp_link_failed">Impossible de charger cette playlist. Vérifiez votre connexion et réessayez.</string>
+    <string name="imp_link_tunemymusic">Depuis un autre service</string>
 </resources>

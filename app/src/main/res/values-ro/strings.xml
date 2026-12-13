@@ -6256,4 +6256,17 @@
     <string name="video_as_song_title">Deschide videoclipurile ca melodii</string>
     <string name="video_as_song_info">Când atingi un videoclip muzical în căutare sau pe Acasă, se redă melodia lui, fără imagine, dacă YouTube Music o are. Un videoclip fără melodie se redă ca atare. Din player poți trece în continuare la videoclip.</string>
     <string name="video_as_song_keywords">video videoclip melodie audio căutare acasă atingere deschide redă ca melodie imagine</string>
+    <!-- Import public Spotify playlist by link -->
+    <string name="imp_link_group">Dintr-un link Spotify</string>
+    <string name="imp_link_info">Lipește linkul oricărei liste de redare publice din Spotify. Prism citește fără autentificare primele 100 de melodii de pe pagina publică a linkului și caută fiecare melodie în YouTube Music. Dacă ești conectat la Spotify în Prism, citește întreaga listă cu propria ta sesiune. Nu este o funcție oficială Spotify. Lista rămâne pe acest telefon.</string>
+    <string name="imp_link_paste">Lipește</string>
+    <string name="imp_link_load">Încarcă playlistul</string>
+    <string name="imp_link_reading">Se citește playlistul…</string>
+    <string name="imp_link_truncated">Această listă are mai multe melodii decât arată un link, așa că au fost citite doar primele %1$s. Conectarea la Spotify în Prism le aduce pe toate.</string>
+    <string name="imp_link_already_here">Toate melodiile din acest playlist sunt deja în Prism.</string>
+    <string name="imp_link_bad">Acesta nu pare un link de playlist Spotify.</string>
+    <string name="imp_link_private">Nu s-a putut deschide acest playlist. Asigură-te că este public pe Spotify.</string>
+    <string name="imp_link_empty">Nu s-au găsit melodii în acest playlist.</string>
+    <string name="imp_link_failed">Nu s-a putut încărca acest playlist. Verifică conexiunea și încearcă din nou.</string>
+    <string name="imp_link_tunemymusic">Din alt serviciu</string>
 </resources>

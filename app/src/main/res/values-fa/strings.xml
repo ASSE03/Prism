@@ -6165,4 +6165,17 @@
     <string name="video_as_song_title">باز کردن ویدیوها به‌صورت آهنگ</string>
     <string name="video_as_song_info">وقتی در جست‌وجو یا صفحهٔ اصلی روی یک موزیک ویدیو می‌زنید، اگر YouTube Music آهنگ آن را داشته باشد، آهنگ بدون تصویر پخش می‌شود. ویدیویی که آهنگ ندارد همان‌طور که هست پخش می‌شود. همچنان می‌توانید از پخش‌کننده به ویدیو بروید.</string>
     <string name="video_as_song_keywords">ویدیو آهنگ صدا موزیک ویدیو جست‌وجو صفحهٔ اصلی لمس باز کردن پخش به‌صورت آهنگ تصویر</string>
+    <!-- Import public Spotify playlist by link -->
+    <string name="imp_link_group">از لینک Spotify</string>
+    <string name="imp_link_info">پیوند هر پلی‌لیست عمومی Spotify را بچسبانید. Prism بدون ورود، ۱۰۰ آهنگ اول را از صفحه عمومی پیوند می‌خواند و هر کدام را در YouTube Music پیدا می‌کند. اگر در Prism به Spotify وارد شده باشید، کل پلی‌لیست را با نشست خودتان می‌خواند. این قابلیت رسمی Spotify نیست. پلی‌لیست روی همین گوشی می‌ماند.</string>
+    <string name="imp_link_paste">جای‌گذاری</string>
+    <string name="imp_link_load">بارگیری پلی‌لیست</string>
+    <string name="imp_link_reading">در حال خواندن پلی‌لیست…</string>
+    <string name="imp_link_truncated">این پلی‌لیست آهنگ‌های بیشتری از آنچه پیوند نشان می‌دهد دارد، برای همین فقط %1$s آهنگ اول خوانده شد. با ورود به Spotify در Prism همه آن‌ها می‌آیند.</string>
+    <string name="imp_link_already_here">همه آهنگ‌های این پلی‌لیست از قبل در Prism هستند.</string>
+    <string name="imp_link_bad">این شبیه لینک پلی‌لیست Spotify نیست.</string>
+    <string name="imp_link_private">باز کردن این پلی‌لیست ممکن نشد. مطمئن شوید در Spotify عمومی است.</string>
+    <string name="imp_link_empty">آهنگی در این پلی‌لیست پیدا نشد.</string>
+    <string name="imp_link_failed">بارگیری این پلی‌لیست ممکن نشد. اتصال اینترنت را بررسی کرده و دوباره امتحان کنید.</string>
+    <string name="imp_link_tunemymusic">از سرویس دیگر</string>
 </resources>

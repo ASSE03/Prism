@@ -6165,4 +6165,17 @@
     <string name="video_as_song_title">Videos als Songs öffnen</string>
     <string name="video_as_song_info">Wenn du in der Suche oder auf Start ein Musikvideo antippst, wird stattdessen sein Song ohne Bild gespielt, sofern YouTube Music den Song hat. Ein Video ohne Song wird unverändert gespielt. Im Player kannst du weiterhin zum Video wechseln.</string>
     <string name="video_as_song_keywords">video song audio musikvideo suche start antippen öffnen abspielen als song bild</string>
+    <!-- Import public Spotify playlist by link -->
+    <string name="imp_link_group">Über einen Spotify-Link</string>
+    <string name="imp_link_info">Füge den Link zu einer beliebigen öffentlichen Spotify-Playlist ein. Prism liest ohne Anmeldung die ersten 100 Titel von der öffentlichen Seite des Links und sucht jeden auf YouTube Music. Bist du in Prism bei Spotify angemeldet, liest es die ganze Playlist mit deiner eigenen Sitzung. Das ist keine offizielle Spotify-Funktion. Die Playlist bleibt auf diesem Gerät.</string>
+    <string name="imp_link_paste">Einfügen</string>
+    <string name="imp_link_load">Playlist laden</string>
+    <string name="imp_link_reading">Playlist wird gelesen…</string>
+    <string name="imp_link_truncated">Diese Playlist hat mehr Titel, als ein Link zeigt, deshalb wurden nur die ersten %1$s gelesen. Wenn du dich in Prism bei Spotify anmeldest, kommen alle.</string>
+    <string name="imp_link_already_here">Alle Titel dieser Playlist sind bereits in Prism.</string>
+    <string name="imp_link_bad">Das sieht nicht nach einem Spotify-Playlist-Link aus.</string>
+    <string name="imp_link_private">Diese Playlist konnte nicht geöffnet werden. Stelle sicher, dass sie auf Spotify öffentlich ist.</string>
+    <string name="imp_link_empty">In dieser Playlist wurden keine Titel gefunden.</string>
+    <string name="imp_link_failed">Diese Playlist konnte nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.</string>
+    <string name="imp_link_tunemymusic">Von einem anderen Dienst</string>
 </resources>

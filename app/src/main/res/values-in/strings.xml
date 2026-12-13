@@ -6074,4 +6074,17 @@
     <string name="video_as_song_title">Buka video sebagai lagu</string>
     <string name="video_as_song_info">Saat Anda mengetuk video musik di pencarian atau Beranda, lagunya yang diputar, tanpa gambar, jika YouTube Music memilikinya. Video tanpa lagu diputar apa adanya. Anda tetap bisa beralih ke video dari pemutar.</string>
     <string name="video_as_song_keywords">video lagu audio video musik pencarian beranda ketuk buka putar sebagai lagu gambar</string>
+    <!-- Import public Spotify playlist by link -->
+    <string name="imp_link_group">Dari tautan Spotify</string>
+    <string name="imp_link_info">Tempel tautan playlist Spotify publik mana pun. Prism membaca 100 lagu pertama dari halaman publik tautan tanpa perlu masuk, lalu mencocokkan tiap lagu di YouTube Music. Jika Anda masuk ke Spotify di Prism, seluruh playlist dibaca dengan sesi Anda sendiri. Ini bukan fitur resmi Spotify. Playlist tetap di ponsel ini.</string>
+    <string name="imp_link_paste">Tempel</string>
+    <string name="imp_link_load">Muat playlist</string>
+    <string name="imp_link_reading">Membaca playlist…</string>
+    <string name="imp_link_truncated">Playlist ini punya lebih banyak lagu daripada yang ditampilkan tautan, jadi hanya %1$s pertama yang terbaca. Masuk ke Spotify di Prism akan membawa semuanya.</string>
+    <string name="imp_link_already_here">Semua lagu di playlist ini sudah ada di Prism.</string>
+    <string name="imp_link_bad">Ini tidak tampak seperti tautan playlist Spotify.</string>
+    <string name="imp_link_private">Tidak dapat membuka playlist ini. Pastikan playlist bersifat publik di Spotify.</string>
+    <string name="imp_link_empty">Tidak ada lagu yang ditemukan di playlist ini.</string>
+    <string name="imp_link_failed">Tidak dapat memuat playlist ini. Periksa koneksi Anda lalu coba lagi.</string>
+    <string name="imp_link_tunemymusic">Dari layanan lain</string>
 </resources>

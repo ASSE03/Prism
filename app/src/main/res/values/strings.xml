@@ -6239,4 +6239,18 @@
     <string name="video_as_song_title">Open videos as songs</string>
     <string name="video_as_song_info">When you tap a music video in search or on Home, play its song instead, without the picture, whenever YouTube Music has the song. A video with no song plays as it is. You can still switch to the video from the player.</string>
     <string name="video_as_song_keywords">video song audio music video search home tap open play as song picture</string>
+    <!-- Import public Spotify playlist by link -->
+    <string name="imp_link_placeholder" translatable="false">https://open.spotify.com/playlist/…</string>
+    <string name="imp_link_group">From a Spotify link</string>
+    <string name="imp_link_info">Paste a link to any public Spotify playlist. Prism reads the first 100 songs from the link\'s public page, with no sign-in, and matches each one on YouTube Music. Signed in to Spotify in Prism, it reads the whole playlist with your own session. This is not an official Spotify feature. The playlist stays on this phone.</string>
+    <string name="imp_link_paste">Paste</string>
+    <string name="imp_link_load">Load playlist</string>
+    <string name="imp_link_reading">Reading playlist…</string>
+    <string name="imp_link_truncated">This playlist has more songs than a link shows, so only the first %1$s were read. Signing in to Spotify in Prism brings in all of it.</string>
+    <string name="imp_link_already_here">Every song in this playlist is already in Prism.</string>
+    <string name="imp_link_bad">That doesn\'t look like a Spotify playlist link.</string>
+    <string name="imp_link_private">Couldn\'t open this playlist. Make sure it\'s set to public on Spotify.</string>
+    <string name="imp_link_empty">No songs found in this playlist.</string>
+    <string name="imp_link_failed">Couldn\'t load this playlist. Check your connection and try again.</string>
+    <string name="imp_link_tunemymusic">From another service</string>
 </resources>

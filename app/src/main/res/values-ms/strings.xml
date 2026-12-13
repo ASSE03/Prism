@@ -6074,4 +6074,17 @@
     <string name="video_as_song_title">Buka video sebagai lagu</string>
     <string name="video_as_song_info">Apabila anda mengetik video muzik dalam carian atau Laman Utama, lagunya dimainkan, tanpa gambar, jika YouTube Music mempunyainya. Video tanpa lagu dimainkan seperti biasa. Anda masih boleh beralih kepada video daripada pemain.</string>
     <string name="video_as_song_keywords">video lagu audio video muzik carian laman utama ketik buka main sebagai lagu gambar</string>
+    <!-- Import public Spotify playlist by link -->
+    <string name="imp_link_group">Daripada pautan Spotify</string>
+    <string name="imp_link_info">Tampal pautan mana-mana senarai main Spotify awam. Prism membaca 100 lagu pertama dari halaman awam pautan tanpa log masuk, dan memadankan setiap satu di YouTube Music. Jika anda log masuk ke Spotify dalam Prism, ia membaca keseluruhan senarai main dengan sesi anda sendiri. Ini bukan ciri rasmi Spotify. Senarai main kekal pada telefon ini.</string>
+    <string name="imp_link_paste">Tampal</string>
+    <string name="imp_link_load">Muatkan senarai main</string>
+    <string name="imp_link_reading">Membaca senarai main…</string>
+    <string name="imp_link_truncated">Senarai main ini mempunyai lebih banyak lagu daripada yang ditunjukkan pautan, jadi hanya %1$s pertama dibaca. Log masuk ke Spotify dalam Prism akan membawa semuanya.</string>
+    <string name="imp_link_already_here">Semua lagu dalam senarai main ini sudah ada dalam Prism.</string>
+    <string name="imp_link_bad">Itu tidak kelihatan seperti pautan senarai main Spotify.</string>
+    <string name="imp_link_private">Tidak dapat membuka senarai main ini. Pastikan ia ditetapkan kepada awam di Spotify.</string>
+    <string name="imp_link_empty">Tiada lagu ditemui dalam senarai main ini.</string>
+    <string name="imp_link_failed">Tidak dapat memuatkan senarai main ini. Semak sambungan anda dan cuba lagi.</string>
+    <string name="imp_link_tunemymusic">Daripada perkhidmatan lain</string>
 </resources>

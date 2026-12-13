@@ -6165,4 +6165,17 @@
     <string name="video_as_song_title">Buksan ang mga video bilang kanta</string>
     <string name="video_as_song_info">Kapag nag-tap ka ng music video sa paghahanap o sa Home, ang kanta nito ang patutugtugin, nang walang larawan, kung may kanta ito sa YouTube Music. Kapag walang kanta ang video, tutugtog ito nang gaya ng dati. Maaari ka pa ring lumipat sa video mula sa player.</string>
     <string name="video_as_song_keywords">video kanta audio music video paghahanap home tap buksan patugtugin bilang kanta larawan</string>
+    <!-- Import public Spotify playlist by link -->
+    <string name="imp_link_group">Mula sa link ng Spotify</string>
+    <string name="imp_link_info">Mag-paste ng link sa anumang pampublikong playlist ng Spotify. Binabasa ng Prism ang unang 100 kanta mula sa pampublikong pahina ng link, nang hindi nagsa-sign in, at hinahanap ang bawat isa sa YouTube Music. Kapag naka-sign in ka sa Spotify sa Prism, binabasa nito ang buong playlist gamit ang sarili mong session. Hindi ito opisyal na feature ng Spotify. Nananatili ang playlist sa teleponong ito.</string>
+    <string name="imp_link_paste">I-paste</string>
+    <string name="imp_link_load">I-load ang playlist</string>
+    <string name="imp_link_reading">Binabasa ang playlist…</string>
+    <string name="imp_link_truncated">Mas maraming kanta ang playlist na ito kaysa sa ipinapakita ng link, kaya ang unang %1$s lang ang nabasa. Maisasama ang lahat kapag nag-sign in ka sa Spotify sa Prism.</string>
+    <string name="imp_link_already_here">Nasa Prism na ang lahat ng kanta sa playlist na ito.</string>
+    <string name="imp_link_bad">Hindi mukhang link ng playlist sa Spotify iyan.</string>
+    <string name="imp_link_private">Hindi mabuksan ang playlist na ito. Siguraduhing pampubliko ito sa Spotify.</string>
+    <string name="imp_link_empty">Walang nakitang kanta sa playlist na ito.</string>
+    <string name="imp_link_failed">Hindi ma-load ang playlist na ito. Suriin ang iyong koneksyon at subukang muli.</string>
+    <string name="imp_link_tunemymusic">Mula sa ibang serbisyo</string>
 </resources>
