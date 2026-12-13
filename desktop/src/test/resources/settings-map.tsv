@@ -157,7 +157,7 @@ Player	player_menu_tiles	B		Big tiles in player menu	Top items of player menu
 Lyrics & Sing	lyrics_blur	A	look	Blur other lines	
 Lyrics & Sing	lyrics_progress_line	A	look	Progress line on lyrics	
 Lyrics & Sing	lyrics_source_button	A	look	Source button on lyrics	
-Lyrics & Sing	lyrics_sing_button	D		Sing button on lyrics	Sing
+Lyrics & Sing	lyrics_sing_button	A		Sing button on lyrics	Sing
 Lyrics & Sing	lyrics_order	A		Lyric source order	
 Lyrics & Sing	lyrics_off	A		Lyric sources turned off	
 Lyrics & Sing	prefer_synced	A		Prefer synced lyrics	
@@ -169,8 +169,8 @@ Lyrics & Sing	lyrics_file_words	D		Word timing in saved files	Downloads
 Lyrics & Sing	lyrics_file_translation	D		Translation in saved files	Downloads
 Lyrics & Sing	romanize_lyrics	A		Romanized lyrics	
 Lyrics & Sing	romanize_all	A		Romanize own-language script too	
-Lyrics & Sing	sing_always_ready	D		Prepare Sing ahead	Sing
-Lyrics & Sing	sing_cache_mb	D		Space for separated vocals	Sing
+Lyrics & Sing	sing_always_ready	A		Prepare Sing ahead	Sing
+Lyrics & Sing	sing_cache_mb	A		Space for separated vocals	Sing
 Lyrics & Sing	lyrics_scale	A	look	Lyric size	
 Lyrics & Sing	lyrics_font	A	look	Lyric font	
 Lyrics & Sing	lyrics_font_name	X		Imported lyric font's name	
@@ -204,7 +204,7 @@ Lyrics & Sing	lyrics_word_by_word	A	look	Word-by-word highlight
 Lyrics & Sing	lyrics_card	A	look	Lyrics on a card	
 Lyrics & Sing	lyrics_halo	A	look	Glow around sung words	
 Lyrics & Sing	lyrics_bold_lines	A	look	Bold lines	
-Lyrics & Sing	embedded_lyrics	D		Lyrics stored in song files	Local files
+Lyrics & Sing	embedded_lyrics	A		Lyrics stored in song files	
 Lyrics & Sing	lyrics_offset_ms	A		Global lyric timing offset	
 Lyrics & Sing	lyrics_on_videos	D	look	Lyrics over music videos	Video picture
 Lyrics & Sing	floating_lyrics	B		Floating lyrics bubble	Always-on-top lyrics window
@@ -318,7 +318,7 @@ Sound & quality	audio_quality	A		Streaming quality
 Sound & quality	cellular_quality	C		Quality on mobile data	
 Sound & quality	premium_stream	A		Premium 256 kbps streams	
 Sound & quality	lossless	A		Always the best stream	Check output format support
-Sound & quality	lossless_local	D		Play matching lossless local files	Local files
+Sound & quality	lossless_local	A		Play matching lossless local files	
 Sound & quality	normalize	A		Volume leveling	
 Sound & quality	skip_silence	A		Skip silence	Needs processing in desktop audio
 Sound & quality	video_max_height	D		Video resolution limit	Video picture
@@ -361,14 +361,14 @@ Downloads & data	data_saver	C		Mobile data saver
 Downloads & data	mix_tempo_cellular	C		Tempo analysis on mobile data	
 Downloads & data	download_wifi_only	C		Download only on Wi-Fi	
 Downloads & data	download_likes	D		Download liked songs	Downloads
-Downloads & data	smart_downloads	D		Smart Downloads	Downloads
-Downloads & data	offline_gb	D		Space for downloads and cache	Downloads
+Downloads & data	smart_downloads	A		Smart Downloads	
+Downloads & data	offline_gb	A		Space for downloads and cache	
 Downloads & data	smart_downloads_cellular	C		Smart Downloads on mobile data	
 Downloads & data	local_sections	D		Local files sections	Local files
 Downloads & data	no_video_on_data	C		No video on mobile data	
 Downloads & data	local_skip_folders	D		Folders left out	Local files
 Downloads & data	kept_playlists	D		Playlists kept downloaded	Downloads
-Downloads & data	own_lossy_files	D		Use own song files	Local files
+Downloads & data	own_lossy_files	A		Use own song files	
 Recommendations & history	release_notifications	B		New release notification	Windows notification
 Recommendations & history	rewind_notification	B		Rewind ready notification	Windows notification
 Recommendations & history	replay_hours	A		Replay time in hours	Replay stats
@@ -392,8 +392,8 @@ Car	car_screen_on	C		Screen on in car
 Car	car_device_key	C		Which Bluetooth device is the car	
 Car	car_device_name	C		Car device's name	
 Car	car_lyrics_translation	C		Translation in car	
-Speakers, TVs & browser	web_remote	D		Browser remote	Connect and casting
-Speakers, TVs & browser	handoff_available	D		Others can move playback here	Connect and casting
+Speakers, TVs & browser	web_remote	A		Browser remote	Connect and casting
+Speakers, TVs & browser	handoff_available	A		Others can move playback here	Connect and casting
 Accounts & sharing	discord_presence	B		Discord status	Through the Discord app on this computer (local pipe), no Discord sign-in
 Accounts & sharing	share_youtube_links	A		Share youtube.com links	
 Accounts & sharing	spotify_mobile_data	C		Spotify refresh on mobile data	
@@ -431,3 +431,10 @@ Not on a page	library_folders_last	A		Folders first or last
 Not on a page	car_lyrics_on_phone_split_184	X		One-time migration flag	
 Not on a page	new_install_look_repaired_1876	X		One-time migration flag	
 Not on a page	smart_downloads_kept_1811	X		One-time migration flag	
+# desktop/on-core: phone settings merged in from main (1.8.9.6); the orchestrator may re-sort them.
+Playback	face_down_stay_paused	C		Picking the phone up leaves the music paused	Phone sensor
+Playback	face_down_sensitivity	C		How long the phone lies face down before the pause	Phone sensor
+Home & library	library_last_tab	D		The Library tab last used, for "Open Library on" Last used	Waits for Last used on the desktop's Library
+Home & library	library_hide_buttons	D		Library > Playlists' hidden action buttons	Waits for those buttons on the desktop
+Player	video_fill_fullscreen	D		A full-screen music video covers the screen, cropped	Waits for full-screen video on the desktop
+Not on a page	tv_backdrop_style	C		TV player background: color mesh or blurred cover	TV only

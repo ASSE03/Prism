@@ -34,7 +34,8 @@ interface Decoder : Closeable {
 }
 
 object Decoders {
-    enum class Container { WEBM, MP4, MP3 }
+    // FLAC, OGG (Vorbis, Opus) and WAV: the listener's own files and lossless (desktop/offline, B25 and B26).
+    enum class Container { WEBM, MP4, MP3, FLAC, OGG, WAV }
 
     /**
      * From a stream's mime type ("audio/webm; codecs=opus", "audio/mp4; codecs=mp4a.40.2"), or the file's first bytes
@@ -45,21 +46,44 @@ object Decoders {
         mime?.contains("mp4", true) == true -> Container.MP4
         mime?.contains("mpeg", true) == true -> Container.MP3
         else -> {
-            val head = src.readFully(0, 8)
+            val head = src.readFully(0, minOf(12L, src.length).toInt().coerceAtLeast(8))
             when {
                 head[0] == 0x1A.toByte() && head[1] == 0x45.toByte() -> Container.WEBM
+                magic(head, 0, "fLaC") || (magic(head, 0, "ID3") && looksLikeFlacAfterId3(src)) -> Container.FLAC
+                magic(head, 0, "OggS") -> Container.OGG
+                (magic(head, 0, "RIFF") || magic(head, 0, "RF64")) && head.size >= 12 && magic(head, 8, "WAVE") -> Container.WAV
                 Mp3Decoder.looksLikeMp3(head) -> Container.MP3
                 else -> Container.MP4
             }
         }
     }
 
+    private fun magic(b: ByteArray, at: Int, m: String) = b.size >= at + m.length && m.indices.all { b[at + it] == m[it].code.toByte() }
+
+    /** An ID3v2 tag in front of "fLaC" (some taggers write one before a FLAC stream). */
+    private fun looksLikeFlacAfterId3(src: ByteSource): Boolean = runCatching {
+        val h = src.readFully(0, 10)
+        val size = ((h[6].toInt() and 0x7F) shl 21) or ((h[7].toInt() and 0x7F) shl 14) or ((h[8].toInt() and 0x7F) shl 7) or (h[9].toInt() and 0x7F)
+        val at = 10L + size + if (h[5].toInt() and 0x10 != 0) 10 else 0
+        String(src.readFully(at, 4), Charsets.ISO_8859_1) == "fLaC"
+    }.getOrDefault(false)
+
+    /** "flac 24-bit 96 kHz", "opus 48 kHz": what a file plays as, for Stats for nerds. */
+    fun describe(d: Decoder): String {
+        val bits = (d as? HiResInfo)?.bitsPerSample?.takeIf { it > 0 }?.let { "$it-bit " }.orEmpty()
+        return "${d.codec} $bits${d.sampleRate / 1000.0}".removeSuffix(".0") + " kHz" + (if (d.channels == 1) " mono" else "")
+    }
+
     /** Opens [src] and positions it at [startFrame] (content frames at the decoder's rate). */
     fun open(src: ByteSource, mime: String? = null, startFrame: Long = 0): Decoder {
         val d = when (containerOf(mime, src)) {
             Container.WEBM -> WebmOpusDecoder(src)
-            Container.MP4 -> Mp4AacDecoder(src)
+            // A file's MP4 may be Apple Lossless (streams always say they're AAC).
+            Container.MP4 -> if (mime == null && Mp4Demuxer(src).codec == "alac") AlacFileDecoder(src) else Mp4AacDecoder(src)
             Container.MP3 -> Mp3Decoder(src)
+            Container.FLAC -> FlacDecoder(src)
+            Container.OGG -> OggDecoder(src)
+            Container.WAV -> WavDecoder(src)
         }
         if (startFrame > 0) d.seek(startFrame)
         return d
@@ -114,7 +138,7 @@ class WebmOpusDecoder(private val src: ByteSource) : Decoder {
             val n = dec.decode(f.data, 0, f.data.size, pcm, 0, 5760, false)
             val start = next
             next += n
-            val keepFrom = maxOf(0L, dropUntil - start).toInt().coerceAtMost(n)
+            val keepFrom = DecoderLimits.dropped(dropUntil, start, n)
             var keepTo = n
             if (f.discardPaddingNs > 0) { sawDiscardPadding = true; keepTo -= Math.round(f.discardPaddingNs * 48000.0 / 1e9).toInt().coerceIn(0, n) }
             if (durationFrames > 0 && start + keepTo > durationFrames) keepTo = (durationFrames - start).toInt().coerceAtLeast(0)
@@ -190,7 +214,7 @@ class Mp4AacDecoder(private val src: ByteSource) : Decoder {
             if (n == 0) continue
             val start = toFrames(s.dts) - priming
             if (durationFrames > 0 && start >= durationFrames) return null
-            val keepFrom = maxOf(0L, dropUntil - start).toInt().coerceAtMost(n)
+            val keepFrom = DecoderLimits.dropped(dropUntil, start, n)
             var keepTo = n
             if (durationFrames > 0 && start + keepTo > durationFrames) keepTo = (durationFrames - start).toInt()
             if (keepTo <= keepFrom) continue

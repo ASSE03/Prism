@@ -84,7 +84,7 @@ internal object Loudness {
  */
 object SoundQualityPage : PageSpec {
     override val keys = listOf(
-        "lossless", "audio_quality", "premium_stream", "normalize", "normalize_target", "normalize_albums", "skip_silence", "skip_silence_episodes",
+        "lossless", "lossless_local", "audio_quality", "premium_stream", "normalize", "normalize_target", "normalize_albums", "skip_silence", "skip_silence_episodes",
         "soft_spatial", "soft_spatial_amount", "eq",
     )
 
@@ -113,6 +113,11 @@ object SoundQualityPage : PageSpec {
                 SwitchRow(
                     tr(R.string.lossless_playback), s.lossless, info = tr(R.string.d_override_lossless_info), changed = s.lossless != d.lossless,
                 ) { prefs.setLossless(it) }
+                // desktop/offline (B25): lossless files in your music folders play instead of the stream.
+                if (desktop.offline.LocalOffline.current != null) SwitchRow(
+                    tr(R.string.d_offline_lossless_files), s.losslessLocal, info = tr(R.string.d_offline_lossless_files_info),
+                    changed = s.losslessLocal != d.losslessLocal,
+                ) { prefs.setLosslessLocal(it) }
                 if (!s.lossless) ChoiceRow(
                     tr(R.string.sound_streaming_quality), AudioQuality.entries, s.audioQuality, { it.label }, changed = s.audioQuality != d.audioQuality,
                 ) { prefs.setAudioQuality(it) }

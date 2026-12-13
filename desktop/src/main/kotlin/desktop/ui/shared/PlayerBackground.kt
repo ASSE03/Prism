@@ -38,7 +38,8 @@ import com.prism.music.ui.theme.schemeFromSeed
 @Composable
 fun PlayerBackground(art: String?, modifier: Modifier = Modifier) {
     val settings = LocalAppSettings.current
-    val pick = settings.player.background
+    // I272 (main, 1.8.9.6): Follow the phone is Black or White by the system's dark mode, as on the phone.
+    val pick = settings.player.background.resolve(androidx.compose.foundation.isSystemInDarkTheme())
     val show = settings.player.backdropShow
     val usesMesh = pick == PlayerBackground.MESH || pick == PlayerBackground.WHITE
     val mesh = rememberArtworkMesh(art.takeIf { usesMesh })
@@ -61,7 +62,8 @@ fun PlayerBackground(art: String?, modifier: Modifier = Modifier) {
                 Blackout(show)
             }
             PlayerBackground.THEME -> ThemeBackdrop()
-            PlayerBackground.BLACK -> Box(Modifier.fillMaxSize().background(Color.Black))
+            // FOLLOW_PHONE never gets here ([resolve] above made it Black or White).
+            PlayerBackground.BLACK, PlayerBackground.FOLLOW_PHONE -> Box(Modifier.fillMaxSize().background(Color.Black))
             // #232: the cover's own colors, nothing blurred; I125 (#682, 1.8.9.5): One color, its main color in lighter and
             // darker shades. The phone's CoverGradient.kt, shared as it is.
             PlayerBackground.GRADIENT -> CoverGradientBackdrop(gradient, settings.view.gradientDepth)

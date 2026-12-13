@@ -6030,4 +6030,22 @@
     <string name="tv_ambient_keep_player">แสดงเพลเยอร์ค้างไว้</string>
     <string name="tv_ambient_keep_info">แสดงเพลเยอร์ค้างไว้: ขณะเพลงเล่น เพลเยอร์จะอยู่บนหน้าจอต่อไป แทนหน้าจอบรรยากาศหรือภาพพักหน้าจอของทีวี</string>
     <string name="moved">ย้าย “%1$s” แล้ว</string>
+    <string name="follow_the_phone">ตามโทรศัพท์</string>
+    <string name="tv_backdrop_style">สไตล์พื้นหลัง</string>
+    <!-- 1.8.9.6 (I289, #805): Fill the screen with full-screen video -->
+    <string name="fill_the_screen_with_video">วิดีโอเต็มหน้าจอเติมเต็มหน้าจอ</string>
+    <string name="fill_the_screen_with_video_info">มิวสิกวิดีโอแบบเต็มหน้าจอจะคลุมทั้งหน้าจอและตัดขอบออก แทนที่จะอยู่ในแถบสีดำ ปุ่มเติมเต็มบนวิดีโอเต็มหน้าจอก็เปลี่ยนค่านี้ได้เช่นกัน</string>
+    <string name="fill_the_screen_with_video_keywords">เติมเต็ม พอดี ซูม ครอป แถบดำ เลตเตอร์บ็อกซ์ เต็มหน้าจอ มิวสิกวิดีโอ อัตราส่วน</string>
+    <string name="last_used">ใช้ล่าสุด</string>
+    <string name="hl_library_buttons">ปุ่มในคลังเพลง</string>
+    <string name="hl_library_buttons_info">เลือกปุ่มที่จะแสดงเหนือเพลย์ลิสต์ของคุณในคลังเพลง</string>
+    <string name="hl_library_buttons_keywords">ซ่อน แสดง คลังเพลง ปุ่ม เปิดลิงก์ โฟลเดอร์ใหม่ เพลย์ลิสต์อัจฉริยะ</string>
+    <string name="playback_face_down_stay">คงหยุดชั่วคราวเมื่อหยิบขึ้น</string>
+    <string name="playback_face_down_stay_info">เมื่อคุณหยิบโทรศัพท์ขึ้น เพลงจะยังคงหยุดชั่วคราวจนกว่าคุณจะกดเล่น</string>
+    <string name="playback_face_down_stay_keywords">คว่ำหน้าจอ พลิก หยิบขึ้น คงหยุดชั่วคราว ไม่เล่นต่อ</string>
+    <string name="playback_face_down_sensitivity">ความไวการคว่ำหน้าจอ</string>
+    <string name="playback_face_down_sensitivity_info">โทรศัพท์ต้องคว่ำหน้าจอนานเท่าไรก่อนที่เพลงจะหยุดชั่วคราว ระดับสูงตอบสนองเร็วกว่า ระดับต่ำรอนานกว่า การพลิกเร็ว ๆ จึงไม่ทำให้เพลงหยุด</string>
+    <string name="playback_face_down_sensitivity_keywords">คว่ำหน้าจอ พลิก ความไว นานเท่าไร หน่วงเวลา เร็วขึ้น ช้าลง ต่ำ กลาง สูง</string>
+    <string name="playback_face_down_group">เมื่อคว่ำโทรศัพท์</string>
+    <string name="download_now">ดาวน์โหลดตอนนี้</string>
 </resources>

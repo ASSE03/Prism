@@ -208,4 +208,20 @@ class CrossfadePlayerTest {
         val lastA = (0 until pcm.size / 2).last { pcm[2 * it] > 0f }
         assertEquals(0.5f, pcm[2 * (lastA + 1) + 1], 1e-4f)
     }
+
+    /** upcoming(n): the songs after the playing one in play order, Shuffle's when it's on (desktop/offline loads them ahead). */
+    @Test fun upcomingFollowsThePlayOrder() {
+        val ids = listOf("a", "b", "c", "d", "e")
+        val p = player(ids.associateWith { left })
+        p.playQueue(ids.map { song(it) })
+        await("playing") { p.state.value.playing }
+        assertEquals(listOf("b", "c"), p.upcoming(2).map { it.id })
+        assertEquals(listOf("b", "c", "d", "e"), p.upcoming(10).map { it.id })
+        assertEquals(emptyList<String>(), p.upcoming(0).map { it.id })
+        p.setShuffle(true)
+        await("shuffled") { p.state.value.shuffle }
+        val order = p.playOrder()
+        val after = order.drop(order.indexOf(p.state.value.index) + 1).map { ids[it] }
+        assertEquals(after.take(3), p.upcoming(3).map { it.id })
+    }
 }

@@ -143,14 +143,17 @@ class SettingsReachTest {
     // ------------------------------------------------------------------ Tests
 
     @Test fun theMapAndTheCodeAreReadWhole() {
-        assertEquals("rows in the map", 430, map.size)
+        // 436: main's six new phone settings (1.8.9.6), merged in with :core (desktop/on-core): C or D, none A or B.
+        assertEquals("rows in the map", 436, map.size)
         // 281: "stop when swiped away" is C on a computer (the close button has the desktop's own key, 7 Dec).
         // 284: the equalizer and Prism Spatial (eq, soft_spatial, soft_spatial_amount) are A since the desktop's own sound
         // chain runs them (milestone 4, B16 and B17).
         // 285: the Discord status (discord_presence) is B, through the Discord app on the computer (milestone 4, B5).
         // 294: Replay's nine (Replay's card and graph, hours, theme colors, the stories' type, the three notices, Finish
         // the lyric) since the desktop has Replay (milestone 4, B1-B3).
-        assertEquals("A and B settings in the map", 302, reachable.size)
+        // 304: Sing's three (B44), Prism Connect's two (B35, B38), and offline's five: smart_downloads, offline_gb (B23),
+        // own_lossy_files, lossless_local (B25), embedded_lyrics (B27); 312: desktop/sound's eight (B18-B21: crossfade and Automix).
+        assertEquals("A and B settings in the map", 312, reachable.size)
         assertTrue("setters read from Settings.kt: ${setters.size}", setters.size > 300)
         // Looks holds no setting of its own (a Look is all of the look settings): the map has no rows for it.
         assertEquals("every page of the map is known", phonePages.keys - "Looks", map.map { it.page }.toSet() - "Not on a page")

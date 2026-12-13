@@ -38,6 +38,11 @@ interface PlayerController {
     fun seekTo(ms: Long)
     /** 0..1, the player's own volume (never the system's). */
     fun setVolume(volume: Float)
+    /**
+     * While casting (desktop.connect.DesktopCast): the player plays on as the clock with no sound of its own. Its volume,
+     * and "Volume at zero pauses", are left as they are. (desktop/devices; a player without sound ignores it.)
+     */
+    fun setCastSilent(on: Boolean) {}
     fun setShuffle(on: Boolean)
     /**
      * Shuffle's button: off → shuffle → Smart Shuffle (where the queue allows it, and Settings → Playback → Shuffle
@@ -63,6 +68,11 @@ interface PlayerController {
      * blend into each other beat-matched (Crossfade or not). For the queue it was turned on in: a new queue starts with it off.
      */
     fun setDjMode(on: Boolean) {}
+    /**
+     * The next [n] songs in play order after the one playing (Shuffle's order when it's on), for loading ahead
+     * (desktop/offline). A player that doesn't say gives none. Any thread.
+     */
+    fun upcoming(n: Int): List<Song> = emptyList()
 }
 
 enum class RepeatMode { OFF, ALL, ONE }

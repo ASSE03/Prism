@@ -1,4 +1,5 @@
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
+import java.security.MessageDigest
 import java.util.Properties
 
 plugins {
@@ -17,7 +18,7 @@ kotlin { jvmToolchain(17) }
 room { schemaDirectory("$projectDir/schemas") }
 
 /**
- * The app's version follows the phone's (plan-desktop.md §6: one release carries both files): app/build.gradle.kts's
+ * The app's version follows the phone's (plan-desktop.md Â§6: one release carries both files): app/build.gradle.kts's
  * versionName, read here, never changed. The About page and the update check use it (desktop.app.BuildInfo.VERSION).
  */
 val prismVersion: String = Regex("""versionName\s*=\s*"([^"]+)"""").find(file("../app/build.gradle.kts").readText())
@@ -43,19 +44,7 @@ val sharedSrc = layout.buildDirectory.dir("shared-src")
 val copyShared by tasks.registering(Sync::class) {
     from("../app/src/main/java") {
         include(
-            "com/prism/music/data/innertube/**",
-            "com/prism/music/data/model/**",
-            "com/prism/music/data/stream/StreamResolver.kt",
-            "com/prism/music/data/stream/AudioPick.kt",
-            "com/prism/music/data/stream/CachedFormat.kt",
-            "com/prism/music/data/stream/NetPath.kt",
-            "com/prism/music/data/lyrics/Lyrics.kt",
-            "com/prism/music/data/lyrics/SongMatch.kt",
-            "com/prism/music/data/lyrics/WordTiming.kt",
-            "com/prism/music/data/lyrics/roman/**",
-            "com/prism/music/data/lyrics/HanForms.kt",
-            "com/prism/music/data/lyrics/LyricsSync.kt",
-            "com/prism/music/data/MoodsCache.kt",
+            // data/innertube, data/model, data/lyrics, data/stream and MoodsCache are :core's now (project(":core") below).
             "com/prism/music/data/BestPart.kt",
             // What counts as a play, and pausing history: the phone's own rules (desktop.data.PlayHistory).
             "com/prism/music/data/HistoryRules.kt",
@@ -109,6 +98,8 @@ val copyShared by tasks.registering(Sync::class) {
             "com/prism/music/data/looks/Looks.kt",
             "com/prism/music/data/looks/Seasons.kt",
             "com/prism/music/data/looks/LookStore.kt",
+            // What a scheduled Day and night turn still changes over the listener's own changes (main, 1.8.9.6 I274).
+            "com/prism/music/data/looks/LookColors.kt",
             "com/prism/music/data/looks/SunClock.kt",
             "com/prism/music/data/AutoplayLength.kt",
             // The player's queue rules (desktop.player): the explicit filter, and the songs heard this session.
@@ -128,7 +119,7 @@ val copyShared by tasks.registering(Sync::class) {
             // The Classic icon pack (Prism 1.6's drawings): the sidebar and player bar draw with it when it is picked.
             "com/prism/music/ui/theme/ClassicIcons.kt",
             // The settings kit, as on the phone (milestone 3): the five row types, the group cards, the pick sheets and
-            // their ⓘ, with Prism's switch, slider, chips and segmented control. The desktop's stand-ins (src/main/kotlin)
+            // their â“˜, with Prism's switch, slider, chips and segmented control. The desktop's stand-ins (src/main/kotlin)
             // give them a window's dialog for a sheet, the phone's icon drawings, and the few pieces of Components.kt
             // they reach. The pages themselves are the desktop's (desktop.ui.settings).
             "com/prism/music/ui/components/Controls.kt",
@@ -139,7 +130,7 @@ val copyShared by tasks.registering(Sync::class) {
             // The settings' merged choices (glass, changing screens; Home's).
             "com/prism/music/ui/screens/LookChoices.kt",
             "com/prism/music/ui/screens/HomeChoices.kt",
-            // The player's and the lyrics' drawing, as on the phone (milestone 3, §3a point 2): the lyric renderer and its
+            // The player's and the lyrics' drawing, as on the phone (milestone 3, Â§3a point 2): the lyric renderer and its
             // styles, the player's backgrounds, the record and the tape, the visualizer and its ear, the pages'
             // backgrounds and the ambient frost. Their Android pieces have desktop stand-ins in the same packages
             // (src/main/kotlin: android.graphics.Bitmap, coil3, the container, the player's clock, PlayerParts.kt).
@@ -152,7 +143,6 @@ val copyShared by tasks.registering(Sync::class) {
             "com/prism/music/ui/player/Cassette.kt",
             "com/prism/music/ui/player/VisualizerViews.kt",
             "com/prism/music/playback/Visualizer.kt",
-            "com/prism/music/data/lyrics/LyricsTranslator.kt",
             "com/prism/music/ui/theme/Backdrops.kt",
             "com/prism/music/ui/theme/Designs.kt",
             "com/prism/music/ui/theme/SeasonalDesigns.kt",
@@ -217,6 +207,8 @@ val copyShared by tasks.registering(Sync::class) {
             "com/prism/music/data/spotify/SpotifySession.kt",
             "com/prism/music/data/spotify/SpotifyWeb.kt",
             "com/prism/music/data/spotify/SpotifyWebParse.kt",
+            // desktop/spotify-web (milestone 7, B31): Spotify's canvas finder, as it is (desktop.spotify.SpotifyCanvasFinder).
+            "com/prism/music/data/spotify/SpotifyCanvas.kt",
             // Podcasts (milestone 4, B10): feeds read, guarded and kept the phone's way (data/library/rss-shows.json), episodes'
             // places (EpisodeProgress, its prefs files in data/prefs) and a show's episode search, as they are.
             "com/prism/music/data/podcast/RssFeed.kt",
@@ -254,10 +246,57 @@ val copyShared by tasks.registering(Sync::class) {
             "com/prism/music/playback/DjMode.kt",
             "com/prism/music/data/SongWaves.kt",
             "com/prism/music/data/SongTraits.kt",
+            // desktop/finish-m9 (B42): Blend taste-code encoding/decoding and deterministic matching maths.
+            "com/prism/music/data/blend/BlendCode.kt",
+            "com/prism/music/data/blend/BlendMaths.kt",
+            // desktop/sing (B44, B45): Sing's separation (Spleeter on ONNX Runtime, the quick way, the pace rules), its
+            // store of separated vocals, and song recognition's fingerprint and Shazam lookup, as they are on the phone.
+            "com/prism/music/playback/sing/Spleeter.kt",
+            "com/prism/music/playback/sing/SingPace.kt",
+            "com/prism/music/playback/sing/StemStore.kt",
+            "com/prism/music/data/recognize/ShazamSignature.kt",
+            "com/prism/music/data/recognize/Shazam.kt",
+            // desktop/devices (F3, B35-B41): Prism Connect beyond the sign-in, as on the phone: reaching another Prism, the
+            // web remote's server and pairing, casting to UPnP / DLNA speakers, TVs and Sonos (SSDP, descriptions, SOAP, the
+            // media server) and Google Cast (Prism's own Cast protocol over TLS). The desktop's doors are in desktop.connect.
+            "com/prism/music/connect/LinkReach.kt",
+            "com/prism/music/connect/RemoteServer.kt",
+            "com/prism/music/connect/Upnp.kt",
+            "com/prism/music/connect/Discovery.kt",
+            "com/prism/music/connect/LanHttp.kt",
+            "com/prism/music/connect/MediaServer.kt",
+            "com/prism/music/connect/RendererControl.kt",
+            "com/prism/music/connect/RendererLink.kt",
+            "com/prism/music/connect/CastBodies.kt",
+            "com/prism/music/connect/GoogleCast.kt",
+            // Offline and your files (desktop/offline, B22-B27): Library's "Downloaded" rules, offline queues, and the
+            // phone's lyric tag reader and writer for your own files, as they are.
+            "com/prism/music/data/LibraryDownloaded.kt",
+            "com/prism/music/playback/OfflineQueue.kt",
+            "com/prism/music/data/local/EmbeddedLyrics.kt",
+            "com/prism/music/data/local/LyricsTags.kt",
+            // Pages kept for offline (B24): the account's lists and the playlists, albums and artists opened.
+            "com/prism/music/data/OfflineLibrary.kt",
+            "com/prism/music/data/PlaylistMembership.kt",
+            // Your own files standing in for streams (B25): the phone's matching and which file wins.
+            "com/prism/music/data/local/OwnFiles.kt",
         )
+        // desktop/devices: the shared servers (the web remote, the casting media server) listen on the one address
+        // DesktopBind names (this computer's home network card; 127.0.0.1 until one is picked, and in every test), never on
+        // every address as the phone does. Only the two lines that open the server change; DesktopBindTest checks both.
+        filesMatching("com/prism/music/connect/HttpServer.kt") {
+            filter { it.replace("ServerSocket(preferredPort)", "DesktopBind.server(preferredPort)").replace("ServerSocket(0)", "DesktopBind.server(0)") }
+        }
     }
     into(sharedSrc)
 }
+// desktop/offline (B26): the phone's vendored Apple Lossless decoder (Java, BSD-3), compiled as it is.
+val sharedJava = layout.buildDirectory.dir("shared-java")
+val copySharedJava by tasks.registering(Sync::class) {
+    from("../app/src/main/java") { include("com/beatofthedrum/alacdecoder/**") }
+    into(sharedJava)
+}
+sourceSets.main { java.srcDir(copySharedJava) }
 sourceSets.main {
     kotlin.srcDir(copyShared)
 }
@@ -305,7 +344,7 @@ tasks.processResources {
         include("values/strings.xml", "values-*/strings.xml")
         exclude("values-night-v31/**", "values-v31/**")
     }
-    // The phone's typefaces (Text → Font), read by the shared AppFonts through R.font (fonts/<name>.ttf|otf).
+    // The phone's typefaces (Text â†’ Font), read by the shared AppFonts through R.font (fonts/<name>.ttf|otf).
     from("../app/src/main/res/font") { include("*.ttf", "*.otf"); into("fonts") }
     // License texts the phone already ships (read only); the desktop's own are in src/main/resources/licenses.
     from("../app/src/main/assets/licenses") { into("licenses") }
@@ -313,11 +352,16 @@ tasks.processResources {
     from("icons") { include("prism.png"); into("icons") }
     // Prism's icon drawings, read by the desktop's PrismIcons (com.prism.music.ui.theme) as the phone's generator reads them.
     from("../design/icons") { include("*.svg"); into("icons/prism") }
+    // desktop/devices: the web remote's page, as the phone serves it (read only).
+    from("../app/src/main/assets") { include("remote/**") }
 }
 
 val graalSpike by configurations.creating
 
 dependencies {
+    // Prism's engine, the phone's own :core (settings.gradle.kts). Kuromoji's dictionary is downloaded on first use, as
+    // below, so it isn't packed.
+    implementation(project(":core")) { exclude(group = "com.atilika.kuromoji") }
     implementation(compose.desktop.currentOs)
     implementation(compose.material3)
     implementation("com.squareup.okhttp3:okhttp:5.5.0")
@@ -352,12 +396,18 @@ dependencies {
     implementation("net.sf.kxml:kxml2:2.3.0")
     // RSS episodes' MP3 sound: JLayer, a pure-Java MP3 decoder; LGPL-2.1.
     implementation("javazoom:jlayer:1.0.1")
+    // desktop/offline (B25-B27): Ogg Vorbis files (JOrbis, LGPL-2.0-or-later) and your files' tags (JAudiotagger, LGPL-2.1).
+    implementation("org.jcraft:jorbis:0.0.17")
+    implementation("net.jthink:jaudiotagger:3.0.1")
     // Japanese readings: downloaded on first use, as on Android (ModelStore), so not packed.
     compileOnly("com.atilika.kuromoji:kuromoji-ipadic:0.9.0")
     graalSpike("com.atilika.kuromoji:kuromoji-ipadic:0.9.0")
     // The database: Room with SQLite built in (the phone's Room version; Apache-2.0, SQLite itself public domain).
     implementation("androidx.room:room-runtime:2.8.5")
     implementation("androidx.sqlite:sqlite-bundled:2.6.2")
+    // desktop/devices (F3): finding Prisms and Google Cast devices on the home network in place of Android's NSD (mDNS /
+    // DNS-SD); JmDNS is Apache-2.0, its logging facade slf4j-api MIT.
+    implementation("org.jmdns:jmdns:3.6.5")
     ksp("androidx.room:room-compiler:2.8.5")
     testImplementation("androidx.room:room-testing:2.8.5")
     testImplementation(kotlin("test"))
@@ -378,6 +428,8 @@ compose.desktop {
             description = "Prism"
             licenseFile.set(file("../LICENSE"))
             modules("java.instrument", "java.management", "java.net.http", "jdk.dynalink", "jdk.unsupported", "java.naming", "jdk.crypto.ec", "java.sql")
+            // B49: no installer file associations (they can take a music type over); the installed app adds itself to
+            // "Open with" and registers prism:// links instead (desktop.app.WindowsRegistration).
             windows { iconFile.set(file("icons/prism.ico")); menuGroup = "Prism"; upgradeUuid = "6f1b8c1e-3d0a-4c55-9a77-2b0b3f8e9a10"; shortcut = true; perUserInstall = true }
         }
     }
@@ -595,3 +647,27 @@ val licenseModules by tasks.registering {
     }
 }
 sourceSets.test { resources.srcDir(licenseModules) }
+
+// desktop/sing (B44): ONNX Runtime for Java (Microsoft, MIT), which Sing runs Spleeter on, with only its Windows x64
+// libraries: the published jar carries every system's (51 MB); this copy of it drops the others (Linux, Mac). The same
+// version as the phone's. Loaded only when Sing first separates a song.
+val ortFull by configurations.creating { isTransitive = false }
+dependencies { ortFull("com.microsoft.onnxruntime:onnxruntime:1.31.0") }
+// desktop/sing: the jar as Maven Central has it (its SHA-1 there, b7a30ddd…, matched on 13 Dec 2026), checked before
+// it's repacked with only its Windows x64 libraries and without any signature files (a repacked jar isn't signed).
+val ortSha256 = "d3f903af31fe8f01300adb6b2b67297aa5bee7895909afc32e76ef29a3921149"
+val ortWindowsJar by tasks.registering(Jar::class) {
+    archiveFileName.set("onnxruntime-1.31.0-win-x64.jar")
+    destinationDirectory.set(layout.buildDirectory.dir("onnxruntime"))
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    inputs.property("ortSha256", ortSha256)
+    doFirst {
+        val sha = MessageDigest.getInstance("SHA-256").digest(ortFull.singleFile.readBytes()).joinToString("") { "%02x".format(it) }
+        check(sha == ortSha256) { "onnxruntime-1.31.0.jar isn't the one checked (SHA-256 $sha)" }
+    }
+    from({ zipTree(ortFull.singleFile) }) {
+        exclude { it.path.startsWith("ai/onnxruntime/native/") && !it.path.startsWith("ai/onnxruntime/native/win-x64") }
+        exclude("META-INF/*.SF", "META-INF/*.DSA", "META-INF/*.RSA", "META-INF/*.EC")
+    }
+}
+dependencies { implementation(files(ortWindowsJar)) }

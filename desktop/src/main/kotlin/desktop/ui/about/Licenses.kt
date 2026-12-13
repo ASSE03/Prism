@@ -45,6 +45,13 @@ object Licenses {
             "https://github.com/DV8FromTheWorld/JAADec", listOf("com.tianscar.javasound:jaad")),
         Library("JLayer (MP3 decoder)", "JavaZoom", "LGPL-2.1", listOf("lgpl-2.1"),
             "http://www.javazoom.net/javalayer/javalayer.html", listOf("javazoom:jlayer")),
+        // desktop/offline: lossless and Ogg files, and your own files' tags.
+        Library("JOrbis (Ogg Vorbis decoder)", "ymnk, JCraft", "LGPL-2.0-or-later (used under LGPL-2.1)", listOf("lgpl-2.1"),
+            "http://www.jcraft.com/jorbis/", listOf("org.jcraft:jorbis")),
+        Library("Jaudiotagger (song file tags)", "Paul Taylor and others", "LGPL-2.1", listOf("lgpl-2.1"),
+            "https://bitbucket.org/ijabz/jaudiotagger", listOf("net.jthink:jaudiotagger")),
+        Library("Java Apple Lossless decoder (ALAC)", "Peter McQuillan, David Hammerton", "BSD", listOf("alac-java"),
+            "https://github.com/soiaf/Java-Apple-Lossless-decoder"),
         Library("kXML 2 (XML pull parser)", "Stefan Haustein", "MIT", listOf("kxml2"),
             "http://kxml.sourceforge.net", listOf("net.sf.kxml:kxml2")),
         // Dual licensed; Prism uses it under Apache-2.0.
@@ -55,6 +62,10 @@ object Licenses {
             listOf("com.google.zxing")),
         Library("OkHttp, Okio", "Square", "Apache-2.0", listOf("apache-2.0"), "https://square.github.io/okhttp",
             listOf("com.squareup.okhttp3", "com.squareup.okio")),
+        // desktop/sing (B44): Sing's engine (only its Windows x64 library, carried in the app) and its downloaded model.
+        Library("ONNX Runtime (Sing's engine)", "Microsoft", "MIT", listOf("onnxruntime-windows"), "https://github.com/microsoft/onnxruntime"),
+        Library("Spleeter, 2-stem model (Sing; downloaded on first use)", "Deezer; ONNX conversion by sherpa-onnx", "MIT", listOf("spleeter"),
+            "https://github.com/deezer/spleeter"),
         Library("Kotlin, kotlinx coroutines, serialization, datetime, atomicfu", "JetBrains", "Apache-2.0",
             listOf("apache-2.0"), "https://kotlinlang.org", listOf("org.jetbrains.kotlin", "org.jetbrains.kotlinx")),
         Library("Compose Multiplatform", "JetBrains, the Android Open Source Project", "Apache-2.0", listOf("apache-2.0"),
@@ -78,6 +89,10 @@ object Licenses {
         Library("Skia (inside Skiko)", "Google", "BSD-3-Clause", listOf("skia"), "https://skia.org"),
         Library("JetBrains annotations, JBR API", "JetBrains", "Apache-2.0", listOf("apache-2.0"),
             "https://github.com/JetBrains/java-annotations", listOf("org.jetbrains:annotations", "org.jetbrains.runtime")),
+        // desktop/devices (F3): finding Prisms and Google Cast devices on the home network (mDNS), and its logging facade.
+        Library("JmDNS", "Arthur van Hoff, Rick Blair, Jeff Sonstein, Werner Randelshofer, Pierre Frisch, Scott Lewis and others",
+            "Apache-2.0", listOf("apache-2.0"), "https://github.com/jmdns/jmdns", listOf("org.jmdns")),
+        Library("SLF4J API", "QOS.ch", "MIT", listOf("slf4j"), "https://www.slf4j.org", listOf("org.slf4j")),
         Library("Haze", "Chris Banes", "Apache-2.0", listOf("apache-2.0"), "https://github.com/chrisbanes/haze",
             listOf("dev.chrisbanes.haze")),
         Library("JSR 305 and JSpecify annotations", "FindBugs, the JSpecify authors", "Apache-2.0", listOf("apache-2.0"),

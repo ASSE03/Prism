@@ -112,6 +112,9 @@ class SettingsActions(
     val spotify: desktop.spotify.DesktopSpotify? = null,
     /** Whether this account has uploads (keeps Uploads in Library tiles even after it's unchecked). */
     val hasUploads: Boolean = false,
+    // desktop/finish-m9 (B46): Guide and What's new entry points in Backup & about.
+    val openGuide: (() -> Unit)? = null,
+    val openWhatsNew: (() -> Unit)? = null,
 )
 
 /** The group a search result opened its page at: it scrolls into view and is ringed for a moment. */

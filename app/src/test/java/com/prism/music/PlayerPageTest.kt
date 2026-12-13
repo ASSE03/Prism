@@ -236,6 +236,8 @@ class PlayerPageTest {
         "canvas_immersive_source",
         // 1.8.8.5 (#422): whether a sideways video fills the screen by itself, in Modes.
         "sideways_video_full",
+        // 1.8.9.6 (#805): whether a full-screen video fills or fits, in the Screen sheet.
+        "video_fill_fullscreen",
     )
 
     /** Signed in to Spotify with the session sign-in (its mark in the connection's own file), or not. */

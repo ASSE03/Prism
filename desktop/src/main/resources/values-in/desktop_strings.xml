@@ -373,4 +373,83 @@
     <string name="d_smart_unmeasured_note">%1$d lagu belum memiliki tempo, kunci nada, atau energi tersimpan (pemindaian audio hadir nanti).</string>
     <string name="d_smart_days">Hari</string>
     <string name="d_tag_delete_confirm">Hapus tag \"%1$s\" dari semua lagu?</string>
+    <!-- desktop/finish-m9 -->
+    <string name="d_open_files_not_ready">Can\'t open local music files yet.</string>
+    <string name="d_link_opening">Opening link…</string>
+    <string name="d_link_invalid">Couldn\'t open that link.</string>
+    <string name="d_blend_subtitle">A playlist of two tastes. Let a friend scan your QR code on their phone, or paste their code here.</string>
+    <string name="d_blend_copy_code">Copy my code</string>
+    <string name="d_blend_paste_hint">Paste a PRISMBLEND1: code</string>
+    <string name="d_tour_step_search">Search for any song, or press Ctrl+K anytime.</string>
+    <string name="d_tour_step_player">Click the player bar to open full lyrics and your queue.</string>
+    <string name="d_tour_step_library">Open Library for your likes, playlists, podcasts, and Blends.</string>
+    <string name="d_tour_step_settings">Open Settings to pick a Look, tune sound, or read the Guide.</string>
+    <string name="d_guide_playing_body">Press Space to play or pause, Ctrl+Left/Right to skip, Ctrl+Up/Down for volume, and Ctrl+M for the mini player.</string>
+    <string name="d_guide_lyrics_body">Press Ctrl+L for full-window lyrics and your queue, or Ctrl+Shift+A for the calm Ambient desk screen (Esc closes it).</string>
+    <string name="d_guide_library_body">Your likes and playlists stay in sync with YouTube Music. Use Blend in Library to mix tastes with a friend via QR code or pasted code.</string>
+    <string name="d_guide_looks_body">Customize colors, glass, backgrounds, and fonts in Settings → Looks, or paste a Look code from your phone.</string>
+    <string name="d_guide_links_title">Links and files</string>
+    <string name="d_guide_links_body">Paste or drop any YouTube Music, YouTube, or prism:// link onto Prism to open it right away.</string>
+    <string name="d_whats_new_intro">Here is what is new in Prism Desktop %1.</string>
+    <string name="d_whats_new_ambient">Ambient desk screen: big cover, clock, and live lyrics from the player menu or Ctrl+Shift+A.</string>
+    <string name="d_whats_new_links">Open YouTube Music and prism:// links by pasting into Search or dropping onto the window.</string>
+    <string name="d_whats_new_blend">Blend: share your taste as a QR code for a friend\'s phone or paste their code in Library → Blend.</string>
+    <!-- desktop/sing -->
+    <string name="d_mb_download_mb_on_this_computer">%1$s MB download, %2$s MB on this computer</string>
+    <string name="d_sing_separates_each_song_s_voice">Sing separates each song\'s voice from its music on this computer, with no server. It needs a one-time download: %1$s.</string>
+    <string name="d_sing_quick_slow">This computer is too slow for the full separation, so Sing uses the quick way: it takes out what\'s in the middle of the mix, where the voice usually is. It\'s less clean, and a mono song stays as it is.</string>
+    <string name="d_on_this_computer_click_to_remove">On this computer, %1$s · click to remove</string>
+    <string name="d_takes_the_singer_s_voice_out">Takes the singer\'s voice out of songs, on this computer, for karaoke. Downloaded once.</string>
+    <string name="d_the_playing_song_and_the_next">The playing song and the next are separated in the background even with Sing off. It uses more of the processor while music plays.</string>
+    <string name="d_mic_blocked">Windows keeps apps off the microphone. Turn on \"Let desktop apps access your microphone\" in Windows\' privacy settings, then try again.</string>
+    <string name="d_mic_busy">Another app is using the microphone. Close it and try again.</string>
+    <string name="d_mic_silent">Prism hears only silence. Windows may be keeping apps off the microphone: check \"Let desktop apps access your microphone\" in Windows\' privacy settings.</string>
+    <string name="d_open_mic_settings">Open microphone settings</string>
+    <string name="d_recognize_kept">It\'ll be looked up the next time Prism is online. You\'ll find it under Recognized.</string>
+    <string name="d_recognize_hint">Recognize a song playing near you</string>
+    <!-- desktop/devices -->
+    <string name="d_this_computer">This computer</string>
+    <string name="d_remote_search_no_answer">Search didn\'t answer. Try again.</string>
+    <string name="d_connect_sign_in_there">To sign in this computer, open Sign in on it and pair from there.</string>
+    <string name="d_find_devices">Find speakers, TVs and Prisms</string>
+    <string name="d_find_devices_info">Looks on your home network for speakers, TVs, Chromecasts and other devices with Prism. Windows may ask once whether Prism can use your network.</string>
+    <string name="d_move_to">Move to %1$s</string>
+    <string name="d_type_the_code_shown">Type the six-digit code it shows.</string>
+    <string name="d_prism_tv">Prism TV</string>
+    <!-- desktop/spotify-web -->
+    <string name="d_spot_signin_no_browser">Signing in needs Microsoft Edge or Google Chrome on this computer.</string>
+    <string name="d_spot_signin_window">Spotify\'s sign-in page opens in a small window of its own. It closes by itself once you\'re signed in.</string>
+    <string name="d_spot_signin_waiting">Sign in to Spotify in the window that opened…</string>
+    <string name="d_spot_signin_on_computer">Your sign-in stays on this computer, sealed for your Windows account, never in backups.</string>
+    <string name="d_spot_session_about">You signed in on Spotify\'s own page. The sign-in stays on this computer only, sealed for your Windows account, never in backups. Prism only reads your liked songs and playlists. Nothing is ever changed on Spotify.</string>
+    <string name="d_spot_session_playlists_info">Your Spotify playlists show in Library marked Spotify, and play through their YouTube Music matches, in Spotify\'s order. Songs are matched once and remembered. Turning this off takes them out of Library.</string>
+    <string name="d_spot_session_likes_info">Your Spotify Liked Songs show in Library as a playlist marked Spotify, played through their YouTube Music matches. Nothing is written to Spotify, and your likes in Prism stay as they are.</string>
+    <string name="d_spot_session_followed_info">On: the playlists you follow on Spotify come into Library by themselves, the first 50 of them, and stay in step. Off: only your own playlists come in.</string>
+    <string name="d_spot_session_later">Recent plays and Top songs and artists need your own developer app: Spotify doesn\'t give them to this sign-in.</string>
+    <string name="d_spot_session_subtitle">Signed in on Spotify\'s own page · read only</string>
+    <string name="d_imp_library_comes">Its Liked Songs (%1$s new) and playlists (%2$s new) come into Library as Spotify lists, filled in as their songs are found. Albums and artists aren\'t brought on the computer yet.</string>
+    <string name="d_spot_download_subtitle">From your Spotify data download</string>
+    <!-- desktop/offline -->
+    <string name="d_offline_out_of_space">This computer ran out of space</string>
+    <string name="d_offline_was_offline">This computer was offline</string>
+    <string name="d_offline_saved_in">Saved in %1$s</string>
+    <string name="d_offline_downloads_empty">Songs you download play here without the internet.</string>
+    <string name="d_offline_pick_folder">Pick a folder for downloads</string>
+    <string name="d_offline_tile_downloads">Songs on this computer</string>
+    <string name="d_offline_smart_info">One space for music on this computer: songs loaded ahead stay, and the songs you\'re most likely to play next are downloaded ahead, a little at a time. When it\'s full, the songs you\'re least likely to come back to make room. Learned on this computer from what you play, finish, skip and like.</string>
+    <string name="d_offline_space_info">Room for about %1$s songs · %2$s used · %3$s free on this computer</string>
+    <string name="d_offline_not_here">You\'re offline, and this isn\'t on this computer</string>
+    <string name="d_offline_own_files_info">Songs you have as MP3, AAC (.m4a) or Ogg/Opus files in your music folders (Library → Local files) play from your file instead of the stream. Prism only uses a file it is sure is the same song (same title, artist and length), and only when it isn\'t worse than the stream: under 128 kbps (96 for Opus) or 44.1 kHz, the stream plays. A lossless file of the same song comes first. Your files are never changed, moved or deleted.</string>
+    <string name="d_offline_lossless_files">Play your lossless files</string>
+    <string name="d_offline_lossless_files_info">Matching FLAC, ALAC and WAV files in your music folders (Library → Local files) play instead of the stream, at their full resolution.</string>
+    <string name="d_offline_tile_local">Songs in your folders</string>
+    <string name="d_offline_pick_music_folder">Pick a folder with your music</string>
+    <string name="d_offline_add_folder">Add a folder</string>
+    <string name="d_offline_remove_folder">Take this folder out (its files stay)</string>
+    <string name="d_offline_local_empty">Add a folder with your music: its songs show here and play from this computer.</string>
+    <string name="d_offline_nothing_to_play">Prism can\'t play those files</string>
+    <string name="d_offline_lyrics_not_saved">Couldn\'t save the lyrics into this file. It may be playing or open in another program.</string>
+    <string name="d_offline_size_gb">%1$s GB</string>
+    <string name="d_offline_size_mb">%1$s MB</string>
+    <!-- /desktop/offline -->
 </resources>

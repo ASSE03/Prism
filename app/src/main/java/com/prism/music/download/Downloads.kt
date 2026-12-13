@@ -201,8 +201,46 @@ class DownloadRepository(private val context: Context, private val c: AppContain
             _media.value.any { (id, d) -> id in smart && waiting(d) } &&
             _media.value.none { (id, d) -> id !in smart && waiting(d) } &&
             _videoParts.value.values.none { it.state == Download.STATE_QUEUED || it.state == Download.STATE_DOWNLOADING }
-        val req = Requirements(if (s.downloadWifiOnly && !picksOnly) Requirements.NETWORK_UNMETERED else Requirements.NETWORK)
+        // I296 (1.8.9.6): "Download now" on the Waiting for Wi-Fi hint lets the songs asked for that way use mobile data once.
+        // The network rule is one for all downloads, so any other song still waiting is held (stopped) meanwhile.
+        val finished = _media.value.filterValues { !waiting(it) }.keys
+        if (_cellularOnce.isNotEmpty()) _cellularOnce = OnceOnMobile.keep(_cellularOnce, finished)
+        val waitingIds = _media.value.filterValues(waiting).keys - _wifiHeld
+        val onceOnly = _cellularOnce.isNotEmpty() && OnceOnMobile.allows(waitingIds, _cellularOnce) &&
+            _videoParts.value.values.none { it.state == Download.STATE_QUEUED || it.state == Download.STATE_DOWNLOADING }
+        if (_cellularOnce.isNotEmpty()) {
+            for (id in waitingIds - _cellularOnce) { manager.setStopReason(id, WIFI_HOLD_STOP); _wifiHeld += id }
+        } else if (_wifiHeld.isNotEmpty()) {
+            for (id in _wifiHeld) manager.setStopReason(id, Download.STOP_REASON_NONE)
+            _wifiHeld = emptySet()
+        }
+        val req = Requirements(if (s.downloadWifiOnly && !picksOnly && !onceOnly) Requirements.NETWORK_UNMETERED else Requirements.NETWORK)
         if (manager.requirements != req) manager.requirements = req
+    }
+
+    /** Songs the listener let download over mobile data once ("Download now"), and the others held back meanwhile (main thread). */
+    private var _cellularOnce: Set<String> = emptySet()
+    private var _wifiHeld: Set<String> = emptySet()
+    private val wifiHint = WifiHint { android.os.SystemClock.elapsedRealtime() }
+
+    /**
+     * A tap on a Download button (the ⋯ menu, the player's button, its options). Downloads like [download], and when
+     * the song has to wait because the phone is on mobile data with "Wi-Fi only" on, says so once a minute, with a way
+     * to download this one song now (I296, #810).
+     */
+    fun downloadFromTap(song: Song) {
+        download(song)
+        if (song.isLocal || song.isRss) return
+        if (!wifiHint.take(c.settings.current.downloadWifiOnly, c.network.online.value, c.network.metered.value)) return
+        c.looks.offerAction(tr(R.string.waiting_for_wi_fi), tr(R.string.download_now)) { downloadNow(song) }
+    }
+
+    /** "Download now": this song, over mobile data, this once. */
+    fun downloadNow(song: Song) {
+        mainHandler.post {
+            _cellularOnce = _cellularOnce + song.id + keptAs(song.id)
+            applyRequirements()
+        }
     }
 
     /** Video download parts by request id, and the videos they add up to, by song id. */
@@ -261,12 +299,16 @@ class DownloadRepository(private val context: Context, private val c: AppContain
         scope.launch(Dispatchers.IO) {
             val map = mutableMapOf<String, DownloadInfo>()
             val parts = mutableMapOf<String, Download>()
+            val stuck = mutableListOf<String>()
             manager.downloadIndex.getDownloads().use { cursor ->
                 while (cursor.moveToNext()) {
                     val d = cursor.download
+                    if (d.stopReason == WIFI_HOLD_STOP) stuck += d.request.id
                     if (isVideoPart(d.request.id)) parts[d.request.id] = d else map[d.request.id] = d.info()
                 }
             }
+            // I296: stop reason 8 is kept in the index; held by a "Download now" before the app died, nothing would let them go.
+            if (stuck.isNotEmpty()) mainHandler.post { for (id in stuck) manager.setStopReason(id, Download.STOP_REASON_NONE) }
             _media.value = map
             _videoParts.value = parts
             publish()
@@ -624,7 +666,8 @@ class DownloadRepository(private val context: Context, private val c: AppContain
 
     private fun Download.info() = DownloadInfo(
         song = runCatching { InnerTube.json.decodeFromString(Song.serializer(), String(request.data)) }.getOrNull(),
-        state = state,
+        // Held back for a "Download now" (I296): it is waiting, not paused by the listener.
+        state = if (state == Download.STATE_STOPPED && stopReason == WIFI_HOLD_STOP) Download.STATE_QUEUED else state,
         percent = percentDownloaded,
         bytes = bytesDownloaded,
         addedAt = startTimeMs,
@@ -983,3 +1026,6 @@ fun estimatedSongBytes(durationSec: Int, q: AudioQuality): Long = (durationSec.t
 fun smartSongEstimate(gb: Float, q: AudioQuality): Long =
     (gb * 1_073_741_824.0 / estimatedSongBytes(210, q)).toLong()
 
+
+/** The stop reason that holds other downloads back while one song is let download over mobile data (I296). */
+internal const val WIFI_HOLD_STOP = 8

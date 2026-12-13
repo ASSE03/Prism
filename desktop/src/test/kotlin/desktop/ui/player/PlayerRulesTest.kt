@@ -65,7 +65,7 @@ class PlayerRulesTest {
 
     @Test fun buttonsKeepTheirOrderAndOnlyWhatTheDesktopDoes() {
         val picked = s.copy(player = s.player.copy(buttons = listOf(PlayerButton.SHARE, PlayerButton.VIDEO, PlayerButton.LIKE, PlayerButton.SING, PlayerButton.QUEUE)))
-        assertEquals(listOf(PlayerButton.SHARE, PlayerButton.LIKE, PlayerButton.QUEUE), PlayerLook.buttons(picked))
+        assertEquals(listOf(PlayerButton.SHARE, PlayerButton.LIKE, PlayerButton.SING, PlayerButton.QUEUE), PlayerLook.buttons(picked))
     }
 
     @Test fun barHeightsKnobAndTimes() {

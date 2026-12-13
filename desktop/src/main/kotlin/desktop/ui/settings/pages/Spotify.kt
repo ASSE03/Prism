@@ -49,12 +49,22 @@ object SpotifyPageTags {
     const val DISCONNECT = "spotify_disconnect"
     const val DISCONNECT_YES = "spotify_disconnect_yes"
     const val MESSAGE = "spotify_message"
+    // desktop/spotify-web (B7)
+    const val SIGN_IN = "spotify_sign_in"
+    const val SIGN_IN_GO = "spotify_sign_in_go"
+    const val SIGN_IN_NOT_NOW = "spotify_sign_in_not_now"
+    const val SIGN_IN_CANCEL = "spotify_sign_in_cancel"
+    const val SIGN_IN_MESSAGE = "spotify_sign_in_message"
+    const val LIKES = "spotify_likes"
+    const val FOLLOWED_TOO = "spotify_followed_too"
+    const val CANVAS = "spotify_canvas_first"
 }
 
 /** What Accounts & sharing's Spotify row says: who is connected, or how the connection stands. */
 internal fun spotifyRowValue(c: DesktopSpotify.Connection): String = when (c) {
     is DesktopSpotify.Connection.Connected -> tr(R.string.spot_connected_as, c.name)
     DesktopSpotify.Connection.Waiting -> tr(R.string.spot_waiting)
+    DesktopSpotify.Connection.SigningIn -> tr(R.string.spot_signin_connecting)
     DesktopSpotify.Connection.Revoked -> tr(R.string.spot_reconnect)
     else -> tr(R.string.cn_not_connected)
 }
@@ -67,10 +77,15 @@ internal fun spotifyRowValue(c: DesktopSpotify.Connection): String = when (c) {
 @Composable
 fun SpotifyPage(spotify: DesktopSpotify, copy: (String) -> Unit, openLink: (String) -> Boolean, onBack: () -> Unit) {
     val connection by spotify.connection.collectAsState()
-    SubPageFrame(tr(R.string.spotify), tr(R.string.spot_official), onBack, SpotifyPageTags.PAGE) {
+    // The web-player sign-in isn't Spotify's official access: its own line (desktop/spotify-web).
+    val subtitle = if (spotify.bySession) tr(R.string.d_spot_session_subtitle) else tr(R.string.spot_official)
+    SubPageFrame(tr(R.string.spotify), subtitle, onBack, SpotifyPageTags.PAGE) {
         when (val c = connection) {
             is DesktopSpotify.Connection.Connected -> Connected(spotify, c.name)
-            else -> SetUp(spotify, c, copy, openLink)
+            else -> {
+                if (spotify.web != null) SignIn(spotify, c)
+                SetUp(spotify, c, copy, openLink)
+            }
         }
     }
 }
@@ -79,7 +94,7 @@ fun SpotifyPage(spotify: DesktopSpotify, copy: (String) -> Unit, openLink: (Stri
 private fun SetUp(spotify: DesktopSpotify, connection: DesktopSpotify.Connection, copy: (String) -> Unit, openLink: (String) -> Boolean) {
     var clientId by remember { mutableStateOf(spotify.store.clientId) }
     val valid = SpotifyOAuth.validClientId(clientId)
-    val reconnect = connection == DesktopSpotify.Connection.Revoked
+    val reconnect = connection == DesktopSpotify.Connection.Revoked && !spotify.bySession
     Group(tr(R.string.spot_set_up), info = tr(R.string.spot_set_up_info) + "\n\n" + tr(R.string.d_spot_about)) {
         Column(Modifier.fillMaxWidth()) {
             if (reconnect) StateLine(tr(R.string.spot_revoked)) else {
@@ -116,9 +131,70 @@ private fun SetUp(spotify: DesktopSpotify, connection: DesktopSpotify.Connection
                     }
                 }
             }
-            (connection as? DesktopSpotify.Connection.Failed)?.let { f ->
+            (connection as? DesktopSpotify.Connection.Failed)?.takeIf { !it.signIn }?.let { f ->
                 Text(
                     f.message, Modifier.padding(horizontal = 16.dp, vertical = 6.dp).testTag(SpotifyPageTags.MESSAGE),
+                    style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error,
+                )
+            }
+        }
+    }
+}
+
+/**
+ * "Sign in to Spotify" (B7): what it gives, then "Before you sign in" (the phone's words: unofficial, against Spotify's
+ * terms, read only, the sign-in kept on this computer) before Spotify's page opens in a window of its own.
+ */
+@Composable
+private fun SignIn(spotify: DesktopSpotify, connection: DesktopSpotify.Connection) {
+    var before by remember { mutableStateOf(false) }
+    val ended = connection == DesktopSpotify.Connection.Revoked && spotify.bySession
+    if (before) AlertDialog(
+        onDismissRequest = { before = false },
+        title = { Text(tr(R.string.spot_signin_before_title)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf(
+                    R.string.spot_signin_terms, R.string.spot_signin_risk, R.string.spot_signin_reads_only,
+                    R.string.d_spot_signin_on_computer, R.string.d_spot_signin_window,
+                ).forEach { Text(tr(it)) }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { before = false; spotify.signIn() }, modifier = Modifier.testTag(SpotifyPageTags.SIGN_IN_GO)) { Text(tr(R.string.sign_in)) }
+        },
+        dismissButton = {
+            TextButton(onClick = { before = false }, modifier = Modifier.testTag(SpotifyPageTags.SIGN_IN_NOT_NOW)) { Text(tr(R.string.not_now)) }
+        },
+    )
+    Group(tr(R.string.spot_session_sign_in), info = tr(R.string.d_spot_signin_window) + "\n\n" + tr(R.string.d_spot_signin_on_computer)) {
+        Column(Modifier.fillMaxWidth()) {
+            if (ended) {
+                StateLine(tr(R.string.spot_session_signed_out))
+                StateLine(tr(R.string.spot_session_signed_out_info))
+            } else {
+                StateLine(tr(R.string.spot_session_sign_in_1))
+                StateLine(tr(R.string.spot_session_sign_in_2))
+                StateLine(tr(R.string.spot_session_sign_in_3))
+            }
+            if (!spotify.canSignIn) StateLine(tr(R.string.d_spot_signin_no_browser))
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (connection == DesktopSpotify.Connection.SigningIn) {
+                    Text(tr(R.string.d_spot_signin_waiting), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                    OutlinedButton(onClick = { spotify.cancelConnect() }, modifier = Modifier.testTag(SpotifyPageTags.SIGN_IN_CANCEL)) { Text(tr(R.string.cancel)) }
+                } else {
+                    Button(
+                        onClick = { before = true }, enabled = spotify.canSignIn && connection != DesktopSpotify.Connection.Waiting,
+                        modifier = Modifier.testTag(SpotifyPageTags.SIGN_IN),
+                    ) { Text(if (ended) tr(R.string.spot_session_sign_in_again) else tr(R.string.spot_session_sign_in)) }
+                }
+            }
+            (connection as? DesktopSpotify.Connection.Failed)?.takeIf { it.signIn }?.let { f ->
+                Text(
+                    f.message, Modifier.padding(horizontal = 16.dp, vertical = 6.dp).testTag(SpotifyPageTags.SIGN_IN_MESSAGE),
                     style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error,
                 )
             }
@@ -142,7 +218,8 @@ private fun Connected(spotify: DesktopSpotify, name: String) {
         text = {
             Column {
                 Text(tr(R.string.spot_disconnect_text))
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                // A Client ID exists only for your own developer app.
+                if (!spotify.bySession || spotify.store.clientId.isNotBlank()) Row(verticalAlignment = Alignment.CenterVertically) {
                     Checkbox(forgetClientId, { forgetClientId = it })
                     Text(tr(R.string.spot_forget_client_id))
                 }
@@ -164,15 +241,30 @@ private fun Connected(spotify: DesktopSpotify, name: String) {
             SpotifyGuard.State.NOT_ANSWERING -> tr(R.string.spot_not_answering)
             SpotifyGuard.State.PAUSED -> tr(R.string.spot_paused)
         }
-        val notYours = if (o.playlists) spotify.notYours else 0
+        val session = spotify.bySession
+        val notYours = if (o.playlists && !session) spotify.notYours else 0
         val followed = if (notYours > 0) {
             "\n\n" + tr(R.string.spot_playlists_not_yours, notYours) + "\n" + tr(R.string.spot_followed_why) + "\n" + tr(R.string.spot_followed_steps)
         } else ""
         SwitchRow(
             tr(R.string.spot_playlists), o.playlists, Modifier.testTag(SpotifyPageTags.PLAYLISTS),
-            value = status ?: tr(R.string.spot_playlists_sub), info = tr(R.string.spot_playlists_info) + followed,
+            value = status ?: tr(R.string.spot_playlists_sub),
+            info = if (session) tr(R.string.d_spot_session_playlists_info) else tr(R.string.spot_playlists_info) + followed,
         ) { spotify.setPlaylists(it) }
-        if (o.playlists) {
+        if (session) {
+            if (o.playlists) SwitchRow(
+                tr(R.string.spot_session_followed_all), o.followedToo, Modifier.testTag(SpotifyPageTags.FOLLOWED_TOO),
+                info = tr(R.string.d_spot_session_followed_info),
+            ) { spotify.setFollowedToo(it) }
+            SwitchRow(
+                tr(R.string.spot_session_likes), o.likes, Modifier.testTag(SpotifyPageTags.LIKES), info = tr(R.string.d_spot_session_likes_info),
+            ) { spotify.setLikes(it) }
+            // Spotify's canvas (B31): off until turned on; under Spotify while the desktop has no Canvas page.
+            SwitchRow(
+                tr(R.string.spot_canvas_first), o.canvas, Modifier.testTag(SpotifyPageTags.CANVAS), info = tr(R.string.spot_canvas_first_info),
+            ) { spotify.setCanvas(it) }
+        }
+        if (o.playlists || (session && o.likes)) {
             SwitchRow(
                 tr(R.string.spot_keep_in_step), o.keepInStep, Modifier.testTag(SpotifyPageTags.KEEP_IN_STEP),
                 value = tr(R.string.d_spot_keep_in_step_sub), info = tr(R.string.d_spot_keep_in_step_info),
@@ -182,7 +274,10 @@ private fun Connected(spotify: DesktopSpotify, name: String) {
                 action = true, enabled = !refreshing,
             ) { spotify.refreshNow() }
         }
-        StateLine(tr(R.string.d_spot_later))
+        if (session) {
+            StateLine(tr(R.string.d_spot_session_about))
+            StateLine(tr(R.string.d_spot_session_later))
+        } else StateLine(tr(R.string.d_spot_later))
     }
     Group(tr(R.string.spot_connection)) {
         LinkRow(

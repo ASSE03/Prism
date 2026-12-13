@@ -6121,4 +6121,22 @@
     <string name="tv_ambient_keep_player">Panatilihin ang player</string>
     <string name="tv_ambient_keep_info">Panatilihin ang player: nananatili sa screen ang player habang may tumutugtog, sa halip na ambient screen o screensaver ng TV.</string>
     <string name="moved">Inilipat ang “%1$s”</string>
+    <string name="follow_the_phone">Sundin ang telepono</string>
+    <string name="tv_backdrop_style">Istilo ng background</string>
+    <!-- 1.8.9.6 (I289, #805): Fill the screen with full-screen video -->
+    <string name="fill_the_screen_with_video">Pinupuno ng full-screen na video ang screen</string>
+    <string name="fill_the_screen_with_video_info">Tinatakpan ng music video sa full screen ang buong screen at pinuputol ang mga gilid nito, sa halip na magkasya sa loob ng mga itim na bar. Binabago rin ito ng Fill button sa full-screen na video.</string>
+    <string name="fill_the_screen_with_video_keywords">fill fit zoom crop itim na bar letterbox full screen music video aspect</string>
+    <string name="last_used">Huling ginamit</string>
+    <string name="hl_library_buttons">Mga button ng Library</string>
+    <string name="hl_library_buttons_info">Piliin kung aling mga button ang lalabas sa itaas ng iyong mga playlist sa Library.</string>
+    <string name="hl_library_buttons_keywords">itago ipakita library buttons magbukas ng link bagong folder smart playlist</string>
+    <string name="playback_face_down_stay">Manatiling naka-pause kapag kinuha</string>
+    <string name="playback_face_down_stay_info">Kapag kinuha mo ang telepono, mananatiling naka-pause ang musika hanggang pindutin mo ang play.</string>
+    <string name="playback_face_down_stay_keywords">nakataob baligtad kinuha manatiling naka-pause huwag ituloy</string>
+    <string name="playback_face_down_sensitivity">Sensitibidad ng pagtataob</string>
+    <string name="playback_face_down_sensitivity_info">Gaano katagal dapat nakataob ang telepono bago mag-pause ang musika. Mas mabilis ang Mataas. Mas matagal naghihintay ang Mababa, kaya hindi ito napapa-pause ng mabilis na pagbaliktad.</string>
+    <string name="playback_face_down_sensitivity_keywords">nakataob baligtad sensitibidad gaano katagal antala mabilis mabagal mababa katamtaman mataas</string>
+    <string name="playback_face_down_group">Nakataob na telepono</string>
+    <string name="download_now">I-download ngayon</string>
 </resources>

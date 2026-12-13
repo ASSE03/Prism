@@ -180,6 +180,8 @@ class DesktopPlayer(
     @Volatile var smartSource: SmartSource? = null
     /** Each key's song (read on the deck's thread: skip silence asks what a song is, and how long). */
     private val keySong = ConcurrentHashMap<Long, Song>()
+    /** The song a deck's [key] is (a [SongStage] asks: Sing), or null. Any thread. */
+    fun songOfKey(key: Long): Song? = keySong[key]
     private val keyLengthUs = ConcurrentHashMap<Long, Long>()
     /** The speed the current song plays at. */
     private var speedNow = 1.0
@@ -385,6 +387,8 @@ class DesktopPlayer(
         cancelPrepared()
         startCurrent(positionNowLocked(), play = playWhenReady, newPlay = false)
     }
+
+    override fun setCastSilent(on: Boolean) { engine.silent = on }
 
     override fun setVolume(volume: Float) {
         val v = volume.coerceIn(0f, 1f)
@@ -631,6 +635,12 @@ class DesktopPlayer(
 
     /** Opens the sound device again (a "sound output" button; the watch does it by itself when the device goes). */
     fun reopenOutput() { engine.dropOutput(); post { if (playWhenReady) engine.play() } }
+
+    override fun upcoming(n: Int): List<Song> {
+        if (n <= 0) return emptyList()
+        val read = { queue.ahead().take(n).map { queue.entries[it].song } }
+        return if (Thread.currentThread().name == "prism-player") read() else runCatching { callOnPlayer(read) }.getOrDefault(emptyList())
+    }
 
     /** The play order as queue indices (tests). */
     fun playOrder(): List<Int> = callOnPlayer { queue.playOrder() }

@@ -80,6 +80,7 @@ import desktop.ui.state.FullPlayerTab
 import desktop.ui.state.Route
 import desktop.ui.state.SearchSource
 import desktop.ui.theme.PrismDesktopTheme
+import desktop.ui.tour.desktopTourAnchor
 import desktop.foryou.withHolidays
 
 /**
@@ -147,6 +148,16 @@ fun PrismDesktopShell(
     podcasts: desktop.podcasts.DesktopPodcasts? = null,
     /** Smart playlists and tags on the desktop database; null hides Smart playlists and tag editing. */
     ownLibrary: desktop.library.OwnLibrary? = null,
+    // desktop/finish-m9 (B49): links and files handed in from CLI, single-instance handoff, or drag-and-drop.
+    incomingArgs: kotlinx.coroutines.flow.Flow<List<String>>? = null,
+    /** Resolves a single YouTube video id to a [Song] when a watch/youtu.be link is opened. */
+    resolveVideo: (suspend (String) -> Song?)? = null,
+    // desktop/finish-m9 (B42): Blend controller; null hides Blend entry points.
+    blends: desktop.blend.DesktopBlends? = null,
+    // desktop/finish-m9 (B46): First steps / What's new store; null disables auto-start in tests.
+    tourStore: desktop.ui.tour.DesktopTourStore? = null,
+    /** Counts external requests to open What's new (e.g. from Settings → Backup & about). */
+    whatsNewRequests: Int = 0,
 ) {
     val playerState by player.state.collectAsState()
     val sleepActions = remember(player) { desktop.ui.player.SleepTimerActions.of(player) }
@@ -167,6 +178,27 @@ fun PrismDesktopShell(
 
     var fullPlayerOpen by remember { mutableStateOf(initialFullPlayerOpen) }
     var fullPlayerTab by remember { mutableStateOf(FullPlayerTab.UP_NEXT) }
+    // desktop/finish-m9: Ambient / desk screen (B50).
+    var ambientOpen by remember { mutableStateOf(false) }
+    // desktop/finish-m9 (B46): First steps closing card and What's new dialog.
+    var tourClosingOpen by remember { mutableStateOf(false) }
+    var whatsNewOpen by remember { mutableStateOf(false) }
+    LaunchedEffect(whatsNewRequests) { if (whatsNewRequests > 0) whatsNewOpen = true }
+    LaunchedEffect(tourStore) {
+        if (tourStore != null) {
+            when {
+                tourStore.shouldShowFirstSteps() -> {
+                    desktop.ui.tour.DesktopFirstSteps.start { end ->
+                        tourStore.markFirstStepsDone()
+                        if (end == desktop.ui.tour.DesktopCoachEnd.FINISHED) tourClosingOpen = true
+                    }
+                }
+                tourStore.shouldShowWhatsNew() -> {
+                    whatsNewOpen = true
+                }
+            }
+        }
+    }
     // Player → Cover animation, opening and closing: the full player stays a moment as its cover flies back into the bar.
     val shellSettings = PrismDesktopTheme.settings
     var playerShownOpen by remember { mutableStateOf(initialFullPlayerOpen) }
@@ -191,10 +223,66 @@ fun PrismDesktopShell(
     var tagTarget by remember { mutableStateOf<Song?>(null) }
     var newSmartOpen by remember { mutableStateOf(false) }
 
+    // desktop/offline: its notices (a lyrics save, files that won't open) show in the status line.
+    val offlineNotices = desktop.offline.LocalOffline.current
+    LaunchedEffect(offlineNotices) { offlineNotices?.notices?.collect { statusMessage = it } }
+
     LaunchedEffect(statusMessage) {
         if (statusMessage != null) {
             delay(3_500)
             statusMessage = null
+        }
+    }
+
+    // desktop/finish-m9 (B49): route openFiles() notices to the window's status toast and dispatch links/files.
+    androidx.compose.runtime.DisposableEffect(Unit) {
+        desktop.app.openFilesNoticeSink = { msg -> statusMessage = msg }
+        onDispose { desktop.app.openFilesNoticeSink = null }
+    }
+
+    fun openLaunchTarget(target: desktop.app.LaunchTarget) {
+        when (target) {
+            is desktop.app.LaunchTarget.Song -> {
+                statusMessage = com.prism.music.tr(com.prism.music.R.string.d_link_opening)
+                scope.launch {
+                    val song = runCatching { resolveVideo?.invoke(target.videoId) }.getOrNull()
+                        ?: Song(id = target.videoId, title = target.videoId)
+                    player.playQueue(listOf(song), 0)
+                    fullPlayerOpen = true
+                }
+            }
+            is desktop.app.LaunchTarget.Playlist -> {
+                fullPlayerOpen = false
+                navigator.navigate(Route.PlaylistPage(target.listId))
+            }
+            is desktop.app.LaunchTarget.Album -> {
+                fullPlayerOpen = false
+                navigator.navigate(Route.Album(target.browseId))
+            }
+            is desktop.app.LaunchTarget.Podcast -> {
+                fullPlayerOpen = false
+                navigator.navigate(Route.Podcast(target.browseId))
+            }
+            is desktop.app.LaunchTarget.Artist -> {
+                fullPlayerOpen = false
+                navigator.navigate(Route.Artist(target.channelId))
+            }
+            is desktop.app.LaunchTarget.PrismRoute -> {
+                target.replayLink?.let { replay.open(it) }
+                if (target.openPlayer) {
+                    fullPlayerOpen = true
+                } else if (target.route != null) {
+                    fullPlayerOpen = false
+                    navigator.navigate(target.route)
+                }
+            }
+            is desktop.app.LaunchTarget.Files -> desktop.app.openFiles(target.paths)
+        }
+    }
+
+    LaunchedEffect(incomingArgs) {
+        incomingArgs?.collect { argList ->
+            desktop.app.LaunchLinks.parseArgs(argList).forEach(::openLaunchTarget)
         }
     }
 
@@ -312,11 +400,14 @@ fun PrismDesktopShell(
                 if (navigator.current !is Route.Settings) navigator.navigate(Route.Settings())
             },
             onEscape = {
-                if (fullPlayerOpen) {
-                    fullPlayerOpen = false
-                    true
-                } else false
+                when {
+                    desktop.ui.tour.DesktopCoach.run != null -> { desktop.ui.tour.DesktopCoach.skip(); true }
+                    ambientOpen -> { ambientOpen = false; true }
+                    fullPlayerOpen -> { fullPlayerOpen = false; true }
+                    else -> false
+                }
             },
+            onToggleAmbient = { ambientOpen = !ambientOpen },
         )
     }
 
@@ -337,6 +428,16 @@ fun PrismDesktopShell(
                 handleDesktopKeyEvent(event, isSearchFocused, shortcutActions)
             },
     ) {
+        if (ambientOpen) {
+            desktop.ui.player.AmbientScreen(
+                state = playerState,
+                lyricsLoader = lyricsLoader,
+                positionNow = { player.positionNow() },
+                onExit = { ambientOpen = false },
+                modifier = Modifier.fillMaxSize(),
+            )
+            return@Column
+        }
         titleBarWrapper {
             DesktopTitleBar(
                 canGoBack = fullPlayerOpen || navigator.canGoBack,
@@ -424,6 +525,7 @@ fun PrismDesktopShell(
                 sleep = sleepActions,
                 onMessage = { statusMessage = it },
                 onDjMode = { player.setDjMode(it) },
+                onOpenAmbient = { ambientOpen = true },
             )
         } else {
             Row(Modifier.weight(1f).fillMaxWidth()) {
@@ -438,8 +540,14 @@ fun PrismDesktopShell(
                         }
                     },
                     onSearchSubmit = { q ->
-                        recentSearches.add(q, com.prism.music.data.HistoryPause.paused(shellSettings.behavior))
-                        navigator.navigate(Route.Search(q))
+                        val link = desktop.app.LaunchLinks.parseLink(q)
+                        if (link != null) {
+                            searchQuery = ""
+                            openLaunchTarget(link)
+                        } else {
+                            recentSearches.add(q, com.prism.music.data.HistoryPause.paused(shellSettings.behavior))
+                            navigator.navigate(Route.Search(q))
+                        }
                     },
                     onSearchFocusChanged = { isSearchFocused = it },
                     onNavigate = { route ->
@@ -492,6 +600,7 @@ fun PrismDesktopShell(
                             ownLibrary = ownLibrary,
                             onNewSmartPlaylist = ownLibrary?.let { { newSmartOpen = true } },
                             onOpenPodcasts = podcasts?.let { { navigator.navigate(Route.Podcasts) } },
+                            onOpenBlend = blends?.let { { navigator.navigate(Route.Blend) } },
                             onNewPlaylist = {
                                 if (signedIn) {
                                     newPlaylistFirstSong = null
@@ -514,6 +623,27 @@ fun PrismDesktopShell(
                                 songActions = songActions,
                             )
                         }
+                        // desktop/offline: Downloads (B22) and your music folders (B25).
+                        Route.Downloads -> desktop.offline.LocalOffline.current?.let { off ->
+                            desktop.ui.offline.DownloadsScreen(
+                                downloads = off.downloads,
+                                onPlaySongs = { songs, startIndex -> player.playList(songs, startIndex, LIBRARY_SOURCE) },
+                                onPlayTapped = { songs, i -> player.playTapped(songs, i, LIBRARY_SOURCE) },
+                                onShuffleSongs = { songs -> player.playList(songs, 0, LIBRARY_SOURCE, shuffle = true) },
+                                onNavigate = { navigator.navigate(it) },
+                                songActions = songActions,
+                            )
+                        } ?: PlaceholderSectionScreen(title = com.prism.music.tr(com.prism.music.R.string.downloads), subtitle = "", tag = "screen_downloads")
+                        Route.LocalFiles -> desktop.offline.LocalOffline.current?.takeIf { it.local != null }?.let { off ->
+                            desktop.ui.offline.LocalFilesScreen(
+                                library = off.local!!,
+                                onPlaySongs = { songs, startIndex -> player.playList(songs, startIndex, LIBRARY_SOURCE) },
+                                onPlayTapped = { songs, i -> player.playTapped(songs, i, LIBRARY_SOURCE) },
+                                onShuffleSongs = { songs -> player.playList(songs, 0, LIBRARY_SOURCE, shuffle = true) },
+                                songActions = songActions,
+                                rescan = off::rescanLocal,
+                            )
+                        } ?: PlaceholderSectionScreen(title = com.prism.music.tr(com.prism.music.R.string.local_files), subtitle = "", tag = "screen_local_files")
                         Route.Replay -> desktop.replay.ui.ReplayPage(
                             onPlaySongs = { songs, startIndex -> player.playQueue(songs, startIndex) },
                             onNavigate = { navigator.navigate(it) },
@@ -558,7 +688,7 @@ fun PrismDesktopShell(
                         is Route.PlaylistPage -> if (desktop.spotify.SpotifyShelf.isShelf(route.id) && libraryExtras.spotify != null) {
                             // A Spotify playlist (B6): its songs from the shelf; opening it keeps it in step with Spotify.
                             val spotify = libraryExtras.spotify
-                            val shelfLists by spotify.shelf.lists.collectAsState()
+                            val shelfLists by spotify.pageLists.collectAsState()
                             LaunchedEffect(route.id) { spotify.opened(route.id) }
                             desktop.ui.screens.LocalPlaylistScreen(
                                 playlistId = route.id,
@@ -667,6 +797,38 @@ fun PrismDesktopShell(
                             subtitle = SignInStrings.TITLE,
                             tag = "screen_signin",
                         )
+                        // desktop/finish-m9 (B42): Blend hub and saved Blend detail.
+                        Route.Blend -> if (blends != null) {
+                            desktop.ui.blend.BlendScreen(
+                                blends = blends,
+                                onNavigate = { navigator.navigate(it) },
+                            )
+                        } else PlaceholderSectionScreen(title = com.prism.music.tr(com.prism.music.R.string.blend), subtitle = "", tag = "screen_blend")
+                        is Route.BlendDetail -> if (blends != null) {
+                            desktop.ui.blend.BlendDetailScreen(
+                                who = route.who,
+                                blends = blends,
+                                onPlaySongs = { songs, startIndex -> player.playList(songs, startIndex, playlistSource("blend:${route.who}")) },
+                                onShuffleSongs = { songs -> player.playList(songs, 0, playlistSource("blend:${route.who}"), shuffle = true) },
+                                onBack = { if (!navigator.back()) navigator.navigate(Route.Blend) },
+                            )
+                        } else PlaceholderSectionScreen(title = com.prism.music.tr(com.prism.music.R.string.blend), subtitle = "", tag = "screen_blend_detail")
+                        // desktop/finish-m9 (B46): Desktop Guide.
+                        Route.Guide -> desktop.ui.tour.DesktopGuideScreen(
+                            onTakeFirstSteps = {
+                                navigator.navigate(Route.Home)
+                                desktop.ui.tour.DesktopFirstSteps.start { end ->
+                                    tourStore?.markFirstStepsDone()
+                                    if (end == desktop.ui.tour.DesktopCoachEnd.FINISHED) tourClosingOpen = true
+                                }
+                            },
+                            onOpenWhatsNew = { whatsNewOpen = true },
+                            onShowMe = { topic ->
+                                topic.showMeStep?.invoke()?.let { step ->
+                                    desktop.ui.tour.DesktopCoach.start(listOf(step), label = topic.title)
+                                }
+                            },
+                        )
                     }
 
                     val toast = statusMessage
@@ -719,11 +881,46 @@ fun PrismDesktopShell(
                     fullPlayerTab = desktop.ui.screens.PlayerPageMemory.tabFor(shellSettings)
                     fullPlayerOpen = true
                 },
+                modifier = Modifier.desktopTourAnchor(desktop.ui.tour.DesktopTourAnchor.PLAYER_BAR),
                 sleep = sleepActions,
             )
         } // Column
         } // DesktopScreenBackdrop
+        // desktop/finish-m9 (B46): Coach tour spotlight overlay.
+        desktop.ui.tour.DesktopCoach.run?.let { activeRun ->
+            desktop.ui.tour.DesktopCoachLayer(
+                run = activeRun,
+                state = desktop.ui.tour.DesktopTourState(
+                    route = navigator.current,
+                    fullPlayerOpen = fullPlayerOpen,
+                    playing = playerState.playing,
+                ),
+                actions = desktop.ui.tour.DesktopCoachActions(
+                    navigate = { navigator.navigate(it) },
+                    setFullPlayerOpen = { fullPlayerOpen = it },
+                ),
+            )
+        }
         } } // SharedDrawing, Box
+    }
+
+    if (tourClosingOpen) {
+        desktop.ui.tour.DesktopFirstStepsClosingDialog(
+            onOpenGuide = {
+                tourClosingOpen = false
+                navigator.navigate(Route.Guide)
+            },
+            onDone = { tourClosingOpen = false },
+        )
+    }
+
+    if (whatsNewOpen) {
+        desktop.ui.tour.DesktopWhatsNewDialog(
+            onDismiss = {
+                whatsNewOpen = false
+                tourStore?.markWhatsNewSeen()
+            },
+        )
     }
 
     addToPlaylistSong?.let { song ->

@@ -616,10 +616,10 @@ internal fun cropTransform(viewW: Float, viewH: Float, aspect: Float, bars: com.
 
 /** Dissolve the bottom edge on the view's own node (a Compose mask can't reach video frames). */
 @RequiresApi(31)
-internal fun android.view.View.bottomFade(fraction: Float) {
+internal fun android.view.View.bottomFade(fraction: Float, inset: Float = 0f) {
     if (fraction <= 0.001f || height <= 0) { setRenderEffect(null); return }
     val h = height.toFloat()
-    val gradient = LinearGradient(0f, h * (1f - fraction), 0f, h, android.graphics.Color.BLACK, android.graphics.Color.TRANSPARENT, Shader.TileMode.CLAMP)
+    val gradient = LinearGradient(0f, h * (1f - inset - fraction), 0f, h * (1f - inset), android.graphics.Color.BLACK, android.graphics.Color.TRANSPARENT, Shader.TileMode.CLAMP)
     setRenderEffect(RenderEffect.createBlendModeEffect(RenderEffect.createOffsetEffect(0f, 0f), RenderEffect.createShaderEffect(gradient), BlendMode.DST_IN))
 }
 
@@ -627,6 +627,12 @@ internal fun android.view.View.bottomFade(fraction: Float) {
 internal class FadingFrame(context: Context) : FrameLayout(context) {
     /** The fade asked for (Android 12+ draws it as a render effect instead of [fade]). */
     var wanted = 0f
+    /** I267: the fade ends this share of the height above the bottom (a letterboxed video's bottom edge is above the frame's). */
+    var wantedInset = 0f
+    /** I267: set by the video surface; called when the frame is laid out again, to work the fade out for the new size. */
+    var refit: (() -> Unit)? = null
+    var inset = 0f
+        set(v) { if (v != field) { field = v; invalidate() } }
     var fade = 0f
         set(v) { if (v != field) { field = v; invalidate() } }
     private val paint = Paint().apply { xfermode = PorterDuffXfermode(PorterDuff.Mode.DST_IN) }
@@ -634,7 +640,7 @@ internal class FadingFrame(context: Context) : FrameLayout(context) {
     override fun dispatchDraw(canvas: Canvas) {
         if (fade <= 0.001f) { super.dispatchDraw(canvas); return }
         val h = height.toFloat()
-        paint.shader = LinearGradient(0f, h * (1f - fade), 0f, h, android.graphics.Color.BLACK, android.graphics.Color.TRANSPARENT, Shader.TileMode.CLAMP)
+        paint.shader = LinearGradient(0f, h * (1f - inset - fade), 0f, h * (1f - inset), android.graphics.Color.BLACK, android.graphics.Color.TRANSPARENT, Shader.TileMode.CLAMP)
         val layer = canvas.saveLayer(0f, 0f, width.toFloat(), h, null)
         super.dispatchDraw(canvas)
         canvas.drawRect(0f, 0f, width.toFloat(), h, paint)

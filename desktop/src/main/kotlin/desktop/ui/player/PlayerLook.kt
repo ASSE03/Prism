@@ -70,9 +70,11 @@ object PlayerLook {
         }
     }
 
-    /** The bottom row's buttons the desktop can do (the rest need what the desktop doesn't have yet: video, Sing, DJ…). */
+    /** The bottom row's buttons the desktop can do (the rest need what the desktop doesn't have yet: video, DJ…). */
     val DESKTOP_BUTTONS = setOf(
         PlayerButton.LYRICS, PlayerButton.QUEUE, PlayerButton.LIKE, PlayerButton.ADD_TO_PLAYLIST, PlayerButton.SHARE, PlayerButton.RADIO,
+        // desktop/sing (B44).
+        PlayerButton.SING,
     )
 
     /** The row's buttons as they show here, in the listener's order. */

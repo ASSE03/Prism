@@ -340,7 +340,8 @@ class ConnectHardeningTest {
         r.stop()
         t.join(5_000)
         assertFalse(result.get() is ProposedPhone.Result.Done)
-        assertNull(r.switch.value)
+        // The question is answered on the link's own thread as it closes: give a busy computer a moment.
+        assertTrue(waitFor(3_000) { r.switch.value == null })
         assertEquals("listener@example.com", store.account.value?.email)
     }
 }

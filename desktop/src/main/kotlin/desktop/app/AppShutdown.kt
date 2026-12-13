@@ -19,6 +19,8 @@ internal class AppShutdown(
     private val database: AutoCloseable?,
     private val lock: AutoCloseable,
     private val log: (String) -> Unit = { System.err.println(it) },
+    /** Ends every browser Prism started for a web sign-in and deletes its profile (desktop/spotify-web). */
+    private val browsers: AutoCloseable = AutoCloseable { desktop.web.EdgeBrowser.killAll() },
 ) {
     /** The sign-in's phone listener (its connections, its pairing code): closed first, nothing waits on it. */
     val signIn = AtomicReference<AutoCloseable?>()
@@ -37,6 +39,8 @@ internal class AppShutdown(
         done = true
         step("stop listening for the phone") { signIn.getAndSet(null)?.close() }
         step("stop the background work") { background.getAndSet(null)?.close() }
+        // A sign-in's browser may still be closing (its own goodbye takes seconds): ended now, its profile deleted.
+        step("close the sign-in browsers") { browsers.close() }
         step("stop the player") { player.getAndSet(null)?.close() }
         step("save the play history") { history.getAndSet(null)?.close() }
         step("close the database") { database?.close() }

@@ -395,6 +395,8 @@ private fun CollectionDetailScreen(
                                     else desktop.ui.extras.CoverTarget.playlist(pageId, page.title.ifBlank { initialTitle }, page.thumbnail),
                                     songActions.onMessage,
                                 )
+                                // Download every song here (desktop/offline, B22); a playlist then stays downloaded (B23).
+                                desktop.ui.offline.DownloadListButton(playable, if (kind == CollectionKind.PLAYLIST) pageId else null, "${tagPrefix}_download")
                                 // Its own section on Home (the phone's Pin to Home, 1.7.6): its songs under its name.
                                 if (onSetHomeLayout != null && (page.title.isNotBlank() || initialTitle.isNotBlank())) {
                                     val pin = OwnSections.pinFor(kind == CollectionKind.ALBUM, id, page.title.ifBlank { initialTitle }, page.thumbnail)
