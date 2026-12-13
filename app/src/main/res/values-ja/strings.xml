@@ -6053,4 +6053,9 @@
     <string name="gb_car_hold_seeks_info">ハンドルの次へ・前へを長押しすると、曲を次々に飛ばす代わりに曲の中をシークします。シーク幅は Prism 内で長押ししたときと同じです（そちらがオフのときは 10 秒）。1 回押すと今まで通り曲が変わります。多くの車は長押しを素早い連続押しとして送るため、最初の 1 回は曲が変わり、とても素早いダブル押しも長押しとして扱われます。</string>
     <string name="floating_lyrics_size">フローティング歌詞のサイズ</string>
     <string name="floating_lyrics_size_info">フローティング歌詞バブル内の文字の大きさです。</string>
+    <string name="playlist_length_format">プレイリストの長さ</string>
+    <string name="playlist_length_format_info">1日を超えるプレイリストを日数ではなく時間と分で表示します。</string>
+    <string name="playlist_length_format_keywords">プレイリスト 長さ 時間 日数 分 再生時間</string>
+    <string name="playlist_length_days_hours">日と時間</string>
+    <string name="playlist_length_hours_minutes">時間と分</string>
 </resources>

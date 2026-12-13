@@ -6235,4 +6235,9 @@
     <string name="gb_car_hold_seeks_info">Ținând apăsat înainte sau înapoi pe volan derulezi prin melodie în loc să sari de la o melodie la alta, cu același pas ca atunci când le ții apăsate în Prism (10 s când acela e oprit). O singură apăsare schimbă totuși melodia. Multe mașini trimit o apăsare lungă ca apăsări rapide: prima schimbă totuși melodia, iar o apăsare dublă foarte rapidă contează și ea ca apăsare lungă.</string>
     <string name="floating_lyrics_size">Dimensiunea versurilor plutitoare</string>
     <string name="floating_lyrics_size_info">Cât de mare este textul în bula de versuri plutitoare.</string>
+    <string name="playlist_length_format">Durata listei de redare</string>
+    <string name="playlist_length_format_info">Afișează listele mai lungi de o zi în ore și minute în loc de zile.</string>
+    <string name="playlist_length_format_keywords">durată listă redare ore zile minute timp</string>
+    <string name="playlist_length_days_hours">Zile și ore</string>
+    <string name="playlist_length_hours_minutes">Ore și minute</string>
 </resources>

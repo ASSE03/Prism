@@ -6326,4 +6326,9 @@
     <string name="gb_car_hold_seeks_info">Podržení další nebo předchozí na volantu přetáčí skladbu, místo aby přeskakovalo jednu skladbu za druhou, o stejný krok jako podržení v Prismu (10 s, když je to vypnuté). Jedno stisknutí dál přeskakuje. Mnoho aut posílá podržení jako rychlá stisknutí: první stále přeskočí a velmi rychlé dvojité stisknutí se také počítá jako podržení.</string>
     <string name="floating_lyrics_size">Velikost plovoucích textů</string>
     <string name="floating_lyrics_size_info">Jak velký je text v bublině plovoucích textů.</string>
+    <string name="playlist_length_format">Délka playlistu</string>
+    <string name="playlist_length_format_info">Zobrazit playlisty delší než jeden den v hodinách a minutách místo dní.</string>
+    <string name="playlist_length_format_keywords">délka playlistu hodiny dny minuty čas</string>
+    <string name="playlist_length_days_hours">Dny a hodiny</string>
+    <string name="playlist_length_hours_minutes">Hodiny a minuty</string>
 </resources>

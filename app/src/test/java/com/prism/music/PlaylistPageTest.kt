@@ -152,4 +152,30 @@ class PlaylistPageTest {
         // node, its whole text and its place inside the page are what is checked).
         assertEquals(listOf("3 days, 1 hour, 16 minutes"), node.fetchSemanticsNode().config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.Text)!!.map { it.text })
     }
+
+    @Test fun hoursAndMinutesChoiceConvertsDaysToHoursInPlaylistHeader() {
+        val hoursOnly = com.prism.music.data.prefs.PlaylistLengthFormat.HOURS_AND_MINUTES
+        val defaultFmt = com.prism.music.data.prefs.PlaylistLengthFormat.DAYS_AND_HOURS
+        assertEquals("3 days, 1 hour, 16 minutes", com.prism.music.ui.screens.formatPlaylistLength("3 days, 1 hour, 16 minutes", defaultFmt))
+        assertEquals("73 hr 16 min", com.prism.music.ui.screens.formatPlaylistLength("3 days, 1 hour, 16 minutes", hoursOnly))
+        assertEquals("72 hr 57 min", com.prism.music.ui.screens.formatPlaylistLength("3 days, 57 minutes", hoursOnly))
+        assertEquals("1,294 tracks · 73 hr 16 min", com.prism.music.ui.screens.formatPlaylistLength("1,294 tracks • 3 days, 1 hour, 16 minutes", hoursOnly))
+        assertEquals("48 hr", com.prism.music.ui.screens.formatPlaylistLength("2 days", hoursOnly))
+        assertEquals("3 hours, 12 minutes", com.prism.music.ui.screens.formatPlaylistLength("3 hours, 12 minutes", hoursOnly))
+
+        val p = CollectionPage(
+            "PL_long", CollectionKind.PLAYLIST, "Everything", "Mira Vale", thumbnail = null, songs = emptyList(), secondSubtitle = "3 days, 1 hour, 16 minutes",
+            playlistId = "PL_long", owned = true,
+        )
+        compose.setContent {
+            PrismTheme(AppSettings(library = com.prism.music.data.prefs.LibraryPrefs(playlistLength = hoursOnly)), artworkColor = null) {
+                val nav = Navigator(androidx.navigation.compose.rememberNavController(), openPlayer = {})
+                CompositionLocalProvider(LocalContainer provides c, LocalNavigator provides nav) {
+                    HeaderDetails(p, centred = true, privacy = "UNLISTED", saved = null, onSaved = {})
+                }
+            }
+        }
+        compose.onNodeWithTag("collectionLength").assertIsDisplayed()
+        compose.onNodeWithText("73 hr 16 min").assertIsDisplayed()
+    }
 }

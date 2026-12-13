@@ -6508,4 +6508,9 @@
     <string name="gb_car_hold_seeks_info">الضغط مطولًا على التالي أو السابق في عجلة القيادة ينقلك داخل الأغنية بدل تخطي الأغاني واحدة تلو الأخرى، بنفس خطوة الضغط المطول داخل Prism (10 ث إذا كانت متوقفة). الضغطة الواحدة لا تزال تتخطى. كثير من السيارات ترسل الضغط المطول كضغطات سريعة: الأولى لا تزال تتخطى، والضغطتان السريعتان جدًا تُحسبان ضغطًا مطولًا أيضًا.</string>
     <string name="floating_lyrics_size">حجم الكلمات العائمة</string>
     <string name="floating_lyrics_size_info">حجم النص في فقاعة الكلمات العائمة.</string>
+    <string name="playlist_length_format">مدة قائمة التشغيل</string>
+    <string name="playlist_length_format_info">عرض قوائم التشغيل الأطول من يوم بالساعات والدقائق بدلاً من الأيام.</string>
+    <string name="playlist_length_format_keywords">مدة قائمة التشغيل ساعات أيام وقت</string>
+    <string name="playlist_length_days_hours">الأيام والساعات</string>
+    <string name="playlist_length_hours_minutes">الساعات والدقائق</string>
 </resources>

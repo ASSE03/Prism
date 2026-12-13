@@ -6144,4 +6144,9 @@
     <string name="gb_car_hold_seeks_info">Wenn du Weiter oder Zurück am Lenkrad hältst, spult Prism im Song, statt einen Song nach dem anderen zu überspringen, in denselben Schritten wie beim Halten in Prism (10 s, wenn das aus ist). Ein einzelner Druck überspringt weiterhin. Viele Autos senden ein Halten als schnelle Drücke: Der erste überspringt trotzdem, und ein sehr schneller Doppeldruck zählt ebenfalls als Halten.</string>
     <string name="floating_lyrics_size">Größe der schwebenden Liedtexte</string>
     <string name="floating_lyrics_size_info">Wie groß der Text in der schwebenden Liedtext-Blase ist.</string>
+    <string name="playlist_length_format">Playlist-Länge</string>
+    <string name="playlist_length_format_info">Playlists über einem Tag in Stunden und Minuten statt in Tagen anzeigen.</string>
+    <string name="playlist_length_format_keywords">Playlist Länge Dauer Stunden Tage Zeit</string>
+    <string name="playlist_length_days_hours">Tage und Stunden</string>
+    <string name="playlist_length_hours_minutes">Stunden und Minuten</string>
 </resources>

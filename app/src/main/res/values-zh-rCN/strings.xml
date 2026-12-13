@@ -6053,4 +6053,9 @@
     <string name="gb_car_hold_seeks_info">在方向盘上按住下一首或上一首会在歌曲内快进或快退，而不是一首接一首地跳过，步长与在 Prism 中按住时相同（该项关闭时为 10 秒）。按一下仍会切换歌曲。许多汽车会把按住发送为一连串快速按键：第一下仍会切歌，非常快的连按两下也会被当作按住。</string>
     <string name="floating_lyrics_size">悬浮歌词大小</string>
     <string name="floating_lyrics_size_info">悬浮歌词气泡中文字的大小。</string>
+    <string name="playlist_length_format">播放列表时长</string>
+    <string name="playlist_length_format_info">将超过一天的播放列表以小时和分钟显示，而不是天。</string>
+    <string name="playlist_length_format_keywords">播放列表 时长 小时 天 分钟 长度</string>
+    <string name="playlist_length_days_hours">天和小时</string>
+    <string name="playlist_length_hours_minutes">小时和分钟</string>
 </resources>

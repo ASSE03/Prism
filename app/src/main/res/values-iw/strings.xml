@@ -6235,4 +6235,9 @@
     <string name="gb_car_hold_seeks_info">לחיצה ארוכה על הבא או הקודם בהגה מריצה קדימה או אחורה בתוך השיר במקום לדלג משיר לשיר, באותו צעד כמו לחיצה ארוכה עליהם ב-Prism (10 שנ׳ כשזה כבוי). לחיצה אחת עדיין מדלגת. רכבים רבים שולחים לחיצה ארוכה כלחיצות מהירות: הראשונה עדיין מדלגת, וגם לחיצה כפולה מהירה מאוד נחשבת ללחיצה ארוכה.</string>
     <string name="floating_lyrics_size">גודל המילים הצפות</string>
     <string name="floating_lyrics_size_info">מה גודל הטקסט בבועת המילים הצפות.</string>
+    <string name="playlist_length_format">אורך רשימת ההשמעה</string>
+    <string name="playlist_length_format_info">הצגת רשימות השמעה ארוכות מיום בשעות ובדקות במקום בימים.</string>
+    <string name="playlist_length_format_keywords">אורך רשימת ההשמעה שעות ימים דקות משך</string>
+    <string name="playlist_length_days_hours">ימים ושעות</string>
+    <string name="playlist_length_hours_minutes">שעות ודקות</string>
 </resources>

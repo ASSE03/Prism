@@ -657,7 +657,15 @@ data class LibraryPrefs(
     val lastTab: String = "PLAYLISTS",
     /** I167 (1.8.9.6): Library → Playlists' action buttons hidden ("LINK", "FOLDER", "SMART"); default shows all three. */
     val hideButtons: Set<String> = emptySet(),
+    /** I318 (1.8.9.6, #659, #750): how a playlist's total length shows in its header (default keeps days). */
+    val playlistLength: PlaylistLengthFormat = PlaylistLengthFormat.DAYS_AND_HOURS,
 )
+
+/** How a playlist's total length is shown in its header (I318, #659, #750). */
+enum class PlaylistLengthFormat(val label: String) {
+    DAYS_AND_HOURS(tr(R.string.playlist_length_days_hours)),
+    HOURS_AND_MINUTES(tr(R.string.playlist_length_hours_minutes)),
+}
 
 /**
  * Lyrics: where they come from, how they're shown and saved (1.8.7: moved out of [AppSettings] into a group of their own;
@@ -2713,6 +2721,7 @@ class SettingsRepository(
         val screenSpeed = stringPreferencesKey("screen_speed")
         val libraryHiddenTabs = stringPreferencesKey("library_hidden_tabs")
         val libraryHideButtons = stringPreferencesKey("library_hide_buttons")
+        val playlistLengthFormat = stringPreferencesKey("playlist_length_format")
         val libraryFoldersLast = booleanPreferencesKey("library_folders_last")
         val libraryLastTab = stringPreferencesKey("library_last_tab")
         val speedDialRows = intPreferencesKey("speed_dial_rows")
@@ -2912,6 +2921,8 @@ class SettingsRepository(
                 "library_hidden_tabs", "library_hide_buttons", "library_folders_last", "speed_dial_rows", "pause_on_duck",
                 // 1.8.9.6 (I297, #812): what the car's held buttons do is how you use Prism, not a look.
                 "car_hold_seeks",
+                // 1.8.9.6 (I318, #659, #750): how a playlist's total length is formatted is a display preference, not a look.
+                "playlist_length_format",
             )
         }
     }
@@ -3329,6 +3340,7 @@ class SettingsRepository(
                 foldersLast = p[K.libraryFoldersLast] ?: d.library.foldersLast,
                 lastTab = p[K.libraryLastTab] ?: d.library.lastTab,
                 hideButtons = p[K.libraryHideButtons]?.split(',')?.filter { it.isNotBlank() }?.toSet() ?: d.library.hideButtons,
+                playlistLength = p.enum(K.playlistLengthFormat, d.library.playlistLength),
             ),
             lyrics = LyricsPrefs(
                 onPlayer = p[K.lyricsOnPlayer] ?: d.lyrics.onPlayer,
@@ -4348,6 +4360,7 @@ class SettingsRepository(
     fun setScreenSpeed(v: ScreenSpeed) = edit { it[K.screenSpeed] = v.name }
     fun setLibraryHiddenTabs(v: Set<String>) = edit { it[K.libraryHiddenTabs] = (v - "PLAYLISTS").sorted().joinToString(",") }
     fun setLibraryHideButtons(v: Set<String>) = edit { it[K.libraryHideButtons] = v.sorted().joinToString(",") }
+    fun setPlaylistLengthFormat(v: PlaylistLengthFormat) = edit { it[K.playlistLengthFormat] = v.name }
     fun setLibraryFoldersLast(v: Boolean) = edit { it[K.libraryFoldersLast] = v }
     fun setSpeedDialRows(v: Int) = edit { it[K.speedDialRows] = if (v in listOf(3, 5, 6)) v else 3 }
     fun setPlaylistHeroCover(v: Boolean) = edit { it[K.playlistHeroCover] = v }

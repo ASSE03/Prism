@@ -6235,4 +6235,9 @@
     <string name="gb_car_hold_seeks_info">Maintenir suivant ou précédent au volant avance ou recule dans le titre au lieu de passer d\'un titre à l\'autre, du même pas qu\'en les maintenant dans Prism (10 s si c\'est désactivé). Un simple appui change toujours de titre. Beaucoup de voitures envoient un appui long sous forme d\'appuis rapides : le premier change quand même de titre, et un double appui très rapide compte aussi comme un appui long.</string>
     <string name="floating_lyrics_size">Taille des paroles flottantes</string>
     <string name="floating_lyrics_size_info">La taille du texte dans la bulle de paroles flottantes.</string>
+    <string name="playlist_length_format">Durée des playlists</string>
+    <string name="playlist_length_format_info">Afficher les playlists de plus d\'un jour en heures et minutes plutôt qu\'en jours.</string>
+    <string name="playlist_length_format_keywords">durée playlist heures jours minutes temps</string>
+    <string name="playlist_length_days_hours">Jours et heures</string>
+    <string name="playlist_length_hours_minutes">Heures et minutes</string>
 </resources>

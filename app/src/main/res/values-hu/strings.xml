@@ -6144,4 +6144,9 @@
     <string name="gb_car_hold_seeks_info">A kormányon a következő vagy előző lenyomva tartása a dalon belül teker ahelyett, hogy dalról dalra ugrana, ugyanakkora lépésekben, mint a Prismben a lenyomva tartás (10 mp, ha az ki van kapcsolva). Egy sima nyomás továbbra is dalt vált. Sok autó a lenyomva tartást gyors nyomásokként küldi: az első így is dalt vált, és egy nagyon gyors dupla nyomás is lenyomva tartásnak számít.</string>
     <string name="floating_lyrics_size">Lebegő dalszöveg mérete</string>
     <string name="floating_lyrics_size_info">Mekkora legyen a szöveg a lebegő dalszöveg buborékban.</string>
+    <string name="playlist_length_format">Lejátszási lista hossza</string>
+    <string name="playlist_length_format_info">Az egy napnál hosszabb lejátszási listák mutatása napok helyett órában és percben.</string>
+    <string name="playlist_length_format_keywords">lejátszási lista hossz időtartam óra nap perc</string>
+    <string name="playlist_length_days_hours">Napok és órák</string>
+    <string name="playlist_length_hours_minutes">Órák és percek</string>
 </resources>
