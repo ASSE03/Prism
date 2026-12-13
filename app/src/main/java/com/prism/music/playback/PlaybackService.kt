@@ -2326,7 +2326,7 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
                     player.replaceKeepingOrder(at, VideoCover.withSong(now, found, cover).toMediaItem())
                     return@launch
                 }
-                if (!c.network.isOnline() && !c.availableOffline(song.id)) return@launch
+                if (!c.network.online.value && !c.availableOffline(song.id)) return@launch
                 val at = queued() ?: return@launch swapCurrentFor(video, song)
                 swapForSong(at, song)
             } finally {
