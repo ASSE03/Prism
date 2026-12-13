@@ -595,7 +595,8 @@ class DesktopSpotify(
     init {
         changed()
         // A download's lists fill as their songs are matched: Library follows.
-        downloads?.let { d -> scope.launch { d.lists.drop(1).collect { changed() } } }
+        // Subscribed at once and every value taken (a change made before the watcher ran isn't lost).
+        downloads?.let { d -> scope.launch(start = kotlinx.coroutines.CoroutineStart.UNDISPATCHED) { d.lists.collect { changed() } } }
     }
 
     /** The tokens as they are: the file holding them is sealed whole for this Windows user (desktop.services.SealedPrefs). */
