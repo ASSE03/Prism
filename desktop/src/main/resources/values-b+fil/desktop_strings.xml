@@ -374,4 +374,13 @@
     <string name="d_smart_unmeasured_note">%1$d kanta ang wala pang naka-save na tempo, key, o energy (susunod pa ang audio scanning).</string>
     <string name="d_smart_days">Mga Araw</string>
     <string name="d_tag_delete_confirm">Alisin ang tag na \"%1$s\" sa bawat kanta?</string>
+    <!-- desktop/devices -->
+    <string name="d_this_computer">This computer</string>
+    <string name="d_remote_search_no_answer">Search didn\'t answer. Try again.</string>
+    <string name="d_connect_sign_in_there">To sign in this computer, open Sign in on it and pair from there.</string>
+    <string name="d_find_devices">Find speakers, TVs and Prisms</string>
+    <string name="d_find_devices_info">Looks on your home network for speakers, TVs, Chromecasts and other devices with Prism. Windows may ask once whether Prism can use your network.</string>
+    <string name="d_move_to">Move to %1$s</string>
+    <string name="d_type_the_code_shown">Type the six-digit code it shows.</string>
+    <string name="d_prism_tv">Prism TV</string>
 </resources>

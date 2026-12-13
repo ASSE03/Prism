@@ -373,4 +373,13 @@
     <string name="d_smart_unmeasured_note">有 %1$d 首歌曲尚未保存节奏、调或活跃度（音频扫描功能稍后推出）。</string>
     <string name="d_smart_days">天</string>
     <string name="d_tag_delete_confirm">要从所有歌曲中移除标签“%1$s”吗？</string>
+    <!-- desktop/devices -->
+    <string name="d_this_computer">This computer</string>
+    <string name="d_remote_search_no_answer">Search didn\'t answer. Try again.</string>
+    <string name="d_connect_sign_in_there">To sign in this computer, open Sign in on it and pair from there.</string>
+    <string name="d_find_devices">Find speakers, TVs and Prisms</string>
+    <string name="d_find_devices_info">Looks on your home network for speakers, TVs, Chromecasts and other devices with Prism. Windows may ask once whether Prism can use your network.</string>
+    <string name="d_move_to">Move to %1$s</string>
+    <string name="d_type_the_code_shown">Type the six-digit code it shows.</string>
+    <string name="d_prism_tv">Prism TV</string>
 </resources>

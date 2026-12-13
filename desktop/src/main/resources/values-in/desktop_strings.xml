@@ -373,4 +373,13 @@
     <string name="d_smart_unmeasured_note">%1$d lagu belum memiliki tempo, kunci nada, atau energi tersimpan (pemindaian audio hadir nanti).</string>
     <string name="d_smart_days">Hari</string>
     <string name="d_tag_delete_confirm">Hapus tag \"%1$s\" dari semua lagu?</string>
+    <!-- desktop/devices -->
+    <string name="d_this_computer">This computer</string>
+    <string name="d_remote_search_no_answer">Search didn\'t answer. Try again.</string>
+    <string name="d_connect_sign_in_there">To sign in this computer, open Sign in on it and pair from there.</string>
+    <string name="d_find_devices">Find speakers, TVs and Prisms</string>
+    <string name="d_find_devices_info">Looks on your home network for speakers, TVs, Chromecasts and other devices with Prism. Windows may ask once whether Prism can use your network.</string>
+    <string name="d_move_to">Move to %1$s</string>
+    <string name="d_type_the_code_shown">Type the six-digit code it shows.</string>
+    <string name="d_prism_tv">Prism TV</string>
 </resources>
