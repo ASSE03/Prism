@@ -81,6 +81,7 @@ import com.prism.music.ui.components.featurePane
 import com.prism.music.ui.theme.LocalAppSettings
 import com.prism.music.ui.theme.LocalContainer
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.first
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -597,10 +598,18 @@ fun LibraryScreen(bottomPadding: Dp) {
                 initialFirstVisibleItemIndex = savedScroll.first,
                 initialFirstVisibleItemScrollOffset = savedScroll.second,
             )
+            // A tab whose rows load a moment later (History, the account's lists) draws empty first: the place is put back once
+            // rows are there, and nothing is remembered before that, so the empty first frame can't wipe it (Neon read, I285).
+            var placeBack by remember(tab) { mutableStateOf(savedScroll.first > 0 || savedScroll.second > 0) }
             androidx.compose.runtime.DisposableEffect(tab, gridState) {
-                onDispose { LibraryScrollMemory.save(tab, gridState.firstVisibleItemIndex, gridState.firstVisibleItemScrollOffset) }
+                onDispose { if (!placeBack) LibraryScrollMemory.save(tab, gridState.firstVisibleItemIndex, gridState.firstVisibleItemScrollOffset) }
             }
             LaunchedEffect(tab, gridState) {
+                androidx.compose.runtime.snapshotFlow { gridState.layoutInfo.totalItemsCount }.first { it > 0 }
+                if (placeBack) {
+                    if (gridState.firstVisibleItemIndex == 0 && gridState.firstVisibleItemScrollOffset == 0) gridState.scrollToItem(savedScroll.first, savedScroll.second)
+                    placeBack = false
+                }
                 androidx.compose.runtime.snapshotFlow { gridState.firstVisibleItemIndex to gridState.firstVisibleItemScrollOffset }
                     .collect { (index, offset) -> LibraryScrollMemory.save(tab, index, offset) }
             }
