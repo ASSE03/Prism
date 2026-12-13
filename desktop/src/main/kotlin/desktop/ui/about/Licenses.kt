@@ -78,6 +78,10 @@ object Licenses {
         Library("Skia (inside Skiko)", "Google", "BSD-3-Clause", listOf("skia"), "https://skia.org"),
         Library("JetBrains annotations, JBR API", "JetBrains", "Apache-2.0", listOf("apache-2.0"),
             "https://github.com/JetBrains/java-annotations", listOf("org.jetbrains:annotations", "org.jetbrains.runtime")),
+        // desktop/devices (F3): finding Prisms and Google Cast devices on the home network (mDNS), and its logging facade.
+        Library("JmDNS", "Arthur van Hoff, Rick Blair, Jeff Sonstein, Werner Randelshofer, Pierre Frisch, Scott Lewis and others",
+            "Apache-2.0", listOf("apache-2.0"), "https://github.com/jmdns/jmdns", listOf("org.jmdns")),
+        Library("SLF4J API", "QOS.ch", "MIT", listOf("slf4j"), "https://www.slf4j.org", listOf("org.slf4j")),
         Library("Haze", "Chris Banes", "Apache-2.0", listOf("apache-2.0"), "https://github.com/chrisbanes/haze",
             listOf("dev.chrisbanes.haze")),
         Library("JSR 305 and JSpecify annotations", "FindBugs, the JSpecify authors", "Apache-2.0", listOf("apache-2.0"),
