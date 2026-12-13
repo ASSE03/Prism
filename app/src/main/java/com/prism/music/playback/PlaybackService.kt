@@ -328,6 +328,9 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
                     localAudio = { item -> losslessFileFor(item) },
                     liveDsf = c.liveDataSourceFactory(),
                     prepareGate = c.cast.prepareGate,
+                    // C27: offline past the grace, a stream that can't be had is reported at once (not after 3 s of retries);
+                    // a moment's loss (a handover, a flap) still gets Media3's retries.
+                    offline = { c.network.offlineForMs() >= com.prism.music.data.NetworkState.OFFLINE_GRACE_MS },
                 )
             )
             .setAudioAttributes(
@@ -1523,9 +1526,11 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
                     }
                     return
                 }
+                // Paused, it stays paused (C27: offline the failure now comes at once, while paused too).
+                val wasPlaying = player.playWhenReady
                 player.prepare()
                 player.seekTo(pos)
-                player.play()
+                if (wasPlaying) player.play()
                 return
             }
             AudioDiagnostics.log("video", "video $videoId failed (${httpCode ?: error.errorCodeName}: ${(error.cause ?: error).message?.take(80)}; $about): back to the song")
@@ -1622,7 +1627,27 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
                 is NetworkRetry.Step.WaitForNetwork -> {
                     AudioDiagnostics.log("song", "$id: $what at ${pos / 1000} s while offline: waiting for the network (${step.wait} of ${NetworkRetry.MAX_WAITS})")
                     if (step.wait == 1) c.player.reportError(tr(R.string.you_re_offline_check_your_connection))
+                    // C27 (1.8.9.6; 1.8.9.5's night hunt: a streamed song lost the network at 6:24 and sat stopped 73 s,
+                    // until the Wi-Fi came back, with songs on the phone further on): playing, a streamed song that can't
+                    // go on offline gives way to the next song on the phone, in play order. Only once the network has been
+                    // gone for the grace ([NetworkState.OFFLINE_GRACE_MS]: a handover or a flap comes back within it, and
+                    // the song plays on), and only if it's still gone then. Paused, following a host, casting, on Repeat
+                    // one, or with no song on the phone ahead, nothing moves: it waits for the network as before.
+                    val moveOn = player.playWhenReady && offlineMoveAllowed() && !c.availableOffline(id) && nextOnPhone() != null
                     netJob = scope.launch {
+                        if (moveOn) {
+                            val graceLeft = com.prism.music.data.NetworkState.OFFLINE_GRACE_MS - c.network.offlineForMs()
+                            val back = graceLeft > 0 && withTimeoutOrNull(graceLeft) { awaitOnline(c.network.online, { c.network.isOnline() }) } != null
+                            val stillThere = player.playbackState == Player.STATE_IDLE && player.currentMediaItemIndex == index && player.currentMediaItem?.mediaId == id
+                            val to = if (!back && stillThere && player.playWhenReady && offlineMoveAllowed() && !c.network.isOnline()) nextOnPhone() else null
+                            if (to != null) {
+                                AudioDiagnostics.log("song", "$id: still offline: on to ${player.getMediaItemAt(to).mediaId}, which is on the phone")
+                                player.seekTo(to, 0)
+                                player.prepare()
+                                player.play()
+                                return@launch
+                            }
+                        }
                         awaitOnline(c.network.online, { c.network.isOnline() })
                         delay(NetworkRetry.BACK_ONLINE_MS)
                         AudioDiagnostics.log("song", "$id: back online: playing on from ${step.positionMs / 1000} s")
@@ -1687,6 +1712,32 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
         player.prepare()
         player.seekTo(pos)
         if (!paused) player.play()
+    }
+
+    /**
+     * C27: whether Prism may leave a song that lost its network for one on the phone. Not for a Listen together guest (the
+     * host's queue leads), not while casting (the TV or speaker plays what it plays), not on Repeat one (the listener
+     * asked for this song).
+     */
+    private fun offlineMoveAllowed(): Boolean =
+        !togetherNow() && !c.cast.casting && player.repeatMode != Player.REPEAT_MODE_ONE
+
+    /**
+     * C27: the next song after the current one, in play order (round to the start on Repeat all), that plays without a
+     * network and that the explicit filter lets play; null when there's none.
+     */
+    private fun nextOnPhone(): Int? {
+        val tl = player.currentTimeline
+        val from = player.currentMediaItemIndex
+        if (tl.isEmpty || from !in 0 until tl.windowCount) return null
+        val shuffled = player.shuffleModeEnabled
+        val repeat = if (player.repeatMode == Player.REPEAT_MODE_ALL) Player.REPEAT_MODE_ALL else Player.REPEAT_MODE_OFF
+        val explicit = c.settings.current.behavior.explicitContent
+        return OfflineQueue.passOver(from, { i -> tl.getNextWindowIndex(i, repeat, shuffled).let { if (it == C.INDEX_UNSET || it == from) -1 else it } }) { i ->
+            val item = player.getMediaItemAt(i)
+            val song = item.toSong()
+            song?.isLive != true && c.availableOffline(item.mediaId) && (song == null || com.prism.music.data.ExplicitFilter.plays(explicit, song))
+        }
     }
 
     /** The move to the next song after one that wouldn't play, while it's waiting. */
@@ -2541,7 +2592,7 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
         if (song.isLive) {
             swapInPlace(idx, song.toMediaItem(null))
             applyLiveVideo()
-            if (player.playbackState == Player.STATE_IDLE) { player.prepare(); player.play() }
+            if (player.playbackState == Player.STATE_IDLE) { val wasPlaying = player.playWhenReady; player.prepare(); if (wasPlaying) player.play() }
             c.player.onVideoFailed(songId)
             c.player.reportError(tr(R.string.the_live_video_didn_t_load))
             return
@@ -2557,18 +2608,21 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
             outroRetried += vid
             AudioDiagnostics.log("video", "video $vid for $songId failed at $videoPos ms, past its song's end (${song.durationSec} s): one more go, not on to the next song")
             c.streams.invalidate(vid)
+            val wasPlaying = player.playWhenReady
             player.prepare()
             player.seekTo(idx, videoPos)
-            player.play()
+            if (wasPlaying) player.play()
             return
         }
         current.videoModeId?.let { failedVideos += it; prefetched -= it }
         android.util.Log.w("PrismVideo", "video ${current.videoModeId} for $songId didn't load (${player.playerError?.errorCodeName ?: "no picture in time"}); back to the song")
         val pos = (takeOver as? VideoTakeOver.Song)?.atMs ?: (videoPos - lag).coerceAtLeast(0)
+        // Paused, the song comes back paused (C27).
+        val wasPlaying = player.playWhenReady
         swapInPlace(idx, song.toMediaItem(null))
         player.seekTo(idx, pos)
         player.prepare()
-        player.play()
+        if (wasPlaying) player.play()
         c.player.onVideoFailed(songId)
         c.player.reportError(tr(R.string.the_music_video_didn_t_load))
     }
