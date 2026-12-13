@@ -13,6 +13,9 @@ plugins {
 
 kotlin { jvmToolchain(17) }
 
+/** desktop/picture: the trimmed copy of FFmpeg's Windows natives the app ships (ffmpegNatives). */
+val FFMPEG_NATIVES_SHIPPED = "ffmpeg-8.1.2-1.5.14-windows-x86_64-prism.jar"
+
 // The desktop's exported schema (desktop/schemas), checked against the phone's app/schemas by DatabaseSchemaTest.
 room { schemaDirectory("$projectDir/schemas") }
 
@@ -342,11 +345,13 @@ dependencies {
     // RSS episodes' MP3 sound: JLayer, a pure-Java MP3 decoder; LGPL-2.1.
     implementation("javazoom:jlayer:1.0.1")
     // desktop/picture: music videos, Canvas and live stations (F2, B28-B30, B43). FFmpeg through bytedeco's JavaCPP
-    // presets (Apache-2.0), the LGPL build of FFmpeg (LGPL-2.1+; never the "-gpl" one), Windows x64 natives only.
+    // presets (Apache-2.0), the LGPL build of FFmpeg (LGPL-3.0-or-later; never the "-gpl" one), Windows x64 natives
+    // only. The app ships them trimmed (ffmpegNatives, below); the tests take the whole jar (its ffmpeg.exe makes clips).
     implementation("org.bytedeco:javacpp:1.5.14")
     implementation("org.bytedeco:javacpp:1.5.14:windows-x86_64")
     implementation("org.bytedeco:ffmpeg:8.1.2-1.5.14")
-    implementation("org.bytedeco:ffmpeg:8.1.2-1.5.14:windows-x86_64")
+    runtimeOnly(files(layout.buildDirectory.file("ffmpeg-natives/$FFMPEG_NATIVES_SHIPPED")).builtBy("ffmpegNatives"))
+    testRuntimeOnly("org.bytedeco:ffmpeg:8.1.2-1.5.14:windows-x86_64")
     // Japanese readings: downloaded on first use, as on Android (ModelStore), so not packed.
     compileOnly("com.atilika.kuromoji:kuromoji-ipadic:0.9.0")
     graalSpike("com.atilika.kuromoji:kuromoji-ipadic:0.9.0")
@@ -557,6 +562,35 @@ val genIconPacks by tasks.registering {
 }
 sourceSets.main { kotlin.srcDir(genIconPacks) }
 
+// desktop/picture: FFmpeg's Windows natives as shipped, without what Prism never loads: the filters and devices
+// (avfilter, avdevice and their JNI parts) and the command-line programs (ffmpeg.exe, ffprobe.exe), about 11 MB.
+val ffmpegNativesFull by configurations.creating { isTransitive = false }
+dependencies { ffmpegNativesFull("org.bytedeco:ffmpeg:8.1.2-1.5.14:windows-x86_64") }
+val ffmpegNatives by tasks.registering(Jar::class) {
+    archiveFileName.set(FFMPEG_NATIVES_SHIPPED)
+    destinationDirectory.set(layout.buildDirectory.dir("ffmpeg-natives"))
+    from({ ffmpegNativesFull.map { zipTree(it) } })
+    exclude(
+        "**/avfilter-*", "**/avdevice-*", "**/jniavfilter*", "**/jniavdevice*", "**/ffmpeg.exe", "**/ffprobe.exe",
+        "META-INF/native-image/*/jniavfilter/**", "META-INF/native-image/*/jniavdevice/**",
+    )
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}
+
+// What ships works: after the tests, FFmpeg loads and decodes from the trimmed natives alone (the clips and tone the
+// tests made), and the left-out parts really are gone.
+val shippedFfmpegTest by tasks.registering(Test::class) {
+    description = "FFmpeg from the shipped (trimmed) natives only"
+    testClassesDirs = sourceSets.test.get().output.classesDirs
+    classpath = sourceSets.test.get().output + sourceSets.main.get().runtimeClasspath +
+        configurations.testRuntimeClasspath.get().filter { !it.name.startsWith("ffmpeg-8.1.2-1.5.14-windows") }
+    useJUnit()
+    filter { includeTestsMatching("desktop.video.ShippedFfmpegCheck") }
+    systemProperty("prism.data", layout.buildDirectory.dir("test-data").get().asFile.absolutePath)
+    systemProperty("prism.shippedNatives", "true")
+    mustRunAfter(tasks.test)
+}
+
 // As on Android: tests that reach real services carry @Category(LiveNetwork::class) and are left out unless -Plive
 // (everything) or -PliveOnly (only them).
 tasks.test {
@@ -568,6 +602,9 @@ tasks.test {
         }
     }
     jvmArgs("-Xss16m")
+    // desktop/picture: the tests use FFmpeg's whole natives jar, not the trimmed copy the app ships (see ffmpegNatives).
+    classpath = classpath.filter { it.name != FFMPEG_NATIVES_SHIPPED }
+    finalizedBy(shippedFfmpegTest)
     // Tests never touch the real data folder (%LOCALAPPDATA%\Prism): desktop.data.DesktopPaths reads this first.
     systemProperty("prism.data", layout.buildDirectory.dir("test-data").get().asFile.absolutePath)
 }
