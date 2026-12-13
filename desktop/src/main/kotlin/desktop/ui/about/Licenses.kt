@@ -45,6 +45,18 @@ object Licenses {
             "https://github.com/DV8FromTheWorld/JAADec", listOf("com.tianscar.javasound:jaad")),
         Library("JLayer (MP3 decoder)", "JavaZoom", "LGPL-2.1", listOf("lgpl-2.1"),
             "http://www.javazoom.net/javalayer/javalayer.html", listOf("javazoom:jlayer")),
+        // desktop/picture (F2): music videos, Canvas and live stations. FFmpeg's LGPL build (--enable-version3, no
+        // --enable-gpl, no --enable-nonfree), Windows x64 only; the presets' Java side is Apache-2.0.
+        Library("FFmpeg (video, Canvas, live stations)", "The FFmpeg developers", "LGPL-3.0-or-later",
+            listOf("lgpl-3.0", "gpl-3.0", "apache-2.0"), "https://ffmpeg.org", listOf("org.bytedeco:ffmpeg")),
+        Library(
+            "Inside FFmpeg: OpenSSL, LAME, OpenH264, libvpx, libaom, SVT-AV1, Opus, Speex, opencore-amr, VisualOn AMR-WB, " +
+                "FreeType, HarfBuzz, libxml2, SRT, libwebp, zimg, zlib, oneVPL",
+            "Their authors", "Apache-2.0, LGPL-2.1, BSD, MIT, MPL-2.0, FTL, zlib", listOf("apache-2.0", "lgpl-2.1", "mpl-2.0"),
+            "https://github.com/bytedeco/javacpp-presets/tree/master/ffmpeg",
+        ),
+        Library("JavaCPP", "Samuel Audet", "Apache-2.0", listOf("apache-2.0"), "https://github.com/bytedeco/javacpp",
+            listOf("org.bytedeco:javacpp")),
         Library("kXML 2 (XML pull parser)", "Stefan Haustein", "MIT", listOf("kxml2"),
             "http://kxml.sourceforge.net", listOf("net.sf.kxml:kxml2")),
         // Dual licensed; Prism uses it under Apache-2.0.

@@ -320,6 +320,12 @@ dependencies {
     implementation("net.sf.kxml:kxml2:2.3.0")
     // RSS episodes' MP3 sound: JLayer, a pure-Java MP3 decoder; LGPL-2.1.
     implementation("javazoom:jlayer:1.0.1")
+    // desktop/picture: music videos, Canvas and live stations (F2, B28-B30, B43). FFmpeg through bytedeco's JavaCPP
+    // presets (Apache-2.0), the LGPL build of FFmpeg (LGPL-2.1+; never the "-gpl" one), Windows x64 natives only.
+    implementation("org.bytedeco:javacpp:1.5.14")
+    implementation("org.bytedeco:javacpp:1.5.14:windows-x86_64")
+    implementation("org.bytedeco:ffmpeg:8.1.2-1.5.14")
+    implementation("org.bytedeco:ffmpeg:8.1.2-1.5.14:windows-x86_64")
     // Japanese readings: downloaded on first use, as on Android (ModelStore), so not packed.
     compileOnly("com.atilika.kuromoji:kuromoji-ipadic:0.9.0")
     graalSpike("com.atilika.kuromoji:kuromoji-ipadic:0.9.0")

@@ -1,0 +1,90 @@
+package desktop.video
+
+import com.sun.net.httpserver.HttpServer
+import org.bytedeco.javacpp.Loader
+import java.io.File
+import java.net.InetSocketAddress
+import java.util.concurrent.TimeUnit
+
+/**
+ * Test media made at test time by the ffmpeg.exe that ships inside the same LGPL FFmpeg build (no files checked in, no
+ * network): small clips whose picture changes over time, MP4 and HLS, and a sine tone as HLS audio. Each is made once
+ * per run under the tests' data folder.
+ */
+object TestMedia {
+    private val dir: File by lazy {
+        File(System.getProperty("prism.data") ?: "build/test-data", "test-media").apply { mkdirs() }
+    }
+
+    private val ffmpegExe: String by lazy {
+        Ffmpeg.require() // natives unpack into the tests' data folder, not the user's home
+        Loader.load(org.bytedeco.ffmpeg.ffmpeg::class.java)
+    }
+
+    @Synchronized
+    private fun make(name: String, vararg args: String): File {
+        val out = File(dir, name)
+        if (out.isFile && out.length() > 0) return out
+        out.parentFile.mkdirs()
+        val cmd = listOf(ffmpegExe, "-hide_banner", "-loglevel", "error", "-y") + args.map { it.replace("{out}", out.absolutePath) }
+        // In the output's folder: HLS writes its init segment beside the playlist only by working there.
+        val p = ProcessBuilder(cmd).directory(out.parentFile).redirectErrorStream(true).start()
+        val log = p.inputStream.bufferedReader().readText()
+        check(p.waitFor(120, TimeUnit.SECONDS) && p.exitValue() == 0) { "ffmpeg failed for $name: $log" }
+        check(out.isFile) { "ffmpeg made no $name: $log" }
+        return out
+    }
+
+    /** 4 s, 320x240, 25 fps, H.264 (OpenH264) in MP4 with its index at the front, as YouTube's video-only files. */
+    val mp4: File get() = make(
+        "clip.mp4", "-f", "lavfi", "-i", "testsrc2=size=320x240:rate=25:duration=4",
+        "-c:v", "libopenh264", "-b:v", "300k", "-g", "25", "-pix_fmt", "yuv420p", "-movflags", "+faststart", "{out}",
+    )
+
+    /** 3 s square (240x240) loop, MPEG-4 Part 2, like Tidal's video covers (a plain MP4). */
+    val square: File get() = make(
+        "square.mp4", "-f", "lavfi", "-i", "testsrc2=size=240x240:rate=20:duration=3",
+        "-c:v", "mpeg4", "-q:v", "5", "-g", "10", "{out}",
+    )
+
+    /** 3 s upright (180x320) loop with a silent sound track (the loop shows the picture only). */
+    val upright: File get() = make(
+        "upright.mp4", "-f", "lavfi", "-i", "testsrc2=size=180x320:rate=20:duration=3",
+        "-f", "lavfi", "-i", "anullsrc=r=44100:cl=stereo", "-shortest",
+        "-c:v", "mpeg4", "-q:v", "5", "-g", "10", "-c:a", "aac", "{out}",
+    )
+
+    /** An HLS video playlist (1 s fMP4 segments, H.264), as Apple's animated covers come. */
+    val hlsVideo: File get() = make(
+        "hls-video/index.m3u8", "-f", "lavfi", "-i", "testsrc2=size=240x240:rate=20:duration=4",
+        "-c:v", "libopenh264", "-b:v", "200k", "-g", "20", "-pix_fmt", "yuv420p",
+        "-f", "hls", "-hls_time", "1", "-hls_playlist_type", "vod", "-hls_segment_type", "fmp4", "{out}",
+    )
+
+    /** An HLS sound playlist: a 440 Hz tone, AAC-LC 48 kHz stereo in 1 s TS segments, like a live station's. */
+    val hlsTone: File get() = make(
+        "hls-tone/index.m3u8", "-f", "lavfi", "-i", "sine=frequency=440:sample_rate=48000:duration=6",
+        "-ac", "2", "-c:a", "aac", "-b:a", "128k", "-f", "hls", "-hls_time", "1", "-hls_playlist_type", "vod", "{out}",
+    )
+
+    /** Serves [root]'s files on 127.0.0.1 (a loopback server, no network); close it when done. */
+    fun serve(root: File): Server = Server(root)
+
+    class Server(private val root: File) : AutoCloseable {
+        private val http = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0).apply {
+            createContext("/") { ex ->
+                val f = File(root, ex.requestURI.path.removePrefix("/"))
+                if (!f.isFile || !f.canonicalPath.startsWith(root.canonicalPath)) { ex.sendResponseHeaders(404, -1); ex.close(); return@createContext }
+                val bytes = f.readBytes()
+                ex.responseHeaders.add("Content-Type", if (f.name.endsWith(".m3u8")) "application/vnd.apple.mpegurl" else "video/mp2t")
+                ex.sendResponseHeaders(200, bytes.size.toLong())
+                ex.responseBody.use { it.write(bytes) }
+            }
+            start()
+        }
+
+        fun url(path: String) = "http://127.0.0.1:${http.address.port}/$path"
+
+        override fun close() = http.stop(0)
+    }
+}
