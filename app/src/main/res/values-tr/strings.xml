@@ -6121,4 +6121,11 @@
     <string name="tv_ambient_keep_player">Oynatıcı ekranda kalsın</string>
     <string name="tv_ambient_keep_info">Oynatıcı ekranda kalsın: müzik çalarken ortam ekranı veya TV\'nin ekran koruyucusu yerine oynatıcı ekranda kalır.</string>
     <string name="moved">“%1$s” taşındı</string>
+    <string name="playback_face_down_stay">Alınca duraklatılmış kalsın</string>
+    <string name="playback_face_down_stay_info">Telefonu eline aldığında, oynat düğmesine basana kadar müzik duraklatılmış kalır.</string>
+    <string name="playback_face_down_stay_keywords">ekran aşağı ters çevirme alma duraklatılmış kal devam etme</string>
+    <string name="playback_face_down_sensitivity">Ekran aşağı hassasiyeti</string>
+    <string name="playback_face_down_sensitivity_info">Müzik duraklatılmadan önce telefonun ekranı aşağı bakacak şekilde ne kadar durması gerektiği. Yüksek daha erken tepki verir. Düşük daha uzun bekler, bu yüzden hızlı bir çevirme müziği duraklatmaz.</string>
+    <string name="playback_face_down_sensitivity_keywords">ekran aşağı ters çevirme hassasiyet ne kadar gecikme daha erken daha geç düşük orta yüksek</string>
+    <string name="playback_face_down_group">Telefon ekran aşağı</string>
 </resources>

@@ -6121,4 +6121,11 @@
     <string name="tv_ambient_keep_player">Lejátszó megtartása</string>
     <string name="tv_ambient_keep_info">Lejátszó megtartása: amíg szól a zene, a lejátszó marad a képernyőn a nyugalmi képernyő vagy a tévé képernyővédője helyett.</string>
     <string name="moved">Áthelyezve: „%1$s”</string>
+    <string name="playback_face_down_stay">Maradjon szüneteltetve felvétel után</string>
+    <string name="playback_face_down_stay_info">Ha felveszed a telefont, a zene szüneteltetve marad, amíg meg nem nyomod a lejátszást.</string>
+    <string name="playback_face_down_stay_keywords">képernyő lefelé megfordít felvesz szüneteltetve marad nem folytatja</string>
+    <string name="playback_face_down_sensitivity">Lefelé fordítás érzékenysége</string>
+    <string name="playback_face_down_sensitivity_info">Mennyi ideig kell a telefonnak képernyővel lefelé feküdnie, mielőtt a zene szünetel. A Magas hamarabb reagál. Az Alacsony tovább vár, így egy gyors megfordítás nem szünetelteti.</string>
+    <string name="playback_face_down_sensitivity_keywords">képernyő lefelé megfordít érzékenység mennyi ideig késleltetés hamarabb később alacsony közepes magas</string>
+    <string name="playback_face_down_group">Telefon képernyővel lefelé</string>
 </resources>

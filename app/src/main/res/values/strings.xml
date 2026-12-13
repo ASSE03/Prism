@@ -6195,4 +6195,11 @@
     <string name="gb_cover_tap">Tap</string>
     <string name="gb_cover_tap_info">What a single tap on the player\'s cover does. In Cover layout or over a full-screen video, tapping still shows or hides the controls.</string>
     <string name="gb_cover_tap_keywords">tap cover single tap artwork action play pause lyrics queue like full bleed immersive</string>
+    <string name="playback_face_down_stay">Stay paused when picked up</string>
+    <string name="playback_face_down_stay_info">When you pick the phone up, the music stays paused until you press play.</string>
+    <string name="playback_face_down_stay_keywords">face down flip pick up stay paused keep paused no resume</string>
+    <string name="playback_face_down_sensitivity">Face-down sensitivity</string>
+    <string name="playback_face_down_sensitivity_info">How long the phone must lie face down before the music pauses. High reacts sooner. Low waits longer, so a quick flip never pauses it.</string>
+    <string name="playback_face_down_sensitivity_keywords">face down flip sensitivity sensitive how long delay sooner later low medium high</string>
+    <string name="playback_face_down_group">Phone face down</string>
 </resources>

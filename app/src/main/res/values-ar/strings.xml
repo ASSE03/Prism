@@ -6485,4 +6485,11 @@
     <string name="tv_ambient_keep_player">إبقاء المشغّل ظاهرًا</string>
     <string name="tv_ambient_keep_info">إبقاء المشغّل ظاهرًا: يبقى المشغّل على الشاشة أثناء تشغيل الموسيقى، بدلًا من الشاشة الهادئة أو شاشة توقف التلفزيون.</string>
     <string name="moved">تم نقل «%1$s»</string>
+    <string name="playback_face_down_stay">البقاء متوقفًا مؤقتًا عند الالتقاط</string>
+    <string name="playback_face_down_stay_info">عند التقاط الهاتف تبقى الموسيقى متوقفة مؤقتًا حتى تضغط على تشغيل.</string>
+    <string name="playback_face_down_stay_keywords">وجه لأسفل قلب التقاط البقاء متوقفا إيقاف مؤقت عدم الاستئناف</string>
+    <string name="playback_face_down_sensitivity">حساسية الوضع المقلوب</string>
+    <string name="playback_face_down_sensitivity_info">المدة التي يجب أن يبقى فيها الهاتف مقلوبًا قبل إيقاف الموسيقى. العالية تستجيب أسرع. المنخفضة تنتظر أطول، فلا يوقفها قلب سريع.</string>
+    <string name="playback_face_down_sensitivity_keywords">وجه لأسفل قلب حساسية مدة تأخير أسرع أبطأ منخفضة متوسطة عالية</string>
+    <string name="playback_face_down_group">الهاتف مقلوب</string>
 </resources>

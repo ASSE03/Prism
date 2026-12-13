@@ -6121,4 +6121,11 @@
     <string name="tv_ambient_keep_player">Panatilihin ang player</string>
     <string name="tv_ambient_keep_info">Panatilihin ang player: nananatili sa screen ang player habang may tumutugtog, sa halip na ambient screen o screensaver ng TV.</string>
     <string name="moved">Inilipat ang “%1$s”</string>
+    <string name="playback_face_down_stay">Manatiling naka-pause kapag kinuha</string>
+    <string name="playback_face_down_stay_info">Kapag kinuha mo ang telepono, mananatiling naka-pause ang musika hanggang pindutin mo ang play.</string>
+    <string name="playback_face_down_stay_keywords">nakataob baligtad kinuha manatiling naka-pause huwag ituloy</string>
+    <string name="playback_face_down_sensitivity">Sensitibidad ng pagtataob</string>
+    <string name="playback_face_down_sensitivity_info">Gaano katagal dapat nakataob ang telepono bago mag-pause ang musika. Mas mabilis ang Mataas. Mas matagal naghihintay ang Mababa, kaya hindi ito napapa-pause ng mabilis na pagbaliktad.</string>
+    <string name="playback_face_down_sensitivity_keywords">nakataob baligtad sensitibidad gaano katagal antala mabilis mabagal mababa katamtaman mataas</string>
+    <string name="playback_face_down_group">Nakataob na telepono</string>
 </resources>

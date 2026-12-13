@@ -6121,4 +6121,11 @@
     <string name="tv_ambient_keep_player">প্লেয়ার চালু রাখুন</string>
     <string name="tv_ambient_keep_info">প্লেয়ার চালু রাখুন: গান চলার সময় অ্যাম্বিয়েন্ট স্ক্রিন বা টিভির স্ক্রিনসেভারের বদলে প্লেয়ারই স্ক্রিনে থাকে।</string>
     <string name="moved">“%1$s” স্থানান্তর করা হয়েছে</string>
+    <string name="playback_face_down_stay">তুলে নিলেও বিরতিতে থাকুক</string>
+    <string name="playback_face_down_stay_info">ফোনটি তুলে নিলে আপনি প্লে চাপা পর্যন্ত গান বিরতিতেই থাকবে।</string>
+    <string name="playback_face_down_stay_keywords">উপুড় উল্টানো তুলে নেওয়া বিরতিতে থাকা আবার চালু না</string>
+    <string name="playback_face_down_sensitivity">উপুড় করার সংবেদনশীলতা</string>
+    <string name="playback_face_down_sensitivity_info">গান থামার আগে ফোন কতক্ষণ উপুড় থাকতে হবে। বেশি হলে দ্রুত সাড়া দেয়। কম হলে বেশি অপেক্ষা করে, তাই দ্রুত উল্টালে গান থামে না।</string>
+    <string name="playback_face_down_sensitivity_keywords">উপুড় উল্টানো সংবেদনশীলতা কতক্ষণ দেরি দ্রুত ধীর কম মাঝারি বেশি</string>
+    <string name="playback_face_down_group">ফোন উপুড় থাকলে</string>
 </resources>

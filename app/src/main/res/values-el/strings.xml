@@ -6121,4 +6121,11 @@
     <string name="tv_ambient_keep_player">Διατήρηση οθόνης αναπαραγωγής</string>
     <string name="tv_ambient_keep_info">Διατήρηση οθόνης αναπαραγωγής: όσο παίζει μουσική, μένει η οθόνη αναπαραγωγής, αντί για την ήρεμη οθόνη ή την προφύλαξη οθόνης της τηλεόρασης.</string>
     <string name="moved">Μετακινήθηκε το «%1$s»</string>
+    <string name="playback_face_down_stay">Παραμονή σε παύση μετά το σήκωμα</string>
+    <string name="playback_face_down_stay_info">Όταν σηκώσετε το τηλέφωνο, η μουσική μένει σε παύση μέχρι να πατήσετε αναπαραγωγή.</string>
+    <string name="playback_face_down_stay_keywords">οθόνη προς τα κάτω αναποδογύρισμα σήκωμα παραμονή σε παύση χωρίς συνέχιση</string>
+    <string name="playback_face_down_sensitivity">Ευαισθησία οθόνης προς τα κάτω</string>
+    <string name="playback_face_down_sensitivity_info">Πόση ώρα πρέπει να μείνει το τηλέφωνο με την οθόνη προς τα κάτω πριν κάνει παύση η μουσική. Η Υψηλή αντιδρά νωρίτερα. Η Χαμηλή περιμένει περισσότερο, ώστε ένα γρήγορο γύρισμα να μην τη σταματά.</string>
+    <string name="playback_face_down_sensitivity_keywords">οθόνη προς τα κάτω αναποδογύρισμα ευαισθησία πόση ώρα καθυστέρηση νωρίτερα αργότερα χαμηλή μεσαία υψηλή</string>
+    <string name="playback_face_down_group">Τηλέφωνο με την οθόνη προς τα κάτω</string>
 </resources>

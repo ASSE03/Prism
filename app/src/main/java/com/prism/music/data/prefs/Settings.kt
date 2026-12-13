@@ -451,6 +451,10 @@ data class BehaviorPrefs(
     val finishLyric: Boolean = false,
     /** 1.8.5: laying the phone screen-down pauses; picking it up within a few minutes plays on. */
     val faceDownPause: Boolean = false,
+    /** I287 (1.8.9.6): picking the phone up leaves the music paused (needs [faceDownPause]). */
+    val faceDownStayPaused: Boolean = false,
+    /** I287 (1.8.9.6): how long the phone lies face down before the pause: 0 Low (long), 1 Medium (as before), 2 High (short). */
+    val faceDownSensitivity: Int = 1,
     /** I41 (1.8.9.5, #627): pause the music instead of lowering it while navigation or another app speaks, then resume. */
     val pauseOnDuck: Boolean = false,
     /** #464 (1.8.5): with the lyrics open, a tap on the small cover plays or pauses and a long press closes them; off, a tap closes them. */
@@ -2634,6 +2638,8 @@ class SettingsRepository(
         val milestoneNotify = booleanPreferencesKey("milestone_notify")
         val finishLyric = booleanPreferencesKey("finish_lyric")
         val faceDownPause = booleanPreferencesKey("face_down_pause")
+        val faceDownStayPaused = booleanPreferencesKey("face_down_stay_paused")
+        val faceDownSensitivity = intPreferencesKey("face_down_sensitivity")
         val pauseOnDuck = booleanPreferencesKey("pause_on_duck")
         val lyricsCoverPlays = booleanPreferencesKey("lyrics_cover_plays")
         val smoothScrolling = booleanPreferencesKey("smooth_scrolling")
@@ -2833,7 +2839,7 @@ class SettingsRepository(
                 // 1.8.4 (#406, #404, #416, D57, PR #400, D54): how Prism behaves, not how it looks.
                 "row_swipes", "lyrics_offset_ms", "keep_shuffle", "shuffle_button", "car_lyrics_lines", "locate_playing",
                 // 1.8.5: Replay's notices and game, pausing face down, and the small cover's tap over the lyrics (#464).
-                "recap_notify", "milestone_notify", "finish_lyric", "face_down_pause", "lyrics_cover_plays",
+                "recap_notify", "milestone_notify", "finish_lyric", "face_down_pause", "face_down_stay_paused", "face_down_sensitivity", "lyrics_cover_plays",
                 // 1.8.6 ([CanvasPrefs]): where a canvas comes from, its controls, its quality and its data: behaviour, not a look.
                 "canvas_use_videos", "canvas_video_first", "canvas_keep_controls", "canvas_lighter", "canvas_videos_cellular",
                 "canvas_covers", "canvas_lyrics",
@@ -3187,6 +3193,8 @@ class SettingsRepository(
                 milestoneNotify = p[K.milestoneNotify] ?: d.behavior.milestoneNotify,
                 finishLyric = p[K.finishLyric] ?: d.behavior.finishLyric,
                 faceDownPause = p[K.faceDownPause] ?: d.behavior.faceDownPause,
+                faceDownStayPaused = p[K.faceDownStayPaused] ?: d.behavior.faceDownStayPaused,
+                faceDownSensitivity = (p[K.faceDownSensitivity] ?: d.behavior.faceDownSensitivity).coerceIn(0, 2),
                 pauseOnDuck = p[K.pauseOnDuck] ?: d.behavior.pauseOnDuck,
                 lyricsCoverPlays = p[K.lyricsCoverPlays] ?: d.behavior.lyricsCoverPlays,
                 smoothScrolling = p[K.smoothScrolling] ?: d.behavior.smoothScrolling,
@@ -4103,6 +4111,8 @@ class SettingsRepository(
     fun setMilestoneNotify(v: Boolean) = edit { it[K.milestoneNotify] = v }
     fun setFinishLyric(v: Boolean) = edit { it[K.finishLyric] = v }
     fun setFaceDownPause(v: Boolean) = edit { it[K.faceDownPause] = v }
+    fun setFaceDownStayPaused(v: Boolean) = edit { it[K.faceDownStayPaused] = v }
+    fun setFaceDownSensitivity(v: Int) = edit { it[K.faceDownSensitivity] = v.coerceIn(0, 2) }
     fun setPauseOnDuck(v: Boolean) = edit { it[K.pauseOnDuck] = v }
     fun setLyricsCoverPlays(v: Boolean) = edit { it[K.lyricsCoverPlays] = v }
     fun setSmoothScrolling(v: Boolean) = edit { it[K.smoothScrolling] = v }

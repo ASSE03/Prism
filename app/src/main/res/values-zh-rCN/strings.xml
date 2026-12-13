@@ -6030,4 +6030,11 @@
     <string name="tv_ambient_keep_player">保持显示播放器</string>
     <string name="tv_ambient_keep_info">保持显示播放器：音乐播放时，屏幕上一直显示播放器，而不是氛围屏幕或电视的屏保。</string>
     <string name="moved">已移动“%1$s”</string>
+    <string name="playback_face_down_stay">拿起后保持暂停</string>
+    <string name="playback_face_down_stay_info">拿起手机后，音乐会保持暂停，直到你点按播放。</string>
+    <string name="playback_face_down_stay_keywords">屏幕朝下 翻转 拿起 保持暂停 不恢复</string>
+    <string name="playback_face_down_sensitivity">屏幕朝下灵敏度</string>
+    <string name="playback_face_down_sensitivity_info">手机屏幕朝下放置多久后音乐才会暂停。高会更快响应。低会等待更久，所以快速翻一下不会暂停音乐。</string>
+    <string name="playback_face_down_sensitivity_keywords">屏幕朝下 翻转 灵敏度 多久 延迟 更快 更慢 低 中 高</string>
+    <string name="playback_face_down_group">手机屏幕朝下时</string>
 </resources>

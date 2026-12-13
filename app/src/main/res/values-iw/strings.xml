@@ -6212,4 +6212,11 @@
     <string name="tv_ambient_keep_player">להשאיר את הנגן מוצג</string>
     <string name="tv_ambient_keep_info">להשאיר את הנגן מוצג: בזמן שמוזיקה מתנגנת, הנגן נשאר על המסך, במקום המסך הרגוע או שומר המסך של הטלוויזיה.</string>
     <string name="moved">״%1$s״ הועבר</string>
+    <string name="playback_face_down_stay">להישאר מושהה אחרי שמרימים</string>
+    <string name="playback_face_down_stay_info">כשמרימים את הטלפון, המוזיקה נשארת מושהית עד שלוחצים על הפעלה.</string>
+    <string name="playback_face_down_stay_keywords">הפוך הפיכה הרמה להישאר מושהה בלי להמשיך</string>
+    <string name="playback_face_down_sensitivity">רגישות להנחה הפוכה</string>
+    <string name="playback_face_down_sensitivity_info">כמה זמן הטלפון צריך לשכב הפוך לפני שהמוזיקה מושהית. גבוהה מגיבה מהר יותר. נמוכה ממתינה יותר, ולכן הפיכה מהירה לא משהה אותה.</string>
+    <string name="playback_face_down_sensitivity_keywords">הפוך הפיכה רגישות כמה זמן השהיה מהר איטי נמוכה בינונית גבוהה</string>
+    <string name="playback_face_down_group">טלפון הפוך</string>
 </resources>

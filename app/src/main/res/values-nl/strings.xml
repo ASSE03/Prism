@@ -6121,4 +6121,11 @@
     <string name="tv_ambient_keep_player">Speler in beeld houden</string>
     <string name="tv_ambient_keep_info">Speler in beeld houden: de speler blijft op het scherm terwijl er muziek speelt, in plaats van het sfeerscherm of de screensaver van de tv.</string>
     <string name="moved">“%1$s” verplaatst</string>
+    <string name="playback_face_down_stay">Gepauzeerd blijven na oppakken</string>
+    <string name="playback_face_down_stay_info">Als je de telefoon oppakt, blijft de muziek gepauzeerd tot je op afspelen drukt.</string>
+    <string name="playback_face_down_stay_keywords">scherm omlaag omdraaien oppakken gepauzeerd blijven niet hervatten</string>
+    <string name="playback_face_down_sensitivity">Gevoeligheid van scherm omlaag</string>
+    <string name="playback_face_down_sensitivity_info">Hoe lang de telefoon met het scherm omlaag moet liggen voordat de muziek pauzeert. Hoog reageert sneller. Laag wacht langer, zodat een snelle draai de muziek niet pauzeert.</string>
+    <string name="playback_face_down_sensitivity_keywords">scherm omlaag omdraaien gevoeligheid hoe lang vertraging sneller later laag gemiddeld hoog</string>
+    <string name="playback_face_down_group">Telefoon met scherm omlaag</string>
 </resources>

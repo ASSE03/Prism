@@ -2854,7 +2854,8 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
             override val blocked get() = c.cast.casting || carControllers.isNotEmpty() || inCall()
             override fun pause() = player.pause()
             override fun play() = player.play()
-        }).also { faceDown = it; player.addListener(it) }
+        }, stayPaused = { c.settings.current.behavior.faceDownStayPaused }, sensitivity = { c.settings.current.behavior.faceDownSensitivity })
+            .also { faceDown = it; player.addListener(it) }
         f.update()
     }
 

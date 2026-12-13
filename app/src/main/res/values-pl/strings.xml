@@ -6303,4 +6303,11 @@
     <string name="tv_ambient_keep_player">Zostaw odtwarzacz na ekranie</string>
     <string name="tv_ambient_keep_info">Zostaw odtwarzacz na ekranie: gdy gra muzyka, odtwarzacz pozostaje na ekranie, zamiast ekranu wyciszenia lub wygaszacza telewizora.</string>
     <string name="moved">Przeniesiono „%1$s”</string>
+    <string name="playback_face_down_stay">Pozostań wstrzymane po podniesieniu</string>
+    <string name="playback_face_down_stay_info">Po podniesieniu telefonu muzyka pozostaje wstrzymana, dopóki nie naciśniesz odtwarzania.</string>
+    <string name="playback_face_down_stay_keywords">ekranem w dół odwrócić podnieść pozostań wstrzymane nie wznawiaj</string>
+    <string name="playback_face_down_sensitivity">Czułość odwrócenia ekranem w dół</string>
+    <string name="playback_face_down_sensitivity_info">Jak długo telefon musi leżeć ekranem w dół, zanim muzyka zostanie wstrzymana. Wysoka reaguje szybciej. Niska czeka dłużej, więc szybkie odwrócenie nie wstrzyma muzyki.</string>
+    <string name="playback_face_down_sensitivity_keywords">ekranem w dół odwrócić czułość jak długo opóźnienie szybciej później niska średnia wysoka</string>
+    <string name="playback_face_down_group">Telefon ekranem w dół</string>
 </resources>

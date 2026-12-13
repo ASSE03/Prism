@@ -6212,4 +6212,11 @@
     <string name="tv_ambient_keep_player">Manter o leitor no ecrã</string>
     <string name="tv_ambient_keep_info">Manter o leitor no ecrã: o leitor continua no ecrã enquanto a música toca, em vez do ecrã ambiente ou da proteção de ecrã da TV.</string>
     <string name="moved">“%1$s” movida</string>
+    <string name="playback_face_down_stay">Manter em pausa ao pegar</string>
+    <string name="playback_face_down_stay_info">Quando pega no telemóvel, a música mantém-se em pausa até tocar em reproduzir.</string>
+    <string name="playback_face_down_stay_keywords">virado para baixo virar pegar manter em pausa não retomar</string>
+    <string name="playback_face_down_sensitivity">Sensibilidade de ecrã para baixo</string>
+    <string name="playback_face_down_sensitivity_info">Durante quanto tempo o telemóvel tem de ficar com o ecrã para baixo antes de a música ficar em pausa. Alta reage mais cedo. Baixa espera mais, por isso uma viragem rápida não a põe em pausa.</string>
+    <string name="playback_face_down_sensitivity_keywords">virado para baixo virar sensibilidade quanto tempo atraso mais cedo mais tarde baixa média alta</string>
+    <string name="playback_face_down_group">Telemóvel virado para baixo</string>
 </resources>

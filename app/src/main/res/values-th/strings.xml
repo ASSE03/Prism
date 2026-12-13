@@ -6030,4 +6030,11 @@
     <string name="tv_ambient_keep_player">แสดงเพลเยอร์ค้างไว้</string>
     <string name="tv_ambient_keep_info">แสดงเพลเยอร์ค้างไว้: ขณะเพลงเล่น เพลเยอร์จะอยู่บนหน้าจอต่อไป แทนหน้าจอบรรยากาศหรือภาพพักหน้าจอของทีวี</string>
     <string name="moved">ย้าย “%1$s” แล้ว</string>
+    <string name="playback_face_down_stay">คงหยุดชั่วคราวเมื่อหยิบขึ้น</string>
+    <string name="playback_face_down_stay_info">เมื่อคุณหยิบโทรศัพท์ขึ้น เพลงจะยังคงหยุดชั่วคราวจนกว่าคุณจะกดเล่น</string>
+    <string name="playback_face_down_stay_keywords">คว่ำหน้าจอ พลิก หยิบขึ้น คงหยุดชั่วคราว ไม่เล่นต่อ</string>
+    <string name="playback_face_down_sensitivity">ความไวการคว่ำหน้าจอ</string>
+    <string name="playback_face_down_sensitivity_info">โทรศัพท์ต้องคว่ำหน้าจอนานเท่าไรก่อนที่เพลงจะหยุดชั่วคราว ระดับสูงตอบสนองเร็วกว่า ระดับต่ำรอนานกว่า การพลิกเร็ว ๆ จึงไม่ทำให้เพลงหยุด</string>
+    <string name="playback_face_down_sensitivity_keywords">คว่ำหน้าจอ พลิก ความไว นานเท่าไร หน่วงเวลา เร็วขึ้น ช้าลง ต่ำ กลาง สูง</string>
+    <string name="playback_face_down_group">เมื่อคว่ำโทรศัพท์</string>
 </resources>

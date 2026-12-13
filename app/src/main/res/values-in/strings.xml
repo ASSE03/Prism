@@ -6030,4 +6030,11 @@
     <string name="tv_ambient_keep_player">Tetap tampilkan pemutar</string>
     <string name="tv_ambient_keep_info">Tetap tampilkan pemutar: pemutar tetap ada di layar saat musik diputar, alih-alih layar ambien atau screensaver TV.</string>
     <string name="moved">“%1$s” dipindahkan</string>
+    <string name="playback_face_down_stay">Tetap jeda saat diangkat</string>
+    <string name="playback_face_down_stay_info">Saat ponsel diangkat, musik tetap dijeda sampai Anda menekan putar.</string>
+    <string name="playback_face_down_stay_keywords">telungkup balik angkat tetap jeda tidak lanjut</string>
+    <string name="playback_face_down_sensitivity">Sensitivitas telungkup</string>
+    <string name="playback_face_down_sensitivity_info">Berapa lama ponsel harus telungkup sebelum musik dijeda. Tinggi bereaksi lebih cepat. Rendah menunggu lebih lama, jadi membalik sebentar tidak menjeda musik.</string>
+    <string name="playback_face_down_sensitivity_keywords">telungkup balik sensitivitas berapa lama jeda lebih cepat lebih lambat rendah sedang tinggi</string>
+    <string name="playback_face_down_group">Ponsel telungkup</string>
 </resources>

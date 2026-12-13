@@ -6212,4 +6212,11 @@
     <string name="tv_ambient_keep_player">Mantener el reproductor</string>
     <string name="tv_ambient_keep_info">Mantener el reproductor: el reproductor sigue en pantalla mientras suena música, en lugar de la pantalla ambiente o el salvapantallas de la TV.</string>
     <string name="moved">Se movió “%1$s”</string>
+    <string name="playback_face_down_stay">Seguir en pausa al levantarlo</string>
+    <string name="playback_face_down_stay_info">Al levantar el teléfono, la música sigue en pausa hasta que pulses reproducir.</string>
+    <string name="playback_face_down_stay_keywords">boca abajo voltear levantar seguir en pausa no reanudar</string>
+    <string name="playback_face_down_sensitivity">Sensibilidad de boca abajo</string>
+    <string name="playback_face_down_sensitivity_info">Cuánto tiempo debe estar el teléfono boca abajo antes de que la música se pause. Alta reacciona antes. Baja espera más, así que un giro rápido no la pausa.</string>
+    <string name="playback_face_down_sensitivity_keywords">boca abajo voltear sensibilidad cuánto tiempo retraso antes después baja media alta</string>
+    <string name="playback_face_down_group">Teléfono boca abajo</string>
 </resources>

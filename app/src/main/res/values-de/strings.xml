@@ -6121,4 +6121,11 @@
     <string name="tv_ambient_keep_player">Player anzeigen lassen</string>
     <string name="tv_ambient_keep_info">Player anzeigen lassen: Während Musik läuft, bleibt der Player auf dem Bildschirm, statt des Ruhebildschirms oder des Bildschirmschoners des Fernsehers.</string>
     <string name="moved">„%1$s“ verschoben</string>
+    <string name="playback_face_down_stay">Nach dem Aufheben pausiert lassen</string>
+    <string name="playback_face_down_stay_info">Wenn du das Handy aufhebst, bleibt die Musik pausiert, bis du auf Wiedergabe tippst.</string>
+    <string name="playback_face_down_stay_keywords">Display nach unten umdrehen aufheben pausiert bleiben nicht fortsetzen</string>
+    <string name="playback_face_down_sensitivity">Empfindlichkeit beim Umdrehen</string>
+    <string name="playback_face_down_sensitivity_info">Wie lange das Handy mit dem Display nach unten liegen muss, bevor die Musik pausiert. Hoch reagiert früher. Niedrig wartet länger, sodass ein kurzes Umdrehen die Musik nicht pausiert.</string>
+    <string name="playback_face_down_sensitivity_keywords">Display nach unten umdrehen Empfindlichkeit wie lange Verzögerung früher später niedrig mittel hoch</string>
+    <string name="playback_face_down_group">Handy mit Display nach unten</string>
 </resources>

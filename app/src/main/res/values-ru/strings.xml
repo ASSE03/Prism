@@ -6303,4 +6303,11 @@
     <string name="tv_ambient_keep_player">Оставлять плеер на экране</string>
     <string name="tv_ambient_keep_info">Оставлять плеер на экране: пока играет музыка, плеер остаётся на экране вместо фонового экрана или заставки телевизора.</string>
     <string name="moved">Перемещено: «%1$s»</string>
+    <string name="playback_face_down_stay">Оставаться на паузе после поднятия</string>
+    <string name="playback_face_down_stay_info">Когда вы берёте телефон в руки, музыка остаётся на паузе, пока вы не нажмёте воспроизведение.</string>
+    <string name="playback_face_down_stay_keywords">экраном вниз перевернуть поднять оставаться на паузе не продолжать</string>
+    <string name="playback_face_down_sensitivity">Чувствительность положения экраном вниз</string>
+    <string name="playback_face_down_sensitivity_info">Как долго телефон должен лежать экраном вниз, прежде чем музыка встанет на паузу. Высокая реагирует быстрее. Низкая ждёт дольше, поэтому быстрый переворот не ставит музыку на паузу.</string>
+    <string name="playback_face_down_sensitivity_keywords">экраном вниз перевернуть чувствительность как долго задержка быстрее позже низкая средняя высокая</string>
+    <string name="playback_face_down_group">Телефон экраном вниз</string>
 </resources>
