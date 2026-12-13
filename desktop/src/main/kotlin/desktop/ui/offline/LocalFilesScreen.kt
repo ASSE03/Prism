@@ -9,8 +9,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -48,6 +48,7 @@ object LocalFilesTags {
     const val PLAY = "local_play"
     const val SHUFFLE = "local_shuffle"
     const val EMPTY = "local_empty"
+    const val LIST = "local_list"
     fun folder(path: String) = "local_folder_$path"
     fun removeFolder(path: String) = "local_remove_folder_$path"
     fun song(id: String) = "local_song_$id"
@@ -118,8 +119,10 @@ fun LocalFilesScreen(
             Spacer(Modifier.width(8.dp))
         }
         Spacer(Modifier.height(spacing.md))
-        Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            songs.forEachIndexed { i, song ->
+        // Lazy: only the rows on screen are made, so tens of thousands of songs scroll as easily as ten.
+        LazyColumn(Modifier.weight(1f).fillMaxWidth().testTag(LocalFilesTags.LIST), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            items(songs.size, key = { songs[it].id }) { i ->
+                val song = songs[i]
                 TrackRow(
                     index = i, song = song, showIndex = false, showCover = true,
                     onClick = { tap(songs, i) },
@@ -127,7 +130,7 @@ fun LocalFilesScreen(
                     modifier = Modifier.fillMaxWidth().testTag(LocalFilesTags.song(song.id)),
                 )
             }
-            Spacer(Modifier.height(spacing.lg))
+            item { Spacer(Modifier.height(spacing.lg)) }
         }
     }
 }

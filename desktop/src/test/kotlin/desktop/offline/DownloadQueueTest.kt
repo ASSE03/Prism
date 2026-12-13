@@ -329,4 +329,20 @@ class DownloadQueueTest {
         val folder = File(data, "downloads")
         assertTrue("nothing left: ${folder.list()?.toList()}", folder.listFiles().orEmpty().isEmpty())
     }
+
+    @Test fun theListIsReadOffTheThreadThatMakesTheDownloads() {
+        val data = tmp.newFolder("data_bg")
+        val folder = File(data, "downloads").apply { mkdirs() }
+        val file = File(folder, "ytMadeUpBg.m4a").apply { writeBytes(ByteArray(10)) }
+        val song = Song("ytMadeUpBg", "Made-up Song", listOf(ArtistRef("Nobody Real", null)), durationSec = 180)
+        DownloadIndex(File(data, "downloads.json")).putAll(listOf(DownloadEntry(song.id, song, DownloadState.DONE, file = file.path, length = 10, bytes = 10)))
+        val d = DesktopDownloads(data, FileFetcher(OkHttpClient(), { _, _ -> error("no network in this test") }), scope, background = true)
+        try {
+            assertTrue(d.awaitReady())
+            assertEquals(setOf(song.id), d.downloads.value.keys)
+            assertTrue("read on ${d.index.readOn}", d.index.readOn != Thread.currentThread().name)
+        } finally {
+            d.close()
+        }
+    }
 }

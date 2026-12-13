@@ -55,6 +55,11 @@ class DesktopDownloads(
     private val now: () -> Long = System::currentTimeMillis,
     /** A song Prism knows by id (the songs table), to take finished files back when the list was unreadable. */
     private val known: (String) -> Song? = { null },
+    /**
+     * The list is read and put right ([recover]) on a thread of its own (the app: it is made on the UI thread);
+     * else here and now (tests). Downloads wait for it either way.
+     */
+    background: Boolean = false,
 ) : AutoCloseable {
     val index = DownloadIndex(File(dataDir, "downloads.json"))
     private val prefs = android.content.FilePrefs(File(File(dataDir, "prefs"), "$PREFS.json"))
@@ -111,11 +116,17 @@ class DesktopDownloads(
      * [f] when it's one of Prism's own: directly in a download folder (reached without links), and not a link itself.
      * Null for anything else, which is then left alone, whatever the list says.
      */
-    internal fun ownFile(f: File?, roots: Set<java.nio.file.Path> = roots()): File? {
+    internal fun ownFile(
+        f: File?,
+        roots: Set<java.nio.file.Path> = roots(),
+        /** Folders' real paths found so far in one pass over the list (thousands of files share a few folders). */
+        realOf: MutableMap<java.nio.file.Path, java.nio.file.Path>? = null,
+    ): File? {
         if (f == null) return null
         return runCatching {
             val p = f.toPath().toAbsolutePath().normalize()
-            val parent = p.parent?.toRealPath() ?: return null
+            val dir = p.parent ?: return null
+            val parent = realOf?.get(dir) ?: dir.toRealPath().also { realOf?.put(dir, it) }
             if (parent !in roots) return null
             if (java.nio.file.Files.isSymbolicLink(p)) return null
             parent.resolve(p.fileName).toFile()
@@ -124,10 +135,25 @@ class DesktopDownloads(
 
     private fun deleteOwn(f: File?, roots: Set<java.nio.file.Path> = roots()) { ownFile(f, roots)?.delete() }
 
+    /** Open once the list is read and put right: no download runs before (it would race the clean-up of parts). */
+    private val ready = java.util.concurrent.CountDownLatch(1)
+
     init {
-        recover()
-        publish()
+        val prepare = Runnable {
+            try {
+                recover()
+                publish()
+            } catch (e: Exception) {
+                System.err.println("downloads: couldn't put the list right: $e")
+            } finally {
+                ready.countDown()
+            }
+        }
+        if (background) Thread(prepare, "prism-downloads-start").apply { isDaemon = true }.start() else prepare.run()
     }
+
+    /** Waits until the list is read and put right (true), at most [ms]. */
+    fun awaitReady(ms: Long = 30_000): Boolean = ready.await(ms, java.util.concurrent.TimeUnit.MILLISECONDS)
 
     // ------------------------------------------------------------------ Asking
 
@@ -270,6 +296,7 @@ class DesktopDownloads(
     }
 
     private fun run(id: String, stop: AtomicBoolean) {
+        ready.await()
         if (stop.get()) return
         val e = index[id] ?: return
         if (e.state == DownloadState.DONE) return
@@ -372,6 +399,7 @@ class DesktopDownloads(
      */
     fun recover() {
         val roots = roots()
+        val realOf = HashMap<java.nio.file.Path, java.nio.file.Path>()
         if (index.wasUnreadable) refind(roots)
         val all = index.all()
         val fixed = ArrayList<DownloadEntry>()
@@ -395,10 +423,10 @@ class DesktopDownloads(
         index.remove(gone)
         // Prism's own part files the list doesn't name (a download deleted while a worker still wrote it), in Prism's
         // download folders only. Another program's .part files are never touched.
-        val named = index.all().mapNotNull { it.file?.let { p -> ownFile(fetcher.partOf(File(p)), roots)?.path } }.toSet()
+        val named = index.all().mapNotNull { it.file?.let { p -> ownFile(fetcher.partOf(File(p)), roots, realOf)?.path } }.toSet()
         roots.forEach { dir ->
             dir.toFile().listFiles { f -> f.name.endsWith(FileFetcher.PART_SUFFIX) }?.forEach { part ->
-                val own = ownFile(part, roots)
+                val own = ownFile(part, roots, realOf)
                 if (own != null && own.path !in named) own.delete()
             }
         }

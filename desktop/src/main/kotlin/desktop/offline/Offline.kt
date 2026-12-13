@@ -119,7 +119,10 @@ class Offline(
         val s = scope ?: return
         s.launch(Dispatchers.IO) {
             val files = paths.map { it.toFile() }.flatMap { f ->
-                if (f.isDirectory) f.walkTopDown().filter { it.isFile && LocalLibrary.isAudio(it) }.sortedBy { it.path.lowercase() }.toList()
+                if (f.isDirectory) ArrayList<File>().also { out ->
+                    // The same walk as your folders': never through a link or junction, so a loop can't make it endless.
+                    LocalLibrary.walkFolder(f.toPath()) { p -> p.toFile().takeIf(LocalLibrary::isAudio)?.let(out::add) }
+                }.sortedBy { it.path.lowercase() }
                 else listOf(f).filter { it.isFile }
             }
             val songs = files.mapNotNull { runCatching { lib.open(it) }.getOrNull()?.song }
@@ -227,6 +230,8 @@ class Offline(
                 unmarked = { ids -> database?.write { db -> ids.forEach { db.songs().setSmart(it, false) } } },
                 // An unreadable list: finished files come back for the songs the songs table knows.
                 known = { id -> database?.read { db -> db.songs().get(id) }?.toSong() },
+                // Made on the UI thread at start: the list is read and put right off it.
+                background = true,
             )
             // Downloads that failed for want of a network try again when it's back; covers missed then come now.
             scope.launch(Dispatchers.Default) {

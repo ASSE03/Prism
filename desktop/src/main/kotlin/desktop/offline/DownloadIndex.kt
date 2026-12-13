@@ -52,12 +52,25 @@ data class DownloadEntry(
  */
 class DownloadIndex(private val file: File) {
     private val entries = LinkedHashMap<String, DownloadEntry>()
+    private var loaded = false
 
     /** The list on disk couldn't be read (set aside as `.bad`): finished files are looked for again ([DesktopDownloads.recover]). */
     var wasUnreadable = false
+        @Synchronized get() { load(); return field }
         private set
 
-    init {
+    /** The thread the list was read on (a test checks it isn't the one that made it: the app's is the UI's). */
+    @Volatile internal var readOn: String? = null
+        private set
+
+    /**
+     * Reads the list the first time it's needed (not when it's made: the app makes it on the UI thread, and a long
+     * list takes a while). Every use holds the lock, so it is read once, whole, before anything sees it.
+     */
+    private fun load() {
+        if (loaded) return
+        loaded = true
+        readOn = Thread.currentThread().name
         if (file.isFile) {
             runCatching { JSON.decodeFromString(SERIALIZER, file.readText()) }
                 .onSuccess { list -> list.forEach { entries[it.id] = it } }
@@ -69,16 +82,18 @@ class DownloadIndex(private val file: File) {
         }
     }
 
-    @Synchronized fun all(): List<DownloadEntry> = entries.values.toList()
-    @Synchronized operator fun get(id: String): DownloadEntry? = entries[id]
+    @Synchronized fun all(): List<DownloadEntry> { load(); return entries.values.toList() }
+    @Synchronized operator fun get(id: String): DownloadEntry? { load(); return entries[id] }
 
     /** Puts [e] in (replacing its id's entry) and writes the list. */
     @Synchronized fun put(e: DownloadEntry) {
+        load()
         entries[e.id] = e
         save()
     }
 
     @Synchronized fun putAll(list: Collection<DownloadEntry>) {
+        load()
         if (list.isEmpty()) return
         list.forEach { entries[it.id] = it }
         save()
@@ -86,6 +101,7 @@ class DownloadIndex(private val file: File) {
 
     /** Changes [id]'s entry (if there is one) and writes the list; returns the new entry. */
     @Synchronized fun update(id: String, change: (DownloadEntry) -> DownloadEntry): DownloadEntry? {
+        load()
         val old = entries[id] ?: return null
         val new = change(old)
         if (new != old) { entries[id] = new; save() }
@@ -93,6 +109,7 @@ class DownloadIndex(private val file: File) {
     }
 
     @Synchronized fun remove(ids: Collection<String>): List<DownloadEntry> {
+        load()
         val gone = ids.mapNotNull { entries.remove(it) }
         if (gone.isNotEmpty()) save()
         return gone

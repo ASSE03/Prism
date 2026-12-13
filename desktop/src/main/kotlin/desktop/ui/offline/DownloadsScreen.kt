@@ -9,8 +9,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -49,6 +49,7 @@ import java.io.File
 /** Tags for tests. */
 object DownloadsTags {
     const val SCREEN = "screen_downloads"
+    const val LIST = "downloads_list"
     const val PLAY = "downloads_play"
     const val SHUFFLE = "downloads_shuffle"
     const val RETRY = "downloads_retry"
@@ -139,21 +140,27 @@ fun DownloadsScreen(
             TextButton(onClick = { confirmDeleteAll = true }, modifier = Modifier.testTag(DownloadsTags.DELETE_ALL)) { Text(tr(R.string.delete_all_downloads)) }
         }
         Spacer(Modifier.height(spacing.md))
-        Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        // Lazy: only the rows on screen are made, so thousands of downloads scroll as easily as ten.
+        LazyColumn(Modifier.weight(1f).fillMaxWidth().testTag(DownloadsTags.LIST), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             if (waiting.isNotEmpty()) {
-                Text(trp(R.plurals.downloading_n_songs, waiting.size, waiting.size.toString()), style = MaterialTheme.typography.titleMedium, color = colors.material.onSurface)
-                waiting.forEach { d -> Waiting(d, onCancel = { downloads.remove(d.song.id) }) }
-                Spacer(Modifier.height(spacing.sm))
+                item(key = "waiting") {
+                    Text(trp(R.plurals.downloading_n_songs, waiting.size, waiting.size.toString()), style = MaterialTheme.typography.titleMedium, color = colors.material.onSurface)
+                }
+                items(waiting, key = { "w_" + it.song.id }) { d -> Waiting(d, onCancel = { downloads.remove(d.song.id) }) }
+                item { Spacer(Modifier.height(spacing.sm)) }
             }
             if (failed.isNotEmpty()) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(trp(R.plurals.n_downloads_failed, failed.size, failed.size), style = MaterialTheme.typography.titleMedium, color = colors.material.onSurface, modifier = Modifier.weight(1f))
-                    TextButton(onClick = { downloads.retryFailed() }, modifier = Modifier.testTag(DownloadsTags.RETRY)) { Text(tr(R.string.try_again)) }
+                item(key = "failed") {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(trp(R.plurals.n_downloads_failed, failed.size, failed.size), style = MaterialTheme.typography.titleMedium, color = colors.material.onSurface, modifier = Modifier.weight(1f))
+                        TextButton(onClick = { downloads.retryFailed() }, modifier = Modifier.testTag(DownloadsTags.RETRY)) { Text(tr(R.string.try_again)) }
+                    }
                 }
-                failed.forEach { d -> Failed(d, onRemove = { downloads.remove(d.song.id) }) }
-                Spacer(Modifier.height(spacing.sm))
+                items(failed, key = { "f_" + it.song.id }) { d -> Failed(d, onRemove = { downloads.remove(d.song.id) }) }
+                item { Spacer(Modifier.height(spacing.sm)) }
             }
-            songs.forEachIndexed { i, song ->
+            items(songs.size, key = { "d_" + songs[it].id }) { i ->
+                val song = songs[i]
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     TrackRow(
                         index = i, song = song, showIndex = false, showCover = true,
@@ -167,7 +174,7 @@ fun DownloadsScreen(
                     }
                 }
             }
-            Spacer(Modifier.height(spacing.lg))
+            item { Spacer(Modifier.height(spacing.lg)) }
         }
     }
 }

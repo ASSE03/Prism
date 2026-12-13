@@ -80,9 +80,72 @@ class LocalFilesTest {
         assertTrue(mp3.song.isLocal)
         assertEquals(File(music, "a.mp3"), lib.fileOf(mp3.id))
         lib.close()
+        // The kept list is read when the library starts, on a thread of its own (the app makes it on the UI thread).
         val again = LocalLibrary(data, scope).also { opened += it }
-        assertEquals(lib.tracks.value.map { it.id }.toSet(), again.tracks.value.map { it.id }.toSet())
+        assertNull("nothing read when it's made", again.indexReadOn)
+        again.start()
+        assertTrue(waitFor { again.tracks.value.map { it.id }.toSet() == lib.tracks.value.map { it.id }.toSet() })
+        assertTrue(again.indexReadOn != Thread.currentThread().name)
         assertEquals(listOf(music.path), again.folders.value)
+    }
+
+    private val windows = System.getProperty("os.name").orEmpty().startsWith("Windows")
+
+    @Test fun aFolderThatLoopsBackIsReadOnce() {
+        org.junit.Assume.assumeTrue("junctions are Windows'", windows)
+        val music = tmp.newFolder("looped")
+        val sub = File(music, "a").apply { mkdirs() }
+        mp3().copyTo(File(sub, "tune.mp3"))
+        // A junction inside the folder back to the folder itself (no admin needed for a junction).
+        val loop = File(sub, "loop")
+        val made = ProcessBuilder("cmd", "/c", "mklink", "/J", loop.path, music.path).redirectErrorStream(true).start().waitFor()
+        org.junit.Assume.assumeTrue("a junction could be made", made == 0 && loop.isDirectory)
+        try {
+            // The walk ends, and finds the one song once.
+            val found = java.util.concurrent.CopyOnWriteArrayList<String>()
+            val walk = Thread { LocalLibrary.walkFolder(music.toPath()) { found += it.toString(); if (found.size > 1000) throw IllegalStateException("endless") } }
+            walk.isDaemon = true; walk.start(); walk.join(10_000)
+            assertTrue("the walk ended", !walk.isAlive)
+            assertEquals(listOf(File(sub, "tune.mp3").path), found.toList())
+            val lib = library()
+            lib.addFolder(music)
+            assertTrue(waitFor { lib.tracks.value.isNotEmpty() && !lib.scanning.value })
+            assertEquals(1, lib.tracks.value.size)
+        } finally {
+            // rmdir takes the junction away, never what it points to.
+            ProcessBuilder("cmd", "/c", "rmdir", loop.path).start().waitFor()
+        }
+    }
+
+    @Test fun aBurstOfChangesIsReadOnceItGoesQuiet() {
+        val music = tmp.newFolder("burst")
+        mp3().copyTo(File(music, "first.mp3"))
+        val lib = library()
+        lib.addFolder(music)
+        assertTrue(waitFor { lib.tracks.value.size == 1 && !lib.scanning.value })
+        Thread.sleep(LocalLibrary.WATCH_SETTLE_MS + 500)
+        val before = lib.scans.get()
+        // Eight new files over 3.2 s, each well within the settling time of the last.
+        for (i in 1..8) { mp3().copyTo(File(music, "copy$i.mp3")); Thread.sleep(400) }
+        assertTrue(waitFor { lib.tracks.value.size == 9 })
+        Thread.sleep(LocalLibrary.WATCH_SETTLE_MS + 1_000)
+        assertEquals("one read, once it went quiet", 1, lib.scans.get() - before)
+    }
+
+    @Test fun eventsLostByTheWatchReadTheFoldersAgain() {
+        val music = tmp.newFolder("overflow")
+        mp3().copyTo(File(music, "first.mp3"))
+        val lib = LocalLibrary(tmp.newFolder(), scope, watch = false).also { opened += it }
+        lib.addFolder(music)
+        assertTrue(waitFor { lib.tracks.value.size == 1 && !lib.scanning.value })
+        flac().copyTo(File(music, "second.flac"))
+        // Windows says OVERFLOW when it lost events: it has no file name, and anything may have changed.
+        lib.noted(object : java.nio.file.WatchEvent<Any?> {
+            override fun kind(): java.nio.file.WatchEvent.Kind<Any?> = java.nio.file.StandardWatchEventKinds.OVERFLOW
+            override fun count() = 1
+            override fun context(): Any? = null
+        })
+        assertTrue("read again", waitFor { lib.tracks.value.size == 2 })
     }
 
     @Test fun theWatchSeesASongAddedAndOneTakenAway() {
