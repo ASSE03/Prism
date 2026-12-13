@@ -333,7 +333,9 @@ class DesktopCast(
                 return@launch
             }
             // Played only if it still should be (a pause while it was getting ready counts).
-            val sent = runCatching { onWire { s.ctl.load(url, meta, media); if (s.wantPlaying) s.ctl.play() } }
+            // Whether Play went out with it: the call is off this thread, so a pause can land while it's on its way.
+            var played = false
+            val sent = runCatching { onWire { s.ctl.load(url, meta, media); played = s.wantPlaying; if (played) s.ctl.play() } }
             if (gen != loadGen || session !== s) return@launch
             if (sent.isFailure) {
                 // The other kind of PCM once, then it isn't sent.
@@ -344,6 +346,12 @@ class DesktopCast(
                 return@launch
             }
             s.current = Loaded(song, playKey, keyFor(song, format), format, startMs)
+            // A pause (or play) while it was being sent found no song to send it to: it goes now. From here on (no
+            // suspending since s.current was set) onPlayer sends them itself.
+            if (s.wantPlaying != played) {
+                val play = s.wantPlaying
+                scope.launch { runCatching { onWire { if (play) s.ctl.play() else s.ctl.pause() } } }
+            }
             s.lastLocal = startMs
             s.lastLocalAt = System.currentTimeMillis()
             if (!s.wantPlaying) publish(s, loading = false)
