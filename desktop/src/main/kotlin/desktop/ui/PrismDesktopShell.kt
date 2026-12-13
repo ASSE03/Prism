@@ -662,7 +662,7 @@ fun PrismDesktopShell(
                         is Route.PlaylistPage -> if (desktop.spotify.SpotifyShelf.isShelf(route.id) && libraryExtras.spotify != null) {
                             // A Spotify playlist (B6): its songs from the shelf; opening it keeps it in step with Spotify.
                             val spotify = libraryExtras.spotify
-                            val shelfLists by spotify.shelf.lists.collectAsState()
+                            val shelfLists by spotify.pageLists.collectAsState()
                             LaunchedEffect(route.id) { spotify.opened(route.id) }
                             desktop.ui.screens.LocalPlaylistScreen(
                                 playlistId = route.id,

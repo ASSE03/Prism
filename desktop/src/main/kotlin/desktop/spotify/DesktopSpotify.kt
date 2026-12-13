@@ -11,6 +11,12 @@ import com.prism.music.data.model.CollectionPage
 import com.prism.music.data.model.PlaylistItem
 import com.prism.music.data.model.Song
 import com.prism.music.data.spotify.ApiLibrary
+import com.prism.music.data.spotify.SessionTokens
+import com.prism.music.data.spotify.SpotifyCodeBook
+import com.prism.music.data.spotify.SpotifyLibrary
+import com.prism.music.data.spotify.SpotifyWeb
+import com.prism.music.data.spotify.SpotifyWebParse
+import com.prism.music.data.spotify.WebLibrary
 import com.prism.music.data.spotify.Pkce
 import com.prism.music.data.spotify.SpotifyApi
 import com.prism.music.data.spotify.SpotifyError
@@ -26,6 +32,9 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -34,6 +43,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -54,7 +64,12 @@ import java.io.File
  * - The mirrored playlists live on [SpotifyShelf] (the desktop has no Prism playlists yet) and show in Library.
  * - Only "Your playlists" (and Keep in step) are offered. Recent plays and Top songs need the desktop's Replay sources and
  *   mixes to take them; Liked Songs both ways needs likes kept in Prism only (the phone's default for imported likes),
- *   which the desktop doesn't have: they wait. The web-player sign-in (B7) waits for an embedded browser.
+ *   which the desktop doesn't have: they wait.
+ * - "Sign in to Spotify" (milestone 7, B7, [signIn]): the phone's web-player session, read only, with Edge or Chrome in
+ *   place of Android's WebView ([SpotifyWebSession]: cookies sealed with DPAPI, never in settings, logs or backups). Its
+ *   reads are the phone's own ([SpotifyWeb], [WebLibrary]); Liked Songs come in as one more playlist ([WithLikedSongs]),
+ *   and the playlists the listener follows can come too ("Followed playlists too"). Signing in gives up an own-key
+ *   connection, as on the phone; Disconnect wipes the session's token and cookies.
  * The playlists are read again on the phone's schedule ([runScheduled], every few hours from Prism's background jobs:
  * all of them once a day, songs matched since put in their places at every run), and when one is opened (Keep in step).
  */
@@ -84,6 +99,13 @@ class DesktopSpotify(
     private val matchPause: suspend (Long) -> Unit = { delay(it) },
     /** Matching for a test: a song for each track (null: none), in place of YouTube Music's search. */
     matchForTest: (suspend (TrackToMatch) -> Song?)? = null,
+    /** "Sign in to Spotify" (B7); null: not offered (no browser piece this run). */
+    val web: SpotifyWebSession? = null,
+    /**
+     * A Spotify data download's Liked Songs and playlists (desktop.data.imports.DownloadLibrary's shelf): listed in
+     * Library after the connection's, whether connected or not, and never taken away by Disconnect.
+     */
+    val downloads: SpotifyShelf? = null,
 ) {
     val api = SpotifyApi(http, store, now, apiPause)
     val shelf = SpotifyShelf(File(dir, "shelf.json"))
@@ -97,6 +119,48 @@ class DesktopSpotify(
         }
     } ?: { t -> matcher.match(t) }
 
+    // ---- The sign-in's reads (B7): the phone's own, read only
+
+    /** The session's token: the kept one while it lasts, else one fetched by [web]'s hidden page. */
+    val sessionTokens: SessionTokens? = web?.let { SessionTokens(store, it, now) }
+
+    /** The session's reads (the web player's own GraphQL). Nothing through it can change anything on Spotify. */
+    val reads: SpotifyWeb? = sessionTokens?.let { t ->
+        SpotifyWeb(http, t, SpotifyCodeBook(store.prefs, http, now), userAgent = { web?.userAgent.orEmpty() }, now = now, pause = apiPause)
+    }
+
+    private val webLibrary: SpotifyLibrary? = reads?.let { r ->
+        WithLikedSongs(
+            WebLibrary(r) { p -> SpotifyPlaylists.isYours(p, store.userId.orEmpty()) || p.id in mirrorOn?.second?.mirror()?.brought.orEmpty() },
+            likesOn = { _options.value.likes }, playlistsOn = { _options.value.playlists },
+            owner = { store.userId.orEmpty() }, ownerName = { store.userName ?: store.userId.orEmpty() },
+            title = { tr(R.string.spot_session_likes) },
+            likedCount = { SpotifyWebParse.liked(r.read("fetchLibraryTracks", WebLibrary.pageVars(1, 0))).total },
+        )
+    }
+    private val ownLibrary = ApiLibrary(api)
+
+    /**
+     * "Spotify's canvas first" (B31): a song's canvas through the sign-in's reads, for whatever draws a canvas. Asks
+     * nothing until its switch is on ([setCanvas], off by default) and the session is signed in.
+     */
+    val canvas: SpotifyCanvasFinder? = reads?.let { r ->
+        SpotifyCanvasFinder(
+            enabled = { _options.value.canvas && store.sessionOn && !store.sessionEnded },
+            read = { op, v -> r.read(op, v) }, quietUntil = { r.quietUntil }, now = now,
+            // Spotify ended the session while a canvas was asked for: the card says so, as a library read would.
+            onRevoked = { if (store.sessionOn && store.sessionEnded) _connection.value = Connection.Revoked },
+        )
+    }
+
+    private fun canvasForget() { canvas?.forget() }
+
+    /** The library as the connection reads it now: the sign-in's reads, or the listener's own developer app. */
+    private val library: () -> SpotifyLibrary = { webLibrary?.takeIf { store.sessionOn } ?: ownLibrary }
+
+    /** Connected by the sign-in on Spotify's page (not by the listener's own developer app). */
+    val bySession: Boolean get() = store.sessionOn
+
     /** The phone's mirror, on the database now (made again if the database was swapped by a restore). */
     private var mirrorOn: Pair<PrismDatabase, SpotifyPlaylists>? = null
 
@@ -104,7 +168,7 @@ class DesktopSpotify(
     private fun playlists(): SpotifyPlaylists? {
         val db = database() ?: return null
         mirrorOn?.let { (d, p) -> if (d === db) return p }
-        return SpotifyPlaylists(api, db, importer, dir, shelf, match, matchPause, ApiLibrary(api).let { own -> { own } }).also { mirrorOn = db to it }
+        return SpotifyPlaylists(api, db, importer, dir, shelf, match, matchPause, library).also { mirrorOn = db to it }
     }
 
     // ---- The connection
@@ -113,14 +177,17 @@ class DesktopSpotify(
         data object None : Connection
         /** The browser is open on Spotify's page; Prism waits for its answer. */
         data object Waiting : Connection
+        /** "Sign in to Spotify": its window is open (or the first token is being fetched). */
+        data object SigningIn : Connection
         data class Connected(val name: String) : Connection
         /** Spotify took the access back: Reconnect. */
         data object Revoked : Connection
-        /** The last try didn't work ([message] says why, in the listener's words). */
-        data class Failed(val message: String) : Connection
+        /** The last try didn't work ([message] says why, in the listener's words); [signIn]: "Sign in to Spotify"'s. */
+        data class Failed(val message: String, val signIn: Boolean = false) : Connection
     }
 
     private fun connectionNow(): Connection = when {
+        store.sessionOn && store.sessionEnded -> Connection.Revoked
         store.revoked -> Connection.Revoked
         store.connected -> Connection.Connected(store.userName ?: store.userId.orEmpty())
         else -> Connection.None
@@ -191,6 +258,10 @@ class DesktopSpotify(
     private suspend fun finish(clientId: String, code: String, redirect: String, verifier: String) {
         try {
             val p = api.exchange(clientId, code, redirect, verifier)
+            // One route at a time: an ended (or any) web-player session goes with its cookies and canvases.
+            store.clearSession()
+            web?.signOut()
+            canvasForget()
             log("connected")
             _connection.value = Connection.Connected(p.name)
             if (options.value.playlists) scope.launch { run() }
@@ -209,57 +280,189 @@ class DesktopSpotify(
         }
     }
 
-    /** Stops waiting for Spotify's page (the listener closes at once). */
+    /** Stops waiting for Spotify's page (the listener closes at once), or for the sign-in's window (it closes). */
     @Synchronized
     fun cancelConnect() {
         waiting?.cancel(); waiting = null
         listener?.close(); listener = null
-        if (_connection.value == Connection.Waiting) _connection.value = connectionNow()
+        // The sign-in run winds up by itself (its window closes, what it kept goes) and then says how things stand.
+        signing?.cancel()
+        if (_connection.value == Connection.Waiting || _connection.value == Connection.SigningIn) _connection.value = connectionNow()
+    }
+
+    // ---- "Sign in to Spotify" (B7)
+
+    /** The sign-in run now; a newer one, or Disconnect, waits for it to end (window closed, its leftovers gone). */
+    private var signing: Job? = null
+    /** Which run may still change [connection]: a newer sign-in or a Disconnect makes the older one's words void. */
+    private var runId = 0L
+    /** One sign-in or Disconnect at a time, each start to end. */
+    private val signLock = Mutex()
+
+    /** "Sign in to Spotify" is offered: a browser to sign in with is on this computer. */
+    val canSignIn: Boolean get() = web?.available == true
+
+    /** Shows [c] if run [my] is still the latest and wasn't cancelled. */
+    private suspend fun show(my: Long, c: Connection) {
+        val active = currentCoroutineContext().isActive
+        synchronized(this) { if (runId == my && active) _connection.value = c }
+    }
+
+    /**
+     * Opens Spotify's own sign-in page in a small browser window and waits for the listener to sign in there; then the
+     * first token is fetched and the account's name read ([Connection.Connected]). False when it isn't offered.
+     */
+    @Synchronized
+    fun signIn(): Boolean {
+        val w = web ?: return false
+        cancelConnect()
+        val before = signing
+        val my = ++runId
+        _connection.value = Connection.SigningIn
+        signing = scope.launch(Dispatchers.IO) {
+            before?.join()
+            signLock.withLock {
+                if (synchronized(this@DesktopSpotify) { runId != my }) return@withLock
+                var saved = false
+                var connected = false
+                try {
+                    when (val r = w.signIn()) {
+                        SpotifyWebSession.SignIn.Done -> { saved = true; connected = sessionSignedIn(my) }
+                        SpotifyWebSession.SignIn.Closed -> show(my, connectionNow())
+                        SpotifyWebSession.SignIn.NoBrowser -> show(my, Connection.Failed(tr(R.string.d_spot_signin_no_browser), signIn = true))
+                        is SpotifyWebSession.SignIn.Failed -> {
+                            log("sign-in window: ${r.why}")
+                            show(my, Connection.Failed(tr(R.string.spot_signin_failed), signIn = true))
+                        }
+                    }
+                } finally {
+                    // Cookies this run kept, for a sign-in that didn't finish (failed or cancelled): they go.
+                    if (saved && !connected) withContext(NonCancellable) {
+                        store.clearSession()
+                        w.signOut()
+                        synchronized(this@DesktopSpotify) { if (runId == my && _connection.value !is Connection.Failed) _connection.value = connectionNow() }
+                    }
+                }
+            }
+        }
+        return true
+    }
+
+    /**
+     * Signed in on Spotify's page: the first token (the hidden page), then the account's name. One route at a time: an
+     * own-key connection is given up. True once connected; false (the caller wipes the session) when it didn't finish.
+     */
+    private suspend fun sessionSignedIn(my: Long): Boolean {
+        val tokens = sessionTokens ?: return false
+        val r = reads ?: return false
+        return try {
+            if (store.tokens() != null) store.clearTokens()
+            if (!tokens.begin()) throw SpotifyError.Unavailable(0, "no token after the sign-in")
+            val p = SpotifyWebParse.profile(r.read("profileAttributes"))
+            // Cancelled meanwhile (Cancel, a newer sign-in, Disconnect): nothing is kept.
+            currentCoroutineContext().ensureActive()
+            store.userId = p.id
+            store.userName = p.name
+            log("connected by sign-in")
+            show(my, Connection.Connected(p.name))
+            if (anyOn()) scope.launch { run() }
+            true
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            log("sign-in didn't finish: ${e.javaClass.simpleName}")
+            show(my, Connection.Failed(if (e is SpotifyError.Revoked) tr(R.string.spot_signin_failed) else tr(R.string.spot_failed_network), signIn = true))
+            false
+        }
     }
 
     /**
      * Forgets the connection: the tokens, what was read, the playlists in Library; the Client ID too when [clientIdToo].
-     * Not cancellable once begun (a half-done disconnect would keep the playlists and their files).
+     * Not cancellable once begun (a half-done disconnect would keep the playlists and their files). A sign-in going on
+     * is cancelled and waited for first, so nothing it does lands after.
      */
     suspend fun disconnect(clientIdToo: Boolean) = withContext(Dispatchers.IO + NonCancellable) {
-        cancelConnect()
-        // The tokens first, so a run going on now stops at its next request; then it is waited for.
-        store.wipe(clientIdToo)
-        running.withLock {
-            playlists()?.let { runCatching { it.forget(keep = false) } }
-            // Whatever the mirror didn't name (a shelf without a database this run) goes too.
-            shelf.lists.value.forEach { shelf.delete(it.id) }
+        val inFlight = synchronized(this@DesktopSpotify) {
+            runId++
+            cancelConnect()
+            signing
         }
-        dir.listFiles()?.forEach { it.deleteRecursively() }
-        guard.reset()
-        _options.value = optionsNow()
-        changed()
-        _connection.value = Connection.None
+        inFlight?.cancelAndJoin()
+        signLock.withLock {
+            // The tokens first, so a run going on now stops at its next request; then it is waited for. The sign-in's
+            // cookies go too (also those of a sign-in that never finished).
+            store.wipe(clientIdToo)
+            web?.signOut()
+            canvasForget()
+            running.withLock {
+                playlists()?.let { runCatching { it.forget(keep = false) } }
+                // Whatever the mirror didn't name (a shelf without a database this run) goes too.
+                shelf.lists.value.forEach { shelf.delete(it.id) }
+            }
+            dir.listFiles()?.forEach { it.deleteRecursively() }
+            guard.reset()
+            _options.value = optionsNow()
+            changed()
+            _connection.value = Connection.None
+        }
         log("disconnected")
     }
 
     // ---- The switches (in the "spotify" prefs, as on the phone: on_playlists, keep_in_step)
 
-    data class Options(val playlists: Boolean = false, val keepInStep: Boolean = true)
+    /**
+     * [likes] and [followedToo] are the sign-in's only (B7: the phone's on_likes and followed_too keys); [canvas] is
+     * "Spotify's canvas first" (B31, the sign-in only, off by default).
+     */
+    data class Options(
+        val playlists: Boolean = false,
+        val keepInStep: Boolean = true,
+        val likes: Boolean = false,
+        val followedToo: Boolean = false,
+        val canvas: Boolean = false,
+    )
 
-    private fun optionsNow() = Options(store.prefs.getBoolean("on_playlists", false), store.prefs.getBoolean("keep_in_step", true))
+    private fun optionsNow() = Options(
+        store.prefs.getBoolean("on_playlists", false), store.prefs.getBoolean("keep_in_step", true),
+        store.prefs.getBoolean("on_likes", false), store.prefs.getBoolean("followed_too", false),
+        store.prefs.getBoolean(CANVAS_KEY, false),
+    )
     private val _options = MutableStateFlow(optionsNow())
     val options: StateFlow<Options> = _options.asStateFlow()
 
+    /** Something is read from Spotify: "Your playlists", or (the sign-in only) Liked Songs. */
+    private fun anyOn(): Boolean = _options.value.playlists || (store.sessionOn && _options.value.likes)
+
     /** "Your playlists": on, they are read at once; off, they leave Library. */
-    fun setPlaylists(on: Boolean): Job {
-        store.prefs.edit().putBoolean("on_playlists", on).apply()
+    fun setPlaylists(on: Boolean): Job = setSwitch("on_playlists", on)
+
+    /** "Liked Songs" (the sign-in): on, they come in as a playlist of their own; off, it leaves Library. */
+    fun setLikes(on: Boolean): Job = setSwitch("on_likes", on)
+
+    /** "Followed playlists too" (the sign-in): the playlists the listener follows come in by themselves, the first 50. */
+    fun setFollowedToo(on: Boolean): Job = setSwitch("followed_too", on)
+
+    /** One of the switches that change what is read: read again at once; with nothing left on, all of it leaves Library. */
+    private fun setSwitch(key: String, on: Boolean): Job {
+        store.prefs.edit().putBoolean(key, on).apply()
         _options.value = optionsNow()
         guard.reset()
         return scope.launch {
-            if (on) run()
+            if (anyOn()) run()
             else running.withLock {
-                if (!_options.value.playlists) {
+                if (!anyOn()) {
                     playlists()?.let { runCatching { it.forget(keep = false) } }
                     changed()
                 }
             }
         }
+    }
+
+    /** "Spotify's canvas first" (B31): off forgets what was found. */
+    fun setCanvas(on: Boolean) {
+        store.prefs.edit().putBoolean(CANVAS_KEY, on).apply()
+        _options.value = optionsNow()
+        if (!on) canvasForget()
     }
 
     fun setKeepInStep(on: Boolean) {
@@ -283,13 +486,15 @@ class DesktopSpotify(
 
     /** Reads the playlists (or, [scheduled] within a day of the last read, only places songs matched since). */
     suspend fun run(scheduled: Boolean = false) = running.withLock {
-        if (!store.connected || store.sessionOn || !_options.value.playlists) return@withLock
+        if (!store.connected || !anyOn()) return@withLock
         if (!guard.mayRun()) return@withLock
         val p = playlists() ?: return@withLock
         _refreshing.value = true
         try {
             val t = now()
-            if (!scheduled || t - p.mirror().listedAt >= DAILY_MS) p.refreshAll(store.userId.orEmpty(), t) else p.reapply()
+            if (!scheduled || t - p.mirror().listedAt >= DAILY_MS) {
+                p.refreshAll(store.userId.orEmpty(), t, bringAll = store.sessionOn && _options.value.followedToo)
+            } else p.reapply()
             guard.succeeded()
             startMatching()
         } catch (e: CancellationException) {
@@ -309,7 +514,7 @@ class DesktopSpotify(
 
     /** Bring your history's matching found some songs: they go into their playlists now (nothing is asked of Spotify). */
     suspend fun placeMatched() {
-        if (!store.connected || !_options.value.playlists) return
+        if (!store.connected || !anyOn()) return
         running.withLock { playlists()?.let { runCatching { it.reapply() } }; changed() }
     }
 
@@ -319,7 +524,7 @@ class DesktopSpotify(
 
     /** A Spotify playlist's page opened ([id], its shelf id): Keep in step reads it again if Spotify says it changed. */
     fun opened(id: String): Job? {
-        if (!store.connected || !_options.value.playlists || !SpotifyShelf.isShelf(id) || !guard.mayRun()) return null
+        if (!store.connected || !anyOn() || !SpotifyShelf.isShelf(id) || !guard.mayRun()) return null
         return scope.launch {
             running.withLock {
                 val p = playlists() ?: return@withLock
@@ -343,14 +548,20 @@ class DesktopSpotify(
     /** The Spotify playlists Library lists while "Your playlists" is on and connected, in Spotify's order. */
     val shown: StateFlow<List<Shown>> = _shown.asStateFlow()
 
-    /** How many playlists the listener follows that Spotify doesn't let a developer app read (the page says so). */
+    /**
+     * How many playlists the listener follows that aren't brought in: a developer app can't read them (the page says so);
+     * with the sign-in, "Followed playlists too" brings them.
+     */
     val notYours: Int get() = playlists()?.mirror()?.notYours ?: 0
 
     /** Brings [shown] up to date with the shelf and the mirror. */
     fun changed() {
-        val on = store.connected && _options.value.playlists
+        val on = store.connected && anyOn()
         val p = if (on) playlists() else null
-        if (p == null) { _shown.value = emptyList(); return }
+        val fromDownload = downloads?.lists?.value.orEmpty().map { l ->
+            Shown(PlaylistItem(l.id, l.title, tr(R.string.d_spot_download_subtitle), l.songs.firstOrNull()?.thumbnail), l.songs.size)
+        }
+        if (p == null) { _shown.value = fromDownload; return }
         val filling = p.filling.value
         val byId = shelf.lists.value.associateBy { it.id }
         _shown.value = p.mirror().lists.mapNotNull { m ->
@@ -360,12 +571,18 @@ class DesktopSpotify(
             val subtitle = if (fill != null) tr(R.string.spot_playlist_syncing, fill.done, fill.total)
             else tr(R.string.spot_playlist_subtitle, m.playlist.ownerName.ifBlank { m.playlist.ownerId })
             Shown(PlaylistItem(id, list.title, subtitle, m.playlist.image ?: list.songs.firstOrNull()?.thumbnail), list.songs.size)
-        }
+        } + fromDownload
     }
+
+    /** Every list a Spotify page can show (the connection's and a download's), for a page to follow as it fills. */
+    val pageLists: StateFlow<List<ShelfPlaylist>> =
+        if (downloads == null) shelf.lists
+        else kotlinx.coroutines.flow.combine(shelf.lists, downloads.lists) { a, b -> a + b }
+            .stateIn(scope, kotlinx.coroutines.flow.SharingStarted.Eagerly, shelf.lists.value + downloads.lists.value)
 
     /** A shelf playlist as its page shows it, or null when there is none of that id. */
     fun page(id: String): CollectionPage? {
-        val list = shelf.get(id) ?: return null
+        val list = shelf.get(id) ?: downloads?.get(id) ?: return null
         val shown = _shown.value.firstOrNull { it.item.id == id }?.item
         return CollectionPage(
             id = id, kind = CollectionKind.PLAYLIST, title = list.title, subtitle = shown?.subtitle ?: tr(R.string.spotify),
@@ -375,7 +592,12 @@ class DesktopSpotify(
 
     private fun log(s: String) = System.err.println("spotify: $s")
 
-    init { changed() }
+    init {
+        changed()
+        // A download's lists fill as their songs are matched: Library follows.
+        // Subscribed at once and every value taken (a change made before the watcher ran isn't lost).
+        downloads?.let { d -> scope.launch(start = kotlinx.coroutines.CoroutineStart.UNDISPATCHED) { d.lists.collect { changed() } } }
+    }
 
     /** The tokens as they are: the file holding them is sealed whole for this Windows user (desktop.services.SealedPrefs). */
     object PlainBox : TokenBox {
@@ -391,5 +613,7 @@ class DesktopSpotify(
         const val JOB_EVERY_MS = 3 * 3_600_000L
         const val JOB_NAME = "spotify_sync"
         private const val PLACE_AFTER_MS = 3_000L
+        /** "Spotify's canvas first" (B31), in the spotify prefs; off by default. */
+        const val CANVAS_KEY = "canvas_first"
     }
 }

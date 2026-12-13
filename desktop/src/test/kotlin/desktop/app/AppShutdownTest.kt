@@ -41,6 +41,17 @@ class AppShutdownTest {
         assertEquals(listOf("sign-in", "background", "player", "history", "database", "lock"), done)
     }
 
+    /** desktop/spotify-web: a sign-in's browser is ended after the background work stops, before the player and the database. */
+    @Test
+    fun theSignInBrowsersAreEndedAfterTheBackgroundWork() {
+        val done = mutableListOf<String>()
+        val s = AppShutdown(database = { done += "database" }, lock = { done += "lock" }, log = {}, browsers = { done += "browsers" })
+        s.background.set { done += "background" }
+        s.player.set { done += "player" }
+        s.run()
+        assertEquals(listOf("background", "browsers", "player", "database", "lock"), done)
+    }
+
     /** The background work is stopped and waited for (briefly) before the database closes. */
     @Test
     fun theBackgroundWorkIsStoppedAndWaitedFor() {

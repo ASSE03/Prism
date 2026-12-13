@@ -320,6 +320,10 @@ fun main(args: Array<String>) {
                         lastFm = services.lastFm?.let { lf ->
                             desktop.data.imports.DesktopImports.LastFmAccount({ lf.client.user.value }) { page, per, from -> lf.client.recentTracksPage(page, per, from) }
                         },
+                        // desktop/spotify-web: a Spotify download's Liked Songs and playlists, into Library as they're matched.
+                        library = desktop.data.imports.DownloadLibrary(
+                            db, File(dataDir, "imports/library.json"), desktop.spotify.SpotifyShelf(File(dataDir, "imports/spotify-library.json")),
+                        ) { com.prism.music.tr(com.prism.music.R.string.spot_session_likes) },
                     ).also { it.startMatching() }
                 }
             }
@@ -435,6 +439,16 @@ fun main(args: Array<String>) {
                         scope = appScope,
                         openBrowser = desktop.services.DesktopServices::browse,
                         startMatching = { imports?.startMatching() },
+                        // desktop/spotify-web (B7): "Sign in to Spotify" through Edge or Chrome, its cookies sealed (DPAPI).
+                        web = desktop.spotify.SpotifyWebSession(
+                            desktop.spotify.SpotifyCookieJar(
+                                File(File(dataDir, "accounts"), desktop.spotify.SpotifyCookieJar.FILE), desktop.signin.Dpapi("spotify_web"),
+                            ),
+                            // Profiles a crash left are deleted before its first start (EdgeBrowser.open), never while one is open.
+                            desktop.web.EdgeBrowser(File(dataDir, "web")),
+                            net.http,
+                        ),
+                        downloads = imports?.library?.shelf,
                     ).also { s ->
                         services.jobs.every(desktop.spotify.DesktopSpotify.JOB_NAME, desktop.spotify.DesktopSpotify.JOB_EVERY_MS) { s.runScheduled() }
                         imports?.let { imp -> s.watchMatches(imp.statuses) }
