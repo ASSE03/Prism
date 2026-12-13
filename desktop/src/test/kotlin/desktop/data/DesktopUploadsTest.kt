@@ -56,7 +56,8 @@ class DesktopUploadsTest {
     private var account: String? = "1|made-up-sync-id"
     private var now = 1_800_000_000_000L
     private val remote = FakeRemote()
-    private fun uploads() = DesktopUploads(remote, FilePrefs(File(tmp.root, "prefs/uploads.json")), File(tmp.root, "uploads.json"), { account }, { now })
+    private fun uploads(onFirstFound: () -> Unit = {}) =
+        DesktopUploads(remote, FilePrefs(File(tmp.root, "prefs/uploads.json")), File(tmp.root, "uploads.json"), { account }, { now }, onFirstFound = onFirstFound)
 
     @Test fun theTileShowsOnlyForAnAccountWithUploadsAndIsLookedForEveryFewHours() = runBlocking<Unit> {
         val u = uploads()
@@ -155,5 +156,22 @@ class DesktopUploadsTest {
         assertFalse(File(tmp.root, "uploads.json").exists())
         assertTrue(u.lists.value.songs.isEmpty())
         assertFalse(u.has.value)
+    }
+
+    @Test fun onFirstFoundRunsOnceEver() = runBlocking<Unit> {
+        var added = 0
+        val u = uploads(onFirstFound = { added++ })
+        // No uploads yet -> does not fire.
+        u.check(force = true)
+        assertEquals(0, added)
+        // First time uploads are found -> fires once.
+        remote.pages = mutableListOf(listOf(song(1)))
+        u.check(force = true)
+        assertEquals(1, added)
+        // Subsequent checks and another account -> never fires again.
+        u.check(force = true)
+        account = "2|other"
+        u.check(force = true)
+        assertEquals(1, added)
     }
 }

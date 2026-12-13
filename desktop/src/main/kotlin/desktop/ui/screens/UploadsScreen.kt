@@ -272,6 +272,15 @@ private fun Items(items: List<BrowseItem>, open: (BrowseItem) -> Unit) {
     }
 }
 
+/** Windows' open dialog for a song to upload to YouTube Music (MP3, M4A, WMA, FLAC or OGG); null when cancelled. */
+fun openUploadFile(title: String = tr(R.string.upload_a_song)): File? = runCatching {
+    val dialog = java.awt.FileDialog(null as java.awt.Frame?, title, java.awt.FileDialog.LOAD)
+    dialog.setFilenameFilter { _, name -> name.substringAfterLast('.', "").lowercase() in DesktopUploads.UPLOAD_TYPES }
+    dialog.file = DesktopUploads.UPLOAD_TYPES.joinToString(";") { "*.$it" }
+    dialog.isVisible = true
+    dialog.files.firstOrNull()?.takeIf { it.isFile }
+}.getOrNull()
+
 /** What Library adds beside the account's library: Spotify's playlists (B6) and the Uploads tile (B9); none by default. */
 class LibraryExtras(
     val spotify: desktop.spotify.DesktopSpotify? = null,
