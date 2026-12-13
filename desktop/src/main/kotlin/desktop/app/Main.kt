@@ -84,7 +84,10 @@ internal fun createPlayerController(
     val youtubeLoudness: (com.prism.music.data.model.Song) -> Float? = { song ->
         ytm?.let { y -> kotlinx.coroutines.runBlocking { y.playerExtras(song.id, resolver.signatureTimestamp()).loudnessDb?.toFloat() } }
     }
-    val baseOpener = desktop.player.StreamTrackOpener(resolver, net.streamHttp)
+    // desktop/picture (B43): live stations open their HLS playlist through FFmpeg; everything else as before.
+    val baseOpener = desktop.player.LiveTrackOpener(
+        desktop.player.StreamTrackOpener(resolver, net.streamHttp), resolver::liveManifest, { desktop.player.LiveHls.soundUrl(net.http, it) },
+    )
     return desktop.player.DesktopPlayer(
         podcasts?.opener(baseOpener) ?: baseOpener, initialVolume = volume,
         // The equalizer as set, or the preset picked for the sound device playing now (read off the player's thread).
