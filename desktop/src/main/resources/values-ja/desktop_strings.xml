@@ -326,51 +326,51 @@
     <string name="d_imp_matching_now">照合中：%1$s / %2$s</string>
     <!-- desktop/lyric-tools -->
     <!-- Sync these lyrics on a computer (B32): the keys, under the line count. -->
-    <string name="d_sync_keys">Press Space or Enter as each line starts. ↑ ↓ pick a line, ← → move it (Shift: further), Alt + ← → move them all, Backspace undoes, P plays or pauses, Ctrl + S saves. Click a line to play from it.</string>
+    <string name="d_sync_keys">各行が始まるタイミングで Space または Enter を押します。↑ ↓ で行を選択、← → で移動 (Shift で大きく移動)、Alt + ← → で全体を移動、Backspace で元に戻す、P で再生/一時停止、Ctrl + S で保存。行をクリックするとそこから再生します。</string>
     <!-- When another song is playing than the one being synced. -->
-    <string name="d_sync_play_this_song">Play this song again to mark its lines.</string>
-    <string name="d_lrclib_saved_note">Saved on this computer. Share these synced lyrics to LRCLIB so others get them too?</string>
-    <string name="d_lrclib_failed_kept">Your synced lyrics are still saved on this computer.</string>
+    <string name="d_sync_play_this_song">行をマークするには、この曲をもう一度再生してください。</string>
+    <string name="d_lrclib_saved_note">このパソコンに保存しました。この同期歌詞を LRCLIB に共有して、ほかの人も使えるようにしますか？</string>
+    <string name="d_lrclib_failed_kept">同期した歌詞はこのパソコンに保存されたままです。</string>
     <!-- Picked lyric lines copied as text (B33). -->
-    <string name="d_lyric_lines_copied">Lines copied</string>
+    <string name="d_lyric_lines_copied">行をコピーしました</string>
     <!-- desktop/finish-m4 -->
     <!-- Self-test, diagnostics and crash log (B47). -->
-    <string name="d_override_selftest_info">A few quick checks, one after another, and what to do when one fails. They ask only YouTube and one lyrics service, as playing a song does. The result stays on this computer unless you copy it.</string>
-    <string name="d_override_selftest_fix_online">Connect this computer to the internet, then check again.</string>
-    <string name="d_override_selftest_fix_solver">Prism couldn\'t run YouTube\'s player script on this computer. Check for a Prism update, then check again.</string>
-    <string name="d_selftest_copy">Copy the result</string>
+    <string name="d_override_selftest_info">いくつかの簡単なチェックを順に行い、失敗したときの対処を表示します。通信先は、曲の再生と同じく YouTube と歌詞サービス 1 つだけです。結果は、コピーしない限りこのパソコンの中にとどまります。</string>
+    <string name="d_override_selftest_fix_online">このパソコンをインターネットに接続してから、もう一度チェックしてください。</string>
+    <string name="d_override_selftest_fix_solver">このパソコンで YouTube の再生スクリプトを実行できませんでした。Prism のアップデートを確認してから、もう一度チェックしてください。</string>
+    <string name="d_selftest_copy">結果をコピー</string>
     <!-- The last crash's row: %1$s is its date and time. -->
-    <string name="d_last_crash_copy">%1$s · click to copy its details</string>
-    <string name="d_crash_info">Prism closed unexpectedly. What went wrong is kept on this computer (only the last few crashes). Sharing it, through GitHub for example, helps fix it. Nothing is sent anywhere unless you share it.</string>
-    <string name="d_copy_diagnostics">Copy diagnostics</string>
-    <string name="d_copy_diagnostics_info">The log, the last crashes and the audio settings, as text. Paste them where you report a problem.</string>
-    <string name="d_open_diagnostics_folder">Open the folder</string>
-    <string name="d_open_diagnostics_folder_info">Where the log and the crashes are kept on this computer</string>
+    <string name="d_last_crash_copy">%1$s · クリックで詳細をコピー</string>
+    <string name="d_crash_info">Prism が予期せず終了しました。何が起きたかはこのパソコンに保存されています（直近の数回分のみ）。GitHub などで共有していただくと修正に役立ちます。共有しない限り、どこにも送信されません。</string>
+    <string name="d_copy_diagnostics">診断情報をコピー</string>
+    <string name="d_copy_diagnostics_info">ログ、直近のクラッシュ、オーディオ設定をテキストでコピーします。問題を報告する場所に貼り付けてください。</string>
+    <string name="d_open_diagnostics_folder">フォルダーを開く</string>
+    <string name="d_open_diagnostics_folder_info">このパソコンでログとクラッシュが保存されている場所</string>
     <!-- Customize Home's "Add a section": how to pin an album, playlist or artist on the desktop. -->
-    <string name="d_override_to_pin_section">To pin an album or playlist as a section: open its page and click \"Pin to Home\".</string>
+    <string name="d_override_to_pin_section">アルバムやプレイリストをセクションとして固定するには、そのページを開いて「ホームに固定」をクリックしてください。</string>
     <!-- desktop/spotify-uploads -->
     <!-- Spotify with your own developer app (B6): the page's words where the phone's say phone or tap. -->
-    <string name="d_spot_about">Spotify\'s official Web API, through a developer app you make for yourself in Spotify\'s dashboard. Spotify allows a developer app in Development Mode up to 5 users and needs its owner to have Spotify Premium; yours is for you alone. You sign in on Spotify\'s own page in your browser, so Prism never sees your password, and it keeps the access on this computer only, sealed for your Windows account, never in backups. Nothing goes anywhere but Spotify and, to find each song, YouTube Music\'s search.</string>
-    <string name="d_spot_step_2">2. Click Create app. Give it any name and description (for example \"My Prism\"). The website can stay empty.</string>
-    <string name="d_spot_step_3">3. Under Redirect URIs, add this address exactly (click Copy), then click Add. If your app already works with Prism on your phone, it\'s there already: the same app and address work on both.</string>
-    <string name="d_spot_step_4">4. Under \"Which API/SDKs are you planning to use?\", check Web API. Agree to Spotify\'s terms and click Save.</string>
-    <string name="d_spot_step_6">6. Paste the Client ID here and click Connect. Spotify asks you to agree in your browser; then you can close that tab.</string>
-    <string name="d_spot_browser_done">Spotify answered. You can close this tab and go back to Prism.</string>
-    <string name="d_spot_no_browser">Prism couldn\'t open your browser. Try again.</string>
-    <string name="d_spot_keep_in_step_sub">Read again when opened, and once a day</string>
-    <string name="d_spot_keep_in_step_info">When you open one of them, Prism asks Spotify whether it changed and reads it again if it did. All of them are read again once a day while Prism is open either way.</string>
+    <string name="d_spot_about">Spotify 公式の Web API を、Spotify のダッシュボードで自分用に作る開発者アプリを通して使います。Development Mode の開発者アプリで使えるのは最大 5 ユーザーで、アプリの所有者には Spotify Premium が必要です。あなたのアプリはあなた専用です。ログインはブラウザーで Spotify 自身のページから行うので、Prism がパスワードを見ることはありません。アクセス権は Windows アカウント用に暗号化してこのパソコンにだけ保存され、バックアップには含まれません。データの送り先は Spotify と、各曲を探すための YouTube Music の検索だけです。</string>
+    <string name="d_spot_step_2">2.「Create app」をクリックします。名前と説明は何でもかまいません (例：「My Prism」)。Website は空欄のままで大丈夫です。</string>
+    <string name="d_spot_step_3">3.「Redirect URIs」にこのアドレスをそのまま追加し (「コピー」をクリック)、「Add」をクリックします。すでにスマホの Prism でアプリを使っている場合は登録済みです。同じアプリとアドレスが両方で使えます。</string>
+    <string name="d_spot_step_4">4.「Which API/SDKs are you planning to use?」で「Web API」にチェックを入れます。Spotify の規約に同意して「Save」をクリックします。</string>
+    <string name="d_spot_step_6">6. ここに Client ID を貼り付けて「接続」をクリックします。ブラウザーで Spotify の同意画面が出るので、同意したらそのタブを閉じてかまいません。</string>
+    <string name="d_spot_browser_done">Spotify から応答がありました。このタブを閉じて Prism に戻ってください。</string>
+    <string name="d_spot_no_browser">ブラウザーを開けませんでした。もう一度お試しください。</string>
+    <string name="d_spot_keep_in_step_sub">開いたときと、1 日 1 回読み込み直します</string>
+    <string name="d_spot_keep_in_step_info">いずれかを開くと、Prism は Spotify に変更があったか確認し、あれば読み込み直します。それとは別に、Prism を開いている間はすべてを 1 日 1 回読み込み直します。</string>
     <!-- Under the switches: what the phone has that this computer doesn't yet. -->
-    <string name="d_spot_later">Liked Songs both ways, Recent plays and Top songs and artists work on your phone. They come to the computer later.</string>
+    <string name="d_spot_later">お気に入りの曲を双方向に、最近の再生、トップの曲とアーティストはスマホで使えます。パソコンには今後対応予定です。</string>
     <!-- Uploads (B9): the page's drop line. -->
-    <string name="d_uploads_drop">Or drop a music file here: MP3, M4A, WMA, FLAC or OGG</string>
+    <string name="d_uploads_drop">または音楽ファイルをここにドロップ：MP3、M4A、WMA、FLAC、OGG</string>
     <!-- desktop/podcasts-smart -->
-    <string name="d_podcasts_loading">Loading podcasts…</string>
-    <string name="d_podcasts_error">Couldn\'t load podcasts</string>
-    <string name="d_podcasts_searching">Searching podcasts…</string>
-    <string name="d_episode_mark_played">Mark as played</string>
-    <string name="d_episode_mark_unplayed">Mark as unplayed</string>
-    <string name="d_episode_forget_progress">Reset progress</string>
-    <string name="d_smart_unmeasured_note">%1$d songs don\'t have tempo, key, or energy saved yet (audio scanning comes later).</string>
-    <string name="d_smart_days">Days</string>
-    <string name="d_tag_delete_confirm">Remove the tag \"%1$s\" from every song?</string>
+    <string name="d_podcasts_loading">ポッドキャストを読み込み中…</string>
+    <string name="d_podcasts_error">ポッドキャストを読み込めませんでした</string>
+    <string name="d_podcasts_searching">ポッドキャストを検索中…</string>
+    <string name="d_episode_mark_played">再生済みにする</string>
+    <string name="d_episode_mark_unplayed">未再生にする</string>
+    <string name="d_episode_forget_progress">再生位置をリセット</string>
+    <string name="d_smart_unmeasured_note">%1$d 曲にはまだテンポ、キー、エネルギーが保存されていません（オーディオ解析は今後対応予定です）。</string>
+    <string name="d_smart_days">日</string>
+    <string name="d_tag_delete_confirm">すべての曲からタグ「%1$s」を削除しますか？</string>
 </resources>
