@@ -3025,16 +3025,19 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
 
     /**
      * I297: a hold seeks [deltaMs] in the song shown (the chosen one during a skip-blend), kept inside it ([CarHoldSeek.target]).
-     * Playing or paused stays as it was. Returns where it landed.
+     * A song still loading (the hold's first press has just skipped to it) has no length in the player yet: the song's own
+     * is used, and with neither a forward hold stays put. Playing or paused stays as it was. Returns where it landed.
      */
     private fun holdSeek(deltaMs: Long): Long {
+        val songMs = (songShown()?.toSong()?.durationSec ?: 0) * 1000L
         var landed = 0L
-        if (blendSeek { pos, length -> CarHoldSeek.target(pos, deltaMs, length).also { landed = it } }) return landed
-        return CarHoldSeek.target(player.currentPosition, deltaMs, player.duration).also { player.seekTo(it) }
+        if (blendSeek { pos, length -> CarHoldSeek.target(pos, deltaMs, CarHoldSeek.lengthMs(length, songMs)).also { landed = it } }) return landed
+        return CarHoldSeek.target(player.currentPosition, deltaMs, CarHoldSeek.lengthMs(player.duration, songMs)).also { player.seekTo(it) }
     }
 
     /** I297: the diagnostics log's line for one press of next / previous, held or not, so a log shows what a car sends. */
     private fun logHold(what: String, from: String, press: CarHoldSeek.Press, on: Boolean, landedMs: Long?) {
+        if (!AudioDiagnostics.enabled) return
         val gap = press.gapMs?.let { "$it ms after the last" } ?: "the first"
         val seek = press.seekMs ?: 0L
         val outcome = when {
@@ -3067,15 +3070,23 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
     /**
      * I297: a media key (Bluetooth, wired, a car without Android Auto). A held next / previous (repeat count, pressed
      * again while still down, or again within [CarHoldSeek.WINDOW_MS]) seeks with the switch on; true when it did.
+     *
+     * Never for the notification's own buttons (or Prism's own screens): Media3 1.11 sends each tap there as a lone
+     * ACTION_DOWN key event, no release (PlaybackPendingIntentBuilder), through the service's start, from the media
+     * notification controller, or with that not connected yet, a stand-in caller named after Prism's own package or
+     * [MEDIA3_SERVICE_CALLER]. Those taps always skip.
      */
-    private fun carHoldKey(key: android.view.KeyEvent, from: String): Boolean {
+    private fun carHoldKey(session: MediaSession, controller: MediaSession.ControllerInfo, key: android.view.KeyEvent): Boolean {
+        val notification = runCatching { session.isMediaNotificationController(controller) }.getOrDefault(false)
+        if (notification || controller.packageName == packageName || controller.packageName == MEDIA3_SERVICE_CALLER) return false
         val down = key.action == android.view.KeyEvent.ACTION_DOWN
         if (!down && key.action != android.view.KeyEvent.ACTION_UP) return false
         val s = c.settings.current
         val on = s.behavior.carHoldSeeks
-        val press = carHold.key(key.keyCode, down, key.repeatCount, SystemClock.uptimeMillis(), on, s.holdSeekSeconds) ?: return false
+        val press = carHold.key("${controller.packageName}/${controller.uid}", key.keyCode, down, key.repeatCount, SystemClock.uptimeMillis(), on, s.holdSeekSeconds)
+            ?: return false
         val landed = press.seekMs?.let { holdSeek(it) }
-        logHold(android.view.KeyEvent.keyCodeToString(key.keyCode), from, press, on, landed)
+        logHold(android.view.KeyEvent.keyCodeToString(key.keyCode), controller.packageName, press, on, landed)
         return landed != null
     }
 
@@ -3363,7 +3374,7 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
             }
             // I297 (#812): a held next / previous seeks instead of skipping song after song (switch on). Media3 itself
             // drops a key's repeats and skips on every fresh press, which is what a car's hold sends over Bluetooth.
-            if (key != null && carHoldKey(key, controllerInfo.packageName)) return true
+            if (key != null && carHoldKey(session, controllerInfo, key)) return true
             return super.onMediaButtonEvent(session, controllerInfo, intent)
         }
 
@@ -3847,6 +3858,8 @@ internal fun decoderLost(error: PlaybackException): Boolean =
 private const val TARGET_LUFS = -14f
 /** The extra Media3 puts on the media button it sends when its notification is swiped away. */
 private const val NOTIFICATION_DISMISSED = "androidx.media3.session.NOTIFICATION_DISMISSED_EVENT_KEY"
+/** I297: the name Media3 1.11 gives a media button's caller when the intent names no component (MediaSessionService). */
+private const val MEDIA3_SERVICE_CALLER = "androidx.media3.session.MediaSessionService"
 /** "Fade on pause and play" (A5): 8 steps of 30 ms. */
 private const val PAUSE_FADE_STEPS = 8
 private const val PAUSE_FADE_STEP_MS = 30L

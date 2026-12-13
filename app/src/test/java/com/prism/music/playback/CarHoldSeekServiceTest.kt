@@ -142,28 +142,69 @@ class CarHoldSeekServiceTest {
     }
 
     /**
-     * The whole way, as a media button reaches the service (Media3's own handling after Prism's callback): a first press
-     * of next skips to the next song, its repeat seeks in that song; with the switch off the repeat does nothing, as
-     * Media3 always did.
+     * Fix after review: the notification's Next and Previous. Media3 1.11 sends each tap as `KeyEvent(ACTION_DOWN, code)`
+     * with no release (PlaybackPendingIntentBuilder), through the service's start and Media3's own handling, from the
+     * media notification controller. With the switch on, taps a second apart and taps 300 ms apart all skip.
      */
-    @Test fun throughMedia3APressSkipsAndItsRepeatSeeks() {
+    @Test fun notificationTapsAlwaysSkip() {
         switch(on = true)
         val s = started()
-        fun send(code: Int, repeat: Int) {
-            service!!.withIntent(keyIntent(code, repeat).setPackage(app.packageName)).startCommand(0, 1)
+        fun tap(code: Int) {
+            // As the notification's pending intent carries it: a lone press, no repeat, no release.
+            val intent = Intent(Intent.ACTION_MEDIA_BUTTON).setPackage(app.packageName)
+                .putExtra(Intent.EXTRA_KEY_EVENT, KeyEvent(KeyEvent.ACTION_DOWN, code))
+            service!!.withIntent(intent).startCommand(0, 1)
             idle()
         }
-        send(KeyEvent.KEYCODE_MEDIA_NEXT, 0)
-        assertEquals("a single press skips", "hold2", s.player.currentMediaItem?.mediaId)
-        val at = s.player.currentPosition
-        send(KeyEvent.KEYCODE_MEDIA_NEXT, 1)
-        assertEquals("its repeat keeps the song", "hold2", s.player.currentMediaItem?.mediaId)
-        assertEquals(at + 10_000L, s.player.currentPosition)
-        switch(on = false)
-        send(KeyEvent.KEYCODE_MEDIA_NEXT, 2)
+        tap(KeyEvent.KEYCODE_MEDIA_NEXT)
+        assertEquals("a tap skips", "hold2", s.player.currentMediaItem?.mediaId)
+        later(1_000)
+        tap(KeyEvent.KEYCODE_MEDIA_NEXT)
+        assertEquals("a second tap a second later skips too", "hold3", s.player.currentMediaItem?.mediaId)
+        later(300)
+        tap(KeyEvent.KEYCODE_MEDIA_PREVIOUS)
         assertEquals("hold2", s.player.currentMediaItem?.mediaId)
-        assertEquals(at + 10_000L, s.player.currentPosition)
+        later(300)
+        tap(KeyEvent.KEYCODE_MEDIA_PREVIOUS)
+        assertEquals("a quick double tap is two skips", "hold1", s.player.currentMediaItem?.mediaId)
         assertFalse(s.player.playWhenReady)
+    }
+
+    /** Fix after review: any other source that sends presses alone: two taps a second apart are both left to skip. */
+    @Test fun pressesWithNoReleaseFromAnotherSourceSkip() {
+        switch(on = true)
+        val s = started()
+        val remote = MediaSession.ControllerInfo.createTestOnlyControllerInfo("com.example.remote", 4, 4, 0, 0, false, Bundle.EMPTY, true)
+        val session = s.onGetSession(remote)!!
+        fun tap() = callback(s).onMediaButtonEvent(session, remote, keyIntent(KeyEvent.KEYCODE_MEDIA_NEXT, 0))
+        assertFalse(tap())
+        later(1_000)
+        assertFalse("not \"still down\": this source never sent a release", tap())
+        later(600)
+        assertFalse(tap())
+        assertEquals(30_000L, s.player.currentPosition)
+    }
+
+    /**
+     * Fix after review: the hold's first press skips to a song still loading, whose length the player doesn't know yet.
+     * The song's own length keeps the seek inside it; with no length at all, a forward hold stays (and doesn't skip).
+     */
+    @Test fun aSongStillLoadingUsesItsOwnLength() {
+        switch(on = true)
+        val s = started(positionMs = 195_000)
+        assertTrue(s.player.duration <= 0)
+        key(s, KeyEvent.KEYCODE_MEDIA_NEXT, repeat = 0)
+        assertTrue(key(s, KeyEvent.KEYCODE_MEDIA_NEXT, repeat = 1))
+        assertEquals("a second before the end of its 200 s", 199_000L, s.player.currentPosition)
+        // A song with no length anywhere.
+        s.player.setMediaItems(listOf(Song("nolength", "No length").toMediaItem()), 0, 20_000)
+        idle()
+        key(s, KeyEvent.KEYCODE_MEDIA_NEXT, repeat = 0)
+        assertTrue("taken (not a skip)", key(s, KeyEvent.KEYCODE_MEDIA_NEXT, repeat = 1))
+        assertEquals("stays", 20_000L, s.player.currentPosition)
+        assertTrue("back still works", key(s, KeyEvent.KEYCODE_MEDIA_PREVIOUS, repeat = 1))
+        assertEquals(10_000L, s.player.currentPosition)
+        assertEquals("nolength", s.player.currentMediaItem?.mediaId)
     }
 
     @Test fun twoCarNextsCloseTogetherTheSecondSeeks() {

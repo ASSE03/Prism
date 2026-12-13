@@ -25,31 +25,45 @@ class CarHoldSeek {
      */
     data class Press(val hold: Boolean, val seekMs: Long?, val gapMs: Long?, val why: String)
 
-    private var keyCode = 0
-    private var keyAt = NEVER
-    private var keyDown = false
+    /** One key source's last press: which key, when, whether it is still down, and whether this source sends releases at all. */
+    private class KeySource {
+        var code = 0
+        var at = NEVER
+        var down = false
+        var sendsUps = false
+    }
+
+    private val keySources = HashMap<String, KeySource>()
 
     private var commandFrom: String? = null
     private var commandDirection = 0
     private var commandAt = NEVER
 
     /**
-     * A media key, [down] or up, seen at [nowMs] (uptime). Up only ends a press; a down of next / previous (or fast
-     * forward / rewind, skip forward / backward) is a hold when [holdSeekDelta] says so, when the same key was pressed
-     * again while still down (within [STILL_DOWN_MS]), or again within [WINDOW_MS] of its last press.
+     * A media key from [from] (its controller's package and uid), [down] or up, seen at [nowMs] (uptime). Up only ends a
+     * press (and shows this source sends releases); any other key starts over. A down of next / previous (or fast
+     * forward / rewind, skip forward / backward) is a hold when [holdSeekDelta] says so, when the same key comes again
+     * while still down (only from a source that sends releases, within [STILL_DOWN_MS]: a source that sends presses
+     * alone, like a notification's buttons, is never "still down"), or again within [WINDOW_MS] of its last press.
      */
-    fun key(keyCode: Int, down: Boolean, repeatCount: Int, nowMs: Long, on: Boolean, stepSeconds: Int): Press? {
+    fun key(from: String, keyCode: Int, down: Boolean, repeatCount: Int, nowMs: Long, on: Boolean, stepSeconds: Int): Press? {
+        val source = keySources.getOrPut(from) { KeySource() }
         val direction = direction(keyCode)
-        if (direction == 0) return null
-        if (!down) {
-            if (keyCode == this.keyCode) keyDown = false
+        if (direction == 0) {
+            // Play / pause and the rest end whatever was going on.
+            source.code = 0; source.at = NEVER; source.down = false
             return null
         }
-        val same = keyCode == this.keyCode && keyAt != NEVER
-        val gap = if (same) nowMs - keyAt else null
-        val stillDown = same && keyDown && gap != null && gap in 0..STILL_DOWN_MS
-        val again = same && isCarHold(keyAt, nowMs)
-        this.keyCode = keyCode; keyAt = nowMs; keyDown = true
+        if (!down) {
+            source.sendsUps = true
+            if (keyCode == source.code) source.down = false
+            return null
+        }
+        val same = keyCode == source.code && source.at != NEVER
+        val gap = if (same) nowMs - source.at else null
+        val stillDown = same && source.down && source.sendsUps && gap != null && gap in 0..STILL_DOWN_MS
+        val again = same && isCarHold(source.at, nowMs)
+        source.code = keyCode; source.at = nowMs; source.down = true
         val repeated = holdSeekDelta(keyCode, repeatCount, on, stepSeconds)
         val why = when {
             repeatCount > 0 -> "repeat $repeatCount"
@@ -83,8 +97,11 @@ class CarHoldSeek {
     companion object {
         /** Presses closer than this are a hold (a person tapping on purpose is rarely faster). */
         const val WINDOW_MS = 400L
-        /** A key pressed again with no release in between is still held, unless its release was lost this long ago. */
-        const val STILL_DOWN_MS = 2_000L
+        /**
+         * A key pressed again with no release in between is still held, unless its last press was this long ago (a lost
+         * release; Bluetooth repeats a held key's "pressed" well within this).
+         */
+        const val STILL_DOWN_MS = 1_000L
         /** The step when Prism's own hold step is Off (0): the step's default. */
         const val DEFAULT_STEP_SECONDS = 10
         private const val NEVER = Long.MIN_VALUE
@@ -111,12 +128,21 @@ class CarHoldSeek {
 
         /**
          * Where a seek of [deltaMs] from [positionMs] lands: never before the start, never past a second before the end
-         * (so a hold can't run the song out), and a forward hold never moves back.
+         * (so a hold can't run the song out), and a forward hold never moves back. With the length unknown ([durationMs]
+         * 0 or less: neither the player nor the song knows it yet), a forward hold stays where it is.
          */
         fun target(positionMs: Long, deltaMs: Long, durationMs: Long): Long {
+            if (durationMs <= 0 && deltaMs > 0) return positionMs.coerceAtLeast(0)
             val end = if (durationMs > 0) (durationMs - 1_000).coerceAtLeast(0) else Long.MAX_VALUE
             val to = (positionMs + deltaMs).coerceIn(0, end)
             return if (deltaMs > 0 && to < positionMs) positionMs else to
+        }
+
+        /** The song's length for a hold: the player's when it knows it, else the song's own ([fallbackMs]), else 0 (unknown). */
+        fun lengthMs(playerMs: Long, fallbackMs: Long): Long = when {
+            playerMs > 0 -> playerMs
+            fallbackMs > 0 -> fallbackMs
+            else -> 0L
         }
     }
 }

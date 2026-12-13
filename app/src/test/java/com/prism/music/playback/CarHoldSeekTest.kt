@@ -18,6 +18,47 @@ import org.junit.Test
 class CarHoldSeekTest {
     private val next = KeyEvent.KEYCODE_MEDIA_NEXT
     private val previous = KeyEvent.KEYCODE_MEDIA_PREVIOUS
+    private val bt = "com.android.bluetooth/1002"
+
+    /**
+     * Fix after review: a source that sends presses alone, with no release (Media3's notification buttons send each tap
+     * as a lone ACTION_DOWN), was "still down" at its next tap up to 2 s later, so a second tap seeked. Only a source
+     * that has sent a release can be still down; taps a second apart always skip.
+     */
+    @Test fun pressesWithNoReleasesAreNeverStillDown() {
+        val h = CarHoldSeek()
+        val app = "com.example.remote/10123"
+        assertNull(h.key(app, next, true, 0, 1_000, true, 10)!!.seekMs)
+        assertNull("1 s later: a skip", h.key(app, next, true, 0, 2_000, true, 10)!!.seekMs)
+        assertNull("600 ms later: still a skip", h.key(app, next, true, 0, 2_600, true, 10)!!.seekMs)
+        assertNull(h.key(app, previous, true, 0, 3_600, true, 10)!!.seekMs)
+        assertNull(h.key(app, previous, true, 0, 4_500, true, 10)!!.seekMs)
+        // A source's releases are its own: another's don't make this one "still down".
+        h.key(bt, next, true, 0, 5_000, true, 10)
+        h.key(bt, next, false, 0, 5_100, true, 10)
+        assertNull(h.key(app, next, true, 0, 5_200, true, 10)!!.seekMs)
+        assertNull(h.key(app, next, true, 0, 5_900, true, 10)!!.seekMs)
+        // Bluetooth, once it has sent a release, is still down until its next release (within the limit).
+        h.key(bt, next, true, 0, 9_000, true, 10)
+        assertEquals(10_000L, h.key(bt, next, true, 0, 9_800, true, 10)!!.seekMs)
+        assertTrue(CarHoldSeek.STILL_DOWN_MS < 2_000)
+    }
+
+    @Test fun anotherKeyStartsOver() {
+        val h = CarHoldSeek()
+        h.key(bt, next, true, 0, 1_000, true, 10)
+        assertNull("play / pause is left alone", h.key(bt, KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE, true, 0, 1_100, true, 10))
+        assertNull("and ends the run: the next press is a press", h.key(bt, next, true, 0, 1_200, true, 10)!!.seekMs)
+    }
+
+    @Test fun aSongStillLoadingUsesItsOwnLengthAndWithNoneAForwardHoldStays() {
+        assertEquals(200_000L, CarHoldSeek.lengthMs(C.TIME_UNSET, 200_000))
+        assertEquals(180_000L, CarHoldSeek.lengthMs(180_000, 200_000))
+        assertEquals(0L, CarHoldSeek.lengthMs(C.TIME_UNSET, 0))
+        assertEquals(44_000L, target(40_000, 10_000, CarHoldSeek.lengthMs(C.TIME_UNSET, 45_000)))
+        assertEquals("length unknown: a forward hold stays", 30_000L, target(30_000, 10_000, 0))
+        assertEquals("and a backward one still goes back", 20_000L, target(30_000, -10_000, 0))
+    }
 
     @Test fun aKeysRepeatSeeksByTheHoldStepAndAFirstPressDoesNot() {
         assertEquals(10_000L, holdSeekDelta(next, repeatCount = 1, on = true, stepSeconds = 10))
@@ -39,8 +80,8 @@ class CarHoldSeekTest {
         val second = h.command("car/1", true, 1_300, on = false, stepSeconds = 10)
         assertTrue("still seen as a hold, for the log", second.hold)
         assertNull("but it skips, as before", second.seekMs)
-        assertNull(h.key(next, down = true, repeatCount = 0, nowMs = 5_000, on = false, stepSeconds = 10)!!.seekMs)
-        assertNull(h.key(next, down = true, repeatCount = 1, nowMs = 5_100, on = false, stepSeconds = 10)!!.seekMs)
+        assertNull(h.key(bt, next, down = true, repeatCount = 0, nowMs = 5_000, on = false, stepSeconds = 10)!!.seekMs)
+        assertNull(h.key(bt, next, down = true, repeatCount = 1, nowMs = 5_100, on = false, stepSeconds = 10)!!.seekMs)
     }
 
     @Test fun theTimingRule() {
@@ -81,30 +122,30 @@ class CarHoldSeekTest {
     @Test fun bluetoothKeysAHoldIsARepeatAPressWhileStillDownOrAQuickPressAgain() {
         val h = CarHoldSeek()
         // Android's own key repeat.
-        assertNull(h.key(next, true, 0, 1_000, true, 10)!!.seekMs)
-        assertEquals(10_000L, h.key(next, true, 1, 1_050, true, 10)!!.seekMs)
-        assertNull("a release only ends it", h.key(next, false, 0, 1_500, true, 10))
+        assertNull(h.key(bt, next, true, 0, 1_000, true, 10)!!.seekMs)
+        assertEquals(10_000L, h.key(bt, next, true, 1, 1_050, true, 10)!!.seekMs)
+        assertNull("a release only ends it", h.key(bt, next, false, 0, 1_500, true, 10))
         // AVRCP: "pressed" again and again (repeat count 0, no release between), even slower than the window.
-        assertNull(h.key(next, true, 0, 5_000, true, 10)!!.seekMs)
-        val again = h.key(next, true, 0, 5_900, true, 10)!!
+        assertNull(h.key(bt, next, true, 0, 5_000, true, 10)!!.seekMs)
+        val again = h.key(bt, next, true, 0, 5_900, true, 10)!!
         assertEquals(10_000L, again.seekMs)
         assertEquals("pressed again while still down", again.why)
         // AVRCP as press-release pairs, quick.
-        h.key(next, false, 0, 6_000, true, 10)
-        assertEquals(10_000L, h.key(next, true, 0, 6_200, true, 10)!!.seekMs)
-        h.key(next, false, 0, 6_250, true, 10)
+        h.key(bt, next, false, 0, 6_000, true, 10)
+        assertEquals(10_000L, h.key(bt, next, true, 0, 6_200, true, 10)!!.seekMs)
+        h.key(bt, next, false, 0, 6_250, true, 10)
         // A press after a release, later: a skip.
-        assertNull(h.key(next, true, 0, 7_000, true, 10)!!.seekMs)
+        assertNull(h.key(bt, next, true, 0, 7_000, true, 10)!!.seekMs)
         // A lost release: no hold after the still-down limit.
-        assertNull(h.key(next, true, 0, 7_000 + CarHoldSeek.STILL_DOWN_MS + 1, true, 10)!!.seekMs)
+        assertNull(h.key(bt, next, true, 0, 7_000 + CarHoldSeek.STILL_DOWN_MS + 1, true, 10)!!.seekMs)
         // Another key in between starts over.
-        h.key(previous, true, 0, 20_000, true, 10)
-        assertNull(h.key(next, true, 0, 20_100, true, 10)!!.seekMs)
+        h.key(bt, previous, true, 0, 20_000, true, 10)
+        assertNull(h.key(bt, next, true, 0, 20_100, true, 10)!!.seekMs)
         // Previous held goes back.
-        h.key(previous, true, 0, 30_000, true, 10)
-        assertEquals(-10_000L, h.key(previous, true, 1, 30_400, true, 10)!!.seekMs)
+        h.key(bt, previous, true, 0, 30_000, true, 10)
+        assertEquals(-10_000L, h.key(bt, previous, true, 1, 30_400, true, 10)!!.seekMs)
         // Keys that aren't next / previous are left alone.
-        assertNull(h.key(KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE, true, 1, 31_000, true, 10))
+        assertNull(h.key(bt, KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE, true, 1, 31_000, true, 10))
     }
 
     @Test fun aSeekStaysInsideTheSong() {
@@ -112,7 +153,7 @@ class CarHoldSeekTest {
         assertEquals("never before the start", 0L, target(4_000, -10_000, 200_000))
         assertEquals("never past a second before the end", 199_000L, target(195_000, 10_000, 200_000))
         assertEquals("a forward hold never moves back", 199_500L, target(199_500, 10_000, 200_000))
-        assertEquals("length unknown: on by the step", 40_000L, target(30_000, 10_000, C.TIME_UNSET))
+        assertEquals("length unknown: a forward hold stays", 30_000L, target(30_000, 10_000, C.TIME_UNSET))
         assertEquals(0L, target(3_000, -10_000, C.TIME_UNSET))
     }
 }
