@@ -117,6 +117,9 @@ class MusicVideos(
     /** Tests: where a video's picture comes from instead (a made-up clip). */
     internal var opener: ((String) -> VideoSource)? = null
 
+    /** Windows' video decoder for the picture (the measure compares it with FFmpeg's own). */
+    internal var hardware = true
+
     /** The video's picture stream (Prism's own ranged reader over the resolver's video-only link). */
     fun source(videoId: String): VideoSource = opener?.invoke(videoId) ?: VideoSource.Reader("video $videoId") {
         val r = resolver() ?: throw java.io.IOException("no resolver")

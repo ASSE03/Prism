@@ -112,7 +112,7 @@ fun MusicVideoPicture(
     val lag by rememberUpdatedState(found.lagMs)
     val now by rememberUpdatedState(positionNow)
     val clock = { (now() + lag).coerceAtLeast(0) }
-    val stream = remember(found.videoId) { VideoStream(videos.source(found.videoId), startMs = clock()) }
+    val stream = remember(found.videoId) { VideoStream(videos.source(found.videoId), startMs = clock(), hardware = videos.hardware) }
     DisposableEffect(stream) { onDispose { stream.close() } }
     val shown = !hidden()
     LaunchedEffect(shown) { stream.setPaused(!shown) }

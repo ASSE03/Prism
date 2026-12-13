@@ -22,7 +22,7 @@ object TestMedia {
     }
 
     @Synchronized
-    private fun make(name: String, vararg args: String): File {
+    internal fun make(name: String, vararg args: String): File {
         val out = File(dir, name)
         if (out.isFile && out.length() > 0) return out
         out.parentFile.mkdirs()
