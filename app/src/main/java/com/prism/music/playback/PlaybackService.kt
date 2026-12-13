@@ -1542,6 +1542,19 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
             }
             return
         }
+        // I299 (#817): a feed episode whose cached spans belong to another version of the file (the host serves a different
+        // one each time): its cached spans go and it plays on from here, once; a second failure is the normal error.
+        var evicting: kotlinx.coroutines.Job? = null // the cache's lock blocks: off the main thread, and the retry waits for it
+        if (RssCacheRecovery.onError(id, error, error.errorCode, retries) { evicting = scope.launch(Dispatchers.IO) { c.forgetRssAudio(it) } }) {
+            AudioDiagnostics.log("song", "$id: its cached part is from another version of the file (${error.errorCodeName}); playing it afresh from ${player.currentPosition / 1000} s")
+            val pos = player.currentPosition
+            val index = player.currentMediaItemIndex
+            scope.launch {
+                evicting?.join()
+                playOnFrom(index, id, pos)
+            }
+            return
+        }
         // A streamed song whose bytes can't be read (Reddit, 1.7.7: "Element 134 must be in a TrackEntry", one song every
         // time): its cached part came from another format than today's stream, and the two were joined. Its cached bytes
         // go and it's asked for afresh, once.
