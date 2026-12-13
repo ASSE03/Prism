@@ -152,4 +152,14 @@ class PlaylistPageTest {
         // node, its whole text and its place inside the page are what is checked).
         assertEquals(listOf("3 days, 1 hour, 16 minutes"), node.fetchSemanticsNode().config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.Text)!!.map { it.text })
     }
+
+    @Test fun aPlaylistRowShowsEachSongsLength() {
+        val track = Song(
+            "s1", "Tidewater", listOf(ArtistRef("Mira Vale")),
+            album = com.prism.music.data.model.AlbumRef("al1", "Salt Air"),
+            durationSec = 200,
+        )
+        showPage(CollectionType.PLAYLIST, page("PL_len", owned = false, songs = listOf(track)))
+        compose.onNodeWithText("3:20", substring = true).assertIsDisplayed()
+    }
 }
