@@ -92,6 +92,26 @@ class WaitingForWifiTest {
         assertEquals(1, downloaded)
     }
 
+    /** The hold's stop reason is in the download index: after a restart (a new repository) nothing may stay held. */
+    @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
+    @Test fun aDownloadLeftHeldByARestartedAppIsLetGo() {
+        val index = androidx.media3.exoplayer.offline.DefaultDownloadIndex(container.databaseProvider)
+        val request = androidx.media3.exoplayer.offline.DownloadRequest.Builder("held1", android.net.Uri.parse("prism://audio/held1")).build()
+        val held = androidx.media3.exoplayer.offline.Download(
+            request, androidx.media3.exoplayer.offline.Download.STATE_STOPPED, 1L, 1L, -1L,
+            com.prism.music.download.WIFI_HOLD_STOP, androidx.media3.exoplayer.offline.Download.FAILURE_REASON_NONE,
+        )
+        index.putDownload(held)
+        assertEquals(com.prism.music.download.WIFI_HOLD_STOP, index.getDownload("held1")!!.stopReason)
+        container.downloads // the repository starts and reads the index
+        val until = System.currentTimeMillis() + 10_000
+        while (index.getDownload("held1")!!.stopReason != androidx.media3.exoplayer.offline.Download.STOP_REASON_NONE && System.currentTimeMillis() < until) {
+            org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle()
+            Thread.sleep(50)
+        }
+        assertEquals(androidx.media3.exoplayer.offline.Download.STOP_REASON_NONE, index.getDownload("held1")!!.stopReason)
+    }
+
     private fun SemanticsNodeInteraction.fingerTap() {
         performTouchInput {
             down(center)

@@ -299,12 +299,16 @@ class DownloadRepository(private val context: Context, private val c: AppContain
         scope.launch(Dispatchers.IO) {
             val map = mutableMapOf<String, DownloadInfo>()
             val parts = mutableMapOf<String, Download>()
+            val stuck = mutableListOf<String>()
             manager.downloadIndex.getDownloads().use { cursor ->
                 while (cursor.moveToNext()) {
                     val d = cursor.download
+                    if (d.stopReason == WIFI_HOLD_STOP) stuck += d.request.id
                     if (isVideoPart(d.request.id)) parts[d.request.id] = d else map[d.request.id] = d.info()
                 }
             }
+            // I296: stop reason 8 is kept in the index; held by a "Download now" before the app died, nothing would let them go.
+            if (stuck.isNotEmpty()) mainHandler.post { for (id in stuck) manager.setStopReason(id, Download.STOP_REASON_NONE) }
             _media.value = map
             _videoParts.value = parts
             publish()
@@ -662,7 +666,8 @@ class DownloadRepository(private val context: Context, private val c: AppContain
 
     private fun Download.info() = DownloadInfo(
         song = runCatching { InnerTube.json.decodeFromString(Song.serializer(), String(request.data)) }.getOrNull(),
-        state = state,
+        // Held back for a "Download now" (I296): it is waiting, not paused by the listener.
+        state = if (state == Download.STATE_STOPPED && stopReason == WIFI_HOLD_STOP) Download.STATE_QUEUED else state,
         percent = percentDownloaded,
         bytes = bytesDownloaded,
         addedAt = startTimeMs,
@@ -1023,4 +1028,4 @@ fun smartSongEstimate(gb: Float, q: AudioQuality): Long =
 
 
 /** The stop reason that holds other downloads back while one song is let download over mobile data (I296). */
-private const val WIFI_HOLD_STOP = 8
+internal const val WIFI_HOLD_STOP = 8
