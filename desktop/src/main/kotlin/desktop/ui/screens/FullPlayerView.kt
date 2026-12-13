@@ -137,6 +137,8 @@ import desktop.ui.player.gestureFor
 import desktop.ui.player.runPlayerGesture
 import desktop.ui.shared.PlayerBackground
 import desktop.ui.shared.SharedDrawing
+import desktop.lyrics.ui.LyricToolsWindows
+import desktop.lyrics.ui.lyricToolActions
 import desktop.ui.state.FullPlayerTab
 import desktop.ui.theme.PrismDesktopTheme
 import desktop.ui.theme.PrismIcons
@@ -234,6 +236,10 @@ fun FullPlayerView(
     var menuOpen by remember { mutableStateOf(false) }
     var sleepOpen by remember { mutableStateOf(false) }
     if (sleepOpen && sleep != null) desktop.ui.player.SleepTimerDialog(state, sleep) { sleepOpen = false }
+    // The lyric tools (B32, B33): sync the lyrics yourself, share them to LRCLIB, and the song's share card.
+    val tools = desktop.ui.shared.LocalSharedParts.current.lyricTools
+    val lyricTools = desktop.lyrics.ui.rememberLyricToolsState()
+    LyricToolsWindows(lyricTools, tools, song, state, positionNow, onTogglePlay, onSeek, settings.shareYoutubeLinks)
 
     // Keep the screen awake while the player shows (Windows' own request, let go when it closes).
     val awake = settings.behavior.playerScreenOn
@@ -361,7 +367,7 @@ fun FullPlayerView(
                         PlayerMenu(menuOpen, { menuOpen = false }, settings, PlayerMenuActions(menuActions(
                             settings, song, onAddToPlaylist, onStartRadio, onOpenAlbum, onOpenArtist, { lyricsOpen = true }, { onSelectTab(FullPlayerTab.UP_NEXT) },
                             onPrevious, onNext, prefs, onSleep = if (sleep != null) ({ sleepOpen = true }) else null,
-                        )))
+                        ) + lyricToolActions(lyricTools, tools, song, lyrics, state.durationMs)))
                     }
                     Spacer(Modifier.height(if (roomy) 8.dp else 16.dp))
                     if (!PlayerLook.controlsHidden(settings, lyricsOpen)) Column(
@@ -374,6 +380,7 @@ fun FullPlayerView(
                             onCycleRepeat = onCycleRepeat, onVolumeChange = onVolumeChange, onToggleLyrics = { lyricsOpen = !lyricsOpen },
                             onQueue = { onSelectTab(FullPlayerTab.UP_NEXT) }, onToggleLike = onToggleLike, onAddToPlaylist = onAddToPlaylist,
                             onStartRadio = onStartRadio,
+                            onShare = if (tools != null) ({ lyricTools.shareOpen = true }) else null,
                         )
                         if (settings.shows(PlayerPart.OUTPUT) && outputDevice != null) OutputLine(outputDevice)
                     }
@@ -488,6 +495,8 @@ private fun Deck(
     onPrevious: () -> Unit, onTogglePlay: () -> Unit, onNext: () -> Unit, onToggleShuffle: () -> Unit, onCycleRepeat: () -> Unit,
     onVolumeChange: (Float) -> Unit, onToggleLyrics: () -> Unit, onQueue: () -> Unit, onToggleLike: () -> Unit,
     onAddToPlaylist: (() -> Unit)?, onStartRadio: (() -> Unit)?,
+    /** The Share button: the song's share card (null: its link is copied). */
+    onShare: (() -> Unit)? = null,
 ) {
     val parts = PlayerLook.deckParts(s, lyricsOpen)
     val duration = state.durationMs
@@ -511,7 +520,7 @@ private fun Deck(
                 PlayerLook.buttons(s), s.view.buttonsPill,
                 ButtonRowState(
                     lyricsOpen, tab == FullPlayerTab.UP_NEXT, liked, onToggleLyrics, onQueue, onToggleLike, onAddToPlaylist,
-                    onShare = song?.let { sg -> { copyLink(sg, s.shareYoutubeLinks) } }, onRadio = onStartRadio,
+                    onShare = song?.let { sg -> onShare ?: { copyLink(sg, s.shareYoutubeLinks) } }, onRadio = onStartRadio,
                 ),
             )
         }

@@ -325,4 +325,13 @@
     <string name="d_imp_library_on_phone">Seine Liked Songs, Playlists, Alben und Künstler werden auf dem Computer noch nicht geholt. Hol diesen Export dafür auf deinem Handy.</string>
     <string name="d_imp_remove_text">Seine Wiedergaben verschwinden aus Replay, Rewind und deinen Mixes.</string>
     <string name="d_imp_matching_now">Zuordnung läuft: %1$s von %2$s</string>
+    <!-- desktop/lyric-tools -->
+    <!-- Sync these lyrics on a computer (B32): the keys, under the line count. -->
+    <string name="d_sync_keys">Press Space or Enter as each line starts. ↑ ↓ pick a line, ← → move it (Shift: further), Alt + ← → move them all, Backspace undoes, P plays or pauses, Ctrl + S saves. Click a line to play from it.</string>
+    <!-- When another song is playing than the one being synced. -->
+    <string name="d_sync_play_this_song">Play this song again to mark its lines.</string>
+    <string name="d_lrclib_saved_note">Saved on this computer. Share these synced lyrics to LRCLIB so others get them too?</string>
+    <string name="d_lrclib_failed_kept">Your synced lyrics are still saved on this computer.</string>
+    <!-- Picked lyric lines copied as text (B33). -->
+    <string name="d_lyric_lines_copied">Lines copied</string>
 </resources>

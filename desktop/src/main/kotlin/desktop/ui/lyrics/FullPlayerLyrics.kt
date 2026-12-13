@@ -195,6 +195,16 @@ fun FullPlayerLyricsPane(
                     }
                 }
                 if (sourceSheet) LyricsProviderSheet(state) { sourceSheet = false }
+                // A lyric card saved or copied (B33): said for a moment at the foot of the lyrics.
+                val shared by com.prism.music.ui.player.LyricShare.done.collectAsState()
+                LaunchedEffect(shared) { if (shared != null) { kotlinx.coroutines.delay(3_000); com.prism.music.ui.player.LyricShare.done.value = null } }
+                shared?.let {
+                    Text(
+                        it, style = MaterialTheme.typography.labelMedium, color = colors.fullPlayerOnBg,
+                        modifier = Modifier.align(Alignment.BottomCenter).clip(shapes.pill).background(Color.Black.copy(alpha = 0.6f))
+                            .padding(horizontal = 12.dp, vertical = 6.dp).testTag("lyric_share_done"),
+                    )
+                }
             }
         }
         }

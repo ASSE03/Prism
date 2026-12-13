@@ -324,4 +324,13 @@
     <string name="d_imp_library_on_phone">그 좋아요 표시한 곡, 재생목록, 앨범, 아티스트는 아직 컴퓨터에서 가져오지 못해요. 그것들은 휴대전화에서 이 다운로드를 가져오세요.</string>
     <string name="d_imp_remove_text">그 재생 기록이 Replay, Rewind, 믹스에서 빠져요.</string>
     <string name="d_imp_matching_now">지금 맞추는 중: %1$s / %2$s</string>
+    <!-- desktop/lyric-tools -->
+    <!-- Sync these lyrics on a computer (B32): the keys, under the line count. -->
+    <string name="d_sync_keys">Press Space or Enter as each line starts. ↑ ↓ pick a line, ← → move it (Shift: further), Alt + ← → move them all, Backspace undoes, P plays or pauses, Ctrl + S saves. Click a line to play from it.</string>
+    <!-- When another song is playing than the one being synced. -->
+    <string name="d_sync_play_this_song">Play this song again to mark its lines.</string>
+    <string name="d_lrclib_saved_note">Saved on this computer. Share these synced lyrics to LRCLIB so others get them too?</string>
+    <string name="d_lrclib_failed_kept">Your synced lyrics are still saved on this computer.</string>
+    <!-- Picked lyric lines copied as text (B33). -->
+    <string name="d_lyric_lines_copied">Lines copied</string>
 </resources>
