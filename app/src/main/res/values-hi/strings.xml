@@ -6121,4 +6121,22 @@
     <string name="tv_ambient_keep_player">प्लेयर चालू रखें</string>
     <string name="tv_ambient_keep_info">प्लेयर चालू रखें: संगीत चलते समय एम्बिएंट स्क्रीन या टीवी के स्क्रीनसेवर की जगह प्लेयर ही स्क्रीन पर रहता है।</string>
     <string name="moved">“%1$s” खिसकाया गया</string>
+    <string name="follow_the_phone">फ़ोन के अनुसार</string>
+    <string name="tv_backdrop_style">बैकग्राउंड की शैली</string>
+    <!-- 1.8.9.6 (I289, #805): Fill the screen with full-screen video -->
+    <string name="fill_the_screen_with_video">फ़ुल स्क्रीन वीडियो पूरी स्क्रीन भरे</string>
+    <string name="fill_the_screen_with_video_info">फ़ुल स्क्रीन में म्यूज़िक वीडियो काली पट्टियों के बीच बैठने के बजाय पूरी स्क्रीन को ढक लेता है और उसके किनारे कट जाते हैं। फ़ुल स्क्रीन वीडियो का भरें बटन भी इसे बदलता है।</string>
+    <string name="fill_the_screen_with_video_keywords">भरें फ़िट ज़ूम क्रॉप काली पट्टी लेटरबॉक्स फ़ुल स्क्रीन म्यूज़िक वीडियो आस्पेक्ट</string>
+    <string name="last_used">पिछली बार उपयोग किया गया</string>
+    <string name="hl_library_buttons">लाइब्रेरी के बटन</string>
+    <string name="hl_library_buttons_info">चुनें कि लाइब्रेरी में आपकी प्लेलिस्ट के ऊपर कौन-से बटन दिखें।</string>
+    <string name="hl_library_buttons_keywords">छिपाएँ दिखाएँ लाइब्रेरी बटन लिंक खोलें नया फ़ोल्डर स्मार्ट प्लेलिस्ट</string>
+    <string name="playback_face_down_stay">उठाने पर भी रुका रहे</string>
+    <string name="playback_face_down_stay_info">फ़ोन उठाने पर संगीत तब तक रुका रहता है जब तक आप प्ले नहीं दबाते।</string>
+    <string name="playback_face_down_stay_keywords">उल्टा पलटना उठाना रुका रहे फिर से चालू नहीं</string>
+    <string name="playback_face_down_sensitivity">उल्टा रखने की संवेदनशीलता</string>
+    <string name="playback_face_down_sensitivity_info">संगीत रुकने से पहले फ़ोन को कितनी देर उल्टा रहना चाहिए। ज़्यादा पर जल्दी असर होता है। कम पर ज़्यादा देर इंतज़ार होता है, इसलिए जल्दी पलटने से संगीत नहीं रुकता।</string>
+    <string name="playback_face_down_sensitivity_keywords">उल्टा पलटना संवेदनशीलता कितनी देर देरी जल्दी बाद में कम मध्यम ज़्यादा</string>
+    <string name="playback_face_down_group">फ़ोन उल्टा रखा हो</string>
+    <string name="download_now">अभी डाउनलोड करें</string>
 </resources>

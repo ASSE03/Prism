@@ -6303,4 +6303,22 @@
     <string name="tv_ambient_keep_player">Залишати плеєр на екрані</string>
     <string name="tv_ambient_keep_info">Залишати плеєр на екрані: поки грає музика, плеєр залишається на екрані замість фонового екрана або заставки телевізора.</string>
     <string name="moved">Переміщено «%1$s»</string>
+    <string name="follow_the_phone">Як на телефоні</string>
+    <string name="tv_backdrop_style">Стиль тла</string>
+    <!-- 1.8.9.6 (I289, #805): Fill the screen with full-screen video -->
+    <string name="fill_the_screen_with_video">Відео на весь екран заповнює екран</string>
+    <string name="fill_the_screen_with_video_info">Музичне відео на весь екран закриває весь екран і обрізається по краях, а не вміщується між чорними смугами. Кнопка «Заповнити» на відео на весь екран теж змінює це.</string>
+    <string name="fill_the_screen_with_video_keywords">заповнити вписати масштаб обрізати чорні смуги letterbox повний екран музичне відео пропорції</string>
+    <string name="last_used">Остання відкрита</string>
+    <string name="hl_library_buttons">Кнопки в бібліотеці</string>
+    <string name="hl_library_buttons_info">Виберіть, які кнопки показувати над вашими плейлистами в бібліотеці.</string>
+    <string name="hl_library_buttons_keywords">приховати показати бібліотека кнопки відкрити посилання нова папка розумний плейлист</string>
+    <string name="playback_face_down_stay">Залишатися на паузі після піднімання</string>
+    <string name="playback_face_down_stay_info">Коли ви берете телефон до рук, музика залишається на паузі, доки ви не натиснете відтворення.</string>
+    <string name="playback_face_down_stay_keywords">екраном вниз перевернути підняти залишатися на паузі не продовжувати</string>
+    <string name="playback_face_down_sensitivity">Чутливість положення екраном вниз</string>
+    <string name="playback_face_down_sensitivity_info">Як довго телефон має лежати екраном вниз, перш ніж музика стане на паузу. Висока реагує швидше. Низька чекає довше, тому швидке перевертання не ставить музику на паузу.</string>
+    <string name="playback_face_down_sensitivity_keywords">екраном вниз перевернути чутливість як довго затримка швидше пізніше низька середня висока</string>
+    <string name="playback_face_down_group">Телефон екраном вниз</string>
+    <string name="download_now">Завантажити зараз</string>
 </resources>

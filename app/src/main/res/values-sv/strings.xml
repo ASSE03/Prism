@@ -6121,4 +6121,22 @@
     <string name="tv_ambient_keep_player">Behåll spelaren på skärmen</string>
     <string name="tv_ambient_keep_info">Behåll spelaren på skärmen: spelaren ligger kvar medan musik spelas, i stället för vilskärmen eller tv:ns skärmsläckare.</string>
     <string name="moved">Flyttade “%1$s”</string>
+    <string name="follow_the_phone">Följ telefonen</string>
+    <string name="tv_backdrop_style">Bakgrundsstil</string>
+    <!-- 1.8.9.6 (I289, #805): Fill the screen with full-screen video -->
+    <string name="fill_the_screen_with_video">Helskärmsvideo fyller skärmen</string>
+    <string name="fill_the_screen_with_video_info">En musikvideo i helskärm täcker hela skärmen och beskär kanterna, i stället för att rymmas mellan svarta fält. Knappen Fyll på helskärmsvideon ändrar det också.</string>
+    <string name="fill_the_screen_with_video_keywords">fyll anpassa zoom beskär svarta fält letterbox helskärm musikvideo bildformat</string>
+    <string name="last_used">Senast använd</string>
+    <string name="hl_library_buttons">Knappar i biblioteket</string>
+    <string name="hl_library_buttons_info">Välj vilka knappar som visas ovanför dina spellistor i biblioteket.</string>
+    <string name="hl_library_buttons_keywords">dölj visa bibliotek knappar öppna länk ny mapp smart spellista</string>
+    <string name="playback_face_down_stay">Förbli pausad när den plockas upp</string>
+    <string name="playback_face_down_stay_info">När du plockar upp telefonen förblir musiken pausad tills du trycker på spela.</string>
+    <string name="playback_face_down_stay_keywords">skärmen nedåt vända plocka upp förbli pausad återuppta inte</string>
+    <string name="playback_face_down_sensitivity">Känslighet för skärmen nedåt</string>
+    <string name="playback_face_down_sensitivity_info">Hur länge telefonen måste ligga med skärmen nedåt innan musiken pausas. Hög reagerar tidigare. Låg väntar längre, så en snabb vändning pausar den inte.</string>
+    <string name="playback_face_down_sensitivity_keywords">skärmen nedåt vända känslighet hur länge fördröjning tidigare senare låg medel hög</string>
+    <string name="playback_face_down_group">Telefonen med skärmen nedåt</string>
+    <string name="download_now">Ladda ned nu</string>
 </resources>

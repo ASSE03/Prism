@@ -1116,7 +1116,7 @@ private fun PlayerButtonGlyph(
             BottomGlyph(
                 if (done) PrismIcons.DownloadDone else PrismIcons.Download,
                 when { done -> tr(R.string.downloaded); d != null -> tr(R.string.downloading_2); else -> tr(R.string.download) }, done || d != null,
-                { if (d != null) c.downloads.remove(s.id) else c.downloads.download(s) }, width, enabled = !s.isLocal && !s.isLive,
+                { if (d != null) c.downloads.remove(s.id) else c.downloads.downloadFromTap(s) }, width, enabled = !s.isLocal && !s.isLive,
             )
         }
         PlayerButton.RADIO -> BottomGlyph(PrismIcons.Radio, tr(R.string.start_radio), false, { pc.playRadio(s, announce = true) }, width, enabled = !s.isLocal)

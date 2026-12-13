@@ -6030,4 +6030,22 @@
     <string name="tv_ambient_keep_player">Giữ trình phát trên màn hình</string>
     <string name="tv_ambient_keep_info">Giữ trình phát trên màn hình: trình phát vẫn hiển thị khi nhạc đang phát, thay cho màn hình thư giãn hoặc trình bảo vệ màn hình của TV.</string>
     <string name="moved">Đã di chuyển “%1$s”</string>
+    <string name="follow_the_phone">Theo điện thoại</string>
+    <string name="tv_backdrop_style">Kiểu nền</string>
+    <!-- 1.8.9.6 (I289, #805): Fill the screen with full-screen video -->
+    <string name="fill_the_screen_with_video">Video toàn màn hình lấp đầy màn hình</string>
+    <string name="fill_the_screen_with_video_info">Video nhạc ở chế độ toàn màn hình phủ kín màn hình và cắt bớt phần mép, thay vì nằm gọn giữa các dải đen. Nút Lấp đầy trên video toàn màn hình cũng đổi tùy chọn này.</string>
+    <string name="fill_the_screen_with_video_keywords">lấp đầy vừa khít thu phóng cắt dải đen letterbox toàn màn hình video nhạc tỷ lệ</string>
+    <string name="last_used">Dùng gần nhất</string>
+    <string name="hl_library_buttons">Các nút trong Thư viện</string>
+    <string name="hl_library_buttons_info">Chọn các nút hiển thị phía trên danh sách phát của bạn trong Thư viện.</string>
+    <string name="hl_library_buttons_keywords">ẩn hiện thư viện nút mở liên kết thư mục mới danh sách phát thông minh</string>
+    <string name="playback_face_down_stay">Giữ tạm dừng khi nhấc lên</string>
+    <string name="playback_face_down_stay_info">Khi bạn nhấc điện thoại lên, nhạc vẫn tạm dừng cho đến khi bạn nhấn phát.</string>
+    <string name="playback_face_down_stay_keywords">úp màn hình lật nhấc lên giữ tạm dừng không phát tiếp</string>
+    <string name="playback_face_down_sensitivity">Độ nhạy khi úp màn hình</string>
+    <string name="playback_face_down_sensitivity_info">Điện thoại phải úp màn hình bao lâu thì nhạc mới tạm dừng. Cao phản ứng sớm hơn. Thấp chờ lâu hơn, nên lật nhanh sẽ không làm nhạc dừng.</string>
+    <string name="playback_face_down_sensitivity_keywords">úp màn hình lật độ nhạy bao lâu độ trễ sớm hơn muộn hơn thấp trung bình cao</string>
+    <string name="playback_face_down_group">Điện thoại úp màn hình</string>
+    <string name="download_now">Tải xuống ngay</string>
 </resources>

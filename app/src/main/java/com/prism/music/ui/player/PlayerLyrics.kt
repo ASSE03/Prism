@@ -573,11 +573,10 @@ fun CurrentLyricStrip(state: LyricsState, isPlaying: Boolean, overScrubber: Bool
     val instead = romanizeMode(state.song.id) == com.prism.music.data.prefs.RomanizeMode.INSTEAD
     // As the lyrics page draws them (1.8.0: always; "Same look everywhere" is gone).
     val settings = LocalAppSettings.current
+    val translateOnly = settings.lyrics.translate && settings.lyrics.translateOnly
+    val translation = if (translateOnly) rememberLyricTranslation(state) else null
     val look = rememberLyricsLook(settings, com.prism.music.data.PlaylistCovers.artOf(state.song))
-    val lines = remember(state.lines, roman, instead, look.uppercase) {
-        (if (instead && roman != null) state.lines.mapIndexed { i, l -> roman.getOrNull(i) ?: l } else state.lines).map(look::shown)
-    }
-    val synced = lines.any { it.timeMs >= 0 }
+    val synced = remember(state.lines) { state.lines.any { it.timeMs >= 0 } }
     // Centered and up to two lines (#121), as the listener picks. Two lines keep their room all the time, so the
     // player doesn't move up and down as lines change length; the line sits centred vertically in its box (#651).
     val centered = settings.lyrics.stripAlign == com.prism.music.data.prefs.LyricsAlign.CENTER
@@ -587,43 +586,23 @@ fun CurrentLyricStrip(state: LyricsState, isPlaying: Boolean, overScrubber: Bool
         when {
             // A podcast episode has no lyrics to look for: the line keeps its room, empty.
             state.song.isEpisode -> Text(" ", style = baseStyle, modifier = Modifier.padding(vertical = STRIP_ROW_PAD))
-            lines.isNotEmpty() && !synced -> StripRow(onClick, note = true, centered = centered) {
+            state.lines.isNotEmpty() && !synced -> StripRow(onClick, note = true, centered = centered) {
                 Text(tr(R.string.open_lyrics), style = baseStyle, color = Color.White, maxLines = 1)
             }
-            lines.isNotEmpty() -> {
+            state.lines.isNotEmpty() -> {
                 val clock = rememberLyricClock(isPlaying, CALM_LYRIC_MS)
-                val index by remember(lines) { derivedStateOf { lines.indexAt(clock.value) } }
-                val current = lines.getOrNull(index)
-                val firstSung = remember(lines) { lines.indexOfFirst { !it.isGap } }
-                val instrumental = current == null || current.isGap
-                val text = when {
-                    instrumental && index < firstSung -> tr(R.string.intro)
-                    instrumental -> tr(R.string.instrumental)
-                    else -> current!!.text
-                }
-                // A right-to-left line (Arabic, Hebrew…) runs from the right of the strip, its arrow at its end on the left.
-                val rtl = !instrumental && isRtl(text)
-                val stripStyle = baseStyle.copy(textDirection = androidx.compose.ui.text.style.TextDirection.Content).withLyricsFont()
-                StripRow(onClick, note = instrumental, rtl = rtl, centered = centered) {
-                    AnimatedContent(
-                        index to text,
-                        transitionSpec = {
-                            (fadeIn(tween(340, easing = FastOutSlowInEasing)) + slideInVertically(tween(340, easing = FastOutSlowInEasing)) { (it * 0.35f).toInt() }) togetherWith
-                                (fadeOut(tween(340, easing = FastOutSlowInEasing)) + slideOutVertically(tween(340, easing = FastOutSlowInEasing)) { -(it * 0.35f).toInt() }) using
-                                SizeTransform(clip = false)
-                        },
-                        label = "strip",
-                    ) { (i, t) ->
-                        val line = lines.getOrNull(i)
-                        if (line != null && !line.isGap && (line.isWordSynced || !look.plainWhenLineTimed)) {
-                            SungLine(line, clock, stripStyle.copy(shadow = look.shadow), look, null, maxLines = rows, strip = true)
-                        } else {
-                            Text(
-                                t, style = stripStyle, color = if (instrumental) Color.White.copy(alpha = 0.5f) else Color.White, maxLines = rows, overflow = TextOverflow.Ellipsis,
-                            )
-                        }
-                    }
-                }
+                CurrentLyricStripSynced(
+                    rawLines = state.lines,
+                    roman = roman,
+                    romanInstead = instead,
+                    translation = translation,
+                    clock = clock,
+                    look = look,
+                    centered = centered,
+                    rows = rows,
+                    baseStyle = baseStyle,
+                    onClick = onClick,
+                )
             }
             // On mobile data with "Lyrics on mobile data" off (#95): opening them looks them up.
             state.waiting -> StripRow(onClick, note = false, centered = centered) {
@@ -640,6 +619,61 @@ fun CurrentLyricStrip(state: LyricsState, isPlaying: Boolean, overScrubber: Bool
                 tr(R.string.looking_for_lyrics), style = baseStyle, color = Color.White.copy(alpha = 0.55f), maxLines = 1, textAlign = if (centered) TextAlign.Center else null,
                 modifier = Modifier.fillMaxWidth().padding(vertical = STRIP_ROW_PAD),
             )
+        }
+    }
+}
+
+@Composable
+internal fun CurrentLyricStripSynced(
+    rawLines: List<LyricLine>,
+    roman: List<LyricLine?>?,
+    romanInstead: Boolean,
+    translation: com.prism.music.data.lyrics.LyricsTranslator.Translation?,
+    clock: State<Long>,
+    look: LyricsLook,
+    centered: Boolean,
+    rows: Int,
+    baseStyle: TextStyle,
+    onClick: () -> Unit,
+) {
+    val settings = LocalAppSettings.current
+    val translateOnly = settings.lyrics.translate && settings.lyrics.translateOnly
+    val displayed = remember(rawLines, roman, romanInstead, translation, translateOnly, look.uppercase) {
+        displayedLyricLines(rawLines, roman, romanInstead, translation, translateOnly, look)
+    }
+    val lines = remember(displayed) { displayed.map { it.line } }
+    val index by remember(lines) { derivedStateOf { lines.indexAt(clock.value) } }
+    val current = lines.getOrNull(index)
+    val firstSung = remember(lines) { lines.indexOfFirst { !it.isGap } }
+    val instrumental = current == null || current.isGap
+    val text = when {
+        instrumental && index < firstSung -> tr(R.string.intro)
+        instrumental -> tr(R.string.instrumental)
+        else -> current.text
+    }
+    // A right-to-left line (Arabic, Hebrew…) runs from the right of the strip, its arrow at its end on the left.
+    val rtl = !instrumental && isRtl(text)
+    val stripStyle = baseStyle.copy(textDirection = androidx.compose.ui.text.style.TextDirection.Content).withLyricsFont()
+    StripRow(onClick, note = instrumental, rtl = rtl, centered = centered) {
+        AnimatedContent(
+            index to text,
+            transitionSpec = {
+                (fadeIn(tween(340, easing = FastOutSlowInEasing)) + slideInVertically(tween(340, easing = FastOutSlowInEasing)) { (it * 0.35f).toInt() }) togetherWith
+                    (fadeOut(tween(340, easing = FastOutSlowInEasing)) + slideOutVertically(tween(340, easing = FastOutSlowInEasing)) { -(it * 0.35f).toInt() }) using
+                    SizeTransform(clip = false)
+            },
+            label = "strip",
+        ) { (i, t) ->
+            val item = displayed.getOrNull(i)
+            val line = item?.line
+            val lineLook = if (item?.showsTranslationOnly == true) look.copy(wordByWord = false) else look
+            if (line != null && !line.isGap && (line.isWordSynced || !lineLook.plainWhenLineTimed)) {
+                SungLine(line, clock, stripStyle.copy(shadow = lineLook.shadow), lineLook, null, maxLines = rows, strip = true)
+            } else {
+                Text(
+                    t, style = stripStyle, color = if (instrumental) Color.White.copy(alpha = 0.5f) else Color.White, maxLines = rows, overflow = TextOverflow.Ellipsis,
+                )
+            }
         }
     }
 }
@@ -1293,6 +1327,23 @@ internal fun displayedLyricLine(
     }
     val base = if (romanInstead && romanLine != null) romanLine else line
     return DisplayedLyricLine(base, showsTranslationOnly = false)
+}
+
+/**
+ * Resolves every line in [lines] through [displayedLyricLine] and [LyricsLook.shown] (#816: shared by the
+ * one-line strip and Immersive mode so "Show only the translation" behaves the same as [LyricsPanel]).
+ */
+internal fun displayedLyricLines(
+    lines: List<LyricLine>,
+    roman: List<LyricLine?>?,
+    romanInstead: Boolean,
+    translation: com.prism.music.data.lyrics.LyricsTranslator.Translation?,
+    translateOnly: Boolean,
+    look: LyricsLook,
+): List<DisplayedLyricLine> = lines.mapIndexed { i, l ->
+    val translated = if (l.isGap) null else translatedLine(translation, i, l.text)
+    val displayed = displayedLyricLine(l, roman?.getOrNull(i), romanInstead, translated, translateOnly)
+    displayed.copy(line = look.shown(displayed.line))
 }
 
 /** Full lyrics inside the player: big tight type, the sung line crisp, the rest falling out of focus. */

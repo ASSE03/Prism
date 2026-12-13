@@ -6303,4 +6303,22 @@
     <string name="tv_ambient_keep_player">Nechat přehrávač zobrazený</string>
     <string name="tv_ambient_keep_info">Nechat přehrávač zobrazený: když hraje hudba, na obrazovce zůstává přehrávač místo klidné obrazovky nebo spořiče obrazovky televize.</string>
     <string name="moved">Přesunuto „%1$s“</string>
+    <string name="follow_the_phone">Podle telefonu</string>
+    <string name="tv_backdrop_style">Styl pozadí</string>
+    <!-- 1.8.9.6 (I289, #805): Fill the screen with full-screen video -->
+    <string name="fill_the_screen_with_video">Video na celou obrazovku vyplní obrazovku</string>
+    <string name="fill_the_screen_with_video_info">Hudební video na celou obrazovku pokryje celý displej a ořízne své okraje, místo aby se vešlo mezi černé pruhy. Změní to i tlačítko Vyplnit na videu přes celou obrazovku.</string>
+    <string name="fill_the_screen_with_video_keywords">vyplnit přizpůsobit zoom oříznout černé pruhy letterbox celá obrazovka hudební video poměr</string>
+    <string name="last_used">Naposledy použitá</string>
+    <string name="hl_library_buttons">Tlačítka v Knihovně</string>
+    <string name="hl_library_buttons_info">Vyberte, která tlačítka se zobrazí nad vašimi playlisty v Knihovně.</string>
+    <string name="hl_library_buttons_keywords">skrýt zobrazit knihovna tlačítka otevřít odkaz nová složka chytrý playlist</string>
+    <string name="playback_face_down_stay">Zůstat pozastaveno po zvednutí</string>
+    <string name="playback_face_down_stay_info">Když telefon zvednete, hudba zůstane pozastavená, dokud nestisknete přehrát.</string>
+    <string name="playback_face_down_stay_keywords">displejem dolů otočit zvednout zůstat pozastaveno nepokračovat</string>
+    <string name="playback_face_down_sensitivity">Citlivost otočení displejem dolů</string>
+    <string name="playback_face_down_sensitivity_info">Jak dlouho musí telefon ležet displejem dolů, než se hudba pozastaví. Vysoká reaguje dříve. Nízká čeká déle, takže rychlé otočení hudbu nepozastaví.</string>
+    <string name="playback_face_down_sensitivity_keywords">displejem dolů otočit citlivost jak dlouho zpoždění dříve později nízká střední vysoká</string>
+    <string name="playback_face_down_group">Telefon displejem dolů</string>
+    <string name="download_now">Stáhnout hned</string>
 </resources>

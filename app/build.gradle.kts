@@ -221,6 +221,8 @@ androidComponents {
 }
 
 dependencies {
+    // Prism's engine (YouTube Music, models, lyrics, streams), shared with the desktop app (1.9.0 plan, D1).
+    implementation(project(":core"))
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs_nio:2.1.5")
 
     val composeBom = platform("androidx.compose:compose-bom:2026.09.00")
