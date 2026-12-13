@@ -12,6 +12,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -45,6 +46,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.FocusRequester
@@ -235,6 +237,19 @@ fun FullPlayerView(
     val haze = rememberHazeState()
     val glassOn = glassSamplesThePage(android.os.Build.VERSION.SDK_INT, settings.liquidGlass, settings.frostedGlass)
     val lyrics = rememberPlayerLyrics(song, lyricsLoader)
+    // desktop/picture (B28): the song's music video, a picture on the player's clock (the sound stays the song's).
+    val videos = desktop.video.LocalMusicVideos.current
+    val videoOn = videos?.mode?.collectAsState()?.value == true
+    val videoWhere = videos?.where?.collectAsState()?.value
+    val videoFound = videos?.video?.collectAsState()?.value?.takeIf { it.songId == song?.id }
+    val videoMissing = videos?.missing?.collectAsState()?.value == song?.id && song != null
+    val videoLyrics = lyrics.lyrics.takeIf { settings.lyrics.onVideos }
+    // desktop/picture (B29): the song's canvas, in the cover's place, or behind the whole window (Canvas's Full screen).
+    // Not while the song's video shows.
+    val canvasHub = desktop.canvas.LocalDesktopCanvas.current
+    val canvasShown = canvasHub?.shown?.collectAsState()?.value
+    val canvasArt = canvasShown?.takeIf { canvasHub.following?.id == song?.id && !videoOn }
+    val canvasFull = desktop.canvas.canvasFillsWindow(settings, canvasArt)
 
     // Reopen on the last page (or on the lyrics and Up next).
     var lyricsOpen by remember { mutableStateOf(if (settings.behavior.playerRemembersPage) PlayerPageMemory.lyricsOpen else true) }
@@ -318,6 +333,10 @@ fun FullPlayerView(
         }
         Box(Modifier.fillMaxSize().glassSource(haze, glassOn, PlayerFallbackBackdrop).testTag("full_player_backdrop")) {
             PlayerBackground(song?.let { desktop.data.extras.OwnCovers.artOf(it) })
+            if (canvasFull && canvasArt != null) desktop.canvas.CanvasLoop(
+                canvasArt, state.playing, Modifier.fillMaxSize(), desktop.canvas.CanvasPlace.WINDOW,
+                panelX = if (lyricsOpen) 0f else 0.5f, brightness = settings.behavior.canvas.brightness,
+            )
             if (viz != null && vizStyle == VisualizerStyle.GLOW) VisualizerGlow(viz, vizColor, Modifier.fillMaxSize())
         }
         if (viz != null && vizStyle == VisualizerStyle.BARS) VisualizerBars(
@@ -335,7 +354,9 @@ fun FullPlayerView(
         // While the lyrics are open, "Hide after a moment" fades the controls when the mouse rests (they stay where they are).
         var moves by remember { mutableIntStateOf(0) }
         var controlsAway by remember { mutableStateOf(false) }
-        val autoHide = lyricsOpen && settings.view.panelPlayer == PanelPlayer.AUTO_HIDE && state.playing
+        // Over a full-window canvas the controls fade the same way, unless Canvas's "Keep the controls" is on.
+        val autoHide = state.playing &&
+            ((lyricsOpen && settings.view.panelPlayer == PanelPlayer.AUTO_HIDE) || (canvasFull && !settings.behavior.canvas.keepControls))
         LaunchedEffect(moves, autoHide) {
             controlsAway = false
             if (autoHide) { delay(PANEL_CONTROLS_HIDE_MS); controlsAway = true }
@@ -372,14 +393,22 @@ fun FullPlayerView(
                                 // The small cover beside the lyrics: Keys & mouse → Click the small cover plays or pauses.
                                 val small = if (settings.behavior.lyricsCoverPlays) Modifier.coverMouseSmall(onTogglePlay) { lyricsOpen = false }
                                     else Modifier.clickable { lyricsOpen = false }
-                                PlayerCover(song, layout, coverSide, state.playing, viz, vizStyle, vizBrush, small.testTag("full_player_small_cover"), flight.value)
+                                PlayerCover(song, layout, coverSide, state.playing, viz, vizStyle, vizBrush, small.testTag("full_player_small_cover"), flight.value, canvasArt.takeIf { !canvasFull })
                                 Spacer(Modifier.width(16.dp))
                             }
                             Column(Modifier.weight(1f)) { TitleBlock(song, state.playing, liked, onToggleLike, { menuOpen = true }, onOpenArtist, viz, vizStyle, vizBrush) }
                         }
                     } else {
                         if (coverShown) {
-                            PlayerCover(song, layout, coverSide, state.playing, viz, vizStyle, vizBrush, coverMouse, flight.value)
+                            if (videos != null && videoOn && videoWhere == desktop.video.MusicVideos.Where.PLAYER && (videoFound != null || videoMissing)) {
+                                // desktop/picture (B28): the video in the cover's place, as wide as the column.
+                                val box = Modifier.width(wide).aspectRatio(16f / 9f).clip(RoundedCornerShape(settings.player.artCorners.dp))
+                                if (videoFound != null) desktop.video.MusicVideoPicture(
+                                    videos, videoFound, positionNow, state.playing, box, videoLyrics, settings.reduceMotion, desktop.video.playerVideoButtons(videos),
+                                ) else desktop.video.NoMusicVideo(colors.fullPlayerMuted, box)
+                            } else {
+                                PlayerCover(song, layout, coverSide, state.playing, viz, vizStyle, vizBrush, coverMouse, flight.value, canvasArt.takeIf { !canvasFull })
+                            }
                             Spacer(Modifier.height(22.dp))
                         }
                         Box(Modifier.width(wide)) { TitleBlock(song, state.playing, liked, onToggleLike, { menuOpen = true }, onOpenArtist, viz, vizStyle, vizBrush) }
@@ -394,7 +423,7 @@ fun FullPlayerView(
                             onPrevious, onNext, prefs, onSleep = if (sleep != null) ({ sleepOpen = true }) else null,
                             onExtra = if (extras != null) ({ extraOpen = it }) else null, onBestPart = if (extras != null) ({ bestPartOpen = true }) else null,
                             onSing = onSing,
-                        ) + lyricToolActions(lyricTools, tools, song, lyrics, state.durationMs)), onAmbient = onOpenAmbient)
+                        ) + lyricToolActions(lyricTools, tools, song, lyrics, state.durationMs) + desktop.canvas.canvasMenuActions(canvasHub, song, canvasArt, settings)), onAmbient = onOpenAmbient)
                     }
                     Spacer(Modifier.height(if (roomy) 8.dp else 16.dp))
                     if (!PlayerLook.controlsHidden(settings, lyricsOpen)) Column(
@@ -474,6 +503,16 @@ fun FullPlayerView(
             }
         }
 
+        // desktop/picture (B29): Canvas's "Lyrics": the line being sung stays over a full-window canvas while the controls are away.
+        if (canvasFull && !lyricsOpen && settings.behavior.canvas.lyrics && controlsAway) {
+            desktop.video.SungLine(lyrics.lyrics, positionNow, Modifier.align(Alignment.BottomCenter), settings.reduceMotion)
+        }
+
+        // desktop/picture (B28): the Song / Video switch, at the top in the middle.
+        if (videos != null && settings.showVideoSwitch) desktop.video.VideoSwitch(
+            videos, song, colors.fullPlayerOnBg, Modifier.align(Alignment.TopCenter).padding(top = 12.dp),
+        )
+
         // Top-left Esc pill
         Row(
             Modifier.align(Alignment.TopStart).padding(start = 20.dp, top = 14.dp).clip(shapes.pill)
@@ -483,6 +522,10 @@ fun FullPlayerView(
         ) {
             Icon(PrismIcons.ChevronDown, tr(R.string.d_close_player), tint = colors.fullPlayerMuted, modifier = Modifier.size(14.dp))
             Text("Esc", style = MaterialTheme.typography.labelMedium, color = colors.fullPlayerMuted)
+        }
+        // desktop/picture (B28): the video filling the player's window (its Full screen); Esc goes back.
+        if (videos != null && videoOn && videoWhere == desktop.video.MusicVideos.Where.FULL_WINDOW && videoFound != null) {
+            desktop.video.FullWindowVideo(videos, videoFound, positionNow, state.playing, videoLyrics, settings.reduceMotion)
         }
     }
     }
@@ -742,6 +785,8 @@ private fun BleedCover(song: Song?, fit: BleedFit, roomy: Boolean, shown: Float,
 private fun PlayerCover(
     song: Song?, layout: PlayerLayout, size: Dp, playing: Boolean,
     viz: VisualizerState?, vizStyle: VisualizerStyle, vizBrush: Brush, mouse: Modifier, flight: Float,
+    /** The song's canvas, playing in the cover's place (desktop/picture, B29); null: the still cover. */
+    canvas: com.prism.music.data.canvas.CanvasArtwork? = null,
 ) {
     val settings = PrismDesktopTheme.settings
     val context = LocalContext.current
@@ -793,6 +838,9 @@ private fun PlayerCover(
                 modifier = Modifier.fillMaxSize().shadow(24.dp, shape, ambientColor = Color.Black.copy(alpha = 0.5f)),
                 contentDescription = song?.title ?: tr(R.string.d_cover),
             )
+        }
+        if (canvas != null && layout != PlayerLayout.VINYL && layout != PlayerLayout.CASSETTE) {
+            desktop.canvas.CanvasLoop(canvas, playing, Modifier.fillMaxSize().clip(shape))
         }
     }
 }

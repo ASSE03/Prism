@@ -62,13 +62,13 @@ Player	immersive_art	B	look	How the immersive cover is sized	Full-window view
 Player	immersive_lyrics	B	look	Where immersive lyrics sit	Full-window view
 Player	immersive_controls	B	look	Immersive keeps transport shown	Full window: stay vs show on mouse move
 Player	player_shuffle_repeat	A	look	Shuffle and repeat on player	
-Player	canvas_enabled	D		Canvas (moving covers) on	Canvas
+Player	canvas_enabled	A		Canvas (moving covers) on	With Animated covers (desktop/picture)
 Player	hide_volume_bar	A	look	Hide the volume slider	
 Player	show_playing_from	A	look	"Playing from" line	
 Player	lyrics_on_player	B		Current lyric under the cover	Line under cover when lyrics panel is closed
 Player	show_quality	A		Stream quality under progress bar	
 Player	best_part_button	A		Skip to best part button	
-Player	show_video_switch	D		Song / Video switch	Video picture
+Player	show_video_switch	A		Song / Video switch	Music videos (desktop/picture)
 Player	show_track_length	A		Right time: length or time left	
 Player	cover_shape_player	A	look	Player cover shape	
 Player	player_title_weight	A	look	Player title weight	
@@ -94,7 +94,7 @@ Player	player_times	A	look	Which times show
 Player	mesh_speed	A	look	Color mesh speed	
 Player	mesh_intensity	A	look	Color mesh strength	
 Player	player_blur	A	look	Background blur amount	
-Player	canvas_fills_background	D	look	Canvas fills the whole player	Canvas
+Player	canvas_fills_background	A	look	Canvas fills the whole player	Canvas sheet (desktop/picture)
 Player	scrubber_thickness	A	look	Progress bar thickness	
 Player	scrubber_thumb	A	look	Progress bar handle	
 Player	volume_matches_progress	A	look	Volume slider styled like progress bar	
@@ -138,18 +138,18 @@ Player	lock_screen_paused	C		Lock screen stays when paused
 Player	lock_screen_hide_song	C		Hide song on lock screen	
 Player	player_screen_on	B		Keep screen on with player open	Block Windows display sleep in full view
 Player	sideways_video_full	C		Turned phone fills screen with video	
-Player	canvas_covers	D		Animated covers play	Canvas
-Player	canvas_use_videos	D		Loops cut from music videos	Canvas
-Player	canvas_video_first	D		Video loop before animated cover	Canvas
-Player	canvas_keep_controls	D		Controls stay over Canvas	Canvas
-Player	canvas_lyrics	D		Sung line over Canvas	Canvas
-Player	canvas_lighter	D		Lower-resolution loops	Canvas
+Player	canvas_covers	A		Animated covers play	
+Player	canvas_use_videos	A		Loops cut from music videos	Canvas sheet (desktop/picture)
+Player	canvas_video_first	A		Video loop before animated cover	Canvas sheet (desktop/picture)
+Player	canvas_keep_controls	A		Controls stay over Canvas	Canvas sheet (desktop/picture)
+Player	canvas_lyrics	A		Sung line over Canvas	Canvas sheet (desktop/picture)
+Player	canvas_lighter	A		Lower-resolution loops	Canvas sheet (desktop/picture)
 Player	canvas_videos_cellular	C		Video loops on mobile data	
-Player	canvas_spotify_first	D		Spotify's canvas first	Canvas
+Player	canvas_spotify_first	A		Spotify's canvas first	Canvas sheet, while signed in with the Spotify session (desktop/picture)
 Player	canvas_spotify_offered	X		Spotify canvas offer answered	
 Player	canvas_moves_in_saver	D		Canvas moves in battery saver	Canvas
 Player	canvas_immersive_source	D		Canvas source in immersive	Canvas
-Player	canvas_brightness	D	look	Canvas brightness	Canvas
+Player	canvas_brightness	A	look	Canvas brightness	Canvas sheet (desktop/picture)
 Player	lock_screen_player_look	C	look	Lock screen copies player look	
 Player	player_hidden_parts	B	look	Hidden player parts	Desktop full player's part list
 Player	player_menu_hidden	B		Hidden items in player menu	Player ⋯ / right-click menu
@@ -206,7 +206,7 @@ Lyrics & Sing	lyrics_halo	A	look	Glow around sung words
 Lyrics & Sing	lyrics_bold_lines	A	look	Bold lines	
 Lyrics & Sing	embedded_lyrics	A		Lyrics stored in song files	
 Lyrics & Sing	lyrics_offset_ms	A		Global lyric timing offset	
-Lyrics & Sing	lyrics_on_videos	D	look	Lyrics over music videos	Video picture
+Lyrics & Sing	lyrics_on_videos	A	look	Lyrics over music videos	Music videos (desktop/picture)
 Lyrics & Sing	floating_lyrics	B		Floating lyrics bubble	Always-on-top lyrics window
 Lyrics & Sing	lyrics_motion_speed	A	look	Lyric animation speed	
 Home & library	replay_card	A	look	Home Replay card look	Replay stats
@@ -286,7 +286,7 @@ Playback	autoplay_source	A		Your music, radio or both
 Playback	radio_songs_only	A		Radios play songs, not videos	
 Playback	songs_everywhere	A		Songs instead of videos everywhere	
 Playback	stop_on_swipe_away	C		Swiping app away stops music	Close button: quit or keep in tray
-Playback	video_continues	D		Next song stays on video	Video picture
+Playback	video_continues	A		Next song stays on video	Music videos (desktop/picture)
 Playback	mix	D		Crossfade on	Mix
 Playback	mix_seconds	D		Crossfade length	Mix
 Playback	mix_auto	D		Automatic crossfade length	Mix
@@ -321,7 +321,7 @@ Sound & quality	lossless	A		Always the best stream	Check output format support
 Sound & quality	lossless_local	A		Play matching lossless local files	
 Sound & quality	normalize	A		Volume leveling	
 Sound & quality	skip_silence	A		Skip silence	Needs processing in desktop audio
-Sound & quality	video_max_height	D		Video resolution limit	Video picture
+Sound & quality	video_max_height	A		Video resolution limit	Music videos (desktop/picture)
 Sound & quality	eq	A		Equalizer settings	
 Sound & quality	eq_compatible	C		Android-compatible equalizer mode	
 Sound & quality	normalize_target	A		Leveling target	

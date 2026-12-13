@@ -85,7 +85,7 @@ internal object Loudness {
 object SoundQualityPage : PageSpec {
     override val keys = listOf(
         "lossless", "lossless_local", "audio_quality", "premium_stream", "normalize", "normalize_target", "normalize_albums", "skip_silence", "skip_silence_episodes",
-        "soft_spatial", "soft_spatial_amount", "eq",
+        "soft_spatial", "soft_spatial_amount", "eq", "video_max_height",
     )
 
     override fun value(s: AppSettings): String = listOfNotNull(
@@ -126,6 +126,10 @@ object SoundQualityPage : PageSpec {
                     value = if (s.premiumStream) tr(R.string.t_256_kbps_with_youtube_music_premium) else null,
                     info = tr(R.string.prism_normally_fetches_songs_without_your), changed = s.premiumStream != d.premiumStream,
                 ) { prefs.setPremiumStream(it) }
+                // desktop/picture (B28): the music videos' picture, at most this tall (the phone's heights).
+                ChoiceRow(
+                    tr(R.string.music_video_quality), listOf(480, 720, 1080, 1440), s.videoMaxHeight, { "${it}p" }, changed = s.videoMaxHeight != d.videoMaxHeight,
+                ) { prefs.setVideoMaxHeight(it) }
             }
             Group(tr(R.string.sound)) {
                 PickCardsRow(

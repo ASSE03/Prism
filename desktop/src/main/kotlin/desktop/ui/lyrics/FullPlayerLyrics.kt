@@ -123,8 +123,12 @@ fun FullPlayerLyricsPane(
         if (grounded && song != null) {
             val art = song.thumbnail
             val blurred = rememberFullArtworkBlur(art.takeIf { ground == LyricsBackground.BLUR || ground == LyricsBackground.CANVAS }, settings.player.blur)
+            // desktop/picture: no canvas behind the lyrics while the song's video shows (it would decode unseen).
+            val videoOn = desktop.video.LocalMusicVideos.current?.mode?.collectAsState()?.value == true
             LyricsBackdrop(
-                ground, settings, art, blurred, canvas = null, canvasSaved = false, isPlaying = playing,
+                ground, settings, art, blurred, canvas = desktop.canvas.LocalDesktopCanvas.current?.let { c ->
+                    c.shown.collectAsState().value?.takeIf { c.following?.id == song.id && !videoOn }
+                }, canvasSaved = false, isPlaying = playing,
                 modifier = Modifier.matchParentSize().clip(shapes.card).testTag("lyrics_ground_${ground.name.lowercase()}"),
             )
         }
