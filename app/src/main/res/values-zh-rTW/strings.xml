@@ -6048,4 +6048,7 @@
     <string name="playback_face_down_sensitivity_keywords">螢幕朝下 翻轉 靈敏度 多久 延遲 更快 更慢 低 中 高</string>
     <string name="playback_face_down_group">手機螢幕朝下時</string>
     <string name="download_now">立即下載</string>
+    <!-- 1.8.9.6 (I297, #812): holding the car's next / previous seeks -->
+    <string name="gb_car_hold_seeks">在車上按住下一首或上一首來快轉倒轉</string>
+    <string name="gb_car_hold_seeks_info">在方向盤上按住下一首或上一首會在歌曲內快轉或倒轉，而不是一首接一首跳過，間隔與在 Prism 中按住時相同（該選項關閉時為 10 秒）。按一下仍會切換歌曲。許多汽車會把按住傳送成一連串快速按鍵：第一下仍會切歌，非常快速地連按兩下也會被當成按住。</string>
 </resources>

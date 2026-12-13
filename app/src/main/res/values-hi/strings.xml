@@ -6139,4 +6139,7 @@
     <string name="playback_face_down_sensitivity_keywords">उल्टा पलटना संवेदनशीलता कितनी देर देरी जल्दी बाद में कम मध्यम ज़्यादा</string>
     <string name="playback_face_down_group">फ़ोन उल्टा रखा हो</string>
     <string name="download_now">अभी डाउनलोड करें</string>
+    <!-- 1.8.9.6 (I297, #812): holding the car's next / previous seeks -->
+    <string name="gb_car_hold_seeks">कार में आगे-पीछे जाने के लिए अगला या पिछला दबाकर रखें</string>
+    <string name="gb_car_hold_seeks_info">स्टीयरिंग व्हील पर अगला या पिछला दबाकर रखने से एक के बाद एक गाना बदलने के बजाय गाने के भीतर आगे-पीछे जाते हैं, उसी कदम से जितना Prism में दबाकर रखने पर (वह बंद हो तो 10 सेकंड)। एक बार दबाने से अब भी गाना बदलता है। कई कारें दबाकर रखने को तेज़ दबावों के रूप में भेजती हैं: पहला अब भी गाना बदलता है, और बहुत तेज़ी से दो बार दबाना भी दबाकर रखना गिना जाता है।</string>
 </resources>

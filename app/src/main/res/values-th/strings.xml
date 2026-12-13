@@ -6048,4 +6048,7 @@
     <string name="playback_face_down_sensitivity_keywords">คว่ำหน้าจอ พลิก ความไว นานเท่าไร หน่วงเวลา เร็วขึ้น ช้าลง ต่ำ กลาง สูง</string>
     <string name="playback_face_down_group">เมื่อคว่ำโทรศัพท์</string>
     <string name="download_now">ดาวน์โหลดตอนนี้</string>
+    <!-- 1.8.9.6 (I297, #812): holding the car's next / previous seeks -->
+    <string name="gb_car_hold_seeks">กดค้างที่ถัดไปหรือก่อนหน้าในรถเพื่อกรอ</string>
+    <string name="gb_car_hold_seeks_info">การกดค้างที่ถัดไปหรือก่อนหน้าบนพวงมาลัยจะกรอภายในเพลงแทนการข้ามเพลงไปทีละเพลง โดยกรอทีละช่วงเท่ากับการกดค้างใน Prism (10 วินาทีเมื่อปิดอยู่) การกดครั้งเดียวยังเปลี่ยนเพลงได้ รถหลายรุ่นส่งการกดค้างมาเป็นการกดถี่ ๆ ครั้งแรกจึงยังเปลี่ยนเพลง และการกดสองครั้งเร็วมากก็นับเป็นการกดค้างด้วย</string>
 </resources>

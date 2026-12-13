@@ -6321,4 +6321,7 @@
     <string name="playback_face_down_sensitivity_keywords">displejem dolů otočit citlivost jak dlouho zpoždění dříve později nízká střední vysoká</string>
     <string name="playback_face_down_group">Telefon displejem dolů</string>
     <string name="download_now">Stáhnout hned</string>
+    <!-- 1.8.9.6 (I297, #812): holding the car's next / previous seeks -->
+    <string name="gb_car_hold_seeks">Podržením další nebo předchozí v autě přetáčet</string>
+    <string name="gb_car_hold_seeks_info">Podržení další nebo předchozí na volantu přetáčí skladbu, místo aby přeskakovalo jednu skladbu za druhou, o stejný krok jako podržení v Prismu (10 s, když je to vypnuté). Jedno stisknutí dál přeskakuje. Mnoho aut posílá podržení jako rychlá stisknutí: první stále přeskočí a velmi rychlé dvojité stisknutí se také počítá jako podržení.</string>
 </resources>

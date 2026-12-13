@@ -6048,4 +6048,7 @@
     <string name="playback_face_down_sensitivity_keywords">telangkup terbalik kepekaan berapa lama kelewatan lebih cepat lebih lambat rendah sederhana tinggi</string>
     <string name="playback_face_down_group">Telefon telangkup</string>
     <string name="download_now">Muat turun sekarang</string>
+    <!-- 1.8.9.6 (I297, #812): holding the car's next / previous seeks -->
+    <string name="gb_car_hold_seeks">Tahan seterusnya atau sebelumnya dalam kereta untuk mencari</string>
+    <string name="gb_car_hold_seeks_info">Menahan seterusnya atau sebelumnya pada stereng akan bergerak dalam lagu dan bukannya melangkau lagu demi lagu, dengan langkah yang sama seperti menahannya dalam Prism (10 saat jika itu dimatikan). Satu tekanan masih melangkau lagu. Banyak kereta menghantar tekanan lama sebagai tekanan pantas: yang pertama tetap melangkau, dan tekanan berganda yang sangat pantas juga dikira sebagai menahan.</string>
 </resources>

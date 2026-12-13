@@ -6048,4 +6048,7 @@
     <string name="playback_face_down_sensitivity_keywords">telungkup balik sensitivitas berapa lama jeda lebih cepat lebih lambat rendah sedang tinggi</string>
     <string name="playback_face_down_group">Ponsel telungkup</string>
     <string name="download_now">Unduh sekarang</string>
+    <!-- 1.8.9.6 (I297, #812): holding the car's next / previous seeks -->
+    <string name="gb_car_hold_seeks">Tahan berikutnya atau sebelumnya di mobil untuk mencari</string>
+    <string name="gb_car_hold_seeks_info">Menahan berikutnya atau sebelumnya di setir akan maju atau mundur di dalam lagu, bukan melompati lagu satu per satu, dengan langkah yang sama seperti menahannya di Prism (10 dtk jika itu nonaktif). Satu tekanan tetap melompati lagu. Banyak mobil mengirim tekanan lama sebagai tekanan cepat: yang pertama tetap melompati lagu, dan tekanan ganda yang sangat cepat juga dihitung sebagai menahan.</string>
 </resources>

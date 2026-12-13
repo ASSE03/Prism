@@ -6503,4 +6503,7 @@
     <string name="playback_face_down_sensitivity_keywords">وجه لأسفل قلب حساسية مدة تأخير أسرع أبطأ منخفضة متوسطة عالية</string>
     <string name="playback_face_down_group">الهاتف مقلوب</string>
     <string name="download_now">نزّل الآن</string>
+    <!-- 1.8.9.6 (I297, #812): holding the car's next / previous seeks -->
+    <string name="gb_car_hold_seeks">اضغط مطولًا على التالي أو السابق في السيارة للتنقل</string>
+    <string name="gb_car_hold_seeks_info">الضغط مطولًا على التالي أو السابق في عجلة القيادة ينقلك داخل الأغنية بدل تخطي الأغاني واحدة تلو الأخرى، بنفس خطوة الضغط المطول داخل Prism (10 ث إذا كانت متوقفة). الضغطة الواحدة لا تزال تتخطى. كثير من السيارات ترسل الضغط المطول كضغطات سريعة: الأولى لا تزال تتخطى، والضغطتان السريعتان جدًا تُحسبان ضغطًا مطولًا أيضًا.</string>
 </resources>

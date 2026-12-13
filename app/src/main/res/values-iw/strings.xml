@@ -6230,4 +6230,7 @@
     <string name="playback_face_down_sensitivity_keywords">הפוך הפיכה רגישות כמה זמן השהיה מהר איטי נמוכה בינונית גבוהה</string>
     <string name="playback_face_down_group">טלפון הפוך</string>
     <string name="download_now">הורד עכשיו</string>
+    <!-- 1.8.9.6 (I297, #812): holding the car's next / previous seeks -->
+    <string name="gb_car_hold_seeks">לחיצה ארוכה על הבא או הקודם ברכב כדי להריץ</string>
+    <string name="gb_car_hold_seeks_info">לחיצה ארוכה על הבא או הקודם בהגה מריצה קדימה או אחורה בתוך השיר במקום לדלג משיר לשיר, באותו צעד כמו לחיצה ארוכה עליהם ב-Prism (10 שנ׳ כשזה כבוי). לחיצה אחת עדיין מדלגת. רכבים רבים שולחים לחיצה ארוכה כלחיצות מהירות: הראשונה עדיין מדלגת, וגם לחיצה כפולה מהירה מאוד נחשבת ללחיצה ארוכה.</string>
 </resources>

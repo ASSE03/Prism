@@ -6230,4 +6230,7 @@
     <string name="playback_face_down_sensitivity_keywords">virado para baixo virar sensibilidade quanto tempo atraso mais cedo mais tarde baixa média alta</string>
     <string name="playback_face_down_group">Celular virado para baixo</string>
     <string name="download_now">Baixar agora</string>
+    <!-- 1.8.9.6 (I297, #812): holding the car's next / previous seeks -->
+    <string name="gb_car_hold_seeks">Segurar próxima ou anterior no carro para avançar</string>
+    <string name="gb_car_hold_seeks_info">Segurar próxima ou anterior no volante avança ou volta dentro da música em vez de pular uma música atrás da outra, no mesmo passo de segurar no Prism (10 s quando isso está desativado). Um toque só ainda pula. Muitos carros enviam o segurar como toques rápidos: o primeiro ainda pula, e um toque duplo muito rápido também conta como segurar.</string>
 </resources>

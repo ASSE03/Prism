@@ -6139,4 +6139,7 @@
     <string name="playback_face_down_sensitivity_keywords">উপুড় উল্টানো সংবেদনশীলতা কতক্ষণ দেরি দ্রুত ধীর কম মাঝারি বেশি</string>
     <string name="playback_face_down_group">ফোন উপুড় থাকলে</string>
     <string name="download_now">এখনই ডাউনলোড করুন</string>
+    <!-- 1.8.9.6 (I297, #812): holding the car's next / previous seeks -->
+    <string name="gb_car_hold_seeks">গাড়িতে সামনে-পেছনে যেতে পরের বা আগের ধরে রাখুন</string>
+    <string name="gb_car_hold_seeks_info">স্টিয়ারিং হুইলে পরের বা আগের ধরে রাখলে একটার পর একটা গান না বদলে গানের ভেতরে সামনে-পেছনে যায়, Prism-এ ধরে রাখার মতো একই ধাপে (সেটি বন্ধ থাকলে 10 সে.)। একবার চাপলে এখনও গান বদলায়। অনেক গাড়ি ধরে রাখাকে দ্রুত কয়েকটি চাপ হিসেবে পাঠায়: প্রথমটি তখনও গান বদলায়, আর খুব দ্রুত দুবার চাপলেও ধরে রাখা হিসেবে গোনা হয়।</string>
 </resources>
