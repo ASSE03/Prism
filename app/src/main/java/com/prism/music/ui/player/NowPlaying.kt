@@ -134,6 +134,7 @@ import com.prism.music.data.model.hiRes
 import com.prism.music.ui.LocalNavigator
 import com.prism.music.ui.player.PlayerInk.inked
 import com.prism.music.ui.Routes
+import com.prism.music.ui.components.keepsTouchRoom
 import com.prism.music.ui.components.shareTarget
 import com.prism.music.ui.components.tickWhileShown
 import com.prism.music.ui.theme.LocalContainer
@@ -162,6 +163,12 @@ private val TITLE_DROP_MAX = 24.dp
 private val TITLE_GLYPH_SIZE = 40.dp
 private val TITLE_GLYPH_GAP = 8.dp
 private val TITLE_BUTTONS_LEAD = 10.dp
+/** Gap between the 36 dp [VideoChip]s: 36 + 12 = 48 dp pitch so every button keeps a full 48 dp touch width (C47). */
+internal val VIDEO_CHIP_GAP = 12.dp
+
+/** Lifts the collapsed player header above the lyrics/queue/stats panel below it so scrolled items don't clip its 48 dp touch targets (C47). */
+internal fun collapsedHeaderModifier(collapsed: Boolean): Modifier =
+    if (collapsed) Modifier.keepsTouchRoom() else Modifier
 
 /** Exact width taken by the header buttons shown beside the title, so a centred title balances against it. */
 internal fun titleHeaderButtonsWidth(count: Int): Dp =
@@ -1310,7 +1317,7 @@ fun NowPlayingScreen(onCollapse: () -> Unit) {
                             // 1.8.9.5 (L1, I193): "Lyrics on music videos": the sung line along the video's foot, above the buttons
                             // while they show; a tap opens the lyrics.
                             VideoCaption(lyricsState, isPlaying && !covered, controlsShown = chipsShown || chipsAlpha > 0f, onOpenLyrics = { openLyrics() }, modifier = Modifier.align(Alignment.BottomCenter))
-                            if (chipsShown || chipsAlpha > 0f) Row(Modifier.align(Alignment.BottomEnd).graphicsLayer { alpha = chipsAlpha }.padding(10.dp).testTag("videoChips"), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            if (chipsShown || chipsAlpha > 0f) Row(Modifier.align(Alignment.BottomEnd).graphicsLayer { alpha = chipsAlpha }.padding(10.dp).testTag("videoChips"), horizontalArrangement = Arrangement.spacedBy(VIDEO_CHIP_GAP)) {
                                 if (!videoBehind) VideoChip(PrismIcons.AspectRatio, if (videoFill) tr(R.string.fit_video) else tr(R.string.fill)) { videoFill = !videoFill }
                                 if (!wide) VideoChip(PrismIcons.FillIn, if (videoBehind) tr(R.string.video_in_a_box) else tr(R.string.full_bleed_video)) {
                                     c.settings.setVideoFullBleed(!settings.videoFullBleed)
@@ -1330,6 +1337,7 @@ fun NowPlayingScreen(onCollapse: () -> Unit) {
                     var playFlash by remember { mutableStateOf<PlayFlash?>(null) }
                     Box(
                         Modifier
+                            .then(collapsedHeaderModifier(collapsePastHalf))
                             .offset { IntOffset(artStart().roundToPx(), artTop().roundToPx()) }
                             .measuredBox(::artWidthNow, ::artSize)
                             .then(if (!videoMode) sleeveGesture.then(doubleTapSeek) else Modifier)
@@ -1426,6 +1434,7 @@ fun NowPlayingScreen(onCollapse: () -> Unit) {
                     // ---- Credits: title, artist, like, menu
                     Row(
                         Modifier
+                            .then(collapsedHeaderModifier(collapsePastHalf))
                             .fillMaxWidth()
                             .offset { IntOffset(0, (titleTop() - lerp(0.dp, (headerHeight - THUMB_SIZE) / 2, p())).roundToPx()) }
                             .layout { measurable, constraints ->
@@ -1766,7 +1775,7 @@ internal fun AppearanceBackdrop(show: Float) {
 }
 
 @Composable
-private fun VideoChip(icon: androidx.compose.ui.graphics.vector.ImageVector, description: String, onClick: () -> Unit) {
+internal fun VideoChip(icon: androidx.compose.ui.graphics.vector.ImageVector, description: String, onClick: () -> Unit) {
     Box(
         Modifier.size(36.dp).clip(CircleShape).background(Color.Black.copy(alpha = 0.45f)).clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
