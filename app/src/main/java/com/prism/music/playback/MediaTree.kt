@@ -214,12 +214,23 @@ class MediaTree(private val c: AppContainer) {
         // Without a network, the songs of the artist's kept page and on the phone, those that play (1.8.2).
         parentId.startsWith("ar:") -> runCatching { c.openArtist(parentId.removePrefix("ar:")) }.getOrNull()
             ?.let { o ->
-                val listed = o.page.shelves.flatMap { s -> s.items.filterIsInstance<SongItem>().map { it.song } }
+                val shelved = o.page.shelves.flatMap { s -> s.items.filterIsInstance<SongItem>().map { it.song } }
+                // I262 (#791): the page lists 15 to 17 songs; the Songs shelf's "See all" is the artist's whole list.
+                val listed = if (o.kept) shelved else fullTopSongs(o.page) + shelved
                 val songs = if (!o.kept) listed else c.artistSongsOnPhone(o.page.id, o.page.name) + listed
                 songList(parentId, o.page.name, songs.distinctBy { it.id }.filter { !o.kept || c.availableOffline(it.id) })
             }
             ?: emptyList()
         else -> emptyList()
+    }
+
+    /** I262 (#791): the artist's Top songs shelf's "See all" playlist, up to 200 songs; none when it has none or can't load. */
+    private suspend fun fullTopSongs(page: com.prism.music.data.model.ArtistPage): List<Song> {
+        val shelf = page.shelves.firstOrNull { s ->
+            s.items.isNotEmpty() && s.items.all { it is SongItem && !it.song.isVideo } && s.title.lowercase().contains("song")
+        }
+        val id = shelf?.moreBrowseId?.takeIf { it.startsWith("VL") } ?: return emptyList()
+        return runCatching { c.ytm.playlistAll(id, 200).songs }.getOrDefault(emptyList())
     }
 
     /** The root's folders for [chosen] ([rootFolderIds]): each with its own tile picture, in the listener's order. */
