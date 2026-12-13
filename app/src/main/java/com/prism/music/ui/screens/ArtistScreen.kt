@@ -172,13 +172,42 @@ private fun yearOf(item: BrowseItem): Int = Releases.yearOf(item)
 private fun Shelf.newestFirst() = copy(items = Releases.newestFirst(items))
 
 /**
+ * Keeps an artist page's asynchronously loaded sections and scroll position across Back navigation (I328), so returning
+ * to the page draws the same LazyColumn items on frame 1 without shifting or jumping the scroll position.
+ */
+internal class ArtistExtrasViewModel : androidx.lifecycle.ViewModel() {
+    var onPhone by mutableStateOf(emptyList<Song>())
+    var onPhoneKey: Any? = null
+    var reachable by mutableStateOf(emptySet<String>())
+    var reachableKey: Any? = null
+    var typeInfo by mutableStateOf<Pair<Boolean, String?>>(false to null)
+    var typeInfoKey: Any? = null
+    var fullTop by mutableStateOf<List<Song>?>(null)
+    var fullTopKey: Any? = null
+    var you by mutableStateOf<com.prism.music.data.ArtistYou?>(null)
+    var youKey: Any? = null
+    var essentials by mutableStateOf(emptyList<Song>())
+    var essentialsKey: Any? = null
+    var bio by mutableStateOf<com.prism.music.data.ArtistBio?>(null)
+    var bioKey: Any? = null
+    var streams by mutableStateOf(emptyList<SongItem>())
+    var streamsKey: Any? = null
+    var scrollIndex = 0
+    var scrollOffset = 0
+}
+
+/**
  * An artist's page after Apple Music's (iOS 27): their photo fills the top and frosts over into
  * a backdrop made of its colors, with their name set in a signature typeface, centred, and the
  * Info, Play, Shuffle and Favourite buttons beneath it. Their latest release gets a card of its
  * own; the rest of the page sits on the frosted glass.
  */
 @Composable
-private fun ArtistContent(opened: ArtistOpened, bottomPadding: Dp) {
+internal fun ArtistContent(
+    opened: ArtistOpened,
+    bottomPadding: Dp,
+    onListState: (androidx.compose.foundation.lazy.LazyListState) -> Unit = {},
+) {
     val c = LocalContainer.current
     val fromYouTube = opened.page
     // The listener's own photo of the artist (1.7.6), everywhere on the page, when they've picked one.
@@ -187,33 +216,56 @@ private fun ArtistContent(opened: ArtistOpened, bottomPadding: Dp) {
     val scope = rememberCoroutineScope()
     val context = androidx.compose.ui.platform.LocalContext.current
     val onSong: (SongItem) -> Unit = { c.player.playTappedSingle(it.song) }
+    val extras: ArtistExtrasViewModel = androidx.lifecycle.viewmodel.compose.viewModel(key = "artist-extras:${page.id}")
     // Without a network (1.8.2): what's on the phone plays and opens; the rest is dimmed, as on album pages.
     val online by c.network.online.collectAsState()
     val offline = !online || opened.kept
     val dls by c.downloadState.collectAsState()
-    val onPhone by produceState(emptyList<Song>(), page.id, offline) { value = if (offline) c.artistSongsOnPhone(page.id, page.name) else emptyList() }
+    val onPhoneKey = page.id to offline
+    LaunchedEffect(onPhoneKey) {
+        if (extras.onPhoneKey == onPhoneKey) return@LaunchedEffect
+        extras.onPhone = if (offline) c.artistSongsOnPhone(page.id, page.name) else emptyList()
+        extras.onPhoneKey = onPhoneKey
+    }
+    val onPhone = extras.onPhone
     val phoneReady = remember(onPhone, dls) { onPhone.filter { c.availableOffline(it.id) } }
-    val reachable by produceState(emptySet<String>(), page, offline, onPhone) {
-        value = if (!offline) emptySet() else kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+    val reachableKey = Triple(page, offline, onPhone)
+    LaunchedEffect(reachableKey) {
+        if (extras.reachableKey == reachableKey) return@LaunchedEffect
+        extras.reachable = if (!offline) emptySet() else kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
             page.shelves.flatMap { it.items }.filter { c.opensOffline(it, onPhone) }.map { it.id }.toSet()
         }
+        extras.reachableKey = reachableKey
     }
+    val reachable = extras.reachable
     val notHere = { android.widget.Toast.makeText(context, tr(R.string.offline_not_on_phone), android.widget.Toast.LENGTH_SHORT).show() }
     val open: (BrowseItem) -> Unit = { if (offline && it.id !in reachable) notHere() else nav.open(it, onSong) }
     val dimmed: (BrowseItem) -> Boolean = { offline && it.id !in reachable }
     val sections = remember(page) { ArtistSections(page) }
     // An uploaded artist's page (#332) has no mixes, shuffles or links of YouTube's: what plays is what it lists.
     val uploads = com.prism.music.data.innertube.Parser.isUploadArtist(page.id)
-    val list = rememberLazyListState()
+    val list = rememberLazyListState(
+        initialFirstVisibleItemIndex = extras.scrollIndex,
+        initialFirstVisibleItemScrollOffset = extras.scrollOffset,
+    )
+    androidx.compose.runtime.DisposableEffect(list) {
+        onDispose {
+            extras.scrollIndex = list.firstVisibleItemIndex
+            extras.scrollOffset = list.firstVisibleItemScrollOffset
+        }
+    }
+    onListState(list)
     val palette = rememberArtPalette(page.thumbnail)
     val frost = rememberFrost(page.thumbnail)
     val dark = LocalIsDark.current
 
     // The name's typeface depends on the artist's genre; it's written on once that's known (cached after the first visit).
-    val typeInfo by produceState<Pair<Boolean, String?>>(false to null, page.id) {
-        value = true to withTimeoutOrNull(1_500) { runCatching { c.meta.artistGenre(page.name) }.getOrNull() }
+    LaunchedEffect(page.id) {
+        if (extras.typeInfoKey == page.id) return@LaunchedEffect
+        extras.typeInfo = true to withTimeoutOrNull(1_500) { runCatching { c.meta.artistGenre(page.name) }.getOrNull() }
+        extras.typeInfoKey = page.id
     }
-    val (typeReady, genre) = typeInfo
+    val (typeReady, genre) = extras.typeInfo
     val signatures by c.artistPrefs.signatures.collectAsState()
     val type = remember(page.id, genre, signatures[page.id]) {
         ArtistTypography.forArtist(page.id, genre, ArtistTypography.parseAudience(page.subscribers), signatures[page.id])
@@ -243,11 +295,15 @@ private fun ArtistContent(opened: ArtistOpened, bottomPadding: Dp) {
     }
     // The page itself only carries five top songs; the list behind "See all" has the rest.
     val quickTop = remember(sections) { sections.topSongs?.items?.filterIsInstance<SongItem>()?.map { it.song }.orEmpty() }
-    val fullTop by produceState<List<Song>?>(null, page.id, offline) {
-        val id = sections.topSongs?.moreBrowseId?.takeIf { it.startsWith("VL") } ?: return@produceState
-        if (offline) return@produceState
-        value = runCatching { c.ytm.playlist(id).songs }.getOrNull()?.filter { !it.isVideo }
+    val fullTopKey = page.id to offline
+    LaunchedEffect(fullTopKey) {
+        if (extras.fullTopKey == fullTopKey) return@LaunchedEffect
+        val id = sections.topSongs?.moreBrowseId?.takeIf { it.startsWith("VL") }
+        if (id == null || offline) { extras.fullTopKey = fullTopKey; return@LaunchedEffect }
+        extras.fullTop = runCatching { c.ytm.playlist(id).songs }.getOrNull()?.filter { !it.isVideo }
+        extras.fullTopKey = fullTopKey
     }
+    val fullTop = extras.fullTop
     val topSongs = fullTop?.takeIf { it.size > quickTop.size }?.take(TOP_SONGS) ?: quickTop
     // Which of the page's songs play right now (null: all of them).
     val ready = if (!offline) null else remember(topSongs, dls) { topSongs.filter { c.availableOffline(it.id) }.map { it.id }.toSet() }
@@ -272,13 +328,21 @@ private fun ArtistContent(opened: ArtistOpened, bottomPadding: Dp) {
     }
     // The page's own extras (1.8.2), each with its switch: from the plays on this phone, and Wikipedia's bio.
     val behavior = com.prism.music.ui.theme.LocalAppSettings.current.behavior
-    val you by produceState<com.prism.music.data.ArtistYou?>(null, page.id, page.name, behavior.artistYou) {
-        value = if (behavior.artistYou) runCatching { c.artistYou(page.id, page.name) }.getOrNull() else null
+    val youKey = Triple(page.id, page.name, behavior.artistYou)
+    LaunchedEffect(youKey) {
+        if (extras.youKey == youKey) return@LaunchedEffect
+        extras.you = if (behavior.artistYou) runCatching { c.artistYou(page.id, page.name) }.getOrNull() else null
+        extras.youKey = youKey
     }
-    val essentials by produceState(emptyList<Song>(), page.id, page.name, topSongs, behavior.artistEssentials) {
-        value = if (!behavior.artistEssentials || opened.fromPhone || uploads) emptyList()
+    val you = extras.you
+    val essentialsKey = listOf(page.id, page.name, topSongs, behavior.artistEssentials)
+    LaunchedEffect(essentialsKey) {
+        if (extras.essentialsKey == essentialsKey) return@LaunchedEffect
+        extras.essentials = if (!behavior.artistEssentials || opened.fromPhone || uploads) emptyList()
         else runCatching { c.artistEssentials(page.id, page.name, topSongs) }.getOrDefault(emptyList())
+        extras.essentialsKey = essentialsKey
     }
+    val essentials = extras.essentials
     val essentialsReady = if (!offline) null else remember(essentials, dls) { essentials.filter { c.availableOffline(it.id) }.map { it.id }.toSet() }
     // I23 (1.8.8.5): the listener's liked songs by them (Home & Library → Show on artist pages).
     val likedAll by c.library.likedShown.collectAsState()
@@ -286,23 +350,31 @@ private fun ArtistContent(opened: ArtistOpened, bottomPadding: Dp) {
         if (!behavior.artistLiked) emptyList() else com.prism.music.data.ArtistLiked.of(likedAll, page.id, page.name)
     }
     val likedReady = if (!offline) null else remember(likedHere, dls) { likedHere.filter { c.availableOffline(it.id) }.map { it.id }.toSet() }
-    val bio by produceState<com.prism.music.data.ArtistBio?>(null, page.id, behavior.artistBio, offline) {
+    val bioKey = Triple(page.id, behavior.artistBio, offline)
+    LaunchedEffect(bioKey) {
+        if (extras.bioKey == bioKey) return@LaunchedEffect
         val lang = com.prism.music.data.ArtistBioCheck.wikiLanguage(java.util.Locale.getDefault())
         // YouTube's own description being Wikipedia's text, the page already has it (with its credit), so nothing's asked.
-        value = if (!behavior.artistBio || lang == null || uploads || com.prism.music.data.ArtistBioCheck.youTubeQuotesIt(page.description)) null
+        extras.bio = if (!behavior.artistBio || lang == null || uploads || com.prism.music.data.ArtistBioCheck.youTubeQuotesIt(page.description)) null
         else runCatching {
             // A page made from the phone can't be told apart well enough to ask with, but what was kept still shows.
             val mayAsk = !offline && !opened.kept && !c.dataSaving()
             c.artistBios.bio(page.id, page.name, com.prism.music.data.ArtistBioCheck.titlesOf(page), lang, mayAsk)
         }.getOrNull()
+        extras.bioKey = bioKey
     }
+    val bio = extras.bio
     // Streams on air on the artist's channel (YouTube Music doesn't show them; youtube.com's Live tab does).
-    val streams by produceState(emptyList<SongItem>(), page.id, offline) {
-        if (offline || uploads) { value = emptyList(); return@produceState }
-        value = runCatching {
+    val streamsKey = page.id to offline
+    LaunchedEffect(streamsKey) {
+        if (extras.streamsKey == streamsKey) return@LaunchedEffect
+        extras.streams = if (offline || uploads) emptyList()
+        else runCatching {
             c.ytm.liveStreams(page.channelId ?: page.id, com.prism.music.data.model.ArtistRef(page.name, page.id))
         }.getOrDefault(emptyList()).map { SongItem(it) }
+        extras.streamsKey = streamsKey
     }
+    val streams = extras.streams
     // Play: their top songs in order (the whole list behind "See all" when it loads quickly).
     val playTop: () -> Unit = {
         val shelf = sections.topSongs
@@ -344,7 +416,7 @@ private fun ArtistContent(opened: ArtistOpened, bottomPadding: Dp) {
     ArtworkAccent(palette, override = ownColor) {
         Box(Modifier.fillMaxSize().onSizeChanged { with(density) { pageHeight = it.height.toDp(); pageWidth = it.width.toDp() } }) {
             FrostedBackdrop(frost, palette, heroHeight, heroScroll, bleed = true)
-            LazyColumn(state = list, contentPadding = PaddingValues(bottom = bottomPadding + 32.dp)) {
+            LazyColumn(state = list, modifier = Modifier.testTag("artistList"), contentPadding = PaddingValues(bottom = bottomPadding + 32.dp)) {
                 item("hero") {
                     Hero(
                         page, type, typeReady, heroHeight, { if (list.firstVisibleItemIndex == 0) list.firstVisibleItemScrollOffset else 0 },
