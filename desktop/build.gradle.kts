@@ -641,6 +641,10 @@ val shippedFfmpegTest by tasks.registering(Test::class) {
     systemProperty("prism.data", layout.buildDirectory.dir("test-data").get().asFile.absolutePath)
     systemProperty("prism.shippedNatives", "true")
     mustRunAfter(tasks.test)
+    // It decodes clips the whole suite makes (the video and sound tests, with ffmpeg.exe); a run of a few tests (--tests)
+    // may make none, and then the check waits for a full run instead of failing.
+    val media = layout.buildDirectory.dir("test-data/test-media").get().asFile
+    onlyIf("the tests made its clips") { media.resolve("clip.mp4").isFile && media.resolve("tone.aac").isFile }
 }
 
 // As on Android: tests that reach real services carry @Category(LiveNetwork::class) and are left out unless -Plive
