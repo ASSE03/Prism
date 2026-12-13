@@ -1509,7 +1509,7 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
                 (runCatching { c.downloadCache.getCachedBytes("video:$videoId", 0, Long.MAX_VALUE) }.getOrDefault(0L).takeIf { it > 0 }?.let { "; Downloads hold $it bytes of it" } ?: "")
             // #558: no way left that YouTube hadn't just refused it by: back to the song at once.
             val noWayLeft = generateSequence(error as Throwable) { it.cause }.any { it is com.prism.music.data.stream.VideoNoWayLeftException }
-            val retry = videoRetry(httpCode, parse, network, videoRetriedAt[videoId], at, noWayLeft)
+            val retry = if (!com.prism.music.data.podcast.videoRetries(videoId)) null else videoRetry(httpCode, parse, network, videoRetriedAt[videoId], at, noWayLeft)
             if (retry != null) {
                 videoRetriedAt[videoId] = at
                 AudioDiagnostics.log("video", "video $videoId failed (${httpCode ?: if (parse) "unreadable" else error.errorCodeName}; $about): trying its streams afresh")
@@ -2577,7 +2577,7 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
     private fun applyLiveVideo() {
         val item = player.currentMediaItem
         // A feed's video file played for its sound (I307b) has its picture turned off the same way.
-        val off = item != null && item.toSong()?.let { it.isLive || (it.isRss && c.hasRssVideo(it)) } == true && item.videoModeId == null
+        val off = item != null && item.videoModeId == null && item.toSong()?.let { it.isLive || (it.isRss && c.hasRssVideo(it)) } == true
         val params = player.trackSelectionParameters
         if ((C.TRACK_TYPE_VIDEO in params.disabledTrackTypes) != off) {
             player.trackSelectionParameters = params.buildUpon().setTrackTypeDisabled(C.TRACK_TYPE_VIDEO, off).build()

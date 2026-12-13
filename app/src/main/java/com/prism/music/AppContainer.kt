@@ -1235,12 +1235,12 @@ class AppContainer(val app: Application) {
      * video is big, and Downloads don't take feed episodes).
      */
     private fun rssVideoDataSourceFactory(): DataSource.Factory = com.prism.music.data.podcast.rssVideoDataSourceFactory(
-        rssPodcasts,
+        { id -> rssPodcasts.videoUrl(id) },
         OkHttpDataSource.Factory(com.prism.music.data.podcast.RssGuard.audioClient(TestHooks.network)).setUserAgent(com.prism.music.data.podcast.RssGuard.userAgent),
     )
 
     /** I307b: [song] is an episode from a feed, and the feed publishes a video file for it. */
-    fun hasRssVideo(song: com.prism.music.data.model.Song): Boolean = song.isRss && (song.hasVideo || rssPodcasts.videoUrl(song.id) != null)
+    fun hasRssVideo(song: com.prism.music.data.model.Song): Boolean = com.prism.music.data.podcast.rssHasVideo(song) { rssPodcasts.videoUrl(it) }
 
     private fun resolveVideoUrl(id: String): android.net.Uri {
         val s = try { streams.resolve(id, withVideo = true) } catch (e: Exception) { throw com.prism.music.data.stream.SongStreamException(id, e.message ?: tr(R.string.couldn_t_resolve_stream), e) }

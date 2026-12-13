@@ -178,4 +178,13 @@ class RssVideoTest {
         assertFalse(song.hasVideo)
         assertNull(song.toMediaItem().videoModeId)
     }
+
+    /** Neon read of I307b: the feed as it stands decides, not a queued song's old mark; a feed's file gets no stream retry. */
+    @Test fun aSongMarkedWithVideoWhoseFeedNoLongerHasOneOffersNoVideo() {
+        val marked = com.prism.music.data.model.Song("${com.prism.music.data.model.Song.RSS_PREFIX}show:ep1", "Episode", emptyList(), isEpisode = true, hasVideo = true)
+        org.junit.Assert.assertFalse(com.prism.music.data.podcast.rssHasVideo(marked) { null })
+        org.junit.Assert.assertTrue(com.prism.music.data.podcast.rssHasVideo(marked) { "https://example.org/ep1.mp4" })
+        org.junit.Assert.assertFalse(com.prism.music.data.podcast.videoRetries(marked.id))
+        org.junit.Assert.assertTrue(com.prism.music.data.podcast.videoRetries("dQw4w9WgXcQ"))
+    }
 }

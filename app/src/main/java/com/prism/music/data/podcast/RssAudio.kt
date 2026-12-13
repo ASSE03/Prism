@@ -51,8 +51,29 @@ class RssOrSongSource(private val rss: DataSource, private val songs: DataSource
  */
 @OptIn(UnstableApi::class)
 fun rssVideoDataSourceFactory(store: RssPodcasts, upstream: DataSource.Factory): DataSource.Factory =
+    rssVideoDataSourceFactory({ store.videoUrl(it) }, upstream)
+
+/**
+ * The same, with the episode's link looked up only when a video is opened ([videoUrl]), so making the factory (on the
+ * main thread, as the player starts) never reads the feeds' file (Neon read of I307b).
+ */
+@OptIn(UnstableApi::class)
+fun rssVideoDataSourceFactory(videoUrl: (String) -> String?, upstream: DataSource.Factory): DataSource.Factory =
     ResolvingDataSource.Factory(upstream) { spec ->
         val id = spec.uri.lastPathSegment.orEmpty()
-        val link = store.videoUrl(id) ?: throw RssException(RssProblem.EPISODE_GONE)
+        val link = videoUrl(id) ?: throw RssException(RssProblem.EPISODE_GONE)
         spec.buildUpon().setUri(link).setKey(id).build()
     }
+
+/**
+ * I307b: [song] is a feed's episode whose feed publishes a video for it now, by the feed as it stands ([videoUrl]), not
+ * by the song's own mark: a queued or restored song keeps `hasVideo` after its feed drops the video or the show goes
+ * (Neon read), and the Video button would offer a picture that can't load.
+ */
+fun rssHasVideo(song: Song, videoUrl: (String) -> String?): Boolean = song.isRss && videoUrl(song.id) != null
+
+/**
+ * I307b: whether a failed video gets another go at its streams. A feed's video file is a plain link with no other
+ * way to ask for it (and its failure isn't YouTube's), so it goes straight back to the sound (Neon read).
+ */
+fun videoRetries(videoId: String): Boolean = !videoId.startsWith(Song.RSS_PREFIX)
