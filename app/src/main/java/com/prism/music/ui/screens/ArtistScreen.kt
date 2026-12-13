@@ -59,12 +59,16 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -671,13 +675,19 @@ private fun Spotlight(item: AlbumItem, offline: Boolean, onOpen: () -> Unit) {
 
 /** Apple's Top Songs: columns of four that page sideways, the next column peeking in. */
 @Composable
-private fun TopSongsGrid(songs: List<Song>, title: String, ready: Set<String>? = null) {
+internal fun TopSongsGrid(songs: List<Song>, title: String, ready: Set<String>? = null) {
     val c = LocalContainer.current
     val context = androidx.compose.ui.platform.LocalContext.current
     val current by c.player.currentSong.collectAsState()
+    val playingVideo = current?.id?.let { c.queue.counterparts[it] }
     val columns = remember(songs) { songs.chunked(4) }
     val state = rememberLazyListState()
     var menuFor by remember { mutableStateOf<Song?>(null) }
+    val scheme = MaterialTheme.colorScheme
+    val lightPage = scheme.background.luminance() > 0.5f
+    val dark = LocalIsDark.current
+    val view = com.prism.music.ui.theme.LocalAppSettings.current.view
+    val pageMark = if (view.playingInPageColor) com.prism.music.ui.components.LocalPageColor.current else null
     androidx.compose.foundation.layout.BoxWithConstraints {
     // A column nearly the page's width, the next peeking in; on a wide window several fit side by side.
     val width = (maxWidth - 20.dp - if (columns.size > 1) 36.dp else 20.dp).coerceAtMost(420.dp)
@@ -691,6 +701,7 @@ private fun TopSongsGrid(songs: List<Song>, title: String, ready: Set<String>? =
             Column(Modifier.width(width)) {
                 columns[col].forEachIndexed { i, s ->
                     val index = col * 4 + i
+                    val playing = current?.id == s.id || playingVideo == s.id
                     // Offline: only what's on the phone plays, and only that goes in the queue; the rest is dimmed.
                     val out = ready != null && s.id !in ready
                     Row(
@@ -704,6 +715,7 @@ private fun TopSongsGrid(songs: List<Song>, title: String, ready: Set<String>? =
                                 // Held, a top song offers the same menu as a song anywhere else.
                                 onLongClick = { menuFor = s },
                             )
+                            .then(if (playing) Modifier.semantics { stateDescription = tr(R.string.now_playing) } else Modifier)
                             .padding(vertical = 6.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
@@ -711,14 +723,25 @@ private fun TopSongsGrid(songs: List<Song>, title: String, ready: Set<String>? =
                         Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) {
                             Text(
-                                s.title, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyLarge,
-                                color = if (current?.id == s.id) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                                s.title, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                style = when {
+                                    !playing -> MaterialTheme.typography.bodyLarge
+                                    pageMark != null -> MaterialTheme.typography.bodyLarge.copy(color = pageMark, fontWeight = FontWeight.Medium)
+                                    else -> MaterialTheme.typography.bodyLarge.copy(brush = com.prism.music.ui.theme.PrismTokens.spectrum(dark), fontWeight = FontWeight.Medium)
+                                },
+                                color = if (playing && pageMark != null) pageMark else scheme.onSurface,
                             )
                             Text(
                                 s.album?.title ?: s.artistText, maxLines = 1, overflow = TextOverflow.Ellipsis,
                                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
+                        if (playing) com.prism.music.ui.components.PlayingBars(
+                            Modifier.padding(start = 8.dp).size(13.dp, 14.dp).then(if (pageMark != null) Modifier.testTag("pageColorBars") else Modifier),
+                            color = pageMark ?: com.prism.music.ui.components.songRowBarColor(lightPage, scheme.onSurface),
+                            spectrum = pageMark == null,
+                            deep = lightPage,
+                        )
                         IconButton(onClick = { menuFor = s }, Modifier.size(36.dp)) {
                             Icon(PrismIcons.More, tr(R.string.more), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
