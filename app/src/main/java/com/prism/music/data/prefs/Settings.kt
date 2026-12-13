@@ -721,6 +721,8 @@ data class PlayerPrefs(
     val navBand: Boolean = true,
     /** #591 (1.8.8.5): the Vinyl layout's tonearm as it was, or with its head bent in toward the spindle as on a real turntable. */
     val tonearm: TonearmStyle = TonearmStyle.CLASSIC,
+    /** #805 (1.8.9.6): a music video in full screen covers the whole screen (cropped) instead of fitting inside black bars. */
+    val videoFillFullscreen: Boolean = false,
 )
 
 /** #591: the Vinyl layout's tonearm. */
@@ -2628,6 +2630,8 @@ class SettingsRepository(
         val playerScreenOn = booleanPreferencesKey("player_screen_on")
         // 1.8.8.5 (#422, [BehaviorPrefs.sidewaysVideoFull]).
         val sidewaysVideoFull = booleanPreferencesKey("sideways_video_full")
+        // 1.8.9.6 (#805, [PlayerPrefs.videoFillFullscreen]).
+        val videoFillFullscreen = booleanPreferencesKey("video_fill_fullscreen")
         val locatePlaying = booleanPreferencesKey("locate_playing")
         // 1.8.5 ([BehaviorPrefs.recapNotify] and on).
         val recapNotify = booleanPreferencesKey("recap_notify")
@@ -2859,6 +2863,8 @@ class SettingsRepository(
                 "canvas_immersive_source",
                 // 1.8.8.5 (#422): whether a sideways video fills the screen by itself is how the player behaves, not a look.
                 "sideways_video_full",
+                // 1.8.9.6 (#805): whether a full-screen video fits or fills is how the player behaves, not a look.
+                "video_fill_fullscreen",
                 // 1.8.9.5: a device permission (L2) and its place, the car (L3), the equalizer's kind (I103), the screen's
                 // refresh (I139, like smooth_scrolling), Library's tabs and folders (I167, I168), Home's contents (I196).
                 "floating_lyrics", "floating_lyrics_place", "car_lyrics_translation", "eq_compatible", "screen_speed",
@@ -3321,6 +3327,7 @@ class SettingsRepository(
                 handle = p[K.playerHandle] ?: d.player.handle,
                 navBand = p[K.playerNavBand] ?: d.player.navBand,
                 tonearm = p.enum(K.vinylTonearmStyle, d.player.tonearm),
+                videoFillFullscreen = p[K.videoFillFullscreen] ?: d.player.videoFillFullscreen,
             ),
             tv = TvPrefs(
                 ambientMinutes = (p[K.tvAmbientMinutes] ?: d.tv.ambientMinutes).coerceIn(com.prism.music.ui.tv.AMBIENT_KEEP_PLAYER, 60),
@@ -4161,6 +4168,7 @@ class SettingsRepository(
     fun setCarScreenOn(v: Boolean) = edit { it[K.carScreenOn] = v }
     fun setPlayerScreenOn(v: Boolean) = edit { it[K.playerScreenOn] = v }
     fun setSidewaysVideoFull(v: Boolean) = edit { it[K.sidewaysVideoFull] = v }
+    fun setVideoFillFullscreen(v: Boolean) = edit { it[K.videoFillFullscreen] = v }
     /** #616: marks [key] (a Bluetooth output's) as the car, with its [name]; a blank key forgets the car. */
     fun setCarDevice(key: String, name: String) = edit {
         if (key.isBlank()) { it.remove(K.carDeviceKey); it.remove(K.carDeviceName) } else { it[K.carDeviceKey] = key; it[K.carDeviceName] = name }

@@ -6212,4 +6212,8 @@
     <string name="tv_ambient_keep_player">Tieni il player a schermo</string>
     <string name="tv_ambient_keep_info">Tieni il player a schermo: il player resta visibile mentre suona la musica, al posto dello schermo ambiente o del salvaschermo della TV.</string>
     <string name="moved">“%1$s” spostato</string>
+    <!-- 1.8.9.6 (I289, #805): Fill the screen with full-screen video -->
+    <string name="fill_the_screen_with_video">Il video a schermo intero riempie lo schermo</string>
+    <string name="fill_the_screen_with_video_info">Un video musicale a schermo intero copre tutto lo schermo e ne taglia i bordi, invece di stare tra le barre nere. Anche il pulsante Riempi del video a schermo intero cambia questa scelta.</string>
+    <string name="fill_the_screen_with_video_keywords">riempi adatta zoom ritaglia barre nere letterbox schermo intero video musicale proporzioni</string>
 </resources>

@@ -6195,4 +6195,8 @@
     <string name="gb_cover_tap">Tap</string>
     <string name="gb_cover_tap_info">What a single tap on the player\'s cover does. In Cover layout or over a full-screen video, tapping still shows or hides the controls.</string>
     <string name="gb_cover_tap_keywords">tap cover single tap artwork action play pause lyrics queue like full bleed immersive</string>
+    <!-- 1.8.9.6 (I289, #805): Fill the screen with full-screen video -->
+    <string name="fill_the_screen_with_video">Full-screen video fills the screen</string>
+    <string name="fill_the_screen_with_video_info">A music video in full screen covers the whole screen, cropping its edges, instead of fitting inside black bars. The Fill button on the full-screen video changes this too.</string>
+    <string name="fill_the_screen_with_video_keywords">fill fit zoom crop black bars letterbox full screen music video aspect</string>
 </resources>

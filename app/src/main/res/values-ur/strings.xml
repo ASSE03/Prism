@@ -6121,4 +6121,8 @@
     <string name="tv_ambient_keep_player">پلیئر اسکرین پر رکھیں</string>
     <string name="tv_ambient_keep_info">پلیئر اسکرین پر رکھیں: موسیقی چلتے ہوئے پرسکون اسکرین یا ٹی وی کے اسکرین سیور کی جگہ پلیئر ہی اسکرین پر رہتا ہے۔</string>
     <string name="moved">“%1$s” منتقل کر دیا گیا</string>
+    <!-- 1.8.9.6 (I289, #805): Fill the screen with full-screen video -->
+    <string name="fill_the_screen_with_video">فل اسکرین ویڈیو اسکرین بھر دیتی ہے</string>
+    <string name="fill_the_screen_with_video_info">فل اسکرین میں میوزک ویڈیو کالی پٹیوں کے بیچ سمانے کے بجائے پوری اسکرین کو ڈھانپ لیتی ہے اور اس کے کنارے کٹ جاتے ہیں۔ فل اسکرین ویڈیو پر بھریں کا بٹن بھی اسے بدلتا ہے۔</string>
+    <string name="fill_the_screen_with_video_keywords">بھریں فٹ زوم کراپ کالی پٹی لیٹر باکس فل اسکرین میوزک ویڈیو تناسب</string>
 </resources>

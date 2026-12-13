@@ -6121,4 +6121,8 @@
     <string name="tv_ambient_keep_player">Player anzeigen lassen</string>
     <string name="tv_ambient_keep_info">Player anzeigen lassen: Während Musik läuft, bleibt der Player auf dem Bildschirm, statt des Ruhebildschirms oder des Bildschirmschoners des Fernsehers.</string>
     <string name="moved">„%1$s“ verschoben</string>
+    <!-- 1.8.9.6 (I289, #805): Fill the screen with full-screen video -->
+    <string name="fill_the_screen_with_video">Vollbildvideo füllt den Bildschirm</string>
+    <string name="fill_the_screen_with_video_info">Ein Musikvideo im Vollbild bedeckt den ganzen Bildschirm und schneidet seine Ränder ab, statt zwischen schwarzen Balken zu sitzen. Die Schaltfläche Füllen im Vollbildvideo ändert das ebenfalls.</string>
+    <string name="fill_the_screen_with_video_keywords">füllen anpassen zoom zuschneiden schwarze balken letterbox vollbild musikvideo seitenverhältnis</string>
 </resources>

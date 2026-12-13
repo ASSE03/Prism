@@ -6121,4 +6121,8 @@
     <string name="tv_ambient_keep_player">Behåll spelaren på skärmen</string>
     <string name="tv_ambient_keep_info">Behåll spelaren på skärmen: spelaren ligger kvar medan musik spelas, i stället för vilskärmen eller tv:ns skärmsläckare.</string>
     <string name="moved">Flyttade “%1$s”</string>
+    <!-- 1.8.9.6 (I289, #805): Fill the screen with full-screen video -->
+    <string name="fill_the_screen_with_video">Helskärmsvideo fyller skärmen</string>
+    <string name="fill_the_screen_with_video_info">En musikvideo i helskärm täcker hela skärmen och beskär kanterna, i stället för att rymmas mellan svarta fält. Knappen Fyll på helskärmsvideon ändrar det också.</string>
+    <string name="fill_the_screen_with_video_keywords">fyll anpassa zoom beskär svarta fält letterbox helskärm musikvideo bildformat</string>
 </resources>

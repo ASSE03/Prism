@@ -6121,4 +6121,8 @@
     <string name="tv_ambient_keep_player">Oynatıcı ekranda kalsın</string>
     <string name="tv_ambient_keep_info">Oynatıcı ekranda kalsın: müzik çalarken ortam ekranı veya TV\'nin ekran koruyucusu yerine oynatıcı ekranda kalır.</string>
     <string name="moved">“%1$s” taşındı</string>
+    <!-- 1.8.9.6 (I289, #805): Fill the screen with full-screen video -->
+    <string name="fill_the_screen_with_video">Tam ekran video ekranı doldurur</string>
+    <string name="fill_the_screen_with_video_info">Tam ekrandaki müzik videosu siyah şeritler arasına sığmak yerine kenarlarını keserek tüm ekranı kaplar. Tam ekran videodaki Doldur düğmesi de bunu değiştirir.</string>
+    <string name="fill_the_screen_with_video_keywords">doldur sığdır yakınlaştır kırp siyah şerit letterbox tam ekran müzik videosu en boy oranı</string>
 </resources>

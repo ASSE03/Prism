@@ -6212,4 +6212,8 @@
     <string name="tv_ambient_keep_player">Manter o leitor no ecrã</string>
     <string name="tv_ambient_keep_info">Manter o leitor no ecrã: o leitor continua no ecrã enquanto a música toca, em vez do ecrã ambiente ou da proteção de ecrã da TV.</string>
     <string name="moved">“%1$s” movida</string>
+    <!-- 1.8.9.6 (I289, #805): Fill the screen with full-screen video -->
+    <string name="fill_the_screen_with_video">O vídeo em ecrã inteiro preenche o ecrã</string>
+    <string name="fill_the_screen_with_video_info">Um videoclipe em ecrã inteiro cobre o ecrã todo e corta as margens, em vez de caber entre barras pretas. O botão Preencher no vídeo em ecrã inteiro também muda isto.</string>
+    <string name="fill_the_screen_with_video_keywords">preencher ajustar zoom cortar barras pretas letterbox ecrã inteiro videoclipe proporção</string>
 </resources>

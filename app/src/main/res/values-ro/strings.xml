@@ -6212,4 +6212,8 @@
     <string name="tv_ambient_keep_player">Păstrează playerul pe ecran</string>
     <string name="tv_ambient_keep_info">Păstrează playerul pe ecran: playerul rămâne pe ecran cât cântă muzica, în locul ecranului ambiental sau al economizorului de ecran al televizorului.</string>
     <string name="moved">„%1$s” a fost mutat</string>
+    <!-- 1.8.9.6 (I289, #805): Fill the screen with full-screen video -->
+    <string name="fill_the_screen_with_video">Videoclipul pe tot ecranul umple ecranul</string>
+    <string name="fill_the_screen_with_video_info">Un videoclip pe tot ecranul acoperă tot ecranul și își taie marginile, în loc să încapă între benzi negre. Butonul Umple de pe videoclipul pe tot ecranul schimbă și el asta.</string>
+    <string name="fill_the_screen_with_video_keywords">umple potrivește zoom decupare benzi negre letterbox ecran complet videoclip raport</string>
 </resources>

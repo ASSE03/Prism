@@ -1795,7 +1795,7 @@ fun MusicVideoSurface(modifier: Modifier, fill: Boolean, bottomFade: Float = 0f,
         },
         update = { frame ->
             val view = frame.getChildAt(0) as PlayerView
-            view.resizeMode = if (fill) AspectRatioFrameLayout.RESIZE_MODE_ZOOM else AspectRatioFrameLayout.RESIZE_MODE_FIT
+            view.resizeMode = resizeModeFor(fill)
             if (view.player !== pc.player) view.player = pc.player
             frame.alpha = alpha()
             frame.wanted = bottomFade
@@ -1805,6 +1805,10 @@ fun MusicVideoSurface(modifier: Modifier, fill: Boolean, bottomFade: Float = 0f,
         modifier = modifier,
     )
 }
+
+/** How a video is laid in its view: [fill] crops it to cover the view (zoom), else the whole picture fits (#805). */
+internal fun resizeModeFor(fill: Boolean): Int =
+    if (fill) AspectRatioFrameLayout.RESIZE_MODE_ZOOM else AspectRatioFrameLayout.RESIZE_MODE_FIT
 
 /** True while Prism is a picture-in-picture window (provided by MainActivity). */
 val LocalPip = androidx.compose.runtime.compositionLocalOf { false }
@@ -1822,6 +1826,7 @@ private fun FullscreenVideo(song: Song, forceLandscape: Boolean, pip: Boolean = 
     var controls by remember { mutableStateOf(true) }
     val position = rememberPositionState(fast = false)
     val prefs = LocalContainer.current.settings
+    val fillSetting = com.prism.music.ui.theme.LocalAppSettings.current.player.videoFillFullscreen
     DisposableEffect(forceLandscape) {
         val window = activity?.window
         val ctl = window?.let { WindowCompat.getInsetsController(it, view) }
@@ -1850,7 +1855,7 @@ private fun FullscreenVideo(song: Song, forceLandscape: Boolean, pip: Boolean = 
                 ) { change, dy -> pulled += dy; change.consume() }
             }),
     ) {
-        MusicVideoSurface(Modifier.fillMaxSize(), fill = false)
+        MusicVideoSurface(Modifier.fillMaxSize(), fill = fillSetting)
         // 1.8.9.5 (L1): the captions, above the scrubber while the controls show; none in picture-in-picture (too small).
         if (lyricsState != null && !pip) VideoCaption(lyricsState, isPlaying, controlsShown = controls, onOpenLyrics, Modifier.align(Alignment.BottomCenter))
         AnimatedVisibility(controls && !pip, enter = fadeIn(), exit = fadeOut()) {
@@ -1863,6 +1868,10 @@ private fun FullscreenVideo(song: Song, forceLandscape: Boolean, pip: Boolean = 
                     Modifier.align(Alignment.TopEnd).padding(16.dp).size(44.dp).clip(CircleShape).background(Color.Black.copy(alpha = 0.4f)).clickable(onClick = onExit),
                     contentAlignment = Alignment.Center,
                 ) { Icon(PrismIcons.FullscreenExit, tr(R.string.exit_full_screen), tint = Color.White) }
+                // #805: Fill / Fit, the same choice as the setting (Settings, Player, Screen).
+                Box(Modifier.align(Alignment.TopEnd).padding(top = 16.dp, end = 72.dp).testTag("fullscreenFill")) {
+                    VideoChip(PrismIcons.AspectRatio, if (fillSetting) tr(R.string.fit_video) else tr(R.string.fill)) { prefs.setVideoFillFullscreen(!fillSetting) }
+                }
                 Box(
                     Modifier.align(Alignment.Center).size(72.dp).clip(CircleShape).background(Color.Black.copy(alpha = 0.4f))
                         .clickable(remember { MutableInteractionSource() }, indication = null) { pc.togglePlay() },

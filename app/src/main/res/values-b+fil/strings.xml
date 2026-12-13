@@ -6121,4 +6121,8 @@
     <string name="tv_ambient_keep_player">Panatilihin ang player</string>
     <string name="tv_ambient_keep_info">Panatilihin ang player: nananatili sa screen ang player habang may tumutugtog, sa halip na ambient screen o screensaver ng TV.</string>
     <string name="moved">Inilipat ang “%1$s”</string>
+    <!-- 1.8.9.6 (I289, #805): Fill the screen with full-screen video -->
+    <string name="fill_the_screen_with_video">Pinupuno ng full-screen na video ang screen</string>
+    <string name="fill_the_screen_with_video_info">Tinatakpan ng music video sa full screen ang buong screen at pinuputol ang mga gilid nito, sa halip na magkasya sa loob ng mga itim na bar. Binabago rin ito ng Fill button sa full-screen na video.</string>
+    <string name="fill_the_screen_with_video_keywords">fill fit zoom crop itim na bar letterbox full screen music video aspect</string>
 </resources>

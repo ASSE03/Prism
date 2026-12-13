@@ -6030,4 +6030,8 @@
     <string name="tv_ambient_keep_player">プレーヤーを表示したままにする</string>
     <string name="tv_ambient_keep_info">プレーヤーを表示したままにする：音楽の再生中は、アンビエント画面やテレビのスクリーンセーバーに切り替わらず、プレーヤーが表示され続けます。</string>
     <string name="moved">「%1$s」を移動しました</string>
+    <!-- 1.8.9.6 (I289, #805): Fill the screen with full-screen video -->
+    <string name="fill_the_screen_with_video">全画面の動画で画面いっぱいに表示</string>
+    <string name="fill_the_screen_with_video_info">全画面のミュージックビデオを、黒い帯の内側に収めず、端をトリミングして画面全体に表示します。全画面動画の「フィル」ボタンでも切り替えられます。</string>
+    <string name="fill_the_screen_with_video_keywords">フィル フィット ズーム トリミング 黒帯 レターボックス 全画面 ミュージックビデオ 縦横比</string>
 </resources>

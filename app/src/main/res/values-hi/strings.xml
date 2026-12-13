@@ -6121,4 +6121,8 @@
     <string name="tv_ambient_keep_player">प्लेयर चालू रखें</string>
     <string name="tv_ambient_keep_info">प्लेयर चालू रखें: संगीत चलते समय एम्बिएंट स्क्रीन या टीवी के स्क्रीनसेवर की जगह प्लेयर ही स्क्रीन पर रहता है।</string>
     <string name="moved">“%1$s” खिसकाया गया</string>
+    <!-- 1.8.9.6 (I289, #805): Fill the screen with full-screen video -->
+    <string name="fill_the_screen_with_video">फ़ुल स्क्रीन वीडियो पूरी स्क्रीन भरे</string>
+    <string name="fill_the_screen_with_video_info">फ़ुल स्क्रीन में म्यूज़िक वीडियो काली पट्टियों के बीच बैठने के बजाय पूरी स्क्रीन को ढक लेता है और उसके किनारे कट जाते हैं। फ़ुल स्क्रीन वीडियो का भरें बटन भी इसे बदलता है।</string>
+    <string name="fill_the_screen_with_video_keywords">भरें फ़िट ज़ूम क्रॉप काली पट्टी लेटरबॉक्स फ़ुल स्क्रीन म्यूज़िक वीडियो आस्पेक्ट</string>
 </resources>

@@ -6030,4 +6030,8 @@
     <string name="tv_ambient_keep_player">持續顯示播放器</string>
     <string name="tv_ambient_keep_info">持續顯示播放器：音樂播放時，螢幕會一直顯示播放器，而不是氛圍螢幕或電視的螢幕保護程式。</string>
     <string name="moved">已移動「%1$s」</string>
+    <!-- 1.8.9.6 (I289, #805): Fill the screen with full-screen video -->
+    <string name="fill_the_screen_with_video">全螢幕影片填滿螢幕</string>
+    <string name="fill_the_screen_with_video_info">全螢幕播放的音樂影片會裁掉邊緣並填滿整個螢幕，而不是縮在黑邊之間。全螢幕影片上的「填滿」按鈕也能切換這個選項。</string>
+    <string name="fill_the_screen_with_video_keywords">填滿 符合 縮放 裁切 黑邊 寬螢幕 全螢幕 音樂影片 比例</string>
 </resources>

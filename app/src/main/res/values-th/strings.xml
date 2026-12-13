@@ -6030,4 +6030,8 @@
     <string name="tv_ambient_keep_player">แสดงเพลเยอร์ค้างไว้</string>
     <string name="tv_ambient_keep_info">แสดงเพลเยอร์ค้างไว้: ขณะเพลงเล่น เพลเยอร์จะอยู่บนหน้าจอต่อไป แทนหน้าจอบรรยากาศหรือภาพพักหน้าจอของทีวี</string>
     <string name="moved">ย้าย “%1$s” แล้ว</string>
+    <!-- 1.8.9.6 (I289, #805): Fill the screen with full-screen video -->
+    <string name="fill_the_screen_with_video">วิดีโอเต็มหน้าจอเติมเต็มหน้าจอ</string>
+    <string name="fill_the_screen_with_video_info">มิวสิกวิดีโอแบบเต็มหน้าจอจะคลุมทั้งหน้าจอและตัดขอบออก แทนที่จะอยู่ในแถบสีดำ ปุ่มเติมเต็มบนวิดีโอเต็มหน้าจอก็เปลี่ยนค่านี้ได้เช่นกัน</string>
+    <string name="fill_the_screen_with_video_keywords">เติมเต็ม พอดี ซูม ครอป แถบดำ เลตเตอร์บ็อกซ์ เต็มหน้าจอ มิวสิกวิดีโอ อัตราส่วน</string>
 </resources>

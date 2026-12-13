@@ -6121,4 +6121,8 @@
     <string name="tv_ambient_keep_player">প্লেয়ার চালু রাখুন</string>
     <string name="tv_ambient_keep_info">প্লেয়ার চালু রাখুন: গান চলার সময় অ্যাম্বিয়েন্ট স্ক্রিন বা টিভির স্ক্রিনসেভারের বদলে প্লেয়ারই স্ক্রিনে থাকে।</string>
     <string name="moved">“%1$s” স্থানান্তর করা হয়েছে</string>
+    <!-- 1.8.9.6 (I289, #805): Fill the screen with full-screen video -->
+    <string name="fill_the_screen_with_video">ফুল স্ক্রিন ভিডিও পুরো স্ক্রিন ভরে</string>
+    <string name="fill_the_screen_with_video_info">ফুল স্ক্রিনে মিউজিক ভিডিও কালো বারের ভেতরে না বসে পুরো স্ক্রিন ঢেকে দেয় এবং এর কিনারা কেটে ফেলে। ফুল স্ক্রিন ভিডিওর ফিল বোতামও এটি বদলায়।</string>
+    <string name="fill_the_screen_with_video_keywords">ফিল ফিট জুম ক্রপ কালো বার লেটারবক্স ফুল স্ক্রিন মিউজিক ভিডিও অ্যাসপেক্ট</string>
 </resources>

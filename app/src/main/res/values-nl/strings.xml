@@ -6121,4 +6121,8 @@
     <string name="tv_ambient_keep_player">Speler in beeld houden</string>
     <string name="tv_ambient_keep_info">Speler in beeld houden: de speler blijft op het scherm terwijl er muziek speelt, in plaats van het sfeerscherm of de screensaver van de tv.</string>
     <string name="moved">“%1$s” verplaatst</string>
+    <!-- 1.8.9.6 (I289, #805): Fill the screen with full-screen video -->
+    <string name="fill_the_screen_with_video">Volledigschermvideo vult het scherm</string>
+    <string name="fill_the_screen_with_video_info">Een muziekvideo op volledig scherm bedekt het hele scherm en snijdt de randen af, in plaats van tussen zwarte balken te passen. De knop Vullen op de volledigschermvideo verandert dit ook.</string>
+    <string name="fill_the_screen_with_video_keywords">vullen passen zoom bijsnijden zwarte balken letterbox volledig scherm muziekvideo beeldverhouding</string>
 </resources>
