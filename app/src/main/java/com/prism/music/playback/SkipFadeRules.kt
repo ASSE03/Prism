@@ -61,6 +61,9 @@ data class SkipNow(
     /** 1.8.8.5: how loud each one's sound is now (dBFS, before its volume, [LevelMeter]); NaN when not known. */
     val mainDb: Float = Float.NaN,
     val headDb: Float = Float.NaN,
+    /** C14 (1.8.9.5 check): each one's loudest sample lately (linear, before its volume, [LevelMeter.peak]); NaN when not known. */
+    val mainPeak: Float = Float.NaN,
+    val headPeak: Float = Float.NaN,
 )
 
 /** What to do now; null and false fields leave things as they are. */
@@ -256,8 +259,13 @@ class SkipFadeRules(private val curve: () -> CrossfadeCurve = { CrossfadeCurve.E
                 val outgoing = curve().gains(holdOut(p)).second
                 match = matchStep(match, matchGain(r.mainDb, r.headDb), r.now - lastMatchAt)
                 lastMatchAt = r.now
-                s.headVolume = incoming * (match + (1f - match) * p)
-                s.mainVolume = outgoing
+                val head = incoming * (match + (1f - match) * p)
+                // C14 (1.8.9.5 check): Android adds the two players with no limiter, so two loud masters held up together
+                // went over full scale (+2.1 dBFS on Pendulum, the volumes summing to 1.6). Both come down in the same
+                // balance only as far as their peaks need; songs with room to spare keep the curve as it was.
+                val room = fullScale(outgoing, head, r.mainPeak, r.headPeak)
+                s.headVolume = head * room
+                s.mainVolume = outgoing * room
                 if (p >= 1f) {
                     s.headVolume = 1f
                     s.mainVolume = 0f
@@ -495,6 +503,19 @@ class SkipFadeRules(private val curve: () -> CrossfadeCurve = { CrossfadeCurve.E
 
         /** The share of the fade the song left stays at full volume before it goes down. */
         const val HOLD_SHARE = 0.35f
+
+        /** The loudest the two may be together (linear): full scale, which one song alone at full volume may reach by itself. */
+        const val CEILING = 1f
+
+        /**
+         * C14: the share of [mainVolume] and [headVolume] that keeps their peaks' sum ([mainPeak], [headPeak], before the
+         * volumes) under [CEILING]; 1 when there's room, or while a peak isn't known yet.
+         */
+        fun fullScale(mainVolume: Float, headVolume: Float, mainPeak: Float, headPeak: Float): Float {
+            if (mainPeak.isNaN() || headPeak.isNaN()) return 1f
+            val sum = mainVolume * mainPeak + headVolume * headPeak
+            return if (sum <= CEILING) 1f else CEILING / sum
+        }
 
         /** Where the song left is on the curve at the fade's [p]: at its start until [HOLD_SHARE], then over the rest. */
         fun holdOut(p: Float): Float = ((p - HOLD_SHARE) / (1f - HOLD_SHARE)).coerceIn(0f, 1f)

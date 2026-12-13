@@ -171,6 +171,55 @@ class SkipFadeRulesTest {
         assertEquals(1f, SkipFadeRules.holdOut(1f), 0f)
     }
 
+    // --- C14 (1.8.9.5 check): Pendulum "Tarantula" skip-blended into another loud master peaked at +2.1 dBFS ---
+
+    /** Runs a whole skip-blend with both songs' peaks known ([mainPeak], [headPeak], before the volumes): (progress, main, head). */
+    private fun fadeWithPeaks(mainPeak: Float, headPeak: Float, curve: CrossfadeCurve = CrossfadeCurve.EQUAL_POWER): List<Triple<Float, Float, Float>> {
+        val sim = Sim()
+        val rules = press(sim, curve = curve)
+        val seen = ArrayList<Triple<Float, Float, Float>>()
+        while (rules.active && sim.now < 16_000) {
+            val s = rules.step(sim.read().copy(mainDb = -8f, headDb = -8f, mainPeak = mainPeak, headPeak = headPeak))
+            sim.apply(s)
+            if (rules.phase == SkipFadeRules.Phase.FADING) seen += Triple(rules.progress, sim.mainVolume, sim.headVolume)
+            sim.advance(s.waitMs.coerceIn(1, 20))
+        }
+        assertNormal(rules, sim)
+        return seen
+    }
+
+    @Test fun twoLoudMastersTogetherStayUnderFullScale() {
+        // Android adds the two players with no limiter: the song left held full while the chosen one comes up summed to 1.65.
+        for (curve in CrossfadeCurve.entries) {
+            val seen = fadeWithPeaks(1f, 1f, curve)
+            for ((p, m, h) in seen) assertTrue("$curve at $p: $m + $h", m + h <= SkipFadeRules.CEILING + 1e-4f)
+            // Still a crossfade: the song left only goes down and the chosen one only up.
+            val ms = seen.map { it.second }; val hs = seen.map { it.third }
+            for (i in 1 until ms.size) {
+                assertTrue("$curve main went up at ${seen[i].first}", ms[i] <= ms[i - 1] + 1e-4f)
+                assertTrue("$curve head went down at ${seen[i].first}", hs[i] >= hs[i - 1] - 1e-4f)
+            }
+        }
+    }
+
+    @Test fun songsWithRoomToSpareKeepTheOwnersCurve() {
+        // Normalized songs (peaks at half scale) never reach full scale together: the song left stays full for its first third.
+        val seen = fadeWithPeaks(0.5f, 0.5f)
+        for ((p, m, _) in seen) if (p <= SkipFadeRules.HOLD_SHARE) assertEquals("at $p", 1f, m, 1e-6f)
+        for ((p, m, h) in seen) {
+            assertEquals("main at $p", CrossfadeCurve.EQUAL_POWER.gains(SkipFadeRules.holdOut(p)).second, m, 1e-4f)
+            assertEquals("head at $p", CrossfadeCurve.EQUAL_POWER.gains(p).first, h, 1e-4f)
+        }
+    }
+
+    @Test fun onlyAsMuchAsThePeaksNeedAndNothingWhileAPeakIsUnknown() {
+        assertEquals(1f, SkipFadeRules.fullScale(1f, 0.5f, 0.6f, 0.6f), 0f)          // 0.9: room enough
+        assertEquals(1f, SkipFadeRules.fullScale(1f, 0f, 1f, 1f), 0f)                // one song alone at its own full scale
+        assertEquals(1f / 1.5f, SkipFadeRules.fullScale(1f, 0.5f, 1f, 1f), 1e-6f)
+        assertEquals(1f, SkipFadeRules.fullScale(1f, 0.9f, Float.NaN, 1f), 0f)
+        assertEquals(1f, SkipFadeRules.fullScale(1f, 0.9f, 1f, Float.NaN), 0f)
+    }
+
     @Test fun theLevelMatchOnlyTurnsTheChosenSongDownAndNoFurtherThan12Db() {
         assertEquals(1f, SkipFadeRules.matchGain(-20f, -32f), 1e-6f)                // quieter chosen song: as it is
         assertEquals(0.5012f, SkipFadeRules.matchGain(-26f, -20f), 1e-3f)          // 6 dB louder: half

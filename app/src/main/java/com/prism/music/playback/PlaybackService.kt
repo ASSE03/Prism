@@ -536,6 +536,8 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
             // 1.8.8.5: the chosen song comes in at the level of the one it leaves.
             mainDb = { mainLevel.db },
             headDb = { headLevel?.db ?: Float.NaN },
+            mainPeak = { mainLevel.peak },
+            headPeak = { headLevel?.peak ?: Float.NaN },
             firstSoundMs = { id -> c.mixTempo.cached(id)?.firstSoundMs ?: 0L },
             on = { c.settings.current.sound.skipBlend },
             light = { c.settings.current.performanceMode || (getSystemService(POWER_SERVICE) as? android.os.PowerManager)?.isPowerSaveMode == true },
