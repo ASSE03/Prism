@@ -927,6 +927,9 @@ internal fun CollectionContent(type: CollectionType, live: LiveCollection, initi
     ArtworkAccent(palette) {
         Box(Modifier.fillMaxSize().onSizeChanged { with(density) { pageHeight = it.height.toDp(); pageWidth = it.width.toDp() } }) {
             FrostedBackdrop(frost, palette, heroHeight, heroScroll, parallax = if (hero) 0.5f else 0.35f, bleed = true)
+            val headerPlayableCount = remember(loadingMore, songs) {
+                if (!loadingMore && songs.isNotEmpty()) playableCollectionSongs(songs, ready = null).size else null
+            }
             val header: @Composable () -> Unit = {
                 if (emptyDownloads) {
                     Column(
@@ -946,6 +949,7 @@ internal fun CollectionContent(type: CollectionType, live: LiveCollection, initi
                         shown, centred = !hero, privacy = privacy,
                         saved = if (localAlbum) savedHere else saved.takeIf { savableId != null },
                         onSaved = if (localAlbum) toggleSavedHere else toggleSaved,
+                        playableCount = headerPlayableCount,
                     )
                 }
             }
@@ -1379,11 +1383,28 @@ private val daysLengthRegex = Regex(
     RegexOption.IGNORE_CASE,
 )
 
-/** Formats a playlist header's `secondSubtitle` length line according to [format] (I318, #659, #750). */
-internal fun formatPlaylistLength(secondSubtitle: String, format: com.prism.music.data.prefs.PlaylistLengthFormat): String {
+private val playlistCountPartRegex = Regex("""^([\d,.\s]+)\s+(?:songs?|tracks?|videos?)$""", RegexOption.IGNORE_CASE)
+
+/**
+ * Formats a playlist header's `secondSubtitle` length line according to [format] (I318, #659, #750) and replaces
+ * YouTube's song count with Prism's [playableCount] once the full list is loaded and differs (I309, #823).
+ */
+internal fun formatPlaylistLength(
+    secondSubtitle: String,
+    format: com.prism.music.data.prefs.PlaylistLengthFormat,
+    playableCount: Int? = null,
+): String {
     val normalized = secondSubtitle.replace(" • ", " · ")
-    if (format != com.prism.music.data.prefs.PlaylistLengthFormat.HOURS_AND_MINUTES || normalized.isBlank()) return normalized
-    return daysLengthRegex.replace(normalized) { m ->
+    if (normalized.isBlank()) return normalized
+    val withCount = if (playableCount == null) normalized else {
+        normalized.split(" · ").joinToString(" · ") { part ->
+            val m = playlistCountPartRegex.matchEntire(part.trim()) ?: return@joinToString part
+            val ytCount = m.groupValues[1].filter { it.isDigit() }.toIntOrNull() ?: return@joinToString part
+            if (ytCount != playableCount) com.prism.music.data.model.songCount(playableCount) else part
+        }
+    }
+    if (format != com.prism.music.data.prefs.PlaylistLengthFormat.HOURS_AND_MINUTES) return withCount
+    return daysLengthRegex.replace(withCount) { m ->
         val days = m.groupValues[1].toIntOrNull() ?: return@replace m.value
         val hours = m.groupValues[2].toIntOrNull() ?: 0
         val minutes = m.groupValues[3].toIntOrNull() ?: 0
@@ -1546,7 +1567,7 @@ private fun Header(type: CollectionType, page: CollectionPage, art: String?, cov
  * (release type and year, explicit, visibility), the library bookmark, and the description.
  */
 @Composable
-internal fun HeaderDetails(page: CollectionPage, centred: Boolean, privacy: String?, saved: Boolean?, onSaved: () -> Unit) {
+internal fun HeaderDetails(page: CollectionPage, centred: Boolean, privacy: String?, saved: Boolean?, onSaved: () -> Unit, playableCount: Int? = null) {
     val scheme = MaterialTheme.colorScheme
     val align = if (centred) TextAlign.Center else TextAlign.Start
     val nav = LocalNavigator.current
@@ -1590,7 +1611,7 @@ internal fun HeaderDetails(page: CollectionPage, centred: Boolean, privacy: Stri
         // A playlist's length ("3 days, 1 hour, 16 minutes") has its own line and wraps whole: it never shares a
         // line that cuts it short (#750, #659).
         val lengthFormat = LocalAppSettings.current.library.playlistLength
-        val length = if (page.kind == CollectionKind.ALBUM) "" else formatPlaylistLength(page.secondSubtitle, lengthFormat)
+        val length = if (page.kind == CollectionKind.ALBUM) "" else formatPlaylistLength(page.secondSubtitle, lengthFormat, playableCount)
         if (facts.isNotEmpty() || privacyLabel != null) Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 2.dp)) {
             if (privacyLabel != null) {
                 Icon(if (privacy == "PUBLIC") PrismIcons.Globe else if (privacy == "UNLISTED") PrismIcons.Link else PrismIcons.Lock, null, Modifier.size(14.dp), tint = scheme.onSurfaceVariant)
