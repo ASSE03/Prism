@@ -6253,4 +6253,7 @@
     <string name="prefer_explicit_title">Preferir la versión explícita</string>
     <string name="prefer_explicit_info">Cuando reproduces una canción sin contenido explícito y YouTube Music tiene la versión explícita de la misma grabación, se reproduce esa. Solo funciona con Canciones explícitas en Mostrar y con conexión de red. Las canciones guardadas en el teléfono suenan tal cual, y si la búsqueda tarda, empieza enseguida la versión limpia.</string>
     <string name="prefer_explicit_keywords">explícita limpia sin censura original versión cambiar preferir marca e</string>
+    <string name="video_as_song_title">Abrir los vídeos como canciones</string>
+    <string name="video_as_song_info">Cuando tocas un vídeo musical en la búsqueda o en Inicio, se reproduce su canción, sin imagen, siempre que YouTube Music la tenga. Un vídeo sin canción se reproduce tal cual. Desde el reproductor aún puedes cambiar al vídeo.</string>
+    <string name="video_as_song_keywords">vídeo canción audio vídeo musical búsqueda inicio tocar abrir reproducir como canción imagen</string>
 </resources>

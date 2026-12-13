@@ -6162,4 +6162,7 @@
     <string name="prefer_explicit_title">Az explicit verzió előnyben részesítése</string>
     <string name="prefer_explicit_info">Ha egy cenzúrázott dalt játszol le, és a YouTube Music rendelkezik ugyanennek a felvételnek az explicit változatával, az játszódik le helyette. Csak akkor működik, ha az Explicit dalok beállítása Megjelenítés, és van hálózati kapcsolat. A telefonon tárolt dalok változatlanul szólnak, és ha lassú a keresés, a cenzúrázott változat azonnal elindul.</string>
     <string name="prefer_explicit_keywords">explicit cenzúrázott tiszta eredeti verzió csere előnyben e jelölés</string>
+    <string name="video_as_song_title">Videók megnyitása dalként</string>
+    <string name="video_as_song_info">Ha a keresésben vagy a Kezdőlapon egy zenei videóra koppintasz, helyette a dala szól kép nélkül, ha a YouTube Music rendelkezik vele. A dal nélküli videó változatlanul játszódik le. A lejátszóból továbbra is átválthatsz a videóra.</string>
+    <string name="video_as_song_keywords">videó dal hang zenei videó keresés kezdőlap koppintás megnyitás lejátszás dalként kép</string>
 </resources>

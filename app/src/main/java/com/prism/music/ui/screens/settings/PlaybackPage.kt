@@ -83,6 +83,7 @@ fun PlaybackPage(bottomPadding: Dp, find: String? = null, showBack: Boolean = tr
     val keepVideosChanged = reset.add(tr(R.string.keep_playing_videos), s.videoContinues, d.videoContinues, onOff) { prefs.setVideoContinues(it) }
     val explicitChanged = reset.add(tr(R.string.explicit_songs), s.behavior.explicitContent, d.behavior.explicitContent, { it.label }) { prefs.setExplicitContent(it) }
     val preferExplicitChanged = reset.add(tr(R.string.prefer_explicit_title), s.behavior.preferExplicit, d.behavior.preferExplicit, onOff) { prefs.setPreferExplicit(it) }
+    val videoAsSongChanged = reset.add(tr(R.string.video_as_song_title), s.behavior.videoAsSong, d.behavior.videoAsSong, onOff) { prefs.setVideoAsSong(it) }
     val addToQueueChanged =reset.add(tr(R.string.add_to_queue_puts), s.behavior.addToQueue, d.behavior.addToQueue, { it.label }) { prefs.setAddToQueue(it) }
     val tapSongChanged = reset.add(tr(R.string.tap_song_title), s.behavior.tapSong, d.behavior.tapSong, { it.label }) { prefs.setTapSong(it) }
     val playedTapChanged = reset.add(tr(R.string.played_tap_title), s.behavior.playedTap, d.behavior.playedTap, { it.label }) { prefs.setPlayedTap(it) }
@@ -151,6 +152,8 @@ fun PlaybackPage(bottomPadding: Dp, find: String? = null, showBack: Boolean = tr
                 info = tr(R.string.music_videos_label_info), changed = videosChanged,
             ) { SoundChoices.setVideoPolicy(prefs, it) }
             SwitchRow(tr(R.string.keep_playing_videos), s.videoContinues, info = tr(R.string.after_a_video_the_next_song), changed = keepVideosChanged) { prefs.setVideoContinues(it) }
+            // I296 (#810): a video tapped in search or Home opens as its song, without its picture, when YouTube Music has the song.
+            SwitchRow(tr(R.string.video_as_song_title), s.behavior.videoAsSong, info = tr(R.string.video_as_song_info), changed = videoAsSongChanged) { prefs.setVideoAsSong(it) }
             // #216 (1.8.1): explicit songs as before, never played, or not shown either.
             ChoiceRow(
                 tr(R.string.explicit_songs), ExplicitContent.entries, s.behavior.explicitContent, { it.label },
@@ -396,6 +399,8 @@ val playbackIndex: List<SettingEntry> by lazy {
             SettingEntry(page, next, tr(R.string.longest_song_for_autoplay), tr(R.string.longest_song_for_autoplay_keywords), needs = turnOn(tr(R.string.autoplay)) { it.autoplay }),
             SettingEntry(page, songsVideos, tr(R.string.music_videos_label), tr(R.string.music_videos_audio) + " " + tr(R.string.songs_not_videos) + " " + tr(R.string.songs_not_videos_everywhere)),
             SettingEntry(page, songsVideos, tr(R.string.keep_playing_videos), tr(R.string.music_video_2)),
+            // 1.8.9.6: I296.
+            SettingEntry(page, songsVideos, tr(R.string.video_as_song_title), tr(R.string.video_as_song_keywords)),
             SettingEntry(page, songsVideos, songsVideos),
             SettingEntry(page, songsVideos, tr(R.string.explicit_songs), tr(R.string.explicit_songs_keywords)),
             // 1.8.9.6: I294.

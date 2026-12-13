@@ -6071,4 +6071,7 @@
     <string name="prefer_explicit_title">Utamakan versi eksplisit</string>
     <string name="prefer_explicit_info">Apabila anda memainkan lagu versi bersih dan YouTube Music mempunyai versi eksplisit bagi rakaman yang sama, versi itu dimainkan. Ia hanya berfungsi apabila Lagu eksplisit ditetapkan kepada Tunjukkan dan ada sambungan rangkaian. Lagu yang disimpan dalam telefon dimainkan seperti biasa, dan jika carian perlahan, versi bersih bermula serta-merta.</string>
     <string name="prefer_explicit_keywords">eksplisit bersih tanpa tapisan asal versi tukar utamakan tanda e</string>
+    <string name="video_as_song_title">Buka video sebagai lagu</string>
+    <string name="video_as_song_info">Apabila anda mengetik video muzik dalam carian atau Laman Utama, lagunya dimainkan, tanpa gambar, jika YouTube Music mempunyainya. Video tanpa lagu dimainkan seperti biasa. Anda masih boleh beralih kepada video daripada pemain.</string>
+    <string name="video_as_song_keywords">video lagu audio video muzik carian laman utama ketik buka main sebagai lagu gambar</string>
 </resources>

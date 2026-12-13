@@ -6236,4 +6236,7 @@
     <string name="prefer_explicit_title">Prefer the explicit version</string>
     <string name="prefer_explicit_info">When you play a clean song and YouTube Music has the explicit version of the same recording, play that one instead. It works only with Explicit songs set to Show and with a network connection. Songs kept on the phone play as they are, and if the lookup is slow the clean song starts right away.</string>
     <string name="prefer_explicit_keywords">explicit clean uncensored original version swap prefer e mark radio edit</string>
+    <string name="video_as_song_title">Open videos as songs</string>
+    <string name="video_as_song_info">When you tap a music video in search or on Home, play its song instead, without the picture, whenever YouTube Music has the song. A video with no song plays as it is. You can still switch to the video from the player.</string>
+    <string name="video_as_song_keywords">video song audio music video search home tap open play as song picture</string>
 </resources>

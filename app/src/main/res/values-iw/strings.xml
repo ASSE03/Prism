@@ -6253,4 +6253,7 @@
     <string name="prefer_explicit_title">להעדיף את הגרסה המפורשת</string>
     <string name="prefer_explicit_info">כשמנגנים שיר נקי ול-YouTube Music יש את הגרסה המפורשת של אותה הקלטה, היא תתנגן במקומו. זה עובד רק כש\"שירים מפורשים\" מוגדר ל\"הצגה\" ויש חיבור לרשת. שירים ששמורים בטלפון מתנגנים כמות שהם, ואם החיפוש איטי, הגרסה הנקייה מתחילה מיד.</string>
     <string name="prefer_explicit_keywords">מפורש נקי מקורי גרסה החלפה להעדיף סימון e</string>
+    <string name="video_as_song_title">לפתוח סרטונים כשירים</string>
+    <string name="video_as_song_info">כשמקישים על סרטון מוזיקה בחיפוש או במסך הבית, השיר שלו מתנגן במקומו, בלי תמונה, אם יש לו שיר ב-YouTube Music. סרטון בלי שיר מתנגן כמו שהוא. אפשר עדיין לעבור לסרטון מהנגן.</string>
+    <string name="video_as_song_keywords">סרטון שיר שמע קליפ חיפוש בית הקשה פתיחה ניגון כשיר תמונה</string>
 </resources>

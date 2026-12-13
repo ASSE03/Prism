@@ -6162,4 +6162,7 @@
     <string name="prefer_explicit_title">Explizite Version bevorzugen</string>
     <string name="prefer_explicit_info">Wenn du einen entschärften Song abspielst und YouTube Music die explizite Version derselben Aufnahme hat, wird stattdessen diese gespielt. Das geht nur, wenn Explizite Songs auf Anzeigen steht und eine Netzwerkverbindung besteht. Songs auf dem Handy werden unverändert gespielt, und wenn die Suche langsam ist, startet gleich die entschärfte Version.</string>
     <string name="prefer_explicit_keywords">explizit entschärft clean unzensiert original version tauschen bevorzugen e markierung</string>
+    <string name="video_as_song_title">Videos als Songs öffnen</string>
+    <string name="video_as_song_info">Wenn du in der Suche oder auf Start ein Musikvideo antippst, wird stattdessen sein Song ohne Bild gespielt, sofern YouTube Music den Song hat. Ein Video ohne Song wird unverändert gespielt. Im Player kannst du weiterhin zum Video wechseln.</string>
+    <string name="video_as_song_keywords">video song audio musikvideo suche start antippen öffnen abspielen als song bild</string>
 </resources>

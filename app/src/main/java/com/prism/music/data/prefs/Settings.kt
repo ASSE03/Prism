@@ -324,6 +324,8 @@ data class BehaviorPrefs(
     val explicitContent: ExplicitContent = ExplicitContent.SHOW,
     /** I294 (1.8.9.6, #810): a clean song plays as its explicit version (the same recording) when YouTube has one. Off by default. */
     val preferExplicit: Boolean = false,
+    /** I296 (1.8.9.6, #810): a video tapped in search or Home opens as its song (no picture) when YouTube Music has one. Off by default. */
+    val videoAsSong: Boolean = false,
     /**
      * #296 (1.8.1): history is paused until this time (0: not paused; Long.MAX_VALUE: until turned back on). See
      * [com.prism.music.data.HistoryPause].
@@ -2626,6 +2628,7 @@ class SettingsRepository(
         val explicitContent = stringPreferencesKey("explicit_content")
         /** 1.8.9.6 (I294, #810, [BehaviorPrefs.preferExplicit]). */
         val preferExplicit = booleanPreferencesKey("prefer_explicit")
+        val videoAsSong = booleanPreferencesKey("video_as_song")
         // 1.8.1 ([ViewLook.replayGraph], [ViewLook.replayStoryFont]; [BehaviorPrefs]' history choices).
         val replayGraph = stringPreferencesKey("replay_card_graph")
         val replayStoryFont = booleanPreferencesKey("replay_story_font")
@@ -2860,7 +2863,7 @@ class SettingsRepository(
                 // 1.8.9.5 (I231, #767).
                 "queue_tap_skips",
                 // 1.8.9.6 (I294, #810): which copy of a song plays.
-                "prefer_explicit",
+                "prefer_explicit", "video_as_song",
                 // 1.8.8 (plan-mix §3.2): Automix, how songs meet, as the other mix keys.
                 "mix_automix",
                 // 1.8.1 (#216): what plays and shows, not a look.
@@ -3197,6 +3200,7 @@ class SettingsRepository(
                 tabBarPosition = p.enum(K.tabBarPosition, d.behavior.tabBarPosition),
                 explicitContent = p.enum(K.explicitContent, d.behavior.explicitContent),
                 preferExplicit = p[K.preferExplicit] ?: d.behavior.preferExplicit,
+                videoAsSong = p[K.videoAsSong] ?: d.behavior.videoAsSong,
                 historyPausedUntil = p[K.historyPausedUntil] ?: d.behavior.historyPausedUntil,
                 playCountSeconds = (p[K.playCountSeconds] ?: d.behavior.playCountSeconds).coerceIn(0, 600),
                 playCountOnAccount = p[K.playCountOnAccount] ?: d.behavior.playCountOnAccount,
@@ -4151,6 +4155,7 @@ class SettingsRepository(
     fun setBackdropFade(v: Boolean) = edit { it[K.backdropFade] = v }
     fun setExplicitContent(v: ExplicitContent) = edit { it[K.explicitContent] = v.name }
     fun setPreferExplicit(v: Boolean) = edit { it[K.preferExplicit] = v }
+    fun setVideoAsSong(v: Boolean) = edit { it[K.videoAsSong] = v }
     fun setReplayGraph(v: ReplayGraph) = edit { it[K.replayGraph] = v.name }
     fun setReplayStoryFont(v: Boolean) = edit { it[K.replayStoryFont] = v }
     fun setGlassBlur(v: Float) = edit { it[K.glassBlur] = v }

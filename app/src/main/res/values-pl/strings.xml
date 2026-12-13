@@ -6344,4 +6344,7 @@
     <string name="prefer_explicit_title">Preferuj wersję z wulgaryzmami</string>
     <string name="prefer_explicit_info">Gdy odtwarzasz wersję oczyszczoną utworu, a YouTube Music ma wersję z wulgaryzmami tego samego nagrania, odtworzy się ta druga. Działa tylko wtedy, gdy Utwory z wulgaryzmami są ustawione na Pokazuj i jest połączenie z siecią. Utwory zapisane w telefonie odtwarzają się bez zmian, a gdy wyszukiwanie jest wolne, od razu startuje wersja oczyszczona.</string>
     <string name="prefer_explicit_keywords">explicit wulgaryzmy oczyszczona clean oryginał wersja zamiana preferuj oznaczenie e</string>
+    <string name="video_as_song_title">Otwieraj filmy jako utwory</string>
+    <string name="video_as_song_info">Gdy w wyszukiwaniu lub na stronie głównej klikniesz teledysk, odtworzy się jego utwór, bez obrazu, jeśli YouTube Music go ma. Film bez utworu odtwarza się bez zmian. W odtwarzaczu nadal możesz przełączyć się na film.</string>
+    <string name="video_as_song_keywords">film wideo utwór dźwięk teledysk wyszukiwanie strona główna kliknięcie otwórz odtwórz jako utwór obraz</string>
 </resources>

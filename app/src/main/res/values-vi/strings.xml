@@ -6071,4 +6071,7 @@
     <string name="prefer_explicit_title">Ưu tiên phiên bản explicit</string>
     <string name="prefer_explicit_info">Khi bạn phát bài hát bản sạch và YouTube Music có phiên bản explicit của cùng bản ghi âm, phiên bản đó sẽ được phát thay thế. Tính năng này chỉ hoạt động khi Bài hát explicit đặt ở Hiện và có kết nối mạng. Bài hát lưu trên điện thoại phát nguyên trạng, và nếu việc tìm kiếm chậm thì bản sạch sẽ phát ngay.</string>
     <string name="prefer_explicit_keywords">explicit bản sạch không kiểm duyệt bản gốc phiên bản thay thế ưu tiên dấu e</string>
+    <string name="video_as_song_title">Mở video như bài hát</string>
+    <string name="video_as_song_info">Khi bạn chạm vào một video nhạc trong tìm kiếm hoặc Trang chủ, bài hát của video đó sẽ phát thay thế, không có hình, nếu YouTube Music có bài hát. Video không có bài hát thì phát nguyên trạng. Bạn vẫn có thể chuyển sang video từ trình phát.</string>
+    <string name="video_as_song_keywords">video bài hát âm thanh video nhạc tìm kiếm trang chủ chạm mở phát như bài hát hình</string>
 </resources>

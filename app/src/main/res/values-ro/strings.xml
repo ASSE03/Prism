@@ -6253,4 +6253,7 @@
     <string name="prefer_explicit_title">Preferă versiunea explicită</string>
     <string name="prefer_explicit_info">Când redai o melodie curată și YouTube Music are versiunea explicită a aceleiași înregistrări, se redă aceea. Funcționează doar cu Melodii explicite pe Afișează și cu conexiune la rețea. Melodiile păstrate pe telefon se redau ca atare, iar dacă căutarea durează, versiunea curată pornește imediat.</string>
     <string name="prefer_explicit_keywords">explicit curat necenzurat original versiune înlocuire preferă marcaj e</string>
+    <string name="video_as_song_title">Deschide videoclipurile ca melodii</string>
+    <string name="video_as_song_info">Când atingi un videoclip muzical în căutare sau pe Acasă, se redă melodia lui, fără imagine, dacă YouTube Music o are. Un videoclip fără melodie se redă ca atare. Din player poți trece în continuare la videoclip.</string>
+    <string name="video_as_song_keywords">video videoclip melodie audio căutare acasă atingere deschide redă ca melodie imagine</string>
 </resources>

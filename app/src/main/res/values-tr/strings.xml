@@ -6162,4 +6162,7 @@
     <string name="prefer_explicit_title">Müstehcen sürümü tercih et</string>
     <string name="prefer_explicit_info">Temiz bir şarkıyı çaldığınızda ve YouTube Music\'te aynı kaydın müstehcen sürümü varsa onun yerine o çalınır. Yalnızca Müstehcen şarkılar Göster olarak ayarlıysa ve ağ bağlantısı varsa çalışır. Telefonda kayıtlı şarkılar olduğu gibi çalar, arama yavaşsa temiz sürüm hemen başlar.</string>
     <string name="prefer_explicit_keywords">müstehcen explicit temiz sansürsüz orijinal sürüm değiştir tercih e işareti</string>
+    <string name="video_as_song_title">Videoları şarkı olarak aç</string>
+    <string name="video_as_song_info">Aramada veya Ana sayfada bir müzik videosuna dokunduğunuzda, YouTube Music\'te şarkısı varsa video yerine görüntüsüz şarkı çalınır. Şarkısı olmayan video olduğu gibi çalar. Oynatıcıdan yine de videoya geçebilirsiniz.</string>
+    <string name="video_as_song_keywords">video şarkı ses müzik videosu arama ana sayfa dokun aç şarkı olarak çal görüntü</string>
 </resources>

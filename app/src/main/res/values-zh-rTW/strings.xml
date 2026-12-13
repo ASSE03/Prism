@@ -6071,4 +6071,7 @@
     <string name="prefer_explicit_title">優先播放含髒話版本</string>
     <string name="prefer_explicit_info">播放淨化版歌曲時，如果 YouTube Music 有同一錄音的含髒話版本，就改為播放該版本。僅在「含髒話歌曲」設為「顯示」且已連上網路時有效。儲存在手機上的歌曲照原樣播放，查找太慢時會立即開始播放淨化版。</string>
     <string name="prefer_explicit_keywords">含髒話 explicit 淨化 未刪減 原版 版本 取代 優先 e 標記</string>
+    <string name="video_as_song_title">將影片作為歌曲開啟</string>
+    <string name="video_as_song_info">在搜尋或首頁點選音樂影片時，如果 YouTube Music 有對應的歌曲，就改為播放歌曲，不顯示畫面。沒有歌曲的影片照常播放。你仍然可以在播放器中切換到影片。</string>
+    <string name="video_as_song_keywords">影片 歌曲 音訊 音樂影片 搜尋 首頁 點選 開啟 作為歌曲播放 畫面</string>
 </resources>

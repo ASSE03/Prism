@@ -547,7 +547,9 @@ class PlayerConnection(private val context: Context, private val c: AppContainer
         // network, so it still plays in the video's place, as before I238 (1.8.9.5 check: the video came back as itself).
         // With no network only a song that's on the phone itself may take the place of the video that is.
         val known = if (onPhone && tapped.isVideo) c.plays.songFor(tapped)?.takeIf { c.network.isOnline() || c.availableOffline(it.id) } else null
-        if ((shuffle && !everywhere) || !tapped.isVideo || tapped.isLive || tapped.isEpisode || (onPhone && known == null)) {
+        // I296 (#810): with "Open videos as songs" a video tapped (a shuffled start too) plays as its song, without its picture.
+        val asSong = c.settings.current.behavior.videoAsSong
+        if (playsAsItself(tapped, shuffle, everywhere, asSong, onPhone, known != null)) {
             if (pairsFrom != null) scope.launch { pairPlaylist(pairsFrom, tapped.id, source.title) }
             startQueue(songs, first, source, shuffle, null, rest = rest)
             return
@@ -556,7 +558,7 @@ class PlayerConnection(private val context: Context, private val c: AppContainer
         // the video's sound when it has no song, never with its picture (there'd be no switch to turn it off).
         // "Songs, not videos" everywhere (#80) plays it as its song too, and so does a shuffled start.
         // On mobile data with "No videos on mobile data" (#281) too, unless the picture's kept on the phone.
-        val audioOnly = !c.settings.current.showVideoSwitch || everywhere || shuffle || (VideoOnData.off(c) && !c.downloads.videoSaved(tapped.id))
+        val audioOnly = videoAudioOnly(c.settings.current.showVideoSwitch, everywhere, shuffle, asSong, VideoOnData.off(c) && !c.downloads.videoSaved(tapped.id))
         // A music video or live performance opens as the song it's of, already showing the video
         // (the Song button then plays the track itself). With no song to match, the video plays as it is.
         if (!audioOnly) _showPlayer.tryEmit(Unit)
@@ -669,6 +671,18 @@ class PlayerConnection(private val context: Context, private val c: AppContainer
     }
 
     companion object {
+        /**
+         * I296 (1.8.9.6, #810): a tapped item plays as it is (not swapped for its song) when it isn't a music video, is live
+         * or an episode, is on the phone with no known song, or the start is shuffled (unless Songs everywhere, or "Open
+         * videos as songs" is on).
+         */
+        internal fun playsAsItself(tapped: Song, shuffle: Boolean, everywhere: Boolean, videoAsSong: Boolean, onPhone: Boolean, songKnown: Boolean): Boolean =
+            (shuffle && !everywhere && !videoAsSong) || !tapped.isVideo || tapped.isLive || tapped.isEpisode || (onPhone && !songKnown)
+
+        /** I296: a video swapped for its song plays audio only: Song / Video switch off, Songs everywhere, shuffled, "Open videos as songs", or no videos on mobile data. */
+        internal fun videoAudioOnly(showVideoSwitch: Boolean, everywhere: Boolean, shuffle: Boolean, videoAsSong: Boolean, noVideoOnData: Boolean): Boolean =
+            !showVideoSwitch || everywhere || shuffle || videoAsSong || noVideoOnData
+
         /** The playlist whose pairing is asked for ([pairPlaylist]): Everywhere, signed in, a playlist queue. */
         internal fun playlistToPair(everywhere: Boolean, source: QueueSource, signedIn: Boolean): String? =
             source.originId?.removePrefix("VL")?.takeIf { everywhere && signedIn && source.kind == QueueKind.PLAYLIST && it.isNotBlank() }

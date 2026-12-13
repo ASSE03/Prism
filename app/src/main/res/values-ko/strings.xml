@@ -6071,4 +6071,7 @@
     <string name="prefer_explicit_title">선정적 표현 버전 우선</string>
     <string name="prefer_explicit_info">클린 버전 노래를 재생할 때 같은 녹음의 선정적 표현 버전이 YouTube Music에 있으면 그 버전을 재생합니다. \'선정적 표현 노래\'가 \'표시\'로 설정되어 있고 네트워크에 연결되어 있을 때만 작동합니다. 휴대전화에 저장된 노래는 그대로 재생되며, 검색이 느리면 클린 버전이 바로 시작됩니다.</string>
     <string name="prefer_explicit_keywords">선정적 익스플리싯 클린 원본 버전 교체 우선 e 표시</string>
+    <string name="video_as_song_title">동영상을 노래로 열기</string>
+    <string name="video_as_song_info">검색이나 홈에서 뮤직비디오를 탭하면 YouTube Music에 노래가 있는 경우 화면 없이 그 노래를 재생합니다. 노래가 없는 동영상은 그대로 재생됩니다. 플레이어에서는 여전히 동영상으로 전환할 수 있습니다.</string>
+    <string name="video_as_song_keywords">동영상 노래 오디오 뮤직비디오 검색 홈 탭 열기 노래로 재생 화면</string>
 </resources>

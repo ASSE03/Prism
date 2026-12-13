@@ -6344,4 +6344,7 @@
     <string name="prefer_explicit_title">Upřednostnit explicitní verzi</string>
     <string name="prefer_explicit_info">Když přehráváte cenzurovanou píseň a YouTube Music má explicitní verzi téhož záznamu, přehraje se ta. Funguje to jen při nastavení Explicitní písně na Zobrazit a s připojením k síti. Písně uložené v telefonu se přehrají tak, jak jsou, a když je vyhledání pomalé, začne hned cenzurovaná verze.</string>
     <string name="prefer_explicit_keywords">explicitní cenzurovaná originál verze nahradit upřednostnit značka e</string>
+    <string name="video_as_song_title">Otevírat videa jako písně</string>
+    <string name="video_as_song_info">Když v hledání nebo na úvodní stránce klepnete na hudební video, přehraje se místo něj jeho píseň, bez obrazu, pokud ji YouTube Music má. Video bez písně se přehraje tak, jak je. Z přehrávače můžete na video stále přepnout.</string>
+    <string name="video_as_song_keywords">video píseň zvuk hudební video hledání úvodní klepnutí otevřít přehrát jako píseň obraz</string>
 </resources>
