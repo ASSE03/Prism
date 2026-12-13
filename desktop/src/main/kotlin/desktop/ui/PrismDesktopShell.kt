@@ -240,6 +240,7 @@ fun PrismDesktopShell(
             if (signedIn) addToPlaylistSong = song else openSignIn()
         },
         onSignIn = openSignIn,
+        onMessage = { statusMessage = it },
     )
 
     fun cycleRepeat() {
@@ -412,6 +413,7 @@ fun PrismDesktopShell(
                 outputDevice = outputDevice,
                 leaving = playerLeaving && !fullPlayerOpen,
                 sleep = sleepActions,
+                onMessage = { statusMessage = it },
             )
         } else {
             Row(Modifier.weight(1f).fillMaxWidth()) {

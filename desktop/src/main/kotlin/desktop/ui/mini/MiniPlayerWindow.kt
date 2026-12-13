@@ -154,7 +154,7 @@ fun MiniPlayerContent(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             CoverArt(
-                thumbnail = song?.thumbnail,
+                thumbnail = song?.let { desktop.data.extras.OwnCovers.artOf(it) },
                 seedKey = song?.title ?: "prism-mini",
                 shape = shapes.rounded(12.dp),
                 modifier = Modifier.size(92.dp),

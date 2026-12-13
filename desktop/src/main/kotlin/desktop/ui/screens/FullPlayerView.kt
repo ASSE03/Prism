@@ -217,6 +217,8 @@ fun FullPlayerView(
     leaving: Boolean = false,
     /** The sleep timer (the ⋯ menu's, the cover's Sleep action, and the time left under the title); null hides it. */
     sleep: desktop.ui.player.SleepTimerActions? = null,
+    /** What a song extra changed ("Cover changed"), for the window's status line. */
+    onMessage: (String) -> Unit = {},
 ) {
     // A lyric line clicked keeps the keyboard with the player (Space, Esc and the rest reach the window's shortcuts).
     val keys = remember { FocusRequester() }
@@ -240,6 +242,10 @@ fun FullPlayerView(
     val tools = desktop.ui.shared.LocalSharedParts.current.lyricTools
     val lyricTools = desktop.lyrics.ui.rememberLyricToolsState()
     LyricToolsWindows(lyricTools, tools, song, state, positionNow, onTogglePlay, onSeek, settings.shareYoutubeLinks)
+    // Song extras (milestone 4, B12): credits, details, versions, cover and the listener's own best part.
+    val extras = desktop.data.extras.LocalSongExtras.current
+    var extraOpen by remember { mutableStateOf<desktop.ui.extras.SongExtra?>(null) }
+    var bestPartOpen by remember { mutableStateOf(false) }
 
     // Keep the screen awake while the player shows (Windows' own request, let go when it closes).
     val awake = settings.behavior.playerScreenOn
@@ -269,10 +275,18 @@ fun FullPlayerView(
     }
 
     // The best part, from the lyrics (the chorus coming round), as the phone finds it without its replay heatmap.
-    val bestMs = remember(lyrics.lyrics, state.durationMs) {
+    val foundBestMs = remember(lyrics.lyrics, state.durationMs) {
         lyrics.lyrics?.takeIf { it.synced }?.let { l ->
             BestPart.chorusMs(l.lines, state.durationMs)?.let { BestPart.snap(it, l.lines.map { line -> line.timeMs }, null) }
         }
+    }
+    // The listener's own best part wins (Compose state: a new one shows at once).
+    val bestMs = song?.let { extras?.bestParts?.mine(it.id) } ?: foundBestMs
+    if (song != null && extras != null) {
+        extraOpen?.let { e -> desktop.ui.extras.SongExtraDialog(e, song, extras, onMessage) { extraOpen = null } }
+        if (bestPartOpen) desktop.ui.extras.BestPartDialog(
+            song, state.durationMs, foundBestMs, positionNow, onListen = onSeek, extras = extras, onMessage = onMessage,
+        ) { bestPartOpen = false }
     }
 
     val vizStyle = settings.visualizer
@@ -292,7 +306,7 @@ fun FullPlayerView(
             return@Box
         }
         Box(Modifier.fillMaxSize().glassSource(haze, glassOn, PlayerFallbackBackdrop).testTag("full_player_backdrop")) {
-            PlayerBackground(song?.thumbnail)
+            PlayerBackground(song?.let { desktop.data.extras.OwnCovers.artOf(it) })
             if (viz != null && vizStyle == VisualizerStyle.GLOW) VisualizerGlow(viz, vizColor, Modifier.fillMaxSize())
         }
         if (viz != null && vizStyle == VisualizerStyle.BARS) VisualizerBars(
@@ -367,7 +381,12 @@ fun FullPlayerView(
                         PlayerMenu(menuOpen, { menuOpen = false }, settings, PlayerMenuActions(menuActions(
                             settings, song, onAddToPlaylist, onStartRadio, onOpenAlbum, onOpenArtist, { lyricsOpen = true }, { onSelectTab(FullPlayerTab.UP_NEXT) },
                             onPrevious, onNext, prefs, onSleep = if (sleep != null) ({ sleepOpen = true }) else null,
+<<<<<<< HEAD
                         ) + lyricToolActions(lyricTools, tools, song, lyrics, state.durationMs)))
+=======
+                            onExtra = if (extras != null) ({ extraOpen = it }) else null, onBestPart = if (extras != null) ({ bestPartOpen = true }) else null,
+                        )))
+>>>>>>> desktop/extras2
                     }
                     Spacer(Modifier.height(if (roomy) 8.dp else 16.dp))
                     if (!PlayerLook.controlsHidden(settings, lyricsOpen)) Column(
@@ -430,9 +449,9 @@ fun FullPlayerView(
                                 QueuePanel(state.queue, state.index, onSkipTo, onRemoveAt, onMove, Modifier.weight(1f))
                             }
                             FullPlayerTab.RELATED -> if (relatedLoader != null) RelatedPanel(song, relatedLoader, onPlaySongs, onOpenArtist, Modifier.weight(1f))
-                            FullPlayerTab.ABOUT -> Text(
-                                song?.let { "${it.title}\n${it.artistText}\n${it.album?.title.orEmpty()}".trim() } ?: tr(R.string.d_player_no_track),
-                                style = MaterialTheme.typography.bodySmall, color = colors.fullPlayerMuted,
+                            FullPlayerTab.ABOUT -> desktop.ui.extras.SongAboutPanel(
+                                song, extras, bestMs, onExtra = { extraOpen = it }, onBestPart = { bestPartOpen = true },
+                                onColor = colors.fullPlayerOnBg, mutedColor = colors.fullPlayerMuted, modifier = Modifier.weight(1f),
                             )
                         }
                     }
@@ -465,6 +484,8 @@ private fun menuActions(
     s: AppSettings, song: Song?, onAddToPlaylist: (() -> Unit)?, onStartRadio: (() -> Unit)?, onOpenAlbum: (String, String) -> Unit,
     onOpenArtist: (ArtistItem) -> Unit, openLyrics: () -> Unit, openQueue: () -> Unit, previous: () -> Unit, next: () -> Unit, prefs: SettingsRepository?,
     onSleep: (() -> Unit)? = null,
+    onExtra: ((desktop.ui.extras.SongExtra) -> Unit)? = null,
+    onBestPart: (() -> Unit)? = null,
 ): Map<MenuAction, () -> Unit> = buildMap {
     if (song == null) return@buildMap
     onAddToPlaylist?.let { put(MenuAction.ADD_TO_PLAYLIST, it) }
@@ -477,6 +498,13 @@ private fun menuActions(
     put(MenuAction.NEXT, next)
     if (prefs != null) put(MenuAction.IMMERSIVE) { prefs.setImmersivePlayer(!s.immersivePlayer) }
     onSleep?.let { put(MenuAction.SLEEP, it) }
+    onExtra?.let { open ->
+        put(MenuAction.CREDITS) { open(desktop.ui.extras.SongExtra.CREDITS) }
+        put(MenuAction.DETAILS) { open(desktop.ui.extras.SongExtra.DETAILS) }
+        if (!song.isLocal && !song.isEpisode) put(MenuAction.VERSION) { open(desktop.ui.extras.SongExtra.VERSIONS) }
+        put(MenuAction.COVER) { open(desktop.ui.extras.SongExtra.COVER) }
+    }
+    onBestPart?.let { put(MenuAction.BEST_PART, it) }
 }
 
 /** The small cover beside the lyrics, with "click plays or pauses" on: a click plays or pauses, a right-click closes the lyrics. */
@@ -657,7 +685,7 @@ private fun TitleGlyph(icon: androidx.compose.ui.graphics.vector.ImageVector, de
  */
 @Composable
 private fun BleedCover(song: Song?, fit: BleedFit, roomy: Boolean, shown: Float, modifier: Modifier) {
-    val art = song?.thumbnail?.let { hiRes(it, 1200) ?: it }
+    val art = song?.let { desktop.data.extras.OwnCovers.artOf(it) }?.let { hiRes(it, 1200) ?: it }
     val fade = if (roomy) 0.24f else 0.42f
     Box(
         modifier.graphicsLayer { alpha = shown; compositingStrategy = CompositingStrategy.Offscreen }
@@ -692,7 +720,7 @@ private fun PlayerCover(
     val settings = PrismDesktopTheme.settings
     val context = LocalContext.current
     val density = LocalDensity.current
-    val art = song?.thumbnail?.let { hiRes(it, 544) ?: it }
+    val art = song?.let { desktop.data.extras.OwnCovers.artOf(it) }?.let { hiRes(it, 544) ?: it }
     val request = remember(art) { ImageRequest.Builder(context).data(art).build() }
     val fullWidth = PlayerLook.fullWidthCover(settings)
     val corners = if (fullWidth) 0.dp else settings.player.artCorners.dp
@@ -735,7 +763,7 @@ private fun PlayerCover(
             PlayerLayout.VINYL -> VinylRecord(request, playing, settings.vinylTonearm, Modifier.fillMaxSize(), turntable = settings.player.tonearm == TonearmStyle.TURNTABLE)
             PlayerLayout.CASSETTE -> CassetteTape(request, playing, Modifier.fillMaxSize())
             else -> CoverArt(
-                thumbnail = song?.thumbnail, seedKey = song?.title ?: "prism-full", shape = shape,
+                thumbnail = song?.let { desktop.data.extras.OwnCovers.artOf(it) }, seedKey = song?.title ?: "prism-full", shape = shape,
                 modifier = Modifier.fillMaxSize().shadow(24.dp, shape, ambientColor = Color.Black.copy(alpha = 0.5f)),
                 contentDescription = song?.title ?: tr(R.string.d_cover),
             )

@@ -62,19 +62,23 @@ object AndroidPrefs {
         return out
     }
 
+    /** In a kinds map: the kind of every key not named (a file keyed by song ids, all one kind). */
+    const val ANY_KEY = "*"
+
     /** [values] as the desktop keeps them (all text: a set as a JSON list). */
     fun toDesktop(values: Map<String, Value>): Map<String, String> = values.mapValues { (_, v) ->
         if (v.kind == Kind.SET) Json.encodeToString(STRINGS, v.set) else v.text
     }
 
     /**
-     * The desktop's text values as the phone's file, each key the kind [kinds] names (every other key text). A value that
-     * doesn't read as its kind is left out rather than written as something the phone would fail on.
+     * The desktop's text values as the phone's file, each key the kind [kinds] names (every other key the kind named for
+     * [ANY_KEY], else text). A value that doesn't read as its kind is left out rather than written as something the phone
+     * would fail on.
      */
     fun fromDesktop(values: Map<String, String>, kinds: Map<String, Kind>): Map<String, Value> = values.entries
         .sortedBy { it.key }
         .mapNotNull { (k, text) ->
-            val v = when (kinds[k] ?: Kind.STRING) {
+            val v = when (kinds[k] ?: kinds[ANY_KEY] ?: Kind.STRING) {
                 Kind.STRING -> Value(Kind.STRING, text)
                 Kind.BOOLEAN -> text.toBooleanStrictOrNull()?.let { Value(Kind.BOOLEAN, it.toString()) }
                 Kind.INT -> text.toIntOrNull()?.let { Value(Kind.INT, it.toString()) }

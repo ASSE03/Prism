@@ -87,7 +87,7 @@ fun FullWindowView(
 ) {
     val s = LocalAppSettings.current
     val song = state.current
-    val art = song?.thumbnail?.let { hiRes(it, 1200) ?: it }
+    val art = song?.let { desktop.data.extras.OwnCovers.artOf(it) }?.let { hiRes(it, 1200) ?: it }
     val ground = s.immersiveBackground
     val coverShown = ground == LyricsBackground.PLAYER || ground == LyricsBackground.CANVAS
     val artPick = s.immersiveArt

@@ -349,6 +349,13 @@ private fun CollectionDetailScreen(
                                     onClick = { onShuffleSongs?.invoke(playable) ?: onPlaySongs(playable.shuffled(), 0) },
                                     tag = "${tagPrefix}_shuffle",
                                 )
+                                // Change cover (#305 for an album, a playlist's own picture): beside Play and Shuffle.
+                                val pageId = page.id.ifBlank { id }
+                                desktop.ui.extras.ChangePictureButton(
+                                    if (kind == CollectionKind.ALBUM) desktop.ui.extras.CoverTarget.album(pageId, page.title.ifBlank { initialTitle }, page.thumbnail)
+                                    else desktop.ui.extras.CoverTarget.playlist(pageId, page.title.ifBlank { initialTitle }, page.thumbnail),
+                                    songActions.onMessage,
+                                )
                                 if (kind == CollectionKind.PLAYLIST && page.owned && (onRenamePlaylist != null || onDeletePlaylist != null)) {
                                     var playlistMenuOpen by remember { mutableStateOf(false) }
                                     Box {
@@ -412,10 +419,14 @@ private fun CollectionDetailScreen(
                             }
                         }
                     }
+                    // The picture the listener picked for the album or playlist, else its own.
+                    val ownPageArt = desktop.data.extras.OwnCovers.shared?.let { c ->
+                        if (kind == CollectionKind.ALBUM) c.albumArt(page.id.ifBlank { id }, page.thumbnail) else c.playlistArt(page.id.ifBlank { id }, page.thumbnail)
+                    } ?: page.thumbnail
                     if (hero) {
                         Box(Modifier.fillMaxWidth().height(300.dp).clip(shapes.card).testTag("${tagPrefix}_hero")) {
                             CoverArt(
-                                thumbnail = page.thumbnail,
+                                thumbnail = ownPageArt,
                                 seedKey = page.id.ifBlank { page.title },
                                 shape = RectangleShape,
                                 modifier = Modifier.fillMaxSize()
@@ -436,7 +447,7 @@ private fun CollectionDetailScreen(
                             verticalAlignment = Alignment.Bottom,
                         ) {
                             CoverArt(
-                                thumbnail = page.thumbnail,
+                                thumbnail = ownPageArt,
                                 seedKey = page.id.ifBlank { page.title },
                                 shape = shapes.card,
                                 modifier = Modifier.size(188.dp).testTag("${tagPrefix}_cover"),

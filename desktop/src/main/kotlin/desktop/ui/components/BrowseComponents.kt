@@ -385,7 +385,7 @@ fun BrowseCard(
         horizontalAlignment = if (isArtist) Alignment.CenterHorizontally else Alignment.Start,
     ) {
         CoverArt(
-            thumbnail = item.thumbnail,
+            thumbnail = desktop.data.extras.OwnCovers.itemArt(item),
             seedKey = item.id.ifBlank { item.title },
             shape = artShape,
             modifier = Modifier.size(158.dp),
@@ -516,7 +516,7 @@ fun TrackRow(
         }
         if (showCover) {
             CoverArt(
-                thumbnail = song.thumbnail,
+                thumbnail = desktop.data.extras.OwnCovers.artOf(song),
                 seedKey = song.id,
                 shape = shapes.smallArt,
                 modifier = Modifier.size(44.dp),

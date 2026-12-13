@@ -81,6 +81,8 @@ object DesktopParts {
         "looks" to "looks", "icon_style" to "looks",
         // Bring your history's choices and last imports (desktop.data.imports.DesktopImports).
         "imports" to "prefs",
+        // Song extras (milestone 4, B12): versions picked to play in a song's place, and the listener's own best parts.
+        "song_versions" to "prefs", "best_part_mine" to "prefs",
     )
 
     /** The phone's HistoryImports and ImportReminders keys, each with its kind there (declared before [PHONE_KINDS] uses it). */
@@ -107,6 +109,8 @@ object DesktopParts {
         "icon_style" to mapOf("like_star" to AndroidPrefs.Kind.BOOLEAN, "rounded" to AndroidPrefs.Kind.BOOLEAN),
         // The phone's HistoryImports and ImportReminders keys, each with its kind there.
         "imports" to IMPORT_KINDS,
+        "song_versions" to emptyMap(),
+        "best_part_mine" to mapOf(AndroidPrefs.ANY_KEY to AndroidPrefs.Kind.LONG),
     )
 
     /** The desktop's own files and folders (no phone counterpart) by part. */
@@ -114,6 +118,8 @@ object DesktopParts {
         "backdrops" to BackupPart.SETTINGS,
         "headphone_eq.json" to BackupPart.SETTINGS,
         "loudness.properties" to BackupPart.HISTORY,
+        // Own covers and artist photos (milestone 4, B12): the pictures and what each is for.
+        "covers" to BackupPart.LIBRARY,
     )
 
     /** What came in phone backups that the desktop doesn't use yet, kept with the backup's own paths. */

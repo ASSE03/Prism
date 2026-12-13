@@ -65,12 +65,19 @@ class DesktopImageLoader(http: OkHttpClient, private val maxBytes: Long = MAX_BY
         cache[key]?.let { return it }
         return withContext(Dispatchers.IO) {
             runCatching {
-                val bytes = fetch(url) ?: return@runCatching null
+                // A picture kept in Prism's own folder (a cover or photo the listener picked): read from the disk.
+                val bytes = (if (url.startsWith("file:")) localBytes(url) else fetch(url)) ?: return@runCatching null
                 val image = SkiaImage.makeFromEncoded(bytes)
                 (if (trim) VideoCovers.trimmed(image) else image).toComposeImageBitmap().also { cache[key] = it }
             }.getOrNull()
         }
     }
+
+    /** A `file:` picture's bytes (at most [maxBytes] times four: a photo kept at 1600 px), or null. Blocking. */
+    internal fun localBytes(url: String): ByteArray? = runCatching {
+        val f = java.io.File(url.removePrefix("file:"))
+        if (!f.isFile || f.length() > maxBytes * 4) null else f.readBytes()
+    }.getOrNull()
 
     /** The picture's bytes, or null (not found, too big, a redirect elsewhere, not reachable). Blocking. */
     internal fun fetch(url: String): ByteArray? {
@@ -142,7 +149,7 @@ fun CoverArt(
     val squareVideo = PrismDesktopTheme.settings.squareVideoCovers
 
     LaunchedEffect(thumbnail, loader, squareVideo) {
-        bitmap = if (!thumbnail.isNullOrBlank() && thumbnail.startsWith("http") && loader != null) {
+        bitmap = if (!thumbnail.isNullOrBlank() && (thumbnail.startsWith("http") || thumbnail.startsWith("file:")) && loader != null) {
             loader.load(thumbnail, squareVideo)
         } else null
     }

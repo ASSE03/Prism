@@ -56,6 +56,8 @@ interface PlayerController {
     fun setSleepTimer(minutes: Int) {}
     /** The sleep timer's "End of song": the music pauses when the song playing ends ([on] false: not any more). */
     fun setSleepEndOfSong(on: Boolean) {}
+    /** The song playing loads again where it is, as the same play (a version picked to play in its place, B12). */
+    fun reloadCurrent() {}
 }
 
 enum class RepeatMode { OFF, ALL, ONE }

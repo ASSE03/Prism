@@ -185,6 +185,11 @@ val copyShared by tasks.registering(Sync::class) {
             "com/prism/music/ui/screens/RecapHomeCard.kt",
             // Finish the lyric: the phone's card and game, as they are (songs with saved lyrics; the round plays on the desktop's player).
             "com/prism/music/ui/screens/FinishLyricScreen.kt",
+            // Song extras, Holiday Mode and Community Looks (milestone 4, B12, B13, B15): versions picked to play in a
+            // song's place, the once-a-season question, and the community gallery's index, as they are.
+            "com/prism/music/data/SongVersions.kt",
+            "com/prism/music/data/looks/SeasonPrompt.kt",
+            "com/prism/music/data/looks/LookGallery.kt",
         )
     }
     into(sharedSrc)
