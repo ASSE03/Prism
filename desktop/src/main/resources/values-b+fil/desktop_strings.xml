@@ -327,51 +327,51 @@
     <string name="d_imp_matching_now">Tinutugma na: %1$s sa %2$s</string>
     <!-- desktop/lyric-tools -->
     <!-- Sync these lyrics on a computer (B32): the keys, under the line count. -->
-    <string name="d_sync_keys">Press Space or Enter as each line starts. ↑ ↓ pick a line, ← → move it (Shift: further), Alt + ← → move them all, Backspace undoes, P plays or pauses, Ctrl + S saves. Click a line to play from it.</string>
+    <string name="d_sync_keys">Pindutin ang Space o Enter kapag nagsimula ang bawat linya. ↑ ↓ pumili ng linya, ← → igalaw ito (Shift: mas malayo), Alt + ← → igalaw lahat, Backspace mag-undo, P mag-play o mag-pause, Ctrl + S mag-save. I-click ang isang linya para mag-play mula rito.</string>
     <!-- When another song is playing than the one being synced. -->
-    <string name="d_sync_play_this_song">Play this song again to mark its lines.</string>
-    <string name="d_lrclib_saved_note">Saved on this computer. Share these synced lyrics to LRCLIB so others get them too?</string>
-    <string name="d_lrclib_failed_kept">Your synced lyrics are still saved on this computer.</string>
+    <string name="d_sync_play_this_song">I-play ulit ang kantang ito para markahan ang mga linya nito.</string>
+    <string name="d_lrclib_saved_note">Naka-save sa computer na ito. I-share ang naka-sync na lyrics na ito sa LRCLIB para makuha rin ng iba?</string>
+    <string name="d_lrclib_failed_kept">Naka-save pa rin sa computer na ito ang naka-sync mong lyrics.</string>
     <!-- Picked lyric lines copied as text (B33). -->
-    <string name="d_lyric_lines_copied">Lines copied</string>
+    <string name="d_lyric_lines_copied">Nakopya na ang mga linya</string>
     <!-- desktop/finish-m4 -->
     <!-- Self-test, diagnostics and crash log (B47). -->
-    <string name="d_override_selftest_info">A few quick checks, one after another, and what to do when one fails. They ask only YouTube and one lyrics service, as playing a song does. The result stays on this computer unless you copy it.</string>
-    <string name="d_override_selftest_fix_online">Connect this computer to the internet, then check again.</string>
-    <string name="d_override_selftest_fix_solver">Prism couldn\'t run YouTube\'s player script on this computer. Check for a Prism update, then check again.</string>
-    <string name="d_selftest_copy">Copy the result</string>
+    <string name="d_override_selftest_info">Ilang mabilisang pagsusuri, isa-isa, at kung ano ang dapat gawin kapag may pumalya. YouTube at isang lyrics service lang ang tinatanong nito, tulad ng pagtugtog ng kanta. Nananatili sa computer na ito ang resulta maliban kung kopyahin mo.</string>
+    <string name="d_override_selftest_fix_online">Ikonekta ang computer na ito sa internet, pagkatapos ay suriin ulit.</string>
+    <string name="d_override_selftest_fix_solver">Hindi mapatakbo ng Prism ang player script ng YouTube sa computer na ito. Tingnan kung may update sa Prism, pagkatapos ay suriin ulit.</string>
+    <string name="d_selftest_copy">Kopyahin ang resulta</string>
     <!-- The last crash's row: %1$s is its date and time. -->
-    <string name="d_last_crash_copy">%1$s · click to copy its details</string>
-    <string name="d_crash_info">Prism closed unexpectedly. What went wrong is kept on this computer (only the last few crashes). Sharing it, through GitHub for example, helps fix it. Nothing is sent anywhere unless you share it.</string>
-    <string name="d_copy_diagnostics">Copy diagnostics</string>
-    <string name="d_copy_diagnostics_info">The log, the last crashes and the audio settings, as text. Paste them where you report a problem.</string>
-    <string name="d_open_diagnostics_folder">Open the folder</string>
-    <string name="d_open_diagnostics_folder_info">Where the log and the crashes are kept on this computer</string>
+    <string name="d_last_crash_copy">%1$s · i-click para kopyahin ang mga detalye</string>
+    <string name="d_crash_info">Biglang nagsara ang Prism. Nakatago sa computer na ito ang nangyaring mali (ang huling ilang crash lang). Makakatulong sa pag-ayos ang pag-share nito, sa GitHub halimbawa. Walang ipinapadala kahit saan maliban kung i-share mo.</string>
+    <string name="d_copy_diagnostics">Kopyahin ang diagnostics</string>
+    <string name="d_copy_diagnostics_info">Ang log, mga huling crash at mga setting ng audio, bilang text. I-paste ang mga ito kung saan ka nag-uulat ng problema.</string>
+    <string name="d_open_diagnostics_folder">Buksan ang folder</string>
+    <string name="d_open_diagnostics_folder_info">Kung saan nakatago ang log at mga crash sa computer na ito</string>
     <!-- Customize Home's "Add a section": how to pin an album, playlist or artist on the desktop. -->
-    <string name="d_override_to_pin_section">To pin an album or playlist as a section: open its page and click \"Pin to Home\".</string>
+    <string name="d_override_to_pin_section">Para i-pin ang album o playlist bilang seksyon: buksan ang page nito at i-click ang \"I-pin sa Home\".</string>
     <!-- desktop/spotify-uploads -->
     <!-- Spotify with your own developer app (B6): the page's words where the phone's say phone or tap. -->
-    <string name="d_spot_about">Spotify\'s official Web API, through a developer app you make for yourself in Spotify\'s dashboard. Spotify allows a developer app in Development Mode up to 5 users and needs its owner to have Spotify Premium; yours is for you alone. You sign in on Spotify\'s own page in your browser, so Prism never sees your password, and it keeps the access on this computer only, sealed for your Windows account, never in backups. Nothing goes anywhere but Spotify and, to find each song, YouTube Music\'s search.</string>
-    <string name="d_spot_step_2">2. Click Create app. Give it any name and description (for example \"My Prism\"). The website can stay empty.</string>
-    <string name="d_spot_step_3">3. Under Redirect URIs, add this address exactly (click Copy), then click Add. If your app already works with Prism on your phone, it\'s there already: the same app and address work on both.</string>
-    <string name="d_spot_step_4">4. Under \"Which API/SDKs are you planning to use?\", check Web API. Agree to Spotify\'s terms and click Save.</string>
-    <string name="d_spot_step_6">6. Paste the Client ID here and click Connect. Spotify asks you to agree in your browser; then you can close that tab.</string>
-    <string name="d_spot_browser_done">Spotify answered. You can close this tab and go back to Prism.</string>
-    <string name="d_spot_no_browser">Prism couldn\'t open your browser. Try again.</string>
-    <string name="d_spot_keep_in_step_sub">Read again when opened, and once a day</string>
-    <string name="d_spot_keep_in_step_info">When you open one of them, Prism asks Spotify whether it changed and reads it again if it did. All of them are read again once a day while Prism is open either way.</string>
+    <string name="d_spot_about">Ang opisyal na Web API ng Spotify, sa pamamagitan ng developer app na ginagawa mo para sa sarili mo sa dashboard ng Spotify. Pinapayagan ng Spotify ang hanggang 5 user sa isang developer app na nasa Development Mode at kailangang may Spotify Premium ang may-ari nito; para sa iyo lang ang sa iyo. Nagsa-sign in ka sa mismong page ng Spotify sa browser mo, kaya hindi kailanman nakikita ng Prism ang password mo, at sa computer na ito lang nito itinatabi ang access, selyado para sa Windows account mo, hindi kailanman sa mga backup. Walang napupunta kahit saan maliban sa Spotify at, para mahanap ang bawat kanta, sa search ng YouTube Music.</string>
+    <string name="d_spot_step_2">2. I-click ang Create app. Bigyan ito ng kahit anong pangalan at description (halimbawa, \"My Prism\"). Puwedeng iwanang blangko ang website.</string>
+    <string name="d_spot_step_3">3. Sa ilalim ng Redirect URIs, idagdag nang eksakto ang address na ito (i-click ang Kopyahin), pagkatapos ay i-click ang Add. Kung gumagana na ang app mo sa Prism sa phone mo, nandoon na ito: parehong app at address ang gumagana sa dalawa.</string>
+    <string name="d_spot_step_4">4. Sa ilalim ng \"Which API/SDKs are you planning to use?\", i-check ang Web API. Sumang-ayon sa terms ng Spotify at i-click ang Save.</string>
+    <string name="d_spot_step_6">6. I-paste dito ang Client ID at i-click ang Ikonekta. Hihingin ng Spotify na sumang-ayon ka sa browser mo; pagkatapos ay puwede mo nang isara ang tab na iyon.</string>
+    <string name="d_spot_browser_done">Sumagot ang Spotify. Puwede mo nang isara ang tab na ito at bumalik sa Prism.</string>
+    <string name="d_spot_no_browser">Hindi mabuksan ng Prism ang browser mo. Subukan ulit.</string>
+    <string name="d_spot_keep_in_step_sub">Binabasa ulit kapag binuksan, at isang beses sa isang araw</string>
+    <string name="d_spot_keep_in_step_info">Kapag binuksan mo ang isa sa kanila, tinatanong ng Prism ang Spotify kung nagbago ito at binabasa ulit kung nagbago nga. Binabasa ulit silang lahat isang beses sa isang araw habang nakabukas ang Prism anuman ang mangyari.</string>
     <!-- Under the switches: what the phone has that this computer doesn't yet. -->
-    <string name="d_spot_later">Liked Songs both ways, Recent plays and Top songs and artists work on your phone. They come to the computer later.</string>
+    <string name="d_spot_later">Gumagana sa phone mo ang Liked Songs sa magkabilang panig, Mga recent play at Mga top na kanta at artist. Darating ang mga ito sa computer sa susunod.</string>
     <!-- Uploads (B9): the page's drop line. -->
-    <string name="d_uploads_drop">Or drop a music file here: MP3, M4A, WMA, FLAC or OGG</string>
+    <string name="d_uploads_drop">O mag-drop ng music file dito: MP3, M4A, WMA, FLAC o OGG</string>
     <!-- desktop/podcasts-smart -->
-    <string name="d_podcasts_loading">Loading podcasts…</string>
-    <string name="d_podcasts_error">Couldn\'t load podcasts</string>
-    <string name="d_podcasts_searching">Searching podcasts…</string>
-    <string name="d_episode_mark_played">Mark as played</string>
-    <string name="d_episode_mark_unplayed">Mark as unplayed</string>
-    <string name="d_episode_forget_progress">Reset progress</string>
-    <string name="d_smart_unmeasured_note">%1$d songs don\'t have tempo, key, or energy saved yet (audio scanning comes later).</string>
-    <string name="d_smart_days">Days</string>
-    <string name="d_tag_delete_confirm">Remove the tag \"%1$s\" from every song?</string>
+    <string name="d_podcasts_loading">Nilo-load ang mga podcast…</string>
+    <string name="d_podcasts_error">Hindi ma-load ang mga podcast</string>
+    <string name="d_podcasts_searching">Naghahanap ng mga podcast…</string>
+    <string name="d_episode_mark_played">Markahang napakinggan na</string>
+    <string name="d_episode_mark_unplayed">Markahang hindi pa napapakinggan</string>
+    <string name="d_episode_forget_progress">I-reset ang progreso</string>
+    <string name="d_smart_unmeasured_note">%1$d kanta ang wala pang naka-save na tempo, key, o energy (susunod pa ang audio scanning).</string>
+    <string name="d_smart_days">Mga Araw</string>
+    <string name="d_tag_delete_confirm">Alisin ang tag na \"%1$s\" sa bawat kanta?</string>
 </resources>

@@ -327,51 +327,51 @@
     <string name="d_imp_matching_now">در حال تطبیق: %1$s از %2$s</string>
     <!-- desktop/lyric-tools -->
     <!-- Sync these lyrics on a computer (B32): the keys, under the line count. -->
-    <string name="d_sync_keys">Press Space or Enter as each line starts. ↑ ↓ pick a line, ← → move it (Shift: further), Alt + ← → move them all, Backspace undoes, P plays or pauses, Ctrl + S saves. Click a line to play from it.</string>
+    <string name="d_sync_keys">با شروع هر خط Space یا Enter بزنید. ↑ ↓ یک خط را انتخاب می‌کند، ← → آن را جابه‌جا می‌کند (Shift: بیشتر)، Alt + ← → همه را جابه‌جا می‌کند، Backspace برمی‌گرداند، P پخش یا مکث می‌کند، Ctrl + S ذخیره می‌کند. برای پخش از یک خط روی آن کلیک کنید.</string>
     <!-- When another song is playing than the one being synced. -->
-    <string name="d_sync_play_this_song">Play this song again to mark its lines.</string>
-    <string name="d_lrclib_saved_note">Saved on this computer. Share these synced lyrics to LRCLIB so others get them too?</string>
-    <string name="d_lrclib_failed_kept">Your synced lyrics are still saved on this computer.</string>
+    <string name="d_sync_play_this_song">برای نشانه‌گذاری خط‌های این آهنگ، دوباره آن را پخش کنید.</string>
+    <string name="d_lrclib_saved_note">روی این رایانه ذخیره شد. این متن همگام‌شده را در LRCLIB به اشتراک می‌گذارید تا دیگران هم آن را داشته باشند؟</string>
+    <string name="d_lrclib_failed_kept">متن همگام‌شدهٔ شما همچنان روی این رایانه ذخیره شده است.</string>
     <!-- Picked lyric lines copied as text (B33). -->
-    <string name="d_lyric_lines_copied">Lines copied</string>
+    <string name="d_lyric_lines_copied">خط‌ها کپی شدند</string>
     <!-- desktop/finish-m4 -->
     <!-- Self-test, diagnostics and crash log (B47). -->
-    <string name="d_override_selftest_info">A few quick checks, one after another, and what to do when one fails. They ask only YouTube and one lyrics service, as playing a song does. The result stays on this computer unless you copy it.</string>
-    <string name="d_override_selftest_fix_online">Connect this computer to the internet, then check again.</string>
-    <string name="d_override_selftest_fix_solver">Prism couldn\'t run YouTube\'s player script on this computer. Check for a Prism update, then check again.</string>
-    <string name="d_selftest_copy">Copy the result</string>
+    <string name="d_override_selftest_info">چند بررسی سریع، یکی پس از دیگری، و اینکه وقتی یکی ناموفق بود چه کنید. فقط از YouTube و یک سرویس متن آهنگ می‌پرسد، مثل پخش یک آهنگ. نتیجه روی این رایانه می‌ماند، مگر اینکه آن را کپی کنید.</string>
+    <string name="d_override_selftest_fix_online">این رایانه را به اینترنت وصل کنید، سپس دوباره بررسی کنید.</string>
+    <string name="d_override_selftest_fix_solver">Prism نتوانست اسکریپت پخش‌کنندهٔ YouTube را روی این رایانه اجرا کند. به‌روزرسانی Prism را بررسی کنید، سپس دوباره امتحان کنید.</string>
+    <string name="d_selftest_copy">کپی نتیجه</string>
     <!-- The last crash's row: %1$s is its date and time. -->
-    <string name="d_last_crash_copy">%1$s · click to copy its details</string>
-    <string name="d_crash_info">Prism closed unexpectedly. What went wrong is kept on this computer (only the last few crashes). Sharing it, through GitHub for example, helps fix it. Nothing is sent anywhere unless you share it.</string>
-    <string name="d_copy_diagnostics">Copy diagnostics</string>
-    <string name="d_copy_diagnostics_info">The log, the last crashes and the audio settings, as text. Paste them where you report a problem.</string>
-    <string name="d_open_diagnostics_folder">Open the folder</string>
-    <string name="d_open_diagnostics_folder_info">Where the log and the crashes are kept on this computer</string>
+    <string name="d_last_crash_copy">%1$s · برای کپی جزئیات کلیک کنید</string>
+    <string name="d_crash_info">Prism ناگهان بسته شد. مشکل روی همین رایانه ثبت شده (فقط چند خرابی آخر). به اشتراک گذاشتنش، مثلاً از طریق GitHub، به رفع آن کمک می‌کند. تا خودتان به اشتراک نگذارید چیزی جایی فرستاده نمی‌شود.</string>
+    <string name="d_copy_diagnostics">کپی اطلاعات عیب‌یابی</string>
+    <string name="d_copy_diagnostics_info">گزارش، آخرین خرابی‌ها و تنظیمات صدا به‌صورت متن. آن‌ها را جایی که مشکل را گزارش می‌کنید بچسبانید.</string>
+    <string name="d_open_diagnostics_folder">باز کردن پوشه</string>
+    <string name="d_open_diagnostics_folder_info">جایی که گزارش و خرابی‌ها روی این رایانه نگهداری می‌شوند</string>
     <!-- Customize Home's "Add a section": how to pin an album, playlist or artist on the desktop. -->
-    <string name="d_override_to_pin_section">To pin an album or playlist as a section: open its page and click \"Pin to Home\".</string>
+    <string name="d_override_to_pin_section">برای سنجاق کردن آلبوم یا فهرست پخش به‌عنوان بخش: صفحهٔ آن را باز کنید و روی «سنجاق به صفحه اصلی» کلیک کنید.</string>
     <!-- desktop/spotify-uploads -->
     <!-- Spotify with your own developer app (B6): the page's words where the phone's say phone or tap. -->
-    <string name="d_spot_about">Spotify\'s official Web API, through a developer app you make for yourself in Spotify\'s dashboard. Spotify allows a developer app in Development Mode up to 5 users and needs its owner to have Spotify Premium; yours is for you alone. You sign in on Spotify\'s own page in your browser, so Prism never sees your password, and it keeps the access on this computer only, sealed for your Windows account, never in backups. Nothing goes anywhere but Spotify and, to find each song, YouTube Music\'s search.</string>
-    <string name="d_spot_step_2">2. Click Create app. Give it any name and description (for example \"My Prism\"). The website can stay empty.</string>
-    <string name="d_spot_step_3">3. Under Redirect URIs, add this address exactly (click Copy), then click Add. If your app already works with Prism on your phone, it\'s there already: the same app and address work on both.</string>
-    <string name="d_spot_step_4">4. Under \"Which API/SDKs are you planning to use?\", check Web API. Agree to Spotify\'s terms and click Save.</string>
-    <string name="d_spot_step_6">6. Paste the Client ID here and click Connect. Spotify asks you to agree in your browser; then you can close that tab.</string>
-    <string name="d_spot_browser_done">Spotify answered. You can close this tab and go back to Prism.</string>
-    <string name="d_spot_no_browser">Prism couldn\'t open your browser. Try again.</string>
-    <string name="d_spot_keep_in_step_sub">Read again when opened, and once a day</string>
-    <string name="d_spot_keep_in_step_info">When you open one of them, Prism asks Spotify whether it changed and reads it again if it did. All of them are read again once a day while Prism is open either way.</string>
+    <string name="d_spot_about">‏Web API رسمی Spotify، از طریق یک برنامهٔ توسعه‌دهنده که برای خودتان در داشبورد Spotify می‌سازید. Spotify به یک برنامهٔ توسعه‌دهنده در Development Mode حداکثر ۵ کاربر اجازه می‌دهد و لازم است صاحبش Spotify Premium داشته باشد؛ برنامهٔ شما فقط برای خودتان است. ورود را در صفحهٔ خود Spotify در مرورگرتان انجام می‌دهید، پس Prism هرگز گذرواژهٔ شما را نمی‌بیند، و دسترسی را فقط روی همین رایانه نگه می‌دارد، مهر شده برای حساب Windows شما، هرگز در پشتیبان‌ها. هیچ چیز جز به Spotify و، برای پیدا کردن هر آهنگ، به جستجوی YouTube Music نمی‌رود.</string>
+    <string name="d_spot_step_2">۲. روی Create app کلیک کنید. هر نام و توضیحی خواستید بدهید (مثلاً «My Prism»). وب‌سایت می‌تواند خالی بماند.</string>
+    <string name="d_spot_step_3">۳. زیر Redirect URIs، دقیقاً این نشانی را اضافه کنید (روی کپی کلیک کنید)، بعد روی Add کلیک کنید. اگر برنامه‌تان از قبل با Prism روی گوشی شما کار می‌کند، از قبل آنجاست: همان برنامه و نشانی روی هر دو کار می‌کند.</string>
+    <string name="d_spot_step_4">۴. زیر «Which API/SDKs are you planning to use?»، گزینهٔ Web API را تیک بزنید. شرایط Spotify را بپذیرید و روی Save کلیک کنید.</string>
+    <string name="d_spot_step_6">۶. Client ID را اینجا بچسبانید و روی «اتصال» کلیک کنید. Spotify در مرورگرتان از شما می‌خواهد موافقت کنید؛ بعد می‌توانید آن زبانه را ببندید.</string>
+    <string name="d_spot_browser_done">Spotify پاسخ داد. می‌توانید این زبانه را ببندید و به Prism برگردید.</string>
+    <string name="d_spot_no_browser">Prism نتوانست مرورگرتان را باز کند. دوباره امتحان کنید.</string>
+    <string name="d_spot_keep_in_step_sub">هنگام باز کردن دوباره خوانده می‌شوند، و روزی یک بار</string>
+    <string name="d_spot_keep_in_step_info">وقتی یکی از آن‌ها را باز می‌کنید، Prism از Spotify می‌پرسد که تغییر کرده یا نه و اگر کرده بود دوباره آن را می‌خواند. در هر حال تا وقتی Prism باز است همهٔ آن‌ها روزی یک بار دوباره خوانده می‌شوند.</string>
     <!-- Under the switches: what the phone has that this computer doesn't yet. -->
-    <string name="d_spot_later">Liked Songs both ways, Recent plays and Top songs and artists work on your phone. They come to the computer later.</string>
+    <string name="d_spot_later">آهنگ‌های پسندیده در هر دو طرف، پخش‌های اخیر و آهنگ‌ها و هنرمندان برتر روی گوشی شما کار می‌کنند. بعداً به رایانه می‌آیند.</string>
     <!-- Uploads (B9): the page's drop line. -->
-    <string name="d_uploads_drop">Or drop a music file here: MP3, M4A, WMA, FLAC or OGG</string>
+    <string name="d_uploads_drop">یا یک فایل موسیقی را اینجا رها کنید: MP3، M4A، WMA، FLAC یا OGG</string>
     <!-- desktop/podcasts-smart -->
-    <string name="d_podcasts_loading">Loading podcasts…</string>
-    <string name="d_podcasts_error">Couldn\'t load podcasts</string>
-    <string name="d_podcasts_searching">Searching podcasts…</string>
-    <string name="d_episode_mark_played">Mark as played</string>
-    <string name="d_episode_mark_unplayed">Mark as unplayed</string>
-    <string name="d_episode_forget_progress">Reset progress</string>
-    <string name="d_smart_unmeasured_note">%1$d songs don\'t have tempo, key, or energy saved yet (audio scanning comes later).</string>
-    <string name="d_smart_days">Days</string>
-    <string name="d_tag_delete_confirm">Remove the tag \"%1$s\" from every song?</string>
+    <string name="d_podcasts_loading">در حال بارگذاری پادکست‌ها…</string>
+    <string name="d_podcasts_error">پادکست‌ها بارگذاری نشدند</string>
+    <string name="d_podcasts_searching">در حال جستجوی پادکست‌ها…</string>
+    <string name="d_episode_mark_played">علامت‌گذاری به‌عنوان پخش‌شده</string>
+    <string name="d_episode_mark_unplayed">علامت‌گذاری به‌عنوان پخش‌نشده</string>
+    <string name="d_episode_forget_progress">بازنشانی پیشرفت</string>
+    <string name="d_smart_unmeasured_note">%1$d آهنگ هنوز تمپو، گام یا انرژی ذخیره‌شده ندارند (تحلیل صدا بعداً می‌آید).</string>
+    <string name="d_smart_days">روز</string>
+    <string name="d_tag_delete_confirm">برچسب \"%1$s\" از همهٔ آهنگ‌ها حذف شود؟</string>
 </resources>

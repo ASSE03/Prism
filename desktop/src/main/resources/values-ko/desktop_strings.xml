@@ -326,51 +326,51 @@
     <string name="d_imp_matching_now">지금 맞추는 중: %1$s / %2$s</string>
     <!-- desktop/lyric-tools -->
     <!-- Sync these lyrics on a computer (B32): the keys, under the line count. -->
-    <string name="d_sync_keys">Press Space or Enter as each line starts. ↑ ↓ pick a line, ← → move it (Shift: further), Alt + ← → move them all, Backspace undoes, P plays or pauses, Ctrl + S saves. Click a line to play from it.</string>
+    <string name="d_sync_keys">각 줄이 시작할 때 Space 또는 Enter를 누르세요. ↑ ↓ 줄 선택, ← → 이동(Shift: 더 멀리), Alt + ← → 전체 이동, Backspace 실행 취소, P 재생/일시정지, Ctrl + S 저장. 줄을 클릭하면 거기서부터 재생해요.</string>
     <!-- When another song is playing than the one being synced. -->
-    <string name="d_sync_play_this_song">Play this song again to mark its lines.</string>
-    <string name="d_lrclib_saved_note">Saved on this computer. Share these synced lyrics to LRCLIB so others get them too?</string>
-    <string name="d_lrclib_failed_kept">Your synced lyrics are still saved on this computer.</string>
+    <string name="d_sync_play_this_song">줄을 표시하려면 이 곡을 다시 재생하세요.</string>
+    <string name="d_lrclib_saved_note">이 컴퓨터에 저장됐어요. 다른 사람도 볼 수 있게 이 싱크 가사를 LRCLIB에 공유할까요?</string>
+    <string name="d_lrclib_failed_kept">싱크한 가사는 여전히 이 컴퓨터에 저장돼 있어요.</string>
     <!-- Picked lyric lines copied as text (B33). -->
-    <string name="d_lyric_lines_copied">Lines copied</string>
+    <string name="d_lyric_lines_copied">줄을 복사했어요</string>
     <!-- desktop/finish-m4 -->
     <!-- Self-test, diagnostics and crash log (B47). -->
-    <string name="d_override_selftest_info">A few quick checks, one after another, and what to do when one fails. They ask only YouTube and one lyrics service, as playing a song does. The result stays on this computer unless you copy it.</string>
-    <string name="d_override_selftest_fix_online">Connect this computer to the internet, then check again.</string>
-    <string name="d_override_selftest_fix_solver">Prism couldn\'t run YouTube\'s player script on this computer. Check for a Prism update, then check again.</string>
-    <string name="d_selftest_copy">Copy the result</string>
+    <string name="d_override_selftest_info">간단한 점검을 차례로 하고, 실패하면 어떻게 해야 하는지 알려 줘요. 곡을 재생할 때처럼 YouTube와 가사 서비스 한 곳에만 요청해요. 복사하지 않는 한 결과는 이 컴퓨터에만 남아요.</string>
+    <string name="d_override_selftest_fix_online">이 컴퓨터를 인터넷에 연결한 뒤 다시 점검하세요.</string>
+    <string name="d_override_selftest_fix_solver">Prism이 이 컴퓨터에서 YouTube 플레이어 스크립트를 실행하지 못했어요. Prism 업데이트를 확인한 뒤 다시 점검하세요.</string>
+    <string name="d_selftest_copy">결과 복사</string>
     <!-- The last crash's row: %1$s is its date and time. -->
-    <string name="d_last_crash_copy">%1$s · click to copy its details</string>
-    <string name="d_crash_info">Prism closed unexpectedly. What went wrong is kept on this computer (only the last few crashes). Sharing it, through GitHub for example, helps fix it. Nothing is sent anywhere unless you share it.</string>
-    <string name="d_copy_diagnostics">Copy diagnostics</string>
-    <string name="d_copy_diagnostics_info">The log, the last crashes and the audio settings, as text. Paste them where you report a problem.</string>
-    <string name="d_open_diagnostics_folder">Open the folder</string>
-    <string name="d_open_diagnostics_folder_info">Where the log and the crashes are kept on this computer</string>
+    <string name="d_last_crash_copy">%1$s · 클릭해서 세부 정보 복사</string>
+    <string name="d_crash_info">Prism이 예기치 않게 종료됐어요. 문제 내용은 이 컴퓨터에 저장돼요(최근 몇 건만). GitHub 등으로 공유하면 문제 해결에 도움이 돼요. 직접 공유하지 않으면 어디에도 전송되지 않아요.</string>
+    <string name="d_copy_diagnostics">진단 정보 복사</string>
+    <string name="d_copy_diagnostics_info">로그, 최근 오류, 오디오 설정을 텍스트로 복사해요. 문제를 제보하는 곳에 붙여 넣으세요.</string>
+    <string name="d_open_diagnostics_folder">폴더 열기</string>
+    <string name="d_open_diagnostics_folder_info">이 컴퓨터에 로그와 오류 기록이 보관되는 위치</string>
     <!-- Customize Home's "Add a section": how to pin an album, playlist or artist on the desktop. -->
-    <string name="d_override_to_pin_section">To pin an album or playlist as a section: open its page and click \"Pin to Home\".</string>
+    <string name="d_override_to_pin_section">앨범이나 재생목록을 섹션으로 고정하려면 해당 페이지를 열고 \"홈에 고정\"을 클릭하세요.</string>
     <!-- desktop/spotify-uploads -->
     <!-- Spotify with your own developer app (B6): the page's words where the phone's say phone or tap. -->
-    <string name="d_spot_about">Spotify\'s official Web API, through a developer app you make for yourself in Spotify\'s dashboard. Spotify allows a developer app in Development Mode up to 5 users and needs its owner to have Spotify Premium; yours is for you alone. You sign in on Spotify\'s own page in your browser, so Prism never sees your password, and it keeps the access on this computer only, sealed for your Windows account, never in backups. Nothing goes anywhere but Spotify and, to find each song, YouTube Music\'s search.</string>
-    <string name="d_spot_step_2">2. Click Create app. Give it any name and description (for example \"My Prism\"). The website can stay empty.</string>
-    <string name="d_spot_step_3">3. Under Redirect URIs, add this address exactly (click Copy), then click Add. If your app already works with Prism on your phone, it\'s there already: the same app and address work on both.</string>
-    <string name="d_spot_step_4">4. Under \"Which API/SDKs are you planning to use?\", check Web API. Agree to Spotify\'s terms and click Save.</string>
-    <string name="d_spot_step_6">6. Paste the Client ID here and click Connect. Spotify asks you to agree in your browser; then you can close that tab.</string>
-    <string name="d_spot_browser_done">Spotify answered. You can close this tab and go back to Prism.</string>
-    <string name="d_spot_no_browser">Prism couldn\'t open your browser. Try again.</string>
-    <string name="d_spot_keep_in_step_sub">Read again when opened, and once a day</string>
-    <string name="d_spot_keep_in_step_info">When you open one of them, Prism asks Spotify whether it changed and reads it again if it did. All of them are read again once a day while Prism is open either way.</string>
+    <string name="d_spot_about">Spotify 대시보드에서 직접 만드는 개발자 앱을 통한 Spotify의 공식 Web API예요. Spotify는 Development Mode의 개발자 앱에 사용자를 5명까지 허용하고, 앱 소유자에게 Spotify Premium이 필요해요. 내 앱은 나만 써요. 로그인은 브라우저의 Spotify 자체 페이지에서 하므로 Prism은 비밀번호를 볼 수 없고, 액세스 권한은 Windows 계정용으로 봉인되어 이 컴퓨터에만 남으며 백업에는 절대 넣지 않아요. 아무것도 Spotify와, 각 곡을 찾기 위한 YouTube Music 검색 말고는 어디에도 가지 않아요.</string>
+    <string name="d_spot_step_2">2. Create app을 클릭하세요. 이름과 설명은 아무거나 입력하세요(예: \"My Prism\"). 웹사이트는 비워 둬도 돼요.</string>
+    <string name="d_spot_step_3">3. Redirect URIs에 이 주소를 정확히 추가하고(복사 클릭) Add를 클릭하세요. 휴대전화의 Prism에서 이미 앱이 동작하고 있다면 이미 들어가 있어요. 같은 앱과 주소가 양쪽에서 모두 동작해요.</string>
+    <string name="d_spot_step_4">4. \"Which API/SDKs are you planning to use?\"에서 Web API를 체크하세요. Spotify 약관에 동의하고 Save를 클릭하세요.</string>
+    <string name="d_spot_step_6">6. 여기에 Client ID를 붙여 넣고 연결을 클릭하세요. 브라우저에서 Spotify가 동의를 요청해요. 끝난 뒤 그 탭을 닫아도 돼요.</string>
+    <string name="d_spot_browser_done">Spotify가 응답했어요. 이 탭을 닫고 Prism으로 돌아가도 돼요.</string>
+    <string name="d_spot_no_browser">Prism이 브라우저를 열지 못했어요. 다시 시도하세요.</string>
+    <string name="d_spot_keep_in_step_sub">열 때, 그리고 하루에 한 번 다시 읽기</string>
+    <string name="d_spot_keep_in_step_info">재생목록을 열면 Prism이 Spotify에 바뀐 게 있는지 묻고, 바뀌었으면 다시 읽어요. 어쨌든 Prism이 열려 있는 동안 하루에 한 번 모두 다시 읽어요.</string>
     <!-- Under the switches: what the phone has that this computer doesn't yet. -->
-    <string name="d_spot_later">Liked Songs both ways, Recent plays and Top songs and artists work on your phone. They come to the computer later.</string>
+    <string name="d_spot_later">양쪽에서 좋아요 표시한 곡, 최근 재생, 인기 곡과 아티스트는 휴대전화에서 동작해요. 컴퓨터에는 나중에 추가될 예정이에요.</string>
     <!-- Uploads (B9): the page's drop line. -->
-    <string name="d_uploads_drop">Or drop a music file here: MP3, M4A, WMA, FLAC or OGG</string>
+    <string name="d_uploads_drop">또는 음악 파일을 여기에 놓으세요: MP3, M4A, WMA, FLAC 또는 OGG</string>
     <!-- desktop/podcasts-smart -->
-    <string name="d_podcasts_loading">Loading podcasts…</string>
-    <string name="d_podcasts_error">Couldn\'t load podcasts</string>
-    <string name="d_podcasts_searching">Searching podcasts…</string>
-    <string name="d_episode_mark_played">Mark as played</string>
-    <string name="d_episode_mark_unplayed">Mark as unplayed</string>
-    <string name="d_episode_forget_progress">Reset progress</string>
-    <string name="d_smart_unmeasured_note">%1$d songs don\'t have tempo, key, or energy saved yet (audio scanning comes later).</string>
-    <string name="d_smart_days">Days</string>
-    <string name="d_tag_delete_confirm">Remove the tag \"%1$s\" from every song?</string>
+    <string name="d_podcasts_loading">팟캐스트 불러오는 중…</string>
+    <string name="d_podcasts_error">팟캐스트를 불러오지 못했어요</string>
+    <string name="d_podcasts_searching">팟캐스트 검색 중…</string>
+    <string name="d_episode_mark_played">재생함으로 표시</string>
+    <string name="d_episode_mark_unplayed">재생 안 함으로 표시</string>
+    <string name="d_episode_forget_progress">진행률 초기화</string>
+    <string name="d_smart_unmeasured_note">%1$d곡에 아직 템포, 키, 에너지가 저장되지 않았어요(오디오 분석은 나중에 지원돼요).</string>
+    <string name="d_smart_days">일</string>
+    <string name="d_tag_delete_confirm">모든 곡에서 \"%1$s\" 태그를 제거할까요?</string>
 </resources>

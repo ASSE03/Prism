@@ -327,51 +327,51 @@
     <string name="d_imp_matching_now">Ταίριασμα τώρα: %1$s από %2$s</string>
     <!-- desktop/lyric-tools -->
     <!-- Sync these lyrics on a computer (B32): the keys, under the line count. -->
-    <string name="d_sync_keys">Press Space or Enter as each line starts. ↑ ↓ pick a line, ← → move it (Shift: further), Alt + ← → move them all, Backspace undoes, P plays or pauses, Ctrl + S saves. Click a line to play from it.</string>
+    <string name="d_sync_keys">Πάτα Space ή Enter καθώς ξεκινά κάθε στίχος. ↑ ↓ διαλέγει στίχο, ← → τον μετακινεί (Shift: πιο μακριά), Alt + ← → μετακινεί όλους, Backspace αναιρεί, P παίζει ή κάνει παύση, Ctrl + S αποθηκεύει. Κάνε κλικ σε έναν στίχο για αναπαραγωγή από εκεί.</string>
     <!-- When another song is playing than the one being synced. -->
-    <string name="d_sync_play_this_song">Play this song again to mark its lines.</string>
-    <string name="d_lrclib_saved_note">Saved on this computer. Share these synced lyrics to LRCLIB so others get them too?</string>
-    <string name="d_lrclib_failed_kept">Your synced lyrics are still saved on this computer.</string>
+    <string name="d_sync_play_this_song">Παίξε ξανά αυτό το τραγούδι για να σημειώσεις τους στίχους του.</string>
+    <string name="d_lrclib_saved_note">Αποθηκεύτηκε σε αυτόν τον υπολογιστή. Να μοιραστείς αυτούς τους συγχρονισμένους στίχους στο LRCLIB ώστε να τους έχουν και άλλοι;</string>
+    <string name="d_lrclib_failed_kept">Οι συγχρονισμένοι στίχοι σου παραμένουν αποθηκευμένοι σε αυτόν τον υπολογιστή.</string>
     <!-- Picked lyric lines copied as text (B33). -->
-    <string name="d_lyric_lines_copied">Lines copied</string>
+    <string name="d_lyric_lines_copied">Οι στίχοι αντιγράφηκαν</string>
     <!-- desktop/finish-m4 -->
     <!-- Self-test, diagnostics and crash log (B47). -->
-    <string name="d_override_selftest_info">A few quick checks, one after another, and what to do when one fails. They ask only YouTube and one lyrics service, as playing a song does. The result stays on this computer unless you copy it.</string>
-    <string name="d_override_selftest_fix_online">Connect this computer to the internet, then check again.</string>
-    <string name="d_override_selftest_fix_solver">Prism couldn\'t run YouTube\'s player script on this computer. Check for a Prism update, then check again.</string>
-    <string name="d_selftest_copy">Copy the result</string>
+    <string name="d_override_selftest_info">Μερικοί γρήγοροι έλεγχοι, ο ένας μετά τον άλλον, και τι να κάνεις όταν κάποιος αποτύχει. Ρωτούν μόνο το YouTube και μία υπηρεσία στίχων, όπως κάνει η αναπαραγωγή ενός τραγουδιού. Το αποτέλεσμα μένει σε αυτόν τον υπολογιστή, εκτός αν το αντιγράψεις.</string>
+    <string name="d_override_selftest_fix_online">Σύνδεσε αυτόν τον υπολογιστή στο διαδίκτυο και έλεγξε ξανά.</string>
+    <string name="d_override_selftest_fix_solver">Το Prism δεν μπόρεσε να εκτελέσει το script του player του YouTube σε αυτόν τον υπολογιστή. Έλεγξε αν υπάρχει ενημέρωση για το Prism και δοκίμασε ξανά.</string>
+    <string name="d_selftest_copy">Αντιγραφή του αποτελέσματος</string>
     <!-- The last crash's row: %1$s is its date and time. -->
-    <string name="d_last_crash_copy">%1$s · click to copy its details</string>
-    <string name="d_crash_info">Prism closed unexpectedly. What went wrong is kept on this computer (only the last few crashes). Sharing it, through GitHub for example, helps fix it. Nothing is sent anywhere unless you share it.</string>
-    <string name="d_copy_diagnostics">Copy diagnostics</string>
-    <string name="d_copy_diagnostics_info">The log, the last crashes and the audio settings, as text. Paste them where you report a problem.</string>
-    <string name="d_open_diagnostics_folder">Open the folder</string>
-    <string name="d_open_diagnostics_folder_info">Where the log and the crashes are kept on this computer</string>
+    <string name="d_last_crash_copy">%1$s · κάνε κλικ για αντιγραφή των λεπτομερειών</string>
+    <string name="d_crash_info">Το Prism έκλεισε απρόσμενα. Τι πήγε στραβά κρατιέται σε αυτόν τον υπολογιστή (μόνο τα τελευταία σφάλματα). Αν το κοινοποιήσεις, για παράδειγμα μέσω GitHub, βοηθάς να διορθωθεί. Τίποτα δεν στέλνεται πουθενά, εκτός αν το κοινοποιήσεις.</string>
+    <string name="d_copy_diagnostics">Αντιγραφή διαγνωστικών</string>
+    <string name="d_copy_diagnostics_info">Το αρχείο καταγραφής, τα τελευταία σφάλματα και οι ρυθμίσεις ήχου, ως κείμενο. Επικόλλησέ τα εκεί που αναφέρεις ένα πρόβλημα.</string>
+    <string name="d_open_diagnostics_folder">Άνοιγμα φακέλου</string>
+    <string name="d_open_diagnostics_folder_info">Όπου φυλάσσονται το αρχείο καταγραφής και τα σφάλματα σε αυτόν τον υπολογιστή</string>
     <!-- Customize Home's "Add a section": how to pin an album, playlist or artist on the desktop. -->
-    <string name="d_override_to_pin_section">To pin an album or playlist as a section: open its page and click \"Pin to Home\".</string>
+    <string name="d_override_to_pin_section">Για να καρφιτσώσεις ένα άλμπουμ ή μια playlist ως ενότητα: άνοιξε τη σελίδα του και κάνε κλικ στο «Καρφίτσωμα στην Αρχική».</string>
     <!-- desktop/spotify-uploads -->
     <!-- Spotify with your own developer app (B6): the page's words where the phone's say phone or tap. -->
-    <string name="d_spot_about">Spotify\'s official Web API, through a developer app you make for yourself in Spotify\'s dashboard. Spotify allows a developer app in Development Mode up to 5 users and needs its owner to have Spotify Premium; yours is for you alone. You sign in on Spotify\'s own page in your browser, so Prism never sees your password, and it keeps the access on this computer only, sealed for your Windows account, never in backups. Nothing goes anywhere but Spotify and, to find each song, YouTube Music\'s search.</string>
-    <string name="d_spot_step_2">2. Click Create app. Give it any name and description (for example \"My Prism\"). The website can stay empty.</string>
-    <string name="d_spot_step_3">3. Under Redirect URIs, add this address exactly (click Copy), then click Add. If your app already works with Prism on your phone, it\'s there already: the same app and address work on both.</string>
-    <string name="d_spot_step_4">4. Under \"Which API/SDKs are you planning to use?\", check Web API. Agree to Spotify\'s terms and click Save.</string>
-    <string name="d_spot_step_6">6. Paste the Client ID here and click Connect. Spotify asks you to agree in your browser; then you can close that tab.</string>
-    <string name="d_spot_browser_done">Spotify answered. You can close this tab and go back to Prism.</string>
-    <string name="d_spot_no_browser">Prism couldn\'t open your browser. Try again.</string>
-    <string name="d_spot_keep_in_step_sub">Read again when opened, and once a day</string>
-    <string name="d_spot_keep_in_step_info">When you open one of them, Prism asks Spotify whether it changed and reads it again if it did. All of them are read again once a day while Prism is open either way.</string>
+    <string name="d_spot_about">Το επίσημο Web API του Spotify, μέσω μιας εφαρμογής προγραμματιστή που φτιάχνεις για τον εαυτό σου στο dashboard του Spotify. Το Spotify επιτρέπει σε μια εφαρμογή προγραμματιστή σε Development Mode έως 5 χρήστες και ζητά ο κάτοχός της να έχει Spotify Premium· η δική σου είναι μόνο για σένα. Συνδέεσαι στη σελίδα του ίδιου του Spotify στον περιηγητή σου, οπότε το Prism δεν βλέπει ποτέ τον κωδικό σου, και κρατά την πρόσβαση μόνο σε αυτόν τον υπολογιστή, σφραγισμένη για τον λογαριασμό σου στα Windows, ποτέ σε αντίγραφα ασφαλείας. Τίποτα δεν πηγαίνει πουθενά εκτός από το Spotify και, για να βρεθεί κάθε τραγούδι, την αναζήτηση του YouTube Music.</string>
+    <string name="d_spot_step_2">2. Κάνε κλικ στο Create app. Δώσε της όποιο όνομα και περιγραφή θέλεις (για παράδειγμα \"My Prism\"). Το website μπορεί να μείνει κενό.</string>
+    <string name="d_spot_step_3">3. Στο Redirect URIs, πρόσθεσε ακριβώς αυτή τη διεύθυνση (κάνε κλικ στην Αντιγραφή) και μετά κάνε κλικ στο Add. Αν η εφαρμογή σου λειτουργεί ήδη με το Prism στο τηλέφωνό σου, υπάρχει ήδη εκεί: η ίδια εφαρμογή και διεύθυνση λειτουργούν και στα δύο.</string>
+    <string name="d_spot_step_4">4. Στο \"Which API/SDKs are you planning to use?\", τσέκαρε το Web API. Αποδέξου τους όρους του Spotify και κάνε κλικ στο Save.</string>
+    <string name="d_spot_step_6">6. Επικόλλησε το Client ID εδώ και κάνε κλικ στη Σύνδεση. Το Spotify σου ζητά να συμφωνήσεις στον περιηγητή σου· μετά μπορείς να κλείσεις εκείνη την καρτέλα.</string>
+    <string name="d_spot_browser_done">Το Spotify απάντησε. Μπορείς να κλείσεις αυτή την καρτέλα και να γυρίσεις στο Prism.</string>
+    <string name="d_spot_no_browser">Το Prism δεν μπόρεσε να ανοίξει τον περιηγητή σου. Δοκίμασε ξανά.</string>
+    <string name="d_spot_keep_in_step_sub">Νέα ανάγνωση όταν ανοίγουν, και μία φορά την ημέρα</string>
+    <string name="d_spot_keep_in_step_info">Όταν ανοίγεις ένα από αυτά, το Prism ρωτά το Spotify αν άλλαξε και το διαβάζει ξανά αν ναι. Όλα διαβάζονται ξανά μία φορά την ημέρα όσο το Prism είναι ανοιχτό, ούτως ή άλλως.</string>
     <!-- Under the switches: what the phone has that this computer doesn't yet. -->
-    <string name="d_spot_later">Liked Songs both ways, Recent plays and Top songs and artists work on your phone. They come to the computer later.</string>
+    <string name="d_spot_later">Τα Αγαπημένα τραγούδια και προς τις δύο πλευρές, οι Πρόσφατες αναπαραγωγές και τα Κορυφαία τραγούδια και καλλιτέχνες λειτουργούν στο τηλέφωνό σου. Θα έρθουν στον υπολογιστή αργότερα.</string>
     <!-- Uploads (B9): the page's drop line. -->
-    <string name="d_uploads_drop">Or drop a music file here: MP3, M4A, WMA, FLAC or OGG</string>
+    <string name="d_uploads_drop">Ή σύρε εδώ ένα αρχείο μουσικής: MP3, M4A, WMA, FLAC ή OGG</string>
     <!-- desktop/podcasts-smart -->
-    <string name="d_podcasts_loading">Loading podcasts…</string>
-    <string name="d_podcasts_error">Couldn\'t load podcasts</string>
-    <string name="d_podcasts_searching">Searching podcasts…</string>
-    <string name="d_episode_mark_played">Mark as played</string>
-    <string name="d_episode_mark_unplayed">Mark as unplayed</string>
-    <string name="d_episode_forget_progress">Reset progress</string>
-    <string name="d_smart_unmeasured_note">%1$d songs don\'t have tempo, key, or energy saved yet (audio scanning comes later).</string>
-    <string name="d_smart_days">Days</string>
-    <string name="d_tag_delete_confirm">Remove the tag \"%1$s\" from every song?</string>
+    <string name="d_podcasts_loading">Φόρτωση podcast…</string>
+    <string name="d_podcasts_error">Δεν ήταν δυνατή η φόρτωση των podcast</string>
+    <string name="d_podcasts_searching">Αναζήτηση podcast…</string>
+    <string name="d_episode_mark_played">Σήμανση ως ακουσμένο</string>
+    <string name="d_episode_mark_unplayed">Σήμανση ως μη ακουσμένο</string>
+    <string name="d_episode_forget_progress">Επαναφορά προόδου</string>
+    <string name="d_smart_unmeasured_note">%1$d τραγούδια δεν έχουν ακόμα αποθηκευμένο ρυθμό, τονικότητα ή ενέργεια (η ανάλυση ήχου έρχεται αργότερα).</string>
+    <string name="d_smart_days">Ημέρες</string>
+    <string name="d_tag_delete_confirm">Να αφαιρεθεί η ετικέτα \"%1$s\" από κάθε τραγούδι;</string>
 </resources>
