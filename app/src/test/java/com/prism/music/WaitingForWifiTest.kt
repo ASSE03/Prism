@@ -72,7 +72,19 @@ class WaitingForWifiTest {
         assertFalse("another song waits too: the network rule stays", OnceOnMobile.allows(setOf("a", "b"), setOf("a")))
         assertTrue(OnceOnMobile.allows(setOf("a", "b"), setOf("a", "b")))
         assertFalse("nothing waiting", OnceOnMobile.allows(emptySet(), setOf("a")))
-        assertEquals("once it finished it is forgotten", setOf("b"), OnceOnMobile.keep(setOf("a", "b"), setOf("a")))
+    }
+
+    @Test fun anIdThatNeverReachesTheListStopsHoldingTheOthersAfterTheGraceTime() {
+        val once = mapOf("video1" to 1_000L)
+        assertEquals("just asked: kept", once, OnceOnMobile.prune(once, emptySet(), 1_000L + OnceOnMobile.GRACE_MS - 1, unmetered = false))
+        assertTrue("never showed up: dropped", OnceOnMobile.prune(once, emptySet(), 1_000L + OnceOnMobile.GRACE_MS, unmetered = false).isEmpty())
+        assertEquals("waiting in the list: kept", once, OnceOnMobile.prune(once, setOf("video1"), 1_000L + 10 * OnceOnMobile.GRACE_MS, unmetered = false))
+        assertTrue("finished (no longer waiting): dropped", OnceOnMobile.prune(once, setOf("other"), 1_000L + OnceOnMobile.GRACE_MS, unmetered = false).isEmpty())
+    }
+
+    @Test fun wifiReturningReleasesEverything() {
+        val once = mapOf("a" to 1_000L, "b" to 1_000L)
+        assertTrue(OnceOnMobile.prune(once, setOf("a", "b"), 1_001L, unmetered = true).isEmpty())
     }
 
     @Test fun theBarOffersDownloadNowAndRunsIt() {

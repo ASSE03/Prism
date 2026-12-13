@@ -32,6 +32,13 @@ class WifiHint(private val clock: () -> Long) {
 object OnceOnMobile {
     fun allows(waiting: Set<String>, once: Set<String>): Boolean = waiting.isNotEmpty() && once.containsAll(waiting)
 
-    /** The ids still to be kept: those not yet seen finished (they may not have reached the list yet). */
-    fun keep(once: Set<String>, finished: Set<String>): Set<String> = once - finished
+    /** How long a "Download now" id may wait to show up in the download list before it stops counting. */
+    const val GRACE_MS = 15_000L
+
+    /**
+     * The ids to keep (id -> when it was asked for): those waiting right now, and those asked for within [GRACE_MS]
+     * (they may not have reached the list yet). Nothing is kept once the network is [unmetered].
+     */
+    fun prune(once: Map<String, Long>, waiting: Set<String>, now: Long, unmetered: Boolean): Map<String, Long> =
+        if (unmetered) emptyMap() else once.filter { (id, at) -> id in waiting || now - at < GRACE_MS }
 }
