@@ -1003,7 +1003,7 @@ fun PlayerActionRow(
 ) {
     val c = LocalContainer.current
     val pc = c.player
-    if (episode) { EpisodeActionRow(queueOpen, onToggleQueue); return }
+    if (episode) { EpisodeActionRow(queueOpen, videoMode, videoAvailable, onToggleQueue, onVideoMode); return }
     val shuffle by pc.shuffle.collectAsState()
     val smart by c.queue.smartShuffle.collectAsState()
     val repeat by pc.repeatMode.collectAsState()
@@ -1156,13 +1156,45 @@ private fun PlayerButtonGlyph(
 }
 
 /**
- * A podcast episode's capsule: no lyrics or music video (episodes have neither), but its playback speed, a tap away
- * (1× → 1.25× → … → 2× → 0.75×), and the queue.
+ * A podcast episode's capsule: no lyrics (episodes have none), but its playback speed, a tap away (1× → 1.25× → … →
+ * 2× → 0.75×), the Video button (a YouTube episode is a video already; I307) and the queue. Video follows the songs'
+ * rules: Settings → Player → "Song / Video switch" off hides it, and it shows only when the episode has a video (an
+ * RSS episode is only sound; nor is there one on mobile data with videos off).
  */
 @Composable
-private fun EpisodeActionRow(queueOpen: Boolean, onToggleQueue: () -> Unit) {
-    val pc = LocalContainer.current.player
+private fun EpisodeActionRow(
+    queueOpen: Boolean,
+    videoMode: Boolean,
+    videoAvailable: Boolean,
+    onToggleQueue: () -> Unit,
+    onVideoMode: (Boolean) -> Unit,
+) {
+    val c = LocalContainer.current
+    val pc = c.player
     val speed by pc.episodeSpeed.collectAsState()
+    val videoLoading by pc.videoLoading.collectAsState()
+    val switchOn = c.settings.flow.collectAsState().value.showVideoSwitch
+    EpisodeCapsule(
+        queueOpen, speed, episodeVideoShown(switchOn, videoAvailable, videoMode), videoMode, videoLoading,
+        onSpeed = { pc.setEpisodeSpeed(EPISODE_SPEEDS[(EPISODE_SPEEDS.indexOf(speed) + 1).mod(EPISODE_SPEEDS.size)]) },
+        onToggleQueue = onToggleQueue, onVideoMode = onVideoMode,
+    )
+}
+
+/** Whether an episode's capsule has the Video button: the switch is on, and the episode has a video (or is showing it). */
+internal fun episodeVideoShown(switchOn: Boolean, videoAvailable: Boolean, videoMode: Boolean) = switchOn && (videoAvailable || videoMode)
+
+@Composable
+internal fun EpisodeCapsule(
+    queueOpen: Boolean,
+    speed: Float,
+    videoShown: Boolean,
+    videoMode: Boolean,
+    videoLoading: Boolean,
+    onSpeed: () -> Unit,
+    onToggleQueue: () -> Unit,
+    onVideoMode: (Boolean) -> Unit,
+) {
     val haptics = rememberHaptics()
     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
         Row(
@@ -1173,15 +1205,17 @@ private fun EpisodeActionRow(queueOpen: Boolean, onToggleQueue: () -> Unit) {
             Box(
                 Modifier.height(BOTTOM_ACTION_SIZE).clip(CircleShape)
                     .background(if (speed != 1f) Color.White.copy(alpha = 0.14f) else Color.Transparent)
-                    .clickable(onClickLabel = tr(R.string.playback_speed, label)) {
-                        haptics.tick()
-                        pc.setEpisodeSpeed(EPISODE_SPEEDS[(EPISODE_SPEEDS.indexOf(speed) + 1).mod(EPISODE_SPEEDS.size)])
-                    }
+                    .clickable(onClickLabel = tr(R.string.playback_speed, label)) { haptics.tick(); onSpeed() }
                     .padding(horizontal = 18.dp),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(label, color = Color.White, style = MaterialTheme.typography.labelLarge)
             }
+            // The songs' toggle: on (marked) plays the video, tapping again goes back to sound.
+            if (videoShown) PillSegment(
+                PrismIcons.Video, if (videoMode) tr(R.string.back_to_the_song) else tr(R.string.music_video_3),
+                videoMode || videoLoading, loading = videoLoading, width = 56.dp,
+            ) { onVideoMode(!(videoMode || videoLoading)) }
             BottomGlyph(PrismIcons.Queue, tr(R.string.up_next), queueOpen, onToggleQueue)
         }
     }
