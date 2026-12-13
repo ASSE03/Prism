@@ -6142,4 +6142,11 @@
     <!-- 1.8.9.6 (I297, #812): holding the car's next / previous seeks -->
     <string name="gb_car_hold_seeks">گاڑی میں آگے پیچھے جانے کے لیے اگلا یا پچھلا دبا کر رکھیں</string>
     <string name="gb_car_hold_seeks_info">اسٹیئرنگ وہیل پر اگلا یا پچھلا دبا کر رکھنے سے ایک کے بعد ایک گانا بدلنے کے بجائے گانے کے اندر آگے پیچھے جاتے ہیں، اسی قدم سے جیسے Prism میں دبا کر رکھنے پر (وہ بند ہو تو 10 سیکنڈ)۔ ایک بار دبانے سے اب بھی گانا بدلتا ہے۔ کئی گاڑیاں دبا کر رکھنے کو تیز دباؤ کی صورت میں بھیجتی ہیں: پہلا اب بھی گانا بدلتا ہے، اور بہت تیزی سے دو بار دبانا بھی دبا کر رکھنا شمار ہوتا ہے۔</string>
+    <string name="floating_lyrics_size">فلوٹنگ بول کا سائز</string>
+    <string name="floating_lyrics_size_info">فلوٹنگ بول کے ببل میں متن کتنا بڑا ہو۔</string>
+    <string name="playlist_length_format">پلے لسٹ کی لمبائی</string>
+    <string name="playlist_length_format_info">ایک دن سے لمبی پلے لسٹس کو دنوں کے بجائے گھنٹوں اور منٹوں میں دکھائیں۔</string>
+    <string name="playlist_length_format_keywords">پلے لسٹ لمبائی دورانیہ گھنٹے دن منٹ وقت</string>
+    <string name="playlist_length_days_hours">دن اور گھنٹے</string>
+    <string name="playlist_length_hours_minutes">گھنٹے اور منٹ</string>
 </resources>

@@ -6051,4 +6051,11 @@
     <!-- 1.8.9.6 (I297, #812): holding the car's next / previous seeks -->
     <string name="gb_car_hold_seeks">Tahan seterusnya atau sebelumnya dalam kereta untuk mencari</string>
     <string name="gb_car_hold_seeks_info">Menahan seterusnya atau sebelumnya pada stereng akan bergerak dalam lagu dan bukannya melangkau lagu demi lagu, dengan langkah yang sama seperti menahannya dalam Prism (10 saat jika itu dimatikan). Satu tekanan masih melangkau lagu. Banyak kereta menghantar tekanan lama sebagai tekanan pantas: yang pertama tetap melangkau, dan tekanan berganda yang sangat pantas juga dikira sebagai menahan.</string>
+    <string name="floating_lyrics_size">Saiz lirik terapung</string>
+    <string name="floating_lyrics_size_info">Seberapa besar teks dalam gelembung lirik terapung.</string>
+    <string name="playlist_length_format">Tempoh senarai main</string>
+    <string name="playlist_length_format_info">Tunjukkan senarai main melebihi sehari dalam jam dan minit berbanding hari.</string>
+    <string name="playlist_length_format_keywords">tempoh senarai main jam hari minit panjang masa</string>
+    <string name="playlist_length_days_hours">Hari dan jam</string>
+    <string name="playlist_length_hours_minutes">Jam dan minit</string>
 </resources>

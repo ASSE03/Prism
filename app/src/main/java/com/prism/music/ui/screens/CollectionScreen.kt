@@ -1365,6 +1365,24 @@ internal fun CollectionContent(type: CollectionType, live: LiveCollection, initi
     if (sharing) ShareSheet(shareTarget()) { sharing = false }
 }
 
+private val daysLengthRegex = Regex(
+    """(\d+)\s+days?(?:,\s*(\d+)\s+hours?)?(?:,\s*(\d+)\s+minutes?)?""",
+    RegexOption.IGNORE_CASE,
+)
+
+/** Formats a playlist header's `secondSubtitle` length line according to [format] (I318, #659, #750). */
+internal fun formatPlaylistLength(secondSubtitle: String, format: com.prism.music.data.prefs.PlaylistLengthFormat): String {
+    val normalized = secondSubtitle.replace(" • ", " · ")
+    if (format != com.prism.music.data.prefs.PlaylistLengthFormat.HOURS_AND_MINUTES || normalized.isBlank()) return normalized
+    return daysLengthRegex.replace(normalized) { m ->
+        val days = m.groupValues[1].toIntOrNull() ?: return@replace m.value
+        val hours = m.groupValues[2].toIntOrNull() ?: 0
+        val minutes = m.groupValues[3].toIntOrNull() ?: 0
+        val totalHours = days * 24 + hours
+        if (minutes > 0) tr(R.string.hr_min, totalHours, minutes) else tr(R.string.hr, totalHours)
+    }
+}
+
 private fun durationText(sec: Int): String {
     val h = sec / 3600
     val m = (sec % 3600) / 60
@@ -1562,7 +1580,8 @@ internal fun HeaderDetails(page: CollectionPage, centred: Boolean, privacy: Stri
         }
         // A playlist's length ("3 days, 1 hour, 16 minutes") has its own line and wraps whole: it never shares a
         // line that cuts it short (#750, #659).
-        val length = if (page.kind == CollectionKind.ALBUM) "" else page.secondSubtitle.replace(" • ", " · ")
+        val lengthFormat = LocalAppSettings.current.library.playlistLength
+        val length = if (page.kind == CollectionKind.ALBUM) "" else formatPlaylistLength(page.secondSubtitle, lengthFormat)
         if (facts.isNotEmpty() || privacyLabel != null) Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 2.dp)) {
             if (privacyLabel != null) {
                 Icon(if (privacy == "PUBLIC") PrismIcons.Globe else if (privacy == "UNLISTED") PrismIcons.Link else PrismIcons.Lock, null, Modifier.size(14.dp), tint = scheme.onSurfaceVariant)

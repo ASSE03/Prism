@@ -6324,4 +6324,11 @@
     <!-- 1.8.9.6 (I297, #812): holding the car's next / previous seeks -->
     <string name="gb_car_hold_seeks">Утримуй «далі» або «назад» в авто для перемотування</string>
     <string name="gb_car_hold_seeks_info">Якщо утримувати «далі» або «назад» на кермі, пісня перемотується, а не перемикається одна за одною, з тим самим кроком, що й під час утримання в Prism (10 с, якщо там вимкнено). Одне натискання все одно перемикає пісню. Багато авто передають утримання як швидкі натискання: перше все одно перемкне пісню, а дуже швидке подвійне натискання теж вважається утриманням.</string>
+    <string name="floating_lyrics_size">Розмір плаваючого тексту</string>
+    <string name="floating_lyrics_size_info">Наскільки великий текст у бульбашці плаваючого тексту.</string>
+    <string name="playlist_length_format">Тривалість плейлиста</string>
+    <string name="playlist_length_format_info">Показувати плейлисти довші за добу в годинах і хвилинах замість днів.</string>
+    <string name="playlist_length_format_keywords">тривалість плейлист години дні хвилини час</string>
+    <string name="playlist_length_days_hours">Дні та години</string>
+    <string name="playlist_length_hours_minutes">Години та хвилини</string>
 </resources>

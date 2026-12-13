@@ -657,7 +657,15 @@ data class LibraryPrefs(
     val lastTab: String = "PLAYLISTS",
     /** I167 (1.8.9.6): Library → Playlists' action buttons hidden ("LINK", "FOLDER", "SMART"); default shows all three. */
     val hideButtons: Set<String> = emptySet(),
+    /** I318 (1.8.9.6, #659, #750): how a playlist's total length shows in its header (default keeps days). */
+    val playlistLength: PlaylistLengthFormat = PlaylistLengthFormat.DAYS_AND_HOURS,
 )
+
+/** How a playlist's total length is shown in its header (I318, #659, #750). */
+enum class PlaylistLengthFormat(val label: String) {
+    DAYS_AND_HOURS(tr(R.string.playlist_length_days_hours)),
+    HOURS_AND_MINUTES(tr(R.string.playlist_length_hours_minutes)),
+}
 
 /**
  * Lyrics: where they come from, how they're shown and saved (1.8.7: moved out of [AppSettings] into a group of their own;
@@ -704,6 +712,8 @@ data class LyricsPrefs(
     val floating: Boolean = false,
     /** L2: where the bubble was left ("x,y" in px of the screen; blank: its starting place). Set by dragging it. */
     val floatingPlace: String = "",
+    /** I317 (1.8.9.6, #830): floating lyrics text size multiplier (0.8..1.6; 1f = 100%, today's exact size). */
+    val floatingSize: Float = 1f,
 )
 
 /** The player's layout, background, title, times, buttons and handle (1.8.7: moved out of [AppSettings] into a group of their own). */
@@ -2702,6 +2712,7 @@ class SettingsRepository(
         val lyricsOnVideos = booleanPreferencesKey("lyrics_on_videos")
         val floatingLyrics = booleanPreferencesKey("floating_lyrics")
         val floatingLyricsPlace = stringPreferencesKey("floating_lyrics_place")
+        val floatingLyricsSize = floatPreferencesKey("floating_lyrics_size")
         val carLyricsTranslation = booleanPreferencesKey("car_lyrics_translation")
         val lyricsMotionSpeed = floatPreferencesKey("lyrics_motion_speed")
         val eqCompatible = booleanPreferencesKey("eq_compatible")
@@ -2710,6 +2721,7 @@ class SettingsRepository(
         val screenSpeed = stringPreferencesKey("screen_speed")
         val libraryHiddenTabs = stringPreferencesKey("library_hidden_tabs")
         val libraryHideButtons = stringPreferencesKey("library_hide_buttons")
+        val playlistLengthFormat = stringPreferencesKey("playlist_length_format")
         val libraryFoldersLast = booleanPreferencesKey("library_folders_last")
         val libraryLastTab = stringPreferencesKey("library_last_tab")
         val speedDialRows = intPreferencesKey("speed_dial_rows")
@@ -2905,10 +2917,12 @@ class SettingsRepository(
                 "video_fill_fullscreen",
                 // 1.8.9.5: a device permission (L2) and its place, the car (L3), the equalizer's kind (I103), the screen's
                 // refresh (I139, like smooth_scrolling), Library's tabs and folders (I167, I168), Home's contents (I196).
-                "floating_lyrics", "floating_lyrics_place", "car_lyrics_translation", "eq_compatible", "screen_speed",
+                "floating_lyrics", "floating_lyrics_place", "floating_lyrics_size", "car_lyrics_translation", "eq_compatible", "screen_speed",
                 "library_hidden_tabs", "library_hide_buttons", "library_folders_last", "speed_dial_rows", "pause_on_duck",
                 // 1.8.9.6 (I297, #812): what the car's held buttons do is how you use Prism, not a look.
                 "car_hold_seeks",
+                // 1.8.9.6 (I318, #659, #750): how a playlist's total length is formatted is a display preference, not a look.
+                "playlist_length_format",
             )
         }
     }
@@ -3326,6 +3340,7 @@ class SettingsRepository(
                 foldersLast = p[K.libraryFoldersLast] ?: d.library.foldersLast,
                 lastTab = p[K.libraryLastTab] ?: d.library.lastTab,
                 hideButtons = p[K.libraryHideButtons]?.split(',')?.filter { it.isNotBlank() }?.toSet() ?: d.library.hideButtons,
+                playlistLength = p.enum(K.playlistLengthFormat, d.library.playlistLength),
             ),
             lyrics = LyricsPrefs(
                 onPlayer = p[K.lyricsOnPlayer] ?: d.lyrics.onPlayer,
@@ -3357,6 +3372,7 @@ class SettingsRepository(
                 onVideos = p[K.lyricsOnVideos] ?: d.lyrics.onVideos,
                 floating = p[K.floatingLyrics] ?: d.lyrics.floating,
                 floatingPlace = p[K.floatingLyricsPlace] ?: d.lyrics.floatingPlace,
+                floatingSize = (p[K.floatingLyricsSize] ?: d.lyrics.floatingSize).coerceIn(0.8f, 1.6f),
             ),
             player = PlayerPrefs(
                 shuffleRepeat = p[K.playerShuffleRepeat] ?: d.player.shuffleRepeat,
@@ -4335,6 +4351,7 @@ class SettingsRepository(
     fun setLyricsOnVideos(v: Boolean) = edit { it[K.lyricsOnVideos] = v }
     fun setFloatingLyrics(v: Boolean) = edit { it[K.floatingLyrics] = v }
     fun setFloatingLyricsPlace(v: String) = edit { it[K.floatingLyricsPlace] = v }
+    fun setFloatingLyricsSize(v: Float) = edit { it[K.floatingLyricsSize] = v.coerceIn(0.8f, 1.6f) }
     fun setCarLyricsTranslation(v: Boolean) = edit { it[K.carLyricsTranslation] = v }
     fun setLyricsMotionSpeed(v: Float) = edit { it[K.lyricsMotionSpeed] = v.coerceIn(0.5f, 2f) }
     fun setEqCompatible(v: Boolean) = edit { it[K.eqCompatible] = v }
@@ -4343,6 +4360,7 @@ class SettingsRepository(
     fun setScreenSpeed(v: ScreenSpeed) = edit { it[K.screenSpeed] = v.name }
     fun setLibraryHiddenTabs(v: Set<String>) = edit { it[K.libraryHiddenTabs] = (v - "PLAYLISTS").sorted().joinToString(",") }
     fun setLibraryHideButtons(v: Set<String>) = edit { it[K.libraryHideButtons] = v.sorted().joinToString(",") }
+    fun setPlaylistLengthFormat(v: PlaylistLengthFormat) = edit { it[K.playlistLengthFormat] = v.name }
     fun setLibraryFoldersLast(v: Boolean) = edit { it[K.libraryFoldersLast] = v }
     fun setSpeedDialRows(v: Int) = edit { it[K.speedDialRows] = if (v in listOf(3, 5, 6)) v else 3 }
     fun setPlaylistHeroCover(v: Boolean) = edit { it[K.playlistHeroCover] = v }

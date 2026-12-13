@@ -6142,4 +6142,11 @@
     <!-- 1.8.9.6 (I297, #812): holding the car's next / previous seeks -->
     <string name="gb_car_hold_seeks">نگه داشتن بعدی یا قبلی در ماشین برای جلو و عقب رفتن</string>
     <string name="gb_car_hold_seeks_info">نگه داشتن بعدی یا قبلی روی فرمان، به‌جای رد شدن از آهنگ‌ها یکی پس از دیگری، داخل آهنگ جلو و عقب می‌رود، با همان گامی که نگه داشتن آن‌ها در Prism دارد (اگر خاموش باشد ۱۰ ثانیه). یک فشار همچنان آهنگ را رد می‌کند. بسیاری از ماشین‌ها نگه داشتن را به‌صورت فشارهای سریع می‌فرستند: اولی همچنان رد می‌کند و دو فشار خیلی سریع هم نگه داشتن حساب می‌شود.</string>
+    <string name="floating_lyrics_size">اندازه متن شناور ترانه</string>
+    <string name="floating_lyrics_size_info">اندازه نوشته در حباب متن شناور ترانه چقدر باشد.</string>
+    <string name="playlist_length_format">مدت فهرست پخش</string>
+    <string name="playlist_length_format_info">نمایش فهرست‌های پخش طولانی‌تر از یک روز به صورت ساعت و دقیقه به جای روز.</string>
+    <string name="playlist_length_format_keywords">مدت فهرست پخش ساعت روز دقیقه زمان</string>
+    <string name="playlist_length_days_hours">روز و ساعت</string>
+    <string name="playlist_length_hours_minutes">ساعت و دقیقه</string>
 </resources>

@@ -475,11 +475,13 @@ internal fun lsWhereValue(s: AppSettings): String =
 internal fun LsWhereLyricsShow(d: AppSettings) {
     val s = LocalAppSettings.current
     val prefs = LocalContainer.current.settings
+    val context = LocalContext.current
+    val isTv = remember { com.prism.music.ui.tv.TvDevice.isTv(context) }
     SheetRow(
         tr(R.string.ls_where_lyrics_show), lsWhereValue(s),
         modifier = com.prism.music.ui.tour.TourAnchor.WHERE_LYRICS_SHOW.mark,
         info = tr(R.string.ls_where_lyrics_show_info),
-        changed = s.lyrics.onVideos != d.lyrics.onVideos || s.lyrics.floating != d.lyrics.floating,
+        changed = s.lyrics.onVideos != d.lyrics.onVideos || s.lyrics.floating != d.lyrics.floating || s.lyrics.floatingSize != d.lyrics.floatingSize,
     ) {
         SwitchRow(
             tr(R.string.look_lyrics_on_videos), s.lyrics.onVideos, info = tr(R.string.lyrics_on_videos_info),
@@ -487,6 +489,11 @@ internal fun LsWhereLyricsShow(d: AppSettings) {
         ) { prefs.setLyricsOnVideos(it) }
         // L2: explains first, then asks for "Display over other apps"; no row on a TV (FloatingLyricsRow.kt).
         FloatingLyricsRow(s.lyrics.floating, changed = s.lyrics.floating != d.lyrics.floating) { prefs.setFloatingLyrics(it) }
+        if (!isTv) SliderRow(
+            tr(R.string.floating_lyrics_size), s.lyrics.floatingSize, 0.8f..1.6f, ::lsPercent, steps = 7,
+            info = tr(R.string.floating_lyrics_size_info),
+            changed = s.lyrics.floatingSize != d.lyrics.floatingSize,
+        ) { prefs.setFloatingLyricsSize((it * 10).roundToInt() / 10f) }
     }
 }
 
