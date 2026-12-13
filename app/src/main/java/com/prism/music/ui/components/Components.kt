@@ -796,7 +796,8 @@ fun SongActionsSheet(song: Song, extra: List<SheetItem> = emptyList(), onNotForM
         slot(MenuAction.DOWNLOAD, if (local || rss) null else ActionItem(
             if (downloaded) PrismIcons.DownloadDone else PrismIcons.Download, if (downloaded) tr(R.string.remove_download) else tr(R.string.download),
             value = if (!downloaded && dl != null) "${dl.percent.toInt().coerceAtLeast(0)}%" else null,
-            active = downloaded, keepOpen = true,
+            // Closes with the tap when the "Waiting for Wi-Fi" bar is about to show: the sheet is a window over it (I296).
+            active = downloaded, keepOpen = dl != null || !c.downloads.wouldHint(song),
         ) { if (dl != null) c.downloads.remove(song.id) else c.downloads.downloadFromTap(song) }),
     )
     val go = listOfNotNull(

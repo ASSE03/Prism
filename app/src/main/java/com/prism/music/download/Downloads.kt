@@ -203,13 +203,16 @@ class DownloadRepository(private val context: Context, private val c: AppContain
             _videoParts.value.values.none { it.state == Download.STATE_QUEUED || it.state == Download.STATE_DOWNLOADING }
         // I296 (1.8.9.6): "Download now" on the Waiting for Wi-Fi hint lets the songs asked for that way use mobile data once.
         // The network rule is one for all downloads, so any other song still waiting is held (stopped) meanwhile.
-        val finished = _media.value.filterValues { !waiting(it) }.keys
-        if (_cellularOnce.isNotEmpty()) _cellularOnce = OnceOnMobile.keep(_cellularOnce, finished)
+        // An id stays only while its download waits (or just asked: it may not have reached the list yet); on an unmetered
+        // network nothing needs holding any more.
+        if (_cellularOnce.isNotEmpty()) _cellularOnce = OnceOnMobile.prune(
+            _cellularOnce, _media.value.filterValues(waiting).keys, android.os.SystemClock.elapsedRealtime(), unmetered = !c.network.metered.value,
+        )
         val waitingIds = _media.value.filterValues(waiting).keys - _wifiHeld
-        val onceOnly = _cellularOnce.isNotEmpty() && OnceOnMobile.allows(waitingIds, _cellularOnce) &&
+        val onceOnly = _cellularOnce.isNotEmpty() && OnceOnMobile.allows(waitingIds, _cellularOnce.keys) &&
             _videoParts.value.values.none { it.state == Download.STATE_QUEUED || it.state == Download.STATE_DOWNLOADING }
         if (_cellularOnce.isNotEmpty()) {
-            for (id in waitingIds - _cellularOnce) { manager.setStopReason(id, WIFI_HOLD_STOP); _wifiHeld += id }
+            for (id in waitingIds - _cellularOnce.keys) { manager.setStopReason(id, WIFI_HOLD_STOP); _wifiHeld += id }
         } else if (_wifiHeld.isNotEmpty()) {
             for (id in _wifiHeld) manager.setStopReason(id, Download.STOP_REASON_NONE)
             _wifiHeld = emptySet()
@@ -219,7 +222,7 @@ class DownloadRepository(private val context: Context, private val c: AppContain
     }
 
     /** Songs the listener let download over mobile data once ("Download now"), and the others held back meanwhile (main thread). */
-    private var _cellularOnce: Set<String> = emptySet()
+    private var _cellularOnce: Map<String, Long> = emptyMap()
     private var _wifiHeld: Set<String> = emptySet()
     private val wifiHint = WifiHint { android.os.SystemClock.elapsedRealtime() }
 
@@ -228,6 +231,9 @@ class DownloadRepository(private val context: Context, private val c: AppContain
      * the song has to wait because the phone is on mobile data with "Wi-Fi only" on, says so once a minute, with a way
      * to download this one song now (I296, #810).
      */
+    fun wouldHint(song: Song): Boolean =
+        !song.isLocal && !song.isRss && wifiHint.peek(c.settings.current.downloadWifiOnly, c.network.online.value, c.network.metered.value)
+
     fun downloadFromTap(song: Song) {
         download(song)
         if (song.isLocal || song.isRss) return
@@ -237,9 +243,16 @@ class DownloadRepository(private val context: Context, private val c: AppContain
 
     /** "Download now": this song, over mobile data, this once. */
     fun downloadNow(song: Song) {
-        mainHandler.post {
-            _cellularOnce = _cellularOnce + song.id + keptAs(song.id)
-            applyRequirements()
+        c.scope.launch {
+            // The id that really downloads: a music video comes down as its song (when that is how it plays).
+            val real = if (!song.isLocal && downloadsAsSong(song, c.settings.current)) runCatching { c.player.songFor(song)?.id }.getOrNull() else null
+            mainHandler.post {
+                val now = android.os.SystemClock.elapsedRealtime()
+                _cellularOnce = _cellularOnce + listOfNotNull(song.id, keptAs(song.id), real).associateWith { now }
+                applyRequirements()
+                // Past the grace time an id that never showed up in the list stops holding the others.
+                mainHandler.postDelayed({ applyRequirements() }, OnceOnMobile.GRACE_MS + 1_000)
+            }
         }
     }
 
@@ -367,6 +380,7 @@ class DownloadRepository(private val context: Context, private val c: AppContain
                     return
                 }
                 _media.update { it - download.request.id }
+                _cellularOnce = _cellularOnce - download.request.id
                 publish()
                 applyRequirements()
                 noteFailure(download.request.id, null)
@@ -411,6 +425,8 @@ class DownloadRepository(private val context: Context, private val c: AppContain
         scope.launch {
             c.settings.flow.collect { applyRequirements() }
         }
+        // Back on Wi-Fi: nothing needs holding for a "Download now" any more (I296).
+        scope.launch { c.network.metered.collect { applyRequirements() } }
         scope.launch(Dispatchers.Main) { c.visible.collect { holdInBackground() } }
     }
 

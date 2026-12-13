@@ -9,14 +9,19 @@ package com.prism.music.download
 class WifiHint(private val clock: () -> Long) {
     private var last: Long? = null
 
+    /** True when a tap at this moment would show the hint (nothing is counted). */
+    @Synchronized
+    fun peek(wifiOnly: Boolean, online: Boolean, metered: Boolean): Boolean {
+        if (!wifiOnly || !online || !metered) return false
+        val before = last
+        return before == null || clock() - before >= EVERY_MS
+    }
+
     /** True when a tap at this moment should show the hint (and counts as having shown it). */
     @Synchronized
     fun take(wifiOnly: Boolean, online: Boolean, metered: Boolean): Boolean {
-        if (!wifiOnly || !online || !metered) return false
-        val now = clock()
-        val before = last
-        if (before != null && now - before < EVERY_MS) return false
-        last = now
+        if (!peek(wifiOnly, online, metered)) return false
+        last = clock()
         return true
     }
 
@@ -32,6 +37,13 @@ class WifiHint(private val clock: () -> Long) {
 object OnceOnMobile {
     fun allows(waiting: Set<String>, once: Set<String>): Boolean = waiting.isNotEmpty() && once.containsAll(waiting)
 
-    /** The ids still to be kept: those not yet seen finished (they may not have reached the list yet). */
-    fun keep(once: Set<String>, finished: Set<String>): Set<String> = once - finished
+    /** How long a "Download now" id may wait to show up in the download list before it stops counting. */
+    const val GRACE_MS = 15_000L
+
+    /**
+     * The ids to keep (id -> when it was asked for): those waiting right now, and those asked for within [GRACE_MS]
+     * (they may not have reached the list yet). Nothing is kept once the network is [unmetered].
+     */
+    fun prune(once: Map<String, Long>, waiting: Set<String>, now: Long, unmetered: Boolean): Map<String, Long> =
+        if (unmetered) emptyMap() else once.filter { (id, at) -> id in waiting || now - at < GRACE_MS }
 }
