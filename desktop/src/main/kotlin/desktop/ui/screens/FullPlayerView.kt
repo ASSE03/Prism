@@ -219,6 +219,8 @@ fun FullPlayerView(
     sleep: desktop.ui.player.SleepTimerActions? = null,
     /** What a song extra changed ("Cover changed"), for the window's status line. */
     onMessage: (String) -> Unit = {},
+    /** Opens the Ambient / desk screen (B50) from the ⋯ menu; null hides the item. */
+    onOpenAmbient: (() -> Unit)? = null,
 ) {
     // A lyric line clicked keeps the keyboard with the player (Space, Esc and the rest reach the window's shortcuts).
     val keys = remember { FocusRequester() }
@@ -382,7 +384,7 @@ fun FullPlayerView(
                             settings, song, onAddToPlaylist, onStartRadio, onOpenAlbum, onOpenArtist, { lyricsOpen = true }, { onSelectTab(FullPlayerTab.UP_NEXT) },
                             onPrevious, onNext, prefs, onSleep = if (sleep != null) ({ sleepOpen = true }) else null,
                             onExtra = if (extras != null) ({ extraOpen = it }) else null, onBestPart = if (extras != null) ({ bestPartOpen = true }) else null,
-                        ) + lyricToolActions(lyricTools, tools, song, lyrics, state.durationMs)))
+                        ) + lyricToolActions(lyricTools, tools, song, lyrics, state.durationMs)), onAmbient = onOpenAmbient)
                     }
                     Spacer(Modifier.height(if (roomy) 8.dp else 16.dp))
                     if (!PlayerLook.controlsHidden(settings, lyricsOpen)) Column(

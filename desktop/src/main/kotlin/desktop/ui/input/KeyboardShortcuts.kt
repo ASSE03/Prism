@@ -21,6 +21,7 @@ data class ShortcutActions(
     val onForward: () -> Unit = {},
     val onEscape: () -> Boolean = { false },
     val onOpenSettings: () -> Unit = {},
+    val onToggleAmbient: () -> Unit = {},
 )
 
 /**
@@ -39,6 +40,10 @@ fun handleDesktopKey(
     if (type != KeyEventType.KeyDown) return false
 
     if (isCtrl && !isAlt) {
+        if (isShift && key == Key.A) {
+            actions.onToggleAmbient()
+            return true
+        }
         return when (key) {
             Key.DirectionRight -> { actions.onNext(); true }
             Key.DirectionLeft -> { actions.onPrevious(); true }

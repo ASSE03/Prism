@@ -50,7 +50,13 @@ fun playerMenuLayout(s: AppSettings, can: Set<MenuAction>): MenuLayout {
 
 /** The ⋯ menu itself, as a window's drop-down. */
 @Composable
-fun PlayerMenu(expanded: Boolean, onDismiss: () -> Unit, s: AppSettings, actions: PlayerMenuActions) {
+fun PlayerMenu(
+    expanded: Boolean,
+    onDismiss: () -> Unit,
+    s: AppSettings,
+    actions: PlayerMenuActions,
+    onAmbient: (() -> Unit)? = null,
+) {
     val layout = playerMenuLayout(s, actions.run.keys)
     var more by remember(expanded) { mutableStateOf(false) }
     DropdownMenu(expanded = expanded, onDismissRequest = onDismiss, modifier = Modifier.testTag("player_menu")) {
@@ -72,6 +78,14 @@ fun PlayerMenu(expanded: Boolean, onDismiss: () -> Unit, s: AppSettings, actions
             list.forEach { a ->
                 DropdownMenuItem(text = { Text(menuLabel(a)) }, onClick = { go(a) }, modifier = Modifier.testTag("player_menu_${a.name.lowercase()}"))
             }
+        }
+        if (onAmbient != null) {
+            HorizontalDivider()
+            DropdownMenuItem(
+                text = { Text(tr(R.string.tv_ambient_screen)) },
+                onClick = { onDismiss(); onAmbient() },
+                modifier = Modifier.testTag("player_menu_ambient"),
+            )
         }
         if (layout.more.isNotEmpty()) {
             HorizontalDivider()

@@ -167,6 +167,8 @@ fun PrismDesktopShell(
 
     var fullPlayerOpen by remember { mutableStateOf(initialFullPlayerOpen) }
     var fullPlayerTab by remember { mutableStateOf(FullPlayerTab.UP_NEXT) }
+    // desktop/finish-m9: Ambient / desk screen (B50).
+    var ambientOpen by remember { mutableStateOf(false) }
     // Player → Cover animation, opening and closing: the full player stays a moment as its cover flies back into the bar.
     val shellSettings = PrismDesktopTheme.settings
     var playerShownOpen by remember { mutableStateOf(initialFullPlayerOpen) }
@@ -312,11 +314,13 @@ fun PrismDesktopShell(
                 if (navigator.current !is Route.Settings) navigator.navigate(Route.Settings())
             },
             onEscape = {
-                if (fullPlayerOpen) {
-                    fullPlayerOpen = false
-                    true
-                } else false
+                when {
+                    ambientOpen -> { ambientOpen = false; true }
+                    fullPlayerOpen -> { fullPlayerOpen = false; true }
+                    else -> false
+                }
             },
+            onToggleAmbient = { ambientOpen = !ambientOpen },
         )
     }
 
@@ -337,6 +341,16 @@ fun PrismDesktopShell(
                 handleDesktopKeyEvent(event, isSearchFocused, shortcutActions)
             },
     ) {
+        if (ambientOpen) {
+            desktop.ui.player.AmbientScreen(
+                state = playerState,
+                lyricsLoader = lyricsLoader,
+                positionNow = { player.positionNow() },
+                onExit = { ambientOpen = false },
+                modifier = Modifier.fillMaxSize(),
+            )
+            return@Column
+        }
         titleBarWrapper {
             DesktopTitleBar(
                 canGoBack = fullPlayerOpen || navigator.canGoBack,
@@ -423,6 +437,7 @@ fun PrismDesktopShell(
                 leaving = playerLeaving && !fullPlayerOpen,
                 sleep = sleepActions,
                 onMessage = { statusMessage = it },
+                onOpenAmbient = { ambientOpen = true },
             )
         } else {
             Row(Modifier.weight(1f).fillMaxWidth()) {
