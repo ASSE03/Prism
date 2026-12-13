@@ -1667,6 +1667,33 @@ private fun SpeakersAndTvs(castState: com.prism.music.connect.CastState, casting
 internal fun rendererHost(r: com.prism.music.connect.Renderer): String? =
     runCatching { java.net.URI(r.location.replace("googlecast://", "http://")).host }.getOrNull()
 
+/**
+ * I321 (#622): when the queue was started from a playlist (or a Prism mix/blend with its own page), the title and route
+ * for the "Playing from <playlist>" line on the player and in the queue; null for albums, radios, single songs, or
+ * lists without a page to open.
+ */
+internal data class PlayingFromTarget(val title: String, val route: String)
+
+internal fun playingFromPlaylist(source: com.prism.music.playback.QueueSource): PlayingFromTarget? {
+    if (source.kind != com.prism.music.playback.QueueKind.PLAYLIST) return null
+    val title = source.title.trim().takeIf { it.isNotEmpty() } ?: return null
+    val page = source.page
+    if (page is com.prism.music.data.model.PlaylistItem) {
+        if (page.isMix) return null
+        return PlayingFromTarget(title, com.prism.music.ui.Routes.playlist(page.id))
+    }
+    val id = source.originId?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+    val route = when {
+        id.startsWith("blend:") -> com.prism.music.ui.Routes.blend(id.removePrefix("blend:"))
+        id == "liked" -> com.prism.music.ui.Routes.liked()
+        id == "downloads" -> com.prism.music.ui.Routes.DOWNLOADS
+        com.prism.music.data.foryou.ForYou.isMixId(id) || com.prism.music.data.seasonal.HolidayMixes.byId(id) != null -> com.prism.music.ui.Routes.mix(id)
+        com.prism.music.data.PrismLibrary.isMix(id) -> return null
+        else -> com.prism.music.ui.Routes.playlist(id)
+    }
+    return PlayingFromTarget(title, route)
+}
+
 @Composable
 fun PlaybackOriginCaption(text: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
     Text(

@@ -6178,4 +6178,7 @@
     <string name="imp_link_empty">آهنگی در این پلی‌لیست پیدا نشد.</string>
     <string name="imp_link_failed">بارگیری این پلی‌لیست ممکن نشد. اتصال اینترنت را بررسی کرده و دوباره امتحان کنید.</string>
     <string name="imp_link_tunemymusic">از سرویس دیگر</string>
+    <string name="show_playing_from_playlist">نمایش منبع پخش</string>
+    <string name="show_playing_from_playlist_info">عبارت \"پخش از\" را همراه با نام فهرست پخش در پخش‌کننده و صف نمایش می‌دهد. برای باز کردن فهرست پخش روی آن بزنید.</string>
+    <string name="show_playing_from_playlist_keywords">پخش از فهرست پخش صف منبع</string>
 </resources>

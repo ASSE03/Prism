@@ -238,6 +238,8 @@ class PlayerPageTest {
         "sideways_video_full",
         // 1.8.9.6 (#805): whether a full-screen video fills or fits, in the Screen sheet.
         "video_fill_fullscreen",
+        // 1.8.9.6 (I321, #622): "Playing from <playlist>" on the player and in the queue, in the "What's on the player" sheet.
+        "show_playing_from_playlist",
     )
 
     /** Signed in to Spotify with the session sign-in (its mark in the connection's own file), or not. */
@@ -303,7 +305,7 @@ class PlayerPageTest {
             inSheet[sheet] = rowsIn(compose.onNodeWithTag(SettingsTags.SHEET, useUnmergedTree = true).fetchSemanticsNode()).mapNotNull { firstText(it) }.toSet()
             closeSheet()
         }
-        assertEquals(setOf("Immersive options", "Lock screen options", "Canvas", "Screen"), inSheet.keys)
+        assertEquals(setOf("Immersive options", "Lock screen options", "Canvas", "Screen", "What's on the player"), inSheet.keys)
         val missing = playerSettings.filter { p -> if (p.sheet == null) p.row !in onPage else p.row !in inSheet.getValue(p.sheet!!) }
         assertTrue("no row for: ${missing.map { it.keys to it.row }}", missing.isEmpty())
         assertTrue("the sheet's rows open from a row of the page", inSheet.keys.all { it in onPage })

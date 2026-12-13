@@ -6269,4 +6269,7 @@
     <string name="imp_link_empty">Nu s-au găsit melodii în acest playlist.</string>
     <string name="imp_link_failed">Nu s-a putut încărca acest playlist. Verifică conexiunea și încearcă din nou.</string>
     <string name="imp_link_tunemymusic">Din alt serviciu</string>
+    <string name="show_playing_from_playlist">Afișează sursa redării</string>
+    <string name="show_playing_from_playlist_info">Afișează \"Se redă din\" cu numele playlistului în player și în coadă. Atinge pentru a deschide playlistul.</string>
+    <string name="show_playing_from_playlist_keywords">se redă din playlist coadă sursă</string>
 </resources>

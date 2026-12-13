@@ -6178,4 +6178,7 @@
     <string name="imp_link_empty">Nem találhatók dalok ebben a listában.</string>
     <string name="imp_link_failed">Nem sikerült betölteni a listát. Ellenőrizd a kapcsolatot, és próbáld újra.</string>
     <string name="imp_link_tunemymusic">Másik szolgáltatásból</string>
+    <string name="show_playing_from_playlist">Lejátszás forrásának megjelenítése</string>
+    <string name="show_playing_from_playlist_info">Megjeleníti a \"Lejátszás innen\" feliratot a lejátszási lista nevével a lejátszóban és a várólistában. Koppints rá a lista megnyitásához.</string>
+    <string name="show_playing_from_playlist_keywords">lejátszás innen lejátszási lista várólista forrás</string>
 </resources>

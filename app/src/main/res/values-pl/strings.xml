@@ -6360,4 +6360,7 @@
     <string name="imp_link_empty">Nie znaleziono utworów na tej playliście.</string>
     <string name="imp_link_failed">Nie udało się wczytać tej playlisty. Sprawdź połączenie i spróbuj ponownie.</string>
     <string name="imp_link_tunemymusic">Z innej usługi</string>
+    <string name="show_playing_from_playlist">Pokaż, skąd odtwarzane</string>
+    <string name="show_playing_from_playlist_info">Wyświetla \"Odtwarzanie z\" z nazwą playlisty w odtwarzaczu i w kolejce. Stuknij, aby otworzyć playlistę.</string>
+    <string name="show_playing_from_playlist_keywords">odtwarzanie z playlista kolejka źródło</string>
 </resources>

@@ -6269,4 +6269,7 @@
     <string name="imp_link_empty">Nessun brano trovato in questa playlist.</string>
     <string name="imp_link_failed">Impossibile caricare questa playlist. Controlla la connessione e riprova.</string>
     <string name="imp_link_tunemymusic">Da un altro servizio</string>
+    <string name="show_playing_from_playlist">Mostra da dove viene riprodotto</string>
+    <string name="show_playing_from_playlist_info">Mostra \"In riproduzione da\" con il nome della playlist nel lettore e nella coda. Toccalo per aprire la playlist.</string>
+    <string name="show_playing_from_playlist_keywords">in riproduzione da playlist coda origine</string>
 </resources>

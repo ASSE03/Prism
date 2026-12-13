@@ -6542,4 +6542,7 @@
     <string name="imp_link_empty">لم يتم العثور على أغانٍ في هذه القائمة.</string>
     <string name="imp_link_failed">تعذر تحميل هذه القائمة. تحقق من اتصالك وحاول مرة أخرى.</string>
     <string name="imp_link_tunemymusic">من خدمة أخرى</string>
+    <string name="show_playing_from_playlist">إظهار مصدر التشغيل</string>
+    <string name="show_playing_from_playlist_info">يعرض \"التشغيل من\" مع اسم قائمة التشغيل في المشغّل وفي قائمة الانتظار. اضغط عليه لفتح قائمة التشغيل.</string>
+    <string name="show_playing_from_playlist_keywords">التشغيل من قائمة التشغيل قائمة الانتظار المصدر</string>
 </resources>

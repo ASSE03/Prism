@@ -6087,4 +6087,7 @@
     <string name="imp_link_empty">Tiada lagu ditemui dalam senarai main ini.</string>
     <string name="imp_link_failed">Tidak dapat memuatkan senarai main ini. Semak sambungan anda dan cuba lagi.</string>
     <string name="imp_link_tunemymusic">Daripada perkhidmatan lain</string>
+    <string name="show_playing_from_playlist">Tunjukkan asal mainan</string>
+    <string name="show_playing_from_playlist_info">Menunjukkan \"Dimainkan daripada\" dengan nama senarai main pada pemain dan dalam giliran. Ketik untuk membuka senarai main.</string>
+    <string name="show_playing_from_playlist_keywords">dimainkan daripada senarai main giliran sumber</string>
 </resources>

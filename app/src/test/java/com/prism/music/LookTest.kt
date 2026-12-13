@@ -226,7 +226,7 @@ class LookTest {
         "tab_names", "nav_bar_size", "backdrop_motion", "mesh_speed", "mini_player_joined", "mini_player_style", "mini_skip_buttons",
         "mini_prev_button", "mini_play_button", "mini_progress", "mini_large_cover",
         "play_ring", "player_art_corners", "transport_style", "cover_size", "scrubber_style", "art_shrink_on_pause",
-        "show_output_device", "full_bleed_artwork", "video_full_bleed", "hide_volume_bar", "show_playing_from",
+        "show_output_device", "full_bleed_artwork", "video_full_bleed", "hide_volume_bar", "show_playing_from", "show_playing_from_playlist",
         "player_shuffle_repeat", "immersive_art", "immersive_lyrics", "immersive_controls", "player_layout",
         "vinyl_tonearm", "vinyl_tonearm_style", "player_deck", "player_buttons", "player_title_align",
         "player_title_size", "player_title_scroll", "player_times", "canvas_fills_background", "scrubber_thickness",

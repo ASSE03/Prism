@@ -6178,4 +6178,7 @@
     <string name="imp_link_empty">Walang nakitang kanta sa playlist na ito.</string>
     <string name="imp_link_failed">Hindi ma-load ang playlist na ito. Suriin ang iyong koneksyon at subukang muli.</string>
     <string name="imp_link_tunemymusic">Mula sa ibang serbisyo</string>
+    <string name="show_playing_from_playlist">Ipakita kung saan nagpe-play</string>
+    <string name="show_playing_from_playlist_info">Ipinapakita ang \"Nagpe-play mula sa\" kasama ang pangalan ng playlist sa player at sa queue. I-tap ito para buksan ang playlist.</string>
+    <string name="show_playing_from_playlist_keywords">nagpe-play mula sa playlist queue pinagmulan</string>
 </resources>

@@ -6269,4 +6269,7 @@
     <string name="imp_link_empty">Aucun titre trouvé dans cette playlist.</string>
     <string name="imp_link_failed">Impossible de charger cette playlist. Vérifiez votre connexion et réessayez.</string>
     <string name="imp_link_tunemymusic">Depuis un autre service</string>
+    <string name="show_playing_from_playlist">Afficher la source de lecture</string>
+    <string name="show_playing_from_playlist_info">Affiche \"Lecture depuis\" avec le nom de la playlist dans le lecteur et la file d\'attente. Appuyez dessus pour ouvrir la playlist.</string>
+    <string name="show_playing_from_playlist_keywords">lecture depuis playlist file attente source</string>
 </resources>

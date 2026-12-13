@@ -6178,4 +6178,7 @@
     <string name="imp_link_empty">Δεν βρέθηκαν τραγούδια σε αυτήν τη λίστα.</string>
     <string name="imp_link_failed">Δεν ήταν δυνατή η φόρτωση αυτής της λίστας. Ελέγξτε τη σύνδεσή σας και δοκιμάστε ξανά.</string>
     <string name="imp_link_tunemymusic">Από άλλη υπηρεσία</string>
+    <string name="show_playing_from_playlist">Εμφάνιση προέλευσης αναπαραγωγής</string>
+    <string name="show_playing_from_playlist_info">Εμφανίζει το \"Αναπαραγωγή από\" με το όνομα της λίστας στο πρόγραμμα αναπαραγωγής και στην ουρά. Πατήστε το για να ανοίξετε τη λίστα.</string>
+    <string name="show_playing_from_playlist_keywords">αναπαραγωγή από λίστα ουρά πηγή</string>
 </resources>
