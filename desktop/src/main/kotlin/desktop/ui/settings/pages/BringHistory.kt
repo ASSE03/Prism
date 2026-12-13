@@ -35,7 +35,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.prism.music.R
 import com.prism.music.data.db.ReviewRow
+import com.prism.music.data.imports.CountSources
 import com.prism.music.data.imports.HistoryImporter
+import com.prism.music.data.imports.LastFmPeek
 import com.prism.music.data.imports.ImportPreview
 import com.prism.music.data.imports.ImportSource
 import com.prism.music.data.imports.MatchStatus
@@ -44,6 +46,7 @@ import com.prism.music.tr
 import com.prism.music.trp
 import com.prism.music.ui.theme.PrismIcons
 import com.prism.music.ui.screens.settings.LinkRow
+import com.prism.music.ui.screens.settings.SwitchRow
 import desktop.data.imports.DesktopImports
 import desktop.ui.settings.Group
 import desktop.ui.settings.StateLine
@@ -66,6 +69,11 @@ object BringHistoryTags {
     const val OPEN = "bring_history_open"
     const val SPOTIFY = "bring_history_spotify"
     const val TAKEOUT = "bring_history_takeout"
+    const val LASTFM = "bring_history_lastfm"
+    const val LASTFM_PEEK = "bring_history_lastfm_peek"
+    const val LASTFM_BRING = "bring_history_lastfm_bring"
+    const val COUNT = "bring_history_count"
+    fun count(s: ImportSource) = "bring_history_count_${s.key}"
     const val MESSAGE = "bring_history_message"
     const val PREVIEW = "bring_history_preview"
     const val BRING = "bring_history_bring"
@@ -132,12 +140,15 @@ fun BringHistoryPage(actions: ImportActions, onBack: () -> Unit) {
     var looking by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf<String?>(null) }
     var removing by remember { mutableStateOf<ImportSource?>(null) }
+    var lastFmPeek by remember { mutableStateOf<LastFmPeek.Peek?>(null) }
+    val lastImports by imports.lastImports.collectAsState()
+    val counted by imports.counted.collectAsState()
 
     fun pickFrom(s: ImportSource) {
         if (reading != null || looking) return
         val picked = actions.pick(s.label)
         if (picked.isEmpty()) return
-        source = s; files = picked; preview = null; message = null; looking = true
+        source = s; files = picked; preview = null; lastFmPeek = null; message = null; looking = true
         scope.launch {
             val p = runCatching { imports.preview(s, picked) }.getOrNull()
             looking = false
@@ -168,15 +179,63 @@ fun BringHistoryPage(actions: ImportActions, onBack: () -> Unit) {
             LinkRow(ImportSource.TAKEOUT.label, Modifier.testTag(BringHistoryTags.TAKEOUT), value = tr(R.string.imp_takeout_detail), icon = PrismIcons.History) {
                 pickFrom(ImportSource.TAKEOUT)
             }
+            // Last.fm's scrobbles, through the account connected in Accounts & sharing: a look first, then Bring them.
+            imports.lastFm?.let { lf ->
+                val user = lf.user()
+                LinkRow(
+                    ImportSource.LASTFM.label, Modifier.testTag(BringHistoryTags.LASTFM),
+                    value = user?.let { u -> lastImports[ImportSource.LASTFM]?.let { tr(R.string.imp_lastfm_detail_since, u, day(it)) } ?: tr(R.string.imp_lastfm_detail, u) }
+                        ?: tr(R.string.imp_lastfm_connect),
+                    icon = PrismIcons.Replay,
+                ) {
+                    if (user == null) { message = tr(R.string.imp_lastfm_connect); return@LinkRow }
+                    if (reading != null || looking) return@LinkRow
+                    message = null; preview = null; lastFmPeek = null; looking = true
+                    scope.launch {
+                        val result = imports.previewLastFm()
+                        val peek = result.peek
+                        looking = false
+                        when {
+                            peek == null -> message = result.error ?: tr(R.string.imp_lastfm_err_unreadable)
+                            peek.isEmpty -> message = peek.since?.let { tr(R.string.imp_lastfm_nothing_new, day(it)) } ?: tr(R.string.imp_lastfm_none)
+                            else -> lastFmPeek = peek
+                        }
+                    }
+                }
+            }
         }
         reading?.let { r ->
             Column(Modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(tr(R.string.imp_reading, count(r.plays)), style = MaterialTheme.typography.bodyMedium)
+                Text(
+                    r.pages?.let { (done, all) -> tr(R.string.imp_reading_lastfm, count(done), count(all)) } ?: tr(R.string.imp_reading, count(r.plays)),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
                 LinearProgressIndicator(Modifier.fillMaxWidth())
             }
         }
         if (looking) CircularProgressIndicator(Modifier.padding(8.dp).size(28.dp))
         message?.let { m -> Text(m, Modifier.padding(horizontal = 8.dp).testTag(BringHistoryTags.MESSAGE), style = MaterialTheme.typography.bodyMedium) }
+        lastFmPeek?.let { p ->
+            Group(tr(R.string.imp_whats_in_it)) {
+                Column(Modifier.testTag(BringHistoryTags.LASTFM_PEEK)) {
+                    StateLine(
+                        when {
+                            p.since != null -> trp(R.plurals.imp_lastfm_new, p.total, count(p.total), day(p.since))
+                            p.oldestAt != null -> trp(R.plurals.imp_lastfm_range, p.total, count(p.total), day(p.oldestAt), day(p.newestAt))
+                            else -> trp(R.plurals.imp_lastfm_count, p.total, count(p.total))
+                        },
+                    )
+                    Row(Modifier.padding(horizontal = 8.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        TextButton(
+                            onClick = { lastFmPeek = null; scope.launch { message = broughtMessage(runCatching { imports.bringLastFm() }.getOrNull()) } },
+                            enabled = reading == null,
+                            modifier = Modifier.testTag(BringHistoryTags.LASTFM_BRING),
+                        ) { Text(tr(R.string.imp_bring_them)) }
+                        TextButton(onClick = { lastFmPeek = null }) { Text(tr(R.string.cancel)) }
+                    }
+                }
+            }
+        }
         preview?.let { p ->
             Group(tr(R.string.imp_whats_in_it)) {
                 Column(Modifier.testTag(BringHistoryTags.PREVIEW)) {
@@ -217,6 +276,18 @@ fun BringHistoryPage(actions: ImportActions, onBack: () -> Unit) {
                         )
                     }
                     TextButton(onClick = { removing = src }, modifier = Modifier.testTag(BringHistoryTags.remove(src))) { Text(tr(R.string.remove)) }
+                }
+            }
+        }
+        // "Count history from" (the phone's, on Recommendations & history there): Replay and Rewind count a history brought
+        // in too while its switch is on. Only the sources with plays here have one; Prism's own plays always count.
+        val countable = CountSources.rows(summaries, emptySet(), counted).filter { it.state == CountSources.State.COUNTABLE && !it.source.isLive }
+        if (countable.isNotEmpty()) Group(tr(R.string.imp_count_history_from), info = tr(R.string.imp_count_history_info)) {
+            Column(Modifier.testTag(BringHistoryTags.COUNT)) {
+                countable.forEach { row ->
+                    SwitchRow(
+                        row.source.label, row.counted, Modifier.testTag(BringHistoryTags.count(row.source)), value = tr(R.string.imp_n_plays, count(row.plays)),
+                    ) { imports.setCounted(row.source, it) }
                 }
             }
         }
@@ -264,7 +335,7 @@ private fun NeedsALookPage(imports: DesktopImports, onBack: () -> Unit) {
     }
 
     Column(Modifier.fillMaxSize().testTag(BringHistoryTags.REVIEW_PAGE)) {
-        PageHeader(tr(R.string.imp_needs_a_look), tr(R.string.imp_needs_a_look_subtitle), onBack)
+        PageHeader(tr(R.string.imp_needs_a_look), tr(R.string.imp_needs_a_look_subtitle), onBack, BringHistoryTags.BACK)
         val list = review ?: return@Column
         LazyColumn(Modifier.weight(1f).fillMaxWidth().padding(start = 24.dp, end = 24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             told?.let { t -> item(key = "told") { Text(t, style = MaterialTheme.typography.bodyMedium) } }
@@ -316,9 +387,11 @@ private fun clock(sec: Long): String = "%d:%02d".format(sec / 60, sec % 60)
 
 /** A page inside a settings page: back, its title and subtitle, then its groups scrolling (as the Equalizer's). */
 @Composable
-private fun SubPageFrame(title: String, subtitle: String, onBack: () -> Unit, tag: String, content: @Composable () -> Unit) {
+internal fun SubPageFrame(
+    title: String, subtitle: String, onBack: () -> Unit, tag: String, backTag: String = BringHistoryTags.BACK, content: @Composable () -> Unit,
+) {
     Column(Modifier.fillMaxSize().testTag(tag)) {
-        PageHeader(title, subtitle, onBack)
+        PageHeader(title, subtitle, onBack, backTag)
         Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(start = 24.dp, end = 24.dp, bottom = 32.dp)) {
             Column(Modifier.widthIn(max = 760.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(20.dp)) { content() }
         }
@@ -326,12 +399,12 @@ private fun SubPageFrame(title: String, subtitle: String, onBack: () -> Unit, ta
 }
 
 @Composable
-private fun PageHeader(title: String, subtitle: String, onBack: () -> Unit) {
+private fun PageHeader(title: String, subtitle: String, onBack: () -> Unit, backTag: String) {
     Row(
         Modifier.widthIn(max = 808.dp).fillMaxWidth().padding(start = 20.dp, end = 24.dp, top = 16.dp, bottom = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        IconButton(onClick = onBack, modifier = Modifier.testTag(BringHistoryTags.BACK)) {
+        IconButton(onClick = onBack, modifier = Modifier.testTag(backTag)) {
             Icon(PrismIcons.ArrowBack, tr(R.string.back), Modifier.size(20.dp))
         }
         Column(Modifier.weight(1f).padding(start = 4.dp)) {

@@ -2,6 +2,7 @@ package com.prism.music.data.imports
 
 import androidx.room.RoomRawQuery
 import androidx.sqlite.db.SupportSQLiteQuery
+import com.prism.music.data.db.CountedPlayDao
 import com.prism.music.data.db.DayTotal
 import com.prism.music.data.db.HourTotal
 import com.prism.music.data.db.PlayEventDao
@@ -27,3 +28,7 @@ internal fun SupportSQLiteQuery.toRoom(): RoomRawQuery = RoomRawQuery(sql) { s -
 internal suspend fun PlayEventDao.clockHours(q: SupportSQLiteQuery): List<HourTotal> = clockHoursRaw(q.toRoom())
 internal suspend fun PlayEventDao.clockDays(q: SupportSQLiteQuery): List<DayTotal> = clockDaysRaw(q.toRoom())
 internal suspend fun PlayEventDao.clockSongs(q: SupportSQLiteQuery): List<SongPlays> = clockSongsRaw(q.toRoom())
+
+internal suspend fun CountedPlayDao.clockHours(q: SupportSQLiteQuery): List<HourTotal> = clockHoursRaw(q.toRoom())
+internal suspend fun CountedPlayDao.clockDays(q: SupportSQLiteQuery): List<DayTotal> = clockDaysRaw(q.toRoom())
+internal suspend fun CountedPlayDao.clockSongs(q: SupportSQLiteQuery): List<SongPlays> = clockSongsRaw(q.toRoom())

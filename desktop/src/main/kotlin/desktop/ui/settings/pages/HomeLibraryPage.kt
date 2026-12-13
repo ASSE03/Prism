@@ -302,7 +302,7 @@ private fun CustomizeHomeSheet(ctx: PageContext, onDismiss: () -> Unit) {
         ) { prefs.setHomeHeaderHeight(it) }
 
         Heading(tr(R.string.sections))
-        SectionsRow(s.home.layout, changed = s.home.layout != d.home.layout) { prefs.setHomeLayout(it) }
+        SectionsRow(s.home.layout, changed = s.home.layout != d.home.layout, years = ctx.actions.playedYears) { prefs.setHomeLayout(it) }
 
         Heading(tr(R.string.section_shortcut_tiles))
         ShowChipsRow(
@@ -365,11 +365,18 @@ private fun Heading(text: String) {
     )
 }
 
-/** Home's sections: each shown or hidden and moved up or down (the phone's list, with buttons for its drag). */
+/**
+ * Home's sections: each shown or hidden and moved up or down (the phone's list, with buttons for its drag); the
+ * listener's own sections (pins and rules) can be taken off; "Add a section" brings back Prism's own and the rules.
+ */
 @Composable
-private fun SectionsRow(layout: List<HomeSectionConfig>, changed: Boolean, onChange: (List<HomeSectionConfig>) -> Unit) {
+private fun SectionsRow(
+    layout: List<HomeSectionConfig>, changed: Boolean, years: suspend () -> List<Int> = { emptyList() }, onChange: (List<HomeSectionConfig>) -> Unit,
+) {
     val title = tr(R.string.sections)
     var open by remember { mutableStateOf(false) }
+    var adding by remember { mutableStateOf(false) }
+    if (adding) AddSectionSheet(layout, years, { adding = false }) { cfg -> onChange(desktop.ui.screens.OwnSections.add(layout, cfg)) }
     PickRow(title, tr(R.string.hl_shown_of, layout.count { it.visible }, layout.size), info = tr(R.string.d_override_drag_section_info), changed = changed) { open = true }
     if (open) SheetOfRows(title, { open = false }) {
         layout.forEachIndexed { i, cfg ->
@@ -383,7 +390,40 @@ private fun SectionsRow(layout: List<HomeSectionConfig>, changed: Boolean, onCha
                 IconButton(onClick = { onChange(layout.toMutableList().apply { add(i + 1, removeAt(i)) }) }, enabled = i < layout.lastIndex) {
                     Icon(PrismIcons.named("ChevronDown"), tr(R.string.move_down), Modifier.size(18.dp))
                 }
+                // A pin or a rule section is the listener's own: it can go (Prism's and YouTube's are only hidden).
+                if (desktop.ui.screens.OwnSections.isOwn(cfg.key)) IconButton(
+                    onClick = { onChange(layout.filterNot { it.key == cfg.key }) }, modifier = Modifier.testTag("home_section_remove_${cfg.key}"),
+                ) { Icon(PrismIcons.Close, tr(R.string.remove), Modifier.size(16.dp)) } else Spacer(Modifier.size(48.dp))
             }
+        }
+        LinkRow(tr(R.string.add_a_section), Modifier.testTag(HOME_ADD_SECTION), icon = PrismIcons.named("Add")) { adding = true }
+    }
+}
+
+/** Customize Home's "Add a section" row's tag. */
+internal const val HOME_ADD_SECTION = "home_add_section"
+
+/** The phone's "Add a section" sheet: your own sections from your listening, then Prism's own not on Home yet. */
+@Composable
+private fun AddSectionSheet(layout: List<HomeSectionConfig>, years: suspend () -> List<Int>, onDismiss: () -> Unit, onAdd: (HomeSectionConfig) -> Unit) {
+    val played by androidx.compose.runtime.produceState(emptyList<Int>(), years) { value = runCatching { years() }.getOrDefault(emptyList()) }
+    val addable = remember(layout, played) { desktop.ui.screens.OwnSections.addable(layout, played) }
+    SheetOfRows(tr(R.string.add_a_section), onDismiss) {
+        Heading(tr(R.string.your_own))
+        addable.own.forEach { cfg ->
+            LinkRow(cfg.title, Modifier.testTag("home_add_${cfg.key}")) { onAdd(cfg); onDismiss() }
+        }
+        Text(
+            tr(R.string.to_pin_an_album_playlist_artist), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+        )
+        Heading(tr(R.string.from_prism))
+        if (addable.prism.isEmpty()) Text(
+            tr(R.string.everything_s_already_on_home), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+        )
+        addable.prism.forEach { cfg ->
+            LinkRow(cfg.title, Modifier.testTag("home_add_${cfg.key}")) { onAdd(cfg); onDismiss() }
         }
     }
 }

@@ -35,8 +35,10 @@ object ReplaySetup {
         play: (songs: List<Song>, index: Int, shuffle: Boolean) -> Unit,
         notices: ReplayNotices,
         scope: CoroutineScope,
+        /** The imported sources counted besides this computer's plays ("Count history from"). */
+        counted: () -> Set<com.prism.music.data.imports.ImportSource> = { emptySet() },
     ): Replay {
-        val stats = DatabaseReplay(database)
+        val stats = DatabaseReplay(database, counted)
         val container = AppContainer(
             lyrics = lyrics,
             imports = AppContainer.Imports { stats },

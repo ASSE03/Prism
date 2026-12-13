@@ -104,6 +104,10 @@ class SettingsActions(
     val gallery: com.prism.music.data.looks.LookGallery? = null,
     /** Opens a web page in the browser (only on a click); tests catch it. */
     val openLink: (String) -> Unit = { url -> runCatching { java.awt.Desktop.getDesktop().browse(java.net.URI(url)) } },
+    /** The self-test, the diagnostics log and the crash log (Backup & about → Diagnostics); null leaves only the switch. */
+    val diagnostics: desktop.diagnostics.DiagnosticsActions? = null,
+    /** The years with plays on this computer, newest first (Customize Home's "Most played in" sections). */
+    val playedYears: suspend () -> List<Int> = { emptyList() },
 )
 
 /** The group a search result opened its page at: it scrolls into view and is ringed for a moment. */

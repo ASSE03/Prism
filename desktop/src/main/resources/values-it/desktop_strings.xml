@@ -335,4 +335,19 @@
     <string name="d_lrclib_failed_kept">Your synced lyrics are still saved on this computer.</string>
     <!-- Picked lyric lines copied as text (B33). -->
     <string name="d_lyric_lines_copied">Lines copied</string>
+    <!-- desktop/finish-m4 -->
+    <!-- Self-test, diagnostics and crash log (B47). -->
+    <string name="d_override_selftest_info">A few quick checks, one after another, and what to do when one fails. They ask only YouTube and one lyrics service, as playing a song does. The result stays on this computer unless you copy it.</string>
+    <string name="d_override_selftest_fix_online">Connect this computer to the internet, then check again.</string>
+    <string name="d_override_selftest_fix_solver">Prism couldn\'t run YouTube\'s player script on this computer. Check for a Prism update, then check again.</string>
+    <string name="d_selftest_copy">Copy the result</string>
+    <!-- The last crash's row: %1$s is its date and time. -->
+    <string name="d_last_crash_copy">%1$s · click to copy its details</string>
+    <string name="d_crash_info">Prism closed unexpectedly. What went wrong is kept on this computer (only the last few crashes). Sharing it, through GitHub for example, helps fix it. Nothing is sent anywhere unless you share it.</string>
+    <string name="d_copy_diagnostics">Copy diagnostics</string>
+    <string name="d_copy_diagnostics_info">The log, the last crashes and the audio settings, as text. Paste them where you report a problem.</string>
+    <string name="d_open_diagnostics_folder">Open the folder</string>
+    <string name="d_open_diagnostics_folder_info">Where the log and the crashes are kept on this computer</string>
+    <!-- Customize Home's "Add a section": how to pin an album, playlist or artist on the desktop. -->
+    <string name="d_override_to_pin_section">To pin an album, playlist, artist or mix as a section: open its page and click \"Pin to Home\".</string>
 </resources>

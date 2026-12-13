@@ -34,6 +34,8 @@ import desktop.data.YouTubeMusicSource
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import desktop.net.StreamHttp
 import desktop.os.WindowsMedia
 import desktop.signin.Account
@@ -125,6 +127,10 @@ internal fun windowCloseAction(keepPlayingInTray: Boolean): WindowCloseAction =
 
 fun main() {
     val dataDir = SingleInstance.defaultDataDir()
+    // An error nothing catches is written to <data>\crashes first thing (Backup & about → Diagnostics shows the last),
+    // and the diagnostics log (off until its switch is on) is kept in <data>\diagnostics.
+    val crashLog = desktop.diagnostics.CrashLog(File(dataDir, "crashes"), BuildInfo.VERSION).also { it.install() }
+    com.prism.music.playback.AudioDiagnostics.init(File(dataDir, "diagnostics"))
     var bringToFront: (() -> Unit)? = null
 
     val instance = SingleInstance.acquire(dataDir) {
@@ -229,6 +235,54 @@ fun main() {
                     )
                 } ?: desktop.data.ListeningData.None
             }
+            // Bring your history (Settings → Accounts & sharing): Spotify's data download and Google Takeout on this
+            // computer's database, matched in the background; songs still waiting are matched from the start.
+            val imports = remember {
+                database?.let { db ->
+                    desktop.data.imports.DesktopImports(
+                        db, android.content.FilePrefs(File(dataDir, "prefs/${desktop.data.imports.DesktopImports.PREFS}.json")),
+                        search = { q ->
+                            ytm.search(q, com.prism.music.data.innertube.SearchFilter.SONGS).items
+                                .filterIsInstance<com.prism.music.data.model.SongItem>().map { it.song }
+                        },
+                        scope = appScope,
+                        // Last.fm's scrobbles, through the account connected in Accounts & sharing.
+                        lastFm = services.lastFm?.let { lf ->
+                            desktop.data.imports.DesktopImports.LastFmAccount({ lf.client.user.value }) { page, per, from -> lf.client.recentTracksPage(page, per, from) }
+                        },
+                    ).also { it.startMatching() }
+                }
+            }
+            // Backup & about → Diagnostics: the log follows its switch; the self-test asks the player's own pieces.
+            val diagnosticsHeader = remember {
+                { desktop.diagnostics.DiagnosticsActions.about(settingsRepo.current, BuildInfo.VERSION, desktop.os.OutputDeviceName.read()) }
+            }
+            LaunchedEffect(settingsRepo) {
+                settingsRepo.flow.map { it.audioDiagnostics }.distinctUntilChanged().collect { on ->
+                    withContext(Dispatchers.IO) { com.prism.music.playback.AudioDiagnostics.setEnabled(on, diagnosticsHeader) }
+                }
+            }
+            val diagnostics = remember(player) {
+                desktop.diagnostics.DiagnosticsActions(
+                    crashes = crashLog, folder = File(dataDir, "diagnostics"), header = diagnosticsHeader,
+                    probe = {
+                        desktop.diagnostics.DesktopProbe(
+                            settings = { settingsRepo.current }, inner = inner, resolver = { net.resolver }, http = net.http,
+                            streamHttp = net.streamHttp, lyricsRepo = { lyricsRepo },
+                            output = {
+                                com.prism.music.data.SelfTestChecks.Output(desktop.os.OutputDeviceName.read() ?: "?", player.state.value.volume <= 0f)
+                            },
+                        )
+                    },
+                )
+            }
+            // Support Prism's asks (desktop.support): the phone's rules and marks; this computer's own listening.
+            val support = remember {
+                desktop.support.DesktopSupport(
+                    com.prism.music.ui.support.SupportMarks(android.content.FilePrefsContext(File(dataDir, "prefs"))),
+                    listenedMs = { database?.read { it.plays().totalMs(0, System.currentTimeMillis()) } ?: 0L },
+                )
+            }
             // Replay (desktop.replay): what it counts, kept Rewinds, milestones, and Replay's notices, shown as Windows
             // notifications under their own switches (desktop.services.replayNotices).
             val replay = remember(player) {
@@ -238,6 +292,8 @@ fun main() {
                         db, dataDir, { settingsRepo.current }, { lyricsRepo }, { songs -> meta.cachedGenres(songs) },
                         play = { songs, i, shuffle -> player.playQueue(if (shuffle) songs.shuffled() else songs, i) },
                         notices = desktop.services.replayNotices(services.notifier), scope = appScope,
+                        // "Count history from": imported plays Replay counts too (Bring your history's switches).
+                        counted = { imports?.counted?.value.orEmpty() },
                     )
                 } ?: desktop.replay.Replay.None
             }
@@ -272,20 +328,6 @@ fun main() {
                     restart = { Relaunch.ask(); exitApplication() },
                     canRelaunch = Relaunch.canRelaunch,
                 )
-            }
-            // Bring your history (Settings → Accounts & sharing): Spotify's data download and Google Takeout on this
-            // computer's database, matched in the background; songs still waiting are matched from the start.
-            val imports = remember {
-                database?.let { db ->
-                    desktop.data.imports.DesktopImports(
-                        db, android.content.FilePrefs(File(dataDir, "prefs/${desktop.data.imports.DesktopImports.PREFS}.json")),
-                        search = { q ->
-                            ytm.search(q, com.prism.music.data.innertube.SearchFilter.SONGS).items
-                                .filterIsInstance<com.prism.music.data.model.SongItem>().map { it.song }
-                        },
-                        scope = appScope,
-                    ).also { it.startMatching() }
-                }
             }
             // GitHub's latest release, checked at start and once a day (never in checks: -Dprism.updates=false).
             val updates = remember {
@@ -376,7 +418,7 @@ fun main() {
                 onQuit = ::quitApp,
             )
 
-            CompositionLocalProvider(LocalDesktopImageLoader provides imageLoader, desktop.ui.shared.LocalSharedParts provides sharedParts) {
+            CompositionLocalProvider(LocalDesktopImageLoader provides imageLoader, desktop.ui.shared.LocalSharedParts provides sharedParts, desktop.support.LocalSupport provides support) {
                 PrismDesktopTheme(settings = appSettings, artworkColor = artworkColor, systemDark = systemDark, inWindow = false) {
                     if (mainVisible) {
                         Window(
@@ -478,6 +520,8 @@ fun main() {
                                             backups = backups,
                                             imports = imports?.let { desktop.ui.settings.pages.ImportActions(it) },
                                             gallery = lookGallery,
+                                            diagnostics = diagnostics,
+                                            playedYears = { withContext(Dispatchers.IO) { database?.read { it.plays().yearsPlayed() }.orEmpty() } },
                                         ),
                                     )
                                 },

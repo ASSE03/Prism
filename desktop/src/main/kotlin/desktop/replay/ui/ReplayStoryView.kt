@@ -406,6 +406,8 @@ private fun Summary(s: Story, onPlay: (List<com.prism.music.data.model.Song>) ->
             ShareCard(gradient, s.brand, s.title, "", footer = if (s.rewind) tr(R.string.made_with_prism_rewind) else tr(R.string.made_with_prism_replay)) { SummaryCard(s) }
         }
     }
+    // Once for a monthly Replay, once for the year's Rewind, then never (the phone's line, desktop.support).
+    desktop.support.SupportStoryLine(s.rewind, com.prism.music.ui.theme.LocalAppSettings.current, Modifier.padding(top = 14.dp))
 }
 
 /** The story's numbers and its top five: the summary slide, and the picture made of it. */

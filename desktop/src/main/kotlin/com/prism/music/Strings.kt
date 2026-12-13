@@ -25,6 +25,11 @@ object Strings {
         "lyrics_and_the_queue_get_the" to "d_override_immersive_controls",
         "lyrics_you_synced_on_this_phone" to "d_override_lyrics_synced_here",
         "the_phone_s_volume" to "d_override_system_volume",
+        // desktop/finish-m4: the self-test's words for a computer (the checks themselves are shared), Customize Home's pin hint.
+        "selftest_info" to "d_override_selftest_info",
+        "selftest_fix_online" to "d_override_selftest_fix_online",
+        "selftest_fix_solver" to "d_override_selftest_fix_solver",
+        "to_pin_an_album_playlist_artist" to "d_override_to_pin_section",
     )
 
     /** Supported canonical keys mapped to Android resource folder names. */

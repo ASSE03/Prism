@@ -10,6 +10,8 @@ import com.prism.music.data.imports.HistoryImporter
 import com.prism.music.data.imports.ImportKeys
 import com.prism.music.data.imports.ImportPreview
 import com.prism.music.data.imports.ImportSource
+import com.prism.music.data.imports.LastFmHistory
+import com.prism.music.data.imports.LastFmPeek
 import com.prism.music.data.imports.LibraryNews
 import com.prism.music.data.imports.MatchStatus
 import com.prism.music.data.imports.ParsedLibrary
@@ -47,9 +49,11 @@ import java.util.zip.ZipFile
  * the phone's pause), the same "Needs a look", and the same preferences under the phone's names ("imports": teach,
  * last_import_<source>, count_<source>), so a backup carries them both ways.
  *
- * Not here yet, as on the phone: a download's library (Liked Songs, playlists, albums, artists: the desktop has no Prism
- * playlists yet and its likes follow the account), Last.fm (waits for the desktop's Last.fm connection), YouTube Music
- * (live), and the reminders to bring a fresh download. The phone's workers are one job in [scope] here: matching runs
+ * Last.fm's scrobbles come through the connected account ([lastFm], the phone's [LastFmHistory] and [LastFmPeek]); the
+ * sources Replay counts besides Prism's own plays ("Count history from") are the phone's `count_<source>` switches
+ * ([counted]). Not here yet, as on the phone: a download's library (Liked Songs, playlists, albums, artists: the desktop
+ * has no Prism playlists yet and its likes follow the account), YouTube Music (live), and the reminders to bring a
+ * fresh download. The phone's workers are one job in [scope] here: matching runs
  * after each import and when Prism starts with songs still waiting, and tries again later when YouTube doesn't answer.
  */
 class DesktopImports(
@@ -62,7 +66,12 @@ class DesktopImports(
     private val now: () -> Long = System::currentTimeMillis,
     /** Matching starts by itself after an import (tests turn it off to run it themselves). */
     private val autoMatch: Boolean = true,
+    /** The connected Last.fm account (desktop.services.DesktopLastFm); null: Last.fm isn't offered. */
+    val lastFm: LastFmAccount? = null,
 ) {
+    /** What reading Last.fm's scrobbles needs: who is connected, and one page of `user.getRecentTracks` (JSON). */
+    class LastFmAccount(val user: () -> String?, val page: suspend (page: Int, perPage: Int, from: Long?) -> String)
+
     val importer = HistoryImporter(db)
 
     val summaries: Flow<List<ImportSummary>> = db.live { it.imports().summariesFlow() }
@@ -72,7 +81,17 @@ class DesktopImports(
 
     /** Reading files now: what's read so far (null when nothing is). */
     val reading = MutableStateFlow<Reading?>(null)
-    data class Reading(val source: ImportSource, val plays: Int)
+    data class Reading(val source: ImportSource, val plays: Int, val pages: Pair<Int, Int>? = null)
+
+    private val _counted = MutableStateFlow(ImportSource.entries.filter { prefs.getBoolean(countKey(it), false) }.toSet())
+    /** The imported sources Replay and Rewind count besides Prism's own plays ("Count history from"; none at first). */
+    val counted: StateFlow<Set<ImportSource>> = _counted.asStateFlow()
+
+    /** Counts [source]'s plays in Replay, or stops ([on] false); kept under the phone's name, `count_<source>`. */
+    fun setCounted(source: ImportSource, on: Boolean) {
+        prefs.edit().putBoolean(countKey(source), on).apply()
+        _counted.value = if (on) _counted.value + source else _counted.value - source
+    }
 
     private val _lastImports = MutableStateFlow(lastImportsNow())
     /** When each source was last brought in (a repeat import adds only what's new since). */
@@ -194,6 +213,75 @@ class DesktopImports(
         }
     }
 
+    // ---- Last.fm
+
+    /** Result of [previewLastFm]: either [peek] with the scrobble count, or [error] in plain words. */
+    data class LastFmPreview(val peek: LastFmPeek.Peek? = null, val error: String? = null)
+
+    private fun lastFmFinished() = !prefs.getBoolean(LASTFM_UNFINISHED, false)
+
+    private suspend fun lastFmFrom(): Long? =
+        LastFmHistory.fromSeconds(db.read { it.imports().newest(ImportSource.LASTFM.key) }, lastFmFinished())
+
+    /**
+     * What [bringLastFm] would bring, from two small requests ([LastFmPeek], the phone's): how many scrobbles (only the
+     * new ones after an earlier import) and their dates; on failure the reason in plain words.
+     */
+    suspend fun previewLastFm(): LastFmPreview = withContext(io) {
+        val account = lastFm
+        if (account?.user?.invoke() == null) return@withContext LastFmPreview(error = com.prism.music.tr(com.prism.music.R.string.imp_lastfm_err_user))
+        val from = lastFmFrom()
+        try {
+            val peek = LastFmPeek.peek(fetch = { page, per -> account.page(page, per, from) }, fromSec = from)
+            if (peek == null) LastFmPreview(error = com.prism.music.tr(com.prism.music.R.string.imp_lastfm_err_unreadable)) else LastFmPreview(peek = peek)
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            com.prism.music.playback.AudioDiagnostics.log("imports", "lastfm peek failed: ${e::class.java.simpleName}")
+            LastFmPreview(error = lastFmPreviewError(e))
+        }
+    }
+
+    /**
+     * The connected Last.fm account's scrobbles, page by page, stored as each page comes (the phone's bringLastFm).
+     * Again later: only what was scrobbled since the newest one here, unless the last reading stopped short.
+     */
+    suspend fun bringLastFm(): HistoryImporter.Stats? = lock.withLock {
+        withContext(io) {
+            val account = lastFm ?: return@withContext null
+            if (account.user() == null) return@withContext null
+            val session = importer.session(ImportSource.LASTFM)
+            val page = ArrayList<ParsedPlay>()
+            val from = lastFmFrom()
+            reading.value = Reading(ImportSource.LASTFM, 0, 0 to 1)
+            try {
+                var n = 0
+                val read = LastFmHistory.readAll(
+                    fetch = { p -> account.page(p, LastFmHistory.PER_PAGE, from) },
+                    onPlay = { page += it },
+                    onProgress = { done, all ->
+                        n += page.size
+                        runBlocking { page.forEach { session.add(it) } }
+                        page.clear()
+                        reading.value = Reading(ImportSource.LASTFM, n, done to all)
+                    },
+                    pause = lastFmPause,
+                )
+                page.forEach { session.add(it) }
+                val stats = session.finish()
+                prefs.edit().putBoolean(LASTFM_UNFINISHED, !read.finished).apply()
+                noteImport(ImportSource.LASTFM)
+                afterImport()
+                stats
+            } finally {
+                reading.value = null
+            }
+        }
+    }
+
+    /** Between Last.fm's pages (the phone's pause; tests set none). */
+    internal var lastFmPause: Long = LastFmHistory.PAUSE_MS
+
     /** The first import turns "shape your mixes" on (the owner's choice on the phone); after that it's the listener's. */
     private fun afterImport() {
         if (!prefs.getBoolean(TEACH_SET, false)) prefs.edit().putBoolean(TEACH, true).putBoolean(TEACH_SET, true).apply()
@@ -207,6 +295,8 @@ class DesktopImports(
         withContext(io) {
             importer.remove(source, emptySet())
             prefs.edit().remove(countKey(source)).remove(lastKey(source)).remove(remindedKey(source)).apply()
+            if (source == ImportSource.LASTFM) prefs.edit().remove(LASTFM_UNFINISHED).apply()
+            _counted.value = _counted.value - source
             _lastImports.value = lastImportsNow()
         }
     }
@@ -293,6 +383,20 @@ class DesktopImports(
         fun countKey(s: ImportSource) = "count_${s.key}"
         fun lastKey(s: ImportSource) = "last_import_${s.key}"
         fun remindedKey(s: ImportSource) = "reminded_${s.key}"
+        /** The last Last.fm reading stopped before its oldest page: the next asks for everything again (the phone's key). */
+        const val LASTFM_UNFINISHED = "lastfm_unfinished"
+
+        /** Plain-words reason a Last.fm preview failed (the phone's HistoryImports.lastFmPreviewError). */
+        internal fun lastFmPreviewError(e: Throwable): String = when (e) {
+            is com.prism.music.data.lastfm.LastFm.LastFmError -> when (e.code) {
+                17 -> com.prism.music.tr(com.prism.music.R.string.imp_lastfm_err_private)
+                6 -> com.prism.music.tr(com.prism.music.R.string.imp_lastfm_err_user)
+                8, 11, 16, 29 -> com.prism.music.tr(com.prism.music.R.string.imp_lastfm_err_busy)
+                else -> com.prism.music.tr(com.prism.music.R.string.imp_lastfm_err_api, e.code, e.apiMessage)
+            }
+            is java.io.IOException -> com.prism.music.tr(com.prism.music.R.string.imp_lastfm_err_network)
+            else -> com.prism.music.tr(com.prism.music.R.string.imp_lastfm_err_unreadable)
+        }
 
         /** Searches at once, and the pause after each few (the phone's). */
         const val AT_ONCE = 3

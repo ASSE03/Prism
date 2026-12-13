@@ -5,7 +5,9 @@ import com.prism.music.data.foryou.LocalRadio
 import com.prism.music.data.foryou.OnThisDay
 import com.prism.music.data.model.Song
 import com.prism.music.data.model.SongItem
+import com.prism.music.data.prefs.HomeSectionConfig
 import com.prism.music.data.prefs.HomeSections
+import com.prism.music.data.prefs.SectionStyle
 import com.prism.music.data.seasonal.HolidayMixes
 import com.prism.music.tr
 import desktop.data.MusicSource
@@ -83,6 +85,52 @@ object OwnSections {
     data class Pin(val kind: String, val id: String)
 
     fun isOwn(key: String) = key.startsWith(HomeSections.PIN_PREFIX) || key.startsWith("rule:")
+
+    /**
+     * An album's or playlist's own section on Home (the phone's pinOf): its songs as a list, under its name, with its
+     * picture. A mix (an "RD…" list YouTube makes) pins as a mix, as the phone tells them apart.
+     */
+    fun pinFor(album: Boolean, id: String, title: String, art: String?): HomeSectionConfig {
+        val kind = when {
+            album -> "album"
+            com.prism.music.data.PrismLibrary.isMix(id) -> "mix"
+            else -> "playlist"
+        }
+        return HomeSectionConfig(HomeSections.pinKey(kind, id), title, style = SectionStyle.LIST, art = art)
+    }
+
+    /** [layout] with [cfg] taken off Home when it is there, else pinned at the top (as one tile with [tile]). */
+    fun togglePin(layout: List<HomeSectionConfig>, cfg: HomeSectionConfig, tile: Boolean = false): List<HomeSectionConfig> =
+        if (layout.any { it.key == cfg.key }) layout.filterNot { it.key == cfg.key } else listOf(cfg.copy(tile = tile && canTile(cfg.key))) + layout
+
+    /**
+     * What Customize Home's "Add a section" offers (the phone's sheet): Prism's own sections not on Home yet (New from
+     * your artists, Holiday music, the Replay card, New to you…; Downloads waits for downloads on the desktop), then the
+     * rule sections not on Home yet ([rules] of [years]). YouTube's own shelves come by themselves with "Add new
+     * sections automatically".
+     */
+    fun addable(layout: List<HomeSectionConfig>, years: List<Int>): Addable {
+        val on = layout.map { it.key }.toSet()
+        return Addable(
+            own = rules(years).filter { it.key !in on },
+            prism = HomeSections.defaults.filter { it.key !in on && it.key != HomeSections.DOWNLOADS }.map(HomeSections::inYourLanguage),
+        )
+    }
+
+    data class Addable(val own: List<HomeSectionConfig>, val prism: List<HomeSectionConfig>)
+
+    /** [layout] with [cfg] added and shown: Speed dial at the top, where YouTube Music has it; everything else at the bottom. */
+    fun add(layout: List<HomeSectionConfig>, cfg: HomeSectionConfig): List<HomeSectionConfig> =
+        if (cfg.key == HomeSections.SPEED_DIAL) listOf(cfg.copy(visible = true)) + layout else layout + cfg.copy(visible = true)
+
+    /**
+     * The sections from the listener's own listening that Customize Home can add (the phone's rules): Liked this month,
+     * and each of the last six years with plays here ([years], newest first). "Downloads you haven't played" waits for
+     * downloads on the desktop.
+     */
+    fun rules(years: List<Int>): List<HomeSectionConfig> =
+        listOf(HomeSectionConfig(HomeSections.LIKED_MONTH, tr(R.string.liked_this_month), style = SectionStyle.LIST)) +
+            years.distinct().sortedDescending().take(6).map { y -> HomeSectionConfig(HomeSections.yearKey(y), tr(R.string.most_played_in, y)) }
 
     fun pinOf(key: String): Pin? {
         if (!key.startsWith(HomeSections.PIN_PREFIX)) return null

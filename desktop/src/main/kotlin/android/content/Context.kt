@@ -23,6 +23,10 @@ open class Context(val dataDir: java.io.File = java.io.File(System.getProperty("
     open fun getSharedPreferences(name: String, mode: Int): SharedPreferences = MemoryPrefs()
     /** The app's packed files (the phone's assets/): read from the desktop's resources, under `assets/`. */
     open val assets: AssetManager get() = AssetManager
+    /** Prism's id, as Android names the app (the shared support asks read it with [packageManager]). */
+    open val packageName: String get() = "com.prism.music"
+    /** When Prism was first run with this folder (the shared support asks' quiet first week): [android.content.pm.PackageManager]. */
+    open val packageManager: android.content.pm.PackageManager get() = android.content.pm.PackageManager(dataDir)
     /** The screen's size, for the shared player's cover decode size (a large desktop screen; the window may be any size). */
     open val resources: Resources get() = Resources
     companion object { const val MODE_PRIVATE = 0 }

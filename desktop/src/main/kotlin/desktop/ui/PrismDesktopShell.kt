@@ -515,6 +515,7 @@ fun PrismDesktopShell(
                             listening = listening,
                             onPlayTapped = { songs, i -> player.playTapped(songs, i, albumSource(route.id)) },
                             onShuffleSongs = { songs -> player.playList(songs, 0, albumSource(route.id), shuffle = true) },
+                            onSetHomeLayout = playerPrefs?.let { p -> { layout -> p.setHomeLayout(layout) } },
                         )
                         is Route.Artist -> ArtistScreen(
                             artistId = route.id,
@@ -534,6 +535,8 @@ fun PrismDesktopShell(
                             onPlaySongs = { songs, startIndex -> player.playList(songs, startIndex, playlistSource(route.id)) },
                             onPlayTapped = { songs, i -> player.playTapped(songs, i, playlistSource(route.id)) },
                             onShuffleSongs = { songs -> player.playList(songs, 0, playlistSource(route.id), shuffle = true) },
+                            initialGenre = route.genre,
+                            onSetHomeLayout = playerPrefs?.let { p -> { layout -> p.setHomeLayout(layout) } },
                             onNavigate = { navigator.navigate(it) },
                             songActions = songActions,
                             playlistsVersion = playlistsVersion,
