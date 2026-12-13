@@ -6240,4 +6240,7 @@
     <string name="playlist_length_format_keywords">אורך רשימת ההשמעה שעות ימים דקות משך</string>
     <string name="playlist_length_days_hours">ימים ושעות</string>
     <string name="playlist_length_hours_minutes">שעות ודקות</string>
+    <string name="car_folders">תיקיות ברכב</string>
+    <string name="car_folders_info">בחרו אילו תיקיות Android Auto יציג במסך הבית, לפי הסדר שבו תסמנו אותן. לפחות אחת נשארת מסומנת.</string>
+    <string name="car_folders_keywords">android auto רכב תיקיות מסך הבית לשוניות אחרונים ספרייה בשבילך</string>
 </resources>

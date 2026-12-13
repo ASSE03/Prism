@@ -6240,4 +6240,7 @@
     <string name="playlist_length_format_keywords">durată listă redare ore zile minute timp</string>
     <string name="playlist_length_days_hours">Zile și ore</string>
     <string name="playlist_length_hours_minutes">Ore și minute</string>
+    <string name="car_folders">Foldere în mașină</string>
+    <string name="car_folders_info">Alege ce foldere afișează Android Auto pe ecranul de pornire, în ordinea în care le bifezi. Cel puțin unul rămâne bifat.</string>
+    <string name="car_folders_keywords">android auto mașină foldere ecran de pornire file recente bibliotecă pentru tine</string>
 </resources>

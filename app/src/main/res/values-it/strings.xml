@@ -6240,4 +6240,7 @@
     <string name="playlist_length_format_keywords">durata playlist ore giorni minuti lunghezza tempo</string>
     <string name="playlist_length_days_hours">Giorni e ore</string>
     <string name="playlist_length_hours_minutes">Ore e minuti</string>
+    <string name="car_folders">Cartelle in auto</string>
+    <string name="car_folders_info">Scegli quali cartelle mostra Android Auto nella schermata iniziale, nell\'ordine in cui le selezioni. Almeno una resta selezionata.</string>
+    <string name="car_folders_keywords">android auto auto cartelle schermata iniziale schede recenti libreria per te</string>
 </resources>

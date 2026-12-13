@@ -6058,4 +6058,7 @@
     <string name="playlist_length_format_keywords">durasi playlist jam hari menit panjang waktu</string>
     <string name="playlist_length_days_hours">Hari dan jam</string>
     <string name="playlist_length_hours_minutes">Jam dan menit</string>
+    <string name="car_folders">Folder di mobil</string>
+    <string name="car_folders_info">Pilih folder yang ditampilkan Android Auto di layar beranda, sesuai urutan yang Anda centang. Minimal satu tetap tercentang.</string>
+    <string name="car_folders_keywords">android auto mobil folder layar beranda tab terbaru pustaka untuk anda</string>
 </resources>

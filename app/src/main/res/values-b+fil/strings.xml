@@ -6149,4 +6149,7 @@
     <string name="playlist_length_format_keywords">haba ng playlist oras araw minuto tagal</string>
     <string name="playlist_length_days_hours">Mga araw at oras</string>
     <string name="playlist_length_hours_minutes">Mga oras at minuto</string>
+    <string name="car_folders">Mga folder sa kotse</string>
+    <string name="car_folders_info">Piliin kung aling mga folder ang ililista ng Android Auto sa home screen nito, ayon sa pagkakasunod ng pag-tick mo. Hindi bababa sa isa ang mananatiling naka-tick.</string>
+    <string name="car_folders_keywords">android auto kotse mga folder home screen tab kamakailan library para sa iyo</string>
 </resources>

@@ -6058,4 +6058,7 @@
     <string name="playlist_length_format_keywords">ความยาว เพลย์ลิสต์ ชั่วโมง วัน นาที เวลา</string>
     <string name="playlist_length_days_hours">วันและชั่วโมง</string>
     <string name="playlist_length_hours_minutes">ชั่วโมงและนาที</string>
+    <string name="car_folders">โฟลเดอร์ในรถ</string>
+    <string name="car_folders_info">เลือกโฟลเดอร์ที่ Android Auto แสดงบนหน้าจอหลัก ตามลำดับที่คุณติ๊ก อย่างน้อยหนึ่งโฟลเดอร์จะยังคงติ๊กอยู่</string>
+    <string name="car_folders_keywords">android auto รถ โฟลเดอร์ หน้าจอหลัก แท็บ ล่าสุด คลัง สำหรับคุณ</string>
 </resources>

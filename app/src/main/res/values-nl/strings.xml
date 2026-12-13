@@ -6149,4 +6149,7 @@
     <string name="playlist_length_format_keywords">duur afspeellijst uren dagen minuten lengte tijd</string>
     <string name="playlist_length_days_hours">Dagen en uren</string>
     <string name="playlist_length_hours_minutes">Uren en minuten</string>
+    <string name="car_folders">Mappen in de auto</string>
+    <string name="car_folders_info">Kies welke mappen Android Auto op het startscherm toont, in de volgorde waarin je ze aanvinkt. Minstens één blijft aangevinkt.</string>
+    <string name="car_folders_keywords">android auto auto mappen startscherm tabs recent bibliotheek voor jou</string>
 </resources>

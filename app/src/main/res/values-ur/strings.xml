@@ -6149,4 +6149,7 @@
     <string name="playlist_length_format_keywords">پلے لسٹ لمبائی دورانیہ گھنٹے دن منٹ وقت</string>
     <string name="playlist_length_days_hours">دن اور گھنٹے</string>
     <string name="playlist_length_hours_minutes">گھنٹے اور منٹ</string>
+    <string name="car_folders">کار میں فولڈرز</string>
+    <string name="car_folders_info">منتخب کریں کہ Android Auto اپنی ہوم اسکرین پر کون سے فولڈر دکھائے، اسی ترتیب سے جس میں آپ نشان لگاتے ہیں۔ کم از کم ایک نشان زد رہتا ہے۔</string>
+    <string name="car_folders_keywords">android auto کار فولڈرز ہوم اسکرین ٹیبز حالیہ لائبریری آپ کے لیے</string>
 </resources>

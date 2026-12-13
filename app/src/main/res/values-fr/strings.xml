@@ -6240,4 +6240,7 @@
     <string name="playlist_length_format_keywords">durée playlist heures jours minutes temps</string>
     <string name="playlist_length_days_hours">Jours et heures</string>
     <string name="playlist_length_hours_minutes">Heures et minutes</string>
+    <string name="car_folders">Dossiers dans la voiture</string>
+    <string name="car_folders_info">Choisissez les dossiers qu\'Android Auto affiche sur son écran d\'accueil, dans l\'ordre où vous les cochez. Au moins un reste coché.</string>
+    <string name="car_folders_keywords">android auto voiture dossiers écran d\'accueil onglets récents bibliothèque pour vous</string>
 </resources>
