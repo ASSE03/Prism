@@ -1634,6 +1634,10 @@ object HomeSections {
     const val NEW_TO_YOU = "local:new_to_you"
     const val DEEP_CUTS = "local:deep_cuts"
     const val ON_THIS_DAY = "local:on_this_day"
+    /** Music files on this phone (1.8.9.6, #791). Not on anyone's Home until added from Customize Home. */
+    const val LOCAL_FILES = "local:local_files"
+    /** A search bar on Home that opens Search (1.8.9.6, #791). Not on anyone's Home until added from Customize Home. */
+    const val SEARCH = "local:search"
     /** A holiday mix pinned on its own: "pin:holiday:<mix key>". */
     const val HOLIDAY_PIN = "holiday"
     const val YT_PREFIX = "yt:shelf:"
@@ -1668,6 +1672,8 @@ object HomeSections {
             NEW_TO_YOU -> com.prism.music.R.string.section_new_to_you
             DEEP_CUTS -> com.prism.music.R.string.section_deep_cuts
             ON_THIS_DAY -> com.prism.music.R.string.section_on_this_day
+            LOCAL_FILES -> com.prism.music.R.string.local_files
+            SEARCH -> com.prism.music.R.string.search
             else -> return s
         }
         return s.copy(title = com.prism.music.tr(id))
@@ -1706,6 +1712,8 @@ object HomeSections {
         HomeSectionConfig(NEW_TO_YOU, "New to you"),
         HomeSectionConfig(DEEP_CUTS, "Deep cuts"),
         HomeSectionConfig(ON_THIS_DAY, "On this day"),
+        HomeSectionConfig(LOCAL_FILES, "Local files"),
+        HomeSectionConfig(SEARCH, "Search"),
     )
 
     /** What a fresh install's Home shows (and what Reset goes back to). */
