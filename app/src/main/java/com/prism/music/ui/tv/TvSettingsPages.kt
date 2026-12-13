@@ -39,6 +39,18 @@ internal sealed interface TvSettingAction {
 internal class TvSettingRow(val setting: TvSetting, val action: TvSettingAction)
 
 /**
+ * I278 (1.8.9.6): "Delete all downloads" on the TV, in Storage beside Clear cache (the phone's own words). It shows how
+ * many songs and how much room they take, and OK opens the one choice that does it. [removeAll] is `Downloads.removeAll`.
+ */
+internal fun tvDeleteDownloadsRow(count: Int, bytes: Long, removeAll: () -> Unit): TvSettingRow = TvSettingRow(
+    TvSetting(
+        tr(R.string.delete_all_downloads),
+        if (count > 0) tr(R.string.using, com.prism.music.data.AppCaches.size(bytes)) + " \u00B7 " + com.prism.music.data.model.songCount(count) else null,
+    ),
+    TvSettingAction.Choose(listOf(tr(R.string.delete_all_downloads) to removeAll)),
+)
+
+/**
  * I10 (1.8.8.5, #611): "Translate into" on the TV, as the phone's Lyrics settings have it (Off, or a language). The TV
  * already drew a translation under each line, but only a phone could turn it on.
  */
@@ -161,6 +173,7 @@ fun TvSettingsPlace(nav: TvNav) {
         value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { c.caches.bytes() }
     }
 
+    val downloadsNow by c.downloads.downloads.collectAsState()
     val groups: List<Pair<TvSettingGroup, List<TvSettingRow>>> = listOf(
         TvSettingGroup(tr(R.string.account), PrismIcons.Person, emptyList()) to buildList {
             if (settings.isLoggedIn) add(TvSettingRow(TvSetting(tr(R.string.tv_signed_in_as, settings.accountName.ifBlank { settings.accountEmail }), settings.accountEmail.takeIf { it.isNotBlank() }), TvSettingAction.Run {}))
@@ -248,6 +261,7 @@ fun TvSettingsPlace(nav: TvNav) {
                     ),
                 ),
             ),
+            tvDeleteDownloadsRow(downloadsNow.size, c.downloads.totalBytes) { c.downloads.removeAll(); say(tr(R.string.delete_all_downloads)) },
         ),
         TvSettingGroup(tr(R.string.about_3), PrismIcons.Info, emptyList()) to listOf(
             TvSettingRow(TvSetting(tr(R.string.tv_version, BuildConfig.VERSION_NAME)), TvSettingAction.Run {}),
