@@ -623,7 +623,7 @@ internal fun PerformanceNote() {
     SettingsGroup(null) {
         SwitchRow(
             tr(R.string.performance_mode_is_on), true, value = tr(R.string.some_of_these_effects_are_paused),
-            info = tr(R.string.paused_you_can_still_change_them, PERFORMANCE_PAUSES.lowercase()),
+            info = tr(R.string.paused_you_can_still_change_them, PERFORMANCE_PAUSES),
         ) { prefs.setPerformanceMode(it) }
     }
 }
