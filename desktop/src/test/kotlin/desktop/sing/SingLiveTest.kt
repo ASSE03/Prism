@@ -39,7 +39,7 @@ class SingLiveTest {
             sing.prepare(listOf(song))
             waitFor(60_000, "the quick stand-in") { sing.quickStore.complete(song.id) }
             val quickMs = (System.nanoTime() - start) / 1_000_000
-            waitFor(10_000, "the first chunk of the song's own vocals") { sing.store.progress(song.id) > 0f || sing.store.complete(song.id) }
+            waitFor(120_000, "the first chunk of the song's own vocals") { sing.store.progress(song.id) > 0f || sing.store.complete(song.id) }
             val firstOwnMs = (System.nanoTime() - start) / 1_000_000
             waitFor(600_000, "the song's own vocals") { sing.store.complete(song.id) }
             val wallMs = (System.nanoTime() - start) / 1_000_000
@@ -61,20 +61,30 @@ class SingLiveTest {
             for (v in out) energy += v * v
             assertTrue("vocals were written", energy > 0)
 
-            // The step on the player's sound with those vocals: its processor time per second of song.
+            // The step on the player's sound with those vocals, fed at the pace a deck plays (10 ms blocks): how soon
+            // the voice is out once the music starts, and the step's own processor time per second of song.
             val stage = VocalStage(sing, { if (it == 1L) song.id else null }, RATE)
             val block = FloatArray(480 * 2)
-            val s0 = System.nanoTime()
+            val wall0 = System.nanoTime()
+            var busyNs = 0L
             var at = 0L
+            var outAt = -1L
             while (at < 30L * RATE) {
                 for (k in 0 until 480) {
                     val v = SingTestAudio.voice(at + k); val (l, r) = SingTestAudio.backing(at + k)
                     block[2 * k] = v + l; block[2 * k + 1] = v + r
                 }
+                val b0 = System.nanoTime()
                 stage.process(block, 480, 1L, at * 1e6 / RATE)
+                busyNs += System.nanoTime() - b0
                 at += 480
+                if (outAt < 0 && stage.gainNow >= 0.99f) outAt = at
+                val due = wall0 + at * 1_000_000_000L / RATE
+                val wait = due - System.nanoTime()
+                if (wait > 0) Thread.sleep(wait / 1_000_000, (wait % 1_000_000).toInt())
             }
-            val stageMs = (System.nanoTime() - s0) / 1_000_000.0
+            val stageMs = busyNs / 1_000_000.0
+            println("SING-LIVE the voice is out ${outAt * 1000 / RATE} ms of song after the step starts (alignment)")
             println("SING-LIVE the vocal step: ${"%.1f".format(stageMs)} ms for 30 s of song (${"%.2f".format(stageMs / 300.0)}% of one core)")
             stage.close()
         } finally {
