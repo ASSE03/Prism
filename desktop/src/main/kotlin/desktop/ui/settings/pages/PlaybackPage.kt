@@ -18,6 +18,8 @@ import com.prism.music.data.AutoplayLength
 import com.prism.music.data.prefs.AddToQueue
 import com.prism.music.data.prefs.AppSettings
 import com.prism.music.data.prefs.AutoplaySource
+import com.prism.music.data.prefs.CrossfadeCurve
+import com.prism.music.data.prefs.MAX_CROSSFADE_SECONDS
 import com.prism.music.data.prefs.ExplicitContent
 import com.prism.music.data.prefs.OwnInMix
 import com.prism.music.data.prefs.PlayedTap
@@ -91,8 +93,8 @@ internal fun pitchText(semitones: Int): String = when {
 }
 
 /**
- * Settings → Playback, as on the phone: What plays next · Queue and shuffle · Speed and pitch · Stopping and pausing.
- * Crossfade and its rows (Song to song) wait for the desktop's mixer; Keep playing videos, Pause on navigation and
+ * Settings → Playback, as on the phone: What plays next · Queue and shuffle · Song to song · Speed and pitch · Stopping
+ * and pausing. Keep playing videos, Pause on navigation and
  * Face down are phone-only. "Stop when swiped away" has no meaning here; the close button has the desktop's own "Keep playing in the tray"; "Pause when muted" is Windows'
  * mute.
  */
@@ -101,6 +103,8 @@ object PlaybackPage : PageSpec {
         "autoplay", "autoplay_source", "own_in_mix", "autoplay_no_repeats", "autoplay_max_minutes", "radio_songs_only", "songs_everywhere",
         "explicit_content", "add_to_queue", "tap_song", "played_tap", "queue_tap_skips", "shuffle_button", "keep_shuffle",
         "music_speed", "music_pitch", "sleep_fade", "pause_fade", "pause_on_mute",
+        // desktop/sound: Song to song (crossfade, Automix, Blend when I skip).
+        "mix", "mix_auto", "mix_automix", "mix_seconds", "mix_beat_match", "mix_keep_albums", "crossfade_curve", "skip_blend",
     )
 
     override fun value(s: AppSettings): String = listOfNotNull(
@@ -172,6 +176,51 @@ object PlaybackPage : PageSpec {
                     changed = s.behavior.keepShuffle != d.behavior.keepShuffle,
                 ) { prefs.setKeepShuffle(it) }
             }
+            // desktop/sound: Song to song, as on the phone (its "Hear it on the next song" waits for the player's mark).
+            Group(tr(R.string.playback_song_to_song)) {
+                val crossfade = Crossfade.of(s)
+                val automix = crossfade == Crossfade.AUTOMIX
+                PickCardsRow(
+                    tr(R.string.crossfade), Crossfade.entries, crossfade, { it.label },
+                    info = Crossfade.info(null), changed = crossfade != Crossfade.of(d),
+                    exampleScale = 1f, onPick = { setCrossfade(prefs, it) },
+                ) { x ->
+                    androidx.compose.foundation.layout.Column {
+                        CrossfadeSample(x)
+                        androidx.compose.foundation.layout.Spacer(Modifier.height(4.dp))
+                        androidx.compose.material3.Text(Crossfade.detail(x), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+                SwitchRow(
+                    tr(R.string.skip_blend), s.sound.skipBlend, info = tr(R.string.skip_blend_info), changed = s.sound.skipBlend != d.sound.skipBlend,
+                ) { prefs.setSkipBlend(it) }
+                if (s.mix.on && !s.mix.auto && !automix) SliderRow(
+                    tr(R.string.length), s.mix.seconds.toFloat(), 1f..MAX_CROSSFADE_SECONDS.toFloat(), { "${it.roundToInt()} s" },
+                    steps = MAX_CROSSFADE_SECONDS - 2, changed = s.mix.seconds != d.mix.seconds,
+                ) { prefs.setMixSeconds(it.roundToInt()) }
+                if (s.mix.on) {
+                    // With Automix it matches the beats itself: greyed and shown on, the stored choice kept for the others.
+                    SwitchRow(
+                        tr(R.string.match_tempo_and_beats_dj_style), s.mix.beatMatch || automix, value = if (automix) tr(R.string.automix_does_this) else null,
+                        info = tr(R.string.the_next_song_plays_at_the), changed = s.mix.beatMatch != d.mix.beatMatch, enabled = !automix,
+                    ) { prefs.setMixBeatMatch(it) }
+                    SwitchRow(
+                        tr(R.string.keep_an_album_s_songs_whole), s.mix.keepAlbums, info = tr(R.string.an_album_playing_through_never_blends),
+                        changed = s.mix.keepAlbums != d.mix.keepAlbums,
+                    ) { prefs.setMixKeepAlbums(it) }
+                }
+                PickCardsRow(
+                    tr(R.string.how_they_cross), CrossfadeCurve.entries, s.sound.crossfadeCurve, { it.label },
+                    info = tr(R.string.how_the_ending_song_goes_down), changed = s.sound.crossfadeCurve != d.sound.crossfadeCurve, exampleScale = 1f,
+                    onPick = { prefs.setCrossfadeCurve(it) },
+                ) { curve ->
+                    androidx.compose.foundation.layout.Column {
+                        CurveSample(curve)
+                        androidx.compose.foundation.layout.Spacer(Modifier.height(4.dp))
+                        androidx.compose.material3.Text(curve.detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+            }
             Group(tr(R.string.playback_speed_and_pitch)) {
                 SliderRow(
                     tr(R.string.speed_when_prism_starts), s.sound.musicSpeed, 0.5f..2f, { speedText(it) }, steps = 29,
@@ -203,6 +252,20 @@ object PlaybackPage : PageSpec {
             }
         }
     }
+}
+
+/**
+ * Crossfade's choice stored (the phone's SoundChoices.setCrossfade): Off keeps whether the length was automatic and
+ * whether it was Automix, for when it's turned back on; any other choice but Automix turns Automix off.
+ */
+internal fun setCrossfade(prefs: SettingsRepository, x: Crossfade) {
+    when (x) {
+        Crossfade.OFF -> {}
+        Crossfade.AUTO -> { prefs.setMixAuto(true); prefs.setMixAutomix(false) }
+        Crossfade.FIXED -> { prefs.setMixAuto(false); prefs.setMixAutomix(false) }
+        Crossfade.AUTOMIX -> { prefs.setMixAuto(true); prefs.setMixAutomix(true) }
+    }
+    prefs.setMix(x != Crossfade.OFF)
 }
 
 /** Which rows a small queue shows after the playing song: true is a song you added (the phone's addToQueueRows). */

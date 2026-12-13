@@ -235,6 +235,25 @@ val copyShared by tasks.registering(Sync::class) {
             "com/prism/music/data/db/Traits.kt",
             "com/prism/music/playback/MusicKey.kt",
             "com/prism/music/playback/sing/Fft.kt",
+            // desktop/sound (milestone 5, B18-B21): crossfade, Automix, DJ mode and Mix it yourself. The phone's rules and
+            // maths as they are: the skip-blend's timings and level match, Automix's moves and their effects, saved
+            // transitions' points and sound, the song scan (tempo, edges, key, loudness, shape and outline, fed from the
+            // desktop's own decoders: android.media's stand-ins are never called) and DJ mode's ordering.
+            "com/prism/music/playback/SkipFadeRules.kt",
+            "com/prism/music/playback/MixMoves.kt",
+            "com/prism/music/playback/Transitions.kt",
+            "com/prism/music/playback/TransitionFx.kt",
+            "com/prism/music/playback/MixTempo.kt",
+            "com/prism/music/playback/VideoSync.kt",
+            "com/prism/music/playback/QuickScan.kt",
+            "com/prism/music/playback/BackgroundBudget.kt",
+            "com/prism/music/playback/Downmix.kt",
+            "com/prism/music/playback/SongShape.kt",
+            "com/prism/music/playback/Energy.kt",
+            "com/prism/music/playback/DjSequencer.kt",
+            "com/prism/music/playback/DjMode.kt",
+            "com/prism/music/data/SongWaves.kt",
+            "com/prism/music/data/SongTraits.kt",
         )
     }
     into(sharedSrc)
@@ -255,6 +274,19 @@ val copySharedTests by tasks.registering(Sync::class) {
             "com/prism/music/RewindPartsTest.kt",
             "com/prism/music/FinishLyricTest.kt",
             "com/prism/music/ReplayGridsTest.kt",
+            // desktop/sound: the phone's own tests of the shared Mix maths (Automix's moves, transitions' lengths, the scan's
+            // tempo, key, energy and shape, DJ mode's order), run on the desktop's copy. (SkipFadeRulesTest and TransitionFxTest
+            // need the phone's SkipFade and Media3 itself: they stay on the phone.)
+            "com/prism/music/MixMovesTest.kt",
+            "com/prism/music/MixTempoTest.kt",
+            "com/prism/music/TransitionLengthAgreeTest.kt",
+            "com/prism/music/EnergyTest.kt",
+            "com/prism/music/KeyDetectorTest.kt",
+            "com/prism/music/DjSequencerTest.kt",
+            "com/prism/music/DjShuffleTest.kt",
+            "com/prism/music/playback/MixTempoStreamTest.kt",
+            "com/prism/music/playback/ScanAllocationTest.kt",
+            "com/prism/music/playback/ScanReference.kt",
         )
     }
     into(sharedTestSrc)

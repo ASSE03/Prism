@@ -714,6 +714,8 @@ abstract class PrismDatabase : RoomDatabase() {
     abstract fun tags(): TagDao
     /** Songs' measured tempo, key and energy (the phone's TraitsDao; filled by the scan, milestone 5). */
     abstract fun traits(): TraitsDao
+    /** The listener's own transitions between a playlist's songs (the phone's TransitionDao; Mix it yourself, desktop/sound). */
+    abstract fun transitions(): TransitionDao
 
     companion object {
         /** The schema version this build reads and writes (the phone's newest exported schema). */

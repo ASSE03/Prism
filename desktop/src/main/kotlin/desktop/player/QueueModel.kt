@@ -319,6 +319,18 @@ class QueueModel(private val random: Random = Random.Default) {
         const val SMART_LOOK_AHEAD = 12
     }
 
+    /**
+     * DJ mode's new order ([DjSet]): the songs from queue index [base] on, as many as [desired] names, put in that order
+     * ([desired] holds their indices among themselves). Only with shuffle off; the playing song is before them.
+     */
+    fun reorder(base: Int, desired: List<Int>) {
+        val n = desired.size
+        if (shuffle || base <= index || base < 0 || base + n > list.size || desired.sorted() != (0 until n).toList()) return
+        val items = list.subList(base, base + n).toList()
+        for ((k, d) in desired.withIndex()) list[base + k] = items[d]
+        order = IntArray(list.size) { it }
+    }
+
     /** Drags queue index [from] to [to]; the play order keeps each song's place. */
     fun move(from: Int, to: Int) {
         if (from !in list.indices || to !in list.indices || from == to) return

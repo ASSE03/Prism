@@ -219,6 +219,8 @@ fun FullPlayerView(
     sleep: desktop.ui.player.SleepTimerActions? = null,
     /** What a song extra changed ("Cover changed"), for the window's status line. */
     onMessage: (String) -> Unit = {},
+    /** DJ mode on or off (desktop/sound, B20; the queue's switch); null hides it. */
+    onDjMode: ((Boolean) -> Unit)? = null,
 ) {
     // A lyric line clicked keeps the keyboard with the player (Space, Esc and the rest reach the window's shortcuts).
     val keys = remember { FocusRequester() }
@@ -442,7 +444,12 @@ fun FullPlayerView(
                                     )
                                 }
                                 Spacer(Modifier.height(10.dp))
-                                QueuePanel(state.queue, state.index, onSkipTo, onRemoveAt, onMove, Modifier.weight(1f), smartPicks = state.smartPicks)
+                                QueuePanel(
+                                    state.queue, state.index, onSkipTo, onRemoveAt, onMove, Modifier.weight(1f), smartPicks = state.smartPicks,
+                                    dj = onDjMode?.let { toggle ->
+                                        desktop.ui.player.QueueDj(state.djOn, state.djProgress, settings.djFlow, toggle) { f -> prefs?.setDjFlow(f) }
+                                    },
+                                )
                             }
                             FullPlayerTab.RELATED -> if (relatedLoader != null) RelatedPanel(song, relatedLoader, onPlaySongs, onOpenArtist, Modifier.weight(1f))
                             FullPlayerTab.ABOUT -> desktop.ui.extras.SongAboutPanel(

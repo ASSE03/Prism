@@ -110,7 +110,8 @@ class ResamplerLimiterTest {
         var mixPeak = 0f
         try {
             engine.volume = 0f
-            engine.deckGain[1] = 1f
+            // A blend from the first frame that keeps both at full: a crossfade's worst case.
+            engine.armBlend(BlendPlan(1, 2, atUs = -1.0, lengthFrames = 48000L * 10, law = BlendLaw { _, _, _ -> 1f to 1f }))
             engine.taps += SoundTap { d, n, _ -> mixPeak = maxOf(mixPeak, Signal.peak(d, 0, n)) }
             val a = TestMedia.sine("lim_a", 48000, 0.0, 1.0, "opus")
             engine.decks[0].load(Track(1, TestMedia.open(a)))

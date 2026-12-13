@@ -23,6 +23,11 @@ interface AudioProcessor {
         }
     }
 
+    /** What a flush says about the stream from here (Media3 1.8's): the song ([periodUid]) and where in it, when known. */
+    class StreamMetadata(val periodUid: Any? = null, val positionOffsetUs: Long = androidx.media3.common.C.TIME_UNSET) {
+        companion object { @JvmField val DEFAULT = StreamMetadata() }
+    }
+
     class UnhandledAudioFormatException(format: AudioFormat) : Exception("Unhandled input format: $format")
 
     fun configure(inputAudioFormat: AudioFormat): AudioFormat
@@ -71,12 +76,15 @@ abstract class BaseAudioProcessor : AudioProcessor {
 
     override fun isEnded(): Boolean = inputEnded && outputBuffer === AudioProcessor.EMPTY_BUFFER
 
-    final override fun flush() {
+    final override fun flush() = flush(AudioProcessor.StreamMetadata.DEFAULT)
+
+    /** A flush that says which song the stream is in from here, and where (Media3 1.8's). */
+    fun flush(streamMetadata: AudioProcessor.StreamMetadata) {
         outputBuffer = AudioProcessor.EMPTY_BUFFER
         inputEnded = false
         inputAudioFormat = pendingInputAudioFormat
         outputAudioFormat = pendingOutputAudioFormat
-        onFlush()
+        onFlush(streamMetadata)
     }
 
     final override fun reset() {
@@ -102,5 +110,6 @@ abstract class BaseAudioProcessor : AudioProcessor {
     protected open fun onConfigure(inputAudioFormat: AudioProcessor.AudioFormat): AudioProcessor.AudioFormat = AudioProcessor.AudioFormat.NOT_SET
     protected open fun onQueueEndOfStream() {}
     protected open fun onFlush() {}
+    protected open fun onFlush(streamMetadata: AudioProcessor.StreamMetadata) = onFlush()
     protected open fun onReset() {}
 }

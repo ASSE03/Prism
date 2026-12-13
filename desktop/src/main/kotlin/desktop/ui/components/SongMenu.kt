@@ -108,6 +108,8 @@ fun SongMenuButton(
     onExpandedChange: (Boolean) -> Unit,
     onRemoveFromPlaylist: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
+    /** desktop/sound (B21): "Transition to the next song" in a playlist (Mix it yourself); null hides it. */
+    onTransition: (() -> Unit)? = null,
 ) {
     val colors = PrismDesktopTheme.colors
     val shapes = PrismDesktopTheme.shapes
@@ -224,6 +226,13 @@ fun SongMenuButton(
                         modifier = Modifier.testTag("song_menu_${extra.name.lowercase()}"),
                     )
                 }
+            }
+            if (onTransition != null) {
+                DropdownMenuItem(
+                    text = { Text(com.prism.music.tr(com.prism.music.R.string.transition_to_the_next_song)) },
+                    onClick = { onExpandedChange(false); onTransition() },
+                    modifier = Modifier.testTag("song_menu_transition"),
+                )
             }
             if (onRemoveFromPlaylist != null) {
                 DropdownMenuItem(

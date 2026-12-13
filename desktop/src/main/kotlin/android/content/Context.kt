@@ -21,6 +21,8 @@ open class Context(val dataDir: java.io.File = java.io.File(System.getProperty("
     @Suppress("UNUSED_PARAMETER") open fun registerComponentCallbacks(callbacks: ComponentCallbacks2) {}
     @Suppress("UNUSED_PARAMETER") open fun unregisterComponentCallbacks(callbacks: ComponentCallbacks2) {}
     open fun getSharedPreferences(name: String, mode: Int): SharedPreferences = MemoryPrefs()
+    /** No shared external storage on a computer: the shared code's debug dumps (Mix's scan) find none and skip. */
+    @Suppress("UNUSED_PARAMETER") open fun getExternalFilesDir(type: String?): java.io.File? = null
     /** The app's packed files (the phone's assets/): read from the desktop's resources, under `assets/`. */
     open val assets: AssetManager get() = AssetManager
     /** Prism's id, as Android names the app (the shared support asks read it with [packageManager]). */
@@ -43,6 +45,7 @@ interface SharedPreferences {
     fun getLong(key: String, def: Long): Long = getString(key, null)?.toLongOrNull() ?: def
     // And counts (the shared Spotify guard's failures).
     fun getInt(key: String, def: Int): Int = getString(key, null)?.toIntOrNull() ?: def
+    fun getFloat(key: String, def: Float): Float = getString(key, null)?.toFloatOrNull() ?: def
     fun contains(key: String): Boolean = getString(key, null) != null
     fun getStringSet(key: String, def: Set<String>?): Set<String>? =
         getString(key, null)?.let { runCatching { kotlinx.serialization.json.Json.decodeFromString<List<String>>(it).toSet() }.getOrNull() } ?: def
@@ -61,6 +64,7 @@ interface SharedPreferences {
         fun putBoolean(key: String, value: Boolean): Editor = putString(key, value.toString())
         fun putLong(key: String, value: Long): Editor = putString(key, value.toString())
         fun putInt(key: String, value: Int): Editor = putString(key, value.toString())
+        fun putFloat(key: String, value: Float): Editor = putString(key, value.toString())
         fun putStringSet(key: String, value: Set<String>?): Editor =
             putString(key, value?.let { kotlinx.serialization.json.Json.encodeToString(it.toList()) })
     }

@@ -5,6 +5,8 @@ package androidx.media3.common
  * encodings' numbers (Media3's own values). The desktop feeds it 32-bit float samples (desktop.player.VisualizerFeed).
  */
 object C {
+    /** "No time" (Media3's value). */
+    const val TIME_UNSET = Long.MIN_VALUE + 1
     const val ENCODING_INVALID = 0
     const val ENCODING_PCM_16BIT = 2
     const val ENCODING_PCM_8BIT = 3

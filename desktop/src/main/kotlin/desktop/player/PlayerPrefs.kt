@@ -46,6 +46,10 @@ data class PlayerPrefs(
      * this run only, as on the phone; given by desktop.podcasts.DesktopPodcasts.
      */
     val episodeSpeed: Float = 1f,
+    /** Settings → Playback → Song to song: crossfade, Automix, "Blend when I skip" (all off unless given). */
+    val mix: MixSettings = MixSettings(),
+    /** DJ mode's energy curve (`dj_flow`, set in the queue). */
+    val djFlow: com.prism.music.playback.DjFlow = com.prism.music.playback.DjFlow.STEADY,
 ) {
     /**
      * The speed and pitch [song] plays at: the picked ones for songs, the episode speed for episodes (the player's
@@ -87,6 +91,8 @@ data class PlayerPrefs(
             spatial = s.spatial,
             spatialAmount = s.spatialAmount,
             shuffleButton = s.behavior.shuffleButton,
+            mix = MixSettings.of(s),
+            djFlow = s.djFlow,
         )
     }
 }

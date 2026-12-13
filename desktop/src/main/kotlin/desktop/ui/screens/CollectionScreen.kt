@@ -525,6 +525,12 @@ private fun CollectionDetailScreen(
                         }
                         // Theme & colors → "Playing song in the page's color": the playing row's title in the picture's color.
                         val pageMark = if (settings.view.playingInPageColor) desktop.ui.theme.rememberPageColor(page.thumbnail) else null
+                        // desktop/sound (B21): Mix it yourself, between a playlist's songs as they stand in it.
+                        val mixItYourself = desktop.ui.mix.LocalMixItYourself.current
+                        var transitionOpen by remember { mutableStateOf<desktop.ui.mix.TransitionPair?>(null) }
+                        if (mixItYourself != null) transitionOpen?.let { p -> desktop.ui.mix.TransitionEditorDialog(p, mixItYourself) { transitionOpen = null } }
+                        // The playlist as the player knows it when it plays from here (its queue's source).
+                        val transitionList = id.takeIf { it.isNotBlank() && kind == CollectionKind.PLAYLIST && mixItYourself != null }
                         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             shownSongs.forEachIndexed { idx, song ->
                                 val removeAction: (() -> Unit)? =
@@ -552,6 +558,10 @@ private fun CollectionDetailScreen(
                                     },
                                     songActions = songActions,
                                     onRemoveFromPlaylist = removeAction,
+                                    onTransition = transitionList?.let { pid ->
+                                        page.songs.getOrNull(page.songs.indexOf(song) + 1)?.takeIf { !it.isLive && !it.isEpisode && !song.isLive && !song.isEpisode }
+                                            ?.let { next -> { transitionOpen = desktop.ui.mix.TransitionPair(pid, song, next) } }
+                                    },
                                     playingMark = pageMark?.takeIf { song.id == playingId },
                                     modifier = Modifier.testTag("${tagPrefix}_track_${song.id}")
                                         .then(if (song.id == playingId) Modifier.onGloballyPositioned { locate.row = Rect(it.positionInRoot(), it.size.toSize()) } else Modifier),

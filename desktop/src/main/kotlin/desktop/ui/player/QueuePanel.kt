@@ -92,6 +92,8 @@ fun QueuePanel(
     modifier: Modifier = Modifier,
     /** The queue places of Smart Shuffle's picks: each marked "✦ Pick", as on the phone. */
     smartPicks: Set<Int> = emptySet(),
+    /** DJ mode's switch, its line and its flow, as on the phone's queue (desktop/sound, B20); null hides them. */
+    dj: QueueDj? = null,
 ) {
     val colors = PrismDesktopTheme.colors
     val view = LocalAppSettings.current.view
@@ -107,6 +109,7 @@ fun QueuePanel(
     val sections = QueueSections.of(queue.size, currentIndex)
 
     Column(modifier) {
+        dj?.let { DjRow(it) }
         if (view.queueLengths) queueSummary(sections.upcoming.map { queue[it] })?.let {
             Text(it, style = MaterialTheme.typography.bodySmall, color = colors.fullPlayerMuted, maxLines = 1, modifier = Modifier.padding(bottom = 6.dp).testTag("queue_summary"))
         }
@@ -217,5 +220,40 @@ private fun QueueRow(
         ) {
             Icon(PrismIcons.Close, tr(R.string.d_player_remove_from_queue), tint = colors.fullPlayerMuted, modifier = Modifier.size(13.dp))
         } else if (onRemove != null) Spacer(Modifier.size(24.dp))
+    }
+}
+
+/** DJ mode in the queue (desktop/sound, B20): [on] and how far it has got ([progress]), its [flow], and the two changes. */
+class QueueDj(
+    val on: Boolean,
+    val progress: com.prism.music.playback.DjProgress?,
+    val flow: com.prism.music.playback.DjFlow,
+    val onToggle: (Boolean) -> Unit,
+    val onFlow: (com.prism.music.playback.DjFlow) -> Unit,
+)
+
+/** The phone's DJ row: the switch with what it's doing (DjStatus), then Steady / Build up / Wind down while it's on. */
+@Composable
+private fun DjRow(dj: QueueDj) {
+    val colors = PrismDesktopTheme.colors
+    Column(Modifier.fillMaxWidth().padding(bottom = 8.dp).testTag("queue_dj")) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            val line = if (dj.on) com.prism.music.playback.DjStatus.of(dj.progress).first else tr(R.string.dj_mode)
+            Text(line, style = MaterialTheme.typography.bodySmall, color = colors.fullPlayerOnBg, maxLines = 2,
+                overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).testTag("queue_dj_line"))
+            com.prism.music.ui.components.PrismSwitch(dj.on, { dj.onToggle(it) }, Modifier.testTag("queue_dj_switch"))
+        }
+        if (dj.on) Row(Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            for (f in com.prism.music.playback.DjFlow.entries) {
+                val picked = f == dj.flow
+                Text(
+                    f.label, style = MaterialTheme.typography.labelMedium,
+                    color = if (picked) colors.fullPlayerButtonIcon else colors.fullPlayerOnBg,
+                    modifier = Modifier.clip(PrismDesktopTheme.shapes.pill)
+                        .background(if (picked) colors.fullPlayerOnBg else Color.Transparent)
+                        .clickable { dj.onFlow(f) }.padding(horizontal = 10.dp, vertical = 4.dp).testTag("queue_dj_flow_${f.name.lowercase()}"),
+                )
+            }
+        }
     }
 }

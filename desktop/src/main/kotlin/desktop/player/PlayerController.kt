@@ -58,6 +58,11 @@ interface PlayerController {
     fun setSleepEndOfSong(on: Boolean) {}
     /** The song playing loads again where it is, as the same play (a version picked to play in its place, B12). */
     fun reloadCurrent(expectedSongId: String? = null) {}
+    /**
+     * DJ mode (the phone's, B20): the songs ahead are scanned for key and tempo and put in an order that blends, and
+     * blend into each other beat-matched (Crossfade or not). For the queue it was turned on in: a new queue starts with it off.
+     */
+    fun setDjMode(on: Boolean) {}
 }
 
 enum class RepeatMode { OFF, ALL, ONE }
@@ -125,6 +130,15 @@ data class PlayerState(
     val smartShuffle: Boolean = false,
     /** The queue indices of Smart Shuffle's picks (marked in the queue). */
     val smartPicks: Set<Int> = emptySet(),
+    /** A crossfade into the next song is planned: where it starts in the song playing (ms); -1 with none. */
+    val crossfadeAtMs: Long = -1,
+    /** A blend is being heard (a crossfade, a skip's): how far it is (0..1); -1 with none. */
+    val blendProgress: Float = -1f,
+    /** Why the last two songs didn't blend with Crossfade on (null once one does): Crossfade's ⓘ says so. */
+    val mixWhy: MixWhy? = null,
+    /** DJ mode is on ([PlayerController.setDjMode]), and how far it has got reading the songs ahead (null while off). */
+    val djOn: Boolean = false,
+    val djProgress: com.prism.music.playback.DjProgress? = null,
 ) {
     val current: Song? get() = queue.getOrNull(index)
 

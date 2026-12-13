@@ -467,6 +467,8 @@ fun TrackRow(
     songActions: SongActions = SongActions.None,
     onRemoveFromPlaylist: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
+    /** desktop/sound (B21): "Transition to the next song" in its ⋯ menu; null hides it. */
+    onTransition: (() -> Unit)? = null,
     /** Its place in the list, for "Rows in lists" (lined, or every other one shaded); null draws it on its own, as a card. */
     listPosition: Int? = index,
     /**
@@ -578,6 +580,7 @@ fun TrackRow(
                 expanded = menuExpanded,
                 onExpandedChange = { menuExpanded = it },
                 onRemoveFromPlaylist = onRemoveFromPlaylist,
+                onTransition = onTransition,
             )
         }
     }

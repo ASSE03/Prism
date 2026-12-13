@@ -287,12 +287,12 @@ Playback	radio_songs_only	A		Radios play songs, not videos
 Playback	songs_everywhere	A		Songs instead of videos everywhere	
 Playback	stop_on_swipe_away	C		Swiping app away stops music	Close button: quit or keep in tray
 Playback	video_continues	D		Next song stays on video	Video picture
-Playback	mix	D		Crossfade on	Mix
-Playback	mix_seconds	D		Crossfade length	Mix
-Playback	mix_auto	D		Automatic crossfade length	Mix
-Playback	mix_beat_match	D		Beat matching	Mix
-Playback	mix_keep_albums	D		No blend inside albums	Mix
-Playback	mix_automix	D		Automix	Mix
+Playback	mix	A		Crossfade on	Mix
+Playback	mix_seconds	A		Crossfade length	Mix
+Playback	mix_auto	A		Automatic crossfade length	Mix
+Playback	mix_beat_match	A		Beat matching	Mix
+Playback	mix_keep_albums	A		No blend inside albums	Mix
+Playback	mix_automix	A		Automix	Mix
 Playback	pause_on_mute	B		Volume at zero pauses	Pause when Windows volume is muted
 Playback	autoplay_no_repeats	A		No repeats this session	
 Playback	own_in_mix	A		How much of your own music	
@@ -306,12 +306,12 @@ Playback	played_tap	A		Click a played song when shuffled
 Playback	queue_tap_skips	A		Queue click skips songs above	
 Playback	face_down_pause	C		Face-down phone pauses	
 Playback	pause_on_duck	C		Pause for navigation voice	No clear Windows equivalent
-Playback	crossfade_curve	D		Crossfade curve	Mix
+Playback	crossfade_curve	A		Crossfade curve	Mix
 Playback	music_speed	A		Default playback speed	Needs time-stretching in desktop audio
 Playback	music_pitch	A		Default pitch	Needs pitch shifting in desktop audio
 Playback	sleep_fade	A		Sleep timer fade	
 Playback	pause_fade	A		Fade on pause	
-Playback	skip_blend	D		Blend when skipping	Mix
+Playback	skip_blend	A		Blend when skipping	Mix
 Sound & quality	soft_spatial	A		Spatial sound	
 Sound & quality	soft_spatial_amount	A		Spatial strength	
 Sound & quality	audio_quality	A		Streaming quality	

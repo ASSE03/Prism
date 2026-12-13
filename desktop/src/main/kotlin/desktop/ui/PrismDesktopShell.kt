@@ -423,6 +423,7 @@ fun PrismDesktopShell(
                 leaving = playerLeaving && !fullPlayerOpen,
                 sleep = sleepActions,
                 onMessage = { statusMessage = it },
+                onDjMode = { player.setDjMode(it) },
             )
         } else {
             Row(Modifier.weight(1f).fillMaxWidth()) {

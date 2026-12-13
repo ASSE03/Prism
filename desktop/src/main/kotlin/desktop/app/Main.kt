@@ -76,6 +76,9 @@ internal fun createPlayerController(
     corrections: desktop.data.HeadphoneCorrections? = null,
     eqPresets: com.prism.music.data.prefs.EqPresetStore? = null,
     podcasts: desktop.podcasts.DesktopPodcasts? = null,
+    // desktop/sound: where the song scan keeps what it finds (the prefs folder and the song_traits table).
+    dataDir: File? = null,
+    database: desktop.data.DesktopDatabase? = null,
 ): PlayerController {
     if (System.getProperty("prism.fakePlayer") != null) return FakePlayer.withDemoQueue()
     val resolver = StreamResolver(android.content.Context(), net.http, settings, inner).also { net.resolver = it }
@@ -85,6 +88,9 @@ internal fun createPlayerController(
         ytm?.let { y -> kotlinx.coroutines.runBlocking { y.playerExtras(song.id, resolver.signatureTimestamp()).loudnessDb?.toFloat() } }
     }
     val baseOpener = desktop.player.StreamTrackOpener(resolver, net.streamHttp)
+    // desktop/sound (B19): the song scan, for Crossfade, Automix and DJ mode; it waits while the player is busy.
+    var scanFor: desktop.player.DesktopPlayer? = null
+    val scanner = dataDir?.let { dir -> desktop.player.SongScanner.create(dir, database, { s -> baseOpener.open(s, 0, -1) }) { scanFor?.busy == true } }
     return desktop.player.DesktopPlayer(
         podcasts?.opener(baseOpener) ?: baseOpener, initialVolume = volume,
         // The equalizer as set, or the preset picked for the sound device playing now (read off the player's thread).
@@ -100,7 +106,13 @@ internal fun createPlayerController(
         songForVideo = { v -> ytm?.let { y -> kotlinx.coroutines.runBlocking { kotlinx.coroutines.withTimeoutOrNull(8_000) { y.songForVideo(v) } } } },
         correction = { corrections?.activeNow()?.let { it.profile to it.strength } ?: (null to 1f) },
         resumeAt = podcasts?.let { it::resumeAt } ?: { 0L },
-    ).also { desktop.player.VisualizerFeed.attach(it.engine) }
+        scans = scanner, transitions = database?.let { desktop.player.TransitionBook.forDatabase(it) },
+    ).also { p ->
+        desktop.player.VisualizerFeed.attach(p.engine)
+        scanFor = p
+        // A song's scan came in: DJ mode may put it in order now.
+        scanner?.onScanned = { _, _ -> p.scanLanded() }
+    }
 }
 
 /** The sign-in: loaded from disk at start; after a fresh one, what the phone fills in after its own sign-in. */
@@ -230,7 +242,7 @@ fun main() {
                 val meta = database?.let { com.prism.music.data.meta.MetaRepository(net.http, desktop.foryou.CurrentMetaDao(it)) }
                 desktop.library.OwnLibrary(dataDir, database, genres = { songs -> meta?.cachedGenres(songs) ?: emptyMap() })
             }
-            val player = remember { createPlayerController(net, settingsRepo, inner, ytm, loudness, heard, corrections, eqPresets, podcasts).also { shutdown.player.set(it as? AutoCloseable) } }
+            val player = remember { createPlayerController(net, settingsRepo, inner, ytm, loudness, heard, corrections, eqPresets, podcasts, dataDir, database).also { shutdown.player.set(it as? AutoCloseable) } }
             LaunchedEffect(player, podcasts) {
                 val tracker = desktop.podcasts.EpisodeTracker(podcasts.progress)
                 try {
@@ -539,7 +551,9 @@ fun main() {
 
                             // Holiday Mode (B13): asked once a season, the first time Prism opens in its month.
                             desktop.ui.settings.pages.HolidayModeQuestion(lookStore, looksContext, appSettings.onboarded || signedInAccount != null)
-                            CompositionLocalProvider(desktop.data.extras.LocalSongExtras provides songExtras) {
+                            // desktop/sound (B21): Mix it yourself's editor, where the player keeps transitions.
+                            val mixItYourself = remember(player) { desktop.ui.mix.MixItYourself.of(player, settingsRepo) }
+                            CompositionLocalProvider(desktop.data.extras.LocalSongExtras provides songExtras, desktop.ui.mix.LocalMixItYourself provides mixItYourself) {
                             PrismDesktopShell(
                                 fullPlayerRequests = fullPlayerRequests,
                                 player = player,

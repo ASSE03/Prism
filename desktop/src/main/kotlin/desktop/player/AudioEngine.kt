@@ -28,11 +28,48 @@ interface EngineListener {
     fun onOutputFailed(error: Exception) {}
     /** Sound ran out mid-song (the decks had nothing ready); [at] is what was being heard. */
     fun onUnderrun(at: Pair<Long, Double>?) {}
+    /**
+     * A blend began ([AudioEngine.armBlend]): from here on the song heard is [toKey], on deck [toDeck], while [fromKey]
+     * fades out. [lateFrames]: how much later than planned it started (its incoming song wasn't ready), already taken
+     * off its length.
+     */
+    fun onBlendStarted(fromKey: Long, toKey: Long, toDeck: Int, lateFrames: Long) {}
+    /** A blend is over: deck [fromDeck] (song [fromKey]) is no longer mixed and can be emptied. */
+    fun onBlendEnded(fromDeck: Int, fromKey: Long) {}
+    /** An armed blend won't happen (too late to be worth it, or the song it was to leave was dropped). */
+    fun onBlendDropped(fromKey: Long, toKey: Long) {}
 }
 
 /**
+ * How a blend's two volumes cross: (incoming, outgoing) at [p] (0..1) of the way. [outDb] and [inDb]: how loud each
+ * song is right now before its gain (dBFS over the last block; NaN when not known), for a law that matches levels.
+ * Called on the render thread about a hundred times a second; the gains are eased across each block.
+ */
+fun interface BlendLaw {
+    fun gains(p: Float, outDb: Float, inDb: Float): Pair<Float, Float>
+}
+
+/**
+ * A blend for [AudioEngine.armBlend]: the song [fromKey] on the deck heard now fades out and [toKey], already loaded on
+ * the other deck at the place it comes in, fades in, over [lengthFrames] of sound along [law].
+ *
+ * It starts the frame [fromKey]'s content reaches [atUs] (sample-exact), or with [atUs] negative as soon as the other
+ * deck has sound. When the incoming deck isn't ready by then, it starts as soon as it is and that much shorter, ending
+ * where it would have; with under [minFrames] left it's dropped and the song plays on alone.
+ */
+class BlendPlan(
+    val fromKey: Long,
+    val toKey: Long,
+    val atUs: Double,
+    val lengthFrames: Long,
+    val law: BlendLaw,
+    val minFrames: Long = 0,
+)
+
+/**
  * The sound chain: two decks (each its song, resampled to the output rate, through skip silence and speed & pitch) →
- * mixing step (each deck's gain, for a later crossfade, and each song's volume leveling, [setSongGain]) → the fade
+ * mixing step (the deck heard, [lead]; during a blend both, each at its gain, [armBlend]; each song's volume leveling,
+ * [setSongGain]) → the fade
  * (fade on pause, the sleep timer's, [fadeTo]) → [stages] (the equalizer later) → [taps] (the visualizer) → the
  * player's volume → soft limiter → one long-lived output. A render thread pulls [blockFrames] at a
  * time and writes them to the output, which paces it.
@@ -48,8 +85,34 @@ class AudioEngine(
     private val prebufferFrames: Int = 9600,
 ) {
     val decks = arrayOf(Deck("A", rate), Deck("B", rate))
-    /** Each deck's gain in the mix (crossfade later); deck B is silent until something uses it. */
-    val deckGain = floatArrayOf(1f, 0f)
+    /** Automix's effects on each deck's sound, before the two are mixed ([DeckFx]; untouched while none is armed). */
+    val deckFx = arrayOf(DeckFx(rate), DeckFx(rate))
+
+    /**
+     * The deck heard: its song is the one playing ([position], the taps' [blockKey]); the other one only sounds during a
+     * blend. It changes the frame a blend begins (to the incoming song's deck).
+     */
+    @Volatile var lead = 0; private set
+
+    private enum class BlendPhase { ARMED, RUNNING, RELEASING }
+    /** A blend: armed (waiting for its moment), running, or releasing (the outgoing song let go over a moment). */
+    private class Blend(val plan: BlendPlan, val from: Int, val to: Int) {
+        var phase = BlendPhase.ARMED
+        /** How far through it is (0..1), and how much each frame moves it on. */
+        var prog = 0.0
+        var step = 0.0
+        /** The gains it reached at the last frame mixed (where a release eases from). */
+        var gIn = 0f
+        var gOut = 1f
+        var releaseFrom = 0f to 1f
+        var releaseFrames = 1L
+        var releaseDone = 0L
+        var rushing = false
+    }
+    private var blend: Blend? = null
+
+    /** How far a blend is (0..1) and the song it's leaving, or null with none under way (the player's cover, the bar). */
+    @Volatile var blendNow: Pair<Long, Float>? = null; private set
 
     @Volatile var listener: EngineListener? = null
     val taps = CopyOnWriteArrayList<SoundTap>()
@@ -79,9 +142,9 @@ class AudioEngine(
     // Volume leveling: each song's gain (by its key), eased to over [levelRampSec] of it.
     private class Level(val gain: Float, val rampSec: Float)
     private val levels = java.util.concurrent.ConcurrentHashMap<Long, Level>()
-    /** The leveling gain the last block ended at, and the song it was for. */
-    private var levelNow = 1f
-    private var levelKey = Long.MIN_VALUE
+    /** Each deck's leveling gain the last block ended at, and the song it was for. */
+    private val levelNow = floatArrayOf(1f, 1f)
+    private val levelKey = longArrayOf(Long.MIN_VALUE, Long.MIN_VALUE)
 
     /**
      * Song [key]'s volume leveling, in dB. Its sound starts at this gain; a change later, once it plays, eases in over
@@ -91,8 +154,8 @@ class AudioEngine(
     fun forgetSongGain(key: Long) { levels.remove(key) }
     /** Forgets every song's leveling but [keys]'. */
     fun keepSongGains(keys: Set<Long>) { levels.keys.retainAll(keys) }
-    /** The leveling gain being applied now (diagnostics, tests). */
-    val levelGain: Float get() = levelNow
+    /** The leveling gain being applied now to the song heard (diagnostics, tests). */
+    val levelGain: Float get() = levelNow[lead]
 
     // The fade (fade on pause and play, the sleep timer's): a gain on the sound before the taps and the volume.
     @Volatile private var fadeTarget = 1f
@@ -139,6 +202,8 @@ class AudioEngine(
 
     private val mix = FloatArray(blockFrames * 2)
     private val deckBuf = FloatArray(blockFrames * 2)
+    /** The other deck's block during a blend. */
+    private val deckBuf2 = FloatArray(blockFrames * 2)
 
     private val thread = Thread({ runRender() }, "prism-render").apply { isDaemon = true; priority = Thread.MAX_PRIORITY; start() }
 
@@ -170,9 +235,60 @@ class AudioEngine(
         pending = key to us
         pendingFlush = true
         resetGain = true
+        // The deck heard starts afresh: a blend under way lets its outgoing song go over a moment (a skip or a seek in
+        // the middle of one, the phone's SKIP_FADE). One that hasn't begun stays armed: after a seek in its song it still
+        // comes at its moment (or late, or not at all, as the song now stands); another song can't reach it.
+        blend?.let { b -> if (b.phase == BlendPhase.RUNNING) release(b, RELEASE_MS) }
         // While paused the render thread may be blocked in a write; flushing here frees it.
         if (!playing) runCatching { output.flush() }
         changed.signalAll()
+    }
+
+    /**
+     * Arms a blend out of the song heard now ([lead]'s) into the one the other deck holds, at [BlendPlan.atUs] (see
+     * [BlendPlan]). An earlier one that hadn't begun is replaced; false while one is being heard (it ends first).
+     */
+    fun armBlend(plan: BlendPlan): Boolean = lock.withLock {
+        val b = blend
+        if (b != null && b.phase != BlendPhase.ARMED) return false
+        blend = Blend(plan, from = lead, to = 1 - lead)
+        changed.signalAll()
+        true
+    }
+
+    /** A blend that hasn't begun won't; one being heard lets its outgoing song go over [ms]. */
+    fun cancelBlend(ms: Long = RELEASE_MS) = lock.withLock {
+        val b = blend ?: return@withLock
+        if (b.phase == BlendPhase.ARMED) blend = null
+        else if (b.phase == BlendPhase.RUNNING) release(b, ms)
+    }
+
+    /**
+     * Deck [d] is heard from now on, alone: a blend that hadn't begun won't, and one under way stops where it is (the
+     * other deck's sound isn't mixed any more; the caller empties it). For a cut during a skip-blend's wait.
+     */
+    fun switchTo(d: Int) = lock.withLock {
+        blend = null
+        blendNow = null
+        lead = d
+        changed.signalAll()
+    }
+
+    /** A blend is armed (waiting for its moment) or being heard. */
+    val blendArmed: Boolean get() = lock.withLock { blend?.phase == BlendPhase.ARMED }
+    val blendHeard: Boolean get() = lock.withLock { blend.let { it != null && it.phase != BlendPhase.ARMED } }
+
+    private fun dropBlend(b: Blend) {
+        blend = null
+        blendNow = null
+        listener?.let { l -> runCatching { l.onBlendDropped(b.plan.fromKey, b.plan.toKey) } }
+    }
+
+    private fun release(b: Blend, ms: Long) {
+        b.phase = BlendPhase.RELEASING
+        b.releaseFrom = b.gIn to b.gOut
+        b.releaseFrames = (ms * rate / 1000).coerceAtLeast(1)
+        b.releaseDone = 0
     }
 
     /** The song ([Pair.first], its key) and content time in µs the device is playing now, or null before anything. */
@@ -228,22 +344,137 @@ class AudioEngine(
         runCatching { output.close() }
     }
 
-    /** Deck A's frames [at] until [at] + [count] (in [deckBuf]) are song [key]'s: its leveling gain, eased. */
-    private fun level(at: Int, count: Int, key: Long) {
+    /** Deck [d]'s frames [at] until [at] + [count] (in [buf]) are song [key]'s: its leveling gain, eased. */
+    private fun level(d: Int, buf: FloatArray, at: Int, count: Int, key: Long) {
         val lv = levels[key]
         val target = lv?.gain ?: 1f
         // Another song: its own gain from its first frame (gapless, the join is where the songs meet).
-        if (key != levelKey) { levelKey = key; levelNow = target }
-        if (levelNow == target && target == 1f) return
-        val from = levelNow
+        if (key != levelKey[d]) { levelKey[d] = key; levelNow[d] = target }
+        if (levelNow[d] == target && target == 1f) return
+        val from = levelNow[d]
         val k = if (from == target) 0f else minOf(1f, count / ((lv?.rampSec ?: 0.1f) * rate))
         val to = from + (target - from) * k
         val step = (to - from) / count
         for (i in 0 until count) {
             val g = from + step * (i + 1)
-            deckBuf[2 * (at + i)] *= g; deckBuf[2 * (at + i) + 1] *= g
+            buf[2 * (at + i)] *= g; buf[2 * (at + i) + 1] *= g
         }
-        levelNow = if (kotlin.math.abs(to - target) < 1e-4f) target else to
+        levelNow[d] = if (kotlin.math.abs(to - target) < 1e-4f) target else to
+    }
+
+    /**
+     * An armed blend, in a block of [frames] the deck heard gave (in [deckBuf], its [pieces] from output frame [start]):
+     * begins at the frame its moment comes, when the incoming deck has sound enough for the rest of the block (else it
+     * waits, and starts later and shorter). Returns whether this block was mixed here.
+     */
+    private fun startBlend(b: Blend, frames: Int, start: Long, pieces: ArrayList<Piece>): Boolean {
+        val plan = b.plan
+        // The frame of the block where the moment comes (or came: a block after it, the start is late), and how late.
+        var split = -1
+        var late = 0L
+        for (p in pieces) {
+            val off = (p.outStart - start).toInt()
+            if (p.key != plan.fromKey) { split = off; late = Long.MAX_VALUE; break }
+            if (plan.atUs < 0) { split = off; break }
+            val endUs = p.startUs + p.frames * p.usPerFrame
+            if (endUs <= plan.atUs) continue
+            if (p.startUs >= plan.atUs) {
+                split = off
+                late = ((p.startUs - plan.atUs) / p.usPerFrame).toLong()
+            } else split = off + kotlin.math.ceil((plan.atUs - p.startUs) / p.usPerFrame).toInt().coerceIn(0, p.frames)
+            break
+        }
+        if (split < 0 || split > frames) return false
+        val incoming = decks[b.to]
+        val need = frames - split
+        if (incoming.readyFrames < maxOf(need, READY_FRAMES) && !(incoming.drained && incoming.readyFrames >= need)) return false
+        val left = if (late == Long.MAX_VALUE) -1 else plan.lengthFrames - late
+        if (left <= 0 || left < plan.minFrames) {
+            dropBlend(b)
+            return false
+        }
+        // Frames up to the moment are the outgoing song alone; from it, both. The outgoing block moves to [deckBuf2].
+        System.arraycopy(deckBuf, 0, deckBuf2, 0, frames * 2)
+        java.util.Arrays.fill(deckBuf, 0, frames * 2, 0f)
+        // The timeline is the outgoing song's up to the moment, the incoming one's after.
+        val kept = ArrayList<Piece>(pieces.size)
+        for (p in pieces) {
+            val off = (p.outStart - start).toInt()
+            if (off >= split) break
+            kept += if (off + p.frames <= split) p else Piece(p.outStart, split - off, p.key, p.startUs, p.usPerFrame)
+        }
+        pieces.clear(); pieces.addAll(kept)
+        var at = split
+        val got = incoming.pull(deckBuf, split, need) { key, us, count, perFrame ->
+            pieces += Piece(start + at, count, key, us, perFrame)
+            level(b.to, deckBuf, at, count, key)
+            deckFx[b.to].process(deckBuf, at, count, key, us, perFrame)
+            at += count
+        }
+        System.arraycopy(deckBuf2, 0, mix, 0, split * 2)
+        b.phase = BlendPhase.RUNNING
+        b.prog = 0.0
+        b.step = 1.0 / left
+        b.gIn = 0f; b.gOut = 1f
+        lead = b.to
+        listener?.let { l -> runCatching { l.onBlendStarted(plan.fromKey, plan.toKey, b.to, late) } }
+        mixBlend(b, split, split + got, frames)
+        // (A short read, which the readiness check rules out, would leave silence after it; the next block carries on.)
+        return true
+    }
+
+    /** How loud [buf]'s first [frames] frames are (dBFS, RMS of both sides); NaN for none. */
+    private fun dbOf(buf: FloatArray, from: Int, frames: Int): Float {
+        if (frames <= 0) return Float.NaN
+        var s = 0.0
+        for (i in from * 2 until (from + frames) * 2) s += buf[i] * buf[i]
+        val rms = kotlin.math.sqrt(s / (frames * 2))
+        return if (rms <= 1e-9) -180f else (20 * kotlin.math.log10(rms)).toFloat()
+    }
+
+    /**
+     * Mixes a blend's frames [from] until [to] of the block: [deckBuf] holds the incoming deck's sound, [deckBuf2] the
+     * outgoing one's; the gains go along [Blend.plan]'s law, eased linearly across the block (or the release's straight
+     * line). Ends the blend when it's through.
+     */
+    private fun mixBlend(b: Blend, from: Int, to: Int, outFrames: Int) {
+        val n = to - from
+        if (n <= 0) return
+        val outDb = dbOf(deckBuf2, from, minOf(n, outFrames - from))
+        val inDb = dbOf(deckBuf, from, n)
+        val g0In: Float; val g0Out: Float; val g1In: Float; val g1Out: Float
+        // The gains ease over the frames left of it in this block ([k]; the blend may end part-way, sample-exact) and hold after.
+        val k: Int
+        if (b.phase == BlendPhase.RELEASING) {
+            // From the gains it stood at, straight to the incoming song alone.
+            val (fi, fo) = b.releaseFrom
+            k = minOf(n.toLong(), (b.releaseFrames - b.releaseDone).coerceAtLeast(1)).toInt()
+            b.releaseDone = minOf(b.releaseFrames, b.releaseDone + k)
+            val x1 = b.releaseDone.toFloat() / b.releaseFrames
+            g0In = b.gIn; g0Out = b.gOut
+            g1In = fi + (1f - fi) * x1; g1Out = fo * (1f - x1)
+        } else {
+            k = minOf(n, kotlin.math.ceil((1.0 - b.prog) / b.step - 1e-6).toInt().coerceAtLeast(1))
+            val (i0, o0) = b.plan.law.gains(b.prog.toFloat().coerceIn(0f, 1f), outDb, inDb)
+            b.prog = if (k < n) 1.0 else minOf(1.0, b.prog + b.step * n)
+            val (i1, o1) = b.plan.law.gains(b.prog.toFloat(), outDb, inDb)
+            g0In = i0; g0Out = o0; g1In = i1; g1Out = o1
+        }
+        for (i in 0 until n) {
+            val x = minOf(1f, (i + 1).toFloat() / k)
+            val gi = g0In + (g1In - g0In) * x
+            val go = g0Out + (g1Out - g0Out) * x
+            val j = 2 * (from + i)
+            mix[j] = deckBuf[j] * gi + deckBuf2[j] * go
+            mix[j + 1] = deckBuf[j + 1] * gi + deckBuf2[j + 1] * go
+        }
+        b.gIn = g1In; b.gOut = g1Out
+        val over = if (b.phase == BlendPhase.RELEASING) b.releaseDone >= b.releaseFrames else b.prog >= 1.0
+        blendNow = if (over) null else b.plan.fromKey to (if (b.phase == BlendPhase.RELEASING) 1f else b.prog.toFloat())
+        if (over) {
+            blend = null
+            listener?.let { l -> runCatching { l.onBlendEnded(b.from, b.plan.fromKey) } }
+        }
     }
 
     /** The fade on the mixed block. */
@@ -298,7 +529,7 @@ class AudioEngine(
                 // After a flush (a new song, a seek), a little sound is gathered first, so the first range's end
                 // doesn't make it stutter: [prebufferFrames] ready, or the song has no more, or a second has passed.
                 if (pending != null) {
-                    val d0 = decks[0]
+                    val d0 = decks[lead]
                     val ready = d0.readyFrames
                     if (ready == 0) prebufferSinceNs = 0
                     else if (ready < prebufferFrames && !d0.drained) {
@@ -309,23 +540,51 @@ class AudioEngine(
                         }
                     }
                 }
-                // Mix: each deck's frames times its gain. The block is as long as the shortest deck that has sound.
+                // Mix: the deck heard sets the block's length; during a blend the other deck's sound joins it.
                 java.util.Arrays.fill(mix, 0f)
-                frames = 0
-                var start = written
-                for ((d, deck) in decks.withIndex()) {
-                    val g = deckGain[d]
-                    if (d > 0 && g == 0f) continue
-                    var at = 0
-                    val n = deck.pull(deckBuf, 0, if (frames == 0) blockFrames else frames) { key, us, count, perFrame ->
-                        if (d == 0 || deckGain[0] == 0f) pieces += Piece(start, count, key, us, perFrame).also { start += count }
-                        // Volume leveling, by the song each piece is of.
-                        if (d == 0) level(at, count, key)
-                        at += count
-                    }
-                    for (i in 0 until n * 2) mix[i] += deckBuf[i] * g
-                    if (frames == 0) frames = n
+                val start = written
+                val l = lead
+                var at = 0
+                frames = decks[l].pull(deckBuf, 0, blockFrames) { key, us, count, perFrame ->
+                    pieces += Piece(start + at, count, key, us, perFrame)
+                    // Volume leveling, by the song each piece is of.
+                    level(l, deckBuf, at, count, key)
+                    deckFx[l].process(deckBuf, at, count, key, us, perFrame)
+                    at += count
                 }
+                val b = blend
+                if (b != null && b.phase == BlendPhase.ARMED && frames == 0 && decks[l].drained) {
+                    // The song it was to leave ended before its moment came: the incoming one carries on at once.
+                    lead = b.to
+                    blend = null
+                    listener?.let { li ->
+                        runCatching { li.onBlendStarted(b.plan.fromKey, b.plan.toKey, b.to, b.plan.lengthFrames) }
+                        runCatching { li.onBlendEnded(b.from, b.plan.fromKey) }
+                    }
+                    continue
+                }
+                var mixed = false
+                if (frames > 0 && b != null) {
+                    if (b.phase == BlendPhase.ARMED) mixed = startBlend(b, frames, start, pieces)
+                    else {
+                        // The incoming song is in [deckBuf]; the outgoing one, as much as it has, under it.
+                        java.util.Arrays.fill(deckBuf2, 0, frames * 2, 0f)
+                        var at2 = 0
+                        val got = decks[b.from].pull(deckBuf2, 0, frames) { key, us, count, perFrame ->
+                            level(b.from, deckBuf2, at2, count, key)
+                            deckFx[b.from].process(deckBuf2, at2, count, key, us, perFrame)
+                            at2 += count
+                        }
+                        // The outgoing song is over before the blend: the incoming one comes up the rest of the way now.
+                        if (got < frames && b.phase == BlendPhase.RUNNING && !b.rushing && decks[b.from].drained) {
+                            b.rushing = true
+                            b.step = maxOf(b.step, (1.0 - b.prog) / (RUSH_MS * rate / 1000))
+                        }
+                        mixBlend(b, 0, frames, got)
+                        mixed = true
+                    }
+                }
+                if (!mixed) System.arraycopy(deckBuf, 0, mix, 0, frames * 2)
                 if (frames == 0) {
                     // A seek to the end (or past it): the song ended with no sound after the flush. It's over.
                     if (pending != null && decks.all { it.drained } && decks.any { it.finished }) pending = null
@@ -389,5 +648,14 @@ class AudioEngine(
             inFlight = 0
             framesRendered += frames
         }
+    }
+
+    companion object {
+        /** A blend under way when the song heard starts afresh (a skip, a seek): its outgoing song goes over this long (the phone's SKIP_FADE_MS). */
+        const val RELEASE_MS = 150L
+        /** The outgoing song over before its blend is: the incoming one comes up the rest of the way over this long (the phone's RUSH_MS). */
+        const val RUSH_MS = 700L
+        /** A blend begins only with this much of the incoming song ready (100 ms), so its first frames can't run dry. */
+        const val READY_FRAMES = 4800
     }
 }
