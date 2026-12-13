@@ -1,6 +1,9 @@
 package desktop.connect
 
 import com.prism.music.R
+import com.prism.music.connect.ClosingServerSocket
+import com.prism.music.connect.Lan
+import com.prism.music.connect.LinkGate
 import com.prism.music.data.model.Song
 import com.prism.music.playback.together.ClockSync
 import com.prism.music.playback.together.Link
@@ -31,7 +34,6 @@ import java.net.InetSocketAddress
 import java.net.ServerSocket
 import java.net.Socket
 import java.security.SecureRandom
-import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CopyOnWriteArrayList
 import kotlin.math.abs
 
@@ -54,8 +56,9 @@ data class NearbySession(val name: String, val host: String, val port: Int, val 
  * phone's. Phones already speak to any Prism that says the protocol; nothing on the phone changes.
  *
  * Kept tighter than the phone: the session listens on the home network card only, takes guests from the home
- * network only, at most [MAX_GUESTS], and after [MAX_WRONG] wrong codes in a minute from one address it stops
- * checking that address's codes for the rest of the minute.
+ * network only, at most [MAX_GUESTS], through a gate of [MAX_LINKS] connections ([MAX_LINKS_PER_ADDRESS] from one
+ * address). After [MAX_WRONG] wrong codes in a minute from one address it stops checking that address's codes for the
+ * rest of the minute, and after [MAX_WRONG_ALL] from anyone the session gets a new code (shown on this computer).
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class DesktopTogether(
@@ -68,7 +71,7 @@ class DesktopTogether(
     /** Connections from this computer itself: only tests take them. */
     private val allowLoopback: Boolean = false,
     private val port: Int = PORT,
-    private val openServer: (InetAddress, Int) -> ServerSocket = { at, p -> ServerSocket(p, 50, at) },
+    private val openServer: (InetAddress, Int) -> ServerSocket = { at, p -> ClosingServerSocket(p, 50, at) },
     private val wrongDelayMs: Long = 700,
     private val retryMs: Long = 1_500,
 ) : Closeable {
@@ -98,7 +101,11 @@ class DesktopTogether(
     @Volatile private var guestsControl = false
     @Volatile private var admitted: List<Pair<InetAddress, Int>> = emptyList()
     private var pending: Job? = null
-    private val wrong = ConcurrentHashMap<InetAddress, MutableList<Long>>()
+    /** Wrong codes and admitting guests: all under this one lock. */
+    private val guard = Any()
+    private val wrongFrom = HashMap<String, ArrayDeque<Long>>()
+    private val wrongAll = ArrayDeque<Long>()
+    private val gate = LinkGate(MAX_LINKS, MAX_LINKS_PER_ADDRESS) { s -> serveGuest(s) }
 
     /** Starts a session; false (with a message in [events]) when it can't listen on the home network. */
     @Synchronized fun host(): Boolean {
@@ -106,10 +113,10 @@ class DesktopTogether(
         val h = home()
         val ss = h?.let { runCatching { openServer(it.address, port) }.getOrNull() ?: runCatching { openServer(it.address, 0) }.getOrNull() }
         if (h == null || ss == null) { _events.tryEmit(tr(R.string.couldn_t_start_a_session_on)); return false }
-        code = (1000 + RANDOM.nextInt(9000)).toString()
+        code = newCode()
         server = ss
         admitted = h.networks
-        wrong.clear()
+        synchronized(guard) { wrongFrom.clear(); wrongAll.clear() }
         _state.value = TogetherState.Hosting(code, h.host, ss.localPort, emptyList(), guestsControl)
         adFinder = runCatching { finder() }.getOrNull()
         ad = runCatching { adFinder?.advertise(SERVICE, NAME_PREFIX + myName().take(40), ss.localPort, emptyMap()) }.getOrNull()
@@ -136,26 +143,37 @@ class DesktopTogether(
                 runCatching { socket.close() }
                 continue
             }
-            scope.launch { serveGuest(socket) }
+            // A thread each, at most MAX_LINKS (MAX_LINKS_PER_ADDRESS from one address); more are closed at once.
+            gate.take(socket)
         }
     }
 
-    /** True while [from] has had [MAX_WRONG] wrong codes in the last minute. */
-    private fun lockedOut(from: InetAddress): Boolean {
-        val list = wrong[from] ?: return false
-        synchronized(list) {
-            val t = now()
-            list.removeAll { t - it > 60_000 }
-            return list.size >= MAX_WRONG
+    private fun newCode(): String = (1000 + RANDOM.nextInt(9000)).toString()
+
+    /**
+     * Whether [typed] is the session's code for [from], counting a wrong one, all under one lock: [from] is refused
+     * outright after [MAX_WRONG] wrong codes in a minute, and after [MAX_WRONG_ALL] from anyone the code changes.
+     */
+    private fun codeOk(from: String, typed: String): Boolean = synchronized(guard) {
+        val t = now()
+        wrongFrom.values.forEach { q -> while (q.isNotEmpty() && t - q.first() > 60_000) q.removeFirst() }
+        wrongFrom.values.removeAll { it.isEmpty() }
+        while (wrongAll.isNotEmpty() && t - wrongAll.first() > 60_000) wrongAll.removeFirst()
+        val mine = wrongFrom.getOrPut(from) { ArrayDeque() }
+        if (mine.size < MAX_WRONG && typed == code) return@synchronized true
+        mine.addLast(t)
+        wrongAll.addLast(t)
+        if (wrongAll.size >= MAX_WRONG_ALL) {
+            // Someone is going through the codes: this one is done with; the listener reads out the new one.
+            code = newCode()
+            wrongAll.clear()
+            wrongFrom.clear()
+            (_state.value as? TogetherState.Hosting)?.let { _state.value = it.copy(code = code) }
         }
+        false
     }
 
-    private fun noteWrong(from: InetAddress) {
-        val list = wrong.getOrPut(from) { mutableListOf() }
-        synchronized(list) { list += now() }
-    }
-
-    private suspend fun serveGuest(socket: Socket) {
+    private fun serveGuest(socket: Socket) {
         socket.tcpNoDelay = true
         val link = Link(socket)
         val from = socket.inetAddress
@@ -165,17 +183,18 @@ class DesktopTogether(
         when {
             hello == null -> { link.close(); return }
             hello.version != Msg.VERSION -> { link.send(Msg.Denied(tr(R.string.both_phones_need_the_latest_prism))); link.close(); return }
-            lockedOut(from) || hello.code.trim() != code -> {
-                noteWrong(from)
-                delay(wrongDelayMs) // makes guessing codes slow
+            !codeOk(from.hostAddress ?: "?", hello.code.trim()) -> {
+                Thread.sleep(wrongDelayMs) // makes guessing codes slow
                 link.send(Msg.Denied(tr(R.string.that_code_doesn_t_match_check)))
                 link.close()
                 return
             }
         }
-        if (_state.value !is TogetherState.Hosting) { link.close(); return }
         val g = GuestLink(link, hello.name.trim().take(32).ifBlank { tr(R.string.a_guest) })
-        guests += g
+        val admitted = synchronized(guard) {
+            (_state.value is TogetherState.Hosting && guests.size < MAX_GUESTS).also { if (it) guests += g }
+        }
+        if (!admitted) { link.close(); return }
         link.send(Msg.Welcome(myName()))
         updateHosting()
         _events.tryEmit(tr(R.string.joined, g.name))
@@ -274,9 +293,9 @@ class DesktopTogether(
 
     @Synchronized private fun stopHosting(reason: String) {
         val bye = Msg.Bye(reason)
-        val leaving = guests.toList()
-        guests.clear()
-        scope.launch { leaving.forEach { it.link.send(bye); it.link.close() } }
+        val leaving = synchronized(guard) { guests.toList().also { guests.clear() } }
+        // Said and closed now, not later: the app may be closing.
+        leaving.forEach { runCatching { it.link.send(bye) }; it.link.close() }
         runCatching { ad?.close() }
         ad = null
         runCatching { adFinder?.close() }
@@ -322,6 +341,7 @@ class DesktopTogether(
     /** Joins the session at [host]:[port] with its [code]. Returns why not, or null once in. */
     suspend fun join(host: String, port: Int, code: String, label: String): String? = withContext(Dispatchers.IO) {
         if (_state.value !is TogetherState.Idle) return@withContext tr(R.string.leave_this_session_first)
+        if (port !in 1..65535) return@withContext tr(R.string.couldn_t_reach_make_sure_both, label)
         _state.value = TogetherState.Joining(label)
         val (link, reply) = connect(host, port, code)
         when (reply) {
@@ -337,7 +357,10 @@ class DesktopTogether(
     }
 
     private fun connect(host: String, port: Int, code: String): Pair<Link?, Msg?> {
-        val socket = runCatching { Socket().apply { connect(InetSocketAddress(host, port), 5_000); tcpNoDelay = true } }.getOrNull()
+        // Only a device on the local network (a typed address could name anywhere).
+        val at = runCatching { InetAddress.getByName(host) }.getOrNull()
+        if (at == null || !Lan.isLocal(at)) return null to null
+        val socket = runCatching { Socket().apply { connect(InetSocketAddress(at, port), 5_000); tcpNoDelay = true } }.getOrNull()
             ?: return null to null
         val link = Link(socket)
         link.send(Msg.Hello(myName(), code.trim()))
@@ -447,7 +470,8 @@ class DesktopTogether(
             is TogetherState.Guest, is TogetherState.Joining -> {
                 leaving = true
                 val l = hostLink
-                scope.launch { l?.send(Msg.Bye()); l?.close() }
+                runCatching { l?.send(Msg.Bye()) }
+                l?.close()
                 hostLink = null
                 guestJobs.forEach { it.cancel() }
                 guestJobs.clear()
@@ -533,6 +557,9 @@ class DesktopTogether(
         const val NAME_PREFIX = "Prism · "
         const val MAX_GUESTS = 16
         const val MAX_WRONG = 5
+        const val MAX_WRONG_ALL = 10
+        const val MAX_LINKS = MAX_GUESTS + 4
+        const val MAX_LINKS_PER_ADDRESS = 3
         private val RANDOM = SecureRandom()
     }
 }

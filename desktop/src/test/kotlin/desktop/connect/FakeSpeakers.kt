@@ -61,6 +61,12 @@ class FakeRenderer(private val sink: String = "http-get:*:audio/wav:*,http-get:*
     @Volatile var volume = 40
     @Volatile var fetchedHead: ByteArray? = null
     @Volatile var answering = true
+    /** How long taking a song takes (a slow speaker). */
+    @Volatile var loadDelayMs = 0L
+    /** Seeks are taken but nothing moves (a speaker still getting there). */
+    @Volatile var ignoreSeek = false
+    /** SSDP searches answered. */
+    val searches = java.util.concurrent.atomic.AtomicInteger()
     private val http: HttpServer = HttpServer.create(InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 8)
     val port: Int get() = http.address.port
     val location: String get() = "http://127.0.0.1:$port/desc.xml"
@@ -108,6 +114,7 @@ class FakeRenderer(private val sink: String = "http-get:*:audio/wav:*,http-get:*
             "SetAVTransportURI" -> {
                 val u = arg(body, "CurrentURI")!!
                 if (refuse.any { u.endsWith(it) }) return fault(714)
+                if (loadDelayMs > 0) Thread.sleep(loadDelayMs)
                 uri = u
                 state = "STOPPED"
                 relMs = 0
@@ -121,7 +128,7 @@ class FakeRenderer(private val sink: String = "http-get:*:audio/wav:*,http-get:*
             "Play" -> { state = "PLAYING"; ok(action) }
             "Pause" -> { state = "PAUSED_PLAYBACK"; ok(action) }
             "Stop" -> { state = "STOPPED"; ok(action) }
-            "Seek" -> { relMs = UpnpTime.parse(arg(body, "Target")) ?: 0; ok(action) }
+            "Seek" -> { if (!ignoreSeek) relMs = UpnpTime.parse(arg(body, "Target")) ?: 0; ok(action) }
             "GetTransportInfo" -> ok(action, "CurrentTransportState" to state, "CurrentTransportStatus" to "OK")
             "GetPositionInfo" -> {
                 if (state == "PLAYING") relMs += 100
@@ -145,6 +152,7 @@ class FakeRenderer(private val sink: String = "http-get:*:audio/wav:*,http-get:*
                 runCatching { s.receive(p) }.onFailure { return@Thread }
                 val text = String(p.data, 0, p.length)
                 if (!text.startsWith("M-SEARCH")) continue
+                searches.incrementAndGet()
                 val st = text.lines().firstOrNull { it.startsWith("ST:") }?.substringAfter(':')?.trim() ?: continue
                 for (location in locations) {
                     val answer = "HTTP/1.1 200 OK\r\nCACHE-CONTROL: max-age=1800\r\nST: $st\r\nUSN: uuid:fake-speaker::$st\r\nLOCATION: $location\r\n\r\n".toByteArray()

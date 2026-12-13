@@ -60,7 +60,7 @@ class DesktopHandoff(
     private val handshakeMs: Long = HandoffPeer.HANDSHAKE_MS,
     /** Connections from this computer itself: only tests take them. */
     private val allowLoopback: Boolean = false,
-    private val openServer: (InetAddress, Int) -> ServerSocket = { at, port -> ServerSocket(port, 50, at) },
+    private val openServer: (InetAddress, Int) -> ServerSocket = { at, port -> com.prism.music.connect.ClosingServerSocket(port, 50, at) },
 ) : HandoffLocal {
     override val kind: String get() = KIND
     override val device: String get() = pairings.device
@@ -84,8 +84,30 @@ class DesktopHandoff(
     override fun secretFor(device: String): String? = pairings.secretFor(device)
     override fun savePairing(device: String, name: String, secret: String) = pairings.save(device, name, secret)
     override fun forget(device: String) = pairings.forget(device)
-    override fun showCode(code: String?, from: String) { _shown.value = code?.let { ShownCode(it, from) } }
-    override fun pairingCode(from: String): String? = HandoffKeys.newCode().also { showCode(it, from) }
+    // One pairing at a time, owned by the connection it came in on ([serving] is the connection a link thread serves):
+    // a second device asking meanwhile is told pairing is closed, and only the owner's end takes the code away.
+    private val pairingLock = Any()
+    private var pairingSocket: Socket? = null
+    private val serving = ThreadLocal<Socket?>()
+
+    override fun showCode(code: String?, from: String) = synchronized(pairingLock) {
+        val me = serving.get()
+        if (me == null || me !== pairingSocket) return@synchronized
+        if (code == null) { pairingSocket = null; _shown.value = null } else _shown.value = ShownCode(code, from)
+    }
+
+    override fun pairingCode(from: String): String? = synchronized(pairingLock) {
+        val me = serving.get() ?: return@synchronized null
+        if (pairingSocket != null) return@synchronized null
+        pairingSocket = me
+        HandoffKeys.newCode().also { _shown.value = ShownCode(it, from) }
+    }
+
+    /** The listener cancelled the pairing shown: its connection is closed, and its code goes. */
+    fun cancelPairing() {
+        val s = synchronized(pairingLock) { pairingSocket.also { pairingSocket = null; _shown.value = null } }
+        runCatching { s?.close() }
+    }
     /** Only while available: a stranger can't make a code appear otherwise. */
     override fun takesPairing(): Boolean = server != null
 
@@ -156,9 +178,14 @@ class DesktopHandoff(
     private var adFinder: ServiceFinder? = null
     @Volatile private var admitted: List<Pair<InetAddress, Int>> = emptyList()
     private val links = LinkGate(MAX_LINKS, MAX_LINKS_PER_ADDRESS) { s ->
-        HLink(s.apply { tcpNoDelay = true }).use { link -> runCatching { peer.serve(link) } }
-        // A pairing that didn't finish: its code goes.
-        _shown.value = null
+        serving.set(s)
+        try {
+            HLink(s.apply { tcpNoDelay = true }).use { link -> runCatching { peer.serve(link) } }
+        } finally {
+            serving.remove()
+            // A pairing that didn't finish: its code goes (only this connection's).
+            synchronized(pairingLock) { if (pairingSocket === s) { pairingSocket = null; _shown.value = null } }
+        }
     }
 
     /** The port it listens on while available, or null. */
@@ -195,14 +222,15 @@ class DesktopHandoff(
         ad = null
         runCatching { adFinder?.close() }
         adFinder = null
+        // Closing it closes every connection it took too (a ClosingServerSocket): nobody finishes pairing afterwards.
         runCatching { server?.close() }
         server = null
-        _shown.value = null
+        cancelPairing()
     }
 
     // ------------------------------------------------------------ Asking another Prism
 
-    private var code: CompletableFuture<String?>? = null
+    @Volatile private var code: CompletableFuture<String?>? = null
 
     /** The code the listener typed for [askingCodeFor] (null: cancelled). */
     fun submitCode(value: String?) {
@@ -265,17 +293,22 @@ class DesktopHandoff(
         return HandoffResult.Failed(LinkReach.why(d.name, failures))
     }
 
+    /** Asks the listener for [them]'s code; one question at a time (a second pairing meanwhile gets none). */
     private fun askCode(them: String): String? {
         val wait = CompletableFuture<String?>()
-        code = wait
-        _asking.value = them
+        synchronized(this) {
+            if (code != null) return null
+            code = wait
+            _asking.value = them
+        }
         return try {
             wait.get(HandoffPeer.PAIR_WAIT_MS - 5_000L, TimeUnit.MILLISECONDS)
         } catch (_: Exception) {
             null
         } finally {
-            _asking.value = null
-            code = null
+            synchronized(this) {
+                if (code === wait) { code = null; _asking.value = null }
+            }
         }
     }
 

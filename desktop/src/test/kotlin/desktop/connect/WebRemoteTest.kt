@@ -166,6 +166,26 @@ class WebRemoteTest {
         assertEquals(401, get("/api/state", cookie).use { it.code })
     }
 
+    /** Review #3: a browser's event stream (open until the page goes) ends when the remote is switched off. */
+    @Test
+    fun stoppingEndsTheEventStreamsOpenToBrowsers() {
+        val cookie = pair()!!
+        val s = Socket(InetAddress.getLoopbackAddress(), remote.port)
+        s.soTimeout = 5_000
+        s.getOutputStream().write("GET /api/events HTTP/1.1\r\nHost: 127.0.0.1:${remote.port}\r\nCookie: $cookie\r\n\r\n".toByteArray())
+        val input = s.getInputStream()
+        val head = ByteArray(12)
+        var got = 0
+        while (got < head.size) got += input.read(head, got, head.size - got).also { check(it > 0) }
+        assertEquals("HTTP/1.1 200", String(head))
+        remote.stop()
+        val ended = System.currentTimeMillis()
+        // Whatever was in flight, then the end of the stream (not a 5 s read timeout).
+        while (input.read() >= 0) Unit
+        assertTrue("the stream ended at once", System.currentTimeMillis() - ended < 3_000)
+        s.close()
+    }
+
     @Test
     fun stoppedMeansNothingListens() {
         val port = remote.port

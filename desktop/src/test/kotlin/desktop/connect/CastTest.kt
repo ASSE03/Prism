@@ -8,6 +8,10 @@ import com.prism.music.data.model.ArtistRef
 import com.prism.music.data.model.Song
 import desktop.player.PlayerState
 import desktop.ui.debug.FakePlayer
+import com.prism.music.R
+import com.prism.music.tr
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -32,7 +36,7 @@ class CastTest {
         Song("aaaaaaaaaaa", "First made-up song", listOf(ArtistRef("Test Artist")), durationSec = 30),
         Song("bbbbbbbbbbb", "Second made-up song", listOf(ArtistRef("Test Artist")), durationSec = 30),
     )
-    private val player = FakePlayer(PlayerState(queue = songs, index = 0, playing = true, volume = 0f))
+    private val player = FakePlayer(PlayerState(queue = songs, index = 0, playing = true, durationMs = 30_000, volume = 0f))
     private val audio = SilentAudio()
     private val loopback = InetAddress.getLoopbackAddress()
     private val closeables = ArrayList<AutoCloseable>()
@@ -94,7 +98,10 @@ class CastTest {
         // What it fetched is WAV, decoded here.
         assertEquals("RIFF", speaker.fetchedHead!!.copyOfRange(0, 4).decodeToString())
         assertTrue(audio.opened.any { it.first == "aaaaaaaaaaa" })
-        assertEquals("the player stays silent", 0f, player.state.value.volume)
+        // Review #6: the player is silenced for casting, its volume left alone (no "Volume at zero pauses"); the slider
+        // starts at the speaker's own volume.
+        assertTrue("the player is silenced", player.castSilent)
+        assertEquals(0.4f, player.state.value.volume, 0.001f)
 
         player.pause()
         waitFor("paused there") { speaker.state == "PAUSED_PLAYBACK" }
@@ -103,19 +110,84 @@ class CastTest {
         player.next()
         waitFor("the next song sent") { speaker.uri?.endsWith("/bbbbbbbbbbb.wav") == true }
 
-        // The volume slider while casting is the speaker's; the player goes back to 0.
+        // The volume slider (or the web remote) while casting is the speaker's, and stays where it was put.
         player.setVolume(0.3f)
         waitFor("the speaker's volume") { speaker.volume == 30 }
-        waitFor("the player silent again") { player.state.value.volume == 0f }
+        Thread.sleep(300)
+        assertEquals(0.3f, player.state.value.volume, 0.001f)
         assertEquals(30, (c.state.value as CastState.Casting).volume)
+        // Muting the speaker works too.
+        c.setVolume(0)
+        waitFor("the speaker muted") { speaker.volume == 0 }
+        assertEquals(0f, player.state.value.volume, 0.001f)
 
         val sent = speaker.uri!!
         c.disconnect()
         waitFor("stopped") { c.state.value == CastState.Idle && speaker.actions.last() == "Stop" }
         assertFalse(player.state.value.playing)
+        assertFalse("the player's sound is back", player.castSilent)
+        assertEquals("the player's own volume is back", 0f, player.state.value.volume, 0.001f)
         // The session's links stop working at once.
-        val code = (URL(sent).openConnection() as HttpURLConnection).run { responseCode.also { disconnect() } }
-        assertEquals(404, code)
+        val code = runCatching { (URL(sent).openConnection() as HttpURLConnection).run { responseCode.also { disconnect() } } }.getOrNull()
+        assertTrue("not served any more: $code", code == null || code == 404)
+    }
+
+    /** Review #3: closing (the app quitting) stops the searches and cuts off a song a speaker is still fetching. */
+    @Test
+    fun closingStopsSearchingAndCutsOffWhatsBeingFetched() {
+        val speaker = FakeRenderer().also { closeables += it }
+        speaker.ssdp().also { closeables += it }
+        val longAudio = SilentAudio(rate = 44_100, seconds = 60)
+        val c = DesktopCast(player, longAudio, OkHttpClient(), home = { loopback }, server = MediaServer(0), ssdpTo = ssdpToFor(speaker), pollMs = 50, searchEveryMs = 100)
+        c.look()
+        waitFor("a search") { speaker.searches.get() > 0 }
+        c.connect(describedSpeaker(speaker))
+        waitFor("the song sent") { speaker.uri != null }
+        // A long fetch, as a speaker reads a song: open, a little read, then left open.
+        val conn = URL(speaker.uri).openConnection() as HttpURLConnection
+        conn.readTimeout = 5_000
+        val input = conn.inputStream
+        input.read(ByteArray(1024))
+        c.close()
+        val searched = speaker.searches.get()
+        Thread.sleep(600)
+        assertTrue("no searches after closing", speaker.searches.get() <= searched + 1)
+        // A 10 MB song: once closed, no more than what was already on its way arrives.
+        var read = 0L
+        runCatching { val buf = ByteArray(65_536); while (true) { val n = input.read(buf); if (n < 0) break; read += n; if (read > 4_000_000) break } }
+        assertTrue("cut off after $read bytes", read < 4_000_000)
+        conn.disconnect()
+    }
+
+    /** Review #6: a speaker that takes its time to load a song sent mid-song doesn't drag the player back to the start. */
+    @Test
+    fun aSlowSpeakerStartedMidSongDoesNotPullThePlayerBack() {
+        val speaker = FakeRenderer().also { closeables += it }
+        speaker.loadDelayMs = 4_500
+        speaker.ignoreSeek = true
+        player.seekTo(20_000)
+        val c = cast()
+        c.connect(describedSpeaker(speaker))
+        waitFor("playing there", ms = 12_000) { speaker.state == "PLAYING" }
+        Thread.sleep(1_500)
+        assertTrue("the player stays where it was: ${player.state.value.positionMs}", player.state.value.positionMs >= 20_000)
+    }
+
+    /** Review #7: a device whose address isn't on the local network is never contacted. */
+    @Test
+    fun aDeviceOffTheLocalNetworkIsNeverContacted() = runBlocking {
+        val speaker = FakeRenderer().also { closeables += it }
+        val far = describedSpeaker(speaker).copy(location = "http://203.0.113.5:${speaker.port}/desc.xml")
+        val c = cast()
+        val said = async(Dispatchers.IO, start = CoroutineStart.UNDISPATCHED) { c.events.first() }
+        c.connect(far)
+        assertEquals(tr(R.string.couldn_t_reach_make_sure_it, far.name), withTimeout(2_000) { said.await() })
+        assertEquals(CastState.Idle, c.state.value)
+        val cast = GoogleCastDevices.renderer("Far-Cast", "203.0.113.6", 8009, mapOf("fn" to "Far Cast"))!!
+        val said2 = async(Dispatchers.IO, start = CoroutineStart.UNDISPATCHED) { c.events.first() }
+        c.connect(cast)
+        assertEquals(tr(R.string.couldn_t_reach_make_sure_it, "Far Cast"), withTimeout(2_000) { said2.await() })
+        assertTrue(speaker.actions.isEmpty())
     }
 
     @Test

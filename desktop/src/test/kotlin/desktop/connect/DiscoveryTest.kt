@@ -9,6 +9,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import kotlinx.coroutines.cancel
 import java.io.File
 import java.net.InetAddress
 import java.net.Socket
@@ -34,6 +35,61 @@ class DiscoveryTest {
         // No prefix from Windows: a home network's usual /24.
         assertEquals(24, NetworkCard.home(listOf(DesktopLan.Adapter("wlan0", "Wi-Fi", "192.168.0.9", 0)))!!.prefix)
         assertNull(NetworkCard.home(emptyList()))
+    }
+
+    /** Review #1: with only virtual cards up (a VPN, WSL, Hyper-V, ZeroTier), there's no home card: the servers stay off. */
+    @Test
+    fun virtualCardsAreNeverTheHomeCard() {
+        val virtual = listOf(
+            DesktopLan.Adapter("eth3", "Hyper-V Virtual Ethernet Adapter", "172.20.48.1", 20),
+            DesktopLan.Adapter("eth7", "vEthernet (WSL)", "172.29.0.1", 20),
+            DesktopLan.Adapter("eth9", "TAP-Windows Adapter V9 (VPN)", "10.8.0.2", 24),
+            DesktopLan.Adapter("eth11", "ZeroTier Virtual Port", "10.147.17.5", 24),
+            DesktopLan.Adapter("eth12", "VirtualBox Host-Only Ethernet Adapter", "192.168.56.1", 24),
+        )
+        assertNull(NetworkCard.home(virtual))
+        val ethernet = DesktopLan.Adapter("eth1", "Realtek PCIe GbE Family Controller", "192.168.1.40", 24)
+        assertEquals("192.168.1.40", NetworkCard.home(virtual + ethernet)!!.host)
+    }
+
+    /** Review #3: a closing server socket takes the connections it accepted with it. */
+    @Test
+    fun aClosingServerSocketClosesWhatItAccepted() {
+        val ss = com.prism.music.connect.ClosingServerSocket(0, 50, InetAddress.getLoopbackAddress())
+        val client = Socket(InetAddress.getLoopbackAddress(), ss.localPort)
+        val served = ss.accept()
+        assertEquals(1, ss.open)
+        ss.close()
+        assertTrue(served.isClosed)
+        client.soTimeout = 2_000
+        assertEquals(-1, runCatching { client.getInputStream().read() }.getOrDefault(-1))
+        client.close()
+    }
+
+    /** Review #5: looking for devices opens and closes its parts off the caller's (the UI's) thread, and never waits. */
+    @Test
+    fun lookingNeverBlocksTheCaller() {
+        val scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob())
+        val opened = java.util.concurrent.CountDownLatch(1)
+        val release = java.util.concurrent.CountDownLatch(1)
+        val closed = java.util.concurrent.CountDownLatch(1)
+        var openedOn: Thread? = null
+        var closedOn: Thread? = null
+        val caller = Thread.currentThread()
+        val started = System.currentTimeMillis()
+        val look = DesktopConnect.offThread(scope, listOf({
+            openedOn = Thread.currentThread(); opened.countDown()
+            release.await() // JmDNS taking its time to start
+            java.io.Closeable { closedOn = Thread.currentThread(); closed.countDown() }
+        }))
+        assertTrue("returned at once", System.currentTimeMillis() - started < 500)
+        assertTrue(opened.await(2, java.util.concurrent.TimeUnit.SECONDS))
+        release.countDown()
+        Thread.sleep(100)
+        look.close()
+        assertTrue(closed.await(2, java.util.concurrent.TimeUnit.SECONDS))
+        assertTrue(openedOn !== caller && closedOn !== caller)
+        scope.cancel()
     }
 
     @Test

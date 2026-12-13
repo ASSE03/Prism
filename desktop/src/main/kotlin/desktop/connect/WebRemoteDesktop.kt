@@ -97,7 +97,8 @@ class WebRemoteDesktop(
     /** What's playing came from (the queue's name), for the page. */
     private val sourceTitle: () -> String = { "" },
     /** Where the music plays, when not here (a speaker this computer casts to). */
-    private val castingTo: () -> String? = { null },
+    /** The speaker or TV casting is playing on, if any (shown as where the music plays); set once casting exists. */
+    @Volatile var castingTo: () -> String? = { null },
     private val assets: (String) -> ByteArray? = ::pageFile,
     port: Int = RemoteServer.PORT,
     wrongDelayMs: Long = 700,

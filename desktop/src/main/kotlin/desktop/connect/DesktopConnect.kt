@@ -14,6 +14,9 @@ import desktop.signin.connect.PairingStore
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -79,27 +82,47 @@ class DesktopConnect(
         }
     }
 
-    /** A page that lists devices is open: looks for speakers, TVs and Prisms until the result is closed. */
-    fun look(): Closeable {
-        useHomeCard()
-        val a = nearby.look()
-        val b = cast.look()
-        val c = together.look()
-        return Closeable { runCatching { a.close() }; runCatching { b.close() }; runCatching { c.close() } }
-    }
+    /**
+     * A page that lists devices is open: looks for speakers, TVs and Prisms until the result is closed. Returns at once:
+     * opening and closing mDNS (JmDNS) and SSDP happen off the caller's thread (the UI's).
+     */
+    fun look(): Closeable = offThread(scope, listOf({ useHomeCard(); Closeable {} }, nearby::look, cast::look, together::look))
+
+    /** [block] off the UI thread (JmDNS, sockets: starting or ending a Listen Together session, say). */
+    fun inBackground(block: () -> Unit) { scope.launch(Dispatchers.IO) { runCatching(block) } }
 
     /** The web remote's address to type into a browser ("http://192.168.1.40:47320"), or null when it isn't on. */
     val remoteAddress: String? get() = if (!webRemote.running.value) null else DesktopBind.address?.hostAddress?.let { "http://$it:${webRemote.port}" }
 
+    /** Everything stops: on a thread of its own, as JmDNS and the speakers take a moment (the app closing waits for it). */
     override fun close() {
         watch?.cancel()
-        webRemote.stop()
-        handoff.setAvailable(false)
-        cast.close()
-        together.close()
+        Thread({
+            runCatching { webRemote.stop() }
+            runCatching { handoff.setAvailable(false) }
+            runCatching { cast.close() }
+            runCatching { together.close() }
+        }, "prism-connect-close").start()
     }
 
     companion object {
+        /**
+         * Opens each of [parts] on [scope]'s IO threads and closes them there when the result is closed; the caller
+         * never waits for either.
+         */
+        fun offThread(scope: CoroutineScope, parts: List<() -> Closeable>): Closeable {
+            val job = scope.launch(Dispatchers.IO) {
+                val opened = ArrayList<Closeable>()
+                try {
+                    for (p in parts) runCatching { p() }.getOrNull()?.let { opened += it }
+                    awaitCancellation()
+                } finally {
+                    withContext(NonCancellable) { opened.reversed().forEach { runCatching { it.close() } } }
+                }
+            }
+            return Closeable { job.cancel() }
+        }
+
         /** The servers listen on the home card from now on; false when this computer isn't on a network. */
         fun useHomeCard(): Boolean {
             val home = NetworkCard.home() ?: return false
@@ -120,6 +143,7 @@ class DesktopConnect(
                 lyricsOf = { song -> lyrics()?.auto(song) },
             )
             val cast = DesktopCast(player, TrackCastAudio(opener), http, home = { DesktopBind.address }, nearby = nearby)
+            remote.castingTo = { (cast.state.value as? CastState.Casting)?.renderer?.name }
             val handoff = DesktopHandoff(player, pairings, name, finder = { shared.acquire() })
             // A session introduces this computer by its own name, as a phone does by its model.
             val me = System.getenv("COMPUTERNAME")?.takeIf { it.isNotBlank() }?.lowercase()?.replaceFirstChar { it.uppercase() } ?: name

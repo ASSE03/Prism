@@ -43,7 +43,7 @@ class HandoffDesktopTest {
     )
     private lateinit var dir: File
     private lateinit var pairings: PairingStore
-    private val player = FakePlayer(PlayerState(queue = songs, index = 1, playing = true, volume = 0f))
+    private val player = FakePlayer(PlayerState(queue = songs, index = 1, playing = true, durationMs = 200_000, volume = 0f))
     private lateinit var computer: DesktopHandoff
     private val loopback = InetAddress.getLoopbackAddress() as Inet4Address
     private val closeables = ArrayList<AutoCloseable>()
@@ -70,6 +70,7 @@ class HandoffDesktopTest {
         @Volatile var took: HandoffSnapshot? = null
         @Volatile var steppedAside = false
         val keysPressed = ArrayList<RemoteKey>()
+        val values = ArrayList<Long>()
         var playing: HandoffSnapshot? = null
         override fun secretFor(device: String) = keys[device]
         override fun savePairing(device: String, name: String, secret: String) { keys[device] = secret }
@@ -78,7 +79,7 @@ class HandoffDesktopTest {
         override fun snapshot() = playing
         override fun takeOver(s: HandoffSnapshot, from: String): String? { took = s; return null }
         override fun stepAside() { steppedAside = true }
-        override fun remote(key: RemoteKey, value: Long): String? { synchronized(keysPressed) { keysPressed += key }; return null }
+        override fun remote(key: RemoteKey, value: Long): String? { synchronized(keysPressed) { keysPressed += key; values += value }; return null }
         override fun nowPlaying() = RemoteNow("A made-up song on the TV", "Test Artist", null, true, 12_000, 180_000, 30)
         // As the phone's Handoff: a sign-in, a Look, a bring and playing along only on a TV.
         override fun signIn(values: Map<String, String>, account: String, from: String): String? = if (isTv) null else "not a TV"
@@ -163,6 +164,108 @@ class HandoffDesktopTest {
         assertTrue(computer.remote(d, RemoteKey.PAUSE) is HandoffResult.Done)
         assertEquals(listOf(RemoteKey.NEXT, RemoteKey.PAUSE), tv.keysPressed)
         assertEquals("A made-up song on the TV", computer.now(d)?.title)
+    }
+
+    /** Review #9: the TV's remote in full: what it plays (all of it), its volume, and seeks to a place and by an amount. */
+    @Test
+    fun theTvRemoteSeesWhatsPlayingAndSetsVolumeAndPlace() {
+        val tv = Phone("Living room TV", isTv = true)
+        val d = listen(tv)
+        typeCodeFrom(tv)
+        val now = computer.now(d)!!
+        assertEquals(RemoteNow("A made-up song on the TV", "Test Artist", null, true, 12_000, 180_000, 30), now)
+        assertTrue(computer.remote(d, RemoteKey.VOLUME_UP) is HandoffResult.Done)
+        assertTrue(computer.remote(d, RemoteKey.VOLUME_DOWN) is HandoffResult.Done)
+        assertTrue(computer.remote(d, RemoteKey.SEEK_TO, 90_000) is HandoffResult.Done)
+        assertTrue(computer.remote(d, RemoteKey.SEEK_BY, -10_000) is HandoffResult.Done)
+        assertEquals(listOf(RemoteKey.VOLUME_UP, RemoteKey.VOLUME_DOWN, RemoteKey.SEEK_TO, RemoteKey.SEEK_BY), tv.keysPressed)
+        assertEquals(listOf(0L, 0L, 90_000L, -10_000L), tv.values)
+    }
+
+    /** Review #9: a phone as this computer's remote: what plays here, the app's own volume, and seeks. */
+    @Test
+    fun aPhoneIsThisComputersRemoteToo() {
+        assertTrue(computer.setAvailable(true, port = 0))
+        val port = computer.port!!
+        val phone = Phone("Test Pixel")
+        assertTrue(phoneCalls(phone, HandoffRequest.Pair, port) is HandoffResult.Done)
+        player.setVolume(0.5f) // the fake player: no sound
+        val now = (phoneCalls(phone, HandoffRequest.Now, port) { null } as HandoffResult.Playing).now!!
+        assertEquals(songs[1].title, now.title)
+        assertEquals(50, now.volume)
+        assertTrue(now.playing)
+        assertTrue(phoneCalls(phone, HandoffRequest.Remote(RemoteKey.VOLUME_UP), port) { null } is HandoffResult.Done)
+        assertEquals(0.6f, player.state.value.volume, 0.001f)
+        assertTrue(phoneCalls(phone, HandoffRequest.Remote(RemoteKey.SEEK_TO, 60_000), port) { null } is HandoffResult.Done)
+        assertEquals(60_000, player.state.value.positionMs)
+        assertTrue(phoneCalls(phone, HandoffRequest.Remote(RemoteKey.SEEK_BY, -15_000), port) { null } is HandoffResult.Done)
+        assertEquals(45_000, player.state.value.positionMs)
+        player.setVolume(0f)
+    }
+
+    /** Review #4: one pairing at a time; another device asking, or a connection closing, doesn't touch the code shown. */
+    @Test
+    fun onePairingAtATimeAndOnlyItsOwnConnectionTakesTheCodeAway() {
+        assertTrue(computer.setAvailable(true, port = 0))
+        val port = computer.port!!
+        val first = Phone("Test Pixel")
+        val go = java.util.concurrent.CountDownLatch(1)
+        var firstResult: HandoffResult? = null
+        val t = thread { firstResult = phoneCalls(first, HandoffRequest.Pair, port) { go.await(); computer.shownCode.value?.code } }
+        soon { computer.shownCode.value != null }
+        val shown = computer.shownCode.value!!
+        assertEquals("Test Pixel", shown.from)
+
+        // Someone else asks meanwhile: turned down, and the code stays the first one's.
+        val second = phoneCalls(Phone("Other Phone"), HandoffRequest.Pair, port) { "123456" }
+        assertTrue("$second", second is HandoffResult.Failed)
+        // A connection that comes and goes doesn't clear it either.
+        Socket(loopback, port).close()
+        Thread.sleep(300)
+        assertEquals(shown, computer.shownCode.value)
+
+        go.countDown()
+        t.join(8_000)
+        assertTrue("$firstResult", firstResult is HandoffResult.Done)
+        assertNull(computer.shownCode.value)
+    }
+
+    /** Review #4: Cancel on the code ends that pairing at once (the other device isn't left waiting minutes). */
+    @Test
+    fun cancelEndsThePairingShown() {
+        assertTrue(computer.setAvailable(true, port = 0))
+        val port = computer.port!!
+        val go = java.util.concurrent.CountDownLatch(1)
+        var result: HandoffResult? = null
+        val t = thread { result = phoneCalls(Phone("Test Pixel"), HandoffRequest.Pair, port) { go.await(); computer.shownCode.value?.code ?: "000000" } }
+        soon { computer.shownCode.value != null }
+        computer.cancelPairing()
+        assertNull(computer.shownCode.value)
+        go.countDown()
+        t.join(5_000)
+        assertFalse("ended", t.isAlive)
+        assertFalse("$result", result is HandoffResult.Done)
+        assertNull(pairings.secretFor("dev-Test-Pixel"))
+    }
+
+    /** Review #3: switching "Available" off cuts a device off mid-pairing: it can't finish afterwards. */
+    @Test
+    fun switchingOffCutsOffAPairingUnderWay() {
+        assertTrue(computer.setAvailable(true, port = 0))
+        val port = computer.port!!
+        val go = java.util.concurrent.CountDownLatch(1)
+        var code: String? = null
+        var result: HandoffResult? = null
+        val t = thread { result = phoneCalls(Phone("Test Pixel"), HandoffRequest.Pair, port) { go.await(); code } }
+        soon { computer.shownCode.value != null }
+        code = computer.shownCode.value!!.code
+        computer.setAvailable(false)
+        assertNull(computer.shownCode.value)
+        go.countDown()
+        t.join(5_000)
+        assertFalse("ended", t.isAlive)
+        assertFalse("$result", result is HandoffResult.Done)
+        assertNull(pairings.secretFor("dev-Test-Pixel"))
     }
 
     @Test

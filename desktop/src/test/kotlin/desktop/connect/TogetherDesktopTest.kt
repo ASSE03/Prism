@@ -211,6 +211,88 @@ class TogetherDesktopTest {
         assertEquals(TogetherState.Idle, guest.state.value)
     }
 
+    /** Review #2: connections that never say hello are capped (per address and in all), not held open for seconds each. */
+    @Test fun idleConnectionsAreCappedAtTheGate() {
+        val host = together(hostPlayer, "Sam")
+        host.host()
+        val h = hosting(host)
+        val sockets = (1..DesktopTogether.MAX_LINKS_PER_ADDRESS + 3).map { Socket().apply { connect(InetSocketAddress("127.0.0.1", h.port), 2_000); soTimeout = 1_500 } }
+        closeables += AutoCloseable { sockets.forEach { it.close() } }
+        // The ones past the cap are closed at once (end of stream); the rest are held, waiting for a hello.
+        val ended = sockets.count { s -> runCatching { s.getInputStream().read() }.getOrDefault(0) == -1 }
+        assertEquals(3, ended)
+    }
+
+    /** Review #2: guesses sent all at once are counted as they come, and enough of them from anyone change the code. */
+    @Test fun guessesAllAtOnceCantGetPastTheLimit() {
+        val host = together(hostPlayer, "Sam")
+        host.host()
+        val h = hosting(host)
+        val wrong = (0..9999).map { it.toString().padStart(4, '0') }.filter { it != h.code }
+        val answers = java.util.concurrent.ConcurrentLinkedQueue<Msg?>()
+        // Three at a time (the gate's cap from one address), twelve in all.
+        repeat(4) { round ->
+            (0 until 3).map { i ->
+                Thread {
+                    answers += runCatching {
+                        Socket().use { s ->
+                            s.connect(InetSocketAddress("127.0.0.1", h.port), 2_000)
+                            s.soTimeout = 4_000
+                            val link = Link(s)
+                            link.send(Msg.Hello("Guesser", wrong[round * 3 + i]))
+                            link.read()
+                        }
+                    }.getOrNull()
+                }.apply { start() }
+            }.forEach { it.join(6_000) }
+        }
+        assertTrue(answers.all { it == Msg.Denied(tr(R.string.that_code_doesn_t_match_check)) })
+        assertTrue("a new code after ${DesktopTogether.MAX_WRONG_ALL} wrong ones", hosting(host).code != h.code)
+        // The old code is of no use now.
+        val guest = together(guestPlayer, "Alex")
+        assertEquals(tr(R.string.that_code_doesn_t_match_check), runBlocking { guest.join("127.0.0.1", h.port, h.code, "Sam") })
+    }
+
+    /** Review #3: closing (the app quitting) still tells guests the session is over before it goes. */
+    @Test fun closingTellsGuestsTheSessionIsOver() = runBlocking {
+        val host = together(hostPlayer, "Sam")
+        val guest = together(guestPlayer, "Alex")
+        val guestHeard = events(guest)
+        host.host()
+        val h = hosting(host)
+        guest.join("127.0.0.1", h.port, h.code, "Sam")
+        soon("in") { hosting(host).guests.size == 1 }
+        host.close()
+        soon("told it's over") { guestHeard.contains(tr(R.string.ended_the_session, "Sam")) }
+        assertEquals(TogetherState.Idle, guest.state.value)
+    }
+
+    /** Review #7: a typed address off the local network is never connected to. */
+    @Test fun aTypedAddressOffTheLocalNetworkIsNotTried() = runBlocking {
+        val guest = together(guestPlayer, "Alex")
+        val started = System.currentTimeMillis()
+        assertEquals(tr(R.string.couldn_t_reach_make_sure_both, "Far"), guest.join("203.0.113.5", DesktopTogether.PORT, "1234", "Far"))
+        assertTrue("refused without trying", System.currentTimeMillis() - started < 1_000)
+        assertEquals(TogetherState.Idle, guest.state.value)
+    }
+
+    /** Review #9: party mode (not playing along here): the guest only adds songs, and its own player is left alone. */
+    @Test fun inPartyModeAGuestOnlyAddsSongs() = runBlocking {
+        val host = together(hostPlayer, "Sam")
+        val guest = together(guestPlayer, "Alex")
+        guest.setListenHere(false)
+        host.host()
+        val h = hosting(host)
+        assertNull(guest.join("127.0.0.1", h.port, h.code, "Sam"))
+        soon("what's playing there") { (guest.state.value as? TogetherState.Guest)?.now?.songs?.firstOrNull()?.id == songs[0].id }
+        assertFalse((guest.state.value as TogetherState.Guest).listenHere)
+        val extra = song('e', "Fifth made-up song")
+        guest.suggest(extra, next = false)
+        soon("added at the end there") { hostPlayer.state.value.queue.lastOrNull()?.id == extra.id }
+        Thread.sleep(500)
+        assertTrue("nothing plays here", guestPlayer.state.value.queue.isEmpty())
+    }
+
     @Test fun anAddressTypedByHandIsReadWithOrWithoutItsPort() {
         assertEquals("192.168.1.5" to DesktopTogether.PORT, desktop.ui.settings.pages.hostAndPort(" 192.168.1.5 "))
         assertEquals("192.168.1.5" to 50000, desktop.ui.settings.pages.hostAndPort("192.168.1.5:50000"))

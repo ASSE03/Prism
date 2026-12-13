@@ -2,6 +2,7 @@ package com.prism.music.connect
 
 import java.net.InetAddress
 import java.net.ServerSocket
+import java.net.Socket
 
 /**
  * Where the shared servers listen on the desktop (the web remote's [RemoteServer], the casting [MediaServer]): the copy
@@ -24,6 +25,40 @@ object DesktopBind {
     /** A listening socket on [port] (0: any free one) at [address]. */
     fun server(port: Int): ServerSocket {
         val at = address ?: InetAddress.getLoopbackAddress()
-        return ServerSocket(port, 50, at).also { lastBound = it.inetAddress }
+        return ClosingServerSocket(port, 50, at).also { lastBound = it.inetAddress }
+    }
+}
+
+/**
+ * A listening socket that closes every connection it accepted when it closes. The phone's [HttpServer.stop] closes only
+ * its listening socket, so an event stream (the web remote's /api/events) or a song a speaker is fetching from the
+ * [MediaServer] would carry on; on the desktop, stopping a server ends them too. Prism Connect's and Listen Together's
+ * servers use it as well (desktop.connect), so switching them off cuts a device off mid-pairing.
+ */
+class ClosingServerSocket(port: Int, backlog: Int, at: InetAddress?) : ServerSocket(port, backlog, at) {
+    private val live: MutableSet<Socket> = java.util.concurrent.ConcurrentHashMap.newKeySet()
+
+    private inner class Tracked : Socket() {
+        override fun close() {
+            live.remove(this)
+            super.close()
+        }
+    }
+
+    /** Connections accepted and still open. */
+    val open: Int get() = live.size
+
+    override fun accept(): Socket {
+        val s = Tracked()
+        implAccept(s)
+        live += s
+        // Closed while this one came in: it goes too.
+        if (isClosed) s.close()
+        return s
+    }
+
+    override fun close() {
+        super.close()
+        live.toList().forEach { runCatching { it.close() } }
     }
 }

@@ -38,6 +38,8 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -61,8 +63,9 @@ sealed interface CastState {
  * and Google Cast ([GoogleCastLink]), with the phone's own protocol code. The phone's Cast.kt is tied to its player
  * (ExoPlayer); this is the desktop's door to the same thing, through [PlayerController] only (the player's internals
  * are never touched):
- * - the player stays the clock and the queue: while casting it plays on with its own sound at 0 (the volume slider
- *   then sets the speaker's), so the queue, lyrics, Up next and the media keys go on as before;
+ * - the player stays the clock and the queue: while casting it plays on silenced ([PlayerController.setCastSilent], its
+ *   volume left as it is), so the queue, lyrics, Up next and the media keys go on as before; its volume (the bar's
+ *   slider, the web remote's) is the speaker's while casting, and starts at the speaker's own;
  * - the song it plays is decoded once more here ([CastAudio]) as WAV (or L16) and offered on the [MediaServer], on this
  *   computer's home card only, under a link that's new each session; the device is told to play it;
  * - what the player does (another song, play, pause, a seek) goes to the device; the device's place is read every
@@ -87,6 +90,8 @@ class DesktopCast(
     private val foreignAfterMs: Long = FOREIGN_AFTER_MS,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO.limitedParallelism(1))
+    /** The SSDP searches while something looks; cancelled with the rest by [close]. */
+    private val searching = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val wire = Mutex()
 
     private val _state = MutableStateFlow<CastState>(CastState.Idle)
@@ -114,7 +119,7 @@ class DesktopCast(
         if (lookers++ == 0) {
             castLook = nearby?.look()
             val bind = home()
-            if (bind != null) search = CoroutineScope(Dispatchers.IO).launch {
+            if (bind != null) search = searching.launch {
                 while (isActive) {
                     val job = coroutineContext[Job]
                     runCatching {
@@ -135,6 +140,7 @@ class DesktopCast(
                     search?.cancel(); search = null
                     runCatching { castLook?.close() }; castLook = null
                     upnp.value = emptyList()
+                    described.clear()
                 }
             }
         }
@@ -146,6 +152,9 @@ class DesktopCast(
         val now = System.currentTimeMillis()
         val last = described[location]
         if (last != null && now - last < REDESCRIBE_MS) return
+        // Kept small: a network that answers with many links can't grow it without end.
+        if (described.size >= MAX_DESCRIBED) described.entries.removeIf { now - it.value >= REDESCRIBE_MS }
+        if (described.size >= MAX_DESCRIBED) return
         described[location] = now
         val r = Describe.fetch(http, location) ?: return
         synchronized(upnp) { upnp.value = upnp.value.filterNot { it.id == r.id } + r }
@@ -169,6 +178,8 @@ class DesktopCast(
         val refused = HashSet<CastFormat>()
         /** The player's own volume before casting, given back after. */
         var localVolume = 1f
+        /** The player's volume as last sent to the speaker (a change after it is the listener's). */
+        @Volatile var sentVolume = -1f
         var watch: Job? = null
         var poll: Job? = null
         var lastLocal = 0L
@@ -186,6 +197,8 @@ class DesktopCast(
     fun connect(r: Renderer) {
         if (r.kind == RendererKind.PRISM_TV) return
         val now = _state.value
+        // Only a device on the local network: a description or an announcement could name any address.
+        if (!onLocalNetwork(r)) { _events.tryEmit(tr(R.string.couldn_t_reach_make_sure_it, r.name)); return }
         if (now is CastState.Casting && now.renderer.id == r.id) return
         scope.launch {
             if (session != null) end(null, keepPlaying = true)
@@ -205,9 +218,12 @@ class DesktopCast(
             server.newSession()
             val s = Session(r, ctl!!, host!!, runCatching { onWire { ctl.sinkMimes() } }.getOrDefault(emptySet()))
             s.volume = runCatching { onWire { ctl.volume() } }.getOrNull()
-            // The player plays on, its own sound at 0: the speaker plays instead.
+            // The player plays on silenced: the speaker plays instead. Its volume slider becomes the speaker's, from
+            // where the speaker is (never 0 from here, which "Volume at zero pauses" would take for a pause).
             s.localVolume = player.state.value.volume
-            player.setVolume(0f)
+            player.setCastSilent(true)
+            s.volume?.takeIf { it > 0 }?.let { v -> player.setVolume(v / 100f) }
+            s.sentVolume = player.state.value.volume
             session = s
             publish(s)
             val st = player.state.value
@@ -222,9 +238,14 @@ class DesktopCast(
         scope.launch { end(message, keepPlaying) }
     }
 
-    /** The speaker's volume, 0–100. */
+    /** The speaker's volume, 0–100: the player's volume while casting, so the slider and the web remote show it. */
     fun setVolume(v: Int) {
-        val s = session ?: return
+        if (session == null) return
+        player.setVolume(v.coerceIn(0, 100) / 100f)
+    }
+
+    /** Sends [v] (0–100) to the speaker. */
+    private fun sendVolume(s: Session, v: Int) {
         s.volume = v.coerceIn(0, 100)
         s.lastCommandAt = System.currentTimeMillis()
         publish(s)
@@ -239,10 +260,13 @@ class DesktopCast(
             withTimeoutOrNull(5_000) { runCatching { onWire { s.ctl.stop() } } }
             runCatching { s.ctl.close() }
         }
-        // Links from this session stop working at once.
+        // Links from this session stop working, and what the speaker was still fetching is cut off.
+        // No suspending from here on: end() may run inside the poll it just cancelled.
         server.newSession()
+        server.stop()
         if (!keepPlaying) player.pause()
-        player.setVolume(s.localVolume)
+        if (player.state.value.volume != s.localVolume) player.setVolume(s.localVolume)
+        player.setCastSilent(false)
         _state.value = CastState.Idle
         message?.let { _events.tryEmit(it) }
     }
@@ -256,10 +280,10 @@ class DesktopCast(
     /** The player changed: another song, play or pause, its volume (which is the speaker's now). */
     private fun onPlayer(s: Session, st: PlayerState) {
         if (session !== s) return
-        if (st.volume > 0f) {
-            // The volume slider while casting: the speaker's volume; the player stays silent.
-            player.setVolume(0f)
-            setVolume((st.volume * 100).roundToInt())
+        if (st.volume != s.sentVolume) {
+            // The volume slider (or the web remote) while casting: the speaker's volume; the player stays silent.
+            s.sentVolume = st.volume
+            sendVolume(s, (st.volume * 100).roundToInt())
         }
         val song = st.current
         when {
@@ -379,7 +403,11 @@ class DesktopCast(
             cur.started = true
             publish(s, loading = false)
             // Sent mid-song (casting started there): the device goes to where the player is.
-            if (cur.startMs > 2_500) runCatching { onWire { s.ctl.seek(local + 200) } }
+            if (cur.startMs > 2_500) {
+                runCatching { onWire { s.ctl.seek(local + 200) } }
+                // The device takes a moment to get there: no drift check until it has.
+                s.lastCommandAt = System.currentTimeMillis()
+            }
             s.lastLocal = local; s.lastLocalAt = now
             return
         }
@@ -398,15 +426,31 @@ class DesktopCast(
         s.lastLocal = local; s.lastLocalAt = now
     }
 
-    /** Ends casting and the media server (the app is closing). */
+    /** Ends casting, the searches and the media server (the app is closing). Blocking, a few seconds at most. */
     fun close() {
-        scope.launch { end(null, keepPlaying = true); server.stop() }
+        synchronized(this) {
+            search?.cancel(); search = null
+            runCatching { castLook?.close() }; castLook = null
+            lookers = 0
+        }
+        runBlocking { withTimeoutOrNull(6_000) { scope.launch { end(null, keepPlaying = true) }.join() } }
+        server.stop()
+        searching.cancel()
+        scope.cancel()
+    }
+
+    /** Whether [r]'s address is on the local network (its link's host, looked up when it's a name). */
+    private fun onLocalNetwork(r: Renderer): Boolean {
+        val host = runCatching { java.net.URI(r.location).host }.getOrNull()?.removePrefix("[")?.removeSuffix("]") ?: return false
+        val at = runCatching { InetAddress.getByName(host) }.getOrNull() ?: return false
+        return com.prism.music.connect.Lan.isLocal(at)
     }
 
     companion object {
         const val POLL_MS = 700L
         const val SEARCH_EVERY_MS = 10_000L
         private const val REDESCRIBE_MS = 60_000L
+        private const val MAX_DESCRIBED = 64
         const val MAX_FAILURES = 6
         private const val GRACE_MS = 4_000L
         private const val SEEK_JUMP_MS = 2_500L
