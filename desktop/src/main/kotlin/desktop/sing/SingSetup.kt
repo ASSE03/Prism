@@ -101,7 +101,7 @@ object SingSetup {
         )
         return RecognizeParts(
             recognizer,
-            history = { history()?.historyFlow() ?: flowOf(emptyList()) as Flow<List<com.prism.music.data.db.RecognitionEntity>> },
+            history = { history()?.historyFlow() ?: flowOf(emptyList<com.prism.music.data.db.RecognitionEntity>()) },
             play = { song, ms -> player.playQueue(listOf(song), 0, ms) },
             playId = { id, title, artist -> player.playQueue(listOf(Song(id, title, listOf(ArtistRef(artist, null)))), 0) },
             openMicSettings = { browse(MicPrivacy.SETTINGS_URI) },
