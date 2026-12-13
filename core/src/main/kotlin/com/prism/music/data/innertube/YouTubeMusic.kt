@@ -60,7 +60,18 @@ class YouTubeMusic(
     companion object {
         /** I305: the most releases (or other grid items) one "See all" page follows its continuations to. */
         const val GRID_LIMIT = 500
+        /** I326: cap when following a finite temporary queue's `next` continuations into a playlist page. */
+        private const val QUEUE_PLAYLIST_LIMIT = 500
         private val headerSep = Regex("\\s*[•·]\\s*")
+
+        /**
+         * Temporary queues (`TLGG…`, `TLPQ…`) and radio/mix lists (`RD…` except featured `RDCLAK…` and "New episodes"
+         * `RDPN`) return an empty `browse` page and are served through `next` instead (I326).
+         */
+        internal fun isQueueOnlyList(playlistId: String): Boolean {
+            val id = playlistId.removePrefix("VL")
+            return id.startsWith("TL") || (id.startsWith("RD") && !id.startsWith("RDCLAK") && !isEpisodeList(id))
+        }
 
         /**
          * Reads a playlist page's header from a YouTube Music `browse` response.
@@ -857,21 +868,51 @@ class YouTubeMusic(
 
     suspend fun playlist(playlistId: String): CollectionPage {
         val browseId = if (playlistId.startsWith("VL")) playlistId else "VL$playlistId"
-        val res = browse(browseId)
-        val editable = res.findFirst("musicEditablePlaylistDetailHeaderRenderer")
-        val header = res.findFirst("musicResponsiveHeaderRenderer")
-            ?: editable.findFirst("musicResponsiveHeaderRenderer")
-            ?: res.findFirst("musicDetailHeaderRenderer")
-        val shelf = res.findFirst("musicPlaylistShelfRenderer") ?: res.findFirst("musicShelfRenderer")
+        val queueOnly = isQueueOnlyList(playlistId)
+        val res = if (queueOnly) runCatching { browse(browseId) }.getOrNull() else browse(browseId)
+        val editable = res?.findFirst("musicEditablePlaylistDetailHeaderRenderer")
+        val header = res?.findFirst("musicResponsiveHeaderRenderer")
+            ?: editable?.findFirst("musicResponsiveHeaderRenderer")
+            ?: res?.findFirst("musicDetailHeaderRenderer")
+        val shelf = res?.findFirst("musicPlaylistShelfRenderer") ?: res?.findFirst("musicShelfRenderer")
         val songs = playlistRows(shelf)
-        val base = parsePlaylistHeader(res, playlistId, signedIn = api.signedIn)
+        val base = parsePlaylistHeader(res ?: JsonObject(emptyMap()), playlistId, signedIn = api.signedIn)
+        // I326: temporary queues (TLGG…) and radio/mix lists (RD… except featured RDCLAK…) return an empty browse page
+        // and carry their songs on `next` instead.
+        if (songs.isEmpty() && queueOnly) return queueAsPlaylist(playlistId, base)
         val canEditSlots = base.owned || (isEpisodesForLater(playlistId) && api.signedIn)
         return base.copy(
             songs = songs,
             continuation = Parser.continuation(shelf)
-                ?: res.findAll("continuationItemRenderer").firstOrNull()?.findFirst("continuationCommand").str("token"),
+                ?: res?.findAll("continuationItemRenderer")?.firstOrNull()?.findFirst("continuationCommand").str("token"),
             savedToLibrary = if (base.owned || isEpisodesForLater(playlistId)) null else libraryToggle(header),
             setVideoIds = if (canEditSlots) setVideoIdsIn(shelf) else emptyMap(),
+        )
+    }
+
+    /** Loads a queue-only list (`TLGG…`, `RDAMPL…`…) through `next` when `browse` returned no songs (I326). */
+    private suspend fun queueAsPlaylist(playlistId: String, base: CollectionPage): CollectionPage {
+        val cleanId = playlistId.removePrefix("VL")
+        val first = runCatching { next(null, cleanId) }.getOrNull() ?: return base.copy(songs = emptyList(), continuation = null)
+        val songs = first.songs.toMutableList()
+        if (!first.isInfinite) {
+            var token = first.continuation
+            val seenTokens = HashSet<String>()
+            val ids = songs.mapTo(HashSet()) { it.id }
+            while (token != null && songs.size < QUEUE_PLAYLIST_LIMIT && seenTokens.add(token)) {
+                val more = runCatching { next(null, null, continuation = token) }.getOrNull() ?: break
+                val fresh = more.songs.filter { ids.add(it.id) }
+                if (fresh.isEmpty()) break
+                songs += fresh
+                token = more.continuation
+            }
+        }
+        val unique = songs.distinctBy { it.id }
+        return base.copy(
+            title = first.title ?: base.title,
+            thumbnail = base.thumbnail ?: unique.firstOrNull()?.thumbnail,
+            songs = unique,
+            continuation = null,
         )
     }
 
@@ -1023,18 +1064,7 @@ class YouTubeMusic(
         val songs = mutableListOf<Song>()
         val panelItems = (panel.findFirst("playlistPanelRenderer") ?: panel.findFirst("playlistPanelContinuation"))
             .arr("contents") ?: emptyList()
-        for (item in panelItems) {
-            item.obj("playlistPanelVideoRenderer")?.let { Parser.panelVideo(it)?.let(songs::add) }
-            item.obj("playlistPanelVideoWrapperRenderer")?.let { w ->
-                val primary = w.obj("primaryRenderer", "playlistPanelVideoRenderer")?.let { Parser.panelVideo(it) }
-                if (primary != null) {
-                    songs += primary
-                    val other = w.arr("counterpart")?.firstOrNull()?.obj("counterpartRenderer", "playlistPanelVideoRenderer")
-                    other?.str("videoId")?.let { counterparts[primary.id] = it }
-                    other?.let { Parser.panelVideo(it) }?.let { counterpartSongs[primary.id] = it }
-                }
-            }
-        }
+        for (item in panelItems) parsePanelItem(item, songs, counterparts, counterpartSongs)
         val tabs = res.findFirst("watchNextTabbedResultsRenderer").arr("tabs") ?: emptyList()
         val lyricsId = tabs.firstNotNullOfOrNull { t ->
             t.str("tabRenderer", "endpoint", "browseEndpoint", "browseId")?.takeIf { it.startsWith("MPLY") }
@@ -1044,7 +1074,45 @@ class YouTubeMusic(
         val relatedId = tabs.firstNotNullOfOrNull { t ->
             t.str("tabRenderer", "endpoint", "browseEndpoint", "browseId")?.takeIf { it.startsWith("MPTR") }
         }
-        return NextResult(songs, cont, lyricsId, counterparts, counterpartSongs, relatedId)
+        val title = (panel.findFirst("musicQueueHeaderRenderer") ?: res.findFirst("musicQueueHeaderRenderer"))
+            .obj("subtitle").text()?.takeIf { it.isNotBlank() }
+        val isInfinite = panel.findFirst("playlistPanelRenderer").str("isInfinite") == "true"
+        return NextResult(songs, cont, lyricsId, counterparts, counterpartSongs, relatedId, title, isInfinite)
+    }
+
+    /** Songs in order for an ad-hoc list of video ids (`watch_videos?video_ids=…`), via YouTube Music's queue endpoint (I326). */
+    suspend fun queue(videoIds: List<String>): List<Song> {
+        val clean = videoIds.map { it.trim() }.filter { it.isNotBlank() }.distinct()
+        if (clean.isEmpty()) return emptyList()
+        val res = api.post("music/get_queue", buildJsonObject {
+            putJsonArray("videoIds") { clean.forEach { add(it) } }
+        })
+        val songs = mutableListOf<Song>()
+        val counterparts = mutableMapOf<String, String>()
+        val counterpartSongs = mutableMapOf<String, Song>()
+        for (item in res.arr("queueDatas") ?: emptyList()) {
+            val content = item.obj("content") ?: continue
+            parsePanelItem(content, songs, counterparts, counterpartSongs)
+        }
+        return songs.distinctBy { it.id }
+    }
+
+    private fun parsePanelItem(
+        item: JsonElement,
+        songs: MutableList<Song>,
+        counterparts: MutableMap<String, String>,
+        counterpartSongs: MutableMap<String, Song>,
+    ) {
+        item.obj("playlistPanelVideoRenderer")?.let { Parser.panelVideo(it)?.let(songs::add) }
+        item.obj("playlistPanelVideoWrapperRenderer")?.let { w ->
+            val primary = w.obj("primaryRenderer", "playlistPanelVideoRenderer")?.let { Parser.panelVideo(it) }
+            if (primary != null) {
+                songs += primary
+                val other = w.arr("counterpart")?.firstOrNull()?.obj("counterpartRenderer", "playlistPanelVideoRenderer")
+                other?.str("videoId")?.let { counterparts[primary.id] = it }
+                other?.let { Parser.panelVideo(it) }?.let { counterpartSongs[primary.id] = it }
+            }
+        }
     }
 
     /**

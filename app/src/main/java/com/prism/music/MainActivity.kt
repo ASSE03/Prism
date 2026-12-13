@@ -1395,9 +1395,9 @@ internal fun MinimalTab(tab: Tab, selected: Boolean, height: Dp = 44.dp, onClick
 
 /** Opens music.youtube.com links shared into the app. */
 private fun handleDeepLink(uri: Uri, nav: Navigator, c: AppContainer) {
-    val v = uri.getQueryParameter("v")
     val list = uri.getQueryParameter("list")
     val path = uri.pathSegments
+    val watch = watchLinkOf(uri)
     when {
         // A Prism TV's QR code, read by the phone's camera (1.8.0): pairs with that TV (and offers it the sign-in).
         uri.scheme == "prism" && uri.host == "pair" -> c.handoff.pairFromLink(uri)
@@ -1452,9 +1452,13 @@ private fun handleDeepLink(uri: Uri, nav: Navigator, c: AppContainer) {
         // A handoff pairing code's notification: Prism Connect's settings, where the code shows.
         uri.scheme == "prism" && uri.host == "connect" -> nav.go(Routes.settings(com.prism.music.ui.screens.SettingsSection.CONNECT.key))
         uri.scheme == "prism" && uri.host == "mix" && path.isNotEmpty() -> nav.go(Routes.mix(path[0]))
-        v != null -> {
+        watch != null -> {
             nav.openPlayer()
-            launchSingle(c, v)
+            when (watch) {
+                is WatchLink.Single -> launchSingle(c, watch.videoId)
+                is WatchLink.WatchQueue -> launchWatchQueue(c, watch.videoId, watch.playlistId)
+                is WatchLink.VideoQueue -> launchVideoQueue(c, watch.videoIds)
+            }
         }
         list != null -> nav.go(Routes.playlist(list))
         path.firstOrNull() == "browse" && path.size > 1 -> {
@@ -1467,8 +1471,106 @@ private fun handleDeepLink(uri: Uri, nav: Navigator, c: AppContainer) {
     }
 }
 
+/** What a YouTube / YouTube Music watch link plays (I326): one song, a song within a queue/list, or `watch_videos`. */
+internal sealed interface WatchLink {
+    data class Single(val videoId: String) : WatchLink
+    data class WatchQueue(val videoId: String, val playlistId: String) : WatchLink
+    data class VideoQueue(val videoIds: List<String>) : WatchLink
+}
+
+internal fun watchLinkOf(uri: Uri): WatchLink? {
+    val path = uri.pathSegments.orEmpty()
+    val ids = com.prism.music.data.ShareLinks.watchVideoIds(path, uri.getQueryParameter("video_ids"))
+    if (ids.isNotEmpty()) return WatchLink.VideoQueue(ids)
+    val v = uri.getQueryParameter("v")?.takeIf { it.isNotBlank() } ?: return null
+    val list = uri.getQueryParameter("list")?.takeIf { it.isNotBlank() }
+    return if (list != null && !com.prism.music.data.ShareLinks.isSingleSongRadio(v, list)) {
+        WatchLink.WatchQueue(v, list)
+    } else {
+        WatchLink.Single(v)
+    }
+}
+
+internal class WatchQueueStart(
+    val songs: List<Song>,
+    val startIndex: Int,
+    val source: com.prism.music.playback.QueueSource,
+    val counterparts: Map<String, String>,
+    val rest: (suspend () -> List<Song>?)? = null,
+)
+
+/**
+ * Loads the queue for a `watch?v=<videoId>&list=<playlistId>` link (I326): temporary queues (`TLGG…`), mixes/radios
+ * (`RD…`), and playlists/albums (`PL…`, `OLAK…`). Finite lists with continuations page the rest in behind playback.
+ */
+internal suspend fun loadWatchQueue(
+    videoId: String,
+    playlistId: String,
+    defaultMixTitle: String,
+    defaultPlaylistTitle: String,
+    fetchRadio: suspend (videoId: String, playlistId: String) -> com.prism.music.data.model.NextResult,
+    fetchNext: suspend (videoId: String?, playlistId: String?, continuation: String?) -> com.prism.music.data.model.NextResult,
+): WatchQueueStart? {
+    val cleanList = playlistId.removePrefix("VL")
+    val isMix = com.prism.music.data.PrismLibrary.isMix(cleanList) &&
+        !com.prism.music.data.innertube.YouTubeMusic.isEpisodeList(cleanList)
+    val r = runCatching {
+        if (isMix) fetchRadio(videoId, cleanList) else fetchNext(videoId, cleanList, null)
+    }.getOrNull() ?: return null
+    if (r.songs.isEmpty()) return null
+    val start = r.songs.indexOfFirst { it.id == videoId }.takeIf { it >= 0 } ?: 0
+    val kind = if (isMix) com.prism.music.playback.QueueKind.RADIO else com.prism.music.playback.QueueKind.PLAYLIST
+    val title = r.title?.takeIf { it.isNotBlank() } ?: if (isMix) defaultMixTitle else defaultPlaylistTitle
+    val source = com.prism.music.playback.QueueSource(kind, title, originId = cleanList.takeIf { !isMix })
+    var token = r.continuation
+    val rest: (suspend () -> List<Song>?)? = if (isMix || r.isInfinite || token == null) null else {
+        val seenTokens = HashSet<String>()
+        var count = r.songs.size
+        rest@{
+            while (token != null && count < 1000 && seenTokens.add(token!!)) {
+                val more = fetchNext(null, null, token)
+                token = more.continuation
+                if (more.songs.isNotEmpty()) {
+                    count += more.songs.size
+                    return@rest more.songs
+                }
+            }
+            null
+        }
+    }
+    return WatchQueueStart(r.songs, start, source, r.counterparts, rest)
+}
+
 private fun launchSingle(c: AppContainer, videoId: String) = c.scope.launch {
     val r = runCatching { c.ytm.next(videoId) }.getOrNull()
     val song = r?.songs?.firstOrNull { it.id == videoId } ?: Song(videoId, tr(R.string.loading_2))
     withContext(Dispatchers.Main) { c.player.playSingle(song) }
+}
+
+private fun launchWatchQueue(c: AppContainer, videoId: String, playlistId: String) = c.scope.launch {
+    val loaded = loadWatchQueue(
+        videoId = videoId,
+        playlistId = playlistId,
+        defaultMixTitle = tr(R.string.mix_2),
+        defaultPlaylistTitle = tr(R.string.playlist),
+        fetchRadio = { v, list -> c.radio(v, list, keepFirst = true) },
+        fetchNext = { v, list, cont -> c.ytm.next(v, list, continuation = cont) },
+    )
+    if (loaded == null) {
+        launchSingle(c, videoId)
+        return@launch
+    }
+    c.queue.counterparts.putAll(loaded.counterparts)
+    withContext(Dispatchers.Main) { c.player.playQueue(loaded.songs, loaded.startIndex, loaded.source, rest = loaded.rest) }
+}
+
+private fun launchVideoQueue(c: AppContainer, videoIds: List<String>) = c.scope.launch {
+    val songs = runCatching { c.ytm.queue(videoIds) }.getOrNull().orEmpty()
+    if (songs.isEmpty()) {
+        videoIds.firstOrNull()?.let { launchSingle(c, it) }
+        return@launch
+    }
+    withContext(Dispatchers.Main) {
+        c.player.playQueue(songs, 0, com.prism.music.playback.QueueSource(com.prism.music.playback.QueueKind.PLAYLIST, tr(R.string.queue)))
+    }
 }
