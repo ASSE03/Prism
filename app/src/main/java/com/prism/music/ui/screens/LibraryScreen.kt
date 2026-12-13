@@ -476,7 +476,7 @@ fun LibraryScreen(bottomPadding: Dp) {
         // Opened again: a YouTube playlist picked anew is read afresh.
         chosen.playlists.filter { it !in activeSongsFrom.playlists }.forEach { c.playlistSongs.refresh(it) }
         songsFrom = chosen
-        c.library.setSort(com.prism.music.data.SongsFrom.KEY, if (chosen.isDefault) null else chosen.encode())
+        c.library.setSort(com.prism.music.data.SongsFrom.KEY, if (chosen.isDefault || (!chosen.liked && chosen.playlists.isEmpty())) null else chosen.encode())
     }
     // Spotify playlists the listener follows or saved (1.8.1): named after the playlists, greyed, their songs not shared.
     val spotifyFollowed by c.spotify.followedShown.collectAsState()
@@ -1516,6 +1516,7 @@ internal fun SongsFromSheet(
                             if (showLiked) liked = false
                             val shownIds = shownPlaylists.mapTo(HashSet()) { it.id }
                             picked.removeAll { it in shownIds }
+                            onDone(com.prism.music.data.SongsFrom(liked, picked.toList()))
                         },
                         tr(R.string.select_none),
                         Modifier.testTag("fromSelectNone"),
