@@ -91,6 +91,17 @@ class LooksExtrasUiTest {
         assertEquals(listOf("b"), communityLooksShown(looks, "harbor night").map { it.entry.id })
     }
 
+    @Test fun theRepositorysGalleryReadsOnTheDesktopWithItsFiveNewLooks() {
+        // Prism's own themes/index.json, read as the desktop reads GitHub's copy: every Look in it, newest first.
+        val repo = TestSettings.fresh()
+        val text = java.io.File("../themes/index.json").readText()
+        val looks = LookGallery.parse(text, repo.lookKinds)
+        val raw = Regex("\"id\"\\s*:").findAll(text).count()
+        assertEquals(raw, looks.size)
+        val newest = communityLooksShown(looks, "").take(5).map { it.look.name }
+        assertEquals(listOf("Midnight+", "Void Pulse", "Accent Glass", "Minimal Vinyl", "Matro"), newest)
+    }
+
     @Test fun communityLooksOpenAndALookShowsBeforeItsApplied() {
         val repo = TestSettings.fresh()
         val index = """{"format":1,"looks":[${entry("dawn", "Made-up Dawn", "ana")},${entry("moss", "Made-up Moss", "bo", "midnight")}]}"""
