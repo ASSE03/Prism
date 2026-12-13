@@ -132,6 +132,23 @@ class CastTest {
         assertTrue("not served any more: $code", code == null || code == 404)
     }
 
+    /**
+     * A pause while the first Play is still on its way (the speaker has it, Prism hasn't heard back) reaches the
+     * speaker once the Play comes back. (Seen once in a full run as "timed out waiting for paused there".)
+     */
+    @Test
+    fun aPauseWhileTheFirstPlayIsOnItsWayStillPausesTheSpeaker() {
+        val speaker = FakeRenderer().also { closeables += it }
+        speaker.onPlay = { player.pause(); Thread.sleep(300) }
+        val c = cast()
+        c.connect(describedSpeaker(speaker))
+        waitFor("the song sent") { speaker.actions.contains("Play") }
+        waitFor("paused there") { speaker.state == "PAUSED_PLAYBACK" }
+        Thread.sleep(500)
+        assertEquals("PAUSED_PLAYBACK", speaker.state)
+        assertFalse(player.state.value.playing)
+    }
+
     /** Review #3: closing (the app quitting) stops the searches and cuts off a song a speaker is still fetching. */
     @Test
     fun closingStopsSearchingAndCutsOffWhatsBeingFetched() {
