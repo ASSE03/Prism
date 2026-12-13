@@ -6032,4 +6032,8 @@
     <string name="moved">“%1$s” dipindahkan</string>
     <string name="follow_the_phone">Ikuti ponsel</string>
     <string name="tv_backdrop_style">Gaya latar belakang</string>
+    <!-- 1.8.9.6 (I289, #805): Fill the screen with full-screen video -->
+    <string name="fill_the_screen_with_video">Video layar penuh memenuhi layar</string>
+    <string name="fill_the_screen_with_video_info">Video musik dalam layar penuh menutupi seluruh layar dan memotong tepinya, bukan pas di antara bilah hitam. Tombol Isi pada video layar penuh juga mengubahnya.</string>
+    <string name="fill_the_screen_with_video_keywords">isi pas zoom potong bilah hitam letterbox layar penuh video musik rasio</string>
 </resources>

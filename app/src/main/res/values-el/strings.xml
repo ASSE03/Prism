@@ -6123,4 +6123,8 @@
     <string name="moved">Μετακινήθηκε το «%1$s»</string>
     <string name="follow_the_phone">Όπως το τηλέφωνο</string>
     <string name="tv_backdrop_style">Στυλ φόντου</string>
+    <!-- 1.8.9.6 (I289, #805): Fill the screen with full-screen video -->
+    <string name="fill_the_screen_with_video">Το βίντεο πλήρους οθόνης γεμίζει την οθόνη</string>
+    <string name="fill_the_screen_with_video_info">Ένα μουσικό βίντεο σε πλήρη οθόνη καλύπτει ολόκληρη την οθόνη και κόβει τις άκρες του, αντί να χωράει ανάμεσα σε μαύρες γραμμές. Το κουμπί Γέμισμα στο βίντεο πλήρους οθόνης το αλλάζει κι αυτό.</string>
+    <string name="fill_the_screen_with_video_keywords">γέμισμα προσαρμογή ζουμ περικοπή μαύρες γραμμές letterbox πλήρης οθόνη μουσικό βίντεο αναλογία</string>
 </resources>

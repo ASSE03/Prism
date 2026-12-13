@@ -1304,7 +1304,7 @@ fun NowPlayingScreen(onCollapse: () -> Unit) {
                                 ),
                         ) {
                             // One video view at a time: full-bleed, it's drawn behind the player (see videoBehind).
-                            if (!videoBehind) MusicVideoSurface(Modifier.fillMaxSize(), fill = videoFill)
+                            if (!videoBehind) MusicVideoSurface(Modifier.fillMaxSize(), fill = videoFill, edgeFade = VIDEO_EDGE_FADE)
                             val chipsShown = !settings.view.videoButtonsHide || (if (videoHidesDeck) coverDeck else videoChips)
                             val chipsAlpha by animateFloatAsState(if (chipsShown) 1f else 0f, tween(180), label = "videoChips")
                             // 1.8.9.5 (L1, I193): "Lyrics on music videos": the sung line along the video's foot, above the buttons
@@ -1779,11 +1779,13 @@ private fun VideoChip(icon: androidx.compose.ui.graphics.vector.ImageVector, des
  */
 @OptIn(UnstableApi::class)
 @Composable
-fun MusicVideoSurface(modifier: Modifier, fill: Boolean, bottomFade: Float = 0f, alpha: () -> Float = { 1f }) {
+fun MusicVideoSurface(modifier: Modifier, fill: Boolean, bottomFade: Float = 0f, alpha: () -> Float = { 1f }, edgeFade: Float = 0f) {
     val pc = LocalContainer.current.player
     AndroidView(
         factory = { ctx ->
             FadingFrame(ctx).apply {
+                refit = { (tag as? VideoEdgeFader)?.apply() }
+                tag = VideoEdgeFader(this)
                 addView((LayoutInflater.from(ctx).inflate(R.layout.texture_player, this, false) as PlayerView).apply {
                     useController = false
                     setShutterBackgroundColor(android.graphics.Color.TRANSPARENT)
@@ -1791,23 +1793,76 @@ fun MusicVideoSurface(modifier: Modifier, fill: Boolean, bottomFade: Float = 0f,
                     player = pc.player
                 })
                 // The fade's gradient is as tall as the view: laid out again, it's made again.
-                if (android.os.Build.VERSION.SDK_INT >= 31) addOnLayoutChangeListener { v, _, top, _, bottom, _, oldTop, _, oldBottom ->
-                    if (bottom - top != oldBottom - oldTop) v.bottomFade((v as FadingFrame).wanted)
+                addOnLayoutChangeListener { v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom ->
+                    if (bottom - top != oldBottom - oldTop || right - left != oldRight - oldLeft) (v as FadingFrame).refit?.invoke()
                 }
             }
         },
         update = { frame ->
             val view = frame.getChildAt(0) as PlayerView
-            view.resizeMode = if (fill) AspectRatioFrameLayout.RESIZE_MODE_ZOOM else AspectRatioFrameLayout.RESIZE_MODE_FIT
+            view.resizeMode = resizeModeFor(fill)
             if (view.player !== pc.player) view.player = pc.player
             frame.alpha = alpha()
-            frame.wanted = bottomFade
-            if (android.os.Build.VERSION.SDK_INT >= 31) frame.bottomFade(bottomFade) else frame.fade = bottomFade
+            (frame.tag as VideoEdgeFader).set(pc.player, fill, bottomFade, edgeFade)
         },
-        onRelease = { (it.getChildAt(0) as PlayerView).player = null },
+        onRelease = { (it.tag as VideoEdgeFader).set(null, false, 0f, 0f); (it.getChildAt(0) as PlayerView).player = null },
         modifier = modifier,
     )
 }
+
+/** The share of the video's own height, from its bottom, that dissolves into the player's background (I267). */
+internal const val VIDEO_EDGE_FADE = 0.15f
+
+/** [videoEdgeFade]'s answer: the fade's [share] of the area's height, ending [inset] (a share of the height) above its bottom. */
+internal data class EdgeFade(val share: Float, val inset: Float)
+
+/**
+ * I267: no hard line where the music video's bottom edge meets the player's gradient. A video that reaches the bottom of
+ * its area (cropped to fill it, or as wide as the area is tall) fades over its last [fade] of the area. One that is
+ * shorter (fitted, with the player's background above and below it) fades over its own last [fade], ending at its
+ * own bottom, which is [EdgeFade.inset] above the area's. [videoAspect] 0 = not known yet: taken as filling.
+ */
+internal fun videoEdgeFade(fill: Boolean, videoAspect: Float, areaW: Float, areaH: Float, fade: Float = VIDEO_EDGE_FADE): EdgeFade {
+    if (fade <= 0f || areaH <= 0f) return EdgeFade(0f, 0f)
+    val videoH = if (fill || videoAspect <= 0f || areaW <= 0f) areaH else minOf(areaH, areaW / videoAspect)
+    if (videoH >= areaH - 0.5f) return EdgeFade(fade, 0f)
+    return EdgeFade(fade * videoH / areaH, (areaH - videoH) / 2f / areaH)
+}
+
+/** Works the video surface's bottom fade out as the video, the area and the settings change (and applies it). */
+private class VideoEdgeFader(private val frame: FadingFrame) : androidx.media3.common.Player.Listener {
+    private var player: androidx.media3.common.Player? = null
+    private var aspect = 0f
+    private var fill = false
+    private var bottomFade = 0f
+    private var edgeFade = 0f
+
+    fun set(player: androidx.media3.common.Player?, fill: Boolean, bottomFade: Float, edgeFade: Float) {
+        if (player !== this.player) {
+            this.player?.removeListener(this)
+            this.player = player
+            player?.addListener(this)
+            aspect = player?.videoSize?.let(::aspectOf) ?: 0f
+        }
+        this.fill = fill; this.bottomFade = bottomFade; this.edgeFade = edgeFade
+        apply()
+    }
+
+    override fun onVideoSizeChanged(videoSize: androidx.media3.common.VideoSize) { aspect = aspectOf(videoSize); apply() }
+
+    private fun aspectOf(v: androidx.media3.common.VideoSize): Float = if (v.height > 0) v.width * v.pixelWidthHeightRatio / v.height else 0f
+
+    fun apply() {
+        val e = if (bottomFade > 0f) EdgeFade(bottomFade, 0f)
+        else videoEdgeFade(fill, aspect, frame.width.toFloat(), frame.height.toFloat(), edgeFade)
+        frame.wanted = e.share; frame.wantedInset = e.inset
+        if (android.os.Build.VERSION.SDK_INT >= 31) frame.bottomFade(e.share, e.inset) else { frame.inset = e.inset; frame.fade = e.share }
+    }
+}
+
+/** How a video is laid in its view: [fill] crops it to cover the view (zoom), else the whole picture fits (#805). */
+internal fun resizeModeFor(fill: Boolean): Int =
+    if (fill) AspectRatioFrameLayout.RESIZE_MODE_ZOOM else AspectRatioFrameLayout.RESIZE_MODE_FIT
 
 /** True while Prism is a picture-in-picture window (provided by MainActivity). */
 val LocalPip = androidx.compose.runtime.compositionLocalOf { false }
@@ -1825,6 +1880,7 @@ private fun FullscreenVideo(song: Song, forceLandscape: Boolean, pip: Boolean = 
     var controls by remember { mutableStateOf(true) }
     val position = rememberPositionState(fast = false)
     val prefs = LocalContainer.current.settings
+    val fillSetting = com.prism.music.ui.theme.LocalAppSettings.current.player.videoFillFullscreen
     DisposableEffect(forceLandscape) {
         val window = activity?.window
         val ctl = window?.let { WindowCompat.getInsetsController(it, view) }
@@ -1853,7 +1909,7 @@ private fun FullscreenVideo(song: Song, forceLandscape: Boolean, pip: Boolean = 
                 ) { change, dy -> pulled += dy; change.consume() }
             }),
     ) {
-        MusicVideoSurface(Modifier.fillMaxSize(), fill = false)
+        MusicVideoSurface(Modifier.fillMaxSize(), fill = fillSetting)
         // 1.8.9.5 (L1): the captions, above the scrubber while the controls show; none in picture-in-picture (too small).
         if (lyricsState != null && !pip) VideoCaption(lyricsState, isPlaying, controlsShown = controls, onOpenLyrics, Modifier.align(Alignment.BottomCenter))
         AnimatedVisibility(controls && !pip, enter = fadeIn(), exit = fadeOut()) {
@@ -1866,6 +1922,10 @@ private fun FullscreenVideo(song: Song, forceLandscape: Boolean, pip: Boolean = 
                     Modifier.align(Alignment.TopEnd).padding(16.dp).size(44.dp).clip(CircleShape).background(Color.Black.copy(alpha = 0.4f)).clickable(onClick = onExit),
                     contentAlignment = Alignment.Center,
                 ) { Icon(PrismIcons.FullscreenExit, tr(R.string.exit_full_screen), tint = Color.White) }
+                // #805: Fill / Fit, the same choice as the setting (Settings, Player, Screen).
+                Box(Modifier.align(Alignment.TopEnd).padding(top = 16.dp, end = 72.dp).testTag("fullscreenFill")) {
+                    VideoChip(PrismIcons.AspectRatio, if (fillSetting) tr(R.string.fit_video) else tr(R.string.fill)) { prefs.setVideoFillFullscreen(!fillSetting) }
+                }
                 Box(
                     Modifier.align(Alignment.Center).size(72.dp).clip(CircleShape).background(Color.Black.copy(alpha = 0.4f))
                         .clickable(remember { MutableInteractionSource() }, indication = null) { pc.togglePlay() },

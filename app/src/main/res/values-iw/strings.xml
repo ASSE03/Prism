@@ -6214,4 +6214,8 @@
     <string name="moved">״%1$s״ הועבר</string>
     <string name="follow_the_phone">לפי הטלפון</string>
     <string name="tv_backdrop_style">סגנון הרקע</string>
+    <!-- 1.8.9.6 (I289, #805): Fill the screen with full-screen video -->
+    <string name="fill_the_screen_with_video">סרטון במסך מלא ממלא את המסך</string>
+    <string name="fill_the_screen_with_video_info">קליפ במסך מלא מכסה את כל המסך וחותך את קצותיו, במקום להשתלב בין פסים שחורים. גם כפתור המילוי בסרטון במסך מלא משנה זאת.</string>
+    <string name="fill_the_screen_with_video_keywords">מילוי התאמה זום חיתוך פסים שחורים מסך מלא קליפ יחס גובה רוחב</string>
 </resources>

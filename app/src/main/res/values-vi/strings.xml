@@ -6032,4 +6032,8 @@
     <string name="moved">Đã di chuyển “%1$s”</string>
     <string name="follow_the_phone">Theo điện thoại</string>
     <string name="tv_backdrop_style">Kiểu nền</string>
+    <!-- 1.8.9.6 (I289, #805): Fill the screen with full-screen video -->
+    <string name="fill_the_screen_with_video">Video toàn màn hình lấp đầy màn hình</string>
+    <string name="fill_the_screen_with_video_info">Video nhạc ở chế độ toàn màn hình phủ kín màn hình và cắt bớt phần mép, thay vì nằm gọn giữa các dải đen. Nút Lấp đầy trên video toàn màn hình cũng đổi tùy chọn này.</string>
+    <string name="fill_the_screen_with_video_keywords">lấp đầy vừa khít thu phóng cắt dải đen letterbox toàn màn hình video nhạc tỷ lệ</string>
 </resources>

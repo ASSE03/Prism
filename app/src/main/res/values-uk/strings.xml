@@ -6305,4 +6305,8 @@
     <string name="moved">Переміщено «%1$s»</string>
     <string name="follow_the_phone">Як на телефоні</string>
     <string name="tv_backdrop_style">Стиль тла</string>
+    <!-- 1.8.9.6 (I289, #805): Fill the screen with full-screen video -->
+    <string name="fill_the_screen_with_video">Відео на весь екран заповнює екран</string>
+    <string name="fill_the_screen_with_video_info">Музичне відео на весь екран закриває весь екран і обрізається по краях, а не вміщується між чорними смугами. Кнопка «Заповнити» на відео на весь екран теж змінює це.</string>
+    <string name="fill_the_screen_with_video_keywords">заповнити вписати масштаб обрізати чорні смуги letterbox повний екран музичне відео пропорції</string>
 </resources>

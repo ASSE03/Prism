@@ -6123,4 +6123,8 @@
     <string name="moved">„%1$s“ verschoben</string>
     <string name="follow_the_phone">Wie das Handy</string>
     <string name="tv_backdrop_style">Hintergrundstil</string>
+    <!-- 1.8.9.6 (I289, #805): Fill the screen with full-screen video -->
+    <string name="fill_the_screen_with_video">Vollbildvideo füllt den Bildschirm</string>
+    <string name="fill_the_screen_with_video_info">Ein Musikvideo im Vollbild bedeckt den ganzen Bildschirm und schneidet seine Ränder ab, statt zwischen schwarzen Balken zu sitzen. Die Schaltfläche Füllen im Vollbildvideo ändert das ebenfalls.</string>
+    <string name="fill_the_screen_with_video_keywords">füllen anpassen zoom zuschneiden schwarze balken letterbox vollbild musikvideo seitenverhältnis</string>
 </resources>

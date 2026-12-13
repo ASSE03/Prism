@@ -546,7 +546,7 @@ internal fun PlayerModesRows() {
     // 1.8.8.5: the two screen switches share one row and its sheet, so Modes keeps to seven rows with the lock screen on.
     SheetRow(
         tr(R.string.screen), screenWords(b.playerScreenOn, b.sidewaysVideoFull),
-        changed = ch("player_screen_on") || ch("sideways_video_full"),
+        changed = ch("player_screen_on") || ch("sideways_video_full") || ch("video_fill_fullscreen"),
     ) {
         // #484: the plain player keeps the screen on too (lyrics and videos always did).
         SwitchRow(
@@ -556,6 +556,10 @@ internal fun PlayerModesRows() {
         SwitchRow(
             tr(R.string.sideways_video_full), b.sidewaysVideoFull, info = tr(R.string.sideways_video_full_info), changed = ch("sideways_video_full"),
         ) { prefs.setSidewaysVideoFull(it) }
+        // #805 (1.8.9.6): off, a full-screen video fits whole as before; on, it covers the screen.
+        SwitchRow(
+            tr(R.string.fill_the_screen_with_video), s.player.videoFillFullscreen, info = tr(R.string.fill_the_screen_with_video_info), changed = ch("video_fill_fullscreen"),
+        ) { prefs.setVideoFillFullscreen(it) }
     }
 }
 
@@ -863,9 +867,10 @@ val playerIndex: List<SettingEntry> by lazy {
             SettingEntry(page, g.modes, tr(R.string.lock_screen_hide), tr(R.string.lock_screen_keywords), needs = lockScreen),
             SettingEntry(page, g.modes, tr(R.string.desk_mode), tr(R.string.desk_mode_keywords)),
             // 1.8.8.5 (#484, #422): the "Screen" row and its two switches.
-            SettingEntry(page, g.modes, tr(R.string.screen), tr(R.string.player_screen_on_keywords) + " " + tr(R.string.sideways_video_full_keywords)),
+            SettingEntry(page, g.modes, tr(R.string.screen), tr(R.string.player_screen_on_keywords) + " " + tr(R.string.sideways_video_full_keywords) + " " + tr(R.string.fill_the_screen_with_video_keywords)),
             SettingEntry(page, g.modes, tr(R.string.player_screen_on), tr(R.string.player_screen_on_keywords)),
             SettingEntry(page, g.modes, tr(R.string.sideways_video_full), tr(R.string.sideways_video_full_keywords)),
+            SettingEntry(page, g.modes, tr(R.string.fill_the_screen_with_video), tr(R.string.fill_the_screen_with_video_keywords)),
         )
     }
 }

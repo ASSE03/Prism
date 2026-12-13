@@ -6214,4 +6214,8 @@
     <string name="moved">Se movió “%1$s”</string>
     <string name="follow_the_phone">Seguir al teléfono</string>
     <string name="tv_backdrop_style">Estilo de fondo</string>
+    <!-- 1.8.9.6 (I289, #805): Fill the screen with full-screen video -->
+    <string name="fill_the_screen_with_video">El vídeo a pantalla completa llena la pantalla</string>
+    <string name="fill_the_screen_with_video_info">Un videoclip a pantalla completa cubre toda la pantalla y recorta sus bordes, en vez de quedar entre barras negras. El botón Rellenar del vídeo a pantalla completa también lo cambia.</string>
+    <string name="fill_the_screen_with_video_keywords">rellenar ajustar zoom recortar barras negras letterbox pantalla completa videoclip proporción</string>
 </resources>
