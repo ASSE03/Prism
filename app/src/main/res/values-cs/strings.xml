@@ -6303,4 +6303,17 @@
     <string name="tv_ambient_keep_player">Nechat přehrávač zobrazený</string>
     <string name="tv_ambient_keep_info">Nechat přehrávač zobrazený: když hraje hudba, na obrazovce zůstává přehrávač místo klidné obrazovky nebo spořiče obrazovky televize.</string>
     <string name="moved">Přesunuto „%1$s“</string>
+    <!-- Import public Spotify playlist by link -->
+    <string name="imp_link_group">Z odkazu na Spotify</string>
+    <string name="imp_link_info">Vložte odkaz na libovolný veřejný playlist Spotify. Prism bez přihlášení přečte z veřejné stránky odkazu prvních 100 skladeb a každou vyhledá na YouTube Music. Pokud jste v Prismu přihlášeni ke Spotify, přečte celý playlist pomocí vaší vlastní relace. Není to oficiální funkce Spotify. Playlist zůstane v tomto telefonu.</string>
+    <string name="imp_link_paste">Vložit</string>
+    <string name="imp_link_load">Načíst playlist</string>
+    <string name="imp_link_reading">Načítání playlistu…</string>
+    <string name="imp_link_truncated">Tento playlist má víc skladeb, než odkaz ukazuje, proto se přečetlo jen prvních %1$s. Přihlášení ke Spotify v Prismu přinese všechny.</string>
+    <string name="imp_link_already_here">Všechny skladby z tohoto playlistu už v Prismu jsou.</string>
+    <string name="imp_link_bad">Toto nevypadá jako odkaz na playlist Spotify.</string>
+    <string name="imp_link_private">Tento playlist se nepodařilo otevřít. Zkontrolujte, že je na Spotify veřejný.</string>
+    <string name="imp_link_empty">V tomto playlistu nebyly nalezeny žádné skladby.</string>
+    <string name="imp_link_failed">Tento playlist se nepodařilo načíst. Zkontrolujte připojení a zkuste to znovu.</string>
+    <string name="imp_link_tunemymusic">Z jiné služby</string>
 </resources>

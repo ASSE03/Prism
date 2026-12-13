@@ -6121,4 +6121,17 @@
     <string name="tv_ambient_keep_player">Speler in beeld houden</string>
     <string name="tv_ambient_keep_info">Speler in beeld houden: de speler blijft op het scherm terwijl er muziek speelt, in plaats van het sfeerscherm of de screensaver van de tv.</string>
     <string name="moved">“%1$s” verplaatst</string>
+    <!-- Import public Spotify playlist by link -->
+    <string name="imp_link_group">Via een Spotify-link</string>
+    <string name="imp_link_info">Plak de link van een openbare Spotify-afspeellijst. Prism leest zonder inloggen de eerste 100 nummers van de openbare pagina van de link en zoekt ze stuk voor stuk op YouTube Music. Als je in Prism bent ingelogd bij Spotify, leest het de hele afspeellijst met je eigen sessie. Dit is geen officiële Spotify-functie. De afspeellijst blijft op deze telefoon.</string>
+    <string name="imp_link_paste">Plakken</string>
+    <string name="imp_link_load">Afspeellijst laden</string>
+    <string name="imp_link_reading">Afspeellijst lezen…</string>
+    <string name="imp_link_truncated">Deze afspeellijst heeft meer nummers dan een link laat zien, dus alleen de eerste %1$s zijn gelezen. Inloggen bij Spotify in Prism haalt ze allemaal binnen.</string>
+    <string name="imp_link_already_here">Alle nummers in deze afspeellijst staan al in Prism.</string>
+    <string name="imp_link_bad">Dit lijkt geen Spotify-afspeellijstlink te zijn.</string>
+    <string name="imp_link_private">Kan deze afspeellijst niet openen. Zorg dat deze op Spotify openbaar staat.</string>
+    <string name="imp_link_empty">Geen nummers gevonden in deze afspeellijst.</string>
+    <string name="imp_link_failed">Kan deze afspeellijst niet laden. Controleer je verbinding en probeer het opnieuw.</string>
+    <string name="imp_link_tunemymusic">Van een andere dienst</string>
 </resources>

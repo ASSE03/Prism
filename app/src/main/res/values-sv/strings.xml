@@ -6121,4 +6121,17 @@
     <string name="tv_ambient_keep_player">Behåll spelaren på skärmen</string>
     <string name="tv_ambient_keep_info">Behåll spelaren på skärmen: spelaren ligger kvar medan musik spelas, i stället för vilskärmen eller tv:ns skärmsläckare.</string>
     <string name="moved">Flyttade “%1$s”</string>
+    <!-- Import public Spotify playlist by link -->
+    <string name="imp_link_group">Från en Spotify-länk</string>
+    <string name="imp_link_info">Klistra in länken till en offentlig Spotify-spellista. Prism läser de första 100 låtarna från länkens offentliga sida utan inloggning och hittar var och en på YouTube Music. Är du inloggad på Spotify i Prism läser det hela spellistan med din egen session. Det här är ingen officiell Spotify-funktion. Spellistan stannar på den här telefonen.</string>
+    <string name="imp_link_paste">Klistra in</string>
+    <string name="imp_link_load">Läs in spellista</string>
+    <string name="imp_link_reading">Läser spellista…</string>
+    <string name="imp_link_truncated">Den här spellistan har fler låtar än en länk visar, så bara de första %1$s lästes. Logga in på Spotify i Prism så kommer alla med.</string>
+    <string name="imp_link_already_here">Alla låtar i den här spellistan finns redan i Prism.</string>
+    <string name="imp_link_bad">Det där ser inte ut som en Spotify-spellistelänk.</string>
+    <string name="imp_link_private">Kunde inte öppna den här spellistan. Kontrollera att den är offentlig på Spotify.</string>
+    <string name="imp_link_empty">Inga låtar hittades i den här spellistan.</string>
+    <string name="imp_link_failed">Kunde inte läsa in den här spellistan. Kontrollera anslutningen och försök igen.</string>
+    <string name="imp_link_tunemymusic">Från en annan tjänst</string>
 </resources>

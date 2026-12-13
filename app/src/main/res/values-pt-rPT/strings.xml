@@ -6212,4 +6212,17 @@
     <string name="tv_ambient_keep_player">Manter o leitor no ecrã</string>
     <string name="tv_ambient_keep_info">Manter o leitor no ecrã: o leitor continua no ecrã enquanto a música toca, em vez do ecrã ambiente ou da proteção de ecrã da TV.</string>
     <string name="moved">“%1$s” movida</string>
+    <!-- Import public Spotify playlist by link -->
+    <string name="imp_link_group">De uma ligação do Spotify</string>
+    <string name="imp_link_info">Cola a ligação de qualquer lista de reprodução pública do Spotify. O Prism lê, sem iniciar sessão, as primeiras 100 músicas da página pública da ligação e procura cada uma no YouTube Music. Se tiveres sessão iniciada no Spotify no Prism, lê a lista inteira com a tua própria sessão. Não é uma funcionalidade oficial do Spotify. A lista fica neste telemóvel.</string>
+    <string name="imp_link_paste">Colar</string>
+    <string name="imp_link_load">Carregar lista</string>
+    <string name="imp_link_reading">A ler lista…</string>
+    <string name="imp_link_truncated">Esta lista tem mais músicas do que uma ligação mostra, por isso só foram lidas as primeiras %1$s. Iniciar sessão no Spotify no Prism traz todas.</string>
+    <string name="imp_link_already_here">Todas as músicas desta lista já estão no Prism.</string>
+    <string name="imp_link_bad">Isto não parece uma ligação de lista do Spotify.</string>
+    <string name="imp_link_private">Não foi possível abrir esta lista. Certifique-se de que está pública no Spotify.</string>
+    <string name="imp_link_empty">Não foram encontradas músicas nesta lista.</string>
+    <string name="imp_link_failed">Não foi possível carregar esta lista. Verifique a ligação e tente novamente.</string>
+    <string name="imp_link_tunemymusic">De outro serviço</string>
 </resources>

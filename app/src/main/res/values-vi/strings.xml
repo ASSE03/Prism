@@ -6030,4 +6030,17 @@
     <string name="tv_ambient_keep_player">Giữ trình phát trên màn hình</string>
     <string name="tv_ambient_keep_info">Giữ trình phát trên màn hình: trình phát vẫn hiển thị khi nhạc đang phát, thay cho màn hình thư giãn hoặc trình bảo vệ màn hình của TV.</string>
     <string name="moved">Đã di chuyển “%1$s”</string>
+    <!-- Import public Spotify playlist by link -->
+    <string name="imp_link_group">Từ liên kết Spotify</string>
+    <string name="imp_link_info">Dán liên kết của bất kỳ danh sách phát Spotify công khai nào. Prism đọc 100 bài đầu tiên từ trang công khai của liên kết mà không cần đăng nhập, rồi tìm từng bài trên YouTube Music. Nếu bạn đã đăng nhập Spotify trong Prism, ứng dụng đọc toàn bộ danh sách bằng phiên của chính bạn. Đây không phải tính năng chính thức của Spotify. Danh sách phát ở lại trên điện thoại này.</string>
+    <string name="imp_link_paste">Dán</string>
+    <string name="imp_link_load">Tải danh sách phát</string>
+    <string name="imp_link_reading">Đang đọc danh sách phát…</string>
+    <string name="imp_link_truncated">Danh sách này có nhiều bài hơn liên kết hiển thị, nên chỉ đọc được %1$s bài đầu. Đăng nhập Spotify trong Prism sẽ lấy được tất cả.</string>
+    <string name="imp_link_already_here">Tất cả bài hát trong danh sách phát này đã có trong Prism.</string>
+    <string name="imp_link_bad">Đây không giống liên kết danh sách phát Spotify.</string>
+    <string name="imp_link_private">Không thể mở danh sách phát này. Hãy đảm bảo danh sách đang ở chế độ công khai trên Spotify.</string>
+    <string name="imp_link_empty">Không tìm thấy bài hát nào trong danh sách phát này.</string>
+    <string name="imp_link_failed">Không thể tải danh sách phát này. Kiểm tra kết nối rồi thử lại.</string>
+    <string name="imp_link_tunemymusic">Từ dịch vụ khác</string>
 </resources>

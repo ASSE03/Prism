@@ -6195,4 +6195,18 @@
     <string name="gb_cover_tap">Tap</string>
     <string name="gb_cover_tap_info">What a single tap on the player\'s cover does. In Cover layout or over a full-screen video, tapping still shows or hides the controls.</string>
     <string name="gb_cover_tap_keywords">tap cover single tap artwork action play pause lyrics queue like full bleed immersive</string>
+    <!-- Import public Spotify playlist by link -->
+    <string name="imp_link_placeholder" translatable="false">https://open.spotify.com/playlist/…</string>
+    <string name="imp_link_group">From a Spotify link</string>
+    <string name="imp_link_info">Paste a link to any public Spotify playlist. Prism reads the first 100 songs from the link\'s public page, with no sign-in, and matches each one on YouTube Music. Signed in to Spotify in Prism, it reads the whole playlist with your own session. This is not an official Spotify feature. The playlist stays on this phone.</string>
+    <string name="imp_link_paste">Paste</string>
+    <string name="imp_link_load">Load playlist</string>
+    <string name="imp_link_reading">Reading playlist…</string>
+    <string name="imp_link_truncated">This playlist has more songs than a link shows, so only the first %1$s were read. Signing in to Spotify in Prism brings in all of it.</string>
+    <string name="imp_link_already_here">Every song in this playlist is already in Prism.</string>
+    <string name="imp_link_bad">That doesn\'t look like a Spotify playlist link.</string>
+    <string name="imp_link_private">Couldn\'t open this playlist. Make sure it\'s set to public on Spotify.</string>
+    <string name="imp_link_empty">No songs found in this playlist.</string>
+    <string name="imp_link_failed">Couldn\'t load this playlist. Check your connection and try again.</string>
+    <string name="imp_link_tunemymusic">From another service</string>
 </resources>

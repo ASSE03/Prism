@@ -6030,4 +6030,17 @@
     <string name="tv_ambient_keep_player">플레이어 계속 표시</string>
     <string name="tv_ambient_keep_info">플레이어 계속 표시: 음악이 재생되는 동안 앰비언트 화면이나 TV 화면 보호기 대신 플레이어가 화면에 계속 표시됩니다.</string>
     <string name="moved">“%1$s” 이동됨</string>
+    <!-- Import public Spotify playlist by link -->
+    <string name="imp_link_group">Spotify 링크에서</string>
+    <string name="imp_link_info">공개된 Spotify 플레이리스트 링크를 붙여 넣으세요. Prism은 로그인 없이 링크의 공개 페이지에서 처음 100곡을 읽고 각 곡을 YouTube Music에서 찾습니다. Prism에서 Spotify에 로그인되어 있으면 내 세션으로 전체 플레이리스트를 읽습니다. Spotify의 공식 기능이 아닙니다. 플레이리스트는 이 휴대전화에 남습니다.</string>
+    <string name="imp_link_paste">붙여넣기</string>
+    <string name="imp_link_load">플레이리스트 불러오기</string>
+    <string name="imp_link_reading">플레이리스트 읽는 중…</string>
+    <string name="imp_link_truncated">이 플레이리스트에는 링크가 보여 주는 것보다 곡이 더 많아서 처음 %1$s곡만 읽었습니다. Prism에서 Spotify에 로그인하면 전부 가져옵니다.</string>
+    <string name="imp_link_already_here">이 플레이리스트의 모든 곡이 이미 Prism에 있습니다.</string>
+    <string name="imp_link_bad">Spotify 플레이리스트 링크가 아닌 것 같습니다.</string>
+    <string name="imp_link_private">이 플레이리스트를 열 수 없습니다. Spotify에서 공개로 설정되어 있는지 확인하세요.</string>
+    <string name="imp_link_empty">이 플레이리스트에서 곡을 찾을 수 없습니다.</string>
+    <string name="imp_link_failed">이 플레이리스트를 불러올 수 없습니다. 연결을 확인하고 다시 시도하세요.</string>
+    <string name="imp_link_tunemymusic">다른 서비스에서</string>
 </resources>

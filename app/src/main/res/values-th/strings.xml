@@ -6030,4 +6030,17 @@
     <string name="tv_ambient_keep_player">แสดงเพลเยอร์ค้างไว้</string>
     <string name="tv_ambient_keep_info">แสดงเพลเยอร์ค้างไว้: ขณะเพลงเล่น เพลเยอร์จะอยู่บนหน้าจอต่อไป แทนหน้าจอบรรยากาศหรือภาพพักหน้าจอของทีวี</string>
     <string name="moved">ย้าย “%1$s” แล้ว</string>
+    <!-- Import public Spotify playlist by link -->
+    <string name="imp_link_group">จากลิงก์ Spotify</string>
+    <string name="imp_link_info">วางลิงก์เพลย์ลิสต์สาธารณะของ Spotify Prism อ่าน 100 เพลงแรกจากหน้าสาธารณะของลิงก์โดยไม่ต้องลงชื่อเข้าใช้ แล้วจับคู่แต่ละเพลงใน YouTube Music หากคุณลงชื่อเข้าใช้ Spotify ใน Prism อยู่ จะอ่านทั้งเพลย์ลิสต์ด้วยเซสชันของคุณเอง นี่ไม่ใช่ฟีเจอร์ทางการของ Spotify เพลย์ลิสต์จะอยู่ในโทรศัพท์เครื่องนี้</string>
+    <string name="imp_link_paste">วาง</string>
+    <string name="imp_link_load">โหลดเพลย์ลิสต์</string>
+    <string name="imp_link_reading">กำลังอ่านเพลย์ลิสต์…</string>
+    <string name="imp_link_truncated">เพลย์ลิสต์นี้มีเพลงมากกว่าที่ลิงก์แสดง จึงอ่านได้เพียง %1$s เพลงแรก การลงชื่อเข้าใช้ Spotify ใน Prism จะนำเข้ามาได้ทั้งหมด</string>
+    <string name="imp_link_already_here">เพลงทั้งหมดในเพลย์ลิสต์นี้อยู่ใน Prism แล้ว</string>
+    <string name="imp_link_bad">นี่ดูไม่เหมือนลิงก์เพลย์ลิสต์ของ Spotify</string>
+    <string name="imp_link_private">เปิดเพลย์ลิสต์นี้ไม่ได้ โปรดตรวจสอบว่าตั้งเป็นสาธารณะบน Spotify แล้ว</string>
+    <string name="imp_link_empty">ไม่พบเพลงในเพลย์ลิสต์นี้</string>
+    <string name="imp_link_failed">โหลดเพลย์ลิสต์นี้ไม่ได้ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง</string>
+    <string name="imp_link_tunemymusic">จากบริการอื่น</string>
 </resources>

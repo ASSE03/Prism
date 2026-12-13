@@ -6121,4 +6121,17 @@
     <string name="tv_ambient_keep_player">Oynatıcı ekranda kalsın</string>
     <string name="tv_ambient_keep_info">Oynatıcı ekranda kalsın: müzik çalarken ortam ekranı veya TV\'nin ekran koruyucusu yerine oynatıcı ekranda kalır.</string>
     <string name="moved">“%1$s” taşındı</string>
+    <!-- Import public Spotify playlist by link -->
+    <string name="imp_link_group">Spotify bağlantısından</string>
+    <string name="imp_link_info">Herhangi bir herkese açık Spotify çalma listesinin bağlantısını yapıştırın. Prism, oturum açmadan bağlantının herkese açık sayfasından ilk 100 şarkıyı okur ve her birini YouTube Music\'te eşleştirir. Prism\'de Spotify\'a giriş yaptıysanız tüm listeyi kendi oturumunuzla okur. Bu, Spotify\'ın resmî bir özelliği değildir. Liste bu telefonda kalır.</string>
+    <string name="imp_link_paste">Yapıştır</string>
+    <string name="imp_link_load">Listeyi yükle</string>
+    <string name="imp_link_reading">Çalma listesi okunuyor…</string>
+    <string name="imp_link_truncated">Bu listede bağlantının gösterdiğinden fazla şarkı var, bu yüzden yalnızca ilk %1$s okundu. Prism\'de Spotify\'a giriş yapmak hepsini getirir.</string>
+    <string name="imp_link_already_here">Bu çalma listesindeki tüm şarkılar zaten Prism\'de.</string>
+    <string name="imp_link_bad">Bu bir Spotify çalma listesi bağlantısına benzemiyor.</string>
+    <string name="imp_link_private">Bu çalma listesi açılamadı. Spotify\'da herkese açık olduğundan emin olun.</string>
+    <string name="imp_link_empty">Bu çalma listesinde şarkı bulunamadı.</string>
+    <string name="imp_link_failed">Bu çalma listesi yüklenemedi. Bağlantınızı kontrol edip tekrar deneyin.</string>
+    <string name="imp_link_tunemymusic">Başka bir hizmetten</string>
 </resources>

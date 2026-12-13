@@ -6121,4 +6121,17 @@
     <string name="tv_ambient_keep_player">प्लेयर चालू रखें</string>
     <string name="tv_ambient_keep_info">प्लेयर चालू रखें: संगीत चलते समय एम्बिएंट स्क्रीन या टीवी के स्क्रीनसेवर की जगह प्लेयर ही स्क्रीन पर रहता है।</string>
     <string name="moved">“%1$s” खिसकाया गया</string>
+    <!-- Import public Spotify playlist by link -->
+    <string name="imp_link_group">Spotify लिंक से</string>
+    <string name="imp_link_info">किसी भी सार्वजनिक Spotify प्लेलिस्ट का लिंक चिपकाएँ। Prism बिना साइन इन किए लिंक के सार्वजनिक पेज से पहले 100 गाने पढ़ता है और हर एक को YouTube Music पर ढूँढता है। Prism में Spotify पर साइन इन होने पर यह आपके अपने सेशन से पूरी प्लेलिस्ट पढ़ता है। यह Spotify की आधिकारिक सुविधा नहीं है। प्लेलिस्ट इसी फ़ोन पर रहती है।</string>
+    <string name="imp_link_paste">पेस्ट करें</string>
+    <string name="imp_link_load">प्लेलिस्ट लोड करें</string>
+    <string name="imp_link_reading">प्लेलिस्ट पढ़ी जा रही है…</string>
+    <string name="imp_link_truncated">इस प्लेलिस्ट में लिंक से दिखने वाले गानों से ज़्यादा गाने हैं, इसलिए सिर्फ़ पहले %1$s पढ़े गए। Prism में Spotify पर साइन इन करने से सब आ जाते हैं।</string>
+    <string name="imp_link_already_here">इस प्लेलिस्ट के सभी गाने पहले से Prism में हैं।</string>
+    <string name="imp_link_bad">यह Spotify प्लेलिस्ट लिंक नहीं लगता।</string>
+    <string name="imp_link_private">यह प्लेलिस्ट नहीं खुल सकी। सुनिश्चित करें कि यह Spotify पर पब्लिक है।</string>
+    <string name="imp_link_empty">इस प्लेलिस्ट में कोई गाना नहीं मिला।</string>
+    <string name="imp_link_failed">यह प्लेलिस्ट लोड नहीं हो सकी। अपना कनेक्शन जाँचें और फिर कोशिश करें।</string>
+    <string name="imp_link_tunemymusic">किसी अन्य सेवा से</string>
 </resources>
