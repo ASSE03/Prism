@@ -1219,13 +1219,28 @@ class AppContainer(val app: Application) {
             .setUpstreamDataSourceFactory { ForgetOnForbidden(http.createDataSource()) { key, code -> streams.invalidate(key.removePrefix(STREAMED).removePrefix("video:"), refused = code == 403) } }
             .setCacheWriteDataSinkFactory(null)
             .setFlags(CacheDataSource.FLAG_IGNORE_CACHE_ON_ERROR)
-        return ResolvingDataSource.Factory(downloadsFirst) { spec ->
+        val songs = ResolvingDataSource.Factory(downloadsFirst) { spec ->
             val id = spec.uri.lastPathSegment
             if (spec.uri.scheme != "prism" || id == null) spec
             else if (downloadCache.fullyCached("video:$id", spec.position, spec.length)) spec.buildUpon().setKey(pictureKey(id, whole = true)).build()
             else spec.buildUpon().setUri(resolveVideoUrl(id)).setKey(pictureKey(id, whole = false)).build()
         }
+        val rss = rssVideoDataSourceFactory()
+        return DataSource.Factory { com.prism.music.data.podcast.RssOrSongSource(rss.createDataSource(), songs.createDataSource()) }
     }
+
+    /**
+     * I307b: an episode from a feed that publishes a video file, in video mode: that file, read through the feed
+     * client ([com.prism.music.data.podcast.RssGuard]'s, which holds nothing of YouTube's), never kept in a cache (a
+     * video is big, and Downloads don't take feed episodes).
+     */
+    private fun rssVideoDataSourceFactory(): DataSource.Factory = com.prism.music.data.podcast.rssVideoDataSourceFactory(
+        rssPodcasts,
+        OkHttpDataSource.Factory(com.prism.music.data.podcast.RssGuard.audioClient(TestHooks.network)).setUserAgent(com.prism.music.data.podcast.RssGuard.userAgent),
+    )
+
+    /** I307b: [song] is an episode from a feed, and the feed publishes a video file for it. */
+    fun hasRssVideo(song: com.prism.music.data.model.Song): Boolean = song.isRss && (song.hasVideo || rssPodcasts.videoUrl(song.id) != null)
 
     private fun resolveVideoUrl(id: String): android.net.Uri {
         val s = try { streams.resolve(id, withVideo = true) } catch (e: Exception) { throw com.prism.music.data.stream.SongStreamException(id, e.message ?: tr(R.string.couldn_t_resolve_stream), e) }

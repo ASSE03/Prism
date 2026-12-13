@@ -5,6 +5,7 @@ import androidx.annotation.OptIn
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.DataSource
 import androidx.media3.datasource.DataSpec
+import androidx.media3.datasource.ResolvingDataSource
 import androidx.media3.datasource.TransferListener
 import com.prism.music.data.model.Song
 
@@ -42,3 +43,16 @@ class RssOrSongSource(private val rss: DataSource, private val songs: DataSource
         fun isRss(uri: Uri): Boolean = uri.scheme == "prism" && uri.lastPathSegment?.startsWith(Song.RSS_PREFIX) == true
     }
 }
+
+/**
+ * I307b: an episode's video file, in video mode (`prism://video/<episode id>`): the link its feed published for it, read
+ * through [upstream] (the feed client's, which holds nothing of YouTube's), with no cache of its own: a video is big, and
+ * Downloads don't take feed episodes. An episode that left its feed is [RssProblem.EPISODE_GONE].
+ */
+@OptIn(UnstableApi::class)
+fun rssVideoDataSourceFactory(store: RssPodcasts, upstream: DataSource.Factory): DataSource.Factory =
+    ResolvingDataSource.Factory(upstream) { spec ->
+        val id = spec.uri.lastPathSegment.orEmpty()
+        val link = store.videoUrl(id) ?: throw RssException(RssProblem.EPISODE_GONE)
+        spec.buildUpon().setUri(link).setKey(id).build()
+    }

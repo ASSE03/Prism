@@ -1159,7 +1159,7 @@ private fun PlayerButtonGlyph(
  * A podcast episode's capsule: no lyrics (episodes have none), but its playback speed, a tap away (1× → 1.25× → … →
  * 2× → 0.75×), the Video button (a YouTube episode is a video already; I307) and the queue. Video follows the songs'
  * rules: Settings → Player → "Song / Video switch" off hides it, and it shows only when the episode has a video (an
- * RSS episode is only sound; nor is there one on mobile data with videos off).
+ * RSS episode has one only when its feed publishes a video file, I307b; nor is there one on mobile data with videos off).
  */
 @Composable
 private fun EpisodeActionRow(

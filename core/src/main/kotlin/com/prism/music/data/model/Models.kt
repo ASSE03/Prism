@@ -37,6 +37,11 @@ data class Song(
     val isUpload: Boolean = false,
     /** Not out yet / unavailable on YouTube Music (I169): shown dimmed on the album page and skipped when queueing. */
     val unavailable: Boolean = false,
+    /**
+     * An episode from an RSS feed ([isRss]) whose feed publishes a video file for it (I307b). It still plays its sound
+     * first; the Video button shows the picture. YouTube episodes need no mark: their video is themselves.
+     */
+    val hasVideo: Boolean = false,
 ) {
     val artistText: String get() = artists.joinToString(", ") { it.name }.ifBlank { UNKNOWN_ARTIST }
     val primaryArtist: String get() = artists.firstOrNull()?.name ?: ""
