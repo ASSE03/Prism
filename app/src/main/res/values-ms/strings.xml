@@ -6030,4 +6030,7 @@
     <string name="tv_ambient_keep_player">Kekalkan pemain</string>
     <string name="tv_ambient_keep_info">Kekalkan pemain: pemain kekal pada skrin semasa muzik dimainkan, menggantikan skrin ambien atau penyelamat skrin TV.</string>
     <string name="moved">“%1$s” dialihkan</string>
+    <!-- 1.8.9.6 (I297, #812): holding the car's next / previous seeks -->
+    <string name="gb_car_hold_seeks">Tahan seterusnya atau sebelumnya dalam kereta untuk mencari</string>
+    <string name="gb_car_hold_seeks_info">Menahan seterusnya atau sebelumnya pada stereng akan bergerak dalam lagu dan bukannya melangkau lagu demi lagu, dengan langkah yang sama seperti menahannya dalam Prism (10 saat jika itu dimatikan). Satu tekanan masih melangkau lagu. Banyak kereta menghantar tekanan lama sebagai tekanan pantas: yang pertama tetap melangkau, dan tekanan berganda yang sangat pantas juga dikira sebagai menahan.</string>
 </resources>

@@ -6212,4 +6212,7 @@
     <string name="tv_ambient_keep_player">Manter o leitor no ecrã</string>
     <string name="tv_ambient_keep_info">Manter o leitor no ecrã: o leitor continua no ecrã enquanto a música toca, em vez do ecrã ambiente ou da proteção de ecrã da TV.</string>
     <string name="moved">“%1$s” movida</string>
+    <!-- 1.8.9.6 (I297, #812): holding the car's next / previous seeks -->
+    <string name="gb_car_hold_seeks">Manter seguinte ou anterior premido no carro para avançar</string>
+    <string name="gb_car_hold_seeks_info">Manter seguinte ou anterior premido no volante avança ou recua dentro da música em vez de saltar música atrás de música, com o mesmo passo de os manter premidos no Prism (10 s quando isso está desativado). Um só toque continua a saltar. Muitos carros enviam o manter premido como toques rápidos: o primeiro salta na mesma, e um toque duplo muito rápido também conta como manter premido.</string>
 </resources>

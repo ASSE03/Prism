@@ -6195,4 +6195,7 @@
     <string name="gb_cover_tap">Tap</string>
     <string name="gb_cover_tap_info">What a single tap on the player\'s cover does. In Cover layout or over a full-screen video, tapping still shows or hides the controls.</string>
     <string name="gb_cover_tap_keywords">tap cover single tap artwork action play pause lyrics queue like full bleed immersive</string>
+    <!-- 1.8.9.6 (I297, #812): holding the car's next / previous seeks -->
+    <string name="gb_car_hold_seeks">Hold next or previous in the car to seek</string>
+    <string name="gb_car_hold_seeks_info">Holding next or previous on the steering wheel moves through the song, by the same step as holding them in Prism (10 s when that is off), instead of skipping song after song. A single press still skips. Many cars send a hold as quick presses: the first one still skips, and a very fast double press counts as a hold too.</string>
 </resources>

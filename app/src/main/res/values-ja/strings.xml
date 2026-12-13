@@ -6030,4 +6030,7 @@
     <string name="tv_ambient_keep_player">プレーヤーを表示したままにする</string>
     <string name="tv_ambient_keep_info">プレーヤーを表示したままにする：音楽の再生中は、アンビエント画面やテレビのスクリーンセーバーに切り替わらず、プレーヤーが表示され続けます。</string>
     <string name="moved">「%1$s」を移動しました</string>
+    <!-- 1.8.9.6 (I297, #812): holding the car's next / previous seeks -->
+    <string name="gb_car_hold_seeks">車で次へ / 前へを長押ししてシーク</string>
+    <string name="gb_car_hold_seeks_info">ハンドルの次へ・前へを長押しすると、曲を次々に飛ばす代わりに曲の中をシークします。シーク幅は Prism 内で長押ししたときと同じです（そちらがオフのときは 10 秒）。1 回押すと今まで通り曲が変わります。多くの車は長押しを素早い連続押しとして送るため、最初の 1 回は曲が変わり、とても素早いダブル押しも長押しとして扱われます。</string>
 </resources>

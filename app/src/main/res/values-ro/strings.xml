@@ -6212,4 +6212,7 @@
     <string name="tv_ambient_keep_player">Păstrează playerul pe ecran</string>
     <string name="tv_ambient_keep_info">Păstrează playerul pe ecran: playerul rămâne pe ecran cât cântă muzica, în locul ecranului ambiental sau al economizorului de ecran al televizorului.</string>
     <string name="moved">„%1$s” a fost mutat</string>
+    <!-- 1.8.9.6 (I297, #812): holding the car's next / previous seeks -->
+    <string name="gb_car_hold_seeks">Ține apăsat înainte sau înapoi în mașină ca să derulezi</string>
+    <string name="gb_car_hold_seeks_info">Ținând apăsat înainte sau înapoi pe volan derulezi prin melodie în loc să sari de la o melodie la alta, cu același pas ca atunci când le ții apăsate în Prism (10 s când acela e oprit). O singură apăsare schimbă totuși melodia. Multe mașini trimit o apăsare lungă ca apăsări rapide: prima schimbă totuși melodia, iar o apăsare dublă foarte rapidă contează și ea ca apăsare lungă.</string>
 </resources>

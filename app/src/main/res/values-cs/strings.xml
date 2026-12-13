@@ -6303,4 +6303,7 @@
     <string name="tv_ambient_keep_player">Nechat přehrávač zobrazený</string>
     <string name="tv_ambient_keep_info">Nechat přehrávač zobrazený: když hraje hudba, na obrazovce zůstává přehrávač místo klidné obrazovky nebo spořiče obrazovky televize.</string>
     <string name="moved">Přesunuto „%1$s“</string>
+    <!-- 1.8.9.6 (I297, #812): holding the car's next / previous seeks -->
+    <string name="gb_car_hold_seeks">Podržením další nebo předchozí v autě přetáčet</string>
+    <string name="gb_car_hold_seeks_info">Podržení další nebo předchozí na volantu přetáčí skladbu, místo aby přeskakovalo jednu skladbu za druhou, o stejný krok jako podržení v Prismu (10 s, když je to vypnuté). Jedno stisknutí dál přeskakuje. Mnoho aut posílá podržení jako rychlá stisknutí: první stále přeskočí a velmi rychlé dvojité stisknutí se také počítá jako podržení.</string>
 </resources>

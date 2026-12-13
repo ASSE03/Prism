@@ -6121,4 +6121,7 @@
     <string name="tv_ambient_keep_player">Panatilihin ang player</string>
     <string name="tv_ambient_keep_info">Panatilihin ang player: nananatili sa screen ang player habang may tumutugtog, sa halip na ambient screen o screensaver ng TV.</string>
     <string name="moved">Inilipat ang “%1$s”</string>
+    <!-- 1.8.9.6 (I297, #812): holding the car's next / previous seeks -->
+    <string name="gb_car_hold_seeks">Pindutin nang matagal ang susunod o nakaraan sa kotse para mag-seek</string>
+    <string name="gb_car_hold_seeks_info">Kapag pinindot nang matagal ang susunod o nakaraan sa manibela, gumagalaw ito sa loob ng kanta sa halip na lumaktaw sa sunod-sunod na kanta, sa parehong hakbang ng pagpindot nang matagal sa Prism (10 s kapag naka-off iyon). Lumalaktaw pa rin ang isang pindot. Maraming kotse ang nagpapadala ng matagal na pindot bilang mabibilis na pindot: lumalaktaw pa rin ang una, at itinuturing ding matagal na pindot ang napakabilis na dobleng pindot.</string>
 </resources>

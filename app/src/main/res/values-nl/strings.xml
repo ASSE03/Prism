@@ -6121,4 +6121,7 @@
     <string name="tv_ambient_keep_player">Speler in beeld houden</string>
     <string name="tv_ambient_keep_info">Speler in beeld houden: de speler blijft op het scherm terwijl er muziek speelt, in plaats van het sfeerscherm of de screensaver van de tv.</string>
     <string name="moved">“%1$s” verplaatst</string>
+    <!-- 1.8.9.6 (I297, #812): holding the car's next / previous seeks -->
+    <string name="gb_car_hold_seeks">Volgende of vorige in de auto ingedrukt houden om te spoelen</string>
+    <string name="gb_car_hold_seeks_info">Als je volgende of vorige op het stuur ingedrukt houdt, spoel je door het nummer in plaats van nummer na nummer over te slaan, met dezelfde stap als bij ingedrukt houden in Prism (10 s als dat uit staat). Eén keer drukken slaat nog steeds over. Veel auto\'s sturen ingedrukt houden als snelle drukken: de eerste slaat toch over, en een heel snelle dubbele druk telt ook als ingedrukt houden.</string>
 </resources>

@@ -6030,4 +6030,7 @@
     <string name="tv_ambient_keep_player">保持显示播放器</string>
     <string name="tv_ambient_keep_info">保持显示播放器：音乐播放时，屏幕上一直显示播放器，而不是氛围屏幕或电视的屏保。</string>
     <string name="moved">已移动“%1$s”</string>
+    <!-- 1.8.9.6 (I297, #812): holding the car's next / previous seeks -->
+    <string name="gb_car_hold_seeks">在车上按住下一首或上一首以快进 / 快退</string>
+    <string name="gb_car_hold_seeks_info">在方向盘上按住下一首或上一首会在歌曲内快进或快退，而不是一首接一首地跳过，步长与在 Prism 中按住时相同（该项关闭时为 10 秒）。按一下仍会切换歌曲。许多汽车会把按住发送为一连串快速按键：第一下仍会切歌，非常快的连按两下也会被当作按住。</string>
 </resources>

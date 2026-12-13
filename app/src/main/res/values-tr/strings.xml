@@ -6121,4 +6121,7 @@
     <string name="tv_ambient_keep_player">Oynatıcı ekranda kalsın</string>
     <string name="tv_ambient_keep_info">Oynatıcı ekranda kalsın: müzik çalarken ortam ekranı veya TV\'nin ekran koruyucusu yerine oynatıcı ekranda kalır.</string>
     <string name="moved">“%1$s” taşındı</string>
+    <!-- 1.8.9.6 (I297, #812): holding the car's next / previous seeks -->
+    <string name="gb_car_hold_seeks">Sarmak için arabada sonraki veya önceki düğmesini basılı tut</string>
+    <string name="gb_car_hold_seeks_info">Direksiyondaki sonraki veya önceki düğmesini basılı tutmak, şarkıları art arda atlamak yerine şarkının içinde sarar; adım, Prism içinde basılı tutarkenkiyle aynıdır (o kapalıysa 10 sn). Tek basış yine şarkıyı değiştirir. Birçok araba basılı tutmayı hızlı basışlar olarak gönderir: ilki yine şarkıyı değiştirir ve çok hızlı bir çift basış da basılı tutma sayılır.</string>
 </resources>

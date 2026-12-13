@@ -3020,6 +3020,65 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
         }
     }
 
+    /** I297 (1.8.9.6, #812): which presses of the car's next / previous are a hold ([CarHoldSeek]). */
+    private val carHold = CarHoldSeek()
+
+    /**
+     * I297: a hold seeks [deltaMs] in the song shown (the chosen one during a skip-blend), kept inside it ([CarHoldSeek.target]).
+     * Playing or paused stays as it was. Returns where it landed.
+     */
+    private fun holdSeek(deltaMs: Long): Long {
+        var landed = 0L
+        if (blendSeek { pos, length -> CarHoldSeek.target(pos, deltaMs, length).also { landed = it } }) return landed
+        return CarHoldSeek.target(player.currentPosition, deltaMs, player.duration).also { player.seekTo(it) }
+    }
+
+    /** I297: the diagnostics log's line for one press of next / previous, held or not, so a log shows what a car sends. */
+    private fun logHold(what: String, from: String, press: CarHoldSeek.Press, on: Boolean, landedMs: Long?) {
+        val gap = press.gapMs?.let { "$it ms after the last" } ?: "the first"
+        val seek = press.seekMs ?: 0L
+        val outcome = when {
+            landedMs != null -> "a hold: seek ${if (seek > 0) "+" else ""}${seek / 1000} s to ${landedMs / 1000} s, kept ${player.currentMediaItem?.mediaId}"
+            !on && press.hold ->"would be a hold, but \"Hold next or previous in the car to seek\" is off: a skip"
+            else -> "a skip"
+        }
+        AudioDiagnostics.log("control", "hold check: $what from $from, $gap (${press.why}): $outcome")
+    }
+
+    /**
+     * I297: a next / previous from a car controller (Android Auto's wheel and screen buttons arrive this way, as repeated
+     * commands with no repeat count). The same one again within [CarHoldSeek.WINDOW_MS] is a hold: with the switch on it
+     * seeks instead, and Media3 is told the command was skipped. Null: the command goes ahead as always.
+     */
+    private fun carHoldCommand(controller: MediaSession.ControllerInfo, playerCommand: Int): Int? {
+        val forward = when (playerCommand) {
+            Player.COMMAND_SEEK_TO_NEXT, Player.COMMAND_SEEK_TO_NEXT_MEDIA_ITEM -> true
+            Player.COMMAND_SEEK_TO_PREVIOUS, Player.COMMAND_SEEK_TO_PREVIOUS_MEDIA_ITEM -> false
+            else -> return null
+        }
+        val s = c.settings.current
+        val on = s.behavior.carHoldSeeks
+        val press = carHold.command("${controller.packageName}/${controller.uid}", forward, SystemClock.uptimeMillis(), on, s.holdSeekSeconds)
+        val landed = press.seekMs?.let { holdSeek(it) }
+        logHold(if (forward) "next" else "previous", controller.packageName, press, on, landed)
+        return if (landed != null) SessionResult.RESULT_INFO_SKIPPED else null
+    }
+
+    /**
+     * I297: a media key (Bluetooth, wired, a car without Android Auto). A held next / previous (repeat count, pressed
+     * again while still down, or again within [CarHoldSeek.WINDOW_MS]) seeks with the switch on; true when it did.
+     */
+    private fun carHoldKey(key: android.view.KeyEvent, from: String): Boolean {
+        val down = key.action == android.view.KeyEvent.ACTION_DOWN
+        if (!down && key.action != android.view.KeyEvent.ACTION_UP) return false
+        val s = c.settings.current
+        val on = s.behavior.carHoldSeeks
+        val press = carHold.key(key.keyCode, down, key.repeatCount, SystemClock.uptimeMillis(), on, s.holdSeekSeconds) ?: return false
+        val landed = press.seekMs?.let { holdSeek(it) }
+        logHold(android.view.KeyEvent.keyCodeToString(key.keyCode), from, press, on, landed)
+        return landed != null
+    }
+
     private fun isCar(session: MediaSession, controller: MediaSession.ControllerInfo) =
         controller.packageName == "com.google.android.projection.gearhead" ||
             runCatching { session.isAutoCompanionController(controller) || session.isAutomotiveController(controller) }.getOrDefault(false)
@@ -3282,6 +3341,8 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
                     )
                 }
             }
+            // I297 (#812): a car's held next / previous seeks instead of skipping song after song (switch on).
+            if (controller.packageName != packageName && isCar(session, controller)) carHoldCommand(controller, playerCommand)?.let { return it }
             return super.onPlayerCommandRequest(session, controller, playerCommand)
         }
 
@@ -3300,6 +3361,9 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
                 scope.launch { closedFromNotification() }
                 return handled
             }
+            // I297 (#812): a held next / previous seeks instead of skipping song after song (switch on). Media3 itself
+            // drops a key's repeats and skips on every fresh press, which is what a car's hold sends over Bluetooth.
+            if (key != null && carHoldKey(key, controllerInfo.packageName)) return true
             return super.onMediaButtonEvent(session, controllerInfo, intent)
         }
 
