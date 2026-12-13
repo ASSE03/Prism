@@ -139,6 +139,7 @@ fun SmartEditorDialog(
     onDismiss: () -> Unit,
 ) {
     val colors = PrismDesktopTheme.colors
+    val scope = rememberCoroutineScope()
     val existing = remember(listId) { listId?.let { own.playlists.list(it) } }
     var name by remember(listId) { mutableStateOf(existing?.title.orEmpty()) }
     var rules by remember(listId) { mutableStateOf(existing?.smart ?: SmartRules()) }
@@ -154,7 +155,7 @@ fun SmartEditorDialog(
         delay(150)
         value = runCatching { own.run(rules) }.getOrNull()
     }
-    val allTags by own.tags.collectAsState(emptyList())
+    val allTags by remember(own) { own.tags }.collectAsState(emptyList())
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -347,13 +348,17 @@ fun SmartEditorDialog(
             Button(
                 onClick = {
                     val title = name.trim().ifBlank { tr(R.string.smart_playlist) }
-                    val id = if (existing != null) {
-                        own.setSmart(existing.id, title, rules)
-                        existing.id
-                    } else {
-                        own.createSmart(title, rules)
+                    scope.launch {
+                        val id = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                            if (existing != null) {
+                                own.setSmart(existing.id, title, rules)
+                                existing.id
+                            } else {
+                                own.createSmart(title, rules)
+                            }
+                        }
+                        onSaved(id)
                     }
-                    onSaved(id)
                 },
                 enabled = rules.rules.isNotEmpty(),
                 modifier = Modifier.testTag("smart_save"),
@@ -567,6 +572,7 @@ fun SmartPlaylistScreen(
     val tap = onPlayTapped ?: onPlaySongs
     val colors = PrismDesktopTheme.colors
     val spacing = PrismDesktopTheme.spacing
+    val scope = rememberCoroutineScope()
     val lists by own.lists.collectAsState()
     val list = lists.firstOrNull { it.id == listId }
 
@@ -711,8 +717,10 @@ fun SmartPlaylistScreen(
                 Button(
                     onClick = {
                         confirmDelete = false
-                        own.delete(listId)
-                        onBack()
+                        scope.launch {
+                            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { own.delete(listId) }
+                            onBack()
+                        }
                     },
                     colors = ButtonDefaults.buttonColors(
                         containerColor = colors.material.error,
@@ -741,7 +749,7 @@ fun TagPickerDialog(
     val scope = rememberCoroutineScope()
     val taggable = remember(songs) { songs.filter(TagStore::taggable).distinctBy { it.id } }
     val ids = remember(taggable) { taggable.map { it.id } }
-    val allTags by own.tags.collectAsState(emptyList())
+    val allTags by remember(own) { own.tags }.collectAsState(emptyList())
     var tick by remember { mutableIntStateOf(0) }
     val holds by produceState(emptyMap<String, Int>(), ids, tick, allTags) {
         value = if (ids.isEmpty()) emptyMap() else own.holds(ids)
@@ -847,10 +855,10 @@ fun TagScreen(
     val scope = rememberCoroutineScope()
 
     var currentTag by remember(tag) { mutableStateOf(tag) }
-    val songs by own.tagSongs(currentTag).collectAsState(emptyList())
+    val songs by remember(own, currentTag) { own.tagSongs(currentTag) }.collectAsState(emptyList())
     val playable = remember(songs) { songs.filter { !it.unavailable } }
-    var renaming by remember { mutableStateOf(false) }
-    var confirmDelete by remember { mutableStateOf(false) }
+    var renaming by remember(tag) { mutableStateOf(false) }
+    var confirmDelete by remember(tag) { mutableStateOf(false) }
 
     Column(
         modifier = modifier

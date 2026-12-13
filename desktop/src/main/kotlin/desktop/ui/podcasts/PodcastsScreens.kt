@@ -120,10 +120,12 @@ fun PodcastsScreen(
 
     LaunchedEffect(podcasts, signedIn, retryTick) {
         homeState = PodcastsHomeState.Loading
-        homeState = runCatching { podcasts.home(signedIn) }.fold(
-            onSuccess = { PodcastsHomeState.Ready(it) },
-            onFailure = { PodcastsHomeState.Error(it.message ?: tr(R.string.d_podcasts_error)) },
-        )
+        homeState = runCatching { podcasts.home(signedIn) }
+            .onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }
+            .fold(
+                onSuccess = { PodcastsHomeState.Ready(it) },
+                onFailure = { PodcastsHomeState.Error(it.message ?: tr(R.string.d_podcasts_error)) },
+            )
     }
 
     val searchState by produceState<PodcastSearchState?>(null, query, rssShows, podcasts) {
@@ -245,16 +247,18 @@ fun PodcastsScreen(
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.testTag("podcasts_continue")) {
                         SectionTitle(tr(R.string.continue_listening))
                         resume.take(5).forEach { entry ->
-                            EpisodeRow(
-                                episode = Episode(entry.song, date = null, description = null, progress = entry.fraction),
-                                showShow = true,
-                                playing = currentSongId == entry.song.id,
-                                leftMs = entry.leftMs,
-                                onClick = { onPlayEpisode(entry.song) },
-                                onTogglePlayed = { podcasts.progress.markPlayed(entry.song.id) },
-                                onForgetProgress = { podcasts.progress.forget(entry.song.id) },
-                                modifier = Modifier.testTag("podcast_continue_${entry.song.id}"),
-                            )
+                            androidx.compose.runtime.key(entry.song.id) {
+                                EpisodeRow(
+                                    episode = Episode(entry.song, date = null, description = null, progress = entry.fraction),
+                                    showShow = true,
+                                    playing = currentSongId == entry.song.id,
+                                    leftMs = entry.leftMs,
+                                    onClick = { onPlayEpisode(entry.song) },
+                                    onTogglePlayed = { podcasts.progress.markPlayed(entry.song.id) },
+                                    onForgetProgress = { podcasts.progress.forget(entry.song.id) },
+                                    modifier = Modifier.testTag("podcast_continue_${entry.song.id}"),
+                                )
+                            }
                         }
                     }
                 }
@@ -545,9 +549,11 @@ private fun RssShowScreen(
                     onClick = {
                         confirmRemove = false
                         scope.launch {
-                            podcasts.rss.remove(showId).forEach { ep ->
-                                podcasts.progress.forget(ep)
-                                podcasts.progress.unmarkPlayed(ep)
+                            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                                podcasts.rss.remove(showId).forEach { ep ->
+                                    podcasts.progress.forget(ep)
+                                    podcasts.progress.unmarkPlayed(ep)
+                                }
                             }
                             onBack()
                         }
@@ -604,13 +610,15 @@ private fun YouTubeShowScreen(
         state = YouTubeShowState.Loading
         more.clear()
         nextToken = null
-        state = runCatching { podcasts.source.show(showId) }.fold(
-            onSuccess = { p ->
-                nextToken = p.continuation
-                YouTubeShowState.Ready(p)
-            },
-            onFailure = { YouTubeShowState.Error(it.message ?: tr(R.string.d_podcasts_error)) },
-        )
+        state = runCatching { podcasts.source.show(showId) }
+            .onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }
+            .fold(
+                onSuccess = { p ->
+                    nextToken = p.continuation
+                    YouTubeShowState.Ready(p)
+                },
+                onFailure = { YouTubeShowState.Error(it.message ?: tr(R.string.d_podcasts_error)) },
+            )
     }
 
     val page = (state as? YouTubeShowState.Ready)?.page
@@ -768,9 +776,13 @@ private fun YouTubeShowScreen(
                                             val token = nextToken ?: return@TextButton
                                             loadingMore = true
                                             scope.launch {
-                                                runCatching { podcasts.source.more(token, showItem) }
-                                                    .onSuccess { (eps, nxt) -> more += eps; nextToken = nxt?.takeIf { eps.isNotEmpty() } }
-                                                loadingMore = false
+                                                try {
+                                                    runCatching { podcasts.source.more(token, showItem) }
+                                                        .onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }
+                                                        .onSuccess { (eps, nxt) -> more += eps; nextToken = nxt?.takeIf { eps.isNotEmpty() } }
+                                                } finally {
+                                                    loadingMore = false
+                                                }
                                             }
                                         }
                                     },
@@ -945,8 +957,8 @@ private fun EpisodeRow(
     val shapes = PrismDesktopTheme.shapes
     val song = episode.song
     val dim = episode.played && !playing
-    var menuOpen by remember { mutableStateOf(false) }
-    var detailsOpen by remember { mutableStateOf(false) }
+    var menuOpen by remember(song.id) { mutableStateOf(false) }
+    var detailsOpen by remember(song.id) { mutableStateOf(false) }
 
     Row(
         modifier = modifier

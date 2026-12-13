@@ -64,4 +64,28 @@ class Mp3DecoderTest {
             assertEquals(0L, d.read()!!.startFrame)
         }
     }
+
+    @Test fun midStreamIoErrorPropagatesInsteadOfLookingLikeEof() {
+        val bytes = TestMedia.chirpMp3().readBytes()
+        val cutAt = (bytes.size / 3).coerceAtLeast(4096)
+        val failing = object : ByteSource {
+            override val length = bytes.size.toLong()
+            override fun read(pos: Long, dst: ByteArray, off: Int, len: Int): Int {
+                if (pos >= cutAt) throw java.io.IOException("simulated network drop")
+                val n = minOf(len.toLong(), cutAt - pos).toInt()
+                System.arraycopy(bytes, pos.toInt(), dst, off, n)
+                return n
+            }
+            override fun close() {}
+        }
+        var sawIo = false
+        Mp3Decoder(failing).use { d ->
+            try {
+                while (d.read() != null) {}
+            } catch (_: java.io.IOException) {
+                sawIo = true
+            }
+        }
+        assertTrue("mid-stream IOException must propagate instead of returning EOF", sawIo)
+    }
 }

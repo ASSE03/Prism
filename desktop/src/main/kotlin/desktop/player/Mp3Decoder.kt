@@ -35,6 +35,8 @@ class Mp3Decoder(private val src: ByteSource) : Decoder {
 
     private var bits: Bitstream
     private var dec = JLayer()
+    /** Records an I/O failure thrown by [src] inside JLayer's Bitstream, which otherwise turns read errors into EOF. */
+    @Volatile private var ioError: java.io.IOException? = null
     /** Content frame of the next decoded sample. */
     private var next = 0L
     private var dropUntil = 0L
@@ -91,7 +93,12 @@ class Mp3Decoder(private val src: ByteSource) : Decoder {
         }
         override fun read(b: ByteArray, off: Int, len: Int): Int {
             if (len == 0) return 0
-            val n = src.read(pos, b, off, len)
+            val n = try {
+                src.read(pos, b, off, len)
+            } catch (e: java.io.IOException) {
+                ioError = e
+                throw e
+            }
             if (n > 0) pos += n
             return n
         }
@@ -120,6 +127,7 @@ class Mp3Decoder(private val src: ByteSource) : Decoder {
         }.coerceIn(0, audioBytes)
         src.willRead(soundStart + byte)
         runCatching { bits.close() }
+        ioError = null
         bits = Bitstream(stream(soundStart + byte))
         dec = JLayer()
         // Where it landed, as near as the file says: the frame the byte stands for (CBR exact to the frame).
@@ -129,7 +137,21 @@ class Mp3Decoder(private val src: ByteSource) : Decoder {
 
     override fun read(): PcmChunk? {
         while (true) {
-            val h = try { bits.readFrame() } catch (e: Exception) { null } ?: return null
+            val h = try {
+                bits.readFrame()
+            } catch (e: javazoom.jl.decoder.BitstreamException) {
+                ioError?.let { throw it }
+                val ex = e.exception ?: e.cause
+                if (ex is java.io.IOException) throw ex
+                null
+            } catch (e: java.io.IOException) {
+                throw e
+            } catch (_: Exception) {
+                ioError?.let { throw it }
+                null
+            }
+            ioError?.let { throw it }
+            if (h == null) return null
             val out = try { dec.decodeFrame(h, bits) as SampleBuffer } catch (e: Exception) { bits.closeFrame(); continue }
             bits.closeFrame()
             val ch = out.channelCount.coerceIn(1, 2)

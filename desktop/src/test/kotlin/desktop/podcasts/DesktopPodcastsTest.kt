@@ -160,6 +160,28 @@ class DesktopPodcastsTest {
     }
 
     @Test
+    fun episodeTrackerFlushSavesOnExitBeforeEveryMs() {
+        val podcasts = DesktopPodcasts(tmp.root, PodcastSource.None)
+        var clock = 1_000L
+        val tracker = EpisodeTracker(podcasts.progress, everyMs = 30_000L, now = { clock })
+        val ep = Song(id = "ep-flush", title = "Flush Ep", artists = listOf(ArtistRef("Host")), durationSec = 600, isEpisode = true)
+        tracker.onState(PlayerState(queue = listOf(ep), index = 0, playing = true, buffering = false, positionMs = 45_000, durationMs = 600_000))
+        assertEquals(0L, podcasts.resumeAt(ep))
+        tracker.flush()
+        assertEquals(45_000L, podcasts.resumeAt(ep))
+    }
+
+    @Test
+    fun rssGuardRejectsFileSchemeAndLoopbackHosts() = runBlocking {
+        val podcasts = DesktopPodcasts(tmp.root, PodcastSource.None)
+        for (bad in listOf("file:///C:/Windows/win.ini", "http://127.0.0.1/feed.xml", "https://localhost/feed.xml")) {
+            var failed = false
+            try { podcasts.rss.add(bad) } catch (_: com.prism.music.data.podcast.RssException) { failed = true }
+            assertTrue("expected RssException for $bad", failed)
+        }
+    }
+
+    @Test
     fun speedCyclesThroughPhoneOrderAndClamps() {
         val podcasts = DesktopPodcasts(tmp.root, PodcastSource.None)
         assertEquals(1f, podcasts.speed.value)

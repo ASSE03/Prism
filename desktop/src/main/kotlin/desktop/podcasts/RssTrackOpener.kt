@@ -26,13 +26,14 @@ class RssTrackOpener(
         if (!song.isRss) return songs.open(song, startMs, key)
         val url = audioUrl(song.id) ?: throw RssException(RssProblem.EPISODE_GONE)
         val src = HttpSource(client, FixedLink(url), name = "rss")
+        var dec: desktop.player.Decoder? = null
         try {
-            val dec = Decoders.open(src)
+            dec = Decoders.open(src)
             if (startMs > 0) dec.seek(startMs * dec.sampleRate / 1000)
             val format = "${dec.codec} ${dec.sampleRate / 1000.0}".removeSuffix(".0") + " kHz" + (if (dec.channels == 1) " mono" else "")
             return Track(key, dec, format) { src.close() }
         } catch (e: Exception) {
-            src.close()
+            if (dec != null) runCatching { dec.close() } else runCatching { src.close() }
             throw e
         }
     }

@@ -97,9 +97,9 @@ class DesktopPodcasts(
      * answers "not found", and the rest still shows; anything else failing with nothing to show is thrown.
      */
     suspend fun home(signedIn: Boolean): PodcastsHome = coroutineScope {
-        val shows = async { if (signedIn) runCatching { source.yourShows() }.getOrDefault(emptyList()) else emptyList() }
-        val saved = async { if (signedIn) runCatching { source.saved() }.getOrDefault(emptyList()) else emptyList() }
-        val home = async { runCatching { source.home() } }
+        val shows = async { if (signedIn) runCatching { source.yourShows() }.onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }.getOrDefault(emptyList()) else emptyList() }
+        val saved = async { if (signedIn) runCatching { source.saved() }.onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }.getOrDefault(emptyList()) else emptyList() }
+        val home = async { runCatching { source.home() }.onFailure { if (it is kotlinx.coroutines.CancellationException) throw it } }
         val h = home.await()
         val yours = shows.await()
         val later = saved.await()
@@ -109,8 +109,8 @@ class DesktopPodcasts(
 
     /** Shows and episodes for [query] (Podcasts' own search); null for a part that failed. */
     suspend fun search(query: String): Pair<List<PodcastItem>?, List<Song>?> = coroutineScope {
-        val shows = async { runCatching { source.searchShows(query) }.getOrNull() }
-        val eps = async { runCatching { source.searchEpisodes(query) }.getOrNull() }
+        val shows = async { runCatching { source.searchShows(query) }.onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }.getOrNull() }
+        val eps = async { runCatching { source.searchEpisodes(query) }.onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }.getOrNull() }
         shows.await() to eps.await()
     }
 

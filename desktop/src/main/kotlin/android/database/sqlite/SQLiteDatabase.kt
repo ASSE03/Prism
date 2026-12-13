@@ -10,8 +10,16 @@ import java.io.Closeable
  * (TagStore.readFrom, after a restore): opened read-only on the bundled SQLite, queried, closed.
  */
 class SQLiteDatabase private constructor(private val c: SQLiteConnection) : Closeable {
-    fun rawQuery(sql: String, args: Array<out String?>?): Cursor =
-        c.prepare(sql).let { s -> args?.forEachIndexed { i, a -> if (a == null) s.bindNull(i + 1) else s.bindText(i + 1, a) }; Cursor.readAll(s) }
+    fun rawQuery(sql: String, args: Array<out String?>?): Cursor {
+        val s = c.prepare(sql)
+        try {
+            args?.forEachIndexed { i, a -> if (a == null) s.bindNull(i + 1) else s.bindText(i + 1, a) }
+        } catch (t: Throwable) {
+            runCatching { s.close() }
+            throw t
+        }
+        return Cursor.readAll(s)
+    }
 
     override fun close() = c.close()
 

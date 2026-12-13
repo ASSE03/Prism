@@ -316,7 +316,7 @@ dependencies {
     implementation("net.java.dev.jna:jna-platform:5.17.0")
     // The sign-in page's pairing QR code, the same library and version as on the phone; Apache-2.0.
     implementation("com.google.zxing:core:3.5.3")
-    // Podcast feeds' XML, read the phone's way (XmlPullParser): kXML 2, the parser Android itself carries; BSD-style license.
+    // Podcast feeds' XML, read the phone's way (XmlPullParser): kXML 2, the parser Android itself carries; MIT license.
     implementation("net.sf.kxml:kxml2:2.3.0")
     // RSS episodes' MP3 sound: JLayer, a pure-Java MP3 decoder; LGPL-2.1.
     implementation("javazoom:jlayer:1.0.1")

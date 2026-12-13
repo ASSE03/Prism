@@ -234,9 +234,11 @@ fun main() {
             LaunchedEffect(player, podcasts) {
                 val tracker = desktop.podcasts.EpisodeTracker(podcasts.progress)
                 try {
-                    player.state.collect { tracker.onState(it) }
+                    withContext(Dispatchers.IO) {
+                        player.state.collect { tracker.onState(it) }
+                    }
                 } finally {
-                    tracker.flush()
+                    withContext(kotlinx.coroutines.NonCancellable + Dispatchers.IO) { tracker.flush() }
                 }
             }
             LaunchedEffect(player, services) { services.start(player, { settingsRepo.current }, settingsRepo.flow, appScope) }

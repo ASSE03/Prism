@@ -71,7 +71,7 @@ class OwnLibrary(
         val list = playlists.list(id) ?: return null
         val rules = list.smart ?: return SmartResult(list.songs, 0)
         val result = run(rules, now)
-        playlists.keepFound(id, result.songs)
+        withContext(Dispatchers.IO) { playlists.keepFound(id, result.songs) }
         return result
     }
 

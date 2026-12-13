@@ -20,6 +20,7 @@ class EpisodeTracker(
     private var playing = false
     private var savedAt = 0L
 
+    @Synchronized
     fun onState(s: PlayerState) {
         val current = s.current
         val was = song
@@ -43,6 +44,7 @@ class EpisodeTracker(
     }
 
     /** Saves where the episode playing is (at exit). */
+    @Synchronized
     fun flush() { song?.let(::save) }
 
     private fun save(s: Song) { if (positionMs > 0) progress.save(s, positionMs, durationMs) }

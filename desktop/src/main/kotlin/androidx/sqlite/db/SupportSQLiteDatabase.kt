@@ -16,7 +16,16 @@ class SupportSQLiteDatabase(private val on: (block: (SQLiteConnection) -> Any?) 
 
     fun query(sql: String): Cursor = on { c -> Cursor.readAll(c.prepare(sql)) } as Cursor
 
-    fun query(q: SupportSQLiteQuery): Cursor = on { c -> Cursor.readAll(c.prepare(q.sql).also { bind(it, q.args) }) } as Cursor
+    fun query(q: SupportSQLiteQuery): Cursor = on { c ->
+        val s = c.prepare(q.sql)
+        try {
+            bind(s, q.args)
+        } catch (t: Throwable) {
+            runCatching { s.close() }
+            throw t
+        }
+        Cursor.readAll(s)
+    } as Cursor
 
     companion object {
         /** [args] on [s]'s `?`s in order, each as SQLite takes its kind. */
