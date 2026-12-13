@@ -8,6 +8,7 @@ import androidx.compose.runtime.setValue
 import com.prism.music.R
 import com.prism.music.data.prefs.AppSettings
 import com.prism.music.data.prefs.BleedFit
+import com.prism.music.data.prefs.CanvasKinds
 import com.prism.music.data.prefs.CoverSize
 import com.prism.music.data.prefs.DeckPart
 import com.prism.music.data.prefs.ImmersiveArt
@@ -188,6 +189,7 @@ object PlayerPage : PageSpec {
         "scrubber_style", "scrubber_color", "scrubber_thickness", "scrubber_thumb", "volume_matches_progress", "player_times", "show_track_length",
         "player_title_align", "player_title_size", "player_title_weight", "player_title_scroll", "player_artist_links",
         "cover_size", "player_art_corners", "cover_shape_player", "full_bleed_artwork", "bleed_fit", "bleed_roomy", "art_shrink_on_pause",
+        "canvas_enabled", "canvas_covers",
         "player_hidden_parts", "show_playing_from", "lyrics_on_player", "show_quality", "best_part_button", "player_shuffle_repeat", "hide_volume_bar",
         "show_output_device", "player_deck", "player_buttons", "player_menu_hidden", "player_menu_tiles", "panel_player",
         "scroll_shows_controls", "player_remembers_page", "lyrics_steady", "queue_headings", "queue_lengths", "queue_played_moves", "queue_tidy",
@@ -304,6 +306,13 @@ object PlayerPage : PageSpec {
                     tr(R.string.shrink_when_paused), s.artShrinkOnPause, info = tr(R.string.the_cover_eases_back_while_paused),
                     changed = s.artShrinkOnPause != d.artShrinkOnPause,
                 ) { prefs.setArtShrinkOnPause(it) }
+                // desktop/picture (B29): the phone's "Animated covers" switch, in the phone's place (Canvas's own sheet
+                // comes with the loops from music videos). Written as the phone writes it, with Canvas's two kinds.
+                val kinds = CanvasKinds.shown(s)
+                SwitchRow(
+                    tr(R.string.animated_covers), kinds.covers, info = tr(R.string.motion_artwork_and_video_covers_turn),
+                    changed = kinds.covers != CanvasKinds.shown(d).covers,
+                ) { prefs.setCanvasKinds(covers = it, videos = kinds.videos) }
             }
             Group(tr(R.string.settings_player_on_it)) {
                 PartsRow(ctx)

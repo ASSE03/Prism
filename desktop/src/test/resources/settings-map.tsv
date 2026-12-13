@@ -62,7 +62,7 @@ Player	immersive_art	B	look	How the immersive cover is sized	Full-window view
 Player	immersive_lyrics	B	look	Where immersive lyrics sit	Full-window view
 Player	immersive_controls	B	look	Immersive keeps transport shown	Full window: stay vs show on mouse move
 Player	player_shuffle_repeat	A	look	Shuffle and repeat on player	
-Player	canvas_enabled	D		Canvas (moving covers) on	Canvas
+Player	canvas_enabled	A		Canvas (moving covers) on	With Animated covers (desktop/picture)
 Player	hide_volume_bar	A	look	Hide the volume slider	
 Player	show_playing_from	A	look	"Playing from" line	
 Player	lyrics_on_player	B		Current lyric under the cover	Line under cover when lyrics panel is closed
@@ -138,7 +138,7 @@ Player	lock_screen_paused	C		Lock screen stays when paused
 Player	lock_screen_hide_song	C		Hide song on lock screen	
 Player	player_screen_on	B		Keep screen on with player open	Block Windows display sleep in full view
 Player	sideways_video_full	C		Turned phone fills screen with video	
-Player	canvas_covers	D		Animated covers play	Canvas
+Player	canvas_covers	A		Animated covers play	
 Player	canvas_use_videos	D		Loops cut from music videos	Canvas
 Player	canvas_video_first	D		Video loop before animated cover	Canvas
 Player	canvas_keep_controls	D		Controls stay over Canvas	Canvas

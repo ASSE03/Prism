@@ -124,7 +124,9 @@ fun FullPlayerLyricsPane(
             val art = song.thumbnail
             val blurred = rememberFullArtworkBlur(art.takeIf { ground == LyricsBackground.BLUR || ground == LyricsBackground.CANVAS }, settings.player.blur)
             LyricsBackdrop(
-                ground, settings, art, blurred, canvas = null, canvasSaved = false, isPlaying = playing,
+                ground, settings, art, blurred, canvas = desktop.canvas.LocalDesktopCanvas.current?.let { c ->
+                    c.shown.collectAsState().value?.takeIf { c.following?.id == song.id }
+                }, canvasSaved = false, isPlaying = playing,
                 modifier = Modifier.matchParentSize().clip(shapes.card).testTag("lyrics_ground_${ground.name.lowercase()}"),
             )
         }

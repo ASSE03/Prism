@@ -235,6 +235,24 @@ val copyShared by tasks.registering(Sync::class) {
             "com/prism/music/data/db/Traits.kt",
             "com/prism/music/playback/MusicKey.kt",
             "com/prism/music/playback/sing/Fft.kt",
+            // desktop/picture (B29): Canvas's animated covers as the phone finds them (Apple Music, Tidal, the community
+            // list), its rules for which picture shows, and Spotify's canvas source: the seam the Spotify web session
+            // plugs into later (desktop.canvas.DesktopCanvas.connectSpotify), as on the phone.
+            "com/prism/music/data/canvas/Canvas.kt",
+            "com/prism/music/data/canvas/VideoCanvas.kt",
+            "com/prism/music/data/canvas/CanvasWanted.kt",
+            "com/prism/music/data/canvas/ImmersiveCanvas.kt",
+            "com/prism/music/data/canvas/SpotifyCanvasSource.kt",
+            "com/prism/music/data/canvas/ClipFinder.kt",
+            "com/prism/music/data/canvas/Storyboard.kt",
+            "com/prism/music/data/canvas/CanvasTimes.kt",
+            "com/prism/music/data/canvas/FrameJudge.kt",
+            "com/prism/music/data/canvas/Fmp4.kt",
+            "com/prism/music/data/canvas/ClipFetch.kt",
+            "com/prism/music/data/canvas/ClipFiles.kt",
+            "com/prism/music/data/canvas/ClipRefine.kt",
+            "com/prism/music/data/canvas/ClipRepository.kt",
+            "com/prism/music/data/spotify/SpotifyCanvas.kt",
         )
     }
     into(sharedSrc)

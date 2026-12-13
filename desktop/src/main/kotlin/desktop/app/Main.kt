@@ -244,6 +244,9 @@ fun main() {
                     withContext(kotlinx.coroutines.NonCancellable + Dispatchers.IO) { tracker.flush() }
                 }
             }
+            // desktop/picture (B29): Canvas, the phone's finders and rules, following the song playing and Canvas's settings.
+            val canvas = remember { desktop.canvas.DesktopCanvas(net.http, File(dataDir, "canvas"), { settingsRepo.current.effective() }, appScope) }
+            LaunchedEffect(player, canvas) { desktop.canvas.followPlayer(canvas, player, settingsRepo.flow) }
             LaunchedEffect(player, services) { services.start(player, { settingsRepo.current }, settingsRepo.flow, appScope) }
             // Plays kept the phone's way (desktop.data.PlayHistory), from the player's state.
             LaunchedEffect(player) {
@@ -542,7 +545,7 @@ fun main() {
 
                             // Holiday Mode (B13): asked once a season, the first time Prism opens in its month.
                             desktop.ui.settings.pages.HolidayModeQuestion(lookStore, looksContext, appSettings.onboarded || signedInAccount != null)
-                            CompositionLocalProvider(desktop.data.extras.LocalSongExtras provides songExtras) {
+                            CompositionLocalProvider(desktop.data.extras.LocalSongExtras provides songExtras, desktop.canvas.LocalDesktopCanvas provides canvas) {
                             PrismDesktopShell(
                                 fullPlayerRequests = fullPlayerRequests,
                                 player = player,

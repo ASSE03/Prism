@@ -52,31 +52,31 @@ fun videoRects(srcW: Int, srcH: Int, boxW: Float, boxH: Float, fit: VideoFit, fo
     }
 }
 
+/** The frame on screen for one [VideoStream] (from [rememberVideoPicture]); [VideoImage] draws it, as often as wanted. */
+class VideoPicture internal constructor(val stream: VideoStream) {
+    internal var image by mutableStateOf<Image?>(null)
+    internal var version by mutableIntStateOf(0)
+
+    /** A frame has been shown (the picture is ready: the cover under it can go). */
+    val ready: Boolean get() = image != null
+
+    /** The frame's width over its height (1 until the first frame). */
+    val aspect: Float get() = image?.let { it.width.toFloat() / it.height } ?: stream.info?.aspect ?: 1f
+}
+
 /**
- * A [VideoStream]'s pictures, drawn as [clock] says (F2). The clock is the player's position (a music video: picture
- * only, the sound is the player's) or a loop's own ([LoopClock]: Canvas). [running]: the clock moves, so the view
- * looks for the next frame every screen frame; otherwise it only checks now and then (a paused song, a seek while
- * paused) and the decoder rests with a few frames ready. Nothing here sets the time.
- *
- * The view tells the stream its size, so nothing larger than shown is decoded. [onFrame] hears each frame shown (the
- * first one: the picture is ready, the cover can go).
+ * A [VideoStream]'s pictures, picked as [clock] says (F2). The clock is the player's position (a music video: picture
+ * only, the sound is the player's) or a loop's own ([LoopClock]: Canvas). [running]: the clock moves, so the next frame
+ * is looked for every screen frame; otherwise only now and then (a paused song, a seek while paused) and the decoder
+ * rests with a few frames ready. Nothing here sets the time. [onFrame] hears each frame shown (before its memory goes
+ * back to the decoder: read its time and size, not its pixels).
  */
 @Composable
-fun VideoSurface(
-    stream: VideoStream,
-    clock: () -> Long,
-    running: Boolean,
-    modifier: Modifier = Modifier,
-    fit: VideoFit = VideoFit.CROP,
-    focusX: Float = 0.5f,
-    focusY: Float = 0.5f,
-    onFrame: ((VideoFrame) -> Unit)? = null,
-) {
-    var image by remember(stream) { mutableStateOf<Image?>(null) }
-    var drawn by remember(stream) { mutableIntStateOf(0) }
+fun rememberVideoPicture(stream: VideoStream, clock: () -> Long, running: Boolean, onFrame: ((VideoFrame) -> Unit)? = null): VideoPicture {
+    val picture = remember(stream) { VideoPicture(stream) }
     val clockNow by rememberUpdatedState(clock)
     val frameHeard by rememberUpdatedState(onFrame)
-    DisposableEffect(stream) { onDispose { image?.close(); image = null } }
+    DisposableEffect(stream) { onDispose { picture.image?.close(); picture.image = null } }
     LaunchedEffect(stream, running) {
         var shownMs: Long? = null
         while (isActive) {
@@ -89,18 +89,48 @@ fun VideoSurface(
             shownMs = f.timeMs
             frameHeard?.invoke(f)
             stream.recycle(f)
-            image?.close()
-            image = next
-            drawn++
+            picture.image?.close()
+            picture.image = next
+            picture.version++
         }
     }
-    Canvas(modifier.onSizeChanged { stream.setMaxSize(it.width, it.height) }) {
-        drawn // a new frame redraws
-        val img = image ?: return@Canvas
+    return picture
+}
+
+/**
+ * Draws [picture]'s frame in this box, cropped or whole ([fit], [focusX]/[focusY] for which part a crop keeps).
+ * [sizesStream]: this view tells the decoder how big a frame is worth (the largest view of a picture does; a blurred
+ * copy behind it doesn't need to).
+ */
+@Composable
+fun VideoImage(
+    picture: VideoPicture,
+    modifier: Modifier = Modifier,
+    fit: VideoFit = VideoFit.CROP,
+    focusX: Float = 0.5f,
+    focusY: Float = 0.5f,
+    sizesStream: Boolean = true,
+) {
+    Canvas(if (sizesStream) modifier.onSizeChanged { picture.stream.setMaxSize(it.width, it.height) } else modifier) {
+        picture.version // a new frame redraws
+        val img = picture.image ?: return@Canvas
         val (src, dst) = videoRects(img.width, img.height, size.width, size.height, fit, focusX, focusY)
         drawIntoCanvas { it.nativeCanvas.drawImageRect(img, src, dst, FilterMipmap(FilterMode.LINEAR, MipmapMode.NONE), null, true) }
     }
 }
+
+/** A [VideoStream] drawn in one box: [rememberVideoPicture] and [VideoImage] together. */
+@Composable
+fun VideoSurface(
+    stream: VideoStream,
+    clock: () -> Long,
+    running: Boolean,
+    modifier: Modifier = Modifier,
+    fit: VideoFit = VideoFit.CROP,
+    focusX: Float = 0.5f,
+    focusY: Float = 0.5f,
+    onFrame: ((VideoFrame) -> Unit)? = null,
+) = VideoImage(rememberVideoPicture(stream, clock, running, onFrame), modifier, fit, focusX, focusY)
 
 /** How often a resting picture (a paused song) looks at the clock, in ms. */
 private const val IDLE_CHECK_MS = 120L

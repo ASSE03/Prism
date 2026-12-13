@@ -686,6 +686,26 @@ interface DesktopLibraryDao {
     suspend fun playCount(): Int
 }
 
+// desktop/picture (B30): the phone's CanvasClipDao, word for word, for Canvas loops cut from music videos.
+@Dao
+interface CanvasClipDao {
+    @Query("SELECT * FROM canvas_clips WHERE songId = :songId")
+    suspend fun get(songId: String): CanvasClipEntity?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun put(e: CanvasClipEntity)
+
+    @Query("DELETE FROM canvas_clips WHERE songId = :songId")
+    suspend fun delete(songId: String)
+
+    /** Guesses only: what the listener chose (a part, a source, a rejected video) stays. */
+    @Query("DELETE FROM canvas_clips WHERE picked = 0 AND prefer IS NULL AND rejectedVideos = ''")
+    suspend fun clearGuesses()
+
+    @Query("SELECT COUNT(*) FROM canvas_clips WHERE videoId IS NOT NULL")
+    suspend fun count(): Int
+}
+
 @Database(
     entities = [SongEntity::class, PlayEventEntity::class, LyricsEntity::class, GenreEntity::class, MotionArtEntity::class, HeatmapEntity::class,
         RomanizedEntity::class, ReleaseEntity::class, MixEntity::class, BlendEntity::class, RecognitionEntity::class,
@@ -714,6 +734,8 @@ abstract class PrismDatabase : RoomDatabase() {
     abstract fun tags(): TagDao
     /** Songs' measured tempo, key and energy (the phone's TraitsDao; filled by the scan, milestone 5). */
     abstract fun traits(): TraitsDao
+    /** desktop/picture (B30): Canvas loops cut from music videos, and the listener's choices for them (the phone's). */
+    abstract fun canvasClips(): CanvasClipDao
 
     companion object {
         /** The schema version this build reads and writes (the phone's newest exported schema). */
