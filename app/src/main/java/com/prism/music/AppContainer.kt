@@ -1037,6 +1037,14 @@ class AppContainer(val app: Application) {
         cacheFormats.edit().remove(key).apply()
     }
 
+    /**
+     * A feed episode's cached spans go (I299, #817): the host sent another file than the one cached. Its only key is the
+     * episode's id ([rssDataSourceFactory]). Blocking (the cache's own lock), so off the main thread.
+     */
+    fun forgetRssAudio(id: String) {
+        runCatching { playerCache.removeResource(id) }
+    }
+
     /** A download was removed (or is being fetched again): its format no longer binds the next one. */
     fun forgetDownloadFormat(id: String) = downloadFormats.edit().remove(id).apply()
 
