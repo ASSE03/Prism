@@ -1783,7 +1783,7 @@
     <string name="buttons_in_the_car">Tasten im Auto</string>
     <string name="android_auto_car_buttons_shuffle_like">android auto auto tasten shuffle gefällt mir radio</string>
     <string name="connections">Verbindungen</string>
-    <string name="speakers_tvs_browser">Lautsprecher, Fernseher &amp; Browser</string>
+    <string name="speakers_tvs_browser">Lautsprecher &amp; Fernseher</string>
     <string name="prism_connect_cast_remote_handoff">prism connect streamen fernbedienung übergabe cast remote handoff</string>
     <string name="rich_presence_status">rich presence status</string>
     <string name="lastfm_last_fm_scrobble_scrobbling">lastfm last.fm scrobble scrobbling</string>
@@ -4170,7 +4170,7 @@
     <string name="tv_library_signed_out">Melde dich an, um hier deine Playlists, Alben, Künstler und Lieblingssongs aus YouTube Music zu sehen.</string>
     <string name="tv_search_how">Drück OK auf der Suchzeile, um mit der Fernbedienung zu tippen.</string>
     <string name="tv_search_voice_how">Oder wähl das Mikrofon daneben und sag einen Song, Künstler oder ein Album.</string>
-    <string name="tv_pair_step_find">Tippe auf dem Handy in Prism auf die Gerätezeile unter der Steuerung (oder öffne Einstellungen → Lautsprecher, Fernseher &amp; Browser) und wähle %1$s</string>
+    <string name="tv_pair_step_find">Tippe auf dem Handy in Prism auf die Gerätezeile unter der Steuerung (oder öffne Einstellungen → Lautsprecher &amp; Fernseher) und wähle %1$s</string>
     <string name="sing_quick_slow">Dieses Handy ist für die volle Trennung zu langsam, deshalb nutzt Mitsingen den schnellen Weg: Es nimmt heraus, was in der Mitte des Mixes liegt, wo meist die Stimme ist. Das klingt weniger sauber, und ein Mono-Song bleibt, wie er ist.</string>
     <string name="sing_mono_song">Dieser Song ist mono: Der schnelle Weg kann seine Stimme nicht herausnehmen, deshalb läuft er, wie er ist.</string>
     <string name="tv_sing_measured">Dieser Fernseher trennt Songs %1$s× so schnell, wie sie spielen.</string>
@@ -5070,7 +5070,7 @@
     <string name="cn_youtube_keywords">youtube music google konto anmelden einloggen abmelden wechseln account sign in log in sign out switch</string>
     <string name="cn_youtube_history">YouTube Music-Verlauf</string>
     <string name="cn_youtube_history_keywords">youtube music verlauf wiedergabeverlauf abgleichen live wiedergaben history watch history plays</string>
-    <string name="cn_discord_show">Auf Discord zeigen, was du hörst</string>
+    <string name="cn_discord_show">Discord-Status</string>
     <string name="cn_disconnect_lastfm">Last.fm trennen</string>
     <string name="cn_disconnect_spotify">Spotify trennen</string>
     <string name="cn_how_to_connect">So verbindest du</string>
@@ -5223,7 +5223,7 @@
     <string name="root_sound_quality">Klang &amp; Qualität</string>
     <string name="root_gestures_buttons">Gesten &amp; Tasten</string>
     <string name="root_downloads_data">Downloads &amp; Daten</string>
-    <string name="root_recommendations_history">Empfehlungen &amp; Verlauf</string>
+    <string name="root_recommendations_history">Empfehlungen</string>
     <string name="root_car">Auto</string>
     <string name="root_accounts_sharing">Konten &amp; Teilen</string>
     <string name="root_crossfade_seconds">Crossfade %1$d s</string>

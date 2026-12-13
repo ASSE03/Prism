@@ -1783,7 +1783,7 @@
     <string name="buttons_in_the_car">الأزرار في السيارة</string>
     <string name="android_auto_car_buttons_shuffle_like">android auto سيارة أزرار ترتيب عشوائي إعجاب راديو</string>
     <string name="connections">الاتصالات</string>
-    <string name="speakers_tvs_browser">مكبرات الصوت والتلفزيون والمتصفح</string>
+    <string name="speakers_tvs_browser">مكبرات الصوت والتلفزيون</string>
     <string name="prism_connect_cast_remote_handoff">prism connect بث تحكم عن بُعد تسليم cast remote</string>
     <string name="rich_presence_status">rich presence حالة</string>
     <string name="lastfm_last_fm_scrobble_scrobbling">lastfm last.fm scrobble تسجيل الاستماع</string>
@@ -4382,7 +4382,7 @@
     <string name="tv_library_signed_out">سجّل الدخول لترى هنا قوائم التشغيل والألبومات والفنانين والأغاني التي أعجبتك من YouTube Music.</string>
     <string name="tv_search_how">اضغط OK على سطر البحث لتكتب باستخدام جهاز التحكم.</string>
     <string name="tv_search_voice_how">أو اختر الميكروفون بجانبه وقل اسم أغنية أو فنان أو ألبوم.</string>
-    <string name="tv_pair_step_find">على هاتفك، في Prism، انقر على سطر الجهاز أسفل عناصر التحكم (أو افتح الإعدادات ← مكبرات الصوت والتلفزيون والمتصفح) واختر %1$s</string>
+    <string name="tv_pair_step_find">على هاتفك، في Prism، انقر على سطر الجهاز أسفل عناصر التحكم (أو افتح الإعدادات ← مكبرات الصوت والتلفزيون) واختر %1$s</string>
     <string name="sing_quick_slow">هذا الهاتف أبطأ من أن يشغّل الفصل الكامل، لذا يستخدم الغناء الطريقة السريعة: يزيل ما في منتصف المزج، حيث يكون الصوت عادةً. النتيجة أقل نقاءً، والأغنية الأحادية تبقى كما هي.</string>
     <string name="sing_mono_song">هذه الأغنية أحادية: لا تستطيع الطريقة السريعة إزالة صوتها، لذا تُشغَّل كما هي.</string>
     <string name="tv_sing_measured">يفصل هذا التلفزيون الأغاني بسرعة %1$s× من سرعة تشغيلها.</string>
@@ -5370,7 +5370,7 @@
     <string name="cn_youtube_keywords">يوتيوب ميوزك حساب جوجل تسجيل الدخول تسجيل الخروج تبديل youtube music google account sign in</string>
     <string name="cn_youtube_history">سجلّ YouTube Music</string>
     <string name="cn_youtube_history_keywords">سجلّ يوتيوب ميوزك سجل المشاهدة مزامنة التشغيلات youtube music history</string>
-    <string name="cn_discord_show">إظهار ما تشغّله على Discord</string>
+    <string name="cn_discord_show">حالة Discord</string>
     <string name="cn_disconnect_lastfm">قطع الاتصال بـ Last.fm</string>
     <string name="cn_disconnect_spotify">قطع الاتصال بـ Spotify</string>
     <string name="cn_how_to_connect">طريقة الربط</string>
@@ -5523,7 +5523,7 @@
     <string name="root_sound_quality">الصوت والجودة</string>
     <string name="root_gestures_buttons">الإيماءات والأزرار</string>
     <string name="root_downloads_data">التنزيلات والبيانات</string>
-    <string name="root_recommendations_history">التوصيات والسجلّ</string>
+    <string name="root_recommendations_history">التوصيات</string>
     <string name="root_car">السيارة</string>
     <string name="root_accounts_sharing">الحسابات والمشاركة</string>
     <string name="root_crossfade_seconds">التلاشي المتداخل %1$d ث</string>

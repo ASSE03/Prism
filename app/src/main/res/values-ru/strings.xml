@@ -1783,7 +1783,7 @@
     <string name="buttons_in_the_car">Кнопки в машине</string>
     <string name="android_auto_car_buttons_shuffle_like">android auto машина кнопки перемешать лайк радио</string>
     <string name="connections">Подключения</string>
-    <string name="speakers_tvs_browser">Колонки, телевизоры и браузер</string>
+    <string name="speakers_tvs_browser">Колонки и телевизоры</string>
     <string name="prism_connect_cast_remote_handoff">prism connect трансляция пульт передача cast</string>
     <string name="rich_presence_status">rich presence статус</string>
     <string name="lastfm_last_fm_scrobble_scrobbling">lastfm last.fm скробблинг scrobble</string>
@@ -4276,7 +4276,7 @@
     <string name="tv_library_signed_out">Войдите, чтобы видеть здесь свои плейлисты, альбомы, исполнителей и понравившиеся треки из YouTube Music.</string>
     <string name="tv_search_how">Нажмите OK на строке поиска, чтобы печатать пультом.</string>
     <string name="tv_search_voice_how">Или выберите микрофон рядом и назовите трек, исполнителя или альбом.</string>
-    <string name="tv_pair_step_find">На телефоне, в Prism, нажмите на строку устройства под элементами управления (или откройте Настройки → Колонки, телевизоры и браузер) и выберите %1$s</string>
+    <string name="tv_pair_step_find">На телефоне, в Prism, нажмите на строку устройства под элементами управления (или откройте Настройки → Колонки и телевизоры) и выберите %1$s</string>
     <string name="sing_quick_slow">Этот телефон слишком медленный для полного разделения, поэтому «Подпевай» использует быстрый способ: убирает то, что звучит в центре микса, где обычно голос. Получается менее чисто, а моно-трек остаётся как есть.</string>
     <string name="sing_mono_song">Этот трек в моно: быстрый способ не может убрать из него голос, поэтому он звучит как есть.</string>
     <string name="tv_sing_measured">Этот телевизор разделяет треки в %1$s раза быстрее, чем они звучат.</string>
@@ -5220,7 +5220,7 @@
     <string name="cn_youtube_keywords">youtube music google аккаунт войти вход выйти выход сменить</string>
     <string name="cn_youtube_history">История YouTube Music</string>
     <string name="cn_youtube_history_keywords">youtube music история история просмотров синхронизация прослушивания онлайн</string>
-    <string name="cn_discord_show">Показывать в Discord, что ты слушаешь</string>
+    <string name="cn_discord_show">Статус в Discord</string>
     <string name="cn_disconnect_lastfm">Отключить Last.fm</string>
     <string name="cn_disconnect_spotify">Отключить Spotify</string>
     <string name="cn_how_to_connect">Как подключить</string>
@@ -5373,7 +5373,7 @@
     <string name="root_sound_quality">Звук и качество</string>
     <string name="root_gestures_buttons">Жесты и кнопки</string>
     <string name="root_downloads_data">Скачанное и трафик</string>
-    <string name="root_recommendations_history">Рекомендации и история</string>
+    <string name="root_recommendations_history">Рекомендации</string>
     <string name="root_car">Машина</string>
     <string name="root_accounts_sharing">Аккаунты и обмен</string>
     <string name="root_crossfade_seconds">Плавный переход %1$d с</string>

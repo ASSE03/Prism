@@ -1783,7 +1783,7 @@
     <string name="buttons_in_the_car">Nút trên xe</string>
     <string name="android_auto_car_buttons_shuffle_like">android auto xe hơi nút phát ngẫu nhiên thích đài phát</string>
     <string name="connections">Kết nối</string>
-    <string name="speakers_tvs_browser">Loa, TV &amp; trình duyệt</string>
+    <string name="speakers_tvs_browser">Loa &amp; TV</string>
     <string name="prism_connect_cast_remote_handoff">prism connect truyền điều khiển từ xa chuyển tiếp cast</string>
     <string name="rich_presence_status">rich presence trạng thái</string>
     <string name="lastfm_last_fm_scrobble_scrobbling">lastfm last.fm scrobble scrobbling</string>
@@ -4117,7 +4117,7 @@
     <string name="tv_library_signed_out">Đăng nhập để xem danh sách phát, album, nghệ sĩ và bài hát đã thích từ YouTube Music tại đây.</string>
     <string name="tv_search_how">Nhấn OK trên dòng tìm kiếm để nhập bằng điều khiển.</string>
     <string name="tv_search_voice_how">Hoặc chọn micrô bên cạnh và nói tên bài hát, nghệ sĩ hoặc album.</string>
-    <string name="tv_pair_step_find">Trên điện thoại, trong Prism, nhấn dòng thiết bị dưới các nút điều khiển (hoặc mở Cài đặt → Loa, TV &amp; trình duyệt) rồi chọn %1$s</string>
+    <string name="tv_pair_step_find">Trên điện thoại, trong Prism, nhấn dòng thiết bị dưới các nút điều khiển (hoặc mở Cài đặt → Loa &amp; TV) rồi chọn %1$s</string>
     <string name="sing_quick_slow">Điện thoại này quá chậm cho chế độ tách đầy đủ, nên Hát cùng dùng cách nhanh: bỏ phần nằm giữa bản phối, nơi thường có giọng hát. Kết quả kém sạch hơn, và bài mono vẫn giữ nguyên.</string>
     <string name="sing_mono_song">Bài này là mono: cách nhanh không bỏ được giọng hát, nên bài phát nguyên như cũ.</string>
     <string name="tv_sing_measured">TV này tách bài nhanh gấp %1$s lần tốc độ phát.</string>
@@ -4995,7 +4995,7 @@
     <string name="cn_youtube_keywords">youtube music tài khoản google đăng nhập đăng xuất chuyển</string>
     <string name="cn_youtube_history">Lịch sử YouTube Music</string>
     <string name="cn_youtube_history_keywords">youtube music lịch sử lịch sử xem đồng bộ lượt phát trực tiếp</string>
-    <string name="cn_discord_show">Hiện bài bạn đang phát trên Discord</string>
+    <string name="cn_discord_show">Trạng thái Discord</string>
     <string name="cn_disconnect_lastfm">Ngắt kết nối Last.fm</string>
     <string name="cn_disconnect_spotify">Ngắt kết nối Spotify</string>
     <string name="cn_how_to_connect">Cách kết nối</string>
@@ -5148,7 +5148,7 @@
     <string name="root_sound_quality">Âm thanh &amp; chất lượng</string>
     <string name="root_gestures_buttons">Cử chỉ &amp; nút</string>
     <string name="root_downloads_data">Tải xuống &amp; dữ liệu</string>
-    <string name="root_recommendations_history">Đề xuất &amp; lịch sử</string>
+    <string name="root_recommendations_history">Đề xuất</string>
     <string name="root_car">Ô tô</string>
     <string name="root_accounts_sharing">Tài khoản &amp; chia sẻ</string>
     <string name="root_crossfade_seconds">Chuyển tiếp mượt %1$d giây</string>

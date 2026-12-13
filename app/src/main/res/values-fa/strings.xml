@@ -1783,7 +1783,7 @@
     <string name="buttons_in_the_car">دکمه‌ها در ماشین</string>
     <string name="android_auto_car_buttons_shuffle_like">android auto ماشین دکمه‌ها پخش تصادفی پسند رادیو</string>
     <string name="connections">اتصال‌ها</string>
-    <string name="speakers_tvs_browser">بلندگوها، تلویزیون‌ها و مرورگر</string>
+    <string name="speakers_tvs_browser">بلندگوها و تلویزیون‌ها</string>
     <string name="prism_connect_cast_remote_handoff">prism connect پخش روی دستگاه کنترل از راه دور انتقال پخش cast</string>
     <string name="rich_presence_status">وضعیت rich presence</string>
     <string name="lastfm_last_fm_scrobble_scrobbling">lastfm last.fm scrobble اسکرابل</string>
@@ -4170,7 +4170,7 @@
     <string name="tv_library_signed_out">وارد شوید تا فهرست‌های پخش، آلبوم‌ها، هنرمندان و آهنگ‌های پسندیده‌تان در YouTube Music را اینجا ببینید.</string>
     <string name="tv_search_how">برای تایپ با کنترل، روی خط جست‌وجو OK را بزنید.</string>
     <string name="tv_search_voice_how">یا میکروفون کنارش را انتخاب کنید و نام آهنگ، هنرمند یا آلبوم را بگویید.</string>
-    <string name="tv_pair_step_find">در تلفنتان، در Prism، خط دستگاه زیر کنترل‌ها را بزنید (یا تنظیمات ← بلندگوها، تلویزیون‌ها و مرورگر را باز کنید) و %1$s را انتخاب کنید</string>
+    <string name="tv_pair_step_find">در تلفنتان، در Prism، خط دستگاه زیر کنترل‌ها را بزنید (یا تنظیمات ← بلندگوها و تلویزیون‌ها را باز کنید) و %1$s را انتخاب کنید</string>
     <string name="sing_quick_slow">این گوشی برای جداسازی کامل بیش از حد کند است، برای همین همخوانی از روش سریع استفاده می‌کند: آنچه را در وسط میکس است، جایی که معمولاً صدای خواننده است، برمی‌دارد. نتیجه کمتر تمیز است و آهنگ مونو همان‌طور که هست می‌ماند.</string>
     <string name="sing_mono_song">این آهنگ مونو است: روش سریع نمی‌تواند صدای خواننده‌اش را بردارد، پس همان‌طور که هست پخش می‌شود.</string>
     <string name="tv_sing_measured">این تلویزیون آهنگ‌ها را %1$s× سریع‌تر از پخششان جدا می‌کند.</string>
@@ -5070,7 +5070,7 @@
     <string name="cn_youtube_keywords">یوتیوب موزیک حساب گوگل ورود خروج تعویض youtube music google account sign in log in sign out switch</string>
     <string name="cn_youtube_history">تاریخچه YouTube Music</string>
     <string name="cn_youtube_history_keywords">یوتیوب موزیک تاریخچه تاریخچه تماشا همگام پخش‌ها youtube music history watch history live plays</string>
-    <string name="cn_discord_show">نمایش آنچه پخش می‌کنید در Discord</string>
+    <string name="cn_discord_show">وضعیت Discord</string>
     <string name="cn_disconnect_lastfm">قطع اتصال Last.fm</string>
     <string name="cn_disconnect_spotify">قطع اتصال Spotify</string>
     <string name="cn_how_to_connect">نحوه اتصال</string>
@@ -5223,7 +5223,7 @@
     <string name="root_sound_quality">صدا و کیفیت</string>
     <string name="root_gestures_buttons">ژست‌ها و دکمه‌ها</string>
     <string name="root_downloads_data">دانلودها و داده</string>
-    <string name="root_recommendations_history">پیشنهادها و تاریخچه</string>
+    <string name="root_recommendations_history">پیشنهادها</string>
     <string name="root_car">ماشین</string>
     <string name="root_accounts_sharing">حساب‌ها و اشتراک‌گذاری</string>
     <string name="root_crossfade_seconds">کراس‌فید %1$d ث</string>

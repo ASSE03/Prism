@@ -1783,7 +1783,7 @@
     <string name="buttons_in_the_car">Pulsanti in auto</string>
     <string name="android_auto_car_buttons_shuffle_like">android auto auto pulsanti casuale mi piace radio</string>
     <string name="connections">Connessioni</string>
-    <string name="speakers_tvs_browser">Altoparlanti, TV e browser</string>
+    <string name="speakers_tvs_browser">Altoparlanti e TV</string>
     <string name="prism_connect_cast_remote_handoff">prism connect trasmetti telecomando passaggio cast</string>
     <string name="rich_presence_status">rich presence stato</string>
     <string name="lastfm_last_fm_scrobble_scrobbling">lastfm last.fm scrobble scrobbling</string>
@@ -4223,7 +4223,7 @@
     <string name="tv_library_signed_out">Accedi per vedere qui le tue playlist, gli album, gli artisti e i brani che ti piacciono di YouTube Music.</string>
     <string name="tv_search_how">Premi OK sulla riga di ricerca per scrivere con il telecomando.</string>
     <string name="tv_search_voice_how">Oppure scegli il microfono accanto e di\' un brano, un artista o un album.</string>
-    <string name="tv_pair_step_find">Sul telefono, in Prism, tocca la riga del dispositivo sotto i controlli (o apri Impostazioni → Altoparlanti, TV e browser) e scegli %1$s</string>
+    <string name="tv_pair_step_find">Sul telefono, in Prism, tocca la riga del dispositivo sotto i controlli (o apri Impostazioni → Altoparlanti e TV) e scegli %1$s</string>
     <string name="sing_quick_slow">Questo telefono è troppo lento per la separazione completa, quindi Canta usa il modo rapido: toglie ciò che sta al centro del mix, dove di solito c\'è la voce. È meno pulito, e un brano mono resta com\'è.</string>
     <string name="sing_mono_song">Questo brano è mono: il modo rapido non riesce a toglierne la voce, quindi si sente com\'è.</string>
     <string name="tv_sing_measured">Questa TV separa i brani %1$s× più veloce di quanto suonino.</string>
@@ -5145,7 +5145,7 @@
     <string name="cn_youtube_keywords">youtube music google account accedi accesso esci cambia account sign in log in sign out switch</string>
     <string name="cn_youtube_history">Cronologia di YouTube Music</string>
     <string name="cn_youtube_history_keywords">youtube music cronologia cronologia visualizzazioni sincronizzata ascolti dal vivo history watch history</string>
-    <string name="cn_discord_show">Mostra su Discord cosa stai ascoltando</string>
+    <string name="cn_discord_show">Stato su Discord</string>
     <string name="cn_disconnect_lastfm">Disconnetti Last.fm</string>
     <string name="cn_disconnect_spotify">Disconnetti Spotify</string>
     <string name="cn_how_to_connect">Come collegarsi</string>
@@ -5298,7 +5298,7 @@
     <string name="root_sound_quality">Suono e qualità</string>
     <string name="root_gestures_buttons">Gesti e pulsanti</string>
     <string name="root_downloads_data">Download e dati</string>
-    <string name="root_recommendations_history">Consigli e cronologia</string>
+    <string name="root_recommendations_history">Consigli</string>
     <string name="root_car">Auto</string>
     <string name="root_accounts_sharing">Account e condivisione</string>
     <string name="root_crossfade_seconds">Dissolvenza incrociata %1$d s</string>

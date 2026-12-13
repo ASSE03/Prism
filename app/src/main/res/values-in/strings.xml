@@ -1783,7 +1783,7 @@
     <string name="buttons_in_the_car">Tombol di mobil</string>
     <string name="android_auto_car_buttons_shuffle_like">android auto mobil tombol acak suka radio</string>
     <string name="connections">Koneksi</string>
-    <string name="speakers_tvs_browser">Speaker, TV &amp; browser</string>
+    <string name="speakers_tvs_browser">Speaker &amp; TV</string>
     <string name="prism_connect_cast_remote_handoff">prism connect cast transmisikan remote handoff</string>
     <string name="rich_presence_status">rich presence status</string>
     <string name="lastfm_last_fm_scrobble_scrobbling">lastfm last.fm scrobble scrobbling</string>
@@ -4117,7 +4117,7 @@
     <string name="tv_library_signed_out">Masuk untuk melihat playlist, album, artis, dan lagu yang Anda sukai dari YouTube Music di sini.</string>
     <string name="tv_search_how">Tekan OK pada baris pencarian untuk mengetik dengan remote.</string>
     <string name="tv_search_voice_how">Atau pilih mikrofon di sebelahnya dan sebutkan lagu, artis, atau album.</string>
-    <string name="tv_pair_step_find">Di ponsel Anda, di Prism, ketuk baris perangkat di bawah kontrol (atau buka Setelan → Speaker, TV &amp; browser) lalu pilih %1$s</string>
+    <string name="tv_pair_step_find">Di ponsel Anda, di Prism, ketuk baris perangkat di bawah kontrol (atau buka Setelan → Speaker &amp; TV) lalu pilih %1$s</string>
     <string name="sing_quick_slow">Ponsel ini terlalu lambat untuk pemisahan penuh, jadi Nyanyi memakai cara cepat: menghapus apa yang ada di tengah campuran, tempat suara biasanya berada. Hasilnya kurang bersih, dan lagu mono tetap apa adanya.</string>
     <string name="sing_mono_song">Lagu ini mono: cara cepat tidak bisa menghapus suaranya, jadi lagu diputar apa adanya.</string>
     <string name="tv_sing_measured">TV ini memisahkan lagu %1$s× lebih cepat daripada lagu diputar.</string>
@@ -4995,7 +4995,7 @@
     <string name="cn_youtube_keywords">youtube music google akun login masuk logout keluar ganti account sign in sign out switch</string>
     <string name="cn_youtube_history">Riwayat YouTube Music</string>
     <string name="cn_youtube_history_keywords">youtube music riwayat riwayat tontonan selaras putar langsung history watch history live plays</string>
-    <string name="cn_discord_show">Tampilkan yang sedang kamu putar di Discord</string>
+    <string name="cn_discord_show">Status Discord</string>
     <string name="cn_disconnect_lastfm">Putuskan Last.fm</string>
     <string name="cn_disconnect_spotify">Putuskan Spotify</string>
     <string name="cn_how_to_connect">Cara menghubungkan</string>
@@ -5148,7 +5148,7 @@
     <string name="root_sound_quality">Suara &amp; kualitas</string>
     <string name="root_gestures_buttons">Gestur &amp; tombol</string>
     <string name="root_downloads_data">Download &amp; data</string>
-    <string name="root_recommendations_history">Rekomendasi &amp; riwayat</string>
+    <string name="root_recommendations_history">Rekomendasi</string>
     <string name="root_car">Mobil</string>
     <string name="root_accounts_sharing">Akun &amp; berbagi</string>
     <string name="root_crossfade_seconds">Crossfade %1$d dtk</string>

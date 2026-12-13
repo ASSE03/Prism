@@ -1783,7 +1783,7 @@
     <string name="buttons_in_the_car">Tlačítka v autě</string>
     <string name="android_auto_car_buttons_shuffle_like">android auto auto tlačítka náhodně líbí se mi rádio</string>
     <string name="connections">Připojení</string>
-    <string name="speakers_tvs_browser">Reproduktory, televize a prohlížeč</string>
+    <string name="speakers_tvs_browser">Reproduktory a televize</string>
     <string name="prism_connect_cast_remote_handoff">prism connect odesílání cast dálkové ovládání předání</string>
     <string name="rich_presence_status">rich presence stav</string>
     <string name="lastfm_last_fm_scrobble_scrobbling">lastfm last.fm scrobble scrobblování</string>
@@ -4276,7 +4276,7 @@
     <string name="tv_library_signed_out">Přihlaste se a uvidíte tu své playlisty, alba, interprety a oblíbené skladby z YouTube Music.</string>
     <string name="tv_search_how">Stiskněte OK na řádku hledání a pište ovladačem.</string>
     <string name="tv_search_voice_how">Nebo vyberte mikrofon vedle něj a řekněte skladbu, interpreta nebo album.</string>
-    <string name="tv_pair_step_find">V telefonu v Prismu klepněte na řádek zařízení pod ovládáním (nebo otevřete Nastavení → Reproduktory, televize a prohlížeč) a vyberte %1$s</string>
+    <string name="tv_pair_step_find">V telefonu v Prismu klepněte na řádek zařízení pod ovládáním (nebo otevřete Nastavení → Reproduktory a televize) a vyberte %1$s</string>
     <string name="sing_quick_slow">Tento telefon je na úplné oddělení hlasu příliš pomalý, takže Zpívání použije rychlý způsob: odstraní to, co je uprostřed mixu, kde obvykle bývá hlas. Je méně čistý a mono skladba zůstane, jak je.</string>
     <string name="sing_mono_song">Tato skladba je mono: rychlý způsob z ní hlas odstranit nedokáže, takže hraje, jak je.</string>
     <string name="tv_sing_measured">Tato televize odděluje skladby %1$s× rychleji, než hrají.</string>
@@ -5220,7 +5220,7 @@
     <string name="cn_youtube_keywords">youtube music google účet přihlásit přihlášení odhlásit přepnout account sign in log in sign out switch</string>
     <string name="cn_youtube_history">Historie YouTube Music</string>
     <string name="cn_youtube_history_keywords">youtube music historie historie sledování synchronizace přehrání watch history live plays</string>
-    <string name="cn_discord_show">Ukazovat na Discordu, co hraje</string>
+    <string name="cn_discord_show">Stav na Discordu</string>
     <string name="cn_disconnect_lastfm">Odpojit Last.fm</string>
     <string name="cn_disconnect_spotify">Odpojit Spotify</string>
     <string name="cn_how_to_connect">Jak se připojit</string>
@@ -5373,7 +5373,7 @@
     <string name="root_sound_quality">Zvuk a kvalita</string>
     <string name="root_gestures_buttons">Gesta a tlačítka</string>
     <string name="root_downloads_data">Stahování a data</string>
-    <string name="root_recommendations_history">Doporučení a historie</string>
+    <string name="root_recommendations_history">Doporučení</string>
     <string name="root_car">Auto</string>
     <string name="root_accounts_sharing">Účty a sdílení</string>
     <string name="root_crossfade_seconds">Prolínání %1$d s</string>

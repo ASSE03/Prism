@@ -1783,7 +1783,7 @@
     <string name="buttons_in_the_car">Κουμπιά στο αυτοκίνητο</string>
     <string name="android_auto_car_buttons_shuffle_like">android auto αυτοκίνητο κουμπιά τυχαία μου αρέσει ραδιόφωνο</string>
     <string name="connections">Συνδέσεις</string>
-    <string name="speakers_tvs_browser">Ηχεία, τηλεοράσεις &amp; πρόγραμμα περιήγησης</string>
+    <string name="speakers_tvs_browser">Ηχεία &amp; τηλεοράσεις</string>
     <string name="prism_connect_cast_remote_handoff">prism connect μετάδοση cast τηλεχειριστήριο μεταφορά handoff</string>
     <string name="rich_presence_status">rich presence κατάσταση</string>
     <string name="lastfm_last_fm_scrobble_scrobbling">lastfm last.fm scrobble scrobbling</string>
@@ -4170,7 +4170,7 @@
     <string name="tv_library_signed_out">Συνδέσου για να βλέπεις εδώ τις λίστες, τα άλμπουμ, τους καλλιτέχνες και τα αγαπημένα σου τραγούδια από το YouTube Music.</string>
     <string name="tv_search_how">Πάτα OK στη γραμμή αναζήτησης για να πληκτρολογήσεις με το τηλεχειριστήριο.</string>
     <string name="tv_search_voice_how">Ή διάλεξε το μικρόφωνο δίπλα της και πες ένα τραγούδι, καλλιτέχνη ή άλμπουμ.</string>
-    <string name="tv_pair_step_find">Στο κινητό σου, στο Prism, πάτα τη γραμμή συσκευής κάτω από τα χειριστήρια (ή άνοιξε Ρυθμίσεις → Ηχεία, τηλεοράσεις &amp; πρόγραμμα περιήγησης) και διάλεξε %1$s</string>
+    <string name="tv_pair_step_find">Στο κινητό σου, στο Prism, πάτα τη γραμμή συσκευής κάτω από τα χειριστήρια (ή άνοιξε Ρυθμίσεις → Ηχεία &amp; τηλεοράσεις) και διάλεξε %1$s</string>
     <string name="sing_quick_slow">Αυτό το τηλέφωνο είναι πολύ αργό για τον πλήρη διαχωρισμό, οπότε το Τραγούδα χρησιμοποιεί τον γρήγορο τρόπο: αφαιρεί ό,τι βρίσκεται στη μέση της μίξης, εκεί που συνήθως είναι η φωνή. Είναι λιγότερο καθαρό, και ένα μονοφωνικό τραγούδι μένει όπως είναι.</string>
     <string name="sing_mono_song">Αυτό το τραγούδι είναι μονοφωνικό: ο γρήγορος τρόπος δεν μπορεί να αφαιρέσει τη φωνή του, οπότε παίζει όπως είναι.</string>
     <string name="tv_sing_measured">Αυτή η τηλεόραση διαχωρίζει τα τραγούδια με %1$s× την ταχύτητα αναπαραγωγής τους.</string>
@@ -5070,7 +5070,7 @@
     <string name="cn_youtube_keywords">youtube music google λογαριασμός σύνδεση είσοδος αποσύνδεση αλλαγή account sign in log in sign out switch</string>
     <string name="cn_youtube_history">Ιστορικό YouTube Music</string>
     <string name="cn_youtube_history_keywords">youtube music ιστορικό ιστορικό παρακολούθησης συγχρονισμός αναπαραγωγές history watch history live plays</string>
-    <string name="cn_discord_show">Δείξε στο Discord τι ακούς</string>
+    <string name="cn_discord_show">Κατάσταση Discord</string>
     <string name="cn_disconnect_lastfm">Αποσύνδεση Last.fm</string>
     <string name="cn_disconnect_spotify">Αποσύνδεση Spotify</string>
     <string name="cn_how_to_connect">Πώς να συνδεθείς</string>
@@ -5223,7 +5223,7 @@
     <string name="root_sound_quality">Ήχος &amp; ποιότητα</string>
     <string name="root_gestures_buttons">Κινήσεις &amp; κουμπιά</string>
     <string name="root_downloads_data">Λήψεις &amp; δεδομένα</string>
-    <string name="root_recommendations_history">Προτάσεις &amp; ιστορικό</string>
+    <string name="root_recommendations_history">Προτάσεις</string>
     <string name="root_car">Αυτοκίνητο</string>
     <string name="root_accounts_sharing">Λογαριασμοί &amp; κοινοποίηση</string>
     <string name="root_crossfade_seconds">Ομαλή μετάβαση %1$d δλ</string>

@@ -1783,7 +1783,7 @@
     <string name="buttons_in_the_car">Przyciski w samochodzie</string>
     <string name="android_auto_car_buttons_shuffle_like">android auto samochód przyciski losowo polub radio</string>
     <string name="connections">Połączenia</string>
-    <string name="speakers_tvs_browser">Głośniki, telewizory i przeglądarka</string>
+    <string name="speakers_tvs_browser">Głośniki i telewizory</string>
     <string name="prism_connect_cast_remote_handoff">prism connect przesyłanie cast pilot zdalne sterowanie przekazywanie</string>
     <string name="rich_presence_status">rich presence status aktywność</string>
     <string name="lastfm_last_fm_scrobble_scrobbling">lastfm last.fm scrobble scrobblowanie</string>
@@ -4276,7 +4276,7 @@
     <string name="tv_library_signed_out">Zaloguj się, aby zobaczyć tu swoje playlisty, albumy, wykonawców i polubione utwory z YouTube Music.</string>
     <string name="tv_search_how">Naciśnij OK na wierszu wyszukiwania, aby pisać pilotem.</string>
     <string name="tv_search_voice_how">Albo wybierz mikrofon obok i powiedz tytuł utworu, wykonawcę lub album.</string>
-    <string name="tv_pair_step_find">W telefonie, w Prismie, kliknij wiersz urządzenia pod sterowaniem (albo otwórz Ustawienia → Głośniki, telewizory i przeglądarka) i wybierz %1$s</string>
+    <string name="tv_pair_step_find">W telefonie, w Prismie, kliknij wiersz urządzenia pod sterowaniem (albo otwórz Ustawienia → Głośniki i telewizory) i wybierz %1$s</string>
     <string name="sing_quick_slow">Ten telefon jest zbyt wolny na pełne oddzielanie, więc Śpiewaj używa szybkiego sposobu: usuwa to, co jest w środku miksu, gdzie zwykle jest głos. Efekt jest mniej czysty, a utwór mono pozostaje bez zmian.</string>
     <string name="sing_mono_song">Ten utwór jest mono: szybki sposób nie usunie z niego głosu, więc gra bez zmian.</string>
     <string name="tv_sing_measured">Ten telewizor oddziela utwory %1$s× szybciej, niż są odtwarzane.</string>
@@ -5220,7 +5220,7 @@
     <string name="cn_youtube_keywords">youtube music google konto zaloguj logowanie wyloguj zmień konto account sign in log in sign out switch</string>
     <string name="cn_youtube_history">Historia YouTube Music</string>
     <string name="cn_youtube_history_keywords">youtube music historia historia oglądania synchronizacja odtworzenia na żywo history watch history</string>
-    <string name="cn_discord_show">Pokazuj na Discordzie, czego słuchasz</string>
+    <string name="cn_discord_show">Status na Discordzie</string>
     <string name="cn_disconnect_lastfm">Odłącz Last.fm</string>
     <string name="cn_disconnect_spotify">Odłącz Spotify</string>
     <string name="cn_how_to_connect">Jak połączyć</string>
@@ -5373,7 +5373,7 @@
     <string name="root_sound_quality">Dźwięk i jakość</string>
     <string name="root_gestures_buttons">Gesty i przyciski</string>
     <string name="root_downloads_data">Pobrane i dane</string>
-    <string name="root_recommendations_history">Rekomendacje i historia</string>
+    <string name="root_recommendations_history">Rekomendacje</string>
     <string name="root_car">Samochód</string>
     <string name="root_accounts_sharing">Konta i udostępnianie</string>
     <string name="root_crossfade_seconds">Przenikanie %1$d s</string>

@@ -1783,7 +1783,7 @@
     <string name="buttons_in_the_car">Кнопки в авто</string>
     <string name="android_auto_car_buttons_shuffle_like">android auto авто кнопки перемішати подобається радіо</string>
     <string name="connections">Підключення</string>
-    <string name="speakers_tvs_browser">Колонки, телевізори й браузер</string>
+    <string name="speakers_tvs_browser">Колонки й телевізори</string>
     <string name="prism_connect_cast_remote_handoff">prism connect трансляція пульт передавання cast</string>
     <string name="rich_presence_status">rich presence статус</string>
     <string name="lastfm_last_fm_scrobble_scrobbling">lastfm last.fm скроблінг scrobble</string>
@@ -4276,7 +4276,7 @@
     <string name="tv_library_signed_out">Увійдіть, щоб бачити тут свої плейлисти, альбоми, виконавців і вподобані треки з YouTube Music.</string>
     <string name="tv_search_how">Натисніть OK на рядку пошуку, щоб друкувати пультом.</string>
     <string name="tv_search_voice_how">Або виберіть мікрофон поруч і назвіть трек, виконавця чи альбом.</string>
-    <string name="tv_pair_step_find">На телефоні, у Prism, торкніться рядка пристрою під елементами керування (або відкрийте Налаштування → Колонки, телевізори й браузер) і виберіть %1$s</string>
+    <string name="tv_pair_step_find">На телефоні, у Prism, торкніться рядка пристрою під елементами керування (або відкрийте Налаштування → Колонки й телевізори) і виберіть %1$s</string>
     <string name="sing_quick_slow">Цей телефон надто повільний для повного розділення, тож Спів використовує швидкий спосіб: прибирає те, що звучить у центрі міксу, де зазвичай голос. Виходить менш чисто, а моно-трек лишається як є.</string>
     <string name="sing_mono_song">Цей трек у моно: швидкий спосіб не може прибрати з нього голос, тож він звучить як є.</string>
     <string name="tv_sing_measured">Цей телевізор розділяє треки в %1$s раза швидше, ніж вони звучать.</string>
@@ -5220,7 +5220,7 @@
     <string name="cn_youtube_keywords">youtube music google акаунт увійти вхід вийти вихід змінити</string>
     <string name="cn_youtube_history">Історія YouTube Music</string>
     <string name="cn_youtube_history_keywords">youtube music історія історія переглядів синхронізація прослуховування наживо</string>
-    <string name="cn_discord_show">Показувати в Discord, що ти слухаєш</string>
+    <string name="cn_discord_show">Статус у Discord</string>
     <string name="cn_disconnect_lastfm">Від\'єднати Last.fm</string>
     <string name="cn_disconnect_spotify">Від\'єднати Spotify</string>
     <string name="cn_how_to_connect">Як під\'єднати</string>
@@ -5373,7 +5373,7 @@
     <string name="root_sound_quality">Звук і якість</string>
     <string name="root_gestures_buttons">Жести й кнопки</string>
     <string name="root_downloads_data">Завантаження й дані</string>
-    <string name="root_recommendations_history">Рекомендації й історія</string>
+    <string name="root_recommendations_history">Рекомендації</string>
     <string name="root_car">Авто</string>
     <string name="root_accounts_sharing">Акаунти й поширення</string>
     <string name="root_crossfade_seconds">Плавний перехід %1$d с</string>

@@ -1783,7 +1783,7 @@
     <string name="buttons_in_the_car">Boutons dans la voiture</string>
     <string name="android_auto_car_buttons_shuffle_like">android auto voiture boutons aléatoire j’aime radio</string>
     <string name="connections">Connexions</string>
-    <string name="speakers_tvs_browser">Enceintes, TV et navigateur</string>
+    <string name="speakers_tvs_browser">Enceintes et TV</string>
     <string name="prism_connect_cast_remote_handoff">prism connect caster télécommande transfert</string>
     <string name="rich_presence_status">rich presence statut</string>
     <string name="lastfm_last_fm_scrobble_scrobbling">lastfm last.fm scrobble scrobbling</string>
@@ -4223,7 +4223,7 @@
     <string name="tv_library_signed_out">Connectez-vous pour voir ici vos playlists, albums, artistes et titres aimés de YouTube Music.</string>
     <string name="tv_search_how">Appuyez sur OK sur la ligne de recherche pour taper avec la télécommande.</string>
     <string name="tv_search_voice_how">Ou choisissez le micro à côté et dites un titre, un artiste ou un album.</string>
-    <string name="tv_pair_step_find">Sur votre téléphone, dans Prism, appuyez sur la ligne d’appareil sous les commandes (ou ouvrez Réglages → Enceintes, TV et navigateur) et choisissez %1$s</string>
+    <string name="tv_pair_step_find">Sur votre téléphone, dans Prism, appuyez sur la ligne d’appareil sous les commandes (ou ouvrez Réglages → Enceintes et TV) et choisissez %1$s</string>
     <string name="sing_quick_slow">Ce téléphone est trop lent pour la séparation complète, donc Chanter utilise la méthode rapide : il retire ce qui est au centre du mixage, là où se trouve d\'habitude la voix. C\'est moins net, et une chanson mono reste telle quelle.</string>
     <string name="sing_mono_song">Cette chanson est en mono : la méthode rapide ne peut pas en retirer la voix, elle est donc jouée telle quelle.</string>
     <string name="tv_sing_measured">Ce téléviseur sépare les chansons %1$s× plus vite qu\'elles ne se jouent.</string>
@@ -5145,7 +5145,7 @@
     <string name="cn_youtube_keywords">youtube music compte google se connecter connexion se déconnecter changer account sign in log in sign out switch</string>
     <string name="cn_youtube_history">Historique YouTube Music</string>
     <string name="cn_youtube_history_keywords">youtube music historique historique des vidéos synchroniser écoutes history watch history live plays</string>
-    <string name="cn_discord_show">Montrer sur Discord ce que vous écoutez</string>
+    <string name="cn_discord_show">Statut Discord</string>
     <string name="cn_disconnect_lastfm">Déconnecter Last.fm</string>
     <string name="cn_disconnect_spotify">Déconnecter Spotify</string>
     <string name="cn_how_to_connect">Comment se connecter</string>
@@ -5298,7 +5298,7 @@
     <string name="root_sound_quality">Son et qualité</string>
     <string name="root_gestures_buttons">Gestes et boutons</string>
     <string name="root_downloads_data">Téléchargements et données</string>
-    <string name="root_recommendations_history">Recommandations et historique</string>
+    <string name="root_recommendations_history">Recommandations</string>
     <string name="root_car">Voiture</string>
     <string name="root_accounts_sharing">Comptes et partage</string>
     <string name="root_crossfade_seconds">Fondu enchaîné %1$d s</string>
