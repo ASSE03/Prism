@@ -366,7 +366,6 @@
     <string name="d_spot_later">Liked Songs both ways, Recent plays and Top songs and artists work on your phone. They come to the computer later.</string>
     <!-- Uploads (B9): the page's drop line. -->
     <string name="d_uploads_drop">Or drop a music file here: MP3, M4A, WMA, FLAC or OGG</string>
-</resources>
     <!-- desktop/podcasts-smart -->
     <string name="d_podcasts_loading">Loading podcasts…</string>
     <string name="d_podcasts_error">Couldn\'t load podcasts</string>
