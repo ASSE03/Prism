@@ -415,6 +415,8 @@ data class BehaviorPrefs(
     val carDeviceKey: String = "",
     /** #616: that device's name, as it was when marked (shown on the Car page). */
     val carDeviceName: String = "",
+    /** I262 (1.8.9.6, #791): the folders Android Auto's root lists, by id ("home,foryou,recent,library"), in the listener's order; "" is the usual four. */
+    val carFolders: String = "",
     /**
      * #484 (1.8.8.5): "Keep the screen on in the player": the screen stays on while the full player is open and music
      * plays. Off by default. See [com.prism.music.ui.player.playerKeepsScreenOn].
@@ -441,6 +443,11 @@ data class BehaviorPrefs(
     val faceDownSensitivity: Int = 1,
     /** I41 (1.8.9.5, #627): pause the music instead of lowering it while navigation or another app speaks, then resume. */
     val pauseOnDuck: Boolean = false,
+    /**
+     * I297 (1.8.9.6, #812): holding next or previous in the car seeks through the song by the hold step
+     * ([AppSettings.holdSeekSeconds]) instead of skipping song after song. Off by default. See [com.prism.music.playback.CarHoldSeek].
+     */
+    val carHoldSeeks: Boolean = false,
     /** #464 (1.8.5): with the lyrics open, a tap on the small cover plays or pauses and a long press closes them; off, a tap closes them. */
     val lyricsCoverPlays: Boolean = false,
     /**
@@ -636,7 +643,15 @@ data class LibraryPrefs(
     val lastTab: String = "PLAYLISTS",
     /** I167 (1.8.9.6): Library → Playlists' action buttons hidden ("LINK", "FOLDER", "SMART"); default shows all three. */
     val hideButtons: Set<String> = emptySet(),
+    /** I318 (1.8.9.6, #659, #750): how a playlist's total length shows in its header (default keeps days). */
+    val playlistLength: PlaylistLengthFormat = PlaylistLengthFormat.DAYS_AND_HOURS,
 )
+
+/** How a playlist's total length is shown in its header (I318, #659, #750). */
+enum class PlaylistLengthFormat(val label: String) {
+    DAYS_AND_HOURS(tr(R.string.playlist_length_days_hours)),
+    HOURS_AND_MINUTES(tr(R.string.playlist_length_hours_minutes)),
+}
 
 /**
  * Lyrics: where they come from, how they're shown and saved (1.8.7: moved out of [AppSettings] into a group of their own;
@@ -683,6 +698,8 @@ data class LyricsPrefs(
     val floating: Boolean = false,
     /** L2: where the bubble was left ("x,y" in px of the screen; blank: its starting place). Set by dragging it. */
     val floatingPlace: String = "",
+    /** I317 (1.8.9.6, #830): floating lyrics text size multiplier (0.8..1.6; 1f = 100%, today's exact size). */
+    val floatingSize: Float = 1f,
 )
 
 /** The player's layout, background, title, times, buttons and handle (1.8.7: moved out of [AppSettings] into a group of their own). */
@@ -2639,6 +2656,7 @@ class SettingsRepository(
         val carScreenOn = booleanPreferencesKey("car_screen_on")
         val carDeviceKey = stringPreferencesKey("car_device_key")
         val carDeviceName = stringPreferencesKey("car_device_name")
+        val carFolders = stringPreferencesKey("car_folders")
         // 1.8.8.5 (#484, [BehaviorPrefs.playerScreenOn]).
         val playerScreenOn = booleanPreferencesKey("player_screen_on")
         // 1.8.8.5 (#422, [BehaviorPrefs.sidewaysVideoFull]).
@@ -2654,6 +2672,8 @@ class SettingsRepository(
         val faceDownStayPaused = booleanPreferencesKey("face_down_stay_paused")
         val faceDownSensitivity = intPreferencesKey("face_down_sensitivity")
         val pauseOnDuck = booleanPreferencesKey("pause_on_duck")
+        /** I297 (1.8.9.6, [BehaviorPrefs.carHoldSeeks]). */
+        val carHoldSeeks = booleanPreferencesKey("car_hold_seeks")
         val lyricsCoverPlays = booleanPreferencesKey("lyrics_cover_plays")
         val smoothScrolling = booleanPreferencesKey("smooth_scrolling")
         /** #614 (1.8.8.5, [BehaviorPrefs.performanceKeeps]): part names, comma-separated. */
@@ -2681,6 +2701,7 @@ class SettingsRepository(
         val lyricsOnVideos = booleanPreferencesKey("lyrics_on_videos")
         val floatingLyrics = booleanPreferencesKey("floating_lyrics")
         val floatingLyricsPlace = stringPreferencesKey("floating_lyrics_place")
+        val floatingLyricsSize = floatPreferencesKey("floating_lyrics_size")
         val carLyricsTranslation = booleanPreferencesKey("car_lyrics_translation")
         val lyricsMotionSpeed = floatPreferencesKey("lyrics_motion_speed")
         val eqCompatible = booleanPreferencesKey("eq_compatible")
@@ -2689,6 +2710,7 @@ class SettingsRepository(
         val screenSpeed = stringPreferencesKey("screen_speed")
         val libraryHiddenTabs = stringPreferencesKey("library_hidden_tabs")
         val libraryHideButtons = stringPreferencesKey("library_hide_buttons")
+        val playlistLengthFormat = stringPreferencesKey("playlist_length_format")
         val libraryFoldersLast = booleanPreferencesKey("library_folders_last")
         val libraryLastTab = stringPreferencesKey("library_last_tab")
         val speedDialRows = intPreferencesKey("speed_dial_rows")
@@ -2871,7 +2893,7 @@ class SettingsRepository(
                 // 1.8.8: whether Sing's button shows on the lyrics is how you use Sing, not a look.
                 "lyrics_sing_button",
                 // 1.8.8.5 (#616): the screen in a car without Android Auto, and which Bluetooth device is the car: this phone's own.
-                "car_screen_on", "car_device_key", "car_device_name",
+                "car_screen_on", "car_device_key", "car_device_name", "car_folders",
                 // 1.8.8.5 (#550): Canvas moving in battery saver is about the phone's battery, not a look.
                 "canvas_moves_in_saver",
                 // 1.8.8.5 (#484): whether the player keeps the screen on is about this phone's screen, not a look.
@@ -2884,8 +2906,12 @@ class SettingsRepository(
                 "video_fill_fullscreen",
                 // 1.8.9.5: a device permission (L2) and its place, the car (L3), the equalizer's kind (I103), the screen's
                 // refresh (I139, like smooth_scrolling), Library's tabs and folders (I167, I168), Home's contents (I196).
-                "floating_lyrics", "floating_lyrics_place", "car_lyrics_translation", "eq_compatible", "screen_speed",
+                "floating_lyrics", "floating_lyrics_place", "floating_lyrics_size", "car_lyrics_translation", "eq_compatible", "screen_speed",
                 "library_hidden_tabs", "library_hide_buttons", "library_folders_last", "speed_dial_rows", "pause_on_duck",
+                // 1.8.9.6 (I297, #812): what the car's held buttons do is how you use Prism, not a look.
+                "car_hold_seeks",
+                // 1.8.9.6 (I318, #659, #750): how a playlist's total length is formatted is a display preference, not a look.
+                "playlist_length_format",
             )
         }
     }
@@ -3206,6 +3232,7 @@ class SettingsRepository(
                 carScreenOn = p[K.carScreenOn] ?: d.behavior.carScreenOn,
                 carDeviceKey = p[K.carDeviceKey] ?: d.behavior.carDeviceKey,
                 carDeviceName = p[K.carDeviceName] ?: d.behavior.carDeviceName,
+                carFolders = p[K.carFolders] ?: d.behavior.carFolders,
                 playerScreenOn = p[K.playerScreenOn] ?: d.behavior.playerScreenOn,
                 sidewaysVideoFull = p[K.sidewaysVideoFull] ?: d.behavior.sidewaysVideoFull,
                 locatePlaying = p[K.locatePlaying] ?: d.behavior.locatePlaying,
@@ -3216,6 +3243,7 @@ class SettingsRepository(
                 faceDownStayPaused = p[K.faceDownStayPaused] ?: d.behavior.faceDownStayPaused,
                 faceDownSensitivity = (p[K.faceDownSensitivity] ?: d.behavior.faceDownSensitivity).coerceIn(0, 2),
                 pauseOnDuck = p[K.pauseOnDuck] ?: d.behavior.pauseOnDuck,
+                carHoldSeeks = p[K.carHoldSeeks] ?: d.behavior.carHoldSeeks,
                 lyricsCoverPlays = p[K.lyricsCoverPlays] ?: d.behavior.lyricsCoverPlays,
                 smoothScrolling = p[K.smoothScrolling] ?: d.behavior.smoothScrolling,
                 // Unset, it follows the old switch: on was the fastest mode.
@@ -3302,6 +3330,7 @@ class SettingsRepository(
                 foldersLast = p[K.libraryFoldersLast] ?: d.library.foldersLast,
                 lastTab = p[K.libraryLastTab] ?: d.library.lastTab,
                 hideButtons = p[K.libraryHideButtons]?.split(',')?.filter { it.isNotBlank() }?.toSet() ?: d.library.hideButtons,
+                playlistLength = p.enum(K.playlistLengthFormat, d.library.playlistLength),
             ),
             lyrics = LyricsPrefs(
                 onPlayer = p[K.lyricsOnPlayer] ?: d.lyrics.onPlayer,
@@ -3333,6 +3362,7 @@ class SettingsRepository(
                 onVideos = p[K.lyricsOnVideos] ?: d.lyrics.onVideos,
                 floating = p[K.floatingLyrics] ?: d.lyrics.floating,
                 floatingPlace = p[K.floatingLyricsPlace] ?: d.lyrics.floatingPlace,
+                floatingSize = (p[K.floatingLyricsSize] ?: d.lyrics.floatingSize).coerceIn(0.8f, 1.6f),
             ),
             player = PlayerPrefs(
                 shuffleRepeat = p[K.playerShuffleRepeat] ?: d.player.shuffleRepeat,
@@ -4143,6 +4173,7 @@ class SettingsRepository(
     fun setFaceDownStayPaused(v: Boolean) = edit { it[K.faceDownStayPaused] = v }
     fun setFaceDownSensitivity(v: Int) = edit { it[K.faceDownSensitivity] = v.coerceIn(0, 2) }
     fun setPauseOnDuck(v: Boolean) = edit { it[K.pauseOnDuck] = v }
+    fun setCarHoldSeeks(v: Boolean) = edit { it[K.carHoldSeeks] = v }
     fun setLyricsCoverPlays(v: Boolean) = edit { it[K.lyricsCoverPlays] = v }
     fun setSmoothScrolling(v: Boolean) = edit { it[K.smoothScrolling] = v }
     /** #614: whether Performance mode keeps [part] running ([BehaviorPrefs.performanceKeeps]). */
@@ -4198,6 +4229,8 @@ class SettingsRepository(
     fun setQueueTapSkips(v: Boolean) = edit { it[K.queueTapSkips] = v }
     fun setCarLyricsLines(v: CarLyricsLines) = edit { it[K.carLyricsLines] = v.name }
     fun setCarScreenOn(v: Boolean) = edit { it[K.carScreenOn] = v }
+    /** I262: the car's root folders, a comma list of ids; blank puts the usual four back. */
+    fun setCarFolders(v: String) = edit { if (v.isBlank()) it.remove(K.carFolders) else it[K.carFolders] = v }
     fun setPlayerScreenOn(v: Boolean) = edit { it[K.playerScreenOn] = v }
     fun setSidewaysVideoFull(v: Boolean) = edit { it[K.sidewaysVideoFull] = v }
     fun setVideoFillFullscreen(v: Boolean) = edit { it[K.videoFillFullscreen] = v }
@@ -4310,6 +4343,7 @@ class SettingsRepository(
     fun setLyricsOnVideos(v: Boolean) = edit { it[K.lyricsOnVideos] = v }
     fun setFloatingLyrics(v: Boolean) = edit { it[K.floatingLyrics] = v }
     fun setFloatingLyricsPlace(v: String) = edit { it[K.floatingLyricsPlace] = v }
+    fun setFloatingLyricsSize(v: Float) = edit { it[K.floatingLyricsSize] = v.coerceIn(0.8f, 1.6f) }
     fun setCarLyricsTranslation(v: Boolean) = edit { it[K.carLyricsTranslation] = v }
     fun setLyricsMotionSpeed(v: Float) = edit { it[K.lyricsMotionSpeed] = v.coerceIn(0.5f, 2f) }
     fun setEqCompatible(v: Boolean) = edit { it[K.eqCompatible] = v }
@@ -4318,6 +4352,7 @@ class SettingsRepository(
     fun setScreenSpeed(v: ScreenSpeed) = edit { it[K.screenSpeed] = v.name }
     fun setLibraryHiddenTabs(v: Set<String>) = edit { it[K.libraryHiddenTabs] = (v - "PLAYLISTS").sorted().joinToString(",") }
     fun setLibraryHideButtons(v: Set<String>) = edit { it[K.libraryHideButtons] = v.sorted().joinToString(",") }
+    fun setPlaylistLengthFormat(v: PlaylistLengthFormat) = edit { it[K.playlistLengthFormat] = v.name }
     fun setLibraryFoldersLast(v: Boolean) = edit { it[K.libraryFoldersLast] = v }
     fun setSpeedDialRows(v: Int) = edit { it[K.speedDialRows] = if (v in listOf(3, 5, 6)) v else 3 }
     fun setPlaylistHeroCover(v: Boolean) = edit { it[K.playlistHeroCover] = v }

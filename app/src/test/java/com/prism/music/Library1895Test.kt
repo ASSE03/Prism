@@ -434,6 +434,40 @@ class Library1895Test {
         )
     }
 
+    // ---------------------------------------------------------------- I319 (#736)
+
+    @Test fun songsFromSelectNoneClearsShownAndSavedSelection() {
+        val p1 = c.prismLibrary.create("Road")
+        c.prismLibrary.add(p1, listOf(song("r1", "Highway Star")))
+        c.library.setSort(SongsFrom.KEY, SongsFrom(liked = false, playlists = listOf(p1)).encode())
+        val s = AppSettings().let { it.copy(library = it.library.copy(startTab = "SONGS")) }
+        compose.setContent {
+            val nav = Navigator(androidx.navigation.compose.rememberNavController(), openPlayer = {})
+            PrismTheme(s, artworkColor = null) {
+                CompositionLocalProvider(LocalContainer provides c, LocalNavigator provides nav) {
+                    LibraryScreen(bottomPadding = 0.dp)
+                }
+            }
+        }
+        compose.waitUntil(5_000) { compose.onAllNodesWithText("Highway Star").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("songsFrom").performClick()
+        compose.waitUntil(5_000) { compose.onAllNodes(hasTestTag("fromSelectNone")).fetchSemanticsNodes().isNotEmpty() }
+
+        compose.onNodeWithTag("fromSelectNone").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText(tr(R.string.cancel)).performClick()
+        compose.waitForIdle()
+
+        assertEquals("saved From choice cleared", null, c.library.sortOf(SongsFrom.KEY))
+        assertTrue(
+            "cleared playlist's song is no longer shown",
+            compose.onAllNodesWithText("Highway Star").fetchSemanticsNodes().isEmpty(),
+        )
+        compose.onNodeWithTag("songsFrom").performClick()
+        compose.waitUntil(5_000) { compose.onAllNodes(hasTestTag("from:$p1")).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("from:$p1").assertIsOff()
+    }
+
     // ---------------------------------------------------------------- I285 (#799)
 
     @Test fun libraryStartPageResolvesLastUsedAndFallsBackWhenHidden() {

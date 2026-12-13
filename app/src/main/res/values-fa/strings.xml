@@ -1783,7 +1783,7 @@
     <string name="buttons_in_the_car">دکمه‌ها در ماشین</string>
     <string name="android_auto_car_buttons_shuffle_like">android auto ماشین دکمه‌ها پخش تصادفی پسند رادیو</string>
     <string name="connections">اتصال‌ها</string>
-    <string name="speakers_tvs_browser">بلندگوها، تلویزیون‌ها و مرورگر</string>
+    <string name="speakers_tvs_browser">بلندگوها و تلویزیون‌ها</string>
     <string name="prism_connect_cast_remote_handoff">prism connect پخش روی دستگاه کنترل از راه دور انتقال پخش cast</string>
     <string name="rich_presence_status">وضعیت rich presence</string>
     <string name="lastfm_last_fm_scrobble_scrobbling">lastfm last.fm scrobble اسکرابل</string>
@@ -4170,7 +4170,7 @@
     <string name="tv_library_signed_out">وارد شوید تا فهرست‌های پخش، آلبوم‌ها، هنرمندان و آهنگ‌های پسندیده‌تان در YouTube Music را اینجا ببینید.</string>
     <string name="tv_search_how">برای تایپ با کنترل، روی خط جست‌وجو OK را بزنید.</string>
     <string name="tv_search_voice_how">یا میکروفون کنارش را انتخاب کنید و نام آهنگ، هنرمند یا آلبوم را بگویید.</string>
-    <string name="tv_pair_step_find">در تلفنتان، در Prism، خط دستگاه زیر کنترل‌ها را بزنید (یا تنظیمات ← بلندگوها، تلویزیون‌ها و مرورگر را باز کنید) و %1$s را انتخاب کنید</string>
+    <string name="tv_pair_step_find">در تلفنتان، در Prism، خط دستگاه زیر کنترل‌ها را بزنید (یا تنظیمات ← بلندگوها و تلویزیون‌ها را باز کنید) و %1$s را انتخاب کنید</string>
     <string name="sing_quick_slow">این گوشی برای جداسازی کامل بیش از حد کند است، برای همین همخوانی از روش سریع استفاده می‌کند: آنچه را در وسط میکس است، جایی که معمولاً صدای خواننده است، برمی‌دارد. نتیجه کمتر تمیز است و آهنگ مونو همان‌طور که هست می‌ماند.</string>
     <string name="sing_mono_song">این آهنگ مونو است: روش سریع نمی‌تواند صدای خواننده‌اش را بردارد، پس همان‌طور که هست پخش می‌شود.</string>
     <string name="tv_sing_measured">این تلویزیون آهنگ‌ها را %1$s× سریع‌تر از پخششان جدا می‌کند.</string>
@@ -5070,7 +5070,7 @@
     <string name="cn_youtube_keywords">یوتیوب موزیک حساب گوگل ورود خروج تعویض youtube music google account sign in log in sign out switch</string>
     <string name="cn_youtube_history">تاریخچه YouTube Music</string>
     <string name="cn_youtube_history_keywords">یوتیوب موزیک تاریخچه تاریخچه تماشا همگام پخش‌ها youtube music history watch history live plays</string>
-    <string name="cn_discord_show">نمایش آنچه پخش می‌کنید در Discord</string>
+    <string name="cn_discord_show">وضعیت Discord</string>
     <string name="cn_disconnect_lastfm">قطع اتصال Last.fm</string>
     <string name="cn_disconnect_spotify">قطع اتصال Spotify</string>
     <string name="cn_how_to_connect">نحوه اتصال</string>
@@ -5223,7 +5223,7 @@
     <string name="root_sound_quality">صدا و کیفیت</string>
     <string name="root_gestures_buttons">ژست‌ها و دکمه‌ها</string>
     <string name="root_downloads_data">دانلودها و داده</string>
-    <string name="root_recommendations_history">پیشنهادها و تاریخچه</string>
+    <string name="root_recommendations_history">پیشنهادها</string>
     <string name="root_car">ماشین</string>
     <string name="root_accounts_sharing">حساب‌ها و اشتراک‌گذاری</string>
     <string name="root_crossfade_seconds">کراس‌فید %1$d ث</string>
@@ -5647,7 +5647,7 @@
     <string name="welcome_line_looks">پوسته، صدا و پخش‌کننده‌ای که مال خودتان می‌شود</string>
     <string name="whats_new">تازه‌ها</string>
     <string name="back_to_whats_new">بازگشت به تازه‌ها</string>
-    <string name="whats_new_in_the_guide">هر نکته در راهنما هم هست، در تنظیمات ← پشتیبان و درباره.</string>
+    <string name="whats_new_in_the_guide">هر نکته در راهنما هم هست، در تنظیمات.</string>
     <plurals name="n_more_things_since">
         <item quantity="one">و %d مورد دیگر از آخرین باری که سر زدید</item>
         <item quantity="other">و %d مورد دیگر از آخرین باری که سر زدید</item>
@@ -5681,7 +5681,7 @@
     <string name="guide_topic_devices_line">بلندگوها، تلویزیون، ماشین، Prism Connect</string>
     <string name="guide_how_library">آهنگ‌های پسندیده شما اینجا نگه‌داری می‌شوند.</string>
     <string name="tour_188_also_about">یک تور کوتاه‌تر و چند چیز کوچک‌تر.</string>
-    <string name="tour_188_also_guide">قدم‌های اول برای تازه‌واردها، و راهنما: هر نکته بر اساس موضوع، در تنظیمات ← پشتیبان و درباره</string>
+    <string name="tour_188_also_guide">قدم‌های اول برای تازه‌واردها، و راهنما: هر نکته بر اساس موضوع، در تنظیمات</string>
     <string name="tour_188_also_sing">%1$s (متن آهنگ و همخوانی): مخفی کردن میکروفون زیر متن آهنگ</string>
     <string name="tour_188_also_radio">«%1$s» وقتی رادیو شروع می‌شود خبر می‌دهد</string>
     <string name="tour_188_also_tv">روی تلویزیون: تنظیمات ← فضای ذخیره‌سازی ← %1$s. و رفع اشکال از گزارش‌های شما</string>
@@ -6139,4 +6139,23 @@
     <string name="playback_face_down_sensitivity_keywords">رو به پایین برگرداندن حساسیت چه مدت تأخیر زودتر دیرتر کم متوسط زیاد</string>
     <string name="playback_face_down_group">گوشی رو به پایین</string>
     <string name="download_now">همین حالا دانلود کن</string>
+    <!-- 1.8.9.6 (I297, #812): holding the car's next / previous seeks -->
+    <string name="gb_car_hold_seeks">نگه داشتن بعدی یا قبلی در ماشین برای جلو و عقب رفتن</string>
+    <string name="gb_car_hold_seeks_info">نگه داشتن بعدی یا قبلی روی فرمان، به‌جای رد شدن از آهنگ‌ها یکی پس از دیگری، داخل آهنگ جلو و عقب می‌رود، با همان گامی که نگه داشتن آن‌ها در Prism دارد (اگر خاموش باشد ۱۰ ثانیه). یک فشار همچنان آهنگ را رد می‌کند. بسیاری از ماشین‌ها نگه داشتن را به‌صورت فشارهای سریع می‌فرستند: اولی همچنان رد می‌کند و دو فشار خیلی سریع هم نگه داشتن حساب می‌شود.</string>
+    <string name="floating_lyrics_size">اندازه متن شناور ترانه</string>
+    <string name="floating_lyrics_size_info">اندازه نوشته در حباب متن شناور ترانه چقدر باشد.</string>
+    <string name="playlist_length_format">مدت فهرست پخش</string>
+    <string name="playlist_length_format_info">نمایش فهرست‌های پخش طولانی‌تر از یک روز به صورت ساعت و دقیقه به جای روز.</string>
+    <string name="playlist_length_format_keywords">مدت فهرست پخش ساعت روز دقیقه زمان</string>
+    <string name="playlist_length_days_hours">روز و ساعت</string>
+    <string name="playlist_length_hours_minutes">ساعت و دقیقه</string>
+    <string name="car_folders">پوشه‌ها در خودرو</string>
+    <string name="car_folders_info">انتخاب کنید Android Auto کدام پوشه‌ها را در صفحه اصلی خود نشان دهد، به ترتیبی که علامت می‌زنید. دست‌کم یکی علامت‌دار می‌ماند.</string>
+    <string name="car_folders_keywords">اندروید اوتو خودرو پوشه‌ها صفحه اصلی زبانه‌ها اخیر کتابخانه برای شما</string>
+    <string name="ls_tools">ابزارهای متن آهنگ</string>
+    <string name="ls_tools_value">در پخش‌کننده: ⋯ ← متن آهنگ</string>
+    <string name="ls_tools_info">متن یک آهنگ را دستی همگام کنید، زمان‌بندی‌اش را جابه‌جا کنید یا برای یک آهنگ منبع دیگری انتخاب کنید: آهنگ را پخش کنید، پخش‌کننده را باز کنید و ⋯ ← متن آهنگ را بزنید. این ابزارها روی آهنگی که پخش می‌شود کار می‌کنند. ترتیب منابع و متن آهنگ زودتر / دیرتر در بالا برای همهٔ آهنگ‌ها است.</string>
+    <string name="ls_tools_keywords">همگام‌سازی متن دستی خودتان زمان‌بندی جابه‌جایی اصلاح متن اشتباه فقط این آهنگ منوی پخش‌کننده sync lyrics by hand timing offset</string>
+    <string name="ls_tools_play_first">اول یک آهنگ پخش کنید، بعد منوی ⋯ آن را در پخش‌کننده باز کنید.</string>
+    <string name="performance_pauses_stories">استوری‌های Rewind و Replay ثابت می‌مانند: بدون رنگ‌های متحرک و بدون زوم آهستهٔ عکس</string>
 </resources>

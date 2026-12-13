@@ -1783,7 +1783,7 @@
     <string name="buttons_in_the_car">车载按钮</string>
     <string name="android_auto_car_buttons_shuffle_like">android auto 车载 按钮 随机播放 喜欢 电台</string>
     <string name="connections">连接</string>
-    <string name="speakers_tvs_browser">音箱、电视和浏览器</string>
+    <string name="speakers_tvs_browser">音箱和电视</string>
     <string name="prism_connect_cast_remote_handoff">prism connect 投放 投屏 遥控 接力</string>
     <string name="rich_presence_status">动态 状态 rich presence</string>
     <string name="lastfm_last_fm_scrobble_scrobbling">lastfm last.fm scrobble 播放记录</string>
@@ -4117,7 +4117,7 @@
     <string name="tv_library_signed_out">登录后可在这里看到你在 YouTube Music 的播放列表、专辑、艺人和赞过的歌曲。</string>
     <string name="tv_search_how">在搜索栏上按 OK，即可用遥控器输入。</string>
     <string name="tv_search_voice_how">或者选择旁边的麦克风，说出歌曲、艺人或专辑名称。</string>
-    <string name="tv_pair_step_find">在手机上的 Prism 中，点按控制按钮下方的设备栏（或打开“设置”→“音箱、电视和浏览器”），然后选择 %1$s</string>
+    <string name="tv_pair_step_find">在手机上的 Prism 中，点按控制按钮下方的设备栏（或打开“设置”→“音箱和电视”），然后选择 %1$s</string>
     <string name="sing_quick_slow">这台手机太慢，跑不动完整分离，所以跟唱改用快速方式：去掉混音中间的声音，人声通常就在那里。效果没那么干净，单声道歌曲会保持原样。</string>
     <string name="sing_mono_song">这首歌是单声道：快速方式无法去掉其中的人声，所以按原样播放。</string>
     <string name="tv_sing_measured">这台电视分离歌曲的速度是播放速度的 %1$s 倍。</string>
@@ -4995,7 +4995,7 @@
     <string name="cn_youtube_keywords">youtube music google 账号 登录 退出 切换</string>
     <string name="cn_youtube_history">YouTube Music 历史记录</string>
     <string name="cn_youtube_history_keywords">youtube music 历史记录 观看记录 保持同步 实时 播放</string>
-    <string name="cn_discord_show">在 Discord 上显示你正在播放的内容</string>
+    <string name="cn_discord_show">Discord 状态</string>
     <string name="cn_disconnect_lastfm">断开 Last.fm</string>
     <string name="cn_disconnect_spotify">断开 Spotify</string>
     <string name="cn_how_to_connect">如何连接</string>
@@ -5148,7 +5148,7 @@
     <string name="root_sound_quality">声音和音质</string>
     <string name="root_gestures_buttons">手势和按钮</string>
     <string name="root_downloads_data">下载和数据</string>
-    <string name="root_recommendations_history">推荐和历史记录</string>
+    <string name="root_recommendations_history">推荐</string>
     <string name="root_car">车载</string>
     <string name="root_accounts_sharing">账号和分享</string>
     <string name="root_crossfade_seconds">交叉淡入淡出 %1$d 秒</string>
@@ -5568,7 +5568,7 @@
     <string name="welcome_line_looks">风格、音效，以及由你定制的播放器</string>
     <string name="whats_new">新功能</string>
     <string name="back_to_whats_new">返回新功能</string>
-    <string name="whats_new_in_the_guide">所有提示也在指南中，位于“设置 → 备份和关于”。</string>
+    <string name="whats_new_in_the_guide">所有提示也在指南中，位于“设置”。</string>
     <plurals name="n_more_things_since">
         <item quantity="other">另有 %d 项自你上次查看以来的更新</item>
     </plurals>
@@ -5601,7 +5601,7 @@
     <string name="guide_topic_devices_line">音箱、电视、汽车、Prism Connect</string>
     <string name="guide_how_library">你喜欢的歌曲保存在这里。</string>
     <string name="tour_188_also_about">更短的导览，以及一些小改动。</string>
-    <string name="tour_188_also_guide">面向新用户的“第一步”和指南：按主题整理的所有提示，位于“设置 → 备份和关于”</string>
+    <string name="tour_188_also_guide">面向新用户的“第一步”和指南：按主题整理的所有提示，位于“设置”</string>
     <string name="tour_188_also_sing">%1$s（歌词和跟唱）：隐藏歌词下方的麦克风</string>
     <string name="tour_188_also_radio">电台开始时，“%1$s”会提示你</string>
     <string name="tour_188_also_tv">在电视上：设置 → 存储空间 → %1$s。另有根据你的反馈做出的修复</string>
@@ -6048,4 +6048,23 @@
     <string name="playback_face_down_sensitivity_keywords">屏幕朝下 翻转 灵敏度 多久 延迟 更快 更慢 低 中 高</string>
     <string name="playback_face_down_group">手机屏幕朝下时</string>
     <string name="download_now">立即下载</string>
+    <!-- 1.8.9.6 (I297, #812): holding the car's next / previous seeks -->
+    <string name="gb_car_hold_seeks">在车上按住下一首或上一首以快进 / 快退</string>
+    <string name="gb_car_hold_seeks_info">在方向盘上按住下一首或上一首会在歌曲内快进或快退，而不是一首接一首地跳过，步长与在 Prism 中按住时相同（该项关闭时为 10 秒）。按一下仍会切换歌曲。许多汽车会把按住发送为一连串快速按键：第一下仍会切歌，非常快的连按两下也会被当作按住。</string>
+    <string name="floating_lyrics_size">悬浮歌词大小</string>
+    <string name="floating_lyrics_size_info">悬浮歌词气泡中文字的大小。</string>
+    <string name="playlist_length_format">播放列表时长</string>
+    <string name="playlist_length_format_info">将超过一天的播放列表以小时和分钟显示，而不是天。</string>
+    <string name="playlist_length_format_keywords">播放列表 时长 小时 天 分钟 长度</string>
+    <string name="playlist_length_days_hours">天和小时</string>
+    <string name="playlist_length_hours_minutes">小时和分钟</string>
+    <string name="car_folders">车内文件夹</string>
+    <string name="car_folders_info">选择 Android Auto 主屏幕上列出的文件夹，顺序按你勾选的先后。至少保留一个勾选。</string>
+    <string name="car_folders_keywords">android auto 车 文件夹 主屏幕 标签 最近 资料库 为你推荐</string>
+    <string name="ls_tools">歌词工具</string>
+    <string name="ls_tools_value">在播放器中：⋯ → 歌词</string>
+    <string name="ls_tools_info">手动同步一首歌的歌词、调整其时间，或只为一首歌选择其他来源：播放这首歌，打开播放器，点按 ⋯ → 歌词。这些工具作用于正在播放的歌曲。上面的来源顺序和歌词提前 / 延后适用于所有歌曲。</string>
+    <string name="ls_tools_keywords">歌词 手动同步 自己 时间 偏移 修正错误歌词 仅这首歌 播放器菜单 sync lyrics by hand timing offset</string>
+    <string name="ls_tools_play_first">请先播放一首歌，再在播放器中打开它的 ⋯ 菜单。</string>
+    <string name="performance_pauses_stories">Rewind 和 Replay 的故事保持静止：没有漂移的颜色，也没有缓慢的照片缩放</string>
 </resources>

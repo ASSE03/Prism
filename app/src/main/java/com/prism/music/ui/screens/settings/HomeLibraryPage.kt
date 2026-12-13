@@ -27,6 +27,7 @@ import com.prism.music.data.prefs.HomeHeader
 import com.prism.music.data.prefs.LibraryColumns
 import com.prism.music.data.prefs.LibraryTile
 import com.prism.music.data.prefs.LibraryView
+import com.prism.music.data.prefs.PlaylistLengthFormat
 import com.prism.music.data.prefs.RecentShows
 import com.prism.music.data.prefs.ReplayGraph
 import com.prism.music.data.prefs.SearchSection
@@ -138,6 +139,7 @@ fun HomeLibraryPage(bottomPadding: Dp, find: String? = null, showBack: Boolean =
     // The stored tab is what Reset compares (a hidden one stays stored and shows as its fallback), so Reset puts it back too.
     val startTabChanged = reset.add(tr(R.string.open_library_on), s.library.startTab, d.library.startTab, { k -> tabName(if (startChoices.any { it.first == k }) k else "PLAYLISTS") }) { prefs.setLibraryStartTab(it) }
     val songAndVideoChanged = reset.add(tr(R.string.a_song_and_its_video_as), s.mergeLikedVideos, d.mergeLikedVideos, onOff) { prefs.setMergeLikedVideos(it) }
+    val playlistLengthChanged = reset.add(tr(R.string.playlist_length_format), s.library.playlistLength, d.library.playlistLength, { it.label }) { prefs.setPlaylistLengthFormat(it) }
     // 1.8.7.5: the two rows of show-chips no longer share the name "Show".
     val listsShowTitle = tr(R.string.hl_show_in_lists)
     val artistShowTitle = tr(R.string.hl_show_on_artist_pages)
@@ -256,6 +258,11 @@ fun HomeLibraryPage(bottomPadding: Dp, find: String? = null, showBack: Boolean =
                 info = tr(R.string.rows_in_lists_info), changed = listRowsChanged, columns = 3,
                 onPick = { prefs.setListRows(it) },
             ) { ListRowsExample(it) }
+            // I318 (#659, #750): show long playlist lengths in hours and minutes instead of days.
+            PickListRow(
+                tr(R.string.playlist_length_format), PlaylistLengthFormat.entries, s.library.playlistLength, { it.label },
+                info = tr(R.string.playlist_length_format_info), changed = playlistLengthChanged, searchable = false,
+            ) { prefs.setPlaylistLengthFormat(it) }
         }
         // What artist pages show (their colors are Theme & colors' "Page colors").
         group(HlGroups.artistPages) {
@@ -463,6 +470,7 @@ val homeLibraryIndex: List<SettingEntry> by lazy {
         SettingEntry(page, g.lists, tr(R.string.hl_full_width_pictures), words(R.string.full_width_playlist_pictures, R.string.full_width_albums_and_playlists, R.string.hl_full_width_keywords)),
         SettingEntry(page, g.lists, tr(R.string.hl_locate_button), words(R.string.go_to_the_playing_song, R.string.hl_locate_keywords)),
         SettingEntry(page, g.lists, tr(R.string.rows_in_lists), words(R.string.list_rows_lines, R.string.list_rows_alternating, R.string.rows_in_lists_keywords)),
+        SettingEntry(page, g.lists, tr(R.string.playlist_length_format), tr(R.string.playlist_length_format_keywords)),
         // Artist pages: the three chips of Show by their own names.
         SettingEntry(page, g.artistPages, tr(R.string.artist_you_title), tr(R.string.artist_you_detail)),
         SettingEntry(page, g.artistPages, tr(R.string.artist_essentials_title), tr(R.string.artist_essentials_detail)),

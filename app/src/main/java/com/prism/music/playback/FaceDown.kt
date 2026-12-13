@@ -202,7 +202,8 @@ class FaceDownDetector {
             return Action.NONE
         }
         if (down && armed && playing && at - downSince >= downMs) {
-            pausedAt = at; armed = false; downSince = -1; upSince = -1
+            // Staying paused needs no resume: nothing waits for a pick-up, so the sensor isn't kept for it (I287).
+            pausedAt = if (stayPaused) -1 else at; armed = false; downSince = -1; upSince = -1
             return Action.PAUSE
         }
         return Action.NONE

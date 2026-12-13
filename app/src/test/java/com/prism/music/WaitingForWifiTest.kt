@@ -58,6 +58,18 @@ class WaitingForWifiTest {
         assertTrue("a minute after the first", hint.take(true, true, true))
     }
 
+    @Test fun peekSaysWhetherTheMenuShouldCloseWithoutUsingTheHint() {
+        var now = 1_000L
+        val hint = WifiHint { now }
+        assertTrue(hint.peek(true, true, true))
+        assertTrue("peeking again changes nothing", hint.peek(true, true, true))
+        assertTrue(hint.take(true, true, true))
+        assertFalse("within the minute the sheet stays open", hint.peek(true, true, true))
+        now += 60_000
+        assertTrue(hint.peek(true, true, true))
+        assertFalse(hint.peek(false, true, true))
+    }
+
     @Test fun noHintWhereTheDownloadIsNotWaitingForWifi() {
         val hint = WifiHint { 1_000L }
         assertFalse("Wi-Fi only off", hint.take(wifiOnly = false, online = true, metered = true))
@@ -72,7 +84,19 @@ class WaitingForWifiTest {
         assertFalse("another song waits too: the network rule stays", OnceOnMobile.allows(setOf("a", "b"), setOf("a")))
         assertTrue(OnceOnMobile.allows(setOf("a", "b"), setOf("a", "b")))
         assertFalse("nothing waiting", OnceOnMobile.allows(emptySet(), setOf("a")))
-        assertEquals("once it finished it is forgotten", setOf("b"), OnceOnMobile.keep(setOf("a", "b"), setOf("a")))
+    }
+
+    @Test fun anIdThatNeverReachesTheListStopsHoldingTheOthersAfterTheGraceTime() {
+        val once = mapOf("video1" to 1_000L)
+        assertEquals("just asked: kept", once, OnceOnMobile.prune(once, emptySet(), 1_000L + OnceOnMobile.GRACE_MS - 1, unmetered = false))
+        assertTrue("never showed up: dropped", OnceOnMobile.prune(once, emptySet(), 1_000L + OnceOnMobile.GRACE_MS, unmetered = false).isEmpty())
+        assertEquals("waiting in the list: kept", once, OnceOnMobile.prune(once, setOf("video1"), 1_000L + 10 * OnceOnMobile.GRACE_MS, unmetered = false))
+        assertTrue("finished (no longer waiting): dropped", OnceOnMobile.prune(once, setOf("other"), 1_000L + OnceOnMobile.GRACE_MS, unmetered = false).isEmpty())
+    }
+
+    @Test fun wifiReturningReleasesEverything() {
+        val once = mapOf("a" to 1_000L, "b" to 1_000L)
+        assertTrue(OnceOnMobile.prune(once, setOf("a", "b"), 1_001L, unmetered = true).isEmpty())
     }
 
     @Test fun theBarOffersDownloadNowAndRunsIt() {

@@ -1406,11 +1406,7 @@ fun NowPlayingScreen(onCollapse: () -> Unit) {
                                 if (song.isLocal) com.prism.music.ui.components.LocalCoverFill(song)
                                 else Icon(PrismIcons.Song, null, tint = Color.White.copy(alpha = 0.35f), modifier = Modifier.size(40.dp))
                             }
-                            AsyncImage(
-                                artRequest, null, contentScale = ContentScale.Crop,
-                                onState = { if (it is AsyncImagePainter.State.Success) artLoaded = true },
-                                modifier = Modifier.fillMaxSize(),
-                            )
+                            PlayerCoverImage(artUrl, artRequest, onLoaded = { artLoaded = true }, modifier = Modifier.fillMaxSize())
                             if (!videoMode && !coverAway) BlendingCover(song.id, Modifier.fillMaxSize())
                             }
                             if (!heroMode && !videoMode && !canvasBehind && !vinyl && !cassette && !coverAway) canvas?.takeIf { !collapsePastHalf }?.let { clip ->
@@ -2219,4 +2215,29 @@ internal fun rememberSongCanvas(
         loaded[0] = asked
     }
     return if (produced.first == songId) produced.second else cached.takeIf { onScreen }
+}
+
+/**
+ * C13: keys the player's cover [AsyncImage] on [artUrl] so a song change to a different cover immediately drops the
+ * previous song's loaded painter instead of showing the old cover under the new title until Coil transitions to
+ * Loading. Consecutive songs sharing the same [artUrl] (same album) keep the same [AsyncImage] with no flicker.
+ */
+@Composable
+internal fun PlayerCoverImage(
+    artUrl: String?,
+    artRequest: coil3.request.ImageRequest,
+    onLoaded: () -> Unit,
+    modifier: Modifier = Modifier,
+    imageLoader: coil3.ImageLoader = coil3.SingletonImageLoader.get(coil3.compose.LocalPlatformContext.current),
+) {
+    androidx.compose.runtime.key(artUrl) {
+        AsyncImage(
+            model = artRequest,
+            contentDescription = null,
+            imageLoader = imageLoader,
+            contentScale = ContentScale.Crop,
+            onState = { if (it is AsyncImagePainter.State.Success) onLoaded() },
+            modifier = modifier,
+        )
+    }
 }

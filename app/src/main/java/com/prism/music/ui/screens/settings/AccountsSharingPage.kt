@@ -678,7 +678,7 @@ val accountsSharingIndex: List<SettingEntry> by lazy {
         SettingEntry(page, spotify, tr(R.string.spot_session_followed_all), spot + " " + session),
         SettingEntry(page, spotify, tr(R.string.spot_session_sign_in_again), spot + " " + session + " " + tr(R.string.spot_session_signed_out)),
         // "About this" (the small risk to the Discord account) is behind the switch's ⓘ now.
-        SettingEntry(page, discord, tr(R.string.cn_discord_show), tr(R.string.discord_rich_presence_status_listening) + " " + tr(R.string.discord_terms_risk)),
+        SettingEntry(page, discord, tr(R.string.cn_discord_show), tr(R.string.discord_rich_presence_status_listening) + " " + tr(R.string.discord_terms_risk) + " " + tr(R.string.show_what_you_re_playing)),
         SettingEntry(page, discord, tr(R.string.sign_out_of_discord)),
         // #597 (1.8.8.5): shown only after Discord gave up; found by its words, it opens Discord's card.
         SettingEntry(page, discord, tr(R.string.try_again), discord + " " + tr(R.string.connecting_to_discord), shown = "$discord: " + tr(R.string.try_again)),

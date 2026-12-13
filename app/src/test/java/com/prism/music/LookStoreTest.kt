@@ -327,4 +327,25 @@ class LookStoreTest {
         assertEquals(false, java.io.File(app.filesDir, "fonts/${com.prism.music.ui.theme.AppFonts.FontSlot.APP.fileName}").exists())
         looks.delete(LookStore.BEFORE_ID)
     }
+
+    @Test
+    fun aHandPickedIconStyleCountsAsYourLayout(): Unit = runBlocking {
+        val (looks, settings, night) = dayAndNight()
+        val app = org.robolectric.RuntimeEnvironment.getApplication()
+        com.prism.music.ui.theme.IconStyle.save(app, com.prism.music.ui.theme.IconWeight.BOLD, true)
+        val nightBold = night.copy(icons = night.icons.copy(weight = "THIN"))
+        looks.apply(nightBold, "Midnight for the night", scheduled = true)
+        assertEquals("s:DARK", settings.lookValuesOf(settings.prefsLatest())["theme_mode"])
+        assertEquals("BOLD", looks.currentIcons().weight)
+        looks.delete(LookStore.BEFORE_ID)
+    }
+
+    @Test
+    fun untouchedIconsStillTakeTheNewLooksIconsInAFullTurn(): Unit = runBlocking {
+        val (looks, settings, night) = dayAndNight()
+        val nightThin = night.copy(icons = night.icons.copy(weight = "THIN"))
+        looks.apply(nightThin, "Midnight for the night", scheduled = true)
+        assertEquals("s:DARK", settings.lookValuesOf(settings.prefsLatest())["theme_mode"])
+        assertEquals("THIN", looks.currentIcons().weight)
+    }
 }

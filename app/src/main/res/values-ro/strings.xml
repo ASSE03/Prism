@@ -1783,7 +1783,7 @@
     <string name="buttons_in_the_car">Butoane în mașină</string>
     <string name="android_auto_car_buttons_shuffle_like">android auto mașină butoane amestecare apreciere radio</string>
     <string name="connections">Conexiuni</string>
-    <string name="speakers_tvs_browser">Boxe, televizoare și browser</string>
+    <string name="speakers_tvs_browser">Boxe și televizoare</string>
     <string name="prism_connect_cast_remote_handoff">prism connect proiectare telecomandă transfer cast</string>
     <string name="rich_presence_status">rich presence stare</string>
     <string name="lastfm_last_fm_scrobble_scrobbling">lastfm last.fm scrobble scrobbling</string>
@@ -4223,7 +4223,7 @@
     <string name="tv_library_signed_out">Conectează-te ca să vezi aici playlisturile, albumele, artiștii și melodiile apreciate din YouTube Music.</string>
     <string name="tv_search_how">Apasă OK pe rândul de căutare ca să scrii cu telecomanda.</string>
     <string name="tv_search_voice_how">Sau alege microfonul de lângă el și spune o melodie, un artist sau un album.</string>
-    <string name="tv_pair_step_find">Pe telefon, în Prism, atinge rândul cu dispozitivul de sub controale (sau deschide Setări → Boxe, televizoare și browser) și alege %1$s</string>
+    <string name="tv_pair_step_find">Pe telefon, în Prism, atinge rândul cu dispozitivul de sub controale (sau deschide Setări → Boxe și televizoare) și alege %1$s</string>
     <string name="sing_quick_slow">Acest telefon e prea lent pentru separarea completă, așa că Cântă folosește metoda rapidă: scoate ce se află în mijlocul mixajului, unde e de obicei vocea. E mai puțin curat, iar o melodie mono rămâne cum e.</string>
     <string name="sing_mono_song">Această melodie e mono: metoda rapidă nu îi poate scoate vocea, așa că se aude cum e.</string>
     <string name="tv_sing_measured">Acest televizor separă melodiile de %1$s× mai repede decât se aud.</string>
@@ -5145,7 +5145,7 @@
     <string name="cn_youtube_keywords">youtube music cont google conectare autentificare deconectare schimbă</string>
     <string name="cn_youtube_history">Istoricul YouTube Music</string>
     <string name="cn_youtube_history_keywords">youtube music istoric istoric de vizionare sincronizare redări live</string>
-    <string name="cn_discord_show">Arată pe Discord ce asculți</string>
+    <string name="cn_discord_show">Status pe Discord</string>
     <string name="cn_disconnect_lastfm">Deconectează Last.fm</string>
     <string name="cn_disconnect_spotify">Deconectează Spotify</string>
     <string name="cn_how_to_connect">Cum te conectezi</string>
@@ -5298,7 +5298,7 @@
     <string name="root_sound_quality">Sunet și calitate</string>
     <string name="root_gestures_buttons">Gesturi și butoane</string>
     <string name="root_downloads_data">Descărcări și date</string>
-    <string name="root_recommendations_history">Recomandări și istoric</string>
+    <string name="root_recommendations_history">Recomandări</string>
     <string name="root_car">Mașină</string>
     <string name="root_accounts_sharing">Conturi și distribuire</string>
     <string name="root_crossfade_seconds">Tranziție %1$d s</string>
@@ -5726,7 +5726,7 @@
     <string name="welcome_line_looks">Look-uri, sunet și un player pe care îl faci al tău</string>
     <string name="whats_new">Noutăți</string>
     <string name="back_to_whats_new">Înapoi la noutăți</string>
-    <string name="whats_new_in_the_guide">Fiecare sfat se găsește și în Ghid, la Setări → Backup și despre.</string>
+    <string name="whats_new_in_the_guide">Fiecare sfat se găsește și în Ghid, la Setări.</string>
     <plurals name="n_more_things_since">
         <item quantity="one">Și încă %d lucru de la ultima ta vizită</item>
         <item quantity="few">Și încă %d lucruri de la ultima ta vizită</item>
@@ -5761,7 +5761,7 @@
     <string name="guide_topic_devices_line">Boxe, TV, mașina, Prism Connect</string>
     <string name="guide_how_library">Melodiile apreciate de tine sunt păstrate aici.</string>
     <string name="tour_188_also_about">Un tur mai scurt și câteva lucruri mai mici.</string>
-    <string name="tour_188_also_guide">Primii pași pentru oamenii noi și Ghidul: fiecare sfat pe subiecte, la Setări → Backup și despre</string>
+    <string name="tour_188_also_guide">Primii pași pentru oamenii noi și Ghidul: fiecare sfat pe subiecte, la Setări</string>
     <string name="tour_188_also_sing">%1$s (Versuri și Cântă): ascunde microfonul de sub versuri</string>
     <string name="tour_188_also_radio">\"%1$s\" anunță când pornește un radio</string>
     <string name="tour_188_also_tv">Pe TV, Setări → Stocare → %1$s. Și remedieri din raportările voastre</string>
@@ -6230,4 +6230,23 @@
     <string name="playback_face_down_sensitivity_keywords">cu ecranul în jos răsturnare sensibilitate cât timp întârziere mai repede mai târziu scăzută medie ridicată</string>
     <string name="playback_face_down_group">Telefon cu ecranul în jos</string>
     <string name="download_now">Descarcă acum</string>
+    <!-- 1.8.9.6 (I297, #812): holding the car's next / previous seeks -->
+    <string name="gb_car_hold_seeks">Ține apăsat înainte sau înapoi în mașină ca să derulezi</string>
+    <string name="gb_car_hold_seeks_info">Ținând apăsat înainte sau înapoi pe volan derulezi prin melodie în loc să sari de la o melodie la alta, cu același pas ca atunci când le ții apăsate în Prism (10 s când acela e oprit). O singură apăsare schimbă totuși melodia. Multe mașini trimit o apăsare lungă ca apăsări rapide: prima schimbă totuși melodia, iar o apăsare dublă foarte rapidă contează și ea ca apăsare lungă.</string>
+    <string name="floating_lyrics_size">Dimensiunea versurilor plutitoare</string>
+    <string name="floating_lyrics_size_info">Cât de mare este textul în bula de versuri plutitoare.</string>
+    <string name="playlist_length_format">Durata listei de redare</string>
+    <string name="playlist_length_format_info">Afișează listele mai lungi de o zi în ore și minute în loc de zile.</string>
+    <string name="playlist_length_format_keywords">durată listă redare ore zile minute timp</string>
+    <string name="playlist_length_days_hours">Zile și ore</string>
+    <string name="playlist_length_hours_minutes">Ore și minute</string>
+    <string name="car_folders">Foldere în mașină</string>
+    <string name="car_folders_info">Alege ce foldere afișează Android Auto pe ecranul de pornire, în ordinea în care le bifezi. Cel puțin unul rămâne bifat.</string>
+    <string name="car_folders_keywords">android auto mașină foldere ecran de pornire file recente bibliotecă pentru tine</string>
+    <string name="ls_tools">Instrumente pentru versuri</string>
+    <string name="ls_tools_value">În player: ⋯ → Versuri</string>
+    <string name="ls_tools_info">Sincronizează manual versurile unei melodii, mută-le sincronizarea sau alege altă sursă pentru o singură melodie: redă-o, deschide playerul și atinge ⋯ → Versuri. Acestea acționează asupra melodiei care rulează. Ordinea surselor și Versuri mai devreme / mai târziu, de mai sus, se aplică tuturor melodiilor.</string>
+    <string name="ls_tools_keywords">sincronizare versuri manual singur sincronizare decalaj corectare versuri greșite doar această melodie meniul playerului sync lyrics by hand timing offset</string>
+    <string name="ls_tools_play_first">Redă mai întâi o melodie, apoi deschide meniul ei ⋯ în player.</string>
+    <string name="performance_pauses_stories">Poveștile Rewind și Replay rămân nemișcate: fără culori în derivă, fără zoom lent pe fotografii</string>
 </resources>

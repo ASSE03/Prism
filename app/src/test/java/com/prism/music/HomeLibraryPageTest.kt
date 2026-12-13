@@ -83,7 +83,7 @@ class HomeLibraryPageTest : HomePagesHarness() {
         assertBudgets("defaults")
         // The ledger's layout with a fresh install's settings.
         assertEquals(groups, groupTitles())
-        assertEquals(listOf(5, 2, 2, 7, 5, 1), groupSizes())
+        assertEquals(listOf(5, 2, 2, 7, 6, 1), groupSizes()) // 1.8.9.6 I318: Lists gained "Playlist length"
         assertEquals("nothing differs from how Prism comes", 0, changedRows())
         // No group is named as the page; the jump chips are there (four or more groups).
         assertTrue(groupTitles().none { it == SettingsPageId.HOME_LIBRARY.title })
@@ -273,7 +273,7 @@ class HomeLibraryPageTest : HomePagesHarness() {
         until("everything changed") { it.behavior.artistBio != d.behavior.artistBio && it.home.continueLine != d.home.continueLine && it.home.speedDialRows == 5 }
         showAt(PAGE)
         assertBudgets("everything changed")
-        assertEquals(listOf(5, 2, 2, 7, 5, 1), groupSizes())
+        assertEquals(listOf(5, 2, 2, 7, 6, 1), groupSizes())
         // Every row but the link to Customize Home (a screen of its own) differs, and says so.
         // 21 since 1.8.9.6: Library's buttons (I167 rest) joined.
         assertEquals(21, changedRows())

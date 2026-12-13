@@ -65,6 +65,8 @@ class FakeRenderer(private val sink: String = "http-get:*:audio/wav:*,http-get:*
     @Volatile var loadDelayMs = 0L
     /** Seeks are taken but nothing moves (a speaker still getting there). */
     @Volatile var ignoreSeek = false
+    /** Runs while a Play is being answered (the listener acting while it's on its way back). */
+    @Volatile var onPlay: (() -> Unit)? = null
     /** SSDP searches answered. */
     val searches = java.util.concurrent.atomic.AtomicInteger()
     private val http: HttpServer = HttpServer.create(InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 8)
@@ -125,7 +127,7 @@ class FakeRenderer(private val sink: String = "http-get:*:audio/wav:*,http-get:*
                 }.getOrNull()
                 ok(action)
             }
-            "Play" -> { state = "PLAYING"; ok(action) }
+            "Play" -> { state = "PLAYING"; onPlay?.let { onPlay = null; it() }; ok(action) }
             "Pause" -> { state = "PAUSED_PLAYBACK"; ok(action) }
             "Stop" -> { state = "STOPPED"; ok(action) }
             "Seek" -> { if (!ignoreSeek) relMs = UpnpTime.parse(arg(body, "Target")) ?: 0; ok(action) }

@@ -458,6 +458,26 @@ internal fun LsSourceRows(d: AppSettings) {
         info = tr(R.string.ls_offset_info), changed = offset != d.behavior.lyricsOffsetMs,
     ) { prefs.setLyricsOffsetMs(lyricsOffsetSnap(it)) }
     LsWhereLyricsShow(d)
+    LsLyricsTools()
+}
+
+/**
+ * B3 (1.8.9.6): the by-hand tools (Sync these lyrics, Lyrics timing, Lyrics source) only exist per song, in the player's
+ * ⋯ menu under Lyrics: there's no screen of their own to open. This row says where they are (its ⓘ has the steps) and
+ * takes the listener to the player when a song is playing.
+ */
+@Composable
+internal fun LsLyricsTools() {
+    val c = LocalContainer.current
+    val nav = com.prism.music.ui.LocalNavigator.current
+    val context = LocalContext.current
+    val playing by c.player.currentSong.collectAsState()
+    LinkRow(
+        tr(R.string.ls_tools), value = tr(R.string.ls_tools_value), icon = PrismIcons.Lyrics, info = tr(R.string.ls_tools_info),
+    ) {
+        if (playing != null) nav.openPlayer()
+        else android.widget.Toast.makeText(context, tr(R.string.ls_tools_play_first), android.widget.Toast.LENGTH_SHORT).show()
+    }
 }
 
 /** The "Where lyrics show" sheet's value in words: the places it has on, else "Only on the player". */
@@ -475,11 +495,13 @@ internal fun lsWhereValue(s: AppSettings): String =
 internal fun LsWhereLyricsShow(d: AppSettings) {
     val s = LocalAppSettings.current
     val prefs = LocalContainer.current.settings
+    val context = LocalContext.current
+    val isTv = remember { com.prism.music.ui.tv.TvDevice.isTv(context) }
     SheetRow(
         tr(R.string.ls_where_lyrics_show), lsWhereValue(s),
         modifier = com.prism.music.ui.tour.TourAnchor.WHERE_LYRICS_SHOW.mark,
         info = tr(R.string.ls_where_lyrics_show_info),
-        changed = s.lyrics.onVideos != d.lyrics.onVideos || s.lyrics.floating != d.lyrics.floating,
+        changed = s.lyrics.onVideos != d.lyrics.onVideos || s.lyrics.floating != d.lyrics.floating || s.lyrics.floatingSize != d.lyrics.floatingSize,
     ) {
         SwitchRow(
             tr(R.string.look_lyrics_on_videos), s.lyrics.onVideos, info = tr(R.string.lyrics_on_videos_info),
@@ -487,6 +509,11 @@ internal fun LsWhereLyricsShow(d: AppSettings) {
         ) { prefs.setLyricsOnVideos(it) }
         // L2: explains first, then asks for "Display over other apps"; no row on a TV (FloatingLyricsRow.kt).
         FloatingLyricsRow(s.lyrics.floating, changed = s.lyrics.floating != d.lyrics.floating) { prefs.setFloatingLyrics(it) }
+        if (!isTv) SliderRow(
+            tr(R.string.floating_lyrics_size), s.lyrics.floatingSize, 0.8f..1.6f, ::lsPercent, steps = 7,
+            info = tr(R.string.floating_lyrics_size_info),
+            changed = s.lyrics.floatingSize != d.lyrics.floatingSize,
+        ) { prefs.setFloatingLyricsSize((it * 10).roundToInt() / 10f) }
     }
 }
 
