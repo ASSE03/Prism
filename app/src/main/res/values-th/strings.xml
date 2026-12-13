@@ -6031,4 +6031,7 @@
     <string name="tv_ambient_keep_info">แสดงเพลเยอร์ค้างไว้: ขณะเพลงเล่น เพลเยอร์จะอยู่บนหน้าจอต่อไป แทนหน้าจอบรรยากาศหรือภาพพักหน้าจอของทีวี</string>
     <string name="moved">ย้าย “%1$s” แล้ว</string>
     <string name="last_used">ใช้ล่าสุด</string>
+    <string name="hl_library_buttons">ปุ่มในคลังเพลง</string>
+    <string name="hl_library_buttons_info">เลือกปุ่มที่จะแสดงเหนือเพลย์ลิสต์ของคุณในคลังเพลง</string>
+    <string name="hl_library_buttons_keywords">ซ่อน แสดง คลังเพลง ปุ่ม เปิดลิงก์ โฟลเดอร์ใหม่ เพลย์ลิสต์อัจฉริยะ</string>
 </resources>

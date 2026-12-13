@@ -6213,4 +6213,7 @@
     <string name="tv_ambient_keep_info">Păstrează playerul pe ecran: playerul rămâne pe ecran cât cântă muzica, în locul ecranului ambiental sau al economizorului de ecran al televizorului.</string>
     <string name="moved">„%1$s” a fost mutat</string>
     <string name="last_used">Ultima folosită</string>
+    <string name="hl_library_buttons">Butoanele din Bibliotecă</string>
+    <string name="hl_library_buttons_info">Alege ce butoane apar deasupra playlisturilor tale în Bibliotecă.</string>
+    <string name="hl_library_buttons_keywords">ascunde afișează bibliotecă butoane deschide un link folder nou playlist inteligent</string>
 </resources>

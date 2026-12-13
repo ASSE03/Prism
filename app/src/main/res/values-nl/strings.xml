@@ -6122,4 +6122,7 @@
     <string name="tv_ambient_keep_info">Speler in beeld houden: de speler blijft op het scherm terwijl er muziek speelt, in plaats van het sfeerscherm of de screensaver van de tv.</string>
     <string name="moved">“%1$s” verplaatst</string>
     <string name="last_used">Laatst gebruikt</string>
+    <string name="hl_library_buttons">Knoppen in Bibliotheek</string>
+    <string name="hl_library_buttons_info">Kies welke knoppen boven je afspeellijsten in de Bibliotheek worden getoond.</string>
+    <string name="hl_library_buttons_keywords">verbergen tonen bibliotheek knoppen link openen nieuwe map slimme afspeellijst</string>
 </resources>

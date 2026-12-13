@@ -6486,4 +6486,7 @@
     <string name="tv_ambient_keep_info">إبقاء المشغّل ظاهرًا: يبقى المشغّل على الشاشة أثناء تشغيل الموسيقى، بدلًا من الشاشة الهادئة أو شاشة توقف التلفزيون.</string>
     <string name="moved">تم نقل «%1$s»</string>
     <string name="last_used">آخر استخدام</string>
+    <string name="hl_library_buttons">أزرار المكتبة</string>
+    <string name="hl_library_buttons_info">اختر الأزرار التي تظهر فوق قوائم التشغيل في المكتبة.</string>
+    <string name="hl_library_buttons_keywords">إخفاء إظهار أزرار المكتبة فتح رابط مجلد جديد قائمة تشغيل ذكية</string>
 </resources>

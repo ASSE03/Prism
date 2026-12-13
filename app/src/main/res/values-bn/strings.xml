@@ -6122,4 +6122,7 @@
     <string name="tv_ambient_keep_info">প্লেয়ার চালু রাখুন: গান চলার সময় অ্যাম্বিয়েন্ট স্ক্রিন বা টিভির স্ক্রিনসেভারের বদলে প্লেয়ারই স্ক্রিনে থাকে।</string>
     <string name="moved">“%1$s” স্থানান্তর করা হয়েছে</string>
     <string name="last_used">সর্বশেষ ব্যবহৃত</string>
+    <string name="hl_library_buttons">লাইব্রেরির বোতাম</string>
+    <string name="hl_library_buttons_info">লাইব্রেরিতে আপনার প্লেলিস্টগুলোর ওপরে কোন বোতামগুলো দেখাবে তা বেছে নিন।</string>
+    <string name="hl_library_buttons_keywords">লুকান দেখান লাইব্রেরি বোতাম লিঙ্ক খুলুন নতুন ফোল্ডার স্মার্ট প্লেলিস্ট</string>
 </resources>

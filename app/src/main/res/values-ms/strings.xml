@@ -6031,4 +6031,7 @@
     <string name="tv_ambient_keep_info">Kekalkan pemain: pemain kekal pada skrin semasa muzik dimainkan, menggantikan skrin ambien atau penyelamat skrin TV.</string>
     <string name="moved">“%1$s” dialihkan</string>
     <string name="last_used">Terakhir digunakan</string>
+    <string name="hl_library_buttons">Butang Pustaka</string>
+    <string name="hl_library_buttons_info">Pilih butang yang dipaparkan di atas senarai main anda dalam Pustaka.</string>
+    <string name="hl_library_buttons_keywords">sembunyi papar pustaka butang buka pautan folder baharu senarai main pintar</string>
 </resources>

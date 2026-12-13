@@ -6122,4 +6122,7 @@
     <string name="tv_ambient_keep_info">Panatilihin ang player: nananatili sa screen ang player habang may tumutugtog, sa halip na ambient screen o screensaver ng TV.</string>
     <string name="moved">Inilipat ang “%1$s”</string>
     <string name="last_used">Huling ginamit</string>
+    <string name="hl_library_buttons">Mga button ng Library</string>
+    <string name="hl_library_buttons_info">Piliin kung aling mga button ang lalabas sa itaas ng iyong mga playlist sa Library.</string>
+    <string name="hl_library_buttons_keywords">itago ipakita library buttons magbukas ng link bagong folder smart playlist</string>
 </resources>

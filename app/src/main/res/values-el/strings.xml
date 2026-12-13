@@ -6122,4 +6122,7 @@
     <string name="tv_ambient_keep_info">Διατήρηση οθόνης αναπαραγωγής: όσο παίζει μουσική, μένει η οθόνη αναπαραγωγής, αντί για την ήρεμη οθόνη ή την προφύλαξη οθόνης της τηλεόρασης.</string>
     <string name="moved">Μετακινήθηκε το «%1$s»</string>
     <string name="last_used">Τελευταία χρήση</string>
+    <string name="hl_library_buttons">Κουμπιά στη Βιβλιοθήκη</string>
+    <string name="hl_library_buttons_info">Επιλέξτε ποια κουμπιά εμφανίζονται πάνω από τις λίστες σας στη Βιβλιοθήκη.</string>
+    <string name="hl_library_buttons_keywords">απόκρυψη εμφάνιση βιβλιοθήκη κουμπιά άνοιγμα συνδέσμου νέος φάκελος έξυπνη λίστα</string>
 </resources>

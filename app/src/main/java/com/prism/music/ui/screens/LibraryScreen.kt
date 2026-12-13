@@ -837,12 +837,13 @@ fun LibraryScreen(bottomPadding: Dp) {
                                 c.library.setPlaylistSort(it.name)
                             }
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.testTag("playlistChipRow").keepsTouchRoom().fillMaxWidth().horizontalScroll(androidx.compose.foundation.rememberScrollState()).padding(start = 8.dp, top = 4.dp, bottom = 4.dp)) {
+                                val hideButtons = settings.library.hideButtons
                                 // A playlist from a link (H7), without YouTube's share menu.
-                                if (!rearranging) com.prism.music.ui.components.PrismChip(false, { openingLink = true }, tr(R.string.open_a_link), icon = PrismIcons.Link)
+                                if (!rearranging && "LINK" !in hideButtons) com.prism.music.ui.components.PrismChip(false, { openingLink = true }, tr(R.string.open_a_link), icon = PrismIcons.Link)
                                 // A folder with nothing in it yet: until now one could only be made while moving a playlist.
-                                if (!rearranging) com.prism.music.ui.components.PrismChip(false, { newFolder = true }, tr(R.string.new_folder), icon = PrismIcons.Folder)
+                                if (!rearranging && "FOLDER" !in hideButtons) com.prism.music.ui.components.PrismChip(false, { newFolder = true }, tr(R.string.new_folder), icon = PrismIcons.Folder)
                                 // 1.8.3: a playlist made of rules, kept up to date by itself.
-                                if (!rearranging) com.prism.music.ui.components.PrismChip(false, { newSmart = true }, tr(R.string.smart_playlist), Modifier.testTag("newSmart"), icon = PrismIcons.SmartShuffle)
+                                if (!rearranging && "SMART" !in hideButtons) com.prism.music.ui.components.PrismChip(false, { newSmart = true }, tr(R.string.smart_playlist), Modifier.testTag("newSmart"), icon = PrismIcons.SmartShuffle)
                                 if (LibraryViews.mayRearrange(myPlaylists.size, onlyHidden, onlyFolders, onlyDownloadedLists)) com.prism.music.ui.components.PrismChip(
                                     rearranging,
                                     {

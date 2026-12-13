@@ -6213,4 +6213,7 @@
     <string name="tv_ambient_keep_info">Manter o leitor no ecrã: o leitor continua no ecrã enquanto a música toca, em vez do ecrã ambiente ou da proteção de ecrã da TV.</string>
     <string name="moved">“%1$s” movida</string>
     <string name="last_used">Última usada</string>
+    <string name="hl_library_buttons">Botões da biblioteca</string>
+    <string name="hl_library_buttons_info">Escolha que botões aparecem acima das suas playlists na biblioteca.</string>
+    <string name="hl_library_buttons_keywords">ocultar mostrar biblioteca botões abrir ligação nova pasta playlist inteligente</string>
 </resources>

@@ -6122,4 +6122,7 @@
     <string name="tv_ambient_keep_info">پلیئر اسکرین پر رکھیں: موسیقی چلتے ہوئے پرسکون اسکرین یا ٹی وی کے اسکرین سیور کی جگہ پلیئر ہی اسکرین پر رہتا ہے۔</string>
     <string name="moved">“%1$s” منتقل کر دیا گیا</string>
     <string name="last_used">آخری بار استعمال شدہ</string>
+    <string name="hl_library_buttons">لائبریری کے بٹن</string>
+    <string name="hl_library_buttons_info">منتخب کریں کہ لائبریری میں آپ کی پلے لسٹس کے اوپر کون سے بٹن دکھائی دیں۔</string>
+    <string name="hl_library_buttons_keywords">چھپائیں دکھائیں لائبریری بٹن لنک کھولیں نیا فولڈر سمارٹ پلے لسٹ</string>
 </resources>

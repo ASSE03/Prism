@@ -6031,4 +6031,7 @@
     <string name="tv_ambient_keep_info">플레이어 계속 표시: 음악이 재생되는 동안 앰비언트 화면이나 TV 화면 보호기 대신 플레이어가 화면에 계속 표시됩니다.</string>
     <string name="moved">“%1$s” 이동됨</string>
     <string name="last_used">마지막으로 사용한 탭</string>
+    <string name="hl_library_buttons">보관함 버튼</string>
+    <string name="hl_library_buttons_info">보관함의 재생목록 위에 표시할 버튼을 선택합니다.</string>
+    <string name="hl_library_buttons_keywords">숨기기 표시 보관함 버튼 링크 열기 새 폴더 스마트 재생목록</string>
 </resources>

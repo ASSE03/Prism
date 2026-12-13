@@ -6213,4 +6213,7 @@
     <string name="tv_ambient_keep_info">Tieni il player a schermo: il player resta visibile mentre suona la musica, al posto dello schermo ambiente o del salvaschermo della TV.</string>
     <string name="moved">“%1$s” spostato</string>
     <string name="last_used">Ultima usata</string>
+    <string name="hl_library_buttons">Pulsanti della libreria</string>
+    <string name="hl_library_buttons_info">Scegli quali pulsanti mostrare sopra le tue playlist nella libreria.</string>
+    <string name="hl_library_buttons_keywords">nascondi mostra libreria pulsanti apri un link nuova cartella playlist smart</string>
 </resources>

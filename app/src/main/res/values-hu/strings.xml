@@ -6122,4 +6122,7 @@
     <string name="tv_ambient_keep_info">Lejátszó megtartása: amíg szól a zene, a lejátszó marad a képernyőn a nyugalmi képernyő vagy a tévé képernyővédője helyett.</string>
     <string name="moved">Áthelyezve: „%1$s”</string>
     <string name="last_used">Utoljára használt</string>
+    <string name="hl_library_buttons">Könyvtár gombjai</string>
+    <string name="hl_library_buttons_info">Válaszd ki, mely gombok jelenjenek meg a lejátszási listáid felett a Könyvtárban.</string>
+    <string name="hl_library_buttons_keywords">elrejtés megjelenítés könyvtár gombok hivatkozás megnyitása új mappa okos lejátszási lista</string>
 </resources>

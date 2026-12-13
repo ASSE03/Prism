@@ -6213,4 +6213,7 @@
     <string name="tv_ambient_keep_info">להשאיר את הנגן מוצג: בזמן שמוזיקה מתנגנת, הנגן נשאר על המסך, במקום המסך הרגוע או שומר המסך של הטלוויזיה.</string>
     <string name="moved">״%1$s״ הועבר</string>
     <string name="last_used">בשימוש אחרון</string>
+    <string name="hl_library_buttons">כפתורי הספרייה</string>
+    <string name="hl_library_buttons_info">בחר אילו כפתורים יופיעו מעל הפלייליסטים שלך בספרייה.</string>
+    <string name="hl_library_buttons_keywords">הסתר הצג ספרייה כפתורים פתח קישור תיקייה חדשה פלייליסט חכם</string>
 </resources>

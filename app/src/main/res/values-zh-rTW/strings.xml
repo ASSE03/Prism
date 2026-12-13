@@ -6031,4 +6031,7 @@
     <string name="tv_ambient_keep_info">持續顯示播放器：音樂播放時，螢幕會一直顯示播放器，而不是氛圍螢幕或電視的螢幕保護程式。</string>
     <string name="moved">已移動「%1$s」</string>
     <string name="last_used">上次使用</string>
+    <string name="hl_library_buttons">媒體庫按鈕</string>
+    <string name="hl_library_buttons_info">選擇在媒體庫播放清單上方顯示哪些按鈕。</string>
+    <string name="hl_library_buttons_keywords">隱藏 顯示 媒體庫 按鈕 開啟連結 新增資料夾 智慧播放清單</string>
 </resources>

@@ -472,4 +472,30 @@ class Library1895Test {
         compose.waitUntil(5_000) { compose.onAllNodesWithText("List 15").fetchSemanticsNodes().isNotEmpty() }
         assertTrue("List 59 stays scrolled off after returning", compose.onAllNodesWithText("List 59").fetchSemanticsNodes().isEmpty())
     }
+
+    // ---------------------------------------------------------------- I167 rest (3.9)
+
+    @Test fun hiddenLibraryButtonsAreGoneFromPlaylistChipRow() {
+        var s by androidx.compose.runtime.mutableStateOf(AppSettings().let { it.copy(library = it.library.copy(tiles = emptyList())) })
+        compose.setContent {
+            val nav = Navigator(androidx.navigation.compose.rememberNavController(), openPlayer = {})
+            PrismTheme(s, artworkColor = null) {
+                CompositionLocalProvider(LocalContainer provides c, LocalNavigator provides nav) {
+                    LibraryScreen(bottomPadding = 0.dp)
+                }
+            }
+        }
+        compose.waitForIdle()
+        // Default shows all three buttons.
+        assertTrue(compose.onAllNodesWithText(tr(R.string.open_a_link)).fetchSemanticsNodes().isNotEmpty())
+        assertTrue(compose.onAllNodesWithText(tr(R.string.new_folder)).fetchSemanticsNodes().isNotEmpty())
+        assertTrue(compose.onAllNodesWithText(tr(R.string.smart_playlist)).fetchSemanticsNodes().isNotEmpty())
+
+        // With all three hidden, the chip row has none of them.
+        s = s.copy(library = s.library.copy(hideButtons = setOf("LINK", "FOLDER", "SMART")))
+        compose.waitForIdle()
+        assertTrue(compose.onAllNodesWithText(tr(R.string.open_a_link)).fetchSemanticsNodes().isEmpty())
+        assertTrue(compose.onAllNodesWithText(tr(R.string.new_folder)).fetchSemanticsNodes().isEmpty())
+        assertTrue(compose.onAllNodesWithText(tr(R.string.smart_playlist)).fetchSemanticsNodes().isEmpty())
+    }
 }

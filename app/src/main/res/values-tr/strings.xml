@@ -6122,4 +6122,7 @@
     <string name="tv_ambient_keep_info">Oynatıcı ekranda kalsın: müzik çalarken ortam ekranı veya TV\'nin ekran koruyucusu yerine oynatıcı ekranda kalır.</string>
     <string name="moved">“%1$s” taşındı</string>
     <string name="last_used">Son kullanılan</string>
+    <string name="hl_library_buttons">Kitaplık düğmeleri</string>
+    <string name="hl_library_buttons_info">Kitaplıkta çalma listelerinizin üstünde hangi düğmelerin gösterileceğini seçin.</string>
+    <string name="hl_library_buttons_keywords">gizle göster kitaplık düğmeler bağlantı aç yeni klasör akıllı çalma listesi</string>
 </resources>

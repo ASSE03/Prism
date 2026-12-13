@@ -6122,4 +6122,7 @@
     <string name="tv_ambient_keep_info">प्लेयर चालू रखें: संगीत चलते समय एम्बिएंट स्क्रीन या टीवी के स्क्रीनसेवर की जगह प्लेयर ही स्क्रीन पर रहता है।</string>
     <string name="moved">“%1$s” खिसकाया गया</string>
     <string name="last_used">पिछली बार उपयोग किया गया</string>
+    <string name="hl_library_buttons">लाइब्रेरी के बटन</string>
+    <string name="hl_library_buttons_info">चुनें कि लाइब्रेरी में आपकी प्लेलिस्ट के ऊपर कौन-से बटन दिखें।</string>
+    <string name="hl_library_buttons_keywords">छिपाएँ दिखाएँ लाइब्रेरी बटन लिंक खोलें नया फ़ोल्डर स्मार्ट प्लेलिस्ट</string>
 </resources>

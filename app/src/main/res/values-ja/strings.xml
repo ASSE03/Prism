@@ -6031,4 +6031,7 @@
     <string name="tv_ambient_keep_info">プレーヤーを表示したままにする：音楽の再生中は、アンビエント画面やテレビのスクリーンセーバーに切り替わらず、プレーヤーが表示され続けます。</string>
     <string name="moved">「%1$s」を移動しました</string>
     <string name="last_used">最後に使ったタブ</string>
+    <string name="hl_library_buttons">ライブラリのボタン</string>
+    <string name="hl_library_buttons_info">ライブラリのプレイリストの上に表示するボタンを選びます。</string>
+    <string name="hl_library_buttons_keywords">非表示 表示 ライブラリ ボタン リンクを開く 新しいフォルダ スマートプレイリスト</string>
 </resources>

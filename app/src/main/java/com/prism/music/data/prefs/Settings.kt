@@ -646,6 +646,8 @@ data class LibraryPrefs(
     val foldersLast: Boolean = false,
     /** I285 (1.8.9.6, #799): the Library tab the listener was last on, for "Open Library on" → "Last used". */
     val lastTab: String = "PLAYLISTS",
+    /** I167 (1.8.9.6): Library → Playlists' action buttons hidden ("LINK", "FOLDER", "SMART"); default shows all three. */
+    val hideButtons: Set<String> = emptySet(),
 )
 
 /**
@@ -2671,6 +2673,7 @@ class SettingsRepository(
         val canvasBrightness = floatPreferencesKey("canvas_brightness")
         val screenSpeed = stringPreferencesKey("screen_speed")
         val libraryHiddenTabs = stringPreferencesKey("library_hidden_tabs")
+        val libraryHideButtons = stringPreferencesKey("library_hide_buttons")
         val libraryFoldersLast = booleanPreferencesKey("library_folders_last")
         val libraryLastTab = stringPreferencesKey("library_last_tab")
         val speedDialRows = intPreferencesKey("speed_dial_rows")
@@ -2865,7 +2868,7 @@ class SettingsRepository(
                 // 1.8.9.5: a device permission (L2) and its place, the car (L3), the equalizer's kind (I103), the screen's
                 // refresh (I139, like smooth_scrolling), Library's tabs and folders (I167, I168), Home's contents (I196).
                 "floating_lyrics", "floating_lyrics_place", "car_lyrics_translation", "eq_compatible", "screen_speed",
-                "library_hidden_tabs", "library_folders_last", "speed_dial_rows", "pause_on_duck",
+                "library_hidden_tabs", "library_hide_buttons", "library_folders_last", "speed_dial_rows", "pause_on_duck",
             )
         }
     }
@@ -3276,6 +3279,7 @@ class SettingsRepository(
                 hiddenTabs = p[K.libraryHiddenTabs]?.split(',')?.filter { it.isNotBlank() && it != "PLAYLISTS" }?.toSet() ?: d.library.hiddenTabs,
                 foldersLast = p[K.libraryFoldersLast] ?: d.library.foldersLast,
                 lastTab = p[K.libraryLastTab] ?: d.library.lastTab,
+                hideButtons = p[K.libraryHideButtons]?.split(',')?.filter { it.isNotBlank() }?.toSet() ?: d.library.hideButtons,
             ),
             lyrics = LyricsPrefs(
                 onPlayer = p[K.lyricsOnPlayer] ?: d.lyrics.onPlayer,
@@ -4281,6 +4285,7 @@ class SettingsRepository(
     fun setCanvasBrightness(v: Float) = edit { it[K.canvasBrightness] = v.coerceIn(0.5f, 1.5f) }
     fun setScreenSpeed(v: ScreenSpeed) = edit { it[K.screenSpeed] = v.name }
     fun setLibraryHiddenTabs(v: Set<String>) = edit { it[K.libraryHiddenTabs] = (v - "PLAYLISTS").sorted().joinToString(",") }
+    fun setLibraryHideButtons(v: Set<String>) = edit { it[K.libraryHideButtons] = v.sorted().joinToString(",") }
     fun setLibraryFoldersLast(v: Boolean) = edit { it[K.libraryFoldersLast] = v }
     fun setSpeedDialRows(v: Int) = edit { it[K.speedDialRows] = if (v in listOf(3, 5, 6)) v else 3 }
     fun setPlaylistHeroCover(v: Boolean) = edit { it[K.playlistHeroCover] = v }

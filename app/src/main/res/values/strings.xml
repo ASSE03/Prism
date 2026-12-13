@@ -6196,4 +6196,7 @@
     <string name="gb_cover_tap_info">What a single tap on the player\'s cover does. In Cover layout or over a full-screen video, tapping still shows or hides the controls.</string>
     <string name="gb_cover_tap_keywords">tap cover single tap artwork action play pause lyrics queue like full bleed immersive</string>
     <string name="last_used">Last used</string>
+    <string name="hl_library_buttons">Library\'s buttons</string>
+    <string name="hl_library_buttons_info">Choose which buttons show above your playlists in Library.</string>
+    <string name="hl_library_buttons_keywords">hide show library buttons open a link new folder smart playlist</string>
 </resources>

@@ -6122,4 +6122,7 @@
     <string name="tv_ambient_keep_info">Behåll spelaren på skärmen: spelaren ligger kvar medan musik spelas, i stället för vilskärmen eller tv:ns skärmsläckare.</string>
     <string name="moved">Flyttade “%1$s”</string>
     <string name="last_used">Senast använd</string>
+    <string name="hl_library_buttons">Knappar i biblioteket</string>
+    <string name="hl_library_buttons_info">Välj vilka knappar som visas ovanför dina spellistor i biblioteket.</string>
+    <string name="hl_library_buttons_keywords">dölj visa bibliotek knappar öppna länk ny mapp smart spellista</string>
 </resources>

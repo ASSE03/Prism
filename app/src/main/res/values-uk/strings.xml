@@ -6304,4 +6304,7 @@
     <string name="tv_ambient_keep_info">Залишати плеєр на екрані: поки грає музика, плеєр залишається на екрані замість фонового екрана або заставки телевізора.</string>
     <string name="moved">Переміщено «%1$s»</string>
     <string name="last_used">Остання відкрита</string>
+    <string name="hl_library_buttons">Кнопки в бібліотеці</string>
+    <string name="hl_library_buttons_info">Виберіть, які кнопки показувати над вашими плейлистами в бібліотеці.</string>
+    <string name="hl_library_buttons_keywords">приховати показати бібліотека кнопки відкрити посилання нова папка розумний плейлист</string>
 </resources>

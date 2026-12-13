@@ -6031,4 +6031,7 @@
     <string name="tv_ambient_keep_info">Giữ trình phát trên màn hình: trình phát vẫn hiển thị khi nhạc đang phát, thay cho màn hình thư giãn hoặc trình bảo vệ màn hình của TV.</string>
     <string name="moved">Đã di chuyển “%1$s”</string>
     <string name="last_used">Dùng gần nhất</string>
+    <string name="hl_library_buttons">Các nút trong Thư viện</string>
+    <string name="hl_library_buttons_info">Chọn các nút hiển thị phía trên danh sách phát của bạn trong Thư viện.</string>
+    <string name="hl_library_buttons_keywords">ẩn hiện thư viện nút mở liên kết thư mục mới danh sách phát thông minh</string>
 </resources>
