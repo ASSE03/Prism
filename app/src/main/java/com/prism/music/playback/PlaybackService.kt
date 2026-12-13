@@ -328,6 +328,8 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
                     localAudio = { item -> losslessFileFor(item) },
                     liveDsf = c.liveDataSourceFactory(),
                     prepareGate = c.cast.prepareGate,
+                    // C27: offline, a stream that can't be had is reported at once (not after 3 s of retries).
+                    offline = { !c.network.online.value },
                 )
             )
             .setAudioAttributes(
@@ -1607,6 +1609,19 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
                     }
                 }
                 is NetworkRetry.Step.WaitForNetwork -> {
+                    // C27 (1.8.9.6; 1.8.9.5's night hunt: a streamed song lost the network at 6:24 and sat stopped 73 s,
+                    // until the Wi-Fi came back, with songs on the phone further on): playing, a streamed song that can't
+                    // go on offline gives way to the next song on the phone, in play order, which starts at once. Paused,
+                    // nothing moves or starts; with no song on the phone ahead it waits for the network as before.
+                    val onPhone = if (player.playWhenReady && !c.availableOffline(id)) nextOnPhone() else null
+                    if (onPhone != null) {
+                        AudioDiagnostics.log("song", "$id: $what at ${pos / 1000} s while offline: on to ${player.getMediaItemAt(onPhone).mediaId}, which is on the phone")
+                        c.player.reportError(tr(R.string.you_re_offline_check_your_connection))
+                        player.seekTo(onPhone, 0)
+                        player.prepare()
+                        player.play()
+                        return
+                    }
                     AudioDiagnostics.log("song", "$id: $what at ${pos / 1000} s while offline: waiting for the network (${step.wait} of ${NetworkRetry.MAX_WAITS})")
                     if (step.wait == 1) c.player.reportError(tr(R.string.you_re_offline_check_your_connection))
                     netJob = scope.launch {
@@ -1674,6 +1689,16 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
         player.prepare()
         player.seekTo(pos)
         if (!paused) player.play()
+    }
+
+    /** C27: the next song after the current one, in play order, that plays without a network; null when there's none. */
+    private fun nextOnPhone(): Int? {
+        val tl = player.currentTimeline
+        if (tl.isEmpty || player.currentMediaItemIndex !in 0 until tl.windowCount) return null
+        val shuffled = player.shuffleModeEnabled
+        return OfflineQueue.passOver(player.currentMediaItemIndex, { i -> tl.getNextWindowIndex(i, Player.REPEAT_MODE_OFF, shuffled).let { if (it == C.INDEX_UNSET) -1 else it } }) { i ->
+            player.getMediaItemAt(i).let { it.toSong()?.isLive != true && c.availableOffline(it.mediaId) }
+        }
     }
 
     /** The move to the next song after one that wouldn't play, while it's waiting. */
