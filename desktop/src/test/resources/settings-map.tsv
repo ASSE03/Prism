@@ -157,7 +157,7 @@ Player	player_menu_tiles	B		Big tiles in player menu	Top items of player menu
 Lyrics & Sing	lyrics_blur	A	look	Blur other lines	
 Lyrics & Sing	lyrics_progress_line	A	look	Progress line on lyrics	
 Lyrics & Sing	lyrics_source_button	A	look	Source button on lyrics	
-Lyrics & Sing	lyrics_sing_button	D		Sing button on lyrics	Sing
+Lyrics & Sing	lyrics_sing_button	A		Sing button on lyrics	Sing
 Lyrics & Sing	lyrics_order	A		Lyric source order	
 Lyrics & Sing	lyrics_off	A		Lyric sources turned off	
 Lyrics & Sing	prefer_synced	A		Prefer synced lyrics	
@@ -169,8 +169,8 @@ Lyrics & Sing	lyrics_file_words	D		Word timing in saved files	Downloads
 Lyrics & Sing	lyrics_file_translation	D		Translation in saved files	Downloads
 Lyrics & Sing	romanize_lyrics	A		Romanized lyrics	
 Lyrics & Sing	romanize_all	A		Romanize own-language script too	
-Lyrics & Sing	sing_always_ready	D		Prepare Sing ahead	Sing
-Lyrics & Sing	sing_cache_mb	D		Space for separated vocals	Sing
+Lyrics & Sing	sing_always_ready	A		Prepare Sing ahead	Sing
+Lyrics & Sing	sing_cache_mb	A		Space for separated vocals	Sing
 Lyrics & Sing	lyrics_scale	A	look	Lyric size	
 Lyrics & Sing	lyrics_font	A	look	Lyric font	
 Lyrics & Sing	lyrics_font_name	X		Imported lyric font's name	

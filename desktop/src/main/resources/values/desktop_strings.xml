@@ -408,4 +408,17 @@
     <string name="d_whats_new_ambient">Ambient desk screen: big cover, clock, and live lyrics from the player menu or Ctrl+Shift+A.</string>
     <string name="d_whats_new_links">Open YouTube Music and prism:// links by pasting into Search or dropping onto the window.</string>
     <string name="d_whats_new_blend">Blend: share your taste as a QR code for a friend\'s phone or paste their code in Library → Blend.</string>
+    <!-- desktop/sing -->
+    <string name="d_mb_download_mb_on_this_computer">%1$s MB download, %2$s MB on this computer</string>
+    <string name="d_sing_separates_each_song_s_voice">Sing separates each song\'s voice from its music on this computer, with no server. It needs a one-time download: %1$s.</string>
+    <string name="d_sing_quick_slow">This computer is too slow for the full separation, so Sing uses the quick way: it takes out what\'s in the middle of the mix, where the voice usually is. It\'s less clean, and a mono song stays as it is.</string>
+    <string name="d_on_this_computer_click_to_remove">On this computer, %1$s · click to remove</string>
+    <string name="d_takes_the_singer_s_voice_out">Takes the singer\'s voice out of songs, on this computer, for karaoke. Downloaded once.</string>
+    <string name="d_the_playing_song_and_the_next">The playing song and the next are separated in the background even with Sing off. It uses more of the processor while music plays.</string>
+    <string name="d_mic_blocked">Windows keeps apps off the microphone. Turn on \"Let desktop apps access your microphone\" in Windows\' privacy settings, then try again.</string>
+    <string name="d_mic_busy">Another app is using the microphone. Close it and try again.</string>
+    <string name="d_mic_silent">Prism hears only silence. Windows may be keeping apps off the microphone: check \"Let desktop apps access your microphone\" in Windows\' privacy settings.</string>
+    <string name="d_open_mic_settings">Open microphone settings</string>
+    <string name="d_recognize_kept">It\'ll be looked up the next time Prism is online. You\'ll find it under Recognized.</string>
+    <string name="d_recognize_hint">Recognize a song playing near you</string>
 </resources>

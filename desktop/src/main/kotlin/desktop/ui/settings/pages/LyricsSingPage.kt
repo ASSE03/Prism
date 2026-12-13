@@ -9,6 +9,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.collectAsState
+import kotlinx.coroutines.launch
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -34,6 +36,7 @@ import com.prism.music.data.prefs.RomanizeMode
 import com.prism.music.tr
 import com.prism.music.ui.screens.ShowOption
 import com.prism.music.ui.screens.settings.ChoiceRow
+import com.prism.music.ui.screens.settings.LinkRow
 import com.prism.music.ui.screens.settings.PickListRow
 import com.prism.music.ui.screens.settings.PickRow
 import com.prism.music.ui.screens.settings.ShowChipsRow
@@ -139,6 +142,8 @@ object LyricsSingPage : PageSpec {
         "lyrics_translate", "lyrics_translate_to", "lyrics_translate_only", "romanize_lyrics", "romanize_all",
         "lyrics_extra_place", "lyrics_extra_size", "lyrics_extra_color", "lyrics_extra_italic",
         "prefer_synced", "skip_censored", "lyrics_order", "lyrics_off", "lyrics_source_button", "lyrics_offset_ms", "floating_lyrics",
+        // desktop/sing (B44).
+        "lyrics_sing_button", "sing_always_ready", "sing_cache_mb",
     )
 
     override fun value(s: AppSettings): String =
@@ -299,6 +304,22 @@ object LyricsSingPage : PageSpec {
                     changed = s.lyrics.floating != d.lyrics.floating,
                 ) { prefs.setFloatingLyrics(it) }
             }
+            // desktop/sing (B44): Sing, as on the phone (its model downloaded here; ONNX Runtime comes with Prism).
+            Group(tr(R.string.sing)) {
+                SwitchRow(
+                    tr(R.string.ls_sing_button), s.lyrics.singButton, info = tr(R.string.ls_sing_button_info), changed = s.lyrics.singButton != d.lyrics.singButton,
+                ) { prefs.setLyricsSingButton(it) }
+                desktop.sing.LocalSing.current?.let { SingModelRows(it) }
+                SwitchRow(
+                    tr(R.string.get_songs_ready_while_sing_is), s.singAlwaysReady, info = tr(R.string.d_the_playing_song_and_the_next),
+                    changed = s.singAlwaysReady != d.singAlwaysReady,
+                ) { prefs.setSingAlwaysReady(it) }
+                SliderRow(
+                    tr(R.string.room_for_sung_songs), s.singCacheMb.toFloat().coerceAtMost(SING_ROOM_TOP), 256f..SING_ROOM_TOP, ::singRoomText, steps = 15,
+                    changed = s.singCacheMb != d.singCacheMb,
+                ) { prefs.setSingCacheMb(if (it >= SING_ROOM_TOP - 1f) com.prism.music.data.prefs.SING_ROOM_UNLIMITED else kotlin.math.round(it).toInt()) }
+                desktop.sing.LocalSing.current?.let { SingClearRow(it) }
+            }
         }
     }
 }
@@ -359,5 +380,44 @@ private fun SourcesRow(ctx: PageContext) {
                 IconButton(onClick = { move(i + 1) }, enabled = i < order.lastIndex) { Icon(PrismIcons.named("ChevronDown"), tr(R.string.move_down), Modifier.size(18.dp)) }
             }
         }
+    }
+}
+
+// ---------------------------------------------------------------------------- desktop/sing (B44)
+
+/** The room slider's top: past 4 GB it's "Unlimited" (the phone's LS_SING_ROOM_TOP). */
+private const val SING_ROOM_TOP = 4096f + 256f
+
+private fun singRoomText(mb: Float): String =
+    if (mb >= SING_ROOM_TOP - 1f) tr(R.string.unlimited) else (mb / 1024f).let { gb -> if (gb >= 1) tr(R.string.t_1f_gb).format(gb) else "${kotlin.math.round(mb).toInt()} MB" }
+
+/** Sing's voice separation: on this computer (click to remove), downloading, or needed with its size (click to download). */
+@Composable
+private fun SingModelRows(parts: desktop.sing.SingParts) {
+    val state by parts.model.state.collectAsState()
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    LinkRow(
+        tr(R.string.sing_s_voice_separation),
+        value = when (val m = state) {
+            desktop.sing.SingModel.State.Ready -> tr(R.string.d_on_this_computer_click_to_remove, "${parts.model.sizeOnDisk() / 1_000_000} MB")
+            is desktop.sing.SingModel.State.Downloading -> tr(R.string.downloading_5, (m.fraction * 100).toInt())
+            else -> tr(R.string.needed_for_sing, parts.model.sizeText())
+        },
+        info = tr(R.string.d_takes_the_singer_s_voice_out), action = true,
+    ) {
+        when (state) {
+            desktop.sing.SingModel.State.Ready -> { scope.launch { parts.sing.removeModel(parts.model) } }
+            is desktop.sing.SingModel.State.Downloading -> {}
+            else -> scope.launch { parts.sing.downloadModel(parts.model) }
+        }
+    }
+}
+
+/** Clear sung songs: every song's separated vocals go (worked out again the next time). */
+@Composable
+private fun SingClearRow(parts: desktop.sing.SingParts) {
+    var used by remember { mutableStateOf(parts.sing.store.bytes()) }
+    LinkRow(tr(R.string.clear_sung_songs), value = tr(R.string.using, "${used / 1_000_000} MB"), info = tr(R.string.songs_are_worked_out_again_the), action = true) {
+        parts.sing.clearStore(); used = 0
     }
 }

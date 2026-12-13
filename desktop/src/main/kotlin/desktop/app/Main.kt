@@ -76,6 +76,8 @@ internal fun createPlayerController(
     corrections: desktop.data.HeadphoneCorrections? = null,
     eqPresets: com.prism.music.data.prefs.EqPresetStore? = null,
     podcasts: desktop.podcasts.DesktopPodcasts? = null,
+    /** desktop/sing: while Sing is on, songs play in its key. */
+    sing: desktop.sing.DesktopSing? = null,
 ): PlayerController {
     if (System.getProperty("prism.fakePlayer") != null) return FakePlayer.withDemoQueue()
     val resolver = StreamResolver(android.content.Context(), net.http, settings, inner).also { net.resolver = it }
@@ -94,7 +96,7 @@ internal fun createPlayerController(
                     eq = desktop.data.EqPresetsOnDesktop.effective(it.eq, corrections?.outputNow(), eqPresets),
                     episodeSpeed = podcasts?.speed?.value ?: 1f,
                 )
-            }
+            }.let { desktop.sing.SingSetup.withSing(it, sing) }
         },
         loudness = loudness, youtubeLoudness = youtubeLoudness, heard = heard,
         songForVideo = { v -> ytm?.let { y -> kotlinx.coroutines.runBlocking { kotlinx.coroutines.withTimeoutOrNull(8_000) { y.songForVideo(v) } } } },
@@ -256,7 +258,23 @@ fun main(args: Array<String>) {
                 )
             }
             var whatsNewRequests by remember { mutableStateOf(0) }
-            val player = remember { createPlayerController(net, settingsRepo, inner, ytm, loudness, heard, corrections, eqPresets, podcasts).also { shutdown.player.set(it as? AutoCloseable) } }
+            // desktop/sing (B44): Sing, made before the player (its key rides on the player's pitch).
+            val singPlayer = remember { java.util.concurrent.atomic.AtomicReference<PlayerController?>() }
+            val singParts = remember {
+                desktop.sing.SingSetup.sing(dataDir, net.http, net.streamHttp, { net.resolver }, { settingsRepo.current }) { singPlayer.get()?.state?.value?.current?.id }
+            }
+            val player = remember { createPlayerController(net, settingsRepo, inner, ytm, loudness, heard, corrections, eqPresets, podcasts, sing = singParts.sing).also { shutdown.player.set(it as? AutoCloseable) } }
+            // desktop/sing (B44, B45): Sing on the player's decks, and song recognition by the search box (the microphone
+            // is opened only when the listener asks; fingerprints kept offline are looked up a little after start).
+            DisposableEffect(player) {
+                singPlayer.set(player)
+                val attached = desktop.sing.SingSetup.attach(singParts, player, settingsRepo.flow, appScope)
+                onDispose { attached.close() }
+            }
+            val recognize = remember(player) {
+                desktop.sing.SingSetup.recognize(net.http, ytm, { database?.db?.recognitions() }, player, appScope) { desktop.services.DesktopServices.browse(it) }
+            }
+            LaunchedEffect(recognize) { kotlinx.coroutines.delay(10_000); runCatching { recognize.recognizer.lookUpPending() } }
             LaunchedEffect(player, podcasts) {
                 val tracker = desktop.podcasts.EpisodeTracker(podcasts.progress)
                 try {
@@ -601,7 +619,7 @@ fun main(args: Array<String>) {
 
                             // Holiday Mode (B13): asked once a season, the first time Prism opens in its month.
                             desktop.ui.settings.pages.HolidayModeQuestion(lookStore, looksContext, appSettings.onboarded || signedInAccount != null)
-                            CompositionLocalProvider(desktop.data.extras.LocalSongExtras provides songExtras) {
+                            CompositionLocalProvider(desktop.data.extras.LocalSongExtras provides songExtras, desktop.sing.LocalSing provides singParts, desktop.recognize.LocalRecognize provides recognize) {
                             PrismDesktopShell(
                                 fullPlayerRequests = fullPlayerRequests,
                                 player = player,

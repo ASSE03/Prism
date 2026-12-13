@@ -55,6 +55,10 @@ object Licenses {
             listOf("com.google.zxing")),
         Library("OkHttp, Okio", "Square", "Apache-2.0", listOf("apache-2.0"), "https://square.github.io/okhttp",
             listOf("com.squareup.okhttp3", "com.squareup.okio")),
+        // desktop/sing (B44): Sing's engine (only its Windows x64 library, carried in the app) and its downloaded model.
+        Library("ONNX Runtime (Sing's engine)", "Microsoft", "MIT", listOf("onnxruntime-windows"), "https://github.com/microsoft/onnxruntime"),
+        Library("Spleeter, 2-stem model (Sing; downloaded on first use)", "Deezer; ONNX conversion by sherpa-onnx", "MIT", listOf("spleeter"),
+            "https://github.com/deezer/spleeter"),
         Library("Kotlin, kotlinx coroutines, serialization, datetime, atomicfu", "JetBrains", "Apache-2.0",
             listOf("apache-2.0"), "https://kotlinlang.org", listOf("org.jetbrains.kotlin", "org.jetbrains.kotlinx")),
         Library("Compose Multiplatform", "JetBrains, the Android Open Source Project", "Apache-2.0", listOf("apache-2.0"),
