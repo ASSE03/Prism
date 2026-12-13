@@ -77,6 +77,8 @@ class CanvasLoopUiTest {
         }
         waitFor { none.get() != null }
         assertEquals(false, none.get())
+        // Its picture goes at the next frame drawn: the still cover under it stays.
+        waitFor { rule.onAllNodesWithTag("canvas_loop_cover").fetchSemanticsNodes().isEmpty() }
         assertTrue(rule.onAllNodesWithTag("canvas_loop_cover").fetchSemanticsNodes().isEmpty())
     }
 
@@ -90,7 +92,7 @@ class CanvasLoopUiTest {
             }
         }
         waitFor { ready.get() != null }
-        assertEquals("a first frame still shows", true, ready.get())
+        assertEquals("a first frame still shows (${CanvasLoopStats.lastError})", true, ready.get())
         assertFalse(canvasMoves(shown = false, hold = false, reduceMotion = false, pausedLong = false))
     }
 }

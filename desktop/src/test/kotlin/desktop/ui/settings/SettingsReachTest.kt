@@ -150,8 +150,8 @@ class SettingsReachTest {
         // 285: the Discord status (discord_presence) is B, through the Discord app on the computer (milestone 4, B5).
         // 294: Replay's nine (Replay's card and graph, hours, theme colors, the stories' type, the three notices, Finish
         // the lyric) since the desktop has Replay (milestone 4, B1-B3).
-        // 296: Canvas on and its animated covers (canvas_enabled, canvas_covers) since the desktop plays them (desktop/picture, B29).
-        assertEquals("A and B settings in the map", 296, reachable.size)
+        // 303: Canvas on, its animated covers and its sheet's seven rows since the desktop plays them (desktop/picture, B29, B30).
+        assertEquals("A and B settings in the map", 303, reachable.size)
         assertTrue("setters read from Settings.kt: ${setters.size}", setters.size > 300)
         // Looks holds no setting of its own (a Look is all of the look settings): the map has no rows for it.
         assertEquals("every page of the map is known", phonePages.keys - "Looks", map.map { it.page }.toSet() - "Not on a page")

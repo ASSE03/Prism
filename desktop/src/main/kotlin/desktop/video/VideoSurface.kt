@@ -33,21 +33,34 @@ enum class VideoFit { CROP, FIT }
  * Where a picture of [srcW]×[srcH] is drawn in a box of [boxW]×[boxH] (pure; [VideoSurface] draws with it): the part of
  * the picture to take and where it lands. [focusX]/[focusY] (0..1) say which part a crop keeps (0.5: the middle).
  */
-fun videoRects(srcW: Int, srcH: Int, boxW: Float, boxH: Float, fit: VideoFit, focusX: Float = 0.5f, focusY: Float = 0.5f): Pair<Rect, Rect> {
+fun videoRects(
+    srcW: Int, srcH: Int, boxW: Float, boxH: Float, fit: VideoFit, focusX: Float = 0.5f, focusY: Float = 0.5f,
+    /**
+     * B30: black bars baked into the frame, as shares of its width and height (left, top, right, bottom): only the
+     * picture inside them is shown. Bars leaving less than a tenth are ignored, as on the phone (cropTransform).
+     */
+    bars: FloatArray? = null,
+): Pair<Rect, Rect> {
     if (srcW <= 0 || srcH <= 0 || boxW <= 0f || boxH <= 0f) return Rect.makeWH(0f, 0f) to Rect.makeWH(0f, 0f)
-    val src = srcW.toFloat() / srcH
+    val across = bars?.let { 1f - it[0] - it[2] }?.takeIf { it > 0.1f } ?: 1f
+    val down = bars?.let { 1f - it[1] - it[3] }?.takeIf { it > 0.1f } ?: 1f
+    val x0 = if (across == 1f) 0f else bars!![0] * srcW
+    val y0 = if (down == 1f) 0f else bars!![1] * srcH
+    val pw = srcW * across
+    val ph = srcH * down
+    val src = pw / ph
     val box = boxW / boxH
     return when (fit) {
         VideoFit.CROP -> {
             // Take the largest part of the picture with the box's shape.
-            val (w, h) = if (src > box) srcH * box to srcH.toFloat() else srcW.toFloat() to srcW / box
-            val x = (srcW - w) * focusX.coerceIn(0f, 1f)
-            val y = (srcH - h) * focusY.coerceIn(0f, 1f)
+            val (w, h) = if (src > box) ph * box to ph else pw to pw / box
+            val x = x0 + (pw - w) * focusX.coerceIn(0f, 1f)
+            val y = y0 + (ph - h) * focusY.coerceIn(0f, 1f)
             Rect.makeXYWH(x, y, w, h) to Rect.makeWH(boxW, boxH)
         }
         VideoFit.FIT -> {
             val (w, h) = if (src > box) boxW to boxW / src else boxH * src to boxH
-            Rect.makeWH(srcW.toFloat(), srcH.toFloat()) to Rect.makeXYWH((boxW - w) / 2, (boxH - h) / 2, w, h)
+            Rect.makeXYWH(x0, y0, pw, ph) to Rect.makeXYWH((boxW - w) / 2, (boxH - h) / 2, w, h)
         }
     }
 }
@@ -56,6 +69,8 @@ fun videoRects(srcW: Int, srcH: Int, boxW: Float, boxH: Float, fit: VideoFit, fo
 class VideoPicture internal constructor(val stream: VideoStream) {
     internal var image by mutableStateOf<Image?>(null)
     internal var version by mutableIntStateOf(0)
+    /** The time of the frame shown (its stream's), read with [version]. */
+    var shownMs: Long = 0; internal set
 
     /** A frame has been shown (the picture is ready: the cover under it can go). */
     val ready: Boolean get() = image != null
@@ -91,6 +106,7 @@ fun rememberVideoPicture(stream: VideoStream, clock: () -> Long, running: Boolea
             stream.recycle(f)
             picture.image?.close()
             picture.image = next
+            picture.shownMs = f.timeMs
             picture.version++
         }
     }
@@ -110,11 +126,16 @@ fun VideoImage(
     focusX: Float = 0.5f,
     focusY: Float = 0.5f,
     sizesStream: Boolean = true,
+    /** Black bars in the frame to leave out ([videoRects]). */
+    bars: FloatArray? = null,
+    /** Where a crop sits across, by the shown frame's time (a loop's scenes each have their own); else [focusX]. */
+    focusAt: ((Long) -> Float)? = null,
 ) {
     Canvas(if (sizesStream) modifier.onSizeChanged { picture.stream.setMaxSize(it.width, it.height) } else modifier) {
         picture.version // a new frame redraws
         val img = picture.image ?: return@Canvas
-        val (src, dst) = videoRects(img.width, img.height, size.width, size.height, fit, focusX, focusY)
+        val fx = focusAt?.invoke(picture.shownMs) ?: focusX
+        val (src, dst) = videoRects(img.width, img.height, size.width, size.height, fit, fx, focusY, bars)
         drawIntoCanvas { it.nativeCanvas.drawImageRect(img, src, dst, FilterMipmap(FilterMode.LINEAR, MipmapMode.NONE), null, true) }
     }
 }

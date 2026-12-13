@@ -245,7 +245,12 @@ fun main() {
                 }
             }
             // desktop/picture (B29): Canvas, the phone's finders and rules, following the song playing and Canvas's settings.
-            val canvas = remember { desktop.canvas.DesktopCanvas(net.http, File(dataDir, "canvas"), { settingsRepo.current.effective() }, appScope) }
+            val canvas = remember {
+                desktop.canvas.DesktopCanvas(net.http, File(dataDir, "canvas"), { settingsRepo.current.effective() }, appScope).also { c ->
+                    // B30: loops cut from music videos, their rows in the database (none without one).
+                    if (database != null) c.clips = desktop.canvas.DesktopClips(net.http, net.streamHttp, inner, ytm, database, File(dataDir, "canvas"), { settingsRepo.current.effective() })
+                }
+            }
             LaunchedEffect(player, canvas) { desktop.canvas.followPlayer(canvas, player, settingsRepo.flow) }
             LaunchedEffect(player, services) { services.start(player, { settingsRepo.current }, settingsRepo.flow, appScope) }
             // Plays kept the phone's way (desktop.data.PlayHistory), from the player's state.

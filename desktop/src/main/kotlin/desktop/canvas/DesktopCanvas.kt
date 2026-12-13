@@ -69,6 +69,16 @@ class DesktopCanvas(
     @Volatile var loops: (suspend (song: Song, hasCover: Boolean, spotifys: Boolean) -> CanvasArtwork?)? = null
 
     /**
+     * B30: the loops from music videos ([DesktopClips]); sets [loops], and the song's own "Use:" choice and the early
+     * look-up beside the cover's come from it. Null without a database (the loops' choices are kept there).
+     */
+    @Volatile var clips: DesktopClips? = null
+        set(value) {
+            field = value
+            loops = value?.let { c -> { song, hasCover, spotifys -> c.loop(song, hasCover, spotifys, hidden = song.id in repo.hiddenLoops.value) } }
+        }
+
+    /**
      * The seam for Spotify's own canvas (B31): [read] is the web-player session's GraphQL reader (the phone's
      * `SpotifyCanvas(read)`), [signedIn] whether that session is there now. Spotify is then asked first while "Spotify's
      * canvas first" is on, as on the phone; its answers are kept in `spotify_canvas.json` beside the covers' index.
@@ -99,7 +109,12 @@ class DesktopCanvas(
             val coverHidden = song.id in repo.hidden.value
             val spotifyHidden = song.id in repo.hiddenSpotify.value
             val spotifyTried = repo.spotifyAsked() && !spotifyHidden
-            val loopFirst = playerLoopFirst(s, metered = false, songChoice = null, hidden = loopHidden, isSong = true, spotifyTried = spotifyTried)
+            val clips = clips
+            // The video's look-up runs beside the cover's (the phone's 1.8.7: seconds less before a loop shows).
+            if (clips != null && !loopHidden) launch { clips.findAhead(song) }
+            val choice = if (s.behavior.canvas.useVideos) clips?.choice(song) else null
+            val loopFirst = s.behavior.canvas.useVideos &&
+                playerLoopFirst(s, metered = false, songChoice = choice, hidden = loopHidden, isSong = true, spotifyTried = spotifyTried)
             playerCanvas(
                 s, song, repo, coverHidden = coverHidden, metered = false, coverAllowed = true, loopFirst = loopFirst,
                 loop = { hasCover, spotifys -> if (loopHidden) null else loops?.invoke(song, hasCover, spotifys) },
@@ -132,6 +147,15 @@ class DesktopCanvas(
     }
 
     fun loopHidden(song: Song): Boolean = song.id in repo.hiddenLoops.value
+
+    /** The ⋯ menu's "Not this video" for [song]: its loop's video is set aside and another looked for (B30). */
+    fun notThisVideo(song: Song) {
+        val c = clips ?: return
+        scope.launch {
+            runCatching { c.repo.rejectVideo(song.id) }
+            if (following?.id == song.id) refresh()
+        }
+    }
 }
 
 /** A song a canvas is looked up for (the phone's ClipGate.isSong): not a feed's episode, a file, an upload or a live station. */

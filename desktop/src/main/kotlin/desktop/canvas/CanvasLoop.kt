@@ -103,13 +103,24 @@ fun CanvasLoop(
     val hidden = LocalHiddenByPlayer.current
     var url by remember(art.url) { mutableStateOf(art.url) }
     var failed by remember(art.url) { mutableStateOf(false) }
-    val stream = remember(url) { VideoStream(VideoSource.Link(url, name = "canvas"), loop = true) }
+    val clip = art.clip
+    val stream = remember(url) {
+        // B30: a loop from a music video plays only its part of the kept file, round and round.
+        // FFmpeg's own decoder: loops are short and small, and Windows' decoder has only a few sessions to give (a music
+        // video playing beside a canvas keeps one; loops opened one after another kept the GPU's sessions busy in tests).
+        if (clip != null) VideoStream(VideoSource.Link(clipFile(url), name = "clip"), loop = true, hardware = false, part = clipPart(clip))
+        else VideoStream(VideoSource.Link(url, name = "canvas"), loop = true, hardware = false)
+    }
+    // A loop's black bars stay out of the picture, and its crop follows the scene playing (the phone's cropTransform).
+    val bars = remember(clip) { clip?.bars?.takeIf { it.any }?.let { floatArrayOf(it.left, it.top, it.right, it.bottom) } }
+    val focusAt: ((Long) -> Float)? = remember(clip) { clip?.let { c -> { ms: Long -> c.cropAt(c.startMs + ms.coerceAtLeast(0) % c.lengthMs.coerceAtLeast(1)) } } }
     DisposableEffect(stream) { onDispose { stream.close() } }
     val ready by rememberUpdatedState(onReady)
     // The square picture failed (a link gone): the upright one, else the still cover stays.
     LaunchedEffect(stream) {
         while (stream.failure == null && stream.info == null) delay(150)
         if (stream.failure != null) {
+            CanvasLoopStats.lastError = "${stream.failure}"
             val other = art.fallbackUrl
             if (other != null && url != other) url = other else { failed = true; ready(false) }
         }
@@ -132,11 +143,11 @@ fun CanvasLoop(
     val shownAlpha by animateFloatAsState(if (picture.ready) 1f else 0f, tween(if (settings.reduceMotion) 0 else 450), label = "canvasIn")
     Box(modifier.graphicsLayer { alpha = shownAlpha }.testTag("canvas_loop_${place.name.lowercase()}")) {
         when (place) {
-            CanvasPlace.COVER -> VideoImage(picture, Modifier.fillMaxSize(), VideoFit.CROP)
+            CanvasPlace.COVER -> VideoImage(picture, Modifier.fillMaxSize(), VideoFit.CROP, bars = bars, focusAt = focusAt)
             CanvasPlace.WINDOW -> BoxWithConstraints(Modifier.fillMaxSize()) {
                 val windowAspect = if (maxHeight.value > 0f) maxWidth.value / maxHeight.value else 1f
                 if (!narrowInWindow(picture.aspect, windowAspect)) {
-                    VideoImage(picture, Modifier.fillMaxSize(), VideoFit.CROP)
+                    VideoImage(picture, Modifier.fillMaxSize(), VideoFit.CROP, bars = bars, focusAt = focusAt)
                 } else {
                     // The blurred surround: the same frame, filling and softened (no larger decode for it).
                     VideoImage(picture, Modifier.fillMaxSize().blur(48.dp).testTag("canvas_surround"), VideoFit.CROP, sizesStream = false)
@@ -157,4 +168,18 @@ fun CanvasLoop(
             }
         }
     }
+}
+
+/** The kept file of a loop from a music video, from its address ("file://" + path + "#start-end", the phone's fileUrl). */
+fun clipFile(url: String): String = url.removePrefix("file://").substringBeforeLast('#')
+
+/** The loop's part of its kept file, in the file's own time (the phone's loopCut, without its key-frame slack). */
+fun clipPart(clip: com.prism.music.data.canvas.VideoClip): LongRange {
+    val start = (clip.startMs - clip.fileStartMs).coerceAtLeast(0)
+    return start..(clip.endMs - clip.fileStartMs).coerceAtLeast(start + 1)
+}
+
+/** What went wrong with the last canvas that couldn't play (diagnostics, tests). */
+object CanvasLoopStats {
+    @Volatile var lastError: String? = null
 }

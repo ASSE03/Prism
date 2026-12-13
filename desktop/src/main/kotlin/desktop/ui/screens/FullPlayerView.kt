@@ -467,6 +467,11 @@ fun FullPlayerView(
             }
         }
 
+        // desktop/picture (B29): Canvas's "Lyrics": the line being sung stays over a full-window canvas while the controls are away.
+        if (canvasFull && !lyricsOpen && settings.behavior.canvas.lyrics && controlsAway) {
+            desktop.video.SungLine(lyrics.lyrics, positionNow, Modifier.align(Alignment.BottomCenter), settings.reduceMotion)
+        }
+
         // Top-left Esc pill
         Row(
             Modifier.align(Alignment.TopStart).padding(start = 20.dp, top = 14.dp).clip(shapes.pill)

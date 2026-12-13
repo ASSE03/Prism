@@ -94,7 +94,7 @@ Player	player_times	A	look	Which times show
 Player	mesh_speed	A	look	Color mesh speed	
 Player	mesh_intensity	A	look	Color mesh strength	
 Player	player_blur	A	look	Background blur amount	
-Player	canvas_fills_background	D	look	Canvas fills the whole player	Canvas
+Player	canvas_fills_background	A	look	Canvas fills the whole player	Canvas sheet (desktop/picture)
 Player	scrubber_thickness	A	look	Progress bar thickness	
 Player	scrubber_thumb	A	look	Progress bar handle	
 Player	volume_matches_progress	A	look	Volume slider styled like progress bar	
@@ -139,17 +139,17 @@ Player	lock_screen_hide_song	C		Hide song on lock screen
 Player	player_screen_on	B		Keep screen on with player open	Block Windows display sleep in full view
 Player	sideways_video_full	C		Turned phone fills screen with video	
 Player	canvas_covers	A		Animated covers play	
-Player	canvas_use_videos	D		Loops cut from music videos	Canvas
-Player	canvas_video_first	D		Video loop before animated cover	Canvas
-Player	canvas_keep_controls	D		Controls stay over Canvas	Canvas
-Player	canvas_lyrics	D		Sung line over Canvas	Canvas
-Player	canvas_lighter	D		Lower-resolution loops	Canvas
+Player	canvas_use_videos	A		Loops cut from music videos	Canvas sheet (desktop/picture)
+Player	canvas_video_first	A		Video loop before animated cover	Canvas sheet (desktop/picture)
+Player	canvas_keep_controls	A		Controls stay over Canvas	Canvas sheet (desktop/picture)
+Player	canvas_lyrics	A		Sung line over Canvas	Canvas sheet (desktop/picture)
+Player	canvas_lighter	A		Lower-resolution loops	Canvas sheet (desktop/picture)
 Player	canvas_videos_cellular	C		Video loops on mobile data	
 Player	canvas_spotify_first	D		Spotify's canvas first	Canvas
 Player	canvas_spotify_offered	X		Spotify canvas offer answered	
 Player	canvas_moves_in_saver	D		Canvas moves in battery saver	Canvas
 Player	canvas_immersive_source	D		Canvas source in immersive	Canvas
-Player	canvas_brightness	D	look	Canvas brightness	Canvas
+Player	canvas_brightness	A	look	Canvas brightness	Canvas sheet (desktop/picture)
 Player	lock_screen_player_look	C	look	Lock screen copies player look	
 Player	player_hidden_parts	B	look	Hidden player parts	Desktop full player's part list
 Player	player_menu_hidden	B		Hidden items in player menu	Player ⋯ / right-click menu
