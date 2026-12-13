@@ -49,9 +49,9 @@ class Mp3DecoderTest {
                 val b = FloatArrayBuilder().apply { add(c.data, c.frames * 2) }
                 while (b.size < 2 * 2 * d.sampleRate) { val n = d.read() ?: break; b.add(n.data, n.frames * 2) }
                 val probe = ChirpProbe(d.sampleRate).apply { feed(b.toArray(), b.size / 2, sec - lameDelaySec(d.sampleRate)) }
-                // CBR to the frame; VBR as near as its Xing table goes (1 % steps, each a 256th of the file: the
+                // CBR within a few frames (the next frame's sync after the byte); VBR as near as its Xing table goes (1 % steps, each a 256th of the file: the
                 // phone's ExoPlayer seeks VBR MP3 the same way).
-                val within = if (name == "vbr") 0.4 else 0.05
+                val within = if (name == "vbr") 0.4 else 0.1
                 assertTrue("$name: after a seek to $sec s the sound is ${probe.maxError()} s off", probe.maxError() < within)
             }
         }

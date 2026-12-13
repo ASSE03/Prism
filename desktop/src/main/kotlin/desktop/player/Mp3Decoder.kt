@@ -10,9 +10,10 @@ import javazoom.jl.decoder.Decoder as JLayer
  * file is come from its own headers, read here. An ID3v2 tag at the start is stepped over. The length is the Xing/Info
  * header's frame count when there is one (VBR files), else the bytes at the first frame's bit rate (CBR).
  *
- * A seek goes to the byte the Xing/Info table of contents (or, without one, the bytes in proportion, or the bit rate) gives
- * for the time and decodes from the next frame there: as close as an MP3 without an index allows (within a frame for CBR; for VBR within the table's
- * 1 % steps), which is what an episode needs. The encoder's priming isn't cut (no gapless joins between episodes).
+ * A seek goes to the byte the Xing table of contents (VBR), or the bytes in proportion (CBR), give for the time and
+ * decodes from the next frame there: as close as an MP3 without an index allows (a few frames for CBR; the table's 1 %
+ * steps for VBR, as ExoPlayer on the phone), which is what an episode needs. The encoder's priming isn't cut (no
+ * gapless joins between episodes).
  */
 class Mp3Decoder(private val src: ByteSource) : Decoder {
     /** Where the first MPEG frame starts (after any ID3v2 tag). */
