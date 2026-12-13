@@ -840,6 +840,8 @@ fun NowPlayingScreen(onCollapse: () -> Unit) {
 
     // Only ever the song's album (tapping it opens the album); nothing for songs without one.
     val originAlbum = song.album?.takeIf { it.id != null && it.title.isNotBlank() }
+    val queueSource by c.queue.source.collectAsState()
+    val playlistOrigin = if (settings.player.showPlayingFromPlaylist) playingFromPlaylist(queueSource) else null
 
     // The bottom row's buttons that open something over the player (Settings → Player → Buttons).
     val onButton: (com.prism.music.data.prefs.PlayerButton) -> Unit = { b ->
@@ -1263,12 +1265,19 @@ fun NowPlayingScreen(onCollapse: () -> Unit) {
                         .clip(RoundedCornerShape(2.dp))
                         .background(Color.White.copy(alpha = 0.6f)),
                 )
-                if (collapse.value < 0.999f && settings.showPlayingFrom && originAlbum != null) PlaybackOriginCaption(
-                    // The song's own album, which needn't be what's playing (a playlist, a radio): not "Playing from".
-                    tr(R.string.from_the_album_2, originAlbum.title),
-                    Modifier.align(Alignment.BottomCenter).graphicsLayer { alpha = 1f - p() },
-                ) {
-                    onCollapse(); nav.go(Routes.album(originAlbum.id!!))
+                if (collapse.value < 0.999f) {
+                    if (playlistOrigin != null) PlaybackOriginCaption(
+                        tr(R.string.tv_playing_from, playlistOrigin.title),
+                        Modifier.align(Alignment.BottomCenter).graphicsLayer { alpha = 1f - p() }.testTag("playerPlayingFromPlaylist"),
+                    ) {
+                        onCollapse(); nav.go(playlistOrigin.route)
+                    } else if (settings.showPlayingFrom && originAlbum != null) PlaybackOriginCaption(
+                        // The song's own album, which needn't be what's playing (a playlist, a radio): not "Playing from".
+                        tr(R.string.from_the_album_2, originAlbum.title),
+                        Modifier.align(Alignment.BottomCenter).graphicsLayer { alpha = 1f - p() },
+                    ) {
+                        onCollapse(); nav.go(Routes.album(originAlbum.id!!))
+                    }
                 }
             }
 
@@ -1611,6 +1620,7 @@ fun NowPlayingScreen(onCollapse: () -> Unit) {
                             onRevealPlayer = { queueControlsOpen = true },
                             onHidePlayer = { if (!controlsStay) queueControlsOpen = false },
                             onClose = { haptics.gestureEnd(); toggleQueue() },
+                            onCollapse = onCollapse,
                             modifier = Modifier.fillMaxSize().padding(top = HEADER_HEIGHT + 8.dp).graphicsLayer {
                                 alpha = panelFade
                                 translationY = (1f - panelFade) * 26.dp.toPx()

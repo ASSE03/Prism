@@ -6087,4 +6087,7 @@
     <string name="imp_link_empty">ไม่พบเพลงในเพลย์ลิสต์นี้</string>
     <string name="imp_link_failed">โหลดเพลย์ลิสต์นี้ไม่ได้ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง</string>
     <string name="imp_link_tunemymusic">จากบริการอื่น</string>
+    <string name="show_playing_from_playlist">แสดงแหล่งที่กำลังเล่น</string>
+    <string name="show_playing_from_playlist_info">แสดง \"กำลังเล่นจาก\" พร้อมชื่อเพลย์ลิสต์ในเครื่องเล่นและในคิว แตะเพื่อเปิดเพลย์ลิสต์</string>
+    <string name="show_playing_from_playlist_keywords">กำลังเล่นจาก เพลย์ลิสต์ คิว แหล่งที่มา</string>
 </resources>

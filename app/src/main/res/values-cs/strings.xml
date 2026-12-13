@@ -6360,4 +6360,7 @@
     <string name="imp_link_empty">V tomto playlistu nebyly nalezeny žádné skladby.</string>
     <string name="imp_link_failed">Tento playlist se nepodařilo načíst. Zkontrolujte připojení a zkuste to znovu.</string>
     <string name="imp_link_tunemymusic">Z jiné služby</string>
+    <string name="show_playing_from_playlist">Zobrazit, odkud se přehrává</string>
+    <string name="show_playing_from_playlist_info">Zobrazí \"Přehrává se z\" s názvem playlistu v přehrávači i ve frontě. Klepnutím playlist otevřete.</string>
+    <string name="show_playing_from_playlist_keywords">přehrává se z playlist fronta zdroj</string>
 </resources>

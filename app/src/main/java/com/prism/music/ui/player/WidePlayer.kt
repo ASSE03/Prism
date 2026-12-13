@@ -224,7 +224,7 @@ internal fun WidePlayerContent(
                         LyricsButtonsRow(song, lyricsState, onChangeSource = onLyricsSource, onNeedsDownload = onSingNeedsDownload)
                         Spacer(Modifier.height(10.dp))
                     }
-                    PlayerPane.QUEUE -> InlineQueue(onRevealPlayer = {}, onHidePlayer = {}, modifier = Modifier.fillMaxSize())
+                    PlayerPane.QUEUE -> InlineQueue(onRevealPlayer = {}, onHidePlayer = {}, modifier = Modifier.fillMaxSize(), onCollapse = onCollapse)
                     PlayerPane.STATS -> NerdStatsPanel(Modifier.fillMaxSize())
                 }
             }

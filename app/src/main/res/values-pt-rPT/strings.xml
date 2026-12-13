@@ -6269,4 +6269,7 @@
     <string name="imp_link_empty">Não foram encontradas músicas nesta lista.</string>
     <string name="imp_link_failed">Não foi possível carregar esta lista. Verifique a ligação e tente novamente.</string>
     <string name="imp_link_tunemymusic">De outro serviço</string>
+    <string name="show_playing_from_playlist">Mostrar de onde está a tocar</string>
+    <string name="show_playing_from_playlist_info">Mostra \"A tocar de\" com o nome da playlist no leitor e na fila. Toque para abrir a playlist.</string>
+    <string name="show_playing_from_playlist_keywords">a tocar de playlist fila origem</string>
 </resources>

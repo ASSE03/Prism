@@ -6360,4 +6360,7 @@
     <string name="imp_link_empty">В этом плейлисте не найдено треков.</string>
     <string name="imp_link_failed">Не удалось загрузить этот плейлист. Проверьте подключение и попробуйте снова.</string>
     <string name="imp_link_tunemymusic">Из другого сервиса</string>
+    <string name="show_playing_from_playlist">Показывать источник воспроизведения</string>
+    <string name="show_playing_from_playlist_info">Показывает «Воспроизведение из» с названием плейлиста в плеере и в очереди. Нажмите, чтобы открыть плейлист.</string>
+    <string name="show_playing_from_playlist_keywords">воспроизведение из плейлист очередь источник</string>
 </resources>

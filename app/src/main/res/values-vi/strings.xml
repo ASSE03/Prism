@@ -6087,4 +6087,7 @@
     <string name="imp_link_empty">Không tìm thấy bài hát nào trong danh sách phát này.</string>
     <string name="imp_link_failed">Không thể tải danh sách phát này. Kiểm tra kết nối rồi thử lại.</string>
     <string name="imp_link_tunemymusic">Từ dịch vụ khác</string>
+    <string name="show_playing_from_playlist">Hiển thị nguồn đang phát</string>
+    <string name="show_playing_from_playlist_info">Hiển thị \"Đang phát từ\" kèm tên danh sách phát trên trình phát và trong hàng đợi. Chạm để mở danh sách phát.</string>
+    <string name="show_playing_from_playlist_keywords">đang phát từ danh sách phát hàng đợi nguồn</string>
 </resources>

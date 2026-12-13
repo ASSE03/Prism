@@ -6178,4 +6178,7 @@
     <string name="imp_link_empty">Bu çalma listesinde şarkı bulunamadı.</string>
     <string name="imp_link_failed">Bu çalma listesi yüklenemedi. Bağlantınızı kontrol edip tekrar deneyin.</string>
     <string name="imp_link_tunemymusic">Başka bir hizmetten</string>
+    <string name="show_playing_from_playlist">Nereden çalındığını göster</string>
+    <string name="show_playing_from_playlist_info">Oynatıcıda ve sırada çalma listesi adıyla \"Şuradan çalınıyor\" satırını gösterir. Çalma listesini açmak için dokunun.</string>
+    <string name="show_playing_from_playlist_keywords">şuradan çalınıyor çalma listesi sıra kaynak</string>
 </resources>

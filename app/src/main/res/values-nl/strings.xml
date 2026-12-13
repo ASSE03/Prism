@@ -6178,4 +6178,7 @@
     <string name="imp_link_empty">Geen nummers gevonden in deze afspeellijst.</string>
     <string name="imp_link_failed">Kan deze afspeellijst niet laden. Controleer je verbinding en probeer het opnieuw.</string>
     <string name="imp_link_tunemymusic">Van een andere dienst</string>
+    <string name="show_playing_from_playlist">Toon waaruit wordt afgespeeld</string>
+    <string name="show_playing_from_playlist_info">Toont \"Afspelen uit\" met de naam van de afspeellijst in de speler en in de wachtrij. Tik erop om de afspeellijst te openen.</string>
+    <string name="show_playing_from_playlist_keywords">afspelen uit afspeellijst wachtrij bron</string>
 </resources>

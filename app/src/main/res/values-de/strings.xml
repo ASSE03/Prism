@@ -6178,4 +6178,7 @@
     <string name="imp_link_empty">In dieser Playlist wurden keine Titel gefunden.</string>
     <string name="imp_link_failed">Diese Playlist konnte nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.</string>
     <string name="imp_link_tunemymusic">Von einem anderen Dienst</string>
+    <string name="show_playing_from_playlist">Anzeigen, woher abgespielt wird</string>
+    <string name="show_playing_from_playlist_info">Zeigt \"Wiedergabe aus\" mit dem Namen der Playlist im Player und in der Warteschlange. Tippe darauf, um die Playlist zu öffnen.</string>
+    <string name="show_playing_from_playlist_keywords">wiedergabe aus playlist warteschlange quelle</string>
 </resources>

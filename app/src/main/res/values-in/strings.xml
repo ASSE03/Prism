@@ -6087,4 +6087,7 @@
     <string name="imp_link_empty">Tidak ada lagu yang ditemukan di playlist ini.</string>
     <string name="imp_link_failed">Tidak dapat memuat playlist ini. Periksa koneksi Anda lalu coba lagi.</string>
     <string name="imp_link_tunemymusic">Dari layanan lain</string>
+    <string name="show_playing_from_playlist">Tampilkan asal pemutaran</string>
+    <string name="show_playing_from_playlist_info">Menampilkan \"Memutar dari\" dengan nama playlist di pemutar dan di antrean. Ketuk untuk membuka playlist.</string>
+    <string name="show_playing_from_playlist_keywords">memutar dari playlist antrean sumber</string>
 </resources>
