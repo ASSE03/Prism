@@ -100,6 +100,8 @@ class SettingsActions(
     val backups: desktop.ui.settings.pages.BackupActions? = null,
     /** Bring your history (Accounts & sharing); null hides it. */
     val imports: desktop.ui.settings.pages.ImportActions? = null,
+    /** Spotify with the listener's own developer app (Accounts & sharing → Other services); null hides its row. */
+    val spotify: desktop.spotify.DesktopSpotify? = null,
 )
 
 /** The group a search result opened its page at: it scrolls into view and is ringed for a moment. */

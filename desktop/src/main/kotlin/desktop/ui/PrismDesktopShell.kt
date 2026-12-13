@@ -141,6 +141,8 @@ fun PrismDesktopShell(
     homeExtras: desktop.foryou.HomeExtras = desktop.foryou.HomeExtras.None,
     /** Replay: this computer's plays, Rewind, milestones (desktop.replay); none shows its empty page. */
     replay: desktop.replay.Replay = desktop.replay.Replay.None,
+    /** Library's Spotify playlists and Uploads (B6, B9); none by default. */
+    libraryExtras: desktop.ui.screens.LibraryExtras = desktop.ui.screens.LibraryExtras.None,
 ) {
     val playerState by player.state.collectAsState()
     val sleepActions = remember(player) { desktop.ui.player.SleepTimerActions.of(player) }
@@ -476,6 +478,7 @@ fun PrismDesktopShell(
                             songActions = songActions,
                             playlistsVersion = playlistsVersion,
                             listening = listening,
+                            extras = libraryExtras,
                             onNewPlaylist = {
                                 if (signedIn) {
                                     newPlaylistFirstSong = null
@@ -485,6 +488,19 @@ fun PrismDesktopShell(
                                 }
                             },
                         )
+                        Route.Uploads -> libraryExtras.uploads?.let { uploads ->
+                            desktop.ui.screens.UploadsScreen(
+                                uploads = uploads,
+                                isLoggedIn = signedIn,
+                                onPlaySongs = { songs, startIndex -> player.playList(songs, startIndex, LIBRARY_SOURCE) },
+                                onPlayTapped = { songs, i -> player.playTapped(songs, i, LIBRARY_SOURCE) },
+                                onShuffleSongs = { songs -> player.playList(songs, 0, LIBRARY_SOURCE, shuffle = true) },
+                                onNavigate = { navigator.navigate(it) },
+                                pickFile = libraryExtras.pickUpload,
+                                onSignIn = openSignIn,
+                                songActions = songActions,
+                            )
+                        }
                         Route.Replay -> desktop.replay.ui.ReplayPage(
                             onPlaySongs = { songs, startIndex -> player.playQueue(songs, startIndex) },
                             onNavigate = { navigator.navigate(it) },
@@ -525,7 +541,26 @@ fun PrismDesktopShell(
                             onPlayTapped = { songs, i -> player.playTapped(songs, i, tapSource(songs, artistSource(route.id))) },
                             onShuffleSongs = { songs -> player.playList(songs, 0, artistSource(route.id), shuffle = true) },
                         )
-                        is Route.PlaylistPage -> PlaylistScreen(
+                        is Route.PlaylistPage -> if (desktop.spotify.SpotifyShelf.isShelf(route.id) && libraryExtras.spotify != null) {
+                            // A Spotify playlist (B6): its songs from the shelf; opening it keeps it in step with Spotify.
+                            val spotify = libraryExtras.spotify
+                            val shelfLists by spotify.shelf.lists.collectAsState()
+                            LaunchedEffect(route.id) { spotify.opened(route.id) }
+                            desktop.ui.screens.LocalPlaylistScreen(
+                                playlistId = route.id,
+                                initialTitle = route.title,
+                                load = { spotify.page(route.id) ?: error(com.prism.music.tr(com.prism.music.R.string.d_collection_playlist_error)) },
+                                version = shelfLists.firstOrNull { it.id == route.id }.hashCode(),
+                                musicSource = musicSource,
+                                onPlaySongs = { songs, startIndex -> player.playList(songs, startIndex, LIBRARY_SOURCE) },
+                                onPlayTapped = { songs, i -> player.playTapped(songs, i, LIBRARY_SOURCE) },
+                                onShuffleSongs = { songs -> player.playList(songs, 0, LIBRARY_SOURCE, shuffle = true) },
+                                onNavigate = { navigator.navigate(it) },
+                                songActions = songActions,
+                                playingId = playerState.current?.id,
+                                listening = listening,
+                            )
+                        } else PlaylistScreen(
                             playlistId = route.id,
                             initialTitle = route.title,
                             musicSource = musicSource,

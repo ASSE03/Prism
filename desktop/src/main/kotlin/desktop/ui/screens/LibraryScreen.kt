@@ -22,6 +22,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -90,7 +91,7 @@ internal fun libraryStartTab(tabs: List<LibraryTab>, start: String): LibraryTab 
 internal fun libraryAsList(s: AppSettings, tab: LibraryTab): Boolean = (s.library.views[tab.name] ?: s.library.view) == LibraryView.LIST
 
 /** The Library tiles the desktop has something behind (Downloads, local files, Listen together and others wait). */
-private val desktopTiles = setOf(LibraryTile.LIKED, LibraryTile.REPLAY, LibraryTile.HISTORY, LibraryTile.NEW_PLAYLIST, LibraryTile.ARTISTS)
+private val desktopTiles = setOf(LibraryTile.LIKED, LibraryTile.REPLAY, LibraryTile.HISTORY, LibraryTile.NEW_PLAYLIST, LibraryTile.ARTISTS, LibraryTile.UPLOADS)
 
 private sealed interface LibraryUiState {
     data object Loading : LibraryUiState
@@ -120,6 +121,8 @@ fun LibraryScreen(
     onPlayTapped: ((List<Song>, Int) -> Unit)? = null,
     /** Liked songs' Shuffle button; null: [onPlaySongs] with the songs shuffled. */
     onShuffleSongs: ((List<Song>) -> Unit)? = null,
+    /** Spotify's playlists (listed after the account's) and the Uploads tile; none by default. */
+    extras: LibraryExtras = LibraryExtras.None,
 ) {
     val tap = onPlayTapped ?: onPlaySongs
     val colors = PrismDesktopTheme.colors
@@ -142,6 +145,11 @@ fun LibraryScreen(
                 onFailure = { LibraryUiState.Error(it.message ?: tr(R.string.d_library_error)) },
             )
     }
+    // Spotify's playlists while "Your playlists" is on (B6), and whether this account has uploads (B9: the tile).
+    val spotifyShown by (extras.spotify?.shown ?: remember { kotlinx.coroutines.flow.MutableStateFlow(emptyList()) }).collectAsState()
+    val spotifyItems = remember(spotifyShown) { spotifyShown.map { it.item } }
+    val hasUploads by (extras.uploads?.has ?: remember { kotlinx.coroutines.flow.MutableStateFlow(false) }).collectAsState()
+    LaunchedEffect(isLoggedIn, extras.uploads) { if (isLoggedIn) extras.uploads?.check() }
     val history by produceState(emptyList<desktop.data.Played>(), listening, selectedTab) {
         if (selectedTab == LibraryTab.HISTORY) value = runCatching { listening.plays() }.getOrDefault(emptyList()).sortedByDescending { it.at }
     }
@@ -202,7 +210,7 @@ fun LibraryScreen(
                     mergeLikedVideos(shown, settings.mergeLikedVideos)
                 }
                 val empty = when (selectedTab) {
-                    LibraryTab.PLAYLISTS -> data.isEmpty
+                    LibraryTab.PLAYLISTS -> data.isEmpty && spotifyItems.isEmpty() && !hasUploads
                     LibraryTab.SONGS -> likedSongs.isEmpty()
                     LibraryTab.ALBUMS -> data.albums.isEmpty()
                     LibraryTab.ARTISTS -> data.artists.isEmpty()
@@ -225,9 +233,10 @@ fun LibraryScreen(
                         when (selectedTab) {
                             LibraryTab.PLAYLISTS -> {
                                 val asList = libraryAsList(settings, LibraryTab.PLAYLISTS)
-                                val tiles = libraryTiles(settings, tabs, data, likedSongs.size, onNavigate, onNewPlaylist) { picked = it }
+                                val tiles = libraryTiles(settings, tabs, data, likedSongs.size, onNavigate, onNewPlaylist, hasUploads) { picked = it }
+                                val shownPlaylists = data.playlists + spotifyItems
                                 val playlists = @Composable {
-                                    if (data.playlists.isNotEmpty()) ItemsView(data.playlists, asList, "library_playlists", tap, onNavigate)
+                                    if (shownPlaylists.isNotEmpty()) ItemsView(shownPlaylists, asList, "library_playlists", tap, onNavigate)
                                 }
                                 val tilesView = @Composable { if (tiles.isNotEmpty()) TilesView(tiles, asList) }
                                 if (settings.library.playlistsFirst) { playlists(); tilesView() } else { tilesView(); playlists() }
@@ -292,7 +301,7 @@ private class LibraryTileItem(val key: String, val title: String, val subtitle: 
 /** Library tiles (Settings → Home & library → Library tiles), in their order, as far as the desktop has them. */
 private fun libraryTiles(
     s: AppSettings, tabs: List<LibraryTab>, data: LibraryData, likedCount: Int,
-    onNavigate: (Route) -> Unit, onNewPlaylist: (() -> Unit)?, openTab: (LibraryTab) -> Unit,
+    onNavigate: (Route) -> Unit, onNewPlaylist: (() -> Unit)?, hasUploads: Boolean, openTab: (LibraryTab) -> Unit,
 ): List<LibraryTileItem> {
     val details = s.library.subtitles
     fun sub(text: String) = if (details) text else ""
@@ -307,6 +316,9 @@ private fun libraryTiles(
             LibraryTile.NEW_PLAYLIST -> onNewPlaylist?.let {
                 LibraryTileItem("library_tile_new_playlist", tr(R.string.new_playlist), sub(tr(R.string.make_one_on_youtube_music)), PhoneIcons.named("Add"), it)
             }
+            // Only for an account with uploads (#332): for anyone else there's nothing behind it.
+            LibraryTile.UPLOADS -> if (!hasUploads) null else
+                LibraryTileItem("library_tile_uploads", tr(R.string.uploads), sub(tr(R.string.uploads_tile_subtitle)), PhoneIcons.named("Upload")) { onNavigate(Route.Uploads) }
             LibraryTile.ARTISTS -> if (data.artists.isEmpty() || LibraryTab.ARTISTS !in tabs) null else
                 LibraryTileItem("library_tile_artists", tr(R.string.your_artists), sub(trp(R.plurals.n_artists, data.artists.size)), PhoneIcons.named("Person")) { openTab(LibraryTab.ARTISTS) }
             else -> null

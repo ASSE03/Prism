@@ -64,6 +64,11 @@ class DesktopUploads(
     private val account: () -> String?,
     private val now: () -> Long = System::currentTimeMillis,
     private val io: CoroutineDispatcher = Dispatchers.IO,
+    /**
+     * The first time any account is found with uploads: Library's Uploads tile goes in the listener's tiles, once ever
+     * (the phone's rule), so an account with none sees no change and a listener who takes it out keeps it out.
+     */
+    private val onFirstFound: () -> Unit = {},
 ) {
     data class Lists(val songs: List<Song> = emptyList(), val albums: List<AlbumItem> = emptyList(), val artists: List<ArtistItem> = emptyList())
 
@@ -116,6 +121,9 @@ class DesktopUploads(
     private fun found(account: String, any: Boolean) {
         _has.value = any
         prefs.edit().putBoolean("has:$account", any).apply()
+        if (!any || prefs.getBoolean("tile_added", false)) return
+        prefs.edit().putBoolean("tile_added", true).apply()
+        onFirstFound()
     }
 
     /**

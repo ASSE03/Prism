@@ -70,7 +70,7 @@ fun startRoute(s: AppSettings): Route {
 fun isTabSelected(tab: NavTab, route: Route): Boolean = when (tab) {
     NavTab.HOME -> route is Route.Home
     NavTab.SEARCH -> route is Route.Explore || route is Route.Search
-    NavTab.LIBRARY -> route is Route.Library
+    NavTab.LIBRARY -> route is Route.Library || route is Route.Uploads
     NavTab.REPLAY -> route is Route.Replay
     NavTab.SETTINGS -> route is Route.Settings
     NavTab.LIKED -> route is Route.PlaylistPage && route.id == LIKED_PLAYLIST_ID

@@ -36,7 +36,7 @@ private fun sharedLinkLabel(youtube: Boolean): String = if (youtube) tr(R.string
 /**
  * Settings → Accounts & sharing: the YouTube Music account (opens the sign-in page), Bring your history (Spotify's data
  * download and Google Takeout), Other services (Last.fm and the Discord status, as on the phone) and Links you share.
- * Prism's own account and Spotify wait for those on the desktop.
+ * Spotify (own developer app) opens its own page; Prism's own account and the Spotify sign-in wait for the desktop.
  */
 object AccountsSharingPage : PageSpec {
     override val keys = listOf("share_youtube_links", "discord_presence")
@@ -54,6 +54,13 @@ object AccountsSharingPage : PageSpec {
             BringHistoryPage(imports, onBack = { bringing = false })
             return
         }
+        // Spotify with your own developer app (B6), in this page's place as Bring your history is.
+        var spotifyOpen by remember { mutableStateOf(false) }
+        val spotify = a.spotify
+        if (spotifyOpen && spotify != null) {
+            SpotifyPage(spotify, a.copy, desktop.services.DesktopServices::browse, onBack = { spotifyOpen = false })
+            return
+        }
         SettingsPageFrame(SettingsPage.ACCOUNTS_SHARING, ctx, keys) {
             Group(tr(R.string.accounts)) {
                 LinkRow(
@@ -66,10 +73,16 @@ object AccountsSharingPage : PageSpec {
                     tr(R.string.imp_title), Modifier.testTag(BringHistoryTags.OPEN), value = tr(R.string.d_imp_row_detail), info = tr(R.string.d_imp_group_info),
                 ) { bringing = true }
             }
-            a.services?.let { services ->
-                Group(tr(R.string.cn_other_services)) {
+            if (a.services != null || spotify != null) Group(tr(R.string.cn_other_services)) {
+                a.services?.let { services ->
                     LastFmRows(services.lastFm)
                     DiscordRow(services.discord, s.discordPresence, changed = s.discordPresence != ctx.d.discordPresence) { ctx.prefs.setDiscordPresence(it) }
+                }
+                if (spotify != null) {
+                    val connection by spotify.connection.collectAsState()
+                    LinkRow(
+                        tr(R.string.spotify), Modifier.testTag(SpotifyPageTags.ROW), value = spotifyRowValue(connection), info = tr(R.string.spot_summary),
+                    ) { spotifyOpen = true }
                 }
             }
             Group(tr(R.string.sharing_and_links)) {

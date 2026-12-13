@@ -21,6 +21,8 @@ sealed interface Route {
     data object Explore : Route
     data object Library : Route
     data object Replay : Route
+    /** Library → Uploads: the music the listener uploaded to YouTube Music (B9). */
+    data object Uploads : Route
     data class Search(val query: String = "") : Route
     data class Album(val id: String, val title: String = "") : Route
     data class Artist(val id: String, val title: String = "") : Route

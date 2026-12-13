@@ -316,7 +316,7 @@ private fun clock(sec: Long): String = "%d:%02d".format(sec / 60, sec % 60)
 
 /** A page inside a settings page: back, its title and subtitle, then its groups scrolling (as the Equalizer's). */
 @Composable
-private fun SubPageFrame(title: String, subtitle: String, onBack: () -> Unit, tag: String, content: @Composable () -> Unit) {
+internal fun SubPageFrame(title: String, subtitle: String, onBack: () -> Unit, tag: String, content: @Composable () -> Unit) {
     Column(Modifier.fillMaxSize().testTag(tag)) {
         PageHeader(title, subtitle, onBack)
         Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(start = 24.dp, end = 24.dp, bottom = 32.dp)) {

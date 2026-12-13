@@ -169,7 +169,7 @@ object HomeLibraryPage : PageSpec {
             }
             Group(tr(R.string.library)) {
                 PickRow(
-                    tr(R.string.library_tiles), tr(R.string.hl_shown_of, s.library.tiles.size, LibraryTile.offered(false).size),
+                    tr(R.string.library_tiles), tr(R.string.hl_shown_of, s.library.tiles.size, LibraryTile.offered(LibraryTile.UPLOADS in s.library.tiles).size),
                     changed = s.library.tiles != d.library.tiles || s.library.playlistsFirst != d.library.playlistsFirst,
                 ) { tiles = true }
                 LibraryViewRow(ctx)
@@ -252,7 +252,7 @@ object HomeLibraryPage : PageSpec {
         }
         if (tiles) SheetOfRows(tr(R.string.library_tiles), { tiles = false }) {
             OrderRow(
-                tr(R.string.library_tiles), LibraryTile.offered(false), s.library.tiles, { it.label }, changed = s.library.tiles != d.library.tiles,
+                tr(R.string.library_tiles), LibraryTile.offered(LibraryTile.UPLOADS in s.library.tiles), s.library.tiles, { it.label }, changed = s.library.tiles != d.library.tiles,
             ) { prefs.setLibraryTiles(it) }
             ChoiceRow(
                 tr(R.string.where_your_playlists_go), listOf(false, true), s.library.playlistsFirst,
