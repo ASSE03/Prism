@@ -205,7 +205,7 @@ class PhoneSyncTest {
                     val incoming: Map<String, String?> = mine.rows() ?: engine.store.live(k.name)
                     if (incoming.isEmpty()) continue
                     tried += k.name
-                    val read = { if (k.name == SyncKinds.PLAY) runBlocking { other.db.plays().events(0, Long.MAX_VALUE).map { it.songId to it.timestamp } }.toString() else k.rows().toString() }
+                    val read = { if (k.name == SyncKinds.PLAY) runBlocking { other.db.plays().events(0, Long.MAX_VALUE).map { it.songId to it.timestamp } }.toString() else { if (k.name == SyncKinds.SETTING || k.name == SyncKinds.LOOK) runBlocking { settings.editNow { } }; k.rows().toString() } }
                     k.applyIncoming(incoming)
                     val once = read()
                     k.applyIncoming(incoming)
