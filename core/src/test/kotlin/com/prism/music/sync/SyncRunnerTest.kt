@@ -157,6 +157,7 @@ class SyncRunnerTest {
         pair(phone, pc)
         phone.settings.data["accent"] = "s:BLUE"
         phone.albums.data["MPREb_phone"] = "{}"
+        phone.runner.engine()!!.scan()
         // The computer's settings were touched after the phone's (its stamps are later), and it has one the phone hasn't.
         Thread.sleep(5)
         pc.settings.data["accent"] = "s:RED"
@@ -225,5 +226,86 @@ class SyncRunnerTest {
         phone.albums.data.remove("MPREb_0")
         phone.runner.syncAll()
         assertEquals(11, pc.albums.data.size)
+    }
+
+    /** A playlist's songs as an ordered list kind, for the first-exchange tests. */
+    class ListOf(override val name: String, override val parent: String?) : ListKind {
+        val data = LinkedHashMap<String, List<String>>()
+        override fun lists(): Map<String, List<Member>> = synchronized(data) { data.mapValues { (_, ids) -> ids.map { Member(it, "{\"id\":\"$it\"}") } } }
+        override fun applyIncoming(changed: Map<String, List<Member>>) = synchronized(data) { for ((k, v) in changed) data[k] = v.map { it.id } }
+    }
+
+    @Test
+    fun aFirstExchangeOnlyAdds() = runBlocking {
+        val peers = MutableStateFlow(listOf(pcPeer))
+        val phonePeers = MutableStateFlow(listOf(phonePeer))
+        val phoneAlbums = MapKind(SyncKinds.PLAYLIST)
+        val phoneSongs = ListOf(SyncKinds.PLAYLIST_SONG, SyncKinds.PLAYLIST)
+        val pcAlbums = MapKind(SyncKinds.PLAYLIST)
+        val pcSongs = ListOf(SyncKinds.PLAYLIST_SONG, SyncKinds.PLAYLIST)
+        val phone = SyncRunner(MemorySyncStorage(), listOf(phoneAlbums, phoneSongs), peers, scope, debounceMs = 50)
+        val pc = SyncRunner(MemorySyncStorage(), listOf(pcAlbums, pcSongs), phonePeers, scope, debounceMs = 50)
+        phone.transport = Wire(phonePeer) { pc }
+        pc.transport = Wire(pcPeer) { phone }
+        // Both had the same library from Bring. The computer then took a song and a playlist out, before they ever synced.
+        phoneAlbums.data["prism:mix"] = "{}"; phoneAlbums.data["prism:old"] = "{}"
+        phoneSongs.data["prism:mix"] = listOf("songAAAAAAA", "songBBBBBBB", "songCCCCCCC")
+        phone.engine()!!.scan()
+        Thread.sleep(5)
+        pcAlbums.data["prism:mix"] = "{}"; pcAlbums.data["prism:old"] = "{}"
+        pcSongs.data["prism:mix"] = listOf("songAAAAAAA", "songBBBBBBB", "songCCCCCCC")
+        pc.engine()!!.scan()
+        pcAlbums.data.remove("prism:old")
+        pcSongs.data["prism:mix"] = listOf("songAAAAAAA", "songBBBBBBB")
+        pc.engine()!!.scan()
+        // The first exchange: nothing goes on either side.
+        assertTrue(pc.exchangeWith(phonePeer))
+        Thread.sleep(400)
+        assertEquals(setOf("prism:mix", "prism:old"), phoneAlbums.data.keys)
+        assertEquals(listOf("songAAAAAAA", "songBBBBBBB", "songCCCCCCC"), phoneSongs.data["prism:mix"])
+        assertEquals(setOf("prism:mix", "prism:old"), pcAlbums.data.keys)
+        assertEquals(listOf("songAAAAAAA", "songBBBBBBB", "songCCCCCCC"), pcSongs.data["prism:mix"])
+        // From then on, a deletion syncs as usual.
+        pcSongs.data["prism:mix"] = listOf("songAAAAAAA")
+        pc.syncAll()
+        assertEquals(listOf("songAAAAAAA"), phoneSongs.data["prism:mix"])
+    }
+
+    @Test
+    fun aFirstExchangeSettlesBothCopiesByTheKindsRule() = runBlocking {
+        // A rule like the playlists': the copy changed last ("t" in the value) wins, whatever was scanned last.
+        class Timed(name: String) : RegisterKind, SeedRule {
+            val inner = MapKind(name)
+            override val name = name
+            override fun rows() = inner.rows()
+            override fun applyIncoming(changed: Map<String, String?>) = inner.applyIncoming(changed)
+            override fun keepOurs(id: String, ours: String, theirs: String): Boolean? =
+                ours.substringAfter("t=").toLong().compareTo(theirs.substringAfter("t=").toLong()).takeIf { it != 0 }?.let { it > 0 }
+        }
+        val phoneKind = Timed(SyncKinds.PLAYLIST)
+        val pcKind = Timed(SyncKinds.PLAYLIST)
+        val phone = SyncRunner(MemorySyncStorage(), listOf(phoneKind), MutableStateFlow(listOf(pcPeer)), scope)
+        val pc = SyncRunner(MemorySyncStorage(), listOf(pcKind), MutableStateFlow(listOf(phonePeer)), scope)
+        phone.transport = Wire(phonePeer) { pc }
+        pc.transport = Wire(pcPeer) { phone }
+        phoneKind.inner.data["prism:a"] = "Road trip t=200"
+        pcKind.inner.data["prism:a"] = "Roadtrip t=100"
+        phone.engine()!!.scan()
+        Thread.sleep(5)
+        pc.engine()!!.scan()
+        assertTrue(pc.exchangeWith(phonePeer))
+        assertEquals("Road trip t=200", pcKind.inner.data["prism:a"])
+        assertEquals("Road trip t=200", phoneKind.inner.data["prism:a"])
+        // The same the other way round (the phone starting it).
+        phoneKind.inner.data["prism:b"] = "B t=1"
+        pcKind.inner.data["prism:b"] = "B, newer t=2"
+        val phone2 = SyncRunner(MemorySyncStorage(), listOf(phoneKind), MutableStateFlow(listOf(pcPeer)), scope)
+        val pc2 = SyncRunner(MemorySyncStorage(), listOf(pcKind), MutableStateFlow(listOf(phonePeer)), scope)
+        phone2.transport = Wire(phonePeer) { pc2 }
+        pc2.engine()!!.scan()
+        Thread.sleep(5)
+        assertTrue(phone2.exchangeWith(pcPeer))
+        assertEquals("B, newer t=2", phoneKind.inner.data["prism:b"])
+        assertEquals("B, newer t=2", pcKind.inner.data["prism:b"])
     }
 }

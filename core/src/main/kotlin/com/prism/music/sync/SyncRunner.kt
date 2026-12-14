@@ -61,9 +61,12 @@ sealed interface SyncStatus {
     data class Failed(val peer: SyncPeer?, val reason: SyncFailure, val words: String) : SyncStatus
 }
 
-/** One request of the exchange: round 1 carries [hello], round 2 carries [batch]. */
+/**
+ * One request of the exchange: round 1 carries [hello], round 2 carries [batch]. [yields]: the sender is the device
+ * being set up, so in a first exchange the answerer's Looks and settings win ([LookSide]).
+ */
 @Serializable
-data class SyncRequest(val device: String, val hello: SyncHello? = null, val batch: SyncBatch? = null)
+data class SyncRequest(val device: String, val hello: SyncHello? = null, val batch: SyncBatch? = null, val yields: Boolean = false)
 
 /** The answer: to round 1 the answerer's [batch] and its own [hello]; to round 2 nothing. [error] when it refused. */
 @Serializable
@@ -159,35 +162,24 @@ class SyncRunner(
 
     /**
      * The first sync with [peer], right after the QR pairing: an exchange at once (Wi-Fi or not), its progress in [status].
-     * With [takeTheirs] (the device being set up: the computer whose first sign-in the phone scanned), the kinds in
-     * [deferred] (Looks and settings) aren't scanned until after the other device's have come in, so where both have one,
-     * the other device's wins; this device's own then follow in a second exchange. True when it finished.
+     * Like every first exchange with a new peer it only adds ([Seeding]). With [takeTheirs] (the device being set up: the
+     * computer whose first sign-in the phone scanned), the other device's Looks and settings win where both have one.
+     * True when it finished.
      */
-    suspend fun firstSync(peer: SyncPeer, takeTheirs: Boolean = false, deferred: Set<String> = setOf(SyncKinds.SETTING, SyncKinds.LOOK)): Boolean {
-        val engine = engine() ?: return false
-        if (!takeTheirs) return exchangeWith(peer, scanFirst = true)
-        val first = kinds.map { it.name }.filter { it !in deferred }
-        withContext(Dispatchers.IO) { runCatching { engine.scan(first) }.onFailure { log("sync: scan failed: $it") } }
-        val counts = HashMap<String, Int>()
-        val one = exchange(peer, counts) ?: return false
-        withContext(Dispatchers.IO) { runCatching { engine.scan() }.onFailure { log("sync: scan failed: $it") } }
-        val two = exchange(peer, counts) ?: return false
-        _status.value = SyncStatus.Done(peer, counts, one + two, now())
-        return true
-    }
+    suspend fun firstSync(peer: SyncPeer, takeTheirs: Boolean = false): Boolean = exchangeWith(peer, scanFirst = true, yields = takeTheirs)
 
     /** An exchange with [peer] (a scan first if [scanFirst]); true when it finished. Its progress goes to [status]. */
-    suspend fun exchangeWith(peer: SyncPeer, scanFirst: Boolean = true): Boolean {
+    suspend fun exchangeWith(peer: SyncPeer, scanFirst: Boolean = true, yields: Boolean = false): Boolean {
         val engine = engine() ?: return false
         if (scanFirst) withContext(Dispatchers.IO) { runCatching { engine.scan() }.onFailure { log("sync: scan failed: $it") } }
         val counts = HashMap<String, Int>()
-        val sent = exchange(peer, counts) ?: return false
+        val sent = exchange(peer, counts, yields) ?: return false
         _status.value = SyncStatus.Done(peer, counts, sent, now())
         return true
     }
 
     /** The two rounds with [peer]; how many changes were sent, or null when it failed ([status] says why). */
-    private suspend fun exchange(peer: SyncPeer, counts: MutableMap<String, Int>): Int? {
+    private suspend fun exchange(peer: SyncPeer, counts: MutableMap<String, Int>, yields: Boolean = false): Int? {
         val engine = engine() ?: return null
         val t = transport ?: return fail(peer, SyncFailure.UNREACHABLE, null)
         return outgoing.withLock {
@@ -200,10 +192,16 @@ class SyncRunner(
                     val theirs = reply1.batch ?: return@withTimeout fail(peer, SyncFailure.OTHER, null)
                     val theirHello = reply1.hello ?: return@withTimeout fail(peer, SyncFailure.OTHER, null)
                     if (theirs.protocol > SyncHello.PROTOCOL || theirHello.protocol > SyncHello.PROTOCOL) return@withTimeout fail(peer, SyncFailure.NEWER_PRISM, null)
-                    val won = withContext(Dispatchers.IO) { engine.receive(theirs) }
+                    val won = withContext(Dispatchers.IO) {
+                        if (isNew(engine, theirHello.device)) {
+                            Seeding.prepare(engine.store, kinds, theirs, if (yields) LookSide.THEIRS else LookSide.BY_STAMP)
+                                .taken.forEach { (k, n) -> counts[k] = (counts[k] ?: 0) + n }
+                        }
+                        engine.receive(theirs)
+                    }
                     won.groupingBy { kindOf(it.kind) }.eachCount().forEach { (k, n) -> counts[k] = (counts[k] ?: 0) + n }
                     val mine = engine.answer(theirHello)
-                    val reply2 = decodeReply(t.exchange(peer, encode(SyncRequest(me, batch = mine))))
+                    val reply2 = decodeReply(t.exchange(peer, encode(SyncRequest(me, batch = mine, yields = yields))))
                     reply2.error?.let { return@withTimeout fail(peer, failureOf(it), null) }
                     mine.changes.size
                 }
@@ -236,7 +234,11 @@ class SyncRunner(
                     }
                     req.batch != null -> {
                         if (req.batch.protocol > SyncHello.PROTOCOL) return@withContext encode(SyncReply(error = ERR_NEWER))
+                        // A first exchange only adds: what was kept here goes back to the other device in a moment.
+                        val keptBack = if (!isNew(engine, req.device)) 0
+                            else Seeding.prepare(engine.store, kinds, req.batch, if (req.yields) LookSide.OURS else LookSide.BY_STAMP).keptBack
                         engine.receive(req.batch)
+                        if (keptBack > 0) scope.launch { delay(debounceMs); syncAll() }
                         encode(SyncReply())
                     }
                     else -> encode(SyncReply(error = ERR_BAD))
@@ -247,6 +249,9 @@ class SyncRunner(
             }
         }
     }
+
+    /** Whether [device] is a new peer: nothing of it has reached this device yet (directly or through another). */
+    private fun isNew(engine: SyncEngine, device: String) = device != engine.store.device && (engine.store.seen()[device] ?: 0L) == 0L
 
     private fun fail(peer: SyncPeer?, reason: SyncFailure, e: Throwable?): Int? {
         e?.let { log("sync: with ${peer?.id}: $reason: $it") }
