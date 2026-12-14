@@ -45,6 +45,13 @@ class PlaylistMirrorTest {
         var failRemove = false
         /** Runs before each call, with its name ("read", "add"...): something happening meanwhile. */
         var onCall: (String) -> Unit = {}
+        /** Every video id sent in an add call that went through. */
+        val added = ArrayList<String>()
+        /** The next this many add calls fail (a network blip): nothing of theirs is added. */
+        var failNextAdds = 0
+        /** A slow YouTube: a new playlist can't be read or listed until [hidden] is cleared. */
+        var slow = false
+        val hidden = HashSet<String>()
 
         private fun takes(p: Pl, v: String) = v !in refuse && p.items.size < cap && p.items.none { it.first == v }
 
@@ -62,13 +69,15 @@ class PlaylistMirrorTest {
         override suspend fun playlists(): Map<String, String> {
             calls += "playlists "; onCall("playlists")
             if (listingFails) throw java.io.IOException("the list stopped short")
-            return lists.mapValues { it.value.title }
+            return lists.filterKeys { it !in hidden }.mapValues { it.value.title }
         }
         override suspend fun read(id: String): RemoteList? {
             calls += "read $id"; onCall("read")
             if (failReads) throw java.io.IOException("offline")
+            if (id in hidden) return null
             val p = lists[id] ?: return null
-            return RemoteList(p.title, if (noDescription) null else p.description, p.items.map { (v, s) -> RemoteItem(Song(v, "Remote $v"), s) })
+            // A row YouTube sent without its slot is written "-".
+            return RemoteList(p.title, if (noDescription) null else p.description, p.items.map { (v, s) -> RemoteItem(Song(v, "Remote $v"), s.takeIf { it != "-" }) })
         }
         override suspend fun create(title: String, description: String, videoIds: List<String>): String? {
             calls += "create $title"; onCall("create")
@@ -76,12 +85,15 @@ class PlaylistMirrorTest {
             val id = "PLmirror${nextId++}"
             val p = Pl(title, description)
             lists[id] = p
+            if (slow) hidden += id
             videoIds.forEach { if (takes(p, it)) p.items += it to "slot${nextSlot++}" }
             return id
         }
         override suspend fun add(id: String, videoIds: List<String>) {
             calls += "add $id ${videoIds.size}"; onCall("add")
+            if (failNextAdds > 0) { failNextAdds--; throw java.io.IOException("offline for a moment") }
             val p = lists.getValue(id)
+            added += videoIds
             videoIds.forEach { if (takes(p, it)) p.items += it to "slot${nextSlot++}" }
         }
         override suspend fun remove(id: String, items: List<Pair<String, String>>) {
@@ -394,7 +406,8 @@ class PlaylistMirrorTest {
         sync(mirror())
         val id = mirrorOf("prism:big")
         assertEquals((1..120).map { vid(it) }, yt.ids(id))
-        assertEquals(listOf("create Big", "add $id 70"), yt.calls.filter { it.startsWith("create") || it.startsWith("add") })
+        // 50 to a call (one request each), so a call that fails loses only its own songs: they're sent again next sync.
+        assertEquals(listOf("create Big", "add $id 50", "add $id 20"), yt.calls.filter { it.startsWith("create") || it.startsWith("add") })
     }
 
     @Test fun filesOnTheDeviceStayInPrismWhereTheyWere() {
@@ -672,5 +685,128 @@ class PlaylistMirrorTest {
             listOf("aaaaaaaaaaa" to "S1", "bbbbbbbbbbb" to "S2", "aaaaaaaaaaa" to "S3"),
             com.prism.music.data.innertube.YouTubeMusic.setVideoIdEntriesIn(page),
         )
+    }
+
+    // ------------------------------------------------------------------ Fix round 2
+
+    /** R2-1: a song taken out in Prism while a sync runs is not put back by the merge done again. */
+    @Test fun aRemovalInPrismDuringASyncIsNotPutBack() {
+        prism("prism:a", "Busy", 1)
+        val m = mirror()
+        sync(m)
+        val id = mirrorOf("prism:a")
+        runBlocking { yt.add(id, listOf(vid(3))) } // y, added on YouTube
+        own.lists["prism:a"] = own.lists.getValue("prism:a").copy(songs = listOf(song(1), song(2))) // x, added here
+        var once = true
+        // Pushing x to the mirror, the listener takes x out of Prism again.
+        yt.onCall = { call -> if (call == "add" && once) { once = false; own.lists["prism:a"] = own.lists.getValue("prism:a").copy(songs = listOf(song(1))) } }
+        sync(m)
+        yt.onCall = {}
+        assertEquals(listOf(vid(1), vid(3)), own.ids("prism:a"))
+        assertEquals(listOf(vid(1), vid(3)), yt.ids(id))
+    }
+
+    /** R2-1: three passes that each lose the race leave a link the next sync merges right; a refused song is sent once. */
+    @Test fun threeLostRacesThenTheNextSyncIsStillRight() {
+        prism("prism:a", "Busy", 1)
+        val m = mirror()
+        sync(m)
+        val id = mirrorOf("prism:a")
+        runBlocking { yt.add(id, listOf(vid(3))) }
+        yt.refuse += vid(7)
+        yt.added.clear()
+        own.lists["prism:a"] = own.lists.getValue("prism:a").copy(songs = listOf(song(1), song(2), song(7)))
+        var reads = 0
+        var removed = false
+        yt.onCall = { call ->
+            if (call == "add" && !removed) { removed = true; own.lists["prism:a"] = own.lists.getValue("prism:a").let { l -> l.copy(songs = l.songs.filterNot { it.id == vid(2) }) } }
+            // Every read, the listener edits the description: every pass loses the race.
+            if (call == "read") own.lists["prism:a"] = own.lists.getValue("prism:a").copy(description = "edit ${reads++}")
+        }
+        val r = sync(m)
+        yt.onCall = {}
+        assertEquals("all three passes lost the race", 1, r.failed)
+        assertEquals(0, r.pulled)
+        sync(m)
+        // The refused song keeps its place in Prism; the mirror's new song comes after Prism's own.
+        assertEquals(listOf(vid(1), vid(7), vid(3)), own.ids("prism:a"))
+        assertEquals(listOf(vid(1), vid(3)), yt.ids(id))
+        assertEquals("a refused song is sent once", 1, yt.added.count { it == vid(7) })
+        assertEquals(own.lists.getValue("prism:a").description, MirrorMarker.userPart(yt.lists.getValue(id).description))
+    }
+
+    /** R2-2: an add that fails partway while a mirror is made: its songs are sent again next time, not refused. */
+    @Test fun aNetworkBlipWhileMakingSendsTheRestNextTime() {
+        prism("prism:big", "Big", *(1..120).toList().toIntArray())
+        yt.failNextAdds = 1
+        val m = mirror()
+        sync(m)
+        val id = mirrorOf("prism:big")
+        assertTrue(yt.ids(id).size < 120)
+        sync(m)
+        assertEquals((1..120).map { vid(it) }, yt.ids(id))
+        assertEquals((1..120).map { vid(it) }, own.ids("prism:big"))
+    }
+
+    /** R2-2: an add that fails partway while Prism's songs are pushed: sent again next sync. */
+    @Test fun aNetworkBlipWhilePushingSendsTheRestNextTime() {
+        prism("prism:a", "Grows", 1)
+        val m = mirror()
+        sync(m)
+        val id = mirrorOf("prism:a")
+        own.lists["prism:a"] = own.lists.getValue("prism:a").copy(songs = (1..61).map { song(it) })
+        yt.failNextAdds = 1
+        sync(m, changedOnly = true)
+        sync(m, changedOnly = true)
+        assertEquals((1..61).map { vid(it) }, yt.ids(id))
+        assertEquals((1..61).map { vid(it) }, own.ids("prism:a"))
+    }
+
+    /** R2-3: deleted while its mirror is made, on a YouTube slow to show new playlists: deleted once YouTube shows it. */
+    @Test fun aMirrorMadeOnASlowYouTubeIsStillDeletedWithItsPlaylist() {
+        prism("prism:a", "Gone soon", 1)
+        yt.slow = true
+        val m = mirror()
+        yt.onCall = { call -> if (call == "create") { own.lists.remove("prism:a"); m.deleted("prism:a") } }
+        sync(m)
+        yt.onCall = {}
+        val id = yt.mirrorsOf("prism:a").single()
+        clock += 60_000
+        sync(m) // still not shown: the delete waits
+        yt.slow = false; yt.hidden.clear()
+        clock += 60_000
+        sync(m)
+        assertFalse(id in yt.lists)
+    }
+
+    /** R2-3: a playlist deleted on a later sync, soon after its mirror was made and before YouTube shows it. */
+    @Test fun aPlaylistDeletedSoonAfterItsMirrorWasMadeStillDeletesIt() {
+        prism("prism:a", "Short lived", 1)
+        yt.slow = true
+        val m = mirror()
+        sync(m)
+        val id = yt.mirrorsOf("prism:a").single()
+        own.lists.remove("prism:a"); m.deleted("prism:a")
+        clock += 60_000
+        sync(m)
+        yt.slow = false; yt.hidden.clear()
+        clock += 60_000
+        sync(m)
+        assertFalse(id in yt.lists)
+    }
+
+    /** Small: a second copy YouTube sends without a slot can't be taken out, so it isn't tried at every sync. */
+    @Test fun aSecondCopyWithoutASlotIsNotPushedAtEverySync() {
+        prism("prism:a", "Twice", 1, 2)
+        val m = mirror()
+        sync(m)
+        val id = mirrorOf("prism:a")
+        yt.lists.getValue(id).items += vid(1) to "-"
+        sync(m)
+        yt.calls.clear()
+        val r = sync(m)
+        assertEquals(0, r.pushed)
+        assertEquals(listOf("read $id"), yt.calls)
+        assertEquals(listOf(vid(1), vid(2)), own.ids("prism:a"))
     }
 }

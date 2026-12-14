@@ -30,6 +30,8 @@ data class AccountMirrors(
     val released: Set<String> = emptySet(),
     /** Mirrors whose Prism playlist was deleted here, mirror id -> Prism playlist id: deleted at the next sync. */
     val deleting: Map<String, String> = emptyMap(),
+    /** When each mirror in [deleting] was made (or linked): one YouTube doesn't show yet isn't taken for gone. */
+    val deletingMade: Map<String, Long> = emptyMap(),
     /** Prism playlists whose mirror couldn't be made, and when: tried again after a while, not at every sync. */
     val backoff: Map<String, Long> = emptyMap(),
 )
