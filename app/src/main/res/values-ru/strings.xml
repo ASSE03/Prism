@@ -6340,4 +6340,28 @@
     <string name="ls_tools_keywords">синхронизация текста вручную самому тайминг смещение исправить неверный текст только эта песня меню плеера sync lyrics by hand timing offset</string>
     <string name="ls_tools_play_first">Сначала включите песню, затем откройте её меню ⋯ в плеере.</string>
     <string name="performance_pauses_stories">Истории Rewind и Replay стоят на месте: без плывущих цветов и без медленного приближения фото</string>
+    <string name="playback_songs_and_videos">Песни и видео</string>
+    <string name="prefer_explicit_title">Предпочитать версию с ненормативной лексикой</string>
+    <string name="prefer_explicit_info">Если вы включаете цензурную версию песни, а у YouTube Music есть версия того же трека с пометкой Explicit, будет играть она. Работает только при значении «Показывать» у параметра «Песни с пометкой Explicit» и при наличии сети. Песни, сохранённые на телефоне, играют как есть, а если поиск идёт долго, сразу начинается цензурная версия.</string>
+    <string name="prefer_explicit_keywords">explicit эксплицитная цензурная чистая оригинал версия замена предпочитать пометка e</string>
+    <string name="video_as_song_title">Открывать видео как песни</string>
+    <string name="video_as_song_info">Если нажать на музыкальное видео в поиске или на главной, вместо него будет играть песня без картинки, когда она есть в YouTube Music. Видео без песни играет как есть. В плеере по-прежнему можно переключиться на видео.</string>
+    <string name="video_as_song_keywords">видео песня аудио клип поиск главная нажатие открыть играть как песню картинка</string>
+    <!-- Import public Spotify playlist by link -->
+    <string name="imp_link_group">По ссылке Spotify</string>
+    <string name="imp_link_info">Вставьте ссылку на любой публичный плейлист Spotify. Prism без входа читает первые 100 треков с публичной страницы ссылки и подбирает каждый в YouTube Music. Если вы вошли в Spotify в Prism, он читает весь плейлист в вашей собственной сессии. Это не официальная функция Spotify. Плейлист остаётся на этом телефоне.</string>
+    <string name="imp_link_paste">Вставить</string>
+    <string name="imp_link_load">Загрузить плейлист</string>
+    <string name="imp_link_reading">Чтение плейлиста…</string>
+    <string name="imp_link_truncated">В этом плейлисте больше треков, чем показывает ссылка, поэтому прочитаны только первые %1$s. Вход в Spotify в Prism загрузит все.</string>
+    <string name="imp_link_already_here">Все треки этого плейлиста уже есть в Prism.</string>
+    <string name="imp_link_bad">Это не похоже на ссылку на плейлист Spotify.</string>
+    <string name="imp_link_private">Не удалось открыть этот плейлист. Убедитесь, что он открытый в Spotify.</string>
+    <string name="imp_link_empty">В этом плейлисте не найдено треков.</string>
+    <string name="imp_link_failed">Не удалось загрузить этот плейлист. Проверьте подключение и попробуйте снова.</string>
+    <string name="imp_link_tunemymusic">Из другого сервиса</string>
+    <string name="show_playing_from_playlist">Показывать источник воспроизведения</string>
+    <string name="show_playing_from_playlist_info">Показывает «Воспроизведение из» с названием плейлиста в плеере и в очереди. Нажмите, чтобы открыть плейлист.</string>
+    <string name="show_playing_from_playlist_keywords">воспроизведение из плейлист очередь источник</string>
+    <string name="imp_lastfm_err_pro">Last.fm теперь требует платную подписку Last.fm Pro для чтения истории прослушиваний. Вместо этого вы всё ещё можете перенести историю из архива данных Spotify или Google Takeout.</string>
 </resources>

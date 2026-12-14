@@ -6249,4 +6249,28 @@
     <string name="ls_tools_keywords">sincronizar letra à mão você mesmo tempo desfasamento corrigir letra errada só esta música menu do leitor sync lyrics by hand timing offset</string>
     <string name="ls_tools_play_first">Reproduza primeiro uma música e depois abra o menu ⋯ dela no leitor.</string>
     <string name="performance_pauses_stories">As histórias do Rewind e do Replay ficam paradas: sem cores à deriva e sem zoom lento nas fotos</string>
+    <string name="playback_songs_and_videos">Músicas e vídeos</string>
+    <string name="prefer_explicit_title">Preferir a versão explícita</string>
+    <string name="prefer_explicit_info">Quando reproduz uma música limpa e o YouTube Music tem a versão explícita da mesma gravação, é essa versão que toca. Só funciona com Músicas explícitas em Mostrar e com ligação à rede. As músicas guardadas no telemóvel tocam como estão e, se a pesquisa for lenta, a versão limpa começa logo.</string>
+    <string name="prefer_explicit_keywords">explícita limpa sem censura original versão trocar preferir marca e</string>
+    <string name="video_as_song_title">Abrir vídeos como músicas</string>
+    <string name="video_as_song_info">Quando toca num videoclipe na pesquisa ou no Início, toca a música em vez dele, sem imagem, se o YouTube Music tiver a música. Um vídeo sem música toca como está. Continua a poder mudar para o vídeo a partir do leitor.</string>
+    <string name="video_as_song_keywords">vídeo música áudio videoclipe pesquisa início tocar abrir reproduzir como música imagem</string>
+    <!-- Import public Spotify playlist by link -->
+    <string name="imp_link_group">De uma ligação do Spotify</string>
+    <string name="imp_link_info">Cola a ligação de qualquer lista de reprodução pública do Spotify. O Prism lê, sem iniciar sessão, as primeiras 100 músicas da página pública da ligação e procura cada uma no YouTube Music. Se tiveres sessão iniciada no Spotify no Prism, lê a lista inteira com a tua própria sessão. Não é uma funcionalidade oficial do Spotify. A lista fica neste telemóvel.</string>
+    <string name="imp_link_paste">Colar</string>
+    <string name="imp_link_load">Carregar lista</string>
+    <string name="imp_link_reading">A ler lista…</string>
+    <string name="imp_link_truncated">Esta lista tem mais músicas do que uma ligação mostra, por isso só foram lidas as primeiras %1$s. Iniciar sessão no Spotify no Prism traz todas.</string>
+    <string name="imp_link_already_here">Todas as músicas desta lista já estão no Prism.</string>
+    <string name="imp_link_bad">Isto não parece uma ligação de lista do Spotify.</string>
+    <string name="imp_link_private">Não foi possível abrir esta lista. Certifique-se de que está pública no Spotify.</string>
+    <string name="imp_link_empty">Não foram encontradas músicas nesta lista.</string>
+    <string name="imp_link_failed">Não foi possível carregar esta lista. Verifique a ligação e tente novamente.</string>
+    <string name="imp_link_tunemymusic">De outro serviço</string>
+    <string name="show_playing_from_playlist">Mostrar de onde está a tocar</string>
+    <string name="show_playing_from_playlist_info">Mostra \"A tocar de\" com o nome da playlist no leitor e na fila. Toque para abrir a playlist.</string>
+    <string name="show_playing_from_playlist_keywords">a tocar de playlist fila origem</string>
+    <string name="imp_lastfm_err_pro">O Last.fm pede agora uma subscrição paga do Last.fm Pro para ler o seu histórico de reprodução. Ainda pode trazer o seu histórico de uma transferência de dados do Spotify ou do Google Takeout.</string>
 </resources>

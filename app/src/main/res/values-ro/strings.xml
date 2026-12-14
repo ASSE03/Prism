@@ -6249,4 +6249,28 @@
     <string name="ls_tools_keywords">sincronizare versuri manual singur sincronizare decalaj corectare versuri greșite doar această melodie meniul playerului sync lyrics by hand timing offset</string>
     <string name="ls_tools_play_first">Redă mai întâi o melodie, apoi deschide meniul ei ⋯ în player.</string>
     <string name="performance_pauses_stories">Poveștile Rewind și Replay rămân nemișcate: fără culori în derivă, fără zoom lent pe fotografii</string>
+    <string name="playback_songs_and_videos">Melodii și videoclipuri</string>
+    <string name="prefer_explicit_title">Preferă versiunea explicită</string>
+    <string name="prefer_explicit_info">Când redai o melodie curată și YouTube Music are versiunea explicită a aceleiași înregistrări, se redă aceea. Funcționează doar cu Melodii explicite pe Afișează și cu conexiune la rețea. Melodiile păstrate pe telefon se redau ca atare, iar dacă căutarea durează, versiunea curată pornește imediat.</string>
+    <string name="prefer_explicit_keywords">explicit curat necenzurat original versiune înlocuire preferă marcaj e</string>
+    <string name="video_as_song_title">Deschide videoclipurile ca melodii</string>
+    <string name="video_as_song_info">Când atingi un videoclip muzical în căutare sau pe Acasă, se redă melodia lui, fără imagine, dacă YouTube Music o are. Un videoclip fără melodie se redă ca atare. Din player poți trece în continuare la videoclip.</string>
+    <string name="video_as_song_keywords">video videoclip melodie audio căutare acasă atingere deschide redă ca melodie imagine</string>
+    <!-- Import public Spotify playlist by link -->
+    <string name="imp_link_group">Dintr-un link Spotify</string>
+    <string name="imp_link_info">Lipește linkul oricărei liste de redare publice din Spotify. Prism citește fără autentificare primele 100 de melodii de pe pagina publică a linkului și caută fiecare melodie în YouTube Music. Dacă ești conectat la Spotify în Prism, citește întreaga listă cu propria ta sesiune. Nu este o funcție oficială Spotify. Lista rămâne pe acest telefon.</string>
+    <string name="imp_link_paste">Lipește</string>
+    <string name="imp_link_load">Încarcă playlistul</string>
+    <string name="imp_link_reading">Se citește playlistul…</string>
+    <string name="imp_link_truncated">Această listă are mai multe melodii decât arată un link, așa că au fost citite doar primele %1$s. Conectarea la Spotify în Prism le aduce pe toate.</string>
+    <string name="imp_link_already_here">Toate melodiile din acest playlist sunt deja în Prism.</string>
+    <string name="imp_link_bad">Acesta nu pare un link de playlist Spotify.</string>
+    <string name="imp_link_private">Nu s-a putut deschide acest playlist. Asigură-te că este public pe Spotify.</string>
+    <string name="imp_link_empty">Nu s-au găsit melodii în acest playlist.</string>
+    <string name="imp_link_failed">Nu s-a putut încărca acest playlist. Verifică conexiunea și încearcă din nou.</string>
+    <string name="imp_link_tunemymusic">Din alt serviciu</string>
+    <string name="show_playing_from_playlist">Afișează sursa redării</string>
+    <string name="show_playing_from_playlist_info">Afișează \"Se redă din\" cu numele playlistului în player și în coadă. Atinge pentru a deschide playlistul.</string>
+    <string name="show_playing_from_playlist_keywords">se redă din playlist coadă sursă</string>
+    <string name="imp_lastfm_err_pro">Last.fm cere acum un abonament plătit Last.fm Pro pentru a citi istoricul tău de ascultare. Îți poți aduce în continuare istoricul dintr-o descărcare de date Spotify sau din Google Takeout.</string>
 </resources>

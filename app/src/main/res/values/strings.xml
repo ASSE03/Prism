@@ -6232,4 +6232,29 @@
     <string name="ls_tools_keywords">sync lyrics yourself by hand timing offset fix wrong lyrics this song only player menu</string>
     <string name="ls_tools_play_first">Play a song first, then open its ⋯ menu in the player.</string>
     <string name="performance_pauses_stories">Rewind and Replay stories hold still: no drifting colors, no slow photo zoom</string>
+    <string name="playback_songs_and_videos">Songs and videos</string>
+    <string name="prefer_explicit_title">Prefer the explicit version</string>
+    <string name="prefer_explicit_info">When you play a clean song and YouTube Music has the explicit version of the same recording, play that one instead. It works only with Explicit songs set to Show and with a network connection. Songs kept on the phone play as they are, and if the lookup is slow the clean song starts right away.</string>
+    <string name="prefer_explicit_keywords">explicit clean uncensored original version swap prefer e mark radio edit</string>
+    <string name="video_as_song_title">Open videos as songs</string>
+    <string name="video_as_song_info">When you tap a music video in search or on Home, play its song instead, without the picture, whenever YouTube Music has the song. A video with no song plays as it is. You can still switch to the video from the player.</string>
+    <string name="video_as_song_keywords">video song audio music video search home tap open play as song picture</string>
+    <!-- Import public Spotify playlist by link -->
+    <string name="imp_link_placeholder" translatable="false">https://open.spotify.com/playlist/…</string>
+    <string name="imp_link_group">From a Spotify link</string>
+    <string name="imp_link_info">Paste a link to any public Spotify playlist. Prism reads the first 100 songs from the link\'s public page, with no sign-in, and matches each one on YouTube Music. Signed in to Spotify in Prism, it reads the whole playlist with your own session. This is not an official Spotify feature. The playlist stays on this phone.</string>
+    <string name="imp_link_paste">Paste</string>
+    <string name="imp_link_load">Load playlist</string>
+    <string name="imp_link_reading">Reading playlist…</string>
+    <string name="imp_link_truncated">This playlist has more songs than a link shows, so only the first %1$s were read. Signing in to Spotify in Prism brings in all of it.</string>
+    <string name="imp_link_already_here">Every song in this playlist is already in Prism.</string>
+    <string name="imp_link_bad">That doesn\'t look like a Spotify playlist link.</string>
+    <string name="imp_link_private">Couldn\'t open this playlist. Make sure it\'s set to public on Spotify.</string>
+    <string name="imp_link_empty">No songs found in this playlist.</string>
+    <string name="imp_link_failed">Couldn\'t load this playlist. Check your connection and try again.</string>
+    <string name="imp_link_tunemymusic">From another service</string>
+    <string name="show_playing_from_playlist">Show where it\'s playing from</string>
+    <string name="show_playing_from_playlist_info">Shows \"Playing from\" with the playlist\'s name on the player and in the queue. Tap it to open the playlist.</string>
+    <string name="show_playing_from_playlist_keywords">playing from playlist queue source</string>
+    <string name="imp_lastfm_err_pro">Last.fm now asks for a paid Last.fm Pro subscription to read your listening history. You can still bring your history from a Spotify data download or Google Takeout instead.</string>
 </resources>

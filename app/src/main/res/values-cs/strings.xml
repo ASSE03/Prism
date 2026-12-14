@@ -6340,4 +6340,28 @@
     <string name="ls_tools_keywords">synchronizace textů ručně sám načasování posun oprava špatných textů jen tato píseň nabídka přehrávače sync lyrics by hand timing offset</string>
     <string name="ls_tools_play_first">Nejdřív pusťte písničku, pak v přehrávači otevřete její nabídku ⋯.</string>
     <string name="performance_pauses_stories">Příběhy Rewind a Replay stojí: žádné plynoucí barvy, žádné pomalé přibližování fotek</string>
+    <string name="playback_songs_and_videos">Písně a videa</string>
+    <string name="prefer_explicit_title">Upřednostnit explicitní verzi</string>
+    <string name="prefer_explicit_info">Když přehráváte cenzurovanou píseň a YouTube Music má explicitní verzi téhož záznamu, přehraje se ta. Funguje to jen při nastavení Explicitní písně na Zobrazit a s připojením k síti. Písně uložené v telefonu se přehrají tak, jak jsou, a když je vyhledání pomalé, začne hned cenzurovaná verze.</string>
+    <string name="prefer_explicit_keywords">explicitní cenzurovaná originál verze nahradit upřednostnit značka e</string>
+    <string name="video_as_song_title">Otevírat videa jako písně</string>
+    <string name="video_as_song_info">Když v hledání nebo na úvodní stránce klepnete na hudební video, přehraje se místo něj jeho píseň, bez obrazu, pokud ji YouTube Music má. Video bez písně se přehraje tak, jak je. Z přehrávače můžete na video stále přepnout.</string>
+    <string name="video_as_song_keywords">video píseň zvuk hudební video hledání úvodní klepnutí otevřít přehrát jako píseň obraz</string>
+    <!-- Import public Spotify playlist by link -->
+    <string name="imp_link_group">Z odkazu na Spotify</string>
+    <string name="imp_link_info">Vložte odkaz na libovolný veřejný playlist Spotify. Prism bez přihlášení přečte z veřejné stránky odkazu prvních 100 skladeb a každou vyhledá na YouTube Music. Pokud jste v Prismu přihlášeni ke Spotify, přečte celý playlist pomocí vaší vlastní relace. Není to oficiální funkce Spotify. Playlist zůstane v tomto telefonu.</string>
+    <string name="imp_link_paste">Vložit</string>
+    <string name="imp_link_load">Načíst playlist</string>
+    <string name="imp_link_reading">Načítání playlistu…</string>
+    <string name="imp_link_truncated">Tento playlist má víc skladeb, než odkaz ukazuje, proto se přečetlo jen prvních %1$s. Přihlášení ke Spotify v Prismu přinese všechny.</string>
+    <string name="imp_link_already_here">Všechny skladby z tohoto playlistu už v Prismu jsou.</string>
+    <string name="imp_link_bad">Toto nevypadá jako odkaz na playlist Spotify.</string>
+    <string name="imp_link_private">Tento playlist se nepodařilo otevřít. Zkontrolujte, že je na Spotify veřejný.</string>
+    <string name="imp_link_empty">V tomto playlistu nebyly nalezeny žádné skladby.</string>
+    <string name="imp_link_failed">Tento playlist se nepodařilo načíst. Zkontrolujte připojení a zkuste to znovu.</string>
+    <string name="imp_link_tunemymusic">Z jiné služby</string>
+    <string name="show_playing_from_playlist">Zobrazit, odkud se přehrává</string>
+    <string name="show_playing_from_playlist_info">Zobrazí \"Přehrává se z\" s názvem playlistu v přehrávači i ve frontě. Klepnutím playlist otevřete.</string>
+    <string name="show_playing_from_playlist_keywords">přehrává se z playlist fronta zdroj</string>
+    <string name="imp_lastfm_err_pro">Last.fm teď pro čtení historie poslechu vyžaduje placené předplatné Last.fm Pro. Historii si ale stále můžeš přenést ze stažených dat Spotify nebo z Google Takeout.</string>
 </resources>

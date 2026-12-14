@@ -6067,4 +6067,28 @@
     <string name="ls_tools_keywords">歌詞 同期 手動 自分で タイミング オフセット 間違った歌詞 修正 この曲だけ プレーヤー メニュー sync lyrics by hand timing offset</string>
     <string name="ls_tools_play_first">先に曲を再生してから、プレーヤーで ⋯ メニューを開いてください。</string>
     <string name="performance_pauses_stories">RewindとReplayのストーリーは静止します：色の移ろいも、写真のゆっくりしたズームもありません</string>
+    <string name="playback_songs_and_videos">曲と動画</string>
+    <string name="prefer_explicit_title">露骨な表現版を優先</string>
+    <string name="prefer_explicit_info">クリーン版の曲を再生するとき、同じ録音の露骨な表現版が YouTube Music にあれば、そちらを再生します。「露骨な表現を含む曲」が「表示」で、ネットワークに接続しているときだけ動作します。スマートフォンに保存した曲はそのまま再生され、検索に時間がかかるときはクリーン版がすぐに始まります。</string>
+    <string name="prefer_explicit_keywords">露骨 エクスプリシット クリーン 検閲なし オリジナル 版 切り替え 優先 Eマーク</string>
+    <string name="video_as_song_title">動画を曲として開く</string>
+    <string name="video_as_song_info">検索やホームでミュージックビデオをタップすると、YouTube Music に曲があれば、映像なしでその曲を再生します。曲がない動画はそのまま再生されます。プレーヤーからは今までどおり動画に切り替えられます。</string>
+    <string name="video_as_song_keywords">動画 曲 音声 ミュージックビデオ 検索 ホーム タップ 開く 曲として再生 映像</string>
+    <!-- Import public Spotify playlist by link -->
+    <string name="imp_link_group">Spotify リンクから</string>
+    <string name="imp_link_info">公開されている Spotify プレイリストのリンクを貼り付けます。Prism はサインインなしで、リンクの公開ページから最初の100曲を読み込み、YouTube Music で一致する曲を探します。Prism で Spotify にサインインしている場合は、あなた自身のセッションでプレイリスト全体を読み込みます。Spotify の公式機能ではありません。プレイリストはこの端末に保存されます。</string>
+    <string name="imp_link_paste">貼り付け</string>
+    <string name="imp_link_load">プレイリストを読み込む</string>
+    <string name="imp_link_reading">プレイリストを読み込み中…</string>
+    <string name="imp_link_truncated">このプレイリストにはリンクで表示できる以上の曲があるため、最初の %1$s 曲のみ読み込みました。Prism で Spotify にサインインすると、すべて取り込めます。</string>
+    <string name="imp_link_already_here">このプレイリストの曲はすべて Prism に追加済みです。</string>
+    <string name="imp_link_bad">Spotify プレイリストのリンクではないようです。</string>
+    <string name="imp_link_private">このプレイリストを開けませんでした。Spotify で公開設定になっているか確認してください。</string>
+    <string name="imp_link_empty">このプレイリストに曲が見つかりませんでした。</string>
+    <string name="imp_link_failed">このプレイリストを読み込めませんでした。接続を確認してもう一度お試しください。</string>
+    <string name="imp_link_tunemymusic">別のサービスから</string>
+    <string name="show_playing_from_playlist">再生元を表示</string>
+    <string name="show_playing_from_playlist_info">プレーヤーとキューにプレイリスト名付きの「再生元」を表示します。タップするとプレイリストを開きます。</string>
+    <string name="show_playing_from_playlist_keywords">再生元 プレイリスト キュー</string>
+    <string name="imp_lastfm_err_pro">再生履歴を読み込むには、現在有料の Last.fm Pro サブスクリプションが必要です。代わりに、Spotify のデータダウンロードまたは Google Takeout から履歴を取り込むことができます。</string>
 </resources>

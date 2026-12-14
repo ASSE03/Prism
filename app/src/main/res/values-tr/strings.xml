@@ -6158,4 +6158,28 @@
     <string name="ls_tools_keywords">sözleri elle eşitle kendin zamanlama kaydırma yanlış sözleri düzelt yalnızca bu şarkı oynatıcı menüsü sync lyrics by hand timing offset</string>
     <string name="ls_tools_play_first">Önce bir şarkı çalın, sonra oynatıcıda onun ⋯ menüsünü açın.</string>
     <string name="performance_pauses_stories">Rewind ve Replay hikâyeleri sabit kalır: kayan renkler ve fotoğraflarda yavaş yakınlaşma yok</string>
+    <string name="playback_songs_and_videos">Şarkılar ve videolar</string>
+    <string name="prefer_explicit_title">Müstehcen sürümü tercih et</string>
+    <string name="prefer_explicit_info">Temiz bir şarkıyı çaldığınızda ve YouTube Music\'te aynı kaydın müstehcen sürümü varsa onun yerine o çalınır. Yalnızca Müstehcen şarkılar Göster olarak ayarlıysa ve ağ bağlantısı varsa çalışır. Telefonda kayıtlı şarkılar olduğu gibi çalar, arama yavaşsa temiz sürüm hemen başlar.</string>
+    <string name="prefer_explicit_keywords">müstehcen explicit temiz sansürsüz orijinal sürüm değiştir tercih e işareti</string>
+    <string name="video_as_song_title">Videoları şarkı olarak aç</string>
+    <string name="video_as_song_info">Aramada veya Ana sayfada bir müzik videosuna dokunduğunuzda, YouTube Music\'te şarkısı varsa video yerine görüntüsüz şarkı çalınır. Şarkısı olmayan video olduğu gibi çalar. Oynatıcıdan yine de videoya geçebilirsiniz.</string>
+    <string name="video_as_song_keywords">video şarkı ses müzik videosu arama ana sayfa dokun aç şarkı olarak çal görüntü</string>
+    <!-- Import public Spotify playlist by link -->
+    <string name="imp_link_group">Spotify bağlantısından</string>
+    <string name="imp_link_info">Herhangi bir herkese açık Spotify çalma listesinin bağlantısını yapıştırın. Prism, oturum açmadan bağlantının herkese açık sayfasından ilk 100 şarkıyı okur ve her birini YouTube Music\'te eşleştirir. Prism\'de Spotify\'a giriş yaptıysanız tüm listeyi kendi oturumunuzla okur. Bu, Spotify\'ın resmî bir özelliği değildir. Liste bu telefonda kalır.</string>
+    <string name="imp_link_paste">Yapıştır</string>
+    <string name="imp_link_load">Listeyi yükle</string>
+    <string name="imp_link_reading">Çalma listesi okunuyor…</string>
+    <string name="imp_link_truncated">Bu listede bağlantının gösterdiğinden fazla şarkı var, bu yüzden yalnızca ilk %1$s okundu. Prism\'de Spotify\'a giriş yapmak hepsini getirir.</string>
+    <string name="imp_link_already_here">Bu çalma listesindeki tüm şarkılar zaten Prism\'de.</string>
+    <string name="imp_link_bad">Bu bir Spotify çalma listesi bağlantısına benzemiyor.</string>
+    <string name="imp_link_private">Bu çalma listesi açılamadı. Spotify\'da herkese açık olduğundan emin olun.</string>
+    <string name="imp_link_empty">Bu çalma listesinde şarkı bulunamadı.</string>
+    <string name="imp_link_failed">Bu çalma listesi yüklenemedi. Bağlantınızı kontrol edip tekrar deneyin.</string>
+    <string name="imp_link_tunemymusic">Başka bir hizmetten</string>
+    <string name="show_playing_from_playlist">Nereden çalındığını göster</string>
+    <string name="show_playing_from_playlist_info">Oynatıcıda ve sırada çalma listesi adıyla \"Şuradan çalınıyor\" satırını gösterir. Çalma listesini açmak için dokunun.</string>
+    <string name="show_playing_from_playlist_keywords">şuradan çalınıyor çalma listesi sıra kaynak</string>
+    <string name="imp_lastfm_err_pro">Last.fm artık dinleme geçmişini okumak için ücretli bir Last.fm Pro aboneliği istiyor. Bunun yerine geçmişini Spotify veri indirmesi veya Google Takeout üzerinden getirmeye devam edebilirsin.</string>
 </resources>

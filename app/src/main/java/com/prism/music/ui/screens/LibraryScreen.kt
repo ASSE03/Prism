@@ -241,6 +241,23 @@ private enum class ArtistSort(val label: String) { LIBRARY(tr(R.string.library_o
 /** Saved by name ([com.prism.music.data.LibraryRepository.playlistSort]); CUSTOM is the listener's own order. */
 private enum class PlaylistSort(val label: String) { CUSTOM(tr(R.string.your_order)), LIBRARY(tr(R.string.recent_activity)), TITLE(tr(R.string.title)) }
 
+/** I283 (#801): Library → Playlists source filter. Saved by name under [KEY] like [AlbumKind]. */
+internal enum class PlaylistKind {
+    ALL, YOURS, SAVED, SPOTIFY;
+
+    companion object {
+        const val KEY = "library:playlists:kind"
+        fun of(stored: String?): PlaylistKind = entries.firstOrNull { it.name == stored } ?: ALL
+    }
+}
+
+/** I283 (#801): which source filter a playlist belongs to. */
+internal fun playlistKindOf(item: com.prism.music.data.model.BrowseItem, spotifyIds: Set<String>): PlaylistKind = when {
+    item.id in spotifyIds -> PlaylistKind.SPOTIFY
+    (item as? com.prism.music.data.model.PlaylistItem)?.owned == true -> PlaylistKind.YOURS
+    else -> PlaylistKind.SAVED
+}
+
 @Composable
 fun LibraryScreen(bottomPadding: Dp) {
     val c = LocalContainer.current
@@ -448,6 +465,10 @@ fun LibraryScreen(bottomPadding: Dp) {
     }
     // Which playlists are Spotify's and which are still being matched: Library follows both by itself (no refresh).
     val spotifyMirrored by c.spotify.mirroredPlaylists.collectAsState()
+    val spotifyOptions by c.spotify.options.collectAsState()
+    val spotifyIds = remember(spotifyMirrored, spotifyOptions.playlists) {
+        if (spotifyOptions.playlists) spotifyMirrored else emptySet()
+    }
     val spotifyFilling by c.spotify.playlistFilling.collectAsState()
     val spotifyBringing by c.spotify.followedBringing.collectAsState()
     val myPlaylists = remember(playlists, prismLists, savedPlaylists, shadowedCopies, settings.isLoggedIn, spotifyMirrored, spotifyFilling) {
@@ -508,6 +529,17 @@ fun LibraryScreen(bottomPadding: Dp) {
     var folderJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
     androidx.compose.runtime.DisposableEffect(Unit) { onDispose { folderJob?.cancel() } }
     val onlyHidden = showingHidden && hiddenCount > 0
+    // I283 (#801): source filter chips (All / Yours / Saved / From Spotify), shown only when > 1 kind exists.
+    var playlistKind by remember { mutableStateOf(PlaylistKind.of(c.library.sortOf(PlaylistKind.KEY))) }
+    val availableKinds = remember(myPlaylists, hidden, spotifyIds, spotifyFollowed) {
+        val visible = LibraryRepository.shownOf(myPlaylists, hidden, onlyHidden = false)
+        buildSet {
+            for (p in visible) add(playlistKindOf(p, spotifyIds))
+            if (spotifyFollowed.isNotEmpty()) add(PlaylistKind.SPOTIFY)
+        }
+    }
+    val showingKindFilter = !onlyHidden && !onlyFolders && !onlyDownloadedLists
+    val activePlaylistKind = if (showingKindFilter && availableKinds.size > 1 && playlistKind in availableKinds) playlistKind else PlaylistKind.ALL
     // 1.8.8.5 check: a view whose last playlist, folder or download goes ends, so it doesn't come back by itself later.
     EndWhenEmptied(hiddenCount) { showingHidden = false }
     EndWhenEmptied(folders.size) { showingFolders = false }
@@ -515,41 +547,46 @@ fun LibraryScreen(bottomPadding: Dp) {
     val listed = remember(myPlaylists, hidden, onlyHidden) { LibraryRepository.shownOf(myPlaylists, hidden, onlyHidden) }
     // Playlists in a folder (1.7.6) show in it, not in the list; pinned ones lead.
     val inFolders = remember(folders) { folders.flatMap { f -> f.playlists.map { it.removePrefix("VL") } }.toSet() }
-    val sortedPlaylists = remember(listed, playlistOrder, playlistSort, pinned, inFolders, onlyHidden, onlyDownloadedLists, keptPages, prismLists, doneIds, standIns) {
+    val sortedPlaylists = remember(listed, playlistOrder, playlistSort, pinned, inFolders, onlyHidden, onlyDownloadedLists, activePlaylistKind, spotifyIds, keptPages, prismLists, doneIds, standIns) {
         val ordered = pinnedFirst(when (playlistSort) {
             PlaylistSort.CUSTOM -> LibraryRepository.inOrder(listed, playlistOrder)
             PlaylistSort.LIBRARY -> listed
             PlaylistSort.TITLE -> listed.sortedBy { it.title.lowercase() }
         })
-        if (onlyDownloadedLists) LibraryDownloaded.playlists(ordered, settings.behavior.keptPlaylists, { id ->
-            prismLists.firstOrNull { it.id == id }?.songs ?: keptPages[com.prism.music.download.PlaylistDownloads.keepKey(id)]
-        }, songDone)
-        else ordered.filterNot { !onlyHidden && it.id.removePrefix("VL") in inFolders }
+        when {
+            onlyDownloadedLists -> LibraryDownloaded.playlists(ordered, settings.behavior.keptPlaylists, { id ->
+                prismLists.firstOrNull { it.id == id }?.songs ?: keptPages[com.prism.music.download.PlaylistDownloads.keepKey(id)]
+            }, songDone)
+            activePlaylistKind != PlaylistKind.ALL -> ordered.filter { playlistKindOf(it, spotifyIds) == activePlaylistKind }
+            else -> ordered.filterNot { !onlyHidden && it.id.removePrefix("VL") in inFolders }
+        }
     }
     var rearranging by rememberSaveable { mutableStateOf(false) }
     // A search goes through every playlist, the ones in folders too, and the folders by name.
     val searchingPlaylists = playlistQuery.isNotBlank() && !rearranging
-    val foundFolders = remember(folders, playlistQuery, onlyHidden, onlyFolders, topFolders, otherFolders, onlyDownloadedLists) {
+    val foundFolders = remember(folders, playlistQuery, onlyHidden, onlyFolders, topFolders, otherFolders, onlyDownloadedLists, activePlaylistKind) {
         when {
-            onlyHidden || onlyDownloadedLists -> emptyList()
+            onlyHidden || onlyDownloadedLists || activePlaylistKind != PlaylistKind.ALL -> emptyList()
             playlistQuery.isNotBlank() -> folders.filter { libraryMatches(playlistQuery, it.name) }
             onlyFolders -> topFolders + otherFolders
             // The pinned ones are at the top already.
             else -> otherFolders
         }
     }
-    val foundPlaylists = remember(listed, sortedPlaylists, playlistQuery, pinned, onlyFolders, onlyDownloadedLists) {
+    val foundPlaylists = remember(listed, sortedPlaylists, playlistQuery, pinned, onlyFolders, onlyDownloadedLists, activePlaylistKind) {
         if (onlyFolders) emptyList()
         else if (playlistQuery.isBlank()) sortedPlaylists
-        // The downloaded ones are all in the list already (the ones in folders too).
-        else if (onlyDownloadedLists) sortedPlaylists.filter { libraryMatches(playlistQuery, it.title) }
+        // The downloaded and kind-filtered ones are all in the list already (the ones in folders too).
+        else if (onlyDownloadedLists || activePlaylistKind != PlaylistKind.ALL) sortedPlaylists.filter { libraryMatches(playlistQuery, it.title) }
         else {
             val inList = sortedPlaylists.map { it.id }.toSet()
             pinnedFirst(sortedPlaylists + listed.filter { it.id !in inList }).filter { libraryMatches(playlistQuery, it.title) }
         }
     }
-    val foundFollowed = remember(spotifyFollowed, playlistQuery, onlyHidden, onlyFolders, onlyDownloadedLists) {
-        if (onlyHidden || onlyFolders || onlyDownloadedLists) emptyList() else if (playlistQuery.isBlank()) spotifyFollowed else spotifyFollowed.filter { libraryMatches(playlistQuery, it.name) }
+    val foundFollowed = remember(spotifyFollowed, playlistQuery, onlyHidden, onlyFolders, onlyDownloadedLists, activePlaylistKind) {
+        if (onlyHidden || onlyFolders || onlyDownloadedLists || (activePlaylistKind != PlaylistKind.ALL && activePlaylistKind != PlaylistKind.SPOTIFY)) emptyList()
+        else if (playlistQuery.isBlank()) spotifyFollowed
+        else spotifyFollowed.filter { libraryMatches(playlistQuery, it.name) }
     }
     // Moving one (or starting to) saves the whole order as shown, and switches to it.
     fun saveOrder(list: List<com.prism.music.data.model.BrowseItem>) {
@@ -767,7 +804,7 @@ fun LibraryScreen(bottomPadding: Dp) {
                                 LibraryTile.BLEND -> item(key = "tile-blend") { ShortcutTile(tr(R.string.blend), tr(R.string.a_playlist_of_two_tastes), PrismIcons.Blend, asList) { nav.go(Routes.BLENDS) } }
                                 LibraryTile.RECOGNIZED -> item(key = "tile-recognized") { ShortcutTile(tr(R.string.recognized), tr(R.string.songs_found_by_listening), PrismIcons.Recognize, asList) { nav.go(Routes.RECOGNIZED) } }
                                 LibraryTile.NEW_PLAYLIST -> item(key = "tile-new") { ShortcutTile(tr(R.string.new_playlist), if (settings.isLoggedIn) tr(R.string.make_one_on_youtube_music) else tr(R.string.kept_on_this_phone), PrismIcons.Add, asList) { creating = true } }
-                                LibraryTile.IMPORT -> if (settings.isLoggedIn) item(key = "tile-import") { ShortcutTile(tr(R.string.import_playlists), tr(R.string.from_spotify_apple_music), PrismIcons.PlaylistAdd, asList) { nav.go(Routes.IMPORT) } }
+                                LibraryTile.IMPORT -> item(key = "tile-import") { ShortcutTile(tr(R.string.import_playlists), tr(R.string.from_spotify_apple_music), PrismIcons.PlaylistAdd, asList) { nav.go(Routes.IMPORT) } }
                                 // Only for an account with uploads (#332): for anyone else there's nothing behind it.
                                 LibraryTile.UPLOADS -> if (settings.isLoggedIn && hasUploads) item(key = "tile-uploads") { ShortcutTile(tr(R.string.uploads), tr(R.string.uploads_tile_subtitle), PrismIcons.Upload, asList) { nav.go(Routes.UPLOADS) } }
                                 // #565: the Artists tab from the top of Library, only while there are artists.
@@ -831,7 +868,7 @@ fun LibraryScreen(bottomPadding: Dp) {
                                 tr(R.string.hold_and_drag_or_the_grip), style = MaterialTheme.typography.labelLarge,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = 8.dp, top = 4.dp, bottom = 4.dp),
                             ) else if (myPlaylists.size > 1 || (folders.isNotEmpty() && myPlaylists.isNotEmpty())) SortBar(
-                                trp(R.plurals.n_playlists, myPlaylists.size), PlaylistSort.entries, playlistSort, { it.label },
+                                trp(R.plurals.n_playlists, if (activePlaylistKind == PlaylistKind.ALL) myPlaylists.size else foundPlaylists.size + foundFollowed.size), PlaylistSort.entries, playlistSort, { it.label },
                                 // The sort keeps its 8 dp from the edge; only the chip row scrolls to it.
                                 modifier = Modifier.padding(end = 8.dp).testTag("playlistSortBar"),
                                 extra = if (folders.isEmpty()) null else ({ close ->
@@ -855,7 +892,7 @@ fun LibraryScreen(bottomPadding: Dp) {
                                 if (!rearranging && "FOLDER" !in hideButtons) com.prism.music.ui.components.PrismChip(false, { newFolder = true }, tr(R.string.new_folder), icon = PrismIcons.Folder)
                                 // 1.8.3: a playlist made of rules, kept up to date by itself.
                                 if (!rearranging && "SMART" !in hideButtons) com.prism.music.ui.components.PrismChip(false, { newSmart = true }, tr(R.string.smart_playlist), Modifier.testTag("newSmart"), icon = PrismIcons.SmartShuffle)
-                                if (LibraryViews.mayRearrange(myPlaylists.size, onlyHidden, onlyFolders, onlyDownloadedLists)) com.prism.music.ui.components.PrismChip(
+                                if (LibraryViews.mayRearrange(myPlaylists.size, onlyHidden, onlyFolders, onlyDownloadedLists, activePlaylistKind != PlaylistKind.ALL)) com.prism.music.ui.components.PrismChip(
                                     rearranging,
                                     {
                                         if (!rearranging) saveOrder(sortedPlaylists)
@@ -864,6 +901,29 @@ fun LibraryScreen(bottomPadding: Dp) {
                                     if (rearranging) tr(R.string.done) else tr(R.string.rearrange),
                                     icon = if (rearranging) PrismIcons.Check else PrismIcons.SwapVertical,
                                 )
+                                // I283 (#801): source filter chips, shown only when more than one kind exists.
+                                if (!rearranging && availableKinds.size > 1) {
+                                    val kindChips = listOf(
+                                        PlaylistKind.ALL to tr(R.string.all),
+                                        PlaylistKind.YOURS to tr(R.string.yours),
+                                        PlaylistKind.SAVED to tr(R.string.saved_2),
+                                        PlaylistKind.SPOTIFY to tr(R.string.from_spotify),
+                                    ).filter { (k, _) -> k == PlaylistKind.ALL || k in availableKinds }
+                                    for ((kind, label) in kindChips) {
+                                        com.prism.music.ui.components.PrismChip(
+                                            showingKindFilter && activePlaylistKind == kind,
+                                            {
+                                                playlistKind = kind
+                                                c.library.setSort(PlaylistKind.KEY, kind.name)
+                                                showingHidden = false
+                                                showingFolders = false
+                                                showingDownloaded = false
+                                            },
+                                            label,
+                                            Modifier.testTag("playlistKind:${kind.name}"),
+                                        )
+                                    }
+                                }
                                 // L4: only the folders.
                                 if (!rearranging && folders.isNotEmpty()) com.prism.music.ui.components.PrismChip(
                                     onlyFolders, { showingFolders = !onlyFolders; showingHidden = false; showingDownloaded = false }, tr(R.string.folders),
@@ -888,7 +948,7 @@ fun LibraryScreen(bottomPadding: Dp) {
                       }
                       if (!rearranging) findField(playlistQuery, tr(R.string.search_playlists), myPlaylists.size + spotifyFollowed.size + folders.size) { playlistQuery = it }
                       // L4: pinned folders lead, above the tiles, however the playlists are sorted.
-                      if (!searchingPlaylists && !rearranging && !onlyHidden && !onlyFolders && !onlyDownloadedLists) items(topFolders, key = { "pf" + it.id }) { f -> folderTile(f) }
+                      if (!searchingPlaylists && !rearranging && !onlyHidden && !onlyFolders && !onlyDownloadedLists && activePlaylistKind == PlaylistKind.ALL) items(topFolders, key = { "pf" + it.id }) { f -> folderTile(f) }
                       if (searchingPlaylists) {
                           // Only what matches: the tiles, the sort and the buttons are back when the search is cleared.
                           playlistRows()
@@ -1130,7 +1190,7 @@ fun LibraryScreen(bottomPadding: Dp) {
             extra = listOfNotNull(
                 pinItem(p),
                 com.prism.music.ui.components.SheetItem(PrismIcons.Folder, tr(R.string.move_to_a_folder)) { foldering = p },
-                if (!LibraryViews.mayRearrange(myPlaylists.size, onlyHidden, onlyFolders, onlyDownloadedLists)) null else com.prism.music.ui.components.SheetItem(PrismIcons.SwapVertical, tr(R.string.rearrange_playlists)) { saveOrder(sortedPlaylists); rearranging = true },
+                if (!LibraryViews.mayRearrange(myPlaylists.size, onlyHidden, onlyFolders, onlyDownloadedLists, activePlaylistKind != PlaylistKind.ALL)) null else com.prism.music.ui.components.SheetItem(PrismIcons.SwapVertical, tr(R.string.rearrange_playlists)) { saveOrder(sortedPlaylists); rearranging = true },
                 // L7: out of this list without deleting it; the Hidden chip brings it back.
                 if (p.id.removePrefix("VL") in hidden) com.prism.music.ui.components.SheetItem(PrismIcons.Hidden, tr(R.string.show_in_library)) { c.library.setHidden(p.id, false) }
                 else com.prism.music.ui.components.SheetItem(PrismIcons.Hidden, tr(R.string.hide_from_library)) { c.library.setHidden(p.id, true) },

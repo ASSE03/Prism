@@ -593,7 +593,7 @@ class LibraryRepository(private val c: AppContainer) {
      */
     fun created(id: String, name: String, songs: Int = 0) {
         val key = id.removePrefix("VL")
-        val item = PlaylistItem(key, name, com.prism.music.data.model.songCount(songs), null)
+        val item = PlaylistItem(key, name, com.prism.music.data.model.songCount(songs), null, owned = true)
         synchronized(pending) { pending[key] = PendingPlaylist(item, System.currentTimeMillis()) }
         playlists.value = listOf(item) + playlists.value.filterNot { it.id.removePrefix("VL") == key }
         refreshCollections()

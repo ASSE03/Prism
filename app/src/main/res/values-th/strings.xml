@@ -6067,4 +6067,28 @@
     <string name="ls_tools_keywords">ซิงก์เนื้อเพลง ด้วยมือ เอง จังหวะเวลา ออฟเซ็ต แก้เนื้อเพลงผิด เฉพาะเพลงนี้ เมนูเครื่องเล่น sync lyrics by hand timing offset</string>
     <string name="ls_tools_play_first">เล่นเพลงก่อน แล้วเปิดเมนู ⋯ ของเพลงนั้นในเครื่องเล่น</string>
     <string name="performance_pauses_stories">สตอรีของ Rewind และ Replay อยู่นิ่ง: ไม่มีสีที่ลอยเลื่อน ไม่มีการซูมรูปช้า ๆ</string>
+    <string name="playback_songs_and_videos">เพลงและวิดีโอ</string>
+    <string name="prefer_explicit_title">เลือกเวอร์ชันที่มีเนื้อหาไม่เหมาะสมก่อน</string>
+    <string name="prefer_explicit_info">เมื่อคุณเล่นเพลงเวอร์ชันสะอาด และ YouTube Music มีเวอร์ชันที่มีเนื้อหาไม่เหมาะสมของการบันทึกเสียงเดียวกัน ระบบจะเล่นเวอร์ชันนั้นแทน ใช้ได้เฉพาะเมื่อตั้งค่าเพลงที่มีเนื้อหาไม่เหมาะสมเป็นแสดง และมีการเชื่อมต่อเครือข่าย เพลงที่เก็บไว้ในโทรศัพท์จะเล่นตามเดิม และถ้าการค้นหาช้า เวอร์ชันสะอาดจะเริ่มเล่นทันที</string>
+    <string name="prefer_explicit_keywords">explicit เนื้อหาไม่เหมาะสม สะอาด ไม่เซ็นเซอร์ ต้นฉบับ เวอร์ชัน สลับ เลือกก่อน เครื่องหมาย e</string>
+    <string name="video_as_song_title">เปิดวิดีโอเป็นเพลง</string>
+    <string name="video_as_song_info">เมื่อคุณแตะมิวสิกวิดีโอในการค้นหาหรือหน้าแรก ระบบจะเล่นเพลงของวิดีโอนั้นแทนโดยไม่มีภาพ หาก YouTube Music มีเพลงนั้น วิดีโอที่ไม่มีเพลงจะเล่นตามเดิม และคุณยังสลับไปดูวิดีโอได้จากเพลเยอร์</string>
+    <string name="video_as_song_keywords">วิดีโอ เพลง เสียง มิวสิกวิดีโอ ค้นหา หน้าแรก แตะ เปิด เล่นเป็นเพลง ภาพ</string>
+    <!-- Import public Spotify playlist by link -->
+    <string name="imp_link_group">จากลิงก์ Spotify</string>
+    <string name="imp_link_info">วางลิงก์เพลย์ลิสต์สาธารณะของ Spotify Prism อ่าน 100 เพลงแรกจากหน้าสาธารณะของลิงก์โดยไม่ต้องลงชื่อเข้าใช้ แล้วจับคู่แต่ละเพลงใน YouTube Music หากคุณลงชื่อเข้าใช้ Spotify ใน Prism อยู่ จะอ่านทั้งเพลย์ลิสต์ด้วยเซสชันของคุณเอง นี่ไม่ใช่ฟีเจอร์ทางการของ Spotify เพลย์ลิสต์จะอยู่ในโทรศัพท์เครื่องนี้</string>
+    <string name="imp_link_paste">วาง</string>
+    <string name="imp_link_load">โหลดเพลย์ลิสต์</string>
+    <string name="imp_link_reading">กำลังอ่านเพลย์ลิสต์…</string>
+    <string name="imp_link_truncated">เพลย์ลิสต์นี้มีเพลงมากกว่าที่ลิงก์แสดง จึงอ่านได้เพียง %1$s เพลงแรก การลงชื่อเข้าใช้ Spotify ใน Prism จะนำเข้ามาได้ทั้งหมด</string>
+    <string name="imp_link_already_here">เพลงทั้งหมดในเพลย์ลิสต์นี้อยู่ใน Prism แล้ว</string>
+    <string name="imp_link_bad">นี่ดูไม่เหมือนลิงก์เพลย์ลิสต์ของ Spotify</string>
+    <string name="imp_link_private">เปิดเพลย์ลิสต์นี้ไม่ได้ โปรดตรวจสอบว่าตั้งเป็นสาธารณะบน Spotify แล้ว</string>
+    <string name="imp_link_empty">ไม่พบเพลงในเพลย์ลิสต์นี้</string>
+    <string name="imp_link_failed">โหลดเพลย์ลิสต์นี้ไม่ได้ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง</string>
+    <string name="imp_link_tunemymusic">จากบริการอื่น</string>
+    <string name="show_playing_from_playlist">แสดงแหล่งที่กำลังเล่น</string>
+    <string name="show_playing_from_playlist_info">แสดง \"กำลังเล่นจาก\" พร้อมชื่อเพลย์ลิสต์ในเครื่องเล่นและในคิว แตะเพื่อเปิดเพลย์ลิสต์</string>
+    <string name="show_playing_from_playlist_keywords">กำลังเล่นจาก เพลย์ลิสต์ คิว แหล่งที่มา</string>
+    <string name="imp_lastfm_err_pro">ขณะนี้ Last.fm ต้องใช้การสมัครสมาชิก Last.fm Pro แบบชำระเงินเพื่ออ่านประวัติการฟังของคุณ คุณยังสามารถนำเข้าประวัติจากการดาวน์โหลดข้อมูล Spotify หรือ Google Takeout แทนได้</string>
 </resources>

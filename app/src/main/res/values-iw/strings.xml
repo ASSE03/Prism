@@ -6249,4 +6249,28 @@
     <string name="ls_tools_keywords">סנכרון מילים ידני בעצמך תזמון הסטה תיקון מילים שגויות רק השיר הזה תפריט הנגן sync lyrics by hand timing offset</string>
     <string name="ls_tools_play_first">נגנו קודם שיר, ואז פתחו את תפריט ⋯ שלו בנגן.</string>
     <string name="performance_pauses_stories">הסיפורים של Rewind ו-Replay נשארים נייחים: בלי צבעים נעים ובלי זום איטי בתמונות</string>
+    <string name="playback_songs_and_videos">שירים וסרטונים</string>
+    <string name="prefer_explicit_title">להעדיף את הגרסה המפורשת</string>
+    <string name="prefer_explicit_info">כשמנגנים שיר נקי ול-YouTube Music יש את הגרסה המפורשת של אותה הקלטה, היא תתנגן במקומו. זה עובד רק כש\"שירים מפורשים\" מוגדר ל\"הצגה\" ויש חיבור לרשת. שירים ששמורים בטלפון מתנגנים כמות שהם, ואם החיפוש איטי, הגרסה הנקייה מתחילה מיד.</string>
+    <string name="prefer_explicit_keywords">מפורש נקי מקורי גרסה החלפה להעדיף סימון e</string>
+    <string name="video_as_song_title">לפתוח סרטונים כשירים</string>
+    <string name="video_as_song_info">כשמקישים על סרטון מוזיקה בחיפוש או במסך הבית, השיר שלו מתנגן במקומו, בלי תמונה, אם יש לו שיר ב-YouTube Music. סרטון בלי שיר מתנגן כמו שהוא. אפשר עדיין לעבור לסרטון מהנגן.</string>
+    <string name="video_as_song_keywords">סרטון שיר שמע קליפ חיפוש בית הקשה פתיחה ניגון כשיר תמונה</string>
+    <!-- Import public Spotify playlist by link -->
+    <string name="imp_link_group">מקישור Spotify</string>
+    <string name="imp_link_info">הדביקו קישור לכל פלייליסט ציבורי של Spotify. Prism קורא, בלי התחברות, את 100 השירים הראשונים מהדף הציבורי של הקישור ומחפש כל אחד מהם ב-YouTube Music. אם התחברתם ל-Spotify בתוך Prism, הוא קורא את כל הפלייליסט עם ההתחברות שלכם. זו אינה תכונה רשמית של Spotify. הפלייליסט נשאר בטלפון הזה.</string>
+    <string name="imp_link_paste">הדבקה</string>
+    <string name="imp_link_load">טעינת פלייליסט</string>
+    <string name="imp_link_reading">קורא פלייליסט…</string>
+    <string name="imp_link_truncated">בפלייליסט הזה יש יותר שירים ממה שקישור מציג, ולכן נקראו רק %1$s הראשונים. התחברות ל-Spotify בתוך Prism תביא את כולם.</string>
+    <string name="imp_link_already_here">כל השירים בפלייליסט הזה כבר נמצאים ב-Prism.</string>
+    <string name="imp_link_bad">זה לא נראה כמו קישור לפלייליסט של Spotify.</string>
+    <string name="imp_link_private">לא ניתן לפתוח את הפלייליסט הזה. ודא שהוא מוגדר כציבורי ב-Spotify.</string>
+    <string name="imp_link_empty">לא נמצאו שירים בפלייליסט הזה.</string>
+    <string name="imp_link_failed">לא ניתן לטעון את הפלייליסט הזה. בדוק את החיבור ונסה שוב.</string>
+    <string name="imp_link_tunemymusic">משירות אחר</string>
+    <string name="show_playing_from_playlist">הצג מאיפה מתנגן</string>
+    <string name="show_playing_from_playlist_info">מציג \"מתנגן מתוך\" עם שם הפלייליסט בנגן ובתור. הקש עליו כדי לפתוח את הפלייליסט.</string>
+    <string name="show_playing_from_playlist_keywords">מתנגן מתוך פלייליסט תור מקור</string>
+    <string name="imp_lastfm_err_pro">Last.fm דורש כעת מנוי Last.fm Pro בתשלום כדי לקרוא את היסטוריית ההאזנה שלך. במקום זאת עדיין אפשר להביא את ההיסטוריה מהורדת נתונים של Spotify או מ-Google Takeout.</string>
 </resources>

@@ -6158,4 +6158,28 @@
     <string name="ls_tools_keywords">συγχρονισμός στίχων χειροκίνητα μόνος timing μετατόπιση διόρθωση λάθος στίχων μόνο αυτό το τραγούδι μενού player sync lyrics by hand timing offset</string>
     <string name="ls_tools_play_first">Παίξτε πρώτα ένα τραγούδι και μετά ανοίξτε το μενού ⋯ του στον player.</string>
     <string name="performance_pauses_stories">Οι ιστορίες Rewind και Replay μένουν ακίνητες: χωρίς κινούμενα χρώματα, χωρίς αργό ζουμ στις φωτογραφίες</string>
+    <string name="playback_songs_and_videos">Τραγούδια και βίντεο</string>
+    <string name="prefer_explicit_title">Προτίμηση της ανεπεξέργαστης έκδοσης</string>
+    <string name="prefer_explicit_info">Όταν παίζετε ένα επεξεργασμένο (clean) τραγούδι και το YouTube Music έχει την ανεπεξέργαστη (explicit) έκδοση της ίδιας ηχογράφησης, παίζει εκείνη. Λειτουργεί μόνο όταν τα Τραγούδια με ακατάλληλο περιεχόμενο είναι στο Εμφάνιση και υπάρχει σύνδεση δικτύου. Τα τραγούδια στο τηλέφωνο παίζουν όπως είναι, και αν η αναζήτηση αργεί, ξεκινά αμέσως η επεξεργασμένη έκδοση.</string>
+    <string name="prefer_explicit_keywords">explicit clean ανεπεξέργαστη επεξεργασμένη πρωτότυπη έκδοση αλλαγή προτίμηση σήμανση e</string>
+    <string name="video_as_song_title">Άνοιγμα βίντεο ως τραγούδια</string>
+    <string name="video_as_song_info">Όταν πατάτε ένα μουσικό βίντεο στην αναζήτηση ή στην Αρχική, παίζει το τραγούδι του, χωρίς εικόνα, αν το YouTube Music το έχει. Ένα βίντεο χωρίς τραγούδι παίζει όπως είναι. Μπορείτε πάντα να περάσετε στο βίντεο από το πρόγραμμα αναπαραγωγής.</string>
+    <string name="video_as_song_keywords">βίντεο τραγούδι ήχος μουσικό βίντεο αναζήτηση αρχική πάτημα άνοιγμα αναπαραγωγή ως τραγούδι εικόνα</string>
+    <!-- Import public Spotify playlist by link -->
+    <string name="imp_link_group">Από σύνδεσμο Spotify</string>
+    <string name="imp_link_info">Επικολλήστε τον σύνδεσμο οποιασδήποτε δημόσιας playlist του Spotify. Το Prism διαβάζει χωρίς σύνδεση τα πρώτα 100 τραγούδια από τη δημόσια σελίδα του συνδέσμου και βρίσκει το καθένα στο YouTube Music. Αν έχετε συνδεθεί στο Spotify μέσα στο Prism, διαβάζει ολόκληρη την playlist με τη δική σας συνεδρία. Δεν είναι επίσημη λειτουργία του Spotify. Η playlist παραμένει σε αυτό το τηλέφωνο.</string>
+    <string name="imp_link_paste">Επικόλληση</string>
+    <string name="imp_link_load">Φόρτωση λίστας</string>
+    <string name="imp_link_reading">Ανάγνωση λίστας…</string>
+    <string name="imp_link_truncated">Αυτή η playlist έχει περισσότερα τραγούδια από όσα δείχνει ο σύνδεσμος, γι\' αυτό διαβάστηκαν μόνο τα πρώτα %1$s. Αν συνδεθείτε στο Spotify μέσα στο Prism, θα έρθουν όλα.</string>
+    <string name="imp_link_already_here">Κάθε τραγούδι αυτής της λίστας υπάρχει ήδη στο Prism.</string>
+    <string name="imp_link_bad">Αυτός δεν μοιάζει με σύνδεσμο λίστας Spotify.</string>
+    <string name="imp_link_private">Δεν ήταν δυνατό το άνοιγμα αυτής της λίστας. Βεβαιωθείτε ότι είναι δημόσια στο Spotify.</string>
+    <string name="imp_link_empty">Δεν βρέθηκαν τραγούδια σε αυτήν τη λίστα.</string>
+    <string name="imp_link_failed">Δεν ήταν δυνατή η φόρτωση αυτής της λίστας. Ελέγξτε τη σύνδεσή σας και δοκιμάστε ξανά.</string>
+    <string name="imp_link_tunemymusic">Από άλλη υπηρεσία</string>
+    <string name="show_playing_from_playlist">Εμφάνιση προέλευσης αναπαραγωγής</string>
+    <string name="show_playing_from_playlist_info">Εμφανίζει το \"Αναπαραγωγή από\" με το όνομα της λίστας στο πρόγραμμα αναπαραγωγής και στην ουρά. Πατήστε το για να ανοίξετε τη λίστα.</string>
+    <string name="show_playing_from_playlist_keywords">αναπαραγωγή από λίστα ουρά πηγή</string>
+    <string name="imp_lastfm_err_pro">Το Last.fm ζητά πλέον επί πληρωμή συνδρομή Last.fm Pro για να διαβάσει το ιστορικό ακρόασής σου. Μπορείς ακόμα να φέρεις το ιστορικό σου από λήψη δεδομένων Spotify ή από το Google Takeout.</string>
 </resources>

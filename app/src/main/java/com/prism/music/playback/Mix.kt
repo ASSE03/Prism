@@ -863,7 +863,9 @@ class MixEngine(
                 offset = off
                 clockLead = mainLead
                 mainLead = Long.MIN_VALUE; tailLead = Long.MIN_VALUE; windowFrom = 0L
-                Log.d(TAG, "tail $off ms off (shifted ${shifter?.shiftedMs} ms), ${p.startMs - pos} ms to the blend")
+                // I310 (#825): each reading in Playback diagnostics too, not only logcat, so a shared log shows how the
+                // lead-in went (how far apart, how often shifted) and not just where it ended.
+                note(leadInReading(off, shifter?.shiftedMs, p.startMs - pos))
                 // A shift is only made while there's time to check it before the blend.
                 if (abs(off) > IN_STEP_MS && p.startMs - pos > SETTLE_READINGS_MS + WINDOW_MS + LONG_HANDOVER_MS + 100) {
                     shifter?.shift(-off)
@@ -885,7 +887,7 @@ class MixEngine(
         // measured, not at all (the song ends as usual).
         if (handoverMs == 0L) {
             handoverMs = when {
-                outOfStep(d, t.isPlaying, p.beats) -> {
+                outOfStep(d, t.isPlaying) -> {
                     // Usually the tail stopped for a moment to load (a slow connection) and fell behind after it was put in
                     // step. Rather than no crossfade at all, the blend is put off a little (it ends where it would have),
                     // the tail shifted, and measured again.
@@ -1118,9 +1120,12 @@ class MixEngine(
             main.playbackParameters = at(1f)
             finish(); return 250
         }
-        val f = ((SystemClock.elapsedRealtime() - settleStartedAt) / SETTLE_MS.toFloat()).coerceIn(0f, 1f)
-        main.playbackParameters = at(settleFrom + (1f - settleFrom) * f)
-        if (f >= 1f) { main.playbackParameters = at(1f); finish() }
+        val elapsed = SystemClock.elapsedRealtime() - settleStartedAt
+        // I310 (#825): only when the step changes. Each new speed drains and starts Media3's time-stretch afresh (Sonic, in
+        // DefaultAudioSink), and ~40 of those over the settle were heard as a crackle; [SETTLE_STEPS] are not.
+        val want = at(settleSpeed(settleFrom, elapsed))
+        if (main.playbackParameters != want) main.playbackParameters = want
+        if (elapsed >= SETTLE_MS) finish()
         return 100
     }
 
@@ -1330,10 +1335,13 @@ class MixEngine(
          * At the hand-over, the tail [d] ms ahead of the main player (null: not measured) is too far out of step to cross
          * over to: the blend is put off and the tail set right, or there's no blend. #210: with the beats matched, a tail
          * more than [IN_STEP_DOUBLING_MS] behind counts too: the slow cross-over to it played that much of the ending
-         * song again, heard as a repeat. (Ahead, the cross-over skips a moment instead; a plain crossfade keeps it.)
+         * song again, heard as a repeat. (Ahead, the cross-over skips a moment instead.) I310 (#825): a plain crossfade
+         * too, not only a beat-matched one: on a Bluetooth speaker its tail came in 75–199 ms behind in 10 of 11 blends,
+         * and the 350 ms cross-over replayed that much of the ending song, heard as a jump. Once it has been put off as
+         * often as it may be, a plain blend still goes ahead, crossed over slowly ([LAST_CHANCE_MS]).
          */
-        fun outOfStep(d: Long?, tailPlaying: Boolean, beats: Boolean): Boolean =
-            d == null || !tailPlaying || abs(d) > 250 || (beats && d < -IN_STEP_DOUBLING_MS)
+        fun outOfStep(d: Long?, tailPlaying: Boolean): Boolean =
+            d == null || !tailPlaying || abs(d) > 250 || d < -IN_STEP_DOUBLING_MS
 
         /** Two copies of the song this close are heard as one (the quick cross-over's limit). */
         private const val IN_STEP_DOUBLING_MS = 45L
@@ -1428,6 +1436,26 @@ class MixEngine(
         private const val MAX_STRETCH = 0.06
         /** How long the next song takes to ease back to its own tempo after a tempo-matched blend. */
         private const val SETTLE_MS = 4000L
+        /**
+         * I310: one lead-in reading as Playback diagnostics keep it: the tail [offMs] ahead of the ending song (behind when
+         * negative), [shiftedMs] shifted so far (null: no shifter), [toBlendMs] before the blend. English, as all diagnostics.
+         */
+        fun leadInReading(offMs: Long, shiftedMs: Long?, toBlendMs: Long): String =
+            "tail $offMs ms off (shifted ${shiftedMs ?: "?"} ms), $toBlendMs ms to the blend"
+
+        /** In how many even steps it eases back ([settleSpeed]). */
+        const val SETTLE_STEPS = 4
+
+        /**
+         * I310 (#825): the next song's speed [elapsedMs] into easing back from [from] to its own (1) after a tempo-matched
+         * blend: [SETTLE_STEPS] even steps over [SETTLE_MS], the first a step in, the last at 1. It used to glide, a new speed
+         * every 100 ms; Media3 drains and restarts its time-stretch at each change, so those ~40 joins crackled. A step of
+         * a percent or two in tempo isn't heard as one.
+         */
+        fun settleSpeed(from: Float, elapsedMs: Long): Float {
+            val step = (elapsedMs * SETTLE_STEPS / SETTLE_MS).coerceIn(0L, SETTLE_STEPS.toLong()).toInt()
+            return if (step >= SETTLE_STEPS) 1f else from + (1f - from) * step / SETTLE_STEPS
+        }
     }
 }
 

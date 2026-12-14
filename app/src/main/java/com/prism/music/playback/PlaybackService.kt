@@ -1092,7 +1092,14 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
         continueVideo()
         maybeAutoplay()
         prefetchNext()
-        songCoverForVideo(song)
+        val curIdx = player.currentMediaItemIndex
+        if (shouldSwapVideo(curIdx, mediaItem) && !togetherNow() && !mixing() &&
+            com.prism.music.data.meta.PlaysAsRules.canSwap(song) && !c.plays.picked(song.id)
+        ) {
+            songForCurrentVideo(song)
+        } else {
+            songCoverForVideo(song)
+        }
         albumForSong(song)
         updateButtons()
         PlayTileService.update(this)
@@ -1509,7 +1516,7 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
                 (runCatching { c.downloadCache.getCachedBytes("video:$videoId", 0, Long.MAX_VALUE) }.getOrDefault(0L).takeIf { it > 0 }?.let { "; Downloads hold $it bytes of it" } ?: "")
             // #558: no way left that YouTube hadn't just refused it by: back to the song at once.
             val noWayLeft = generateSequence(error as Throwable) { it.cause }.any { it is com.prism.music.data.stream.VideoNoWayLeftException }
-            val retry = videoRetry(httpCode, parse, network, videoRetriedAt[videoId], at, noWayLeft)
+            val retry = if (!com.prism.music.data.podcast.videoRetries(videoId)) null else videoRetry(httpCode, parse, network, videoRetriedAt[videoId], at, noWayLeft)
             if (retry != null) {
                 videoRetriedAt[videoId] = at
                 AudioDiagnostics.log("video", "video $videoId failed (${httpCode ?: if (parse) "unreadable" else error.errorCodeName}; $about): trying its streams afresh")
@@ -2105,8 +2112,9 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
      * couldn't be reached (worth trying again); otherwise there simply isn't one.
      */
     suspend fun videoIdFor(song: Song): VideoLookup {
-        // An episode from a feed is only sound.
-        if (song.isRss) return VideoLookup(null)
+        // An episode from a feed has a picture only when its feed publishes a video file for it (I307b): its video is
+        // that file, kept under the episode's own id.
+        if (song.isRss) return VideoLookup(song.id.takeIf { c.hasRssVideo(song) })
         // An episode is a YouTube video already: its video is itself.
         if (song.isVideo || song.isEpisode) return VideoLookup(song.id)
         // A file on the phone has no music video, and neither has the listener's own upload (#101: the lookup found the
@@ -2129,7 +2137,8 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
      * offset is measured, so the video button switches straight away.
      */
     fun prefetchVideo(song: Song, videoId: String) {
-        if (song.isLocal || videoId in prefetched) return
+        // A feed's video file is a plain link: there are no streams to resolve ahead.
+        if (song.isLocal || song.isRss || videoId in prefetched) return
         // Nobody taps Video on a screen that isn't showing, unless videos are what they watch.
         val watches = videoWanted || c.videoSync.watchesVideos()
         if (!watches && !c.visible.value) return
@@ -2231,6 +2240,63 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
     /** Music videos whose song is being looked up for [songForNextVideo]. */
     private val findingSongs = HashSet<String>()
 
+    private fun shouldSwapVideo(at: Int, item: MediaItem): Boolean {
+        if (item.videoModeId != null) return false
+        if (c.player.songsEverywhere()) return true
+        // A radio or mix's videos too, with just "Songs, not videos" on (#138): YouTube stopped pairing them with their songs
+        // when the queue is made (2026-10), so a Discovery Mix came through as videos. Each is matched as it comes up next.
+        if (!c.settings.current.radioSongsOnly) return false
+        val auto = c.queue.autoplayStart.value
+        return c.queue.source.value.kind == QueueKind.RADIO || (auto in 0..at)
+    }
+
+    /** Whether [video], the current item, may swap for [found] now (every rule re-checked after any wait, [CurrentSwap]). */
+    private fun currentSwapOk(video: Song, found: Song): Boolean {
+        val now = player.currentMediaItem ?: return false
+        if (now.mediaId != video.id || now.videoModeId != null) return false
+        if (c.plays.picked(video.id)) return false
+        return CurrentSwap.allowed(
+            applies = shouldSwapVideo(player.currentMediaItemIndex, now),
+            together = togetherNow(), mixing = mixing(),
+            positionMs = player.currentPosition, online = c.network.isOnline(),
+            videoOffline = c.availableOffline(video.id), songOffline = c.availableOffline(found.id),
+        )
+    }
+
+    /** Swaps the current music video for its song when [currentSwapOk]; its stream is warmed first so the swap doesn't stall. */
+    private suspend fun swapCurrentFor(video: Song, found: Song) {
+        if (!currentSwapOk(video, found)) return
+        if (!c.availableOffline(found.id)) {
+            val warm = scope.launch(Dispatchers.IO) { c.warmUp(found.id, cellular = c.settings.current.preloadCellular) }
+            // On a background thread: the wait is real time whatever the main loop is doing.
+            withContext(Dispatchers.Default) { kotlinx.coroutines.withTimeoutOrNull(CURRENT_WARM_MAX_MS) { warm.join() } }
+            if (!currentSwapOk(video, found)) return
+        }
+        val wasIdle = player.playbackState == Player.STATE_IDLE
+        swapForSong(player.currentMediaItemIndex, found)
+        // The swap can drop a playing player to idle; one that was stopped (a sleep timer, a stop) stays so.
+        if (!wasIdle && player.playbackState == Player.STATE_IDLE) player.prepare()
+    }
+
+    /**
+     * I320 (#588): a music video that became the current item before [songForNextVideo] could swap it (a fast skip,
+     * a jump in the queue, "Plays it now, keeps your queue", or a timed-out playlist lookup) still swaps for its
+     * studio song while "Songs, not videos" applies, and falls back to the song's cover when no studio song exists.
+     * One lookup per video: one already running for [songForNextVideo] finishes the job itself.
+     */
+    private fun songForCurrentVideo(video: Song) {
+        if (!findingSongs.add(video.id)) return
+        scope.launch {
+            try {
+                val found = c.player.songFor(video)
+                if (found == null) { songCoverForVideo(video, songKnownMissing = true); return@launch }
+                swapCurrentFor(video, found)
+            } finally {
+                findingSongs.remove(video.id)
+            }
+        }
+    }
+
     /**
      * "Songs, not videos" everywhere (#80): a music video coming up next (a liked video, an album or playlist's video
      * track) is swapped for its song before it plays, the song's title, album and cover with it; the video stays the
@@ -2239,15 +2305,8 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
      * changes the timeline, so [prefetchNext] then gets the song ready.)
      */
     private fun songForNextVideo(item: MediaItem) {
-        if (item.videoModeId != null) return
-        // A radio or mix's videos too, with just "Songs, not videos" on (#138): YouTube stopped pairing them with their songs
-        // when the queue is made (2026-10), so a Discovery Mix came through as videos. Each is matched as it comes up next.
-        val fromRadio = c.settings.current.radioSongsOnly && run {
-            val at = (0 until player.mediaItemCount).firstOrNull { player.getMediaItemAt(it).mediaId == item.mediaId } ?: -1
-            val auto = c.queue.autoplayStart.value
-            c.queue.source.value.kind == QueueKind.RADIO || (auto in 0..at)
-        }
-        if (!c.player.songsEverywhere() && !fromRadio) return
+        val nextAt = (0 until player.mediaItemCount).firstOrNull { player.getMediaItemAt(it).mediaId == item.mediaId } ?: -1
+        if (!shouldSwapVideo(nextAt, item)) return
         val video = item.toSong()?.takeIf { it.isVideo && !it.isLive && !it.isEpisode && !it.isLocal } ?: return
         // A version the listener picked for the video plays in its place, and shows as that one already (#328, 1.8.7 §3.2).
         if (c.plays.picked(video.id)) return
@@ -2262,13 +2321,13 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
                     // the start, not seconds after it begins ([songCoverForVideo]). Same address: nothing reloads.
                     val found = coverSongFor(video) ?: return@launch
                     val cover = found.thumbnail?.takeIf { it != video.thumbnail } ?: return@launch
-                    val at = queued() ?: return@launch
+                    val at = queued() ?: return@launch songCoverForVideo(video, songKnownMissing = true)
                     val now = player.getMediaItemAt(at).toSong() ?: return@launch
                     player.replaceKeepingOrder(at, VideoCover.withSong(now, found, cover).toMediaItem())
                     return@launch
                 }
                 if (!c.network.online.value && !c.availableOffline(song.id)) return@launch
-                val at = queued() ?: return@launch
+                val at = queued() ?: return@launch swapCurrentFor(video, song)
                 swapForSong(at, song)
             } finally {
                 findingSongs.remove(video.id)
@@ -2518,7 +2577,7 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
         c.plays.coverSong(video.id) ?: runCatching { withContext(Dispatchers.IO) { c.ytm.songForVideo(video, anyLength = true) } }.getOrNull()
             ?.also { c.plays.learn(video.id, it, com.prism.music.data.meta.PairSource.COVER) }
 
-    private fun songCoverForVideo(song: Song) {
+    private fun songCoverForVideo(song: Song, songKnownMissing: Boolean = false) {
         if (!song.isVideo || song.isLive || song.isLocal || song.isEpisode || song.isUpload) return
         // A version picked to play in its place shows as that one already (#328).
         if (c.plays.picked(song.id)) return
@@ -2529,7 +2588,7 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
         scope.launch {
             // Its song if one was found to play, else the same title by the same artist at any length: only for the
             // cover, so it's never kept as the song to play in its place ([coverSongFor]).
-            val found = c.player.songFor(song) ?: coverSongFor(song)
+            val found = (if (songKnownMissing) null else c.player.songFor(song)) ?: coverSongFor(song)
             android.util.Log.i("PrismVideo", "cover for video ${song.id} \"${song.title}\": song ${found?.id} ${found?.thumbnail}")
             if (found == null) return@launch
             val cover = found.thumbnail?.takeIf { it != song.thumbnail } ?: return@launch
@@ -2574,7 +2633,8 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
      */
     private fun applyLiveVideo() {
         val item = player.currentMediaItem
-        val off = item != null && item.toSong()?.isLive == true && item.videoModeId == null
+        // A feed's video file played for its sound (I307b) has its picture turned off the same way.
+        val off = item != null && item.videoModeId == null && item.toSong()?.let { it.isLive || (it.isRss && c.hasRssVideo(it)) } == true
         val params = player.trackSelectionParameters
         if ((C.TRACK_TYPE_VIDEO in params.disabledTrackTypes) != off) {
             player.trackSelectionParameters = params.buildUpon().setTrackTypeDisabled(C.TRACK_TYPE_VIDEO, off).build()
@@ -3808,8 +3868,14 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
             "${AudioEffects.encodingName(cfg.encoding)} ${cfg.sampleRate} Hz, channel mask ${cfg.channelConfig}, buffer ${cfg.bufferSize} bytes" +
                 (if (cfg.offload) ", offload" else "") + (if (cfg.tunneling) ", tunneling" else "")
 
-        override fun onAudioTrackInitialized(eventTime: AnalyticsListener.EventTime, audioTrackConfig: AudioSink.AudioTrackConfig) =
-            AudioDiagnostics.log("track", "made: ${track(audioTrackConfig)} ${at(eventTime)}; outputs ${AudioDiagnostics.devices(this@PlaybackService)}")
+        override fun onAudioTrackInitialized(eventTime: AnalyticsListener.EventTime, audioTrackConfig: AudioSink.AudioTrackConfig) {
+            // I310: the track's buffer in ms, for the next output change's line.
+            val cfg = audioTrackConfig
+            val frameBytes = if (androidx.media3.common.util.Util.isEncodingLinearPcm(cfg.encoding))
+                androidx.media3.common.util.Util.getPcmFrameSize(cfg.encoding, Integer.bitCount(cfg.channelConfig)) else 0
+            AudioDiagnostics.trackMade(cfg.bufferSize, cfg.sampleRate, frameBytes)
+            AudioDiagnostics.log("track", "made: ${track(cfg)} ${at(eventTime)}; outputs ${AudioDiagnostics.devices(this@PlaybackService)}")
+        }
 
         override fun onAudioTrackReleased(eventTime: AnalyticsListener.EventTime, audioTrackConfig: AudioSink.AudioTrackConfig) =
             AudioDiagnostics.log("track", "released: ${track(audioTrackConfig)} ${at(eventTime)}")
@@ -3948,6 +4014,8 @@ private const val PAUSE_FADE_STEP_MS = 30L
 
 /** How far a music video's length may be from its song's for its sound to play in the song's place (#93, Reddit R1). */
 private const val SOUND_FROM_SLACK_SEC = 8
+/** How long a swap of the current music video waits for its song's stream to be warm (I320, #588). */
+private const val CURRENT_WARM_MAX_MS = 1_500L
 
 /** A song's volume (normalization) can still be set this far into it; after that it stays put for the song. */
 private const val SETTLE_MS = 2_000L

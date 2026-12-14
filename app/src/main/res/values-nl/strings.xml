@@ -6158,4 +6158,28 @@
     <string name="ls_tools_keywords">songtekst zelf met de hand synchroniseren timing verschuiving verkeerde songtekst corrigeren alleen dit nummer spelermenu sync lyrics by hand timing offset</string>
     <string name="ls_tools_play_first">Speel eerst een nummer af en open dan het ⋯-menu ervan in de speler.</string>
     <string name="performance_pauses_stories">De verhalen van Rewind en Replay staan stil: geen driftende kleuren, geen langzame fotozoom</string>
+    <string name="playback_songs_and_videos">Nummers en video\'s</string>
+    <string name="prefer_explicit_title">Voorkeur voor de expliciete versie</string>
+    <string name="prefer_explicit_info">Als je een cleane versie van een nummer afspeelt en YouTube Music heeft de expliciete versie van dezelfde opname, wordt die afgespeeld. Dit werkt alleen als Expliciete nummers op Tonen staat en er een netwerkverbinding is. Nummers die op de telefoon staan, worden gewoon afgespeeld, en als het zoeken traag is, begint meteen de cleane versie.</string>
+    <string name="prefer_explicit_keywords">expliciet clean ongecensureerd origineel versie wisselen voorkeur e markering</string>
+    <string name="video_as_song_title">Video\'s openen als nummers</string>
+    <string name="video_as_song_info">Als je in zoeken of op Start een muziekvideo aantikt, wordt in plaats daarvan het nummer zonder beeld afgespeeld, als YouTube Music het nummer heeft. Een video zonder nummer wordt gewoon afgespeeld. Vanuit de speler kun je nog steeds naar de video overschakelen.</string>
+    <string name="video_as_song_keywords">video nummer audio muziekvideo zoeken start aantikken openen afspelen als nummer beeld</string>
+    <!-- Import public Spotify playlist by link -->
+    <string name="imp_link_group">Via een Spotify-link</string>
+    <string name="imp_link_info">Plak de link van een openbare Spotify-afspeellijst. Prism leest zonder inloggen de eerste 100 nummers van de openbare pagina van de link en zoekt ze stuk voor stuk op YouTube Music. Als je in Prism bent ingelogd bij Spotify, leest het de hele afspeellijst met je eigen sessie. Dit is geen officiële Spotify-functie. De afspeellijst blijft op deze telefoon.</string>
+    <string name="imp_link_paste">Plakken</string>
+    <string name="imp_link_load">Afspeellijst laden</string>
+    <string name="imp_link_reading">Afspeellijst lezen…</string>
+    <string name="imp_link_truncated">Deze afspeellijst heeft meer nummers dan een link laat zien, dus alleen de eerste %1$s zijn gelezen. Inloggen bij Spotify in Prism haalt ze allemaal binnen.</string>
+    <string name="imp_link_already_here">Alle nummers in deze afspeellijst staan al in Prism.</string>
+    <string name="imp_link_bad">Dit lijkt geen Spotify-afspeellijstlink te zijn.</string>
+    <string name="imp_link_private">Kan deze afspeellijst niet openen. Zorg dat deze op Spotify openbaar staat.</string>
+    <string name="imp_link_empty">Geen nummers gevonden in deze afspeellijst.</string>
+    <string name="imp_link_failed">Kan deze afspeellijst niet laden. Controleer je verbinding en probeer het opnieuw.</string>
+    <string name="imp_link_tunemymusic">Van een andere dienst</string>
+    <string name="show_playing_from_playlist">Toon waaruit wordt afgespeeld</string>
+    <string name="show_playing_from_playlist_info">Toont \"Afspelen uit\" met de naam van de afspeellijst in de speler en in de wachtrij. Tik erop om de afspeellijst te openen.</string>
+    <string name="show_playing_from_playlist_keywords">afspelen uit afspeellijst wachtrij bron</string>
+    <string name="imp_lastfm_err_pro">Last.fm vraagt nu een betaald Last.fm Pro-abonnement om je luistergeschiedenis te lezen. Je kunt je geschiedenis in plaats daarvan nog steeds meenemen uit een Spotify-gegevensdownload of Google Takeout.</string>
 </resources>

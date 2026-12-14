@@ -15,6 +15,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.runBlocking
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.ResponseBody.Companion.toResponseBody
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -129,6 +131,58 @@ class AutoLibraryTest {
         c.settings.setCarFolders("nope")
         waitFor { c.settings.current.behavior.carFolders == "nope" }
         assertEquals(usual, tree.children(MediaTree.ROOT).map { it.mediaId })
+    }
+
+    /** Makes the container's YouTube answer from [answer] (endpoint, request body text) as 200 JSON. */
+    private fun youTubeAnswers(c: com.prism.music.AppContainer, answer: (String, String) -> String) {
+        val cm = app.getSystemService(android.net.ConnectivityManager::class.java)
+        val caps = org.robolectric.shadows.ShadowNetworkCapabilities.newInstance()
+            .also { org.robolectric.Shadows.shadowOf(it).addCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET) }
+        org.robolectric.Shadows.shadowOf(cm).setNetworkCapabilities(cm.activeNetwork, caps)
+        assertTrue("the test's phone is online", c.network.isOnline())
+        val http = okhttp3.OkHttpClient.Builder().addInterceptor(okhttp3.Interceptor { chain ->
+            val req = chain.request()
+            val endpoint = req.url.encodedPath.substringAfter("/youtubei/v1/", "")
+            val text = if (endpoint.isEmpty()) "<html></html>" else answer(endpoint, okio.Buffer().also { req.body?.writeTo(it) }.readUtf8())
+            okhttp3.Response.Builder().request(req).protocol(okhttp3.Protocol.HTTP_1_1).code(200).message("fake")
+                .body(text.toResponseBody("application/json".toMediaType())).build()
+        }).build()
+        c.innerTube.javaClass.getDeclaredField("http").apply { isAccessible = true }.set(c.innerTube, http)
+    }
+
+    private fun songRow(id: String) = """{"musicResponsiveListItemRenderer":{"playlistItemData":{"videoId":"$id"},
+        "flexColumns":[{"musicResponsiveListItemFlexColumnRenderer":{"text":{"runs":[{"text":"Song $id"}]}}},
+        {"musicResponsiveListItemFlexColumnRenderer":{"text":{"runs":[{"text":"Band"}]}}}]}}"""
+
+    /** I262 (#791): an artist in the car lists the Songs shelf's whole "See all" list (up to 200), not the page's 15 to 17. */
+    @Test fun anArtistInTheCarListsTheWholeSongsList() = runBlocking {
+        val c = app.container
+        val onPage = (1..15).map { "s$it" }
+        val whole = (1..60).map { "s$it" }
+        youTubeAnswers(c) { _, body ->
+            if ("VLPLtop" in body) {
+                """{"contents":{"x":{"musicPlaylistShelfRenderer":{"contents":[${whole.joinToString(",") { songRow(it) }}]}}}}"""
+            } else {
+                """{"header":{"musicImmersiveHeaderRenderer":{"title":{"runs":[{"text":"Band"}]}}},
+                  "contents":{"sectionListRenderer":{"contents":[{"musicShelfRenderer":{"title":{"runs":[{"text":"Songs"}]},
+                  "contents":[${onPage.joinToString(",") { songRow(it) }}],
+                  "bottomEndpoint":{"browseEndpoint":{"browseId":"VLPLtop"}}}}]}}}"""
+            }
+        }
+        val songs = MediaTree(c).children("ar:UCband").filter { it.mediaMetadata.isPlayable == true && it.mediaMetadata.isBrowsable != true && !it.mediaId.contains(":") }
+        assertEquals(whole, songs.map { it.mediaId })
+    }
+
+    /** Without a "See all" the car lists what the page shows, as before. */
+    @Test fun anArtistWithoutSeeAllListsThePagesSongs() = runBlocking {
+        val c = app.container
+        youTubeAnswers(c) { _, _ ->
+            """{"header":{"musicImmersiveHeaderRenderer":{"title":{"runs":[{"text":"Band"}]}}},
+              "contents":{"sectionListRenderer":{"contents":[{"musicShelfRenderer":{"title":{"runs":[{"text":"Songs"}]},
+              "contents":[${(1..15).joinToString(",") { songRow("s$it") }}]}}]}}}"""
+        }
+        val songs = MediaTree(c).children("ar:UCband").filter { it.mediaMetadata.isPlayable == true && it.mediaMetadata.isBrowsable != true && !it.mediaId.contains(":") }
+        assertEquals(15, songs.size)
     }
 
     private fun waitFor(what: () -> Boolean) {

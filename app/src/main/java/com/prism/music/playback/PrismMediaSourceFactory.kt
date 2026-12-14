@@ -81,6 +81,11 @@ class PrismMediaSourceFactory(
             } else mediaItem
             return audio.createMediaSource(item)
         }
+        // I307b: an episode from a feed shows its picture by playing the feed's video file whole (picture and sound from
+        // the one file, so they can't drift, and nothing is fetched twice); the sound-only default is the audio file.
+        if (videoId.startsWith(com.prism.music.data.model.Song.RSS_PREFIX)) {
+            return video.createMediaSource(mediaItem.buildUpon().setUri(Uri.parse("prism://video/$videoId")).setCustomCacheKey(null).build())
+        }
         // A distinct URI marks the audio leg so toggling back rebuilds the source.
         val audioItem = mediaItem.buildUpon()
             .setUri(Uri.parse("prism://audio/$videoId?leg=video"))

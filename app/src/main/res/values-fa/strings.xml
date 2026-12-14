@@ -6158,4 +6158,28 @@
     <string name="ls_tools_keywords">همگام‌سازی متن دستی خودتان زمان‌بندی جابه‌جایی اصلاح متن اشتباه فقط این آهنگ منوی پخش‌کننده sync lyrics by hand timing offset</string>
     <string name="ls_tools_play_first">اول یک آهنگ پخش کنید، بعد منوی ⋯ آن را در پخش‌کننده باز کنید.</string>
     <string name="performance_pauses_stories">استوری‌های Rewind و Replay ثابت می‌مانند: بدون رنگ‌های متحرک و بدون زوم آهستهٔ عکس</string>
+    <string name="playback_songs_and_videos">آهنگ‌ها و ویدیوها</string>
+    <string name="prefer_explicit_title">ترجیح نسخهٔ صریح</string>
+    <string name="prefer_explicit_info">وقتی آهنگ تمیز را پخش می‌کنید و YouTube Music نسخهٔ صریح همان ضبط را دارد، آن نسخه پخش می‌شود. این فقط وقتی کار می‌کند که «آهنگ‌های صریح» روی «نمایش» باشد و اتصال شبکه برقرار باشد. آهنگ‌های ذخیره‌شده روی گوشی همان‌طور که هستند پخش می‌شوند و اگر جست‌وجو کند باشد، نسخهٔ تمیز بلافاصله شروع می‌شود.</string>
+    <string name="prefer_explicit_keywords">صریح تمیز سانسور نشده اصلی نسخه جایگزین ترجیح نشان e</string>
+    <string name="video_as_song_title">باز کردن ویدیوها به‌صورت آهنگ</string>
+    <string name="video_as_song_info">وقتی در جست‌وجو یا صفحهٔ اصلی روی یک موزیک ویدیو می‌زنید، اگر YouTube Music آهنگ آن را داشته باشد، آهنگ بدون تصویر پخش می‌شود. ویدیویی که آهنگ ندارد همان‌طور که هست پخش می‌شود. همچنان می‌توانید از پخش‌کننده به ویدیو بروید.</string>
+    <string name="video_as_song_keywords">ویدیو آهنگ صدا موزیک ویدیو جست‌وجو صفحهٔ اصلی لمس باز کردن پخش به‌صورت آهنگ تصویر</string>
+    <!-- Import public Spotify playlist by link -->
+    <string name="imp_link_group">از لینک Spotify</string>
+    <string name="imp_link_info">پیوند هر پلی‌لیست عمومی Spotify را بچسبانید. Prism بدون ورود، ۱۰۰ آهنگ اول را از صفحه عمومی پیوند می‌خواند و هر کدام را در YouTube Music پیدا می‌کند. اگر در Prism به Spotify وارد شده باشید، کل پلی‌لیست را با نشست خودتان می‌خواند. این قابلیت رسمی Spotify نیست. پلی‌لیست روی همین گوشی می‌ماند.</string>
+    <string name="imp_link_paste">جای‌گذاری</string>
+    <string name="imp_link_load">بارگیری پلی‌لیست</string>
+    <string name="imp_link_reading">در حال خواندن پلی‌لیست…</string>
+    <string name="imp_link_truncated">این پلی‌لیست آهنگ‌های بیشتری از آنچه پیوند نشان می‌دهد دارد، برای همین فقط %1$s آهنگ اول خوانده شد. با ورود به Spotify در Prism همه آن‌ها می‌آیند.</string>
+    <string name="imp_link_already_here">همه آهنگ‌های این پلی‌لیست از قبل در Prism هستند.</string>
+    <string name="imp_link_bad">این شبیه لینک پلی‌لیست Spotify نیست.</string>
+    <string name="imp_link_private">باز کردن این پلی‌لیست ممکن نشد. مطمئن شوید در Spotify عمومی است.</string>
+    <string name="imp_link_empty">آهنگی در این پلی‌لیست پیدا نشد.</string>
+    <string name="imp_link_failed">بارگیری این پلی‌لیست ممکن نشد. اتصال اینترنت را بررسی کرده و دوباره امتحان کنید.</string>
+    <string name="imp_link_tunemymusic">از سرویس دیگر</string>
+    <string name="show_playing_from_playlist">نمایش منبع پخش</string>
+    <string name="show_playing_from_playlist_info">عبارت \"پخش از\" را همراه با نام فهرست پخش در پخش‌کننده و صف نمایش می‌دهد. برای باز کردن فهرست پخش روی آن بزنید.</string>
+    <string name="show_playing_from_playlist_keywords">پخش از فهرست پخش صف منبع</string>
+    <string name="imp_lastfm_err_pro">Last.fm اکنون برای خواندن تاریخچه شنیداری شما اشتراک پولی Last.fm Pro می‌خواهد. همچنان می‌توانید به جای آن، تاریخچه خود را از فایل دانلود داده‌های Spotify یا Google Takeout بیاورید.</string>
 </resources>

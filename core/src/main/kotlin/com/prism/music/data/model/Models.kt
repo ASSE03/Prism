@@ -37,6 +37,11 @@ data class Song(
     val isUpload: Boolean = false,
     /** Not out yet / unavailable on YouTube Music (I169): shown dimmed on the album page and skipped when queueing. */
     val unavailable: Boolean = false,
+    /**
+     * An episode from an RSS feed ([isRss]) whose feed publishes a video file for it (I307b). It still plays its sound
+     * first; the Video button shows the picture. YouTube episodes need no mark: their video is themselves.
+     */
+    val hasVideo: Boolean = false,
 ) {
     val artistText: String get() = artists.joinToString(", ") { it.name }.ifBlank { UNKNOWN_ARTIST }
     val primaryArtist: String get() = artists.firstOrNull()?.name ?: ""
@@ -92,6 +97,8 @@ data class PlaylistItem(
     /** A station's seed song and watch params, which YouTube needs to start it (artist/"Listen together" stations). */
     val seedVideoId: String? = null,
     val params: String? = null,
+    /** I283 (#801): true when this playlist was created by the listener (own YouTube or Prism playlist), false when saved. */
+    val owned: Boolean = false,
 ) : BrowseItem
 
 data class ArtistItem(
@@ -314,6 +321,10 @@ data class NextResult(
     val counterpartSongs: Map<String, Song> = emptyMap(),
     /** The song's "Related" tab (you might also like, similar artists), to read with [com.prism.music.data.innertube.YouTubeMusic.related]. */
     val relatedBrowseId: String? = null,
+    /** The queue's own heading from YouTube ("Untitled List", "The Hit List Mix"…), when `next` sends one. */
+    val title: String? = null,
+    /** True when YouTube marks the panel as an endless radio rather than a finite playlist or temporary queue. */
+    val isInfinite: Boolean = false,
 ) {
     /**
      * The queue as songs (#39): a music video that YouTube pairs with its song is swapped for the song (the video stays

@@ -437,8 +437,8 @@ fun rememberLyricClock(active: Boolean = true, everyMs: Long = 0): State<Long> {
     val view = LocalView.current
     // Only while they move: paused, a 120 Hz screen goes back to its own rate (it stayed at 120 under paused lyrics).
     val playing by pc.isPlaying.collectAsState()
-    DisposableEffect(active && playing) {
-        // A calm clock ([everyMs]) asks for nothing: one line on the player isn't worth the whole screen's top rate.
+    DisposableEffect(active && playing && everyMs <= 0) {
+        // A calm clock ([everyMs]) asks for nothing: one line on the player (or Performance mode) isn't worth 120 Hz.
         if (active && playing && everyMs <= 0 && Build.VERSION.SDK_INT >= 35) {
             val before = view.requestedFrameRate
             view.requestedFrameRate = 120f
@@ -449,9 +449,10 @@ fun rememberLyricClock(active: Boolean = true, everyMs: Long = 0): State<Long> {
     // Every seek starts it again from the new place: a paused song's clock isn't running ([active] is false), so a line
     // tapped while paused moved the music but not the lyrics (#308; the TV had the same, fixed in 1.8.0).
     val jumps by pc.jumps.collectAsState()
-    LaunchedEffect(active, shift, jumps) {
+    LaunchedEffect(active, shift, jumps, everyMs) {
+        val smooth = SmoothLyricClock()
         var shown = pc.lyricPosition.toDouble()
-        clock.longValue = shown.toLong()
+        clock.longValue = smooth.reset(pc.lyricPosition)
         if (!active) return@LaunchedEffect
         var last = -1L
         while (true) {
@@ -462,7 +463,7 @@ fun rememberLyricClock(active: Boolean = true, everyMs: Long = 0): State<Long> {
                 withFrameNanos { }
                 last = -1L
                 shown = pc.lyricPosition.toDouble()
-                clock.longValue = shown.toLong()
+                clock.longValue = smooth.reset(pc.lyricPosition)
                 delay(PAUSED_CLOCK_MS)
                 continue
             }
@@ -479,20 +480,67 @@ fun rememberLyricClock(active: Boolean = true, everyMs: Long = 0): State<Long> {
                 continue
             }
             withFrameNanos { now ->
-            val actual = pc.lyricPosition
-            if (last < 0 || !pc.lyricMoving) shown = actual.toDouble() else {
-                val speed = pc.lyricSpeed
-                shown += (now - last) / 1_000_000.0 * speed
-                val err = actual - shown
-                shown = if (abs(err) > 250) actual.toDouble() else shown + err * 0.06
-            }
-            last = now
-            clock.longValue = shown.toLong()
+                val actual = pc.lyricPosition
+                clock.longValue = if (last < 0 || !pc.lyricMoving) smooth.reset(actual)
+                else smooth.step(actual, (now - last) / 1_000_000.0, pc.lyricSpeed)
+                last = now
             }
         }
     }
     return clock
 }
+
+/**
+ * Smooth playhead for the lyrics screen (I334): advances steadily by frame time ([dtMs] * [speed]) between
+ * [PlayerConnection.lyricPosition] updates instead of pulling back toward a stale reading on every frame (which
+ * caused a sawtooth brake/surge across Media3's audio-buffer steps, especially at 120 Hz, while CastClock's
+ * continuous ticks stayed smooth). Real drift when [actual] updates is absorbed gently via a bounded rate slew
+ * (never stepping or moving backward); large jumps (seeks) snap at once.
+ */
+internal class SmoothLyricClock {
+    private var shown = 0.0
+    private var lastActual = Long.MIN_VALUE
+    private var pendingErr = 0.0
+    private var initialized = false
+
+    fun reset(actual: Long): Long {
+        shown = actual.toDouble()
+        lastActual = actual
+        pendingErr = 0.0
+        initialized = true
+        return actual
+    }
+
+    fun step(actual: Long, dtMs: Double, speed: Float): Long {
+        if (!initialized || dtMs < 0.0) return reset(actual)
+        val advance = dtMs * speed
+        shown += advance
+        if (actual != lastActual) {
+            lastActual = actual
+            val err = actual - shown
+            if (abs(err) > SNAP_MS) return reset(actual)
+            pendingErr = err
+        } else if (abs(actual - shown) > STALL_SNAP_MS) {
+            return reset(actual)
+        }
+        if (pendingErr != 0.0 && advance > 0.0) {
+            val maxCorr = advance * MAX_SLEW_FRACTION
+            val corr = pendingErr.coerceIn(-maxCorr, maxCorr)
+            shown += corr
+            pendingErr -= corr
+        }
+        return shown.toLong()
+    }
+
+    companion object {
+        const val SNAP_MS = 500.0
+        const val STALL_SNAP_MS = 1_000.0
+        const val MAX_SLEW_FRACTION = 0.15
+    }
+}
+
+/** Frame interval for the full lyrics screen's clock (I334): per-frame normally, calm 33 ms tick in Performance mode. */
+internal fun lyricsClockIntervalMs(performanceMode: Boolean): Long = if (performanceMode) CALM_LYRIC_MS else 0L
 
 /**
  * A calm clock's next reading: [shown] moved on by the time since the last one ([sinceMs], under 0 for the first) at the
@@ -567,7 +615,7 @@ internal fun CurrentLyricStripBox(
  * the line is centred vertically in its box with balanced padding (#651).
  */
 @Composable
-fun CurrentLyricStrip(state: LyricsState, isPlaying: Boolean, overScrubber: Boolean = true, onClick: () -> Unit) {
+fun CurrentLyricStrip(state: LyricsState, isPlaying: Boolean, overScrubber: Boolean = true, singleLine: Boolean = false, onClick: () -> Unit) {
     // Romanized "instead": the strip sings the Latin spelling too (same timings).
     val roman = rememberRomanized(state)
     val instead = romanizeMode(state.song.id) == com.prism.music.data.prefs.RomanizeMode.INSTEAD
@@ -580,7 +628,8 @@ fun CurrentLyricStrip(state: LyricsState, isPlaying: Boolean, overScrubber: Bool
     // Centered and up to two lines (#121), as the listener picks. Two lines keep their room all the time, so the
     // player doesn't move up and down as lines change length; the line sits centred vertically in its box (#651).
     val centered = settings.lyrics.stripAlign == com.prism.music.data.prefs.LyricsAlign.CENTER
-    val rows = if (settings.lyrics.stripTwoLines) 2 else 1
+    // I291 (#809): one line in a compact window, whatever the listener's two-line choice.
+    val rows = if (settings.lyrics.stripTwoLines && !singleLine) 2 else 1
     val baseStyle = MaterialTheme.typography.titleMedium.let { if (centered) it.copy(textAlign = TextAlign.Center) else it }
     CurrentLyricStripBox(centered = centered, twoLines = rows > 1, baseStyle = baseStyle) {
         when {
@@ -1366,7 +1415,7 @@ fun LyricsPanel(
     val look = rememberLyricsLook(settings, com.prism.music.data.PlaylistCovers.artOf(state.song)).let { if (lyricsGround) it else it.withoutCard(settings.lyricsOthersAlpha) }
     val lines = state.lines
     val synced = remember(lines) { lines.any { it.timeMs >= 0 } }
-    val clock = rememberLyricClock(isPlaying)
+    val clock = rememberLyricClock(isPlaying, everyMs = lyricsClockIntervalMs(settings.performanceMode))
     val active by remember(lines) { derivedStateOf { if (!synced) -1 else lines.indexAt(clock.value) } }
     // Lines sung at the same time as [active] (two voices overlapping) stay lit with it (#65).
     val alsoActive by remember(lines) { derivedStateOf { if (!synced) emptyList() else lines.activeAt(clock.value) } }

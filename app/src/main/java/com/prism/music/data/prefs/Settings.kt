@@ -322,6 +322,10 @@ data class BehaviorPrefs(
     val tabBarPosition: TabBarPosition = TabBarPosition.SIDE,
     /** #216 (1.8.1): explicit songs shown and played (as before), skipped when they'd play, or hidden too. */
     val explicitContent: ExplicitContent = ExplicitContent.SHOW,
+    /** I294 (1.8.9.6, #810): a clean song plays as its explicit version (the same recording) when YouTube has one. Off by default. */
+    val preferExplicit: Boolean = false,
+    /** I296 (1.8.9.6, #810): a video tapped in search or Home opens as its song (no picture) when YouTube Music has one. Off by default. */
+    val videoAsSong: Boolean = false,
     /**
      * #296 (1.8.1): history is paused until this time (0: not paused; Long.MAX_VALUE: until turned back on). See
      * [com.prism.music.data.HistoryPause].
@@ -732,6 +736,8 @@ data class PlayerPrefs(
     val tonearm: TonearmStyle = TonearmStyle.CLASSIC,
     /** #805 (1.8.9.6): a music video in full screen covers the whole screen (cropped) instead of fitting inside black bars. */
     val videoFillFullscreen: Boolean = false,
+    /** I321 (1.8.9.6, #622): shows "Playing from <playlist>" on the player and in the queue; tapping opens the playlist. */
+    val showPlayingFromPlaylist: Boolean = false,
 )
 
 /** #591: the Vinyl layout's tonearm. */
@@ -1796,6 +1802,9 @@ val defaultLyricsOrder = listOf(
 /** "Room for sung songs" at its last step: no limit (#238). */
 const val SING_ROOM_UNLIMITED = Int.MAX_VALUE
 
+/** [AppSettings] fields its text ([AppSettings.toString]) never shows: the sign-in and who is signed in. */
+private val HIDDEN_IN_TEXT = setOf("cookie", "visitorData", "dataSyncId", "accountName", "accountEmail", "accountAvatar")
+
 data class AppSettings(
     val onboarded: Boolean = false,
     // Account
@@ -2120,6 +2129,19 @@ data class AppSettings(
     val performanceOffered: Boolean = false,
 ) : CoreSettings {
     override val isLoggedIn: Boolean get() = cookie.contains("SAPISID")
+
+    /**
+     * The generated data-class text, with the sign-in and the account's identity left out, so settings written to a log
+     * or a crash report never carry the cookie (hardening from the desktop review, 1.8.9.6). Each value hidden shows only
+     * whether it is set.
+     */
+    override fun toString(): String = javaClass.declaredFields
+        .filter { !java.lang.reflect.Modifier.isStatic(it.modifiers) && !it.isSynthetic }
+        .joinToString(", ", prefix = javaClass.simpleName + "(", postfix = ")") { f ->
+            f.isAccessible = true
+            val v = f.get(this)
+            if (f.name in HIDDEN_IN_TEXT) "${f.name}=${if (v is String && v.isEmpty()) "" else "<hidden>"}" else "${f.name}=$v"
+        }
     /** :core's name for [BehaviorPrefs.embeddedLyrics] ([LyricsSettings]); a getter, so no slot in the constructor. */
     override val embeddedLyrics: Boolean get() = behavior.embeddedLyrics
 
@@ -2622,6 +2644,9 @@ class SettingsRepository(
         val backdropFade = booleanPreferencesKey("backdrop_fade")
         /** 1.8.1 (#216, [BehaviorPrefs.explicitContent]). */
         val explicitContent = stringPreferencesKey("explicit_content")
+        /** 1.8.9.6 (I294, #810, [BehaviorPrefs.preferExplicit]). */
+        val preferExplicit = booleanPreferencesKey("prefer_explicit")
+        val videoAsSong = booleanPreferencesKey("video_as_song")
         // 1.8.1 ([ViewLook.replayGraph], [ViewLook.replayStoryFont]; [BehaviorPrefs]' history choices).
         val replayGraph = stringPreferencesKey("replay_card_graph")
         val replayStoryFont = booleanPreferencesKey("replay_story_font")
@@ -2663,6 +2688,8 @@ class SettingsRepository(
         val sidewaysVideoFull = booleanPreferencesKey("sideways_video_full")
         // 1.8.9.6 (#805, [PlayerPrefs.videoFillFullscreen]).
         val videoFillFullscreen = booleanPreferencesKey("video_fill_fullscreen")
+        // 1.8.9.6 (I321, #622, [PlayerPrefs.showPlayingFromPlaylist]).
+        val showPlayingFromPlaylist = booleanPreferencesKey("show_playing_from_playlist")
         val locatePlaying = booleanPreferencesKey("locate_playing")
         // 1.8.5 ([BehaviorPrefs.recapNotify] and on).
         val recapNotify = booleanPreferencesKey("recap_notify")
@@ -2783,7 +2810,7 @@ class SettingsRepository(
                 miniPlayerStyle to 's', miniSkipButtons to 'b', miniPrevButton to 'b', miniPlayButton to 'b', miniProgress to 's', miniProgressColor to 's', miniFillStrength to 'f', miniCoverColor to 'b', miniLargeCover to 'b', playRing to 'b', playingInPageColor to 'b',
                 playerBackground to 's', playerBackdropShow to 'f', playerArtCorners to 'i', transportStyle to 's', coverSize to 's',
                 scrubberStyle to 's', artShrinkOnPause to 'b', showOutputDevice to 'b', fullBleedArtwork to 'b', videoFullBleed to 'b', hideVolumeBar to 'b',
-                showPlayingFrom to 'b', playerShuffleRepeat to 'b', immersiveArt to 's', immersiveLyrics to 's', immersiveControls to 'b',
+                showPlayingFrom to 'b', showPlayingFromPlaylist to 'b', playerShuffleRepeat to 'b', immersiveArt to 's', immersiveLyrics to 's', immersiveControls to 'b',
                 playerLayout to 's', vinylTonearm to 'b', vinylTonearmStyle to 's', playerDeck to 's', playerButtons to 's', scrubberColor to 's', playerTitleAlign to 's',
                 playerTitleSize to 's', playerTitleScroll to 'b', playerTimes to 's', meshSpeed to 'f', meshIntensity to 'f', playerBlur to 'f',
                 canvasFillsBackground to 'b', scrubberThickness to 'f', scrubberThumb to 's', visualizer to 's', visualizerColor to 's',
@@ -2855,6 +2882,8 @@ class SettingsRepository(
                 "played_tap",
                 // 1.8.9.5 (I231, #767).
                 "queue_tap_skips",
+                // 1.8.9.6 (I294, #810): which copy of a song plays.
+                "prefer_explicit", "video_as_song",
                 // 1.8.8 (plan-mix §3.2): Automix, how songs meet, as the other mix keys.
                 "mix_automix",
                 // 1.8.1 (#216): what plays and shows, not a look.
@@ -3190,6 +3219,8 @@ class SettingsRepository(
                 pageSlide = p[K.pageSlide] ?: d.behavior.pageSlide,
                 tabBarPosition = p.enum(K.tabBarPosition, d.behavior.tabBarPosition),
                 explicitContent = p.enum(K.explicitContent, d.behavior.explicitContent),
+                preferExplicit = p[K.preferExplicit] ?: d.behavior.preferExplicit,
+                videoAsSong = p[K.videoAsSong] ?: d.behavior.videoAsSong,
                 historyPausedUntil = p[K.historyPausedUntil] ?: d.behavior.historyPausedUntil,
                 playCountSeconds = (p[K.playCountSeconds] ?: d.behavior.playCountSeconds).coerceIn(0, 600),
                 playCountOnAccount = p[K.playCountOnAccount] ?: d.behavior.playCountOnAccount,
@@ -3382,6 +3413,7 @@ class SettingsRepository(
                 navBand = p[K.playerNavBand] ?: d.player.navBand,
                 tonearm = p.enum(K.vinylTonearmStyle, d.player.tonearm),
                 videoFillFullscreen = p[K.videoFillFullscreen] ?: d.player.videoFillFullscreen,
+                showPlayingFromPlaylist = p[K.showPlayingFromPlaylist] ?: d.player.showPlayingFromPlaylist,
             ),
             tv = TvPrefs(
                 ambientMinutes = (p[K.tvAmbientMinutes] ?: d.tv.ambientMinutes).coerceIn(com.prism.music.ui.tv.AMBIENT_KEEP_PLAYER, 60),
@@ -4143,6 +4175,8 @@ class SettingsRepository(
     fun setArtistLinks(v: Boolean) = edit { it[K.artistLinks] = v }
     fun setBackdropFade(v: Boolean) = edit { it[K.backdropFade] = v }
     fun setExplicitContent(v: ExplicitContent) = edit { it[K.explicitContent] = v.name }
+    fun setPreferExplicit(v: Boolean) = edit { it[K.preferExplicit] = v }
+    fun setVideoAsSong(v: Boolean) = edit { it[K.videoAsSong] = v }
     fun setReplayGraph(v: ReplayGraph) = edit { it[K.replayGraph] = v.name }
     fun setReplayStoryFont(v: Boolean) = edit { it[K.replayStoryFont] = v }
     fun setGlassBlur(v: Float) = edit { it[K.glassBlur] = v }
@@ -4234,6 +4268,7 @@ class SettingsRepository(
     fun setPlayerScreenOn(v: Boolean) = edit { it[K.playerScreenOn] = v }
     fun setSidewaysVideoFull(v: Boolean) = edit { it[K.sidewaysVideoFull] = v }
     fun setVideoFillFullscreen(v: Boolean) = edit { it[K.videoFillFullscreen] = v }
+    fun setShowPlayingFromPlaylist(v: Boolean) = edit { it[K.showPlayingFromPlaylist] = v }
     /** #616: marks [key] (a Bluetooth output's) as the car, with its [name]; a blank key forgets the car. */
     fun setCarDevice(key: String, name: String) = edit {
         if (key.isBlank()) { it.remove(K.carDeviceKey); it.remove(K.carDeviceName) } else { it[K.carDeviceKey] = key; it[K.carDeviceName] = name }

@@ -6067,4 +6067,28 @@
     <string name="ls_tools_keywords">đồng bộ lời bằng tay tự mình thời gian độ lệch sửa lời sai chỉ bài này menu trình phát sync lyrics by hand timing offset</string>
     <string name="ls_tools_play_first">Hãy phát một bài trước, rồi mở menu ⋯ của bài đó trong trình phát.</string>
     <string name="performance_pauses_stories">Story của Rewind và Replay đứng yên: không có màu trôi, không phóng ảnh chậm</string>
+    <string name="playback_songs_and_videos">Bài hát và video</string>
+    <string name="prefer_explicit_title">Ưu tiên phiên bản explicit</string>
+    <string name="prefer_explicit_info">Khi bạn phát bài hát bản sạch và YouTube Music có phiên bản explicit của cùng bản ghi âm, phiên bản đó sẽ được phát thay thế. Tính năng này chỉ hoạt động khi Bài hát explicit đặt ở Hiện và có kết nối mạng. Bài hát lưu trên điện thoại phát nguyên trạng, và nếu việc tìm kiếm chậm thì bản sạch sẽ phát ngay.</string>
+    <string name="prefer_explicit_keywords">explicit bản sạch không kiểm duyệt bản gốc phiên bản thay thế ưu tiên dấu e</string>
+    <string name="video_as_song_title">Mở video như bài hát</string>
+    <string name="video_as_song_info">Khi bạn chạm vào một video nhạc trong tìm kiếm hoặc Trang chủ, bài hát của video đó sẽ phát thay thế, không có hình, nếu YouTube Music có bài hát. Video không có bài hát thì phát nguyên trạng. Bạn vẫn có thể chuyển sang video từ trình phát.</string>
+    <string name="video_as_song_keywords">video bài hát âm thanh video nhạc tìm kiếm trang chủ chạm mở phát như bài hát hình</string>
+    <!-- Import public Spotify playlist by link -->
+    <string name="imp_link_group">Từ liên kết Spotify</string>
+    <string name="imp_link_info">Dán liên kết của bất kỳ danh sách phát Spotify công khai nào. Prism đọc 100 bài đầu tiên từ trang công khai của liên kết mà không cần đăng nhập, rồi tìm từng bài trên YouTube Music. Nếu bạn đã đăng nhập Spotify trong Prism, ứng dụng đọc toàn bộ danh sách bằng phiên của chính bạn. Đây không phải tính năng chính thức của Spotify. Danh sách phát ở lại trên điện thoại này.</string>
+    <string name="imp_link_paste">Dán</string>
+    <string name="imp_link_load">Tải danh sách phát</string>
+    <string name="imp_link_reading">Đang đọc danh sách phát…</string>
+    <string name="imp_link_truncated">Danh sách này có nhiều bài hơn liên kết hiển thị, nên chỉ đọc được %1$s bài đầu. Đăng nhập Spotify trong Prism sẽ lấy được tất cả.</string>
+    <string name="imp_link_already_here">Tất cả bài hát trong danh sách phát này đã có trong Prism.</string>
+    <string name="imp_link_bad">Đây không giống liên kết danh sách phát Spotify.</string>
+    <string name="imp_link_private">Không thể mở danh sách phát này. Hãy đảm bảo danh sách đang ở chế độ công khai trên Spotify.</string>
+    <string name="imp_link_empty">Không tìm thấy bài hát nào trong danh sách phát này.</string>
+    <string name="imp_link_failed">Không thể tải danh sách phát này. Kiểm tra kết nối rồi thử lại.</string>
+    <string name="imp_link_tunemymusic">Từ dịch vụ khác</string>
+    <string name="show_playing_from_playlist">Hiển thị nguồn đang phát</string>
+    <string name="show_playing_from_playlist_info">Hiển thị \"Đang phát từ\" kèm tên danh sách phát trên trình phát và trong hàng đợi. Chạm để mở danh sách phát.</string>
+    <string name="show_playing_from_playlist_keywords">đang phát từ danh sách phát hàng đợi nguồn</string>
+    <string name="imp_lastfm_err_pro">Last.fm hiện yêu cầu gói đăng ký Last.fm Pro trả phí để đọc lịch sử nghe của bạn. Thay vào đó, bạn vẫn có thể mang lịch sử từ bản tải xuống dữ liệu Spotify hoặc Google Takeout.</string>
 </resources>

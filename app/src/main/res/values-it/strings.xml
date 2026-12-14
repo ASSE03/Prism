@@ -6249,4 +6249,28 @@
     <string name="ls_tools_keywords">sincronizzare testo a mano da solo temporizzazione scostamento correggere testo sbagliato solo questo brano menu del lettore sync lyrics by hand timing offset</string>
     <string name="ls_tools_play_first">Riproduci prima un brano, poi apri il suo menu ⋯ nel lettore.</string>
     <string name="performance_pauses_stories">Le storie di Rewind e Replay restano ferme: niente colori che scorrono, niente zoom lento sulle foto</string>
+    <string name="playback_songs_and_videos">Brani e video</string>
+    <string name="prefer_explicit_title">Preferisci la versione esplicita</string>
+    <string name="prefer_explicit_info">Quando riproduci un brano pulito e YouTube Music ha la versione esplicita della stessa registrazione, viene riprodotta quella. Funziona solo con Brani espliciti su Mostra e con una connessione di rete. I brani salvati sul telefono vengono riprodotti così come sono e, se la ricerca è lenta, parte subito la versione pulita.</string>
+    <string name="prefer_explicit_keywords">esplicito pulito censurato originale versione sostituire preferire marchio e</string>
+    <string name="video_as_song_title">Apri i video come brani</string>
+    <string name="video_as_song_info">Quando tocchi un video musicale nella ricerca o nella Home, viene riprodotto il suo brano, senza immagine, se YouTube Music ce l\'ha. Un video senza brano viene riprodotto così com\'è. Dal player puoi comunque passare al video.</string>
+    <string name="video_as_song_keywords">video brano audio video musicale ricerca home tocco apri riproduci come brano immagine</string>
+    <!-- Import public Spotify playlist by link -->
+    <string name="imp_link_group">Da un link Spotify</string>
+    <string name="imp_link_info">Incolla il link di una qualsiasi playlist pubblica di Spotify. Prism legge, senza accesso, i primi 100 brani dalla pagina pubblica del link e cerca ciascuno su YouTube Music. Se hai effettuato l\'accesso a Spotify in Prism, legge l\'intera playlist con la tua sessione. Non è una funzione ufficiale di Spotify. La playlist resta su questo telefono.</string>
+    <string name="imp_link_paste">Incolla</string>
+    <string name="imp_link_load">Carica playlist</string>
+    <string name="imp_link_reading">Lettura della playlist…</string>
+    <string name="imp_link_truncated">Questa playlist ha più brani di quanti ne mostri un link, quindi sono stati letti solo i primi %1$s. Accedendo a Spotify in Prism arrivano tutti.</string>
+    <string name="imp_link_already_here">Tutti i brani di questa playlist sono già in Prism.</string>
+    <string name="imp_link_bad">Questo non sembra un link a una playlist di Spotify.</string>
+    <string name="imp_link_private">Impossibile aprire questa playlist. Assicurati che sia pubblica su Spotify.</string>
+    <string name="imp_link_empty">Nessun brano trovato in questa playlist.</string>
+    <string name="imp_link_failed">Impossibile caricare questa playlist. Controlla la connessione e riprova.</string>
+    <string name="imp_link_tunemymusic">Da un altro servizio</string>
+    <string name="show_playing_from_playlist">Mostra da dove viene riprodotto</string>
+    <string name="show_playing_from_playlist_info">Mostra \"In riproduzione da\" con il nome della playlist nel lettore e nella coda. Toccalo per aprire la playlist.</string>
+    <string name="show_playing_from_playlist_keywords">in riproduzione da playlist coda origine</string>
+    <string name="imp_lastfm_err_pro">Last.fm ora richiede un abbonamento a pagamento a Last.fm Pro per leggere la cronologia di ascolto. Puoi comunque importare la tua cronologia da un download di dati di Spotify o da Google Takeout.</string>
 </resources>
