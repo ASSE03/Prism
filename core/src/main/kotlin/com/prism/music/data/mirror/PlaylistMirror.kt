@@ -17,8 +17,10 @@ import kotlinx.coroutines.sync.withLock
  *   edits on both are merged (songs taken out on either side go, songs added on either side stay; Prism's order and words
  *   win where both changed).
  * - A mirror only ever takes out of Prism a song that was in the mirror and then went. Songs YouTube wouldn't take (a
- *   removed, private or blocked video, the 5,000-song limit) stay in Prism ([MirrorLink.refused]): what the mirror holds
- *   is read back after every change, never assumed.
+ *   removed, private or blocked video, the 5,000-song limit) stay in Prism ([MirrorLink.refusals]): what the mirror
+ *   holds is read back after every change, never assumed. A song counts as refused only when YouTube was asked and said
+ *   no; one whose add failed or went unanswered (no connection, busy) is sent again next sync. A refused song is sent
+ *   again after a wait that grows each time ([Refusal.due]), so none is refused for good.
  * - Prism's edits made while a sync runs are never written over: Prism's playlist is only written if it is still what
  *   the sync read ([OwnLists.replace]); otherwise the merge is done again with the newer playlist.
  * - Prism's marker ([MirrorMarker]) in the description says Prism made the playlist, and for which Prism playlist. A
@@ -203,8 +205,20 @@ class PlaylistMirror(
             merge(link, list, read)
         }
 
+        /** The songs of [link] YouTube refused and that wait before they're sent again. */
+        private fun held(link: MirrorLink): Set<String> = link.refusals.filterValues { now() < it.due() }.keys
+
+        /** What YouTube refused after this pass: refused before and still not in, and sent now (asked) and not taken. */
+        private fun refusalsAfter(link: MirrorLink, local: OwnList, tried: Set<String>, nowSet: Set<String>): Map<String, Refusal> {
+            val localAll = mirrorable(local.songs).toHashSet()
+            val next = HashMap<String, Refusal>()
+            for ((id, r) in link.refusals) if (id in localAll && id !in nowSet) next[id] = r
+            for (id in tried) if (id in localAll && id !in nowSet) next[id] = Refusal(now(), (link.refusals[id]?.times ?: 0) + 1)
+            return next
+        }
+
         private fun unchangedHere(link: MirrorLink, list: OwnList): Boolean {
-            val refused = link.refused.toSet()
+            val refused = held(link)
             return list.title == link.title && list.description == link.description && mirrorable(list.songs).filter { it !in refused } == link.songs
         }
 
@@ -223,7 +237,7 @@ class PlaylistMirror(
             var local = firstList
             var there = read
             repeat(3) {
-                val refused = link.refused.toSet().intersect(local.songs.mapTo(HashSet()) { it.id })
+                val refused = held(link).intersect(local.songs.mapTo(HashSet()) { it.id })
                 val localIds = mirrorable(local.songs).filter { it !in refused }
                 val remoteIds = there.items.map { it.song.id }.distinct()
                 val target = mergeIds(link.songs, localIds, remoteIds, baseKnown = link.baseKnown)
@@ -251,9 +265,15 @@ class PlaylistMirror(
                 if (changedThere) r = r.copy(pushed = r.pushed + 1)
                 val nowIds = now.items.map { it.song.id }.distinct()
                 val nowSet = nowIds.toHashSet()
-                // Prism's songs a successful add didn't take stay in Prism, kept out of the comparison from now on. Songs
-                // of an add that failed aren't in the mirror nor in the base: they're sent again next sync.
-                val newRefused = (refused + localIds.filter { it in tried && it !in nowSet }).filterNot { it in nowSet }
+                // Prism's songs YouTube was asked for and didn't take stay in Prism, kept out of the comparison for a
+                // while. Songs of an add that failed or went unanswered aren't in the mirror nor in the base: they're
+                // sent again next sync.
+                val newRefusals = refusalsAfter(link, local, tried, nowSet)
+                // A song added on YouTube while this ran (in neither what was read nor what was sent) isn't in the base:
+                // it's the mirror's new song, kept and brought into Prism next time, never taken for one Prism took out.
+                val targetSet = target.toHashSet()
+                val thereSet = there.items.mapTo(HashSet()) { it.song.id }
+                val synced = nowIds.filter { it in targetSet || it in thereSet }
                 val pull = target != localIds || title != local.title || description != local.description
                 if (pull) {
                     val known = (there.items.map { it.song } + now.items.map { it.song } + local.songs).associateBy { it.id }
@@ -267,8 +287,8 @@ class PlaylistMirror(
                         // mirror as it is now, and refused songs aren't sent again. Saved, so a sync that loses every
                         // race still leaves a base the next one can trust.
                         val localSet = localIds.toHashSet()
-                        val base = (localIds + nowIds).distinct().filter { it !in target || (it in localSet && it in nowSet) }
-                        link = link.copy(title = local.title, description = local.description, songs = base, baseKnown = true, refused = newRefused.toList())
+                        val base = (localIds + synced).distinct().filter { it !in targetSet || (it in localSet && it in nowSet) }
+                        link = link.copy(title = local.title, description = local.description, songs = base, baseKnown = true, refusals = newRefusals)
                         val moved = link
                         save { a -> a.copy(links = a.links.map { l -> if (l.prismId == moved.prismId) moved else l }) }
                         local = own.all().firstOrNull { it.id == local.id } ?: return
@@ -279,7 +299,7 @@ class PlaylistMirror(
                 }
                 save { a -> a.copy(links = a.links.map { l ->
                     if (l.prismId != link.prismId) l
-                    else l.copy(title = title, description = description, songs = nowIds, baseKnown = true, refused = newRefused.toList())
+                    else l.copy(title = title, description = description, songs = synced, baseKnown = true, refusals = newRefusals)
                 }) }
                 return
             }
@@ -295,7 +315,8 @@ class PlaylistMirror(
 
         /**
          * Makes the remote list [target]: removals and adds in batches, then moves only for songs out of order. The songs
-         * of each add call that went through are put in [tried]; a call that fails stops it there (throws).
+         * of each add call that went through are put in [tried] (less the ones it couldn't say about); a call that fails
+         * stops it there (throws).
          */
         private suspend fun pushSongs(mirrorId: String, read: RemoteList, target: List<String>, tried: MutableSet<String>) {
             val want = target.toHashSet()
@@ -305,7 +326,7 @@ class PlaylistMirror(
                 .mapNotNull { i -> i.slot?.let { i.song.id to it } }.distinctBy { it.second }
             if (drop.isNotEmpty()) call { remote.remove(mirrorId, drop) }
             val add = target.filter { it !in seen }
-            for (chunk in add.chunked(BATCH)) { call { remote.add(mirrorId, chunk) }; tried += chunk }
+            for (chunk in add.chunked(BATCH)) { val unsure = call { remote.add(mirrorId, chunk) }.toSet(); tried += chunk.filter { it !in unsure } }
             if (read.items.map { it.song.id }.filter { it in want }.distinct() + add == target) return
             // Out of order: the slots of the songs just added are needed, so it's read once more.
             val now = call { remote.read(mirrorId) } ?: return
@@ -347,14 +368,14 @@ class PlaylistMirror(
             // The songs of calls that went through; a failed call's songs are sent again next sync, not counted refused.
             val tried = HashSet(ids.take(FIRST))
             if (ids.size > FIRST) try {
-                for (chunk in ids.drop(FIRST).chunked(BATCH)) { call { remote.add(id, chunk) }; tried += chunk }
+                for (chunk in ids.drop(FIRST).chunked(BATCH)) { val unsure = call { remote.add(id, chunk) }.toSet(); tried += chunk.filter { it !in unsure } }
             } catch (e: CancellationException) { throw e } catch (e: Stopped) { throw e } catch (e: Exception) { fail() }
             // What YouTube really took. Not readable now: no base yet, so the next sync only adds (and takes nothing out).
             val now = try { call { remote.read(id) } } catch (e: CancellationException) { throw e } catch (e: Stopped) { throw e } catch (e: Exception) { null }
             val nowIds = now?.items?.map { it.song.id }?.distinct()
             val link = MirrorLink(
                 list.id, id, list.title, list.description, nowIds.orEmpty(), now(), baseKnown = nowIds != null,
-                refused = nowIds?.let { have -> val h = have.toHashSet(); ids.filter { it in tried && it !in h } }.orEmpty(),
+                refusals = nowIds?.let { have -> val h = have.toHashSet(); ids.filter { it in tried && it !in h }.associateWith { Refusal(now()) } }.orEmpty(),
             )
             // Signed out or switched while it was made: the mirror stays the last account's, unlinked here.
             if (!save { a -> a.copy(links = a.links + link, backoff = a.backoff - list.id) }) return
@@ -491,7 +512,11 @@ interface MirrorAccount {
     suspend fun read(id: String): RemoteList?
     /** A new private playlist; its id, or null when YouTube didn't make it. */
     suspend fun create(title: String, description: String, videoIds: List<String>): String?
-    suspend fun add(id: String, videoIds: List<String>)
+    /**
+     * Adds songs, in one call. Returns the ones it can't say about (the connection dropped, YouTube was busy): those
+     * aren't counted as refused and are sent again. Throws when none went in.
+     */
+    suspend fun add(id: String, videoIds: List<String>): Collection<String>
     /** Takes out entries by their own slots, (video id, slot). */
     suspend fun remove(id: String, items: List<Pair<String, String>>)
     /** The entry in slot [slot] goes just before the one in [before] (null: to the end). */
@@ -547,7 +572,7 @@ class YouTubeMirrorAccount(private val ytm: YouTubeMusic) : MirrorAccount {
     override suspend fun create(title: String, description: String, videoIds: List<String>): String? =
         ytm.createPlaylist(title, videoIds, description, "PRIVATE")?.removePrefix("VL")
 
-    override suspend fun add(id: String, videoIds: List<String>) { ytm.addAllToPlaylist(id, videoIds) }
+    override suspend fun add(id: String, videoIds: List<String>): Collection<String> = ytm.addAllToPlaylist(id, videoIds).unsure
     override suspend fun remove(id: String, items: List<Pair<String, String>>) = ytm.removeAllFromPlaylist(id, items)
     override suspend fun move(id: String, slot: String, before: String?) = ytm.movePlaylistItem(id, slot, before)
     override suspend fun edit(id: String, title: String?, description: String?) = ytm.editPlaylist(id, title = title, description = description)

@@ -111,7 +111,7 @@ class PlaylistMirrorPhoneTest : ListeningPageHarness(SettingsPageId.ACCOUNTS_SHA
         override suspend fun create(title: String, description: String, videoIds: List<String>): String {
             synchronized(this) { calls += "create"; val id = "PLmade${lists.size}"; lists[id] = description to videoIds.toMutableList(); titles[id] = title; return id }
         }
-        override suspend fun add(id: String, videoIds: List<String>) { synchronized(this) { calls += "add"; lists.getValue(id).second += videoIds } }
+        override suspend fun add(id: String, videoIds: List<String>): List<String> { synchronized(this) { calls += "add"; lists.getValue(id).second += videoIds }; return emptyList() }
         override suspend fun remove(id: String, items: List<Pair<String, String>>) { synchronized(this) { calls += "remove"; lists.getValue(id).second.removeAll(items.map { it.first }.toSet()) } }
         override suspend fun move(id: String, slot: String, before: String?) { synchronized(this) { calls += "move" } }
         override suspend fun edit(id: String, title: String?, description: String?) { synchronized(this) { calls += "edit"; title?.let { titles[id] = it } } }

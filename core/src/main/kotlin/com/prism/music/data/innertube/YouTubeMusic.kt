@@ -1705,8 +1705,12 @@ class YouTubeMusic(
      */
     suspend fun addToPlaylist(playlistId: String, videoId: String): Boolean = addSongsToPlaylist(playlistId, listOf(videoId)).added > 0
 
-    /** What adding songs to a playlist did: how many went in, how many were there already, how many YouTube refused. */
-    data class PlaylistAdd(val added: Int, val alreadyThere: Int, val refused: Int = 0)
+    /**
+     * What adding songs to a playlist did: how many went in, how many were there already, how many didn't go in
+     * ([refused]). Of those, [unsure] are the ones YouTube never said no to: the connection dropped, it was busy (429,
+     * 5xx), or its answer didn't say and the playlist couldn't be read. Trying them again may well work.
+     */
+    data class PlaylistAdd(val added: Int, val alreadyThere: Int, val refused: Int = 0, val unsure: List<String> = emptyList())
 
     /**
      * Adds songs to an owned playlist, 50 to a request; ones already in it are skipped. Only what YouTube says went in
@@ -1721,6 +1725,7 @@ class YouTubeMusic(
         var there = 0
         var refused = 0
         var unclear = emptyList<String>()
+        val unsure = ArrayList<String>()
         var lastError: Exception? = null
         suspend fun send(chunk: List<String>) {
             val outcome = try {
@@ -1729,10 +1734,13 @@ class YouTubeMusic(
                 // A batch turned down whole: song by song, so the ones it takes still go in.
                 if (e.code == 400 && chunk.size > 1) { chunk.forEach { send(listOf(it)) }; return }
                 lastError = e
+                // Busy or failing (429, 5xx): YouTube never said no to these songs.
+                if (e.code == 429 || e.code >= 500 || e.code == 0) unsure += chunk
                 PlaylistEdits.Outcome.Refused(e.message ?: "")
             } catch (e: java.io.IOException) {
                 // The connection dropped on a later batch: the ones before it went in, so they still count.
                 lastError = e
+                unsure += chunk
                 PlaylistEdits.Outcome.Refused(e.message ?: "")
             }
             when (outcome) {
@@ -1745,11 +1753,11 @@ class YouTubeMusic(
         // YouTube's answer didn't say: whether they're in the playlist now is what counts.
         if (unclear.isNotEmpty()) {
             val inIt = runCatching { playlistSlots(playlistId).keys }.getOrNull()
-            if (inIt == null) refused += unclear.size
+            if (inIt == null) { refused += unclear.size; unsure += unclear }
             else unclear.forEach { if (it in inIt) added++ else refused++ }
         }
         if (added == 0 && there == 0) throw (lastError ?: java.io.IOException("YouTube Music didn't add it"))
-        return PlaylistAdd(added, there, refused)
+        return PlaylistAdd(added, there, refused, unsure)
     }
 
     private suspend fun postAdd(playlistId: String, videoIds: List<String>): JsonObject =

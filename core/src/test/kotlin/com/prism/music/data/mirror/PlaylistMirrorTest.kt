@@ -49,6 +49,11 @@ class PlaylistMirrorTest {
         val added = ArrayList<String>()
         /** The next this many add calls fail (a network blip): nothing of theirs is added. */
         var failNextAdds = 0
+        /**
+         * The next add call takes only this many songs, then the connection drops: it says it can't tell about the
+         * rest (Prism's YouTube client after a batch was turned down and sent song by song).
+         */
+        var dropAfter: Int? = null
         /** A slow YouTube: a new playlist can't be read or listed until [hidden] is cleared. */
         var slow = false
         val hidden = HashSet<String>()
@@ -89,12 +94,14 @@ class PlaylistMirrorTest {
             videoIds.forEach { if (takes(p, it)) p.items += it to "slot${nextSlot++}" }
             return id
         }
-        override suspend fun add(id: String, videoIds: List<String>) {
+        override suspend fun add(id: String, videoIds: List<String>): List<String> {
             calls += "add $id ${videoIds.size}"; onCall("add")
             if (failNextAdds > 0) { failNextAdds--; throw java.io.IOException("offline for a moment") }
             val p = lists.getValue(id)
-            added += videoIds
-            videoIds.forEach { if (takes(p, it)) p.items += it to "slot${nextSlot++}" }
+            val sent = dropAfter?.let { n -> dropAfter = null; videoIds.take(n) } ?: videoIds
+            added += sent
+            sent.forEach { if (takes(p, it)) p.items += it to "slot${nextSlot++}" }
+            return videoIds.drop(sent.size)
         }
         override suspend fun remove(id: String, items: List<Pair<String, String>>) {
             calls += "remove $id ${items.size}"; onCall("remove")
@@ -808,5 +815,90 @@ class PlaylistMirrorTest {
         assertEquals(0, r.pushed)
         assertEquals(listOf("read $id"), yt.calls)
         assertEquals(listOf(vid(1), vid(2)), own.ids("prism:a"))
+    }
+
+    // ------------------------------------------------------------------ Fix round 3
+
+    /** R3-1b: a batch turned down, sent song by song, the connection drops after song 20: the rest aren't refused. */
+    @Test fun songsAConnectionDropLeftUnsentAreSentAgainNotRefused() {
+        prism("prism:a", "Grows", 1)
+        val m = mirror()
+        sync(m)
+        val id = mirrorOf("prism:a")
+        own.lists["prism:a"] = own.lists.getValue("prism:a").copy(songs = (1..51).map { song(it) })
+        yt.dropAfter = 20
+        sync(m, changedOnly = true)
+        assertEquals(21, yt.ids(id).size)
+        sync(m, changedOnly = true)
+        assertEquals((1..51).map { vid(it) }, yt.ids(id))
+        assertEquals((1..51).map { vid(it) }, own.ids("prism:a"))
+    }
+
+    /** R3-1a: a refused song is sent again after an hour, then after a wait that doubles; once YouTube takes it, it's in. */
+    @Test fun aRefusedSongIsTriedAgainLaterNotNeverAndNotEverySync() {
+        prism("prism:a", "Waits", 1)
+        val m = mirror()
+        sync(m)
+        val id = mirrorOf("prism:a")
+        yt.refuse += vid(9)
+        own.lists["prism:a"] = own.lists.getValue("prism:a").copy(songs = listOf(song(1), song(9)))
+        fun sent() = yt.added.count { it == vid(9) }
+        sync(m)
+        assertEquals(1, sent())
+        clock += 30 * 60_000L; sync(m)
+        assertEquals("not again within the hour", 1, sent())
+        clock += 31 * 60_000L; sync(m)
+        assertEquals("again after an hour", 2, sent())
+        clock += 61 * 60_000L; sync(m)
+        assertEquals("the next wait is two hours", 2, sent())
+        clock += 60 * 60_000L; sync(m)
+        assertEquals(3, sent())
+        assertEquals(listOf(vid(1), vid(9)), own.ids("prism:a"))
+        yt.refuse.clear()
+        clock += 5 * 60 * 60_000L; sync(m)
+        assertEquals(listOf(vid(1), vid(9)), yt.ids(id))
+        assertEquals(listOf(vid(1), vid(9)), own.ids("prism:a"))
+        // The wait never grows past a week.
+        assertEquals(Refusal.REFUSAL_MAX_MS, Refusal(0, 30).due())
+    }
+
+    /** R3-2: a song added on another device while a sync runs stays in the mirror and reaches Prism. */
+    @Test fun aSongAddedOnYouTubeDuringASyncStays() {
+        prism("prism:a", "Shared", 1)
+        val m = mirror()
+        sync(m)
+        val id = mirrorOf("prism:a")
+        own.lists["prism:a"] = own.lists.getValue("prism:a").copy(songs = listOf(song(1), song(2)))
+        var once = true
+        yt.onCall = { call -> if (call == "add" && once) { once = false; yt.lists.getValue(id).items += vid(5) to "slot-other" } }
+        sync(m)
+        yt.onCall = {}
+        sync(m)
+        assertTrue(vid(5) in yt.ids(id))
+        assertTrue(vid(5) in own.ids("prism:a"))
+    }
+
+    /** R3-2, the retry: a song added on YouTube while a pass loses the race with Prism also stays. */
+    @Test fun aSongAddedOnYouTubeDuringALostRaceStays() {
+        prism("prism:a", "Shared", 1)
+        val m = mirror()
+        sync(m)
+        val id = mirrorOf("prism:a")
+        own.lists["prism:a"] = own.lists.getValue("prism:a").copy(songs = listOf(song(1), song(2)))
+        var once = true
+        yt.onCall = { call ->
+            if (call == "add" && once) {
+                once = false
+                yt.lists.getValue(id).items += vid(5) to "slot-other"
+                // And here, a rename: this pass loses the race and merges again.
+                own.lists["prism:a"] = own.lists.getValue("prism:a").copy(title = "Shared too")
+            }
+        }
+        sync(m)
+        yt.onCall = {}
+        sync(m)
+        assertTrue(vid(5) in yt.ids(id))
+        assertTrue(vid(5) in own.ids("prism:a"))
+        assertEquals("Shared too", yt.lists.getValue(id).title)
     }
 }

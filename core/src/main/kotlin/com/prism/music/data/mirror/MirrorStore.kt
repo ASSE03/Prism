@@ -18,9 +18,23 @@ data class MirrorLink(
     val songs: List<String>,
     val linkedAt: Long = 0,
     val baseKnown: Boolean = true,
-    /** Prism's songs YouTube wouldn't take into the mirror: they stay in Prism, out of the comparison. */
-    val refused: List<String> = emptyList(),
+    /**
+     * Prism's songs YouTube wouldn't take into the mirror, and when: they stay in Prism, out of the comparison, and are
+     * sent again after a wait that grows with each refusal ([Refusal.due]), so none is refused for good.
+     */
+    val refusals: Map<String, Refusal> = emptyMap(),
 )
+
+/** A song YouTube wouldn't take into a mirror: the last time ([at]) and how many times in a row. */
+@Serializable
+data class Refusal(val at: Long, val times: Int = 1) {
+    /** When it's sent again: an hour after the first refusal, twice as long after each next one, at most a week. */
+    fun due(): Long = at + minOf(PlaylistMirror.MAKE_BACKOFF_MS shl (times - 1).coerceIn(0, 8), REFUSAL_MAX_MS)
+
+    companion object {
+        const val REFUSAL_MAX_MS = 7L * 24 * 60 * 60_000
+    }
+}
 
 /** One account's mirrors. */
 @Serializable

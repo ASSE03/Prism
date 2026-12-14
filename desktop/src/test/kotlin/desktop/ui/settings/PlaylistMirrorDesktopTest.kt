@@ -83,7 +83,7 @@ class PlaylistMirrorDesktopTest {
         override suspend fun create(title: String, description: String, videoIds: List<String>): String {
             synchronized(this) { val id = "PLdesk${lists.size}"; lists[id] = Triple(title, description, videoIds.toMutableList()); return id }
         }
-        override suspend fun add(id: String, videoIds: List<String>) { synchronized(this) { lists.getValue(id).third += videoIds } }
+        override suspend fun add(id: String, videoIds: List<String>): List<String> { synchronized(this) { lists.getValue(id).third += videoIds }; return emptyList() }
         override suspend fun remove(id: String, items: List<Pair<String, String>>) { synchronized(this) { lists.getValue(id).third.removeAll(items.map { it.first }.toSet()) } }
         override suspend fun move(id: String, slot: String, before: String?) {}
         override suspend fun edit(id: String, title: String?, description: String?) {
