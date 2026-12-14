@@ -494,8 +494,17 @@ class LibraryRepository(private val c: AppContainer) {
         orderPrefs.edit().apply { if (name == null) remove("sort:$list") else putString("sort:$list", name) }.apply()
     }
 
+    /** When the account was last read, for [pullOnReturn] (plan-sync 1a). */
+    private val accountPull = AccountPull()
+
     fun syncInBackground() {
+        accountPull.pulled()
         c.scope.launch { sync() }
+    }
+
+    /** Prism came back to the front: reads the account again, signed in and at most once every five minutes. */
+    fun pullOnReturn() {
+        if (c.settings.current.isLoggedIn && accountPull.onReturn()) syncInBackground()
     }
 
     /**

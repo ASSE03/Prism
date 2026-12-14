@@ -227,6 +227,9 @@ private fun stripBalanced(parts: List<com.prism.music.data.prefs.DeckPart>, gaps
  * Whether the full-bleed cover is up: in full-bleed mode, once there's a picture to show, this song's or (#244) the
  * last one's while this one loads, or an animated cover.
  */
+/** I336 (#831): whether the loop gets the edge-to-edge banner though the cover isn't edge to edge: asked for, not Full screen, a loop at hand. */
+internal fun canvasEdgeBanner(edgeCover: Boolean, fills: Boolean, hasLoop: Boolean): Boolean = edgeCover && !fills && hasLoop
+
 internal fun heroTarget(heroMode: Boolean, picture: Boolean, canvas: Boolean): Boolean = heroMode && (picture || canvas)
 
 /**
@@ -716,7 +719,8 @@ fun NowPlayingScreen(onCollapse: () -> Unit) {
     val vinyl = layout == com.prism.music.data.prefs.PlayerLayout.VINYL && !videoMode
     // Cassette (1.7.4): the cover on a tape, its reels turning.
     val cassette = layout == com.prism.music.data.prefs.PlayerLayout.CASSETTE && !videoMode
-    val heroMode = settings.fullBleedArtwork && !videoMode && !wide && !vinyl && !cassette
+    // I336 (#831): "Canvas on the cover, edge to edge": with the cover itself not edge to edge, a loop that is up gets the banner.
+    val heroMode = (settings.fullBleedArtwork || canvasEdgeBanner(settings.behavior.canvas.edgeCover, settings.behavior.canvas.fillsBackground, canvas != null)) && !videoMode && !wide && !vinyl && !cassette
     // Canvas, Full screen: the loop plays behind the whole player instead of in the cover, over the edge-to-edge
     // banner too (which stays as the cover until the loop is up).
     val canvasBehind = canvasFullScreen(settings.behavior.canvas.fillsBackground, videoMode, wide, loop = canvasFillsPlayer(canvas, settings.behavior.canvas.enabled))
@@ -787,6 +791,8 @@ fun NowPlayingScreen(onCollapse: () -> Unit) {
     val mesh = rememberArtworkMesh(songArt.takeUnless { onGradient })
     val coverGradient = rememberCoverGradient(songArt.takeIf { onGradient })
     val blurImage = rememberFullArtworkBlur(songArt, settings.player.blur)
+    // I302 (#815): the Blurred cover background as the cover itself (made only when picked); the lyrics and queue keep the blur.
+    val sharpImage = rememberFullArtworkBlur(songArt.takeIf { settings.player.coverSharp && playerBg == com.prism.music.data.prefs.PlayerBackground.BLUR }, sharp = true)
     val fullBlur by animateFloatAsState(if (lyricsOpen || queueOpen || statsOpen) 1f else 0f, tween(360, easing = FastOutSlowInEasing), label = "fullBlur")
     // #320: over the White background the type and controls are dark ([PlayerInk]); over the lyrics and the queue (their
     // dark blurred cover), a canvas or a video behind, a wide player or immersive mode they're white as ever.
@@ -1003,7 +1009,7 @@ fun NowPlayingScreen(onCollapse: () -> Unit) {
             }
             // "Show background" lifts the darkening: about as before at its default, down to a light veil at full.
             com.prism.music.data.prefs.PlayerBackground.BLUR -> {
-                FullArtworkBlurBackdrop(blurImage, scrim = 1.3f - 0.95f * settings.player.backdropShow.coerceAtLeast(0f))
+                FullArtworkBlurBackdrop(sharpImage ?: blurImage, scrim = 1.3f - 0.95f * settings.player.backdropShow.coerceAtLeast(0f))
                 // #309: below 0 the slider darkens on, to black at its start.
                 backdropBlackout(settings.player.backdropShow).takeIf { it > 0f }?.let { Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = it))) }
             }
@@ -1677,6 +1683,8 @@ fun NowPlayingScreen(onCollapse: () -> Unit) {
                         val deckGap = if (compact) 6.dp else if (tightDeck) 8.dp else if (roomyCover) 12.dp else 18.dp
                         // With the lyrics open: Sing's one button at their lower right (1.7.8, V; their source is a line
                         // at their end), and the source as a button at the lower left when asked for (1.7.9).
+                        // 1.9.0 Karaoke (preview): Sing's score, with "Score my singing" on.
+                        if (lyricsOpen && !compactTight) KaraokePanel(song, Modifier.padding(bottom = 6.dp))
                         if (lyricsOpen && !compactTight) LyricsButtonsRow(song, lyricsState, onChangeSource = { showProviders = true }, onNeedsDownload = { showSing = true }, modifier = Modifier.padding(bottom = 6.dp))
                         // Minimal: play, and gestures for the rest (the lyrics and queue still have the whole deck).
                         if (layout == com.prism.music.data.prefs.PlayerLayout.MINIMAL && !lyricsOpen && !queueOpen && !statsOpen) {

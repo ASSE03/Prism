@@ -1247,6 +1247,17 @@ class PlayerConnection(private val context: Context, private val c: AppContainer
                 p.setShuffleOrder(HistoryShuffleOrder.shuffled(p.mediaItemCount, index) { p.currentMediaItemIndex })
             }
         }
+        // I313 (1.9.0, #829): unshuffled with "Tapping ahead skips the songs above it" on, the tapped song plays now in
+        // place and every song above it, the listener's queued ones too, counts as skipped (nothing is carried along).
+        // Queued songs passed over leave "Next in queue" (unless another added copy of the song is still to come).
+        else if (c.settings.current.behavior.queueTapSkips) {
+            val now = p.currentMediaItemIndex
+            if (now >= 0 && index in (now + 1) until p.mediaItemCount && c.queue.userQueued.value.isNotEmpty()) {
+                val stillComing = (index + 1 until p.mediaItemCount).mapNotNull { i -> p.getMediaItemAt(i).takeIf { it.queuedMark }?.mediaId }.toHashSet()
+                val drop = (now + 1 until index).map { p.getMediaItemAt(it).mediaId }.filter { it in c.queue.userQueued.value && it !in stillComing }
+                if (drop.isNotEmpty()) c.queue.userQueued.value = c.queue.userQueued.value - drop.toSet()
+            }
+        }
         // Q1 (1.8.8.5): with "Next, in the order added", the listener's queued songs between the playing song and the one
         // tapped follow it, in their order, instead of being left behind.
         else if (c.settings.current.behavior.addToQueue == com.prism.music.data.prefs.AddToQueue.NEXT_IN_ORDER) {
