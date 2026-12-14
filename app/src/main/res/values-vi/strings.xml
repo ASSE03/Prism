@@ -6091,4 +6091,20 @@
     <string name="show_playing_from_playlist_info">Hiển thị \"Đang phát từ\" kèm tên danh sách phát trên trình phát và trong hàng đợi. Chạm để mở danh sách phát.</string>
     <string name="show_playing_from_playlist_keywords">đang phát từ danh sách phát hàng đợi nguồn</string>
     <string name="imp_lastfm_err_pro">Last.fm hiện yêu cầu gói đăng ký Last.fm Pro trả phí để đọc lịch sử nghe của bạn. Thay vào đó, bạn vẫn có thể mang lịch sử từ bản tải xuống dữ liệu Spotify hoặc Google Takeout.</string>
+    <string name="sing_score">Chấm điểm giọng hát của tôi (xem trước)</string>
+    <string name="sing_score_info">Khi Hát cùng phát bài hát với giọng chính tắt, micrô sẽ lắng nghe và cao độ giọng bạn được so sánh với giọng hát gốc của bài. Mọi thứ nó nghe được đều không được ghi âm, lưu giữ hay gửi đi đâu: mỗi khoảnh khắc trở thành một nốt rồi bị bỏ đi. Micrô dừng ngay khi tính năng này tắt, Hát cùng dừng, bài hát kết thúc hoặc tạm dừng, hoặc Prism chuyển xuống nền. Dùng tai nghe sẽ cho điểm công bằng nhất.</string>
+    <string name="sing_score_keywords">karaoke điểm cao độ micrô xếp loại hát cùng</string>
+    <string name="sing_score_refused">Micrô chưa được cho phép nên Hát cùng không thể chấm điểm. Bạn có thể cho phép cho Prism trong phần cài đặt của Android.</string>
+    <string name="karaoke_waiting">Điểm: đang chờ Hát cùng tách giọng khỏi bài hát này</string>
+    <string name="karaoke_no_separation">Chấm điểm cần tính năng tách giọng của Hát cùng, vốn không chạy trên điện thoại này</string>
+    <string name="karaoke_preparing">Đang chuẩn bị điểm</string>
+    <string name="karaoke_not_scored">Không chấm cao độ: bài này chủ yếu là lời nói</string>
+    <string name="karaoke_voice_on">Hãy tắt giọng chính để được chấm điểm</string>
+    <string name="karaoke_allow_mic">Hãy cho phép micrô để được chấm điểm</string>
+    <string name="karaoke_score">Điểm %1$d</string>
+    <string name="karaoke_your_score">Điểm của bạn</string>
+    <string name="karaoke_superstar">Siêu sao</string>
+    <string name="karaoke_great">Tuyệt vời</string>
+    <string name="karaoke_good">Tốt</string>
+    <string name="karaoke_keep_going">Cố lên</string>
 </resources>

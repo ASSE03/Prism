@@ -6273,4 +6273,20 @@
     <string name="show_playing_from_playlist_info">Mostra \"In riproduzione da\" con il nome della playlist nel lettore e nella coda. Toccalo per aprire la playlist.</string>
     <string name="show_playing_from_playlist_keywords">in riproduzione da playlist coda origine</string>
     <string name="imp_lastfm_err_pro">Last.fm ora richiede un abbonamento a pagamento a Last.fm Pro per leggere la cronologia di ascolto. Puoi comunque importare la tua cronologia da un download di dati di Spotify o da Google Takeout.</string>
+    <string name="sing_score">Dai un voto al mio canto (anteprima)</string>
+    <string name="sing_score_info">Mentre Canta riproduce il brano con la voce principale su «Voce assente», il microfono ascolta e la tua intonazione viene confrontata con la voce del brano. Nulla di ciò che sente viene registrato, conservato o inviato altrove: ogni istante diventa una nota e viene scartato. Il microfono si ferma appena questa opzione viene disattivata, Canta si ferma, il brano finisce o va in pausa, oppure Prism passa in background. Con le cuffie il punteggio è più equo.</string>
+    <string name="sing_score_keywords">karaoke punteggio intonazione microfono voto canta</string>
+    <string name="sing_score_refused">Il microfono non è consentito, quindi Canta non può assegnare un punteggio. Puoi consentirlo per Prism nelle impostazioni di Android.</string>
+    <string name="karaoke_waiting">Punteggio: in attesa che Canta tolga la voce da questo brano</string>
+    <string name="karaoke_no_separation">Il punteggio richiede la separazione della voce di Canta, che non funziona su questo telefono</string>
+    <string name="karaoke_preparing">Preparazione del punteggio</string>
+    <string name="karaoke_not_scored">Intonazione non valutata: questo brano è per lo più parlato</string>
+    <string name="karaoke_voice_on">Imposta la voce principale su «Voce assente» per ricevere un punteggio</string>
+    <string name="karaoke_allow_mic">Consenti il microfono per ricevere un punteggio</string>
+    <string name="karaoke_score">Punteggio: %1$d</string>
+    <string name="karaoke_your_score">Il tuo punteggio</string>
+    <string name="karaoke_superstar">Superstar</string>
+    <string name="karaoke_great">Ottimo</string>
+    <string name="karaoke_good">Bene</string>
+    <string name="karaoke_keep_going">Continua così</string>
 </resources>

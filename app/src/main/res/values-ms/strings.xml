@@ -6091,4 +6091,20 @@
     <string name="show_playing_from_playlist_info">Menunjukkan \"Dimainkan daripada\" dengan nama senarai main pada pemain dan dalam giliran. Ketik untuk membuka senarai main.</string>
     <string name="show_playing_from_playlist_keywords">dimainkan daripada senarai main giliran sumber</string>
     <string name="imp_lastfm_err_pro">Last.fm kini memerlukan langganan Last.fm Pro berbayar untuk membaca sejarah pendengaran anda. Sebagai ganti, anda masih boleh membawa sejarah daripada muat turun data Spotify atau Google Takeout.</string>
+    <string name="sing_score">Nilaikan nyanyian saya (pratonton)</string>
+    <string name="sing_score_info">Semasa Nyanyi memainkan lagu dengan suara utama ditiadakan, mikrofon mendengar dan nada suara anda dibandingkan dengan vokal asal lagu. Tiada apa yang didengarnya dirakam, disimpan atau dihantar ke mana-mana: setiap saat menjadi satu not dan dibuang. Mikrofon berhenti sebaik sahaja ini dimatikan, Nyanyi berhenti, lagu tamat atau dijeda, atau Prism beralih ke latar belakang. Fon kepala memberi skor yang paling adil.</string>
+    <string name="sing_score_keywords">karaoke skor nada mikrofon gred nyanyi</string>
+    <string name="sing_score_refused">Mikrofon tidak dibenarkan, jadi Nyanyi tidak dapat memberi skor. Anda boleh membenarkannya untuk Prism dalam tetapan Android.</string>
+    <string name="karaoke_waiting">Skor: menunggu Nyanyi mengeluarkan suara lagu ini</string>
+    <string name="karaoke_no_separation">Pemarkahan memerlukan pengasingan suara Nyanyi, yang tidak berfungsi pada telefon ini</string>
+    <string name="karaoke_preparing">Menyediakan skor</string>
+    <string name="karaoke_not_scored">Nada tidak dinilai: lagu ini kebanyakannya dituturkan</string>
+    <string name="karaoke_voice_on">Tetapkan suara utama kepada tiada untuk dinilai</string>
+    <string name="karaoke_allow_mic">Benarkan mikrofon untuk dinilai</string>
+    <string name="karaoke_score">Skor %1$d</string>
+    <string name="karaoke_your_score">Skor anda</string>
+    <string name="karaoke_superstar">Bintang super</string>
+    <string name="karaoke_great">Hebat</string>
+    <string name="karaoke_good">Bagus</string>
+    <string name="karaoke_keep_going">Teruskan</string>
 </resources>

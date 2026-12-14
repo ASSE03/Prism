@@ -6182,4 +6182,20 @@
     <string name="show_playing_from_playlist_info">Zeigt \"Wiedergabe aus\" mit dem Namen der Playlist im Player und in der Warteschlange. Tippe darauf, um die Playlist zu öffnen.</string>
     <string name="show_playing_from_playlist_keywords">wiedergabe aus playlist warteschlange quelle</string>
     <string name="imp_lastfm_err_pro">Last.fm verlangt jetzt ein kostenpflichtiges Last.fm Pro-Abo, um deinen Hörverlauf auszulesen. Du kannst deinen Verlauf stattdessen weiterhin über einen Spotify-Datenexport oder Google Takeout importieren.</string>
+    <string name="sing_score">Mein Singen bewerten (Vorschau)</string>
+    <string name="sing_score_info">Spielt Mitsingen den Song mit der Leadstimme auf „Keine Stimme“ ab, hört das Mikrofon zu und deine Tonhöhe wird mit dem Gesang des Songs verglichen. Nichts davon wird aufgenommen, gespeichert oder irgendwohin gesendet: Jeder Moment wird zu einem Ton und sofort verworfen. Das Mikrofon stoppt, sobald das hier aus ist, Mitsingen endet, der Song zu Ende geht oder pausiert, oder Prism in den Hintergrund wechselt. Mit Kopfhörern fällt die Bewertung am fairsten aus.</string>
+    <string name="sing_score_keywords">Karaoke Punkte Tonhöhe Mikrofon Note Mitsingen</string>
+    <string name="sing_score_refused">Das Mikrofon ist nicht erlaubt, deshalb kann Mitsingen nicht bewerten. Du kannst es in den Android-Einstellungen für Prism erlauben.</string>
+    <string name="karaoke_waiting">Punkte: Mitsingen soll erst die Stimme aus diesem Song entfernen</string>
+    <string name="karaoke_no_separation">Die Bewertung braucht die Stimmtrennung von Mitsingen, die auf diesem Handy nicht läuft</string>
+    <string name="karaoke_preparing">Bewertung wird vorbereitet</string>
+    <string name="karaoke_not_scored">Tonhöhe nicht bewertet: Dieser Song ist überwiegend gesprochen</string>
+    <string name="karaoke_voice_on">Stelle die Leadstimme auf „Keine Stimme“, um bewertet zu werden</string>
+    <string name="karaoke_allow_mic">Erlaube das Mikrofon, um bewertet zu werden</string>
+    <string name="karaoke_score">Punkte: %1$d</string>
+    <string name="karaoke_your_score">Deine Punkte</string>
+    <string name="karaoke_superstar">Superstar</string>
+    <string name="karaoke_great">Super</string>
+    <string name="karaoke_good">Gut</string>
+    <string name="karaoke_keep_going">Weiter so</string>
 </resources>

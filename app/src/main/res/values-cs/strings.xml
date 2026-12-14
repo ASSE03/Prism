@@ -6364,4 +6364,20 @@
     <string name="show_playing_from_playlist_info">Zobrazí \"Přehrává se z\" s názvem playlistu v přehrávači i ve frontě. Klepnutím playlist otevřete.</string>
     <string name="show_playing_from_playlist_keywords">přehrává se z playlist fronta zdroj</string>
     <string name="imp_lastfm_err_pro">Last.fm teď pro čtení historie poslechu vyžaduje placené předplatné Last.fm Pro. Historii si ale stále můžeš přenést ze stažených dat Spotify nebo z Google Takeout.</string>
+    <string name="sing_score">Hodnotit mé zpívání (náhled)</string>
+    <string name="sing_score_info">Když Zpívání přehrává skladbu s hlavním hlasem nastaveným na žádný, mikrofon poslouchá a vaše výška tónu se porovnává s originálním zpěvem ve skladbě. Nic z toho, co slyší, se nenahrává, neukládá ani nikam neposílá: každý okamžik se změní na jednu notu a hned se zahodí. Mikrofon se vypne, jakmile tuto volbu vypnete, Zpívání se zastaví, skladba skončí nebo se pozastaví, nebo Prism přejde do pozadí. Nejpřesnější skóre dostanete se sluchátky.</string>
+    <string name="sing_score_keywords">karaoke skóre výška tónu mikrofon hodnocení zpívání</string>
+    <string name="sing_score_refused">Mikrofon není povolený, takže Zpívání nemůže hodnotit. Prism ho můžete povolit v nastavení Androidu.</string>
+    <string name="karaoke_waiting">Skóre: čeká se, až Zpívání odstraní z této skladby hlas</string>
+    <string name="karaoke_no_separation">Hodnocení potřebuje oddělení hlasu ze Zpívání, které na tomto telefonu nefunguje</string>
+    <string name="karaoke_preparing">Připravuje se skóre</string>
+    <string name="karaoke_not_scored">Výška tónu se nehodnotí: tato skladba je většinou mluvená</string>
+    <string name="karaoke_voice_on">Pro hodnocení nastavte hlavní hlas na žádný</string>
+    <string name="karaoke_allow_mic">Pro hodnocení povolte mikrofon</string>
+    <string name="karaoke_score">Skóre %1$d</string>
+    <string name="karaoke_your_score">Vaše skóre</string>
+    <string name="karaoke_superstar">Superhvězda</string>
+    <string name="karaoke_great">Skvělé</string>
+    <string name="karaoke_good">Dobré</string>
+    <string name="karaoke_keep_going">Jen tak dál</string>
 </resources>

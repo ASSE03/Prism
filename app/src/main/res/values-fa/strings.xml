@@ -6182,4 +6182,20 @@
     <string name="show_playing_from_playlist_info">عبارت \"پخش از\" را همراه با نام فهرست پخش در پخش‌کننده و صف نمایش می‌دهد. برای باز کردن فهرست پخش روی آن بزنید.</string>
     <string name="show_playing_from_playlist_keywords">پخش از فهرست پخش صف منبع</string>
     <string name="imp_lastfm_err_pro">Last.fm اکنون برای خواندن تاریخچه شنیداری شما اشتراک پولی Last.fm Pro می‌خواهد. همچنان می‌توانید به جای آن، تاریخچه خود را از فایل دانلود داده‌های Spotify یا Google Takeout بیاورید.</string>
+    <string name="sing_score">امتیاز دادن به خوانندگی من (پیش‌نمایش)</string>
+    <string name="sing_score_info">وقتی همخوانی آهنگ را با «صدای خواننده: هیچ» پخش می‌کند، میکروفون گوش می‌دهد و زیر و بمی صدای شما با خوانندگی خود آهنگ مقایسه می‌شود. هیچ چیزی از آنچه می‌شنود ضبط، نگه‌داری یا جایی فرستاده نمی‌شود: هر لحظه به یک نُت تبدیل می‌شود و دور ریخته می‌شود. با خاموش‌کردن این گزینه، توقف همخوانی، پایان یا مکث آهنگ، یا رفتن Prism به پس‌زمینه، میکروفون متوقف می‌شود. با هدفون، امتیاز دقیق‌تر است.</string>
+    <string name="sing_score_keywords">کارائوکه امتیاز زیر و بمی میکروفون نمره همخوانی خوانندگی</string>
+    <string name="sing_score_refused">دسترسی به میکروفون مجاز نیست، برای همین همخوانی نمی‌تواند امتیاز بدهد. می‌توانید در تنظیمات اندروید آن را برای Prism مجاز کنید.</string>
+    <string name="karaoke_waiting">امتیاز: در انتظار حذف صدای خواننده از این آهنگ توسط همخوانی</string>
+    <string name="karaoke_no_separation">امتیازدهی به جداسازی صدای همخوانی نیاز دارد که روی این گوشی اجرا نمی‌شود</string>
+    <string name="karaoke_preparing">در حال آماده‌سازی امتیاز</string>
+    <string name="karaoke_not_scored">امتیازی برای زیر و بمی داده نشد: این آهنگ بیشتر گفتاری است</string>
+    <string name="karaoke_voice_on">برای امتیاز گرفتن، صدای اصلی را روی هیچ بگذارید</string>
+    <string name="karaoke_allow_mic">برای امتیاز گرفتن، میکروفون را مجاز کنید</string>
+    <string name="karaoke_score">امتیاز %1$d</string>
+    <string name="karaoke_your_score">امتیاز شما</string>
+    <string name="karaoke_superstar">ابرستاره</string>
+    <string name="karaoke_great">عالی</string>
+    <string name="karaoke_good">خوب</string>
+    <string name="karaoke_keep_going">ادامه بده</string>
 </resources>

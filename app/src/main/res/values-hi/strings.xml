@@ -6182,4 +6182,20 @@
     <string name="show_playing_from_playlist_info">प्लेयर और कतार में प्लेलिस्ट के नाम के साथ \"से चल रहा है\" दिखाता है। प्लेलिस्ट खोलने के लिए इस पर टैप करें।</string>
     <string name="show_playing_from_playlist_keywords">से चल रहा है प्लेलिस्ट कतार स्रोत</string>
     <string name="imp_lastfm_err_pro">आपका सुनने का इतिहास पढ़ने के लिए Last.fm अब भुगतान वाला Last.fm Pro सब्सक्रिप्शन मांगता है। इसके बजाय आप अब भी Spotify डेटा डाउनलोड या Google Takeout से अपना इतिहास ला सकते हैं।</string>
+    <string name="sing_score">मेरी गायकी को स्कोर करें (प्रीव्यू)</string>
+    <string name="sing_score_info">जब साथ गाएं मुख्य आवाज़ बंद करके गाना चलाता है, तब माइक्रोफ़ोन सुनता है और आपके सुर की तुलना गाने की अपनी आवाज़ से की जाती है। जो भी सुना जाता है, उसे न रिकॉर्ड किया जाता है, न सहेजा जाता है और न कहीं भेजा जाता है: हर पल एक सुर बन जाता है और हटा दिया जाता है। यह बंद करने, साथ गाएं के रुकने, गाना खत्म होने या रुकने, या Prism के बैकग्राउंड में जाने पर माइक्रोफ़ोन तुरंत बंद हो जाता है। हेडफ़ोन से स्कोर सबसे सही आता है।</string>
+    <string name="sing_score_keywords">कराओके स्कोर सुर माइक्रोफ़ोन ग्रेड साथ गाएं गाना</string>
+    <string name="sing_score_refused">माइक्रोफ़ोन की अनुमति नहीं है, इसलिए साथ गाएं स्कोर नहीं कर सकता। आप Android की सेटिंग में Prism के लिए इसे अनुमति दे सकते हैं।</string>
+    <string name="karaoke_waiting">स्कोर: साथ गाएं के इस गाने की आवाज़ हटाने का इंतज़ार है</string>
+    <string name="karaoke_no_separation">स्कोर करने के लिए साथ गाएं का आवाज़ अलग करना ज़रूरी है, जो इस फ़ोन पर नहीं चलता</string>
+    <string name="karaoke_preparing">स्कोर तैयार हो रहा है</string>
+    <string name="karaoke_not_scored">सुर का स्कोर नहीं हुआ: यह गाना ज़्यादातर बोला हुआ है</string>
+    <string name="karaoke_voice_on">स्कोर पाने के लिए मुख्य आवाज़ को बिल्कुल नहीं पर करें</string>
+    <string name="karaoke_allow_mic">स्कोर पाने के लिए माइक्रोफ़ोन की अनुमति दें</string>
+    <string name="karaoke_score">स्कोर %1$d</string>
+    <string name="karaoke_your_score">आपका स्कोर</string>
+    <string name="karaoke_superstar">सुपरस्टार</string>
+    <string name="karaoke_great">बढ़िया</string>
+    <string name="karaoke_good">अच्छा</string>
+    <string name="karaoke_keep_going">लगे रहिए</string>
 </resources>

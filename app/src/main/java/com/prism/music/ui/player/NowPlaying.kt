@@ -1677,6 +1677,8 @@ fun NowPlayingScreen(onCollapse: () -> Unit) {
                         val deckGap = if (compact) 6.dp else if (tightDeck) 8.dp else if (roomyCover) 12.dp else 18.dp
                         // With the lyrics open: Sing's one button at their lower right (1.7.8, V; their source is a line
                         // at their end), and the source as a button at the lower left when asked for (1.7.9).
+                        // 1.9.0 Karaoke (preview): Sing's score, with "Score my singing" on.
+                        if (lyricsOpen && !compactTight) KaraokePanel(song, Modifier.padding(bottom = 6.dp))
                         if (lyricsOpen && !compactTight) LyricsButtonsRow(song, lyricsState, onChangeSource = { showProviders = true }, onNeedsDownload = { showSing = true }, modifier = Modifier.padding(bottom = 6.dp))
                         // Minimal: play, and gestures for the rest (the lyrics and queue still have the whole deck).
                         if (layout == com.prism.music.data.prefs.PlayerLayout.MINIMAL && !lyricsOpen && !queueOpen && !statsOpen) {

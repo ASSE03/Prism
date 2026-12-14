@@ -6182,4 +6182,20 @@
     <string name="show_playing_from_playlist_info">Toont \"Afspelen uit\" met de naam van de afspeellijst in de speler en in de wachtrij. Tik erop om de afspeellijst te openen.</string>
     <string name="show_playing_from_playlist_keywords">afspelen uit afspeellijst wachtrij bron</string>
     <string name="imp_lastfm_err_pro">Last.fm vraagt nu een betaald Last.fm Pro-abonnement om je luistergeschiedenis te lezen. Je kunt je geschiedenis in plaats daarvan nog steeds meenemen uit een Spotify-gegevensdownload of Google Takeout.</string>
+    <string name="sing_score">Mijn zang beoordelen (voorbeeld)</string>
+    <string name="sing_score_info">Terwijl Meezingen het nummer afspeelt met Leadzang op Geen stem, luistert de microfoon en wordt je toonhoogte vergeleken met de zang van het nummer zelf. Niets van wat hij hoort wordt opgenomen, bewaard of ergens naartoe gestuurd: elk moment wordt één noot en wordt weggegooid. De microfoon stopt zodra dit uit staat, Meezingen stopt, het nummer afloopt of pauzeert, of Prism naar de achtergrond gaat. Met een koptelefoon is de score het eerlijkst.</string>
+    <string name="sing_score_keywords">karaoke score toonhoogte microfoon cijfer meezingen</string>
+    <string name="sing_score_refused">De microfoon is niet toegestaan, dus Meezingen kan geen score geven. Je kunt hem voor Prism toestaan in de Android-instellingen.</string>
+    <string name="karaoke_waiting">Score: wachten tot Meezingen de zang uit dit nummer haalt</string>
+    <string name="karaoke_no_separation">Scoren heeft de stemscheiding van Meezingen nodig, die niet werkt op deze telefoon</string>
+    <string name="karaoke_preparing">De score wordt voorbereid</string>
+    <string name="karaoke_not_scored">Toonhoogte niet beoordeeld: dit nummer is grotendeels gesproken</string>
+    <string name="karaoke_voice_on">Zet Leadzang op Geen stem om beoordeeld te worden</string>
+    <string name="karaoke_allow_mic">Sta de microfoon toe om beoordeeld te worden</string>
+    <string name="karaoke_score">Score %1$d</string>
+    <string name="karaoke_your_score">Jouw score</string>
+    <string name="karaoke_superstar">Superster</string>
+    <string name="karaoke_great">Geweldig</string>
+    <string name="karaoke_good">Goed</string>
+    <string name="karaoke_keep_going">Ga zo door</string>
 </resources>

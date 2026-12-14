@@ -6546,4 +6546,20 @@
     <string name="show_playing_from_playlist_info">يعرض \"التشغيل من\" مع اسم قائمة التشغيل في المشغّل وفي قائمة الانتظار. اضغط عليه لفتح قائمة التشغيل.</string>
     <string name="show_playing_from_playlist_keywords">التشغيل من قائمة التشغيل قائمة الانتظار المصدر</string>
     <string name="imp_lastfm_err_pro">يتطلب Last.fm الآن اشتراك Last.fm Pro مدفوعًا لقراءة سجل الاستماع الخاص بك. لا يزال بإمكانك إحضار سجلك من تنزيل بيانات Spotify أو Google Takeout بدلًا من ذلك.</string>
+    <string name="sing_score">قيّم غنائي (تجريبي)</string>
+    <string name="sing_score_info">أثناء تشغيل الغناء للأغنية مع ضبط الصوت الرئيسي على «بلا صوت»، يستمع الميكروفون ويُقارَن طبقة صوتك بصوت المغني الأصلي في الأغنية. لا يتم تسجيل أي شيء مما يسمعه أو حفظه أو إرساله إلى أي مكان: تتحول كل لحظة إلى نغمة واحدة ثم تُحذف. يتوقف الميكروفون فور إيقاف هذا الخيار، أو إيقاف الغناء، أو انتهاء الأغنية أو إيقافها مؤقتًا، أو انتقال Prism إلى الخلفية. توفّر سماعات الرأس أدق النتائج.</string>
+    <string name="sing_score_keywords">كاريوكي نتيجة درجة طبقة ميكروفون تقييم غناء</string>
+    <string name="sing_score_refused">الميكروفون غير مسموح به، لذلك لا يمكن للغناء احتساب النتيجة. يمكنك السماح به لتطبيق Prism من إعدادات Android.</string>
+    <string name="karaoke_waiting">النتيجة: بانتظار أن يزيل الغناء صوت المغني من هذه الأغنية</string>
+    <string name="karaoke_no_separation">يحتاج احتساب النتيجة إلى فصل الصوت في الغناء، وهو لا يعمل على هذا الهاتف</string>
+    <string name="karaoke_preparing">جارٍ تجهيز النتيجة</string>
+    <string name="karaoke_not_scored">لم تُحتسب النتيجة للطبقة: هذه الأغنية منطوقة في معظمها</string>
+    <string name="karaoke_voice_on">اضبط الصوت الرئيسي على «بلا صوت» لاحتساب نتيجتك</string>
+    <string name="karaoke_allow_mic">اسمح بالميكروفون لاحتساب نتيجتك</string>
+    <string name="karaoke_score">النتيجة %1$d</string>
+    <string name="karaoke_your_score">نتيجتك</string>
+    <string name="karaoke_superstar">نجم ساطع</string>
+    <string name="karaoke_great">رائع</string>
+    <string name="karaoke_good">جيد</string>
+    <string name="karaoke_keep_going">واصل المحاولة</string>
 </resources>

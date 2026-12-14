@@ -6091,4 +6091,20 @@
     <string name="show_playing_from_playlist_info">在播放器和佇列中顯示帶有播放清單名稱的「播放自」。輕觸即可開啟該播放清單。</string>
     <string name="show_playing_from_playlist_keywords">播放自 播放清單 佇列 來源</string>
     <string name="imp_lastfm_err_pro">Last.fm 現在需要付費的 Last.fm Pro 訂閱才能讀取你的聆聽紀錄。你仍然可以改從 Spotify 資料下載或 Google Takeout 匯入紀錄。</string>
+    <string name="sing_score">為我的演唱評分（預覽）</string>
+    <string name="sing_score_info">當歡唱在主唱人聲設為「無人聲」的情況下播放歌曲時，麥克風會聆聽，並將你的音高與歌曲原唱比較。它聽到的內容不會被錄音、儲存或傳送到任何地方：每個瞬間都會變成一個音符，然後立即捨棄。關閉此功能、歡唱停止、歌曲結束或暫停，或 Prism 進入背景時，麥克風會立即停止。戴耳機時評分最公平。</string>
+    <string name="sing_score_keywords">卡拉OK 分數 音高 麥克風 評分 歡唱</string>
+    <string name="sing_score_refused">未允許使用麥克風，因此歡唱無法評分。你可以在 Android 設定中為 Prism 允許。</string>
+    <string name="karaoke_waiting">分數：正在等待歡唱移除這首歌的人聲</string>
+    <string name="karaoke_no_separation">評分需要歡唱的人聲分離功能，但這支手機無法執行</string>
+    <string name="karaoke_preparing">正在準備分數</string>
+    <string name="karaoke_not_scored">未評分音高：這首歌大部分是說話</string>
+    <string name="karaoke_voice_on">將主唱人聲設為「無人聲」才能評分</string>
+    <string name="karaoke_allow_mic">允許使用麥克風才能評分</string>
+    <string name="karaoke_score">分數 %1$d</string>
+    <string name="karaoke_your_score">你的分數</string>
+    <string name="karaoke_superstar">超級巨星</string>
+    <string name="karaoke_great">太棒了</string>
+    <string name="karaoke_good">不錯</string>
+    <string name="karaoke_keep_going">繼續加油</string>
 </resources>

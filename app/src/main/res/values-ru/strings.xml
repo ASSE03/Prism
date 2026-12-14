@@ -6364,4 +6364,20 @@
     <string name="show_playing_from_playlist_info">Показывает «Воспроизведение из» с названием плейлиста в плеере и в очереди. Нажмите, чтобы открыть плейлист.</string>
     <string name="show_playing_from_playlist_keywords">воспроизведение из плейлист очередь источник</string>
     <string name="imp_lastfm_err_pro">Last.fm теперь требует платную подписку Last.fm Pro для чтения истории прослушиваний. Вместо этого вы всё ещё можете перенести историю из архива данных Spotify или Google Takeout.</string>
+    <string name="sing_score">Оценивать моё пение (предварительная версия)</string>
+    <string name="sing_score_info">Пока «Подпевай» играет песню с отключённым основным голосом, микрофон слушает, а высота вашего голоса сравнивается с вокалом самой песни. Ничего из услышанного не записывается, не сохраняется и никуда не отправляется: каждый момент превращается в одну ноту и сразу отбрасывается. Микрофон отключается, как только вы выключите эту функцию, остановите «Подпевай», песня закончится или встанет на паузу либо Prism уйдёт в фон. С наушниками оценка получается самой честной.</string>
+    <string name="sing_score_keywords">караоке очки высота голоса микрофон оценка подпевать</string>
+    <string name="sing_score_refused">Доступ к микрофону не разрешён, поэтому «Подпевай» не может оценивать. Его можно разрешить для Prism в настройках Android.</string>
+    <string name="karaoke_waiting">Очки: ждём, пока «Подпевай» уберёт голос из этой песни</string>
+    <string name="karaoke_no_separation">Для оценки нужно разделение голоса в «Подпевай», а на этом телефоне оно не работает</string>
+    <string name="karaoke_preparing">Готовим оценку</string>
+    <string name="karaoke_not_scored">Высота голоса не оценивается: эта песня в основном речь</string>
+    <string name="karaoke_voice_on">Чтобы получить оценку, отключите основной голос</string>
+    <string name="karaoke_allow_mic">Чтобы получить оценку, разрешите доступ к микрофону</string>
+    <string name="karaoke_score">Очки: %1$d</string>
+    <string name="karaoke_your_score">Ваши очки</string>
+    <string name="karaoke_superstar">Суперзвезда</string>
+    <string name="karaoke_great">Отлично</string>
+    <string name="karaoke_good">Хорошо</string>
+    <string name="karaoke_keep_going">Так держать</string>
 </resources>

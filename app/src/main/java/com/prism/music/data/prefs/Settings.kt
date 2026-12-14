@@ -704,6 +704,11 @@ data class LyricsPrefs(
     val floatingPlace: String = "",
     /** I317 (1.8.9.6, #830): floating lyrics text size multiplier (0.8..1.6; 1f = 100%, today's exact size). */
     val floatingSize: Float = 1f,
+    /**
+     * 1.9.0 Karaoke (preview): Sing scores the singer's pitch through the microphone against the song's own vocals, while
+     * Sing plays the backing ([com.prism.music.playback.karaoke.Karaoke]). Off by default; nothing heard is kept or sent.
+     */
+    val singScore: Boolean = false,
 )
 
 /** The player's layout, background, title, times, buttons and handle (1.8.7: moved out of [AppSettings] into a group of their own). */
@@ -2736,6 +2741,7 @@ class SettingsRepository(
         val floatingLyrics = booleanPreferencesKey("floating_lyrics")
         val floatingLyricsPlace = stringPreferencesKey("floating_lyrics_place")
         val floatingLyricsSize = floatPreferencesKey("floating_lyrics_size")
+        val lyricsSingScore = booleanPreferencesKey("lyrics_sing_score")
         val carLyricsTranslation = booleanPreferencesKey("car_lyrics_translation")
         val lyricsMotionSpeed = floatPreferencesKey("lyrics_motion_speed")
         val eqCompatible = booleanPreferencesKey("eq_compatible")
@@ -2948,6 +2954,8 @@ class SettingsRepository(
                 "car_hold_seeks",
                 // 1.8.9.6 (I318, #659, #750): how a playlist's total length is formatted is a display preference, not a look.
                 "playlist_length_format",
+                // 1.9.0 Karaoke: Sing's score uses the microphone, a device permission, not a look.
+                "lyrics_sing_score",
             )
         }
     }
@@ -3401,6 +3409,7 @@ class SettingsRepository(
                 floating = p[K.floatingLyrics] ?: d.lyrics.floating,
                 floatingPlace = p[K.floatingLyricsPlace] ?: d.lyrics.floatingPlace,
                 floatingSize = (p[K.floatingLyricsSize] ?: d.lyrics.floatingSize).coerceIn(0.8f, 1.6f),
+                singScore = p[K.lyricsSingScore] ?: d.lyrics.singScore,
             ),
             player = PlayerPrefs(
                 shuffleRepeat = p[K.playerShuffleRepeat] ?: d.player.shuffleRepeat,
@@ -4386,6 +4395,7 @@ class SettingsRepository(
     fun setFloatingLyrics(v: Boolean) = edit { it[K.floatingLyrics] = v }
     fun setFloatingLyricsPlace(v: String) = edit { it[K.floatingLyricsPlace] = v }
     fun setFloatingLyricsSize(v: Float) = edit { it[K.floatingLyricsSize] = v.coerceIn(0.8f, 1.6f) }
+    fun setLyricsSingScore(v: Boolean) = edit { it[K.lyricsSingScore] = v }
     fun setCarLyricsTranslation(v: Boolean) = edit { it[K.carLyricsTranslation] = v }
     fun setLyricsMotionSpeed(v: Float) = edit { it[K.lyricsMotionSpeed] = v.coerceIn(0.5f, 2f) }
     fun setEqCompatible(v: Boolean) = edit { it[K.eqCompatible] = v }
