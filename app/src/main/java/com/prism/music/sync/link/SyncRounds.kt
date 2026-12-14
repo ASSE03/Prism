@@ -7,6 +7,8 @@ import com.prism.music.sync.SyncRefusedException
 import com.prism.music.sync.SyncStore
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import java.util.WeakHashMap
+import kotlin.coroutines.cancellation.CancellationException
 
 /**
  * One exchange between two devices' sync engines over a transport session (plan-sync.md Part 2): the caller pulls page
@@ -59,7 +61,7 @@ object SyncRounds {
     fun handler(engine: SyncEngine) = SyncHandler { peer, bytes ->
         val r = json.decodeFromString(Request.serializer(), bytes.decodeToString())
         val a = when (r.op) {
-            PULL -> Answer(batch = engine.answer(r.hello ?: error("no hello")))
+            PULL -> Answer(batch = engine.answer(r.hello ?: error("no hello"), peerKey = peer.device))
             HELLO -> Answer(hello = engine.hello())
             PUSH -> try {
                 receive(engine, r.batch ?: error("no batch"), peer.device); Answer()
@@ -71,11 +73,32 @@ object SyncRounds {
         json.encodeToString(Answer.serializer(), a).toByteArray()
     }
 
-    /** A page into [engine] from the pairing [peerKey] (the engine takes it as its peer key once it has one). */
-    @Suppress("UNUSED_PARAMETER")
-    private fun receive(engine: SyncEngine, page: SyncBatch, peerKey: String) {
-        engine.receive(page)
+    /** Which pairing ([peerKey]) each engine device id has come from, per engine (this run only). */
+    private val speakers = WeakHashMap<SyncEngine, LinkedHashMap<String, String>>()
+
+    /**
+     * A page into [engine] from the pairing [peerKey]: the engine keeps its per-peer records under that key, never under
+     * the device id the page names. A page naming an engine id another pairing has used, or this device's own, is
+     * refused: a paired device can't send under another device's name.
+     */
+    internal fun receive(engine: SyncEngine, page: SyncBatch, peerKey: String) {
+        synchronized(speakers) {
+            val known = speakers.getOrPut(engine) { LinkedHashMap() }
+            val owner = known[page.device]
+            if (page.device == engine.store.device || (owner != null && owner != peerKey)) {
+                throw SyncRefusedException("a page under another device's id")
+            }
+        }
+        engine.receive(page, peerKey = peerKey)
+        synchronized(speakers) {
+            val known = speakers.getOrPut(engine) { LinkedHashMap() }
+            known.remove(page.device)
+            known[page.device] = peerKey
+            while (known.size > MOST_SPEAKERS) known.remove(known.keys.first())
+        }
     }
+
+    private const val MOST_SPEAKERS = 256
 
     private suspend fun call(c: SyncConversation, r: Request): Answer {
         val back = c.exchange(json.encodeToString(Request.serializer(), r).toByteArray())
@@ -94,16 +117,26 @@ class SyncBackoff(
     private val most: Long = 30 * 60_000L,
     private val clock: () -> Long = System::currentTimeMillis,
 ) {
-    private class Wait(val until: Long, val next: Long)
+    private class Wait(val until: Long, val next: Long, val where: Any?)
     private val waits = HashMap<String, Wait>()
 
-    /** How long until [peer] may be tried again (0: now). */
-    @Synchronized fun waitMs(peer: String): Long = ((waits[peer]?.until ?: 0L) - clock()).coerceAtLeast(0L)
+    /**
+     * How long until [peer] may be tried again (0: now). A wait after a failure to reach it ([failed] with a place) ends
+     * as soon as [where] it is now differs: it came back with a new announcement, or this device is on another network.
+     */
+    @Synchronized fun waitMs(peer: String, where: Any? = null): Long {
+        val w = waits[peer] ?: return 0L
+        if (w.where != null && where != null && w.where != where) { waits.remove(peer); return 0L }
+        return (w.until - clock()).coerceAtLeast(0L)
+    }
 
-    /** An exchange with [peer] failed: how long it now waits. */
-    @Synchronized fun failed(peer: String): Long {
+    /**
+     * An exchange with [peer] failed: how long it now waits. [where]: where it was tried, for a failure to reach it
+     * (a refusal passes none: it waits wherever the peer is).
+     */
+    @Synchronized fun failed(peer: String, where: Any? = null): Long {
         val wait = waits[peer]?.next ?: first
-        waits[peer] = Wait(clock() + wait, minOf(wait * 2, most))
+        waits[peer] = Wait(clock() + wait, minOf(wait * 2, most), where)
         return wait
     }
 
@@ -117,32 +150,45 @@ class SyncBackoff(
 class SyncRunner(
     private val transport: SyncTransport,
     private val backoff: SyncBackoff = SyncBackoff(),
+    /** The home network now (a change ends a wait after a failure to reach a peer). */
+    private val home: () -> Any? = { (transport as? SyncNode)?.homeNetwork },
     private val exchange: suspend (SyncPeer, SyncConversation) -> Unit,
 ) {
+    /** Where a peer was tried: its addresses, its newest announcement, and this device's home network. */
+    private data class Place(val endpoints: Set<java.net.InetSocketAddress>, val heard: Long, val home: Any?)
+
     sealed interface Outcome {
         data object Done : Outcome
         /** Not tried: [ms] left of a wait, or another exchange with that peer is running (0). */
         data class Waiting(val ms: Long) : Outcome
         /** A page was refused; the next try waits [waitMs]. */
         data class Refused(val waitMs: Long) : Outcome
-        /** The connection or the other side failed ([reason]); the next try waits [waitMs]. */
-        data class Failed(val reason: SyncException.Reason, val waitMs: Long) : Outcome
+        /**
+         * The connection or the other side failed ([reason]; null: something else, the engine or its storage); the next
+         * try waits [waitMs], or less once the peer or the network changes.
+         */
+        data class Failed(val reason: SyncException.Reason?, val waitMs: Long) : Outcome
     }
 
     private val running = HashSet<String>()
 
     suspend fun syncWith(peer: SyncPeer): Outcome {
         val id = peer.device
-        backoff.waitMs(id).let { if (it > 0) return Outcome.Waiting(it) }
+        val place = Place(peer.endpoints.toSet(), peer.heard, home())
+        backoff.waitMs(id, place).let { if (it > 0) return Outcome.Waiting(it) }
         if (!synchronized(running) { running.add(id) }) return Outcome.Waiting(0)
         return try {
             transport.session(peer) { exchange(peer, it) }
             backoff.succeeded(id)
             Outcome.Done
+        } catch (e: CancellationException) {
+            throw e
         } catch (_: SyncRefusedException) {
             Outcome.Refused(backoff.failed(id))
         } catch (e: SyncException) {
-            Outcome.Failed(e.reason, backoff.failed(id))
+            Outcome.Failed(e.reason, backoff.failed(id, place))
+        } catch (_: Exception) {
+            Outcome.Failed(null, backoff.failed(id, place))
         } finally {
             synchronized(running) { running.remove(id) }
         }

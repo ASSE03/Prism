@@ -65,6 +65,7 @@ object DesktopSyncLink {
         openServer = openServer,
         // A computer looks for its phones all the while Prism runs (the plan: "whenever Prism is running").
         browseAlways = true,
+        kindOf = pairings::kindOf,
     )
 
     /** The home card as it is, looked at again every [pollMs] (Windows says nothing when it changes). */

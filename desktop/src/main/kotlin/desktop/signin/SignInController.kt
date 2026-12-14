@@ -5,6 +5,7 @@ import com.prism.music.sync.control.SyncControl
 import com.prism.music.sync.control.SyncPairings
 import com.prism.music.sync.control.SyncPeer
 import com.prism.music.sync.control.SyncSetup
+import com.prism.music.sync.link.SyncIds
 import desktop.signin.connect.ConnectNote
 import desktop.signin.connect.ConnectReceiver
 import desktop.signin.connect.DesktopLan
@@ -87,7 +88,11 @@ class SignInController(
         store, pairings, name = name, allowLoopback = allowLoopback,
         onSignedIn = { afterSignIn() },
         onFailed = { _problem.value = it },
-        onPeer = { device, them, signedIn -> if (signedIn || pairingForSync) syncSetup.paired(SyncPeer(device, them)) },
+        onPeer = { device, them, signedIn ->
+            // Only a device that paired as a phone becomes a sync pairing.
+            val was = pairings.kindOf(device)
+            if ((signedIn || pairingForSync) && (was == null || was == SyncIds.KIND_PHONE)) syncSetup.paired(SyncPeer(device, them))
+        },
     )
 
     val account: StateFlow<Account?> = store.account

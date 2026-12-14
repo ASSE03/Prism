@@ -858,6 +858,9 @@ class AppContainer(val app: Application) {
             home = syncHome.home,
             discovery = { com.prism.music.sync.link.AndroidSyncDiscovery(app.getSystemService(android.net.nsd.NsdManager::class.java), scope, syncHome.network) },
             scope = scope,
+            kindOf = handoff::kindOf,
+            // Calls go out on the home Wi-Fi or Ethernet itself, never through a VPN or mobile data.
+            bind = { s -> (syncHome.network ?: throw java.io.IOException("no home network")).bindSocket(s) },
         )
     }
     init {

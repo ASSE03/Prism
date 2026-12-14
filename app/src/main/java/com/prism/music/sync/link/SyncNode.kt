@@ -20,8 +20,11 @@ import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.net.ServerSocket
 
-/** A sync service seen on the home network: its instance [name], addresses, port and TXT record. */
-data class SyncFound(val name: String, val hosts: List<InetAddress>, val port: Int, val attrs: Map<String, String>)
+/**
+ * A sync service seen on the home network: its instance [name], addresses, port and TXT record. [heard]: when this node
+ * heard it, in order (set by [SyncNode]; a later one is newer).
+ */
+data class SyncFound(val name: String, val hosts: List<InetAddress>, val port: Int, val attrs: Map<String, String>, val heard: Long = 0)
 
 /**
  * Announcing and finding `_prismsync._tcp` on the home network: Android's NsdManager on the phone, JmDNS on the
@@ -68,6 +71,10 @@ class SyncNode(
     private val browseAlways: Boolean = false,
     /** A new announcement (a new number) at least this often. */
     private val rotateMs: Long = 6 * 60 * 60 * 1000L,
+    /** What a device was when it paired with a code ("phone", "computer", "tv"; null or "": not kept). */
+    private val kindOf: (String) -> String? = { null },
+    /** Ties a calling socket to the home network before it connects (the phone: Network.bindSocket, past any VPN). */
+    private val bind: (java.net.Socket) -> Unit = {},
 ) : SyncTransport {
     /** What answers peers' requests (the sync engine); none yet: they're told "unavailable". */
     @Volatile var handler: SyncHandler? = null
@@ -76,6 +83,9 @@ class SyncNode(
     @Volatile private var running: SyncHome? = null
 
     private fun pairingOf(device: String): SyncPairing? {
+        // Paired as something other than a partner (a TV, a phone for a phone): never a sync pairing, marked or not.
+        val was = kindOf(device)
+        if (!was.isNullOrEmpty() && was != SyncIds.partnerOf(kind)) return null
         val key = pairings.keyFor(device) ?: return null
         val name = pairings.peers.value.firstOrNull { it.id == device }?.name ?: device
         return SyncPairing(device, name, key)
@@ -85,7 +95,7 @@ class SyncNode(
 
     private val budget = SyncBudget(limits.inFlightBytes)
     private val server = SyncServer(me, kind, ::pairingOf, { handler }, limits, ::onHome, budget)
-    private val client = SyncClient(me, kind, ::pairingOf, limits, ::onHome, budget)
+    private val client = SyncClient(me, kind, ::pairingOf, limits, ::onHome, budget, bind)
 
     private val found = MutableStateFlow<Map<String, SyncFound>>(emptyMap())
     private val active = MutableStateFlow(false)
@@ -101,6 +111,12 @@ class SyncNode(
 
     /** Connections being served now. */
     val connections: Int get() = server.connections
+
+    /** The home network it runs on now, or null. */
+    val homeNetwork: SyncHome? get() = running
+
+    /** Announcements kept now (only those carrying a sync pairing's tag, at most [MOST_FOUND]). */
+    val foundCount: Int get() = found.value.size
 
     /** Bytes being received now, across every connection. */
     val inFlight: Long get() = budget.inUse
@@ -156,7 +172,7 @@ class SyncNode(
     }
 
     /** The sync pairings with their keys now. */
-    private fun pairings(): List<SyncPairing> = pairings.peers.value.mapNotNull { p -> pairings.keyFor(p.id)?.let { SyncPairing(p.id, p.name, it) } }
+    private fun pairings(): List<SyncPairing> = pairings.peers.value.mapNotNull { p -> pairingOf(p.id) }
 
     @Synchronized private fun open(h: SyncHome) {
         if (active.value) return
@@ -182,7 +198,33 @@ class SyncNode(
     @Synchronized private fun startBrowsing() {
         if (browse != null || !active.value) return
         val d = finder ?: return
-        browse = runCatching { d.browse(onFound = { s -> found.update { m -> m + (s.name to s) } }, onLost = { n -> found.update { m -> m - n } }) }.getOrNull()
+        browse = runCatching { d.browse(onFound = ::heard, onLost = { n -> found.update { m -> m - n } }) }.getOrNull()
+    }
+
+    private var heardCount = 0L
+
+    /**
+     * An announcement heard: kept only when it carries the tag of one of this moment's sync pairings, with at most
+     * [MOST_HOSTS] of its home-network addresses. At most [MOST_FOUND] are kept: past it the oldest goes, but never one
+     * at a peer's last address that worked. Copied announcements can't crowd out the real one or fill memory.
+     */
+    private fun heard(s: SyncFound) {
+        val partner = SyncIds.partnerOf(kind) ?: return
+        val keys = pairings().mapNotNull { LinkKeys.unhex(it.key) }
+        val hosts = s.hosts.filter(::onHome).distinct().take(MOST_HOSTS)
+        if (hosts.isEmpty() || keys.none { SyncIds.announces(s.attrs, it, partner) }) { found.update { it - s.name }; return }
+        val entry = s.copy(hosts = hosts, heard = synchronized(this) { ++heardCount })
+        found.update { m ->
+            val next = LinkedHashMap(m)
+            next.remove(s.name)
+            next[s.name] = entry
+            while (next.size > MOST_FOUND) {
+                val good = client.lastGood
+                val oldest = next.values.firstOrNull { f -> f.hosts.none { h -> InetSocketAddress(h, f.port) in good } } ?: next.values.first()
+                next.remove(oldest.name)
+            }
+            next
+        }
     }
 
     @Synchronized private fun stopBrowsing() {
@@ -201,28 +243,37 @@ class SyncNode(
     }
 
     companion object {
+        /** The most announcements kept at once. */
+        const val MOST_FOUND = 32
+        /** The most addresses taken from one announcement. */
+        const val MOST_HOSTS = 2
+
         /**
-         * The sync pairings among services [found]: a service carries a tag only the other end of a pairing can make
-         * ([SyncIds.announces], made by a [partner][SyncIds.partnerOf] of [kind]). Every announcement that carries a
-         * pairing's tag adds its addresses (those [reach] allows) to that device's endpoints: a copied announcement
-         * can't hide the real one, and a refusal moves on to the next. Named by the pairing, never by the network.
+         * The sync pairings among services [found] (in the order heard, oldest first): a service carries a tag only the
+         * other end of a pairing can make ([SyncIds.announces], made by a [partner][SyncIds.partnerOf] of [kind]). Every
+         * announcement that carries a pairing's tag adds its addresses ([MOST_HOSTS], those [reach] allows) to that
+         * device's endpoints, newest announcement first: a copied old announcement can't push the real one out of the
+         * addresses tried, and a refusal moves on to the next. Named by the pairing, never by the network.
          */
         fun match(found: Collection<SyncFound>, pairings: List<SyncPairing>, kind: String, reach: (InetAddress) -> Boolean): List<SyncPeer> {
             val partner = SyncIds.partnerOf(kind) ?: return emptyList()
             val keys = pairings.mapNotNull { p -> LinkKeys.unhex(p.key)?.let { p to it } }
             val endpoints = LinkedHashMap<String, LinkedHashSet<InetSocketAddress>>()
-            for (f in found) {
+            val newest = HashMap<String, Long>()
+            val newestFirst = found.withIndex().sortedWith(compareByDescending<IndexedValue<SyncFound>> { it.value.heard }.thenByDescending { it.index })
+            for ((_, f) in newestFirst) {
                 if (!SyncAddresses.portOk(f.port)) continue
-                val hosts = f.hosts.filter(reach).distinct()
+                val hosts = f.hosts.filter(reach).distinct().take(MOST_HOSTS)
                 if (hosts.isEmpty()) continue
                 for ((p, key) in keys) {
                     if (!SyncIds.announces(f.attrs, key, partner)) continue
                     val set = endpoints.getOrPut(p.device) { LinkedHashSet() }
                     hosts.forEach { set += InetSocketAddress(it, f.port) }
+                    newest.merge(p.device, f.heard, ::maxOf)
                 }
             }
             return keys.map { it.first }.filter { it.device in endpoints }
-                .map { SyncPeer(it.device, it.name, endpoints.getValue(it.device).toList()) }
+                .map { SyncPeer(it.device, it.name, endpoints.getValue(it.device).toList(), newest[it.device] ?: 0) }
                 .sortedBy { it.name.lowercase() }
         }
     }

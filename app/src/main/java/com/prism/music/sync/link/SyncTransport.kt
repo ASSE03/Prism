@@ -20,9 +20,9 @@ import java.util.concurrent.atomic.AtomicReference
  * A device this one keeps in sync with: a sync pairing (a Prism Connect pairing the setup marked for sync), found on the
  * home network now. [name] is the pairing's, kept here (never read off the network). [endpoints]: every address and port
  * an announcement that proved to be for it named, tried in turn (one that refuses, or fails to prove the pairing, is
- * someone else's: the next is tried).
+ * someone else's: the next is tried). [heard]: when its newest announcement was heard (a new one: it came back).
  */
-data class SyncPeer(val device: String, val name: String, val endpoints: List<InetSocketAddress> = emptyList())
+data class SyncPeer(val device: String, val name: String, val endpoints: List<InetSocketAddress> = emptyList(), val heard: Long = 0)
 
 /** A sync pairing with its key (hex). Its [toString] leaves the key out, so it never lands in a log. */
 data class SyncPairing(val device: String, val name: String, val key: String) {
@@ -159,7 +159,14 @@ class SyncClient(
     private val limits: SyncLimits = SyncLimits(),
     private val reach: (InetAddress) -> Boolean = SyncAddresses::isLocalPeer,
     private val budget: SyncBudget = SyncBudget(limits.inFlightBytes),
+    /** Ties each calling socket to the home network before it connects ([SyncNode]'s bind). */
+    private val bind: (Socket) -> Unit = {},
 ) {
+    private val good = java.util.concurrent.ConcurrentHashMap<String, InetSocketAddress>()
+
+    /** Each peer's last address that worked: tried first next time. */
+    val lastGood: Collection<InetSocketAddress> get() = good.values
+
     suspend fun <T> session(peer: SyncPeer, block: suspend (SyncConversation) -> T): T {
         val key = keyOf(peer.device)
         val opening = AtomicReference<Socket?>()
@@ -173,20 +180,23 @@ class SyncClient(
     }
 
     private fun open(peer: SyncPeer, key: ByteArray, opening: AtomicReference<Socket?>): SyncSession {
-        val endpoints = peer.endpoints.filter { reach(it.address) && SyncAddresses.portOk(it.port) }.distinct().take(MOST_ENDPOINTS)
+        val usable = peer.endpoints.filter { reach(it.address) && SyncAddresses.portOk(it.port) }.distinct()
+        // The last address that worked first, then the peer's own order (newest announcement first).
+        val endpoints = good[peer.device]?.takeIf { it in usable }.let { g -> if (g == null) usable else listOf(g) + (usable - g) }.take(MOST_ENDPOINTS)
         if (endpoints.isEmpty()) throw SyncException(SyncException.Reason.UNREACHABLE, "no address on the home network")
         var refused: SyncException? = null
         for (e in endpoints) {
             val s = Socket()
             opening.set(s)
             try {
+                bind(s)
                 s.connect(e, limits.connectMs)
-            } catch (_: IOException) {
+            } catch (_: Exception) {
                 runCatching { s.close() }
                 continue
             }
             try {
-                return SyncHandshake.call(s, me(), kind, peer.device, key, limits, budget)
+                return SyncHandshake.call(s, me(), kind, peer.device, key, limits, budget).also { good[peer.device] = e }
             } catch (x: SyncException) {
                 // Someone else at that address (or one pretending): the next announcement's address is tried.
                 if (x.reason == SyncException.Reason.REFUSED || x.reason == SyncException.Reason.TIMEOUT) { refused = x; continue }
