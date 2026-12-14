@@ -458,4 +458,11 @@
     <!-- desktop/sound -->
     <string name="d_sound_seconds">%1$s s</string>
     <!-- /desktop/sound -->
+    <!-- Phone/desktop sync (plan-sync.md, section Q) -->
+    <string name="d_sync_bringing">Przenoszę Twój Prism…</string>
+    <string name="d_sync_here">Playlisty, Looki i Replay z telefonu już tu są</string>
+    <string name="d_sync_failed">Nie udało się przenieść Twojego Prism: %1$s</string>
+    <string name="d_sync_scan">Zeskanuj ten kod QR aparatem telefonu</string>
+    <string name="d_sync_typed">Nie da się zeskanować? Na telefonie dotknij %1$s i wpisz %2$s oraz %3$s.</string>
+    <string name="d_whats_new_sync">Zeskanuj tutaj kod QR aparatem telefonu: Prism się zaloguje i przeniesie Twoje playlisty, Looki i Replay. W tej samej sieci Wi-Fi zostają zsynchronizowane. Znajdziesz to w %1$s.</string>
 </resources>

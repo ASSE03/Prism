@@ -1,7 +1,7 @@
 package desktop.signin.connect
 
-import com.prism.music.sync.link.SyncIds
-import com.prism.music.sync.link.SyncPairing
+import com.prism.music.sync.control.SyncPairings
+import com.prism.music.sync.control.SyncPeer
 import desktop.signin.Dpapi
 import desktop.signin.Protector
 import desktop.signin.SealedFile
@@ -23,9 +23,12 @@ class PairingStore(
     dataDir: File = SignInPaths.dataDir(),
     protector: Protector = Dpapi("connect-pairings"),
 ) {
-    /** [kind]: what the device said it is when it last proved its pairing ("phone", "tv"; empty: not known yet). */
+    /**
+     * [sync]: a sync pairing too (plan-sync.md section Q): set after the phone's sign-in, or a pairing from Settings →
+     * Sync. [kind]: what the device said it was when it paired with its code ("phone", "tv"; "" before 1.9.0).
+     */
     @Serializable
-    private data class Paired(val name: String, val key: String, val kind: String = "")
+    private data class Paired(val name: String, val key: String, val sync: Boolean = false, val kind: String = "")
 
     @Serializable
     private data class Data(val me: String, val pairs: Map<String, Paired> = emptyMap())
@@ -40,9 +43,9 @@ class PairingStore(
     /** Paired phones (id → name) as they change, for the sign-in page's list. */
     val phones: StateFlow<Map<String, String>> = _phones.asStateFlow()
 
-    private val _sync = MutableStateFlow(syncOf(data))
-    /** The pairings home-network sync keeps in step with: phones, as each proved itself ([noteKind]). Never a TV. */
-    val syncPairings: StateFlow<List<SyncPairing>> = _sync.asStateFlow()
+    private val _sync = MutableStateFlow(listSync())
+    /** Sync pairings (by name), as they change: Settings → Sync's list. */
+    val syncPeers: StateFlow<List<SyncPeer>> = _sync.asStateFlow()
 
     /** This computer's id on the link ([com.prism.music.connect.HMsg.Challenge.device]). */
     val device: String get() = data.me
@@ -52,25 +55,35 @@ class PairingStore(
     /** Paired phones: id → name. */
     @Synchronized fun paired(): Map<String, String> = data.pairs.mapValues { it.value.name }
 
-    @Synchronized fun save(device: String, name: String, secret: String) {
+    @Synchronized fun save(device: String, name: String, secret: String, kind: String = "") {
         // The most a list keeps (oldest first out): a computer pairs with a few phones, not hundreds.
-        val kind = data.pairs[device]?.kind.orEmpty()
-        val pairs = (data.pairs - device).entries.toList().takeLast(MAX_PAIRS - 1).associate { it.key to it.value } + (device to Paired(name, secret, kind))
+        // A pairing (again) under this id starts without a sync mark or a kind: the id is only what the device says,
+        // so whatever paired before under it doesn't hand its mark on. The setup marks it again when it asked for sync.
+        val pairs = (data.pairs - device).entries.toList().takeLast(MAX_PAIRS - 1).associate { it.key to it.value } + (device to Paired(name, secret, kind = kind))
         data = data.copy(pairs = pairs)
         write()
     }
 
-    /** [device] proved its pairing and said it is a [kind] (kept; a device not paired here is ignored). */
-    @Synchronized fun noteKind(device: String, kind: String) {
-        val k = kind.filter { it in 'a'..'z' }.take(16)
+    /** Marks a paired phone as a sync pairing; nothing when it isn't paired. */
+    @Synchronized fun markSync(device: String) {
         val p = data.pairs[device] ?: return
-        if (k.isEmpty() || p.kind == k) return
-        data = data.copy(pairs = data.pairs + (device to p.copy(kind = k)))
+        if (p.sync) return
+        data = data.copy(pairs = data.pairs + (device to p.copy(sync = true)))
         write()
     }
 
-    /** What [device] said it is ("" when not known). */
-    @Synchronized fun kindOf(device: String): String = data.pairs[device]?.kind.orEmpty()
+    @Synchronized fun isSync(device: String): Boolean = data.pairs[device]?.sync == true
+
+    /** What [device] was when it paired with its code; null when nothing was kept. */
+    @Synchronized fun kindOf(device: String): String? = data.pairs[device]?.kind?.takeIf { it.isNotEmpty() }
+
+    /** Right after a code-confirmed pairing only: what [device] said it is (kept only when nothing is kept yet). */
+    @Synchronized fun pairedKind(device: String, kind: String) {
+        val p = data.pairs[device] ?: return
+        if (p.kind.isNotEmpty() || kind.isEmpty()) return
+        data = data.copy(pairs = data.pairs + (device to p.copy(kind = kind)))
+        write()
+    }
 
     /** Forgets one phone: it has to pair again (with a code shown here) before it can send a sign-in. */
     @Synchronized fun forget(device: String) {
@@ -87,8 +100,21 @@ class PairingStore(
     /** Kept sealed; the list shown follows what's in force even when the file couldn't be written. */
     private fun write() {
         _phones.value = data.pairs.mapValues { it.value.name }
-        _sync.value = syncOf(data)
+        _sync.value = listSync()
         sealed.write(json.encodeToString(Data.serializer(), data).toByteArray())
+    }
+
+    private fun listSync(): List<SyncPeer> =
+        data.pairs.filterValues { it.sync }.map { SyncPeer(it.key, it.value.name) }.sortedBy { it.name.lowercase() }
+
+    /** This store as sync's [SyncPairings] (one store, so forgetting here forgets the sign-in page's pairing too). */
+    val asSyncPairings: SyncPairings by lazy {
+        object : SyncPairings {
+            override val peers: StateFlow<List<SyncPeer>> get() = syncPeers
+            override fun mark(peer: SyncPeer) = markSync(peer.id)
+            override fun forget(id: String) = this@PairingStore.forget(id)
+            override fun keyFor(id: String): String? = if (isSync(id)) secretFor(id) else null
+        }
     }
 
     companion object {
@@ -96,8 +122,5 @@ class PairingStore(
         private const val MAGIC = "PRCP"
         private const val MAX_PAIRS = 16
         private val json = Json { ignoreUnknownKeys = true }
-
-        private fun syncOf(d: Data): List<SyncPairing> = d.pairs.filterValues { it.kind == SyncIds.KIND_PHONE }
-            .map { (id, p) -> SyncPairing(id, p.name, p.key) }.sortedBy { it.name.lowercase() }
     }
 }

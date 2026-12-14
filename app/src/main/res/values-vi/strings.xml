@@ -6091,4 +6091,29 @@
     <string name="show_playing_from_playlist_info">Hiển thị \"Đang phát từ\" kèm tên danh sách phát trên trình phát và trong hàng đợi. Chạm để mở danh sách phát.</string>
     <string name="show_playing_from_playlist_keywords">đang phát từ danh sách phát hàng đợi nguồn</string>
     <string name="imp_lastfm_err_pro">Last.fm hiện yêu cầu gói đăng ký Last.fm Pro trả phí để đọc lịch sử nghe của bạn. Thay vào đó, bạn vẫn có thể mang lịch sử từ bản tải xuống dữ liệu Spotify hoặc Google Takeout.</string>
+    <!-- Phone/desktop sync (plan-sync.md, section Q) -->
+    <string name="device_sync">Đồng bộ</string>
+    <string name="device_sync_devices">Thiết bị đã đồng bộ</string>
+    <string name="device_sync_last">Đồng bộ lần cuối %1$s</string>
+    <string name="device_sync_not_yet">Chưa đồng bộ</string>
+    <string name="device_sync_now">Đồng bộ ngay</string>
+    <string name="device_sync_now_info">Danh sách phát, Look, Replay và nhiều thứ khác đi hai chiều giữa các thiết bị của bạn khi chúng cùng Wi-Fi. Việc này cũng tự chạy.</string>
+    <string name="device_sync_failed">Không đồng bộ được: %1$s</string>
+    <string name="device_sync_forget">Quên thiết bị này</string>
+    <string name="device_sync_forget_detail">%1$s ngừng đồng bộ. Đăng nhập của bạn vẫn giữ nguyên.</string>
+    <string name="device_sync_pair">Ghép nối thiết bị</string>
+    <string name="device_sync_scan">Quét mã QR trên máy tính bằng camera</string>
+    <string name="device_sync_where">Trên máy tính, mở %1$s → %2$s → %3$s → %4$s.</string>
+    <string name="device_sync_type">Nhập mã thay vào đó</string>
+    <string name="device_sync_six_digits">Nhập sáu chữ số máy tính hiển thị.</string>
+    <string name="device_sync_type_address">Nhập địa chỉ máy tính hiển thị, ví dụ 192.168.1.5.</string>
+    <string name="device_sync_look">Giữ giao diện và cài đặt giống nhau</string>
+    <string name="device_sync_look_info">Look của bạn và các cài đặt có cùng ý nghĩa trên cả hai thiết bị sẽ đi theo nhau. Cài đặt chỉ cho một thiết bị, như đầu ra âm thanh, không bao giờ đồng bộ.</string>
+    <string name="device_sync_keywords">đồng bộ thiết bị máy tính pc windows điện thoại ghép nối danh sách phát looks replay mã qr</string>
+    <string name="tour_sync_title">Điện thoại và máy tính, đồng bộ</string>
+    <string name="tour_sync_about">Quét mã QR trên Prism cho Windows bằng camera điện thoại. Nó sẽ đăng nhập và bắt đầu đồng bộ.</string>
+    <string name="tour_sync_point_1">Danh sách phát, Look và Replay đi hai chiều trên cùng Wi-Fi.</string>
+    <string name="tour_sync_point_2">Việc này tự chạy. %1$s luôn có khi bạn muốn ngay.</string>
+    <string name="tour_sync_point_3">Khi xa nhà, hãy đăng nhập trên máy tính và ghép nối sau trong %1$s.</string>
+    <string name="tour_sync_coach">Các thiết bị đã đồng bộ của bạn ở đây.</string>
 </resources>

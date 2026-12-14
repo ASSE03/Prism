@@ -6182,4 +6182,29 @@
     <string name="show_playing_from_playlist_info">عبارت \"پخش از\" را همراه با نام فهرست پخش در پخش‌کننده و صف نمایش می‌دهد. برای باز کردن فهرست پخش روی آن بزنید.</string>
     <string name="show_playing_from_playlist_keywords">پخش از فهرست پخش صف منبع</string>
     <string name="imp_lastfm_err_pro">Last.fm اکنون برای خواندن تاریخچه شنیداری شما اشتراک پولی Last.fm Pro می‌خواهد. همچنان می‌توانید به جای آن، تاریخچه خود را از فایل دانلود داده‌های Spotify یا Google Takeout بیاورید.</string>
+    <!-- Phone/desktop sync (plan-sync.md, section Q) -->
+    <string name="device_sync">همگام‌سازی</string>
+    <string name="device_sync_devices">دستگاه‌های همگام‌شده</string>
+    <string name="device_sync_last">آخرین همگام‌سازی %1$s</string>
+    <string name="device_sync_not_yet">هنوز همگام نشده</string>
+    <string name="device_sync_now">همگام‌سازی اکنون</string>
+    <string name="device_sync_now_info">فهرست‌های پخش، ظاهرها، Replay و بیشتر، وقتی دستگاه‌هایتان روی یک Wi-Fi هستند، در هر دو جهت میانشان می‌روند. خودکار هم انجام می‌شود.</string>
+    <string name="device_sync_failed">همگام‌سازی نشد: %1$s</string>
+    <string name="device_sync_forget">فراموش کردن این دستگاه</string>
+    <string name="device_sync_forget_detail">%1$s دیگر همگام نمی‌شود. ورود شما می‌ماند.</string>
+    <string name="device_sync_pair">جفت کردن دستگاه</string>
+    <string name="device_sync_scan">کد QR روی رایانه‌تان را با دوربین اسکن کنید</string>
+    <string name="device_sync_where">روی رایانه، %1$s ← %2$s ← %3$s ← %4$s را باز کنید.</string>
+    <string name="device_sync_type">به‌جای آن کد را بنویسید</string>
+    <string name="device_sync_six_digits">شش رقمی را که رایانه‌تان نشان می‌دهد بنویسید.</string>
+    <string name="device_sync_type_address">نشانی‌ای را که رایانه‌تان نشان می‌دهد بنویسید، مثل 192.168.1.5.</string>
+    <string name="device_sync_look">ظاهر و تنظیمات یکسان بماند</string>
+    <string name="device_sync_look_info">ظاهر شما و تنظیماتی که روی هر دو دستگاه یک معنی دارند از هم پیروی می‌کنند. تنظیمات فقط یک دستگاه، مثل خروجی صدا، هرگز همگام نمی‌شوند.</string>
+    <string name="device_sync_keywords">همگام سازی دستگاه رایانه کامپیوتر ویندوز گوشی جفت کردن فهرست پخش ظاهر replay کد qr</string>
+    <string name="tour_sync_title">گوشی و رایانه‌تان، همگام</string>
+    <string name="tour_sync_about">کد QR در Prism برای Windows را با دوربین گوشی اسکن کنید. وارد می‌شود و همگام‌سازی را شروع می‌کند.</string>
+    <string name="tour_sync_point_1">فهرست‌های پخش، ظاهرها و Replay روی یک Wi-Fi در هر دو جهت می‌روند.</string>
+    <string name="tour_sync_point_2">خودکار انجام می‌شود. «%1$s» هست وقتی فوری بخواهید.</string>
+    <string name="tour_sync_point_3">دور از خانه، روی رایانه وارد شوید و بعداً از «%1$s» جفت کنید.</string>
+    <string name="tour_sync_coach">دستگاه‌های همگام‌شده‌تان اینجا هستند.</string>
 </resources>

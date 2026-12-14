@@ -17,7 +17,12 @@ import kotlin.coroutines.resume
  * The phone's [SyncDiscovery]: Android's NsdManager, as Prism Connect's handoff uses it (connect/Handoff.kt), for
  * `_prismsync._tcp`. One lookup at a time (older Androids refuse a second while one runs).
  */
-class AndroidSyncDiscovery(private val nsd: NsdManager?, private val scope: CoroutineScope) : SyncDiscovery {
+class AndroidSyncDiscovery(
+    private val nsd: NsdManager?,
+    private val scope: CoroutineScope,
+    /** The home network (Android 13+ pins announcing and looking to it; older ones use every network). */
+    private val network: android.net.Network? = null,
+) : SyncDiscovery {
     private val resolveLock = Mutex()
 
     override fun announce(name: String, port: Int, attrs: Map<String, String>): Closeable {
@@ -27,6 +32,7 @@ class AndroidSyncDiscovery(private val nsd: NsdManager?, private val scope: Coro
             serviceType = SyncIds.SERVICE
             setPort(port)
             attrs.forEach { (k, v) -> setAttribute(k, v) }
+            if (Build.VERSION.SDK_INT >= 33 && network != null) setNetwork(network)
         }
         val listener = object : NsdManager.RegistrationListener {
             override fun onServiceRegistered(info: NsdServiceInfo) = Unit
@@ -51,7 +57,14 @@ class AndroidSyncDiscovery(private val nsd: NsdManager?, private val scope: Coro
             override fun onStartDiscoveryFailed(type: String, error: Int) { Log.w(TAG, "looking failed: $error") }
             override fun onStopDiscoveryFailed(type: String, error: Int) = Unit
         }
-        if (runCatching { manager.discoverServices(SyncIds.SERVICE, NsdManager.PROTOCOL_DNS_SD, listener) }.isFailure) return Closeable {}
+        val started = runCatching {
+            if (Build.VERSION.SDK_INT >= 33 && network != null) {
+                manager.discoverServices(SyncIds.SERVICE, NsdManager.PROTOCOL_DNS_SD, network, { it.run() }, listener)
+            } else {
+                manager.discoverServices(SyncIds.SERVICE, NsdManager.PROTOCOL_DNS_SD, listener)
+            }
+        }
+        if (started.isFailure) return Closeable {}
         return Closeable { runCatching { manager.stopServiceDiscovery(listener) } }
     }
 
@@ -70,8 +83,8 @@ class AndroidSyncDiscovery(private val nsd: NsdManager?, private val scope: Coro
         @Suppress("DEPRECATION")
         val hosts = if (Build.VERSION.SDK_INT >= 34) r.hostAddresses else listOfNotNull(r.host)
         // Only the tag is read; anything else in the record is ignored.
-        val attrs = r.attributes.filterKeys { it == SyncIds.TXT_TAG }
-            .mapValues { (_, v) -> v?.toString(Charsets.UTF_8)?.take(64).orEmpty() }
+        val attrs = r.attributes.filterKeys { it == SyncIds.TXT_NONCE || it == SyncIds.TXT_TAGS }
+            .mapValues { (_, v) -> v?.toString(Charsets.UTF_8)?.take(255).orEmpty() }
         // IPv4 first: an IPv6 link-local address without its scope can't be connected to.
         SyncFound(r.serviceName, hosts.sortedBy { if (it is java.net.Inet4Address) 0 else 1 }, r.port, attrs)
     }

@@ -1,6 +1,8 @@
 package com.prism.music.sync.link
 
 import com.prism.music.connect.LinkKeys
+import com.prism.music.sync.control.MemorySyncPairings
+import com.prism.music.sync.control.SyncPeer as Marked
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -11,24 +13,27 @@ import org.junit.After
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.Closeable
 import java.net.InetAddress
-import java.net.ServerSocket
+import java.net.InetSocketAddress
 import java.net.Socket
 import java.util.concurrent.CopyOnWriteArrayList
 
 /**
  * Home-network sync's transport as the phone app builds it (the shared code, compiled in :app): two ends on loopback
- * find each other and exchange both ways; an unpaired caller gets nothing; peers are matched by tag only. The full
- * set of refusals (replay, reorder, alteration, frame sizes, connections cut short) runs on the desktop, where both
- * ends run on the same code: desktop/src/test/kotlin/desktop/sync/SyncLinkTest.kt.
+ * find each other and exchange both ways; an unpaired caller gets nothing; peers are matched by keyed tags only; the
+ * phone listens only on a Wi-Fi or Ethernet home network. The full set of refusals (replay, reorder, alteration, frame
+ * sizes, slow senders, connections cut short) runs on the desktop, where both ends run on the same code:
+ * desktop/src/test/kotlin/desktop/sync/SyncLinkTest.kt.
  */
 class SyncLinkPhoneTest {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-    private val limits = SyncLimits(handshakeMs = 3_000, exchangeMs = 4_000, idleMs = 3_000, handlerMs = 2_500, connectMs = 1_000)
-    private val loopback = InetAddress.getLoopbackAddress()
+    private val limits = SyncLimits(handshakeMs = 3_000, helloMs = 1_000, exchangeMs = 4_000, idleMs = 3_000, handlerMs = 2_500, connectMs = 1_000)
+    private val loopback = InetAddress.getByName("127.0.0.1")
     private val nodes = ArrayList<SyncNode>()
 
     /** Announcements reach every browser, at 127.0.0.1. */
@@ -37,7 +42,7 @@ class SyncLinkPhoneTest {
         val browsers = CopyOnWriteArrayList<(SyncFound) -> Unit>()
         fun discovery() = object : SyncDiscovery {
             override fun announce(name: String, port: Int, attrs: Map<String, String>): Closeable {
-                val f = SyncFound(name, listOf(InetAddress.getLoopbackAddress()), port, attrs)
+                val f = SyncFound(name, listOf(InetAddress.getByName("127.0.0.1")), port, attrs)
                 ads += f; browsers.forEach { it(f) }
                 return Closeable { ads.remove(f) }
             }
@@ -48,11 +53,11 @@ class SyncLinkPhoneTest {
         }
     }
 
-    private fun node(me: String, kind: String, pairings: MutableStateFlow<List<SyncPairing>>, net: Net, answer: String) = SyncNode(
-        { me }, kind, pairings, { net.discovery() }, scope, limits, port = 0,
-        admit = { it.isLoopbackAddress }, reach = { it.isLoopbackAddress },
-        openServer = { ServerSocket(it, 50, loopback) }, browseAlways = true,
+    private fun node(me: String, kind: String, pairings: MemorySyncPairings, net: Net, answer: String, home: MutableStateFlow<SyncHome?> = MutableStateFlow(SyncHome(loopback, 8))) = SyncNode(
+        { me }, kind, pairings, home, { net.discovery() }, scope, limits, port = 0, allowLoopback = true, browseAlways = true,
     ).apply { handler = SyncHandler { _, r -> answer.toByteArray() + r } }.also { nodes += it }
+
+    private fun marked(peer: String, name: String, key: String) = MemorySyncPairings().apply { pair(peer, key); mark(Marked(peer, name)) }
 
     @After fun tearDown() {
         nodes.forEach { it.close() }
@@ -66,48 +71,100 @@ class SyncLinkPhoneTest {
     }
 
     @Test fun phoneAndComputerExchangeBothWays() = runBlocking {
-        val key = LinkKeys.hex(LinkKeys.nonce() + LinkKeys.nonce())
+        val keyBytes = LinkKeys.nonce() + LinkKeys.nonce()
+        val key = LinkKeys.hex(keyBytes)
         val net = Net()
-        val phone = node("phone-1", SyncIds.KIND_PHONE, MutableStateFlow(listOf(SyncPairing("pc-1", "My PC", key))), net, "phone:")
-        val pc = node("pc-1", SyncIds.KIND_COMPUTER, MutableStateFlow(listOf(SyncPairing("phone-1", "Pixel", key))), net, "pc:")
+        val phone = node("phone-1", SyncIds.KIND_PHONE, marked("pc-1", "My PC", key), net, "phone:")
+        val pc = node("pc-1", SyncIds.KIND_COMPUTER, marked("phone-1", "Pixel", key), net, "pc:")
         phone.start(); pc.start()
         assertTrue(until { phone.peers().value.size == 1 && pc.peers().value.size == 1 })
         assertEquals("My PC", phone.peers().value.single().name)
         assertArrayEquals("pc:hi".toByteArray(), phone.exchange(phone.peers().value.single(), "hi".toByteArray()))
         assertArrayEquals("phone:yo".toByteArray(), pc.exchange(pc.peers().value.single(), "yo".toByteArray()))
-        // The network heard tags only.
-        assertEquals(setOf(SyncIds.tag("phone-1"), SyncIds.tag("pc-1")), net.ads.map { it.attrs.getValue(SyncIds.TXT_TAG) }.toSet())
-        assertTrue(net.ads.all { it.attrs.keys == setOf(SyncIds.TXT_TAG) })
+        // The network heard a number and keyed tags only: no id, name or key.
+        assertEquals(2, net.ads.size)
+        for (ad in net.ads) {
+            assertEquals(setOf(SyncIds.TXT_NONCE, SyncIds.TXT_TAGS), ad.attrs.keys)
+            assertFalse(listOf("phone-1", "pc-1", "Pixel", "My PC", key).any { s -> ad.name.contains(s) || ad.attrs.values.any { it.contains(s) } })
+        }
+        assertTrue(net.ads.any { SyncIds.announces(it.attrs, keyBytes, SyncIds.KIND_PHONE) })
+        assertTrue(net.ads.any { SyncIds.announces(it.attrs, keyBytes, SyncIds.KIND_COMPUTER) })
     }
 
-    @Test fun anUnpairedCallerGetsNothing() {
-        val pc = node("pc-1", SyncIds.KIND_COMPUTER, MutableStateFlow(listOf(SyncPairing("phone-1", "Pixel", "ab".repeat(32)))), Net(), "pc:")
+    @Test fun anUnpairedOrUnmarkedCallerGetsNothing() {
+        val key = "ab".repeat(32)
+        val pairings = marked("phone-1", "Pixel", key).apply { pair("tv-1", key) }
+        val pc = node("pc-1", SyncIds.KIND_COMPUTER, pairings, Net(), "pc:")
         pc.start()
         assertTrue(until { pc.listening.value })
-        Socket(loopback, pc.listeningPort!!).use { s ->
-            s.soTimeout = 3_000
-            val hello = SyncWire.Hello("stranger-1", SyncIds.KIND_PHONE, ByteArray(32) { 9 }, LinkKeys.nonce())
-            SyncWire.writeFrame(s.getOutputStream(), hello.encode())
-            assertEquals("closed without a byte", -1, s.getInputStream().read())
+        for ((id, kind) in listOf("stranger-1" to SyncIds.KIND_PHONE, "tv-1" to SyncIds.KIND_PHONE, "phone-1" to SyncIds.KIND_COMPUTER)) {
+            Socket(loopback, pc.listeningPort!!).use { s ->
+                s.soTimeout = 3_000
+                val hello = SyncWire.Hello(id, kind, ByteArray(32) { 9 }, LinkKeys.nonce())
+                SyncWire.writeFrame(s.getOutputStream(), hello.encode())
+                assertEquals("$id as $kind: closed without a byte", -1, s.getInputStream().read())
+            }
         }
     }
 
-    @Test fun peersAreMatchedByTagAndNamedByThePairing() {
-        val pairings = listOf(SyncPairing("pc-1", "My PC", "k"), SyncPairing("pc-2", "Laptop", "k"))
+    @Test fun listensOnlyOnAHomeNetwork() {
+        val home = MutableStateFlow<SyncHome?>(null)
+        val phone = node("phone-1", SyncIds.KIND_PHONE, marked("pc-1", "My PC", "ab".repeat(32)), Net(), "phone:", home)
+        phone.start()
+        Thread.sleep(200)
+        assertFalse(phone.listening.value)
+        home.value = SyncHome(loopback, 8)
+        assertTrue(until { phone.listening.value })
+        home.value = null
+        assertTrue(until { !phone.listening.value })
+        assertNull(phone.listeningPort)
+        // Which network is home: Wi-Fi or Ethernet with a private IPv4 address, never mobile data or a VPN.
+        val lan = InetAddress.getByName("192.168.1.20") to 24
+        assertEquals(SyncHome(lan.first, 24), HomeNetworks.homeOf(HomeNetworks.Candidate(wifi = true, addresses = listOf(lan))))
+        assertEquals(SyncHome(lan.first, 24), HomeNetworks.homeOf(HomeNetworks.Candidate(ethernet = true, addresses = listOf(InetAddress.getByName("fe80::1") to 64, lan))))
+        assertNull(HomeNetworks.homeOf(HomeNetworks.Candidate(cellular = true, addresses = listOf(lan))))
+        assertNull(HomeNetworks.homeOf(HomeNetworks.Candidate(wifi = true, vpn = true, addresses = listOf(lan))))
+        assertNull(HomeNetworks.homeOf(HomeNetworks.Candidate(wifi = true, cellular = true, addresses = listOf(lan))))
+        assertNull(HomeNetworks.homeOf(HomeNetworks.Candidate(wifi = true, addresses = listOf(InetAddress.getByName("100.93.1.1") to 10))))
+        assertNull(HomeNetworks.homeOf(HomeNetworks.Candidate(wifi = true, addresses = listOf(InetAddress.getByName("fd12::1") to 64))))
+        assertNull(HomeNetworks.homeOf(HomeNetworks.Candidate(wifi = true, addresses = listOf(InetAddress.getByName("10.0.0.2") to 32))))
+        // Callers and peers: only that subnet.
+        val h = SyncHome(lan.first, 24)
+        assertTrue(SyncAddresses.onHome(InetAddress.getByName("192.168.1.77"), h))
+        assertFalse(SyncAddresses.onHome(InetAddress.getByName("192.168.5.77"), h))
+        assertFalse(SyncAddresses.onHome(InetAddress.getByName("100.93.1.1"), h))
+    }
+
+    @Test fun peersAreMatchedByKeyedTagAndNamedByThePairing() {
+        val k1 = LinkKeys.nonce() + LinkKeys.nonce()
+        val k2 = LinkKeys.nonce() + LinkKeys.nonce()
+        val pairings = listOf(SyncPairing("pc-1", "My PC", LinkKeys.hex(k1)), SyncPairing("pc-2", "Laptop", LinkKeys.hex(k2)))
         val a = InetAddress.getByName("192.168.1.20")
+        val b = InetAddress.getByName("192.168.1.21")
+        val pc1 = SyncIds.announcement(listOf(k1), SyncIds.KIND_COMPUTER)
         val found = listOf(
-            SyncFound("prism-x", listOf(a), 47323, mapOf(SyncIds.TXT_TAG to SyncIds.tag("pc-1"))),
-            // Another device, a junk record, a record naming the device outright, one with only a public address.
-            SyncFound("prism-y", listOf(a), 47323, mapOf(SyncIds.TXT_TAG to SyncIds.tag("someone"))),
-            SyncFound("prism-z", listOf(a), 0, mapOf(SyncIds.TXT_TAG to SyncIds.tag("pc-2"))),
+            SyncFound("prism-x", listOf(a), 47323, pc1),
+            // The same announcement copied elsewhere: both addresses are kept, to try in turn.
+            SyncFound("prism-copy", listOf(b), 47324, pc1),
+            // Another device; a phone's tag for the same key (wrong kind); a system port; junk; only a public address.
+            SyncFound("prism-y", listOf(a), 47323, SyncIds.announcement(listOf(LinkKeys.nonce() + LinkKeys.nonce()), SyncIds.KIND_COMPUTER)),
+            SyncFound("prism-p", listOf(a), 47325, SyncIds.announcement(listOf(k2), SyncIds.KIND_PHONE)),
+            SyncFound("prism-z", listOf(a), 80, SyncIds.announcement(listOf(k2), SyncIds.KIND_COMPUTER)),
             SyncFound("prism-w", listOf(a), 47323, mapOf("id" to "pc-2")),
-            SyncFound("prism-v", listOf(InetAddress.getByName("8.8.8.8")), 47323, mapOf(SyncIds.TXT_TAG to SyncIds.tag("pc-2"))),
+            SyncFound("prism-v", listOf(InetAddress.getByName("8.8.8.8")), 47323, SyncIds.announcement(listOf(k2), SyncIds.KIND_COMPUTER)),
         )
-        assertEquals(listOf(SyncPeer("pc-1", "My PC", listOf(a), 47323)), SyncNode.match(found, pairings, "phone-1", SyncAddresses::isLocalPeer))
-        // A tag is fixed, short, and not the id.
-        assertEquals(SyncIds.tag("pc-1"), SyncIds.tag("pc-1"))
-        assertEquals(32, SyncIds.tag("pc-1").length)
-        assertFalse(SyncIds.tag("pc-1").contains("pc-1"))
+        val home = SyncHome(a, 24)
+        assertEquals(
+            listOf(SyncPeer("pc-1", "My PC", listOf(InetSocketAddress(a, 47323), InetSocketAddress(b, 47324)))),
+            SyncNode.match(found, pairings, SyncIds.KIND_PHONE) { SyncAddresses.onHome(it, home) },
+        )
+        // A new announcement is a new number and new tags: nothing to follow from one to the next.
+        val again = SyncIds.announcement(listOf(k1), SyncIds.KIND_COMPUTER)
+        assertNotEquals(pc1[SyncIds.TXT_NONCE], again[SyncIds.TXT_NONCE])
+        assertNotEquals(pc1[SyncIds.TXT_TAGS], again[SyncIds.TXT_TAGS])
+        assertTrue(SyncIds.announces(again, k1, SyncIds.KIND_COMPUTER))
+        assertFalse(SyncIds.announces(again, k1, SyncIds.KIND_PHONE))
+        assertFalse(SyncIds.announces(again, k2, SyncIds.KIND_COMPUTER))
         assertFalse(SyncPairing("d", "n", "secretkey").toString().contains("secretkey"))
     }
 }

@@ -455,4 +455,11 @@
     <!-- desktop/sound -->
     <string name="d_sound_seconds">%1$s s</string>
     <!-- /desktop/sound -->
+    <!-- Phone/desktop sync (plan-sync.md, section Q) -->
+    <string name="d_sync_bringing">正在带来你的 Prism…</string>
+    <string name="d_sync_here">手机上的播放列表、Look 和 Replay 已到</string>
+    <string name="d_sync_failed">无法带来你的 Prism：%1$s</string>
+    <string name="d_sync_scan">用手机相机扫描此二维码</string>
+    <string name="d_sync_typed">扫不了？在手机上点按“%1$s”，然后输入 %2$s 和 %3$s。</string>
+    <string name="d_whats_new_sync">用手机相机扫描这里的二维码：Prism 会登录并带来你的播放列表、Look 和 Replay。在同一 Wi-Fi 上它们会保持同步。位置：%1$s。</string>
 </resources>

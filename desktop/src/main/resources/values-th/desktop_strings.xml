@@ -455,4 +455,11 @@
     <!-- desktop/sound -->
     <string name="d_sound_seconds">%1$s s</string>
     <!-- /desktop/sound -->
+    <!-- Phone/desktop sync (plan-sync.md, section Q) -->
+    <string name="d_sync_bringing">กำลังนำ Prism ของคุณมา…</string>
+    <string name="d_sync_here">เพลย์ลิสต์, Look และ Replay จากโทรศัพท์ของคุณมาแล้ว</string>
+    <string name="d_sync_failed">นำ Prism ของคุณมาไม่ได้: %1$s</string>
+    <string name="d_sync_scan">สแกนคิวอาร์โค้ดนี้ด้วยกล้องโทรศัพท์</string>
+    <string name="d_sync_typed">สแกนไม่ได้ใช่ไหม บนโทรศัพท์ แตะ %1$s แล้วใส่ %2$s และ %3$s</string>
+    <string name="d_whats_new_sync">สแกนคิวอาร์โค้ดที่นี่ด้วยกล้องโทรศัพท์: Prism จะลงชื่อเข้าใช้และนำเพลย์ลิสต์, Look และ Replay ของคุณมา ใน Wi-Fi เดียวกันจะซิงค์กันอยู่เสมอ อยู่ใน %1$s</string>
 </resources>

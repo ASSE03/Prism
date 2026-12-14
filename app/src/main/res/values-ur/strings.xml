@@ -6182,4 +6182,29 @@
     <string name="show_playing_from_playlist_info">پلیئر اور قطار میں پلے لسٹ کے نام کے ساتھ \"سے چل رہا ہے\" دکھاتا ہے۔ پلے لسٹ کھولنے کے لیے اس پر ٹیپ کریں۔</string>
     <string name="show_playing_from_playlist_keywords">سے چل رہا ہے پلے لسٹ قطار ماخذ</string>
     <string name="imp_lastfm_err_pro">آپ کی سننے کی ہسٹری پڑھنے کے لیے Last.fm اب ادائیگی والی Last.fm Pro سبسکرپشن مانگتا ہے۔ اس کے بجائے آپ اب بھی Spotify ڈیٹا ڈاؤن لوڈ یا Google Takeout سے اپنی ہسٹری لا سکتے ہیں۔</string>
+    <!-- Phone/desktop sync (plan-sync.md, section Q) -->
+    <string name="device_sync">سنک</string>
+    <string name="device_sync_devices">سنک شدہ آلات</string>
+    <string name="device_sync_last">آخری سنک %1$s</string>
+    <string name="device_sync_not_yet">ابھی سنک نہیں ہوا</string>
+    <string name="device_sync_now">ابھی سنک کریں</string>
+    <string name="device_sync_now_info">جب آپ کے آلات ایک ہی وائی فائی پر ہوں تو آپ کی پلے لسٹس، Looks، Replay اور بہت کچھ ان کے درمیان دونوں طرف جاتا ہے۔ یہ خود بخود بھی چلتا ہے۔</string>
+    <string name="device_sync_failed">سنک نہیں ہو سکا: %1$s</string>
+    <string name="device_sync_forget">یہ آلہ بھول جائیں</string>
+    <string name="device_sync_forget_detail">%1$s سنک ہونا بند کر دے گا۔ آپ کا سائن اِن رہے گا۔</string>
+    <string name="device_sync_pair">آلہ جوڑیں</string>
+    <string name="device_sync_scan">اپنے کمپیوٹر پر QR کوڈ کیمرے سے اسکین کریں</string>
+    <string name="device_sync_where">اپنے کمپیوٹر پر %1$s ← %2$s ← %3$s ← %4$s کھولیں۔</string>
+    <string name="device_sync_type">اس کے بجائے کوڈ ٹائپ کریں</string>
+    <string name="device_sync_six_digits">کمپیوٹر پر دکھائے گئے چھ ہندسے ٹائپ کریں۔</string>
+    <string name="device_sync_type_address">کمپیوٹر پر دکھایا گیا پتہ ٹائپ کریں، جیسے 192.168.1.5۔</string>
+    <string name="device_sync_look">لُک اور ترتیبات ایک جیسی رکھیں</string>
+    <string name="device_sync_look_info">آپ کا Look اور وہ ترتیبات جن کا دونوں آلات پر ایک ہی مطلب ہے، ایک دوسرے کے ساتھ چلتی ہیں۔ صرف ایک آلے کی ترتیبات، جیسے ساؤنڈ آؤٹ پٹ، کبھی سنک نہیں ہوتیں۔</string>
+    <string name="device_sync_keywords">سنک آلات کمپیوٹر پی سی ونڈوز فون جوڑیں پلے لسٹ looks replay qr کوڈ</string>
+    <string name="tour_sync_title">آپ کا فون اور کمپیوٹر، سنک میں</string>
+    <string name="tour_sync_about">Windows کے لیے Prism پر QR کوڈ فون کے کیمرے سے اسکین کریں۔ یہ سائن اِن کر کے سنک شروع کر دیتا ہے۔</string>
+    <string name="tour_sync_point_1">پلے لسٹس، Looks اور Replay ایک ہی وائی فائی پر دونوں طرف جاتے ہیں۔</string>
+    <string name="tour_sync_point_2">یہ خود بخود چلتا ہے۔ فوراً چاہیے تو «%1$s» موجود ہے۔</string>
+    <string name="tour_sync_point_3">گھر سے دور، کمپیوٹر پر سائن اِن کریں اور بعد میں «%1$s» سے جوڑیں۔</string>
+    <string name="tour_sync_coach">آپ کے سنک شدہ آلات یہاں ہیں۔</string>
 </resources>

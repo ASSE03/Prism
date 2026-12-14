@@ -58,7 +58,13 @@ data class SyncLimits(
      */
     val maxMessage: Int = 12 * 1024 * 1024,
     /** The whole handshake, from the hello to the last proof. */
-    val handshakeMs: Long = 10_000,
+    val handshakeMs: Long = 5_000,
+    /** A caller's hello has to arrive this soon after it connects (a silent connection is closed, not kept). */
+    val helloMs: Int = 2_000,
+    /** One message, from its length to its last byte (a sender that trickles it is cut off). */
+    val messageMs: Long = 60_000,
+    /** All messages being received at once, across every connection, together. */
+    val inFlightBytes: Int = 24 * 1024 * 1024,
     /** One exchange, from sending the request to the whole answer. */
     val exchangeMs: Long = 60_000,
     /** An answering side closes a session that asks nothing for this long. */
@@ -91,13 +97,35 @@ internal object SyncWire {
     }
 
     /** The next frame, at most [max] bytes; a longer one ends the connection before it is read. */
-    fun readFrame(input: InputStream, max: Int): ByteArray {
+    fun readFrame(input: InputStream, max: Int): ByteArray = readBody(input, readLength(input, max))
+
+    /** A frame's length, at most [max]; a longer one is refused before a byte of it is read. */
+    fun readLength(input: InputStream, max: Int): Int {
         val head = readExactly(input, 4)
         val n = ((head[0].toInt() and 0xff) shl 24) or ((head[1].toInt() and 0xff) shl 16) or
             ((head[2].toInt() and 0xff) shl 8) or (head[3].toInt() and 0xff)
         if (n < 0 || n > max) throw SyncException(SyncException.Reason.BROKEN, "a frame of $n bytes (limit $max)")
-        return readExactly(input, n)
+        return n
     }
+
+    /**
+     * A frame's [n] bytes, read in chunks: memory grows only as bytes arrive, never to a length a sender only claims.
+     */
+    fun readBody(input: InputStream, n: Int): ByteArray {
+        if (n <= CHUNK) return readExactly(input, n)
+        val out = ByteArrayOutputStream(CHUNK)
+        val chunk = ByteArray(CHUNK)
+        var left = n
+        while (left > 0) {
+            val got = input.read(chunk, 0, minOf(left, CHUNK))
+            if (got < 0) throw EOFException("closed after ${n - left} of $n bytes")
+            out.write(chunk, 0, got)
+            left -= got
+        }
+        return out.toByteArray()
+    }
+
+    private const val CHUNK = 64 * 1024
 
     private fun readExactly(input: InputStream, n: Int): ByteArray {
         val b = ByteArray(n)
@@ -163,8 +191,28 @@ internal object SyncDeadlines {
 }
 
 /**
+ * The bytes all connections together may be receiving at once ([SyncLimits.inFlightBytes]): a frame's length is taken
+ * from it before the frame is read and given back once it has been opened. A frame that doesn't fit ends its connection
+ * at once, so a few slow senders can't make a device hold their claimed lengths in memory.
+ */
+class SyncBudget(private val total: Int) {
+    private var used = 0L
+
+    @Synchronized fun take(n: Int): Boolean {
+        if (used + n > total) return false
+        used += n
+        return true
+    }
+
+    @Synchronized fun give(n: Int) { used = (used - n).coerceAtLeast(0) }
+
+    val inUse: Long @Synchronized get() = used
+}
+
+/**
  * One connection after its handshake: sealed frames both ways ([send], [receive]). Anything that goes wrong ends it:
- * a frame that doesn't open, one too long, a closed or silent connection.
+ * a frame that doesn't open, one too long, one over the [budget], one not whole within [SyncLimits.messageMs], a closed
+ * or silent connection.
  */
 class SyncSession internal constructor(
     private val socket: Socket,
@@ -172,6 +220,7 @@ class SyncSession internal constructor(
     private val output: OutputStream,
     private val channel: SealedChannel,
     private val limits: SyncLimits,
+    private val budget: SyncBudget,
 ) : Closeable {
     @Volatile var closed = false
         private set
@@ -184,10 +233,25 @@ class SyncSession internal constructor(
         io { SyncWire.writeFrame(output, channel.seal(plain)) }
     }
 
-    /** The next message's type and body; throws when there is none to be had. */
+    /**
+     * The next message's type and body; throws when there is none to be had. [waitMs]: how long its first bytes may
+     * take; once its length has come, the whole of it has [SyncLimits.messageMs].
+     */
     internal fun receive(waitMs: Long): Pair<Byte, ByteArray> {
         runCatching { socket.soTimeout = waitMs.coerceIn(1, Int.MAX_VALUE.toLong()).toInt() }
-        val sealed = io { SyncWire.readFrame(input, limits.maxMessage + SyncWire.SEAL_OVERHEAD) }
+        val n = io { SyncWire.readLength(input, limits.maxMessage + SyncWire.SEAL_OVERHEAD) }
+        if (!budget.take(n)) { close(); throw SyncException(SyncException.Reason.BROKEN, "too much being received at once") }
+        val sealed = try {
+            val whole = SyncDeadlines.after(limits.messageMs) { close() }
+            try {
+                runCatching { socket.soTimeout = limits.messageMs.coerceIn(1, Int.MAX_VALUE.toLong()).toInt() }
+                io { SyncWire.readBody(input, n) }
+            } finally {
+                whole.cancel(false)
+            }
+        } finally {
+            budget.give(n)
+        }
         val plain = channel.open(sealed) ?: run {
             close()
             throw SyncException(SyncException.Reason.BROKEN, "a message didn't open (replayed, out of order or altered)")
@@ -218,7 +282,7 @@ internal object SyncHandshake {
      * The calling side, on a fresh [socket] to the device [expect] whose pairing key is [key]: an open session, or a
      * [SyncException] (the socket is closed then).
      */
-    fun call(socket: Socket, me: String, kind: String, expect: String, key: ByteArray, limits: SyncLimits): SyncSession {
+    fun call(socket: Socket, me: String, kind: String, expect: String, key: ByteArray, limits: SyncLimits, budget: SyncBudget): SyncSession {
         val deadline = SyncDeadlines.after(limits.handshakeMs) { socket.close() }
         try {
             socket.soTimeout = limits.handshakeMs.toInt()
@@ -232,6 +296,7 @@ internal object SyncHandshake {
             val answer = SyncWire.Hello.decode(SyncWire.readFrame(input, SyncWire.HANDSHAKE_MAX))
                 ?: throw SyncException(SyncException.Reason.REFUSED, "not a Prism sync answer")
             if (answer.device != expect) throw SyncException(SyncException.Reason.REFUSED, "another device answered")
+            if (answer.kind != SyncIds.partnerOf(kind)) throw SyncException(SyncException.Reason.REFUSED, "not a sync partner")
             val shared = X25519.shared(mine, answer.key) ?: throw SyncException(SyncException.Reason.REFUSED, "a bad key")
             val t = SyncWire.transcript(hello, answer)
             SyncWire.writeFrame(output, LinkKeys.proof(key, "c", t).toByteArray())
@@ -241,7 +306,7 @@ internal object SyncHandshake {
             }
             val (toAnswerer, toCaller) = LinkKeys.sessionKeys(shared, key, t)
             deadline.cancel(false)
-            return SyncSession(socket, input, output, SealedChannel(sendKey = toAnswerer, receiveKey = toCaller), limits)
+            return SyncSession(socket, input, output, SealedChannel(sendKey = toAnswerer, receiveKey = toCaller), limits, budget)
         } catch (e: Exception) {
             runCatching { socket.close() }
             throw when (e) {
@@ -262,18 +327,22 @@ internal object SyncHandshake {
     /**
      * The answering side, on an accepted [socket]: the session and the caller's pairing ([pairingOf] gives it and its key
      * for a device id; null for one that isn't a sync pairing here), or null when the caller didn't prove itself. A
-     * caller that isn't paired gets nothing back at all: the connection is closed after its hello.
+     * caller that isn't paired gets nothing back at all: the connection is closed after its hello. Its hello has
+     * [SyncLimits.helloMs] to arrive, and the device it names is looked up (cheap) before any key work.
      */
-    fun <P> answer(socket: Socket, me: String, kind: String, pairingOf: (String) -> Pair<P, ByteArray>?, limits: SyncLimits): Answered<P>? {
+    fun <P> answer(socket: Socket, me: String, kind: String, pairingOf: (String) -> Pair<P, ByteArray>?, limits: SyncLimits, budget: SyncBudget): Answered<P>? {
         val deadline = SyncDeadlines.after(limits.handshakeMs) { socket.close() }
         try {
-            socket.soTimeout = limits.handshakeMs.toInt()
+            socket.soTimeout = limits.helloMs
             socket.tcpNoDelay = true
             val input = socket.getInputStream().buffered()
             val output = socket.getOutputStream().buffered()
             val hello = SyncWire.Hello.decode(SyncWire.readFrame(input, SyncWire.HANDSHAKE_MAX)) ?: return null
             if (hello.device == me) return null
+            // Only this device's partner kind (a phone for a computer, a computer for a phone) is ever answered.
+            if (hello.kind != SyncIds.partnerOf(kind)) return null
             val (pairing, key) = pairingOf(hello.device) ?: return null
+            socket.soTimeout = limits.handshakeMs.toInt()
             val mine = X25519.newPrivateKey()
             val answer = SyncWire.Hello(me, kind, X25519.publicKey(mine), LinkKeys.nonce())
             SyncWire.writeFrame(output, answer.encode())
@@ -284,7 +353,7 @@ internal object SyncHandshake {
             SyncWire.writeFrame(output, LinkKeys.proof(key, "s", t).toByteArray())
             val (toAnswerer, toCaller) = LinkKeys.sessionKeys(shared, key, t)
             deadline.cancel(false)
-            return Answered(SyncSession(socket, input, output, SealedChannel(sendKey = toCaller, receiveKey = toAnswerer), limits), pairing)
+            return Answered(SyncSession(socket, input, output, SealedChannel(sendKey = toCaller, receiveKey = toAnswerer), limits, budget), pairing)
         } catch (_: Exception) {
             return null
         } finally {

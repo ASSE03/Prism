@@ -6091,4 +6091,29 @@
     <string name="show_playing_from_playlist_info">在播放器和佇列中顯示帶有播放清單名稱的「播放自」。輕觸即可開啟該播放清單。</string>
     <string name="show_playing_from_playlist_keywords">播放自 播放清單 佇列 來源</string>
     <string name="imp_lastfm_err_pro">Last.fm 現在需要付費的 Last.fm Pro 訂閱才能讀取你的聆聽紀錄。你仍然可以改從 Spotify 資料下載或 Google Takeout 匯入紀錄。</string>
+    <!-- Phone/desktop sync (plan-sync.md, section Q) -->
+    <string name="device_sync">同步</string>
+    <string name="device_sync_devices">已同步的裝置</string>
+    <string name="device_sync_last">上次同步：%1$s</string>
+    <string name="device_sync_not_yet">尚未同步</string>
+    <string name="device_sync_now">立即同步</string>
+    <string name="device_sync_now_info">當你的裝置連在同一個 Wi-Fi 時，播放清單、Look、Replay 等會在裝置間雙向同步。也會自動進行。</string>
+    <string name="device_sync_failed">無法同步：%1$s</string>
+    <string name="device_sync_forget">忘記這部裝置</string>
+    <string name="device_sync_forget_detail">%1$s 將停止同步。你的登入會保留。</string>
+    <string name="device_sync_pair">配對裝置</string>
+    <string name="device_sync_scan">用相機掃描電腦上的 QR 圖碼</string>
+    <string name="device_sync_where">在電腦上開啟 %1$s → %2$s → %3$s → %4$s。</string>
+    <string name="device_sync_type">改為輸入代碼</string>
+    <string name="device_sync_six_digits">輸入電腦上顯示的六位數字。</string>
+    <string name="device_sync_type_address">輸入電腦上顯示的位址，例如 192.168.1.5。</string>
+    <string name="device_sync_look">保持外觀和設定一致</string>
+    <string name="device_sync_look_info">你的 Look 以及在兩部裝置上意義相同的設定會彼此跟隨。只屬於一部裝置的設定（例如聲音輸出）絕不會同步。</string>
+    <string name="device_sync_keywords">同步 裝置 電腦 pc 桌面 windows 手機 配對 播放清單 looks replay qr 圖碼</string>
+    <string name="tour_sync_title">手機和電腦，保持同步</string>
+    <string name="tour_sync_about">用手機相機掃描 Windows 版 Prism 上的 QR 圖碼。它會登入並開始同步。</string>
+    <string name="tour_sync_point_1">在同一個 Wi-Fi 上，播放清單、Look 和 Replay 雙向同步。</string>
+    <string name="tour_sync_point_2">它會自動進行。想立刻同步時有「%1$s」。</string>
+    <string name="tour_sync_point_3">不在家時，先在電腦上登入，之後在「%1$s」中配對。</string>
+    <string name="tour_sync_coach">你已同步的裝置在這裡。</string>
 </resources>

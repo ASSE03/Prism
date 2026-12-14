@@ -829,16 +829,34 @@ class AppContainer(val app: Application) {
     val handoff by lazy { com.prism.music.connect.Handoff(app, this) }
 
     /**
-     * Home-network sync's transport (plan-sync.md Part 2): it listens, announces itself (a hash of its id, nothing else)
-     * and looks for its computers only while this phone has one paired for sync ([com.prism.music.connect.Handoff.syncPairings]);
-     * never on a TV. The sync engine answers through its handler.
+     * Phone/desktop sync's controls (plan-sync.md): Settings → Sync and the setup after a computer pairs read it. A
+     * stand-in that syncs nothing ([com.prism.music.sync.control.PendingSyncControl]) until the adapters' SyncRunner is
+     * wired in here; its peers are the handoff's sync pairings.
+     */
+    @get:Synchronized @set:Synchronized
+    var sync: com.prism.music.sync.control.SyncControl
+        get() = syncSet ?: com.prism.music.sync.control.PendingSyncControl(handoff.syncPairings).also { syncSet = it }
+        set(v) { syncSet = v }
+    private var syncSet: com.prism.music.sync.control.SyncControl? = null
+
+    /** The once-only "Keep Prism's playlists in your YouTube account?" sheet (D2): the mirror's own, wired in here. */
+    @Volatile var mirrorOffer: com.prism.music.sync.control.MirrorOffer = com.prism.music.sync.control.MirrorOffer.None
+
+    /** The phone's home network for sync: Wi-Fi or Ethernet, never mobile data or a VPN. */
+    private val syncHome by lazy { com.prism.music.sync.link.AndroidSyncHome(app) }
+
+    /**
+     * Home-network sync's transport (plan-sync.md Part 2): only for the computers the setup marked for sync
+     * ([com.prism.music.connect.Handoff.syncPairings]), only on the home network (bound to its address, answering its
+     * subnet only, started again when it changes), never on a TV. The sync engine answers through its handler.
      */
     val syncLink by lazy {
         com.prism.music.sync.link.SyncNode(
             me = { handoff.device },
             kind = com.prism.music.sync.link.SyncIds.KIND_PHONE,
             pairings = handoff.syncPairings,
-            discovery = { com.prism.music.sync.link.AndroidSyncDiscovery(app.getSystemService(android.net.nsd.NsdManager::class.java), scope) },
+            home = syncHome.home,
+            discovery = { com.prism.music.sync.link.AndroidSyncDiscovery(app.getSystemService(android.net.nsd.NsdManager::class.java), scope, syncHome.network) },
             scope = scope,
         )
     }

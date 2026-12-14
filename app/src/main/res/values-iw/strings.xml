@@ -6273,4 +6273,29 @@
     <string name="show_playing_from_playlist_info">מציג \"מתנגן מתוך\" עם שם הפלייליסט בנגן ובתור. הקש עליו כדי לפתוח את הפלייליסט.</string>
     <string name="show_playing_from_playlist_keywords">מתנגן מתוך פלייליסט תור מקור</string>
     <string name="imp_lastfm_err_pro">Last.fm דורש כעת מנוי Last.fm Pro בתשלום כדי לקרוא את היסטוריית ההאזנה שלך. במקום זאת עדיין אפשר להביא את ההיסטוריה מהורדת נתונים של Spotify או מ-Google Takeout.</string>
+    <!-- Phone/desktop sync (plan-sync.md, section Q) -->
+    <string name="device_sync">סנכרון</string>
+    <string name="device_sync_devices">מכשירים מסונכרנים</string>
+    <string name="device_sync_last">סונכרן לאחרונה %1$s</string>
+    <string name="device_sync_not_yet">עוד לא סונכרן</string>
+    <string name="device_sync_now">לסנכרן עכשיו</string>
+    <string name="device_sync_now_info">הפלייליסטים, ה-Looks, ה-Replay ועוד עוברים לשני הכיוונים בין המכשירים שלך כשהם באותה רשת Wi-Fi. זה פועל גם מעצמו.</string>
+    <string name="device_sync_failed">לא ניתן היה לסנכרן: %1$s</string>
+    <string name="device_sync_forget">לשכוח את המכשיר הזה</string>
+    <string name="device_sync_forget_detail">%1$s מפסיק להסתנכרן. ההתחברות שלך נשארת.</string>
+    <string name="device_sync_pair">צימוד מכשיר</string>
+    <string name="device_sync_scan">סרקו במצלמה את קוד ה-QR שבמחשב</string>
+    <string name="device_sync_where">במחשב, פתחו %1$s ← %2$s ← %3$s ← %4$s.</string>
+    <string name="device_sync_type">להקליד את הקוד במקום</string>
+    <string name="device_sync_six_digits">הקלידו את שש הספרות שהמחשב מציג.</string>
+    <string name="device_sync_type_address">הקלידו את הכתובת שהמחשב מציג, למשל 192.168.1.5.</string>
+    <string name="device_sync_look">אותו מראה ואותן הגדרות</string>
+    <string name="device_sync_look_info">ה-Look שלך וההגדרות שמשמעותן זהה בשני המכשירים עוקבים זה אחר זה. הגדרות של מכשיר אחד בלבד, כמו יציאת הצליל, אף פעם לא מסתנכרנות.</string>
+    <string name="device_sync_keywords">סנכרון מכשירים מחשב windows טלפון צימוד פלייליסטים looks replay קוד qr</string>
+    <string name="tour_sync_title">הטלפון והמחשב שלך, מסונכרנים</string>
+    <string name="tour_sync_about">סרקו במצלמת הטלפון את קוד ה-QR ב-Prism ל-Windows. הוא מתחבר ומתחיל לסנכרן.</string>
+    <string name="tour_sync_point_1">פלייליסטים, Looks ו-Replay עוברים לשני הכיוונים באותה רשת Wi-Fi.</string>
+    <string name="tour_sync_point_2">זה פועל מעצמו. „%1$s” שם כשרוצים מיד.</string>
+    <string name="tour_sync_point_3">מחוץ לבית, התחברו במחשב וצמדו מאוחר יותר דרך „%1$s”.</string>
+    <string name="tour_sync_coach">כאן המכשירים המסונכרנים שלך.</string>
 </resources>

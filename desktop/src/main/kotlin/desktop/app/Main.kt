@@ -726,6 +726,8 @@ fun main(args: Array<String>) {
                             desktop.ui.settings.pages.HolidayModeQuestion(lookStore, looksContext, appSettings.onboarded || signedInAccount != null)
                             // Prism Connect's pairing codes and notices, over any screen (desktop/devices).
                             desktop.ui.connect.ConnectOverlays(connect)
+                            // Phone/desktop sync: "Bringing your Prism…" after a phone paired, never in the way.
+                            desktop.ui.sync.SyncStatusOverlay(signIn.sync)
                             // desktop/sound (B21): Mix it yourself's editor, where the player keeps transitions.
                             val mixItYourself = remember(player) { desktop.ui.mix.MixItYourself.of(player, settingsRepo) }
                             CompositionLocalProvider(
@@ -802,6 +804,7 @@ fun main(args: Array<String>) {
                                             openSignIn = { navigator.navigate(desktop.ui.state.Route.SignIn) },
                                             signedIn = signedInAccount != null,
                                             accountName = signedInAccount?.name,
+                                            sync = signIn.syncPanel,
                                             copy = desktop.ui.settings.DesktopClipboard::copy,
                                             paste = desktop.ui.settings.DesktopClipboard::paste,
                                             corrections = corrections,

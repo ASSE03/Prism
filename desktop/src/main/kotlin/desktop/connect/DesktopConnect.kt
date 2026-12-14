@@ -155,7 +155,7 @@ class DesktopConnect(
             // A session introduces this computer by its own name, as a phone does by its model.
             val me = System.getenv("COMPUTERNAME")?.takeIf { it.isNotBlank() }?.lowercase()?.replaceFirstChar { it.uppercase() } ?: name
             val together = DesktopTogether(player, { me }, finder = { shared.acquire() })
-            val sync = desktop.sync.DesktopSyncLink.create(pairings, { shared.acquire() }, scope)
+            val sync = desktop.sync.DesktopSyncLink.create(pairings, scope)
             return DesktopConnect(player, remote, cast, handoff, nearby, together, settings, scope, sync).also { it.start() }
         }
     }

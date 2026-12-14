@@ -19,10 +19,17 @@ interface HandoffLocal {
     fun savePairing(device: String, name: String, secret: String)
     fun forget(device: String)
     /**
-     * [device] just proved its pairing on a connection and said it is a [kind] ("phone", "tv", "computer"; empty from
-     * an older Prism). Home-network sync keeps in step only a phone and a computer, so each side notes what the other is.
+     * What [device] was when it paired with this one ([HandoffPeer.kindToken]: "tv", "phone", "computer"; "" from an
+     * older Prism), or null when nothing was kept (a pairing from before 1.9.0). A later hello that says otherwise is
+     * refused: a device can't become something else without pairing again with a code.
      */
-    fun proved(device: String, kind: String) = Unit
+    fun kindOf(device: String): String? = null
+
+    /**
+     * Right after a pairing confirmed by its code (never otherwise): what [device] said it is. Kept only when nothing
+     * is kept for it yet (a pairing again clears it first, in [savePairing]).
+     */
+    fun pairedKind(device: String, kind: String) = Unit
     /** Shows [code] on this device for [from] to type in (null: put it away). */
     fun showCode(code: String?, from: String)
     /**
@@ -174,6 +181,10 @@ class HandoffPeer(
             link.send(HMsg.Denied(tr(R.string.both_devices_need_the_latest_prism))); return
         }
         val them = hello.name.trim().take(60).ifBlank { tr(R.string.another_device) }
+        // A TV that says it is a computer: nothing for it.
+        if (hello.tv && hello.kind == KIND_COMPUTER) {
+            link.send(HMsg.Denied(tr(R.string.both_devices_need_the_latest_prism))); return
+        }
         val mine = X25519.newPrivateKey()
         val myKey = LinkKeys.hex(X25519.publicKey(mine))
         val nonce = LinkKeys.hex(LinkKeys.nonce())
@@ -183,7 +194,10 @@ class HandoffPeer(
         val pairingKey: ByteArray = when (val m = link.read()) {
             is HMsg.Auth -> {
                 val key = local.secretFor(hello.device)?.let(LinkKeys::unhex)
-                if (key == null || !LinkKeys.same(LinkKeys.proof(key, "c", t).toByteArray(), m.mac.toByteArray())) {
+                // A paired device saying something other than what it paired as (only a pairing again, with a code,
+                // changes what it is): refused like a wrong key.
+                val other = contradicts(local.kindOf(hello.device), hello.tv, hello.kind)
+                if (key == null || other || !LinkKeys.same(LinkKeys.proof(key, "c", t).toByteArray(), m.mac.toByteArray())) {
                     Thread.sleep(400)
                     link.send(HMsg.Denied(tr(R.string.isn_t_paired_with_any_more, them, local.name), unpaired = true))
                     return
@@ -210,6 +224,7 @@ class HandoffPeer(
                     }
                     val key = LinkKeys.pairingKey(shared, t)
                     local.savePairing(hello.device, them, LinkKeys.hex(key))
+                    local.pairedKind(hello.device, kindToken(hello.tv, hello.kind))
                     link.send(HMsg.Paired)
                     link.deadline(handshakeMs)
                     link.timeout(10_000)
@@ -226,7 +241,6 @@ class HandoffPeer(
         }
         // Proved: the caller is a paired device, no longer a stranger on a deadline.
         link.deadline(0)
-        local.proved(hello.device, hello.kind)
         link.send(HMsg.AuthOk(LinkKeys.proof(pairingKey, "s", t)))
         val (toReceiver, toCaller) = LinkKeys.sessionKeys(shared, pairingKey, t)
         link.channel = SealedChannel(sendKey = toCaller, receiveKey = toReceiver)
@@ -295,8 +309,12 @@ class HandoffPeer(
         val shared = X25519.shared(mine, theirKey) ?: return HandoffResult.Failed(tr(R.string.it_didn_t_answer))
         // Someone else answering where the expected device was (another device, or one pretending).
         if (expect.device != null && ch.device != expect.device) return HandoffResult.Failed(tr(R.string.didn_t_answer, them))
+        // A TV that says it is a computer, or a paired device saying something other than what it paired as (a pairing
+        // again, with a code, is the only way it changes).
+        if (ch.tv && ch.kind == KIND_COMPUTER) return HandoffResult.Failed(tr(R.string.didn_t_answer, them))
         val t = transcript(local.device, ch.device, myKey, ch.key, nonce, ch.nonce, local.isTv, ch.tv, local.kind, ch.kind)
         var pairingKey = if (expect.repair) null else local.secretFor(ch.device)?.let(LinkKeys::unhex)
+        if (pairingKey != null && contradicts(local.kindOf(ch.device), ch.tv, ch.kind)) return HandoffResult.Failed(tr(R.string.didn_t_answer, them))
         // The account goes only to a TV paired already (never to one paired on the way, nor to a phone).
         if (request is HandoffRequest.SignIn) {
             if (!ch.tv && ch.kind != KIND_COMPUTER) return HandoffResult.Failed(tr(R.string.tv_not_a_tv, them))
@@ -327,6 +345,7 @@ class HandoffPeer(
             }
             pairingKey = LinkKeys.pairingKey(shared, t)
             local.savePairing(ch.device, them, LinkKeys.hex(pairingKey))
+            local.pairedKind(ch.device, kindToken(ch.tv, ch.kind))
         }
         link.send(HMsg.Auth(LinkKeys.proof(pairingKey, "c", t)))
         when (val r = link.read()) {
@@ -341,8 +360,6 @@ class HandoffPeer(
             }
             else -> return HandoffResult.Failed(tr(R.string.didn_t_answer, them))
         }
-        // Proved both ways: the device at the other end is the one it says it is.
-        local.proved(ch.device, ch.kind)
         val (toReceiver, toCaller) = LinkKeys.sessionKeys(shared, pairingKey, t)
         link.channel = SealedChannel(sendKey = toReceiver, receiveKey = toCaller)
         link.timeout(20_000)
@@ -438,6 +455,16 @@ class HandoffPeer(
     companion object {
         /** What a computer (Prism for Windows) says it is. */
         const val KIND_COMPUTER = "computer"
+
+        /** What a device is, from its hello: "tv" for a TV whatever its kind, else its kind ("" from an older Prism). */
+        fun kindToken(tv: Boolean, kind: String): String = if (tv) "tv" else kind.filter { it in 'a'..'z' }.take(16)
+
+        /**
+         * Whether a hello ([tv], [kind]) can't be the device kept as [stored]: a TV that says it is a computer, or a
+         * device that paired as one thing and now says another. Nothing kept (an older pairing): only the first rule.
+         */
+        fun contradicts(stored: String?, tv: Boolean, kind: String): Boolean =
+            (tv && kind == KIND_COMPUTER) || (!stored.isNullOrEmpty() && stored != kindToken(tv, kind))
         const val PAIR_WAIT_MS = 180_000
         /** A stranger's whole handshake, up to the code (or the proof of a pairing). */
         const val HANDSHAKE_MS = 15_000L

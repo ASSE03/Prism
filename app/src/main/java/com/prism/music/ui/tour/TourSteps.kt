@@ -143,6 +143,11 @@ const val V1_8_8_5 = 70
 const val V1_8_9 = 71
 /** Prism 1.8.9.5 (build 72): lyrics, everywhere (on music videos, over other apps, in the car, shared as a picture). */
 const val V1_8_9_5 = 72
+/**
+ * Phone/desktop sync's release (build 73 for now: 1.8.9.6's versionCode, as the sync helpers were told; it may become
+ * 1.9.0's). Its headline card is the sync card below.
+ */
+const val V1_8_9_6 = 73
 
     /**
      * 1.8.8's headline card (`tour_188_mix_*`) is worded from what Mix ships (2026-11-22, in all languages). Its Show me
@@ -158,6 +163,7 @@ const val V1_8_9_5 = 72
         V1_7_7 to "1.7.7", V1_7_8 to "1.7.8", V1_7_9 to "1.7.9", V1_7_9_2 to "1.7.9.2", V1_8_0 to "1.8.0", V1_8_1 to "1.8.1",
         V1_8_2 to "1.8.2", V1_8_3 to "1.8.3", V1_8_4 to "1.8.4", V1_8_5 to "1.8.5", V1_8_6 to "1.8.6", V1_8_7 to "1.8.7",
         V1_8_7_5 to "1.8.7.5", V1_8_7_6 to "1.8.7.6", V1_8_8 to "1.8.8", V1_8_8_5 to "1.8.8.5", V1_8_9 to "1.8.9", V1_8_9_5 to "1.8.9.5",
+        V1_8_9_6 to "1.8.9.6",
     )
 
     /**
@@ -950,6 +956,21 @@ const val V1_8_9_5 = 72
         ),
         // 1.8.8, the first release under the two-card rule (plan-tour.md §3 C, D8): the headline, whose Show me uses the
         // coach, then "Also new"; four points each at most.
+        // Phone/desktop sync (plan-sync.md section Q): one scan signs the computer in and syncs (Show me on "Pair a device").
+        TourStep(
+            V1_8_9_6, PrismIcons.Sync, tr(R.string.tour_sync_title),
+            tr(R.string.tour_sync_about),
+            listOf(
+                tr(R.string.tour_sync_point_1),
+                tr(R.string.tour_sync_point_2, tr(R.string.device_sync_now)),
+                tr(R.string.tour_sync_point_3, tr(R.string.device_sync)),
+            ),
+            listOf(PrismIcons.Cast),
+            showMe = Routes.settings(SettingsPageId.SPEAKERS_TVS_BROWSER.key, find = tr(R.string.device_sync)),
+            support = true,
+            topic = TourTopic.DEVICES,
+            coach = ShowMeCoach(TourAnchor.SYNC, tr(R.string.tour_sync_coach)),
+        ),
         // 1.8.9.5: lyrics everywhere (headline, Show me on "Where lyrics show"), then the rest.
         TourStep(
             V1_8_9_5, PrismIcons.Lyrics, tr(R.string.tour_1895_lyrics_title),

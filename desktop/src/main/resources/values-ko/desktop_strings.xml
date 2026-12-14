@@ -455,4 +455,11 @@
     <!-- desktop/sound -->
     <string name="d_sound_seconds">%1$s s</string>
     <!-- /desktop/sound -->
+    <!-- Phone/desktop sync (plan-sync.md, section Q) -->
+    <string name="d_sync_bringing">Prism을 가져오는 중…</string>
+    <string name="d_sync_here">휴대폰의 플레이리스트, Look, Replay가 도착했습니다</string>
+    <string name="d_sync_failed">Prism을 가져오지 못했습니다: %1$s</string>
+    <string name="d_sync_scan">이 QR 코드를 휴대폰 카메라로 스캔하세요</string>
+    <string name="d_sync_typed">스캔이 안 되나요? 휴대폰에서 \'%1$s\'를 탭하고 %2$s와 %3$s를 입력하세요.</string>
+    <string name="d_whats_new_sync">여기 QR 코드를 휴대폰 카메라로 스캔하면 Prism이 로그인하고 플레이리스트, Look, Replay를 가져옵니다. 같은 Wi-Fi에서는 계속 동기화됩니다. 위치: %1$s</string>
 </resources>

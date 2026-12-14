@@ -97,8 +97,8 @@ private fun readFrameOrNull(socket: Socket, input: InputStream, max: Int = 1 shl
  * A caller driven by hand, the protocol written out from the shared crypto: to send what the real client never would
  * (frames replayed, swapped, altered, too long, cut short).
  */
-internal class RawCaller(port: Int, val me: String, private val kind: String = SyncIds.KIND_PHONE) : Closeable {
-    val socket = Socket(InetAddress.getLoopbackAddress(), port).apply { tcpNoDelay = true; soTimeout = 3_000 }
+internal class RawCaller(port: Int, val me: String, private val kind: String = SyncIds.KIND_PHONE, at: InetAddress = InetAddress.getLoopbackAddress()) : Closeable {
+    val socket = Socket(at, port).apply { tcpNoDelay = true; soTimeout = 3_000 }
     private val input = socket.getInputStream().buffered()
     val output: OutputStream = socket.getOutputStream()
     var channel: SealedChannel? = null

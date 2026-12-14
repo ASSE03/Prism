@@ -6257,4 +6257,29 @@
     <string name="show_playing_from_playlist_info">Shows \"Playing from\" with the playlist\'s name on the player and in the queue. Tap it to open the playlist.</string>
     <string name="show_playing_from_playlist_keywords">playing from playlist queue source</string>
     <string name="imp_lastfm_err_pro">Last.fm now asks for a paid Last.fm Pro subscription to read your listening history. You can still bring your history from a Spotify data download or Google Takeout instead.</string>
+    <!-- Phone/desktop sync (plan-sync.md, section Q) -->
+    <string name="device_sync">Sync</string>
+    <string name="device_sync_devices">Synced devices</string>
+    <string name="device_sync_last">Last synced %1$s</string>
+    <string name="device_sync_not_yet">Not synced yet</string>
+    <string name="device_sync_now">Sync now</string>
+    <string name="device_sync_now_info">Your playlists, Looks, Replay and more go both ways between your devices when they\'re on the same Wi-Fi. It also runs by itself.</string>
+    <string name="device_sync_failed">Couldn\'t sync: %1$s</string>
+    <string name="device_sync_forget">Forget this device</string>
+    <string name="device_sync_forget_detail">%1$s stops syncing. Your sign-in stays.</string>
+    <string name="device_sync_pair">Pair a device</string>
+    <string name="device_sync_scan">Scan the QR code on your computer with your camera</string>
+    <string name="device_sync_where">On your computer, open %1$s → %2$s → %3$s → %4$s.</string>
+    <string name="device_sync_type">Type the code instead</string>
+    <string name="device_sync_six_digits">Type the six digits your computer shows.</string>
+    <string name="device_sync_type_address">Type the address your computer shows, like 192.168.1.5.</string>
+    <string name="device_sync_look">Keep look and settings the same</string>
+    <string name="device_sync_look_info">Your Look and the settings that mean the same on both devices follow each other. Settings for one device only, like the sound output, never sync.</string>
+    <string name="device_sync_keywords">sync devices computer desktop windows phone pair playlists looks replay qr code</string>
+    <string name="tour_sync_title">Your phone and computer, in sync</string>
+    <string name="tour_sync_about">Scan the QR code on Prism for Windows with your phone\'s camera. It signs in and starts syncing.</string>
+    <string name="tour_sync_point_1">Playlists, Looks and Replay go both ways on the same Wi-Fi.</string>
+    <string name="tour_sync_point_2">It runs by itself. %1$s is there when you want it at once.</string>
+    <string name="tour_sync_point_3">Away from home, sign in on the computer and pair later from %1$s.</string>
+    <string name="tour_sync_coach">Your synced devices are here.</string>
 </resources>

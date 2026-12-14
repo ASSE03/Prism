@@ -1,7 +1,10 @@
 package com.prism.music.connect
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.net.InetAddress
@@ -24,12 +27,15 @@ class ComputerKindTest {
         val secrets = ConcurrentHashMap<String, String>()
         @Volatile var code: String? = null
         val signIns = CopyOnWriteArrayList<Map<String, String>>()
-        /** What each device proved to be ([HandoffLocal.proved]), in order. */
-        val proved = CopyOnWriteArrayList<Pair<String, String>>()
-        override fun proved(device: String, kind: String) { proved += device to kind }
+        /** What each device was at pairing, as connect/Handoff.kt keeps it ("t:" in its prefs). */
+        val kinds = ConcurrentHashMap<String, String>()
+        /** Every [pairedKind] call, in order. */
+        val pairedKinds = CopyOnWriteArrayList<Pair<String, String>>()
+        override fun kindOf(device: String): String? = kinds[device]
+        override fun pairedKind(device: String, kind: String) { pairedKinds += device to kind; if (secrets.containsKey(device)) kinds.putIfAbsent(device, kind) }
         override fun secretFor(device: String) = secrets[device]
-        override fun savePairing(device: String, name: String, secret: String) { secrets[device] = secret }
-        override fun forget(device: String) { secrets.remove(device) }
+        override fun savePairing(device: String, name: String, secret: String) { secrets[device] = secret; kinds.remove(device) }
+        override fun forget(device: String) { secrets.remove(device); kinds.remove(device) }
         override fun showCode(code: String?, from: String) = Unit
         override fun pairingCode(from: String): String? = code
         override fun snapshot(): HandoffSnapshot? = null
@@ -67,26 +73,75 @@ class ComputerKindTest {
         assertTrue("$follow", follow is HandoffResult.Failed)
     }
 
-    @Test fun bothSidesNoteWhatTheOtherProvedToBe() {
-        // Home-network sync keeps only a phone and a computer in step: each side learns the other's kind from a pairing.
+    @Test fun bothSidesKeepWhatTheOtherWasAtPairingOnly() {
         val pc = Device("My PC", "pc-1", kind = "computer").apply { code = "482913" }
         val phone = Device("Pixel", "phone-1")
         assertTrue(session(pc) { HandoffPeer(phone).request(it, HandoffRequest.Pair) { pc.code } } is HandoffResult.Done)
-        assertEquals(listOf("pc-1" to "computer"), phone.proved)
-        assertEquals(listOf("phone-1" to "phone"), pc.proved)
-        // On every later connection too (a pairing made before kinds were noted is learned then).
+        assertEquals("computer", phone.kinds["pc-1"])
+        assertEquals("phone", pc.kinds["phone-1"])
+        // A later connection keeps nothing new (no upgrade from what a device says).
         assertTrue(session(pc) { HandoffPeer(phone).request(it, HandoffRequest.Now) { null } } is HandoffResult.Playing)
-        assertEquals("computer", phone.proved.last().second)
-        assertEquals("phone", pc.proved.last().second)
-        // A caller that doesn't prove its key is never noted.
+        assertEquals(1, phone.pairedKinds.size)
+        assertEquals(1, pc.pairedKinds.size)
+        // A caller that doesn't prove its key is never kept.
         val stranger = Device("Stranger", "s-1").apply { secrets["pc-1"] = "00".repeat(32) }
         assertTrue(session(pc) { HandoffPeer(stranger).request(it, HandoffRequest.Now) { null } } !is HandoffResult.Done)
-        assertTrue(pc.proved.none { it.first == "s-1" })
-        assertTrue(stranger.proved.isEmpty())
-        // A TV says it's a TV.
+        assertNull(pc.kinds["s-1"])
+        assertTrue(stranger.pairedKinds.isEmpty())
+        // A TV is kept as a TV.
         val tv = Device("TV", "tv-1", isTv = true).apply { code = "135790" }
         assertTrue(session(tv) { HandoffPeer(phone).request(it, HandoffRequest.Pair) { tv.code } } is HandoffResult.Done)
-        assertEquals("tv-1" to "tv", phone.proved.last())
+        assertEquals("tv", phone.kinds["tv-1"])
+        assertEquals("phone", tv.kinds["phone-1"])
+    }
+
+    @Test fun aTvPairingThatLaterSaysComputerGetsNothing() {
+        val tv = Device("TV", "tv-1", isTv = true).apply { code = "135790" }
+        val phone = Device("Pixel", "phone-1")
+        assertTrue(session(tv) { HandoffPeer(phone).request(it, HandoffRequest.Pair) { tv.code } } is HandoffResult.Done)
+        val key = phone.secrets.getValue("tv-1")
+        // The same device, same key, now saying it is a computer: the phone refuses it when it answers...
+        val turned = Device("TV", "tv-1", kind = "computer").apply { secrets["phone-1"] = tv.secrets.getValue("phone-1"); kinds["phone-1"] = "phone" }
+        val r = session(turned) { HandoffPeer(phone).request(it, HandoffRequest.Now) { null } }
+        assertTrue("$r", r is HandoffResult.Failed)
+        // ...and when it calls: the phone (as receiver) denies it, whatever key it proves.
+        val phoneAnswers = Device("Pixel", "phone-1").apply { secrets["tv-1"] = key; kinds["tv-1"] = "tv" }
+        val called = session(phoneAnswers) { HandoffPeer(turned).request(it, HandoffRequest.Now) { null } }
+        // (Told it isn't paired: only a pairing again, with a code, would get it anything.)
+        assertEquals(HandoffResult.Unpaired, called)
+        // Kept as it was.
+        assertEquals("tv", phone.kinds["tv-1"])
+        assertEquals("tv", phoneAnswers.kinds["tv-1"])
+        // Pairing again with a code is the only way a device becomes something else, and it starts over.
+        val pc = Device("PC", "tv-1", kind = "computer").apply { code = "246810" }
+        val plain = session(pc) { HandoffPeer(phone).request(it, HandoffRequest.Pair) { pc.code } }
+        assertTrue("with the kept key it is still refused: $plain", plain is HandoffResult.Failed)
+        assertTrue(session(pc) { HandoffPeer(phone).request(it, HandoffRequest.Pair, HandoffExpect(device = "tv-1", repair = true)) { pc.code } } is HandoffResult.Done)
+        assertEquals("computer", phone.kinds["tv-1"])
+        assertNotEquals(key, phone.secrets["tv-1"])
+    }
+
+    @Test fun aTvNeverSaysComputer() {
+        assertTrue(HandoffPeer.contradicts(null, tv = true, kind = "computer"))
+        assertTrue(HandoffPeer.contradicts("", tv = true, kind = "computer"))
+        assertFalse(HandoffPeer.contradicts(null, tv = true, kind = "tv"))
+        assertFalse(HandoffPeer.contradicts(null, tv = false, kind = "computer"))
+        assertTrue(HandoffPeer.contradicts("tv", tv = false, kind = "computer"))
+        assertTrue(HandoffPeer.contradicts("phone", tv = false, kind = "computer"))
+        assertFalse(HandoffPeer.contradicts("phone", tv = false, kind = "phone"))
+        assertFalse(HandoffPeer.contradicts("tv", tv = true, kind = ""))
+        // An older Prism (nothing said at pairing) is held only to the first rule.
+        assertFalse(HandoffPeer.contradicts("", tv = false, kind = "phone"))
+        // A TV calling with "computer" is denied before anything else.
+        val phone = Device("Pixel", "phone-1").apply { code = "112233" }
+        val liar = Device("TV", "tv-9", isTv = true, kind = "computer")
+        val r = session(phone) { HandoffPeer(liar).request(it, HandoffRequest.Pair) { phone.code } }
+        assertTrue("$r", r is HandoffResult.Failed)
+        assertTrue(phone.secrets.isEmpty())
+        // And a phone never takes one as an answer.
+        val tvPc = Device("TV", "tv-8", isTv = true, kind = "computer").apply { code = "445566" }
+        val r2 = session(tvPc) { HandoffPeer(Device("Pixel", "phone-2")).request(it, HandoffRequest.Pair) { tvPc.code } }
+        assertTrue("$r2", r2 is HandoffResult.Failed)
     }
 
     @Test fun afterPairingAComputerEndsInTheSignInAskNeverBring() {

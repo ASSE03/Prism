@@ -91,6 +91,11 @@ class ConnectReceiver(
     private val onFailed: (String) -> Unit = {},
     private val openServer: (port: Int, bind: InetAddress?) -> ServerSocket = { p, b -> ServerSocket(p, 50, b) },
     private val acceptRetryMs: Long = 200,
+    /**
+     * A proved phone finished with this computer: [signedIn] true when its sign-in was kept, false when it only paired
+     * (the phone's pairing-only connection). Sync's setup decides from this which pairings are sync pairings.
+     */
+    private val onPeer: (device: String, name: String, signedIn: Boolean) -> Unit = { _, _, _ -> },
 ) {
     private val code = PairingCode()
     /** The code a phone types (or reads from the QR link) to pair; null when not taking pairings. */
@@ -216,6 +221,9 @@ class ConnectReceiver(
             return
         }
         if (theirKind != PHONE) { link.send(HMsg.Denied(SignInStrings.ONLY_PHONE)); return }
+        // A phone never says it is a TV; and a device kept as something else than a phone is refused (it would have to
+        // pair again, with a code, to change).
+        if (hello.tv || pairings.kindOf(hello.device).let { it != null && it != PHONE }) { link.send(HMsg.Denied(SignInStrings.ONLY_PHONE)); return }
         val mine = X25519.newPrivateKey()
         val myKey = LinkKeys.hex(X25519.publicKey(mine))
         val nonce = LinkKeys.hex(LinkKeys.nonce())
@@ -239,15 +247,17 @@ class ConnectReceiver(
         }
         // Proved: a paired phone. It still has only so long to send its sign-in.
         link.deadline(signedMs)
-        pairings.noteKind(hello.device, PHONE)
         link.send(HMsg.AuthOk(LinkKeys.proof(pairingKey, "s", t)))
         val (toReceiver, toCaller) = LinkKeys.sessionKeys(shared, pairingKey, t)
         link.channel = SealedChannel(sendKey = toCaller, receiveKey = toReceiver)
         link.timeout(20_000)
         when (val cmd = link.read()) {
-            is HMsg.SignIn -> takeSignIn(link, them, cmd.values)
+            is HMsg.SignIn -> takeSignIn(link, hello.device, them, cmd.values)
             // Pairing only (the phone then sends its sign-in on a connection of its own).
-            HMsg.Ok -> _note.value = ConnectNote.Paired(them)
+            HMsg.Ok -> {
+                _note.value = ConnectNote.Paired(them)
+                runCatching { onPeer(hello.device, them, false) }
+            }
             null -> Unit
             else -> link.send(HMsg.Denied(SignInStrings.ONLY_SIGN_IN))
         }
@@ -285,7 +295,7 @@ class ConnectReceiver(
             // The phone now proves the new key, as on any later connection; only then is the pairing kept.
             val proof = link.read() as? HMsg.Auth ?: return null
             if (!LinkKeys.same(LinkKeys.proof(key, "c", t).toByteArray(), proof.mac.toByteArray())) return null
-            pairings.save(device, them, LinkKeys.hex(key))
+            pairings.save(device, them, LinkKeys.hex(key), kind = PHONE)
             proved = true
             return key
         } finally {
@@ -297,7 +307,7 @@ class ConnectReceiver(
     }
 
     /** A paired phone's sign-in: checked, asked about when it's another account, then kept (unless stopped meanwhile). */
-    private fun takeSignIn(link: DesktopLink, them: String, values: Map<String, String>) {
+    private fun takeSignIn(link: DesktopLink, device: String, them: String, values: Map<String, String>) {
         fun refuse(reason: String) {
             link.send(HMsg.Denied(reason))
             _note.value = ConnectNote.Refused(them, reason)
@@ -315,6 +325,7 @@ class ConnectReceiver(
                 link.send(HMsg.Ok)
                 _note.value = ConnectNote.SignedIn(them, r.account)
                 onSignedIn(r.account)
+                runCatching { onPeer(device, them, true) }
             }
             is SignInResult.Refused -> refuse(r.reason)
         }
@@ -392,11 +403,14 @@ class ConnectReceiver(
      * The link a phone opens (its camera, from the QR code) to pair with this computer and then offer its sign-in:
      * the phone's own pairing link (Handoff.pairingLink): address, port, name, code and `s=1`. Spaces are %20, as the
      * phone's Uri reads them. Null when not listening or no code is open.
+     *
+     * [forSync] (Settings → Sync, the computer signed in already): `y=1` instead of `s=1`, so the phone pairs for sync
+     * and doesn't offer its sign-in (plan-sync.md section Q). Phones from before sync skip `y` and just pair.
      */
-    fun pairingLink(host: String): String? {
+    fun pairingLink(host: String, forSync: Boolean = false): String? {
         val p = port ?: return null
         val c = code.value.value ?: return null
-        return "prism://pair?h=${enc(host)}&p=$p&n=${enc(name)}&c=$c&s=1"
+        return "prism://pair?h=${enc(host)}&p=$p&n=${enc(name)}&c=$c&${if (forSync) "y=1" else "s=1"}"
     }
 
     companion object {

@@ -6364,4 +6364,29 @@
     <string name="show_playing_from_playlist_info">Zobrazí \"Přehrává se z\" s názvem playlistu v přehrávači i ve frontě. Klepnutím playlist otevřete.</string>
     <string name="show_playing_from_playlist_keywords">přehrává se z playlist fronta zdroj</string>
     <string name="imp_lastfm_err_pro">Last.fm teď pro čtení historie poslechu vyžaduje placené předplatné Last.fm Pro. Historii si ale stále můžeš přenést ze stažených dat Spotify nebo z Google Takeout.</string>
+    <!-- Phone/desktop sync (plan-sync.md, section Q) -->
+    <string name="device_sync">Synchronizace</string>
+    <string name="device_sync_devices">Synchronizovaná zařízení</string>
+    <string name="device_sync_last">Naposledy synchronizováno %1$s</string>
+    <string name="device_sync_not_yet">Zatím nesynchronizováno</string>
+    <string name="device_sync_now">Synchronizovat teď</string>
+    <string name="device_sync_now_info">Vaše playlisty, Looky, Replay a další jdou oběma směry mezi vašimi zařízeními, když jsou na stejné Wi-Fi. Běží to i samo.</string>
+    <string name="device_sync_failed">Synchronizace se nezdařila: %1$s</string>
+    <string name="device_sync_forget">Zapomenout toto zařízení</string>
+    <string name="device_sync_forget_detail">%1$s se přestane synchronizovat. Vaše přihlášení zůstane.</string>
+    <string name="device_sync_pair">Spárovat zařízení</string>
+    <string name="device_sync_scan">Naskenujte fotoaparátem QR kód na počítači</string>
+    <string name="device_sync_where">Na počítači otevřete %1$s → %2$s → %3$s → %4$s.</string>
+    <string name="device_sync_type">Raději zadat kód</string>
+    <string name="device_sync_six_digits">Zadejte šest číslic, které ukazuje počítač.</string>
+    <string name="device_sync_type_address">Zadejte adresu, kterou ukazuje počítač, např. 192.168.1.5.</string>
+    <string name="device_sync_look">Stejný vzhled a nastavení</string>
+    <string name="device_sync_look_info">Váš Look a nastavení, která na obou zařízeních znamenají totéž, se navzájem následují. Nastavení jen pro jedno zařízení, jako zvukový výstup, se nikdy nesynchronizují.</string>
+    <string name="device_sync_keywords">synchronizace synchronizovat zařízení počítač pc windows telefon spárovat playlisty looky replay qr kód</string>
+    <string name="tour_sync_title">Telefon a počítač v synchronizaci</string>
+    <string name="tour_sync_about">Naskenujte fotoaparátem telefonu QR kód v Prism pro Windows. Přihlásí se a začne synchronizovat.</string>
+    <string name="tour_sync_point_1">Playlisty, Looky a Replay jdou na stejné Wi-Fi oběma směry.</string>
+    <string name="tour_sync_point_2">Běží to samo. %1$s je tu, když to chcete hned.</string>
+    <string name="tour_sync_point_3">Mimo domov se přihlaste na počítači a spárujte později v %1$s.</string>
+    <string name="tour_sync_coach">Tady jsou vaše synchronizovaná zařízení.</string>
 </resources>

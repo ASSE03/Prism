@@ -456,4 +456,11 @@
     <!-- desktop/sound -->
     <string name="d_sound_seconds">%1$s s</string>
     <!-- /desktop/sound -->
+    <!-- Phone/desktop sync (plan-sync.md, section Q) -->
+    <string name="d_sync_bringing">آپ کا Prism لا رہے ہیں…</string>
+    <string name="d_sync_here">آپ کے فون کی پلے لسٹس، Looks اور Replay یہاں ہیں</string>
+    <string name="d_sync_failed">آپ کا Prism نہیں لایا جا سکا: %1$s</string>
+    <string name="d_sync_scan">یہ QR کوڈ فون کے کیمرے سے اسکین کریں</string>
+    <string name="d_sync_typed">اسکین نہیں ہو رہا؟ فون پر «%1$s» پر ٹیپ کریں اور %2$s اور %3$s درج کریں۔</string>
+    <string name="d_whats_new_sync">یہاں QR کوڈ فون کے کیمرے سے اسکین کریں: Prism سائن اِن کر کے آپ کی پلے لسٹس، Looks اور Replay لے آتا ہے۔ ایک ہی وائی فائی پر وہ سنک رہتے ہیں۔ یہ %1$s میں ہے۔</string>
 </resources>

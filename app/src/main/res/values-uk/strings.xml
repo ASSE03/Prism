@@ -6364,4 +6364,29 @@
     <string name="show_playing_from_playlist_info">Показує «Відтворення з» із назвою плейлиста в плеєрі та в черзі. Натисніть, щоб відкрити плейлист.</string>
     <string name="show_playing_from_playlist_keywords">відтворення з плейлист черга джерело</string>
     <string name="imp_lastfm_err_pro">Last.fm тепер вимагає платну підписку Last.fm Pro, щоб прочитати вашу історію прослуховувань. Натомість ви все ще можете перенести історію із завантаження даних Spotify або Google Takeout.</string>
+    <!-- Phone/desktop sync (plan-sync.md, section Q) -->
+    <string name="device_sync">Синхронізація</string>
+    <string name="device_sync_devices">Синхронізовані пристрої</string>
+    <string name="device_sync_last">Остання синхронізація: %1$s</string>
+    <string name="device_sync_not_yet">Ще не синхронізовано</string>
+    <string name="device_sync_now">Синхронізувати зараз</string>
+    <string name="device_sync_now_info">Ваші плейлисти, оформлення, Replay та інше переходять в обидва боки між пристроями, коли вони в одній мережі Wi-Fi. Це працює й саме.</string>
+    <string name="device_sync_failed">Не вдалося синхронізувати: %1$s</string>
+    <string name="device_sync_forget">Забути цей пристрій</string>
+    <string name="device_sync_forget_detail">%1$s більше не синхронізується. Вхід в обліковий запис лишається.</string>
+    <string name="device_sync_pair">Під’єднати пристрій</string>
+    <string name="device_sync_scan">Відскануйте камерою QR-код на комп’ютері</string>
+    <string name="device_sync_where">На комп’ютері відкрийте %1$s → %2$s → %3$s → %4$s.</string>
+    <string name="device_sync_type">Ввести код вручну</string>
+    <string name="device_sync_six_digits">Введіть шість цифр, які показує комп’ютер.</string>
+    <string name="device_sync_type_address">Введіть адресу, яку показує комп’ютер, наприклад 192.168.1.5.</string>
+    <string name="device_sync_look">Однакове оформлення й налаштування</string>
+    <string name="device_sync_look_info">Ваше оформлення й налаштування, що означають те саме на обох пристроях, слідують одне за одним. Налаштування одного пристрою, як-от вивід звуку, ніколи не синхронізуються.</string>
+    <string name="device_sync_keywords">синхронізація синхронізувати пристрої комп’ютер пк windows телефон під’єднати плейлисти оформлення replay qr код</string>
+    <string name="tour_sync_title">Телефон і комп’ютер синхронно</string>
+    <string name="tour_sync_about">Відскануйте камерою телефона QR-код у Prism для Windows. Він увійде в обліковий запис і почне синхронізацію.</string>
+    <string name="tour_sync_point_1">Плейлисти, оформлення й Replay переходять в обидва боки в одній мережі Wi-Fi.</string>
+    <string name="tour_sync_point_2">Це працює саме. «%1$s» під рукою, коли треба одразу.</string>
+    <string name="tour_sync_point_3">Поза домом увійдіть на комп’ютері й під’єднайте пізніше в розділі «%1$s».</string>
+    <string name="tour_sync_coach">Тут ваші синхронізовані пристрої.</string>
 </resources>

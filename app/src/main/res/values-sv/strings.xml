@@ -6182,4 +6182,29 @@
     <string name="show_playing_from_playlist_info">Visar \"Spelar från\" med spellistans namn i spelaren och i kön. Tryck för att öppna spellistan.</string>
     <string name="show_playing_from_playlist_keywords">spelar från spellista kö källa</string>
     <string name="imp_lastfm_err_pro">Last.fm kräver nu en betald Last.fm Pro-prenumeration för att läsa din lyssningshistorik. Du kan fortfarande hämta din historik från en Spotify-datahämtning eller Google Takeout istället.</string>
+    <!-- Phone/desktop sync (plan-sync.md, section Q) -->
+    <string name="device_sync">Synkning</string>
+    <string name="device_sync_devices">Synkade enheter</string>
+    <string name="device_sync_last">Senast synkad %1$s</string>
+    <string name="device_sync_not_yet">Inte synkad än</string>
+    <string name="device_sync_now">Synka nu</string>
+    <string name="device_sync_now_info">Dina spellistor, Looks, Replay och mer går åt båda håll mellan dina enheter när de är på samma wifi. Det sker också av sig självt.</string>
+    <string name="device_sync_failed">Kunde inte synka: %1$s</string>
+    <string name="device_sync_forget">Glöm den här enheten</string>
+    <string name="device_sync_forget_detail">%1$s slutar synka. Din inloggning finns kvar.</string>
+    <string name="device_sync_pair">Para ihop en enhet</string>
+    <string name="device_sync_scan">Skanna QR-koden på datorn med kameran</string>
+    <string name="device_sync_where">Öppna %1$s → %2$s → %3$s → %4$s på datorn.</string>
+    <string name="device_sync_type">Skriv koden i stället</string>
+    <string name="device_sync_six_digits">Skriv de sex siffrorna som datorn visar.</string>
+    <string name="device_sync_type_address">Skriv adressen som datorn visar, till exempel 192.168.1.5.</string>
+    <string name="device_sync_look">Håll utseende och inställningar lika</string>
+    <string name="device_sync_look_info">Din Look och inställningarna som betyder samma sak på båda enheterna följer varandra. Inställningar för bara en enhet, som ljudutgången, synkas aldrig.</string>
+    <string name="device_sync_keywords">synka synkning enheter dator pc windows telefon para ihop spellistor looks replay qr-kod</string>
+    <string name="tour_sync_title">Din telefon och dator, i synk</string>
+    <string name="tour_sync_about">Skanna QR-koden i Prism för Windows med telefonens kamera. Den loggar in och börjar synka.</string>
+    <string name="tour_sync_point_1">Spellistor, Looks och Replay går åt båda håll på samma wifi.</string>
+    <string name="tour_sync_point_2">Det sker av sig självt. %1$s finns där när du vill ha det direkt.</string>
+    <string name="tour_sync_point_3">Hemifrån loggar du in på datorn och parar ihop senare under %1$s.</string>
+    <string name="tour_sync_coach">Här är dina synkade enheter.</string>
 </resources>

@@ -145,7 +145,8 @@ class SettingsReachTest {
     @Test fun theMapAndTheCodeAreReadWhole() {
         // 440: main's ten new phone settings (1.8.9.6, six merged with :core and four on 13 Dec): C or D, none A or B.
         // 443: three more from 1.8.9.6 (prefer explicit, videos as songs, "Playing from <playlist>"), all D.
-        assertEquals("rows in the map", 443, map.size)
+        // 444: phone/desktop sync's "Keep look and settings the same" (sync_look_settings, A; plan-sync.md D3).
+        assertEquals("rows in the map", 444, map.size)
         // 281: "stop when swiped away" is C on a computer (the close button has the desktop's own key, 7 Dec).
         // 284: the equalizer and Prism Spatial (eq, soft_spatial, soft_spatial_amount) are A since the desktop's own sound
         // chain runs them (milestone 4, B16 and B17).
@@ -159,7 +160,8 @@ class SettingsReachTest {
         // 318: Spotify's canvas first, in Canvas's sheet while signed in with the Spotify session (desktop/picture, B31).
         // 326: desktop/sound's eight (B18-B21: crossfade and Automix).
         // 327: "Download liked songs automatically" (download_likes), on as on the phone (owner 2026-12-14).
-        assertEquals("A and B settings in the map", 327, reachable.size)
+        // 328: phone/desktop sync's "Keep look and settings the same" (sync_look_settings), Speakers, TVs & browser → Sync.
+        assertEquals("A and B settings in the map", 328, reachable.size)
         assertTrue("setters read from Settings.kt: ${setters.size}", setters.size > 300)
         // Looks holds no setting of its own (a Look is all of the look settings): the map has no rows for it.
         assertEquals("every page of the map is known", phonePages.keys - "Looks", map.map { it.page }.toSet() - "Not on a page")

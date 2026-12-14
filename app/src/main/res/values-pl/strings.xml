@@ -6364,4 +6364,29 @@
     <string name="show_playing_from_playlist_info">Wyświetla \"Odtwarzanie z\" z nazwą playlisty w odtwarzaczu i w kolejce. Stuknij, aby otworzyć playlistę.</string>
     <string name="show_playing_from_playlist_keywords">odtwarzanie z playlista kolejka źródło</string>
     <string name="imp_lastfm_err_pro">Last.fm wymaga teraz płatnej subskrypcji Last.fm Pro, aby odczytać Twoją historię słuchania. Zamiast tego nadal możesz przenieść historię z pobranych danych Spotify lub Google Takeout.</string>
+    <!-- Phone/desktop sync (plan-sync.md, section Q) -->
+    <string name="device_sync">Synchronizacja</string>
+    <string name="device_sync_devices">Zsynchronizowane urządzenia</string>
+    <string name="device_sync_last">Ostatnia synchronizacja %1$s</string>
+    <string name="device_sync_not_yet">Jeszcze nie zsynchronizowano</string>
+    <string name="device_sync_now">Synchronizuj teraz</string>
+    <string name="device_sync_now_info">Twoje playlisty, Looki, Replay i więcej idą w obie strony między urządzeniami, gdy są w tej samej sieci Wi-Fi. Dzieje się to też samo.</string>
+    <string name="device_sync_failed">Nie udało się zsynchronizować: %1$s</string>
+    <string name="device_sync_forget">Zapomnij to urządzenie</string>
+    <string name="device_sync_forget_detail">%1$s przestaje się synchronizować. Twoje logowanie zostaje.</string>
+    <string name="device_sync_pair">Sparuj urządzenie</string>
+    <string name="device_sync_scan">Zeskanuj aparatem kod QR na komputerze</string>
+    <string name="device_sync_where">Na komputerze otwórz %1$s → %2$s → %3$s → %4$s.</string>
+    <string name="device_sync_type">Wpisz kod zamiast tego</string>
+    <string name="device_sync_six_digits">Wpisz sześć cyfr pokazanych na komputerze.</string>
+    <string name="device_sync_type_address">Wpisz adres pokazany na komputerze, np. 192.168.1.5.</string>
+    <string name="device_sync_look">Ten sam wygląd i ustawienia</string>
+    <string name="device_sync_look_info">Twój Look i ustawienia, które znaczą to samo na obu urządzeniach, podążają za sobą. Ustawienia jednego urządzenia, jak wyjście dźwięku, nigdy się nie synchronizują.</string>
+    <string name="device_sync_keywords">synchronizacja synchronizuj urządzenia komputer pc windows telefon paruj playlisty looki replay kod qr</string>
+    <string name="tour_sync_title">Telefon i komputer w synchronizacji</string>
+    <string name="tour_sync_about">Zeskanuj aparatem telefonu kod QR w Prism dla Windows. Zaloguje się i zacznie synchronizować.</string>
+    <string name="tour_sync_point_1">Playlisty, Looki i Replay idą w obie strony w tej samej sieci Wi-Fi.</string>
+    <string name="tour_sync_point_2">Dzieje się samo. %1$s jest pod ręką, gdy chcesz od razu.</string>
+    <string name="tour_sync_point_3">Poza domem zaloguj się na komputerze i sparuj później w %1$s.</string>
+    <string name="tour_sync_coach">Tu są Twoje zsynchronizowane urządzenia.</string>
 </resources>

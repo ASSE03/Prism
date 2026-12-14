@@ -456,4 +456,11 @@
     <!-- desktop/sound -->
     <string name="d_sound_seconds">%1$s s</string>
     <!-- /desktop/sound -->
+    <!-- Phone/desktop sync (plan-sync.md, section Q) -->
+    <string name="d_sync_bringing">Φέρνουμε το Prism σας…</string>
+    <string name="d_sync_here">Οι playlist, τα Looks και το Replay του τηλεφώνου σας είναι εδώ</string>
+    <string name="d_sync_failed">Δεν ήταν δυνατό να έρθει το Prism σας: %1$s</string>
+    <string name="d_sync_scan">Σαρώστε αυτόν τον κωδικό QR με την κάμερα του τηλεφώνου</string>
+    <string name="d_sync_typed">Δεν σαρώνεται; Στο τηλέφωνο, πατήστε «%1$s» και γράψτε %2$s και %3$s.</string>
+    <string name="d_whats_new_sync">Σαρώστε εδώ τον κωδικό QR με την κάμερα του τηλεφώνου: το Prism συνδέεται και φέρνει τις playlist, τα Looks και το Replay. Στο ίδιο Wi-Fi μένουν συγχρονισμένα. Θα το βρείτε στο %1$s.</string>
 </resources>

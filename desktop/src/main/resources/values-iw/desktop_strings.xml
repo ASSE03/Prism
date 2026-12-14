@@ -458,4 +458,11 @@
     <!-- desktop/sound -->
     <string name="d_sound_seconds">%1$s s</string>
     <!-- /desktop/sound -->
+    <!-- Phone/desktop sync (plan-sync.md, section Q) -->
+    <string name="d_sync_bringing">מביאים את ה-Prism שלך…</string>
+    <string name="d_sync_here">הפלייליסטים, ה-Looks וה-Replay מהטלפון כבר כאן</string>
+    <string name="d_sync_failed">לא ניתן היה להביא את ה-Prism שלך: %1$s</string>
+    <string name="d_sync_scan">סרקו את קוד ה-QR הזה במצלמת הטלפון</string>
+    <string name="d_sync_typed">לא מצליחים לסרוק? בטלפון, הקישו „%1$s” והזינו %2$s ו-%3$s.</string>
+    <string name="d_whats_new_sync">סרקו כאן את קוד ה-QR במצלמת הטלפון: Prism מתחבר ומביא את הפלייליסטים, ה-Looks וה-Replay. באותה רשת Wi-Fi הם נשארים מסונכרנים. נמצא ב-%1$s.</string>
 </resources>

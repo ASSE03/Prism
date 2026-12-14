@@ -1,5 +1,10 @@
 package desktop.signin
 
+import com.prism.music.sync.control.PendingSyncControl
+import com.prism.music.sync.control.SyncControl
+import com.prism.music.sync.control.SyncPairings
+import com.prism.music.sync.control.SyncPeer
+import com.prism.music.sync.control.SyncSetup
 import desktop.signin.connect.ConnectNote
 import desktop.signin.connect.ConnectReceiver
 import desktop.signin.connect.DesktopLan
@@ -44,7 +49,36 @@ class SignInController(
     name: String = ConnectReceiver.defaultName(),
     /** Connections from this computer itself: only tests take them. */
     allowLoopback: Boolean = false,
+    /**
+     * Phone/desktop sync (plan-sync.md section Q): what a fresh sync pairing starts. Null: [PendingSyncControl] (syncs
+     * nothing) until the adapters' SyncRunner is wired in, in Main.kt.
+     */
+    syncControl: SyncControl? = null,
 ) {
+    /** This computer's sync pairings ([PairingStore] keeps the marks). */
+    val syncPairings: SyncPairings = pairings.asSyncPairings
+
+    /** Sync's controls: Settings → Sync and the "Bringing your Prism…" line read it. */
+    val sync: SyncControl = syncControl ?: PendingSyncControl(syncPairings)
+
+    /** The desktop never asks the playlists offer: that sheet is the phone's. */
+    private val syncSetup = SyncSetup(syncPairings, { sync })
+
+    /**
+     * The screens that need the Connect listener now: the sign-in page's phone panel and Settings → Sync's QR share one
+     * listener, which stops only when neither needs it (one closing never stops it under the other). A set, so asking
+     * twice from one screen (Sync's fresh code after a pairing) still counts once.
+     */
+    private val holders = mutableSetOf<Holder>()
+
+    private enum class Holder { SIGN_IN_PAGE, SYNC }
+
+    /** Settings → Sync is showing its QR code: a phone that only pairs (no sign-in) is a sync pairing too. */
+    private val pairingForSync: Boolean get() = synchronized(holders) { Holder.SYNC in holders }
+
+    /** Whether the Connect listener is on (some screen needs it). */
+    val listening: Boolean get() = receiver.port != null
+
     private val _problem = MutableStateFlow<String?>(null)
     /** Why the phone panel has no link (no network, couldn't listen, stopped listening). */
     val problem: StateFlow<String?> = _problem.asStateFlow()
@@ -53,6 +87,7 @@ class SignInController(
         store, pairings, name = name, allowLoopback = allowLoopback,
         onSignedIn = { afterSignIn() },
         onFailed = { _problem.value = it },
+        onPeer = { device, them, signedIn -> if (signedIn || pairingForSync) syncSetup.paired(SyncPeer(device, them)) },
     )
 
     val account: StateFlow<Account?> = store.account
@@ -74,7 +109,24 @@ class SignInController(
     val signOutProblem: StateFlow<String?> = _signOutProblem.asStateFlow()
 
     /** Starts listening for the phone (the page's phone panel is showing). */
-    fun openPhone() {
+    fun openPhone() = open(Holder.SIGN_IN_PAGE)
+
+    /** The sign-in page's panel went: listening stops unless Settings → Sync still shows its QR. */
+    fun closePhone() = close(Holder.SIGN_IN_PAGE)
+
+    private fun open(who: Holder) {
+        synchronized(holders) { holders += who }
+        listen()
+    }
+
+    private fun close(who: Holder) {
+        synchronized(holders) {
+            holders -= who
+            if (holders.isEmpty()) receiver.stop()
+        }
+    }
+
+    private fun listen() {
         val host = address()
         if (host == null) { _problem.value = SignInStrings.NO_NETWORK; return }
         val at = bind ?: runCatching { InetAddress.getByName(host) }.getOrNull()
@@ -82,10 +134,37 @@ class SignInController(
         _problem.value = null
     }
 
-    fun closePhone() = receiver.stop()
-
     /** The link for the QR code now (it changes with the code). */
     fun link(): String? = address()?.let(receiver::pairingLink)
+
+    /**
+     * Settings → Sync's "Pair a device" (section Q, "Other cases"): listens as the sign-in page does, and a phone that
+     * pairs is a sync pairing, signed in here already or not. [closeSyncPairing] when it goes.
+     */
+    fun openSyncPairing() = open(Holder.SYNC)
+
+    /** Settings → Sync's QR went: listening stops unless the sign-in page still shows its phone panel. */
+    fun closeSyncPairing() = close(Holder.SYNC)
+
+    /** Settings → Sync's QR link: pairs for sync without offering the phone's sign-in (`y=1`). */
+    fun syncLink(): String? = address()?.let { receiver.pairingLink(it, forSync = true) }
+
+    /** What Settings → Sync works with: the sync controls and this computer's pairing QR, code and address. */
+    val syncPanel: SyncPanel = object : SyncPanel {
+        override val control: SyncControl get() = sync
+        override val code: StateFlow<String?> get() = this@SignInController.code
+        override fun open() = openSyncPairing()
+        override fun close() = closeSyncPairing()
+        override fun link(): String? = syncLink()
+        override fun typedAddress(): String? = this@SignInController.typedAddress()
+    }
+
+    /** This computer's address and the port it listens on, as typed on the phone when the camera can't read the QR. */
+    fun typedAddress(): String? {
+        val host = address() ?: return null
+        val p = receiver.port ?: return null
+        return if (p == com.prism.music.connect.Handoff.PORT) host else "$host:$p"
+    }
 
     /** Signs in from a phone backup file: only its Accounts part is read. */
     fun signInFromBackup(file: File): SignInResult {
@@ -112,6 +191,7 @@ class SignInController(
 
     /** At exit: stops listening (every connection with it) and the background work. */
     fun close() {
+        synchronized(holders) { holders.clear() }
         receiver.stop()
         scope.cancel()
     }
@@ -119,6 +199,20 @@ class SignInController(
     private fun afterSignIn() {
         scope.launch { runCatching { fillIn(store) } }
     }
+}
+
+/** Settings → Sync's side of the sign-in controller (tests fake it). */
+interface SyncPanel {
+    val control: SyncControl
+    /** The six-digit code while pairing is open (null otherwise). */
+    val code: StateFlow<String?>
+    /** "Pair a device" shown: listen for a phone; a phone that pairs is a sync pairing. */
+    fun open()
+    fun close()
+    /** The QR's link (`y=1`), or null when not listening. */
+    fun link(): String?
+    /** The address a phone types instead ("192.168.1.5", ":port" only when not Connect's own). */
+    fun typedAddress(): String?
 }
 
 /** Windows' own file dialog for a phone backup (a .zip). Null when the listener cancels. */
