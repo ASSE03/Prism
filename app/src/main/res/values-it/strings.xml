@@ -6284,6 +6284,7 @@
     <string name="show_playing_from_playlist_info">Mostra \"In riproduzione da\" con il nome della playlist nel lettore e nella coda. Toccalo per aprire la playlist.</string>
     <string name="show_playing_from_playlist_keywords">in riproduzione da playlist coda origine</string>
     <string name="imp_lastfm_err_pro">Last.fm ora richiede un abbonamento a pagamento a Last.fm Pro per leggere la cronologia di ascolto. Puoi comunque importare la tua cronologia da un download di dati di Spotify o da Google Takeout.</string>
+    <string name="playback_transitions">Transizioni</string>
     <string name="mirror_title">Tieni le playlist di Prism nel tuo account YouTube</string>
     <string name="mirror_info">Ogni playlist che crei in Prism ha una copia privata nel tuo account YouTube Music, così è su ogni dispositivo collegato a quell’account, su qualsiasi rete. Le modifiche fatte da una parte o dall’altra si seguono. Copertine e cartelle restano in Prism, e le playlist che hai creato su YouTube non vengono mai modificate.</string>
     <string name="mirror_keywords">sincronizza playlist youtube account copia dispositivi computer sync</string>

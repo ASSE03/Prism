@@ -6193,6 +6193,7 @@
     <string name="show_playing_from_playlist_info">پلیئر اور قطار میں پلے لسٹ کے نام کے ساتھ \"سے چل رہا ہے\" دکھاتا ہے۔ پلے لسٹ کھولنے کے لیے اس پر ٹیپ کریں۔</string>
     <string name="show_playing_from_playlist_keywords">سے چل رہا ہے پلے لسٹ قطار ماخذ</string>
     <string name="imp_lastfm_err_pro">آپ کی سننے کی ہسٹری پڑھنے کے لیے Last.fm اب ادائیگی والی Last.fm Pro سبسکرپشن مانگتا ہے۔ اس کے بجائے آپ اب بھی Spotify ڈیٹا ڈاؤن لوڈ یا Google Takeout سے اپنی ہسٹری لا سکتے ہیں۔</string>
+    <string name="playback_transitions">ٹرانزیشنز</string>
     <string name="mirror_title">Prism کی پلے لسٹس اپنے YouTube اکاؤنٹ میں رکھیں</string>
     <string name="mirror_info">Prism میں بنائی گئی ہر پلے لسٹ کی ایک نجی کاپی آپ کے YouTube Music اکاؤنٹ میں رہتی ہے، تاکہ وہ کسی بھی نیٹ ورک پر، اس اکاؤنٹ سے سائن اِن ہر ڈیوائس پر ہو۔ کسی بھی طرف کی گئی تبدیلیاں دوسری طرف بھی پہنچتی ہیں۔ کورز اور فولڈرز Prism ہی میں رہتے ہیں، اور YouTube پر آپ کی بنائی ہوئی پلے لسٹس کبھی تبدیل نہیں کی جاتیں۔</string>
     <string name="mirror_keywords">سنک پلے لسٹ یوٹیوب اکاؤنٹ کاپی ڈیوائس کمپیوٹر sync playlists youtube</string>

@@ -1078,7 +1078,7 @@ const val V1_9_0 = 73
                 tr(R.string.tour_188_mix_point_4),
             ),
             listOf(PrismIcons.Shuffle, PrismIcons.Queue),
-            showMe = Routes.settings(SettingsPageId.PLAYBACK.key, find = tr(R.string.playback_song_to_song)),
+            showMe = Routes.settings(SettingsPageId.PLAYBACK.key, find = tr(R.string.playback_transitions)),
             topic = TourTopic.PLAYING,
             coach = ShowMeCoach(TourAnchor.CROSSFADE, tr(R.string.tour_188_mix_coach)),
         ),

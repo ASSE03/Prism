@@ -6375,6 +6375,7 @@
     <string name="show_playing_from_playlist_info">Wyświetla \"Odtwarzanie z\" z nazwą playlisty w odtwarzaczu i w kolejce. Stuknij, aby otworzyć playlistę.</string>
     <string name="show_playing_from_playlist_keywords">odtwarzanie z playlista kolejka źródło</string>
     <string name="imp_lastfm_err_pro">Last.fm wymaga teraz płatnej subskrypcji Last.fm Pro, aby odczytać Twoją historię słuchania. Zamiast tego nadal możesz przenieść historię z pobranych danych Spotify lub Google Takeout.</string>
+    <string name="playback_transitions">Przejścia</string>
     <string name="mirror_title">Przechowuj playlisty Prism na koncie YouTube</string>
     <string name="mirror_info">Każda playlista utworzona w Prism dostaje prywatną kopię na Twoim koncie YouTube Music, więc jest na każdym urządzeniu zalogowanym na to konto, w każdej sieci. Zmiany z obu stron są przenoszone. Okładki i foldery zostają w Prism, a playlisty utworzone na YouTube nigdy nie są zmieniane.</string>
     <string name="mirror_keywords">synchronizacja playlisty youtube konto kopia urządzenia komputer sync</string>

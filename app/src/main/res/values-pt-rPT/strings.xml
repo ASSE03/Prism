@@ -6284,6 +6284,7 @@
     <string name="show_playing_from_playlist_info">Mostra \"A tocar de\" com o nome da playlist no leitor e na fila. Toque para abrir a playlist.</string>
     <string name="show_playing_from_playlist_keywords">a tocar de playlist fila origem</string>
     <string name="imp_lastfm_err_pro">O Last.fm pede agora uma subscrição paga do Last.fm Pro para ler o seu histórico de reprodução. Ainda pode trazer o seu histórico de uma transferência de dados do Spotify ou do Google Takeout.</string>
+    <string name="playback_transitions">Transições</string>
     <string name="mirror_title">Manter as playlists do Prism na sua conta do YouTube</string>
     <string name="mirror_info">Cada playlist que cria no Prism recebe uma cópia privada na sua conta do YouTube Music, para estar em todos os dispositivos com sessão iniciada nessa conta, em qualquer rede. As alterações feitas de qualquer um dos lados acompanham. As capas e as pastas ficam no Prism, e as playlists que criou no YouTube nunca são alteradas.</string>
     <string name="mirror_keywords">sincronizar playlists youtube conta cópia dispositivos computador sync</string>

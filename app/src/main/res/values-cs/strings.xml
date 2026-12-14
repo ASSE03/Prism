@@ -6375,6 +6375,7 @@
     <string name="show_playing_from_playlist_info">Zobrazí \"Přehrává se z\" s názvem playlistu v přehrávači i ve frontě. Klepnutím playlist otevřete.</string>
     <string name="show_playing_from_playlist_keywords">přehrává se z playlist fronta zdroj</string>
     <string name="imp_lastfm_err_pro">Last.fm teď pro čtení historie poslechu vyžaduje placené předplatné Last.fm Pro. Historii si ale stále můžeš přenést ze stažených dat Spotify nebo z Google Takeout.</string>
+    <string name="playback_transitions">Přechody</string>
     <string name="mirror_title">Uchovávat playlisty Prismu ve vašem účtu YouTube</string>
     <string name="mirror_info">Každý playlist, který vytvoříte v Prismu, dostane soukromou kopii ve vašem účtu YouTube Music, takže je na každém zařízení, kde jste přihlášeni, v jakékoli síti. Změny na kterékoli straně se přenesou. Obaly a složky zůstávají v Prismu a playlisty, které jste vytvořili na YouTube, se nikdy nemění.</string>
     <string name="mirror_keywords">synchronizace playlisty youtube účet kopie zařízení počítač sync</string>

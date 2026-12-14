@@ -6102,6 +6102,7 @@
     <string name="show_playing_from_playlist_info">플레이어와 대기열에 재생목록 이름과 함께 \"재생 출처\"를 표시합니다. 탭하면 재생목록이 열립니다.</string>
     <string name="show_playing_from_playlist_keywords">재생 출처 재생목록 대기열</string>
     <string name="imp_lastfm_err_pro">청취 기록을 읽어오려면 이제 유료 Last.fm Pro 구독이 필요해요. 대신 Spotify 데이터 다운로드나 Google Takeout에서 기록을 가져올 수 있어요.</string>
+    <string name="playback_transitions">전환</string>
     <string name="mirror_title">Prism 재생목록을 YouTube 계정에 보관</string>
     <string name="mirror_info">Prism에서 만든 재생목록마다 YouTube Music 계정에 비공개 사본이 만들어져, 그 계정으로 로그인한 모든 기기에서 어떤 네트워크로든 볼 수 있어요. 어느 쪽에서 바꿔도 반영돼요. 커버와 폴더는 Prism에 남고, YouTube에서 만든 재생목록은 절대 바뀌지 않아요.</string>
     <string name="mirror_keywords">동기화 재생목록 유튜브 계정 사본 기기 컴퓨터 sync playlists youtube</string>

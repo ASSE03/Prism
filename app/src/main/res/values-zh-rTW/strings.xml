@@ -6102,6 +6102,7 @@
     <string name="show_playing_from_playlist_info">在播放器和佇列中顯示帶有播放清單名稱的「播放自」。輕觸即可開啟該播放清單。</string>
     <string name="show_playing_from_playlist_keywords">播放自 播放清單 佇列 來源</string>
     <string name="imp_lastfm_err_pro">Last.fm 現在需要付費的 Last.fm Pro 訂閱才能讀取你的聆聽紀錄。你仍然可以改從 Spotify 資料下載或 Google Takeout 匯入紀錄。</string>
+    <string name="playback_transitions">轉場</string>
     <string name="mirror_title">將 Prism 的播放清單保存在你的 YouTube 帳戶中</string>
     <string name="mirror_info">你在 Prism 建立的每個播放清單都會在你的 YouTube Music 帳戶中有一份私人副本，因此在任何網路下，登入該帳戶的每台裝置上都有它。任一邊的變更都會同步到另一邊。封面和資料夾留在 Prism 中，你在 YouTube 上建立的播放清單永遠不會被變更。</string>
     <string name="mirror_keywords">同步 播放清單 youtube 帳戶 副本 裝置 電腦 sync</string>

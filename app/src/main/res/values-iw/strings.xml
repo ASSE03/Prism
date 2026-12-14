@@ -6284,6 +6284,7 @@
     <string name="show_playing_from_playlist_info">מציג \"מתנגן מתוך\" עם שם הפלייליסט בנגן ובתור. הקש עליו כדי לפתוח את הפלייליסט.</string>
     <string name="show_playing_from_playlist_keywords">מתנגן מתוך פלייליסט תור מקור</string>
     <string name="imp_lastfm_err_pro">Last.fm דורש כעת מנוי Last.fm Pro בתשלום כדי לקרוא את היסטוריית ההאזנה שלך. במקום זאת עדיין אפשר להביא את ההיסטוריה מהורדת נתונים של Spotify או מ-Google Takeout.</string>
+    <string name="playback_transitions">מעברים</string>
     <string name="mirror_title">שמירת הפלייליסטים של Prism בחשבון YouTube שלך</string>
     <string name="mirror_info">לכל פלייליסט שיצרת ב-Prism יש עותק פרטי בחשבון YouTube Music שלך, כך שהוא נמצא בכל מכשיר שמחובר לחשבון, בכל רשת. שינויים מכל צד עוברים לצד השני. העטיפות והתיקיות נשארות ב-Prism, ופלייליסטים שיצרת ב-YouTube אף פעם לא משתנים.</string>
     <string name="mirror_keywords">סנכרון פלייליסטים יוטיוב חשבון עותק מכשירים מחשב sync playlists youtube</string>

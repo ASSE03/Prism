@@ -6193,6 +6193,7 @@
     <string name="show_playing_from_playlist_info">Ipinapakita ang \"Nagpe-play mula sa\" kasama ang pangalan ng playlist sa player at sa queue. I-tap ito para buksan ang playlist.</string>
     <string name="show_playing_from_playlist_keywords">nagpe-play mula sa playlist queue pinagmulan</string>
     <string name="imp_lastfm_err_pro">Humihingi na ngayon ang Last.fm ng may bayad na subscription sa Last.fm Pro para mabasa ang iyong history ng pakikinig. Maaari mo pa ring dalhin ang iyong history mula sa data download ng Spotify o Google Takeout sa halip.</string>
+    <string name="playback_transitions">Mga transition</string>
     <string name="mirror_title">Itago ang mga playlist ng Prism sa iyong YouTube account</string>
     <string name="mirror_info">Bawat playlist na ginawa mo sa Prism ay may pribadong kopya sa iyong YouTube Music account, kaya nasa bawat device na naka-sign in dito, sa kahit anong network. Sumusunod ang mga pagbabago mula sa alinmang panig. Nananatili sa Prism ang mga cover at folder, at hindi kailanman binabago ang mga playlist na ginawa mo sa YouTube.</string>
     <string name="mirror_keywords">sync playlist youtube account kopya device computer desktop</string>

@@ -6269,6 +6269,7 @@
     <string name="show_playing_from_playlist_info">Shows \"Playing from\" with the playlist\'s name on the player and in the queue. Tap it to open the playlist.</string>
     <string name="show_playing_from_playlist_keywords">playing from playlist queue source</string>
     <string name="imp_lastfm_err_pro">Last.fm now asks for a paid Last.fm Pro subscription to read your listening history. You can still bring your history from a Spotify data download or Google Takeout instead.</string>
+    <string name="playback_transitions">Transitions</string>
     <string name="mirror_title">Keep Prism\'s playlists in your YouTube account</string>
     <string name="mirror_info">Each playlist you make in Prism gets a private copy in your YouTube Music account, so it\'s on every device signed in to it, on any network. Changes made on either side follow. Covers and folders stay in Prism, and playlists you made on YouTube are never changed.</string>
     <string name="mirror_keywords">sync playlists youtube account copy mirror devices computer desktop</string>
