@@ -82,6 +82,10 @@ class SyncEngine(val store: SyncStore, kinds: List<DataKind>) {
     private val registers: Map<String, RegisterKind>
     private val lists: Map<String, ListKind>
     private val failures = LinkedHashMap<ItemKey, Pair<Int, String>>()
+    /** App rows (or lists) [scan] can't write: over this build's limits. Tried again on every scan. */
+    private val refused = LinkedHashMap<ItemKey, String>()
+    /** Per list waiting on the app: the app's list when the store last rebased onto it (rebased again only if it moves). */
+    private val rebasedFrom = HashMap<ItemKey, List<Member>>()
 
     init {
         val names = kinds.map { it.name }
@@ -96,18 +100,21 @@ class SyncEngine(val store: SyncStore, kinds: List<DataKind>) {
     /** The app's rows of every kind (or of [only]) written as this device's changes; the changes written. */
     @Synchronized
     fun scan(only: Collection<String>? = null): List<Change> {
-        deliverPending()
+        runCatching { deliverPending() }
         val waiting = store.pending()
         val out = ArrayList<Change>()
         for (k in registers.values) {
             if (only != null && k.name !in only) continue
             val rows = k.rows() ?: continue
+            refused.keys.removeAll { it.kind == k.name }
             val have = store.live(k.name)
             val edits = ArrayList<Edit>()
             for ((id, v) in rows) {
-                if (ItemKey(k.name, id) in waiting) continue
+                val key = ItemKey(k.name, id)
+                if (key in waiting) continue
                 val h = have[id]
-                if (h == null || !k.same(h, v)) edits += Edit(k.name, id, v)
+                if (h != null && k.same(h, v)) continue
+                if (store.writable(k.name, id, v)) edits += Edit(k.name, id, v) else refused[key] = TOO_BIG
             }
             for (id in have.keys) if (id !in rows && ItemKey(k.name, id) !in waiting) edits += Edit(k.name, id, null)
             for (chunk in chunks(edits)) out += store.write(chunk)
@@ -116,9 +123,11 @@ class SyncEngine(val store: SyncStore, kinds: List<DataKind>) {
         for (k in lists.values) {
             if (only != null && k.name !in only) continue
             val all = k.lists() ?: continue
+            refused.keys.removeAll { it.kind == k.name }
             for ((listId, members) in all) {
                 if ((k.name to listId) in waitingLists || (k.parent != null && ItemKey(k.parent!!, listId) in waiting)) continue
-                out += OrderedLists.set(store, k.name, listId, members, k::same)
+                try { out += OrderedLists.set(store, k.name, listId, members, k::same) }
+                catch (e: IllegalArgumentException) { refused[ItemKey(k.name, listId)] = e.message ?: TOO_BIG }
             }
         }
         return out
@@ -128,8 +137,8 @@ class SyncEngine(val store: SyncStore, kinds: List<DataKind>) {
     fun hello(): SyncHello = store.hello()
 
     /** One page of the answer to another device's hello: what it hasn't seen. */
-    fun answer(hello: SyncHello, maxChanges: Int = store.limits.pageChanges, maxBytes: Int = store.limits.pageBytes): SyncBatch =
-        store.batchFor(hello, maxChanges, maxBytes)
+    fun answer(hello: SyncHello, maxChanges: Int = store.limits.pageChanges, maxBytes: Int = store.limits.pageBytes, peerKey: String? = null): SyncBatch =
+        store.batchFor(hello, maxChanges, maxBytes, peerKey)
 
     /**
      * Applies a page from the other device (its answer to this device's [hello]) and delivers what won to the kinds.
@@ -140,20 +149,24 @@ class SyncEngine(val store: SyncStore, kinds: List<DataKind>) {
      *   (nothing applied).
      */
     @Synchronized
-    fun receive(batch: SyncBatch): List<Change> {
-        val won = store.apply(batch)
+    fun receive(batch: SyncBatch, peerKey: String? = null): List<Change> {
+        val won = store.apply(batch, peerKey)
         runCatching { deliverPending() }
         return won
     }
 
     /** Kinds with items whose deliveries keep failing, for the UI ("Some playlists couldn't be updated: ..."). */
     @Synchronized fun quarantined(): List<Quarantined> =
-        failures.entries.groupBy { it.key.kind }.map { (kind, list) ->
-            Quarantined(kind, list.maxOf { it.value.first }, list.last().value.second, list.size)
-        }
+        (failures.entries.map { it.key to it.value } + refused.entries.map { it.key to (1 to it.value) })
+            .groupBy { it.first.kind }.map { (kind, list) ->
+                Quarantined(kind, list.maxOf { it.second.first }, list.last().second.second, list.size)
+            }
 
-    /** The items (a list: its kind and list id) whose deliveries keep failing, with the last error. */
-    @Synchronized fun quarantinedItems(): Map<ItemKey, String> = failures.mapValues { it.value.second }
+    /**
+     * The items (a list: its kind and list id) whose deliveries keep failing, and the app's rows this build can't sync
+     * (over its limits), with the last error.
+     */
+    @Synchronized fun quarantinedItems(): Map<ItemKey, String> = failures.mapValues { it.value.second } + refused
 
     /**
      * Hands every pending change to its kind, item by item where needed. An item the app changed since the change
@@ -180,12 +193,16 @@ class SyncEngine(val store: SyncStore, kinds: List<DataKind>) {
                 when {
                     same(k, app, incoming) -> done += key
                     !same(k, app, store.pendingBase(key)?.value) ->
-                        // Changed in the app since this came in: the app's value is the newer edit.
-                        { local += Edit(k.name, key.id, app, after = store.get(k.name, key.id)?.stamp); done += key }
+                        // Changed in the app since this came in: the app's value is the newer edit (if it can be written).
+                        if (store.writable(k.name, key.id, app)) local += Edit(k.name, key.id, app, after = store.get(k.name, key.id)?.stamp)
+                        else fail(key, TOO_BIG)
                     else -> give[key.id] = incoming
                 }
             }
-            for (chunk in chunks(local)) store.write(chunk)
+            for (chunk in chunks(local)) {
+                val keys = chunk.map { ItemKey(it.kind, it.id) }
+                if (attempt(keys.first()) { store.write(chunk) }) { done += keys; keys.forEach { failures.remove(it) } }
+            }
             if (give.isEmpty()) continue
             val ok = runCatching { k.applyIncoming(give) }.isSuccess
             for ((id, v) in give) {
@@ -210,17 +227,22 @@ class SyncEngine(val store: SyncStore, kinds: List<DataKind>) {
                 if (parent != null && store.value(parent, listId) == null) { done += listKeys; continue }
                 var incoming = OrderedLists.members(store, k.name, listId)
                 val app = apps?.get(listId)
+                val listKey = ItemKey(k.name, listId)
                 if (app != null) {
-                    if (sameList(k, app, incoming)) { done += listKeys; failures.remove(ItemKey(k.name, listId)); continue }
-                    val base = baseMembers(k.name, listId)
+                    if (sameList(k, app, incoming)) { done += listKeys; failures.remove(listKey); rebasedFrom.remove(listKey); continue }
+                    // The app's edits since: against the list before the incoming changes, or, once rebased, against
+                    // the app's list then (so a list that keeps failing isn't written again on every try).
+                    val base = rebasedFrom[listKey] ?: baseMembers(k.name, listId)
                     if (!sameList(k, app, base)) {
                         // Changed in the app since this came in: its own edits go in on top, then the merged list goes back.
-                        OrderedLists.rebase(store, k.name, listId, base, app, k::same)
+                        val rebased = attempt(listKey) { OrderedLists.rebase(store, k.name, listId, base, app, k::same) }
+                        if (!rebased) { if (parent != null) failedParents += ItemKey(parent, listId); continue }
+                        rebasedFrom[listKey] = app
                         incoming = OrderedLists.members(store, k.name, listId)
                     }
                 }
-                val delivered = attempt(ItemKey(k.name, listId)) { k.applyIncoming(mapOf(listId to incoming)) }
-                if (delivered) done += listKeys
+                val delivered = attempt(listKey) { k.applyIncoming(mapOf(listId to incoming)) }
+                if (delivered) { done += listKeys; rebasedFrom.remove(listKey) }
                 else if (parent != null) failedParents += ItemKey(parent, listId)
             }
         }
@@ -229,7 +251,9 @@ class SyncEngine(val store: SyncStore, kinds: List<DataKind>) {
         val finished = done - failedParents
         if (finished.isNotEmpty()) store.delivered(finished)
         val left = store.pending()
-        failures.keys.retainAll { f -> left.any { it == f || (listOwning(it.kind)?.name == f.kind && listIdOf(it) == f.id) } }
+        fun stillWaiting(f: ItemKey) = left.any { it == f || (listOwning(it.kind)?.name == f.kind && listIdOf(it) == f.id) }
+        failures.keys.retainAll(::stillWaiting)
+        rebasedFrom.keys.retainAll(::stillWaiting)
         return left.none { it.kind in registers || listOwning(it.kind) != null }
     }
 
@@ -238,9 +262,12 @@ class SyncEngine(val store: SyncStore, kinds: List<DataKind>) {
         failures.remove(key)
         true
     } catch (e: Exception) {
-        val before = failures[key]?.first ?: 0
-        failures[key] = (before + 1) to (e.message ?: e.javaClass.simpleName)
+        fail(key, e.message ?: e.javaClass.simpleName)
         false
+    }
+
+    private fun fail(key: ItemKey, error: String) {
+        failures[key] = ((failures[key]?.first ?: 0) + 1) to error
     }
 
     private fun same(k: DataKind, a: String?, b: String?) = if (a == null || b == null) a == b else k.same(a, b)
@@ -262,6 +289,10 @@ class SyncEngine(val store: SyncStore, kinds: List<DataKind>) {
     private fun listOwning(kind: String): ListKind? =
         lists[kind] ?: lists[kind.removeSuffix("#value")]?.takeIf { kind.endsWith("#value") }
             ?: lists[kind.removeSuffix("#order")]?.takeIf { kind.endsWith("#order") }
+
+    private companion object {
+        const val TOO_BIG = "over this build's sync limits (id or value too long)"
+    }
 
     /** Edits in frames of at most about [SyncStore.PAGE_BYTES] (each frame lands whole). */
     private fun chunks(edits: List<Edit>): List<List<Edit>> {

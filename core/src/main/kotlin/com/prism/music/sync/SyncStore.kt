@@ -5,6 +5,7 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.decodeFromStream
 import kotlinx.serialization.json.encodeToStream
+import java.security.MessageDigest
 import java.util.TreeMap
 import java.util.TreeSet
 import java.util.UUID
@@ -34,9 +35,22 @@ data class SyncLimits(
     val maxUnknownBytes: Long = SyncStore.MAX_UNKNOWN_BYTES,
     /** A change stamped further ahead of this device's time than this is skipped. */
     val maxFutureMs: Long = SyncStore.MAX_FUTURE_MS,
-    /** The least time between two new ids taken on one peer's word. */
+    /** The least time between two new ids taken on one peer's word, and between any two new ids. */
     val reidEveryMs: Long = SyncStore.REID_EVERY_MS,
-)
+    /** The most bytes one incoming page may carry (its changes, encoded): a bigger page is refused before it lands. */
+    val maxPageBytes: Long = SyncStore.MAX_PAGE_BYTES_IN,
+    /** The most paired devices this one keeps track of: a page from one more is refused ([SyncStore.forgetPeer]). */
+    val maxPeers: Int = SyncStore.MAX_PEERS,
+    /** The most new ids this device takes in any 7 days, whoever asks. */
+    val maxReidsAWeek: Int = SyncStore.MAX_REIDS_A_WEEK,
+) {
+    companion object {
+        /** The phone's: a 32 MB store (it fits the smallest heap Prism runs on, the Galaxy A16's). */
+        val PHONE = SyncLimits(maxStoreBytes = SyncStore.PHONE_STORE_BYTES)
+        /** The desktop's: a 128 MB store. */
+        val DESKTOP = SyncLimits(maxStoreBytes = SyncStore.MAX_STORE_BYTES)
+    }
+}
 
 /**
  * One device's sync data:
@@ -85,14 +99,22 @@ class SyncStore private constructor(
     private val pending = TreeMap<ItemKey, Change?>()
     /** When each held deletion marker was first held here (this device's time). */
     private val heldSince = HashMap<ItemKey, Long>()
-    /** Direct peers: what each has seen, and when it was last heard from. */
+    /** Paired peers, by the transport's peer key: what each has seen, and when it was last heard from. */
     private val peers = HashMap<String, Peer>()
     /** Per origin device: when this device last got a change made by it. */
     private val heard = HashMap<String, Long>()
     /** Per origin device: its highest-numbered change held here (this device's own included). */
     private val heads = HashMap<String, Head>()
-    /** Per peer: when this device last took a new id on its word. */
+    /** Per peer key: when this device last took a new id on its word. */
     private val reidAt = HashMap<String, Long>()
+    /** When this device took its latest new ids, whoever asked: at most one a day and [SyncLimits.maxReidsAWeek] a week. */
+    private val reids = ArrayList<Long>()
+    /** Bumped with each new id: log frames written before it are never replayed onto the new id's snapshot. */
+    private var epoch = 0L
+    /** Device ids retired here (their marker is held); never this device's current id. Never counted in [seen]. */
+    private val retiredIds = HashSet<String>()
+    /** Per retired id: the highest change under it got in the exchange under way; its next page is asked from there. */
+    private val progress = HashMap<String, Long>()
     /** Fingerprints of this device's latest hellos: a batch must answer one of them. */
     private val hellos = ArrayDeque<String>()
     private var snapshotBytes = 0L
@@ -109,7 +131,7 @@ class SyncStore private constructor(
      */
     private var proof = false
     private var evidence = false
-    private val clashVotes = HashMap<String, Int>()
+    private val clashVotes = HashMap<String, Int>() // per peer key
     /** Ids retired here (a marker said so) whose old device was this one: take a new id at the end of the exchange. */
     private var retiredMe = false
     /** A new id was due but couldn't be written: tried again at the end of the next exchange. */
@@ -154,8 +176,20 @@ class SyncStore private constructor(
     /** How many items (deletion markers included) the store holds. */
     @Synchronized fun size(): Int = items.size
 
-    /** The encoded size of everything the store holds, in bytes. */
-    @Synchronized fun bytes(): Long = totalBytes
+    /** The encoded size of everything the store holds, in bytes: its items, and what it keeps of devices and peers. */
+    @Synchronized fun bytes(): Long = totalBytes + metaBytes()
+
+    private fun metaBytes(): Long {
+        var n = 0L
+        for (d in seen.keys) n += jsonSize(d) + 24
+        for (d in heard.keys) n += jsonSize(d) + 24
+        for (d in heads.keys) n += jsonSize(d) + 120
+        for ((k, p) in peers) { n += jsonSize(k) + 32; for (d in p.seen.keys) n += jsonSize(d) + 24 }
+        for (k in clashVotes.keys) n += jsonSize(k) + 16
+        for (k in reidAt.keys) n += jsonSize(k) + 24
+        n += reids.size * 16L
+        return n
+    }
 
     /** Items changed by other devices that the app hasn't confirmed it has ([delivered]). */
     @Synchronized fun pending(): Set<ItemKey> = TreeSet(pending.keys)
@@ -166,8 +200,17 @@ class SyncStore private constructor(
      */
     @Synchronized fun pendingBase(key: ItemKey): Change? = pending[key]
 
-    /** The devices this one exchanges with directly. */
+    /** The paired devices this one exchanges with directly, by peer key (the device id when none was given). */
     @Synchronized fun peers(): Set<String> = HashSet(peers.keys)
+
+    /** Whether [write] would take this edit (an id and value within this build's limits). */
+    fun writable(kind: String, id: String, value: String?): Boolean =
+        validKey(kind, id) && (value == null || jsonSize(value) <= MAX_VALUE)
+
+    /** Forgets a paired device (the listener unpaired it): what it had seen, and its re-id and clash records. */
+    @Synchronized fun forgetPeer(peerKey: String) {
+        peers.remove(peerKey); clashVotes.remove(peerKey); reidAt.remove(peerKey)
+    }
 
     /** Device ids retired because two devices used them (each holds a marker). */
     @Synchronized fun retired(): Set<String> = range(RETIRED, "").filter { it.value != null }.mapTo(HashSet()) { it.id }
@@ -213,7 +256,9 @@ class SyncStore private constructor(
 
     /** The first message to another device: what this one has seen. A batch must answer one of the latest few. */
     @Synchronized fun hello(): SyncHello {
-        val h = SyncHello(device, HashMap(seen))
+        val asked = HashMap(seen)
+        for (r in retiredIds) asked[r] = progress[r] ?: 0L
+        val h = SyncHello(device, asked, retired = digests(retiredIds))
         val f = h.fingerprint()
         hellos.remove(f)
         hellos.addLast(f)
@@ -226,11 +271,16 @@ class SyncStore private constructor(
      * [maxChanges] of them and about [maxBytes] (one change at least). [SyncBatch.more] says whether more remain. An
      * empty batch for a protocol this build doesn't know.
      */
-    @Synchronized fun batchFor(hello: SyncHello, maxChanges: Int = limits.pageChanges, maxBytes: Int = limits.pageBytes): SyncBatch {
+    @Synchronized fun batchFor(hello: SyncHello, maxChanges: Int = limits.pageChanges, maxBytes: Int = limits.pageBytes, peerKey: String? = null): SyncBatch {
         val answers = hello.fingerprint()
-        if (hello.protocol !in 1..SyncHello.PROTOCOL || hello.seen.size > limits.maxDevices) return SyncBatch(device, emptyList(), emptyMap(), answers = answers)
-        if (hello.device != device) peers[hello.device]?.let { peers[hello.device] = Peer(hello.seen, localNow()) }
-        val missing = items.values.filter { it.seq > (hello.seen[it.origin] ?: 0L) }
+        if (hello.protocol !in 1..SyncHello.PROTOCOL || hello.seen.size > limits.maxDevices || hello.retired.size > limits.maxDevices)
+            return SyncBatch(device, emptyList(), emptyMap(), answers = answers)
+        val peer = peerKey ?: hello.device
+        if (hello.device != device) peers[peer]?.let { peers[peer] = Peer(hello.seen, localNow()) }
+        // Retired ids: sent from where the asker's exchange got to, unless both already hold the same under them.
+        val mine = if (hello.retired.isEmpty()) emptyMap() else digests(hello.retired.keys)
+        val alike = hello.retired.filter { (r, d) -> mine[r] == d }.keys
+        val missing = items.values.filter { it.seq > (hello.seen[it.origin] ?: 0L) && it.origin !in alike }
             .sortedWith(compareBy<Change>({ it.origin }, { it.seq }))
         val page = ArrayList<Change>()
         var bytes = 0L
@@ -264,24 +314,33 @@ class SyncStore private constructor(
      * - a different latest change under this id ([SyncBatch.yourHead]);
      * - a marker retiring this id.
      * Before acting on the signs:
-     * - the same peer must show them on two exchanges in a row (a marker counts at once);
-     * - at most one new id is taken per peer per [SyncLimits.reidEveryMs].
+     * - the weak ones (a vector, a head) must come from the same peer ([peerKey]) on two exchanges in a row; a change
+     *   under this id and a marker count at once;
+     * - at most one new id a day per peer and in all, and [SyncLimits.maxReidsAWeek] in any 7 days, whoever asks.
      * This device then takes a new id, writes its items again under it, and writes a marker retiring the old one.
-     * Every device that gets the marker fetches everything under the old id again. Any other device still using it
-     * takes a new id in turn, so nothing written under it is lost.
+     * Every device that gets the marker stops counting the old id and asks each peer for what it holds under it
+     * (unless both hold the same, [SyncHello.retired]). Any other device still using it takes a new id in turn, so
+     * nothing written under it is lost.
+     *
+     * [peerKey]: the pairing identity the transport knows the sender by. Per-peer records (what it has seen, clash
+     * votes, re-ids) are kept under it, never under the device id the batch names. Null: the batch's device id.
      *
      * @throws SyncRefusedException (nothing applied) for:
      *   - not an answer to this device's hello;
      *   - protocol below 1;
-     *   - over the limits: changes per page, devices, pages in a row, the store's size.
+     *   - over the limits: changes or bytes per page, devices, paired peers, pages in a row, the store's size.
      * @return the changes that won.
      */
-    @Synchronized fun apply(batch: SyncBatch): List<Change> {
+    @Synchronized fun apply(batch: SyncBatch, peerKey: String? = null): List<Change> {
         if (batch.protocol > SyncHello.PROTOCOL) return emptyList()
         if (batch.protocol < 1) throw SyncRefusedException("protocol ${batch.protocol}")
         if (batch.answers == null || batch.answers !in hellos) throw SyncRefusedException("not an answer to this device's hello")
         if (batch.changes.size > limits.maxBatchChanges || batch.seen.size > limits.maxDevices) throw SyncRefusedException("too many changes or devices")
         if (batch.device.isBlank() || batch.device.length > MAX_DEVICE) throw SyncRefusedException("bad device id")
+        val peer = peerKey ?: batch.device
+        if (peer.isBlank() || peer.length > MAX_PEER_KEY) throw SyncRefusedException("bad peer key")
+        if (peer !in peers && peers.size >= limits.maxPeers) throw SyncRefusedException("too many paired devices (${limits.maxPeers})")
+        if (batch.changes.sumOf(::sizeOf) > limits.maxPageBytes) throw SyncRefusedException("page over ${limits.maxPageBytes} bytes")
         if (batch.more && ++pagesInRow > limits.maxPages) { pagesInRow = 0; evidence = false; proof = false; throw SyncRefusedException("more than ${limits.maxPages} pages") }
         val t = localNow()
         val usable = ArrayList<Change>(batch.changes.size)
@@ -289,24 +348,28 @@ class SyncStore private constructor(
         val vector = batch.seen.filter { (d, n) -> d.isNotBlank() && d.length <= MAX_DEVICE && n >= 0 }
 
         // The devices this one would count after the page: never past the cap.
+        val markers = usable.filter { it.kind == RETIRED && it.value != null && it.id != device }.mapTo(HashSet()) { it.id }
+        val retiredNow = retiredIds + markers
         val devices = HashSet(seen.keys)
+        devices += retiredNow
         usable.forEach { devices += it.origin }
         if (!batch.more) devices += vector.keys
         if (devices.size > limits.maxDevices) { if (!batch.more) pagesInRow = 0; throw SyncRefusedException("too many devices") }
 
         val won = LinkedHashMap<ItemKey, Change>()
         val raise = HashMap<String, Long>()
+        val got = HashMap<String, Long>()
         for (c in usable) {
-            if (c.seq > maxOf(seen[c.origin] ?: 0L, raise[c.origin] ?: 0L)) raise[c.origin] = c.seq
+            // A retired id is never counted: only how far this exchange got under it.
+            if (c.origin in retiredNow) { if (c.seq > (got[c.origin] ?: 0L)) got[c.origin] = c.seq }
+            else if (c.seq > maxOf(seen[c.origin] ?: 0L, raise[c.origin] ?: 0L)) raise[c.origin] = c.seq
             if (c.origin == device && (c.seq > (seen[device] ?: 0L) || (items[c.key] != c && Merge.wins(c, items[c.key])))) proof = true
             if (Merge.wins(c, won[c.key] ?: items[c.key])) won[c.key] = c
         }
         batch.yourHead?.let { h -> heads[device]?.let { mine -> if (mine.seq == h.seq && mine != h) evidence = true } }
-        // Ids retired here are fetched whole again: their counts come only from changes, never from vectors.
-        val retired = retired() + won.values.filter { it.kind == RETIRED && it.value != null }.map { it.id }
         if (!batch.more) {
             if ((vector[device] ?: 0L) > (seen[device] ?: 0L)) evidence = true
-            for ((d, n) in vector) if (d !in retired && n > maxOf(seen[d] ?: 0L, raise[d] ?: 0L)) raise[d] = n
+            for ((d, n) in vector) if (d !in retiredNow && n > maxOf(seen[d] ?: 0L, raise[d] ?: 0L)) raise[d] = n
         }
 
         // Room: unknown kinds beyond their cap go, oldest first; past the store's cap the page is refused.
@@ -317,36 +380,38 @@ class SyncStore private constructor(
         val dropped = oldestUnknown(unknownBytes + unknownAdding - limits.maxUnknownBytes, won.keys)
         val droppedBytes = dropped.sumOf { items[it]?.let(::sizeOf) ?: 0L }
         val keptWon = won.filterKeys { it !in dropped }
-        if (totalBytes - replaced + adding - droppedBytes > limits.maxStoreBytes) {
+        if (totalBytes + metaBytes() - replaced + adding - droppedBytes > limits.maxStoreBytes) {
             if (!batch.more) pagesInRow = 0
             throw SyncRefusedException("the sync store is full (${limits.maxStoreBytes} bytes)")
         }
 
         val peerSeen = if (!batch.more && batch.device != device) HashMap(vector) else null
-        val peerChanged = peerSeen != null && peers[batch.device]?.seen != peerSeen
+        val peerChanged = peerSeen != null && peers[peer]?.seen != peerSeen
         val changes = keptWon.values.toList()
         if (changes.isNotEmpty() || raise.isNotEmpty() || peerChanged || dropped.isNotEmpty()) {
             for (c in changes) clock.receive(c.stamp)
             val bases = changes.filter { needsDelivery(it.kind) && it.key !in pending }.map { Based(it.key, items[it.key]) }
             persist(Frame(changes = changes, seen = raise, clock = clock.last, at = t, bases = bases,
-                peer = peerSeen?.let { batch.device }, peerSeen = peerSeen, dropped = dropped.toList()))
+                peer = peerSeen?.let { peer }, peerSeen = peerSeen, dropped = dropped.toList()))
             dropped.forEach(::forget)
             for (b in bases) pending[b.key] = b.base
             for (c in changes) hold(c, t)
             for ((d, n) in raise) seen[d] = maxOf(seen[d] ?: 0L, n)
             retireFrom(changes)
-            if (peerSeen != null) peers[batch.device] = Peer(peerSeen, t)
+            if (peerSeen != null) peers[peer] = Peer(peerSeen, t)
         }
+        for ((r, n) in got) if (n > (progress[r] ?: 0L)) progress[r] = n
         if (!batch.more) {
             pagesInRow = 0
-            val votes = if (evidence) (clashVotes[batch.device] ?: 0) + 1 else 0
+            progress.clear()
+            val votes = if (evidence) (clashVotes[peer] ?: 0) + 1 else 0
+            if (votes > 0) clashVotes[peer] = votes else clashVotes.remove(peer)
             val due = reidDue || retiredMe || proof || votes >= 2
             evidence = false
             proof = false
-            clashVotes[batch.device] = votes
-            if (due && t - (reidAt[batch.device] ?: Long.MIN_VALUE / 2) >= limits.reidEveryMs) {
+            if (due && reidAllowed(peer, t)) {
                 // The page has landed: a new id that can't be written now is tried again on the next exchange.
-                reidDue = runCatching { takeNewId(batch.device, t) }.isFailure
+                reidDue = runCatching { takeNewId(peer, t) }.isFailure
             }
         }
         afterLanding()
@@ -362,25 +427,51 @@ class SyncStore private constructor(
         afterLanding()
     }
 
+    /** A new id may be taken now on [peer]'s word: one a day (per peer and in all), a few a week. */
+    private fun reidAllowed(peer: String, t: Long): Boolean {
+        reids.removeAll { t - it >= WEEK_MS }
+        if (reids.any { t - it < limits.reidEveryMs }) return false
+        if (reids.size >= limits.maxReidsAWeek) return false
+        return t - (reidAt[peer] ?: Long.MIN_VALUE / 2) >= limits.reidEveryMs
+    }
+
     /**
-     * This device's id is used by another device too. Takes a new id and writes again, under it, the items whose
-     * winning change carries the old id. Their stamps keep their time (the counter moves up by one), so a newer edit
-     * from any device still wins over them. Writes a marker retiring the old id ([RETIRED]). The old id becomes just
-     * another device's, retired: its count is forgotten, so this device fetches everything written under it again.
+     * The next id after [old]: `<base>.<generation>-<8 hex>`, so it sorts right after [old] (and after every earlier
+     * generation) and before any other device's id that doesn't start with [old]. Ties between stamps (same time and
+     * counter) then resolve against every other device exactly as they did under [old]. Falls back to a plain new id
+     * past generation 999 or for an id too long to extend.
+     */
+    private fun nextId(old: String): String {
+        val m = GENERATION.matchEntire(old)
+        val base = m?.groupValues?.get(1) ?: old
+        val gen = (m?.groupValues?.get(2)?.toInt() ?: 0) + 1
+        for (i in 0 until 10) {
+            val id = if (gen <= 999 && base.length + 14 <= MAX_DEVICE) "$base.${gen.toString().padStart(3, '0')}-${tagOf(newDeviceId() + "#" + i)}"
+                else newDeviceId()
+            if (id != old && id.isNotBlank() && id.length <= MAX_DEVICE && id !in seen && id !in retiredIds) return id
+        }
+        return UUID.randomUUID().toString()
+    }
+
+    /**
+     * This device's id is used by another device too. Takes a new id ([nextId]) and writes again, under it, the items
+     * whose winning change carries the old id. Each keeps its time and counter; only the device id in its stamp
+     * changes, to one that sorts right after the old one. So the copy beats the old one, and against any other device's
+     * change it wins or loses exactly as before. Writes a marker retiring the old id ([RETIRED]); the old id becomes just
+     * another device's, retired, and this device asks its peers for what they hold under it.
      *
-     * Written durably first, as a snapshot of the new state; memory and [device] change only after it landed.
+     * Written durably first, as a snapshot of the new state (a new [epoch]: the old log is never replayed onto it);
+     * memory and [device] change only after it landed.
      */
     private fun takeNewId(peer: String, t: Long) {
         val old = device
-        var fresh = newDeviceId()
-        var tries = 0
-        while ((fresh == old || fresh.isBlank() || fresh.length > MAX_DEVICE || fresh in seen) && tries++ < 10) fresh = UUID.randomUUID().toString()
+        val fresh = nextId(old)
         val newClock = HybridClock(fresh, now, clock.last.copy(device = fresh), maxDriftMs, floorMs)
         val newItems = TreeMap(items)
         val newHeads = HashMap(heads).apply { remove(old) }
         var seq = 0L
         for (c in items.values) if (c.origin == old) {
-            val again = Change(++seq, c.kind, c.id, c.stamp.next(fresh), c.value)
+            val again = Change(++seq, c.kind, c.id, Stamp(c.stamp.wall, c.stamp.counter, fresh), c.value)
             newItems[c.key] = again
             newHeads[fresh] = Head.of(again)
         }
@@ -389,8 +480,9 @@ class SyncStore private constructor(
         newHeads[fresh] = Head.of(marker)
         val newSeen = HashMap(seen).apply { remove(old); put(fresh, seq) }
         val newReid = HashMap(reidAt).apply { put(peer, t) }
+        val newReids = reids + t
         writeSnapshot(Snapshot(FORMAT, fresh, newClock.last, newSeen, newItems.values.toList(), pendingList(), heldList(),
-            HashMap(peers), HashMap(heard), newHeads, newReid))
+            HashMap(peers), HashMap(heard), newHeads, newReid, newReids, epoch + 1))
         runCatching { storage.clearLog() }.onFailure { logSuspect = true }
         // Landed: now memory.
         device = fresh
@@ -399,6 +491,10 @@ class SyncStore private constructor(
         seen.clear(); seen.putAll(newSeen)
         heads.clear(); heads.putAll(newHeads)
         reidAt[peer] = t
+        reids.add(t)
+        epoch++
+        retiredIds += old
+        progress.clear()
         clashVotes.clear()
         retiredMe = false
         reidDue = false
@@ -418,7 +514,7 @@ class SyncStore private constructor(
      */
     @Synchronized fun compact() {
         val t = localNow()
-        val activePeers = peers.filter { (d, p) -> d != device && t - p.at < TOMBSTONE_KEEP_MS }.values
+        val activePeers = peers.values.filter { t - it.at < TOMBSTONE_KEEP_MS }
         val expired = items.values.filter { c ->
             c.deleted && t - (heldSince[c.key] ?: t) >= TOMBSTONE_KEEP_MS &&
                 activePeers.all { (it.seen[c.origin] ?: 0L) >= c.seq }
@@ -436,13 +532,15 @@ class SyncStore private constructor(
             }
         }
         val origins = items.values.mapTo(HashSet()) { it.origin }
-        val quiet = (seen.keys + heard.keys + peers.keys).filter { d ->
+        val quiet = (seen.keys + heard.keys).filter { d ->
             d != device && d !in origins && t - maxOf(heard[d] ?: 0L, peers[d]?.at ?: 0L) >= TOMBSTONE_KEEP_MS
         }
-        quiet.forEach { seen.remove(it); heard.remove(it); peers.remove(it); heads.remove(it); reidAt.remove(it) }
+        quiet.forEach { seen.remove(it); heard.remove(it); heads.remove(it) }
+        val quietPeers = peers.filter { t - it.value.at >= TOMBSTONE_KEEP_MS }.keys
+        quietPeers.forEach { peers.remove(it); clashVotes.remove(it); reidAt.remove(it) }
 
         writeSnapshot(Snapshot(FORMAT, device, clock.last, HashMap(seen), items.values.toList(), pendingList(), heldList(),
-            HashMap(peers), HashMap(heard), HashMap(heads), HashMap(reidAt)))
+            HashMap(peers), HashMap(heard), HashMap(heads), HashMap(reidAt), ArrayList(reids), epoch))
         storage.clearLog()
         logBytes = 0
         logSuspect = false
@@ -501,7 +599,7 @@ class SyncStore private constructor(
             setItem(c.key, c)
             if (c.deleted) heldSince[c.key] = t else heldSince.remove(c.key)
         }
-        if (c.seq > (seen[c.origin] ?: 0L)) seen[c.origin] = c.seq
+        if (c.origin !in retiredIds && c.seq > (seen[c.origin] ?: 0L)) seen[c.origin] = c.seq
         if (c.seq >= (heads[c.origin]?.seq ?: 0L)) heads[c.origin] = Head.of(c)
         if (c.origin != device && t > (heard[c.origin] ?: 0L)) heard[c.origin] = t
     }
@@ -516,6 +614,7 @@ class SyncStore private constructor(
             if (c.id == device) { retiredMe = true; continue }
             seen.remove(c.id)
             heads.remove(c.id)
+            retiredIds += c.id
         }
     }
 
@@ -544,7 +643,7 @@ class SyncStore private constructor(
 
     /** Appends a frame; after a failed append, a snapshot replaces the log first. Memory changes only after it lands. */
     private fun persist(frame: Frame) {
-        val bytes = Frames.encode(json.encodeToString(Frame.serializer(), frame).toByteArray())
+        val bytes = Frames.encode(json.encodeToString(Frame.serializer(), frame.copy(epoch = epoch)).toByteArray())
         if (logSuspect) compact()
         try {
             storage.appendLog(bytes)
@@ -558,11 +657,38 @@ class SyncStore private constructor(
     private fun validKey(kind: String, id: String) =
         kind.isNotEmpty() && kind.length <= MAX_KIND && !kind.startsWith(INTERNAL) && id.isNotEmpty() && id.length <= MAX_ID
 
-    /** Usable as received: any kind; sizes up to a newer Prism's ([MAX_INCOMING_VALUE]); not stamped too far ahead. */
-    private fun wellFormed(c: Change, t: Long) = c.kind.isNotEmpty() && c.kind.length <= MAX_INCOMING_KEY && c.id.isNotEmpty() &&
-        c.id.length <= MAX_INCOMING_KEY && c.seq > 0 && c.stamp.wall >= 0 && c.stamp.wall <= t + limits.maxFutureMs &&
-        c.stamp.counter in 0..HybridClock.MAX_COUNTER && c.origin.isNotBlank() && c.origin.length <= MAX_DEVICE &&
-        (c.value == null || jsonSize(c.value) <= MAX_INCOMING_VALUE)
+    /**
+     * Usable as received; not stamped too far ahead. Kinds this build's app knows: within this build's own limits
+     * ([MAX_ID], [MAX_VALUE]), so the app's edits to them can always be written back. Others (a newer Prism's): up to
+     * [MAX_INCOMING_KEY] and [MAX_INCOMING_VALUE], kept and passed on.
+     */
+    private fun wellFormed(c: Change, t: Long): Boolean {
+        val own = knownKinds?.contains(c.kind) == true
+        val maxId = if (own) MAX_ID else MAX_INCOMING_KEY
+        val maxValue = if (own) MAX_VALUE else MAX_INCOMING_VALUE
+        return c.kind.isNotEmpty() && c.kind.length <= MAX_INCOMING_KEY && c.id.isNotEmpty() &&
+            c.id.length <= maxId && c.seq > 0 && c.stamp.wall >= 0 && c.stamp.wall <= t + limits.maxFutureMs &&
+            c.stamp.counter in 0..HybridClock.MAX_COUNTER && c.origin.isNotBlank() && c.origin.length <= MAX_DEVICE &&
+            (c.value == null || jsonSize(c.value) <= maxValue)
+    }
+
+    /** Per retired id in [origins]: a digest of the winning changes held under it (order-free; "0" for none). */
+    private fun digests(origins: Collection<String>): Map<String, String> {
+        if (origins.isEmpty()) return emptyMap()
+        val sum = HashMap<String, Long>()
+        for (o in origins) sum[o] = 0L
+        val md = MessageDigest.getInstance("SHA-256")
+        for (c in items.values) {
+            val cur = sum[c.origin] ?: continue
+            md.reset()
+            md.update("${c.kind}\u0000${c.id}\u0000${c.stamp.wall}\u0000${c.stamp.counter}\u0000${c.value?.hashCode() ?: -1}".toByteArray())
+            val h = md.digest()
+            var x = 0L
+            for (i in 0 until 8) x = (x shl 8) or (h[i].toLong() and 0xff)
+            sum[c.origin] = cur + x
+        }
+        return sum.mapValues { java.lang.Long.toHexString(it.value) }
+    }
 
     @Serializable
     private class Peer(val seen: Map<String, Long>, val at: Long)
@@ -586,10 +712,13 @@ class SyncStore private constructor(
         val heard: Map<String, Long> = emptyMap(),
         val heads: Map<String, Head> = emptyMap(),
         val reidAt: Map<String, Long> = emptyMap(),
+        val reids: List<Long> = emptyList(),
+        /** Bumped with each new id; log frames of an earlier one are skipped. */
+        val epoch: Long = 0,
     )
 
     @Serializable
-    private class Frame(
+    private data class Frame(
         val changes: List<Change> = emptyList(),
         val seen: Map<String, Long> = emptyMap(),
         val clock: Stamp? = null,
@@ -602,6 +731,8 @@ class SyncStore private constructor(
         val peerSeen: Map<String, Long>? = null,
         /** Items dropped (unknown kinds past their cap). */
         val dropped: List<ItemKey> = emptyList(),
+        /** The store's [epoch] when written. */
+        val epoch: Long = 0,
     )
 
     companion object {
@@ -645,8 +776,18 @@ class SyncStore private constructor(
         const val MAX_UNKNOWN_BYTES = 32L * 1024 * 1024
         /** Changes stamped more than a year ahead of this device's time are skipped. */
         const val MAX_FUTURE_MS = 366L * 24 * 60 * 60 * 1000
-        /** At most one new id per peer a day. */
+        /** At most one new id a day (per peer, and in all). */
         const val REID_EVERY_MS = 24L * 60 * 60 * 1000
+        /** At most three new ids in any 7 days, whoever asks. */
+        const val MAX_REIDS_A_WEEK = 3
+        /** The phone's store cap: 32 MB ([SyncLimits.PHONE]). */
+        const val PHONE_STORE_BYTES = 32L * 1024 * 1024
+        /** An incoming page's changes may add up to at most 16 MB (a page is about 2 MB, but one change may be 8 MB). */
+        const val MAX_PAGE_BYTES_IN = 16L * 1024 * 1024
+        /** The most paired devices a store keeps track of. */
+        const val MAX_PEERS = 16
+        /** The longest peer key (the transport's pairing identity). */
+        const val MAX_PEER_KEY = 128
 
         const val MAX_KIND = 64
         const val MAX_ID = 512
@@ -658,6 +799,11 @@ class SyncStore private constructor(
         const val MAX_INCOMING_KEY = 4_096
 
         private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
+        private const val WEEK_MS = 7L * 24 * 60 * 60 * 1000
+        private val GENERATION = Regex("(.*)\\.(\\d{3})-[0-9a-f]{8}")
+
+        private fun tagOf(s: String): String =
+            MessageDigest.getInstance("SHA-256").digest(s.toByteArray()).take(4).joinToString("") { "%02x".format(it) }
 
         /** A change's size as it is sent and stored: its text fields as UTF-8 after JSON escaping, plus the rest. */
         fun sizeOf(c: Change): Long = jsonSize(c.kind) + jsonSize(c.id) + jsonSize(c.stamp.device) + (c.value?.let(::jsonSize) ?: 4) + 80L
@@ -716,6 +862,9 @@ class SyncStore private constructor(
                 store.heard.putAll(snap.heard)
                 store.heads.putAll(snap.heads)
                 store.reidAt.putAll(snap.reidAt)
+                store.reids.addAll(snap.reids)
+                store.epoch = snap.epoch
+                for (c in store.range(RETIRED, "")) if (c.value != null && c.id != device) store.retiredIds += c.id
                 // A marker for this very id, held before a restart: take a new id at the next exchange.
                 if (store.items[ItemKey(RETIRED, device)]?.value != null) store.retiredMe = true
             }
@@ -727,6 +876,8 @@ class SyncStore private constructor(
             for (payload in log.payloads) {
                 val frame = runCatching { json.decodeFromString(Frame.serializer(), payload.decodeToString()) }
                     .getOrElse { e -> throw SyncStoreException("a sync log frame can't be read", e) }
+                // Written before the snapshot's new id (its log couldn't be cleared then): already in the snapshot.
+                if (frame.epoch < store.epoch) continue
                 frame.dropped.forEach(store::forget)
                 frame.bases.forEach { store.pending[it.key] = it.base }
                 frame.changes.forEach { store.hold(it, frame.at) }

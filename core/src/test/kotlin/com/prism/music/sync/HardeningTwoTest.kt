@@ -227,12 +227,39 @@ class HardeningTwoTest {
         assertTrue(small.store.bytes() <= 50_000)
     }
 
-    @Test fun aBigStoreGoesToDiskAsAStream() {
+    /**
+     * Storage that fails if the store ever reads or writes its snapshot as one array, and records the size of every
+     * write the stream gets: a store that built the whole snapshot in memory first would fail here.
+     */
+    private class StreamOnly(val inner: FileSyncStorage) : SyncStorage by inner {
+        val writes = ArrayList<Int>()
+        var reads = 0
+        override fun readSnapshot(): ByteArray? = throw AssertionError("the snapshot was read whole")
+        override fun writeSnapshot(bytes: ByteArray) = throw AssertionError("the snapshot was written whole")
+        override fun writeSnapshotStream(write: (java.io.OutputStream) -> Unit) = inner.writeSnapshotStream { out ->
+            write(object : java.io.FilterOutputStream(out) {
+                override fun write(b: Int) { writes += 1; out.write(b) }
+                override fun write(b: ByteArray, off: Int, len: Int) { writes += len; out.write(b, off, len) }
+            })
+        }
+        override fun openSnapshot(): java.io.InputStream? = inner.openSnapshot()?.let { input ->
+            object : java.io.FilterInputStream(input) {
+                override fun read(b: ByteArray, off: Int, len: Int): Int { reads++; return super.read(b, off, len) }
+            }
+        }
+    }
+
+    @Test fun theSnapshotIsWrittenAndReadAsAStream() {
         val dir = tmp.newFolder("sync")
-        val s = SyncStore.open(FileSyncStorage(dir), { "dev" }, w::t)
-        repeat(40) { s.put("k", "id$it", "v".repeat(100_000) + it) }
+        val storage = StreamOnly(FileSyncStorage(dir))
+        val s = SyncStore.open(storage, { "dev" }, w::t)
+        repeat(40) { s.put("k", "id$it", "v".repeat(100_000) + it) } // a 4 MB snapshot
         s.compact()
-        val r = SyncStore.open(FileSyncStorage(dir), { "other" }, w::t)
+        val total = storage.writes.sum()
+        assertTrue("4 MB written: $total", total > 4_000_000)
+        assertTrue("in pieces, the biggest ${storage.writes.max()} bytes", storage.writes.max() < total / 16)
+        val r = SyncStore.open(storage, { "other" }, w::t)
+        assertTrue("read in pieces: ${storage.reads}", storage.reads > 16)
         assertEquals(40, r.live("k").size)
         assertEquals(s.bytes(), r.bytes())
     }
