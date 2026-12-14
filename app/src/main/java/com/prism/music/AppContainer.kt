@@ -578,6 +578,13 @@ class AppContainer(val app: Application) {
         lib.onDeleted = { id -> scope.launch(kotlinx.coroutines.Dispatchers.IO) { runCatching { transitions.forgetPlaylist(id) } } }
     }
     /**
+     * Sync 1b: Prism's playlists kept in the YouTube account (off as Prism comes). Follows Prism's playlists and the
+     * switch from the start; [com.prism.music.data.PrismPlaylistMirror.ask] is the pairing flow's one question.
+     */
+    val playlistMirror = com.prism.music.data.PrismPlaylistMirror(
+        java.io.File(app.filesDir, "library"), prismLibrary, com.prism.music.data.mirror.YouTubeMirrorAccount(ytm), settings, scope,
+    ).also { it.start() }
+    /**
      * The listener's own transitions between two songs of a playlist (1.8.8, Mix it yourself): read when the queue's
      * playlist is asked about, never at start. Made once, it clears out rows unused for a year.
      */

@@ -6364,4 +6364,11 @@
     <string name="show_playing_from_playlist_info">Показывает «Воспроизведение из» с названием плейлиста в плеере и в очереди. Нажмите, чтобы открыть плейлист.</string>
     <string name="show_playing_from_playlist_keywords">воспроизведение из плейлист очередь источник</string>
     <string name="imp_lastfm_err_pro">Last.fm теперь требует платную подписку Last.fm Pro для чтения истории прослушиваний. Вместо этого вы всё ещё можете перенести историю из архива данных Spotify или Google Takeout.</string>
+    <string name="mirror_title">Хранить плейлисты Prism в аккаунте YouTube</string>
+    <string name="mirror_info">У каждого плейлиста, созданного в Prism, появляется личная копия в вашем аккаунте YouTube Music, поэтому он есть на каждом устройстве, где выполнен вход в этот аккаунт, в любой сети. Изменения с любой стороны переносятся на другую. Обложки и папки остаются в Prism, а плейлисты, созданные вами на YouTube, никогда не меняются.</string>
+    <string name="mirror_keywords">синхронизация плейлисты youtube аккаунт копия устройства компьютер sync</string>
+    <string name="mirror_signed_out">Начнётся после входа</string>
+    <string name="mirror_offer_title">Хранить плейлисты Prism в аккаунте YouTube?</string>
+    <string name="mirror_offer_text">У каждого плейлиста Prism появится личная копия в вашем аккаунте YouTube Music, поэтому он будет на каждом устройстве, где вы войдёте, в любой сети. Это можно изменить в любое время в Настройках.</string>
+    <string name="mirror_offer_yes">Да</string>
 </resources>

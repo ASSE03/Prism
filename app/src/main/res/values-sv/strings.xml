@@ -6182,4 +6182,11 @@
     <string name="show_playing_from_playlist_info">Visar \"Spelar från\" med spellistans namn i spelaren och i kön. Tryck för att öppna spellistan.</string>
     <string name="show_playing_from_playlist_keywords">spelar från spellista kö källa</string>
     <string name="imp_lastfm_err_pro">Last.fm kräver nu en betald Last.fm Pro-prenumeration för att läsa din lyssningshistorik. Du kan fortfarande hämta din historik från en Spotify-datahämtning eller Google Takeout istället.</string>
+    <string name="mirror_title">Behåll Prisms spellistor i ditt YouTube-konto</string>
+    <string name="mirror_info">Varje spellista du gör i Prism får en privat kopia i ditt YouTube Music-konto, så att den finns på alla enheter som är inloggade på kontot, på alla nätverk. Ändringar på båda sidor följer med. Omslag och mappar stannar i Prism, och spellistor du har gjort på YouTube ändras aldrig.</string>
+    <string name="mirror_keywords">synkronisera spellistor youtube konto kopia enheter dator sync playlists</string>
+    <string name="mirror_signed_out">Startar när du loggar in</string>
+    <string name="mirror_offer_title">Behålla Prisms spellistor i ditt YouTube-konto?</string>
+    <string name="mirror_offer_text">Varje Prism-spellista får en privat kopia i ditt YouTube Music-konto, så att den finns på alla enheter där du loggar in, på alla nätverk. Du kan ändra det när som helst i Inställningar.</string>
+    <string name="mirror_offer_yes">Ja</string>
 </resources>

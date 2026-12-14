@@ -6182,4 +6182,11 @@
     <string name="show_playing_from_playlist_info">প্লেয়ারে এবং কিউতে প্লেলিস্টের নামসহ \"যেখান থেকে চলছে\" দেখায়। প্লেলিস্ট খুলতে এটিতে ট্যাপ করুন।</string>
     <string name="show_playing_from_playlist_keywords">যেখান থেকে চলছে প্লেলিস্ট কিউ উৎস</string>
     <string name="imp_lastfm_err_pro">আপনার শোনার ইতিহাস পড়তে Last.fm এখন একটি পেইড Last.fm Pro সাবস্ক্রিপশন চায়। এর বদলে আপনি এখনও Spotify ডেটা ডাউনলোড বা Google Takeout থেকে আপনার ইতিহাস আনতে পারেন।</string>
+    <string name="mirror_title">Prism-এর প্লেলিস্টগুলো আপনার YouTube অ্যাকাউন্টে রাখুন</string>
+    <string name="mirror_info">Prism-এ আপনার বানানো প্রতিটি প্লেলিস্টের একটি ব্যক্তিগত কপি আপনার YouTube Music অ্যাকাউন্টে থাকে, তাই যেকোনো নেটওয়ার্কে, সাইন ইন করা প্রতিটি ডিভাইসে সেটি থাকে। যেকোনো দিকে করা পরিবর্তন অন্য দিকেও যায়। কভার ও ফোল্ডার Prism-এই থাকে, আর YouTube-এ আপনার বানানো প্লেলিস্ট কখনো বদলানো হয় না।</string>
+    <string name="mirror_keywords">সিঙ্ক প্লেলিস্ট ইউটিউব অ্যাকাউন্ট কপি ডিভাইস কম্পিউটার sync playlists youtube</string>
+    <string name="mirror_signed_out">সাইন ইন করলে শুরু হবে</string>
+    <string name="mirror_offer_title">Prism-এর প্লেলিস্টগুলো আপনার YouTube অ্যাকাউন্টে রাখবেন?</string>
+    <string name="mirror_offer_text">প্রতিটি Prism প্লেলিস্টের একটি ব্যক্তিগত কপি আপনার YouTube Music অ্যাকাউন্টে থাকবে, তাই যেকোনো নেটওয়ার্কে, আপনি সাইন ইন করা প্রতিটি ডিভাইসে সেটি পাবেন। সেটিংসে যেকোনো সময় এটি বদলাতে পারবেন।</string>
+    <string name="mirror_offer_yes">হ্যাঁ</string>
 </resources>

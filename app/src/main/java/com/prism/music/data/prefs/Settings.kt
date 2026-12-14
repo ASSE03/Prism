@@ -649,6 +649,13 @@ data class LibraryPrefs(
     val hideButtons: Set<String> = emptySet(),
     /** I318 (1.8.9.6, #659, #750): how a playlist's total length shows in its header (default keeps days). */
     val playlistLength: PlaylistLengthFormat = PlaylistLengthFormat.DAYS_AND_HOURS,
+    /**
+     * Sync 1b (1.9.0, plan-sync.md): "Keep Prism's playlists in your YouTube account": each Prism playlist kept in step
+     * with a private YouTube playlist (data.mirror.PlaylistMirror). Off as Prism comes.
+     */
+    val mirror: Boolean = false,
+    /** Sync 1b (D2): the one question at pairing was answered, or the switch was set by hand: it isn't asked again. */
+    val mirrorOffered: Boolean = false,
 )
 
 /** How a playlist's total length is shown in its header (I318, #659, #750). */
@@ -2745,6 +2752,8 @@ class SettingsRepository(
         val libraryHiddenTabs = stringPreferencesKey("library_hidden_tabs")
         val libraryHideButtons = stringPreferencesKey("library_hide_buttons")
         val playlistLengthFormat = stringPreferencesKey("playlist_length_format")
+        val playlistMirror = booleanPreferencesKey("playlist_mirror")
+        val playlistMirrorOffered = booleanPreferencesKey("playlist_mirror_offered")
         val libraryFoldersLast = booleanPreferencesKey("library_folders_last")
         val libraryLastTab = stringPreferencesKey("library_last_tab")
         val speedDialRows = intPreferencesKey("speed_dial_rows")
@@ -2948,6 +2957,8 @@ class SettingsRepository(
                 "car_hold_seeks",
                 // 1.8.9.6 (I318, #659, #750): how a playlist's total length is formatted is a display preference, not a look.
                 "playlist_length_format",
+                // Sync 1b (1.9.0): Prism's playlists kept in the YouTube account, and its one question, are about the account.
+                "playlist_mirror", "playlist_mirror_offered",
             )
         }
     }
@@ -3369,6 +3380,8 @@ class SettingsRepository(
                 lastTab = p[K.libraryLastTab] ?: d.library.lastTab,
                 hideButtons = p[K.libraryHideButtons]?.split(',')?.filter { it.isNotBlank() }?.toSet() ?: d.library.hideButtons,
                 playlistLength = p.enum(K.playlistLengthFormat, d.library.playlistLength),
+                mirror = p[K.playlistMirror] ?: d.library.mirror,
+                mirrorOffered = p[K.playlistMirrorOffered] ?: d.library.mirrorOffered,
             ),
             lyrics = LyricsPrefs(
                 onPlayer = p[K.lyricsOnPlayer] ?: d.lyrics.onPlayer,
@@ -4395,6 +4408,13 @@ class SettingsRepository(
     fun setLibraryHiddenTabs(v: Set<String>) = edit { it[K.libraryHiddenTabs] = (v - "PLAYLISTS").sorted().joinToString(",") }
     fun setLibraryHideButtons(v: Set<String>) = edit { it[K.libraryHideButtons] = v.sorted().joinToString(",") }
     fun setPlaylistLengthFormat(v: PlaylistLengthFormat) = edit { it[K.playlistLengthFormat] = v.name }
+    /** Sync 1b: the switch, set by hand (the one question at pairing then isn't asked). */
+    fun setPlaylistMirror(v: Boolean) = edit { it[K.playlistMirror] = v; it[K.playlistMirrorOffered] = true }
+    /** Sync 1b (D2): the question at pairing answered: Yes turns the switch on; Not now (or a swipe away) leaves it off. */
+    fun answerPlaylistMirrorOffer(turnOn: Boolean) = edit {
+        if (turnOn) it[K.playlistMirror] = true
+        it[K.playlistMirrorOffered] = true
+    }
     fun setLibraryFoldersLast(v: Boolean) = edit { it[K.libraryFoldersLast] = v }
     fun setSpeedDialRows(v: Int) = edit { it[K.speedDialRows] = if (v in listOf(3, 5, 6)) v else 3 }
     fun setPlaylistHeroCover(v: Boolean) = edit { it[K.playlistHeroCover] = v }

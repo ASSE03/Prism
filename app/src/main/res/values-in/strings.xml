@@ -6091,4 +6091,11 @@
     <string name="show_playing_from_playlist_info">Menampilkan \"Memutar dari\" dengan nama playlist di pemutar dan di antrean. Ketuk untuk membuka playlist.</string>
     <string name="show_playing_from_playlist_keywords">memutar dari playlist antrean sumber</string>
     <string name="imp_lastfm_err_pro">Last.fm kini meminta langganan Last.fm Pro berbayar untuk membaca riwayat mendengarkan Anda. Sebagai gantinya, Anda tetap bisa membawa riwayat dari unduhan data Spotify atau Google Takeout.</string>
+    <string name="mirror_title">Simpan playlist Prism di akun YouTube kamu</string>
+    <string name="mirror_info">Setiap playlist yang kamu buat di Prism mendapat salinan pribadi di akun YouTube Music kamu, jadi ada di setiap perangkat yang masuk ke akun itu, di jaringan apa pun. Perubahan dari kedua sisi ikut tersinkron. Sampul dan folder tetap di Prism, dan playlist yang kamu buat di YouTube tidak pernah diubah.</string>
+    <string name="mirror_keywords">sinkron playlist youtube akun salinan perangkat komputer sync</string>
+    <string name="mirror_signed_out">Mulai saat kamu masuk</string>
+    <string name="mirror_offer_title">Simpan playlist Prism di akun YouTube kamu?</string>
+    <string name="mirror_offer_text">Setiap playlist Prism mendapat salinan pribadi di akun YouTube Music kamu, jadi ada di setiap perangkat tempat kamu masuk, di jaringan apa pun. Kamu bisa mengubahnya kapan saja di Setelan.</string>
+    <string name="mirror_offer_yes">Ya</string>
 </resources>

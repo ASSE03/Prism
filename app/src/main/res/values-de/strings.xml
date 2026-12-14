@@ -6182,4 +6182,11 @@
     <string name="show_playing_from_playlist_info">Zeigt \"Wiedergabe aus\" mit dem Namen der Playlist im Player und in der Warteschlange. Tippe darauf, um die Playlist zu öffnen.</string>
     <string name="show_playing_from_playlist_keywords">wiedergabe aus playlist warteschlange quelle</string>
     <string name="imp_lastfm_err_pro">Last.fm verlangt jetzt ein kostenpflichtiges Last.fm Pro-Abo, um deinen Hörverlauf auszulesen. Du kannst deinen Verlauf stattdessen weiterhin über einen Spotify-Datenexport oder Google Takeout importieren.</string>
+    <string name="mirror_title">Prism-Playlists in deinem YouTube-Konto behalten</string>
+    <string name="mirror_info">Jede Playlist, die du in Prism erstellst, bekommt eine private Kopie in deinem YouTube-Music-Konto. So ist sie auf jedem Gerät, das damit angemeldet ist, in jedem Netzwerk. Änderungen auf beiden Seiten werden übernommen. Cover und Ordner bleiben in Prism, und Playlists, die du auf YouTube erstellt hast, werden nie verändert.</string>
+    <string name="mirror_keywords">synchronisieren playlists youtube konto kopie geräte computer sync</string>
+    <string name="mirror_signed_out">Startet, wenn du dich anmeldest</string>
+    <string name="mirror_offer_title">Prism-Playlists in deinem YouTube-Konto behalten?</string>
+    <string name="mirror_offer_text">Jede Prism-Playlist bekommt eine private Kopie in deinem YouTube-Music-Konto. So ist sie auf jedem Gerät, auf dem du dich anmeldest, in jedem Netzwerk. Du kannst das jederzeit in den Einstellungen ändern.</string>
+    <string name="mirror_offer_yes">Ja</string>
 </resources>

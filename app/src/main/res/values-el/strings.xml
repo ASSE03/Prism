@@ -6182,4 +6182,11 @@
     <string name="show_playing_from_playlist_info">Εμφανίζει το \"Αναπαραγωγή από\" με το όνομα της λίστας στο πρόγραμμα αναπαραγωγής και στην ουρά. Πατήστε το για να ανοίξετε τη λίστα.</string>
     <string name="show_playing_from_playlist_keywords">αναπαραγωγή από λίστα ουρά πηγή</string>
     <string name="imp_lastfm_err_pro">Το Last.fm ζητά πλέον επί πληρωμή συνδρομή Last.fm Pro για να διαβάσει το ιστορικό ακρόασής σου. Μπορείς ακόμα να φέρεις το ιστορικό σου από λήψη δεδομένων Spotify ή από το Google Takeout.</string>
+    <string name="mirror_title">Διατήρηση των playlist του Prism στον λογαριασμό σας στο YouTube</string>
+    <string name="mirror_info">Κάθε playlist που φτιάχνετε στο Prism αποκτά ένα ιδιωτικό αντίγραφο στον λογαριασμό σας στο YouTube Music, ώστε να βρίσκεται σε κάθε συσκευή συνδεδεμένη σε αυτόν, σε οποιοδήποτε δίκτυο. Οι αλλαγές από οποιαδήποτε πλευρά ακολουθούν. Τα εξώφυλλα και οι φάκελοι μένουν στο Prism και οι playlist που φτιάξατε στο YouTube δεν αλλάζουν ποτέ.</string>
+    <string name="mirror_keywords">συγχρονισμός playlist youtube λογαριασμός αντίγραφο συσκευές υπολογιστής sync</string>
+    <string name="mirror_signed_out">Ξεκινά όταν συνδεθείτε</string>
+    <string name="mirror_offer_title">Να διατηρούνται οι playlist του Prism στον λογαριασμό σας στο YouTube;</string>
+    <string name="mirror_offer_text">Κάθε playlist του Prism αποκτά ένα ιδιωτικό αντίγραφο στον λογαριασμό σας στο YouTube Music, ώστε να βρίσκεται σε κάθε συσκευή όπου συνδέεστε, σε οποιοδήποτε δίκτυο. Μπορείτε να το αλλάξετε οποτεδήποτε στις Ρυθμίσεις.</string>
+    <string name="mirror_offer_yes">Ναι</string>
 </resources>

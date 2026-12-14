@@ -6091,4 +6091,11 @@
     <string name="show_playing_from_playlist_info">แสดง \"กำลังเล่นจาก\" พร้อมชื่อเพลย์ลิสต์ในเครื่องเล่นและในคิว แตะเพื่อเปิดเพลย์ลิสต์</string>
     <string name="show_playing_from_playlist_keywords">กำลังเล่นจาก เพลย์ลิสต์ คิว แหล่งที่มา</string>
     <string name="imp_lastfm_err_pro">ขณะนี้ Last.fm ต้องใช้การสมัครสมาชิก Last.fm Pro แบบชำระเงินเพื่ออ่านประวัติการฟังของคุณ คุณยังสามารถนำเข้าประวัติจากการดาวน์โหลดข้อมูล Spotify หรือ Google Takeout แทนได้</string>
+    <string name="mirror_title">เก็บเพลย์ลิสต์ของ Prism ไว้ในบัญชี YouTube ของคุณ</string>
+    <string name="mirror_info">เพลย์ลิสต์ที่คุณสร้างใน Prism แต่ละรายการจะมีสำเนาส่วนตัวในบัญชี YouTube Music ของคุณ จึงอยู่บนทุกอุปกรณ์ที่ลงชื่อเข้าใช้บัญชีนั้น ในทุกเครือข่าย การเปลี่ยนแปลงจากฝั่งใดก็ตามจะตามไปอีกฝั่ง ปกและโฟลเดอร์ยังอยู่ใน Prism และเพลย์ลิสต์ที่คุณสร้างบน YouTube จะไม่ถูกเปลี่ยนเลย</string>
+    <string name="mirror_keywords">ซิงค์ เพลย์ลิสต์ ยูทูบ บัญชี สำเนา อุปกรณ์ คอมพิวเตอร์ sync playlists youtube</string>
+    <string name="mirror_signed_out">จะเริ่มเมื่อคุณลงชื่อเข้าใช้</string>
+    <string name="mirror_offer_title">เก็บเพลย์ลิสต์ของ Prism ไว้ในบัญชี YouTube ของคุณไหม</string>
+    <string name="mirror_offer_text">เพลย์ลิสต์ของ Prism แต่ละรายการจะมีสำเนาส่วนตัวในบัญชี YouTube Music ของคุณ จึงอยู่บนทุกอุปกรณ์ที่คุณลงชื่อเข้าใช้ ในทุกเครือข่าย คุณเปลี่ยนได้ทุกเมื่อในการตั้งค่า</string>
+    <string name="mirror_offer_yes">ใช่</string>
 </resources>

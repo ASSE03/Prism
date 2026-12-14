@@ -344,22 +344,25 @@ interface MirrorAccount {
     suspend fun delete(id: String)
 }
 
-/** Prism's marker in a mirror's description: says Prism made it, and for which Prism playlist. */
+/**
+ * Prism's marker in a mirror's description: says Prism made it, and for which Prism playlist. It is the first line, so a
+ * long description YouTube shortens never loses it; it counts only as a line of its own, exactly as Prism writes it.
+ */
 object MirrorMarker {
-    private val RX = Regex("""(?:\A|\n)[ \t]*Made with Prism \((prism:[A-Za-z0-9_-]{1,64})\)\s*\z""")
+    private val RX = Regex("""^[ \t]*Made with Prism \((prism:[A-Za-z0-9_-]{1,64})\)[ \t]*$""", RegexOption.MULTILINE)
 
     fun of(prismId: String) = "Made with Prism ($prismId)"
 
     /** The Prism playlist [description]'s marker names, or null when it has none. */
     fun prismIdIn(description: String?): String? = description?.let { RX.find(it)?.groupValues?.get(1) }
 
-    /** What the listener wrote, without the marker. */
-    fun userPart(description: String): String = RX.find(description)?.let { description.substring(0, it.range.first) }?.trim() ?: description.trim()
+    /** What the listener wrote, without the marker's line. */
+    fun userPart(description: String): String = RX.find(description)?.let { description.removeRange(it.range) }?.trim() ?: description.trim()
 
-    /** A mirror's description: the Prism playlist's own words, then the marker. */
+    /** A mirror's description: the marker, then the Prism playlist's own words. */
     fun description(user: String, prismId: String): String {
         val words = user.trim().take(DESCRIPTION_MAX)
-        return (if (words.isEmpty()) "" else "$words\n\n") + of(prismId)
+        return of(prismId) + (if (words.isEmpty()) "" else "\n\n$words")
     }
 
     /** YouTube takes 5,000 characters; the marker needs the rest. */

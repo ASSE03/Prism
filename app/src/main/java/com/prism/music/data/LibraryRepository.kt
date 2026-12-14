@@ -298,6 +298,8 @@ class LibraryRepository(private val c: AppContainer) {
             }
             // Likes from YouTube Music are in: bring the Liked songs playlist (if there is one) in line.
             c.likedPlaylist.syncInBackground(full = true)
+            // Sync 1b: mirrors of Prism's playlists changed elsewhere come in (switch on only).
+            c.playlistMirror.accountRead()
             // New songs in playlists kept downloaded (#298).
             if (c.settings.current.behavior.keptPlaylists.isNotEmpty()) c.scope.launch(Dispatchers.IO) { runCatching { c.keptPlaylists.syncAll() } }
         } catch (e: Exception) {
@@ -566,7 +568,8 @@ class LibraryRepository(private val c: AppContainer) {
 
     /** The library's playlists from YouTube, with the ones just made here that it doesn't list yet ([created]). */
     internal suspend fun reloadPlaylists() {
-        runCatching { playlists.value = withPending(fetchPlaylists()) }.onFailure {
+        // Sync 1b: this phone's mirrors of Prism's playlists show as the Prism playlists they are, not twice.
+        runCatching { playlists.value = c.playlistMirror.withoutMirrors(withPending(fetchPlaylists())) }.onFailure {
             if (it is kotlinx.coroutines.CancellationException) throw it
             // I79 (1.8.9): the list stays as it was, but why is in the diagnostics now (it failed without a word).
             com.prism.music.playback.AudioDiagnostics.log("library", "couldn't read the account's playlists (${it.javaClass.simpleName}): kept the last list")

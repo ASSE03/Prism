@@ -6546,4 +6546,11 @@
     <string name="show_playing_from_playlist_info">يعرض \"التشغيل من\" مع اسم قائمة التشغيل في المشغّل وفي قائمة الانتظار. اضغط عليه لفتح قائمة التشغيل.</string>
     <string name="show_playing_from_playlist_keywords">التشغيل من قائمة التشغيل قائمة الانتظار المصدر</string>
     <string name="imp_lastfm_err_pro">يتطلب Last.fm الآن اشتراك Last.fm Pro مدفوعًا لقراءة سجل الاستماع الخاص بك. لا يزال بإمكانك إحضار سجلك من تنزيل بيانات Spotify أو Google Takeout بدلًا من ذلك.</string>
+    <string name="mirror_title">الاحتفاظ بقوائم تشغيل Prism في حسابك على YouTube</string>
+    <string name="mirror_info">تحصل كل قائمة تشغيل تنشئها في Prism على نسخة خاصة في حسابك على YouTube Music، فتظهر على كل جهاز مسجَّل الدخول إليه، على أي شبكة. التغييرات التي تُجرى على أي من الجانبين تنتقل إلى الآخر. تبقى الأغلفة والمجلدات في Prism، ولا تتغير أبدًا قوائم التشغيل التي أنشأتها على YouTube.</string>
+    <string name="mirror_keywords">مزامنة قوائم التشغيل حساب يوتيوب نسخة أجهزة كمبيوتر sync playlists youtube</string>
+    <string name="mirror_signed_out">يبدأ عند تسجيل الدخول</string>
+    <string name="mirror_offer_title">هل تريد الاحتفاظ بقوائم تشغيل Prism في حسابك على YouTube؟</string>
+    <string name="mirror_offer_text">تحصل كل قائمة تشغيل في Prism على نسخة خاصة في حسابك على YouTube Music، فتظهر على كل جهاز تسجّل الدخول إليه، على أي شبكة. يمكنك تغيير ذلك في أي وقت من الإعدادات.</string>
+    <string name="mirror_offer_yes">نعم</string>
 </resources>

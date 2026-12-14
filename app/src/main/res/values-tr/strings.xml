@@ -6182,4 +6182,11 @@
     <string name="show_playing_from_playlist_info">Oynatıcıda ve sırada çalma listesi adıyla \"Şuradan çalınıyor\" satırını gösterir. Çalma listesini açmak için dokunun.</string>
     <string name="show_playing_from_playlist_keywords">şuradan çalınıyor çalma listesi sıra kaynak</string>
     <string name="imp_lastfm_err_pro">Last.fm artık dinleme geçmişini okumak için ücretli bir Last.fm Pro aboneliği istiyor. Bunun yerine geçmişini Spotify veri indirmesi veya Google Takeout üzerinden getirmeye devam edebilirsin.</string>
+    <string name="mirror_title">Prism çalma listelerini YouTube hesabında tut</string>
+    <string name="mirror_info">Prism’de oluşturduğun her çalma listesinin YouTube Music hesabında gizli bir kopyası olur; böylece o hesapla oturum açılmış her cihazda, her ağda bulunur. İki taraftan yapılan değişiklikler de aktarılır. Kapaklar ve klasörler Prism’de kalır, YouTube’da oluşturduğun çalma listeleri hiçbir zaman değiştirilmez.</string>
+    <string name="mirror_keywords">senkronize çalma listeleri youtube hesap kopya cihazlar bilgisayar sync</string>
+    <string name="mirror_signed_out">Oturum açınca başlar</string>
+    <string name="mirror_offer_title">Prism çalma listeleri YouTube hesabında tutulsun mu?</string>
+    <string name="mirror_offer_text">Her Prism çalma listesinin YouTube Music hesabında gizli bir kopyası olur; böylece oturum açtığın her cihazda, her ağda bulunur. Bunu istediğin zaman Ayarlar’dan değiştirebilirsin.</string>
+    <string name="mirror_offer_yes">Evet</string>
 </resources>

@@ -135,7 +135,7 @@ class PlaylistMirrorTest {
         val id = mirrorOf("prism:road")
         val p = yt.lists.getValue(id)
         assertEquals("Road trip", p.title)
-        assertEquals("For the drive\n\nMade with Prism (prism:road)", p.description)
+        assertEquals("Made with Prism (prism:road)\n\nFor the drive", p.description)
         assertEquals(listOf(vid(3), vid(1), vid(2)), yt.ids(id))
         // Made once: the next sync only reads it.
         sync(mirror())
@@ -194,7 +194,7 @@ class PlaylistMirrorTest {
             val s3 = yt.lists.getValue(id).items.first { it.first == vid(3) }.second
             val s2 = yt.lists.getValue(id).items.first { it.first == vid(2) }.second
             yt.move(id, s3, s2)
-            yt.edit(id, "Gym 2026", "Very loud\n\nMade with Prism (prism:a)")
+            yt.edit(id, "Gym 2026", "Made with Prism (prism:a)\n\nVery loud")
         }
         yt.calls.clear()
         val r = sync(m)
@@ -214,7 +214,7 @@ class PlaylistMirrorTest {
         sync(m, changedOnly = true)
         val p = yt.lists.getValue(mirrorOf("prism:a"))
         assertEquals("New name", p.title)
-        assertEquals("New words\n\nMade with Prism (prism:a)", p.description)
+        assertEquals("Made with Prism (prism:a)\n\nNew words", p.description)
         assertEquals(1, yt.count("edit"))
     }
 
@@ -379,14 +379,22 @@ class PlaylistMirrorTest {
         assertEquals(listOf(vid(1), "local:42", vid(2), vid(3)), own.ids("prism:f"))
     }
 
-    @Test fun theMarkerIsReadOnlyAtTheEnd() {
+    @Test fun theMarkerIsALineOfItsOwn() {
         assertEquals("prism:abc", MirrorMarker.prismIdIn("Made with Prism (prism:abc)"))
+        assertEquals("prism:abc", MirrorMarker.prismIdIn("Made with Prism (prism:abc)\n\nWords"))
+        // Moved to the end by the listener: still Prism's.
         assertEquals("prism:abc", MirrorMarker.prismIdIn("Words\n\nMade with Prism (prism:abc)\n"))
         assertNull(MirrorMarker.prismIdIn("Made with Prism (prism:abc) and then more"))
         assertNull(MirrorMarker.prismIdIn("Words Made with Prism (prism:abc)"))
+        assertNull(MirrorMarker.prismIdIn("Made with Prism, sort of"))
         assertNull(MirrorMarker.prismIdIn(null))
+        assertEquals("Words", MirrorMarker.userPart("Made with Prism (prism:abc)\n\nWords"))
         assertEquals("Words", MirrorMarker.userPart("Words\n\nMade with Prism (prism:abc)"))
         assertEquals("", MirrorMarker.userPart(MirrorMarker.description("", "prism:x")))
+        // A long description is cut, never the marker.
+        val long = MirrorMarker.description("x".repeat(9_000), "prism:x")
+        assertTrue(long.length <= 5_000)
+        assertEquals("prism:x", MirrorMarker.prismIdIn(long.take(200)))
     }
 
     @Test fun mergeRules() {
