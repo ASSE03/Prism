@@ -137,8 +137,24 @@ data class Head(val seq: Long, val stamp: Stamp, val digest: String = "") {
     }
 }
 
-/** A batch was refused: not an answer to this device's hello, malformed, or over the limits. Nothing was applied. */
-class SyncRefusedException(message: String) : Exception(message)
+/**
+ * A batch was refused: not an answer to this device's hello, malformed, or over the limits. Nothing was applied.
+ * [reason] says which, for the UI (switch on it, not on the message, whose wording may change).
+ */
+class SyncRefusedException(message: String, val reason: Reason = Reason.OTHER) : Exception(message) {
+    enum class Reason {
+        /** The page would grow the sync store past [SyncLimits.maxStoreBytes]. */
+        STORE_FULL,
+        /** More than [SyncLimits.maxPages] pages in a row said "more". */
+        TOO_MANY_PAGES,
+        /** The page would take this device past [SyncLimits.maxDevices] devices. */
+        TOO_MANY_DEVICES,
+        /** More than [SyncLimits.maxBatchChanges] changes, or more than [SyncLimits.maxPageBytes] bytes, in one page. */
+        PAGE_TOO_BIG,
+        /** Anything else: not an answer to this device's hello, a protocol below 1, a bad device id or peer key. */
+        OTHER,
+    }
+}
 
 /**
  * Values compared by meaning, not by spelling, so two apps writing the same thing differently don't keep overwriting

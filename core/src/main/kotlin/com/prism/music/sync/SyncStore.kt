@@ -5,6 +5,7 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.decodeFromStream
 import kotlinx.serialization.json.encodeToStream
+import com.prism.music.sync.SyncRefusedException.Reason
 import java.security.MessageDigest
 import java.util.TreeMap
 import java.util.TreeSet
@@ -391,16 +392,17 @@ class SyncStore private constructor(
         if (batch.protocol > SyncHello.PROTOCOL) return emptyList()
         if (batch.protocol < 1) throw SyncRefusedException("protocol ${batch.protocol}")
         if (batch.answers == null || batch.answers !in hellos) throw SyncRefusedException("not an answer to this device's hello")
-        if (batch.changes.size > limits.maxBatchChanges || batch.seen.size > limits.maxDevices + limits.maxRetired) throw SyncRefusedException("too many changes or devices")
+        if (batch.changes.size > limits.maxBatchChanges) throw SyncRefusedException("too many changes or devices", Reason.PAGE_TOO_BIG)
+        if (batch.seen.size > limits.maxDevices + limits.maxRetired) throw SyncRefusedException("too many changes or devices", Reason.TOO_MANY_DEVICES)
         if (batch.device.isBlank() || batch.device.length > MAX_DEVICE) throw SyncRefusedException("bad device id")
         val peer = peerKey ?: batch.device
         if (peer.isBlank() || peer.length > MAX_PEER_KEY) throw SyncRefusedException("bad peer key")
-        if (batch.changes.sumOf(::sizeOf) > limits.maxPageBytes) throw SyncRefusedException("page over ${limits.maxPageBytes} bytes")
+        if (batch.changes.sumOf(::sizeOf) > limits.maxPageBytes) throw SyncRefusedException("page over ${limits.maxPageBytes} bytes", Reason.PAGE_TOO_BIG)
         val xk = peerKey ?: ""
         val ex = exchanges.getOrPut(xk) { Exchange() }
         // A refusal ends the exchange: the next one starts counting again.
-        fun refuse(why: String): Nothing { exchanges.remove(xk); throw SyncRefusedException(why) }
-        if (batch.more && ++ex.pages > limits.maxPages) refuse("more than ${limits.maxPages} pages")
+        fun refuse(why: String, reason: Reason): Nothing { exchanges.remove(xk); throw SyncRefusedException(why, reason) }
+        if (batch.more && ++ex.pages > limits.maxPages) refuse("more than ${limits.maxPages} pages", Reason.TOO_MANY_PAGES)
         val t = localNow()
         val usable = ArrayList<Change>(batch.changes.size)
         // Skipped changes still count as seen (so a lone one never stalls an exchange), except under this device's id.
@@ -428,7 +430,7 @@ class SyncStore private constructor(
         counted.forEach { devices += it.origin }
         if (!batch.more) devices += vector.keys
         devices.removeAll(retiredNow)
-        if (devices.size > limits.maxDevices) refuse("too many devices")
+        if (devices.size > limits.maxDevices) refuse("too many devices", Reason.TOO_MANY_DEVICES)
 
         val won = LinkedHashMap<ItemKey, Change>()
         val raise = HashMap<String, Long>()
@@ -457,7 +459,7 @@ class SyncStore private constructor(
         val droppedBytes = dropped.sumOf { items[it]?.let(::sizeOf) ?: 0L }
         val keptWon = won.filterKeys { it !in dropped }
         val growth = adding - replaced - droppedBytes
-        if (growth > 0 && totalBytes + metaBytes() + growth > limits.maxStoreBytes) refuse("the sync store is full (${limits.maxStoreBytes} bytes)")
+        if (growth > 0 && totalBytes + metaBytes() + growth > limits.maxStoreBytes) refuse("the sync store is full (${limits.maxStoreBytes} bytes)", Reason.STORE_FULL)
 
         val peerSeen = if (!batch.more && batch.device != device) HashMap(vector) else null
         val peerChanged = peerSeen != null && (peers[peer]?.seen != peerSeen || peers[peer]?.device != batch.device)
