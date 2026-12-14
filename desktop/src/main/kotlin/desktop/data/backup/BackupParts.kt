@@ -47,6 +47,10 @@ object PhoneParts {
         put("datastore", null)
         listOf("diagnostics", "crashes", "canvas_clips", "canvas_index.json").forEach { put(it, null) }
         put("plays_as", null)
+        // 1.9.0 I341 (#831), as on the phone: work and cache folders never travel; the listener's own Looks, fonts and
+        // background photos are Settings.
+        listOf("lyrics-tags", "seasonal", "autoeq", "karaoke").forEach { put(it, null) }
+        listOf("looks", "fonts", "backdrops").forEach { put(it, BackupPart.SETTINGS) }
     }
 
     fun prefsPart(name: String): BackupPart? = if (name in PREFS) PREFS[name] else BackupPart.SETTINGS
