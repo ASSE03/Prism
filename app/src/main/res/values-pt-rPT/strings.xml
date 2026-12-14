@@ -6298,4 +6298,8 @@
     <string name="tour_sync_point_2">Funciona sozinho. %1$s está lá quando o quiseres já.</string>
     <string name="tour_sync_point_3">Fora de casa, inicia sessão no computador e emparelha mais tarde em %1$s.</string>
     <string name="tour_sync_coach">Os teus dispositivos sincronizados estão aqui.</string>
+    <string name="device_sync_pair_title">Emparelhar com %1$s para sincronizar?</string>
+    <string name="device_sync_pair_body">Recebe as tuas playlists, Looks e Replay deste telemóvel, e a partir daí as alterações vão nos dois sentidos.</string>
+    <string name="device_sync_other_account">%1$s tem sessão iniciada noutra conta do YouTube, por isso não vai sincronizar. Inicia sessão na mesma conta nos dois e emparelha de novo.</string>
+    <string name="device_sync_suspended">Sincronizado com outra conta do YouTube. Emparelhe novamente para sincronizar.</string>
 </resources>

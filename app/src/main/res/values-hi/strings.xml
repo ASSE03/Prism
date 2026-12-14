@@ -6207,4 +6207,8 @@
     <string name="tour_sync_point_2">यह अपने आप चलता है। तुरंत चाहिए तो %1$s मौजूद है।</string>
     <string name="tour_sync_point_3">घर से दूर हों तो कंप्यूटर पर साइन इन करें और बाद में %1$s से पेयर करें।</string>
     <string name="tour_sync_coach">आपके सिंक किए गए डिवाइस यहाँ हैं।</string>
+    <string name="device_sync_pair_title">सिंक करने के लिए %1$s से पेयर करें?</string>
+    <string name="device_sync_pair_body">इसे इस फ़ोन से आपकी प्लेलिस्ट, Looks और Replay मिलते हैं, और उसके बाद बदलाव दोनों तरफ़ जाते हैं।</string>
+    <string name="device_sync_other_account">%1$s किसी दूसरे YouTube खाते से साइन इन है, इसलिए सिंक नहीं होगा। दोनों पर एक ही खाते से साइन इन करें, फिर से पेयर करें।</string>
+    <string name="device_sync_suspended">किसी दूसरे YouTube खाते से सिंक हुआ। सिंक करने के लिए फिर से जोड़ें।</string>
 </resources>

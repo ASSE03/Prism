@@ -6389,4 +6389,8 @@
     <string name="tour_sync_point_2">Běží to samo. %1$s je tu, když to chcete hned.</string>
     <string name="tour_sync_point_3">Mimo domov se přihlaste na počítači a spárujte později v %1$s.</string>
     <string name="tour_sync_coach">Tady jsou vaše synchronizovaná zařízení.</string>
+    <string name="device_sync_pair_title">Spárovat s %1$s pro synchronizaci?</string>
+    <string name="device_sync_pair_body">Dostane vaše playlisty, Looky a Replay z tohoto telefonu a od té doby půjdou změny oběma směry.</string>
+    <string name="device_sync_other_account">%1$s je přihlášen k jinému účtu YouTube, takže se nebude synchronizovat. Přihlaste se na obou ke stejnému účtu a spárujte znovu.</string>
+    <string name="device_sync_suspended">Synchronizováno s jiným účtem YouTube. Pro synchronizaci znovu spárujte.</string>
 </resources>

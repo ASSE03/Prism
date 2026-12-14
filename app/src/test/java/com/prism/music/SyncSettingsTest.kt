@@ -11,6 +11,9 @@ import com.prism.music.sync.control.PendingSyncControl
 import com.prism.music.sync.control.SyncPeer
 import com.prism.music.sync.control.SyncState
 import com.prism.music.sync.control.SyncTyping
+import com.prism.music.sync.control.SyncAccountCheck.Outcome
+import com.prism.music.sync.control.SyncAccountCheck.Verdict
+import com.prism.music.sync.control.SyncIdentity
 import com.prism.music.ui.screens.SettingsIndex
 import com.prism.music.ui.screens.settings.SettingsPageId
 import com.prism.music.ui.screens.settings.SettingsTags
@@ -131,7 +134,12 @@ class SyncSettingsTest : ListeningPageHarness(SettingsPageId.SPEAKERS_TVS_BROWSE
         assertTrue(ask.sync)
         assertFalse(ask.signIn)
         container.handoff.answerLinkPair(false)
-        // The sign-in page's QR (s=1) is no sync link: it becomes one after the sign-in.
+        // The sign-in page's QR, and Settings → Sync's on a signed-out computer (s=1&y=1): sign in, then sync.
+        container.handoff.pairFromLink(android.net.Uri.parse("prism://pair?h=192.168.1.20&p=47321&n=Prism&c=482913&s=1&y=1"))
+        compose.waitUntil(5_000) { container.handoff.linkPair.value != null }
+        container.handoff.linkPair.value!!.let { assertTrue(it.sync); assertTrue(it.signIn) }
+        container.handoff.answerLinkPair(false)
+        // A plain sign-in link (s=1 alone, an older computer) is no sync link.
         container.handoff.pairFromLink(android.net.Uri.parse("prism://pair?h=192.168.1.20&p=47321&n=Prism&c=482913&s=1"))
         compose.waitUntil(5_000) { container.handoff.linkPair.value != null }
         assertFalse(container.handoff.linkPair.value!!.sync)
@@ -139,5 +147,83 @@ class SyncSettingsTest : ListeningPageHarness(SettingsPageId.SPEAKERS_TVS_BROWSE
         // Typed: six digits and an address, or what's wrong.
         assertEquals(tr(R.string.device_sync_six_digits), container.handoff.pairForSync("192.168.1.20", "12345"))
         assertEquals(tr(R.string.device_sync_type_address), container.handoff.pairForSync("not an address", "123456"))
+    }
+
+    /** The pairing ask says in plain words when the link is for sync, and what the computer gets. */
+    @Test fun theAskSaysWhenItIsForSync() {
+        compose.setContent {
+            androidx.compose.runtime.CompositionLocalProvider(com.prism.music.ui.theme.LocalContainer provides container) {
+                com.prism.music.ui.theme.PrismTheme(stored, artworkColor = null) { com.prism.music.ui.components.HandoffDialogs() }
+            }
+        }
+        container.handoff.pairFromLink(android.net.Uri.parse("prism://pair?h=192.168.1.20&p=47321&n=DESK&c=482913&y=1"))
+        compose.waitUntil(5_000) { compose.onAllNodes(hasText(tr(R.string.device_sync_pair_title, "DESK"))).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNode(hasText(tr(R.string.device_sync_pair_body), substring = true)).assertExists()
+        container.handoff.answerLinkPair(false)
+        compose.waitForIdle()
+        // Not for sync: the plain ask, no sync words.
+        container.handoff.pairFromLink(android.net.Uri.parse("prism://pair?h=192.168.1.20&p=47321&n=DESK&c=482913"))
+        compose.waitUntil(5_000) { compose.onAllNodes(hasText(tr(R.string.pair_with_2, "DESK"))).fetchSemanticsNodes().isNotEmpty() }
+        assertTrue(compose.onAllNodes(hasText(tr(R.string.device_sync_pair_body), substring = true)).fetchSemanticsNodes().isEmpty())
+        container.handoff.answerLinkPair(false)
+    }
+
+    /** A sign-in to another YouTube account drops the phone's sync marks; signing out keeps them. */
+    @Test fun anotherAccountDropsTheMarksAndSigningOutKeepsThem() {
+        fun signIn(id: String) = kotlinx.coroutines.runBlocking { container.settings.saveAccount("SAPISID=test; SID=test", "", "$id||") }
+        signIn("acct-a")
+        compose.waitUntil(5_000) { stored.dataSyncId.startsWith("acct-a") }
+        Thread.sleep(300)
+        pairComputer()
+        assertEquals(listOf(pc), container.handoff.syncPairings.peers.value)
+        // Signed out: kept.
+        container.settings.logout()
+        compose.waitUntil(5_000) { stored.dataSyncId.isEmpty() }
+        Thread.sleep(300)
+        assertEquals(listOf(pc), container.handoff.syncPairings.peers.value)
+        // The same account again: kept; another: dropped, the Connect pairing stays.
+        signIn("acct-a")
+        Thread.sleep(300)
+        assertEquals(listOf(pc), container.handoff.syncPairings.peers.value)
+        signIn("acct-b")
+        compose.waitUntil(5_000) { container.handoff.syncPairings.peers.value.isEmpty() }
+        assertEquals("ab".repeat(32), container.handoff.secretFor(pc.id))
+    }
+
+    /** Round 2, B: a pair suspended by a session's account check says so, and has no key for the transport. */
+    @Test fun aSuspendedComputerSaysSo() {
+        pairComputer()
+        val check = com.prism.music.sync.control.SyncAccountCheck
+        assertEquals(Outcome.GO, check.settle(Verdict.SAME, pc, container.handoff.syncPairings))
+        assertEquals(Outcome.HOLD, check.settle(Verdict.HOLD, pc, container.handoff.syncPairings))
+        assertEquals(Outcome.SUSPENDED, check.settle(Verdict.OTHER, pc, container.handoff.syncPairings))
+        assertNull(container.handoff.syncPairings.keyFor(pc.id))
+        show()
+        val devices = tr(R.string.device_sync_devices)
+        assertTrue(valueOf(devices).contains(tr(R.string.device_sync_suspended)))
+        tap(devices)
+        compose.onNode(hasText(tr(R.string.device_sync_suspended))).assertExists()
+        // Pairing again lifts it.
+        pairComputer()
+        assertEquals("ab".repeat(32), container.handoff.syncPairings.keyFor(pc.id))
+    }
+
+    /** Round 3, items 1-2: the phone's identity has three states, and a switch drops the marks before the id is known. */
+    @Test fun aSwitchOnThePhoneDropsTheMarksBeforeTheIdIsKnown() {
+        assertEquals(SyncIdentity.SignedOut, container.handoff.syncIdentity)
+        kotlinx.coroutines.runBlocking { container.settings.saveAccount("SAPISID=one; SID=one", "", "") }
+        compose.waitUntil(5_000) { stored.isLoggedIn }
+        assertEquals(SyncIdentity.Unknown, container.handoff.syncIdentity)
+        kotlinx.coroutines.runBlocking { container.settings.saveIdentity(0, "acct-a||") }
+        compose.waitUntil(5_000) { container.handoff.syncIdentity == SyncIdentity.Known("acct-a") }
+        container.settings.saveAccountInfo("A", "a@example.com", null)
+        Thread.sleep(300)
+        pairComputer()
+        assertEquals(listOf(pc), container.handoff.syncPairings.peers.value)
+        // Another account's session, its id not fetched (the fetch failed): dropped now.
+        kotlinx.coroutines.runBlocking { container.settings.saveAccount("SAPISID=two; SID=two", "", "") }
+        container.settings.saveAccountInfo("B", "b@example.com", null)
+        compose.waitUntil(5_000) { container.handoff.syncPairings.peers.value.isEmpty() }
+        assertEquals(SyncIdentity.Unknown, container.handoff.syncIdentity)
     }
 }

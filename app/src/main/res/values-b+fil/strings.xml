@@ -6207,4 +6207,8 @@
     <string name="tour_sync_point_2">Kusa itong tumatakbo. Nandiyan ang %1$s kapag gusto mo agad.</string>
     <string name="tour_sync_point_3">Kapag malayo sa bahay, mag-sign in sa computer at mag-pair mamaya mula sa %1$s.</string>
     <string name="tour_sync_coach">Narito ang mga naka-sync mong device.</string>
+    <string name="device_sync_pair_title">I-pair sa %1$s para mag-sync?</string>
+    <string name="device_sync_pair_body">Makukuha nito ang mga playlist, Look at Replay mula sa teleponong ito, at mula noon ay dalawang direksyon na ang mga pagbabago.</string>
+    <string name="device_sync_other_account">Naka-sign in ang %1$s sa ibang YouTube account kaya hindi ito magsi-sync. Mag-sign in sa parehong account sa dalawa, saka mag-pair ulit.</string>
+    <string name="device_sync_suspended">Naka-sync sa ibang YouTube account. Ipares ulit para mag-sync.</string>
 </resources>

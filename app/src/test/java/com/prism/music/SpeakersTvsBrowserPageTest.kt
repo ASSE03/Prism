@@ -85,7 +85,7 @@ class SpeakersTvsBrowserPageTest : ListeningPageHarness(SettingsPageId.SPEAKERS_
         runCatching { compose.waitUntil(5_000) { !container.webRemote.running.value } }
     }
 
-    @Test fun threeGroupsWithinTheBudgets() {
+    @Test fun fourGroupsWithinTheBudgets() {
         show()
         assertBudgets("defaults")
         assertEquals(listOf(tvGroup, browserGroup, handoffGroup, syncGroup), groupTitles())

@@ -6207,4 +6207,8 @@
     <string name="tour_sync_point_2">Het gaat vanzelf. %1$s is er als je het meteen wilt.</string>
     <string name="tour_sync_point_3">Niet thuis? Meld je aan op de computer en koppel later via %1$s.</string>
     <string name="tour_sync_coach">Hier staan je gesynchroniseerde apparaten.</string>
+    <string name="device_sync_pair_title">Koppelen met %1$s om te synchroniseren?</string>
+    <string name="device_sync_pair_body">Het krijgt je playlists, Looks en Replay van deze telefoon, en daarna gaan je wijzigingen heen en weer.</string>
+    <string name="device_sync_other_account">%1$s is aangemeld met een ander YouTube-account en synchroniseert daarom niet. Meld je op beide aan met hetzelfde account en koppel opnieuw.</string>
+    <string name="device_sync_suspended">Gesynchroniseerd met een ander YouTube-account. Koppel opnieuw om te synchroniseren.</string>
 </resources>

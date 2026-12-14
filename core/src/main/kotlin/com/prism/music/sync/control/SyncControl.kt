@@ -65,8 +65,18 @@ interface SyncPairings {
     /** Forgets the device: its Connect pairing and its sync mark. The sign-in is not touched. */
     fun forget(id: String)
 
-    /** The pairing's key (hex) for the transport, or null when [id] isn't a sync pairing. */
+    /** The pairing's key (hex) for the transport, or null when [id] isn't a sync pairing or is suspended. */
     fun keyFor(id: String): String?
+
+    /**
+     * Sync pairings suspended because the two were found signed in to different YouTube accounts
+     * ([SyncAccountCheck.settle]): still listed, with "Synced with another YouTube account. Pair again to sync.", and
+     * not synced until a new sync pairing ([mark] lifts it).
+     */
+    val suspended: StateFlow<Set<String>>
+
+    /** Suspends the sync pairing with [id] (nothing when it isn't one). */
+    fun suspend(id: String)
 }
 
 /**
@@ -150,6 +160,10 @@ class MemorySyncPairings(private val paired: MutableMap<String, String> = mutabl
     private val marks = linkedMapOf<String, String>()
     private val _peers = MutableStateFlow<List<SyncPeer>>(emptyList())
     override val peers: StateFlow<List<SyncPeer>> = _peers.asStateFlow()
+    private val _suspended = MutableStateFlow<Set<String>>(emptySet())
+    override val suspended: StateFlow<Set<String>> = _suspended.asStateFlow()
+
+    @Synchronized override fun suspend(id: String) { if (id in marks) _suspended.value = _suspended.value + id }
 
     @Synchronized fun pair(id: String, key: String) { paired[id] = key }
 
@@ -158,16 +172,18 @@ class MemorySyncPairings(private val paired: MutableMap<String, String> = mutabl
     @Synchronized override fun mark(peer: SyncPeer) {
         if (peer.id !in paired) return
         marks[peer.id] = peer.name
+        _suspended.value = _suspended.value - peer.id
         publish()
     }
 
     @Synchronized override fun forget(id: String) {
         paired.remove(id)
         marks.remove(id)
+        _suspended.value = _suspended.value - id
         publish()
     }
 
-    @Synchronized override fun keyFor(id: String): String? = if (id in marks) paired[id] else null
+    @Synchronized override fun keyFor(id: String): String? = if (id in marks && id !in _suspended.value) paired[id] else null
 
     private fun publish() {
         _peers.value = marks.map { SyncPeer(it.key, it.value) }.sortedBy { it.name.lowercase() }

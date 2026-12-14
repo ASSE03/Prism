@@ -47,6 +47,8 @@ data class PrismDevice(
     val hosts: List<String> = listOf(host),
     /** A computer (Prism for Windows): it takes a sign-in, nothing else (never "Bring your Prism"). */
     val computer: Boolean = false,
+    /** Its pairing link asked for sync too (`y=1`): once its sign-in is taken, it's a sync pairing. */
+    val sync: Boolean = false,
 )
 
 /** A code this device is showing for another to type in, while it pairs. */
@@ -141,7 +143,29 @@ class Handoff(private val app: Application, private val c: AppContainer) : Hando
     // ------------------------------------------------------------ Phone/desktop sync (plan-sync.md, section Q)
 
     /** Which pairings are sync pairings (a mark beside the pairing in these prefs; no second pairing). */
-    val syncPairings: PhoneSyncPairings by lazy { PhoneSyncPairings(prefs.asStore(), forgetPairing = { forget(it) }) }
+    val syncPairings: PhoneSyncPairings by lazy { PhoneSyncPairings(prefs.asStore(), forgetPairing = { forget(it) }, account = { syncAccount }) }
+
+    /** This phone's YouTube account (its data sync id) for sync's marks; null signed out or not known yet. */
+    val syncAccount: String?
+        get() = c.settings.current.let { com.prism.music.sync.control.SyncAccount.key(it.dataSyncId) }
+
+    /** Where this phone stands for sync's account check: signed out, signed in with the id not known yet, or known. */
+    override val syncIdentity: com.prism.music.sync.control.SyncIdentity
+        get() = c.settings.current.let { com.prism.music.sync.control.SyncAccount.identity(it.isLoggedIn, it.dataSyncId) }
+
+    /**
+     * This phone's identity for sync, its data sync id fetched first when signed in without one (sign-in's own fetch
+     * can time out). Still [com.prism.music.sync.control.SyncIdentity.Unknown] when the fetch fails: the session then
+     * holds (no data). The sync runner calls it before each session's account check (.claude/sync/api.md).
+     */
+    suspend fun ensureSyncAccount(): com.prism.music.sync.control.SyncIdentity {
+        val s = c.settings.current
+        if (syncIdentity == com.prism.music.sync.control.SyncIdentity.Unknown) {
+            val fetched = kotlinx.coroutines.withTimeoutOrNull(10_000) { runCatching { c.innerTube.sessionInfo(s.cookie) }.getOrNull() }?.second
+            if (!fetched.isNullOrBlank() && c.settings.current.cookie == s.cookie) c.settings.saveIdentity(s.authUser, fetched)
+        }
+        return syncIdentity
+    }
 
     /** After a computer paired for sync: the mark, the playlists offer (once ever), the first sync. */
     val syncSetup: SyncSetup by lazy { SyncSetup(syncPairings, { c.sync }, { c.mirrorOffer }, PhoneSyncPairings.offerOnce(prefs.asStore())) }
@@ -338,21 +362,31 @@ class Handoff(private val app: Application, private val c: AppContainer) : Hando
         scope.launch { pairWith(ask) }
     }
 
-    private fun pairWith(ask: LinkPair) {
+    private suspend fun pairWith(ask: LinkPair) {
+        // Sync's account check needs this phone's data sync id: fetched first when a sign-in came without it.
+        if (ask.sync) ensureSyncAccount()
         run {
             val socket = runCatching { Socket().apply { connect(InetSocketAddress(ask.address, ask.port), 5_000); tcpNoDelay = true } }.getOrNull()
-            val r = socket?.let { s -> HLink(s).use { link -> runCatching { peer.request(link, HandoffRequest.Pair) { ask.code } }.getOrNull() } }
+            // A sync link always pairs afresh with its code (never only proves an older key), so both sides know it's new.
+            val expect = HandoffExpect(repair = ask.sync)
+            // Sync without a sign-in (y=1 alone, or typed): the computer marks its side first, inside the session, and
+            // this phone marks only on its word, so the two never disagree.
+            val syncNow = ask.sync && !ask.signIn
+            val request = if (syncNow) HandoffRequest.SyncPair else HandoffRequest.Pair
+            val r = socket?.let { s -> HLink(s).use { link -> runCatching { peer.request(link, request, expect) { ask.code } }.getOrNull() } }
             when (r) {
                 is HandoffResult.Done -> {
                     val them = r.peer ?: return
                     _events.tryEmit(tr(R.string.tv_paired_with, them.name))
-                    // Settings → Sync's QR on a computer: a sync pairing now (section Q); its first sync starts.
-                    if (PhoneSyncPairings.afterLinkPair(them.computer, ask.sync)) syncSetup.paired(SyncPeer(them.device, them.name))
+                    // Settings → Sync's QR on a signed-in computer (y=1 alone, or typed): a sync pairing now, once the
+                    // computer marked its side (it refuses another YouTube account, or when it's signed out); its first
+                    // sync starts. With s=1 too, the sign-in comes first and the sync pairing after it ([sendSignIn]).
+                    if (them.synced && PhoneSyncPairings.afterLinkPair(them.computer, syncNow)) syncSetup.paired(SyncPeer(them.device, them.name))
                     // The sign-in is offered to the device that just proved itself, and only if it says it's a TV (and
                     // there's a sign-in here to give); then, as without one, bringing the listener's Prism there.
                     val next = afterPair(them, ask.signIn, c.settings.current.isLoggedIn)
-                    if (next != AfterPair.NOTHING && !ask.sync) {
-                        val d = PrismDevice(them.name, ask.shownAddress, ask.port, them.device, "link:${them.device}", true, tv = them.tv, computer = them.computer)
+                    if (next != AfterPair.NOTHING && !syncNow) {
+                        val d = PrismDevice(them.name, ask.shownAddress, ask.port, them.device, "link:${them.device}", true, tv = them.tv, computer = them.computer, sync = ask.sync)
                         if (next == AfterPair.SIGN_IN) _signInAsk.value = d else _bringAsk.value = d
                     }
                 }
@@ -370,12 +404,12 @@ class Handoff(private val app: Application, private val c: AppContainer) : Hando
         if (d.id == null) return tr(R.string.tv_sign_in_pair_first, d.name)
         val values = c.settings.forBackup(settings = false, accounts = true).filterKeys { it in SIGN_IN_KEYS }
         val account = c.settings.current.let { it.accountEmail.ifBlank { it.accountName } }
-        return when (val r = ask(d, HandoffRequest.SignIn(values, account))) {
+        return when (val r = ask(d, HandoffRequest.SignIn(values, account, sync = d.sync && d.computer))) {
             is HandoffResult.Done -> {
                 // Signed in: the same flow then asks about the listening, likes and Prism playlists.
                 if (d.tv) _bringAsk.value = d
                 // A computer signed in from this phone syncs with it from now on (section Q, D1).
-                if (PhoneSyncPairings.afterSignIn(d.computer)) syncSetup.paired(SyncPeer(d.id, d.name))
+                if (PhoneSyncPairings.afterSignIn(d.computer, d.sync)) syncSetup.paired(SyncPeer(d.id, d.name))
                 tr(R.string.tv_signed_in_on, d.name)
             }
             is HandoffResult.Failed -> r.reason

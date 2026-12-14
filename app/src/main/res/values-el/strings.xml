@@ -6207,4 +6207,8 @@
     <string name="tour_sync_point_2">Γίνεται μόνο του. Το «%1$s» είναι εκεί όταν το θέλετε αμέσως.</string>
     <string name="tour_sync_point_3">Μακριά από το σπίτι, συνδεθείτε στον υπολογιστή και κάντε σύζευξη αργότερα από το «%1$s».</string>
     <string name="tour_sync_coach">Εδώ είναι οι συγχρονισμένες συσκευές σας.</string>
+    <string name="device_sync_pair_title">Σύζευξη με %1$s για συγχρονισμό;</string>
+    <string name="device_sync_pair_body">Παίρνει τις playlist, τα Looks και το Replay από αυτό το τηλέφωνο, και από εκεί και πέρα οι αλλαγές πηγαίνουν και προς τις δύο κατευθύνσεις.</string>
+    <string name="device_sync_other_account">Η συσκευή %1$s είναι συνδεδεμένη σε άλλο λογαριασμό YouTube, οπότε δεν θα συγχρονιστεί. Συνδεθείτε στον ίδιο λογαριασμό και στις δύο και κάντε ξανά σύζευξη.</string>
+    <string name="device_sync_suspended">Συγχρονίστηκε με άλλον λογαριασμό YouTube. Κάντε ξανά σύζευξη για συγχρονισμό.</string>
 </resources>

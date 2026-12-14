@@ -42,6 +42,8 @@ object DesktopSyncLink {
     fun create(
         pairings: PairingStore,
         scope: CoroutineScope,
+        /** The store's sync marks (SignInController.syncPairings in the app: one store, so any view of it is the same). */
+        syncPairings: com.prism.music.sync.control.SyncPairings = pairings.asSyncPairings(),
         /** The home card now (tests pass their own). */
         homeNow: () -> NetworkCard.Home? = { NetworkCard.home() },
         /** mDNS on a card's address (tests: an in-memory network). */
@@ -55,7 +57,7 @@ object DesktopSyncLink {
     ): SyncNode = SyncNode(
         me = { pairings.device },
         kind = SyncIds.KIND_COMPUTER,
-        pairings = pairings.asSyncPairings,
+        pairings = syncPairings,
         home = homeFlow(scope, homeNow, pollMs),
         discovery = { h -> finder(h.address)?.let(::FinderSyncDiscovery) },
         scope = scope,

@@ -49,8 +49,14 @@ fun HandoffDialogs() {
     linkPair?.let { ask ->
         AlertDialog(
             onDismissRequest = { handoff.answerLinkPair(false) },
-            title = { Text(tr(R.string.pair_with_2, ask.name)) },
-            text = { Text(tr(R.string.tv_link_pair_note, ask.name, ask.shownAddress)) },
+            // Phone/desktop sync's QR says what pairing gives the computer, in plain words, before the yes.
+            title = { Text(if (ask.sync) tr(R.string.device_sync_pair_title, ask.name) else tr(R.string.pair_with_2, ask.name)) },
+            text = {
+                Text(
+                    if (ask.sync) tr(R.string.device_sync_pair_body) + "\n\n" + tr(R.string.tv_link_pair_note, ask.name, ask.shownAddress)
+                    else tr(R.string.tv_link_pair_note, ask.name, ask.shownAddress),
+                )
+            },
             confirmButton = { PrismTextButton(onClick = { handoff.answerLinkPair(true) }, Modifier.testTag("linkPair/yes")) { Text(tr(R.string.pair)) } },
             dismissButton = { PrismTextButton(onClick = { handoff.answerLinkPair(false) }) { Text(tr(R.string.cancel)) } },
         )

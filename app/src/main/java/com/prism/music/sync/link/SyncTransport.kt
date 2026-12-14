@@ -37,6 +37,19 @@ data class SyncHome(val address: InetAddress, val prefix: Int) {
 /** One open session with a peer: requests and their answers, in turn, over one connection. */
 fun interface SyncConversation {
     suspend fun exchange(request: ByteArray): ByteArray
+
+    /** A key both ends of this session hold (never sent), for checks made inside it: the account check. */
+    val sessionKey: ByteArray? get() = null
+}
+
+/**
+ * The session a peer's request came in on, for its [SyncHandler] (`coroutineContext[SyncSessionContext]`): the key both
+ * ends hold, and [state] the handler keeps for as long as the session lasts (the account check's outcome).
+ */
+class SyncSessionContext(val sessionKey: ByteArray) : kotlin.coroutines.AbstractCoroutineContextElement(Key) {
+    companion object Key : kotlin.coroutines.CoroutineContext.Key<SyncSessionContext>
+
+    @Volatile var state: Any? = null
 }
 
 /**
@@ -207,6 +220,8 @@ class SyncClient(
     }
 
     private inner class Conversation(private val s: SyncSession, private val device: String) : SyncConversation {
+        override val sessionKey: ByteArray get() = s.key
+
         override suspend fun exchange(request: ByteArray): ByteArray {
             if (s.closed) throw SyncException(SyncException.Reason.BROKEN, "the session is over")
             // Forgotten here since the session opened: it ends now.
@@ -326,13 +341,14 @@ class SyncServer(
                 pairingOf(device)?.let { p -> LinkKeys.unhex(p.key)?.takeIf { it.size == 32 }?.let { p to it } }
             }, limits, budget) ?: return
             val peer = answered.pairing.let { p -> SyncPeer(p.device, p.name, listOfNotNull(s.remoteSocketAddress as? InetSocketAddress)) }
+            val context = SyncSessionContext(answered.session.key)
             answered.session.use { session ->
                 while (!session.closed) {
                     val (type, body) = runCatching { session.receive(limits.idleMs) }.getOrNull() ?: return
                     if (type != SyncWire.REQUEST) return
                     // Forgotten since (on either side's word): nothing more for it.
                     if (pairingOf(peer.device) == null) return
-                    val (answerType, answer) = answerOf(peer, body)
+                    val (answerType, answer) = answerOf(peer, body, context)
                     runCatching { session.send(answerType, answer) }.getOrNull() ?: return
                 }
             }
@@ -344,9 +360,9 @@ class SyncServer(
         }
     }
 
-    private fun answerOf(peer: SyncPeer, request: ByteArray): Pair<Byte, ByteArray> {
+    private fun answerOf(peer: SyncPeer, request: ByteArray, context: SyncSessionContext): Pair<Byte, ByteArray> {
         val h = handler() ?: return SyncWire.ERROR to "unavailable".toByteArray()
-        val out = runCatching { runBlocking { withTimeout(limits.handlerMs) { h.onRequest(peer, request) } } }.getOrNull()
+        val out = runCatching { runBlocking(context) { withTimeout(limits.handlerMs) { h.onRequest(peer, request) } } }.getOrNull()
             ?: return SyncWire.ERROR to "failed".toByteArray()
         if (out.size > limits.maxMessage) return SyncWire.ERROR to "too-big".toByteArray()
         return SyncWire.ANSWER to out

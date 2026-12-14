@@ -6298,4 +6298,8 @@
     <string name="tour_sync_point_2">Funziona da solo. %1$s c\'è quando lo vuoi subito.</string>
     <string name="tour_sync_point_3">Fuori casa, accedi sul computer e associa più tardi da %1$s.</string>
     <string name="tour_sync_coach">Ecco i tuoi dispositivi sincronizzati.</string>
+    <string name="device_sync_pair_title">Associare %1$s per sincronizzare?</string>
+    <string name="device_sync_pair_body">Riceve playlist, Look e Replay da questo telefono, e da lì le modifiche vanno in entrambe le direzioni.</string>
+    <string name="device_sync_other_account">%1$s ha effettuato l\'accesso con un altro account YouTube, quindi non si sincronizzerà. Accedi con lo stesso account su entrambi, poi associa di nuovo.</string>
+    <string name="device_sync_suspended">Sincronizzato con un altro account YouTube. Associa di nuovo per sincronizzare.</string>
 </resources>

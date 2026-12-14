@@ -465,4 +465,10 @@
     <string name="d_sync_scan">Zeskanuj ten kod QR aparatem telefonu</string>
     <string name="d_sync_typed">Nie da się zeskanować? Na telefonie dotknij %1$s i wpisz %2$s oraz %3$s.</string>
     <string name="d_whats_new_sync">Zeskanuj tutaj kod QR aparatem telefonu: Prism się zaloguje i przeniesie Twoje playlisty, Looki i Replay. W tej samej sieci Wi-Fi zostają zsynchronizowane. Znajdziesz to w %1$s.</string>
+    <string name="d_sync_too_long">Trwało to za długo. Sprawdź, czy telefon jest w tej samej sieci Wi-Fi z otwartym Prism.</string>
+    <string name="d_sync_not_pairing">%1$s nie paruje teraz do synchronizacji. Otwórz tam %2$s i spróbuj ponownie.</string>
+    <string name="d_sync_sign_in_first">%1$s nie jest zalogowany. Zeskanuj zamiast tego jego kod QR: to go zaloguje i sparuje.</string>
+    <string name="d_sync_scan_signed_out">Wylogowano tutaj: zeskanuj kod QR aparatem telefonu. To zaloguje ten komputer i go sparuje.</string>
+    <string name="d_sync_waiting">Czekam na telefon. Jeśli wkrótce się nie zsynchronizuje, zeskanuj kod QR ponownie.</string>
+    <string name="d_sync_mark_failed">Zalogowano na %1$s, ale nie udało się zapisać parowania do synchronizacji. Zeskanuj jego kod QR ponownie.</string>
 </resources>

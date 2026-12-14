@@ -6207,4 +6207,8 @@
     <string name="tour_sync_point_2">Kendiliğinden çalışır. Hemen istediğinde %1$s orada.</string>
     <string name="tour_sync_point_3">Evden uzaktayken bilgisayarda oturum aç, sonra %1$s bölümünden eşle.</string>
     <string name="tour_sync_coach">Eşitlenen cihazların burada.</string>
+    <string name="device_sync_pair_title">Eşitlemek için %1$s ile eşlensin mi?</string>
+    <string name="device_sync_pair_body">Bu telefondaki çalma listelerini, Look\'ları ve Replay\'i alır; sonrasında değişiklikler iki yönde gider.</string>
+    <string name="device_sync_other_account">%1$s başka bir YouTube hesabında oturum açmış, bu yüzden eşitlenmez. İkisinde de aynı hesapla oturum aç, sonra yeniden eşle.</string>
+    <string name="device_sync_suspended">Başka bir YouTube hesabıyla senkronize edildi. Senkronize etmek için yeniden eşleyin.</string>
 </resources>

@@ -5,7 +5,10 @@ import com.prism.music.sync.SyncEngine
 import com.prism.music.sync.SyncHello
 import com.prism.music.sync.SyncRefusedException
 import com.prism.music.sync.SyncStore
+import com.prism.music.sync.control.SyncAccountCheck
+import com.prism.music.sync.control.SyncIdentity
 import com.prism.music.sync.control.SyncPairings
+import kotlin.coroutines.coroutineContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -22,14 +25,19 @@ import kotlin.coroutines.cancellation.CancellationException
  * A refused page ([SyncRefusedException], on either side: not an answer to a hello, too many devices, past 200 pages,
  * the store full) ends the exchange as refused; a page that landed with some changes skipped ([SyncStore.skipped]) is
  * a page that landed. Neither touches the pairing: [SyncRunner] waits before the next try.
+ *
+ * Every session starts with the account check ([SyncAccountGate], api.md "Account check"), on both sides, before its
+ * first data frame: the caller's first message is its proof, the answer the other's. Data goes only after GO on both
+ * sides; the answering side refuses every data request of a session whose check didn't end in GO.
  */
 object SyncRounds {
     @Serializable
-    data class Request(val op: String, val hello: SyncHello? = null, val batch: SyncBatch? = null)
+    data class Request(val op: String, val hello: SyncHello? = null, val batch: SyncBatch? = null, val proof: String? = null)
 
     @Serializable
-    data class Answer(val batch: SyncBatch? = null, val hello: SyncHello? = null, val refused: Boolean = false)
+    data class Answer(val batch: SyncBatch? = null, val hello: SyncHello? = null, val refused: Boolean = false, val proof: String? = null)
 
+    const val ACCOUNT = "account"
     const val PULL = "pull"
     const val HELLO = "hello"
     const val PUSH = "push"
@@ -42,7 +50,10 @@ object SyncRounds {
      * [peerKey] is the pairing the session's handshake proved ([SyncPeer.device]: whose key it was), never a device a
      * message names: what the engine's receive keys per peer.
      */
-    suspend fun exchange(engine: SyncEngine, peerKey: String, c: SyncConversation) {
+    suspend fun exchange(engine: SyncEngine, peerKey: String, c: SyncConversation, gate: SyncAccountGate) {
+        // The account check first: no data frame before both sides said GO.
+        val outcome = gate.call(peerKey, c)
+        if (outcome != SyncAccountCheck.Outcome.GO) throw SyncAccountException(outcome)
         // This device takes what the other has (the engine refuses past its page limit).
         do {
             val page = call(c, Request(PULL, hello = engine.hello())).batch ?: throw broken()
@@ -62,8 +73,17 @@ object SyncRounds {
      * The answering side: what a [SyncNode]'s handler does with each request, on [engine]. The peer is the pairing the
      * handshake proved ([SyncPeer.device]), passed on as the engine's peer key.
      */
-    fun handler(engine: SyncEngine) = SyncHandler { peer, bytes ->
+    fun handler(engine: SyncEngine, gate: SyncAccountGate) = SyncHandler { peer, bytes ->
         val r = json.decodeFromString(Request.serializer(), bytes.decodeToString())
+        val session = coroutineContext[SyncSessionContext] ?: error("no session")
+        if (r.op == ACCOUNT) {
+            if (session.state != null) error("checked already")
+            val (proof, outcome) = gate.answer(peer.device, session.sessionKey, r.proof)
+            session.state = outcome
+            return@SyncHandler json.encodeToString(Answer.serializer(), Answer(proof = proof)).toByteArray()
+        }
+        // No data unless this session's account check said GO.
+        if (session.state != SyncAccountCheck.Outcome.GO) error("no account check")
         val a = when (r.op) {
             PULL -> Answer(batch = engine.answer(r.hello ?: error("no hello"), peerKey = peer.device))
             HELLO -> Answer(hello = engine.hello())
@@ -124,12 +144,44 @@ object SyncRounds {
         synchronized(speakers) { speakers[engine]?.values?.removeAll { it == peerKey } }
     }
 
-    private suspend fun call(c: SyncConversation, r: Request): Answer {
+    internal suspend fun call(c: SyncConversation, r: Request): Answer {
         val back = c.exchange(json.encodeToString(Request.serializer(), r).toByteArray())
         return runCatching { json.decodeFromString(Answer.serializer(), back.decodeToString()) }.getOrElse { throw broken() }
     }
 
-    private fun broken() = SyncException(SyncException.Reason.BROKEN, "bad answer")
+    internal fun broken() = SyncException(SyncException.Reason.BROKEN, "bad answer")
+}
+
+/** The account check ended a session before any data: [outcome] is HOLD or SUSPENDED. */
+class SyncAccountException(val outcome: SyncAccountCheck.Outcome) : Exception("account check: $outcome")
+
+/**
+ * The account check (api.md "Account check", [SyncAccountCheck]) as a sync session runs it, on either side:
+ * 1. ensure the id ([me]: the phone's Handoff.ensureSyncAccount(), the desktop's SyncAccount.identity(...)),
+ * 2. prove it, sealed, with the session's key, 3. verify the other side's proof, 4. settle: GO, HOLD or SUSPENDED (OTHER
+ * suspends the pair in [pairings] on this side; the other side does the same on its own).
+ */
+class SyncAccountGate(
+    private val me: suspend () -> SyncIdentity,
+    private val pairings: SyncPairings,
+) {
+    /** The caller's side: sends its proof as the session's first message, checks the answer's. */
+    suspend fun call(peerKey: String, c: SyncConversation): SyncAccountCheck.Outcome {
+        val key = c.sessionKey ?: throw SyncRounds.broken()
+        val mine = me()
+        val back = SyncRounds.call(c, SyncRounds.Request(SyncRounds.ACCOUNT, proof = SyncAccountCheck.prove(key, mine, caller = true)))
+        val verdict = SyncAccountCheck.verify(key, mine, back.proof.orEmpty(), theyAreCaller = false)
+        return SyncAccountCheck.settle(verdict, peerOf(peerKey), pairings)
+    }
+
+    /** The answering side: checks the caller's [proof]; this side's proof to send back, and the session's outcome. */
+    suspend fun answer(peerKey: String, sessionKey: ByteArray, proof: String?): Pair<String, SyncAccountCheck.Outcome> {
+        val mine = me()
+        val verdict = SyncAccountCheck.verify(sessionKey, mine, proof.orEmpty(), theyAreCaller = true)
+        return SyncAccountCheck.prove(sessionKey, mine, caller = false) to SyncAccountCheck.settle(verdict, peerOf(peerKey), pairings)
+    }
+
+    private fun peerOf(id: String) = com.prism.music.sync.control.SyncPeer(id, pairings.peers.value.firstOrNull { it.id == id }?.name ?: id)
 }
 
 /**
@@ -169,7 +221,8 @@ class SyncBackoff(
 
 /**
  * Runs [exchange] with a peer over [transport], one at a time per peer, waiting as [backoff] says after a failure. For
- * the engine: `SyncRunner(node) { peer, c -> SyncRounds.exchange(engine, peer.device, c) }`.
+ * the engine: `SyncRunner(node) { peer, c -> SyncRounds.exchange(engine, peer.device, c, gate) }`. A peer that isn't a
+ * sync pairing now (keyFor null: unpaired or suspended) is never called: the transport refuses before connecting.
  */
 class SyncRunner(
     private val transport: SyncTransport,
@@ -187,6 +240,10 @@ class SyncRunner(
         data class Waiting(val ms: Long) : Outcome
         /** A page was refused; the next try waits [waitMs]. */
         data class Refused(val waitMs: Long) : Outcome
+        /** The account check held (an account id not known yet): no data; the next try waits [waitMs], or less once the peer or the network changes. */
+        data class Held(val waitMs: Long) : Outcome
+        /** The account check found another YouTube account: no data, and the pair is suspended until a new sync pairing. */
+        data object Suspended : Outcome
         /**
          * The connection or the other side failed ([reason]; null: something else, the engine or its storage); the next
          * try waits [waitMs], or less once the peer or the network changes.
@@ -207,6 +264,8 @@ class SyncRunner(
             Outcome.Done
         } catch (e: CancellationException) {
             throw e
+        } catch (e: SyncAccountException) {
+            if (e.outcome == SyncAccountCheck.Outcome.SUSPENDED) Outcome.Suspended.also { backoff.failed(id) } else Outcome.Held(backoff.failed(id, place))
         } catch (_: SyncRefusedException) {
             Outcome.Refused(backoff.failed(id))
         } catch (e: SyncException) {

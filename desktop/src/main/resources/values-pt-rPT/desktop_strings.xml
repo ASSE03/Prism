@@ -464,4 +464,10 @@
     <string name="d_sync_scan">Lê este código QR com a câmara do telemóvel</string>
     <string name="d_sync_typed">Não consegues ler? No telemóvel, toca em %1$s e escreve %2$s e %3$s.</string>
     <string name="d_whats_new_sync">Lê aqui o código QR com a câmara do telemóvel: o Prism inicia sessão e traz as tuas playlists, Looks e Replay. Na mesma rede Wi-Fi ficam sincronizados. Está em %1$s.</string>
+    <string name="d_sync_too_long">Demorou demasiado. Confirma que o telemóvel está na mesma rede Wi-Fi com o Prism aberto.</string>
+    <string name="d_sync_not_pairing">%1$s não está a emparelhar para sincronizar agora. Abra %2$s nele e tente novamente.</string>
+    <string name="d_sync_sign_in_first">%1$s não tem sessão iniciada. Leia antes o código QR dele: isso inicia a sessão e emparelha-o.</string>
+    <string name="d_sync_scan_signed_out">Sessão terminada aqui: leia o código QR com a câmara do telemóvel. Isso inicia sessão neste computador e emparelha-o.</string>
+    <string name="d_sync_waiting">À espera do telemóvel. Se não sincronizar em breve, leia o código QR novamente.</string>
+    <string name="d_sync_mark_failed">Sessão iniciada em %1$s, mas não foi possível guardar o emparelhamento para sincronizar. Leia o código QR dele novamente.</string>
 </resources>

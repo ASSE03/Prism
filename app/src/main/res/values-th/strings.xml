@@ -6116,4 +6116,8 @@
     <string name="tour_sync_point_2">ทำงานเอง และมี %1$s เมื่อคุณต้องการทันที</string>
     <string name="tour_sync_point_3">เมื่ออยู่นอกบ้าน ให้ลงชื่อเข้าใช้บนคอมพิวเตอร์แล้วจับคู่ภายหลังจาก %1$s</string>
     <string name="tour_sync_coach">อุปกรณ์ที่ซิงค์ของคุณอยู่ที่นี่</string>
+    <string name="device_sync_pair_title">จับคู่กับ %1$s เพื่อซิงค์ไหม</string>
+    <string name="device_sync_pair_body">จะได้รับเพลย์ลิสต์, Look และ Replay จากโทรศัพท์เครื่องนี้ และหลังจากนั้นการเปลี่ยนแปลงจะไปได้ทั้งสองทาง</string>
+    <string name="device_sync_other_account">%1$s ลงชื่อเข้าใช้บัญชี YouTube อื่น จึงจะไม่ซิงค์ ลงชื่อเข้าใช้บัญชีเดียวกันทั้งสองเครื่องแล้วจับคู่อีกครั้ง</string>
+    <string name="device_sync_suspended">ซิงค์กับบัญชี YouTube อื่นอยู่ จับคู่อีกครั้งเพื่อซิงค์</string>
 </resources>

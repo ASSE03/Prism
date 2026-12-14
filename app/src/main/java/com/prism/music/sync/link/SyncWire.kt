@@ -221,6 +221,8 @@ class SyncSession internal constructor(
     private val channel: SealedChannel,
     private val limits: SyncLimits,
     private val budget: SyncBudget,
+    /** A key both ends of this session hold (the caller-to-answerer key), for checks made inside it (the account check). */
+    internal val key: ByteArray,
 ) : Closeable {
     @Volatile var closed = false
         private set
@@ -306,7 +308,7 @@ internal object SyncHandshake {
             }
             val (toAnswerer, toCaller) = LinkKeys.sessionKeys(shared, key, t)
             deadline.cancel(false)
-            return SyncSession(socket, input, output, SealedChannel(sendKey = toAnswerer, receiveKey = toCaller), limits, budget)
+            return SyncSession(socket, input, output, SealedChannel(sendKey = toAnswerer, receiveKey = toCaller), limits, budget, toAnswerer)
         } catch (e: Exception) {
             runCatching { socket.close() }
             throw when (e) {
@@ -353,7 +355,7 @@ internal object SyncHandshake {
             SyncWire.writeFrame(output, LinkKeys.proof(key, "s", t).toByteArray())
             val (toAnswerer, toCaller) = LinkKeys.sessionKeys(shared, key, t)
             deadline.cancel(false)
-            return Answered(SyncSession(socket, input, output, SealedChannel(sendKey = toCaller, receiveKey = toAnswerer), limits, budget), pairing)
+            return Answered(SyncSession(socket, input, output, SealedChannel(sendKey = toCaller, receiveKey = toAnswerer), limits, budget, toAnswerer), pairing)
         } catch (_: Exception) {
             return null
         } finally {

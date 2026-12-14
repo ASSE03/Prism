@@ -6207,4 +6207,8 @@
     <string name="tour_sync_point_2">Magától fut. A(z) %1$s ott van, ha azonnal kell.</string>
     <string name="tour_sync_point_3">Otthonon kívül jelentkezz be a számítógépen, és párosíts később itt: %1$s.</string>
     <string name="tour_sync_coach">Itt vannak a szinkronizált eszközeid.</string>
+    <string name="device_sync_pair_title">Párosítás ezzel: %1$s, a szinkronizáláshoz?</string>
+    <string name="device_sync_pair_body">Megkapja a telefon lejátszási listáit, Lookjait és a Replay-t, és onnantól a változások mindkét irányba mennek.</string>
+    <string name="device_sync_other_account">%1$s másik YouTube-fiókba van bejelentkezve, ezért nem szinkronizál. Jelentkezz be mindkettőn ugyanabba a fiókba, majd párosíts újra.</string>
+    <string name="device_sync_suspended">Egy másik YouTube-fiókkal van szinkronizálva. Párosítsd újra a szinkronizáláshoz.</string>
 </resources>

@@ -54,6 +54,8 @@ class SyncUiTest {
         override fun close() { closed++ }
         override fun link(): String? = "prism://pair?h=192.168.1.5&p=47321&n=Prism%20on%20TEST&c=${code.value}&y=1"
         override fun typedAddress(): String? = "192.168.1.5"
+        override val signedOut = MutableStateFlow(false)
+        override val suspended = MutableStateFlow<Set<String>>(emptySet())
     }
 
     @Test fun theFirstSyncsLinesInPlainWords() {
@@ -88,6 +90,30 @@ class SyncUiTest {
         rule.onNodeWithText(tr(R.string.d_sync_here)).assertIsDisplayed()
     }
 
+    /** Item 5: Close puts the card away in every state, and "Bringing" gives up into the failure with Try again. */
+    @Test fun theCardClosesAndGivesUpAfterAWhile() {
+        val pairings = MemorySyncPairings().apply { pair(phone.id, "aa") }
+        val control = PendingSyncControl(pairings)
+        rule.mainClock.autoAdvance = false
+        rule.setContent { PrismDesktopTheme { SyncStatusOverlay(control, giveUpMs = 5_000) } }
+        control.setState(SyncState.Syncing(phone, first = true))
+        rule.mainClock.advanceTimeBy(100)
+        rule.onNodeWithText(tr(R.string.d_sync_bringing)).assertIsDisplayed()
+        rule.onNodeWithTag(SyncTags.TRY_AGAIN).assertDoesNotExist()
+        rule.mainClock.advanceTimeBy(6_000)
+        rule.onNodeWithText(tr(R.string.d_sync_failed, tr(R.string.d_sync_too_long))).assertIsDisplayed()
+        rule.onNodeWithTag(SyncTags.TRY_AGAIN).performClick()
+        rule.mainClock.advanceTimeBy(100)
+        assertEquals(listOf(phone), control.firstSyncs)
+        // Close, while still bringing: gone, and the app goes on.
+        control.setState(SyncState.Syncing(phone, first = true))
+        rule.mainClock.advanceTimeBy(100)
+        rule.onNodeWithTag(SyncTags.CLOSE).performClick()
+        rule.mainClock.advanceTimeBy(100)
+        rule.onNodeWithTag(SyncTags.STATUS).assertDoesNotExist()
+        assertEquals(GIVE_UP_MS, 120_000L)
+    }
+
     private fun showSettings(panel: SyncPanel?, repo: com.prism.music.data.prefs.SettingsRepository) {
         rule.setContent {
             val s by repo.flow.collectAsState()
@@ -118,6 +144,41 @@ class SyncUiTest {
         assertTrue(control.pairedPeers.value.isEmpty())
         assertFalse(pairings.isPaired(phone.id))
         rule.onNodeWithText(tr(R.string.device_sync_now)).assertDoesNotExist()
+    }
+
+    /** Round 2, C: signed out here, the panel says to scan (typing the code can't sign this computer in). */
+    @Test fun signedOutThePanelSaysToScanInsteadOfTyping() {
+        val panel = FakePanel(PendingSyncControl(MemorySyncPairings())).apply { signedOut.value = true }
+        showSettings(panel, TestSettings.fresh())
+        rule.onNodeWithText(tr(R.string.device_sync_pair)).performScrollTo().performClick()
+        rule.onNodeWithTag(SyncTags.SIGNED_OUT).performScrollTo().assertIsDisplayed()
+        rule.onNodeWithText(tr(R.string.d_sync_scan_signed_out)).assertIsDisplayed()
+        rule.onNodeWithText(tr(R.string.d_sync_typed, tr(R.string.device_sync_type), "192.168.1.5", "482 913")).assertDoesNotExist()
+        // Signed in: the typed line comes back.
+        panel.signedOut.value = false
+        rule.waitForIdle()
+        rule.onNodeWithTag(SyncTags.SIGNED_OUT).assertDoesNotExist()
+        rule.onNodeWithText(tr(R.string.d_sync_typed, tr(R.string.device_sync_type), "192.168.1.5", "482 913")).assertExists()
+    }
+
+    /** Round 2, B: a suspended pair is listed with what to do. */
+    @Test fun aSuspendedPairSaysSo() {
+        val pairings = MemorySyncPairings().apply { pair(phone.id, "aa") }
+        val control = PendingSyncControl(pairings)
+        SyncSetup(pairings, { control }).paired(phone)
+        val panel = FakePanel(control).apply { suspended.value = setOf(phone.id) }
+        showSettings(panel, TestSettings.fresh())
+        rule.onNodeWithText(tr(R.string.device_sync_suspended)).performScrollTo().assertIsDisplayed()
+    }
+
+    /** Round 3, item 4: a pair that never finished a session waits for the phone (scan again), never reads as synced. */
+    @Test fun aPairThatNeverSyncedWaitsForThePhone() {
+        val pairings = MemorySyncPairings().apply { pair(phone.id, "aa") }
+        val control = PendingSyncControl(pairings)
+        SyncSetup(pairings, { control }).paired(phone)
+        showSettings(FakePanel(control), TestSettings.fresh())
+        rule.onNodeWithText(tr(R.string.d_sync_waiting)).performScrollTo().assertIsDisplayed()
+        rule.onNodeWithText(tr(R.string.device_sync_not_yet)).assertDoesNotExist()
     }
 
     @Test fun pairADeviceShowsTheQrAndListensOnlyWhileShown() {

@@ -6298,4 +6298,8 @@
     <string name="tour_sync_point_2">Roda sozinho. %1$s está lá quando você quiser na hora.</string>
     <string name="tour_sync_point_3">Fora de casa, faça login no computador e pareie depois em %1$s.</string>
     <string name="tour_sync_coach">Seus dispositivos sincronizados ficam aqui.</string>
+    <string name="device_sync_pair_title">Parear com %1$s para sincronizar?</string>
+    <string name="device_sync_pair_body">Ele recebe suas playlists, Looks e Replay deste celular, e daí em diante suas mudanças vão nos dois sentidos.</string>
+    <string name="device_sync_other_account">%1$s está conectado a outra conta do YouTube, então não vai sincronizar. Faça login na mesma conta nos dois e pareie de novo.</string>
+    <string name="device_sync_suspended">Sincronizado com outra conta do YouTube. Pareie de novo para sincronizar.</string>
 </resources>

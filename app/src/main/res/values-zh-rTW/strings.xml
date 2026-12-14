@@ -6116,4 +6116,8 @@
     <string name="tour_sync_point_2">它會自動進行。想立刻同步時有「%1$s」。</string>
     <string name="tour_sync_point_3">不在家時，先在電腦上登入，之後在「%1$s」中配對。</string>
     <string name="tour_sync_coach">你已同步的裝置在這裡。</string>
+    <string name="device_sync_pair_title">要與 %1$s 配對以同步嗎？</string>
+    <string name="device_sync_pair_body">它會收到這部手機上的播放清單、Look 和 Replay，之後你的變更會雙向同步。</string>
+    <string name="device_sync_other_account">%1$s 登入的是另一個 YouTube 帳戶，所以不會同步。請在兩邊登入同一個帳戶，再重新配對。</string>
+    <string name="device_sync_suspended">已與另一個 YouTube 帳戶同步。請重新配對以同步。</string>
 </resources>

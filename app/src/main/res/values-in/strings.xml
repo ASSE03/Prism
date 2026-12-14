@@ -6116,4 +6116,8 @@
     <string name="tour_sync_point_2">Berjalan sendiri. %1$s ada saat Anda ingin segera.</string>
     <string name="tour_sync_point_3">Saat jauh dari rumah, login di komputer lalu sambungkan nanti dari %1$s.</string>
     <string name="tour_sync_coach">Perangkat yang disinkronkan ada di sini.</string>
+    <string name="device_sync_pair_title">Sambungkan dengan %1$s untuk sinkronisasi?</string>
+    <string name="device_sync_pair_body">Ia mendapat playlist, Look, dan Replay dari ponsel ini, lalu perubahan Anda berjalan dua arah sejak itu.</string>
+    <string name="device_sync_other_account">%1$s masuk dengan akun YouTube lain, jadi tidak akan disinkronkan. Masuk dengan akun yang sama di keduanya, lalu sambungkan lagi.</string>
+    <string name="device_sync_suspended">Disinkronkan dengan akun YouTube lain. Sambungkan lagi untuk menyinkronkan.</string>
 </resources>

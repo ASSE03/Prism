@@ -100,7 +100,7 @@ class SyncAfterPairingTest {
         assertEquals(SyncIds.KIND_PHONE, PairingStore(dir).kindOf(phone.device))
         // Paired, but no sync until the setup marks it.
         assertFalse(pairings.isSync(phone.device))
-        assertTrue(pairings.asSyncPairings.peers.value.isEmpty())
+        assertTrue(pairings.asSyncPairings().peers.value.isEmpty())
 
         val net = FakeSyncNetwork()
         val desktop = DesktopSyncLink.create(
@@ -149,12 +149,12 @@ class SyncAfterPairingTest {
         pairings.markSync("phone-9")
         pairings.pairedKind("phone-9", "computer")
         assertEquals("phone", pairings.kindOf("phone-9"))
-        assertEquals(listOf("phone-9"), pairings.asSyncPairings.peers.value.map { it.id })
+        assertEquals(listOf("phone-9"), pairings.asSyncPairings().peers.value.map { it.id })
         // Paired again under the same id: a new key, no sync mark and no kind until this pairing says.
         pairings.save("phone-9", "Other Pixel", "22".repeat(32))
         assertFalse(pairings.isSync("phone-9"))
         assertNull(pairings.kindOf("phone-9"))
-        assertNull(pairings.asSyncPairings.keyFor("phone-9"))
+        assertNull(pairings.asSyncPairings().keyFor("phone-9"))
         pairings.pairedKind("phone-9", "tv")
         assertEquals("tv", pairings.kindOf("phone-9"))
         // Not paired here: nothing kept.

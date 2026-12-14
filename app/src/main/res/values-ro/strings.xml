@@ -6298,4 +6298,8 @@
     <string name="tour_sync_point_2">Merge singur. %1$s e acolo când îl vrei imediat.</string>
     <string name="tour_sync_point_3">Departe de casă, conectează-te pe computer și asociază mai târziu din %1$s.</string>
     <string name="tour_sync_coach">Aici sunt dispozitivele tale sincronizate.</string>
+    <string name="device_sync_pair_title">Asociezi %1$s pentru sincronizare?</string>
+    <string name="device_sync_pair_body">Primește playlisturile, Look-urile și Replay de pe acest telefon, iar de atunci modificările merg în ambele sensuri.</string>
+    <string name="device_sync_other_account">%1$s este conectat la alt cont YouTube, așa că nu se va sincroniza. Conectează-te la același cont pe ambele, apoi asociază din nou.</string>
+    <string name="device_sync_suspended">Sincronizat cu alt cont YouTube. Asociază din nou pentru a sincroniza.</string>
 </resources>

@@ -6571,4 +6571,8 @@
     <string name="tour_sync_point_2">تعمل من تلقاء نفسها. و«%1$s» موجود حين تريدها فورًا.</string>
     <string name="tour_sync_point_3">بعيدًا عن المنزل، سجّل الدخول على الحاسوب واقرن لاحقًا من «%1$s».</string>
     <string name="tour_sync_coach">أجهزتك المتزامنة هنا.</string>
+    <string name="device_sync_pair_title">هل تقرن %1$s للمزامنة؟</string>
+    <string name="device_sync_pair_body">يحصل على قوائم التشغيل والمظاهر وReplay من هذا الهاتف، ثم تنتقل تغييراتك في الاتجاهين.</string>
+    <string name="device_sync_other_account">‏%1$s مسجّل الدخول بحساب YouTube آخر، لذا لن يتزامن. سجّل الدخول بالحساب نفسه على الجهازين ثم اقرن من جديد.</string>
+    <string name="device_sync_suspended">تمت المزامنة مع حساب YouTube آخر. أقرِن مجددًا للمزامنة.</string>
 </resources>

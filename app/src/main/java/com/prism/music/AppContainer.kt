@@ -877,6 +877,19 @@ class AppContainer(val app: Application) {
             // pairings only while its pairing screen is open.
             settings.flow.map { it.handoffAvailable }.distinctUntilChanged().collect { on -> handoff.setAvailable(on || handoff.isTv) }
         }
+        scope.launch {
+            // Phone/desktop sync: a sign-in to another YouTube account drops this phone's sync marks, even while its data
+            // sync id isn't known yet (a switch seen from the session itself); marks made meanwhile take the id once it
+            // arrives. Signing out keeps them.
+            var before: com.prism.music.sync.control.SyncSession? = null
+            settings.flow.map { com.prism.music.sync.control.SyncSession.of(it.isLoggedIn, it.cookie, it.authUser, it.dataSyncId, it.accountEmail) }
+                .distinctUntilChanged()
+                .collect { now ->
+                    if (com.prism.music.sync.control.SyncSession.switched(before, now)) handoff.syncPairings.accountSwitched()
+                    handoff.syncPairings.accountChanged(now?.let { com.prism.music.sync.control.SyncAccount.key(it.dataSyncId) })
+                    before = now
+                }
+        }
         // White light / Spectrum: the home-screen widgets are drawn again to match.
         scope.launch {
             // Your light too (1.7.7): the widgets take its colors on Android 12+.
