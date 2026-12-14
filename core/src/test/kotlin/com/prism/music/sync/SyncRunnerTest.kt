@@ -12,6 +12,7 @@ import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.util.concurrent.atomic.AtomicInteger
@@ -183,10 +184,26 @@ class SyncRunnerTest {
     @Test
     fun aNewerPrismOnTheOtherSideIsSaidSo() = runBlocking {
         val peers = pairs(pcPeer)
-        val newer = SyncTransport { _, _ -> SyncRunner.encode(SyncReply(error = SyncRunner.ERR_NEWER)) }
+        // The other device answers with a hello of a newer format: update Prism here.
+        val newer = SyncTransport { _, _ -> SyncRunner.encode(SyncReply(hello = SyncHello("made-up-pc", emptyMap(), protocol = SyncHello.PROTOCOL + 1))) }
         val runner = SyncRunner(MemorySyncStorage(), listOf(MapKind(SyncKinds.ALBUM)), peers, scope, transport = newer)
         assertFalse(runner.exchangeWith(pcPeer))
         assertEquals(SyncFailure.NEWER_PRISM, (runner.status.value as SyncStatus.Failed).reason)
+    }
+
+    @Test
+    fun anOlderPrismOnTheOtherSideIsSaidSo() = runBlocking {
+        // An older Prism gets this device's newer request and answers "newer": update Prism over there, not here.
+        val older = SyncTransport { _, _ -> SyncRunner.encode(SyncReply(error = SyncRunner.ERR_NEWER)) }
+        val runner = SyncRunner(MemorySyncStorage(), listOf(MapKind(SyncKinds.ALBUM)), pairs(pcPeer), scope, transport = older)
+        assertFalse(runner.exchangeWith(pcPeer))
+        val failed = runner.status.value as SyncStatus.Failed
+        assertEquals(SyncFailure.OLDER_PRISM, failed.reason)
+        assertEquals("Update Prism on the other device to keep syncing.", failed.words)
+        // What a newer request gets from serve: "newer", so the asker says the right thing.
+        val pc = SyncRunner(MemorySyncStorage(), listOf(MapKind(SyncKinds.ALBUM)), pairs(phonePeer), scope)
+        val ask = SyncRequest("made-up-phone", hello = SyncHello("made-up-phone", emptyMap(), protocol = SyncHello.PROTOCOL + 1))
+        assertEquals(SyncRunner.ERR_NEWER, SyncRunner.decodeReply(pc.serve(phonePeer, SyncRunner.encode(ask))).error)
     }
 
     @Test
@@ -534,5 +551,70 @@ class SyncRunnerTest {
         phone.syncAll()
         assertEquals(setOf("MPREb_one", "MPREb_two"), pc.albums.data.keys)
         assertEquals(setOf("MPREb_one", "MPREb_two"), phoneAlbums.data.keys)
+    }
+
+    @Test
+    fun aRefusalIsReadByItsReasonNotItsWords() {
+        val r = SyncRefusedException.Reason.values()
+        assertEquals(SyncFailure.FULL, SyncRunner.refusal(SyncRefusedException("made-up words", SyncRefusedException.Reason.STORE_FULL)))
+        assertEquals(SyncFailure.TIMEOUT, SyncRunner.refusal(SyncRefusedException("made-up words", SyncRefusedException.Reason.TOO_MANY_PAGES)))
+        // Words that once meant "full" don't, without the reason.
+        assertEquals(SyncFailure.OTHER, SyncRunner.refusal(SyncRefusedException("the sync store is full of pages")))
+        for (x in r) SyncRunner.refusal(SyncRefusedException("x", x))
+    }
+
+    @Test
+    fun rowsThatDontFitTheStoreSayItIsFullInPlainWords() = runBlocking {
+        val albums = MapKind(SyncKinds.ALBUM)
+        val phone = SyncRunner(MemorySyncStorage(), listOf(albums), pairs(pcPeer), scope, limits = SyncLimits(maxStoreBytes = 40_000))
+        val pc = Device(pcPeer, phonePeer)
+        phone.transport = Wire(phonePeer) { pc.runner }
+        pc.runner.transport = Wire(pcPeer) { phone }
+        for (n in 1..100) albums.data["MPREb_made_up_$n"] = "\"" + "x".repeat(1_000) + "\""
+        phone.syncAll()
+        val held = phone.status.value as SyncStatus.Failed
+        assertEquals(SyncFailure.FULL, held.reason)
+        assertEquals(SyncRunner.words(SyncFailure.FULL), held.words)
+        // What fit went; nothing here was lost.
+        assertTrue(pc.albums.data.size in 1..99)
+        assertEquals(100, albums.data.size)
+    }
+
+    @Test
+    fun aNewerPrismsChangeTooBigHereIsKeptAndSaidSo() = runBlocking {
+        val phone = Device(phonePeer, pcPeer)
+        val pc = Device(pcPeer, phonePeer)
+        pair(phone, pc)
+        phone.albums.data["MPREb_one"] = "{}"
+        phone.runner.syncAll()
+        // The PC holds a change from a newer Prism's tablet, bigger than this build takes.
+        val store = pc.runner.engine()!!.store
+        val t = System.currentTimeMillis()
+        val h = store.hello("tablet-key")
+        store.apply(SyncBatch("tablet", listOf(Change(1, SyncKinds.ALBUM, "MPREb_big", Stamp(t, 0, "tablet"), "\"" + "x".repeat(3_000_000) + "\"")), mapOf("tablet" to 1L), answers = h.fingerprint()), "tablet-key")
+        phone.runner.syncNow()
+        val said = kotlinx.coroutines.withTimeout(10_000) {
+            phone.runner.status.first { it is SyncStatus.Failed && it.reason == SyncFailure.NEWER_ITEMS }
+        } as SyncStatus.Failed
+        assertEquals(SyncRunner.words(SyncFailure.NEWER_ITEMS), said.words)
+        assertFalse("not handed to the app", "MPREb_big" in phone.albums.data)
+        assertNotNull("kept, to pass on", phone.runner.engine()!!.store.get(SyncKinds.ALBUM, "MPREb_big"))
+        assertTrue(SyncRunner.heldFor(phone.runner.engine()!!.quarantinedItems().getValue(ItemKey(SyncKinds.ALBUM, "MPREb_big"))) == SyncFailure.NEWER_ITEMS)
+    }
+
+    @Test
+    fun aPlayHeldBackStaysOnScreenAfterAnExchange() = runBlocking {
+        val phone = Device(phonePeer, pcPeer)
+        val pc = Device(pcPeer, phonePeer)
+        pair(phone, pc)
+        phone.runner.held(SyncFailure.FULL)
+        phone.albums.data["MPREb_one"] = "{}"
+        phone.runner.syncAll()
+        assertEquals(SyncFailure.FULL, (phone.runner.status.value as SyncStatus.Failed).reason)
+        assertTrue("MPREb_one" in pc.albums.data)
+        phone.runner.release(SyncFailure.FULL)
+        phone.albums.data["MPREb_two"] = "{}"
+        phone.runner.syncAll()
+        assertTrue(phone.runner.status.value is SyncStatus.Done)
     }
 }

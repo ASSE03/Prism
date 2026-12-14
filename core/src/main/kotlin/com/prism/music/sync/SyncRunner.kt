@@ -93,6 +93,8 @@ enum class SyncFailure {
     NOT_PAIRED,
     /** The other device runs a newer Prism whose sync this one can't read. */
     NEWER_PRISM,
+    /** The other device has an older Prism that can't read this one's format: update Prism over there. */
+    OLDER_PRISM,
     /** This device's sync data can't be read (from a newer Prism, or damaged). */
     DATA,
     /** Anything else (an answer that didn't read, a store that refused a change). */
@@ -111,6 +113,11 @@ enum class SyncFailure {
     TIMEOUT,
     /** The sync store is at its size cap (the phone's 32 MB): what doesn't fit waits. */
     FULL,
+    /**
+     * Some changes came from a newer Prism and are too big for this build: kept and passed on to the other devices, but
+     * not shown here until Prism is updated.
+     */
+    NEWER_ITEMS,
 }
 
 /** What the runner is doing, for the first-sync screen and Settings → Sync. */
@@ -314,6 +321,7 @@ class SyncRunner(
                     openFailed = null
                     prepared = false
                     sentVersion.clear()
+                    appHeld.clear()
                     met.clear()
                     wipe()
                 }
@@ -322,10 +330,21 @@ class SyncRunner(
         show(SyncStatus.Idle)
     }
 
-    /** Something of this device's waits ([SyncFailure.FULL]: the store is near its cap): the state says so in plain words. */
+    /**
+     * Something of this device's waits ([SyncFailure.FULL]: a play that didn't fit the store): the state says so in plain
+     * words, and keeps saying so after each exchange until [release].
+     */
     fun held(reason: SyncFailure) {
+        appHeld += reason
         show(SyncStatus.Failed(null, reason, words(reason)))
     }
+
+    /** What [held] said is settled (the waiting plays went into the store). */
+    fun release(reason: SyncFailure) {
+        appHeld -= reason
+    }
+
+    private val appHeld: MutableSet<SyncFailure> = java.util.concurrent.ConcurrentHashMap.newKeySet()
 
     /** This device's id in the sync (made when the store is first opened). */
     val deviceId: String? get() = engine()?.store?.device
@@ -418,10 +437,15 @@ class SyncRunner(
                 return@withLock false
             }
             sentVersion[peer.id] = version(engine)
-            val stuck = engine.quarantined()
+            val items = engine.quarantinedItems()
+            val held = items.values.mapNotNullTo(HashSet(appHeld), ::heldFor)
+            // Items held for a reason of their own (the store full, a newer Prism's) say so; the rest are stuck.
+            val stuck = engine.quarantined().filter { q -> items.any { (k, e) -> k.kind == q.kind && heldFor(e) == null } }
             val mass = massHeld.toList()
             // A scan held back (half a kind gone at once) stays on screen until "Sync now" settles it.
             if (mass.isNotEmpty()) show(SyncStatus.Failed(null, SyncFailure.MASS, words(SyncFailure.MASS, mass), mass))
+            else if (SyncFailure.FULL in held) show(SyncStatus.Failed(null, SyncFailure.FULL, words(SyncFailure.FULL)))
+            else if (stuck.isEmpty() && SyncFailure.NEWER_ITEMS in held) show(SyncStatus.Failed(peer, SyncFailure.NEWER_ITEMS, words(SyncFailure.NEWER_ITEMS)))
             else if (stuck.isEmpty()) show(SyncStatus.Done(peer, counts, sent, now()))
             else {
                 stuck.forEach { log("sync: ${it.kind} waits (${it.waiting} changes, ${it.failures} tries): ${it.error}") }
@@ -447,7 +471,7 @@ class SyncRunner(
             withTimeout(exchangeTimeoutMs) {
                 suspend fun ask(r: SyncRequest): SyncReply = withTimeout(requestTimeoutMs) { decodeReply(t.exchange(peer, encode(r))) }
                 // Round 1: the other device's pages, each answering a fresh hello of this one.
-                var reply = ask(SyncRequest(engine.store.device, hello = engine.hello(), yields = yields))
+                var reply = ask(SyncRequest(engine.store.device, hello = engine.hello(key), yields = yields))
                 reply.error?.let { return@withTimeout fail(peer, failureOf(it), null) }
                 var theirHello = reply.hello ?: return@withTimeout fail(peer, SyncFailure.OTHER, null)
                 if (theirHello.protocol > SyncHello.PROTOCOL) return@withTimeout fail(peer, SyncFailure.NEWER_PRISM, null)
@@ -474,7 +498,7 @@ class SyncRunner(
                     landed++
                     won.groupingBy { kindOf(it.kind) }.eachCount().forEach { (k, n) -> counts[k] = (counts[k] ?: 0) + n }
                     if (!page.more) break
-                    reply = ask(SyncRequest(engine.store.device, hello = engine.hello(), yields = iYield, page = pages))
+                    reply = ask(SyncRequest(engine.store.device, hello = engine.hello(key), yields = iYield, page = pages))
                     reply.error?.let { return@withTimeout fail(peer, failureOf(it), null) }
                     reply.hello?.let { theirHello = it }
                 }
@@ -503,6 +527,8 @@ class SyncRunner(
             fail(peer, if (landed > 0) SyncFailure.TIMEOUT else SyncFailure.UNREACHABLE, e)
         } catch (e: SyncRefusedException) {
             fail(peer, refusal(e), e)
+        } catch (e: SyncStoreFullException) {
+            fail(peer, SyncFailure.FULL, e)
         } catch (e: Exception) {
             fail(peer, SyncFailure.OTHER, e)
         }
@@ -530,7 +556,7 @@ class SyncRunner(
                         // A scan for the exchange's first page only; its further pages follow at once.
                         if (req.page == 0) scanNow(engine)
                         val first = firstSyncYields && isNew(engine, req.device)
-                        encode(SyncReply(batch = engine.answer(req.hello, maxChanges = pageChanges, peerKey = peerKey(from.id)), hello = engine.hello(), yields = first))
+                        encode(SyncReply(batch = engine.answer(req.hello, maxChanges = pageChanges, peerKey = peerKey(from.id)), hello = engine.hello(peerKey(from.id)), yields = first))
                     }
                     req.batch != null -> {
                         if (req.batch.protocol > SyncHello.PROTOCOL) return@withContext encode(SyncReply(error = ERR_NEWER))
@@ -544,7 +570,7 @@ class SyncRunner(
                             sv.theirs += req.batch.changes.filter { isListChange(it.kind) }
                         }
                         receivePage(engine, req.batch, from.id)
-                        if (req.batch.more) return@withContext encode(SyncReply(hello = engine.hello()))
+                        if (req.batch.more) return@withContext encode(SyncReply(hello = engine.hello(peerKey(from.id))))
                         synchronized(serving) { serving.remove(from.id) }
                         val settled = if (sv == null) 0 else Seeding.settle(engine.store, kinds, sv.settles, sv.theirs)
                         met.add(req.device, from.id, now())
@@ -556,7 +582,11 @@ class SyncRunner(
             } catch (e: Exception) {
                 log("sync: a request from ${from.id} failed: $e")
                 synchronized(serving) { serving.remove(from.id) }
-                encode(SyncReply(error = if (e is SyncRefusedException) (if (refusal(e) == SyncFailure.FULL) ERR_FULL else ERR_REFUSED) else ERR_OTHER))
+                encode(SyncReply(error = when {
+                    e is SyncStoreFullException || (e is SyncRefusedException && refusal(e) == SyncFailure.FULL) -> ERR_FULL
+                    e is SyncRefusedException -> ERR_REFUSED
+                    else -> ERR_OTHER
+                }))
             }
         }
     }
@@ -644,6 +674,7 @@ class SyncRunner(
         const val REQUEST_TIMEOUT_MS = 60_000L
 
         const val ERR_NOT_PAIRED = "not-paired"
+        /** The request is in a newer format than this device reads: the asker's Prism is the newer one. */
         const val ERR_NEWER = "newer"
         const val ERR_DATA = "data"
         const val ERR_BAD = "bad-request"
@@ -654,12 +685,21 @@ class SyncRunner(
         const val ERR_FULL = "full"
 
         /** What a refused page means for the listener: a full store, a long run of pages (it carries on), or other. */
-        internal fun refusal(e: SyncRefusedException): SyncFailure = e.message.orEmpty().let { m ->
-            when {
-                "full" in m -> SyncFailure.FULL
-                "pages" in m -> SyncFailure.TIMEOUT
-                else -> SyncFailure.OTHER
-            }
+        internal fun refusal(e: SyncRefusedException): SyncFailure = when (e.reason) {
+            SyncRefusedException.Reason.STORE_FULL -> SyncFailure.FULL
+            SyncRefusedException.Reason.TOO_MANY_PAGES -> SyncFailure.TIMEOUT
+            SyncRefusedException.Reason.TOO_MANY_DEVICES, SyncRefusedException.Reason.PAGE_TOO_BIG, SyncRefusedException.Reason.OTHER -> SyncFailure.OTHER
+        }
+
+        /**
+         * An item [SyncEngine.quarantinedItems] holds for a reason of its own, from its error: the store full, or a
+         * newer Prism's change too big for this build. Null: it keeps failing in the app (stuck). The engine gives
+         * these as words only, so they are matched here, in one place.
+         */
+        internal fun heldFor(error: String): SyncFailure? = when {
+            error.startsWith("the sync store is full") -> SyncFailure.FULL
+            error.startsWith("too big for this build") -> SyncFailure.NEWER_ITEMS
+            else -> null
         }
         /** Pages either way in one exchange, at most (about 2 MB each). */
         const val MAX_PAGES = SyncStore.MAX_PAGES
@@ -672,7 +712,8 @@ class SyncRunner(
 
         private fun failureOf(error: String) = when (error) {
             ERR_NOT_PAIRED -> SyncFailure.NOT_PAIRED
-            ERR_NEWER -> SyncFailure.NEWER_PRISM
+            // The answering device found this one's request newer than it reads: it is the older one.
+            ERR_NEWER -> SyncFailure.OLDER_PRISM
             ERR_DATA -> SyncFailure.OTHER
             ERR_FULL -> SyncFailure.FULL
             else -> SyncFailure.OTHER
@@ -693,12 +734,14 @@ class SyncRunner(
             SyncFailure.UNREACHABLE -> "The other device didn't answer. Check that both are on the same Wi-Fi with Prism open."
             SyncFailure.NOT_PAIRED -> "The other device doesn't know this one. Pair them again with the QR code."
             SyncFailure.NEWER_PRISM -> "The other device has a newer Prism. Update Prism here to keep them in sync."
+            SyncFailure.OLDER_PRISM -> "Update Prism on the other device to keep syncing."
             SyncFailure.DATA -> "Prism couldn't read its sync data on this device."
             SyncFailure.OTHER -> "Something went wrong while syncing. Prism will try again."
             SyncFailure.MASS -> "A lot of your " + (kinds.map(::kindWords).distinct().joinToString(", ").ifEmpty { "library" }) +
                 " went at once on this device, so Prism held that back to keep your other devices safe. If you meant it, tap Sync now."
             SyncFailure.TIMEOUT -> "Still syncing. Prism will carry on where it stopped."
             SyncFailure.FULL -> "There's more to sync than fits on this device. What fits is in sync; the rest waits."
+            SyncFailure.NEWER_ITEMS -> "Some changes came from a newer Prism. They're kept for your other devices; update Prism here to see them."
             SyncFailure.STUCK -> "Some changes couldn't be saved on this device yet" +
                 (kinds.map(::kindWords).distinct().takeIf { it.isNotEmpty() }?.joinToString(", ", " (", ")") ?: "") + ". Prism will try again."
         }

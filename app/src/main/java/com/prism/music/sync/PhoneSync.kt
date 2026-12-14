@@ -86,7 +86,7 @@ class PhoneSync(
         debounceMs = debounceMs,
         prepare = { e ->
             store.set(e.store)
-            parts.database?.let { db -> if (DbKinds.seedPlays(e.store, RoomSyncDb(db)).heldBack > 0) full() }
+            parts.database?.let { db -> if (DbKinds.seedPlays(e.store, RoomSyncDb(db)).heldBack > 0) full() else runner.release(SyncFailure.FULL) }
         },
         met = MetPeers(File(File(filesDir, DIR), MET)),
         // The phone is where the listener's Prism already is: in a first sync its Looks and settings are kept (D3).
@@ -115,13 +115,13 @@ class PhoneSync(
     }
 
     /** A play the phone just wrote (PlaybackService): recorded for the other devices. */
-    fun recordPlay(e: PlayEventEntity, song: SongEntity?) = write { s -> if (DbKinds.recordPlay(s, e, song) == null && !DbKinds.hasRoom(s, 1_000)) full() }
+    fun recordPlay(e: PlayEventEntity, song: SongEntity?) = write { s -> if (DbKinds.recordPlay(s, e, song) == DbKinds.Recorded.HELD) full() }
 
     /** Plays taken out of history ("Remove from history"): gone on the other devices too. */
-    fun playsRemoved(events: List<PlayEventEntity>) = write { DbKinds.removePlays(it, events) }
+    fun playsRemoved(events: List<PlayEventEntity>) = write { if (!DbKinds.removePlays(it, events)) full() }
 
     /** Undo of a removal: the plays back, on the other devices too. */
-    fun playsRestored(events: List<PlayEventEntity>, songs: Map<String, SongEntity>) = write { DbKinds.restorePlays(it, events, songs) }
+    fun playsRestored(events: List<PlayEventEntity>, songs: Map<String, SongEntity>) = write { if (!DbKinds.restorePlays(it, events, songs)) full() }
 
     /** Starts syncing for this run (see the class's "When"). [app]: for the front-of-screen and hourly triggers. */
     fun start(app: Application?) {

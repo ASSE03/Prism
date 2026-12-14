@@ -72,6 +72,8 @@ class DesktopSync(
     /** A failure in the listener's words (the app's language). */
     reasonWords: (SyncStatus.Failed) -> String = { f -> com.prism.music.tr(com.prism.music.sync.SyncWords.reasonId(f.reason)) },
     log: (String) -> Unit = { System.err.println(it) },
+    /** The store's limits: the desktop's (128 MB). Tests give a small store. */
+    limits: com.prism.music.sync.SyncLimits = com.prism.music.sync.SyncLimits.DESKTOP,
 ) {
     /** This computer's stores the kinds read and write. */
     class Parts(
@@ -100,11 +102,11 @@ class DesktopSync(
         debounceMs = debounceMs,
         firstSyncYields = firstSyncYields,
         reasonWords = reasonWords,
-        limits = com.prism.music.sync.SyncLimits.DESKTOP,
+        limits = limits,
         gate = { parts.settings.current.behavior.syncLookSettings },
         prepare = { e ->
             store.set(e.store)
-            parts.database?.let { db -> if (DbKinds.seedPlays(e.store, DesktopSyncDb(db)).heldBack > 0) runnerHeld() }
+            parts.database?.let { db -> if (DbKinds.seedPlays(e.store, DesktopSyncDb(db)).heldBack > 0) runnerHeld() else runner.release(com.prism.music.sync.SyncFailure.FULL) }
         },
         met = com.prism.music.sync.MetPeers(File(File(dataDir, DIR), MET)),
         log = log,
@@ -128,7 +130,7 @@ class DesktopSync(
     fun recordPlay(e: PlayEventEntity, song: SongEntity?): Job? {
         if (pairedPeers.value.isEmpty() && store.get() == null) return null
         return scope.launch(kotlinx.coroutines.Dispatchers.IO) {
-            runner.engine()?.store?.let { s -> if (DbKinds.recordPlay(s, e, song) == null && !DbKinds.hasRoom(s, 1_000)) runnerHeld() }
+            runner.engine()?.store?.let { s -> if (DbKinds.recordPlay(s, e, song) == DbKinds.Recorded.HELD) runnerHeld() }
             runner.changed(scan = false)
         }
     }

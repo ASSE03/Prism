@@ -6393,10 +6393,12 @@
     <string name="sync_failed_unreachable">Druhé zařízení neodpovědělo. Zkontroluj, že obě jsou na stejné Wi-Fi a že je na nich otevřený Prism.</string>
     <string name="sync_failed_not_paired">Druhé zařízení už tohle nezná. Spáruj je znovu pomocí QR kódu.</string>
     <string name="sync_failed_newer">Druhé zařízení má novější Prism. Aktualizuj Prism tady, ať zůstanou synchronizovaná.</string>
+    <string name="sync_failed_older">Aktualizuj Prism na druhém zařízení, ať se může dál synchronizovat.</string>
     <string name="sync_failed_data">Prism na tomhle zařízení nedokázal přečíst svá synchronizační data.</string>
     <string name="sync_failed_other">Při synchronizaci se něco pokazilo. Prism to zkusí znovu.</string>
     <string name="sync_failed_stuck">Některé změny se na tomhle zařízení zatím nepodařilo uložit. Prism to zkusí znovu.</string>
     <string name="sync_failed_still_syncing">Pořád se synchronizuje. Prism naváže tam, kde přestal.</string>
     <string name="sync_held_mass">Na tomhle zařízení najednou zmizelo hodně položek, proto to Prism zadržel, aby ostatní tvoje zařízení zůstala v bezpečí. Pokud to byl záměr, klepni na Synchronizovat teď.</string>
     <string name="sync_failed_full">K synchronizaci je víc, než se vejde do tohoto zařízení. Co se vejde, je synchronizované, zbytek počká.</string>
+    <string name="sync_held_newer">Některé změny přišly z novější verze Prism. Jsou uložené pro tvoje ostatní zařízení. Aktualizuj tady Prism a uvidíš je.</string>
 </resources>

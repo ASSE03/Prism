@@ -6120,10 +6120,12 @@
     <string name="sync_failed_unreachable">你的另一台裝置沒有回應。請確認兩台裝置在同一個 Wi-Fi 下，並且都已開啟 Prism。</string>
     <string name="sync_failed_not_paired">你的另一台裝置已不再認得這台裝置。請用 QR 圖碼重新配對。</string>
     <string name="sync_failed_newer">你的另一台裝置上的 Prism 版本較新。請在這裡更新 Prism，以保持同步。</string>
+    <string name="sync_failed_older">請在你的另一台裝置上更新 Prism，以繼續同步。</string>
     <string name="sync_failed_data">Prism 無法讀取這台裝置上的同步資料。</string>
     <string name="sync_failed_other">同步時出了點問題。Prism 會再試一次。</string>
     <string name="sync_failed_stuck">部分變更暫時無法儲存到這台裝置。Prism 會再試一次。</string>
     <string name="sync_failed_still_syncing">仍在同步中。Prism 會從停下的地方繼續。</string>
     <string name="sync_held_mass">這台裝置上的大量內容突然同時消失，所以 Prism 先暫停了，以保護你的其他裝置。如果是你刻意的，請點一下「立即同步」。</string>
     <string name="sync_failed_full">要同步的內容超出了這台裝置的容量。放得下的已經同步，其餘的會先等待。</string>
+    <string name="sync_held_newer">有些變更來自較新版本的 Prism，已為你的其他裝置保留。請在這台裝置上更新 Prism 以查看。</string>
 </resources>

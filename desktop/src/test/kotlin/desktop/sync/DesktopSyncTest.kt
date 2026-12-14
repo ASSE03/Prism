@@ -28,6 +28,10 @@ import com.prism.music.sync.SyncKinds
 import com.prism.music.sync.control.MemorySyncPairings
 import com.prism.music.sync.control.SyncPeer
 import com.prism.music.sync.SyncStore
+import com.prism.music.sync.SyncLimits
+import com.prism.music.sync.SyncFailure
+import com.prism.music.sync.SyncStatus
+import com.prism.music.sync.control.SyncState
 import com.prism.music.sync.SyncTransport
 import com.prism.music.sync.FileSyncStorage
 import desktop.data.DesktopDatabase
@@ -96,7 +100,7 @@ class DesktopSyncTest {
     }
 
     /** One device: its stores, its kinds and its runner. [phone]: prefs kept typed (Android's way) instead of the desktop's files. */
-    inner class Device(name: String, val me: SyncPeer, other: SyncPeer, phone: Boolean) {
+    inner class Device(name: String, val me: SyncPeer, other: SyncPeer, phone: Boolean, limits: SyncLimits = SyncLimits.DESKTOP) {
         val dir: File = Files.createTempDirectory(DesktopPaths.dataDir.toPath(), "$name-").toFile()
         val library = PrismLibrary(File(dir, "library"))
         val settings: SettingsRepository = DesktopSettings.open(dir, scope)
@@ -112,7 +116,7 @@ class DesktopSyncTest {
         val lyrics = UserLyricsStore(File(dir, UserLyricsStore.DIR))
         val peers = MemorySyncPairings().apply { pair(other.id, "made-up-key"); mark(other) }
         val sync = DesktopSync(
-            dir, DesktopSync.Parts(library, settings, prefs, db, { covers }, { bestParts }, { looks }, { lyrics }), scope, peers, debounceMs = 100, firstSyncYields = !phone, log = {},
+            dir, DesktopSync.Parts(library, settings, prefs, db, { covers }, { bestParts }, { looks }, { lyrics }), scope, peers, debounceMs = 100, firstSyncYields = !phone, log = {}, limits = limits,
         )
         val runner get() = sync.runner
 
@@ -627,5 +631,66 @@ class DesktopSyncTest {
         assertEquals(50_000, pc.plays().size)
         assertEquals(200, pc.library.lists.value.size)
         assertTrue(syncMs < com.prism.music.sync.SyncRunner.EXCHANGE_TIMEOUT_MS)
+    }
+
+    @Test
+    fun aPlayThatDoesntFitTheStoreStaysInHistoryAndWaits() = runBlocking {
+        val phone = Device("phone", phonePeer, pcPeer, phone = true)
+        // A computer whose sync store has room for a handful of plays.
+        val pc = Device("pc", pcPeer, phonePeer, phone = false, limits = SyncLimits(maxStoreBytes = 12_000))
+        phone.runner.transport = SyncTransport { _, b -> pc.runner.serve(phonePeer, b) }
+        pc.runner.transport = SyncTransport { _, b -> phone.runner.serve(pcPeer, b) }
+        val store = pc.runner.engine()!!.store
+        val ids = (1..60).map { "madeup" + it.toString().padStart(5, '0') }
+        ids.forEachIndexed { i, id -> pc.play(id, 1_000L * (i + 1)) }
+        // Every play stays in the computer's own history; only what fits is in the store, the rest is held.
+        assertEquals(60, pc.plays().size)
+        val inStore = store.live(SyncKinds.PLAY).size
+        assertTrue("$inStore in the store", inStore in 1..59)
+        val held = pc.runner.status.value as SyncStatus.Failed
+        assertEquals(SyncFailure.FULL, held.reason)
+        // An exchange sends what fits and keeps the store-full words on the screen.
+        pc.runner.syncAll()
+        assertEquals(inStore, phone.plays().size)
+        assertEquals(SyncFailure.FULL, (pc.runner.status.value as SyncStatus.Failed).reason)
+        val state = pc.sync.control.state.value as SyncState.Failed
+        assertEquals(com.prism.music.tr(com.prism.music.sync.SyncWords.reasonId(SyncFailure.FULL)), state.reason)
+        // A write past the cap (an Undo of removed plays) lands whole or not at all: nothing is half written.
+        val events = pc.db.read { d -> d.plays().events(0, Long.MAX_VALUE) }
+        val songs = pc.db.read { d -> d.songs().getAll(ids) }.associateBy { it.id }
+        val before = store.bytes()
+        assertFalse(DbKinds.restorePlays(store, events, songs))
+        assertEquals(before, store.bytes())
+        assertEquals(inStore, store.live(SyncKinds.PLAY).size)
+    }
+
+    @Test
+    fun songsWithJapaneseTitlesKeepTheStoresReserve() {
+        val cap = 60_000L
+        val store = SyncStore.open(com.prism.music.sync.MemorySyncStorage(), { "made-up-pc" }, limits = SyncLimits(maxStoreBytes = cap))
+        // Titles three bytes a character in UTF-8: sized by characters, each would look a third of its size.
+        val title = "夜明けの歌".repeat(120)
+        var held = false
+        for (n in 1..60) {
+            val id = "madeup" + n.toString().padStart(5, '0')
+            val song = song(id, "$title $n").toEntity()
+            val r = DbKinds.recordPlay(store, PlayEventEntity(songId = id, timestamp = 1_000L * n, playedMs = 60_000), song)
+            // A tenth of the store stays free for what comes in from the other devices.
+            assertTrue("${store.bytes()} after play $n", store.bytes() <= cap - cap / 10)
+            if (r == DbKinds.Recorded.HELD) { held = true; break }
+        }
+        assertTrue("the store filled up and held the rest", held)
+    }
+
+    @Test
+    fun roomIsCountedInTheStoresOwnBytes() {
+        val store = SyncStore.open(com.prism.music.sync.MemorySyncStorage(), { "made-up-pc" })
+        store.write(listOf(com.prism.music.sync.Edit(DbKinds.SONG, "madeup00000", "{}")))
+        for (title in listOf("Made-up Song", "夜明けの歌".repeat(60), "Café \"Ñandú\" \\ 🎵".repeat(20))) {
+            val e = com.prism.music.sync.Edit(DbKinds.SONG, "madeup" + title.length.toString().padStart(5, '0'), DbKinds.songValue(song("x", title)))
+            val before = store.bytes()
+            store.write(listOf(e))
+            assertEquals(title, store.bytes() - before, DbKinds.sizeOf(store, listOf(e)))
+        }
     }
 }

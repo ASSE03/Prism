@@ -59,6 +59,14 @@ object DbKinds {
      */
     fun hasRoom(store: SyncStore, bytes: Long): Boolean = store.bytes() + bytes <= store.limits.maxStoreBytes - store.limits.maxStoreBytes / 10
 
+    /**
+     * The bytes [edits] take in [store], counted as the store counts them ([SyncStore.sizeOf]: UTF-8 after JSON escaping,
+     * so a Japanese title counts three bytes a character, not one).
+     */
+    fun sizeOf(store: SyncStore, edits: List<Edit>): Long = edits.sumOf { e ->
+        SyncStore.jsonSize(e.kind) + SyncStore.jsonSize(e.id) + SyncStore.jsonSize(store.device) + (e.value?.let(SyncStore::jsonSize) ?: 4) + 80L
+    }
+
     /** Edits for the songs among [songs] the store doesn't hold yet. */
     private fun songEdits(store: SyncStore, songs: Collection<SongEntity?>): List<Edit> = songs.mapNotNull { e ->
         val s = songOf(e) ?: return@mapNotNull null
@@ -156,38 +164,59 @@ object DbKinds {
                 val v = playValue(e)
                 if (!store.writable(SyncKinds.PLAY, id, v)) null else Edit(SyncKinds.PLAY, id, v)
             }
-            val bytes = songEdits.sumOf { it.id.length + (it.value?.length ?: 0) + 120L } + plays.sumOf { it.id.length + (it.value?.length ?: 0) + 120L }
-            if (!hasRoom(store, bytes)) break
-            if (songEdits.isNotEmpty()) store.write(songEdits)
-            n += store.write(plays).size
+            val edits = songEdits + plays
+            if (!hasRoom(store, sizeOf(store, edits)) || !writeIfRoom(store, edits)) break
+            n += plays.size
             left -= part.size
         }
         return Seeded(n, left)
     }
 
-    /** A play this device just wrote ([e], of [song]): recorded for the other devices, its song first if new. */
-    fun recordPlay(store: SyncStore, e: PlayEventEntity, song: SongEntity?): Change? = synchronized(store) {
-        if (!SyncKinds.syncable(e.songId) || e.timestamp <= 0) return null
-        val songEdits = songEdits(store, listOf(song))
-        val v = playValue(e)
-        if (!hasRoom(store, v.length + 200L + songEdits.sumOf { (it.value?.length ?: 0) + 120L })) return null
-        if (songEdits.isNotEmpty()) store.write(songEdits)
-        Plays.record(store, e.songId, e.timestamp, v)
+    /** What [recordPlay] did with a play. */
+    enum class Recorded {
+        /** In the store: it goes to the other devices. */
+        WRITTEN,
+        /** Not for sync (a local file, no time) or held already. */
+        SKIPPED,
+        /** The store is at its cap: the play stays in this device's history and waits ([seedPlays] takes it later). */
+        HELD,
     }
 
-    /** Plays taken out of history here: deletion markers, so they go on the other devices too. */
-    fun removePlays(store: SyncStore, events: List<PlayEventEntity>) {
+    /**
+     * Writes [edits] in one frame (all land, or none); false, with nothing written, when they don't fit the store
+     * ([SyncStoreFullException]). Every write of this device's own outside the scan goes through here.
+     */
+    fun writeIfRoom(store: SyncStore, edits: List<Edit>): Boolean {
+        if (edits.isEmpty()) return true
+        return try { store.write(edits); true } catch (e: SyncStoreFullException) { false }
+    }
+
+    /** A play this device just wrote ([e], of [song]): recorded for the other devices with its song if new, in one frame. */
+    fun recordPlay(store: SyncStore, e: PlayEventEntity, song: SongEntity?): Recorded = synchronized(store) {
+        if (!SyncKinds.syncable(e.songId) || e.timestamp <= 0) return Recorded.SKIPPED
+        val id = Plays.id(e.songId, e.timestamp)
+        val v = playValue(e)
+        if (store.get(SyncKinds.PLAY, id) != null || !store.writable(SyncKinds.PLAY, id, v)) return Recorded.SKIPPED
+        val edits = songEdits(store, listOf(song)) + Edit(SyncKinds.PLAY, id, v)
+        if (!hasRoom(store, sizeOf(store, edits))) return Recorded.HELD
+        if (writeIfRoom(store, edits)) Recorded.WRITTEN else Recorded.HELD
+    }
+
+    /** Plays taken out of history here: deletion markers, so they go on the other devices too. False: the store is full. */
+    fun removePlays(store: SyncStore, events: List<PlayEventEntity>): Boolean {
         val edits = events.filter { SyncKinds.syncable(it.songId) }.map { Plays.id(it.songId, it.timestamp) }
             .filter { store.value(SyncKinds.PLAY, it) != null }.distinct().map { Edit(SyncKinds.PLAY, it, null) }
-        store.write(edits)
+        return writeIfRoom(store, edits)
     }
 
-    /** Plays put back here (Undo after removing them): written again, above their deletion markers. */
-    fun restorePlays(store: SyncStore, events: List<PlayEventEntity>, songs: Map<String, SongEntity>) {
+    /**
+     * Plays put back here (Undo after removing them): written again, above their deletion markers, with their songs if
+     * new. False: the store is full, nothing was written, and the plays stay in this device's history only.
+     */
+    fun restorePlays(store: SyncStore, events: List<PlayEventEntity>, songs: Map<String, SongEntity>): Boolean {
         val ok = events.filter { SyncKinds.syncable(it.songId) && it.timestamp > 0 }
         val songEdits = songEdits(store, ok.map { songs[it.songId] })
-        if (songEdits.isNotEmpty()) store.write(songEdits)
-        store.write(ok.map { Edit(SyncKinds.PLAY, Plays.id(it.songId, it.timestamp), playValue(it)) })
+        return writeIfRoom(store, songEdits + ok.map { Edit(SyncKinds.PLAY, Plays.id(it.songId, it.timestamp), playValue(it)) })
     }
 
     // ------------------------------------------------------------ Tags

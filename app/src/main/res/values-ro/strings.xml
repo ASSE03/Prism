@@ -6302,10 +6302,12 @@
     <string name="sync_failed_unreachable">Celălalt dispozitiv nu a răspuns. Verifică dacă ambele sunt pe același Wi-Fi și dacă Prism este deschis.</string>
     <string name="sync_failed_not_paired">Celălalt dispozitiv nu îl mai recunoaște pe acesta. Asociază-le din nou cu codul QR.</string>
     <string name="sync_failed_newer">Celălalt dispozitiv are un Prism mai nou. Actualizează Prism aici ca să rămână sincronizate.</string>
+    <string name="sync_failed_older">Actualizează Prism pe celălalt dispozitiv ca să continue sincronizarea.</string>
     <string name="sync_failed_data">Prism nu a putut citi datele de sincronizare pe acest dispozitiv.</string>
     <string name="sync_failed_other">Ceva nu a mers bine la sincronizare. Prism va încerca din nou.</string>
     <string name="sync_failed_stuck">Unele modificări nu au putut fi salvate încă pe acest dispozitiv. Prism va încerca din nou.</string>
     <string name="sync_failed_still_syncing">Încă se sincronizează. Prism va continua de unde a rămas.</string>
     <string name="sync_held_mass">Multe elemente au dispărut dintr-odată de pe acest dispozitiv, așa că Prism a oprit sincronizarea pentru a-ți proteja celelalte dispozitive. Dacă ai vrut asta, atinge Sincronizează acum.</string>
     <string name="sync_failed_full">Sunt mai multe de sincronizat decât încap pe acest dispozitiv. Ce încape este sincronizat, iar restul așteaptă.</string>
+    <string name="sync_held_newer">Unele modificări au venit de la o versiune mai nouă de Prism. Sunt păstrate pentru celelalte dispozitive ale tale. Actualizează Prism aici ca să le vezi.</string>
 </resources>

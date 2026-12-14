@@ -6211,10 +6211,12 @@
     <string name="sync_failed_unreachable">आपके दूसरे डिवाइस ने जवाब नहीं दिया। देखें कि दोनों एक ही Wi-Fi पर हों और Prism खुला हो।</string>
     <string name="sync_failed_not_paired">आपका दूसरा डिवाइस अब इसे नहीं पहचानता। QR कोड से दोनों को फिर से पेयर करें।</string>
     <string name="sync_failed_newer">आपके दूसरे डिवाइस पर Prism का नया वर्शन है। दोनों को सिंक में रखने के लिए यहाँ Prism अपडेट करें।</string>
+    <string name="sync_failed_older">सिंक जारी रखने के लिए अपने दूसरे डिवाइस पर Prism अपडेट करें।</string>
     <string name="sync_failed_data">Prism इस डिवाइस पर अपना सिंक डेटा नहीं पढ़ सका।</string>
     <string name="sync_failed_other">सिंक करते समय कुछ गड़बड़ हो गई। Prism फिर कोशिश करेगा।</string>
     <string name="sync_failed_stuck">कुछ बदलाव इस डिवाइस पर अभी सेव नहीं हो सके। Prism फिर कोशिश करेगा।</string>
     <string name="sync_failed_still_syncing">अभी सिंक हो रहा है। Prism जहाँ रुका था, वहीं से आगे बढ़ेगा।</string>
     <string name="sync_held_mass">इस डिवाइस पर अचानक बहुत कुछ गायब हो गया, इसलिए आपके दूसरे डिवाइस सुरक्षित रखने के लिए Prism ने उसे रोक दिया। अगर यह आपने जानबूझकर किया था, तो अभी सिंक करें पर टैप करें।</string>
     <string name="sync_failed_full">सिंक करने के लिए इतना ज़्यादा है कि यह इस डिवाइस में नहीं समाता। जितना समा सकता है वह सिंक है, बाकी इंतज़ार करेगा।</string>
+    <string name="sync_held_newer">कुछ बदलाव Prism के नए वर्शन से आए हैं। वे आपके दूसरे डिवाइस के लिए सुरक्षित रखे गए हैं। उन्हें देखने के लिए यहाँ Prism अपडेट करें।</string>
 </resources>
