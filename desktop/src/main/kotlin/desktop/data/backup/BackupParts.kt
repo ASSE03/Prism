@@ -49,6 +49,10 @@ object PhoneParts {
         put("plays_as", null)
         // Sync's own data: never in a backup (the desktop's is <data>\sync, not in DesktopParts either).
         put("sync", null)
+        // 1.9.0 I341 (#831), as on the phone: work and cache folders never travel; the listener's own Looks, fonts and
+        // background photos are Settings.
+        listOf("lyrics-tags", "seasonal", "autoeq", "karaoke").forEach { put(it, null) }
+        listOf("looks", "fonts", "backdrops").forEach { put(it, BackupPart.SETTINGS) }
     }
 
     fun prefsPart(name: String): BackupPart? = if (name in PREFS) PREFS[name] else BackupPart.SETTINGS

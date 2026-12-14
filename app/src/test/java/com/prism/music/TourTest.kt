@@ -145,8 +145,8 @@ class TourTest {
         assertEquals(com.prism.music.ui.tour.TourAnchor.CROSSFADE, head.coach!!.anchor)
         val (key, find) = parse(head.showMe!!)
         val page = SettingsPageId.PLAYBACK
-        assertEquals(SettingsTarget(page, tr(R.string.playback_song_to_song)), SettingsMap.resolve(key, find))
-        assertTrue(page.index.any { it.group == tr(R.string.playback_song_to_song) && it.title == tr(R.string.crossfade) })
+        assertEquals(SettingsTarget(page, tr(R.string.playback_transitions)), SettingsMap.resolve(key, find))
+        assertTrue(page.index.any { it.group == tr(R.string.playback_transitions) && it.title == tr(R.string.crossfade) })
         // Only the last card asks for support, once for the release.
         assertEquals(listOf(false, true), cards.map { it.support })
         assertTrue(cards.last().points[1].contains(tr(R.string.ls_sing_button)))

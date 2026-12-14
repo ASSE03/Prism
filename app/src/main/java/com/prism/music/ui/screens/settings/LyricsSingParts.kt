@@ -611,11 +611,20 @@ internal fun LsSingRows(d: AppSettings) {
             tr(R.string.get_songs_ready_while_sing_is), s.singAlwaysReady, info = tr(R.string.the_playing_song_and_the_next),
             changed = s.singAlwaysReady != d.singAlwaysReady,
         ) { prefs.setSingAlwaysReady(it) }
-        SliderRow(
-            tr(R.string.room_for_sung_songs), s.singCacheMb.toFloat().coerceAtMost(LS_SING_ROOM_TOP), 256f..LS_SING_ROOM_TOP, ::lsSingRoomText, steps = 15,
+        LsSingScoreRow(d)
+        // 1.9.0: the room and its clearing share one row and its sheet, so the group stays within its seven rows with
+        // "Score my singing" in it.
+        val room = s.singCacheMb.toFloat().coerceAtMost(LS_SING_ROOM_TOP)
+        SheetRow(
+            tr(R.string.room_for_sung_songs), lsSingRoomText(room) + " · " + tr(R.string.using, formatMb(used)),
             changed = s.singCacheMb != d.singCacheMb,
-        ) { prefs.setSingCacheMb(if (it >= LS_SING_ROOM_TOP - 1f) SING_ROOM_UNLIMITED else it.roundToInt()) }
-        LinkRow(tr(R.string.clear_sung_songs), value = tr(R.string.using, formatMb(used)), info = tr(R.string.songs_are_worked_out_again_the), action = true) { c.sing.store.clear(); used = 0 }
+        ) {
+            SliderRow(
+                tr(R.string.room_for_sung_songs), room, 256f..LS_SING_ROOM_TOP, ::lsSingRoomText, steps = 15,
+                changed = s.singCacheMb != d.singCacheMb,
+            ) { prefs.setSingCacheMb(if (it >= LS_SING_ROOM_TOP - 1f) SING_ROOM_UNLIMITED else it.roundToInt()) }
+            LinkRow(tr(R.string.clear_sung_songs), value = tr(R.string.using, formatMb(used)), info = tr(R.string.songs_are_worked_out_again_the), action = true) { c.sing.store.clear(); c.karaoke.clearCache(); used = 0 }
+        }
     }
     LinkRow(
         tr(R.string.save_lyrics_into_your_music_files), value = tr(R.string.so_other_players_show_them_too), info = tr(R.string.synced_lyrics_go_into_your_flac), action = true,
@@ -634,4 +643,35 @@ internal fun LsSingRows(d: AppSettings) {
         info = tr(R.string.ls_when_saving_info),
         changed = with != savedWithToMerged(d.lyrics.fileWords, d.lyrics.fileTranslation),
     )
+}
+
+/**
+ * 1.9.0 Karaoke: "Score my singing (preview)". Turning it on asks for the microphone first when it isn't allowed yet; a
+ * no leaves it off and the row says why. Turning it off lets go of the microphone at once.
+ */
+@Composable
+private fun LsSingScoreRow(d: AppSettings) {
+    val c = LocalContainer.current
+    val s = LocalAppSettings.current
+    val context = LocalContext.current
+    var refused by rememberSaveable { mutableStateOf(false) }
+    fun apply(step: com.prism.music.playback.karaoke.KaraokeSwitch.Step) = when (step) {
+        com.prism.music.playback.karaoke.KaraokeSwitch.Step.ON -> { refused = false; c.settings.setLyricsSingScore(true) }
+        com.prism.music.playback.karaoke.KaraokeSwitch.Step.OFF -> { refused = false; c.settings.setLyricsSingScore(false); c.karaoke.off() }
+        com.prism.music.playback.karaoke.KaraokeSwitch.Step.REFUSED -> refused = true
+        com.prism.music.playback.karaoke.KaraokeSwitch.Step.ASK -> Unit
+    }
+    val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
+        apply(com.prism.music.playback.karaoke.KaraokeSwitch.answered(ok))
+    }
+    SwitchRow(
+        tr(R.string.sing_score), s.lyrics.singScore,
+        value = if (refused && !s.lyrics.singScore) tr(R.string.sing_score_refused) else null,
+        info = tr(R.string.sing_score_info), changed = s.lyrics.singScore != d.lyrics.singScore,
+    ) { want ->
+        val granted = androidx.core.content.ContextCompat.checkSelfPermission(context, android.Manifest.permission.RECORD_AUDIO) ==
+            android.content.pm.PackageManager.PERMISSION_GRANTED
+        val step = com.prism.music.playback.karaoke.KaraokeSwitch.toggle(want, granted)
+        if (step == com.prism.music.playback.karaoke.KaraokeSwitch.Step.ASK) ask.launch(android.Manifest.permission.RECORD_AUDIO) else apply(step)
+    }
 }

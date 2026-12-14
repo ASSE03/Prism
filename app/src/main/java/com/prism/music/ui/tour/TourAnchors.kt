@@ -45,6 +45,8 @@ enum class TourAnchor {
     WHERE_LYRICS_SHOW,
     /** Settings → Speakers, TVs & browser → Sync: the "Pair a device" row (phone/desktop sync's Show me). */
     SYNC,
+    /** Settings → Accounts & sharing: the "Keep Prism's playlists in your YouTube account" row (1.9.0's Show me). */
+    PLAYLIST_MIRROR,
     ;
 
     /** `Modifier.tourAnchor(this)`, for a file that would rather not import it (one line to merge). */

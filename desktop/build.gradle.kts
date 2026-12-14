@@ -237,6 +237,8 @@ val copyShared by tasks.registering(Sync::class) {
             "com/prism/music/sync/LookKinds.kt",
             "com/prism/music/sync/LyricsKinds.kt",
             "com/prism/music/sync/SyncWords.kt",
+            // Sync 1b: Prism's playlists kept in the YouTube account, the phone's class around :core's PlaylistMirror.
+            "com/prism/music/data/PrismPlaylistMirror.kt",
             "com/prism/music/data/SmartPlaylists.kt",
             "com/prism/music/data/SongTags.kt",
             // The tags' and measurements' tables with their DAOs (the desktop's database had the tables alone).

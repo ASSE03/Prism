@@ -398,6 +398,14 @@ class Backup(private val c: AppContainer) {
             put(com.prism.music.data.meta.PlaysAs.DIR, null)
             // Sync's own data (plan-sync.md): never in a backup. A restore starts it afresh ([applyPending]).
             put(SYNC_DIR, null)
+            // I341 (#831): work and cache folders went into "Settings & looks" (a backup over 500 MB) because anything not
+            // named here counts as Settings. lyrics-tags holds work copies of audio files, seasonal the holiday mixes and
+            // covers made ahead, autoeq the downloaded headphone index, karaoke the made reference pitch of each song:
+            // all made or downloaded again when missing.
+            listOf("lyrics-tags", "seasonal", "autoeq", "karaoke").forEach { put(it, null) }
+            // What the listener chose is a setting: their own Looks (and the photos and fonts those use), the font picked
+            // in Settings, and the photos picked as backgrounds.
+            listOf("looks", "fonts", "backdrops").forEach { put(it, BackupPart.SETTINGS) }
         }
 
         /** Sync's folder under files/ (com.prism.music.sync.PhoneSync). */

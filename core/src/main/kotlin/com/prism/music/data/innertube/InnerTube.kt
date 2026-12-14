@@ -34,11 +34,14 @@ class InnerTube(
 
     /** Requests go out as the signed-in account. */
     val signedIn: Boolean get() = current.isLoggedIn
+    /** The data sync id of the account these calls go to, or null signed out (sync 1b keys its links by it). */
+    val accountDataSyncId: String? get() = current.takeIf { it.isLoggedIn }?.dataSyncId
 
 
     companion object {
         const val BASE = "https://music.youtube.com/youtubei/v1/"
         const val ORIGIN = "https://music.youtube.com"
+        private const val REFRESH_GAP_MS = 10_000L
         const val USER_AGENT =
             "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36"
         private val JSON_TYPE = "application/json".toMediaType()
@@ -67,7 +70,10 @@ class InnerTube(
     /** The visitor id read at start-up, used until the saved one comes through the settings. */
     @Volatile
     private var fetchedVisitor = ""
-    private val visitorData: String get() = current.visitorData.ifBlank { fetchedVisitor }
+    /** A visitor id read again after YouTube refused one (I346): it wins over the saved one until that one is replaced. */
+    @Volatile
+    private var refreshedVisitor = ""
+    private val visitorData: String get() = refreshedVisitor.ifBlank { current.visitorData.ifBlank { fetchedVisitor } }
 
     private val locale: Locale get() = Locale.getDefault()
 
@@ -185,6 +191,36 @@ class InnerTube(
         }
     }
 
+    private val refreshLock = Any()
+    private var refreshedAt = 0L
+
+    /**
+     * I346: after a while YouTube answers every request with HTTP 403 until Prism is restarted: the client version or the
+     * visitor id read at start-up has gone stale. Reads both again (the visitor id replaces the saved one, which is the
+     * one that may be refused), but not more than once in a few seconds: requests that fail together share one reading.
+     */
+    private fun refreshAfterRefusal() = synchronized(refreshLock) {
+        val now = System.currentTimeMillis()
+        if (now - refreshedAt < REFRESH_GAP_MS) return@synchronized
+        refreshedAt = now
+        runCatching {
+            val req = Request.Builder().url(ORIGIN).header("User-Agent", USER_AGENT).build()
+            val html = http.newCall(req).execute().use { it.body.string() }
+            Regex("\"INNERTUBE_CLIENT_VERSION\":\"([^\"]+)\"").find(html)?.groupValues?.get(1)?.let { clientVersion = it }
+            Regex("\"VISITOR_DATA\":\"([^\"]+)\"").find(html)?.groupValues?.get(1)?.let { refreshedVisitor = it; saveVisitorData(it) }
+        }
+    }
+
+    /** [send] once more, after [refreshAfterRefusal], when YouTube said 403. The second answer stands, whatever it is. */
+    private inline fun <T> retryOnce403(send: () -> T): T = try {
+        send()
+    } catch (e: InnerTubeException) {
+        if (e.code != 403) throw e
+        CoreLog.w("InnerTube", "YouTube Music answered 403; reading its client version and visitor id again, then once more")
+        refreshAfterRefusal()
+        send()
+    }
+
     /** Reads VISITOR_DATA and DATASYNC_ID for a freshly signed-in cookie. */
     suspend fun sessionInfo(cookie: String): Pair<String?, String?> = withContext(Dispatchers.IO) {
         runCatching {
@@ -199,8 +235,12 @@ class InnerTube(
     suspend fun post(endpoint: String, body: JsonObject = JsonObject(emptyMap()), query: String = ""): JsonObject =
         withContext(Dispatchers.IO) {
             ensureClientVersion()
+            retryOnce403 { postWithPlainFallback(endpoint, body, query) }
+        }
+
+    private fun postWithPlainFallback(endpoint: String, body: JsonObject, query: String): JsonObject {
             try {
-                postOnce(endpoint, body, query)
+                return postOnce(endpoint, body, query)
             } catch (e: InnerTubeException) {
                 // "Request contains an invalid argument": seen right after signing in (a brand-account delegation or
                 // visitor id YouTube won't take, or an odd region). The plain request usually goes through; keep to it.
@@ -208,13 +248,13 @@ class InnerTube(
                 plainContext = true
                 CoreLog.w("InnerTube", "$endpoint refused (${e.message}); retrying with a plain context")
                 try {
-                    postOnce(endpoint, body, query)
+                    return postOnce(endpoint, body, query)
                 } catch (again: InnerTubeException) {
                     plainContext = false
                     throw e
                 }
             }
-        }
+    }
 
     /**
      * The same request without the account (no cookies, no brand-account delegation; the visitor id stays). For
@@ -224,7 +264,7 @@ class InnerTube(
     suspend fun postAnonymous(endpoint: String, body: JsonObject = JsonObject(emptyMap()), query: String = ""): JsonObject =
         withContext(Dispatchers.IO) {
             ensureClientVersion()
-            postOnce(endpoint, body, query, anonymous = true)
+            retryOnce403 { postOnce(endpoint, body, query, anonymous = true) }
         }
 
     /**
