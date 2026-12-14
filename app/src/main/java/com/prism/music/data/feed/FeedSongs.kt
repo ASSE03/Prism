@@ -55,7 +55,7 @@ class FeedSongs(private val c: AppContainer) {
             Log.i(TAG, "own taste gave nothing; ${picked.size} cards from Home and the charts (${sources.size - own} sources)")
         }
         return@withContext picked.also {
-            Log.i(TAG, "${it.size} cards from ${sources.size} sources (${seeds.size} radios)")
+            Log.i(TAG, "${it.size} cards from ${sources.size} sources (${seeds.size} radios; sizes ${sources.map { l -> l.size }}, fit ${sources.sumOf { l -> l.count { s -> FeedPicks.fits(s, rules) } }})")
         }
     }
 
@@ -64,7 +64,8 @@ class FeedSongs(private val c: AppContainer) {
         fun songsOf(shelves: List<com.prism.music.data.model.Shelf>) =
             shelves.flatMap { it.items }.filterIsInstance<com.prism.music.data.model.SongItem>().map { it.song }
                 .sortedBy { it.isVideo } // stable: songs first, each group in YouTube's order
-        val home = attempt("Home") { songsOf(c.ytm.home().shelves) }.orEmpty()
+        // Two pages: signed out, YouTube's first page of Home can be all albums and playlists, the song rows on the next.
+        val home = attempt("Home") { songsOf(c.ytm.fullHome(2)) }.orEmpty()
         val charts = attempt("charts") { songsOf(c.ytm.charts().shelves) }.orEmpty()
         return listOf(home, charts)
     }
@@ -75,11 +76,15 @@ class FeedSongs(private val c: AppContainer) {
 
     /** A few seeds not used yet: liked songs drawn at random, else songs the listener played. */
     private suspend fun seeds(): List<Song> {
-        val liked = attempt("liked songs") { c.db.songs().liked().map { it.toSong() } }.orEmpty()
+        // A song that can't have a radio (a file on the phone, an episode, a live stream, an upload) is no seed. Liked songs
+        // first; with none of them usable, the songs played (found on the A16: one liked file on the phone kept the plays out).
+        fun usable(l: List<Song>) = l.filter { !it.isLocal && !it.isEpisode && !it.isLive && !it.isUpload }
+        val liked = usable(attempt("liked songs") { c.db.songs().liked().map { it.toSong() } }.orEmpty())
         val pool = liked.ifEmpty {
             val ids = attempt("heard songs") { c.db.discover().heardSongs().map { it.id } }.orEmpty().take(HEARD_SEEDS)
-            attempt("heard songs' rows") { ids.chunked(500).flatMap { c.db.songs().getAll(it) }.map { it.toSong() } }.orEmpty()
-        }.filter { !it.isLocal && !it.isEpisode && !it.isLive && !it.isUpload }
+            usable(attempt("heard songs' rows") { ids.chunked(500).flatMap { c.db.songs().getAll(it) }.map { it.toSong() } }.orEmpty())
+        }
+        if (pool.isEmpty()) Log.i(TAG, "no seeds: nothing liked or played that has a radio")
         // A listener with only a few songs (two plays, no likes) uses them all up in one batch: when every seed has had its
         // turn, they start over, so "try again" asks their radios again instead of nothing.
         if (pool.isNotEmpty() && pool.all { it.id in seedsUsed }) seedsUsed.clear()

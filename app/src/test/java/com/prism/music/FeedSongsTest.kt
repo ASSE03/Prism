@@ -33,6 +33,7 @@ class FeedSongsTest {
     private val asked = java.util.Collections.synchronizedList(mutableListOf<String>())
     /** What YouTube's Home and charts (browse) answer; null: the request fails as with no network. */
     private var browseSongs: List<Pair<String, String>>? = null
+    private var songsOnSecondPage = false
     private val made = lazy {
         TestHooks.network = Interceptor { chain ->
             val req = chain.request()
@@ -41,8 +42,14 @@ class FeedSongsTest {
             asked += endpoint + " " + buf.readUtf8()
             val rows = browseSongs
             if (endpoint != "browse" || rows == null) throw UnknownHostException("offline (test)")
+            // With [songsOnSecondPage], Home's first page has no songs and points on to a page that has them.
+            val body = when {
+                !songsOnSecondPage -> home(rows)
+                "continuation" in (req.url.query ?: "") -> home(rows)
+                else -> """{"contents":{"sectionListRenderer":{"contents":[],"continuations":[{"nextContinuationData":{"continuation":"PAGE2"}}]}}}"""
+            }
             Response.Builder().request(req).protocol(Protocol.HTTP_1_1).code(200).message("fake")
-                .body(home(rows).toResponseBody("application/json".toMediaType())).build()
+                .body(body.toResponseBody("application/json".toMediaType())).build()
         }
         AppContainer(RuntimeEnvironment.getApplication())
     }
@@ -115,5 +122,21 @@ class FeedSongsTest {
         val warned = ShadowLog.getLogs().filter { it.tag == "PrismFeed" && it.type == android.util.Log.WARN }.map { it.msg }
         assertTrue("logged: $warned", warned.any { "radio of aaaaaaaaaaa failed" in it })
         assertFalse(warned.isEmpty())
+    }
+
+    /** Found on the A16 (14 Dec): one liked song that can't have a radio (a file on the phone) kept the plays out as seeds. */
+    @Test fun aLikedFileOnThePhoneDoesNotKeepThePlayedSongsOut() = runBlocking {
+        c.db.songs().upsert(song("local:1", "Someone").copy(liked = true))
+        played("aaaaaaaaaaa" to "Daft Punk")
+        FeedSongs(c).more(emptySet())
+        assertTrue("the played song's radio was asked: " + why(), radiosAskedFor().any { "aaaaaaaaaaa" in it })
+    }
+
+    /** Found on the A16 (14 Dec): signed out, Home's first page gave no songs; the next page has them. */
+    @Test fun homeSongsOnItsSecondPageStillFillTheFeed() = runBlocking {
+        songsOnSecondPage = true
+        browseSongs = listOf("hhhhhhhhhh1" to "Home One|Artist A|3:30")
+        val got = FeedSongs(c).more(emptySet()).map { it.id }
+        assertEquals(why(), listOf("hhhhhhhhhh1"), got)
     }
 }
