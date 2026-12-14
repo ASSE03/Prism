@@ -118,6 +118,10 @@ class YouTubeLibraryActions(
     private val now: () -> Long = System::currentTimeMillis,
     /** Likes sent that no sync has seen land yet (the phone keeps them in "like_waiting"). */
     private val waitingFile: File? = database?.let { File(DesktopPaths.dataDir, "like-waiting.json") },
+    /** "Download liked songs automatically" (the phone's download_likes). */
+    private val downloadLikes: () -> Boolean = { false },
+    /** Asks for a download (desktop.offline.DesktopDownloads.download). */
+    private val download: (Song) -> Unit = {},
 ) : LibraryActions {
 
     override val likedIds: StateFlow<Set<String>> =
@@ -165,6 +169,7 @@ class YouTubeLibraryActions(
                 dao.upsert(song.toEntity(dao.get(song.id)).copy(liked = liked, likedAt = if (liked) now() else 0L))
             }
         }
+        if (downloadsOnLike(liked, downloadLikes(), song)) runCatching { download(song) }
         if (!forAccount || !signedIn) return LibraryActionResult.Done()
         return try {
             withContext(Dispatchers.IO) { remote.like(song.id, liked) }
@@ -186,6 +191,7 @@ class YouTubeLibraryActions(
             val t = now()
             val asked = waitingLikes()
             val settled = LikeWaiting.settle(asked, fetchedIds, t, read.complete)
+            var toDownload = emptyList<Song>()
             val kept = database.write { db ->
                 // A like or unlike made while this sync ran is kept as it was made; signed out or switched meanwhile,
                 // this sync was the last account's and keeps nothing.
@@ -200,12 +206,14 @@ class YouTubeLibraryActions(
                 val existing = remoteSongs.map { it.id }.chunked(500).flatMap { dao.getAll(it) }.associateBy { it.id }
                 // YouTube's order, newest like first.
                 dao.upsertAll(remoteSongs.mapIndexed { i, s -> s.toEntity(existing[s.id]).copy(liked = true, likedAt = t - i) })
+                toDownload = likesToDownload(downloadLikes(), before, remoteSongs)
                 if (fetched.isNotEmpty()) {
                     likesToDrop(before, fetchedIds, LikeWaiting.keepLiked(waiting), read.complete).forEach { dao.setLiked(it, false, 0) }
                 }
                 true
             }
             if (!kept) return@withContext null
+            toDownload.forEach { runCatching { download(it) } }
             settled.resend.forEach { (id, liked) -> runCatching { remote.like(id, liked) } }
             if (settled.givenUp.isNotEmpty()) LibraryStrings.notOnYouTube(settled.givenUp.size) else null
         } finally {
@@ -235,6 +243,17 @@ class YouTubeLibraryActions(
          */
         internal fun likesToDrop(before: Set<String>, remote: Set<String>, kept: Set<String>, complete: Boolean = true): List<String> =
             if (!complete) emptyList() else (before - remote).filterNot { it.startsWith(Song.LOCAL_PREFIX) || it in kept }
+
+        /**
+         * Likes a sync downloads with "Download liked songs automatically": the account's likes this computer didn't have
+         * yet. None on the first sync (nothing liked here before), so the whole list never downloads at once. The phone's
+         * rule (LibraryRepository.likesToDownload).
+         */
+        internal fun likesToDownload(on: Boolean, before: Set<String>, remote: List<Song>): List<Song> =
+            if (!on || before.isEmpty()) emptyList() else remote.filter { it.id !in before }
+
+        /** A song liked here downloads with the switch on (the phone's downloadsOnLike); a file on this computer is here already. */
+        internal fun downloadsOnLike(liked: Boolean, on: Boolean, song: Song): Boolean = liked && on && !song.isLocal && !song.isRss
     }
 
     override suspend fun addToPlaylist(playlistId: String, song: Song): LibraryActionResult {

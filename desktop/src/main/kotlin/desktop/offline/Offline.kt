@@ -54,6 +54,18 @@ class Offline(
 ) : AutoCloseable {
     @Volatile private var player: PlayerController? = null
 
+    /** The liked songs, newest first (set in Main from the database). */
+    @Volatile var likedSongs: () -> List<Song> = { emptyList() }
+
+    /**
+     * "Download liked songs automatically" turned on: every song liked so far downloads, as on the phone. From then on a
+     * new like downloads by itself (desktop.data.YouTubeLibraryActions).
+     */
+    fun likesSwitchedOn() {
+        val all = { downloads.downloadAll(likedSongs()) }
+        scope?.launch(Dispatchers.IO) { runCatching(all) } ?: runCatching(all)
+    }
+
     private val _notices = kotlinx.coroutines.flow.MutableSharedFlow<String>(extraBufferCapacity = 8)
     /** Short words for the listener (the window's status line): a lyrics save, files that won't open. */
     val notices: kotlinx.coroutines.flow.SharedFlow<String> = _notices

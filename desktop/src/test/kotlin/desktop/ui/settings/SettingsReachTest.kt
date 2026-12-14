@@ -158,7 +158,8 @@ class SettingsReachTest {
         // and the music videos' four (Song / Video, Keep playing videos, Music video quality, Lyrics on music videos; B28).
         // 318: Spotify's canvas first, in Canvas's sheet while signed in with the Spotify session (desktop/picture, B31).
         // 326: desktop/sound's eight (B18-B21: crossfade and Automix).
-        assertEquals("A and B settings in the map", 326, reachable.size)
+        // 327: "Download liked songs automatically" (download_likes), on as on the phone (owner 2026-12-14).
+        assertEquals("A and B settings in the map", 327, reachable.size)
         assertTrue("setters read from Settings.kt: ${setters.size}", setters.size > 300)
         // Looks holds no setting of its own (a Look is all of the look settings): the map has no rows for it.
         assertEquals("every page of the map is known", phonePages.keys - "Looks", map.map { it.page }.toSet() - "Not on a page")

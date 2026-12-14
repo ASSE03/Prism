@@ -35,5 +35,6 @@ class DesktopLooks(private val settings: SettingsRepository) {
     /** Every look setting back to how Prism comes (an empty Look: the phone's putLook). */
     suspend fun reset() {
         settings.applyLook(emptyMap())
+        desktop.app.DesktopDefaults.afterReset(settings)
     }
 }

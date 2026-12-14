@@ -163,7 +163,7 @@ object LooksPage : PageSpec {
             title = { Text(tr(R.string.reset_look_layout)) },
             text = { Text(tr(R.string.font_text_size_corners_spacing_navigation)) },
             confirmButton = {
-                TextButton(onClick = { ctx.prefs.resetLook(); resetting = false }, modifier = Modifier.testTag(LooksTags.RESET_CONFIRM)) { Text(tr(R.string.reset)) }
+                TextButton(onClick = { ctx.prefs.resetLook(); desktop.app.DesktopDefaults.afterReset(ctx.prefs); resetting = false }, modifier = Modifier.testTag(LooksTags.RESET_CONFIRM)) { Text(tr(R.string.reset)) }
             },
             dismissButton = { TextButton(onClick = { resetting = false }) { Text(tr(R.string.cancel)) } },
         )

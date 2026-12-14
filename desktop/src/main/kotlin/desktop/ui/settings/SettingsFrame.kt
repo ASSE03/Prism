@@ -54,7 +54,6 @@ import com.prism.music.data.looks.LookLabels
 import com.prism.music.data.looks.LookStore
 import com.prism.music.data.prefs.AppSettings
 import com.prism.music.data.prefs.SettingsRepository
-import com.prism.music.data.prefs.asItComes
 import com.prism.music.tr
 import com.prism.music.ui.components.PrismSheet
 import com.prism.music.ui.components.PrismSlider
@@ -75,7 +74,7 @@ class PageContext(
     val actions: SettingsActions,
 ) {
     /** How Prism comes (a new install's own defaults where they apply): a page's rows show the changed dot against these. */
-    val d: AppSettings = s.asItComes()
+    val d: AppSettings = desktop.app.DesktopDefaults.comes(s)
 }
 
 /** What Settings asks the rest of the app for: the About page, the sign-in page, a file of the diagnostics log. */
@@ -224,7 +223,10 @@ internal fun keyTitle(key: String): String = LookLabels.title(key)
 /** Puts [keys] back to how Prism comes: look settings as the phone's reset does, the rest cleared. */
 suspend fun resetKeys(prefs: SettingsRepository, keys: List<String>) {
     val look = keys.filter { it in prefs.lookKinds }
-    if (look.isNotEmpty()) prefs.resetLookKeys(look)
+    if (look.isNotEmpty()) {
+        prefs.resetLookKeys(look)
+        desktop.app.DesktopDefaults.afterReset(prefs, look)
+    }
     val rest = keys.filter { it !in prefs.lookKinds }.toSet()
     if (rest.isNotEmpty()) prefs.editNow { p -> p.asMap().keys.filter { it.name in rest }.forEach { p.remove(it) } }
 }

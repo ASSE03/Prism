@@ -360,7 +360,7 @@ Downloads & data	canvas_with_downloads_cellular	C		Same, on mobile data
 Downloads & data	data_saver	C		Mobile data saver	
 Downloads & data	mix_tempo_cellular	C		Tempo analysis on mobile data	
 Downloads & data	download_wifi_only	C		Download only on Wi-Fi	
-Downloads & data	download_likes	D		Download liked songs	Downloads
+Downloads & data	download_likes	A		Download liked songs	Downloads; a sync downloads only new likes
 Downloads & data	smart_downloads	A		Smart Downloads	
 Downloads & data	offline_gb	A		Space for downloads and cache	
 Downloads & data	smart_downloads_cellular	C		Smart Downloads on mobile data	
