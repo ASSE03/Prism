@@ -6285,4 +6285,5 @@
     <string name="device_sync_pair_title">Pair with %1$s to sync?</string>
     <string name="device_sync_pair_body">It gets your playlists, Looks and Replay from this phone, and your changes go both ways from then on.</string>
     <string name="device_sync_other_account">%1$s is signed in to another YouTube account, so it won\'t sync. Sign in to the same account on both, then pair again.</string>
+    <string name="device_sync_suspended">Synced with another YouTube account. Pair again to sync.</string>
 </resources>

@@ -465,4 +465,7 @@
     <string name="d_sync_typed">Impossible de scanner ? Sur votre téléphone, touchez %1$s et saisissez %2$s et %3$s.</string>
     <string name="d_whats_new_sync">Scannez le code QR ici avec l\'appareil photo de votre téléphone : Prism se connecte et apporte vos playlists, Looks et Replay. Sur le même Wi-Fi, ils restent synchronisés. C\'est dans %1$s.</string>
     <string name="d_sync_too_long">Cela a pris trop de temps. Vérifiez que votre téléphone est sur le même Wi-Fi avec Prism ouvert.</string>
+    <string name="d_sync_not_pairing">%1$s n\'associe pas pour la synchronisation en ce moment. Ouvrez %2$s dessus, puis réessayez.</string>
+    <string name="d_sync_sign_in_first">%1$s n\'est pas connecté. Scannez plutôt son code QR : cela le connecte et l\'associe.</string>
+    <string name="d_sync_scan_signed_out">Déconnecté ici : scannez le code QR avec l\'appareil photo de votre téléphone. Cela connecte cet ordinateur et l\'associe.</string>
 </resources>

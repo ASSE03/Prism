@@ -49,9 +49,9 @@ class PhoneSyncPairingsTest {
         assertFalse(PhoneSyncPairings.afterSignIn(computer = true, syncAsked = false))
         assertFalse(PhoneSyncPairings.afterSignIn(computer = false, syncAsked = true))
         // Different accounts are refused; same, or either side signed out, go ahead.
-        assertTrue(PhoneSyncPairings.accountsAllow(true))
-        assertTrue(PhoneSyncPairings.accountsAllow(null))
-        assertFalse(PhoneSyncPairings.accountsAllow(false))
+        assertTrue(PhoneSyncPairings.accountsAllow(SyncAccountCheck.Verdict.SAME))
+        assertTrue(PhoneSyncPairings.accountsAllow(SyncAccountCheck.Verdict.PENDING))
+        assertFalse(PhoneSyncPairings.accountsAllow(SyncAccountCheck.Verdict.OTHER))
     }
 
     @Test fun anotherAccountDropsTheMarksAndSigningOutKeepsThem() {
@@ -70,18 +70,74 @@ class PhoneSyncPairingsTest {
         assertFalse(prefs.all().values.any { it.toString().contains("acct-") })
     }
 
-    @Test fun theAccountProofMatchesOnlyTheSameAccount() {
-        assertEquals("abc", SyncAccount.key("abc||page", "x@example.com"))
-        assertEquals("x@example.com", SyncAccount.key(null, " X@Example.com "))
-        assertNull(SyncAccount.key(null, null))
-        val proof = SyncAccount.proof("abc", "n1")
+    /** Round 2, E: the key is the data sync id only (never the email), with "abc||" and "abc" one account. */
+    @Test fun theAccountKeyIsTheDataSyncIdOnly() {
+        assertEquals("abc", SyncAccount.key("abc||"))
+        assertEquals("abc", SyncAccount.key(" abc "))
+        assertEquals("abc||page", SyncAccount.key("abc||page"))
+        assertTrue(SyncAccount.key("abc||page") != SyncAccount.key("abc"))
+        assertNull(SyncAccount.key(""))
+        assertNull(SyncAccount.key("||"))
+        assertNull(SyncAccount.key(null))
+    }
+
+    /** Round 2, A/B: the sealed check: keyed by the session, so it says nothing outside it and can't be replayed or reflected. */
+    @Test fun theSessionCheckMatchesOnlyTheSameAccountInTheSameSession() {
+        val k1 = ByteArray(32) { 1 }
+        val k2 = ByteArray(32) { 2 }
+        val proof = SyncAccountCheck.prove(k1, "abc", caller = true)
         assertFalse(proof.contains("abc"))
-        assertTrue(proof != SyncAccount.proof("abc", "n2"))
-        assertEquals(true, SyncAccount.same(proof, "n1", "abc"))
-        assertEquals(false, SyncAccount.same(proof, "n1", "other"))
-        assertNull(SyncAccount.same("", "n1", "abc"))
-        assertNull(SyncAccount.same(proof, "n1", null))
-        assertEquals("", SyncAccount.proof(null, "n1"))
+        assertEquals(SyncAccountCheck.Verdict.SAME, SyncAccountCheck.verify(k1, "abc", proof, theyAreCaller = true))
+        assertEquals(SyncAccountCheck.Verdict.OTHER, SyncAccountCheck.verify(k1, "other", proof, theyAreCaller = true))
+        // Another session (a replay): no match.
+        assertEquals(SyncAccountCheck.Verdict.OTHER, SyncAccountCheck.verify(k2, "abc", proof, theyAreCaller = true))
+        // The receiver's own proof handed back as the caller's: no match.
+        val receivers = SyncAccountCheck.prove(k1, "abc", caller = false)
+        assertEquals(SyncAccountCheck.Verdict.OTHER, SyncAccountCheck.verify(k1, "abc", receivers, theyAreCaller = true))
+        // Either side signed out, or its id not known yet: pending (allowed).
+        assertEquals("", SyncAccountCheck.prove(k1, null, caller = true))
+        assertEquals(SyncAccountCheck.Verdict.PENDING, SyncAccountCheck.verify(k1, "abc", "", theyAreCaller = true))
+        assertEquals(SyncAccountCheck.Verdict.PENDING, SyncAccountCheck.verify(k1, null, proof, theyAreCaller = true))
+    }
+
+    /** Round 2, B: OTHER at a session suspends the pair (no key for the transport) until a new sync pairing lifts it. */
+    @Test fun anotherAccountAtASessionSuspendsUntilPairedAgain() {
+        val p = PhoneSyncPairings(prefs)
+        val pc = SyncPeer("pc-1", "Prism on DESK")
+        p.mark(pc)
+        assertTrue(SyncAccountCheck.settle(SyncAccountCheck.Verdict.PENDING, pc, p))
+        assertTrue(SyncAccountCheck.settle(SyncAccountCheck.Verdict.SAME, pc, p))
+        assertTrue(p.suspended.value.isEmpty())
+        assertFalse(SyncAccountCheck.settle(SyncAccountCheck.Verdict.OTHER, pc, p))
+        assertEquals(setOf("pc-1"), p.suspended.value)
+        assertNull(p.keyFor("pc-1"))
+        assertEquals(listOf(pc), p.peers.value) // still listed, with the words
+        assertEquals(setOf("pc-1"), PhoneSyncPairings(prefs).suspended.value) // kept across a restart
+        p.mark(pc)
+        assertTrue(p.suspended.value.isEmpty())
+        assertEquals("aa", p.keyFor("pc-1"))
+        // Not a sync pairing: nothing to suspend.
+        p.suspend("tv-1")
+        assertTrue(p.suspended.value.isEmpty())
+        // In memory too.
+        val m = MemorySyncPairings().apply { pair("x", "k") }
+        m.mark(SyncPeer("x", "X"))
+        m.suspend("x")
+        assertNull(m.keyFor("x"))
+        m.mark(SyncPeer("x", "X"))
+        assertEquals("k", m.keyFor("x"))
+    }
+
+    /** Round 2, E: marks made while the id was unknown keep when it arrives (absent → present is no change). */
+    @Test fun anAccountArrivingLaterIsNoChange() {
+        var account: String? = null
+        val p = PhoneSyncPairings(prefs, account = { account })
+        p.mark(SyncPeer("pc-1", ""))
+        account = "acct-a"
+        assertFalse(p.accountChanged("acct-a"))
+        assertEquals(1, p.peers.value.size)
+        assertTrue(p.accountChanged("acct-b"))
+        assertTrue(p.peers.value.isEmpty())
     }
 
     @Test fun theOfferFlagIsTakenOnceEvenAcrossRestarts() {

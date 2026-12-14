@@ -6210,4 +6210,5 @@
     <string name="device_sync_pair_title">Eşitlemek için %1$s ile eşlensin mi?</string>
     <string name="device_sync_pair_body">Bu telefondaki çalma listelerini, Look\'ları ve Replay\'i alır; sonrasında değişiklikler iki yönde gider.</string>
     <string name="device_sync_other_account">%1$s başka bir YouTube hesabında oturum açmış, bu yüzden eşitlenmez. İkisinde de aynı hesapla oturum aç, sonra yeniden eşle.</string>
+    <string name="device_sync_suspended">Başka bir YouTube hesabıyla senkronize edildi. Senkronize etmek için yeniden eşleyin.</string>
 </resources>

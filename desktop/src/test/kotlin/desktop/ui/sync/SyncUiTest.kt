@@ -54,6 +54,8 @@ class SyncUiTest {
         override fun close() { closed++ }
         override fun link(): String? = "prism://pair?h=192.168.1.5&p=47321&n=Prism%20on%20TEST&c=${code.value}&y=1"
         override fun typedAddress(): String? = "192.168.1.5"
+        override val signedOut = MutableStateFlow(false)
+        override val suspended = MutableStateFlow<Set<String>>(emptySet())
     }
 
     @Test fun theFirstSyncsLinesInPlainWords() {
@@ -142,6 +144,31 @@ class SyncUiTest {
         assertTrue(control.pairedPeers.value.isEmpty())
         assertFalse(pairings.isPaired(phone.id))
         rule.onNodeWithText(tr(R.string.device_sync_now)).assertDoesNotExist()
+    }
+
+    /** Round 2, C: signed out here, the panel says to scan (typing the code can't sign this computer in). */
+    @Test fun signedOutThePanelSaysToScanInsteadOfTyping() {
+        val panel = FakePanel(PendingSyncControl(MemorySyncPairings())).apply { signedOut.value = true }
+        showSettings(panel, TestSettings.fresh())
+        rule.onNodeWithText(tr(R.string.device_sync_pair)).performScrollTo().performClick()
+        rule.onNodeWithTag(SyncTags.SIGNED_OUT).performScrollTo().assertIsDisplayed()
+        rule.onNodeWithText(tr(R.string.d_sync_scan_signed_out)).assertIsDisplayed()
+        rule.onNodeWithText(tr(R.string.d_sync_typed, tr(R.string.device_sync_type), "192.168.1.5", "482 913")).assertDoesNotExist()
+        // Signed in: the typed line comes back.
+        panel.signedOut.value = false
+        rule.waitForIdle()
+        rule.onNodeWithTag(SyncTags.SIGNED_OUT).assertDoesNotExist()
+        rule.onNodeWithText(tr(R.string.d_sync_typed, tr(R.string.device_sync_type), "192.168.1.5", "482 913")).assertExists()
+    }
+
+    /** Round 2, B: a suspended pair is listed with what to do. */
+    @Test fun aSuspendedPairSaysSo() {
+        val pairings = MemorySyncPairings().apply { pair(phone.id, "aa") }
+        val control = PendingSyncControl(pairings)
+        SyncSetup(pairings, { control }).paired(phone)
+        val panel = FakePanel(control).apply { suspended.value = setOf(phone.id) }
+        showSettings(panel, TestSettings.fresh())
+        rule.onNodeWithText(tr(R.string.device_sync_suspended)).performScrollTo().assertIsDisplayed()
     }
 
     @Test fun pairADeviceShowsTheQrAndListensOnlyWhileShown() {

@@ -24,9 +24,12 @@ class PairingStore(
     dataDir: File = SignInPaths.dataDir(),
     protector: Protector = Dpapi("connect-pairings"),
 ) {
-    /** [sync]: a sync pairing too (plan-sync.md section Q): set after the phone's sign-in, or a pairing from Settings → Sync. */
+    /**
+     * [sync]: a sync pairing too (plan-sync.md section Q): set after the phone's sign-in, or a pairing from Settings →
+     * Sync. [suspended]: found synced with another YouTube account (SyncAccountCheck); a new sync pairing lifts it.
+     */
     @Serializable
-    private data class Paired(val name: String, val key: String, val sync: Boolean = false)
+    private data class Paired(val name: String, val key: String, val sync: Boolean = false, val suspended: Boolean = false)
 
     @Serializable
     private data class Data(
@@ -49,6 +52,10 @@ class PairingStore(
     /** Sync pairings (by name), as they change: Settings → Sync's list. */
     val syncPeers: StateFlow<List<SyncPeer>> = _sync.asStateFlow()
 
+    private val _suspended = MutableStateFlow(listSuspended())
+    /** Sync pairings suspended (another YouTube account), as they change. */
+    val suspendedPeers: StateFlow<Set<String>> = _suspended.asStateFlow()
+
     /** This computer's id on the link ([com.prism.music.connect.HMsg.Challenge.device]). */
     val device: String get() = data.me
 
@@ -60,8 +67,9 @@ class PairingStore(
     @Synchronized fun save(device: String, name: String, secret: String) {
         // The most a list keeps (oldest first out): a computer pairs with a few phones, not hundreds.
         // A pairing again keeps its sync mark (the same phone, new keys).
-        val sync = data.pairs[device]?.sync == true
-        val pairs = (data.pairs - device).entries.toList().takeLast(MAX_PAIRS - 1).associate { it.key to it.value } + (device to Paired(name, secret, sync))
+        val was = data.pairs[device]
+        val pairs = (data.pairs - device).entries.toList().takeLast(MAX_PAIRS - 1).associate { it.key to it.value } +
+            (device to Paired(name, secret, was?.sync == true, was?.suspended == true))
         data = data.copy(pairs = pairs)
         write()
     }
@@ -69,7 +77,7 @@ class PairingStore(
     /** Marks a paired phone as a sync pairing, made under [account] (null: signed out); nothing when it isn't paired. */
     @Synchronized fun markSync(device: String, account: String? = null) {
         val p = data.pairs[device] ?: return
-        data = data.copy(pairs = data.pairs + (device to p.copy(sync = true)), syncAccount = account?.let(SyncAccount::stored) ?: data.syncAccount)
+        data = data.copy(pairs = data.pairs + (device to p.copy(sync = true, suspended = false)), syncAccount = account?.let(SyncAccount::stored) ?: data.syncAccount)
         write()
     }
 
@@ -86,12 +94,21 @@ class PairingStore(
             return false
         }
         if (was == SyncAccount.stored(now)) return false
-        data = data.copy(pairs = data.pairs.mapValues { it.value.copy(sync = false) }, syncAccount = null)
+        data = data.copy(pairs = data.pairs.mapValues { it.value.copy(sync = false, suspended = false) }, syncAccount = null)
         write()
         return true
     }
 
     @Synchronized fun isSync(device: String): Boolean = data.pairs[device]?.sync == true
+
+    @Synchronized fun isSuspended(device: String): Boolean = data.pairs[device]?.let { it.sync && it.suspended } == true
+
+    /** Suspends a sync pairing (SyncAccountCheck found another YouTube account); nothing when it isn't one. */
+    @Synchronized fun suspendSync(device: String) {
+        val p = data.pairs[device]?.takeIf { it.sync } ?: return
+        data = data.copy(pairs = data.pairs + (device to p.copy(suspended = true)))
+        write()
+    }
 
     /** Forgets one phone: it has to pair again (with a code shown here) before it can send a sign-in. */
     @Synchronized fun forget(device: String) {
@@ -109,8 +126,11 @@ class PairingStore(
     private fun write() {
         _phones.value = data.pairs.mapValues { it.value.name }
         _sync.value = listSync()
+        _suspended.value = listSuspended()
         sealed.write(json.encodeToString(Data.serializer(), data).toByteArray())
     }
+
+    private fun listSuspended(): Set<String> = data.pairs.filterValues { it.sync && it.suspended }.keys
 
     private fun listSync(): List<SyncPeer> =
         data.pairs.filterValues { it.sync }.map { SyncPeer(it.key, it.value.name) }.sortedBy { it.name.lowercase() }
@@ -124,7 +144,9 @@ class PairingStore(
             override val peers: StateFlow<List<SyncPeer>> get() = syncPeers
             override fun mark(peer: SyncPeer) = markSync(peer.id, account())
             override fun forget(id: String) = this@PairingStore.forget(id)
-            override fun keyFor(id: String): String? = if (isSync(id)) secretFor(id) else null
+            override fun keyFor(id: String): String? = if (isSync(id) && !isSuspended(id)) secretFor(id) else null
+            override val suspended: StateFlow<Set<String>> get() = suspendedPeers
+            override fun suspend(id: String) = suspendSync(id)
         }
 
     companion object {

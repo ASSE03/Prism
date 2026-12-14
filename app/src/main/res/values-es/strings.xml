@@ -6301,4 +6301,5 @@
     <string name="device_sync_pair_title">¿Vincular con %1$s para sincronizar?</string>
     <string name="device_sync_pair_body">Recibe tus playlists, Looks y Replay de este teléfono, y desde entonces tus cambios van en ambos sentidos.</string>
     <string name="device_sync_other_account">%1$s tiene iniciada sesión con otra cuenta de YouTube, así que no se sincronizará. Inicia sesión con la misma cuenta en ambos y vuelve a vincular.</string>
+    <string name="device_sync_suspended">Sincronizado con otra cuenta de YouTube. Vuelve a vincular para sincronizar.</string>
 </resources>

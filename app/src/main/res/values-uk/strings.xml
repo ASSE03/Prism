@@ -6392,4 +6392,5 @@
     <string name="device_sync_pair_title">Під’єднати %1$s для синхронізації?</string>
     <string name="device_sync_pair_body">Він отримає плейлисти, оформлення й Replay з цього телефона, а далі зміни йтимуть в обидва боки.</string>
     <string name="device_sync_other_account">%1$s увійшов в інший обліковий запис YouTube, тому синхронізації не буде. Увійдіть в той самий запис на обох і під’єднайте знову.</string>
+    <string name="device_sync_suspended">Синхронізовано з іншим обліковим записом YouTube. Щоб синхронізувати, з’єднайте знову.</string>
 </resources>

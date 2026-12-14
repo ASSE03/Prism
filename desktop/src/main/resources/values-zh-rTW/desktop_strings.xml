@@ -463,4 +463,7 @@
     <string name="d_sync_typed">掃不了？在手機上輕觸「%1$s」，然後輸入 %2$s 和 %3$s。</string>
     <string name="d_whats_new_sync">用手機相機掃描這裡的 QR 圖碼：Prism 會登入並帶來你的播放清單、Look 和 Replay。在同一個 Wi-Fi 上它們會保持同步。位置：%1$s。</string>
     <string name="d_sync_too_long">時間太久了。請確認手機連在同一個 Wi-Fi 上，而且 Prism 已開啟。</string>
+    <string name="d_sync_not_pairing">%1$s 目前沒有在進行同步配對。請在它上面開啟「%2$s」，然後再試一次。</string>
+    <string name="d_sync_sign_in_first">%1$s 尚未登入。請改為掃描它的 QR 圖碼：這樣會登入並配對。</string>
+    <string name="d_sync_scan_signed_out">這裡已登出：用手機相機掃描 QR 圖碼。這樣會登入這台電腦並配對。</string>
 </resources>

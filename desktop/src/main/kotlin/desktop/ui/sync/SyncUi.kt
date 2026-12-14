@@ -50,6 +50,7 @@ object SyncTags {
     const val STATUS = "sync_status"
     const val TRY_AGAIN = "sync_try_again"
     const val CLOSE = "sync_close"
+    const val SIGNED_OUT = "sync_signed_out"
 }
 
 /**
@@ -155,11 +156,13 @@ private fun SyncRows(panel: SyncPanel) {
     val control = panel.control
     val peers by control.pairedPeers.collectAsState()
     val state by control.state.collectAsState()
+    val suspended by panel.suspended.collectAsState()
     var open by remember { mutableStateOf<String?>(null) }
     for (p in peers) {
         // Read again as the state moves (a sync just finished).
         val last = remember(p, state) { control.lastSynced(p) }
-        LinkRow(p.name, value = lastSyncedLine(last), action = true) { open = if (open == p.id) null else p.id }
+        val value = if (p.id in suspended) tr(R.string.device_sync_suspended) else lastSyncedLine(last)
+        LinkRow(p.name, value = value, action = true) { open = if (open == p.id) null else p.id }
         if (open == p.id) LinkRow(tr(R.string.device_sync_forget), value = tr(R.string.device_sync_forget_detail, p.name), action = true) {
             control.forget(p)
             open = null
@@ -197,12 +200,17 @@ private fun PairPanel(panel: SyncPanel) {
         Text(tr(R.string.d_sync_scan), style = MaterialTheme.typography.bodyMedium)
         if (link != null) Qr(link, Modifier.padding(vertical = 8.dp))
         val c = code
-        if (c != null && address != null) {
+        val signedOut by panel.signedOut.collectAsState()
+        if (signedOut) {
+            // Typing the code can't sign this computer in: only the QR does (it carries the phone's sign-in after it).
+            Text(tr(R.string.d_sync_scan_signed_out), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag(SyncTags.SIGNED_OUT))
+        } else if (c != null && address != null) {
             Text(
                 tr(R.string.d_sync_typed, tr(R.string.device_sync_type), address, "${c.take(3)} ${c.drop(3)}"),
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-        } else if (address == null) {
+        }
+        if (address == null) {
             Text(tr(R.string.connect_to_wi_fi_to_use), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         val problem by panel.problem.collectAsState()

@@ -6119,4 +6119,5 @@
     <string name="device_sync_pair_title">Pasangkan dengan %1$s untuk menyegerakkan?</string>
     <string name="device_sync_pair_body">Ia mendapat senarai main, Look dan Replay daripada telefon ini, dan selepas itu perubahan bergerak dua hala.</string>
     <string name="device_sync_other_account">%1$s log masuk ke akaun YouTube lain, jadi ia tidak akan disegerakkan. Log masuk ke akaun yang sama pada kedua-duanya, kemudian pasangkan semula.</string>
+    <string name="device_sync_suspended">Disegerakkan dengan akaun YouTube lain. Gandingkan semula untuk menyegerak.</string>
 </resources>

@@ -27,7 +27,10 @@ internal class ProposedPhone(val name: String = "Test Pixel", val device: String
 
     sealed interface Ask {
         data object Pair : Ask
-        data class SignIn(val values: Map<String, String>) : Ask
+        /** [sync]: the link asked for sync (`y=1`), as the phone's Handoff sends it. */
+        data class SignIn(val values: Map<String, String>, val sync: Boolean = false) : Ask
+        /** Settings → Sync without a sign-in: pair, then ask the computer to mark it (sealed, with the account check). */
+        data object SyncPair : Ask
         data class Other(val msg: HMsg) : Ask
     }
 
@@ -49,8 +52,8 @@ internal class ProposedPhone(val name: String = "Test Pixel", val device: String
     /** This phone's YouTube account key (SyncAccount.key) for sync's account check; null: signed out. */
     var account: String? = null
 
-    /** Whether the receiver said it's on [account]'s account (SyncAccount.same on its challenge's proof). */
-    var lastSameAccount: Boolean? = null
+    /** Tests: the raw lines the receiver sent in the clear (before the channel is sealed). */
+    val clearLines = mutableListOf<String>()
 
     /** What the receiver last said in its challenge. */
     var lastChallengeTv: Boolean? = null
@@ -62,10 +65,12 @@ internal class ProposedPhone(val name: String = "Test Pixel", val device: String
         val mine = X25519.newPrivateKey()
         val myKey = LinkKeys.hex(X25519.publicKey(mine))
         val nonce = LinkKeys.hex(LinkKeys.nonce())
-        val hello = HWire.json.encodeToJsonElement(HMsg.serializer(), HMsg.Hello(name, device, Handoff.VERSION, myKey, nonce, false, acct = com.prism.music.sync.control.SyncAccount.proof(account, nonce))).jsonObject
+        val hello = HWire.json.encodeToJsonElement(HMsg.serializer(), HMsg.Hello(name, device, Handoff.VERSION, myKey, nonce, false)).jsonObject
         val helloLine = HWire.json.encodeToString(JsonObject.serializer(), JsonObject(if (kind.isEmpty()) hello else hello + ("kind" to JsonPrimitive(kind))))
         s.getOutputStream().apply { write((helloLine + "\n").toByteArray()); flush() }
+        clearLines += helloLine
         val line = ConnectReceiver.readRawLine(s.getInputStream(), HLink.PLAIN_MAX_LINE) ?: return Result.Failed("no answer")
+        clearLines += line
         val ch = when (val m = HWire.decode(line)) {
             is HMsg.Challenge -> m
             is HMsg.Denied -> return Result.Failed(m.reason)
@@ -73,7 +78,6 @@ internal class ProposedPhone(val name: String = "Test Pixel", val device: String
         }
         val theirKind = ConnectReceiver.kindOf(line)
         lastChallengeTv = ch.tv
-        lastSameAccount = com.prism.music.sync.control.SyncAccount.same(ch.acct, ch.nonce, account)
         lastChallengeKind = theirKind
         val theirKey = LinkKeys.unhex(ch.key)?.takeIf { it.size == 32 } ?: return Result.Failed("bad key")
         val shared = X25519.shared(mine, theirKey) ?: return Result.Failed("bad key")
@@ -117,12 +121,13 @@ internal class ProposedPhone(val name: String = "Test Pixel", val device: String
         afterAuth?.let { if (!it(link, s)) return Result.Failed("stopped") }
         val msg = when (ask) {
             Ask.Pair -> { link.send(HMsg.Ok); return Result.Done(ch.device, ch.tv, theirKind) }
-            is Ask.SignIn -> HMsg.SignIn(ask.values, "listener@example.com")
+            Ask.SyncPair -> HMsg.SyncMark(com.prism.music.sync.control.SyncAccountCheck.prove(toReceiver, account, caller = true))
+            is Ask.SignIn -> HMsg.SignIn(ask.values, "listener@example.com", ask.sync)
             is Ask.Other -> ask.msg
         }
         link.send(msg)
         when (val r = link.read()) {
-            HMsg.Ok -> Result.Done(ch.device, ch.tv, theirKind)
+            HMsg.Ok, HMsg.SyncMarked -> Result.Done(ch.device, ch.tv, theirKind)
             is HMsg.Denied -> Result.Failed(r.reason)
             else -> Result.Failed("no answer")
         }

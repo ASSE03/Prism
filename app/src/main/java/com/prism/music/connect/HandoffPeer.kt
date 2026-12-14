@@ -81,8 +81,8 @@ interface HandoffLocal {
 /** The device at the other end, as it proved itself (a pairing's result). */
 data class LinkPeer(
     val device: String, val name: String, val tv: Boolean, val computer: Boolean = false,
-    /** Both signed in to the same YouTube account (from the handshake's proofs); null when either side said none. */
-    val sameAccount: Boolean? = null,
+    /** Phone/desktop sync: the other side marked this pairing for sync ([HandoffRequest.SyncPair], HMsg.SyncMarked). */
+    val synced: Boolean = false,
 )
 
 sealed interface HandoffResult {
@@ -103,12 +103,19 @@ sealed interface HandoffRequest {
     data class Remote(val key: RemoteKey, val value: Long = 0) : HandoffRequest
     data object Now : HandoffRequest
     data class Add(val songs: List<Song>, val next: Boolean) : HandoffRequest
-    data class SignIn(val values: Map<String, String>, val account: String) : HandoffRequest
+    /** [sync]: the computer's link asked for sync, so it marks the pairing once the sign-in is kept. */
+    data class SignIn(val values: Map<String, String>, val account: String, val sync: Boolean = false) : HandoffRequest
     data class Look(val code: String) : HandoffRequest
     /** "Bring your Prism": [source] for a TV paired already; [progress] = bytes the TV has, of the whole. */
     class Bring(val source: BringSource, val progress: (Long, Long) -> Unit = { _, _ -> }) : HandoffRequest
     /** Only pair (or check the pairing): nothing more. */
     data object Pair : HandoffRequest
+    /**
+     * Phone/desktop sync: pair, then ask a computer to mark the pairing for sync (sealed, with this side's account
+     * check). Done with [LinkPeer.synced] only when the computer marked its side; Failed with its reason when it
+     * refused (another YouTube account, or signed out there). Anything but a computer is only paired.
+     */
+    data object SyncPair : HandoffRequest
     /**
      * A TV playing along with this phone from [first] on (1.8.0): once it's Done, the connection stays open for it, both
      * ways ([TvCast], [TvFollower]), and the caller keeps it.
@@ -181,7 +188,7 @@ class HandoffPeer(
         val mine = X25519.newPrivateKey()
         val myKey = LinkKeys.hex(X25519.publicKey(mine))
         val nonce = LinkKeys.hex(LinkKeys.nonce())
-        link.send(HMsg.Challenge(local.name, local.device, nonce, myKey, local.isTv, local.kind, com.prism.music.sync.control.SyncAccount.proof(local.syncAccount, nonce)))
+        link.send(HMsg.Challenge(local.name, local.device, nonce, myKey, local.isTv, local.kind))
         val shared = X25519.shared(mine, theirKey) ?: return
         val t = transcript(hello.device, local.device, hello.key, myKey, hello.nonce, nonce, hello.tv, local.isTv, hello.kind, local.kind)
         val pairingKey: ByteArray = when (val m = link.read()) {
@@ -256,6 +263,8 @@ class HandoffPeer(
             }
             is HMsg.SignIn -> link.send(local.signIn(cmd.values, cmd.account.take(200), them)?.let { HMsg.Denied(it) } ?: HMsg.Ok)
             is HMsg.Look -> link.send(local.useLook(cmd.code.take(MAX_LOOK_CODE), them)?.let { HMsg.Denied(it) } ?: HMsg.Ok)
+            // Sync pairings start from the phone (it scans or types the computer's code): as the receiver, it never marks.
+            is HMsg.SyncMark -> link.send(HMsg.Denied(tr(R.string.both_devices_need_the_latest_prism)))
             // Only from a paired phone (proved above), and only to a TV ([HandoffLocal.bringStarting]).
             is HMsg.BringBegin -> BringTransfer.receive(link, cmd, local, them, fromTv = hello.tv)
             // Playing along with a paired phone (proved above), for as long as the connection lasts: only a TV does.
@@ -287,7 +296,7 @@ class HandoffPeer(
         val mine = X25519.newPrivateKey()
         val myKey = LinkKeys.hex(X25519.publicKey(mine))
         val nonce = LinkKeys.hex(LinkKeys.nonce())
-        if (!link.send(HMsg.Hello(local.name, local.device, Handoff.VERSION, myKey, nonce, local.isTv, local.kind, com.prism.music.sync.control.SyncAccount.proof(local.syncAccount, nonce)))) return HandoffResult.Failed(tr(R.string.couldn_t_reach_it))
+        if (!link.send(HMsg.Hello(local.name, local.device, Handoff.VERSION, myKey, nonce, local.isTv, local.kind))) return HandoffResult.Failed(tr(R.string.couldn_t_reach_it))
         val ch = when (val m = link.read()) {
             is HMsg.Challenge -> m
             is HMsg.Denied -> return HandoffResult.Failed(m.reason)
@@ -350,8 +359,18 @@ class HandoffPeer(
         return when (request) {
             HandoffRequest.Pair -> {
                 link.send(HMsg.Ok)
-                val same = com.prism.music.sync.control.SyncAccount.same(ch.acct, ch.nonce, local.syncAccount)
-                HandoffResult.Done(peer = LinkPeer(ch.device, them, ch.tv, computer = ch.kind == KIND_COMPUTER, sameAccount = same))
+                HandoffResult.Done(peer = LinkPeer(ch.device, them, ch.tv, computer = ch.kind == KIND_COMPUTER))
+            }
+            HandoffRequest.SyncPair -> {
+                val peer = LinkPeer(ch.device, them, ch.tv, computer = ch.kind == KIND_COMPUTER)
+                if (!peer.computer) { link.send(HMsg.Ok); return HandoffResult.Done(peer = peer) }
+                // The account check inside the sealed session (never in the clear): keyed by this session's key.
+                link.send(HMsg.SyncMark(com.prism.music.sync.control.SyncAccountCheck.prove(toReceiver, local.syncAccount, caller = true)))
+                when (val r = link.read()) {
+                    HMsg.SyncMarked -> HandoffResult.Done(peer = peer.copy(synced = true))
+                    is HMsg.Denied -> HandoffResult.Failed(r.reason)
+                    else -> HandoffResult.Failed(tr(R.string.didn_t_answer, them))
+                }
             }
             HandoffRequest.Move -> {
                 val s = local.snapshot() ?: return HandoffResult.Failed(tr(R.string.nothing_s_playing_here))
@@ -386,7 +405,7 @@ class HandoffPeer(
             }
             is HandoffRequest.Remote -> answer(link, HMsg.Remote(request.key, request.value), them)
             is HandoffRequest.Add -> answer(link, HMsg.Add(request.songs, request.next), them)
-            is HandoffRequest.SignIn -> answer(link, HMsg.SignIn(request.values, request.account), them)
+            is HandoffRequest.SignIn -> answer(link, HMsg.SignIn(request.values, request.account, request.sync), them)
             is HandoffRequest.Look -> answer(link, HMsg.Look(request.code), them)
             is HandoffRequest.Bring -> BringTransfer.send(link, request.source, them, request.progress)
             is HandoffRequest.Follow -> {

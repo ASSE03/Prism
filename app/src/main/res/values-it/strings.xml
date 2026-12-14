@@ -6301,4 +6301,5 @@
     <string name="device_sync_pair_title">Associare %1$s per sincronizzare?</string>
     <string name="device_sync_pair_body">Riceve playlist, Look e Replay da questo telefono, e da lì le modifiche vanno in entrambe le direzioni.</string>
     <string name="device_sync_other_account">%1$s ha effettuato l\'accesso con un altro account YouTube, quindi non si sincronizzerà. Accedi con lo stesso account su entrambi, poi associa di nuovo.</string>
+    <string name="device_sync_suspended">Sincronizzato con un altro account YouTube. Associa di nuovo per sincronizzare.</string>
 </resources>

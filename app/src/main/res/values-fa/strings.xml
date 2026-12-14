@@ -6210,4 +6210,5 @@
     <string name="device_sync_pair_title">%1$s برای همگام‌سازی جفت شود؟</string>
     <string name="device_sync_pair_body">فهرست‌های پخش، ظاهرها و Replay این گوشی را می‌گیرد و از آن پس تغییرات در هر دو جهت می‌روند.</string>
     <string name="device_sync_other_account">%1$s با حساب YouTube دیگری وارد شده، پس همگام نمی‌شود. روی هر دو با یک حساب وارد شوید و دوباره جفت کنید.</string>
+    <string name="device_sync_suspended">با حساب YouTube دیگری همگام شده است. برای همگام‌سازی دوباره جفت کنید.</string>
 </resources>

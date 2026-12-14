@@ -6119,4 +6119,5 @@
     <string name="device_sync_pair_title">%1$sとペアリングして同期しますか？</string>
     <string name="device_sync_pair_body">このスマホのプレイリスト、Look、Replayが送られ、その後は変更が双方向に反映されます。</string>
     <string name="device_sync_other_account">%1$sは別のYouTubeアカウントでサインインしているため同期しません。両方で同じアカウントにサインインしてから、もう一度ペアリングしてください。</string>
+    <string name="device_sync_suspended">別の YouTube アカウントと同期していました。同期するにはもう一度ペアリングしてください。</string>
 </resources>

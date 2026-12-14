@@ -6210,4 +6210,5 @@
     <string name="device_sync_pair_title">Párosítás ezzel: %1$s, a szinkronizáláshoz?</string>
     <string name="device_sync_pair_body">Megkapja a telefon lejátszási listáit, Lookjait és a Replay-t, és onnantól a változások mindkét irányba mennek.</string>
     <string name="device_sync_other_account">%1$s másik YouTube-fiókba van bejelentkezve, ezért nem szinkronizál. Jelentkezz be mindkettőn ugyanabba a fiókba, majd párosíts újra.</string>
+    <string name="device_sync_suspended">Egy másik YouTube-fiókkal van szinkronizálva. Párosítsd újra a szinkronizáláshoz.</string>
 </resources>

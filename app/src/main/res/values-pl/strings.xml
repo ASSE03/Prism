@@ -6392,4 +6392,5 @@
     <string name="device_sync_pair_title">Sparować z %1$s, aby synchronizować?</string>
     <string name="device_sync_pair_body">Dostanie Twoje playlisty, Looki i Replay z tego telefonu, a potem zmiany pójdą w obie strony.</string>
     <string name="device_sync_other_account">%1$s jest zalogowany na inne konto YouTube, więc nie będzie się synchronizować. Zaloguj się na to samo konto na obu i sparuj ponownie.</string>
+    <string name="device_sync_suspended">Zsynchronizowano z innym kontem YouTube. Sparuj ponownie, aby synchronizować.</string>
 </resources>

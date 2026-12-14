@@ -6119,4 +6119,5 @@
     <string name="device_sync_pair_title">Ghép nối với %1$s để đồng bộ?</string>
     <string name="device_sync_pair_body">Nó nhận danh sách phát, Look và Replay từ điện thoại này, rồi từ đó thay đổi đi hai chiều.</string>
     <string name="device_sync_other_account">%1$s đăng nhập tài khoản YouTube khác nên sẽ không đồng bộ. Hãy đăng nhập cùng một tài khoản trên cả hai rồi ghép nối lại.</string>
+    <string name="device_sync_suspended">Đã đồng bộ với một tài khoản YouTube khác. Hãy ghép nối lại để đồng bộ.</string>
 </resources>

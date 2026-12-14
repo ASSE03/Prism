@@ -186,4 +186,20 @@ class SyncSettingsTest : ListeningPageHarness(SettingsPageId.SPEAKERS_TVS_BROWSE
         compose.waitUntil(5_000) { container.handoff.syncPairings.peers.value.isEmpty() }
         assertEquals("ab".repeat(32), container.handoff.secretFor(pc.id))
     }
+
+    /** Round 2, B: a pair suspended by a session's account check says so, and has no key for the transport. */
+    @Test fun aSuspendedComputerSaysSo() {
+        pairComputer()
+        assertTrue(com.prism.music.sync.control.SyncAccountCheck.settle(com.prism.music.sync.control.SyncAccountCheck.Verdict.SAME, pc, container.handoff.syncPairings))
+        assertFalse(com.prism.music.sync.control.SyncAccountCheck.settle(com.prism.music.sync.control.SyncAccountCheck.Verdict.OTHER, pc, container.handoff.syncPairings))
+        assertNull(container.handoff.syncPairings.keyFor(pc.id))
+        show()
+        val devices = tr(R.string.device_sync_devices)
+        assertTrue(valueOf(devices).contains(tr(R.string.device_sync_suspended)))
+        tap(devices)
+        compose.onNode(hasText(tr(R.string.device_sync_suspended))).assertExists()
+        // Pairing again lifts it.
+        pairComputer()
+        assertEquals("ab".repeat(32), container.handoff.syncPairings.keyFor(pc.id))
+    }
 }

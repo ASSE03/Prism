@@ -157,16 +157,19 @@ private fun SyncRows() {
     val control = c.sync
     val peers by control.pairedPeers.collectAsState()
     val state by control.state.collectAsState()
+    // Synced with another YouTube account: still listed, with what to do, until paired again.
+    val suspended by c.handoff.syncPairings.suspended.collectAsState()
     if (peers.isNotEmpty()) {
         val title = tr(R.string.device_sync_devices)
         var open by rememberSaveable(title, "sync-devices") { mutableStateOf(false) }
-        PickRow(title, peers.joinToString(", ") { it.name }) { open = true }
+        val names = peers.joinToString(", ") { it.name }
+        PickRow(title, if (peers.any { it.id in suspended }) "$names · ${tr(R.string.device_sync_suspended)}" else names) { open = true }
         if (open) RowsSheet(title, { open = false }) {
             val now by control.pairedPeers.collectAsState()
             if (now.isEmpty()) ConnectSheetText(tr(R.string.none))
             now.forEach { p ->
                 val last = remember(p, state) { control.lastSynced(p) }
-                ConnectSheetLine(p.name, lastSyncedLine(last))
+                ConnectSheetLine(p.name, if (p.id in suspended) tr(R.string.device_sync_suspended) else lastSyncedLine(last))
                 LinkRow(tr(R.string.device_sync_forget), value = tr(R.string.device_sync_forget_detail, p.name), action = true) { control.forget(p) }
             }
         }

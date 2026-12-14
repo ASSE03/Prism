@@ -464,4 +464,7 @@
     <string name="d_sync_typed">اسکن نمی‌شود؟ روی گوشی «%1$s» را بزنید و %2$s و %3$s را وارد کنید.</string>
     <string name="d_whats_new_sync">کد QR را اینجا با دوربین گوشی اسکن کنید: Prism وارد می‌شود و فهرست‌های پخش، ظاهرها و Replay را می‌آورد. روی یک Wi-Fi همگام می‌مانند. در %1$s است.</string>
     <string name="d_sync_too_long">خیلی طول کشید. بررسی کنید گوشی روی همان Wi-Fi باشد و Prism باز باشد.</string>
+    <string name="d_sync_not_pairing">%1$s اکنون برای همگام‌سازی جفت نمی‌کند. «%2$s» را روی آن باز کنید و دوباره امتحان کنید.</string>
+    <string name="d_sync_sign_in_first">%1$s وارد نشده است. به‌جای آن کد QR آن را اسکن کنید: این کار واردش می‌کند و جفتش می‌کند.</string>
+    <string name="d_sync_scan_signed_out">اینجا خارج شده‌اید: کد QR را با دوربین تلفن اسکن کنید. این کار این رایانه را وارد و جفت می‌کند.</string>
 </resources>

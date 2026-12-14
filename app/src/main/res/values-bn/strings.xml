@@ -6210,4 +6210,5 @@
     <string name="device_sync_pair_title">সিঙ্ক করতে %1$s-এর সঙ্গে পেয়ার করবেন?</string>
     <string name="device_sync_pair_body">এটি এই ফোন থেকে আপনার প্লেলিস্ট, Looks আর Replay পায়, তারপর থেকে পরিবর্তন দুই দিকেই যায়।</string>
     <string name="device_sync_other_account">%1$s অন্য একটি YouTube অ্যাকাউন্টে সাইন ইন করা, তাই সিঙ্ক হবে না। দুটিতেই একই অ্যাকাউন্টে সাইন ইন করে আবার পেয়ার করুন।</string>
+    <string name="device_sync_suspended">অন্য একটি YouTube অ্যাকাউন্টের সঙ্গে সিঙ্ক হয়েছে। সিঙ্ক করতে আবার পেয়ার করুন।</string>
 </resources>

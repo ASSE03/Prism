@@ -464,4 +464,7 @@
     <string name="d_sync_typed">Hindi ma-scan? Sa telepono mo, i-tap ang %1$s at ilagay ang %2$s at %3$s.</string>
     <string name="d_whats_new_sync">I-scan dito ang QR code gamit ang camera ng telepono: magsa-sign in ang Prism at dadalhin ang mga playlist, Look at Replay mo. Sa parehong Wi-Fi, mananatili silang naka-sync. Nasa %1$s ito.</string>
     <string name="d_sync_too_long">Masyadong natagalan. Tiyaking nasa parehong Wi-Fi ang telepono mo at bukas ang Prism.</string>
+    <string name="d_sync_not_pairing">Hindi nagpapares ang %1$s para sa sync ngayon. Buksan ang %2$s doon, saka subukan ulit.</string>
+    <string name="d_sync_sign_in_first">Hindi naka-sign in ang %1$s. I-scan na lang ang QR code nito: magsa-sign in ito at magpapares.</string>
+    <string name="d_sync_scan_signed_out">Naka-sign out dito: i-scan ang QR code gamit ang camera ng telepono. Magsa-sign in ang computer na ito at magpapares.</string>
 </resources>

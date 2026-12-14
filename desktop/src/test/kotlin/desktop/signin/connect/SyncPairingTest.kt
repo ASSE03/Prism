@@ -69,7 +69,7 @@ class SyncPairingTest {
         assertFalse(pairings.isSync(phone.device))
         assertTrue(control.firstSyncs.isEmpty())
 
-        assertTrue(phone.ask(port, ProposedPhone.Ask.SignIn(FakeSignIn.tagged)) { null } is ProposedPhone.Result.Done)
+        assertTrue(phone.ask(port, ProposedPhone.Ask.SignIn(FakeSignIn.tagged, sync = true)) { null } is ProposedPhone.Result.Done)
         assertTrue(store.signedIn)
         val peer = SyncPeer(phone.device, "Test Pixel")
         assertTrue(soon { control.firstSyncs.isNotEmpty() })
@@ -113,7 +113,7 @@ class SyncPairingTest {
         val syncAsked = query["y"] == "1"
         if (com.prism.music.sync.control.PhoneSyncPairings.afterLinkPair(computer, syncAsked && query["s"] != "1")) phoneSetup.paired(SyncPeer(paired.device, "Prism on TEST-PC"))
         assertTrue("the sign-in page's QR pairs for sync only after the sign-in", phonePairings.peers.value.isEmpty())
-        assertTrue(phone.ask(port, ProposedPhone.Ask.SignIn(FakeSignIn.tagged)) { null } is ProposedPhone.Result.Done)
+        assertTrue(phone.ask(port, ProposedPhone.Ask.SignIn(FakeSignIn.tagged, sync = true)) { null } is ProposedPhone.Result.Done)
         if (com.prism.music.sync.control.PhoneSyncPairings.afterSignIn(computer, syncAsked)) phoneSetup.paired(SyncPeer(paired.device, "Prism on TEST-PC"))
 
         assertTrue(soon { pairings.isSync(phone.device) })
@@ -144,7 +144,7 @@ class SyncPairingTest {
         assertTrue(link, "&y=1" in link && "s=1" !in link)
         assertNotNull(c.typedAddress())
         val phone = ProposedPhone()
-        assertTrue(phone.ask(port, ProposedPhone.Ask.Pair) { c.code.value } is ProposedPhone.Result.Done)
+        assertTrue(phone.ask(port, ProposedPhone.Ask.SyncPair) { c.code.value } is ProposedPhone.Result.Done)
         assertTrue(soon { control.firstSyncs.isNotEmpty() })
         assertEquals(listOf(SyncPeer(phone.device, "Test Pixel")), control.firstSyncs)
         assertTrue(pairings.isSync(phone.device))
@@ -174,7 +174,7 @@ class SyncPairingTest {
         c.closePhone()
         assertTrue(c.listening)
         val other = ProposedPhone(device = "phone-two")
-        assertTrue(other.ask(port, ProposedPhone.Ask.Pair) { c.code.value } is ProposedPhone.Result.Done)
+        assertTrue(other.ask(port, ProposedPhone.Ask.SyncPair) { c.code.value } is ProposedPhone.Result.Done)
         assertTrue(soon { pairings.isSync("phone-two") })
         // The last one goes: listening stops.
         c.closeSyncPairing()
@@ -186,7 +186,7 @@ class SyncPairingTest {
         c.openPhone()
         val phone = ProposedPhone()
         phone.ask(port, ProposedPhone.Ask.Pair) { c.code.value }
-        phone.ask(port, ProposedPhone.Ask.SignIn(FakeSignIn.tagged)) { null }
+        phone.ask(port, ProposedPhone.Ask.SignIn(FakeSignIn.tagged, sync = true)) { null }
         assertTrue(soon { pairings.isSync(phone.device) })
         val peer = c.sync.pairedPeers.value.single()
         c.sync.forget(peer)
@@ -200,7 +200,7 @@ class SyncPairingTest {
         assertTrue(store.signInFromTagged(FakeSignIn.tagged) is desktop.signin.SignInResult.Done)
         c.openSyncPairing()
         val phone = ProposedPhone()
-        phone.ask(port, ProposedPhone.Ask.Pair) { c.code.value }
+        phone.ask(port, ProposedPhone.Ask.SyncPair) { c.code.value }
         assertTrue(soon { pairings.isSync(phone.device) })
         c.closeSyncPairing()
         c.openPhone()
@@ -219,7 +219,7 @@ class SyncPairingTest {
         Thread.sleep(200)
         // Paired only: no sync pairing until the sign-in (the phone's side waits for it too).
         assertFalse(pairings.isSync(phone.device))
-        assertTrue(phone.ask(port, ProposedPhone.Ask.SignIn(FakeSignIn.tagged)) { null } is ProposedPhone.Result.Done)
+        assertTrue(phone.ask(port, ProposedPhone.Ask.SignIn(FakeSignIn.tagged, sync = true)) { null } is ProposedPhone.Result.Done)
         assertTrue(store.signedIn)
         assertTrue(soon { pairings.isSync(phone.device) })
         // Signed in now: the same panel's QR (with its fresh code) is y=1 alone.
@@ -237,41 +237,109 @@ class SyncPairingTest {
         Thread.sleep(300) // the receiver finishes that connection (its Ok) before Sync's QR opens
         assertFalse(pairings.isSync(phone.device))
         c.openSyncPairing()
-        // The phone keeps its key, so this only proves it (no code): not a new pairing.
-        assertTrue(phone.ask(port, ProposedPhone.Ask.Pair) { error("no code: paired already") } is ProposedPhone.Result.Done)
-        Thread.sleep(300)
+        // The phone keeps its key, so this only proves it (no code): refused, nothing marked on either side.
+        assertTrue(phone.ask(port, ProposedPhone.Ask.SyncPair) { error("no code: paired already") } is ProposedPhone.Result.Failed)
         assertFalse(pairings.isSync(phone.device))
         assertTrue(control.firstSyncs.isEmpty())
-        // A fresh pairing with the code (what the phone's Handoff does for a sync link) is.
+        // A plain pairing while Sync's QR shows marks nothing either: only a sealed sync mark does.
         phone.keys.clear()
         assertTrue(phone.ask(port, ProposedPhone.Ask.Pair) { c.code.value } is ProposedPhone.Result.Done)
+        Thread.sleep(300)
+        assertFalse(pairings.isSync(phone.device))
+        // A fresh pairing with the code (what the phone's Handoff does for a sync link) is.
+        c.openSyncPairing()
+        phone.keys.clear()
+        assertTrue(phone.ask(port, ProposedPhone.Ask.SyncPair) { c.code.value } is ProposedPhone.Result.Done)
         assertTrue(soon { pairings.isSync(phone.device) })
     }
 
-    /** Item 4: both signed in to different YouTube accounts: refused, with why; the same account: a sync pairing. */
+    /**
+     * Round 2, A: no account material in the clear (hello and challenge), and the check is sealed: both signed in to
+     * different accounts is refused with why, on both sides; the same account, or a phone signed out, pairs for sync.
+     */
     @Test fun differentAccountsAreRefusedAndTheSameAccountSyncs() {
         assertTrue(store.signInFromTagged(FakeSignIn.tagged) is desktop.signin.SignInResult.Done)
-        val mine = com.prism.music.sync.control.SyncAccount.key(FakeSignIn.plain["data_sync_id"], FakeSignIn.plain["account_email"])!!
+        val mine = com.prism.music.sync.control.SyncAccount.key(FakeSignIn.plain["data_sync_id"])!!
         c.openSyncPairing()
         val other = ProposedPhone().apply { account = "another-account" }
-        assertTrue(other.ask(port, ProposedPhone.Ask.Pair) { c.code.value } is ProposedPhone.Result.Done)
-        assertEquals(false, other.lastSameAccount)
-        assertTrue(soon { c.syncProblem.value != null })
+        val refused = other.ask(port, ProposedPhone.Ask.SyncPair) { c.code.value }
+        assertEquals(ProposedPhone.Result.Failed(com.prism.music.tr(com.prism.music.R.string.device_sync_other_account, "Prism on TEST-PC")), refused)
         assertEquals(com.prism.music.tr(com.prism.music.R.string.device_sync_other_account, "Test Pixel"), c.syncProblem.value)
         assertFalse(pairings.isSync(other.device))
-        // The proofs say nothing else: a different nonce each time, never the account itself.
+        // Nothing of either account went in the clear.
+        assertTrue(other.clearLines.isNotEmpty())
+        assertFalse(other.clearLines.any { "acct" in it || "another-account" in it || mine in it })
         val same = ProposedPhone(device = "phone-same").apply { account = mine }
         c.openSyncPairing() // a fresh code for the next phone (the panel does it by itself)
-        assertTrue(same.ask(port, ProposedPhone.Ask.Pair) { c.code.value } is ProposedPhone.Result.Done)
-        assertEquals(true, same.lastSameAccount)
-        assertTrue(soon { pairings.isSync("phone-same") })
+        assertTrue(same.ask(port, ProposedPhone.Ask.SyncPair) { c.code.value } is ProposedPhone.Result.Done)
+        assertTrue(pairings.isSync("phone-same"))
         assertNull(c.syncProblem.value)
         // A phone that's signed out (no proof) is fine: Prism's own data isn't the account's.
         val out = ProposedPhone(device = "phone-out")
-        c.openSyncPairing() // a fresh code for the next phone (the panel does it by itself)
-        assertTrue(out.ask(port, ProposedPhone.Ask.Pair) { c.code.value } is ProposedPhone.Result.Done)
-        assertNull(out.lastSameAccount)
-        assertTrue(soon { pairings.isSync("phone-out") })
+        c.openSyncPairing()
+        assertTrue(out.ask(port, ProposedPhone.Ask.SyncPair) { c.code.value } is ProposedPhone.Result.Done)
+        assertTrue(pairings.isSync("phone-out"))
+    }
+
+    /** Round 2, C: the typed code (or y=1) to a signed-out computer marks neither side; signed in, both. */
+    @Test fun theTypedCodeToASignedOutComputerMarksNeitherSide() {
+        c.openSyncPairing()
+        assertTrue(c.syncPanel.signedOut.value)
+        val phone = ProposedPhone()
+        val r = phone.ask(port, ProposedPhone.Ask.SyncPair) { c.code.value }
+        assertEquals(ProposedPhone.Result.Failed(com.prism.music.tr(com.prism.music.R.string.d_sync_sign_in_first, "Prism on TEST-PC")), r)
+        assertFalse(pairings.isSync(phone.device))
+        assertTrue(control.firstSyncs.isEmpty())
+        // Signed in: the same typed path marks this side and says so (the phone marks on that word).
+        assertTrue(store.signInFromTagged(FakeSignIn.tagged) is desktop.signin.SignInResult.Done)
+        assertFalse(c.syncPanel.signedOut.value)
+        c.openSyncPairing()
+        phone.keys.clear()
+        assertTrue(phone.ask(port, ProposedPhone.Ask.SyncPair) { c.code.value } is ProposedPhone.Result.Done)
+        assertTrue(pairings.isSync(phone.device))
+    }
+
+    /** Round 2, E: signed in without a data sync id, the check is pending (allowed); fillIn bringing it drops nothing. */
+    @Test fun aSignInWithoutItsDataSyncIdIsPendingAndFillInKeepsTheMarks() {
+        val noId = FakeSignIn.tagged - "data_sync_id"
+        assertTrue(store.signInFromTagged(noId) is desktop.signin.SignInResult.Done)
+        c.openSyncPairing()
+        val phone = ProposedPhone().apply { account = "some-account" }
+        assertTrue(phone.ask(port, ProposedPhone.Ask.SyncPair) { c.code.value } is ProposedPhone.Result.Done)
+        assertTrue(pairings.isSync(phone.device))
+        // fillIn brings the id (absent → present): no change, the mark stays.
+        kotlinx.coroutines.runBlocking { store.fillIn({ null to "1234567890||" }, { null }) }
+        assertEquals("1234567890||", store.current()!!.dataSyncId)
+        assertTrue(pairings.isSync(phone.device))
+        // The email is never the key: another email with the same id is the same account.
+        assertEquals(com.prism.music.sync.control.SyncAccount.key("1234567890"), com.prism.music.sync.control.SyncAccount.key("1234567890||"))
+    }
+
+    /** Round 2, B: a session's check finding another account suspends the pair, with words, until a new sync pairing. */
+    @Test fun aSessionCheckWithAnotherAccountSuspendsUntilPairedAgain() {
+        assertTrue(store.signInFromTagged(FakeSignIn.tagged) is desktop.signin.SignInResult.Done)
+        c.openSyncPairing()
+        val phone = ProposedPhone()
+        assertTrue(phone.ask(port, ProposedPhone.Ask.SyncPair) { c.code.value } is ProposedPhone.Result.Done)
+        val peer = SyncPeer(phone.device, "Test Pixel")
+        val key = c.syncPairings.keyFor(phone.device)!!
+        // What the sync runner does at the start of a session (both sides): the phone has since signed in elsewhere.
+        val session = ByteArray(32) { 3 }
+        val theirs = com.prism.music.sync.control.SyncAccountCheck.prove(session, "elsewhere", caller = true)
+        val mine = com.prism.music.sync.control.SyncAccount.key(store.current()!!.dataSyncId)
+        val verdict = com.prism.music.sync.control.SyncAccountCheck.verify(session, mine, theirs, theyAreCaller = true)
+        assertEquals(com.prism.music.sync.control.SyncAccountCheck.Verdict.OTHER, verdict)
+        assertFalse(com.prism.music.sync.control.SyncAccountCheck.settle(verdict, peer, c.syncPairings))
+        assertEquals(setOf(phone.device), c.syncPanel.suspended.value)
+        assertNull(c.syncPairings.keyFor(phone.device))
+        assertTrue(PairingStore(dir).isSuspended(phone.device))
+        // Pairing again for sync lifts it.
+        c.openSyncPairing()
+        phone.keys.clear()
+        assertTrue(phone.ask(port, ProposedPhone.Ask.SyncPair) { c.code.value } is ProposedPhone.Result.Done)
+        assertTrue(c.syncPanel.suspended.value.isEmpty())
+        assertNotNull(c.syncPairings.keyFor(phone.device))
+        assertTrue(key != c.syncPairings.keyFor(phone.device))
     }
 
     /** Item 4: a sign-in to another account drops this computer's sync marks; signing out alone keeps them. */
@@ -279,7 +347,7 @@ class SyncPairingTest {
         c.openPhone()
         val phone = ProposedPhone()
         phone.ask(port, ProposedPhone.Ask.Pair) { c.code.value }
-        phone.ask(port, ProposedPhone.Ask.SignIn(FakeSignIn.tagged)) { null }
+        phone.ask(port, ProposedPhone.Ask.SignIn(FakeSignIn.tagged, sync = true)) { null }
         assertTrue(soon { pairings.isSync(phone.device) })
         // Signing out: kept (and across a restart).
         assertTrue(c.signOut())
@@ -307,5 +375,46 @@ class SyncPairingTest {
         // A device that isn't paired can't be marked.
         again.markSync("nobody")
         assertFalse(again.isSync("nobody"))
+    }
+
+    /** The phone's own HandoffPeer (as Handoff runs it for y=1 alone or the typed code) against this computer. */
+    @Test fun thePhonesOwnPeerAsksForTheSyncMarkInsideTheSession() {
+        val local = PhoneAsSync()
+        fun call(request: com.prism.music.connect.HandoffRequest, repair: Boolean = true) = java.net.Socket(InetAddress.getLoopbackAddress(), port).use { s ->
+            com.prism.music.connect.HandoffPeer(local).request(com.prism.music.connect.HLink(s), request, com.prism.music.connect.HandoffExpect(repair = repair)) { c.code.value }
+        }
+        c.openSyncPairing()
+        // Signed out here: refused with why; the phone's result says nothing was marked.
+        val out = call(com.prism.music.connect.HandoffRequest.SyncPair)
+        assertEquals(com.prism.music.connect.HandoffResult.Failed(com.prism.music.tr(com.prism.music.R.string.d_sync_sign_in_first, "Prism on TEST-PC")), out)
+        // Signed in, another account on the phone: refused, with the words.
+        assertTrue(store.signInFromTagged(FakeSignIn.tagged) is desktop.signin.SignInResult.Done)
+        c.openSyncPairing()
+        local.account = "someone-else"
+        assertEquals(com.prism.music.connect.HandoffResult.Failed(com.prism.music.tr(com.prism.music.R.string.device_sync_other_account, "Prism on TEST-PC")), call(com.prism.music.connect.HandoffRequest.SyncPair))
+        assertFalse(pairings.isSync(local.device))
+        // The same account: marked here, and the phone's result says so (Handoff then marks its side).
+        c.openSyncPairing()
+        local.account = com.prism.music.sync.control.SyncAccount.key(FakeSignIn.plain["data_sync_id"])
+        val r = call(com.prism.music.connect.HandoffRequest.SyncPair) as com.prism.music.connect.HandoffResult.Done
+        assertTrue(r.peer!!.synced)
+        assertTrue(pairings.isSync(local.device))
+        // A plain pairing request never marks.
+        assertFalse((call(com.prism.music.connect.HandoffRequest.Pair, repair = false) as com.prism.music.connect.HandoffResult.Done).peer!!.synced)
+    }
+
+    private class PhoneAsSync : com.prism.music.connect.HandoffLocal {
+        val saved = HashMap<String, String>()
+        var account: String? = null
+        override val name = "Test Pixel"
+        override val device = "test-phone-device"
+        override val syncAccount: String? get() = account
+        override fun secretFor(device: String): String? = saved[device]
+        override fun savePairing(device: String, name: String, secret: String) { saved[device] = secret }
+        override fun forget(device: String) { saved.remove(device) }
+        override fun showCode(code: String?, from: String) = Unit
+        override fun snapshot(): com.prism.music.connect.HandoffSnapshot? = null
+        override fun takeOver(s: com.prism.music.connect.HandoffSnapshot, from: String): String? = "no"
+        override fun stepAside() = Unit
     }
 }

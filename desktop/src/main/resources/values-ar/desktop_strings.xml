@@ -468,4 +468,7 @@
     <string name="d_sync_typed">لا يمكنك المسح؟ على هاتفك، انقر «%1$s» وأدخل %2$s و%3$s.</string>
     <string name="d_whats_new_sync">امسح رمز QR هنا بكاميرا هاتفك: يسجّل Prism الدخول ويُحضر قوائم التشغيل والمظاهر وReplay. وعلى شبكة Wi-Fi نفسها تبقى متزامنة. تجده في %1$s.</string>
     <string name="d_sync_too_long">استغرق الأمر وقتًا طويلًا. تحقق من أن هاتفك على شبكة Wi-Fi نفسها وأن Prism مفتوح.</string>
+    <string name="d_sync_not_pairing">لا يُجري %1$s الإقران للمزامنة الآن. افتح «%2$s» عليه ثم حاول مجددًا.</string>
+    <string name="d_sync_sign_in_first">لم يسجّل %1$s الدخول. امسح رمز QR الخاص به بدلًا من ذلك: فهذا يسجّل دخوله ويقرنه.</string>
+    <string name="d_sync_scan_signed_out">تم تسجيل الخروج هنا: امسح رمز QR بكاميرا هاتفك. سيسجّل ذلك دخول هذا الكمبيوتر ويقرنه.</string>
 </resources>

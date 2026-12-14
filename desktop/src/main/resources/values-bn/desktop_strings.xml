@@ -464,4 +464,7 @@
     <string name="d_sync_typed">স্ক্যান হচ্ছে না? ফোনে %1$s-এ ট্যাপ করে %2$s আর %3$s লিখুন।</string>
     <string name="d_whats_new_sync">এখানে QR কোডটি ফোনের ক্যামেরা দিয়ে স্ক্যান করুন: Prism সাইন ইন করে আপনার প্লেলিস্ট, Looks আর Replay নিয়ে আসে। একই ওয়াই-ফাইয়ে সেগুলো সিঙ্কে থাকে। এটা %1$s-এ আছে।</string>
     <string name="d_sync_too_long">অনেক সময় লাগল। দেখুন ফোনটি একই ওয়াই-ফাইয়ে আছে আর Prism খোলা আছে।</string>
+    <string name="d_sync_not_pairing">%1$s এখন সিঙ্কের জন্য পেয়ার করছে না। এতে %2$s খুলে আবার চেষ্টা করুন।</string>
+    <string name="d_sync_sign_in_first">%1$s-এ সাইন ইন করা নেই। এর বদলে এর QR কোড স্ক্যান করুন: এতে এটি সাইন ইন হয়ে পেয়ার হয়।</string>
+    <string name="d_sync_scan_signed_out">এখানে সাইন আউট করা: ফোনের ক্যামেরা দিয়ে QR কোড স্ক্যান করুন। এতে এই কম্পিউটার সাইন ইন হয়ে পেয়ার হয়।</string>
 </resources>

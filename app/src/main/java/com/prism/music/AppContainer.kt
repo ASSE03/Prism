@@ -854,7 +854,7 @@ class AppContainer(val app: Application) {
         }
         scope.launch {
             // Phone/desktop sync: a sign-in to another YouTube account drops this phone's sync marks (signing out keeps them).
-            settings.flow.map { com.prism.music.sync.control.SyncAccount.key(it.dataSyncId, it.accountEmail) }.distinctUntilChanged()
+            settings.flow.map { com.prism.music.sync.control.SyncAccount.key(it.dataSyncId) }.distinctUntilChanged()
                 .collect { handoff.syncPairings.accountChanged(it) }
         }
         // White light / Spectrum: the home-screen widgets are drawn again to match.

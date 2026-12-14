@@ -6210,4 +6210,5 @@
     <string name="device_sync_pair_title">سنک کے لیے %1$s سے جوڑیں؟</string>
     <string name="device_sync_pair_body">اسے اس فون سے آپ کی پلے لسٹس، Looks اور Replay ملتے ہیں، اور اس کے بعد تبدیلیاں دونوں طرف جاتی ہیں۔</string>
     <string name="device_sync_other_account">%1$s کسی دوسرے YouTube اکاؤنٹ سے سائن اِن ہے، اس لیے سنک نہیں ہوگا۔ دونوں پر ایک ہی اکاؤنٹ سے سائن اِن کر کے دوبارہ جوڑیں۔</string>
+    <string name="device_sync_suspended">کسی دوسرے YouTube اکاؤنٹ کے ساتھ سنک ہوا۔ سنک کرنے کے لیے دوبارہ جوڑیں۔</string>
 </resources>
