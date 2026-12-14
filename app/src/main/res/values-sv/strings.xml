@@ -6030,7 +6030,7 @@
     <string name="dd_clear_recent_covers_what">Detta tar bort animerade omslag som behållits från låtar du spelat nyligen.</string>
     <string name="ls_source_order_keywords">synka låttext själv dela LRCLIB rapportera fel låttext sync lyrics</string>
     <string name="queue_tap_skips_title">Tryck längre ned hoppar över låtarna ovanför</string>
-    <string name="queue_tap_skips_info">Vid blandad uppspelning: trycker du på en låt längre ned i Nästa från spelas den och listan fortsätter därifrån. Låtarna ovanför räknas som överhoppade och går tillbaka till Spelade, i stället för att spelas efter den.</string>
+    <string name="queue_tap_skips_info">Vid blandad uppspelning: trycker du på en låt längre ned i Nästa från spelas den och listan fortsätter därifrån. Låtarna ovanför räknas som överhoppade och går tillbaka till Spelade, i stället för att spelas efter den. Utan blandad uppspelning hoppas även låtarna du lagt i kön ovanför över, i stället för att följa med efter den.</string>
     <string name="queue_tap_skips_keywords">kö nästa från tryck hoppa över låtar ovanför blanda queue shuffle skip</string>
     <string name="ls_where_lyrics_show">Var låttexter visas</string>
     <string name="ls_where_lyrics_show_info">Platser där låttexter kan visas utöver textsidan och raden i spelaren. Alla är av tills du slår på dem.</string>

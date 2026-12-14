@@ -6210,7 +6210,7 @@
     <string name="dd_clear_recent_covers_what">Odstraní se animované obaly ponechané z nedávno přehraných skladeb.</string>
     <string name="ls_source_order_keywords">synchronizovat text sám sdílet LRCLIB nahlásit špatný text sync lyrics</string>
     <string name="queue_tap_skips_title">Klepnutí dál přeskočí skladby nad ním</string>
-    <string name="queue_tap_skips_info">Při náhodném přehrávání klepnutí na skladbu níž v části Další z ji přehraje a pokračuje odtud dolů po seznamu. Skladby nad ní se počítají jako přeskočené a vrátí se do Přehráno, místo aby hrály po ní.</string>
+    <string name="queue_tap_skips_info">Při náhodném přehrávání klepnutí na skladbu níž v části Další z ji přehraje a pokračuje odtud dolů po seznamu. Skladby nad ní se počítají jako přeskočené a vrátí se do Přehráno, místo aby hrály po ní. Bez náhodného přehrávání se přeskočí i skladby přidané do fronty nad ní, místo aby ji následovaly.</string>
     <string name="queue_tap_skips_keywords">fronta další z klepnout skok přeskočit skladby výše náhodně posun queue skip</string>
     <string name="ls_where_lyrics_show">Kde se zobrazuje text</string>
     <string name="ls_where_lyrics_show_info">Místa, kde se text může objevit kromě stránky textů a řádku v přehrávači. Každé je vypnuté, dokud ho nezapneš.</string>

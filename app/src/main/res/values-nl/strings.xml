@@ -6030,7 +6030,7 @@
     <string name="dd_clear_recent_covers_what">Dit verwijdert de geanimeerde covers die zijn bewaard van nummers die je onlangs hebt afgespeeld.</string>
     <string name="ls_source_order_keywords">songtekst zelf synchroniseren delen LRCLIB verkeerde songtekst melden sync lyrics</string>
     <string name="queue_tap_skips_title">Vooruit tikken slaat de nummers erboven over</string>
-    <string name="queue_tap_skips_info">Bij shuffle: tik je verderop in Hierna uit op een nummer, dan speelt dat en gaat de lijst vanaf daar verder. De nummers erboven tellen als overgeslagen en gaan terug naar Afgespeeld, in plaats van erna te spelen.</string>
+    <string name="queue_tap_skips_info">Bij shuffle: tik je verderop in Hierna uit op een nummer, dan speelt dat en gaat de lijst vanaf daar verder. De nummers erboven tellen als overgeslagen en gaan terug naar Afgespeeld, in plaats van erna te spelen. Zonder shuffle worden ook de nummers die je erboven in de wachtrij zette overgeslagen, in plaats van mee te komen.</string>
     <string name="queue_tap_skips_keywords">wachtrij hierna tikken springen overslaan nummers erboven shuffle queue skip</string>
     <string name="ls_where_lyrics_show">Waar songteksten verschijnen</string>
     <string name="ls_where_lyrics_show_info">Plekken waar songteksten kunnen verschijnen naast de songtekstpagina en de regel in de speler. Elke plek staat uit tot je die aanzet.</string>

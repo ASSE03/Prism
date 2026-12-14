@@ -6120,7 +6120,7 @@
     <string name="dd_clear_recent_covers_what">Isso remove as capas animadas guardadas das músicas que você ouviu recentemente.</string>
     <string name="ls_source_order_keywords">sincronizar letra você mesmo compartilhar LRCLIB denunciar letra errada sync lyrics</string>
     <string name="queue_tap_skips_title">Tocar adiante pula as músicas acima</string>
-    <string name="queue_tap_skips_info">No modo aleatório, tocar em uma música mais abaixo em A seguir de a reproduz e continua a lista a partir dali. As músicas acima contam como puladas e voltam para Ouvido, em vez de tocar depois dela.</string>
+    <string name="queue_tap_skips_info">No modo aleatório, tocar em uma música mais abaixo em A seguir de a reproduz e continua a lista a partir dali. As músicas acima contam como puladas e voltam para Ouvido, em vez de tocar depois dela. Sem o modo aleatório, as músicas que você adicionou à fila acima também são puladas, em vez de vir depois dela.</string>
     <string name="queue_tap_skips_keywords">fila a seguir tocar pular saltar músicas acima aleatório avançar queue skip</string>
     <string name="ls_where_lyrics_show">Onde a letra aparece</string>
     <string name="ls_where_lyrics_show_info">Lugares onde a letra pode aparecer além da página da letra e da linha no player. Cada um fica desligado até você ligar.</string>

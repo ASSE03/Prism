@@ -180,6 +180,31 @@ class BackupPartsTest {
         assertTrue(settingsOnly.toString(), "shared_prefs/icon_style.xml" in settingsOnly && "files/looks/my-a.json" in settingsOnly)
     }
 
+    /**
+     * I341 (#831): "Settings & looks" came to over 500 MB because work and cache folders under files/ counted as Settings.
+     * They stay out; what the listener chose (their Looks, a picked font, picked background photos) stays in and restores.
+     */
+    @Test fun settingsBackupLeavesWorkAndCacheFoldersOut() {
+        phone()
+        val out = listOf("lyrics-tags/a.flac", "seasonal/covers/x.jpg", "autoeq/INDEX.md", "karaoke/ref-1.bin")
+        val kept = listOf("looks/my-a.json", "fonts/app.ttf", "backdrops/home-1.jpg")
+        (out + kept).forEach { write("files/$it", "data") }
+        for (parts in listOf(setOf(BackupPart.SETTINGS), BackupPart.entries.toSet())) {
+            val names = Backup.filesToBackUp(data, files, parts).map { it.relativeTo(data).invariantSeparatorsPath }
+            out.forEach { assertFalse("$parts takes $it: $names", "files/$it" in names) }
+            kept.forEach { assertTrue("$parts leaves out $it: $names", "files/$it" in names) }
+        }
+        // And a restore of such a backup still puts the chosen things back.
+        stage(
+            """{"format":2,"app":"${app.packageName}","parts":["SETTINGS"]}""",
+            "files/looks/my-b.json" to "look b",
+            "files/fonts/app.ttf" to "font",
+        )
+        Backup.applyPending(app)
+        assertEquals("look b", read("files/looks/my-b.json"))
+        assertEquals("font", read("files/fonts/app.ttf"))
+    }
+
     /** A backup made by 1.7.8 to 1.8.6 with "Settings" holds that file: restored, this phone keeps its own sign-in. */
     @Test fun anOlderSettingsBackupsStoreFileIsNotRestored() {
         phone()

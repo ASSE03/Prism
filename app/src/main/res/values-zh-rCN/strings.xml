@@ -5940,7 +5940,7 @@
     <string name="dd_clear_recent_covers_what">这会移除从你最近播放的歌曲中保留的动态封面。</string>
     <string name="ls_source_order_keywords">歌词 自己同步 分享 LRCLIB 报告 歌词错误 sync lyrics report</string>
     <string name="queue_tap_skips_title">点按后面的歌曲时跳过前面的歌曲</string>
-    <string name="queue_tap_skips_info">随机播放时，点按“接下来来自”中靠后的歌曲会播放它，并从那里按列表继续。它上面的歌曲视为已跳过，回到“已播放”，而不会排在它后面播放。</string>
+    <string name="queue_tap_skips_info">随机播放时，点按“接下来来自”中靠后的歌曲会播放它，并从那里按列表继续。它上面的歌曲视为已跳过，回到“已播放”，而不会排在它后面播放。未开启随机播放时，上方你加入队列的歌曲也会被跳过，而不会跟在它后面。</string>
     <string name="queue_tap_skips_keywords">队列 接下来 点按 跳到 跳过 上面的歌曲 随机播放 前进 queue skip shuffle</string>
     <string name="ls_where_lyrics_show">歌词显示位置</string>
     <string name="ls_where_lyrics_show_info">除歌词页面和播放器上的歌词行之外，歌词还可以出现的地方。每一项在你开启前都是关闭的。</string>

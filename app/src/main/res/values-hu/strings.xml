@@ -6030,7 +6030,7 @@
     <string name="dd_clear_recent_covers_what">Ez eltávolítja a nemrég lejátszott dalokból megtartott animált borítókat.</string>
     <string name="ls_source_order_keywords">dalszöveg saját szinkron megosztás LRCLIB hibás dalszöveg jelentése sync lyrics</string>
     <string name="queue_tap_skips_title">A lejjebbi koppintás átugorja a fenti dalokat</string>
-    <string name="queue_tap_skips_info">Kevert lejátszásnál, ha a Következik innen rész egy lejjebbi dalára koppintasz, az elindul, és a lista onnan folytatódik lefelé. A fölötte lévő dalok átugrottnak számítanak és a Meghallgatva részbe kerülnek, ahelyett hogy utána szólnának.</string>
+    <string name="queue_tap_skips_info">Kevert lejátszásnál, ha a Következik innen rész egy lejjebbi dalára koppintasz, az elindul, és a lista onnan folytatódik lefelé. A fölötte lévő dalok átugrottnak számítanak és a Meghallgatva részbe kerülnek, ahelyett hogy utána szólnának. Kevert lejátszás nélkül a fölötte lévő, sorba tett dalok is átugrásra kerülnek, ahelyett hogy vele együtt jönnének.</string>
     <string name="queue_tap_skips_keywords">lejátszási sor következik koppintás ugrás átugrás fenti dalok keverés előre queue skip</string>
     <string name="ls_where_lyrics_show">Hol látszik a dalszöveg</string>
     <string name="ls_where_lyrics_show_info">Helyek, ahol a dalszöveg a dalszöveg oldalon és a lejátszón lévő soron kívül megjelenhet. Mindegyik kikapcsolt, amíg be nem kapcsolod.</string>

@@ -6030,7 +6030,7 @@
     <string name="dd_clear_recent_covers_what">Son çaldığın şarkılardan saklanan hareketli kapaklar kaldırılır.</string>
     <string name="ls_source_order_keywords">sözleri kendin senkronla paylaş LRCLIB yanlış sözleri bildir sync lyrics report</string>
     <string name="queue_tap_skips_title">İleriye dokunmak üstteki şarkıları atlar</string>
-    <string name="queue_tap_skips_info">Karışık çalarken, Sıradaki kaynak listesinde daha aşağıdaki bir şarkıya dokunmak onu çalar ve listede oradan devam eder. Üstündeki şarkılar ondan sonra çalmak yerine atlanmış sayılır ve Çalındı bölümüne döner.</string>
+    <string name="queue_tap_skips_info">Karışık çalarken, Sıradaki kaynak listesinde daha aşağıdaki bir şarkıya dokunmak onu çalar ve listede oradan devam eder. Üstündeki şarkılar ondan sonra çalmak yerine atlanmış sayılır ve Çalındı bölümüne döner. Karışık çalma kapalıyken, üstüne sıraya eklediğiniz şarkılar da atlanır, ardından gelmez.</string>
     <string name="queue_tap_skips_keywords">sıra sıradaki kaynak dokunma atlama geçme üstteki şarkılar karıştır queue skip shuffle</string>
     <string name="ls_where_lyrics_show">Sözlerin göründüğü yerler</string>
     <string name="ls_where_lyrics_show_info">Sözler sayfası ve oynatıcıdaki satır dışında sözlerin görünebileceği yerler. Sen açana kadar her biri kapalıdır.</string>

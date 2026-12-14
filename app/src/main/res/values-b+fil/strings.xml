@@ -6030,7 +6030,7 @@
     <string name="dd_clear_recent_covers_what">Inaalis nito ang mga animated cover na itinago mula sa mga kantang pinakinggan mo kamakailan.</string>
     <string name="ls_source_order_keywords">sync lyrics sarili i-share LRCLIB i-report maling lyrics</string>
     <string name="queue_tap_skips_title">Nilalaktawan ng pag-tap sa unahan ang mga kanta sa itaas</string>
-    <string name="queue_tap_skips_info">Habang naka-shuffle, kapag nag-tap ng kantang mas nasa ibaba sa Susunod mula sa, ipe-play ito at magpapatuloy pababa sa listahan mula roon. Ituturing na nilaktawan ang mga kanta sa itaas nito at babalik sa Napakinggan na, sa halip na i-play pagkatapos nito.</string>
+    <string name="queue_tap_skips_info">Habang naka-shuffle, kapag nag-tap ng kantang mas nasa ibaba sa Susunod mula sa, ipe-play ito at magpapatuloy pababa sa listahan mula roon. Ituturing na nilaktawan ang mga kanta sa itaas nito at babalik sa Napakinggan na, sa halip na i-play pagkatapos nito. Kapag hindi naka-shuffle, nilalaktawan din ang mga kantang idinagdag mo sa pila sa itaas nito, sa halip na sumunod dito.</string>
     <string name="queue_tap_skips_keywords">queue susunod mula sa tap talon laktawan skip kanta sa itaas shuffle cursor sulong</string>
     <string name="ls_where_lyrics_show">Saan lumalabas ang lyrics</string>
     <string name="ls_where_lyrics_show_info">Mga lugar na puwedeng lumabas ang lyrics bukod sa page ng lyrics at sa linya sa player. Naka-off ang bawat isa hanggang i-on mo.</string>
