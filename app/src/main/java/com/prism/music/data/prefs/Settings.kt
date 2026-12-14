@@ -298,11 +298,6 @@ data class BehaviorPrefs(
     /** The queue's order is locked: no drag handles, no swiping songs away (#159), so scrolling can't move anything. */
     val queueLocked: Boolean = false,
     /**
-     * Sync (plan-sync.md, D3, 1.9.0): this device keeps the same Looks and settings as the others it syncs with. On by
-     * default (the owner's D3); settings that mean something only on one device never sync. Each device's own choice.
-     */
-    val syncSameLook: Boolean = true,
-    /**
      * Scrolling back up the lyrics or the queue brings the player's controls back (as before, 1.7.9). Off, only a tap
      * or the bar at the bottom does (#214: scrolling up to an earlier chorus kept bringing them over the lyrics).
      */
@@ -2644,7 +2639,6 @@ class SettingsRepository(
         val localSkipFolders = stringPreferencesKey("local_skip_folders")
         val keptPlaylists = stringPreferencesKey("kept_playlists")
         val queueLocked = booleanPreferencesKey("queue_locked")
-        val syncSameLook = booleanPreferencesKey("sync_same_look")
         val scrollShowsControls = booleanPreferencesKey("scroll_shows_controls")
         val playlistGenres = booleanPreferencesKey("playlist_genres")
         val artistBio = booleanPreferencesKey("artist_bio")
@@ -2887,7 +2881,7 @@ class SettingsRepository(
                 // 1.7.8 ([BehaviorPrefs]).
                 "lock_screen_player", "lock_screen_layout", "lock_screen_volume", "lock_screen_like", "lock_screen_output", "lock_screen_paused", "lock_screen_hide_song",
                 "lock_screen_repeat", "lock_screen_up_next",
-                "lock_portrait", "pause_on_mute", "pip_mode", "panel_swipes", "recent_shows", "queue_locked", "sync_same_look", "scroll_shows_controls", "playlist_genres", "artist_bio", "artist_you", "artist_essentials", "artist_liked", "screen_fades", "player_gestures_everywhere", "page_slide", "tab_bar_position",
+                "lock_portrait", "pause_on_mute", "pip_mode", "panel_swipes", "recent_shows", "queue_locked", "scroll_shows_controls", "playlist_genres", "artist_bio", "artist_you", "artist_essentials", "artist_liked", "screen_fades", "player_gestures_everywhere", "page_slide", "tab_bar_position",
                 // 1.8.0 ([TvPrefs]): how Prism behaves on a TV and in desk mode.
                 "tv_ambient_minutes", "desk_mode", "tv_lyrics_scale", "tv_welcomed", "tv_home_layout", "tv_backdrop_dim", "tv_ambient_black", "tv_backdrop_style",
                 // 1.7.8 ([SoundPrefs]).
@@ -3232,7 +3226,6 @@ class SettingsRepository(
                 panelSwipes = p[K.panelSwipes] ?: d.behavior.panelSwipes,
                 recentShows = p.enum(K.recentShows, d.behavior.recentShows),
                 queueLocked = p[K.queueLocked] ?: d.behavior.queueLocked,
-                syncSameLook = p[K.syncSameLook] ?: d.behavior.syncSameLook,
                 scrollShowsControls = p[K.scrollShowsControls] ?: d.behavior.scrollShowsControls,
                 playlistGenres = p[K.playlistGenres] ?: d.behavior.playlistGenres,
                 artistBio = p[K.artistBio] ?: d.behavior.artistBio,
@@ -4186,7 +4179,6 @@ class SettingsRepository(
         it[K.keptPlaylists] = (if (keep) now + key else now - key).joinToString("\n")
     }
     fun setQueueLocked(v: Boolean) = edit { it[K.queueLocked] = v }
-    fun setSyncSameLook(v: Boolean) = edit { it[K.syncSameLook] = v }
     fun setScrollShowsControls(v: Boolean) = edit { it[K.scrollShowsControls] = v }
     fun setPlaylistGenres(v: Boolean) = edit { it[K.playlistGenres] = v }
     fun setArtistBio(v: Boolean) = edit { it[K.artistBio] = v }

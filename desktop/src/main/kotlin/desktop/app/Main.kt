@@ -582,11 +582,12 @@ fun main(args: Array<String>) {
             val lookGallery = remember { com.prism.music.data.looks.LookGallery(net.http, File(dataDir, "gallery"), { settingsRepo.lookKinds }) }
             // Sync with the phone on the home network (plan-sync.md, Part 2): the shared kinds on this computer's stores,
             // whenever Prism runs. Nothing goes anywhere until a phone is paired (the QR sign-in) and the transport is in.
-            remember(ownLibrary, songExtras, lookStore) {
+            remember(ownLibrary, songExtras, lookStore, signIn) {
                 desktop.sync.DesktopSync(
                     dataDir,
                     desktop.sync.DesktopSync.Parts.of(dataDir, ownLibrary.playlists, settingsRepo, database, { songExtras.bestParts }, { lookStore }, { lyricTools.userLyrics }),
                     appScope,
+                    signIn.syncPairings,
                 ).also { s -> sync.set(s); s.start() }
             }
             var mainVisible by remember { mutableStateOf(true) }

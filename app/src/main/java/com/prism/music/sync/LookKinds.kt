@@ -17,7 +17,7 @@ object LookKinds {
      * own volume, sound diagnostics, the equalizer (each device has its own headphones and speakers), what downloads and
      * Sing keep on this device (offline_gb, sing_cache_mb, smart_downloads, download_likes, own and lossless files), the
      * browser remote and handoff (each device's own choice to be reachable), the queue's lock and a history pause.
-     * Never the sign-in (class X). The switch itself (`sync_same_look`) never syncs.
+     * Never the sign-in (class X). The switch itself (`sync_look_settings`) never syncs.
      * SyncedSettingsTest (desktop) holds this list to the map.
      */
     val SYNCED: Set<String> = setOf(

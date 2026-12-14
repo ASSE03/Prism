@@ -4,7 +4,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.flow.MutableStateFlow
+import com.prism.music.sync.control.MemorySyncPairings
+import com.prism.music.sync.control.SyncPeer
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -38,13 +39,16 @@ class SyncRunnerTest {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     @After fun end() = scope.cancel()
 
+    /** Sync pairings with [peers] marked, as the setup leaves them after a QR pairing. */
+    private fun pairs(vararg peers: SyncPeer) = MemorySyncPairings().apply { peers.forEach { pair(it.id, "made-up-key"); mark(it) } }
+
     private val phonePeer = SyncPeer("phone", "Phone")
     private val pcPeer = SyncPeer("pc", "PC")
 
     inner class Device(val me: SyncPeer, other: SyncPeer, paired: Boolean = true, debounce: Long = 100) {
         val settings = MapKind(SyncKinds.SETTING)
         val albums = MapKind(SyncKinds.ALBUM)
-        val peers = MutableStateFlow(if (paired) listOf(other) else emptyList())
+        val peers = if (paired) pairs(other) else pairs()
         lateinit var wire: Wire
         val runner = SyncRunner(MemorySyncStorage(), listOf(albums, settings), peers, scope, debounceMs = debounce)
     }
@@ -121,7 +125,7 @@ class SyncRunnerTest {
 
     @Test
     fun noExchangeOffWifiButTheScanStampsTheChange() = runBlocking {
-        val peers = MutableStateFlow(listOf(pcPeer))
+        val peers = pairs(pcPeer)
         val kind = MapKind(SyncKinds.ALBUM)
         var wifi = false
         val wire = Wire(phonePeer) { error("never called") }
@@ -139,14 +143,14 @@ class SyncRunnerTest {
         val pc = Device(pcPeer, phonePeer)
         pair(phone, pc)
         phone.wire.down = true
-        assertFalse(phone.runner.firstSync(pcPeer))
+        assertFalse(phone.runner.runFirstSync(pcPeer))
         val failed = phone.runner.status.value as SyncStatus.Failed
         assertEquals(SyncFailure.UNREACHABLE, failed.reason)
         assertTrue(failed.words.contains("same Wi-Fi"))
         // It comes back: the next exchange carries everything.
         phone.wire.down = false
         phone.albums.data["MPREb_one"] = "{}"
-        assertTrue(phone.runner.firstSync(pcPeer))
+        assertTrue(phone.runner.runFirstSync(pcPeer))
         assertEquals(phone.albums.data, pc.albums.data)
     }
 
@@ -163,7 +167,7 @@ class SyncRunnerTest {
         pc.settings.data["accent"] = "s:RED"
         pc.settings.data["corners"] = "i:3"
         pc.albums.data["MPREb_pc"] = "{}"
-        assertTrue(pc.runner.firstSync(phonePeer, takeTheirs = true))
+        assertTrue(pc.runner.runFirstSync(phonePeer, takeTheirs = true))
         assertEquals("s:BLUE", pc.settings.data["accent"])
         assertEquals("s:BLUE", phone.settings.data["accent"])
         assertEquals("i:3", phone.settings.data["corners"])
@@ -176,7 +180,7 @@ class SyncRunnerTest {
 
     @Test
     fun aNewerPrismOnTheOtherSideIsSaidSo() = runBlocking {
-        val peers = MutableStateFlow(listOf(pcPeer))
+        val peers = pairs(pcPeer)
         val newer = SyncTransport { _, _ -> SyncRunner.encode(SyncReply(error = SyncRunner.ERR_NEWER)) }
         val runner = SyncRunner(MemorySyncStorage(), listOf(MapKind(SyncKinds.ALBUM)), peers, scope, transport = newer)
         assertFalse(runner.exchangeWith(pcPeer))
@@ -196,7 +200,7 @@ class SyncRunnerTest {
                 for ((k, v) in changed) if (v == null) data.remove(k) else data[k] = v
             }
         }
-        val peers = MutableStateFlow(listOf(phonePeer))
+        val peers = pairs(phonePeer)
         val pc = SyncRunner(MemorySyncStorage(), listOf(failing), peers, scope)
         phone.wire = Wire(phonePeer) { pc }.also { phone.runner.transport = it }
         pc.transport = Wire(pcPeer) { phone.runner }
@@ -237,8 +241,8 @@ class SyncRunnerTest {
 
     @Test
     fun aFirstExchangeOnlyAdds() = runBlocking {
-        val peers = MutableStateFlow(listOf(pcPeer))
-        val phonePeers = MutableStateFlow(listOf(phonePeer))
+        val peers = pairs(pcPeer)
+        val phonePeers = pairs(phonePeer)
         val phoneAlbums = MapKind(SyncKinds.PLAYLIST)
         val phoneSongs = ListOf(SyncKinds.PLAYLIST_SONG, SyncKinds.PLAYLIST)
         val pcAlbums = MapKind(SyncKinds.PLAYLIST)
@@ -284,8 +288,8 @@ class SyncRunnerTest {
         }
         val phoneKind = Timed(SyncKinds.PLAYLIST)
         val pcKind = Timed(SyncKinds.PLAYLIST)
-        val phone = SyncRunner(MemorySyncStorage(), listOf(phoneKind), MutableStateFlow(listOf(pcPeer)), scope)
-        val pc = SyncRunner(MemorySyncStorage(), listOf(pcKind), MutableStateFlow(listOf(phonePeer)), scope)
+        val phone = SyncRunner(MemorySyncStorage(), listOf(phoneKind), pairs(pcPeer), scope)
+        val pc = SyncRunner(MemorySyncStorage(), listOf(pcKind), pairs(phonePeer), scope)
         phone.transport = Wire(phonePeer) { pc }
         pc.transport = Wire(pcPeer) { phone }
         phoneKind.inner.data["prism:a"] = "Road trip t=200"
@@ -299,8 +303,8 @@ class SyncRunnerTest {
         // The same the other way round (the phone starting it).
         phoneKind.inner.data["prism:b"] = "B t=1"
         pcKind.inner.data["prism:b"] = "B, newer t=2"
-        val phone2 = SyncRunner(MemorySyncStorage(), listOf(phoneKind), MutableStateFlow(listOf(pcPeer)), scope)
-        val pc2 = SyncRunner(MemorySyncStorage(), listOf(pcKind), MutableStateFlow(listOf(phonePeer)), scope)
+        val phone2 = SyncRunner(MemorySyncStorage(), listOf(phoneKind), pairs(pcPeer), scope)
+        val pc2 = SyncRunner(MemorySyncStorage(), listOf(pcKind), pairs(phonePeer), scope)
         phone2.transport = Wire(phonePeer) { pc2 }
         pc2.engine()!!.scan()
         Thread.sleep(5)

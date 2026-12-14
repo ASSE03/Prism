@@ -25,7 +25,8 @@ import com.prism.music.sync.Plays
 import com.prism.music.sync.PrefsKinds
 import com.prism.music.sync.RegisterKind
 import com.prism.music.sync.SyncKinds
-import com.prism.music.sync.SyncPeer
+import com.prism.music.sync.control.MemorySyncPairings
+import com.prism.music.sync.control.SyncPeer
 import com.prism.music.sync.SyncStore
 import com.prism.music.sync.SyncTransport
 import com.prism.music.sync.FileSyncStorage
@@ -41,7 +42,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
@@ -106,9 +106,9 @@ class DesktopSyncTest {
         val bestParts = OwnBestParts(prefs(DesktopSync.BEST_PARTS))
         val looks = LookStore(FilePrefsContext(File(dir, "looks")), settings, scope)
         val lyrics = UserLyricsStore(File(dir, UserLyricsStore.DIR))
-        val peers = MutableStateFlow(listOf(other))
+        val peers = MemorySyncPairings().apply { pair(other.id, "made-up-key"); mark(other) }
         val sync = DesktopSync(
-            dir, DesktopSync.Parts(library, settings, prefs, db, { covers }, { bestParts }, { looks }, { lyrics }), scope, peers, debounceMs = 100, log = {},
+            dir, DesktopSync.Parts(library, settings, prefs, db, { covers }, { bestParts }, { looks }, { lyrics }), scope, peers, debounceMs = 100, firstSyncYields = !phone, log = {},
         )
         val runner get() = sync.runner
 
@@ -190,7 +190,7 @@ class DesktopSyncTest {
         val look = phone.looks.keep(Look("x", "Made-up Look", mapOf("accent" to "i:123")))
         phone.settings.editNow { it[intPreferencesKey("accent")] = 123; it[booleanPreferencesKey("web_remote")] = true; it[floatPreferencesKey("app_volume")] = 0.4f; it[booleanPreferencesKey("haptics")] = false }
 
-        assertTrue(pc.runner.firstSync(phonePeer, takeTheirs = true))
+        assertTrue(pc.runner.runFirstSync(phonePeer, takeTheirs = true))
         pc.settled()
 
         val list = pc.library.list(mix)!!
@@ -272,7 +272,7 @@ class DesktopSyncTest {
         // The same play on both (brought over with Bring before sync), and plays of each side's own.
         phone.play(A, 1_000); pc.play(A, 1_000)
         phone.play(B, 2_000); pc.play(C, 3_000)
-        phone.runner.firstSync(pcPeer)
+        phone.runner.runFirstSync(pcPeer)
         pc.runner.syncAll()
         phone.runner.syncAll()
         val all = listOf(A to 1_000L, B to 2_000L, C to 3_000L)
@@ -299,7 +299,7 @@ class DesktopSyncTest {
         pc.runner.engine()!!.scan()
         pc.library.remove(id, C)
         pc.runner.engine()!!.scan()
-        assertTrue(pc.runner.firstSync(phonePeer))
+        assertTrue(pc.runner.runFirstSync(phonePeer, takeTheirs = false))
         Thread.sleep(500)
         phone.runner.syncAll()
         assertEquals(listOf(A, B, C), phone.library.list(id)!!.songs.map { it.id })
@@ -310,13 +310,13 @@ class DesktopSyncTest {
         pc2.library.syncSongs(mapOf(id to listOf(song(A))))
         Thread.sleep(5)
         phone.library.rename(id, "Made-up road trip 2026", "")
-        phone.peers.value = listOf(pcPeer, pc2.me)
+        phone.peers.pair(pc2.me.id, "made-up-key"); phone.peers.mark(pc2.me)
         pc2.runner.transport = SyncTransport { _, b -> phone.runner.serve(pc2.me, b) }
         // The old copy was scanned last, yet the one changed last wins.
         phone.runner.engine()!!.scan()
         Thread.sleep(5)
         pc2.runner.engine()!!.scan()
-        assertTrue(pc2.runner.firstSync(phonePeer))
+        assertTrue(pc2.runner.runFirstSync(phonePeer, takeTheirs = false))
         assertEquals("Made-up road trip 2026", pc2.library.list(id)!!.title)
         assertEquals("Made-up road trip 2026", phone.library.list(id)!!.title)
         assertEquals(listOf(A, B, C), pc2.library.list(id)!!.songs.map { it.id })
@@ -327,13 +327,13 @@ class DesktopSyncTest {
     @Test
     fun withKeepTheSameOffLooksAndSettingsStayApart() = runBlocking {
         val (phone, pc) = pair()
-        pc.settings.setSyncSameLook(false)
-        withTimeout(5_000) { pc.settings.flow.first { !it.behavior.syncSameLook } }
+        pc.settings.setSyncLookSettings(false)
+        withTimeout(5_000) { pc.settings.flow.first { !it.behavior.syncLookSettings } }
         phone.settings.editNow { it[intPreferencesKey("accent")] = 5 }
         phone.looks.keep(Look("x", "Made-up Look"))
         pc.settings.editNow { it[intPreferencesKey("accent")] = 9 }
         phone.library.create("Made-up list")
-        assertTrue(pc.runner.firstSync(phonePeer))
+        assertTrue(pc.runner.runFirstSync(phonePeer, takeTheirs = false))
         phone.runner.syncAll()
         pc.settled(); phone.settled()
         assertEquals(9, pc.setting("accent"))
@@ -341,7 +341,7 @@ class DesktopSyncTest {
         assertTrue(pc.looks.mine.value.isEmpty())
         // The rest still syncs, and the switch itself never leaves.
         assertEquals(1, pc.library.lists.value.size)
-        assertEquals(true, phone.settings.current.behavior.syncSameLook)
+        assertEquals(true, phone.settings.current.behavior.syncLookSettings)
     }
 
     // ------------------------------------------------------------------------------------------------ Data safety
@@ -389,7 +389,7 @@ class DesktopSyncTest {
     @Test
     fun nothingSyncsWhileNoDeviceIsPaired() = runBlocking {
         val (phone, pc) = pair()
-        phone.peers.value = emptyList()
+        phone.runner.forget(pcPeer)
         phone.library.create("Made-up list")
         assertEquals(0, phone.runner.syncAll())
         assertTrue(pc.library.lists.value.isEmpty())
@@ -402,7 +402,7 @@ class DesktopSyncTest {
     fun theSyncFolderIsNeverBackedUpAndARestoreStartsItAfresh() = runBlocking {
         val (phone, pc) = pair()
         phone.library.create("Made-up list")
-        assertTrue(pc.runner.firstSync(phonePeer))
+        assertTrue(pc.runner.runFirstSync(phonePeer, takeTheirs = false))
         val oldId = pc.runner.engine()!!.store.device
         assertTrue(File(pc.dir, "${DesktopSync.DIR}/sync.snapshot").isFile)
         assertNull(PhoneParts.partOf("files/sync/sync.log"))

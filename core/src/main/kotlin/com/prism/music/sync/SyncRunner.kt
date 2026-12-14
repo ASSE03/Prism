@@ -15,10 +15,11 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
-
-/** A device paired for sync (Prism Connect's pairing; the QR flow adds them). [id] is what the transport finds it by. */
-@Serializable
-data class SyncPeer(val id: String, val name: String = "")
+import com.prism.music.sync.control.SyncControl
+import com.prism.music.sync.control.SyncCounts
+import com.prism.music.sync.control.SyncPairings
+import com.prism.music.sync.control.SyncPeer
+import com.prism.music.sync.control.SyncState
 
 /**
  * How the runner reaches another device: one request out, one answer back, sealed with the pairing's key on the way
@@ -32,23 +33,47 @@ fun interface SyncTransport {
 
 /**
  * The devices this one has finished an exchange with: a device not among them is a new peer, and the first exchange with
- * it only adds ([Seeding]). Kept beside the sync store ([file], one device id a line), so a restore (which empties the
- * sync folder) meets everyone afresh.
+ * it only adds ([Seeding]). Each is kept with the pairing it came through and when it last finished (Settings → Sync's
+ * "Last synced"). Kept beside the sync store ([file], `<sync device>\t<pairing id>\t<ms>` a line), so a restore (which
+ * empties the sync folder) meets everyone afresh; forgetting a pairing forgets its devices too.
  */
 class MetPeers(private val file: java.io.File? = null) {
-    private val ids: MutableSet<String> = java.util.Collections.synchronizedSet(
-        LinkedHashSet(runCatching { file?.takeIf { it.isFile }?.readLines().orEmpty() }.getOrDefault(emptyList()).filter { it.isNotBlank() }),
-    )
+    private class Met(val peer: String, val at: Long)
 
-    operator fun contains(device: String) = device in ids
+    private val met = LinkedHashMap<String, Met>().apply {
+        runCatching { file?.takeIf { it.isFile }?.readLines().orEmpty() }.getOrDefault(emptyList()).forEach { line ->
+            val parts = line.split('\t')
+            val device = parts[0].trim()
+            if (device.isNotEmpty()) put(device, Met(parts.getOrNull(1).orEmpty(), parts.getOrNull(2)?.toLongOrNull() ?: 0L))
+        }
+    }
 
-    fun add(device: String) {
-        if (device.isBlank() || device.length > SyncStore.MAX_DEVICE || !ids.add(device)) return
+    operator fun contains(device: String) = synchronized(met) { device in met }
+
+    /** A finished exchange with [device] (its sync id), reached through the pairing [peer], at [at]. */
+    fun add(device: String, peer: String = "", at: Long = 0L) {
+        if (device.isBlank() || device.length > SyncStore.MAX_DEVICE) return
+        synchronized(met) { met[device] = Met(peer.take(SyncStore.MAX_DEVICE).filter { it != '\t' && it != '\n' }, at) }
+        save()
+    }
+
+    /** When an exchange through the pairing [peer] last finished, or null for never. */
+    fun lastSynced(peer: String): Long? = synchronized(met) { met.values.filter { it.peer == peer && it.at > 0 }.maxOfOrNull { it.at } }
+
+    /** Forgets every device met through the pairing [peer]: pairing again later starts with a first exchange again. */
+    fun forget(peer: String) {
+        if (peer.isEmpty()) return
+        val gone = synchronized(met) { met.entries.removeIf { it.value.peer == peer } }
+        if (gone) save()
+    }
+
+    private fun save() {
         val f = file ?: return
+        val text = synchronized(met) { met.entries.joinToString("\n") { (d, m) -> "$d\t${m.peer}\t${m.at}" } }
         runCatching {
             f.parentFile?.mkdirs()
             val tmp = java.io.File(f.path + ".tmp")
-            tmp.writeText(synchronized(ids) { ids.joinToString("\n") })
+            tmp.writeText(text)
             java.nio.file.Files.move(tmp.toPath(), f.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING, java.nio.file.StandardCopyOption.ATOMIC_MOVE)
         }
     }
@@ -98,6 +123,8 @@ data class SyncReply(val batch: SyncBatch? = null, val hello: SyncHello? = null,
 
 /**
  * One device's sync: it opens the sync store, holds the [SyncEngine] with the app's [kinds], and decides when to sync.
+ * It is the platforms' [SyncControl] (Settings → Sync and the setup after a pairing use it): its peers are the sync
+ * pairings it's given ([pairings]); [state] is the plain summary of [status].
  *
  * **The exchange** (api.md's four steps, over two request/answer rounds of [transport]):
  * 1. This device scans, then sends its hello. The other scans and answers with what this one is missing, plus its own hello.
@@ -108,7 +135,8 @@ data class SyncReply(val batch: SyncBatch? = null, val hello: SyncHello? = null,
  *   (about 5 s; edits in a row wait for the last one).
  * - [syncAll] on the platform's moments: the phone on opening or coming back on Wi-Fi and every hour in the background;
  *   the desktop on start and every few minutes while it runs.
- * - [firstSync] right after the QR pairing: one exchange with that peer at once, its progress in [status].
+ * - [firstSync] right after the QR pairing: one exchange with that peer at once, its progress in [status] and [state].
+ * - [syncNow] from Settings → Sync: [syncAll] at once, Wi-Fi or not.
  * - [serve] when another device's request comes in (the transport calls it).
  *
  * Nothing runs while [pairedPeers] is empty (no scan, no exchange), and an exchange only when [mayExchange] says so (the
@@ -118,8 +146,8 @@ data class SyncReply(val batch: SyncBatch? = null, val hello: SyncHello? = null,
 class SyncRunner(
     private val storage: SyncStorage,
     private val kinds: List<DataKind>,
-    /** The devices paired for sync (the QR helper keeps it). */
-    val pairedPeers: StateFlow<List<SyncPeer>>,
+    /** The devices paired for sync (the setup marks them; the transport finds their keys here too). */
+    private val pairings: SyncPairings,
     private val scope: CoroutineScope,
     /** Null until a transport is plugged in: then the runner scans but sends nothing. */
     @Volatile var transport: SyncTransport? = null,
@@ -130,11 +158,37 @@ class SyncRunner(
     private val prepare: (SyncEngine) -> Unit = {},
     /** The devices met before ([MetPeers]; the platforms keep it in the sync folder). */
     private val met: MetPeers = MetPeers(),
+    /**
+     * This device is the one being set up when it pairs (the desktop: its first sign-in comes from the phone), so in
+     * the first exchange of [firstSync] the other device's Looks and settings win where both have one.
+     */
+    private val firstSyncYields: Boolean = false,
+    /** The listener's words for a failure, in the app's language ([SyncState.Failed.reason]); English by default. */
+    private val reasonWords: (SyncFailure) -> String = ::words,
     private val now: () -> Long = System::currentTimeMillis,
     private val log: (String) -> Unit = {},
-) {
+) : SyncControl {
     private val _status = MutableStateFlow<SyncStatus>(SyncStatus.Idle)
+    /** What the runner is doing, in detail (counts by kind, the failure's kind). */
     val status: StateFlow<SyncStatus> = _status.asStateFlow()
+
+    private val _state = MutableStateFlow<SyncState>(SyncState.Idle)
+    override val state: StateFlow<SyncState> = _state.asStateFlow()
+
+    override val pairedPeers: StateFlow<List<SyncPeer>> get() = pairings.peers
+
+    /** Whether the exchange running now is a first sync ([SyncState]'s `first`). */
+    @Volatile private var firstNow = false
+
+    private fun show(s: SyncStatus) {
+        _status.value = s
+        _state.value = when (s) {
+            SyncStatus.Idle -> SyncState.Idle
+            is SyncStatus.Syncing -> SyncState.Syncing(s.peer, firstNow)
+            is SyncStatus.Done -> SyncState.Done(s.peer, countsOf(s.received), firstNow, s.at)
+            is SyncStatus.Failed -> SyncState.Failed(s.peer, runCatching { reasonWords(s.reason) }.getOrElse { s.words }, firstNow)
+        }
+    }
 
     private val outgoing = Mutex()
     private var pending: Job? = null
@@ -150,7 +204,7 @@ class SyncRunner(
                 opened = e
                 runCatching { prepare(e) }.onFailure { log("sync: preparing failed: $it") }
             }
-            .onFailure { e -> openFailed = e; log("sync: the store can't be opened: $e"); _status.value = SyncStatus.Failed(null, SyncFailure.DATA, words(SyncFailure.DATA)) }
+            .onFailure { e -> openFailed = e; log("sync: the store can't be opened: $e"); show(SyncStatus.Failed(null, SyncFailure.DATA, words(SyncFailure.DATA))) }
             .getOrNull()
     }
 
@@ -174,13 +228,13 @@ class SyncRunner(
      * the scan found a local change. Nothing when no peer is paired, or [mayExchange] says no (the scan still runs then,
      * so the change is stamped when it was made). Returns how many peers were synced.
      */
-    suspend fun syncAll(onlyIfChanged: Boolean = false): Int {
+    suspend fun syncAll(onlyIfChanged: Boolean = false, force: Boolean = false): Int {
         val peers = pairedPeers.value
         if (peers.isEmpty()) return 0
         val engine = engine() ?: return 0
         val found = withContext(Dispatchers.IO) { runCatching { engine.scan() }.onFailure { log("sync: scan failed: $it") }.getOrDefault(emptyList()) }
         if (onlyIfChanged && found.isEmpty()) return 0
-        if (transport == null || !mayExchange()) return 0
+        if (transport == null || (!force && !mayExchange())) return 0
         var done = 0
         for (p in peers) if (exchangeWith(p, scanFirst = false)) done++
         return done
@@ -192,24 +246,46 @@ class SyncRunner(
      * computer whose first sign-in the phone scanned), the other device's Looks and settings win where both have one.
      * True when it finished.
      */
-    suspend fun firstSync(peer: SyncPeer, takeTheirs: Boolean = false): Boolean = exchangeWith(peer, scanFirst = true, yields = takeTheirs)
+    suspend fun runFirstSync(peer: SyncPeer, takeTheirs: Boolean = firstSyncYields): Boolean =
+        exchangeWith(peer, scanFirst = true, yields = takeTheirs, first = true)
+
+    /** [SyncControl.firstSync]: [runFirstSync] in the background; [state] follows it. */
+    override fun firstSync(peer: SyncPeer) {
+        scope.launch { runFirstSync(peer) }
+    }
+
+    /** [SyncControl.syncNow]: a scan and an exchange with every paired device, at once and Wi-Fi or not. */
+    override fun syncNow() {
+        scope.launch { syncAll(force = true) }
+    }
+
+    /** [SyncControl.forget]: the pairing goes; a later pairing with the same device starts with a first exchange again. */
+    override fun forget(peer: SyncPeer) {
+        met.forget(peer.id)
+        pairings.forget(peer.id)
+    }
+
+    override fun lastSynced(peer: SyncPeer): Long? = met.lastSynced(peer.id)
 
     /** An exchange with [peer] (a scan first if [scanFirst]); true when it finished. Its progress goes to [status]. */
-    suspend fun exchangeWith(peer: SyncPeer, scanFirst: Boolean = true, yields: Boolean = false): Boolean {
+    suspend fun exchangeWith(peer: SyncPeer, scanFirst: Boolean = true, yields: Boolean = false, first: Boolean = false): Boolean {
         val engine = engine() ?: return false
         if (scanFirst) withContext(Dispatchers.IO) { runCatching { engine.scan() }.onFailure { log("sync: scan failed: $it") } }
         val counts = HashMap<String, Int>()
-        val sent = exchange(peer, counts, yields) ?: return false
-        _status.value = SyncStatus.Done(peer, counts, sent, now())
-        return true
+        return outgoing.withLock {
+            firstNow = first
+            val sent = exchange(peer, counts, yields) ?: return@withLock false
+            show(SyncStatus.Done(peer, counts, sent, now()))
+            true
+        }
     }
 
     /** The two rounds with [peer]; how many changes were sent, or null when it failed ([status] says why). */
     private suspend fun exchange(peer: SyncPeer, counts: MutableMap<String, Int>, yields: Boolean = false): Int? {
         val engine = engine() ?: return null
         val t = transport ?: return fail(peer, SyncFailure.UNREACHABLE, null)
-        return outgoing.withLock {
-            _status.value = SyncStatus.Syncing(peer)
+        return run {
+            show(SyncStatus.Syncing(peer))
             try {
                 withTimeout(EXCHANGE_TIMEOUT_MS) {
                     val me = engine.store.device
@@ -228,7 +304,7 @@ class SyncRunner(
                     val mine = engine.answer(theirHello)
                     val reply2 = decodeReply(t.exchange(peer, encode(SyncRequest(me, batch = mine, yields = yields))))
                     reply2.error?.let { return@withTimeout fail(peer, failureOf(it), null) }
-                    met.add(theirHello.device)
+                    met.add(theirHello.device, peer.id, now())
                     mine.changes.size
                 }
             } catch (e: CancellationException) {
@@ -265,7 +341,7 @@ class SyncRunner(
                             else Seeding.prepare(engine.store, kinds, req.batch, if (req.yields) LookSide.OURS else LookSide.BY_STAMP)
                         engine.receive(req.batch)
                         val settled = Seeding.settle(engine.store, kinds, seeded.settle)
-                        met.add(req.device)
+                        met.add(req.device, from.id, now())
                         if (seeded.keptBack + settled > 0) scope.launch { delay(debounceMs); syncAll() }
                         encode(SyncReply())
                     }
@@ -283,7 +359,7 @@ class SyncRunner(
 
     private fun fail(peer: SyncPeer?, reason: SyncFailure, e: Throwable?): Int? {
         e?.let { log("sync: with ${peer?.id}: $reason: $it") }
-        _status.value = SyncStatus.Failed(peer, reason, words(reason))
+        show(SyncStatus.Failed(peer, reason, words(reason)))
         return null
     }
 
@@ -329,6 +405,13 @@ class SyncRunner(
             ERR_NEWER -> SyncFailure.NEWER_PRISM
             else -> SyncFailure.OTHER
         }
+
+        /** [SyncState.Done]'s counts: playlists, Looks and plays that came in. */
+        fun countsOf(received: Map<String, Int>) = SyncCounts(
+            playlists = received[SyncKinds.PLAYLIST] ?: 0,
+            looks = received[SyncKinds.LOOK] ?: 0,
+            plays = received[SyncKinds.PLAY] ?: 0,
+        )
 
         /** A list's entry and order kinds count as their list kind (`playlist.song#order` → `playlist.song`). */
         private fun kindOf(kind: String) = kind.substringBefore('#')

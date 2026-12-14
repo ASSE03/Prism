@@ -18,7 +18,6 @@ import com.prism.music.sync.LibraryKinds
 import com.prism.music.sync.LookKinds
 import com.prism.music.sync.PrefsKinds
 import com.prism.music.sync.SyncDb
-import com.prism.music.sync.SyncPeer
 import com.prism.music.sync.SyncRunner
 import com.prism.music.sync.SyncSignal
 import com.prism.music.sync.SyncStore
@@ -30,7 +29,11 @@ import desktop.data.extras.OwnCovers
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import com.prism.music.sync.control.MemorySyncPairings
+import com.prism.music.sync.control.SyncControl
+import com.prism.music.sync.control.SyncPairings
+import com.prism.music.sync.control.SyncPeer
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.map
@@ -48,7 +51,7 @@ class DesktopSyncDb(private val database: DesktopDatabase) : SyncDb {
 /**
  * Sync on the desktop (plan-sync.md, Part 2): the shared kinds on this computer's stores, and the runner. It syncs
  * whenever Prism runs (the tray included): at start, about 5 s after a change here ([SyncSignal], the settings), and
- * every [PERIOD_MS]; only with a device paired ([pairedPeers], kept by the QR pairing) and once a transport is plugged
+ * every [PERIOD_MS]; only with a device paired ([pairedPeers], the sync pairings) and once a transport is plugged
  * in ([SyncRunner.transport]).
  *
  * Kinds the desktop doesn't use yet (lyric offsets, dislikes, starred artists) are still kept, in the phone's prefs files
@@ -59,10 +62,12 @@ class DesktopSync(
     val dataDir: File,
     private val parts: Parts,
     private val scope: CoroutineScope,
-    /** The devices paired for sync (the QR pairing keeps it). */
-    val pairedPeers: MutableStateFlow<List<SyncPeer>> = MutableStateFlow(emptyList()),
+    /** This computer's sync pairings (`SignInController.syncPairings`; the QR pairing marks them). */
+    private val pairings: SyncPairings = MemorySyncPairings(),
     transport: SyncTransport? = null,
     debounceMs: Long = SyncRunner.DEBOUNCE_MS,
+    /** The computer is the device being set up: in a first sync the phone's Looks and settings win (plan D3). */
+    firstSyncYields: Boolean = true,
     log: (String) -> Unit = { System.err.println(it) },
 ) {
     /** This computer's stores the kinds read and write. */
@@ -88,8 +93,9 @@ class DesktopSync(
     val kinds: List<DataKind> = kinds(parts) { store.get() }
 
     val runner = SyncRunner(
-        FileSyncStorage(File(dataDir, DIR)), kinds, pairedPeers, scope, transport,
+        FileSyncStorage(File(dataDir, DIR)), kinds, pairings, scope, transport,
         debounceMs = debounceMs,
+        firstSyncYields = firstSyncYields,
         prepare = { e ->
             store.set(e.store)
             parts.database?.let { DbKinds.seedPlays(e.store, DesktopSyncDb(it), File(File(dataDir, DIR), SEEDED)) }
@@ -97,6 +103,12 @@ class DesktopSync(
         met = com.prism.music.sync.MetPeers(File(File(dataDir, DIR), MET)),
         log = log,
     )
+
+    /** The devices paired for sync. */
+    val pairedPeers: StateFlow<List<SyncPeer>> get() = pairings.peers
+
+    /** Sync's controls for Settings → Sync and the setup (`SignInController(syncControl = …)`): the runner itself. */
+    val control: SyncControl get() = runner
 
     /** A play this computer just wrote: recorded for the other devices (desktop.data.PlayHistory's onPlay). */
     fun recordPlay(e: PlayEventEntity, song: SongEntity?) {
@@ -145,7 +157,7 @@ class DesktopSync(
                 add(DbKinds.PlaysKind(sdb))
             }
             add(UserLyricsKind(parts.userLyrics))
-            val gate = { parts.settings.current.behavior.syncSameLook }
+            val gate = { parts.settings.current.behavior.syncLookSettings }
             add(LookKinds.Settings(parts.settings, gate, store))
             add(LookKinds.Looks(parts.looks, gate))
             // Lists last, after their owners.
