@@ -99,7 +99,7 @@ data class SyncHello(
 
     companion object {
         /** The exchange's format. A side that gets a higher one than it knows sends nothing and applies nothing. */
-        const val PROTOCOL = 1
+        const val PROTOCOL = 2
     }
 }
 
