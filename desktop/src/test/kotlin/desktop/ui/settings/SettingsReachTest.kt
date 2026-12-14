@@ -147,7 +147,8 @@ class SettingsReachTest {
         // 443: three more from 1.8.9.6 (prefer explicit, videos as songs, "Playing from <playlist>"), all D.
         // 448: 1.9.0's first five (swipe_feed, lyrics_sing_score, player_cover_sharp, canvas_edge_cover, home_youtube_only), all D.
         // 450: sync 1b's switch (playlist_mirror, A) and its one question at pairing (playlist_mirror_offered, X).
-        assertEquals("rows in the map", 450, map.size)
+        // 451: "Skip AI-made songs" (skip_ai_songs, 1.9.0 I335), D.
+        assertEquals("rows in the map", 451, map.size)
         // 281: "stop when swiped away" is C on a computer (the close button has the desktop's own key, 7 Dec).
         // 284: the equalizer and Prism Spatial (eq, soft_spatial, soft_spatial_amount) are A since the desktop's own sound
         // chain runs them (milestone 4, B16 and B17).
