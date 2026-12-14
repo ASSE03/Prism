@@ -6273,4 +6273,9 @@
     <string name="show_playing_from_playlist_info">Afișează \"Se redă din\" cu numele playlistului în player și în coadă. Atinge pentru a deschide playlistul.</string>
     <string name="show_playing_from_playlist_keywords">se redă din playlist coadă sursă</string>
     <string name="imp_lastfm_err_pro">Last.fm cere acum un abonament plătit Last.fm Pro pentru a citi istoricul tău de ascultare. Îți poți aduce în continuare istoricul dintr-o descărcare de date Spotify sau din Google Takeout.</string>
+    <string name="skip_ai_songs_title">Sari peste melodiile create de IA</string>
+    <string name="skip_ai_songs_info">Lasă deoparte melodiile artiștilor IA din radiouri, redarea automată, mixuri și sugestiile pe care Prism le creează pentru tine, la fel ca \"Nu reda acest artist\". Folosește o listă de canale ale artiștilor IA care vine cu Prism (de la Soul Over AI) și eticheta \"AI\" a YouTube însuși pe o melodie sugerată când pornește, pe care YouTube o pune doar pe unele melodii IA. O melodie pe care o atingi tu singur se redă mereu. Câțiva artiști reali pot fi pe listă din greșeală: \"Permite acest artist\" din meniul ⋯ al artistului îl pune la loc.</string>
+    <string name="skip_ai_songs_keywords">ia ai inteligență artificială generată suno udio muzică sari omite blochează ascunde falsă</string>
+    <string name="allow_this_artist">Permite acest artist</string>
+    <string name="skip_this_artist_again">Sari din nou peste acest artist</string>
 </resources>

@@ -6273,4 +6273,9 @@
     <string name="show_playing_from_playlist_info">Affiche \"Lecture depuis\" avec le nom de la playlist dans le lecteur et la file d\'attente. Appuyez dessus pour ouvrir la playlist.</string>
     <string name="show_playing_from_playlist_keywords">lecture depuis playlist file attente source</string>
     <string name="imp_lastfm_err_pro">Last.fm demande désormais un abonnement payant Last.fm Pro pour lire votre historique d’écoute. Vous pouvez toujours importer votre historique depuis un téléchargement de données Spotify ou Google Takeout.</string>
+    <string name="skip_ai_songs_title">Ignorer les chansons faites par IA</string>
+    <string name="skip_ai_songs_info">Laisse de côté les chansons d\'artistes IA dans les radios, la lecture automatique, les mix et les sélections que Prism crée pour vous, comme le fait \"Ne pas lire cet artiste\". Il s\'appuie sur une liste de chaînes d\'artistes IA fournie avec Prism (de Soul Over AI) et sur l\'étiquette \"AI\" de YouTube elle-même sur un titre proposé au moment où il démarre, que YouTube n\'ajoute qu\'à certaines chansons IA. Un titre que vous touchez vous-même est toujours lu. Quelques vrais artistes peuvent figurer dans la liste par erreur : \"Autoriser cet artiste\" dans le menu ⋯ de l\'artiste le remet.</string>
+    <string name="skip_ai_songs_keywords">ia ai intelligence artificielle générée suno udio musique ignorer passer bloquer masquer faux</string>
+    <string name="allow_this_artist">Autoriser cet artiste</string>
+    <string name="skip_this_artist_again">Ignorer de nouveau cet artiste</string>
 </resources>

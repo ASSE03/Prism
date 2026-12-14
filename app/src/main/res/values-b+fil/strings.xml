@@ -6182,4 +6182,9 @@
     <string name="show_playing_from_playlist_info">Ipinapakita ang \"Nagpe-play mula sa\" kasama ang pangalan ng playlist sa player at sa queue. I-tap ito para buksan ang playlist.</string>
     <string name="show_playing_from_playlist_keywords">nagpe-play mula sa playlist queue pinagmulan</string>
     <string name="imp_lastfm_err_pro">Humihingi na ngayon ang Last.fm ng may bayad na subscription sa Last.fm Pro para mabasa ang iyong history ng pakikinig. Maaari mo pa ring dalhin ang iyong history mula sa data download ng Spotify o Google Takeout sa halip.</string>
+    <string name="skip_ai_songs_title">Laktawan ang mga kantang gawa ng AI</string>
+    <string name="skip_ai_songs_info">Hindi isinasama ang mga kanta ng mga AI artist sa mga radyo, autoplay, mix at piniling kanta na ginagawa ng Prism para sa iyo, tulad ng ginagawa ng \"Huwag i-play ang artist na ito\". Gumagamit ito ng listahan ng mga channel ng AI artist na kasama sa Prism (mula sa Soul Over AI), at ng sariling \"AI\" label ng YouTube sa isang piniling kanta pagsimula nito, na inilalagay lang ng YouTube sa ilang kanta ng AI. Laging tutugtog ang kantang ikaw mismo ang nag-tap. Maaaring may ilang tunay na artist na napasama sa listahan nang nagkamali: ibinabalik sila ng \"Payagan ang artist na ito\" sa ⋯ menu ng artist.</string>
+    <string name="skip_ai_songs_keywords">ai artificial intelligence gawa suno udio musika laktawan harangan itago peke</string>
+    <string name="allow_this_artist">Payagan ang artist na ito</string>
+    <string name="skip_this_artist_again">Laktawan muli ang artist na ito</string>
 </resources>

@@ -6091,4 +6091,9 @@
     <string name="show_playing_from_playlist_info">Hiển thị \"Đang phát từ\" kèm tên danh sách phát trên trình phát và trong hàng đợi. Chạm để mở danh sách phát.</string>
     <string name="show_playing_from_playlist_keywords">đang phát từ danh sách phát hàng đợi nguồn</string>
     <string name="imp_lastfm_err_pro">Last.fm hiện yêu cầu gói đăng ký Last.fm Pro trả phí để đọc lịch sử nghe của bạn. Thay vào đó, bạn vẫn có thể mang lịch sử từ bản tải xuống dữ liệu Spotify hoặc Google Takeout.</string>
+    <string name="skip_ai_songs_title">Bỏ qua bài hát do AI tạo</string>
+    <string name="skip_ai_songs_info">Loại các bài hát của nghệ sĩ AI khỏi radio, tự động phát, bản mix và các gợi ý mà Prism tạo cho bạn, giống như \"Đừng phát nghệ sĩ này\". Tính năng này dùng danh sách kênh của nghệ sĩ AI đi kèm Prism (từ Soul Over AI) và nhãn \"AI\" của chính YouTube trên bài được gợi ý khi nó bắt đầu phát; YouTube chỉ gắn nhãn này cho một số bài hát AI. Bài hát bạn tự chạm vào luôn được phát. Một vài nghệ sĩ thật có thể nằm trong danh sách do nhầm lẫn: chọn \"Cho phép nghệ sĩ này\" trong menu ⋯ của nghệ sĩ để đưa họ trở lại.</string>
+    <string name="skip_ai_songs_keywords">ai trí tuệ nhân tạo tạo suno udio nhạc bỏ qua chặn ẩn giả</string>
+    <string name="allow_this_artist">Cho phép nghệ sĩ này</string>
+    <string name="skip_this_artist_again">Bỏ qua nghệ sĩ này lại</string>
 </resources>

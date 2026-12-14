@@ -6182,4 +6182,9 @@
     <string name="show_playing_from_playlist_info">پلیئر اور قطار میں پلے لسٹ کے نام کے ساتھ \"سے چل رہا ہے\" دکھاتا ہے۔ پلے لسٹ کھولنے کے لیے اس پر ٹیپ کریں۔</string>
     <string name="show_playing_from_playlist_keywords">سے چل رہا ہے پلے لسٹ قطار ماخذ</string>
     <string name="imp_lastfm_err_pro">آپ کی سننے کی ہسٹری پڑھنے کے لیے Last.fm اب ادائیگی والی Last.fm Pro سبسکرپشن مانگتا ہے۔ اس کے بجائے آپ اب بھی Spotify ڈیٹا ڈاؤن لوڈ یا Google Takeout سے اپنی ہسٹری لا سکتے ہیں۔</string>
+    <string name="skip_ai_songs_title">اے آئی سے بنے گانے چھوڑ دیں</string>
+    <string name="skip_ai_songs_info">Prism آپ کے لیے جو ریڈیو، آٹو پلے، مکس اور منتخب گانے بناتا ہے ان میں سے اے آئی فنکاروں کے گانے نکال دیتا ہے، بالکل \"یہ فنکار نہ چلائیں\" کی طرح۔ اس کے لیے Prism کے ساتھ آنے والی اے آئی فنکاروں کے چینلز کی فہرست (Soul Over AI سے) اور منتخب گانا شروع ہوتے وقت YouTube کا اپنا \"AI\" لیبل استعمال ہوتا ہے، جو YouTube صرف کچھ اے آئی گانوں پر لگاتا ہے۔ جو گانا آپ خود ٹیپ کریں وہ ہمیشہ چلتا ہے۔ فہرست میں کچھ اصلی فنکار غلطی سے ہو سکتے ہیں: فنکار کے ⋯ مینو میں \"اس فنکار کو اجازت دیں\" انہیں واپس لے آتا ہے۔</string>
+    <string name="skip_ai_songs_keywords">ai اے آئی مصنوعی ذہانت بنایا suno udio موسیقی چھوڑیں بلاک چھپائیں جعلی</string>
+    <string name="allow_this_artist">اس فنکار کو اجازت دیں</string>
+    <string name="skip_this_artist_again">اس فنکار کو دوبارہ چھوڑ دیں</string>
 </resources>

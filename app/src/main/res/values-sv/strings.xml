@@ -6182,4 +6182,9 @@
     <string name="show_playing_from_playlist_info">Visar \"Spelar från\" med spellistans namn i spelaren och i kön. Tryck för att öppna spellistan.</string>
     <string name="show_playing_from_playlist_keywords">spelar från spellista kö källa</string>
     <string name="imp_lastfm_err_pro">Last.fm kräver nu en betald Last.fm Pro-prenumeration för att läsa din lyssningshistorik. Du kan fortfarande hämta din historik från en Spotify-datahämtning eller Google Takeout istället.</string>
+    <string name="skip_ai_songs_title">Hoppa över AI-skapade låtar</string>
+    <string name="skip_ai_songs_info">Utesluter låtar av AI-artister från radiostationer, autouppspelning, mixar och förslag som Prism gör åt dig, precis som \"Spela inte den här artisten\". Den använder en lista över AI-artisters kanaler som följer med Prism (från Soul Over AI) och YouTubes egen \"AI\"-etikett på ett föreslaget spår när det startar, som YouTube bara sätter på vissa AI-låtar. En låt du själv trycker på spelas alltid. Några riktiga artister kan stå på listan av misstag: \"Tillåt den här artisten\" i artistens ⋯-meny sätter tillbaka dem.</string>
+    <string name="skip_ai_songs_keywords">ai artificiell intelligens genererad suno udio musik hoppa över blockera dölj falsk</string>
+    <string name="allow_this_artist">Tillåt den här artisten</string>
+    <string name="skip_this_artist_again">Hoppa över den här artisten igen</string>
 </resources>

@@ -6091,4 +6091,9 @@
     <string name="show_playing_from_playlist_info">Menampilkan \"Memutar dari\" dengan nama playlist di pemutar dan di antrean. Ketuk untuk membuka playlist.</string>
     <string name="show_playing_from_playlist_keywords">memutar dari playlist antrean sumber</string>
     <string name="imp_lastfm_err_pro">Last.fm kini meminta langganan Last.fm Pro berbayar untuk membaca riwayat mendengarkan Anda. Sebagai gantinya, Anda tetap bisa membawa riwayat dari unduhan data Spotify atau Google Takeout.</string>
+    <string name="skip_ai_songs_title">Lewati lagu buatan AI</string>
+    <string name="skip_ai_songs_info">Mengecualikan lagu artis AI dari radio, putar otomatis, mix, dan pilihan yang dibuat Prism untuk Anda, sama seperti \"Jangan putar artis ini\". Fitur ini memakai daftar kanal artis AI yang disertakan Prism (dari Soul Over AI), dan label \"AI\" milik YouTube sendiri pada lagu pilihan saat mulai diputar, yang hanya dipasang YouTube pada sebagian lagu AI. Lagu yang Anda ketuk sendiri selalu diputar. Beberapa artis asli mungkin masuk daftar karena salah: \"Izinkan artis ini\" di menu ⋯ artis akan mengembalikannya.</string>
+    <string name="skip_ai_songs_keywords">ai kecerdasan buatan dibuat suno udio musik lewati blokir sembunyikan palsu</string>
+    <string name="allow_this_artist">Izinkan artis ini</string>
+    <string name="skip_this_artist_again">Lewati artis ini lagi</string>
 </resources>

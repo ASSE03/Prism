@@ -6273,4 +6273,9 @@
     <string name="show_playing_from_playlist_info">מציג \"מתנגן מתוך\" עם שם הפלייליסט בנגן ובתור. הקש עליו כדי לפתוח את הפלייליסט.</string>
     <string name="show_playing_from_playlist_keywords">מתנגן מתוך פלייליסט תור מקור</string>
     <string name="imp_lastfm_err_pro">Last.fm דורש כעת מנוי Last.fm Pro בתשלום כדי לקרוא את היסטוריית ההאזנה שלך. במקום זאת עדיין אפשר להביא את ההיסטוריה מהורדת נתונים של Spotify או מ-Google Takeout.</string>
+    <string name="skip_ai_songs_title">דילוג על שירים שנוצרו בבינה מלאכותית</string>
+    <string name="skip_ai_songs_info">משאיר שירים של אמני בינה מלאכותית מחוץ לרדיו, להשמעה האוטומטית, למיקסים ולבחירות ש-Prism יוצר בשבילך, בדיוק כמו \"לא להשמיע את האומן הזה\". הוא משתמש ברשימת ערוצים של אמני בינה מלאכותית שמגיעה עם Prism (מ-Soul Over AI), ובתווית \"AI\" של YouTube עצמו על שיר מוצע כשהוא מתחיל, ש-YouTube מוסיף רק לחלק משירי הבינה המלאכותית. שיר שאתה לוחץ עליו בעצמך תמיד מושמע. ייתכן שכמה אמנים אמיתיים ברשימה בטעות: \"לאפשר את האומן הזה\" בתפריט ⋯ של האמן מחזיר אותו.</string>
+    <string name="skip_ai_songs_keywords">ai בינה מלאכותית נוצר suno udio מוזיקה דילוג חסימה הסתרה מזויף</string>
+    <string name="allow_this_artist">לאפשר את האומן הזה</string>
+    <string name="skip_this_artist_again">לדלג שוב על האומן הזה</string>
 </resources>

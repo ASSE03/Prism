@@ -6364,4 +6364,9 @@
     <string name="show_playing_from_playlist_info">Zobrazí \"Přehrává se z\" s názvem playlistu v přehrávači i ve frontě. Klepnutím playlist otevřete.</string>
     <string name="show_playing_from_playlist_keywords">přehrává se z playlist fronta zdroj</string>
     <string name="imp_lastfm_err_pro">Last.fm teď pro čtení historie poslechu vyžaduje placené předplatné Last.fm Pro. Historii si ale stále můžeš přenést ze stažených dat Spotify nebo z Google Takeout.</string>
+    <string name="skip_ai_songs_title">Přeskakovat písně vytvořené AI</string>
+    <string name="skip_ai_songs_info">Písně interpretů vytvořených AI vynechává z rádií, automatického přehrávání, mixů a tipů, které pro vás Prism sestavuje, stejně jako \"Tohoto interpreta nehrát\". Využívá seznam kanálů AI interpretů, který je součástí Prismu (ze Soul Over AI), a vlastní štítek \"AI\" od YouTube u vybrané písně při jejím spuštění, který YouTube dává jen některým písním od AI. Píseň, na kterou klepnete sami, se přehraje vždy. Na seznamu může být omylem pár skutečných interpretů: \"Povolit tohoto interpreta\" v nabídce ⋯ interpreta ho vrátí zpět.</string>
+    <string name="skip_ai_songs_keywords">ai umělá inteligence vytvořené suno udio hudba přeskočit blokovat skrýt falešné</string>
+    <string name="allow_this_artist">Povolit tohoto interpreta</string>
+    <string name="skip_this_artist_again">Tohoto interpreta znovu přeskakovat</string>
 </resources>

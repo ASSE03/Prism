@@ -6182,4 +6182,9 @@
     <string name="show_playing_from_playlist_info">عبارت \"پخش از\" را همراه با نام فهرست پخش در پخش‌کننده و صف نمایش می‌دهد. برای باز کردن فهرست پخش روی آن بزنید.</string>
     <string name="show_playing_from_playlist_keywords">پخش از فهرست پخش صف منبع</string>
     <string name="imp_lastfm_err_pro">Last.fm اکنون برای خواندن تاریخچه شنیداری شما اشتراک پولی Last.fm Pro می‌خواهد. همچنان می‌توانید به جای آن، تاریخچه خود را از فایل دانلود داده‌های Spotify یا Google Takeout بیاورید.</string>
+    <string name="skip_ai_songs_title">رد کردن آهنگ‌های ساخته‌شده با هوش مصنوعی</string>
+    <string name="skip_ai_songs_info">آهنگ‌های هنرمندان هوش مصنوعی را از رادیوها، پخش خودکار، میکس‌ها و پیشنهادهایی که Prism برایتان می‌سازد کنار می‌گذارد، درست مثل «این هنرمند را پخش نکن». این کار با فهرستی از کانال‌های هنرمندان هوش مصنوعی که همراه Prism می‌آید (از Soul Over AI) و برچسب \"AI\" خود YouTube روی آهنگ پیشنهادی هنگام شروع آن انجام می‌شود؛ YouTube این برچسب را فقط روی بعضی آهنگ‌های هوش مصنوعی می‌گذارد. آهنگی که خودتان بزنید همیشه پخش می‌شود. ممکن است چند هنرمند واقعی به اشتباه در فهرست باشند: «اجازه دادن به این هنرمند» در منوی ⋯ هنرمند او را برمی‌گرداند.</string>
+    <string name="skip_ai_songs_keywords">ai هوش مصنوعی ساخته‌شده suno udio موسیقی رد کردن مسدود پنهان جعلی</string>
+    <string name="allow_this_artist">اجازه دادن به این هنرمند</string>
+    <string name="skip_this_artist_again">دوباره رد کردن این هنرمند</string>
 </resources>

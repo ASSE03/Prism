@@ -6364,4 +6364,9 @@
     <string name="show_playing_from_playlist_info">Wyświetla \"Odtwarzanie z\" z nazwą playlisty w odtwarzaczu i w kolejce. Stuknij, aby otworzyć playlistę.</string>
     <string name="show_playing_from_playlist_keywords">odtwarzanie z playlista kolejka źródło</string>
     <string name="imp_lastfm_err_pro">Last.fm wymaga teraz płatnej subskrypcji Last.fm Pro, aby odczytać Twoją historię słuchania. Zamiast tego nadal możesz przenieść historię z pobranych danych Spotify lub Google Takeout.</string>
+    <string name="skip_ai_songs_title">Pomijaj utwory stworzone przez AI</string>
+    <string name="skip_ai_songs_info">Pomija utwory wykonawców AI w radiach, autoodtwarzaniu, miksach i propozycjach, które Prism tworzy dla Ciebie, tak samo jak \"Nie odtwarzaj tego wykonawcy\". Korzysta z listy kanałów wykonawców AI dołączonej do Prism (ze Soul Over AI) oraz z własnej etykiety \"AI\" od YouTube przy proponowanym utworze, gdy się zaczyna; YouTube dodaje ją tylko do niektórych utworów AI. Utwór, który sam dotkniesz, zawsze się odtworzy. Kilku prawdziwych wykonawców może być na liście przez pomyłkę: \"Zezwól na tego wykonawcę\" w menu ⋯ wykonawcy przywraca go.</string>
+    <string name="skip_ai_songs_keywords">ai sztuczna inteligencja wygenerowane suno udio muzyka pomiń pomijaj blokuj ukryj fałszywe</string>
+    <string name="allow_this_artist">Zezwól na tego wykonawcę</string>
+    <string name="skip_this_artist_again">Znów pomijaj tego wykonawcę</string>
 </resources>

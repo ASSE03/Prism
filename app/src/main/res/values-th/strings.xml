@@ -6091,4 +6091,9 @@
     <string name="show_playing_from_playlist_info">แสดง \"กำลังเล่นจาก\" พร้อมชื่อเพลย์ลิสต์ในเครื่องเล่นและในคิว แตะเพื่อเปิดเพลย์ลิสต์</string>
     <string name="show_playing_from_playlist_keywords">กำลังเล่นจาก เพลย์ลิสต์ คิว แหล่งที่มา</string>
     <string name="imp_lastfm_err_pro">ขณะนี้ Last.fm ต้องใช้การสมัครสมาชิก Last.fm Pro แบบชำระเงินเพื่ออ่านประวัติการฟังของคุณ คุณยังสามารถนำเข้าประวัติจากการดาวน์โหลดข้อมูล Spotify หรือ Google Takeout แทนได้</string>
+    <string name="skip_ai_songs_title">ข้ามเพลงที่สร้างด้วย AI</string>
+    <string name="skip_ai_songs_info">ไม่นำเพลงของศิลปิน AI มาใส่ในสถานี วิทยุ เล่นอัตโนมัติ มิกซ์ และเพลงแนะนำที่ Prism สร้างให้คุณ เหมือนกับ \"ไม่ต้องเล่นศิลปินนี้\" โดยใช้รายชื่อช่องของศิลปิน AI ที่มาพร้อมกับ Prism (จาก Soul Over AI) และป้าย \"AI\" ของ YouTube เองบนเพลงแนะนำตอนที่เพลงเริ่มเล่น ซึ่ง YouTube ติดไว้เฉพาะเพลง AI บางเพลงเท่านั้น เพลงที่คุณแตะเลือกเองจะเล่นเสมอ ศิลปินตัวจริงบางคนอาจอยู่ในรายชื่อโดยผิดพลาด: \"อนุญาตศิลปินคนนี้\" ในเมนู ⋯ ของศิลปินจะนำกลับมา</string>
+    <string name="skip_ai_songs_keywords">ai เอไอ ปัญญาประดิษฐ์ สร้าง suno udio เพลง ข้าม บล็อก ซ่อน ปลอม</string>
+    <string name="allow_this_artist">อนุญาตศิลปินคนนี้</string>
+    <string name="skip_this_artist_again">ข้ามศิลปินคนนี้อีกครั้ง</string>
 </resources>

@@ -6182,4 +6182,9 @@
     <string name="show_playing_from_playlist_info">Zeigt \"Wiedergabe aus\" mit dem Namen der Playlist im Player und in der Warteschlange. Tippe darauf, um die Playlist zu öffnen.</string>
     <string name="show_playing_from_playlist_keywords">wiedergabe aus playlist warteschlange quelle</string>
     <string name="imp_lastfm_err_pro">Last.fm verlangt jetzt ein kostenpflichtiges Last.fm Pro-Abo, um deinen Hörverlauf auszulesen. Du kannst deinen Verlauf stattdessen weiterhin über einen Spotify-Datenexport oder Google Takeout importieren.</string>
+    <string name="skip_ai_songs_title">KI-Songs überspringen</string>
+    <string name="skip_ai_songs_info">Lässt Songs von KI-Künstlern aus den Radios, der automatischen Wiedergabe, den Mixen und den Vorschlägen heraus, die Prism für dich erstellt, genau wie \"Diesen Künstler nicht spielen\". Dafür nutzt es eine mit Prism gelieferte Liste von Kanälen von KI-Künstlern (von Soul Over AI) und das eigene \"AI\"-Label von YouTube bei einem vorgeschlagenen Song, sobald er startet; YouTube setzt es nur bei einigen KI-Songs. Ein Song, den du selbst antippst, wird immer gespielt. Ein paar echte Künstler könnten irrtümlich auf der Liste stehen: \"Diesen Künstler erlauben\" im ⋯-Menü des Künstlers holt sie zurück.</string>
+    <string name="skip_ai_songs_keywords">ki ai künstliche intelligenz generiert suno udio musik überspringen blockieren ausblenden fake</string>
+    <string name="allow_this_artist">Diesen Künstler erlauben</string>
+    <string name="skip_this_artist_again">Diesen Künstler wieder überspringen</string>
 </resources>

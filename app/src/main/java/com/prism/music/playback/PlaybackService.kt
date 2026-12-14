@@ -997,6 +997,20 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
             player.seekToNextMediaItem()
             return
         }
+        // I335 ("Skip AI-made songs"): a song Prism picked (it came on by itself in a radio or autoplay) is checked once for
+        // YouTube's own "AI" label as it starts, and passed over when it has one. Never a song the listener tapped.
+        val afterAiSkip = aiSkipped && reason == Player.MEDIA_ITEM_TRANSITION_REASON_SEEK
+        aiSkipped = false
+        if (picked && (reason == Player.MEDIA_ITEM_TRANSITION_REASON_AUTO || afterAiSkip) && !c.queue.followingHost && c.exclusions.aiSongs?.on == true) {
+            scope.launch {
+                val ai = c.exclusions.aiSongs ?: return@launch
+                if (ai.labelled(song) && player.currentMediaItem?.mediaId == song.id && player.hasNextMediaItem()) {
+                    aiSkipped = true
+                    untrack()
+                    player.seekToNextMediaItem()
+                }
+            }
+        }
         // #216: with the explicit filter on, an explicit song that got into the queue anyway (a mix, the DJ, a Look's
         // shuffle) is passed over for the next one that may play; with none left, the music stops there.
         val explicitMode = c.settings.current.behavior.explicitContent
@@ -2694,6 +2708,9 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
     private fun heardMs(): Long = accumulatedMs + (if (playStartedAt > 0) SystemClock.elapsedRealtime() - playStartedAt else 0L)
 
     /** Nothing is being heard as a play: a song passed over at once ([onMediaItemTransition]) isn't tracked. */
+    /** I335: the last transition was this service passing over an AI-labelled song (so the next song is checked too). */
+    private var aiSkipped = false
+
     private fun untrack() {
         trackedSong = null
         trackedRecommended = false

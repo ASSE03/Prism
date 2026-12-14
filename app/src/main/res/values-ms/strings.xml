@@ -6091,4 +6091,9 @@
     <string name="show_playing_from_playlist_info">Menunjukkan \"Dimainkan daripada\" dengan nama senarai main pada pemain dan dalam giliran. Ketik untuk membuka senarai main.</string>
     <string name="show_playing_from_playlist_keywords">dimainkan daripada senarai main giliran sumber</string>
     <string name="imp_lastfm_err_pro">Last.fm kini memerlukan langganan Last.fm Pro berbayar untuk membaca sejarah pendengaran anda. Sebagai ganti, anda masih boleh membawa sejarah daripada muat turun data Spotify atau Google Takeout.</string>
+    <string name="skip_ai_songs_title">Langkau lagu buatan AI</string>
+    <string name="skip_ai_songs_info">Mengecualikan lagu artis AI daripada radio, main automatik, campuran dan pilihan yang Prism buat untuk anda, sama seperti \"Jangan mainkan artis ini\". Ia menggunakan senarai saluran artis AI yang disertakan dengan Prism (daripada Soul Over AI), dan label \"AI\" YouTube sendiri pada lagu pilihan apabila ia mula dimainkan, yang hanya dipasang oleh YouTube pada sesetengah lagu AI. Lagu yang anda ketik sendiri sentiasa dimainkan. Beberapa artis sebenar mungkin berada dalam senarai secara tidak sengaja: \"Benarkan artis ini\" dalam menu ⋯ artis akan memulangkannya.</string>
+    <string name="skip_ai_songs_keywords">ai kecerdasan buatan dihasilkan suno udio muzik langkau sekat sembunyi palsu</string>
+    <string name="allow_this_artist">Benarkan artis ini</string>
+    <string name="skip_this_artist_again">Langkau artis ini semula</string>
 </resources>
