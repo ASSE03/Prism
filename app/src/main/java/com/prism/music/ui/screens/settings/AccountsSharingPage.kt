@@ -180,6 +180,7 @@ fun AccountsSharingPage(bottomPadding: Dp, find: String? = null, showBack: Boole
                 tr(R.string.mirror_title), s.library.mirror,
                 value = if (s.library.mirror && !s.isLoggedIn) tr(R.string.mirror_signed_out) else null,
                 info = tr(R.string.mirror_info), changed = mirrorChanged,
+                modifier = com.prism.music.ui.tour.TourAnchor.PLAYLIST_MIRROR.mark,
             ) { c.settings.setPlaylistMirror(it) }
             // YouTube Music (live): the switch is in Bring your history, next to Takeout, which brings the past.
             LinkRow(

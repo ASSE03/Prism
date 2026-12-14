@@ -3898,6 +3898,18 @@
     <string name="tour_1895_also_offline">With no internet, play and shuffle pick only songs that play offline</string>
     <string name="tour_1895_also_duck">%1$s: the music pauses instead of getting quieter</string>
     <string name="tour_1895_also_cover">Choose what a tap on the player\'s cover does</string>
+    <!-- 1.9.0 "Prism, everywhere": What's new -->
+    <string name="tour_190_everywhere_title">Prism, everywhere</string>
+    <string name="tour_190_everywhere_about">Prism now comes to your computer, and your playlists can follow you.</string>
+    <string name="tour_190_everywhere_point_1">Prism for Windows, a preview: sign it in from this phone with Prism Connect</string>
+    <string name="tour_190_everywhere_point_2">%1$s: your Prism playlists on every device signed in to your account</string>
+    <string name="tour_190_everywhere_point_3">Likes and playlists changed elsewhere come in when you open Prism</string>
+    <string name="tour_190_everywhere_point_4">%1$s: choose what Android Auto lists; an artist shows all their songs</string>
+    <string name="tour_190_everywhere_coach">Tap %1$s to turn it on.</string>
+    <string name="tour_190_also_feed">%1$s: songs new to you, each from its best part, in Explore</string>
+    <string name="tour_190_also_sing">%1$s: Sing compares your voice with the song\'s own</string>
+    <string name="tour_190_also_playing_from">%1$s: the playlist playing, on the player and in the queue</string>
+    <string name="tour_190_also_more">More choices for the car, the TV, speakers and Home in Settings</string>
     <!-- Counts (1.7.9): each language gives its own forms (Polish and Arabic have more than English). -->
     <plurals name="n_songs">
         <item quantity="one">%d song</item>
