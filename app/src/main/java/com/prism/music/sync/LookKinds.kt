@@ -96,13 +96,13 @@ object LookKinds {
 
         override fun rows(): Map<String, String>? {
             if (!gate()) return null
-            val held = store()
+            val held = LibraryKinds.Held(store(), name)
             val out = LinkedHashMap<String, String>()
             for ((k, v) in settings.prefsNow.value.asMap()) {
                 if (k.name !in SYNCED) continue
                 val tagged = BackupValue.tag(v) ?: continue
                 if (portable(k.name, tagged)) out[k.name] = tagged
-                else held?.value(name, k.name)?.let { out[k.name] = it }
+                else held.value(k.name)?.let { out[k.name] = it }
             }
             return out
         }

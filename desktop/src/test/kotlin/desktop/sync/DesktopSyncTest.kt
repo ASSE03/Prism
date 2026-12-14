@@ -73,6 +73,8 @@ class DesktopSyncTest {
     /** Android's saved preferences, in memory: each value of its own kind (a Long, a set), as the phone reads them. */
     class TypedPrefs : SharedPreferences {
         val map = java.util.concurrent.ConcurrentHashMap<String, Any>()
+        /** A store that fails to write (a full disk): what's handed in throws, and waits in the engine. */
+        @Volatile var broken = false
         override fun getString(key: String, def: String?) = map[key] as? String ?: def
         override val all: Map<String, *> get() = HashMap(map)
         override fun getLong(key: String, def: Long) = map[key] as? Long ?: def
@@ -89,7 +91,7 @@ class DesktopSyncTest {
             override fun remove(key: String) = apply { puts[key] = null }
             override fun clear() = apply { map.clear() }
             override fun apply() { commit() }
-            override fun commit(): Boolean { puts.forEach { (k, v) -> if (v == null) map.remove(k) else map[k] = v }; return true }
+            override fun commit(): Boolean { check(!broken) { "made-up full disk" }; puts.forEach { (k, v) -> if (v == null) map.remove(k) else map[k] = v }; return true }
         }
     }
 
@@ -99,6 +101,8 @@ class DesktopSyncTest {
         val library = PrismLibrary(File(dir, "library"))
         val settings: SettingsRepository = DesktopSettings.open(dir, scope)
         private val typed = HashMap<String, TypedPrefs>()
+        /** The phone-shaped side's own prefs file [n] (to break it, or edit it underneath). */
+        fun typed(n: String): TypedPrefs = synchronized(typed) { typed.getOrPut(n) { TypedPrefs() } }
         private val files = FilePrefsContext(File(dir, "prefs"))
         val prefs: (String) -> SharedPreferences = if (phone) { n -> synchronized(typed) { typed.getOrPut(n) { TypedPrefs() } } } else { n -> files.getSharedPreferences(n, 0) }
         val db: DesktopDatabase = DesktopDatabase.open(File(dir, "prism.db")).also { opened += it }
@@ -161,6 +165,86 @@ class DesktopSyncTest {
     }
 
     // ------------------------------------------------------------------------------------------------ Every kind
+
+    /** Every kind takes the same changes twice (the engine retries item by item after a failure) and ends the same. */
+    @Test
+    fun everyKindTakesTheSameChangesTwiceAndEndsTheSame() = runBlocking {
+        val (phone, pc) = pair()
+        val mix = phone.library.create("Made-up mix", listOf(song(A), song(B)))
+        phone.library.createFolder("Made-up folder", mix)
+        phone.library.saveAlbum(SavedAlbum("MPREb_madeup1", "Made-up Album", "Made-up Artist", "https://lh3.googleusercontent.com/x", savedAt = 5))
+        phone.db.write { d -> d.songs().upsert(song(A).toEntity()); d.tags().add(listOf(SongTagEntity("gym", A, 10))) }
+        phone.prefs(DesktopSync.BEST_PARTS).edit().putLong(A, 61_000).apply()
+        phone.prefs(DesktopSync.LYRIC_OFFSETS).edit().putLong(A, -250).apply()
+        phone.prefs(DesktopSync.VERSIONS).edit().putString(A, "$C\tMade-up live\t").apply()
+        phone.prefs(DesktopSync.DISLIKES).edit().putStringSet("ids", setOf(C)).apply()
+        phone.prefs(DesktopSync.EXCLUSIONS).edit().putString("artists", PrefsKinds.json.encodeToString(kotlinx.serialization.builtins.ListSerializer(Excluded.serializer()), listOf(Excluded("UCnope", "Made-up Nope")))).apply()
+        phone.library.savePlaylist(SavedPlaylist("VLPLmadeup1", "Made-up Playlist", "Someone", savedAt = 6))
+        phone.prefs(DesktopSync.ARTIST_PREFS).edit().putString("favorites", """[{"id":"UCstar","name":"Made-up Star","at":7}]""").apply()
+        phone.covers.useImage("song:$A", "https://lh3.googleusercontent.com/made-up-cover")
+        phone.settings.setKeptPlaylist("PLmadeup1", true)
+        phone.lyrics.put(A, "[00:01.00]Made-up line")
+        phone.play(A, 1_000)
+        phone.looks.keep(Look("x", "Made-up Look", mapOf("accent" to "i:123")))
+        phone.settings.editNow { it[intPreferencesKey("accent")] = 123 }
+        phone.settled()
+        val engine = phone.runner.engine()!!
+        engine.scan()
+        for (k in pc.sync.kinds) {
+            when (k) {
+                is RegisterKind -> {
+                    val incoming: Map<String, String?> = k.let { phone.register(k.name).rows() } ?: engine.store.live(k.name)
+                    assertTrue("made-up data for ${k.name}", incoming.isNotEmpty())
+                    val read = { if (k.name == com.prism.music.sync.SyncKinds.PLAY) pc.plays().toString() else k.rows().toString() }
+                    k.applyIncoming(incoming); pc.settled()
+                    val once = read()
+                    k.applyIncoming(incoming); pc.settled()
+                    assertEquals("${k.name} twice", once, read())
+                    // A deletion twice, too.
+                    val gone = mapOf(incoming.keys.first() to null)
+                    k.applyIncoming(gone); pc.settled()
+                    val deleted = read()
+                    k.applyIncoming(gone); pc.settled()
+                    assertEquals("${k.name} deleted twice", deleted, read())
+                }
+                is ListKind -> {
+                    val incoming = phone.list(k.name).lists()!!
+                    assertTrue(incoming.isNotEmpty())
+                    k.applyIncoming(incoming)
+                    val once = k.lists()
+                    k.applyIncoming(incoming)
+                    assertEquals("${k.name} twice", once, k.lists())
+                }
+            }
+        }
+    }
+
+    /**
+     * A change that can't be saved yet waits (the engine's quarantine) while the app's value is still read; an edit made
+     * here meanwhile is the newer one and wins on both devices once saving works again.
+     */
+    @Test
+    fun aLocalEditMadeWhileAChangeWaitsIsKept() = runBlocking {
+        val (phone, pc) = pair()
+        pc.prefs(DesktopSync.LYRIC_OFFSETS).edit().putString(A, "100").apply()
+        assertTrue(pc.runner.runFirstSync(phonePeer, takeTheirs = false))
+        assertEquals(100L, phone.typed(DesktopSync.LYRIC_OFFSETS).getLong(A, 0))
+        // The phone's offsets file stops taking writes; the computer's newer offset waits there.
+        phone.typed(DesktopSync.LYRIC_OFFSETS).broken = true
+        Thread.sleep(5)
+        pc.prefs(DesktopSync.LYRIC_OFFSETS).edit().putString(A, "200").apply()
+        assertEquals(1, pc.runner.syncAll())
+        assertEquals(100L, phone.typed(DesktopSync.LYRIC_OFFSETS).getLong(A, 0))
+        assertTrue(phone.runner.engine()!!.quarantined().any { it.kind == com.prism.music.sync.SyncKinds.LYRIC_OFFSET })
+        // Meanwhile the listener nudges the offset on the phone (written underneath the failing path).
+        Thread.sleep(5)
+        phone.typed(DesktopSync.LYRIC_OFFSETS).map[A] = 300L
+        phone.typed(DesktopSync.LYRIC_OFFSETS).broken = false
+        assertEquals(1, phone.runner.syncAll())
+        assertEquals(300L, phone.typed(DesktopSync.LYRIC_OFFSETS).getLong(A, 0))
+        assertEquals("300", pc.prefs(DesktopSync.LYRIC_OFFSETS).getString(A, null))
+        assertTrue(phone.runner.engine()!!.quarantined().isEmpty())
+    }
 
     @Test
     fun everyKindGoesAcrossAndEditsOnBothSidesConverge() = runBlocking {

@@ -1,6 +1,7 @@
 package com.prism.music
 
 import android.content.Context
+import android.content.SharedPreferences
 import androidx.room.Room
 import com.prism.music.data.PrismLibrary
 import com.prism.music.data.db.PlayEventEntity
@@ -56,10 +57,17 @@ class PhoneSyncTest {
 
     private fun song(id: String) = Song(id, "Made-up $id", listOf(ArtistRef("Made-up Artist", "UCmadeup")), durationSec = 200)
 
+    /** A prefs file that can stop taking writes (a full disk): what's handed in then throws and waits in the engine. */
+    class Breakable(val real: SharedPreferences) : SharedPreferences by real {
+        @Volatile var broken = false
+        override fun edit(): SharedPreferences.Editor { check(!broken) { "made-up full disk" }; return real.edit() }
+    }
+
     inner class Device(val name: String, val me: SyncPeer, other: SyncPeer) {
         val dir = File(app.filesDir, "dev-$name").apply { deleteRecursively(); mkdirs() }
         val library = PrismLibrary(File(dir, "library"))
-        val prefs = { n: String -> app.getSharedPreferences("$name-$n", Context.MODE_PRIVATE) }
+        private val wrapped = HashMap<String, Breakable>()
+        val prefs = { n: String -> synchronized(wrapped) { wrapped.getOrPut(n) { Breakable(app.getSharedPreferences("$name-$n", Context.MODE_PRIVATE)) } } }
         val db: PrismDatabase = Room.inMemoryDatabaseBuilder(app, PrismDatabase::class.java).allowMainThreadQueries().build().also { dbs += it }
         val lyrics = UserLyricsStore(File(dir, "lyrics"))
         val pairings = MemorySyncPairings().apply { pair(other.id, "made-up-key"); mark(other) }
@@ -167,5 +175,86 @@ class PhoneSyncTest {
             is com.prism.music.sync.ListKind -> k.applyIncoming(emptyMap())
         }
         assertEquals(listOf("vid_ffffff6", "local:42"), phone.library.list(list)!!.songs.map { it.id })
+    }
+
+    /** Every kind takes the same changes twice (the engine retries item by item after a failure) and ends the same. */
+    @Test
+    fun everyPhoneKindTakesTheSameChangesTwiceAndEndsTheSame() = runBlocking {
+        val (phone, other) = devices()
+        val list = phone.library.create("Made-up twice", listOf(song("vid_aaaaaa1"), song("vid_bbbbbb2")))
+        phone.library.createFolder("Made-up folder", list)
+        phone.library.saveAlbum(com.prism.music.data.SavedAlbum("MPREb_madeup1", "Made-up Album", "Made-up Artist", "https://lh3.googleusercontent.com/x", savedAt = 5))
+        phone.library.savePlaylist(com.prism.music.data.SavedPlaylist("VLPLmadeup1", "Made-up Playlist", "Someone", savedAt = 6))
+        phone.prefs(PhoneSync.BEST_PARTS).edit().putLong("vid_aaaaaa1", 42_000).commit()
+        phone.prefs(PhoneSync.LYRIC_OFFSETS).edit().putLong("vid_aaaaaa1", -300).commit()
+        phone.prefs(PhoneSync.VERSIONS).edit().putString("vid_aaaaaa1", "vid_cccccc3\tMade-up live\t").commit()
+        phone.prefs(PhoneSync.DISLIKES).edit().putStringSet("ids", setOf("vid_cccccc3")).commit()
+        phone.prefs(PhoneSync.ARTIST_PREFS).edit().putString("favorites", """[{"id":"UCstar","name":"Made-up Star","at":7}]""").commit()
+        phone.lyrics.put("vid_aaaaaa1", "[00:01.00]A made-up line")
+        phone.db.songs().upsert(song("vid_aaaaaa1").toEntity())
+        phone.db.tags().add(listOf(com.prism.music.data.db.SongTagEntity("gym", "vid_aaaaaa1", 10)))
+        phone.db.plays().insert(PlayEventEntity(songId = "vid_aaaaaa1", timestamp = 1_700_000_000_000, playedMs = 90_000))
+        val engine = phone.runner.engine()!!
+        engine.scan()
+        val tried = ArrayList<String>()
+        for (k in other.sync.kinds) {
+            when (k) {
+                is com.prism.music.sync.RegisterKind -> {
+                    val mine = phone.sync.kinds.first { it.name == k.name } as com.prism.music.sync.RegisterKind
+                    val incoming: Map<String, String?> = mine.rows() ?: engine.store.live(k.name)
+                    if (incoming.isEmpty()) continue
+                    tried += k.name
+                    val read = { if (k.name == SyncKinds.PLAY) runBlocking { other.db.plays().events(0, Long.MAX_VALUE).map { it.songId to it.timestamp } }.toString() else k.rows().toString() }
+                    k.applyIncoming(incoming)
+                    val once = read()
+                    k.applyIncoming(incoming)
+                    assertEquals("${k.name} twice", once, read())
+                    val gone = mapOf(incoming.keys.first() to null)
+                    k.applyIncoming(gone)
+                    val deleted = read()
+                    k.applyIncoming(gone)
+                    assertEquals("${k.name} deleted twice", deleted, read())
+                }
+                is com.prism.music.sync.ListKind -> {
+                    val incoming = (phone.sync.kinds.first { it.name == k.name } as com.prism.music.sync.ListKind).lists()!!
+                    tried += k.name
+                    k.applyIncoming(incoming)
+                    val once = k.lists()
+                    k.applyIncoming(incoming)
+                    assertEquals("${k.name} twice", once, k.lists())
+                }
+            }
+        }
+        for (name in listOf(SyncKinds.PLAYLIST, SyncKinds.PLAYLIST_SONG, SyncKinds.FOLDER, SyncKinds.ALBUM, SyncKinds.SAVED_PLAYLIST, SyncKinds.BEST_PART,
+            SyncKinds.LYRIC_OFFSET, SyncKinds.SONG_VERSION, SyncKinds.DISLIKE, SyncKinds.FAVORITE_ARTIST, SyncKinds.TAG, SyncKinds.PLAY, SyncKinds.USER_LYRICS)) {
+            assertTrue("$name was tried", name in tried)
+        }
+    }
+
+    /**
+     * A change that can't be saved yet waits (the engine's quarantine) while the app's value is still read; an edit made
+     * on the phone meanwhile is the newer one and wins on both devices once saving works again.
+     */
+    @Test
+    fun aLocalEditMadeWhileAChangeWaitsIsKept() = runBlocking {
+        val (phone, other) = devices()
+        other.prefs(PhoneSync.LYRIC_OFFSETS).edit().putLong("vid_aaaaaa1", 100).commit()
+        assertTrue(other.runner.runFirstSync(phonePeer))
+        assertEquals(100L, phone.prefs(PhoneSync.LYRIC_OFFSETS).getLong("vid_aaaaaa1", 0))
+        val offsets = phone.prefs(PhoneSync.LYRIC_OFFSETS)
+        offsets.broken = true
+        Thread.sleep(5)
+        other.prefs(PhoneSync.LYRIC_OFFSETS).edit().putLong("vid_aaaaaa1", 200).commit()
+        assertEquals(1, other.runner.syncAll())
+        assertEquals(100L, offsets.getLong("vid_aaaaaa1", 0))
+        assertTrue(phone.runner.engine()!!.quarantined().any { it.kind == SyncKinds.LYRIC_OFFSET })
+        // Meanwhile the listener nudges the offset on the phone (the player writes it straight to the file).
+        Thread.sleep(5)
+        offsets.real.edit().putLong("vid_aaaaaa1", 300).commit()
+        offsets.broken = false
+        assertEquals(1, phone.runner.syncAll())
+        assertEquals(300L, offsets.getLong("vid_aaaaaa1", 0))
+        assertEquals(300L, other.prefs(PhoneSync.LYRIC_OFFSETS).getLong("vid_aaaaaa1", 0))
+        assertTrue(phone.runner.engine()!!.quarantined().isEmpty())
     }
 }

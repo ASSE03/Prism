@@ -139,13 +139,13 @@ object DbKinds {
         private companion object { const val MAX_TAG = 60 }
 
         override fun rows(): Map<String, String> {
-            val held = store()
+            val held = LibraryKinds.Held(store(), name)
             val rows = db.read { d -> d.tags().allRows() }.filter { valid(it.tag, it.songId) }
             val out = LinkedHashMap<String, String>()
             val fresh = ArrayList<SongTagEntity>()
             for (r in rows) {
                 val id = "${r.tag}/${r.songId}"
-                val kept = held?.value(name, id)
+                val kept = held.value(id)
                 val keptAt = kept?.let { runCatching { json.decodeFromString(SyncTag.serializer(), it) }.getOrNull()?.at }
                 if (kept != null && keptAt == r.addedAt) out[id] = kept else fresh += r
             }

@@ -59,6 +59,18 @@ object LibraryKinds {
     fun songOf(m: Member): Song? = runCatching { json.decodeFromString(Song.serializer(), m.value) }.getOrNull()
         ?.takeIf { it.id == m.id }?.fromPeer()
 
+    /**
+     * What the sync store holds for a kind's items as the app last had them: each item's value, or, for one still
+     * waiting to reach the app ([SyncStore.pending]), its value before the change that waits. A kind that sends that
+     * held value again when the app's copy means the same ("the same details as sent before") then reports the app's
+     * own state even while a change waits, as the engine needs to tell a local edit from no edit.
+     */
+    class Held(private val store: SyncStore?, private val kind: String) {
+        private val waiting: Set<String> = store?.pending()?.filter { it.kind == kind }?.mapTo(HashSet()) { it.id }.orEmpty()
+
+        fun value(id: String): String? = store?.let { s -> if (id in waiting) s.pendingBase(ItemKey(kind, id))?.value else s.value(kind, id) }
+    }
+
     /** A YouTube playlist's id as sync names it: without "VL", so both forms are one item. */
     fun playlistKey(id: String): String = id.removePrefix("VL")
 
@@ -66,10 +78,10 @@ object LibraryKinds {
         override val name = SyncKinds.PLAYLIST
         override fun rows(): Map<String, String>? {
             if (!library.readable) return null
-            val held = store()
+            val held = Held(store(), name)
             return library.lists.value.filter { PrismLibrary.isPrismList(it.id) && '/' !in it.id }.associate { l ->
                 val now = ListDetails(l.title, l.description, l.createdAt, l.smart, l.updatedAt)
-                val kept = held?.value(name, l.id)
+                val kept = held.value(l.id)
                 // The same details as sent before: that value again (its updatedAt is then of the details' last change).
                 l.id to (kept?.takeIf { k -> details(k)?.same(now) == true } ?: json.encodeToString(ListDetails.serializer(), now))
             }
@@ -81,7 +93,7 @@ object LibraryKinds {
                 if (!PrismLibrary.isPrismList(id)) continue
                 if (v == null) { out[id] = null; continue }
                 val d = details(v) ?: continue
-                out[id] = PrismList(id, d.title, d.description, emptyList(), d.createdAt, 0, d.smart)
+                out[id] = PrismList(id, d.title, d.description, emptyList(), d.createdAt, d.updatedAt, d.smart)
             }
             library.syncLists(out)
         }

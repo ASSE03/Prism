@@ -287,9 +287,16 @@ class PrismLibrary(private val dir: File) {
             for ((id, l) in changed) {
                 if (!isPrismList(id)) continue
                 if (l == null) { if (byId.remove(id) != null) gone += id; continue }
-                val have = byId.remove(id)
-                front += (have ?: PrismList(id, l.title, createdAt = l.createdAt, updatedAt = now)).copy(
-                    title = l.title.take(200), description = l.description.take(2_000), createdAt = l.createdAt, smart = l.smart, updatedAt = now,
+                val title = l.title.take(200)
+                val description = l.description.take(2_000)
+                val have = byId[id]
+                // The same details again (a retry, an echo): the list stays as it is, where it is.
+                if (have != null && have.title == title && have.description == description && have.createdAt == l.createdAt && have.smart == l.smart) continue
+                byId.remove(id)
+                // When the details last changed, as the other device says (now, if it doesn't).
+                val at = l.updatedAt.takeIf { it > 0 } ?: now
+                front += (have ?: PrismList(id, title, createdAt = l.createdAt, updatedAt = at)).copy(
+                    title = title, description = description, createdAt = l.createdAt, smart = l.smart, updatedAt = at,
                 )
             }
             lib.copy(lists = front + byId.values)
@@ -305,8 +312,10 @@ class PrismLibrary(private val dir: File) {
             var moved = false
             val out = lib.lists.map { l ->
                 val songs = changed[l.id]
-                if (songs == null || l.smart != null) l
-                else { moved = true; l.copy(songs = songs.distinctBy { it.id }.take(MAX_SONGS), updatedAt = now) }
+                val next = songs?.distinctBy { it.id }?.take(MAX_SONGS)
+                // The same songs again (a retry, an echo): the list stays as it is.
+                if (next == null || l.smart != null || next == l.songs) l
+                else { moved = true; l.copy(songs = next, updatedAt = now) }
             }
             if (!moved) lib else lib.copy(lists = out.sortedByDescending { it.updatedAt })
         }
