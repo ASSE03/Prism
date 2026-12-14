@@ -64,8 +64,20 @@ class SignInController(
     /** The desktop never asks the playlists offer: that sheet is the phone's. */
     private val syncSetup = SyncSetup(syncPairings, { sync })
 
+    /**
+     * The screens that need the Connect listener now: the sign-in page's phone panel and Settings → Sync's QR share one
+     * listener, which stops only when neither needs it (one closing never stops it under the other). A set, so asking
+     * twice from one screen (Sync's fresh code after a pairing) still counts once.
+     */
+    private val holders = mutableSetOf<Holder>()
+
+    private enum class Holder { SIGN_IN_PAGE, SYNC }
+
     /** Settings → Sync is showing its QR code: a phone that only pairs (no sign-in) is a sync pairing too. */
-    @Volatile private var pairingForSync = false
+    private val pairingForSync: Boolean get() = synchronized(holders) { Holder.SYNC in holders }
+
+    /** Whether the Connect listener is on (some screen needs it). */
+    val listening: Boolean get() = receiver.port != null
 
     private val _problem = MutableStateFlow<String?>(null)
     /** Why the phone panel has no link (no network, couldn't listen, stopped listening). */
@@ -97,15 +109,30 @@ class SignInController(
     val signOutProblem: StateFlow<String?> = _signOutProblem.asStateFlow()
 
     /** Starts listening for the phone (the page's phone panel is showing). */
-    fun openPhone() {
+    fun openPhone() = open(Holder.SIGN_IN_PAGE)
+
+    /** The sign-in page's panel went: listening stops unless Settings → Sync still shows its QR. */
+    fun closePhone() = close(Holder.SIGN_IN_PAGE)
+
+    private fun open(who: Holder) {
+        synchronized(holders) { holders += who }
+        listen()
+    }
+
+    private fun close(who: Holder) {
+        synchronized(holders) {
+            holders -= who
+            if (holders.isEmpty()) receiver.stop()
+        }
+    }
+
+    private fun listen() {
         val host = address()
         if (host == null) { _problem.value = SignInStrings.NO_NETWORK; return }
         val at = bind ?: runCatching { InetAddress.getByName(host) }.getOrNull()
         if (at == null || receiver.start(at, port) == null) { _problem.value = SignInStrings.PORT_BUSY; return }
         _problem.value = null
     }
-
-    fun closePhone() = receiver.stop()
 
     /** The link for the QR code now (it changes with the code). */
     fun link(): String? = address()?.let(receiver::pairingLink)
@@ -114,15 +141,10 @@ class SignInController(
      * Settings → Sync's "Pair a device" (section Q, "Other cases"): listens as the sign-in page does, and a phone that
      * pairs is a sync pairing, signed in here already or not. [closeSyncPairing] when it goes.
      */
-    fun openSyncPairing() {
-        pairingForSync = true
-        openPhone()
-    }
+    fun openSyncPairing() = open(Holder.SYNC)
 
-    fun closeSyncPairing() {
-        pairingForSync = false
-        closePhone()
-    }
+    /** Settings → Sync's QR went: listening stops unless the sign-in page still shows its phone panel. */
+    fun closeSyncPairing() = close(Holder.SYNC)
 
     /** Settings → Sync's QR link: pairs for sync without offering the phone's sign-in (`y=1`). */
     fun syncLink(): String? = address()?.let { receiver.pairingLink(it, forSync = true) }
@@ -169,6 +191,7 @@ class SignInController(
 
     /** At exit: stops listening (every connection with it) and the background work. */
     fun close() {
+        synchronized(holders) { holders.clear() }
         receiver.stop()
         scope.cancel()
     }

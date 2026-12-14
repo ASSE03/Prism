@@ -151,6 +151,34 @@ class SyncPairingTest {
         assertNull(c.receiver.port)
     }
 
+    /** The sign-in page and Settings → Sync share one listener: closing either leaves it on for the other. */
+    @Test fun theSharedListenerStopsOnlyWhenNeitherScreenNeedsIt() {
+        c.openPhone()
+        c.openSyncPairing()
+        val p = port
+        // Settings → Sync goes: the sign-in page still listens, on the same port, and still pairs a phone.
+        c.closeSyncPairing()
+        assertTrue(c.listening)
+        assertEquals(p, c.receiver.port)
+        val phone = ProposedPhone()
+        assertTrue(phone.ask(port, ProposedPhone.Ask.Pair) { c.code.value } is ProposedPhone.Result.Done)
+        // Only a pairing for the sign-in page now (Sync's QR is gone): no sync pairing without the sign-in.
+        Thread.sleep(200)
+        assertFalse(pairings.isSync(phone.device))
+        // The other order: Sync opens again (a second open of it counts once), the sign-in page goes.
+        c.openSyncPairing()
+        c.openSyncPairing()
+        c.closePhone()
+        assertTrue(c.listening)
+        val other = ProposedPhone(device = "phone-two")
+        assertTrue(other.ask(port, ProposedPhone.Ask.Pair) { c.code.value } is ProposedPhone.Result.Done)
+        assertTrue(soon { pairings.isSync("phone-two") })
+        // The last one goes: listening stops.
+        c.closeSyncPairing()
+        assertFalse(c.listening)
+        assertNull(c.receiver.port)
+    }
+
     @Test fun forgettingTheDeviceRemovesTheSyncPairingButNotTheSignIn() {
         c.openPhone()
         val phone = ProposedPhone()
