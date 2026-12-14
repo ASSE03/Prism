@@ -305,7 +305,7 @@ class DesktopSyncTest {
         assertEquals(listOf(A, B, C), phone.library.list(id)!!.songs.map { it.id })
         assertEquals(listOf(A, B, C), pc.library.list(id)!!.songs.map { it.id })
         // The copy changed last keeps its title: an older copy on a third device, taken in before the phone's rename.
-        val pc2 = Device("pc2", SyncPeer("pc2"), phonePeer, phone = false)
+        val pc2 = Device("pc2", SyncPeer("pc2", "Second PC"), phonePeer, phone = false)
         pc2.library.syncLists(mapOf(id to pc.library.list(id)!!.copy(title = "Made-up road trip, old")))
         pc2.library.syncSongs(mapOf(id to listOf(song(A))))
         Thread.sleep(5)

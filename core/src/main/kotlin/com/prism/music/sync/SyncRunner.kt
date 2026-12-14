@@ -91,6 +91,11 @@ enum class SyncFailure {
     DATA,
     /** Anything else (an answer that didn't read, a store that refused a change). */
     OTHER,
+    /**
+     * The exchange finished, but some of what came in can't be saved in the app yet (a kind keeps failing: the engine's
+     * quarantine). It stays waiting and is tried again; [SyncStatus.Failed.kinds] says which.
+     */
+    STUCK,
 }
 
 /** What the runner is doing, for the first-sync screen and Settings → Sync. */
@@ -107,7 +112,8 @@ sealed interface SyncStatus {
         val receivedTotal: Int get() = received.values.sum()
     }
 
-    data class Failed(val peer: SyncPeer?, val reason: SyncFailure, val words: String) : SyncStatus
+    /** [kinds]: for [SyncFailure.STUCK], the kinds whose changes wait ([SyncKinds] names). */
+    data class Failed(val peer: SyncPeer?, val reason: SyncFailure, val words: String, val kinds: List<String> = emptyList()) : SyncStatus
 }
 
 /**
@@ -164,9 +170,11 @@ class SyncRunner(
      */
     private val firstSyncYields: Boolean = false,
     /** The listener's words for a failure, in the app's language ([SyncState.Failed.reason]); English by default. */
-    private val reasonWords: (SyncFailure) -> String = ::words,
+    private val reasonWords: (SyncStatus.Failed) -> String = { it.words },
     private val now: () -> Long = System::currentTimeMillis,
     private val log: (String) -> Unit = {},
+    /** Changes a page carries at most (tests make it small to see the paging). */
+    private val pageChanges: Int = SyncStore.PAGE_CHANGES,
 ) : SyncControl {
     private val _status = MutableStateFlow<SyncStatus>(SyncStatus.Idle)
     /** What the runner is doing, in detail (counts by kind, the failure's kind). */
@@ -186,7 +194,7 @@ class SyncRunner(
             SyncStatus.Idle -> SyncState.Idle
             is SyncStatus.Syncing -> SyncState.Syncing(s.peer, firstNow)
             is SyncStatus.Done -> SyncState.Done(s.peer, countsOf(s.received), firstNow, s.at)
-            is SyncStatus.Failed -> SyncState.Failed(s.peer, runCatching { reasonWords(s.reason) }.getOrElse { s.words }, firstNow)
+            is SyncStatus.Failed -> SyncState.Failed(s.peer, runCatching { reasonWords(s) }.getOrElse { s.words }, firstNow)
         }
     }
 
@@ -275,51 +283,93 @@ class SyncRunner(
         return outgoing.withLock {
             firstNow = first
             val sent = exchange(peer, counts, yields) ?: return@withLock false
-            show(SyncStatus.Done(peer, counts, sent, now()))
+            val stuck = engine.quarantined()
+            if (stuck.isEmpty()) show(SyncStatus.Done(peer, counts, sent, now()))
+            else {
+                stuck.forEach { log("sync: ${it.kind} waits (${it.waiting} changes, ${it.failures} tries): ${it.error}") }
+                val names = stuck.map { it.kind }
+                show(SyncStatus.Failed(peer, SyncFailure.STUCK, words(SyncFailure.STUCK, names), names))
+            }
             true
         }
     }
 
-    /** The two rounds with [peer]; how many changes were sent, or null when it failed ([status] says why). */
+    /**
+     * The two rounds with [peer], page by page ([SyncBatch.more]); how many changes were sent, or null when it failed
+     * ([status] says why). A first exchange with a new device is seeded page by page ([Seeding.prepare]) and its lists
+     * settled once every page is in.
+     */
     private suspend fun exchange(peer: SyncPeer, counts: MutableMap<String, Int>, yields: Boolean = false): Int? {
         val engine = engine() ?: return null
         val t = transport ?: return fail(peer, SyncFailure.UNREACHABLE, null)
-        return run {
-            show(SyncStatus.Syncing(peer))
-            try {
-                withTimeout(EXCHANGE_TIMEOUT_MS) {
-                    val me = engine.store.device
-                    val reply1 = decodeReply(t.exchange(peer, encode(SyncRequest(me, hello = engine.hello()))))
-                    reply1.error?.let { return@withTimeout fail(peer, failureOf(it), null) }
-                    val theirs = reply1.batch ?: return@withTimeout fail(peer, SyncFailure.OTHER, null)
-                    val theirHello = reply1.hello ?: return@withTimeout fail(peer, SyncFailure.OTHER, null)
-                    if (theirs.protocol > SyncHello.PROTOCOL || theirHello.protocol > SyncHello.PROTOCOL) return@withTimeout fail(peer, SyncFailure.NEWER_PRISM, null)
+        show(SyncStatus.Syncing(peer))
+        return try {
+            withTimeout(EXCHANGE_TIMEOUT_MS) {
+                suspend fun ask(r: SyncRequest): SyncReply = decodeReply(t.exchange(peer, encode(r)))
+                // Round 1: the other device's pages, each answering a fresh hello of this one.
+                var reply = ask(SyncRequest(engine.store.device, hello = engine.hello()))
+                reply.error?.let { return@withTimeout fail(peer, failureOf(it), null) }
+                var theirHello = reply.hello ?: return@withTimeout fail(peer, SyncFailure.OTHER, null)
+                if (theirHello.protocol > SyncHello.PROTOCOL) return@withTimeout fail(peer, SyncFailure.NEWER_PRISM, null)
+                val seeding = isNew(engine, theirHello.device)
+                val settles = ArrayList<Seeding.Settle>()
+                val theirs = ArrayList<Change>()
+                var pages = 0
+                while (true) {
+                    val page = reply.batch ?: return@withTimeout fail(peer, SyncFailure.OTHER, null)
+                    if (page.protocol > SyncHello.PROTOCOL) return@withTimeout fail(peer, SyncFailure.NEWER_PRISM, null)
+                    if (++pages > MAX_PAGES) return@withTimeout fail(peer, SyncFailure.OTHER, null)
                     val won = withContext(Dispatchers.IO) {
-                        val seeded = if (!isNew(engine, theirHello.device)) Seeding.Result.NONE
-                            else Seeding.prepare(engine.store, kinds, theirs, if (yields) LookSide.THEIRS else LookSide.BY_STAMP)
-                        seeded.taken.forEach { (k, n) -> counts[k] = (counts[k] ?: 0) + n }
-                        engine.receive(theirs).also { Seeding.settle(engine.store, kinds, seeded.settle) }
+                        if (seeding) {
+                            val seeded = Seeding.prepare(engine.store, kinds, page, if (yields) LookSide.THEIRS else LookSide.BY_STAMP)
+                            seeded.taken.forEach { (k, n) -> counts[k] = (counts[k] ?: 0) + n }
+                            settles += seeded.settle
+                            theirs += page.changes.filter { isListChange(it.kind) }
+                        }
+                        engine.receive(page)
                     }
                     won.groupingBy { kindOf(it.kind) }.eachCount().forEach { (k, n) -> counts[k] = (counts[k] ?: 0) + n }
-                    val mine = engine.answer(theirHello)
-                    val reply2 = decodeReply(t.exchange(peer, encode(SyncRequest(me, batch = mine, yields = yields))))
-                    reply2.error?.let { return@withTimeout fail(peer, failureOf(it), null) }
-                    met.add(theirHello.device, peer.id, now())
-                    mine.changes.size
+                    if (!page.more) break
+                    reply = ask(SyncRequest(engine.store.device, hello = engine.hello()))
+                    reply.error?.let { return@withTimeout fail(peer, failureOf(it), null) }
+                    reply.hello?.let { theirHello = it }
                 }
-            } catch (e: CancellationException) {
-                if (e is kotlinx.coroutines.TimeoutCancellationException) fail(peer, SyncFailure.UNREACHABLE, e) else throw e
-            } catch (e: java.io.IOException) {
-                fail(peer, SyncFailure.UNREACHABLE, e)
-            } catch (e: Exception) {
-                fail(peer, SyncFailure.OTHER, e)
+                if (settles.isNotEmpty()) withContext(Dispatchers.IO) { Seeding.settle(engine.store, kinds, settles, theirs) }
+                // Round 2: this device's pages, each answering the other's latest hello.
+                var sent = 0
+                pages = 0
+                var answering = theirHello
+                while (true) {
+                    val mine = withContext(Dispatchers.IO) { engine.answer(answering, maxChanges = pageChanges) }
+                    val r = ask(SyncRequest(engine.store.device, batch = mine, yields = yields))
+                    r.error?.let { return@withTimeout fail(peer, failureOf(it), null) }
+                    sent += mine.changes.size
+                    if (!mine.more) break
+                    if (++pages > MAX_PAGES) return@withTimeout fail(peer, SyncFailure.OTHER, null)
+                    answering = r.hello ?: return@withTimeout fail(peer, SyncFailure.OTHER, null)
+                }
+                met.add(theirHello.device, peer.id, now())
+                sent
             }
+        } catch (e: CancellationException) {
+            if (e is kotlinx.coroutines.TimeoutCancellationException) fail(peer, SyncFailure.UNREACHABLE, e) else throw e
+        } catch (e: java.io.IOException) {
+            fail(peer, SyncFailure.UNREACHABLE, e)
+        } catch (e: SyncRefusedException) {
+            fail(peer, SyncFailure.OTHER, e)
+        } catch (e: Exception) {
+            fail(peer, SyncFailure.OTHER, e)
         }
     }
 
+    /** A first exchange being answered here, page by page: what settles once its last page is in. */
+    private class Serving(val settles: MutableList<Seeding.Settle> = ArrayList(), val theirs: MutableList<Change> = ArrayList(), var kept: Int = 0)
+    private val serving = HashMap<String, Serving>()
+
     /**
-     * Another device's request (the transport hands it in after checking the seal): round 1 gets this device's answer
-     * and hello (after a scan, so the answer holds the newest edits), round 2 is applied. [from] must be paired.
+     * Another device's request (the transport hands it in after checking the seal): a hello gets this device's next page
+     * and its own hello (after a scan, so the answer holds the newest edits); a page is applied, and answered with a
+     * fresh hello while more pages follow. [from] must be paired.
      */
     suspend fun serve(from: SyncPeer, request: ByteArray): ByteArray {
         if (pairedPeers.value.none { it.id == from.id }) return encode(SyncReply(error = ERR_NOT_PAIRED))
@@ -332,27 +382,41 @@ class SyncRunner(
                     req.hello != null -> {
                         if (req.hello.protocol > SyncHello.PROTOCOL) return@withContext encode(SyncReply(error = ERR_NEWER))
                         runCatching { engine.scan() }.onFailure { log("sync: scan failed: $it") }
-                        encode(SyncReply(batch = engine.answer(req.hello), hello = engine.hello()))
+                        encode(SyncReply(batch = engine.answer(req.hello, maxChanges = pageChanges), hello = engine.hello()))
                     }
                     req.batch != null -> {
                         if (req.batch.protocol > SyncHello.PROTOCOL) return@withContext encode(SyncReply(error = ERR_NEWER))
                         // A first exchange only adds: what was kept here goes back to the other device in a moment.
-                        val seeded = if (!isNew(engine, req.device)) Seeding.Result.NONE
-                            else Seeding.prepare(engine.store, kinds, req.batch, if (req.yields) LookSide.OURS else LookSide.BY_STAMP)
+                        val first = isNew(engine, req.device)
+                        val sv = if (!first) null else synchronized(serving) { serving.getOrPut(from.id) { Serving() } }
+                        if (sv != null) {
+                            val seeded = Seeding.prepare(engine.store, kinds, req.batch, if (req.yields) LookSide.OURS else LookSide.BY_STAMP)
+                            sv.kept += seeded.keptBack
+                            sv.settles += seeded.settle
+                            sv.theirs += req.batch.changes.filter { isListChange(it.kind) }
+                        }
                         engine.receive(req.batch)
-                        val settled = Seeding.settle(engine.store, kinds, seeded.settle)
+                        if (req.batch.more) return@withContext encode(SyncReply(hello = engine.hello()))
+                        synchronized(serving) { serving.remove(from.id) }
+                        val settled = if (sv == null) 0 else Seeding.settle(engine.store, kinds, sv.settles, sv.theirs)
                         met.add(req.device, from.id, now())
-                        if (seeded.keptBack + settled > 0) scope.launch { delay(debounceMs); syncAll() }
+                        if ((sv?.kept ?: 0) + settled > 0) scope.launch { delay(debounceMs); syncAll() }
                         encode(SyncReply())
                     }
                     else -> encode(SyncReply(error = ERR_BAD))
                 }
             } catch (e: Exception) {
                 log("sync: a request from ${from.id} failed: $e")
-                encode(SyncReply(error = ERR_OTHER))
+                synchronized(serving) { serving.remove(from.id) }
+                encode(SyncReply(error = if (e is SyncRefusedException) ERR_REFUSED else ERR_OTHER))
             }
         }
     }
+
+    private val listKinds: Set<String> = kinds.filterIsInstance<ListKind>().map { it.name }.toSet()
+
+    /** A list's entry, value or order change (kept through a first exchange to settle its order). */
+    private fun isListChange(kind: String) = kind.substringBefore('#') in listKinds
 
     /** Whether [device] is a new peer: this device has never finished an exchange with it ([MetPeers]). */
     private fun isNew(engine: SyncEngine, device: String) = device != engine.store.device && device !in met
@@ -393,6 +457,10 @@ class SyncRunner(
         const val ERR_DATA = "data"
         const val ERR_BAD = "bad-request"
         const val ERR_OTHER = "other"
+        /** The page didn't answer a hello of the receiver's (it synced with someone else meanwhile): the next try works. */
+        const val ERR_REFUSED = "refused"
+        /** Pages either way in one exchange, at most (about 2 MB each). */
+        const val MAX_PAGES = 10_000
 
         private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
 
@@ -403,6 +471,7 @@ class SyncRunner(
         private fun failureOf(error: String) = when (error) {
             ERR_NOT_PAIRED -> SyncFailure.NOT_PAIRED
             ERR_NEWER -> SyncFailure.NEWER_PRISM
+            ERR_DATA -> SyncFailure.OTHER
             else -> SyncFailure.OTHER
         }
 
@@ -417,12 +486,28 @@ class SyncRunner(
         private fun kindOf(kind: String) = kind.substringBefore('#')
 
         /** The plain words for [reason] (logs, and the screen's fallback; screens word it in the listener's language). */
-        fun words(reason: SyncFailure): String = when (reason) {
+        fun words(reason: SyncFailure, kinds: List<String> = emptyList()): String = when (reason) {
             SyncFailure.UNREACHABLE -> "The other device didn't answer. Check that both are on the same Wi-Fi with Prism open."
             SyncFailure.NOT_PAIRED -> "The other device doesn't know this one. Pair them again with the QR code."
             SyncFailure.NEWER_PRISM -> "The other device has a newer Prism. Update Prism here to keep them in sync."
             SyncFailure.DATA -> "Prism couldn't read its sync data on this device."
             SyncFailure.OTHER -> "Something went wrong while syncing. Prism will try again."
+            SyncFailure.STUCK -> "Some changes couldn't be saved on this device yet" +
+                (kinds.map(::kindWords).distinct().takeIf { it.isNotEmpty() }?.joinToString(", ", " (", ")") ?: "") + ". Prism will try again."
+        }
+
+        /** A kind's name in plain words (logs and the English fallback). */
+        fun kindWords(kind: String): String = when (kind.substringBefore('#')) {
+            SyncKinds.PLAYLIST, SyncKinds.PLAYLIST_SONG, SyncKinds.SAVED_PLAYLIST, SyncKinds.KEPT_PLAYLIST -> "playlists"
+            SyncKinds.FOLDER, SyncKinds.FOLDER_OF -> "folders"
+            SyncKinds.ALBUM -> "albums"
+            SyncKinds.PLAY -> "Replay"
+            SyncKinds.LOOK -> "Looks"
+            SyncKinds.SETTING -> "settings"
+            SyncKinds.TAG -> "tags"
+            SyncKinds.USER_LYRICS, SyncKinds.LYRIC_OFFSET -> "lyrics"
+            SyncKinds.COVER -> "covers"
+            else -> "song choices"
         }
     }
 }

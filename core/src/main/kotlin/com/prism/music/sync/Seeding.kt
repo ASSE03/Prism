@@ -35,8 +35,11 @@ object Seeding {
         companion object { val NONE = Result(0, emptyMap()) }
     }
 
-    /** A list ([kind], [listId]) whose order follows the copy that won: its member ids in that copy's order. */
-    data class Settle(val kind: String, val listId: String, val order: List<String>)
+    /**
+     * A list ([kind], [listId]) whose order follows the copy that won: [order], its member ids in that copy's order, or
+     * null when the other device's copy won (its order is read from all the pages it sent, at [settle]).
+     */
+    data class Settle(val kind: String, val listId: String, val order: List<String>?)
 
     /** Prepares [store] (and the app, for what it takes) for [batch] from a new peer. */
     fun prepare(store: SyncStore, kinds: List<DataKind>, batch: SyncBatch, look: LookSide = LookSide.BY_STAMP): Result {
@@ -52,17 +55,7 @@ object Seeding {
         fun follow(key: ItemKey, ours: Boolean) {
             for (l in lists.values) {
                 if (l.parent != key.kind || '/' in key.id) continue
-                val order = if (ours) OrderedLists.members(store, l.name, key.id).map { it.id }
-                else {
-                    val entries = HashMap<ItemKey, Change>()
-                    var orderItem: Change? = null
-                    for (c in batch.changes) {
-                        if (c.kind == l.name && OrderedLists.listOf(c.id) == key.id) { if (Merge.wins(c, entries[c.key])) entries[c.key] = c }
-                        else if (c.kind == OrderedLists.orderKind(l.name) && c.id == key.id && Merge.wins(c, orderItem)) orderItem = c
-                    }
-                    OrderedLists.resolve(entries.values.sortedBy { it.id }, orderItem).map { it.id }
-                }
-                settle += Settle(l.name, key.id, order)
+                settle += Settle(l.name, key.id, if (ours) OrderedLists.members(store, l.name, key.id).map { it.id } else null)
             }
         }
         for ((key, c) in incoming) {
@@ -91,32 +84,47 @@ object Seeding {
         for (e in adopt) {
             val entryKind = e.kind.substringBefore('#')
             val k = lists[entryKind] ?: continue
-            touched.getOrPut(k.name) { LinkedHashSet() } += if (e.kind == entryKind) OrderedLists.listOf(e.id) else e.id
+            touched.getOrPut(k.name) { LinkedHashSet() } += if (e.kind == OrderedLists.orderKind(entryKind)) e.id else OrderedLists.listOf(e.id)
         }
         for ((kind, ids) in touched) lists.getValue(kind).applyIncoming(ids.associateWith { OrderedLists.members(store, kind, it) })
         return Result(keep.size, adopt.groupingBy { it.kind.substringBefore('#') }.eachCount(), settle)
     }
 
     /**
-     * After the batch is in: each list of [settles] is put in the order of the copy that won, the other copy's songs after
-     * it (none goes). Written as this device's change (it goes to the other device) and delivered to the app. Returns how
-     * many lists changed.
+     * After the whole batch is in (every page): each list of [settles] is put in the order of the copy that won, the other
+     * copy's songs after it (none goes). [theirs]: the other device's changes, every page of them (its copy's order is
+     * read from them). Written as this device's change (it goes to the other device) and delivered to the app. Returns
+     * how many lists changed.
      */
-    fun settle(store: SyncStore, kinds: List<DataKind>, settles: List<Settle>): Int {
+    fun settle(store: SyncStore, kinds: List<DataKind>, settles: List<Settle>, theirs: List<Change> = emptyList()): Int {
         val lists = kinds.filterIsInstance<ListKind>().associateBy { it.name }
         var n = 0
         for (s in settles) {
             val kind = lists[s.kind] ?: continue
             if (store.value(kind.parent ?: continue, s.listId) == null) continue
+            val order = s.order ?: theirOrder(theirs, s.kind, s.listId)
             val now = OrderedLists.members(store, s.kind, s.listId)
             val byId = now.associateBy { it.id }
-            val target = s.order.mapNotNull { byId[it] } + now.filter { it.id !in s.order }
+            val target = order.mapNotNull { byId[it] } + now.filter { it.id !in order }
             if (target.map { it.id } == now.map { it.id }) continue
             OrderedLists.set(store, s.kind, s.listId, target)
             kind.applyIncoming(mapOf(s.listId to OrderedLists.members(store, s.kind, s.listId)))
             n++
         }
         return n
+    }
+
+    /** The other device's copy of a list, from what it sent: its member ids in order. */
+    private fun theirOrder(theirs: List<Change>, entryKind: String, listId: String): List<String> {
+        val entries = HashMap<ItemKey, Change>()
+        var orderItem: Change? = null
+        for (c in theirs) {
+            if (c.kind == entryKind && OrderedLists.listOf(c.id) == listId) { if (Merge.wins(c, entries[c.key])) entries[c.key] = c }
+            else if (c.kind == OrderedLists.orderKind(entryKind) && c.id == listId && Merge.wins(c, orderItem)) orderItem = c
+        }
+        // Only the order matters here: each live entry stands in for its own value.
+        val live = entries.values.sortedBy { it.id }
+        return OrderedLists.resolve(live, live.filter { it.value != null }.map { it.copy(kind = OrderedLists.valueKind(entryKind)) }, orderItem).map { it.id }
     }
 
     private fun rule(key: ItemKey, ours: String, theirs: String, registers: Map<String, RegisterKind>, look: LookSide): Boolean? {

@@ -6,6 +6,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import com.prism.music.sync.control.MemorySyncPairings
 import com.prism.music.sync.control.SyncPeer
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -205,12 +206,19 @@ class SyncRunnerTest {
         phone.wire = Wire(phonePeer) { pc }.also { phone.runner.transport = it }
         pc.transport = Wire(pcPeer) { phone.runner }
         phone.albums.data["MPREb_one"] = "{}"
-        // The computer pulls: its store refuses the batch while the app's store fails.
-        assertFalse(pc.exchangeWith(phonePeer))
+        // The computer pulls: the page lands in its sync store, but the app's store fails, so the change waits there
+        // (the engine's quarantine) and the state says so in plain words.
+        assertTrue(pc.exchangeWith(phonePeer))
         assertTrue(failing.data.isEmpty())
+        val stuck = pc.status.value as SyncStatus.Failed
+        assertEquals(SyncFailure.STUCK, stuck.reason)
+        assertEquals(listOf(SyncKinds.ALBUM), stuck.kinds)
+        val state = pc.state.value as com.prism.music.sync.control.SyncState.Failed
+        assertTrue(state.reason, "albums" in state.reason)
         failing.broken = false
         assertTrue(pc.exchangeWith(phonePeer))
         assertEquals(setOf("MPREb_one"), failing.data.keys)
+        assertTrue(pc.status.value is SyncStatus.Done)
     }
 
     @Test
@@ -311,5 +319,82 @@ class SyncRunnerTest {
         assertTrue(phone2.exchangeWith(pcPeer))
         assertEquals("B, newer t=2", phoneKind.inner.data["prism:b"])
         assertEquals("B, newer t=2", pcKind.inner.data["prism:b"])
+    }
+
+    @Test
+    fun aBigExchangeGoesPageByPageBothWays() = runBlocking {
+        val phoneAlbums = MapKind(SyncKinds.ALBUM)
+        val pcAlbums = MapKind(SyncKinds.ALBUM)
+        val phone = SyncRunner(MemorySyncStorage(), listOf(phoneAlbums), pairs(pcPeer), scope, pageChanges = 3)
+        val pc = SyncRunner(MemorySyncStorage(), listOf(pcAlbums), pairs(phonePeer), scope, pageChanges = 3)
+        val toPc = Wire(phonePeer) { pc }.also { phone.transport = it }
+        pc.transport = Wire(pcPeer) { phone }
+        repeat(20) { phoneAlbums.data["MPREb_p$it"] = "{\"n\":$it}" }
+        repeat(11) { pcAlbums.data["MPREb_c$it"] = "{}" }
+        // A first exchange (seeded) and a later one, each needing several pages either way.
+        assertTrue(phone.runFirstSync(pcPeer))
+        assertEquals(31, phoneAlbums.data.size)
+        assertEquals(31, pcAlbums.data.size)
+        assertTrue("several pages went", toPc.requests.get() > 8)
+        repeat(20) { phoneAlbums.data.remove("MPREb_p$it") }
+        repeat(7) { phoneAlbums.data["MPREb_n$it"] = "{}" }
+        assertEquals(1, phone.syncAll())
+        assertEquals(phoneAlbums.data, pcAlbums.data)
+        assertEquals(18, pcAlbums.data.size)
+    }
+
+    @Test
+    fun theRunnerIsTheSyncControl() = runBlocking {
+        val phone = Device(phonePeer, pcPeer)
+        val pc = Device(pcPeer, phonePeer)
+        pair(phone, pc)
+        val control: com.prism.music.sync.control.SyncControl = phone.runner
+        assertEquals(listOf(pcPeer), control.pairedPeers.value)
+        assertEquals(null, control.lastSynced(pcPeer))
+        phone.albums.data["MPREb_one"] = "{}"
+        // firstSync returns at once; the state follows it to Done, marked as the first sync, with what came in.
+        pc.settings.data["accent"] = "i:3"
+        control.firstSync(pcPeer)
+        val done = kotlinx.coroutines.withTimeout(5_000) {
+            control.state.first { it is com.prism.music.sync.control.SyncState.Done } as com.prism.music.sync.control.SyncState.Done
+        }
+        assertTrue(done.first)
+        assertEquals(pcPeer, done.peer)
+        assertEquals(setOf("MPREb_one"), pc.albums.data.keys)
+        assertTrue((control.lastSynced(pcPeer) ?: 0) > 0)
+        // The answering side knows when it last synced too.
+        assertTrue((pc.runner.lastSynced(phonePeer) ?: 0) > 0)
+        // Sync now runs off Wi-Fi as well (the listener asked).
+        phone.albums.data["MPREb_two"] = "{}"
+        control.syncNow()
+        kotlinx.coroutines.withTimeout(5_000) { while ("MPREb_two" !in pc.albums.data) kotlinx.coroutines.delay(20) }
+        // Forgetting: the pairing goes, and so does its last sync; nothing goes to it any more.
+        control.forget(pcPeer)
+        assertTrue(control.pairedPeers.value.isEmpty())
+        assertEquals(null, control.lastSynced(pcPeer))
+        phone.albums.data["MPREb_three"] = "{}"
+        assertEquals(0, phone.runner.syncAll())
+        assertFalse("MPREb_three" in pc.albums.data)
+    }
+
+    @Test
+    fun metDevicesAreKeptWithTheirPairingAndForgotten() {
+        val f = java.io.File.createTempFile("met", ".txt").apply { delete() }
+        try {
+            val met = MetPeers(f)
+            met.add("dev-a", "pc", 1000)
+            met.add("dev-b", "pc", 2000)
+            met.add("dev-c", "tablet", 500)
+            val again = MetPeers(f)
+            assertTrue("dev-a" in again && "dev-c" in again)
+            assertEquals(2000L, again.lastSynced("pc"))
+            again.forget("pc")
+            val third = MetPeers(f)
+            assertFalse("dev-a" in third || "dev-b" in third)
+            assertTrue("dev-c" in third)
+            assertEquals(null, third.lastSynced("pc"))
+        } finally {
+            f.delete()
+        }
     }
 }
