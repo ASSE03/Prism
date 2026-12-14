@@ -53,6 +53,7 @@ class SongVersions(private val prefs: SharedPreferences) {
         ed.apply()
         _picks.value = read(if (pick == null || pick.id == songId) _picks.value - songId else _picks.value + (songId to pick))
         shownPicks.value = _picks.value
+        com.prism.music.sync.SyncSignal.changed()
     }
 
     /**

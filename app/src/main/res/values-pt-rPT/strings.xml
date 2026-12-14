@@ -6302,4 +6302,17 @@
     <string name="device_sync_pair_body">Recebe as tuas playlists, Looks e Replay deste telemóvel, e a partir daí as alterações vão nos dois sentidos.</string>
     <string name="device_sync_other_account">%1$s tem sessão iniciada noutra conta do YouTube, por isso não vai sincronizar. Inicia sessão na mesma conta nos dois e emparelha de novo.</string>
     <string name="device_sync_suspended">Sincronizado com outra conta do YouTube. Emparelhe novamente para sincronizar.</string>
+    <!-- Phone/desktop sync: why a sync didn't finish (after "Couldn't sync: ") -->
+    <string name="sync_failed_unreachable">O teu outro dispositivo não respondeu. Verifica se os dois estão na mesma rede Wi-Fi com o Prism aberto.</string>
+    <string name="sync_failed_not_paired">O teu outro dispositivo já não reconhece este. Emparelha-os de novo com o código QR.</string>
+    <string name="sync_failed_newer">O teu outro dispositivo tem um Prism mais recente. Atualiza o Prism aqui para os manter sincronizados.</string>
+    <string name="sync_failed_older">Atualiza o Prism no teu outro dispositivo para continuares a sincronizar.</string>
+    <string name="sync_failed_data">O Prism não conseguiu ler os dados de sincronização neste dispositivo.</string>
+    <string name="sync_failed_other">Algo correu mal ao sincronizar. O Prism vai tentar de novo.</string>
+    <string name="sync_failed_stuck">Algumas alterações ainda não puderam ser guardadas neste dispositivo. O Prism vai tentar de novo.</string>
+    <string name="sync_failed_still_syncing">Ainda a sincronizar. O Prism vai continuar de onde parou.</string>
+    <string name="sync_held_mass">Desapareceu muita coisa de uma só vez neste dispositivo, por isso o Prism reteve isso para proteger os teus outros dispositivos. Se foi de propósito, toca em Sincronizar agora.</string>
+    <string name="sync_failed_full">Há mais para sincronizar do que cabe neste dispositivo. O que cabe está sincronizado e o resto espera.</string>
+    <string name="sync_held_too_big">Alguns itens são demasiado grandes para sincronizar e ficam neste dispositivo.</string>
+    <string name="sync_held_newer">Algumas alterações vieram de uma versão mais recente do Prism. Ficam guardadas para os teus outros dispositivos. Atualiza o Prism aqui para as veres.</string>
 </resources>

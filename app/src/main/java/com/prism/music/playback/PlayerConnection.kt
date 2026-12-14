@@ -273,6 +273,7 @@ class PlayerConnection(private val context: Context, private val c: AppContainer
     fun setLyricOffset(ms: Long) {
         val key = offsetKey() ?: return
         c.lyricOffsets.edit().apply { if (ms == 0L) remove(key) else putLong(key, ms) }.apply()
+        com.prism.music.sync.SyncSignal.changed()
         _lyricOffset.value = ms
         updateShift()
     }

@@ -229,6 +229,14 @@ val copyShared by tasks.registering(Sync::class) {
             // database, its tags and its playlist file (data/library/prism.json). Room's Android-only raw SQL has desktop
             // stand-ins (com.prism.music.data.DesktopSql, androidx.sqlite.db, android.database). Keys by the Camelot wheel.
             "com/prism/music/data/PrismLibrary.kt",
+            // Sync (plan-sync.md, Part 2): the adapters of the stores both apps keep the same way (the library file, the
+            // prefs files, the database, Looks and settings, own lyrics), shared as they are (desktop.sync.DesktopSync).
+            "com/prism/music/sync/LibraryKinds.kt",
+            "com/prism/music/sync/PrefsKinds.kt",
+            "com/prism/music/sync/DbKinds.kt",
+            "com/prism/music/sync/LookKinds.kt",
+            "com/prism/music/sync/LyricsKinds.kt",
+            "com/prism/music/sync/SyncWords.kt",
             "com/prism/music/data/SmartPlaylists.kt",
             "com/prism/music/data/SongTags.kt",
             // The tags' and measurements' tables with their DAOs (the desktop's database had the tables alone).

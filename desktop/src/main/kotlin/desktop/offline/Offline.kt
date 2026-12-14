@@ -283,7 +283,7 @@ class Offline(
                 )
             }
             val smart = if (settings != null && database != null && radio != null) {
-                val exclusions = com.prism.music.data.foryou.Exclusions(android.content.FilePrefsContext(File(dataDir, "prefs")))
+                val exclusions = com.prism.music.data.foryou.Exclusions(android.content.FilePrefsContext.shared(File(dataDir, "prefs")))
                 DesktopSmartDownloads(
                     database, downloads, { settings.current }, radio, exclusions::blocks,
                     android.content.FilePrefs(File(File(dataDir, "prefs"), "${DesktopSmartDownloads.PREFS}.json")),

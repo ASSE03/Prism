@@ -6302,4 +6302,17 @@
     <string name="device_sync_pair_body">Il reçoit vos playlists, Looks et Replay de ce téléphone, et vos changements vont ensuite dans les deux sens.</string>
     <string name="device_sync_other_account">%1$s est connecté à un autre compte YouTube, il ne se synchronisera donc pas. Connectez-vous au même compte sur les deux, puis associez de nouveau.</string>
     <string name="device_sync_suspended">Synchronisé avec un autre compte YouTube. Associez de nouveau pour synchroniser.</string>
+    <!-- Phone/desktop sync: why a sync didn't finish (after "Couldn't sync: ") -->
+    <string name="sync_failed_unreachable">Votre autre appareil n’a pas répondu. Vérifiez que les deux sont sur le même Wi-Fi avec Prism ouvert.</string>
+    <string name="sync_failed_not_paired">Votre autre appareil ne reconnaît plus celui-ci. Associez-les à nouveau avec le code QR.</string>
+    <string name="sync_failed_newer">Votre autre appareil a une version plus récente de Prism. Mettez Prism à jour ici pour qu’ils restent synchronisés.</string>
+    <string name="sync_failed_older">Mettez Prism à jour sur votre autre appareil pour continuer à synchroniser.</string>
+    <string name="sync_failed_data">Prism n’a pas pu lire ses données de synchro sur cet appareil.</string>
+    <string name="sync_failed_other">Un problème est survenu pendant la synchro. Prism va réessayer.</string>
+    <string name="sync_failed_stuck">Certaines modifications n’ont pas encore pu être enregistrées sur cet appareil. Prism va réessayer.</string>
+    <string name="sync_failed_still_syncing">La synchro est encore en cours. Prism reprendra là où il s’est arrêté.</string>
+    <string name="sync_held_mass">Beaucoup d’éléments ont disparu d’un coup sur cet appareil, alors Prism a retenu la synchronisation pour protéger vos autres appareils. Si c’était voulu, touchez Synchroniser maintenant.</string>
+    <string name="sync_failed_full">Il y a plus à synchroniser que cet appareil ne peut en contenir. Ce qui tient est synchronisé, le reste attend.</string>
+    <string name="sync_held_too_big">Quelques éléments sont trop volumineux pour être synchronisés et restent sur cet appareil.</string>
+    <string name="sync_held_newer">Certaines modifications viennent d’une version plus récente de Prism. Elles sont conservées pour vos autres appareils. Mettez à jour Prism ici pour les voir.</string>
 </resources>

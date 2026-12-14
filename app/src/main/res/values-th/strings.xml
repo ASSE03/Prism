@@ -6120,4 +6120,17 @@
     <string name="device_sync_pair_body">จะได้รับเพลย์ลิสต์, Look และ Replay จากโทรศัพท์เครื่องนี้ และหลังจากนั้นการเปลี่ยนแปลงจะไปได้ทั้งสองทาง</string>
     <string name="device_sync_other_account">%1$s ลงชื่อเข้าใช้บัญชี YouTube อื่น จึงจะไม่ซิงค์ ลงชื่อเข้าใช้บัญชีเดียวกันทั้งสองเครื่องแล้วจับคู่อีกครั้ง</string>
     <string name="device_sync_suspended">ซิงค์กับบัญชี YouTube อื่นอยู่ จับคู่อีกครั้งเพื่อซิงค์</string>
+    <!-- Phone/desktop sync: why a sync didn't finish (after "Couldn't sync: ") -->
+    <string name="sync_failed_unreachable">อุปกรณ์อีกเครื่องของคุณไม่ตอบสนอง ตรวจสอบว่าทั้งสองเครื่องอยู่ใน Wi-Fi เดียวกันและเปิด Prism อยู่</string>
+    <string name="sync_failed_not_paired">อุปกรณ์อีกเครื่องของคุณไม่รู้จักเครื่องนี้แล้ว จับคู่ทั้งสองเครื่องอีกครั้งด้วยคิวอาร์โค้ด</string>
+    <string name="sync_failed_newer">อุปกรณ์อีกเครื่องของคุณมี Prism เวอร์ชันใหม่กว่า อัปเดต Prism ที่เครื่องนี้เพื่อให้ซิงค์กันต่อได้</string>
+    <string name="sync_failed_older">อัปเดต Prism ที่อุปกรณ์อีกเครื่องของคุณเพื่อให้ซิงค์กันต่อได้</string>
+    <string name="sync_failed_data">Prism อ่านข้อมูลการซิงค์บนอุปกรณ์เครื่องนี้ไม่ได้</string>
+    <string name="sync_failed_other">เกิดข้อผิดพลาดระหว่างซิงค์ Prism จะลองอีกครั้ง</string>
+    <string name="sync_failed_stuck">บางการเปลี่ยนแปลงยังบันทึกบนอุปกรณ์เครื่องนี้ไม่ได้ Prism จะลองอีกครั้ง</string>
+    <string name="sync_failed_still_syncing">กำลังซิงค์อยู่ Prism จะทำต่อจากจุดที่หยุดไว้</string>
+    <string name="sync_held_mass">มีหลายรายการหายไปพร้อมกันบนอุปกรณ์นี้ Prism จึงระงับไว้เพื่อปกป้องอุปกรณ์เครื่องอื่นของคุณ หากตั้งใจทำ ให้แตะ ซิงค์ตอนนี้</string>
+    <string name="sync_failed_full">มีข้อมูลที่ต้องซิงค์มากกว่าที่อุปกรณ์เครื่องนี้จะรองรับได้ ส่วนที่รองรับได้ซิงค์แล้ว ส่วนที่เหลือรออยู่</string>
+    <string name="sync_held_too_big">บางรายการมีขนาดใหญ่เกินกว่าจะซิงค์ได้ จึงอยู่บนอุปกรณ์เครื่องนี้ต่อไป</string>
+    <string name="sync_held_newer">มีบางการเปลี่ยนแปลงที่มาจาก Prism เวอร์ชันใหม่กว่า ระบบเก็บไว้ให้อุปกรณ์เครื่องอื่นของคุณแล้ว อัปเดต Prism ที่นี่เพื่อดูการเปลี่ยนแปลงเหล่านั้น</string>
 </resources>

@@ -384,6 +384,10 @@ interface PlayEventDao {
     fun historyFlow(limit: Int, minMs: Long): Flow<List<HistoryRow>>
 
     /** The song's latest play left, if any. */
+    /** Phone/desktop sync: the plays of these songs (to tell a play already here from a new one). */
+    @Query("SELECT * FROM play_events WHERE songId IN (:songIds)")
+    suspend fun eventsOf(songIds: List<String>): List<PlayEventEntity>
+
     @Query("SELECT MAX(timestamp) FROM play_events WHERE songId = :songId")
     suspend fun lastPlayOf(songId: String): Long?
 

@@ -6211,4 +6211,17 @@
     <string name="device_sync_pair_body">اسے اس فون سے آپ کی پلے لسٹس، Looks اور Replay ملتے ہیں، اور اس کے بعد تبدیلیاں دونوں طرف جاتی ہیں۔</string>
     <string name="device_sync_other_account">%1$s کسی دوسرے YouTube اکاؤنٹ سے سائن اِن ہے، اس لیے سنک نہیں ہوگا۔ دونوں پر ایک ہی اکاؤنٹ سے سائن اِن کر کے دوبارہ جوڑیں۔</string>
     <string name="device_sync_suspended">کسی دوسرے YouTube اکاؤنٹ کے ساتھ سنک ہوا۔ سنک کرنے کے لیے دوبارہ جوڑیں۔</string>
+    <!-- Phone/desktop sync: why a sync didn't finish (after "Couldn't sync: ") -->
+    <string name="sync_failed_unreachable">آپ کے دوسرے آلے نے جواب نہیں دیا۔ دیکھیں کہ دونوں ایک ہی Wi-Fi پر ہوں اور Prism کھلا ہو۔</string>
+    <string name="sync_failed_not_paired">آپ کا دوسرا آلہ اب اس آلے کو نہیں پہچانتا۔ QR کوڈ سے دونوں کو دوبارہ جوڑیں۔</string>
+    <string name="sync_failed_newer">آپ کے دوسرے آلے پر Prism کا نیا ورژن ہے۔ دونوں کو سنک رکھنے کے لیے یہاں Prism اپڈیٹ کریں۔</string>
+    <string name="sync_failed_older">سنک جاری رکھنے کے لیے اپنے دوسرے آلے پر Prism اپڈیٹ کریں۔</string>
+    <string name="sync_failed_data">Prism اس آلے پر اپنا سنک ڈیٹا نہیں پڑھ سکا۔</string>
+    <string name="sync_failed_other">سنک کرتے وقت کچھ گڑبڑ ہو گئی۔ Prism دوبارہ کوشش کرے گا۔</string>
+    <string name="sync_failed_stuck">کچھ تبدیلیاں اس آلے پر ابھی محفوظ نہیں ہو سکیں۔ Prism دوبارہ کوشش کرے گا۔</string>
+    <string name="sync_failed_still_syncing">سنک ابھی جاری ہے۔ Prism وہیں سے جاری رکھے گا جہاں رکا تھا۔</string>
+    <string name="sync_held_mass">اس آلے پر اچانک بہت کچھ غائب ہو گیا، اس لیے آپ کے دوسرے آلات کو محفوظ رکھنے کے لیے Prism نے اسے روک دیا۔ اگر آپ نے جان بوجھ کر ایسا کیا تھا تو ابھی سنک کریں پر ٹیپ کریں۔</string>
+    <string name="sync_failed_full">سنک کرنے کے لیے اتنا کچھ ہے کہ اس آلے میں سما نہیں سکتا۔ جو سما سکتا ہے وہ سنک ہو چکا ہے، باقی انتظار کرے گا۔</string>
+    <string name="sync_held_too_big">کچھ آئٹمز سنک کرنے کے لیے بہت بڑے ہیں اور اسی آلے پر رہتے ہیں۔</string>
+    <string name="sync_held_newer">کچھ تبدیلیاں Prism کے نئے ورژن سے آئی ہیں۔ وہ آپ کے دوسرے آلات کے لیے محفوظ رکھی گئی ہیں۔ انہیں دیکھنے کے لیے یہاں Prism اپ ڈیٹ کریں۔</string>
 </resources>

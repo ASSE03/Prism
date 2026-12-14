@@ -396,7 +396,12 @@ class Backup(private val c: AppContainer) {
             // 1.8.7 §3.2: the music videos' songs as YouTube and Prism's matches paired them, learned again when missing.
             // (The listener's picks go with the Library, download stand-ins with the Downloads, in their own files.)
             put(com.prism.music.data.meta.PlaysAs.DIR, null)
+            // Sync's own data (plan-sync.md): never in a backup. A restore starts it afresh ([applyPending]).
+            put(SYNC_DIR, null)
         }
+
+        /** Sync's folder under files/ (com.prism.music.sync.PhoneSync). */
+        const val SYNC_DIR = "sync"
 
         internal fun prefsPart(name: String): BackupPart? = if (name in PREFS_PARTS) PREFS_PARTS[name] else BackupPart.SETTINGS
         internal fun filePart(top: String): BackupPart? = if (top in FILE_PARTS) FILE_PARTS[top] else BackupPart.SETTINGS
@@ -458,6 +463,9 @@ class Backup(private val c: AppContainer) {
                     File(files, RESTORED_SETTINGS).writeText(InnerTube.json.encodeToString(RestoredSettings.serializer(), RestoredSettings(m.parts.orEmpty(), values)))
                 }
                 if (!m.withDownloads && m.downloads.isNotEmpty()) manifestFile.copyTo(File(files, REDOWNLOAD), overwrite = true)
+                // Sync starts afresh, as a new device: it never reuses its old change numbers, and its first exchange with
+                // each other device only adds (the restored copy deletes nothing there).
+                File(files, SYNC_DIR).deleteRecursively()
             }
             staging.deleteRecursively()
         }

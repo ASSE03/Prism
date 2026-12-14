@@ -6211,4 +6211,17 @@
     <string name="device_sync_pair_body">Het krijgt je playlists, Looks en Replay van deze telefoon, en daarna gaan je wijzigingen heen en weer.</string>
     <string name="device_sync_other_account">%1$s is aangemeld met een ander YouTube-account en synchroniseert daarom niet. Meld je op beide aan met hetzelfde account en koppel opnieuw.</string>
     <string name="device_sync_suspended">Gesynchroniseerd met een ander YouTube-account. Koppel opnieuw om te synchroniseren.</string>
+    <!-- Phone/desktop sync: why a sync didn't finish (after "Couldn't sync: ") -->
+    <string name="sync_failed_unreachable">Je andere apparaat gaf geen antwoord. Controleer of beide op hetzelfde wifi zitten en Prism open staat.</string>
+    <string name="sync_failed_not_paired">Je andere apparaat kent dit apparaat niet meer. Koppel ze opnieuw met de QR-code.</string>
+    <string name="sync_failed_newer">Je andere apparaat heeft een nieuwere Prism. Update Prism hier zodat ze gesynchroniseerd blijven.</string>
+    <string name="sync_failed_older">Update Prism op je andere apparaat om te blijven synchroniseren.</string>
+    <string name="sync_failed_data">Prism kon de synchronisatiegegevens op dit apparaat niet lezen.</string>
+    <string name="sync_failed_other">Er ging iets mis bij het synchroniseren. Prism probeert het opnieuw.</string>
+    <string name="sync_failed_stuck">Sommige wijzigingen konden nog niet op dit apparaat worden opgeslagen. Prism probeert het opnieuw.</string>
+    <string name="sync_failed_still_syncing">Nog bezig met synchroniseren. Prism gaat verder waar het gebleven was.</string>
+    <string name="sync_held_mass">Op dit apparaat is ineens veel verdwenen, dus Prism heeft dat tegengehouden om je andere apparaten te beschermen. Als je dat zo bedoelde, tik op Nu synchroniseren.</string>
+    <string name="sync_failed_full">Er is meer te synchroniseren dan er op dit apparaat past. Wat past is gesynchroniseerd, de rest wacht.</string>
+    <string name="sync_held_too_big">Een paar items zijn te groot om te synchroniseren en blijven op dit apparaat.</string>
+    <string name="sync_held_newer">Sommige wijzigingen komen van een nieuwere versie van Prism. Ze worden bewaard voor je andere apparaten. Werk Prism hier bij om ze te zien.</string>
 </resources>

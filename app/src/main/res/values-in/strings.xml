@@ -6120,4 +6120,17 @@
     <string name="device_sync_pair_body">Ia mendapat playlist, Look, dan Replay dari ponsel ini, lalu perubahan Anda berjalan dua arah sejak itu.</string>
     <string name="device_sync_other_account">%1$s masuk dengan akun YouTube lain, jadi tidak akan disinkronkan. Masuk dengan akun yang sama di keduanya, lalu sambungkan lagi.</string>
     <string name="device_sync_suspended">Disinkronkan dengan akun YouTube lain. Sambungkan lagi untuk menyinkronkan.</string>
+    <!-- Phone/desktop sync: why a sync didn't finish (after "Couldn't sync: ") -->
+    <string name="sync_failed_unreachable">Perangkat Anda yang lain tidak menjawab. Pastikan keduanya terhubung ke Wi-Fi yang sama dan Prism terbuka.</string>
+    <string name="sync_failed_not_paired">Perangkat Anda yang lain tidak lagi mengenali perangkat ini. Sambungkan lagi dengan kode QR.</string>
+    <string name="sync_failed_newer">Perangkat Anda yang lain memakai Prism yang lebih baru. Perbarui Prism di sini agar tetap tersinkron.</string>
+    <string name="sync_failed_older">Perbarui Prism di perangkat Anda yang lain agar sinkronisasi tetap berjalan.</string>
+    <string name="sync_failed_data">Prism tidak dapat membaca data sinkronisasinya di perangkat ini.</string>
+    <string name="sync_failed_other">Terjadi masalah saat sinkronisasi. Prism akan mencoba lagi.</string>
+    <string name="sync_failed_stuck">Beberapa perubahan belum bisa disimpan di perangkat ini. Prism akan mencoba lagi.</string>
+    <string name="sync_failed_still_syncing">Masih menyinkronkan. Prism akan melanjutkan dari bagian terakhir.</string>
+    <string name="sync_held_mass">Banyak item hilang sekaligus di perangkat ini, jadi Prism menahannya demi menjaga perangkat Anda yang lain tetap aman. Jika memang disengaja, ketuk Sinkronkan sekarang.</string>
+    <string name="sync_failed_full">Data yang harus disinkronkan lebih banyak daripada yang muat di perangkat ini. Yang muat sudah tersinkron, sisanya menunggu.</string>
+    <string name="sync_held_too_big">Beberapa item terlalu besar untuk disinkronkan dan tetap berada di perangkat ini.</string>
+    <string name="sync_held_newer">Beberapa perubahan datang dari Prism versi yang lebih baru. Perubahan itu disimpan untuk perangkat Anda yang lain. Perbarui Prism di sini untuk melihatnya.</string>
 </resources>

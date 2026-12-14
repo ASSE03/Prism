@@ -61,4 +61,15 @@ class FilePrefsContext(private val prefsDir: File) : Context(prefsDir) {
     private val opened = java.util.concurrent.ConcurrentHashMap<String, FilePrefs>()
     override fun getSharedPreferences(name: String, mode: Int): SharedPreferences =
         opened.getOrPut(name) { FilePrefs(File(prefsDir, "$name.json")) }
+
+    companion object {
+        private val shared = java.util.concurrent.ConcurrentHashMap<String, FilePrefsContext>()
+
+        /**
+         * The one context for [prefsDir] in this run: every part that reads or writes the same file (the song extras,
+         * Made for you, smart downloads, sync) then holds the same [FilePrefs], so one never writes over another's change
+         * with an old copy of the file.
+         */
+        fun shared(prefsDir: File): FilePrefsContext = shared.getOrPut(prefsDir.absoluteFile.normalize().path) { FilePrefsContext(prefsDir) }
+    }
 }

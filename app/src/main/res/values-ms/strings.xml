@@ -6120,4 +6120,17 @@
     <string name="device_sync_pair_body">Ia mendapat senarai main, Look dan Replay daripada telefon ini, dan selepas itu perubahan bergerak dua hala.</string>
     <string name="device_sync_other_account">%1$s log masuk ke akaun YouTube lain, jadi ia tidak akan disegerakkan. Log masuk ke akaun yang sama pada kedua-duanya, kemudian pasangkan semula.</string>
     <string name="device_sync_suspended">Disegerakkan dengan akaun YouTube lain. Gandingkan semula untuk menyegerak.</string>
+    <!-- Phone/desktop sync: why a sync didn't finish (after "Couldn't sync: ") -->
+    <string name="sync_failed_unreachable">Peranti anda yang lain tidak menjawab. Pastikan kedua-duanya berada pada Wi-Fi yang sama dengan Prism dibuka.</string>
+    <string name="sync_failed_not_paired">Peranti anda yang lain tidak lagi mengenali peranti ini. Gandingkan semula dengan kod QR.</string>
+    <string name="sync_failed_newer">Peranti anda yang lain mempunyai Prism yang lebih baharu. Kemas kini Prism di sini supaya kekal disegerakkan.</string>
+    <string name="sync_failed_older">Kemas kini Prism pada peranti anda yang lain untuk terus menyegerak.</string>
+    <string name="sync_failed_data">Prism tidak dapat membaca data penyegerakannya pada peranti ini.</string>
+    <string name="sync_failed_other">Sesuatu tidak kena semasa menyegerak. Prism akan cuba lagi.</string>
+    <string name="sync_failed_stuck">Sebahagian perubahan belum dapat disimpan pada peranti ini. Prism akan cuba lagi.</string>
+    <string name="sync_failed_still_syncing">Masih menyegerak. Prism akan menyambung dari tempat ia berhenti.</string>
+    <string name="sync_held_mass">Banyak item hilang serentak pada peranti ini, jadi Prism menahannya untuk memastikan peranti anda yang lain selamat. Jika memang disengajakan, ketik Segerakkan sekarang.</string>
+    <string name="sync_failed_full">Terdapat lebih banyak untuk disegerakkan berbanding yang muat pada peranti ini. Yang muat sudah disegerakkan, selebihnya menunggu.</string>
+    <string name="sync_held_too_big">Beberapa item terlalu besar untuk disegerakkan dan kekal pada peranti ini.</string>
+    <string name="sync_held_newer">Sesetengah perubahan datang daripada Prism versi lebih baharu. Perubahan itu disimpan untuk peranti anda yang lain. Kemas kini Prism di sini untuk melihatnya.</string>
 </resources>

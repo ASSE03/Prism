@@ -6120,4 +6120,17 @@
     <string name="device_sync_pair_body">它会收到这部手机上的播放列表、Look 和 Replay，之后你的更改会双向同步。</string>
     <string name="device_sync_other_account">%1$s 登录的是另一个 YouTube 账号，所以不会同步。请在两边登录同一个账号，然后重新配对。</string>
     <string name="device_sync_suspended">已与另一个 YouTube 账号同步。请重新配对以同步。</string>
+    <!-- Phone/desktop sync: why a sync didn't finish (after "Couldn't sync: ") -->
+    <string name="sync_failed_unreachable">你的另一台设备没有响应。请确认两台设备在同一个 Wi-Fi 下，并且都已打开 Prism。</string>
+    <string name="sync_failed_not_paired">你的另一台设备已不再识别这台设备。请用二维码重新配对。</string>
+    <string name="sync_failed_newer">你的另一台设备上的 Prism 版本更新。请在这里更新 Prism，以保持同步。</string>
+    <string name="sync_failed_older">请在你的另一台设备上更新 Prism，以继续同步。</string>
+    <string name="sync_failed_data">Prism 无法读取这台设备上的同步数据。</string>
+    <string name="sync_failed_other">同步时出了点问题。Prism 会再试一次。</string>
+    <string name="sync_failed_stuck">部分更改暂时无法保存到这台设备。Prism 会再试一次。</string>
+    <string name="sync_failed_still_syncing">仍在同步中。Prism 会从停下的地方继续。</string>
+    <string name="sync_held_mass">这台设备上的大量内容突然同时消失，所以 Prism 暂时拦下了，以保护你的其他设备。如果是你有意为之，请点按“立即同步”。</string>
+    <string name="sync_failed_full">要同步的内容超出了这台设备的容量。放得下的已经同步，其余的会先等待。</string>
+    <string name="sync_held_too_big">有几个项目太大，无法同步，会保留在这台设备上。</string>
+    <string name="sync_held_newer">有些更改来自更新版本的 Prism，已为你的其他设备保留。请在这台设备上更新 Prism 以查看。</string>
 </resources>

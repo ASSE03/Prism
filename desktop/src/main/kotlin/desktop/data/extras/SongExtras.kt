@@ -28,6 +28,15 @@ class OwnBestParts(private val prefs: SharedPreferences) {
     fun set(songId: String, ms: Long?) {
         if (ms == null) { marks.remove(songId); prefs.edit().remove(songId).apply() }
         else { val at = ms.coerceAtLeast(0); marks[songId] = at; prefs.edit().putLong(songId, at).apply() }
+        com.prism.music.sync.SyncSignal.changed()
+    }
+
+    /** Reads the file again (sync wrote other devices' best parts into it). */
+    fun reload() {
+        val now = HashMap<String, Long>()
+        prefs.all.forEach { (k, v) -> v?.toString()?.toLongOrNull()?.takeIf { it >= 0 }?.let { now[k] = it } }
+        marks.keys.retainAll(now.keys)
+        marks.putAll(now)
     }
 
     /**

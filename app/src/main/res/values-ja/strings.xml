@@ -6120,4 +6120,17 @@
     <string name="device_sync_pair_body">このスマホのプレイリスト、Look、Replayが送られ、その後は変更が双方向に反映されます。</string>
     <string name="device_sync_other_account">%1$sは別のYouTubeアカウントでサインインしているため同期しません。両方で同じアカウントにサインインしてから、もう一度ペアリングしてください。</string>
     <string name="device_sync_suspended">別の YouTube アカウントと同期していました。同期するにはもう一度ペアリングしてください。</string>
+    <!-- Phone/desktop sync: why a sync didn't finish (after "Couldn't sync: ") -->
+    <string name="sync_failed_unreachable">もう一方のデバイスから応答がありません。両方が同じ Wi-Fi に接続され、Prism が開いているか確認してください。</string>
+    <string name="sync_failed_not_paired">もう一方のデバイスがこのデバイスを認識しなくなりました。QR コードでもう一度ペア設定してください。</string>
+    <string name="sync_failed_newer">もう一方のデバイスの Prism のほうが新しいバージョンです。同期を続けるには、こちらの Prism を更新してください。</string>
+    <string name="sync_failed_older">同期を続けるには、もう一方のデバイスの Prism を更新してください。</string>
+    <string name="sync_failed_data">このデバイスで Prism が同期データを読み取れませんでした。</string>
+    <string name="sync_failed_other">同期中に問題が起きました。Prism がもう一度試します。</string>
+    <string name="sync_failed_stuck">一部の変更をこのデバイスにまだ保存できていません。Prism がもう一度試します。</string>
+    <string name="sync_failed_still_syncing">まだ同期中です。Prism は止まったところから続けます。</string>
+    <string name="sync_held_mass">このデバイスで多くの項目が一度に消えたため、ほかのデバイスを守るために Prism が同期を保留しました。意図した操作なら「今すぐ同期」をタップしてください。</string>
+    <string name="sync_failed_full">同期するデータがこのデバイスに入りきる量を超えています。入る分は同期済みで、残りは待機しています。</string>
+    <string name="sync_held_too_big">一部のアイテムは大きすぎて同期できないため、このデバイスに残ります。</string>
+    <string name="sync_held_newer">新しいバージョンの Prism から届いた変更があります。ほかのデバイス向けに保管されています。表示するには、ここで Prism を更新してください。</string>
 </resources>

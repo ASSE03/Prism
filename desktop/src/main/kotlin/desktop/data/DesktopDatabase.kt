@@ -124,6 +124,10 @@ class DesktopDatabase private constructor(val file: File, @Volatile private var 
      * so the real file is only opened once a copy has. If it still fails after the swap, the new one is closed and the
      * old one put back from the kept copy.
      */
+    private val _replaced = kotlinx.coroutines.flow.MutableStateFlow(0)
+    /** Counts the swaps that went through ([replaceWith]): sync starts afresh after one (a library brought in). */
+    val replaced: kotlinx.coroutines.flow.StateFlow<Int> = _replaced
+
     fun replaceWith(prepared: File, keepIn: File, keepIfLibrary: Boolean = false): File? = gate.write {
         check(!closed) { "the database is closed" }
         require(prepared.isFile) { "nothing to put in place: $prepared" }
@@ -162,6 +166,7 @@ class DesktopDatabase private constructor(val file: File, @Volatile private var 
             }
             room = candidate
             current.value = candidate
+            _replaced.value = _replaced.value + 1
             return kept
         } catch (e: Throwable) {
             runCatching { staged.delete() }

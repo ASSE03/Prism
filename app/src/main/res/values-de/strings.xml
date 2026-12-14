@@ -6211,4 +6211,17 @@
     <string name="device_sync_pair_body">Es bekommt deine Playlists, Looks und Replay von diesem Handy, und Änderungen gehen ab dann in beide Richtungen.</string>
     <string name="device_sync_other_account">%1$s ist mit einem anderen YouTube-Konto angemeldet und synchronisiert deshalb nicht. Melde dich auf beiden mit demselben Konto an und kopple dann erneut.</string>
     <string name="device_sync_suspended">Mit einem anderen YouTube-Konto synchronisiert. Koppel erneut, um zu synchronisieren.</string>
+    <!-- Phone/desktop sync: why a sync didn't finish (after "Couldn't sync: ") -->
+    <string name="sync_failed_unreachable">Dein anderes Gerät hat nicht geantwortet. Prüfe, ob beide im selben WLAN sind und Prism geöffnet ist.</string>
+    <string name="sync_failed_not_paired">Dein anderes Gerät kennt dieses nicht mehr. Kopple sie noch einmal mit dem QR-Code.</string>
+    <string name="sync_failed_newer">Dein anderes Gerät hat ein neueres Prism. Aktualisiere Prism hier, damit beide synchron bleiben.</string>
+    <string name="sync_failed_older">Aktualisiere Prism auf deinem anderen Gerät, damit die Synchronisierung weiterläuft.</string>
+    <string name="sync_failed_data">Prism konnte die Synchronisierungsdaten auf diesem Gerät nicht lesen.</string>
+    <string name="sync_failed_other">Beim Synchronisieren ist etwas schiefgelaufen. Prism versucht es erneut.</string>
+    <string name="sync_failed_stuck">Einige Änderungen konnten auf diesem Gerät noch nicht gespeichert werden. Prism versucht es erneut.</string>
+    <string name="sync_failed_still_syncing">Die Synchronisierung läuft noch. Prism macht dort weiter, wo es aufgehört hat.</string>
+    <string name="sync_held_mass">Auf diesem Gerät ist auf einmal sehr viel verschwunden, deshalb hat Prism das zurückgehalten, um deine anderen Geräte zu schützen. Wenn das Absicht war, tippe auf Jetzt synchronisieren.</string>
+    <string name="sync_failed_full">Es gibt mehr zu synchronisieren, als auf dieses Gerät passt. Was passt, ist synchron, der Rest wartet.</string>
+    <string name="sync_held_too_big">Einige Elemente sind zu groß zum Synchronisieren und bleiben auf diesem Gerät.</string>
+    <string name="sync_held_newer">Einige Änderungen stammen von einer neueren Prism-Version. Sie werden für deine anderen Geräte aufbewahrt. Aktualisiere Prism hier, um sie zu sehen.</string>
 </resources>

@@ -6302,4 +6302,17 @@
     <string name="device_sync_pair_body">Ele recebe suas playlists, Looks e Replay deste celular, e daí em diante suas mudanças vão nos dois sentidos.</string>
     <string name="device_sync_other_account">%1$s está conectado a outra conta do YouTube, então não vai sincronizar. Faça login na mesma conta nos dois e pareie de novo.</string>
     <string name="device_sync_suspended">Sincronizado com outra conta do YouTube. Pareie de novo para sincronizar.</string>
+    <!-- Phone/desktop sync: why a sync didn't finish (after "Couldn't sync: ") -->
+    <string name="sync_failed_unreachable">Seu outro dispositivo não respondeu. Confira se os dois estão no mesmo Wi-Fi com o Prism aberto.</string>
+    <string name="sync_failed_not_paired">Seu outro dispositivo não reconhece mais este. Pareie os dois de novo com o QR code.</string>
+    <string name="sync_failed_newer">Seu outro dispositivo tem um Prism mais novo. Atualize o Prism aqui para mantê-los sincronizados.</string>
+    <string name="sync_failed_older">Atualize o Prism no seu outro dispositivo para continuar sincronizando.</string>
+    <string name="sync_failed_data">O Prism não conseguiu ler os dados de sincronização neste dispositivo.</string>
+    <string name="sync_failed_other">Algo deu errado ao sincronizar. O Prism vai tentar de novo.</string>
+    <string name="sync_failed_stuck">Algumas alterações ainda não puderam ser salvas neste dispositivo. O Prism vai tentar de novo.</string>
+    <string name="sync_failed_still_syncing">Ainda sincronizando. O Prism vai continuar de onde parou.</string>
+    <string name="sync_held_mass">Muita coisa sumiu de uma vez neste dispositivo, então o Prism segurou isso para proteger seus outros dispositivos. Se foi de propósito, toque em Sincronizar agora.</string>
+    <string name="sync_failed_full">Há mais coisas para sincronizar do que cabe neste dispositivo. O que cabe está sincronizado e o resto espera.</string>
+    <string name="sync_held_too_big">Alguns itens são grandes demais para sincronizar e ficam neste dispositivo.</string>
+    <string name="sync_held_newer">Algumas alterações vieram de uma versão mais nova do Prism. Elas ficam guardadas para seus outros dispositivos. Atualize o Prism aqui para vê-las.</string>
 </resources>

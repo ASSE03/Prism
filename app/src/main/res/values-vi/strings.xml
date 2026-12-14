@@ -6120,4 +6120,17 @@
     <string name="device_sync_pair_body">Nó nhận danh sách phát, Look và Replay từ điện thoại này, rồi từ đó thay đổi đi hai chiều.</string>
     <string name="device_sync_other_account">%1$s đăng nhập tài khoản YouTube khác nên sẽ không đồng bộ. Hãy đăng nhập cùng một tài khoản trên cả hai rồi ghép nối lại.</string>
     <string name="device_sync_suspended">Đã đồng bộ với một tài khoản YouTube khác. Hãy ghép nối lại để đồng bộ.</string>
+    <!-- Phone/desktop sync: why a sync didn't finish (after "Couldn't sync: ") -->
+    <string name="sync_failed_unreachable">Thiết bị kia của bạn không phản hồi. Hãy kiểm tra cả hai có cùng Wi-Fi và đang mở Prism.</string>
+    <string name="sync_failed_not_paired">Thiết bị kia của bạn không còn nhận ra thiết bị này. Hãy ghép nối lại bằng mã QR.</string>
+    <string name="sync_failed_newer">Thiết bị kia của bạn có Prism mới hơn. Hãy cập nhật Prism ở đây để hai máy luôn đồng bộ.</string>
+    <string name="sync_failed_older">Hãy cập nhật Prism trên thiết bị kia của bạn để tiếp tục đồng bộ.</string>
+    <string name="sync_failed_data">Prism không đọc được dữ liệu đồng bộ trên thiết bị này.</string>
+    <string name="sync_failed_other">Đã xảy ra lỗi khi đồng bộ. Prism sẽ thử lại.</string>
+    <string name="sync_failed_stuck">Một số thay đổi chưa lưu được trên thiết bị này. Prism sẽ thử lại.</string>
+    <string name="sync_failed_still_syncing">Vẫn đang đồng bộ. Prism sẽ tiếp tục từ chỗ đã dừng.</string>
+    <string name="sync_held_mass">Nhiều mục biến mất cùng lúc trên thiết bị này, nên Prism đã giữ lại để bảo vệ các thiết bị khác của bạn. Nếu bạn cố ý, hãy nhấn Đồng bộ ngay.</string>
+    <string name="sync_failed_full">Có nhiều thứ cần đồng bộ hơn mức thiết bị này chứa được. Phần vừa với thiết bị đã được đồng bộ, phần còn lại sẽ chờ.</string>
+    <string name="sync_held_too_big">Một vài mục quá lớn để đồng bộ và vẫn nằm trên thiết bị này.</string>
+    <string name="sync_held_newer">Một số thay đổi đến từ phiên bản Prism mới hơn. Chúng được giữ lại cho các thiết bị khác của bạn. Hãy cập nhật Prism ở đây để xem.</string>
 </resources>
