@@ -89,6 +89,49 @@ object OrderedLists {
         out
     }
 
+    /**
+     * Puts the app's own edits ([app] against [base], the list before the incoming changes) on top of the store's
+     * merged list, when the app changed a list while incoming changes to it were waiting: songs the app added or
+     * removed, new values, and its order if it moved songs. Incoming changes the app didn't touch stay.
+     */
+    fun rebase(
+        store: SyncStore,
+        entryKind: String,
+        listId: String,
+        base: List<Member>,
+        app: List<Member>,
+        same: (String, String) -> Boolean = Canonical::same,
+    ): List<Change> = synchronized(store) {
+        val before = base.associateBy { it.id }
+        val now = app.distinctBy { it.id }
+        val ids = now.mapTo(HashSet()) { it.id }
+        val order = store.get(orderKind(entryKind), listId)
+        val edits = ArrayList<Edit>()
+        for (m in now) {
+            val eid = entryId(listId, m.id)
+            val b = before[m.id]
+            if (b == null) {
+                if (store.value(entryKind, eid) == null) edits += Edit(entryKind, eid, PRESENT, after = order?.stamp)
+                val v = store.value(valueKind(entryKind), eid)
+                if (v == null || !same(v, m.value)) edits += Edit(valueKind(entryKind), eid, m.value)
+            } else if (!same(b.value, m.value)) {
+                edits += Edit(valueKind(entryKind), eid, m.value)
+            }
+        }
+        for (b in base) if (b.id !in ids) {
+            val eid = entryId(listId, b.id)
+            if (store.value(entryKind, eid) != null) edits += Edit(entryKind, eid, null)
+            if (store.value(valueKind(entryKind), eid) != null) edits += Edit(valueKind(entryKind), eid, null)
+        }
+        val out = ArrayList(store.write(edits))
+        val common = before.keys.intersect(ids)
+        if (base.map { it.id }.filter { it in common } != now.map { it.id }.filter { it in common }) {
+            val latest = (store.scan(entryKind, "$listId/").map { it.stamp } + listOfNotNull(store.get(orderKind(entryKind), listId)?.stamp)).maxOrNull()
+            out += store.put(orderKind(entryKind), listId, ids(now.map { it.id }), after = latest)
+        }
+        out
+    }
+
     /** The list from its membership items, value items and order item (see the rule above). */
     fun resolve(entries: List<Change>, values: List<Change>, order: Change?): List<Member> {
         class Live(val id: String, val value: String, val added: Stamp)

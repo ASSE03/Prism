@@ -19,11 +19,14 @@ class FakeRegisters(override val name: String, private val scanned: Boolean = tr
     var deliveries = 0
     var failNext = false
     var failAlways = false
+    /** Items this app refuses (a value a newer Prism allows that this build can't read). */
+    val rejects = HashSet<String>()
 
     override fun rows(): Map<String, String>? = if (scanned) LinkedHashMap(rows) else null
 
     override fun applyIncoming(changed: Map<String, String?>) {
         if (failAlways) throw IllegalStateException("disk full")
+        changed.keys.firstOrNull { it in rejects }?.let { throw IllegalArgumentException("can't read $it") }
         if (failNext) { failNext = false; throw IllegalStateException("disk full") }
         deliveries++
         for ((id, v) in changed) if (v == null) rows.remove(id) else rows[id] = v
@@ -34,10 +37,12 @@ class FakeRegisters(override val name: String, private val scanned: Boolean = tr
 class FakeLists(override val name: String, override val parent: String?, private val owners: FakeRegisters? = null) : ListKind {
     val lists = LinkedHashMap<String, MutableList<Member>>()
     var deliveries = 0
+    var failAlways = false
 
     override fun lists(): Map<String, List<Member>> = lists.mapValues { it.value.toList() }
 
     override fun applyIncoming(changed: Map<String, List<Member>>) {
+        if (failAlways) throw IllegalStateException("disk full")
         deliveries++
         for ((id, m) in changed) {
             if (owners != null && id !in owners.rows) throw IllegalStateException("no playlist $id")
@@ -49,7 +54,13 @@ class FakeLists(override val name: String, override val parent: String?, private
 }
 
 /** One of the listener's devices: a sync store on [storage] and the app's stores, with its clock [offset] from the world's. */
-class Device(val name: String, val world: World, var offset: Long = 0, val storage: MemorySyncStorage = MemorySyncStorage()) {
+class Device(
+    val name: String,
+    val world: World,
+    var offset: Long = 0,
+    val storage: SyncStorage = MemorySyncStorage(),
+    val limits: SyncLimits = SyncLimits(),
+) {
     val playlists = FakeRegisters(SyncKinds.PLAYLIST)
     val songs = FakeLists(SyncKinds.PLAYLIST_SONG, SyncKinds.PLAYLIST, playlists)
     private var ids = 0
@@ -61,9 +72,12 @@ class Device(val name: String, val world: World, var offset: Long = 0, val stora
 
     fun now() = world.t + offset
 
+    /** The storage, when it's the in-memory one (most tests). */
+    val mem: MemorySyncStorage get() = storage as MemorySyncStorage
+
     /** Opens the store again from its storage (an app restart). The app's own stores stay. */
     fun reopen() {
-        store = SyncStore.open(storage, { if (ids++ == 0) name else "$name-$ids" }, ::now)
+        store = SyncStore.open(storage, { if (ids++ == 0) name else "$name-$ids" }, ::now, limits = limits)
         engine = SyncEngine(store, listOf(playlists, songs, plays))
     }
 

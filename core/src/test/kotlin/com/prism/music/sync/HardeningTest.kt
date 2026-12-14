@@ -31,6 +31,11 @@ class FlakyStorage(val inner: MemorySyncStorage = MemorySyncStorage()) : SyncSto
         if (failSnapshots) throw IOException("no space")
         inner.writeSnapshot(bytes)
     }
+
+    override fun writeSnapshotStream(write: (java.io.OutputStream) -> Unit) {
+        if (failSnapshots) throw IOException("no space")
+        inner.writeSnapshotStream(write)
+    }
 }
 
 /** The second read's findings on 90a7b6d0, one or more tests each (numbers as in the fix round). */
@@ -139,7 +144,7 @@ class HardeningTest {
         phone.edit { playlists.rows["shared"] = "before the copy" }
         sync(phone, pc)
         // A new phone set up from the old one's backup: same sync folder, same id.
-        val copy = MemorySyncStorage().apply { snapshot = phone.storage.readSnapshot(); appendLog(phone.storage.readLog()) }
+        val copy = MemorySyncStorage().apply { snapshot = phone.mem.readSnapshot(); appendLog(phone.mem.readLog()) }
         val clone = Device("clone", w, storage = copy)
         clone.playlists.rows.putAll(phone.playlists.rows)
         assertEquals("phone", clone.store.device)
@@ -148,6 +153,7 @@ class HardeningTest {
         clone.edit { playlists.rows["fromClone"] = "2" } // the same change number under the same id
         sync(phone, pc)
         sync(clone, pc)
+        sync(clone, pc) // the same sign on two exchanges in a row
         assertNotEquals("phone", clone.store.device)
         sync(clone, pc); sync(phone, pc); sync(clone, pc)
         for (d in listOf(phone, pc, clone)) {
@@ -233,17 +239,17 @@ class HardeningTest {
         val tablet = Device("tablet", w)
         phone.edit { playlists.rows["x"] = "phone, early" }
         sync(phone, pc); sync(tablet, pc)
-        val oldSnap = phone.storage.readSnapshot()!!.copyOf()
-        val oldLog = phone.storage.readLog()
+        val oldSnap = phone.mem.readSnapshot()!!.copyOf()
+        val oldLog = phone.mem.readLog()
         phone.edit { playlists.rows["y"] = "y" }
         sync(phone, pc)
         w.advance(HOUR)
         tablet.edit { playlists.rows["x"] = "tablet, later" } // offline: nobody has it yet
         w.advance(HOUR)
-        phone.storage.snapshot = oldSnap
-        phone.storage.clearLog(); phone.storage.appendLog(oldLog)
+        phone.mem.snapshot = oldSnap
+        phone.mem.clearLog(); phone.mem.appendLog(oldLog)
         phone.reopen()
-        pull(phone, pc) // finds the clash, takes a new id, writes its items again
+        pull(phone, pc); pull(phone, pc) // the clash, twice: takes a new id, writes its items again
         assertNotEquals("phone", phone.store.device)
         sync(tablet, pc); sync(phone, pc); sync(tablet, pc)
         for (d in listOf(phone, pc, tablet)) assertEquals(d.name, "tablet, later", d.playlists.rows["x"])

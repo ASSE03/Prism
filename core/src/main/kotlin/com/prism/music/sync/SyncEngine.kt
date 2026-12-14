@@ -49,23 +49,31 @@ interface ListKind : DataKind {
     fun applyIncoming(changed: Map<String, List<Member>>)
 }
 
-/** A kind whose deliveries keep failing: it is retried on every receive and scan, and not scanned until it succeeds. */
+/**
+ * A kind with items whose deliveries keep failing. Those items wait in the sync store and are retried on every receive
+ * and scan. The kind's other items sync as usual.
+ */
 data class Quarantined(val kind: String, val failures: Int, val error: String, val waiting: Int)
 
 /**
  * The sync engine of one device: its [store] and the [kinds] the app registered (owners before their lists).
  *
  * - [scan]: the app's rows → local changes. Call it about 5 s after a change, and before every exchange. It first
- *   delivers anything still [SyncStore.pending], and skips kinds that still have changes waiting to reach the app, so it
- *   never writes back an old value over one that came in.
+ *   delivers anything still [SyncStore.pending], and skips the items (and lists) that still have changes waiting to
+ *   reach the app, so it never writes back an old value over one that came in.
  * - An exchange between devices A and B (the transport carries the messages, sealed):
  *   1. A sends `A.hello()`.
  *   2. B answers `B.answer(helloA)`, one page (a [SyncBatch]), and sends `B.hello()` with it.
  *   3. A calls `A.receive(page)`. While `page.more`, A sends a new `A.hello()` and B answers it with the next page.
  *   4. The same the other way round: A answers B's hello, B receives, page by page.
  *   Any step may fail or be cut off: each page lands whole or not at all, and the next exchange picks up from there.
- * - [receive] writes the page to the sync store first, then hands what won to the kinds. If a kind throws, its changes
- *   stay pending: the rest of the page lands anyway, and that kind is retried later ([quarantined] says which and why).
+ * - [receive] writes the page to the sync store first, then hands what won to the kinds, item by item where needed.
+ *   - An item (or list) the kind can't take stays pending and is retried later. The rest goes on, and
+ *     [quarantined] says which kind and why.
+ *   - At delivery, an item the app changed since the incoming change arrived keeps the app's value: it is written as
+ *     this device's newer change, never overwritten.
+ *   - [RegisterKind.applyIncoming] and [ListKind.applyIncoming] must be idempotent: after a failure an item may be
+ *     handed over again.
  *
  * Changes of kinds this app doesn't know (from a newer Prism) are kept, passed on, and delivered once a build that
  * knows the kind registers it.
@@ -73,36 +81,45 @@ data class Quarantined(val kind: String, val failures: Int, val error: String, v
 class SyncEngine(val store: SyncStore, kinds: List<DataKind>) {
     private val registers: Map<String, RegisterKind>
     private val lists: Map<String, ListKind>
-    private val failures = LinkedHashMap<String, Quarantined>()
+    private val failures = LinkedHashMap<ItemKey, Pair<Int, String>>()
 
     init {
         val names = kinds.map { it.name }
         require(names.size == names.toSet().size) { "a kind is registered twice" }
-        require(names.all { it.isNotEmpty() && it.length <= SyncStore.MAX_KIND - 6 && '#' !in it }) { "bad kind name" }
+        require(names.all { it.isNotEmpty() && it.length <= SyncStore.MAX_KIND - 6 && '#' !in it && !it.startsWith(SyncStore.INTERNAL) }) { "bad kind name" }
         registers = kinds.filterIsInstance<RegisterKind>().associateBy { it.name }
         lists = kinds.filterIsInstance<ListKind>().associateBy { it.name }
         store.listParents = lists.values.mapNotNull { k -> k.parent?.let { k.name to it } }.toMap()
+        store.knownKinds = registers.keys + lists.keys.flatMap { listOf(it, OrderedLists.valueKind(it), OrderedLists.orderKind(it)) }
     }
 
     /** The app's rows of every kind (or of [only]) written as this device's changes; the changes written. */
     @Synchronized
     fun scan(only: Collection<String>? = null): List<Change> {
         deliverPending()
-        val waiting = waitingKinds()
+        val waiting = store.pending()
         val out = ArrayList<Change>()
         for (k in registers.values) {
-            if ((only != null && k.name !in only) || k.name in waiting) continue
+            if (only != null && k.name !in only) continue
             val rows = k.rows() ?: continue
             val have = store.live(k.name)
             val edits = ArrayList<Edit>()
-            for ((id, v) in rows) { val h = have[id]; if (h == null || !k.same(h, v)) edits += Edit(k.name, id, v) }
-            for (id in have.keys) if (id !in rows) edits += Edit(k.name, id, null)
+            for ((id, v) in rows) {
+                if (ItemKey(k.name, id) in waiting) continue
+                val h = have[id]
+                if (h == null || !k.same(h, v)) edits += Edit(k.name, id, v)
+            }
+            for (id in have.keys) if (id !in rows && ItemKey(k.name, id) !in waiting) edits += Edit(k.name, id, null)
             for (chunk in chunks(edits)) out += store.write(chunk)
         }
+        val waitingLists = waiting.mapNotNullTo(HashSet()) { key -> listOwning(key.kind)?.let { it.name to listIdOf(key) } }
         for (k in lists.values) {
-            if ((only != null && k.name !in only) || k.name in waiting) continue
+            if (only != null && k.name !in only) continue
             val all = k.lists() ?: continue
-            for ((listId, members) in all) out += OrderedLists.set(store, k.name, listId, members, k::same)
+            for ((listId, members) in all) {
+                if ((k.name to listId) in waitingLists || (k.parent != null && ItemKey(k.parent!!, listId) in waiting)) continue
+                out += OrderedLists.set(store, k.name, listId, members, k::same)
+            }
         }
         return out
     }
@@ -111,87 +128,136 @@ class SyncEngine(val store: SyncStore, kinds: List<DataKind>) {
     fun hello(): SyncHello = store.hello()
 
     /** One page of the answer to another device's hello: what it hasn't seen. */
-    fun answer(hello: SyncHello, maxChanges: Int = SyncStore.PAGE_CHANGES, maxBytes: Int = SyncStore.PAGE_BYTES): SyncBatch =
+    fun answer(hello: SyncHello, maxChanges: Int = store.limits.pageChanges, maxBytes: Int = store.limits.pageBytes): SyncBatch =
         store.batchFor(hello, maxChanges, maxBytes)
 
     /**
      * Applies a page from the other device (its answer to this device's [hello]) and delivers what won to the kinds.
-     * Returns the changes that won. When [SyncBatch.more] is set, ask again with a new [hello].
+     * Returns the changes that won. When [SyncBatch.more] is set, ask again with a new [hello]. A page that landed is
+     * never reported as failed: a kind that can't take its part keeps it pending ([quarantined]).
      *
-     * @throws SyncRefusedException when the page isn't an answer to this device's hello, or is malformed (nothing applied).
+     * @throws SyncRefusedException when the page isn't an answer to this device's hello, or is over the limits
+     *   (nothing applied).
      */
     @Synchronized
     fun receive(batch: SyncBatch): List<Change> {
         val won = store.apply(batch)
-        deliverPending()
+        runCatching { deliverPending() }
         return won
     }
 
-    /** Kinds whose deliveries keep failing, for the UI ("Playlists couldn't be updated: ..."). Empty when all is well. */
-    @Synchronized fun quarantined(): List<Quarantined> = failures.values.toList()
+    /** Kinds with items whose deliveries keep failing, for the UI ("Some playlists couldn't be updated: ..."). */
+    @Synchronized fun quarantined(): List<Quarantined> =
+        failures.entries.groupBy { it.key.kind }.map { (kind, list) ->
+            Quarantined(kind, list.maxOf { it.value.first }, list.last().value.second, list.size)
+        }
+
+    /** The items (a list: its kind and list id) whose deliveries keep failing, with the last error. */
+    @Synchronized fun quarantinedItems(): Map<ItemKey, String> = failures.mapValues { it.value.second }
 
     /**
-     * Hands every pending change to its kind. Each kind is tried on its own: one that throws keeps its changes pending
-     * (and goes to [quarantined]); the others go on. Returns true when nothing is left waiting for a registered kind.
+     * Hands every pending change to its kind, item by item where needed. An item the app changed since the change
+     * arrived keeps the app's value (written as this device's newer change). Returns true when nothing is left
+     * waiting for a registered kind.
      */
     @Synchronized
     fun deliverPending(): Boolean {
         val keys = store.pending()
-        if (keys.isEmpty()) return true
+        if (keys.isEmpty()) { failures.clear(); return true }
         val byKind = keys.groupBy { it.kind }
-        val ok = HashSet<String>()
+        val done = HashSet<ItemKey>()
+        val failedParents = HashSet<ItemKey>()
+
         for (k in registers.values) {
-            val ids = byKind[k.name] ?: continue
-            attempt(k.name, ids.size) { k.applyIncoming(ids.associate { it.id to store.value(k.name, it.id) }) }?.let { ok += k.name }
+            val pend = byKind[k.name] ?: continue
+            val rows = k.rows()
+            val give = LinkedHashMap<String, String?>()
+            val local = ArrayList<Edit>()
+            for (key in pend) {
+                val incoming = store.value(k.name, key.id)
+                if (rows == null) { give[key.id] = incoming; continue }
+                val app = rows[key.id]
+                when {
+                    same(k, app, incoming) -> done += key
+                    !same(k, app, store.pendingBase(key)?.value) ->
+                        // Changed in the app since this came in: the app's value is the newer edit.
+                        { local += Edit(k.name, key.id, app, after = store.get(k.name, key.id)?.stamp); done += key }
+                    else -> give[key.id] = incoming
+                }
+            }
+            for (chunk in chunks(local)) store.write(chunk)
+            if (give.isEmpty()) continue
+            val ok = runCatching { k.applyIncoming(give) }.isSuccess
+            for ((id, v) in give) {
+                val key = ItemKey(k.name, id)
+                if (ok || attempt(key) { k.applyIncoming(mapOf(id to v)) }) { done += key; failures.remove(key) }
+            }
         }
-        val listOk = HashSet<String>()
+
         for (k in lists.values) {
             val touched = LinkedHashSet<String>()
-            byKind[k.name]?.forEach { touched += OrderedLists.listOf(it.id) }
-            byKind[OrderedLists.valueKind(k.name)]?.forEach { touched += OrderedLists.listOf(it.id) }
-            byKind[OrderedLists.orderKind(k.name)]?.forEach { touched += it.id }
+            val keysOf = HashMap<String, MutableList<ItemKey>>()
+            for (kind in listOf(k.name, OrderedLists.valueKind(k.name), OrderedLists.orderKind(k.name))) {
+                byKind[kind]?.forEach { key -> val l = listIdOf(key); touched += l; keysOf.getOrPut(l) { ArrayList() } += key }
+            }
             val parent = k.parent
             if (parent != null) byKind[parent]?.forEach { if (store.value(parent, it.id) != null) touched += it.id }
-            // A list whose owner is deleted (or not here yet) has nowhere to go: it comes whole when the owner does.
-            val deliverable = touched.filter { parent == null || store.value(parent, it) != null }
-            if (deliverable.isEmpty()) { listOk += k.name; continue }
-            attempt(k.name, deliverable.size) { k.applyIncoming(deliverable.associateWith { OrderedLists.members(store, k.name, it) }) }
-                ?.let { listOk += k.name }
-        }
-        val done = keys.filter { key ->
-            val list = listOwning(key.kind)
-            when {
-                list != null -> list.name in listOk
-                key.kind in registers -> key.kind in ok && lists.values.filter { it.parent == key.kind }.all { it.name in listOk }
-                else -> false // a kind this build doesn't know: kept for a build that does
+            if (touched.isEmpty()) continue
+            val apps = k.lists()
+            for (listId in touched) {
+                val listKeys = keysOf[listId].orEmpty()
+                // A list whose owner is deleted (or not here yet) has nowhere to go: it comes whole when the owner does.
+                if (parent != null && store.value(parent, listId) == null) { done += listKeys; continue }
+                var incoming = OrderedLists.members(store, k.name, listId)
+                val app = apps?.get(listId)
+                if (app != null) {
+                    if (sameList(k, app, incoming)) { done += listKeys; failures.remove(ItemKey(k.name, listId)); continue }
+                    val base = baseMembers(k.name, listId)
+                    if (!sameList(k, app, base)) {
+                        // Changed in the app since this came in: its own edits go in on top, then the merged list goes back.
+                        OrderedLists.rebase(store, k.name, listId, base, app, k::same)
+                        incoming = OrderedLists.members(store, k.name, listId)
+                    }
+                }
+                val delivered = attempt(ItemKey(k.name, listId)) { k.applyIncoming(mapOf(listId to incoming)) }
+                if (delivered) done += listKeys
+                else if (parent != null) failedParents += ItemKey(parent, listId)
             }
         }
-        if (done.isNotEmpty()) store.delivered(done)
-        return store.pending().none { it.kind in registers || listOwning(it.kind) != null }
+
+        // An owner (a playlist) is done once its own kind and its lists have it.
+        val finished = done - failedParents
+        if (finished.isNotEmpty()) store.delivered(finished)
+        val left = store.pending()
+        failures.keys.retainAll { f -> left.any { it == f || (listOwning(it.kind)?.name == f.kind && listIdOf(it) == f.id) } }
+        return left.none { it.kind in registers || listOwning(it.kind) != null }
     }
 
-    private inline fun attempt(kind: String, n: Int, block: () -> Unit): Unit? = try {
+    private fun attempt(key: ItemKey, block: () -> Unit): Boolean = try {
         block()
-        failures.remove(kind)
-        Unit
+        failures.remove(key)
+        true
     } catch (e: Exception) {
-        val before = failures[kind]?.failures ?: 0
-        failures[kind] = Quarantined(kind, before + 1, e.message ?: e.javaClass.simpleName, n)
-        null
+        val before = failures[key]?.first ?: 0
+        failures[key] = (before + 1) to (e.message ?: e.javaClass.simpleName)
+        false
     }
 
-    /** The kinds that still have changes waiting to reach the app (a list kind also while its owner's are waiting). */
-    private fun waitingKinds(): Set<String> {
-        val out = HashSet<String>()
-        for (key in store.pending()) {
-            listOwning(key.kind)?.let { out += it.name }
-            if (key.kind in registers) {
-                out += key.kind
-                lists.values.filter { it.parent == key.kind }.forEach { out += it.name }
-            }
-        }
-        return out
+    private fun same(k: DataKind, a: String?, b: String?) = if (a == null || b == null) a == b else k.same(a, b)
+
+    private fun sameList(k: DataKind, a: List<Member>, b: List<Member>) =
+        a.size == b.size && a.indices.all { a[it].id == b[it].id && k.same(a[it].value, b[it].value) }
+
+    /** The list as it was before its pending changes came in. */
+    private fun baseMembers(kind: String, listId: String): List<Member> {
+        fun before(c: Change): Change? = if (c.key in store.pending()) store.pendingBase(c.key) else c
+        val entries = store.scan(kind, "$listId/").mapNotNull(::before)
+        val values = store.scan(OrderedLists.valueKind(kind), "$listId/").mapNotNull(::before)
+        val order = store.get(OrderedLists.orderKind(kind), listId)?.let(::before)
+        return OrderedLists.resolve(entries, values, order)
     }
+
+    private fun listIdOf(key: ItemKey) = if (key.kind.endsWith("#order")) key.id else OrderedLists.listOf(key.id)
 
     private fun listOwning(kind: String): ListKind? =
         lists[kind] ?: lists[kind.removeSuffix("#value")]?.takeIf { kind.endsWith("#value") }
@@ -201,9 +267,9 @@ class SyncEngine(val store: SyncStore, kinds: List<DataKind>) {
     private fun chunks(edits: List<Edit>): List<List<Edit>> {
         val out = ArrayList<List<Edit>>()
         var cur = ArrayList<Edit>()
-        var bytes = 0
+        var bytes = 0L
         for (e in edits) {
-            val size = e.kind.length + e.id.length + (e.value?.length ?: 0) + 80
+            val size = SyncStore.jsonSize(e.kind) + SyncStore.jsonSize(e.id) + (e.value?.let(SyncStore::jsonSize) ?: 0) + 80L
             if (cur.isNotEmpty() && bytes + size > SyncStore.PAGE_BYTES) { out += cur; cur = ArrayList(); bytes = 0 }
             cur += e
             bytes += size
