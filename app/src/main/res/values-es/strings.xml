@@ -6273,4 +6273,5 @@
     <string name="show_playing_from_playlist_info">Muestra \"Reproduciendo desde\" con el nombre de la playlist en el reproductor y en la cola. Tócalo para abrir la playlist.</string>
     <string name="show_playing_from_playlist_keywords">reproduciendo desde playlist lista cola origen</string>
     <string name="imp_lastfm_err_pro">Last.fm ahora pide una suscripción de pago de Last.fm Pro para leer tu historial de escucha. Todavía puedes traer tu historial desde una descarga de datos de Spotify o desde Google Takeout.</string>
+    <string name="playback_transitions">Transiciones</string>
 </resources>

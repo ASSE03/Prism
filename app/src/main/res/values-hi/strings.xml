@@ -6182,4 +6182,5 @@
     <string name="show_playing_from_playlist_info">प्लेयर और कतार में प्लेलिस्ट के नाम के साथ \"से चल रहा है\" दिखाता है। प्लेलिस्ट खोलने के लिए इस पर टैप करें।</string>
     <string name="show_playing_from_playlist_keywords">से चल रहा है प्लेलिस्ट कतार स्रोत</string>
     <string name="imp_lastfm_err_pro">आपका सुनने का इतिहास पढ़ने के लिए Last.fm अब भुगतान वाला Last.fm Pro सब्सक्रिप्शन मांगता है। इसके बजाय आप अब भी Spotify डेटा डाउनलोड या Google Takeout से अपना इतिहास ला सकते हैं।</string>
+    <string name="playback_transitions">ट्रांज़िशन</string>
 </resources>

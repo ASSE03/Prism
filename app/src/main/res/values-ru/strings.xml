@@ -6364,4 +6364,5 @@
     <string name="show_playing_from_playlist_info">Показывает «Воспроизведение из» с названием плейлиста в плеере и в очереди. Нажмите, чтобы открыть плейлист.</string>
     <string name="show_playing_from_playlist_keywords">воспроизведение из плейлист очередь источник</string>
     <string name="imp_lastfm_err_pro">Last.fm теперь требует платную подписку Last.fm Pro для чтения истории прослушиваний. Вместо этого вы всё ещё можете перенести историю из архива данных Spotify или Google Takeout.</string>
+    <string name="playback_transitions">Переходы</string>
 </resources>

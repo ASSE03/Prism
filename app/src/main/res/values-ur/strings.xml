@@ -6182,4 +6182,5 @@
     <string name="show_playing_from_playlist_info">پلیئر اور قطار میں پلے لسٹ کے نام کے ساتھ \"سے چل رہا ہے\" دکھاتا ہے۔ پلے لسٹ کھولنے کے لیے اس پر ٹیپ کریں۔</string>
     <string name="show_playing_from_playlist_keywords">سے چل رہا ہے پلے لسٹ قطار ماخذ</string>
     <string name="imp_lastfm_err_pro">آپ کی سننے کی ہسٹری پڑھنے کے لیے Last.fm اب ادائیگی والی Last.fm Pro سبسکرپشن مانگتا ہے۔ اس کے بجائے آپ اب بھی Spotify ڈیٹا ڈاؤن لوڈ یا Google Takeout سے اپنی ہسٹری لا سکتے ہیں۔</string>
+    <string name="playback_transitions">ٹرانزیشنز</string>
 </resources>

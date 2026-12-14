@@ -6182,4 +6182,5 @@
     <string name="show_playing_from_playlist_info">Εμφανίζει το \"Αναπαραγωγή από\" με το όνομα της λίστας στο πρόγραμμα αναπαραγωγής και στην ουρά. Πατήστε το για να ανοίξετε τη λίστα.</string>
     <string name="show_playing_from_playlist_keywords">αναπαραγωγή από λίστα ουρά πηγή</string>
     <string name="imp_lastfm_err_pro">Το Last.fm ζητά πλέον επί πληρωμή συνδρομή Last.fm Pro για να διαβάσει το ιστορικό ακρόασής σου. Μπορείς ακόμα να φέρεις το ιστορικό σου από λήψη δεδομένων Spotify ή από το Google Takeout.</string>
+    <string name="playback_transitions">Μεταβάσεις</string>
 </resources>

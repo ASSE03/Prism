@@ -6364,4 +6364,5 @@
     <string name="show_playing_from_playlist_info">Zobrazí \"Přehrává se z\" s názvem playlistu v přehrávači i ve frontě. Klepnutím playlist otevřete.</string>
     <string name="show_playing_from_playlist_keywords">přehrává se z playlist fronta zdroj</string>
     <string name="imp_lastfm_err_pro">Last.fm teď pro čtení historie poslechu vyžaduje placené předplatné Last.fm Pro. Historii si ale stále můžeš přenést ze stažených dat Spotify nebo z Google Takeout.</string>
+    <string name="playback_transitions">Přechody</string>
 </resources>

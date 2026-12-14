@@ -6546,4 +6546,5 @@
     <string name="show_playing_from_playlist_info">يعرض \"التشغيل من\" مع اسم قائمة التشغيل في المشغّل وفي قائمة الانتظار. اضغط عليه لفتح قائمة التشغيل.</string>
     <string name="show_playing_from_playlist_keywords">التشغيل من قائمة التشغيل قائمة الانتظار المصدر</string>
     <string name="imp_lastfm_err_pro">يتطلب Last.fm الآن اشتراك Last.fm Pro مدفوعًا لقراءة سجل الاستماع الخاص بك. لا يزال بإمكانك إحضار سجلك من تنزيل بيانات Spotify أو Google Takeout بدلًا من ذلك.</string>
+    <string name="playback_transitions">الانتقالات</string>
 </resources>

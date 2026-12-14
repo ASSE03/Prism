@@ -192,8 +192,8 @@ fun PlaybackPage(bottomPadding: Dp, find: String? = null, showBack: Boolean = tr
             ) { prefs.setShuffleButton(it) }
             SwitchRow(tr(R.string.playback_keep_shuffle), s.behavior.keepShuffle, info = tr(R.string.playback_keep_shuffle_info), changed = keepShuffleChanged) { prefs.setKeepShuffle(it) }
         }
-        // Not "Crossfade": that is its first row's name (§2.7).
-        group(tr(R.string.playback_song_to_song)) {
+        // Not "Crossfade": that is its first row's name (§2.7). 1.9.0 (B4): "Transitions", with the pause/play fade too.
+        group(tr(R.string.playback_transitions)) {
             // 1.8.8: four choices with Automix, so example cards in a sheet (each draws the two volumes over the change).
             PickCardsRow(
                 tr(R.string.crossfade), Crossfade.entries, crossfade, { it.label },
@@ -243,6 +243,7 @@ fun PlaybackPage(bottomPadding: Dp, find: String? = null, showBack: Boolean = tr
                     Text(curve.detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
+            SwitchRow(tr(R.string.fade_on_pause_and_play), s.sound.pauseFade, info = tr(R.string.pausing_fades_the_sound_out_over), changed = pauseFadeChanged) { prefs.setPauseFade(it) }
         }
         // One group for the two sliders and the stopping rows (I294: the page was at six groups).
         group(tr(R.string.speed_pitch_and_fades)) {
@@ -258,7 +259,6 @@ fun PlaybackPage(bottomPadding: Dp, find: String? = null, showBack: Boolean = tr
                 tr(R.string.sleep_timer_fades_out), s.sound.sleepFadeSeconds.toFloat(), 0f..60f, { fade(it.roundToInt()) }, steps = 11,
                 info = tr(R.string.the_music_fades_out_over_the), changed = sleepFadeChanged,
             ) { prefs.setSleepFade(it.roundToInt()) }
-            SwitchRow(tr(R.string.fade_on_pause_and_play), s.sound.pauseFade, info = tr(R.string.pausing_fades_the_sound_out_over), changed = pauseFadeChanged) { prefs.setPauseFade(it) }
             SwitchRow(tr(R.string.stop_when_swiped_away), s.stopOnSwipeAway, info = tr(R.string.swiping_prism_out_of_recent_apps), changed = stopOnSwipeChanged) { prefs.setStopOnSwipeAway(it) }
             SwitchRow(tr(R.string.pause_when_muted), s.behavior.pauseOnMute, info = tr(R.string.only_the_phone_s_media_volume), changed = pauseOnMuteChanged) { prefs.setPauseOnMute(it) }
             // I41 (1.8.9.5, #627): pause instead of lowering volume when navigation speaks (playback/PauseOnDuckFocus.kt).
@@ -372,8 +372,9 @@ val playbackLookKeys: List<String> = emptyList()
  */
 val playbackOldGroups: Map<String, String> by lazy {
     mapOf(
-        tr(R.string.crossfade) to tr(R.string.playback_song_to_song),
-        tr(R.string.how_they_cross) to tr(R.string.playback_song_to_song),
+        tr(R.string.crossfade) to tr(R.string.playback_transitions),
+        tr(R.string.how_they_cross) to tr(R.string.playback_transitions),
+        tr(R.string.playback_song_to_song) to tr(R.string.playback_transitions),
         tr(R.string.speed_pitch_and_fades) to tr(R.string.speed_pitch_and_fades),
         tr(R.string.playback_speed_and_pitch) to tr(R.string.speed_pitch_and_fades),
         tr(R.string.stopping_and_pausing) to tr(R.string.speed_pitch_and_fades),
@@ -384,7 +385,7 @@ val playbackOldGroups: Map<String, String> by lazy {
 val playbackIndex: List<SettingEntry> by lazy {
     val next = tr(R.string.what_plays_next)
     val shuffle = tr(R.string.playback_queue_and_shuffle)
-    val between = tr(R.string.playback_song_to_song)
+    val between = tr(R.string.playback_transitions)
     val songsVideos = tr(R.string.playback_songs_and_videos)
     val speed = tr(R.string.speed_pitch_and_fades)
     val stopping = speed
@@ -425,12 +426,12 @@ val playbackIndex: List<SettingEntry> by lazy {
             SettingEntry(page, between, tr(R.string.match_tempo_and_beats_dj_style), tr(R.string.bpm_beatmatch), needs = crossfade),
             SettingEntry(page, between, tr(R.string.keep_an_album_s_songs_whole), tr(R.string.keep_albums_keywords), needs = crossfade),
             SettingEntry(page, between, tr(R.string.how_they_cross), tr(R.string.curve_equal_power_linear_s_curve)),
+            SettingEntry(page, between, tr(R.string.fade_on_pause_and_play), tr(R.string.pause_fade_gentle_soft)),
             SettingEntry(page, speed, speed),
             SettingEntry(page, speed, tr(R.string.speed_when_prism_starts), tr(R.string.playback_speed_default_tempo_faster_slower)),
             SettingEntry(page, speed, tr(R.string.pitch_when_prism_starts), tr(R.string.key_semitones_transpose_higher_lower_slowed)),
             SettingEntry(page, stopping, tr(R.string.sleep_timer_fades_out), tr(R.string.sleep_fade_out_bedtime)),
-            SettingEntry(page, stopping, tr(R.string.fade_on_pause_and_play), tr(R.string.pause_fade_gentle_soft)),
-            SettingEntry(page, stopping, tr(R.string.stop_when_swiped_away), tr(R.string.recents_background)),
+                        SettingEntry(page, stopping, tr(R.string.stop_when_swiped_away), tr(R.string.recents_background)),
             SettingEntry(page, stopping, tr(R.string.pause_when_muted), tr(R.string.volume_zero_mute_pause_resume)),
             SettingEntry(page, stopping, tr(R.string.playback_pause_on_duck), tr(R.string.playback_pause_on_duck_keywords)),
             SettingEntry(page, faceDownGroup, faceDownGroup),
