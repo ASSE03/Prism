@@ -114,7 +114,9 @@ fun UploadsScreen(
             deleting = null
             message = null
         } else if (state is DesktopUploads.State.Idle) {
-            uploads.load()
+            // In the screen's scope, not this effect's: the load's own Loading / Ready restarts the effect, which would
+            // cancel it after the songs' first page, before the albums, artists and later pages came.
+            scope.launch { uploads.load() }
         }
     }
 

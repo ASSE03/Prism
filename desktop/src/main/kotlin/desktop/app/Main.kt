@@ -149,9 +149,7 @@ internal fun createSignIn(
  * nothing is overwritten.
  */
 internal fun applyFirstRunDefaults(settings: SettingsRepository) {
-    if (settings.current.onboarded) return
-    DesktopDefaults.firstRun(settings)
-    settings.setOnboarded(true)
+    if (!settings.current.onboarded) settings.setOnboarded(true)
 }
 
 /** What closing the main window does: quit the app, or keep playing in the tray. */

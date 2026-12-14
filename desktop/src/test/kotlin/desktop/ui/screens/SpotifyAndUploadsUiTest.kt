@@ -81,12 +81,17 @@ class SpotifyAndUploadsUiTest {
         var entities: MutableMap<String, String> = mutableMapOf(),
         var albums: List<AlbumItem> = emptyList(),
         var artists: List<ArtistItem> = emptyList(),
+        /** How long the albums take to come, as over a network. */
+        private val albumsDelayMs: Long = 0,
     ) : UploadsRemote {
         val deleted = CopyOnWriteArrayList<String>()
         val uploaded = CopyOnWriteArrayList<String>()
 
         override suspend fun songsPage(token: String?) = Parser.UploadRows(songs.toList(), songs.size, null, entities.toMap())
-        override suspend fun albums() = Parser.UploadRows(albums, albums.size, null)
+        override suspend fun albums(): Parser.UploadRows<AlbumItem> {
+            if (albumsDelayMs > 0) kotlinx.coroutines.delay(albumsDelayMs)
+            return Parser.UploadRows(albums, albums.size, null)
+        }
         override suspend fun artists() = Parser.UploadRows(artists, artists.size, null)
         override suspend fun delete(entityId: String) {
             deleted += entityId
@@ -121,6 +126,28 @@ class SpotifyAndUploadsUiTest {
         waitFor("uploads_signed_out")
         rule.onNodeWithTag("uploads_sign_in").performClick()
         assertTrue(signInClicked)
+    }
+
+    /**
+     * 14 Dec: the screen's first load ran in an effect keyed on the load's own state, so the load's "Loading" or "Ready"
+     * restarted the effect and cancelled the load: the songs' first page showed, and albums still on their way never came.
+     */
+    @Test
+    fun albumsStillOnTheirWayArriveAfterTheSongsShow() {
+        val song = Song("u_song_1", "Morning Tape", listOf(ArtistRef("Home Band", "ar_home")), durationSec = 185)
+        val remote = FakeUploadsRemote(
+            songs = mutableListOf(song), entities = mutableMapOf("u_song_1" to "ent_1"),
+            albums = listOf(AlbumItem("alb_up", "Cassette Tapes", "Home Band", null)), albumsDelayMs = 500,
+        )
+        val uploads = DesktopUploads(remote, FilePrefs(File(dir, "u3.json")), File(dir, "k3.json"), account = { "0|sync" })
+        rule.setContent {
+            PrismDesktopTheme(darkTheme = true) {
+                UploadsScreen(uploads = uploads, isLoggedIn = true, onPlaySongs = { _, _ -> }, onNavigate = {}, pickFile = { null })
+            }
+        }
+        waitFor(UploadsTags.song("u_song_1"))
+        rule.onNodeWithTag(UploadsTags.tab(UploadsTab.ALBUMS)).performClick()
+        waitFor(UploadsTags.item("alb_up"))
     }
 
     @Test

@@ -223,10 +223,7 @@ internal fun keyTitle(key: String): String = LookLabels.title(key)
 /** Puts [keys] back to how Prism comes: look settings as the phone's reset does, the rest cleared. */
 suspend fun resetKeys(prefs: SettingsRepository, keys: List<String>) {
     val look = keys.filter { it in prefs.lookKinds }
-    if (look.isNotEmpty()) {
-        prefs.resetLookKeys(look)
-        desktop.app.DesktopDefaults.afterReset(prefs, look)
-    }
+    if (look.isNotEmpty()) prefs.resetLookKeys(look)
     val rest = keys.filter { it !in prefs.lookKinds }.toSet()
     if (rest.isNotEmpty()) prefs.editNow { p -> p.asMap().keys.filter { it.name in rest }.forEach { p.remove(it) } }
 }

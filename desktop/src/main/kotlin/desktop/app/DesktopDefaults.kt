@@ -1,7 +1,7 @@
 package desktop.app
 
 import com.prism.music.data.prefs.AppSettings
-import com.prism.music.data.prefs.SettingsRepository
+import com.prism.music.data.prefs.NewInstall
 import com.prism.music.data.prefs.asItComes
 
 /**
@@ -9,18 +9,17 @@ import com.prism.music.data.prefs.asItComes
  * the Previous button shows on the player bar. On the phone a swipe on the mini player goes back, so it hides there; a
  * mouse has only the button. Everything else comes as on the phone (floating sidebar, controls fading over the lyrics,
  * the Ambient frost, "Download liked songs automatically" on).
+ *
+ * It is one of the new install's own defaults ([NewInstall.platformOn]), so the phone's code writes it with the rest: at
+ * the first run, in the same change that tells Looks the first run's look, and back on at Reset look and "Reset this
+ * page".
  */
 object DesktopDefaults {
     const val PREVIOUS = "mini_prev_button"
 
+    /** Before any settings store is made (desktop.data.DesktopSettings.open). */
+    fun install() { NewInstall.platformOn = listOf(PREVIOUS) }
+
     /** How Prism comes on this computer: what Settings' changed dots compare with. */
-    fun comes(s: AppSettings): AppSettings = s.asItComes().copy(miniPrevButton = true)
-
-    /** The first run, before onboarded is stored (so Looks takes it as Prism's own, not a change of the listener's). */
-    fun firstRun(settings: SettingsRepository) = settings.setMiniPrevButton(true)
-
-    /** After look settings went back to how Prism comes ([keys], or every one when null): the desktop's own put back. */
-    fun afterReset(settings: SettingsRepository, keys: Collection<String>? = null) {
-        if (keys == null || PREVIOUS in keys) settings.setMiniPrevButton(true)
-    }
+    fun comes(s: AppSettings): AppSettings = s.asItComes().copy(miniPrevButton = s.asItComes().miniPrevButton || s.behavior.newInstallLook)
 }

@@ -25,7 +25,10 @@ object DesktopSettings {
     fun open(
         dataDir: File = DesktopPaths.dataDir,
         scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
-    ): SettingsRepository = SettingsRepository(Context(dataDir), scope)
+    ): SettingsRepository {
+        desktop.app.DesktopDefaults.install()
+        return SettingsRepository(Context(dataDir), scope)
+    }
 
     /** The settings' file in [dataDir]. */
     fun file(dataDir: File = DesktopPaths.dataDir): File = DesktopDataStores.fileOf(dataDir, STORE)

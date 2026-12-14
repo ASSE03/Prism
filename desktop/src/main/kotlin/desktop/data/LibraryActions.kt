@@ -131,6 +131,12 @@ class YouTubeLibraryActions(
     private val _playlistsVersion = MutableStateFlow(0)
     override val playlistsVersion: StateFlow<Int> = _playlistsVersion.asStateFlow()
 
+    /**
+     * Marks that this account's likes were read here at least once; until then a sync downloads none of them, so the whole
+     * list never comes down at once (a new install, a sign-in after signing out, another account). Gone with the account.
+     */
+    private val likesReadFile: File? = waitingFile?.let { File(it.parentFile, "likes-read") }
+
     /** Guards the waiting file and [account]. */
     private val waitingLock = Any()
     private val waitingJson = Json { ignoreUnknownKeys = true }
@@ -195,9 +201,14 @@ class YouTubeLibraryActions(
             val kept = database.write { db ->
                 // A like or unlike made while this sync ran is kept as it was made; signed out or switched meanwhile,
                 // this sync was the last account's and keeps nothing.
+                // Whether this is the account's first read here, marked under the same lock that signing out takes.
+                var firstRead: Boolean? = null
                 val waiting = synchronized(waitingLock) {
                     if (account != startedFor) null
-                    else changeWaiting { current -> settled.still + current.filter { (id, w) -> asked[id] != w } }
+                    else {
+                        likesReadFile?.let { f -> firstRead = !f.exists(); if (!f.exists()) runCatching { writeWhole(f, "1") } }
+                        changeWaiting { current -> settled.still + current.filter { (id, w) -> asked[id] != w } }
+                    }
                 } ?: return@write false
                 val dao = db.songs()
                 val before = dao.liked().mapTo(HashSet()) { it.id }
@@ -206,14 +217,15 @@ class YouTubeLibraryActions(
                 val existing = remoteSongs.map { it.id }.chunked(500).flatMap { dao.getAll(it) }.associateBy { it.id }
                 // YouTube's order, newest like first.
                 dao.upsertAll(remoteSongs.mapIndexed { i, s -> s.toEntity(existing[s.id]).copy(liked = true, likedAt = t - i) })
-                toDownload = likesToDownload(downloadLikes(), before, remoteSongs)
+                toDownload = likesToDownload(downloadLikes(), firstRead ?: before.isEmpty(), before, remoteSongs)
                 if (fetched.isNotEmpty()) {
                     likesToDrop(before, fetchedIds, LikeWaiting.keepLiked(waiting), read.complete).forEach { dao.setLiked(it, false, 0) }
                 }
                 true
             }
             if (!kept) return@withContext null
-            toDownload.forEach { runCatching { download(it) } }
+            // Not for an account that went while this sync ran.
+            if (synchronized(waitingLock) { account == startedFor }) toDownload.forEach { runCatching { download(it) } }
             settled.resend.forEach { (id, liked) -> runCatching { remote.like(id, liked) } }
             if (settled.givenUp.isNotEmpty()) LibraryStrings.notOnYouTube(settled.givenUp.size) else null
         } finally {
@@ -225,6 +237,7 @@ class YouTubeLibraryActions(
         synchronized(waitingLock) {
             account++
             changeWaiting { emptyMap() }
+            likesReadFile?.delete()
         }
     }
 
@@ -246,11 +259,11 @@ class YouTubeLibraryActions(
 
         /**
          * Likes a sync downloads with "Download liked songs automatically": the account's likes this computer didn't have
-         * yet. None on the first sync (nothing liked here before), so the whole list never downloads at once. The phone's
-         * rule (LibraryRepository.likesToDownload).
+         * yet. None on the account's first read here ([firstRead]), so the whole list never downloads at once. The phone's
+         * rule (LibraryRepository.likesToDownload), with the first read kept per account rather than read from the likes.
          */
-        internal fun likesToDownload(on: Boolean, before: Set<String>, remote: List<Song>): List<Song> =
-            if (!on || before.isEmpty()) emptyList() else remote.filter { it.id !in before }
+        internal fun likesToDownload(on: Boolean, firstRead: Boolean, before: Set<String>, remote: List<Song>): List<Song> =
+            if (!on || firstRead) emptyList() else remote.filter { it.id !in before }
 
         /** A song liked here downloads with the switch on (the phone's downloadsOnLike); a file on this computer is here already. */
         internal fun downloadsOnLike(liked: Boolean, on: Boolean, song: Song): Boolean = liked && on && !song.isLocal && !song.isRss
