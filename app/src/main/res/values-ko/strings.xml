@@ -6027,6 +6027,17 @@
     <string name="tour_1895_also_offline">인터넷이 없으면 재생과 셔플은 오프라인에서 재생되는 곡만 골라요</string>
     <string name="tour_1895_also_duck">%1$s: 음악 소리가 작아지는 대신 일시중지돼요</string>
     <string name="tour_1895_also_cover">플레이어의 커버를 탭하면 할 동작을 고르세요</string>
+    <string name="tour_190_everywhere_title">어디서나 Prism</string>
+    <string name="tour_190_everywhere_about">이제 Prism이 컴퓨터에도 와요. 재생목록도 함께 따라갈 수 있어요.</string>
+    <string name="tour_190_everywhere_point_1">Windows용 Prism(미리보기): Prism Connect로 이 휴대전화에서 로그인하세요</string>
+    <string name="tour_190_everywhere_point_2">%1$s: 계정에 로그인한 모든 기기에서 Prism 재생목록 사용</string>
+    <string name="tour_190_everywhere_point_3">다른 곳에서 바꾼 좋아요와 재생목록이 Prism을 열 때 들어와요</string>
+    <string name="tour_190_everywhere_point_4">%1$s: Android Auto에 보여 줄 항목을 고르세요. 아티스트는 모든 곡을 보여 줘요</string>
+    <string name="tour_190_everywhere_coach">%1$s 항목을 탭해 켜세요.</string>
+    <string name="tour_190_also_feed">%1$s: 처음 만나는 곡을 가장 좋은 부분부터, 탐색에서</string>
+    <string name="tour_190_also_sing">%1$s: 따라 부르기가 내 목소리를 원곡의 목소리와 비교해요</string>
+    <string name="tour_190_also_playing_from">%1$s: 재생 중인 재생목록을 플레이어와 대기열에 표시</string>
+    <string name="tour_190_also_more">설정에서 차량, TV, 스피커, 홈 선택 항목이 더 늘었어요</string>
     <string name="tv_ambient_keep_player">플레이어 계속 표시</string>
     <string name="tv_ambient_keep_info">플레이어 계속 표시: 음악이 재생되는 동안 앰비언트 화면이나 TV 화면 보호기 대신 플레이어가 화면에 계속 표시됩니다.</string>
     <string name="moved">“%1$s” 이동됨</string>

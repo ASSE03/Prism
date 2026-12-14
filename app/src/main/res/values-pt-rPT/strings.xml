@@ -6209,6 +6209,17 @@
     <string name="tour_1895_also_offline">Sem internet, reproduzir e o modo aleatório escolhem só músicas que tocam offline</string>
     <string name="tour_1895_also_duck">%1$s: a música faz pausa em vez de baixar o volume</string>
     <string name="tour_1895_also_cover">Escolhe o que faz um toque na capa do leitor</string>
+    <string name="tour_190_everywhere_title">Prism, em todo o lado</string>
+    <string name="tour_190_everywhere_about">O Prism chega agora ao teu computador, e as tuas playlists podem acompanhar-te.</string>
+    <string name="tour_190_everywhere_point_1">Prism para Windows, uma pré-visualização: inicia sessão a partir deste telemóvel com o Prism Connect</string>
+    <string name="tour_190_everywhere_point_2">%1$s: as tuas playlists do Prism em todos os dispositivos com sessão iniciada na tua conta</string>
+    <string name="tour_190_everywhere_point_3">Os gostos e as playlists alterados noutro lado chegam quando abres o Prism</string>
+    <string name="tour_190_everywhere_point_4">%1$s: escolhe o que o Android Auto lista; um artista mostra todas as músicas dele</string>
+    <string name="tour_190_everywhere_coach">Toca em %1$s para o ligar.</string>
+    <string name="tour_190_also_feed">%1$s: músicas novas para ti, cada uma a partir da melhor parte, em Explorar</string>
+    <string name="tour_190_also_sing">%1$s: o Cantar compara a tua voz com a da própria música</string>
+    <string name="tour_190_also_playing_from">%1$s: a playlist que está a tocar, no leitor e na fila</string>
+    <string name="tour_190_also_more">Mais opções para o carro, a TV, as colunas e o Início nas Definições</string>
     <string name="tv_ambient_keep_player">Manter o leitor no ecrã</string>
     <string name="tv_ambient_keep_info">Manter o leitor no ecrã: o leitor continua no ecrã enquanto a música toca, em vez do ecrã ambiente ou da proteção de ecrã da TV.</string>
     <string name="moved">“%1$s” movida</string>

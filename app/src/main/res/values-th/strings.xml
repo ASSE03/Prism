@@ -6027,6 +6027,17 @@
     <string name="tour_1895_also_offline">เมื่อไม่มีอินเทอร์เน็ต การเล่นและสุ่มเพลงจะเลือกเฉพาะเพลงที่เล่นออฟไลน์ได้</string>
     <string name="tour_1895_also_duck">%1$s: เพลงจะหยุดชั่วคราวแทนการเบาเสียง</string>
     <string name="tour_1895_also_cover">เลือกว่าการแตะปกบนเพลเยอร์จะทำอะไร</string>
+    <string name="tour_190_everywhere_title">Prism ได้ทุกที่</string>
+    <string name="tour_190_everywhere_about">ตอนนี้ Prism มาถึงคอมพิวเตอร์ของคุณแล้ว และเพลย์ลิสต์ของคุณก็ตามคุณไปได้</string>
+    <string name="tour_190_everywhere_point_1">Prism สำหรับ Windows (ตัวอย่าง): ลงชื่อเข้าใช้จากโทรศัพท์เครื่องนี้ด้วย Prism Connect</string>
+    <string name="tour_190_everywhere_point_2">%1$s: เพลย์ลิสต์ Prism ของคุณบนทุกอุปกรณ์ที่ลงชื่อเข้าใช้บัญชีของคุณ</string>
+    <string name="tour_190_everywhere_point_3">ไลก์และเพลย์ลิสต์ที่เปลี่ยนจากที่อื่นจะเข้ามาเมื่อคุณเปิด Prism</string>
+    <string name="tour_190_everywhere_point_4">%1$s: เลือกสิ่งที่ Android Auto แสดง ศิลปินจะแสดงเพลงทั้งหมดของเขา</string>
+    <string name="tour_190_everywhere_coach">แตะ %1$s เพื่อเปิดใช้</string>
+    <string name="tour_190_also_feed">%1$s: เพลงใหม่สำหรับคุณ แต่ละเพลงเริ่มจากท่อนที่ดีที่สุด ในสำรวจ</string>
+    <string name="tour_190_also_sing">%1$s: ร้องตามจะเทียบเสียงของคุณกับเสียงของเพลงเอง</string>
+    <string name="tour_190_also_playing_from">%1$s: เพลย์ลิสต์ที่กำลังเล่น บนเพลเยอร์และในคิว</string>
+    <string name="tour_190_also_more">ตัวเลือกเพิ่มเติมสำหรับรถ ทีวี ลำโพง และหน้าแรกในการตั้งค่า</string>
     <string name="tv_ambient_keep_player">แสดงเพลเยอร์ค้างไว้</string>
     <string name="tv_ambient_keep_info">แสดงเพลเยอร์ค้างไว้: ขณะเพลงเล่น เพลเยอร์จะอยู่บนหน้าจอต่อไป แทนหน้าจอบรรยากาศหรือภาพพักหน้าจอของทีวี</string>
     <string name="moved">ย้าย “%1$s” แล้ว</string>

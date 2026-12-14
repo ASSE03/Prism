@@ -6118,6 +6118,17 @@
     <string name="tour_1895_also_offline">انٹرنیٹ نہ ہو تو چلانے اور شفل میں صرف وہی گانے آتے ہیں جو آف لائن چلتے ہیں</string>
     <string name="tour_1895_also_duck">%1$s: آواز دھیمی ہونے کے بجائے موسیقی رک جاتی ہے</string>
     <string name="tour_1895_also_cover">چنیں کہ پلیئر کے کور پر ٹیپ کرنے سے کیا ہو</string>
+    <string name="tour_190_everywhere_title">Prism، ہر جگہ</string>
+    <string name="tour_190_everywhere_about">Prism اب آپ کے کمپیوٹر پر بھی آ رہا ہے، اور آپ کی پلے لسٹس آپ کے ساتھ رہ سکتی ہیں۔</string>
+    <string name="tour_190_everywhere_point_1">Windows کے لیے Prism، ایک پیش منظر: Prism Connect سے اس فون سے اس میں سائن اِن کریں</string>
+    <string name="tour_190_everywhere_point_2">%1$s: آپ کے اکاؤنٹ میں سائن اِن ہر ڈیوائس پر آپ کی Prism پلے لسٹس</string>
+    <string name="tour_190_everywhere_point_3">کہیں اور بدلے گئے لائکس اور پلے لسٹس Prism کھولنے پر آ جاتی ہیں</string>
+    <string name="tour_190_everywhere_point_4">%1$s: چنیں کہ Android Auto کیا دکھائے؛ فنکار کے سب گانے نظر آتے ہیں</string>
+    <string name="tour_190_everywhere_coach">اسے آن کرنے کے لیے %1$s پر ٹیپ کریں۔</string>
+    <string name="tour_190_also_feed">%1$s: آپ کے لیے نئے گانے، ہر ایک اپنے بہترین حصے سے، دریافت میں</string>
+    <string name="tour_190_also_sing">%1$s: گائیں آپ کی آواز کو گانے کی اپنی آواز سے ملاتا ہے</string>
+    <string name="tour_190_also_playing_from">%1$s: چلتی ہوئی پلے لسٹ، پلیئر میں اور قطار میں</string>
+    <string name="tour_190_also_more">ترتیبات میں کار، ٹی وی، سپیکرز اور ہوم کے لیے مزید انتخاب</string>
     <string name="tv_ambient_keep_player">پلیئر اسکرین پر رکھیں</string>
     <string name="tv_ambient_keep_info">پلیئر اسکرین پر رکھیں: موسیقی چلتے ہوئے پرسکون اسکرین یا ٹی وی کے اسکرین سیور کی جگہ پلیئر ہی اسکرین پر رہتا ہے۔</string>
     <string name="moved">“%1$s” منتقل کر دیا گیا</string>

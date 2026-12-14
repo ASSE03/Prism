@@ -6027,6 +6027,17 @@
     <string name="tour_1895_also_offline">沒有網路時，播放和隨機播放只挑選可離線播放的歌曲</string>
     <string name="tour_1895_also_duck">%1$s：音樂會暫停，而不是調低音量</string>
     <string name="tour_1895_also_cover">選擇輕觸播放器封面時執行的動作</string>
+    <string name="tour_190_everywhere_title">Prism，無所不在</string>
+    <string name="tour_190_everywhere_about">Prism 現在也來到你的電腦上，你的播放清單可以跟著你走。</string>
+    <string name="tour_190_everywhere_point_1">Windows 版 Prism（預覽）：用 Prism Connect 從這支手機登入</string>
+    <string name="tour_190_everywhere_point_2">%1$s：你的 Prism 播放清單出現在每台登入你帳戶的裝置上</string>
+    <string name="tour_190_everywhere_point_3">在別處更改的讚和播放清單，會在你開啟 Prism 時同步過來</string>
+    <string name="tour_190_everywhere_point_4">%1$s：選擇 Android Auto 列出的內容；藝人會顯示其全部歌曲</string>
+    <string name="tour_190_everywhere_coach">輕觸「%1$s」即可開啟。</string>
+    <string name="tour_190_also_feed">%1$s：你沒聽過的新歌，每首都從最精彩的部分開始，在探索中</string>
+    <string name="tour_190_also_sing">%1$s：歡唱會把你的聲音與歌曲原聲作比較</string>
+    <string name="tour_190_also_playing_from">%1$s：正在播放的播放清單，顯示在播放器和待播清單中</string>
+    <string name="tour_190_also_more">設定中為車載、電視、喇叭和首頁提供更多選擇</string>
     <string name="tv_ambient_keep_player">持續顯示播放器</string>
     <string name="tv_ambient_keep_info">持續顯示播放器：音樂播放時，螢幕會一直顯示播放器，而不是氛圍螢幕或電視的螢幕保護程式。</string>
     <string name="moved">已移動「%1$s」</string>

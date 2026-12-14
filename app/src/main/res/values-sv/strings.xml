@@ -6118,6 +6118,17 @@
     <string name="tour_1895_also_offline">Utan internet väljer uppspelning och blandning bara låtar som går att spela offline</string>
     <string name="tour_1895_also_duck">%1$s: musiken pausas i stället för att sänkas</string>
     <string name="tour_1895_also_cover">Välj vad ett tryck på omslaget i spelaren gör</string>
+    <string name="tour_190_everywhere_title">Prism, överallt</string>
+    <string name="tour_190_everywhere_about">Prism kommer nu till din dator, och dina spellistor kan följa med dig.</string>
+    <string name="tour_190_everywhere_point_1">Prism för Windows, en förhandsvisning: logga in det från den här telefonen med Prism Connect</string>
+    <string name="tour_190_everywhere_point_2">%1$s: dina Prism-spellistor på varje enhet som är inloggad på ditt konto</string>
+    <string name="tour_190_everywhere_point_3">Gillanden och spellistor som ändrats någon annanstans kommer in när du öppnar Prism</string>
+    <string name="tour_190_everywhere_point_4">%1$s: välj vad Android Auto listar; en artist visar alla sina låtar</string>
+    <string name="tour_190_everywhere_coach">Tryck på %1$s för att slå på det.</string>
+    <string name="tour_190_also_feed">%1$s: låtar som är nya för dig, var och en från sin bästa del, i Utforska</string>
+    <string name="tour_190_also_sing">%1$s: Sjung jämför din röst med låtens egen</string>
+    <string name="tour_190_also_playing_from">%1$s: spellistan som spelas, i spelaren och i kön</string>
+    <string name="tour_190_also_more">Fler val för bilen, tv:n, högtalarna och Hem i Inställningar</string>
     <string name="tv_ambient_keep_player">Behåll spelaren på skärmen</string>
     <string name="tv_ambient_keep_info">Behåll spelaren på skärmen: spelaren ligger kvar medan musik spelas, i stället för vilskärmen eller tv:ns skärmsläckare.</string>
     <string name="moved">Flyttade “%1$s”</string>

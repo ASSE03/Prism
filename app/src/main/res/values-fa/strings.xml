@@ -6118,6 +6118,17 @@
     <string name="tour_1895_also_offline">بدون اینترنت، پخش و پخش تصادفی فقط آهنگ‌هایی را انتخاب می‌کنند که آفلاین پخش می‌شوند</string>
     <string name="tour_1895_also_duck">%1$s: موسیقی به‌جای کم شدن صدا متوقف می‌شود</string>
     <string name="tour_1895_also_cover">انتخاب کنید ضربه روی کاور پخش‌کننده چه کند</string>
+    <string name="tour_190_everywhere_title">Prism، همه‌جا</string>
+    <string name="tour_190_everywhere_about">Prism حالا به رایانه‌ات هم می‌آید و پلی‌لیست‌هایت می‌توانند همراهت باشند.</string>
+    <string name="tour_190_everywhere_point_1">Prism برای Windows، پیش‌نمایش: با Prism Connect از همین گوشی واردش شو</string>
+    <string name="tour_190_everywhere_point_2">%1$s: پلی‌لیست‌های Prism تو روی هر دستگاهی که وارد حسابت شده</string>
+    <string name="tour_190_everywhere_point_3">لایک‌ها و پلی‌لیست‌هایی که جای دیگر تغییر کرده‌اند، با باز کردن Prism می‌رسند</string>
+    <string name="tour_190_everywhere_point_4">%1$s: انتخاب کن Android Auto چه چیزی را فهرست کند؛ هر خواننده همهٔ آهنگ‌هایش را نشان می‌دهد</string>
+    <string name="tour_190_everywhere_coach">برای روشن کردنش روی %1$s ضربه بزن.</string>
+    <string name="tour_190_also_feed">%1$s: آهنگ‌های تازه برای تو، هر کدام از بهترین بخشش، در کاوش</string>
+    <string name="tour_190_also_sing">%1$s: همخوانی صدای تو را با صدای خود آهنگ مقایسه می‌کند</string>
+    <string name="tour_190_also_playing_from">%1$s: پلی‌لیستی که پخش می‌شود، در پخش‌کننده و در صف</string>
+    <string name="tour_190_also_more">گزینه‌های بیشتر برای خودرو، تلویزیون، بلندگوها و صفحه اصلی در تنظیمات</string>
     <string name="tv_ambient_keep_player">پخش‌کننده روی صفحه بماند</string>
     <string name="tv_ambient_keep_info">پخش‌کننده روی صفحه بماند: وقتی موسیقی پخش می‌شود، پخش‌کننده روی صفحه می‌ماند، به‌جای صفحهٔ آرام یا محافظ صفحهٔ تلویزیون.</string>
     <string name="moved">«%1$s» جابه‌جا شد</string>

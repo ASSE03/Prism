@@ -6118,6 +6118,17 @@
     <string name="tour_1895_also_offline">Χωρίς internet, η αναπαραγωγή και η τυχαία σειρά διαλέγουν μόνο τραγούδια που παίζουν εκτός σύνδεσης</string>
     <string name="tour_1895_also_duck">«%1$s»: η μουσική σταματά προσωρινά αντί να χαμηλώνει</string>
     <string name="tour_1895_also_cover">Διάλεξε τι κάνει ένα πάτημα στο εξώφυλλο της οθόνης αναπαραγωγής</string>
+    <string name="tour_190_everywhere_title">Το Prism, παντού</string>
+    <string name="tour_190_everywhere_about">Το Prism έρχεται πλέον και στον υπολογιστή σου, και οι playlist σου μπορούν να σε ακολουθούν.</string>
+    <string name="tour_190_everywhere_point_1">Prism για Windows, προεπισκόπηση: συνδέσου από αυτό το τηλέφωνο με το Prism Connect</string>
+    <string name="tour_190_everywhere_point_2">«%1$s»: οι playlist σου στο Prism σε κάθε συσκευή που έχει συνδεθεί στον λογαριασμό σου</string>
+    <string name="tour_190_everywhere_point_3">Τα «μου αρέσει» και οι playlist που άλλαξαν αλλού έρχονται όταν ανοίγεις το Prism</string>
+    <string name="tour_190_everywhere_point_4">«%1$s»: διάλεξε τι εμφανίζει το Android Auto· ένας καλλιτέχνης δείχνει όλα τα τραγούδια του</string>
+    <string name="tour_190_everywhere_coach">Πάτα «%1$s» για να το ενεργοποιήσεις.</string>
+    <string name="tour_190_also_feed">«%1$s»: τραγούδια καινούργια για σένα, το καθένα από το καλύτερο σημείο του, στην Εξερεύνηση</string>
+    <string name="tour_190_also_sing">«%1$s»: το Τραγούδα συγκρίνει τη φωνή σου με τη φωνή του τραγουδιού</string>
+    <string name="tour_190_also_playing_from">«%1$s»: η playlist που παίζει, στην οθόνη αναπαραγωγής και στην ουρά</string>
+    <string name="tour_190_also_more">Περισσότερες επιλογές για το αυτοκίνητο, την τηλεόραση, τα ηχεία και την Αρχική στις Ρυθμίσεις</string>
     <string name="tv_ambient_keep_player">Διατήρηση οθόνης αναπαραγωγής</string>
     <string name="tv_ambient_keep_info">Διατήρηση οθόνης αναπαραγωγής: όσο παίζει μουσική, μένει η οθόνη αναπαραγωγής, αντί για την ήρεμη οθόνη ή την προφύλαξη οθόνης της τηλεόρασης.</string>
     <string name="moved">Μετακινήθηκε το «%1$s»</string>
