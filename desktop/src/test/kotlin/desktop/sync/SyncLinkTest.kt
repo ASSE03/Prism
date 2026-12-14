@@ -232,6 +232,7 @@ class SyncLinkTest {
         RawCaller(desktopPort(), PHONE).use { c ->
             assertNotNull("a paired device id gets the hello back", c.hello())
             assertFalse("but without the key it never gets a proof", c.handshake(LinkKeys.nonce() + LinkKeys.nonce()))
+            assertNull("nothing at all comes back after a wrong proof", c.proofBack)
             assertTrue(c.closedOnUs())
         }
         assertEquals(0, desktopAsked.get())

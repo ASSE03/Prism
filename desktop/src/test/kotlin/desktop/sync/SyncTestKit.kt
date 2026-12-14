@@ -119,12 +119,17 @@ internal class RawCaller(port: Int, val me: String, private val kind: String = S
         return a
     }
 
+    /** What the other side sent after this side's proof (its own proof), or null when it sent nothing. */
+    var proofBack: ByteArray? = null
+        private set
+
     /** The whole handshake with [key]; whether the other side proved it back. */
     fun handshake(key: ByteArray): Boolean {
         val a = answer ?: hello() ?: return false
         val t = SyncWire.transcript(hello, a)
         writeFrame(output, LinkKeys.proof(key, "c", t).toByteArray())
         val back = readFrameOrNull(socket, input) ?: return false
+        proofBack = back
         if (!LinkKeys.same(LinkKeys.proof(key, "s", t).toByteArray(), back)) return false
         val (toAnswerer, toCaller) = LinkKeys.sessionKeys(shared, key, t)
         channel = SealedChannel(sendKey = toAnswerer, receiveKey = toCaller)
@@ -143,8 +148,18 @@ internal class RawCaller(port: Int, val me: String, private val kind: String = S
         return plain[0] to plain.copyOfRange(1, plain.size)
     }
 
-    /** Whether the other side closed the connection (within a few seconds), having sent nothing more. */
-    fun closedOnUs(): Boolean = runCatching { socket.soTimeout = 4_000; input.read() == -1 }.getOrDefault(true)
+    /**
+     * Whether the other side closed the connection (within a few seconds), having sent nothing more. Still open (the
+     * wait ran out) or more bytes: false. A reset counts as closed.
+     */
+    fun closedOnUs(): Boolean = try {
+        socket.soTimeout = 4_000
+        input.read() == -1
+    } catch (_: java.net.SocketTimeoutException) {
+        false
+    } catch (_: java.io.IOException) {
+        true
+    }
 
     override fun close() { runCatching { socket.close() } }
 }
