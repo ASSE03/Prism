@@ -1,6 +1,12 @@
 package com.prism.music.sync
 
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
+import java.security.MessageDigest
 
 /**
  * One change to one item, as every device keeps and sends it.
@@ -70,6 +76,16 @@ data class SyncHello(
     val seen: Map<String, Long>,
     val protocol: Int = PROTOCOL,
 ) {
+    /** What a [SyncBatch] answering this hello carries in [SyncBatch.answers]: a hash of the device, protocol and vector. */
+    fun fingerprint(): String {
+        val text = buildString {
+            append(protocol).append('|').append(device)
+            seen.toSortedMap().forEach { (d, n) -> append('|').append(d).append('=').append(n) }
+        }
+        val digest = MessageDigest.getInstance("SHA-256").digest(text.toByteArray())
+        return digest.take(12).joinToString("") { "%02x".format(it) }
+    }
+
     companion object {
         /** The exchange's format. A side that gets a higher one than it knows sends nothing and applies nothing. */
         const val PROTOCOL = 1
@@ -77,9 +93,16 @@ data class SyncHello(
 }
 
 /**
- * The changes one device sends another: every change it holds that the other hasn't seen, oldest first by origin and
- * seq, and its own [seen] vector at the moment it made the batch. Applying it ([SyncStore.apply]) is all or nothing,
- * and applying it twice changes nothing the second time.
+ * The changes one device sends another, as one page: changes it holds that the other hasn't seen, by origin and seq.
+ *
+ * - [answers]: the [SyncHello.fingerprint] of the hello it answers. A device applies only answers to its own recent
+ *   hellos.
+ * - [more]: true when this is not the last page. The receiver then sends a new hello and asks again.
+ * - [seen]: the sender's vector. It is sent on the last page only (empty while [more]).
+ * - [yourHead]: the receiver's own latest change as the sender holds it, when the sender has the same number. If the
+ *   receiver's own change with that number is a different one, another device is writing under its id.
+ *
+ * Applying it ([SyncStore.apply]) is all or nothing, and applying it twice changes nothing the second time.
  */
 @Serializable
 data class SyncBatch(
@@ -87,4 +110,41 @@ data class SyncBatch(
     val changes: List<Change>,
     val seen: Map<String, Long>,
     val protocol: Int = SyncHello.PROTOCOL,
+    val answers: String? = null,
+    val more: Boolean = false,
+    val yourHead: Head? = null,
 )
+
+/** A device's latest change: its number, stamp, and a short hash of what it changed ([of]). */
+@Serializable
+data class Head(val seq: Long, val stamp: Stamp, val digest: String = "") {
+    companion object {
+        fun of(c: Change): Head {
+            val d = MessageDigest.getInstance("SHA-256").digest((c.kind + "\u0000" + c.id + "\u0000" + (c.value ?: "\u0001")).toByteArray())
+            return Head(c.seq, c.stamp, d.take(8).joinToString("") { "%02x".format(it) })
+        }
+    }
+}
+
+/** A batch was refused: not an answer to this device's hello, malformed, or over the limits. Nothing was applied. */
+class SyncRefusedException(message: String) : Exception(message)
+
+/**
+ * Values compared by meaning, not by spelling, so two apps writing the same thing differently don't keep overwriting
+ * each other. JSON is compared with object keys sorted and null members left out; anything else as plain text. A
+ * [DataKind] can compare its own way ([DataKind.same]).
+ */
+object Canonical {
+    private val json = Json { ignoreUnknownKeys = true }
+
+    /** The value's canonical text. */
+    fun of(text: String): String = runCatching { norm(json.parseToJsonElement(text)).toString() }.getOrDefault(text)
+
+    fun same(a: String?, b: String?): Boolean = a == b || (a != null && b != null && of(a) == of(b))
+
+    private fun norm(e: JsonElement): JsonElement = when (e) {
+        is JsonObject -> JsonObject(e.filterValues { it !is JsonNull }.mapValues { norm(it.value) }.toSortedMap())
+        is JsonArray -> JsonArray(e.map(::norm))
+        else -> e
+    }
+}

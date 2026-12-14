@@ -17,7 +17,10 @@ import java.util.zip.CRC32
  * - [writeSnapshot] replaces the snapshot whole or not at all (a temporary file, then a rename).
  * - [appendLog] adds bytes at the end and returns only once they are on disk (synced). A write cut short may leave a
  *   torn tail: the store finds it by its length and checksum and drops it, never misreads it.
- * - [clearLog] empties the log; it runs only after a snapshot that holds everything in it was written.
+ * - [clearLog] empties the log; it runs only after a snapshot that holds everything in it was written. If
+ *   [writeSnapshot] throws, the log is kept as it is.
+ * - If [appendLog] throws, the store writes nothing more to the log until it has written a new snapshot and cleared the
+ *   log, so a frame that may be half written is never followed by another.
  */
 interface SyncStorage {
     /** The last snapshot, or null when there is none yet. */
@@ -73,6 +76,15 @@ class FileSyncStorage(private val dir: File) : SyncStorage {
         dir.mkdirs()
         FileOutputStream(tmp).use { it.write(bytes); it.fd.sync() }
         Files.move(tmp.toPath(), snapshot.toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE)
+        syncDir()
+    }
+
+    /**
+     * Makes the rename itself durable before the log may be cleared: the folder is synced where the system allows it
+     * (Linux and Android). Windows can't open a folder for that; its rename (MoveFileEx) is written through already.
+     */
+    private fun syncDir() {
+        runCatching { java.nio.channels.FileChannel.open(dir.toPath(), java.nio.file.StandardOpenOption.READ).use { it.force(true) } }
     }
 
     @Synchronized override fun readLog(): ByteArray = if (log.isFile) log.readBytes() else ByteArray(0)

@@ -132,8 +132,9 @@ class OrderedListTest {
         pc.edit { addSong("P", "e") }
         val entries = pc.store.scan(SyncKinds.PLAYLIST_SONG, "P/")
         val order = pc.store.get(OrderedLists.orderKind(SyncKinds.PLAYLIST_SONG), "P")
-        val one = OrderedLists.resolve(entries, order)
-        assertEquals(one, OrderedLists.resolve(entries.reversed(), order))
-        assertEquals(one, OrderedLists.resolve(entries.shuffled(java.util.Random(7)), order))
+        val values = pc.store.scan(OrderedLists.valueKind(SyncKinds.PLAYLIST_SONG), "P/")
+        val one = OrderedLists.resolve(entries, values, order)
+        assertEquals(one, OrderedLists.resolve(entries.reversed(), values.reversed(), order))
+        assertEquals(one, OrderedLists.resolve(entries.shuffled(java.util.Random(7)), values.shuffled(java.util.Random(3)), order))
     }
 }

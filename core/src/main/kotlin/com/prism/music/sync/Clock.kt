@@ -18,6 +18,10 @@ data class Stamp(val wall: Long, val counter: Int, val device: String) : Compara
     }
 
     override fun toString() = "$wall.$counter@$device"
+
+    /** The smallest stamp of [device] above this one (the next ms once the counter is at its limit). */
+    fun next(device: String): Stamp =
+        if (counter >= HybridClock.MAX_COUNTER) Stamp(wall + 1, 0, device) else Stamp(wall, counter + 1, device)
 }
 
 /**
@@ -32,6 +36,8 @@ data class Stamp(val wall: Long, val counter: Int, val device: String) : Compara
  *   an edit made after seeing another one wins over it, even against a clock hours fast; a fast clock can win only
  *   against edits made at the same time without seeing it, and only for as long as it is ahead.
  * - A device whose clock is hours slow is covered by the same rule: its edits after seeing others still win.
+ * - A clock years slow (a dead clock battery: 1970) is held up at [floorMs], this build's date: no stamp is older.
+ * - The counter can't run past [MAX_COUNTER]: at the limit the stamp moves on to the next ms instead.
  *
  * Thread-safe.
  */
@@ -40,6 +46,8 @@ class HybridClock(
     private val now: () -> Long = System::currentTimeMillis,
     last: Stamp? = null,
     val maxDriftMs: Long = MAX_DRIFT_MS,
+    /** No stamp is made before this (a clock years slow); tests of plain small times pass 0. */
+    val floorMs: Long = FLOOR_MS,
 ) {
     @Volatile
     var last: Stamp = last?.copy(device = device) ?: Stamp(0, 0, device)
@@ -48,10 +56,17 @@ class HybridClock(
     /** A new stamp for a change made on this device: above every stamp this clock gave or accepted before. */
     @Synchronized
     fun tick(): Stamp {
-        val pt = now()
-        last = if (pt > last.wall) Stamp(pt, 0, device) else Stamp(last.wall, last.counter + 1, device)
+        val pt = physical()
+        last = when {
+            pt > last.wall -> Stamp(pt, 0, device)
+            last.counter >= MAX_COUNTER -> Stamp(last.wall + 1, 0, device)
+            else -> Stamp(last.wall, last.counter + 1, device)
+        }
         return last
     }
+
+    /** This device's time, held up at [floorMs]. */
+    fun physical(): Long = maxOf(now(), floorMs)
 
     /**
      * A stamp for a change to an item whose current stamp is [after] (null: a new item): above both this clock and
@@ -61,15 +76,15 @@ class HybridClock(
     fun tickAfter(after: Stamp?): Stamp {
         val s = tick()
         if (after == null || s > after) return s
-        val bumped = Stamp(after.wall, after.counter + 1, device)
-        if (bumped.wall <= now() + maxDriftMs) last = bumped
+        val bumped = after.next(device)
+        if (bumped.wall <= physical() + maxDriftMs) last = bumped
         return bumped
     }
 
     /** Takes in a stamp seen from another device (see the skew rule above). */
     @Synchronized
     fun receive(remote: Stamp) {
-        if (remote.wall > now() + maxDriftMs) return
+        if (remote.wall > physical() + maxDriftMs || remote.counter > MAX_COUNTER) return
         val r = Stamp(remote.wall, remote.counter, device)
         if (r > last) last = r
     }
@@ -87,5 +102,11 @@ class HybridClock(
     companion object {
         /** How far ahead of this device's own time another device's stamp may move its clock: 5 minutes. */
         const val MAX_DRIFT_MS = 5 * 60_000L
+
+        /** The earliest time a stamp may carry: 1 Dec 2026, before this code was written. */
+        const val FLOOR_MS = 1_796_083_200_000L
+
+        /** The highest counter a stamp may carry. Incoming changes above it are refused. */
+        const val MAX_COUNTER = Int.MAX_VALUE / 2
     }
 }

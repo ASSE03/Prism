@@ -152,16 +152,25 @@ class MergeTest {
         assertTrue(SyncKinds.syncable("abcdefghijk"))
     }
 
-    @Test fun aKindThatFailsLeavesTheStoreAsItWas() {
-        phone.edit { playlists.rows["p"] = "x" }
+    @Test fun aKindThatFailsKeepsItsChangesUntilItWorks() {
+        phone.edit { playlists.rows["p"] = "x"; addSong("p", "s1") }
+        phone.play("s1", w.t - HOUR)
         pc.playlists.failNext = true
-        val batch = phone.engine.answer(pc.engine.hello())
-        try { pc.engine.receive(batch); fail() } catch (e: IllegalStateException) { }
-        assertNull(pc.store.get(SyncKinds.PLAYLIST, "p"))
-        assertEquals(0L, pc.store.seen()["phone"] ?: 0L)
-        // Next time it goes through.
         sync(phone, pc)
+        // The page landed: the play reached the app, the vector moved on, the playlist waits in the store.
+        assertEquals(1, pc.plays.rows.size)
+        assertEquals("x", pc.store.value(SyncKinds.PLAYLIST, "p"))
+        assertTrue(pc.store.pending().isNotEmpty())
+        // The playlists failed, so their songs had no playlist to go into: both wait, and say so.
+        assertEquals(setOf(SyncKinds.PLAYLIST, SyncKinds.PLAYLIST_SONG), pc.engine.quarantined().map { it.kind }.toSet())
+        // Its next scan delivers it, and never writes the app's old state back over it.
+        val written = pc.engine.scan()
+        assertEquals(emptyList<Change>(), written)
         assertEquals("x", pc.playlists.rows["p"])
+        assertEquals(listOf("s1"), pc.songs.ids("p"))
+        assertTrue(pc.store.pending().isEmpty())
+        assertEquals(emptyList<Quarantined>(), pc.engine.quarantined())
+        assertEquals(picture(phone), picture(pc))
     }
 
     @Test fun kindsThisAppDoesntKnowArePassedOn() {
@@ -181,7 +190,7 @@ class MergeTest {
         assertNull(pc.playlists.rows["p"])
     }
 
-    @Test fun aStoreRestoredFromAnOldCopyCatchesUpAndDoesntReuseNumbers() {
+    @Test fun aStoreRestoredFromAnOldCopyTakesANewIdAndLosesNothing() {
         phone.edit { playlists.rows["a"] = "1" }
         val old = phone.storage.readSnapshot()!!.copyOf()
         val oldLog = phone.storage.readLog()
@@ -192,10 +201,9 @@ class MergeTest {
         phone.storage.clearLog(); phone.storage.appendLog(oldLog)
         phone.reopen()
         assertEquals(1L, phone.store.seen()["phone"])
-        // Its first exchange (no scan first): the PC has seen more of the phone's changes than the phone holds.
-        val batch = pc.engine.answer(phone.engine.hello())
-        phone.engine.receive(batch)
-        assertTrue("own changes written again above the PC's count", phone.store.seen()["phone"]!! > 2L)
+        // Its first exchange: the PC has seen more of "phone" than the phone holds, so it takes a new id.
+        pull(phone, pc)
+        assertTrue(phone.store.device != "phone")
         phone.edit { playlists.rows["b"] = "2b"; playlists.rows["c"] = "3" }
         sync(phone, pc)
         assertEquals("2b", pc.playlists.rows["b"])

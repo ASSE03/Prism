@@ -18,24 +18,31 @@ class FakeRegisters(override val name: String, private val scanned: Boolean = tr
     val rows = LinkedHashMap<String, String>()
     var deliveries = 0
     var failNext = false
+    var failAlways = false
 
     override fun rows(): Map<String, String>? = if (scanned) LinkedHashMap(rows) else null
 
     override fun applyIncoming(changed: Map<String, String?>) {
+        if (failAlways) throw IllegalStateException("disk full")
         if (failNext) { failNext = false; throw IllegalStateException("disk full") }
         deliveries++
         for ((id, v) in changed) if (v == null) rows.remove(id) else rows[id] = v
     }
 }
 
-/** An app's ordered lists (a playlist's songs), in memory. */
-class FakeLists(override val name: String, override val parent: String?) : ListKind {
+/** An app's ordered lists (a playlist's songs), in memory. Like PrismLibrary, it refuses songs for a playlist it doesn't have. */
+class FakeLists(override val name: String, override val parent: String?, private val owners: FakeRegisters? = null) : ListKind {
     val lists = LinkedHashMap<String, MutableList<Member>>()
+    var deliveries = 0
 
     override fun lists(): Map<String, List<Member>> = lists.mapValues { it.value.toList() }
 
     override fun applyIncoming(changed: Map<String, List<Member>>) {
-        for ((id, m) in changed) lists[id] = m.toMutableList()
+        deliveries++
+        for ((id, m) in changed) {
+            if (owners != null && id !in owners.rows) throw IllegalStateException("no playlist $id")
+            lists[id] = m.toMutableList()
+        }
     }
 
     fun ids(list: String) = lists[list].orEmpty().map { it.id }
@@ -44,7 +51,8 @@ class FakeLists(override val name: String, override val parent: String?) : ListK
 /** One of the listener's devices: a sync store on [storage] and the app's stores, with its clock [offset] from the world's. */
 class Device(val name: String, val world: World, var offset: Long = 0, val storage: MemorySyncStorage = MemorySyncStorage()) {
     val playlists = FakeRegisters(SyncKinds.PLAYLIST)
-    val songs = FakeLists(SyncKinds.PLAYLIST_SONG, SyncKinds.PLAYLIST)
+    val songs = FakeLists(SyncKinds.PLAYLIST_SONG, SyncKinds.PLAYLIST, playlists)
+    private var ids = 0
     val plays = FakeRegisters(SyncKinds.PLAY, scanned = false)
     lateinit var store: SyncStore
     lateinit var engine: SyncEngine
@@ -55,7 +63,7 @@ class Device(val name: String, val world: World, var offset: Long = 0, val stora
 
     /** Opens the store again from its storage (an app restart). The app's own stores stay. */
     fun reopen() {
-        store = SyncStore.open(storage, { name }, ::now)
+        store = SyncStore.open(storage, { if (ids++ == 0) name else "$name-$ids" }, ::now)
         engine = SyncEngine(store, listOf(playlists, songs, plays))
     }
 
@@ -74,18 +82,26 @@ class Device(val name: String, val world: World, var offset: Long = 0, val stora
     override fun toString() = name
 }
 
-/** One whole exchange between [a] and [b], as the transport runs it. */
-fun sync(a: Device, b: Device) {
+/** One whole exchange between [a] and [b], as the transport runs it: each side pulls page by page. */
+fun sync(a: Device, b: Device, maxChanges: Int = SyncStore.PAGE_CHANGES, maxBytes: Int = SyncStore.PAGE_BYTES) {
     a.engine.scan(); b.engine.scan()
-    val helloA = a.engine.hello()
-    val batchB = b.engine.answer(helloA)
-    val helloB = b.engine.hello()
-    a.engine.receive(batchB)
-    val batchA = a.engine.answer(helloB)
-    b.engine.receive(batchA)
+    pull(a, b, maxChanges, maxBytes)
+    pull(b, a, maxChanges, maxBytes)
+}
+
+/** [into] asks [from] for what it's missing until no page says more; how many pages it took. */
+fun pull(into: Device, from: Device, maxChanges: Int = SyncStore.PAGE_CHANGES, maxBytes: Int = SyncStore.PAGE_BYTES): Int {
+    var pages = 0
+    do {
+        val batch = from.engine.answer(into.engine.hello(), maxChanges, maxBytes)
+        into.engine.receive(batch)
+        pages++
+    } while (batch.more && pages < 10_000)
+    return pages
 }
 
 /** Every device's items (deletion markers included) as one comparable picture. */
 fun picture(d: Device): Map<ItemKey, String?> =
-    listOf(SyncKinds.PLAYLIST, SyncKinds.PLAYLIST_SONG, OrderedLists.orderKind(SyncKinds.PLAYLIST_SONG), SyncKinds.PLAY)
+    listOf(SyncKinds.PLAYLIST, SyncKinds.PLAYLIST_SONG, OrderedLists.valueKind(SyncKinds.PLAYLIST_SONG),
+        OrderedLists.orderKind(SyncKinds.PLAYLIST_SONG), SyncKinds.PLAY)
         .flatMap { k -> d.store.scan(k) }.associate { it.key to it.value }
