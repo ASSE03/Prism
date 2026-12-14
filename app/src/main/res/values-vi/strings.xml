@@ -6140,6 +6140,7 @@
     <string name="sync_failed_other">Đã xảy ra lỗi khi đồng bộ. Prism sẽ thử lại.</string>
     <string name="sync_failed_stuck">Một số thay đổi chưa lưu được trên thiết bị này. Prism sẽ thử lại.</string>
     <string name="sync_failed_still_syncing">Vẫn đang đồng bộ. Prism sẽ tiếp tục từ chỗ đã dừng.</string>
+    <string name="sync_failed_account_pending">Đang kiểm tra tài khoản của bạn. Quá trình đồng bộ sẽ bắt đầu trong giây lát.</string>
     <string name="sync_held_mass">Nhiều mục biến mất cùng lúc trên thiết bị này, nên Prism đã giữ lại để bảo vệ các thiết bị khác của bạn. Nếu bạn cố ý, hãy nhấn Đồng bộ ngay.</string>
     <string name="sync_failed_full">Có nhiều thứ cần đồng bộ hơn mức thiết bị này chứa được. Phần vừa với thiết bị đã được đồng bộ, phần còn lại sẽ chờ.</string>
     <string name="sync_held_too_big">Một vài mục quá lớn để đồng bộ và vẫn nằm trên thiết bị này.</string>

@@ -6231,6 +6231,7 @@
     <string name="sync_failed_other">সিঙ্ক করার সময় কিছু ভুল হয়েছে। Prism আবার চেষ্টা করবে।</string>
     <string name="sync_failed_stuck">কিছু পরিবর্তন এই ডিভাইসে এখনও সেভ করা যায়নি। Prism আবার চেষ্টা করবে।</string>
     <string name="sync_failed_still_syncing">এখনও সিঙ্ক হচ্ছে। Prism যেখানে থেমেছিল সেখান থেকে চালিয়ে যাবে।</string>
+    <string name="sync_failed_account_pending">আপনার অ্যাকাউন্ট যাচাই করা হচ্ছে। একটু পরেই সিঙ্ক শুরু হবে।</string>
     <string name="sync_held_mass">এই ডিভাইসে হঠাৎ অনেক কিছু একসাথে হারিয়ে গেছে, তাই আপনার অন্য ডিভাইসগুলো নিরাপদ রাখতে Prism সেটি আটকে দিয়েছে। আপনি ইচ্ছা করেই করে থাকলে এখনই সিঙ্ক করুন-এ ট্যাপ করুন।</string>
     <string name="sync_failed_full">সিঙ্ক করার মতো যা আছে তা এই ডিভাইসে ধরছে না। যা ধরে তা সিঙ্ক হয়েছে, বাকিটা অপেক্ষা করছে।</string>
     <string name="sync_held_too_big">কিছু আইটেম সিঙ্ক করার জন্য খুব বড় এবং এই ডিভাইসেই থেকে যায়।</string>

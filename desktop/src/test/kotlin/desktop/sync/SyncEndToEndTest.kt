@@ -41,6 +41,7 @@ import desktop.data.extras.OwnCovers
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
@@ -78,8 +79,12 @@ class SyncEndToEndTest {
         scope.cancel()
     }
 
-    /** One device, whole: its stores, its runner, its link node, its account. */
-    inner class Device(name: String, val me: SyncPeer, val other: SyncPeer, val phone: Boolean) {
+    /**
+     * One device, whole: its stores, its runner, its link node, its account. Its node browses as the app's does: a
+     * computer all the while, a phone only while something asks for its peers ([browseAlways]). [startNode] false: its
+     * node starts later ([Device.node]`.start()`), as a phone not yet announced.
+     */
+    inner class Device(name: String, val me: SyncPeer, val other: SyncPeer, val phone: Boolean, browseAlways: Boolean = !phone, startNode: Boolean = true) {
         val dir: File = Files.createTempDirectory(DesktopPaths.dataDir.toPath(), "e2e-$name-").toFile()
         val library = PrismLibrary(File(dir, "library"))
         val settings: SettingsRepository = DesktopSettings.open(dir, scope)
@@ -101,10 +106,12 @@ class SyncEndToEndTest {
         val runner: SyncRunner get() = sync.runner
         val node = SyncNode(
             { me.id }, if (phone) SyncIds.KIND_PHONE else SyncIds.KIND_COMPUTER, pairings, MutableStateFlow(SyncHome(loopback, 8)),
-            { net.discovery() }, scope, limits, port = 0, allowLoopback = true, browseAlways = true,
+            { net.discovery() }, scope, limits, port = 0, allowLoopback = true, browseAlways = browseAlways,
         ).also { opened += AutoCloseable { it.close() } }
         val gate = SyncAccountGate({ account }, pairings)
-        val transport: SyncLinkTransport = SyncLinkTransport.plug(runner, node, gate, pairings, scope)
+        /** Every line the transport logged. */
+        val logged = CopyOnWriteArrayList<String>()
+        val transport: SyncLinkTransport = SyncLinkTransport.plug(runner, node, gate, pairings, scope, findMs = 4_000) { logged += it }
 
         /** Data frames this device answered (requests other devices' runners sent it, past the account check). */
         val served = AtomicInteger()
@@ -118,7 +125,7 @@ class SyncEndToEndTest {
                 requests += if (data) "data" else "account"
                 real.onRequest(p, r).also { if (data) served.incrementAndGet() }
             }
-            node.start()
+            if (startNode) node.start()
         }
 
         fun setting(name: String) = settings.prefsNow.value.asMap().entries.firstOrNull { it.key.name == name }?.value
@@ -145,11 +152,11 @@ class SyncEndToEndTest {
     private val phonePeer = SyncPeer("e2e-phone", "Made-up Pixel")
     private val pcPeer = SyncPeer("e2e-pc", "Made-up PC")
 
-    /** A phone and a computer paired for sync, both running, each found by the other. */
+    /** A phone and a computer paired for sync, both running; the computer has found the phone (it looks all the while). */
     private fun pair(): Pair<Device, Device> {
         val phone = Device("phone", phonePeer, pcPeer, phone = true)
         val pc = Device("pc", pcPeer, phonePeer, phone = false)
-        assertTrue("found each other", until(8_000) { phone.sees() && pc.sees() })
+        assertTrue("the computer found the phone", until(8_000) { pc.sees() })
         return phone to pc
     }
 
@@ -344,6 +351,59 @@ class SyncEndToEndTest {
         assertEquals(0, pc.served.get())
         // The link's own outcome for that session.
         assertEquals(SyncLoop.Outcome.Suspended, pc.transport.outcomes[phonePeer.id])
+    }
+
+    // Fix round (review of 2fc446c1) ------------------------------------------------------------------------------
+
+    /** The phone looks for its computer only while sync needs it, and an exchange it starts finds it (review item 1). */
+    @Test
+    fun g_thePhoneStartsAndFindsTheComputer() = runBlocking {
+        val (phone, pc) = pair()
+        assertTrue(until { pc.node.listeningPort != null })
+        assertFalse("not looking while nothing asks", phone.node.browsing)
+        val mix = phone.library.create("Made-up mix", listOf(song(A), song(B)))
+        pc.library.create("PC mix", listOf(song(C)))
+        assertTrue(phone.runner.runFirstSync(pcPeer, takeTheirs = false))
+        assertEquals(listOf(A, B), pc.library.list(mix)!!.songs.map { it.id })
+        assertEquals(2, phone.library.lists.value.size)
+        // "Sync now" and the sync after an edit find it the same way.
+        phone.library.add(mix, listOf(song(D)))
+        assertEquals(1, phone.runner.syncAll())
+        assertEquals(listOf(A, B, D), pc.library.list(mix)!!.songs.map { it.id })
+        assertTrue("stops looking once done", until { !phone.node.browsing })
+    }
+
+    /** The computer's first sync after the QR pairing, started before the phone's announcement is heard (review item 1). */
+    @Test
+    fun h_theComputersFirstSyncWaitsForThePhoneToBeHeard() = runBlocking {
+        val phone = Device("phone", phonePeer, pcPeer, phone = true, startNode = false)
+        val pc = Device("pc", pcPeer, phonePeer, phone = false)
+        val mix = phone.library.create("Made-up mix", listOf(song(A)))
+        val first = scope.async(Dispatchers.IO) { pc.runner.runFirstSync(phonePeer, takeTheirs = true) }
+        Thread.sleep(1_000)
+        assertFalse(pc.sees())
+        phone.node.start()
+        assertTrue(withTimeout(20_000) { first.await() })
+        assertTrue("the first-sync card says Here", pc.runner.state.value is com.prism.music.sync.control.SyncState.Done)
+        assertEquals(listOf(A), pc.library.list(mix)!!.songs.map { it.id })
+    }
+
+    /**
+     * An account id not known yet: its own words, not "didn't answer"; a try during the wait after it shows nothing new,
+     * and the transport logs the hold once, not once per try (review item 3).
+     */
+    @Test
+    fun i_anAccountNotKnownYetHasItsOwnWordsAndWaitsQuietly() = runBlocking {
+        val (phone, pc) = pair()
+        phone.account = SyncIdentity.Unknown
+        assertFalse(pc.runner.runFirstSync(phonePeer, takeTheirs = true))
+        assertEquals(SyncFailure.ACCOUNT_PENDING, failure(pc))
+        assertEquals(0, phone.served.get())
+        val loggedBefore = pc.logged.size
+        repeat(5) { pc.play(A, 1_000L + it); pc.runner.syncAll() }
+        assertEquals(SyncFailure.ACCOUNT_PENDING, failure(pc))
+        assertEquals(loggedBefore, pc.logged.size)
+        assertEquals(0, phone.served.get())
     }
 
     /** A caller that skips the account check and sends the runner's request straight away gets no answer, no data. */

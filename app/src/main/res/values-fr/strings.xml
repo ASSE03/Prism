@@ -6322,6 +6322,7 @@
     <string name="sync_failed_other">Un problème est survenu pendant la synchro. Prism va réessayer.</string>
     <string name="sync_failed_stuck">Certaines modifications n’ont pas encore pu être enregistrées sur cet appareil. Prism va réessayer.</string>
     <string name="sync_failed_still_syncing">La synchro est encore en cours. Prism reprendra là où il s’est arrêté.</string>
+    <string name="sync_failed_account_pending">Vérification de votre compte. La synchro démarrera dans un instant.</string>
     <string name="sync_held_mass">Beaucoup d’éléments ont disparu d’un coup sur cet appareil, alors Prism a retenu la synchronisation pour protéger vos autres appareils. Si c’était voulu, touchez Synchroniser maintenant.</string>
     <string name="sync_failed_full">Il y a plus à synchroniser que cet appareil ne peut en contenir. Ce qui tient est synchronisé, le reste attend.</string>
     <string name="sync_held_too_big">Quelques éléments sont trop volumineux pour être synchronisés et restent sur cet appareil.</string>

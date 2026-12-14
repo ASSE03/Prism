@@ -15,6 +15,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.selects.onTimeout
+import kotlinx.coroutines.selects.select
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -367,12 +370,18 @@ class SyncLoop(
  * [idleMs]: one exchange of the runner's is one handshake and one account check, well inside the answering side's
  * handshake limit. [loop] waits after a failure as its [SyncBackoff] says.
  *
+ * A device not found yet is looked for (up to [findMs]): asking [link]'s peers is what makes a phone look, so a phone
+ * looks for its computer only while sync needs it, and a first sync right after pairing waits for the other device's
+ * announcement to be heard.
+ *
  * What the runner sees when a request can't go:
- * - the device isn't found on the home network, a wait after a failure, the connection failing: an [java.io.IOException]
- *   (the runner: "didn't answer");
+ * - the device not found on the home network in time, the connection failing: an [java.io.IOException] (the runner:
+ *   "didn't answer");
+ * - a wait after a failure is running ([SyncBackoff]): [com.prism.music.sync.SyncWaitException] (the runner shows
+ *   nothing new: its last outcome stays);
  * - the account check found another YouTube account (the pair is suspended now on both sides): the runner's own "not
  *   paired" answer, as the next try's (the pairing has no key while suspended) would be;
- * - the account check held (an account id not known yet): [SyncAccountException] (the runner: "try again").
+ * - the account check held (an account id not known yet): the runner's own "checking your account" answer.
  */
 class SyncLinkTransport(
     private val link: SyncTransport,
@@ -381,9 +390,12 @@ class SyncLinkTransport(
     backoff: SyncBackoff = SyncBackoff(),
     private val idleMs: Long = IDLE_MS,
     private val log: (String) -> Unit = {},
+    /** How long a device not found yet on the home network is looked for. */
+    private val findMs: Long = FIND_MS,
 ) : com.prism.music.sync.SyncTransport {
     private class Ask(val bytes: ByteArray) { val answer = CompletableDeferred<ByteArray>() }
-    private class Burst { val asks = Channel<Ask>(Channel.UNLIMITED) }
+    /** A request taken off the queue but never carried (its taker was cancelled) goes again, in a new session. */
+    private class Burst { val asks = Channel<Ask>(Channel.UNLIMITED) { it.answer.completeExceptionally(Again()) } }
     /** The session open now with each device (by pairing id), taking requests. */
     private val bursts = HashMap<String, Burst>()
     /** A request that reached a session as it ended: it goes again, in a new one. */
@@ -396,12 +408,13 @@ class SyncLinkTransport(
 
     override suspend fun exchange(peer: com.prism.music.sync.control.SyncPeer, bytes: ByteArray): ByteArray {
         while (true) {
-            val ask = Ask(bytes)
-            synchronized(bursts) {
-                val open = bursts[peer.id]
-                if (open == null || open.asks.trySend(ask).isFailure) {
+            val ask = synchronized(bursts) {
+                // Into the session open now; one that has just ended refuses it (the refused one is dropped unsent).
+                val into = Ask(bytes)
+                if (bursts[peer.id]?.asks?.trySend(into)?.isSuccess == true) into
+                else Ask(bytes).also { a ->
                     val b = Burst()
-                    b.asks.trySend(ask)
+                    b.asks.trySend(a)
                     bursts[peer.id] = b
                     start(peer.id, b)
                 }
@@ -415,10 +428,13 @@ class SyncLinkTransport(
     }
 
     private fun start(id: String, b: Burst) = scope.launch(Dispatchers.IO) {
-        val found = link.peers().value.firstOrNull { it.device == id }
+        val found = find(id)
         val outcome = if (found == null) null else runCatching { loop.syncWith(found) }.getOrElse { SyncLoop.Outcome.Failed(null, 0) }
-        outcome?.let { outcomes[id] = it }
-        if (outcome != null && outcome != SyncLoop.Outcome.Done) log("sync link: with $id: $outcome")
+        // A wait isn't an outcome: the last real one stays (and isn't logged again for every play meanwhile).
+        if (outcome != null && outcome !is SyncLoop.Outcome.Waiting) {
+            outcomes[id] = outcome
+            if (outcome != SyncLoop.Outcome.Done) log("sync link: with $id: $outcome")
+        }
         synchronized(bursts) {
             b.asks.close()
             if (bursts[id] === b) bursts.remove(id)
@@ -429,20 +445,34 @@ class SyncLinkTransport(
             when (outcome) {
                 SyncLoop.Outcome.Done -> a.answer.completeExceptionally(Again())
                 SyncLoop.Outcome.Suspended -> a.answer.complete(notPaired())
-                is SyncLoop.Outcome.Held -> a.answer.completeExceptionally(SyncAccountException(SyncAccountCheck.Outcome.HOLD))
+                is SyncLoop.Outcome.Held -> a.answer.complete(reply(com.prism.music.sync.SyncRunner.ERR_ACCOUNT_PENDING))
+                is SyncLoop.Outcome.Waiting -> a.answer.completeExceptionally(com.prism.music.sync.SyncWaitException("waiting after a failure"))
                 null -> a.answer.completeExceptionally(SyncException(SyncException.Reason.UNREACHABLE, "not found on the home network"))
                 else -> a.answer.completeExceptionally(SyncException(SyncException.Reason.UNREACHABLE, "not reached: $outcome"))
             }
         }
     }
 
+    /**
+     * [id]'s device on the home network: at once when it's found already, else looked for up to [findMs] (collecting
+     * [link]'s peers is what makes a phone's node browse); null when it isn't found.
+     */
+    private suspend fun find(id: String): SyncPeer? =
+        link.peers().value.firstOrNull { it.device == id }
+            ?: withTimeoutOrNull(findMs) { link.peers().first { l -> l.any { it.device == id } } }?.firstOrNull { it.device == id }
+
     /** One session's work: the account check, then the runner's requests in turn until none comes for [idleMs]. */
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
     private suspend fun carry(peer: SyncPeer, c: SyncConversation) {
         val b = synchronized(bursts) { bursts[peer.device] } ?: return
         val outcome = gate.call(peer.device, c)
         if (outcome != SyncAccountCheck.Outcome.GO) throw SyncAccountException(outcome)
         while (true) {
-            val a = withTimeoutOrNull(idleMs) { b.asks.receive() } ?: return
+            // A select, not a time-out around receive: a request taken as the time runs out is carried, never dropped.
+            val a = select<Ask?> {
+                b.asks.onReceive { it }
+                onTimeout(idleMs) { null }
+            } ?: return
             val back = try {
                 c.exchange(ByteArray(a.bytes.size + 1).also { out -> out[0] = SyncRounds.DATA; a.bytes.copyInto(out, 1) })
             } catch (e: Throwable) {
@@ -458,11 +488,16 @@ class SyncLinkTransport(
         }
     }
 
-    private fun notPaired() = com.prism.music.sync.SyncRunner.encode(com.prism.music.sync.SyncReply(error = com.prism.music.sync.SyncRunner.ERR_NOT_PAIRED))
+    private fun notPaired() = reply(com.prism.music.sync.SyncRunner.ERR_NOT_PAIRED)
+
+    private fun reply(error: String) = com.prism.music.sync.SyncRunner.encode(com.prism.music.sync.SyncReply(error = error))
 
     companion object {
         /** A session with no request for this long closes (the answering side waits 30 s: [SyncLimits.idleMs]). */
         const val IDLE_MS = 3_000L
+
+        /** How long a device not found yet is looked for (a phone's mDNS answer comes within a few seconds). */
+        const val FIND_MS = 15_000L
 
         /**
          * Plugs [runner] into [link] (both apps): its requests go out through a [SyncLinkTransport], other devices'
@@ -475,9 +510,10 @@ class SyncLinkTransport(
             gate: SyncAccountGate,
             pairings: SyncPairings,
             scope: CoroutineScope,
+            findMs: Long = FIND_MS,
             log: (String) -> Unit = {},
         ): SyncLinkTransport {
-            val t = SyncLinkTransport(link, gate, scope, log = log)
+            val t = SyncLinkTransport(link, gate, scope, log = log, findMs = findMs)
             link.handler = SyncRounds.handler(runner::serve, gate)
             runner.transport = t
             SyncRounds.forgetUnpaired({ runner.engine() }, pairings, scope)

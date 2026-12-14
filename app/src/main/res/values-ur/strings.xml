@@ -6231,6 +6231,7 @@
     <string name="sync_failed_other">سنک کرتے وقت کچھ گڑبڑ ہو گئی۔ Prism دوبارہ کوشش کرے گا۔</string>
     <string name="sync_failed_stuck">کچھ تبدیلیاں اس آلے پر ابھی محفوظ نہیں ہو سکیں۔ Prism دوبارہ کوشش کرے گا۔</string>
     <string name="sync_failed_still_syncing">سنک ابھی جاری ہے۔ Prism وہیں سے جاری رکھے گا جہاں رکا تھا۔</string>
+    <string name="sync_failed_account_pending">آپ کا اکاؤنٹ جانچا جا رہا ہے۔ سنک تھوڑی دیر میں شروع ہوگا۔</string>
     <string name="sync_held_mass">اس آلے پر اچانک بہت کچھ غائب ہو گیا، اس لیے آپ کے دوسرے آلات کو محفوظ رکھنے کے لیے Prism نے اسے روک دیا۔ اگر آپ نے جان بوجھ کر ایسا کیا تھا تو ابھی سنک کریں پر ٹیپ کریں۔</string>
     <string name="sync_failed_full">سنک کرنے کے لیے اتنا کچھ ہے کہ اس آلے میں سما نہیں سکتا۔ جو سما سکتا ہے وہ سنک ہو چکا ہے، باقی انتظار کرے گا۔</string>
     <string name="sync_held_too_big">کچھ آئٹمز سنک کرنے کے لیے بہت بڑے ہیں اور اسی آلے پر رہتے ہیں۔</string>

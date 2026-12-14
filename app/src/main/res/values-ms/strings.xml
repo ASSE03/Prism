@@ -6140,6 +6140,7 @@
     <string name="sync_failed_other">Sesuatu tidak kena semasa menyegerak. Prism akan cuba lagi.</string>
     <string name="sync_failed_stuck">Sebahagian perubahan belum dapat disimpan pada peranti ini. Prism akan cuba lagi.</string>
     <string name="sync_failed_still_syncing">Masih menyegerak. Prism akan menyambung dari tempat ia berhenti.</string>
+    <string name="sync_failed_account_pending">Menyemak akaun anda. Penyegerakan akan bermula sebentar lagi.</string>
     <string name="sync_held_mass">Banyak item hilang serentak pada peranti ini, jadi Prism menahannya untuk memastikan peranti anda yang lain selamat. Jika memang disengajakan, ketik Segerakkan sekarang.</string>
     <string name="sync_failed_full">Terdapat lebih banyak untuk disegerakkan berbanding yang muat pada peranti ini. Yang muat sudah disegerakkan, selebihnya menunggu.</string>
     <string name="sync_held_too_big">Beberapa item terlalu besar untuk disegerakkan dan kekal pada peranti ini.</string>

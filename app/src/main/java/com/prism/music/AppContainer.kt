@@ -872,7 +872,8 @@ class AppContainer(val app: Application) {
      * engine forgetting a pairing as it goes. Never on a TV (its link never starts). Made off the main thread at start
      * when a computer is paired, else when first asked (a pairing, Settings → Sync, the hourly worker).
      */
-    val phoneSync: com.prism.music.sync.PhoneSync by lazy {
+    val phoneSync: com.prism.music.sync.PhoneSync get() = phoneSyncLazy.value
+    private val phoneSyncLazy = lazy {
         com.prism.music.sync.PhoneSync.of(this, handoff.syncPairings).also { s ->
             s.start(app)
             if (!handoff.isTv) {
@@ -881,11 +882,17 @@ class AppContainer(val app: Application) {
             }
         }
     }
-    /** Phone/desktop sync's controls: Settings → Sync and the setup after a computer pairs read it ([phoneSync]'s runner). */
+    /**
+     * Phone/desktop sync's controls: Settings → Sync and the setup after a computer pairs read it. Cheap on the main
+     * thread: [phoneSync]'s runner is made off it, once a computer is paired or a sync is asked for.
+     */
     @get:Synchronized @set:Synchronized
     var sync: com.prism.music.sync.control.SyncControl
-        get() = syncSet ?: phoneSync.control.also { syncSet = it }
+        get() = syncSet ?: com.prism.music.sync.control.DeferredSyncControl(handoff.syncPairings, scope) { phoneSync.control }.also { syncSet = it }
         set(v) { syncSet = v }
+
+    /** Whether [phoneSync] has been made (tests). */
+    val phoneSyncMade: Boolean get() = phoneSyncLazy.isInitialized()
     private var syncSet: com.prism.music.sync.control.SyncControl? = null
 
     /**

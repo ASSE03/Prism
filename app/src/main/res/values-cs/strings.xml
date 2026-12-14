@@ -6413,6 +6413,7 @@
     <string name="sync_failed_other">Při synchronizaci se něco pokazilo. Prism to zkusí znovu.</string>
     <string name="sync_failed_stuck">Některé změny se na tomhle zařízení zatím nepodařilo uložit. Prism to zkusí znovu.</string>
     <string name="sync_failed_still_syncing">Pořád se synchronizuje. Prism naváže tam, kde přestal.</string>
+    <string name="sync_failed_account_pending">Kontroluje se tvůj účet. Synchronizace za chvíli začne.</string>
     <string name="sync_held_mass">Na tomhle zařízení najednou zmizelo hodně položek, proto to Prism zadržel, aby ostatní tvoje zařízení zůstala v bezpečí. Pokud to byl záměr, klepni na Synchronizovat teď.</string>
     <string name="sync_failed_full">K synchronizaci je víc, než se vejde do tohoto zařízení. Co se vejde, je synchronizované, zbytek počká.</string>
     <string name="sync_held_too_big">Několik položek je příliš velkých na synchronizaci a zůstává v tomto zařízení.</string>

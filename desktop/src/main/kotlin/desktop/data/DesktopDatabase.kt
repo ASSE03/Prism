@@ -128,7 +128,18 @@ class DesktopDatabase private constructor(val file: File, @Volatile private var 
     /** Counts the swaps that went through ([replaceWith]): sync starts afresh after one (a library brought in). */
     val replaced: kotlinx.coroutines.flow.StateFlow<Int> = _replaced
 
-    fun replaceWith(prepared: File, keepIn: File, keepIfLibrary: Boolean = false): File? = gate.write {
+    /**
+     * Wraps every [replaceWith] (sync, desktop.sync.DesktopSync: it pauses around the swap and starts afresh after it,
+     * before anything reads the new library). Gets the swap to run; returns what it returned.
+     */
+    @Volatile var aroundReplace: ((swap: () -> File?) -> File?)? = null
+
+    fun replaceWith(prepared: File, keepIn: File, keepIfLibrary: Boolean = false): File? {
+        val around = aroundReplace ?: return swapIn(prepared, keepIn, keepIfLibrary)
+        return around { swapIn(prepared, keepIn, keepIfLibrary) }
+    }
+
+    private fun swapIn(prepared: File, keepIn: File, keepIfLibrary: Boolean): File? = gate.write {
         check(!closed) { "the database is closed" }
         require(prepared.isFile) { "nothing to put in place: $prepared" }
         require(!sidecar(prepared, "-wal").exists()) { "the prepared database still has a write-ahead log" }

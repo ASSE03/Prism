@@ -53,8 +53,8 @@ class SyncLinkPhoneTest {
         }
     }
 
-    private fun node(me: String, kind: String, pairings: MemorySyncPairings, net: Net, answer: String, home: MutableStateFlow<SyncHome?> = MutableStateFlow(SyncHome(loopback, 8))) = SyncNode(
-        { me }, kind, pairings, home, { net.discovery() }, scope, limits, port = 0, allowLoopback = true, browseAlways = true,
+    private fun node(me: String, kind: String, pairings: MemorySyncPairings, net: Net, answer: String, home: MutableStateFlow<SyncHome?> = MutableStateFlow(SyncHome(loopback, 8)), browseAlways: Boolean = true) = SyncNode(
+        { me }, kind, pairings, home, { net.discovery() }, scope, limits, port = 0, allowLoopback = true, browseAlways = browseAlways,
     ).apply { handler = SyncHandler { _, r -> answer.toByteArray() + r } }.also { nodes += it }
 
     private fun marked(peer: String, name: String, key: String) = MemorySyncPairings().apply { pair(peer, key); mark(Marked(peer, name)) }
@@ -68,6 +68,27 @@ class SyncLinkPhoneTest {
         val end = System.currentTimeMillis() + 4_000
         while (System.currentTimeMillis() < end) { if (cond()) return true; Thread.sleep(15) }
         return cond()
+    }
+
+    /**
+     * As the app builds the phone's node (no browseAlways): it looks for its computer only while sync asks for it, and the
+     * sync runner's transport finds it then (review of 2fc446c1, item 1).
+     */
+    @Test fun thePhoneLooksOnlyWhenSyncAsksAndFindsTheComputer() = runBlocking {
+        val key = LinkKeys.hex(LinkKeys.nonce() + LinkKeys.nonce())
+        val net = Net()
+        val phonePairings = marked("pc-1", "My PC", key)
+        val pcPairings = marked("phone-1", "Pixel", key)
+        val phone = node("phone-1", SyncIds.KIND_PHONE, phonePairings, net, "phone:", browseAlways = false)
+        val pc = node("pc-1", SyncIds.KIND_COMPUTER, pcPairings, net, "pc:")
+        pc.handler = SyncRounds.handler({ _, b -> "pc:".toByteArray() + b }, SyncAccountGate({ com.prism.music.sync.control.SyncIdentity.SignedOut }, pcPairings))
+        phone.start(); pc.start()
+        assertTrue(until { pc.peers().value.size == 1 })
+        Thread.sleep(200)
+        assertFalse("not looking while nothing asks", phone.browsing)
+        val t = SyncLinkTransport(phone, SyncAccountGate({ com.prism.music.sync.control.SyncIdentity.SignedOut }, phonePairings), scope, findMs = 4_000)
+        assertEquals("pc:hi", t.exchange(Marked("pc-1", "My PC"), "hi".toByteArray()).decodeToString())
+        assertTrue("stops looking once found", until { !phone.browsing })
     }
 
     @Test fun phoneAndComputerExchangeBothWays() = runBlocking {

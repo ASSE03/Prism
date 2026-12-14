@@ -40,6 +40,7 @@ import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import java.io.File
 import java.util.concurrent.atomic.AtomicReference
 
@@ -118,6 +119,13 @@ class DesktopSync(
     /** Sync's controls for Settings → Sync and the setup (`SignInController(syncControl = …)`): the runner itself. */
     val control: SyncControl get() = runner
 
+    /**
+     * Another library put in place of this computer's ([swap]: [DesktopDatabase.replaceWith]'s own), with sync paused
+     * across it and started afresh right after ([SyncRunner.replacing]).
+     */
+    suspend fun replacing(swap: () -> File?): File? =
+        runner.replacing({ store.set(null); File(dataDir, DIR).deleteRecursively() }) { swap() }
+
     /** Starts sync afresh after another library was put in place of this computer's ([DesktopDatabase.replaceWith]). */
     suspend fun libraryReplaced() {
         runner.reset { File(dataDir, DIR).deleteRecursively() }
@@ -142,8 +150,9 @@ class DesktopSync(
             parts.settings.prefsNow.map { p -> p.asMap().filterKeys { it.name in LookKinds.SYNCED } }.distinctUntilChanged().drop(1).collect { runner.changed() }
         }
         // A phone's library put in place of this computer's (Settings → Backup): the old sync store no longer matches
-        // what's here, so sync starts afresh, as after a restore (a new identity, a first add-only exchange).
-        parts.database?.let { db -> scope.launch { db.replaced.drop(1).collect { libraryReplaced() } } }
+        // what's here, so sync starts afresh, as after a restore (a new identity, a first add-only exchange). Sync is
+        // paused across the swap itself, so nothing reads the new library against the old store in between.
+        parts.database?.let { db -> db.aroundReplace = { swap -> runBlocking { replacing(swap) } } }
         // "Keep look and settings the same" turned on or off: the runner registers the Looks and settings kinds again.
         scope.launch { parts.settings.flow.map { it.behavior.syncLookSettings }.distinctUntilChanged().drop(1).collect { runner.changed() } }
         // Pairing a device starts a sync (the QR pairing's first sync goes through runner.firstSync itself).

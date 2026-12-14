@@ -6140,6 +6140,7 @@
     <string name="sync_failed_other">Terjadi masalah saat sinkronisasi. Prism akan mencoba lagi.</string>
     <string name="sync_failed_stuck">Beberapa perubahan belum bisa disimpan di perangkat ini. Prism akan mencoba lagi.</string>
     <string name="sync_failed_still_syncing">Masih menyinkronkan. Prism akan melanjutkan dari bagian terakhir.</string>
+    <string name="sync_failed_account_pending">Memeriksa akun Anda. Sinkronisasi akan dimulai sebentar lagi.</string>
     <string name="sync_held_mass">Banyak item hilang sekaligus di perangkat ini, jadi Prism menahannya demi menjaga perangkat Anda yang lain tetap aman. Jika memang disengaja, ketuk Sinkronkan sekarang.</string>
     <string name="sync_failed_full">Data yang harus disinkronkan lebih banyak daripada yang muat di perangkat ini. Yang muat sudah tersinkron, sisanya menunggu.</string>
     <string name="sync_held_too_big">Beberapa item terlalu besar untuk disinkronkan dan tetap berada di perangkat ini.</string>

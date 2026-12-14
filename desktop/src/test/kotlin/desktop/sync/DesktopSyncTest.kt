@@ -45,6 +45,7 @@ import desktop.data.extras.OwnCovers
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -559,6 +560,37 @@ class DesktopSyncTest {
         assertTrue(phone.plays().contains("base" to 1L))
         assertTrue(phone.plays().contains(B to 5_000L))
         assertEquals(listOf("Made-up kept list"), phone.library.lists.value.map { it.title })
+    }
+
+    /**
+     * A sync right after a phone's library is brought in never reads the new library against the old sync store (review
+     * item 5): the phone's request arrives just as the swap ends, and the computer's tag the new library lacks isn't sent
+     * as deleted.
+     */
+    @Test
+    fun aSyncRightAfterBringingAPhonesLibraryDeletesNothing() = runBlocking {
+        val (phone, pc) = pair()
+        pc.db.write { d -> d.songs().upsert(song(A).toEntity()); d.tags().add(listOf(SongTagEntity("gym", A, 10))) }
+        pc.play(B, 5_000)
+        assertTrue(pc.runner.runFirstSync(phonePeer))
+        val tags = { d: Device -> d.db.read { db -> db.tags().allRows() }.map { it.tag to it.songId } }
+        assertEquals(listOf("gym" to A), tags(phone))
+        pc.sync.start()
+        val prepared = desktop.data.TestDatabases.phoneBuilt(File(Files.createTempDirectory(pc.dir.toPath(), "bring").toFile(), "prism.db"))
+        // The phone asks as the swap starts, and its request is on the computer while the new library goes in.
+        var asking: kotlinx.coroutines.Deferred<Int>? = null
+        pc.db.onStep = { step ->
+            if (step == desktop.data.ReplaceStep.CLOSED) asking = scope.async(Dispatchers.IO) { phone.runner.syncAll() }
+            if (step == desktop.data.ReplaceStep.MOVED) Thread.sleep(800)
+        }
+        pc.db.replaceWith(prepared, File(pc.dir, "kept"))
+        pc.db.onStep = {}
+        asking!!.await()
+        pc.runner.syncAll()
+        phone.runner.syncAll()
+        assertEquals("the computer's tag stays on the phone", listOf("gym" to A), tags(phone))
+        assertTrue(phone.plays().contains(B to 5_000L))
+        assertTrue(phone.plays().contains("base" to 1L))
     }
 
     /** Sync never replaces or deletes a cover photo picked on this device, in a first sync or after. */

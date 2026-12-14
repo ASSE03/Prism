@@ -6140,6 +6140,7 @@
     <string name="sync_failed_other">เกิดข้อผิดพลาดระหว่างซิงค์ Prism จะลองอีกครั้ง</string>
     <string name="sync_failed_stuck">บางการเปลี่ยนแปลงยังบันทึกบนอุปกรณ์เครื่องนี้ไม่ได้ Prism จะลองอีกครั้ง</string>
     <string name="sync_failed_still_syncing">กำลังซิงค์อยู่ Prism จะทำต่อจากจุดที่หยุดไว้</string>
+    <string name="sync_failed_account_pending">กำลังตรวจสอบบัญชีของคุณ การซิงค์จะเริ่มในอีกสักครู่</string>
     <string name="sync_held_mass">มีหลายรายการหายไปพร้อมกันบนอุปกรณ์นี้ Prism จึงระงับไว้เพื่อปกป้องอุปกรณ์เครื่องอื่นของคุณ หากตั้งใจทำ ให้แตะ ซิงค์ตอนนี้</string>
     <string name="sync_failed_full">มีข้อมูลที่ต้องซิงค์มากกว่าที่อุปกรณ์เครื่องนี้จะรองรับได้ ส่วนที่รองรับได้ซิงค์แล้ว ส่วนที่เหลือรออยู่</string>
     <string name="sync_held_too_big">บางรายการมีขนาดใหญ่เกินกว่าจะซิงค์ได้ จึงอยู่บนอุปกรณ์เครื่องนี้ต่อไป</string>

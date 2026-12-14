@@ -229,9 +229,8 @@ class PhoneSync(
 /** The hourly sync in the background, on an unmetered network, while a device is paired. */
 class SyncWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
-        // The container wires the phone's sync in as it starts (AppContainer.sync); a run with nothing wired does nothing.
-        runCatching { applicationContext.container.sync }
-        val sync = PhoneSync.current ?: return Result.success()
+        // The container makes the phone's sync on first use (AppContainer.phoneSync), off the main thread here.
+        val sync = runCatching { applicationContext.container.phoneSync }.getOrNull() ?: return Result.success()
         runCatching { sync.runner.syncAll() }
         return Result.success()
     }

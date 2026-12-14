@@ -6231,6 +6231,7 @@
     <string name="sync_failed_other">Beim Synchronisieren ist etwas schiefgelaufen. Prism versucht es erneut.</string>
     <string name="sync_failed_stuck">Einige Änderungen konnten auf diesem Gerät noch nicht gespeichert werden. Prism versucht es erneut.</string>
     <string name="sync_failed_still_syncing">Die Synchronisierung läuft noch. Prism macht dort weiter, wo es aufgehört hat.</string>
+    <string name="sync_failed_account_pending">Dein Konto wird geprüft. Die Synchronisierung startet gleich.</string>
     <string name="sync_held_mass">Auf diesem Gerät ist auf einmal sehr viel verschwunden, deshalb hat Prism das zurückgehalten, um deine anderen Geräte zu schützen. Wenn das Absicht war, tippe auf Jetzt synchronisieren.</string>
     <string name="sync_failed_full">Es gibt mehr zu synchronisieren, als auf dieses Gerät passt. Was passt, ist synchron, der Rest wartet.</string>
     <string name="sync_held_too_big">Einige Elemente sind zu groß zum Synchronisieren und bleiben auf diesem Gerät.</string>
