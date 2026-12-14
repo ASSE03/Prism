@@ -221,6 +221,7 @@ internal fun WidePlayerContent(
                 when (p) {
                     PlayerPane.LYRICS -> Column(Modifier.fillMaxSize()) {
                         LyricsPanel(lyricsState, isPlaying && !covered, controlsOpen = true, onRevealControls = {}, onHideControls = {}, modifier = Modifier.weight(1f).fillMaxWidth(), lyricsGround = false, onChangeSource = onLyricsSource)
+                        KaraokePanel(song, Modifier.padding(bottom = 6.dp))
                         LyricsButtonsRow(song, lyricsState, onChangeSource = onLyricsSource, onNeedsDownload = onSingNeedsDownload)
                         Spacer(Modifier.height(10.dp))
                     }

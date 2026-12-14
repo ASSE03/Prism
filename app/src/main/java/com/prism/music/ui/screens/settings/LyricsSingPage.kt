@@ -174,6 +174,7 @@ val lyricsSingIndex: List<SettingEntry> by lazy {
             SettingEntry(page, g.sing, tr(R.string.ls_sing_button), tr(R.string.ls_sing_button_keywords)),
             SettingEntry(page, g.sing, tr(R.string.sing_s_voice_separation), tr(R.string.karaoke_vocals_remove_instrumental_download_mode)),
             SettingEntry(page, g.sing, tr(R.string.get_songs_ready_while_sing_is), tr(R.string.karaoke_prepare_ahead_background_preload_vocals)),
+            SettingEntry(page, g.sing, tr(R.string.sing_score), tr(R.string.sing_score_keywords)),
             SettingEntry(page, g.sing, tr(R.string.room_for_sung_songs), tr(R.string.karaoke_storage_space)),
             SettingEntry(page, g.sing, tr(R.string.clear_sung_songs), tr(R.string.karaoke_storage_delete)),
             SettingEntry(page, g.sing, tr(R.string.save_lyrics_into_your_music_files), tr(R.string.flac_mp3_tags_embed)),
@@ -374,6 +375,7 @@ internal fun lyricsSingChanges(s: AppSettings, d: AppSettings): List<String> = b
     // Sing and music files
     line(R.string.ls_sing_button, lsOnOff(s.lyrics.singButton), lsOnOff(d.lyrics.singButton))
     line(R.string.get_songs_ready_while_sing_is, lsOnOff(s.singAlwaysReady), lsOnOff(d.singAlwaysReady))
+    line(R.string.sing_score, lsOnOff(s.lyrics.singScore), lsOnOff(d.lyrics.singScore))
     line(R.string.room_for_sung_songs, lsSingRoomText(s.singCacheMb.toFloat().coerceAtMost(LS_SING_ROOM_TOP)), lsSingRoomText(d.singCacheMb.toFloat().coerceAtMost(LS_SING_ROOM_TOP)))
     line(R.string.ls_when_saving, saved(s), saved(d))
 }
@@ -401,6 +403,7 @@ internal fun resetLyricsSing(prefs: SettingsRepository, d: AppSettings) {
     prefs.setFloatingLyricsSize(d.lyrics.floatingSize)
     prefs.setLyricsSingButton(d.lyrics.singButton)
     prefs.setSingAlwaysReady(d.singAlwaysReady)
+    prefs.setLyricsSingScore(d.lyrics.singScore)
     prefs.setSingCacheMb(d.singCacheMb)
     prefs.setLyricsFileWords(d.lyrics.fileWords)
     prefs.setLyricsFileTranslation(d.lyrics.fileTranslation)

@@ -285,7 +285,19 @@ class LyricsSingPageTest {
             Case("lyrics_file_translation", { it.lyrics.fileTranslation }) { chip(tr(R.string.ls_when_saving), tr(R.string.ls_translation)) },
         ) + if (com.prism.music.data.ModelStore.Model.singRuntime() == null) emptyList() else listOf(
             Case("sing_always_ready", { it.singAlwaysReady }) { toggle(tr(R.string.get_songs_ready_while_sing_is)) },
-            Case("sing_cache_mb", { it.singCacheMb }) { slide(tr(R.string.room_for_sung_songs), 2048f) },
+            // 1.9.0 Karaoke: turned on with the microphone allowed, it's on (without it, Android is asked first).
+            Case("lyrics_sing_score", { it.lyrics.singScore }) {
+                org.robolectric.Shadows.shadowOf(RuntimeEnvironment.getApplication()).grantPermissions(android.Manifest.permission.RECORD_AUDIO)
+                toggle(tr(R.string.sing_score))
+            },
+            // 1.9.0: the room is in its own sheet (with "Clear sung songs"), so the group has room for the score.
+            Case("sing_cache_mb", { it.singCacheMb }) {
+                row(tr(R.string.room_for_sung_songs)).performSemanticsAction(SemanticsActions.OnClick)
+                until("the room's sheet") { sheetOpen() }
+                compose.onNode(SemanticsMatcher.keyIsDefined(SemanticsActions.SetProgress) and hasAnyAncestor(hasTestTag(SettingsTags.SHEET)))
+                    .performSemanticsAction(SemanticsActions.SetProgress) { it(2048f) }
+                compose.waitForIdle()
+            },
         )
     }
 
@@ -322,6 +334,18 @@ class LyricsSingPageTest {
             }
         }
         assertTrue("Stored settings of Lyrics & Sing with no row that changes them: $missing", missing.isEmpty())
+    }
+
+    /** 1.9.0 Karaoke: without the microphone allowed, turning the score on asks Android first and stays off meanwhile. */
+    @Test fun theScoreAsksForTheMicrophoneFirst() {
+        org.junit.Assume.assumeTrue(com.prism.music.data.ModelStore.Model.singRuntime() != null)
+        org.robolectric.Shadows.shadowOf(RuntimeEnvironment.getApplication()).denyPermissions(android.Manifest.permission.RECORD_AUDIO)
+        show()
+        toggle(tr(R.string.sing_score))
+        Thread.sleep(300)
+        compose.waitForIdle()
+        assertFalse(stored.lyrics.singScore)
+        assertTrue("lyrics_sing_score" in container.settings.notLookNames)
     }
 
     // ------------------------------------------------------------------ §2.6, §2.7 and the new row

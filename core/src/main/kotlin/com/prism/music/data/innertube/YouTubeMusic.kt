@@ -173,6 +173,37 @@ class YouTubeMusic(
         fun isEpisodeList(id: String) = id.removePrefix("VL").let { it == NEW_EPISODES || it == EPISODES_FOR_LATER }
 
         /**
+         * Each row's slot in an owned playlist, in order, one per row (video id, setVideoId): a song in it twice has two
+         * (sync 1b, which takes out or moves one copy at a time).
+         */
+        internal fun setVideoIdEntriesIn(node: JsonElement?): List<Pair<String, String>> {
+            val out = ArrayList<Pair<String, String>>()
+            fun readRow(r: JsonObject, fallbackVideoId: String?) {
+                val directId = r.str("playlistItemData", "videoId") ?: fallbackVideoId
+                val directSlot = r.str("playlistItemData", "playlistSetVideoId")
+                if (directId != null && !directSlot.isNullOrBlank()) {
+                    out += directId to directSlot
+                    return
+                }
+                for (ep in r.findAll("playlistEditEndpoint")) {
+                    for (action in ep.arr("actions") ?: continue) {
+                        val slot = action.str("setVideoId")?.takeIf { it.isNotBlank() } ?: continue
+                        val vid = action.str("removedVideoId") ?: directId ?: continue
+                        out += vid to slot
+                        return
+                    }
+                }
+            }
+            node.findAll("musicResponsiveListItemRenderer").forEach { r -> readRow(r, null) }
+            node.findAll("musicMultiRowListItemRenderer").forEach { r ->
+                val vid = r.str("onTap", "watchEndpoint", "videoId")
+                    ?: r.str("overlay", "musicItemThumbnailOverlayRenderer", "content", "musicPlayButtonRenderer", "playNavigationEndpoint", "watchEndpoint", "videoId")
+                readRow(r, vid)
+            }
+            return out
+        }
+
+        /**
          * A playlist page's rows as songs: song rows, and episode rows (`musicMultiRowListItemRenderer`), which is how
          * "New episodes" lists its episodes (thedarkknight_sl on Reddit, 1.7.9: it showed a count and a length but no
          * episodes, because only song rows were read).
@@ -888,28 +919,44 @@ class YouTubeMusic(
      */
     internal fun setVideoIdsIn(node: JsonElement?): Map<String, String> {
         val out = LinkedHashMap<String, String>()
-        fun readRow(r: JsonObject, fallbackVideoId: String?) {
-            val directId = r.str("playlistItemData", "videoId") ?: fallbackVideoId
-            val directSlot = r.str("playlistItemData", "playlistSetVideoId")
-            if (directId != null && !directSlot.isNullOrBlank()) {
-                out.putIfAbsent(directId, directSlot)
-                return
-            }
-            for (ep in r.findAll("playlistEditEndpoint")) {
-                for (action in ep.arr("actions") ?: continue) {
-                    val slot = action.str("setVideoId")?.takeIf { it.isNotBlank() } ?: continue
-                    val vid = action.str("removedVideoId") ?: directId ?: continue
-                    out.putIfAbsent(vid, slot)
-                }
-            }
-        }
-        node.findAll("musicResponsiveListItemRenderer").forEach { r -> readRow(r, null) }
-        node.findAll("musicMultiRowListItemRenderer").forEach { r ->
-            val vid = r.str("onTap", "watchEndpoint", "videoId")
-                ?: r.str("overlay", "musicItemThumbnailOverlayRenderer", "content", "musicPlayButtonRenderer", "playNavigationEndpoint", "watchEndpoint", "videoId")
-            readRow(r, vid)
-        }
+        setVideoIdEntriesIn(node).forEach { (vid, slot) -> out.putIfAbsent(vid, slot) }
         return out
+    }
+
+    /** An owned playlist read whole (sync 1b): its title, its description (null when the page had none to read), each entry with its own slot. */
+    class OwnedPlaylist(val title: String, val description: String?, val entries: List<Pair<Song, String?>>)
+
+    /**
+     * Sync 1b: an owned playlist, every page, each song with the slot of its own row. Null when YouTube shows no such
+     * playlist of the account's. Throws when it couldn't be read to the end (a page failed, or more than [limit] songs).
+     */
+    suspend fun ownedPlaylistWhole(playlistId: String, limit: Int = 10_000): OwnedPlaylist? {
+        val browseId = if (playlistId.startsWith("VL")) playlistId else "VL$playlistId"
+        val res = browse(browseId)
+        val base = parsePlaylistHeader(res, playlistId, signedIn = api.signedIn)
+        if (!base.owned) return null
+        val shelf = res.findFirst("musicPlaylistShelfRenderer") ?: res.findFirst("musicShelfRenderer")
+        val songs = ArrayList(playlistRows(shelf))
+        val entries = ArrayList(setVideoIdEntriesIn(shelf))
+        var token = Parser.continuation(shelf) ?: res.findAll("continuationItemRenderer").firstOrNull()?.findFirst("continuationCommand").str("token")
+        val seen = HashSet<String>()
+        while (token != null && songs.size < limit) {
+            if (!seen.add(token)) throw java.io.IOException("playlist pages went round")
+            val page = continueBrowse(token)
+            val more = page.findAll("musicResponsiveListItemRenderer").mapNotNull { (Parser.responsive(it) as? SongItem)?.song } +
+                page.findAll("musicMultiRowListItemRenderer").mapNotNull { Parser.episode(it)?.song }
+            songs += more
+            entries += setVideoIdEntriesIn(page)
+            token = page.findAll("continuationItemRenderer").firstOrNull()?.findFirst("continuationCommand").str("token")
+                ?: page.findFirst("musicPlaylistShelfContinuation")?.let { Parser.continuation(it) }
+                ?: page.findFirst("musicShelfContinuation")?.let { Parser.continuation(it) }
+                ?: Parser.continuation(page.obj("continuationContents"))
+            if (more.isEmpty() && token != null) throw java.io.IOException("an empty playlist page")
+        }
+        if (token != null) throw java.io.IOException("playlist not read to its end")
+        val slots = HashMap<String, ArrayDeque<String>>()
+        entries.forEach { (vid, slot) -> slots.getOrPut(vid) { ArrayDeque() }.addLast(slot) }
+        return OwnedPlaylist(base.title, base.description, songs.map { it to slots[it.id]?.removeFirstOrNull() })
     }
 
     suspend fun playlist(playlistId: String): CollectionPage {
@@ -1415,8 +1462,17 @@ class YouTubeMusic(
     /** Every playlist in the library, following its continuations (YouTube sends the first ~25, Reddit R5). */
     suspend fun libraryPlaylists(): List<BrowseItem> = libraryItems("FEmusic_liked_playlists")
 
-    /** A library page plus its continuations (they come 25 at a time). */
-    private suspend fun libraryItems(browseId: String, maxPages: Int = 20): List<BrowseItem> {
+    /** The account this client's calls go to (its data sync id), or null signed out. */
+    val accountDataSyncId: String? get() = api.accountDataSyncId
+
+    /**
+     * Sync 1b: every playlist in the library, read to the end, or an exception: a page that fails, or more pages than
+     * [maxPages], throws instead of giving the start of the list (that a playlist isn't in it has to mean something).
+     */
+    suspend fun libraryPlaylistsWhole(maxPages: Int = 400): List<BrowseItem> = libraryItems("FEmusic_liked_playlists", maxPages, whole = true)
+
+    /** A library page plus its continuations (they come 25 at a time). [whole]: throws rather than stop short. */
+    private suspend fun libraryItems(browseId: String, maxPages: Int = 20, whole: Boolean = false): List<BrowseItem> {
         val out = mutableListOf<BrowseItem>()
         var res = browse(browseId)
         var pages = 0
@@ -1424,8 +1480,8 @@ class YouTubeMusic(
             out += res.findAll("musicTwoRowItemRenderer").mapNotNull { Parser.twoRow(it) }
             out += res.findAll("musicResponsiveListItemRenderer").mapNotNull { Parser.responsive(it) }
             val token = Parser.continuation(res) ?: break
-            if (++pages >= maxPages) break
-            res = runCatching { continueBrowse(token) }.getOrNull() ?: break
+            if (++pages >= maxPages) { if (whole) throw java.io.IOException("library list longer than $maxPages pages"); break }
+            res = if (whole) continueBrowse(token) else runCatching { continueBrowse(token) }.getOrNull() ?: break
         }
         return out.distinctBy { it.id }
     }
@@ -1649,8 +1705,12 @@ class YouTubeMusic(
      */
     suspend fun addToPlaylist(playlistId: String, videoId: String): Boolean = addSongsToPlaylist(playlistId, listOf(videoId)).added > 0
 
-    /** What adding songs to a playlist did: how many went in, how many were there already, how many YouTube refused. */
-    data class PlaylistAdd(val added: Int, val alreadyThere: Int, val refused: Int = 0)
+    /**
+     * What adding songs to a playlist did: how many went in, how many were there already, how many didn't go in
+     * ([refused]). Of those, [unsure] are the ones YouTube never said no to: the connection dropped, it was busy (429,
+     * 5xx), or its answer didn't say and the playlist couldn't be read. Trying them again may well work.
+     */
+    data class PlaylistAdd(val added: Int, val alreadyThere: Int, val refused: Int = 0, val unsure: List<String> = emptyList())
 
     /**
      * Adds songs to an owned playlist, 50 to a request; ones already in it are skipped. Only what YouTube says went in
@@ -1665,6 +1725,7 @@ class YouTubeMusic(
         var there = 0
         var refused = 0
         var unclear = emptyList<String>()
+        val unsure = ArrayList<String>()
         var lastError: Exception? = null
         suspend fun send(chunk: List<String>) {
             val outcome = try {
@@ -1673,10 +1734,13 @@ class YouTubeMusic(
                 // A batch turned down whole: song by song, so the ones it takes still go in.
                 if (e.code == 400 && chunk.size > 1) { chunk.forEach { send(listOf(it)) }; return }
                 lastError = e
+                // Busy or failing (429, 5xx): YouTube never said no to these songs.
+                if (e.code == 429 || e.code >= 500 || e.code == 0) unsure += chunk
                 PlaylistEdits.Outcome.Refused(e.message ?: "")
             } catch (e: java.io.IOException) {
                 // The connection dropped on a later batch: the ones before it went in, so they still count.
                 lastError = e
+                unsure += chunk
                 PlaylistEdits.Outcome.Refused(e.message ?: "")
             }
             when (outcome) {
@@ -1689,11 +1753,11 @@ class YouTubeMusic(
         // YouTube's answer didn't say: whether they're in the playlist now is what counts.
         if (unclear.isNotEmpty()) {
             val inIt = runCatching { playlistSlots(playlistId).keys }.getOrNull()
-            if (inIt == null) refused += unclear.size
+            if (inIt == null) { refused += unclear.size; unsure += unclear }
             else unclear.forEach { if (it in inIt) added++ else refused++ }
         }
         if (added == 0 && there == 0) throw (lastError ?: java.io.IOException("YouTube Music didn't add it"))
-        return PlaylistAdd(added, there, refused)
+        return PlaylistAdd(added, there, refused, unsure)
     }
 
     private suspend fun postAdd(playlistId: String, videoIds: List<String>): JsonObject =

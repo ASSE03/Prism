@@ -396,6 +396,14 @@ class Backup(private val c: AppContainer) {
             // 1.8.7 §3.2: the music videos' songs as YouTube and Prism's matches paired them, learned again when missing.
             // (The listener's picks go with the Library, download stand-ins with the Downloads, in their own files.)
             put(com.prism.music.data.meta.PlaysAs.DIR, null)
+            // I341 (#831): work and cache folders went into "Settings & looks" (a backup over 500 MB) because anything not
+            // named here counts as Settings. lyrics-tags holds work copies of audio files, seasonal the holiday mixes and
+            // covers made ahead, autoeq the downloaded headphone index, karaoke the made reference pitch of each song:
+            // all made or downloaded again when missing.
+            listOf("lyrics-tags", "seasonal", "autoeq", "karaoke").forEach { put(it, null) }
+            // What the listener chose is a setting: their own Looks (and the photos and fonts those use), the font picked
+            // in Settings, and the photos picked as backgrounds.
+            listOf("looks", "fonts", "backdrops").forEach { put(it, BackupPart.SETTINGS) }
         }
 
         internal fun prefsPart(name: String): BackupPart? = if (name in PREFS_PARTS) PREFS_PARTS[name] else BackupPart.SETTINGS

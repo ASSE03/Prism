@@ -206,6 +206,20 @@ class PrismApp : Application(), coil3.SingletonImageLoader.Factory {
                 was = signedIn
             }
         }
+        // plan-sync 1a: the account's likes and playlists read again when Prism comes back to the front (at most every five
+        // minutes), and every hour in the background while signed in (not on a TV); signing out stops the job.
+        container.scope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            container.prismOpened.collect { runCatching { container.library.pullOnReturn() } }
+        }
+        container.scope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            container.settings.flow.map { it.isLoggedIn }.distinctUntilChanged().collect { signedIn ->
+                runCatching {
+                    com.prism.music.data.AccountPullWorker.keepScheduled(
+                        signedIn, container.isTv, com.prism.music.data.AccountPullWorker.AppJobs(this@PrismApp),
+                    )
+                }
+            }
+        }
         container.scope.launch(kotlinx.coroutines.Dispatchers.IO) {
             kotlinx.coroutines.delay(45_000)
             container.quietNetwork()
@@ -578,6 +592,13 @@ class AppContainer(val app: Application) {
         lib.onDeleted = { id -> scope.launch(kotlinx.coroutines.Dispatchers.IO) { runCatching { transitions.forgetPlaylist(id) } } }
     }
     /**
+     * Sync 1b: Prism's playlists kept in the YouTube account (off as Prism comes). Follows Prism's playlists and the
+     * switch from the start; [com.prism.music.data.PrismPlaylistMirror.ask] is the pairing flow's one question.
+     */
+    val playlistMirror = com.prism.music.data.PrismPlaylistMirror(
+        java.io.File(app.filesDir, "library"), prismLibrary, com.prism.music.data.mirror.YouTubeMirrorAccount(ytm), settings, scope,
+    ).also { it.start() }
+    /**
      * The listener's own transitions between two songs of a playlist (1.8.8, Mix it yourself): read when the queue's
      * playlist is asked about, never at start. Made once, it clears out rows unused for a year.
      */
@@ -747,6 +768,8 @@ class AppContainer(val app: Application) {
 
     /** Sing: karaoke with the song's own backing (vocals separated on the phone). */
     val sing by lazy { com.prism.music.playback.sing.Sing(this) }
+    /** 1.9.0 Karaoke (preview): Sing's score of the singer's pitch; idle until its score is on screen. */
+    val karaoke by lazy { com.prism.music.playback.karaoke.Karaoke(this) }
     val dj = com.prism.music.playback.DjMode()
     val exclusions by lazy {
         com.prism.music.data.foryou.Exclusions(app).also { ex ->
@@ -1079,6 +1102,8 @@ class AppContainer(val app: Application) {
     companion object {
         /** The mark on a streamed song's key: Downloads holds no such key ([playbackDataSourceFactory]). */
         private const val STREAMED = "streamed:"
+        /** The swipe feed's googlevideo chunk ([feedHttp]). */
+        private const val FEED_CHUNK_BYTES = 256L * 1024
 
         /** The saved preferences [downloadSoundOf] reads (with the downloads in a backup). */
         const val DOWNLOAD_SOUNDS = "download_sound_from"
@@ -1203,6 +1228,41 @@ class AppContainer(val app: Application) {
         val songs = ResolvingDataSource.Factory(downloadsFirst) { spec -> resolveAudio(spec, true) }
         val rss = rssDataSourceFactory()
         return DataSource.Factory { com.prism.music.data.podcast.RssOrSongSource(rss.createDataSource(), songs.createDataSource()) }
+    }
+
+    /**
+     * 1.9.0 swipe feed: googlevideo read in 256 KB chunks, not the player's 1 MB ones (each with the next fetched ahead).
+     * A card reads a few KB of the file's header and ~0.3 MB of its clip; with 1 MB chunks a 20 s snippet cost ~2.8 MB on
+     * the wire in the trial, with these and a clip ~1.35 MB (`.claude/trials-1.9.0/feed.md`).
+     */
+    private val feedHttp: OkHttpClient by lazy {
+        val chunks = http.newBuilder().addNetworkInterceptor(com.prism.music.data.stream.NetFamily.Tag).build()
+        val ipv4 = chunks.newBuilder().dns(com.prism.music.data.stream.Ipv4OnlyDns()).build()
+        val watch = com.prism.music.data.stream.StreamWatch { url, code, family -> resolverMade?.fetched(url, code, family) }
+        http.newBuilder()
+            .addInterceptor(YouTubeStreamInterceptor(chunks, chunkSize = FEED_CHUNK_BYTES, ipv4Client = ipv4, watch = watch, refusedChunk = com.prism.music.data.stream.Media3RefusedChunk))
+            .addNetworkInterceptor(com.prism.music.data.stream.NetFamily.Tag)
+            .build()
+    }
+
+    /**
+     * The swipe feed's songs (prism://audio/<id>): the same lookup, Downloads and song cache as the player's
+     * ([playbackDataSourceFactory]), so "Play the whole song" starts on the bytes a card already has, but fetched in
+     * [feedHttp]'s small chunks. A link YouTube turns away is forgotten, so the card's one retry gets a fresh one.
+     */
+    fun feedDataSourceFactory(): DataSource.Factory {
+        val upstream = DataSource.Factory { forgetsRefused(OkHttpDataSource.Factory(feedHttp).createDataSource()) { song, refused -> streams.invalidate(song, refused) } }
+        val songCache = CacheDataSource.Factory()
+            .setCache(playerCache)
+            .setCacheKeyFactory { it.key?.removePrefix(STREAMED) ?: it.uri.toString() }
+            .setUpstreamDataSourceFactory(upstream)
+            .setFlags(CacheDataSource.FLAG_IGNORE_CACHE_ON_ERROR)
+        val downloadsFirst = CacheDataSource.Factory()
+            .setCache(downloadCache)
+            .setUpstreamDataSourceFactory(songCache)
+            .setCacheWriteDataSinkFactory(null)
+            .setFlags(CacheDataSource.FLAG_IGNORE_CACHE_ON_ERROR)
+        return ResolvingDataSource.Factory(downloadsFirst) { spec -> resolveAudio(spec, true) }
     }
 
     /**
