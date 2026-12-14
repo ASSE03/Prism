@@ -78,7 +78,7 @@ val copyShared by tasks.registering(Sync::class) {
             "com/prism/music/data/foryou/MadeForYou.kt",
             "com/prism/music/data/foryou/RecFeedback.kt",
             "com/prism/music/data/foryou/Exclusions.kt",
-            // Exclusions reads it (I335, "Skip AI-made songs"); nothing sets it on the desktop yet, so it stays off here.
+            // 1.9.0 I335: Exclusions reads AiSongs (off on the desktop: nothing sets it, so AI skipping waits, map row D).
             "com/prism/music/data/foryou/AiSongs.kt",
             "com/prism/music/data/imports/ImportKeys.kt",
             // Bring your history (milestone 4, B8): the phone's readers of Spotify's data download, Google Takeout and
