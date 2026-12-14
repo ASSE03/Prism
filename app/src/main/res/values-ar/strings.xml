@@ -6546,4 +6546,29 @@
     <string name="show_playing_from_playlist_info">يعرض \"التشغيل من\" مع اسم قائمة التشغيل في المشغّل وفي قائمة الانتظار. اضغط عليه لفتح قائمة التشغيل.</string>
     <string name="show_playing_from_playlist_keywords">التشغيل من قائمة التشغيل قائمة الانتظار المصدر</string>
     <string name="imp_lastfm_err_pro">يتطلب Last.fm الآن اشتراك Last.fm Pro مدفوعًا لقراءة سجل الاستماع الخاص بك. لا يزال بإمكانك إحضار سجلك من تنزيل بيانات Spotify أو Google Takeout بدلًا من ذلك.</string>
+    <!-- Phone/desktop sync (plan-sync.md, section Q) -->
+    <string name="device_sync">المزامنة</string>
+    <string name="device_sync_devices">الأجهزة المتزامنة</string>
+    <string name="device_sync_last">آخر مزامنة %1$s</string>
+    <string name="device_sync_not_yet">لم تتم المزامنة بعد</string>
+    <string name="device_sync_now">زامِن الآن</string>
+    <string name="device_sync_now_info">قوائم التشغيل والمظاهر وReplay وغيرها تنتقل في الاتجاهين بين أجهزتك عندما تكون على شبكة Wi-Fi نفسها. وتعمل أيضًا من تلقاء نفسها.</string>
+    <string name="device_sync_failed">تعذّرت المزامنة: %1$s</string>
+    <string name="device_sync_forget">انسَ هذا الجهاز</string>
+    <string name="device_sync_forget_detail">يتوقف %1$s عن المزامنة. يبقى تسجيل دخولك.</string>
+    <string name="device_sync_pair">اقرن جهازًا</string>
+    <string name="device_sync_scan">امسح رمز QR الظاهر على حاسوبك بالكاميرا</string>
+    <string name="device_sync_where">على حاسوبك، افتح %1$s ← %2$s ← %3$s ← %4$s.</string>
+    <string name="device_sync_type">اكتب الرمز بدلًا من ذلك</string>
+    <string name="device_sync_six_digits">اكتب الأرقام الستة التي يعرضها حاسوبك.</string>
+    <string name="device_sync_type_address">اكتب العنوان الذي يعرضه حاسوبك، مثل 192.168.1.5.</string>
+    <string name="device_sync_look">إبقاء المظهر والإعدادات متطابقة</string>
+    <string name="device_sync_look_info">مظهرك والإعدادات التي تعني الشيء نفسه على الجهازين يتبع بعضها بعضًا. إعدادات جهاز واحد فقط، مثل مخرج الصوت، لا تتزامن أبدًا.</string>
+    <string name="device_sync_keywords">مزامنة أجهزة حاسوب كمبيوتر ويندوز هاتف اقتران قوائم تشغيل مظاهر replay رمز qr</string>
+    <string name="tour_sync_title">هاتفك وحاسوبك، متزامنان</string>
+    <string name="tour_sync_about">امسح رمز QR في Prism لنظام Windows بكاميرا هاتفك. يسجّل الدخول ويبدأ المزامنة.</string>
+    <string name="tour_sync_point_1">قوائم التشغيل والمظاهر وReplay تنتقل في الاتجاهين على شبكة Wi-Fi نفسها.</string>
+    <string name="tour_sync_point_2">تعمل من تلقاء نفسها. و«%1$s» موجود حين تريدها فورًا.</string>
+    <string name="tour_sync_point_3">بعيدًا عن المنزل، سجّل الدخول على الحاسوب واقرن لاحقًا من «%1$s».</string>
+    <string name="tour_sync_coach">أجهزتك المتزامنة هنا.</string>
 </resources>

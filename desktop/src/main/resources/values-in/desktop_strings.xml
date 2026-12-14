@@ -455,4 +455,11 @@
     <!-- desktop/sound -->
     <string name="d_sound_seconds">%1$s s</string>
     <!-- /desktop/sound -->
+    <!-- Phone/desktop sync (plan-sync.md, section Q) -->
+    <string name="d_sync_bringing">Membawa Prism Anda…</string>
+    <string name="d_sync_here">Playlist, Look, dan Replay ponsel Anda sudah di sini</string>
+    <string name="d_sync_failed">Tidak bisa membawa Prism Anda: %1$s</string>
+    <string name="d_sync_scan">Pindai kode QR ini dengan kamera ponsel Anda</string>
+    <string name="d_sync_typed">Tidak bisa memindai? Di ponsel, ketuk %1$s lalu masukkan %2$s dan %3$s.</string>
+    <string name="d_whats_new_sync">Pindai kode QR di sini dengan kamera ponsel: Prism masuk dan membawa playlist, Look, dan Replay Anda. Di Wi-Fi yang sama semuanya tetap sinkron. Ada di %1$s.</string>
 </resources>

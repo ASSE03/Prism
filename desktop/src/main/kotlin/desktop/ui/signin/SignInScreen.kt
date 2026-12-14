@@ -291,7 +291,7 @@ internal fun Avatar(account: Account, modifier: Modifier) {
 
 /** The pairing link as a QR code: dark modules on white with a quiet margin, so any phone camera reads it. */
 @Composable
-private fun Qr(link: String, modifier: Modifier) {
+internal fun Qr(link: String, modifier: Modifier) {
     val qr = remember(link) { runCatching { QrModules.of(link) }.getOrNull() } ?: return
     Box(
         modifier.size(184.dp).clip(PrismDesktopTheme.shapes.tile).background(Color.White)

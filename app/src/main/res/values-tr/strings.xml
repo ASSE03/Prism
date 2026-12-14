@@ -6182,4 +6182,29 @@
     <string name="show_playing_from_playlist_info">Oynatıcıda ve sırada çalma listesi adıyla \"Şuradan çalınıyor\" satırını gösterir. Çalma listesini açmak için dokunun.</string>
     <string name="show_playing_from_playlist_keywords">şuradan çalınıyor çalma listesi sıra kaynak</string>
     <string name="imp_lastfm_err_pro">Last.fm artık dinleme geçmişini okumak için ücretli bir Last.fm Pro aboneliği istiyor. Bunun yerine geçmişini Spotify veri indirmesi veya Google Takeout üzerinden getirmeye devam edebilirsin.</string>
+    <!-- Phone/desktop sync (plan-sync.md, section Q) -->
+    <string name="device_sync">Eşitleme</string>
+    <string name="device_sync_devices">Eşitlenen cihazlar</string>
+    <string name="device_sync_last">Son eşitleme: %1$s</string>
+    <string name="device_sync_not_yet">Henüz eşitlenmedi</string>
+    <string name="device_sync_now">Şimdi eşitle</string>
+    <string name="device_sync_now_info">Çalma listelerin, Look\'ların, Replay ve daha fazlası aynı Wi-Fi\'dayken cihazların arasında iki yönde gider. Kendiliğinden de çalışır.</string>
+    <string name="device_sync_failed">Eşitlenemedi: %1$s</string>
+    <string name="device_sync_forget">Bu cihazı unut</string>
+    <string name="device_sync_forget_detail">%1$s artık eşitlenmez. Oturumun kalır.</string>
+    <string name="device_sync_pair">Cihaz eşle</string>
+    <string name="device_sync_scan">Bilgisayarındaki QR kodunu kameranla tara</string>
+    <string name="device_sync_where">Bilgisayarında %1$s → %2$s → %3$s → %4$s yolunu aç.</string>
+    <string name="device_sync_type">Bunun yerine kodu yaz</string>
+    <string name="device_sync_six_digits">Bilgisayarının gösterdiği altı rakamı yaz.</string>
+    <string name="device_sync_type_address">Bilgisayarının gösterdiği adresi yaz, örneğin 192.168.1.5.</string>
+    <string name="device_sync_look">Görünüm ve ayarlar aynı kalsın</string>
+    <string name="device_sync_look_info">Look\'un ve iki cihazda aynı anlama gelen ayarlar birbirini izler. Ses çıkışı gibi tek cihaza özel ayarlar hiç eşitlenmez.</string>
+    <string name="device_sync_keywords">eşitle eşitleme senkron cihazlar bilgisayar pc windows telefon eşle çalma listeleri looks replay qr kod</string>
+    <string name="tour_sync_title">Telefonun ve bilgisayarın, eşit</string>
+    <string name="tour_sync_about">Windows için Prism\'deki QR kodunu telefonunun kamerasıyla tara. Oturum açar ve eşitlemeye başlar.</string>
+    <string name="tour_sync_point_1">Çalma listeleri, Look\'lar ve Replay aynı Wi-Fi\'da iki yönde gider.</string>
+    <string name="tour_sync_point_2">Kendiliğinden çalışır. Hemen istediğinde %1$s orada.</string>
+    <string name="tour_sync_point_3">Evden uzaktayken bilgisayarda oturum aç, sonra %1$s bölümünden eşle.</string>
+    <string name="tour_sync_coach">Eşitlenen cihazların burada.</string>
 </resources>

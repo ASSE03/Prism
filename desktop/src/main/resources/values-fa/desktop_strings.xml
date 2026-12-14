@@ -456,4 +456,11 @@
     <!-- desktop/sound -->
     <string name="d_sound_seconds">%1$s s</string>
     <!-- /desktop/sound -->
+    <!-- Phone/desktop sync (plan-sync.md, section Q) -->
+    <string name="d_sync_bringing">Prism شما را می‌آوریم…</string>
+    <string name="d_sync_here">فهرست‌های پخش، ظاهرها و Replay گوشی‌تان اینجاست</string>
+    <string name="d_sync_failed">Prism شما آورده نشد: %1$s</string>
+    <string name="d_sync_scan">این کد QR را با دوربین گوشی اسکن کنید</string>
+    <string name="d_sync_typed">اسکن نمی‌شود؟ روی گوشی «%1$s» را بزنید و %2$s و %3$s را وارد کنید.</string>
+    <string name="d_whats_new_sync">کد QR را اینجا با دوربین گوشی اسکن کنید: Prism وارد می‌شود و فهرست‌های پخش، ظاهرها و Replay را می‌آورد. روی یک Wi-Fi همگام می‌مانند. در %1$s است.</string>
 </resources>

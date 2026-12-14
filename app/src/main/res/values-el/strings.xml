@@ -6182,4 +6182,29 @@
     <string name="show_playing_from_playlist_info">Εμφανίζει το \"Αναπαραγωγή από\" με το όνομα της λίστας στο πρόγραμμα αναπαραγωγής και στην ουρά. Πατήστε το για να ανοίξετε τη λίστα.</string>
     <string name="show_playing_from_playlist_keywords">αναπαραγωγή από λίστα ουρά πηγή</string>
     <string name="imp_lastfm_err_pro">Το Last.fm ζητά πλέον επί πληρωμή συνδρομή Last.fm Pro για να διαβάσει το ιστορικό ακρόασής σου. Μπορείς ακόμα να φέρεις το ιστορικό σου από λήψη δεδομένων Spotify ή από το Google Takeout.</string>
+    <!-- Phone/desktop sync (plan-sync.md, section Q) -->
+    <string name="device_sync">Συγχρονισμός</string>
+    <string name="device_sync_devices">Συγχρονισμένες συσκευές</string>
+    <string name="device_sync_last">Τελευταίος συγχρονισμός %1$s</string>
+    <string name="device_sync_not_yet">Δεν έχει συγχρονιστεί ακόμα</string>
+    <string name="device_sync_now">Συγχρονισμός τώρα</string>
+    <string name="device_sync_now_info">Οι playlist, τα Looks, το Replay και άλλα πηγαίνουν προς τις δύο κατευθύνσεις ανάμεσα στις συσκευές σας όταν είναι στο ίδιο Wi-Fi. Γίνεται και μόνο του.</string>
+    <string name="device_sync_failed">Δεν ήταν δυνατός ο συγχρονισμός: %1$s</string>
+    <string name="device_sync_forget">Διαγραφή αυτής της συσκευής</string>
+    <string name="device_sync_forget_detail">Η συσκευή %1$s σταματά να συγχρονίζεται. Η σύνδεσή σας μένει.</string>
+    <string name="device_sync_pair">Σύζευξη συσκευής</string>
+    <string name="device_sync_scan">Σαρώστε με την κάμερα τον κωδικό QR στον υπολογιστή σας</string>
+    <string name="device_sync_where">Στον υπολογιστή, ανοίξτε %1$s → %2$s → %3$s → %4$s.</string>
+    <string name="device_sync_type">Πληκτρολόγηση κωδικού</string>
+    <string name="device_sync_six_digits">Πληκτρολογήστε τα έξι ψηφία που δείχνει ο υπολογιστής.</string>
+    <string name="device_sync_type_address">Πληκτρολογήστε τη διεύθυνση που δείχνει ο υπολογιστής, π.χ. 192.168.1.5.</string>
+    <string name="device_sync_look">Ίδια εμφάνιση και ρυθμίσεις</string>
+    <string name="device_sync_look_info">Το Look σας και οι ρυθμίσεις που σημαίνουν το ίδιο και στις δύο συσκευές ακολουθούν η μία την άλλη. Ρυθμίσεις μόνο για μία συσκευή, όπως η έξοδος ήχου, δεν συγχρονίζονται ποτέ.</string>
+    <string name="device_sync_keywords">συγχρονισμός συσκευές υπολογιστής pc windows τηλέφωνο σύζευξη playlist looks replay κωδικός qr</string>
+    <string name="tour_sync_title">Το τηλέφωνο και ο υπολογιστής σας, συγχρονισμένα</string>
+    <string name="tour_sync_about">Σαρώστε με την κάμερα του τηλεφώνου τον κωδικό QR στο Prism για Windows. Συνδέεται και ξεκινά τον συγχρονισμό.</string>
+    <string name="tour_sync_point_1">Οι playlist, τα Looks και το Replay πηγαίνουν προς τις δύο κατευθύνσεις στο ίδιο Wi-Fi.</string>
+    <string name="tour_sync_point_2">Γίνεται μόνο του. Το «%1$s» είναι εκεί όταν το θέλετε αμέσως.</string>
+    <string name="tour_sync_point_3">Μακριά από το σπίτι, συνδεθείτε στον υπολογιστή και κάντε σύζευξη αργότερα από το «%1$s».</string>
+    <string name="tour_sync_coach">Εδώ είναι οι συγχρονισμένες συσκευές σας.</string>
 </resources>

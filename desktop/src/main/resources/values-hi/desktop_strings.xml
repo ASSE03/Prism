@@ -456,4 +456,11 @@
     <!-- desktop/sound -->
     <string name="d_sound_seconds">%1$s s</string>
     <!-- /desktop/sound -->
+    <!-- Phone/desktop sync (plan-sync.md, section Q) -->
+    <string name="d_sync_bringing">आपका Prism ला रहे हैं…</string>
+    <string name="d_sync_here">आपके फ़ोन की प्लेलिस्ट, Looks और Replay यहाँ हैं</string>
+    <string name="d_sync_failed">आपका Prism नहीं लाया जा सका: %1$s</string>
+    <string name="d_sync_scan">यह QR कोड अपने फ़ोन के कैमरे से स्कैन करें</string>
+    <string name="d_sync_typed">स्कैन नहीं हो रहा? फ़ोन पर %1$s पर टैप करें और %2$s और %3$s डालें।</string>
+    <string name="d_whats_new_sync">यहाँ दिखा QR कोड फ़ोन के कैमरे से स्कैन करें: Prism साइन इन करके आपकी प्लेलिस्ट, Looks और Replay ले आता है। एक ही वाई-फ़ाई पर वे सिंक रहते हैं। यह %1$s में है।</string>
 </resources>

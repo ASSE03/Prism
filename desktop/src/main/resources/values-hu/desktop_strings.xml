@@ -456,4 +456,11 @@
     <!-- desktop/sound -->
     <string name="d_sound_seconds">%1$s s</string>
     <!-- /desktop/sound -->
+    <!-- Phone/desktop sync (plan-sync.md, section Q) -->
+    <string name="d_sync_bringing">Jön a Prismed…</string>
+    <string name="d_sync_here">Itt vannak a telefonod lejátszási listái, Lookjai és a Replay</string>
+    <string name="d_sync_failed">Nem sikerült áthozni a Prismedet: %1$s</string>
+    <string name="d_sync_scan">Olvasd be ezt a QR-kódot a telefonod kamerájával</string>
+    <string name="d_sync_typed">Nem sikerül beolvasni? A telefonon koppints erre: %1$s, és írd be: %2$s és %3$s.</string>
+    <string name="d_whats_new_sync">Olvasd be itt a QR-kódot a telefonod kamerájával: a Prism bejelentkezik, és áthozza a lejátszási listáidat, Lookjaidat és a Replay-t. Ugyanazon a Wi-Fin szinkronban maradnak. Itt találod: %1$s.</string>
 </resources>

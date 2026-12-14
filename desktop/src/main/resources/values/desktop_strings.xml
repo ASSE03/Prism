@@ -469,4 +469,11 @@
     <!-- desktop/sound -->
     <string name="d_sound_seconds">%1$s s</string>
     <!-- /desktop/sound -->
+    <!-- Phone/desktop sync (plan-sync.md, section Q) -->
+    <string name="d_sync_bringing">Bringing your Prism…</string>
+    <string name="d_sync_here">Your phone\'s playlists, Looks and Replay are here</string>
+    <string name="d_sync_failed">Couldn\'t bring your Prism: %1$s</string>
+    <string name="d_sync_scan">Scan this QR code with your phone\'s camera</string>
+    <string name="d_sync_typed">Can\'t scan it? On your phone, tap %1$s and enter %2$s and %3$s.</string>
+    <string name="d_whats_new_sync">Scan the QR code here with your phone\'s camera: Prism signs in and brings your playlists, Looks and Replay. On the same Wi-Fi they stay in sync. Find it in %1$s.</string>
 </resources>

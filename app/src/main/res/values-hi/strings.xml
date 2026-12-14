@@ -6182,4 +6182,29 @@
     <string name="show_playing_from_playlist_info">प्लेयर और कतार में प्लेलिस्ट के नाम के साथ \"से चल रहा है\" दिखाता है। प्लेलिस्ट खोलने के लिए इस पर टैप करें।</string>
     <string name="show_playing_from_playlist_keywords">से चल रहा है प्लेलिस्ट कतार स्रोत</string>
     <string name="imp_lastfm_err_pro">आपका सुनने का इतिहास पढ़ने के लिए Last.fm अब भुगतान वाला Last.fm Pro सब्सक्रिप्शन मांगता है। इसके बजाय आप अब भी Spotify डेटा डाउनलोड या Google Takeout से अपना इतिहास ला सकते हैं।</string>
+    <!-- Phone/desktop sync (plan-sync.md, section Q) -->
+    <string name="device_sync">सिंक</string>
+    <string name="device_sync_devices">सिंक किए गए डिवाइस</string>
+    <string name="device_sync_last">आख़िरी सिंक %1$s</string>
+    <string name="device_sync_not_yet">अभी सिंक नहीं हुआ</string>
+    <string name="device_sync_now">अभी सिंक करें</string>
+    <string name="device_sync_now_info">आपकी प्लेलिस्ट, Looks, Replay और बहुत कुछ एक ही वाई-फ़ाई पर होने पर आपके डिवाइसों के बीच दोनों तरफ़ जाते हैं। यह अपने आप भी चलता है।</string>
+    <string name="device_sync_failed">सिंक नहीं हो सका: %1$s</string>
+    <string name="device_sync_forget">यह डिवाइस भूल जाएँ</string>
+    <string name="device_sync_forget_detail">%1$s सिंक होना बंद कर देगा। आपका साइन-इन बना रहेगा।</string>
+    <string name="device_sync_pair">डिवाइस पेयर करें</string>
+    <string name="device_sync_scan">अपने कंप्यूटर पर दिखा QR कोड कैमरे से स्कैन करें</string>
+    <string name="device_sync_where">अपने कंप्यूटर पर %1$s → %2$s → %3$s → %4$s खोलें।</string>
+    <string name="device_sync_type">इसके बजाय कोड टाइप करें</string>
+    <string name="device_sync_six_digits">कंप्यूटर पर दिखे छह अंक टाइप करें।</string>
+    <string name="device_sync_type_address">कंप्यूटर पर दिखा पता टाइप करें, जैसे 192.168.1.5।</string>
+    <string name="device_sync_look">लुक और सेटिंग्स एक जैसी रखें</string>
+    <string name="device_sync_look_info">आपका Look और वे सेटिंग्स जिनका दोनों डिवाइसों पर एक ही मतलब है, एक-दूसरे के साथ चलती हैं। सिर्फ़ एक डिवाइस की सेटिंग्स, जैसे साउंड आउटपुट, कभी सिंक नहीं होतीं।</string>
+    <string name="device_sync_keywords">सिंक डिवाइस कंप्यूटर पीसी विंडोज़ फ़ोन पेयर प्लेलिस्ट looks replay qr कोड</string>
+    <string name="tour_sync_title">आपका फ़ोन और कंप्यूटर, एक साथ सिंक</string>
+    <string name="tour_sync_about">Windows के लिए Prism पर दिखा QR कोड फ़ोन के कैमरे से स्कैन करें। यह साइन इन करके सिंक शुरू कर देता है।</string>
+    <string name="tour_sync_point_1">प्लेलिस्ट, Looks और Replay एक ही वाई-फ़ाई पर दोनों तरफ़ जाते हैं।</string>
+    <string name="tour_sync_point_2">यह अपने आप चलता है। तुरंत चाहिए तो %1$s मौजूद है।</string>
+    <string name="tour_sync_point_3">घर से दूर हों तो कंप्यूटर पर साइन इन करें और बाद में %1$s से पेयर करें।</string>
+    <string name="tour_sync_coach">आपके सिंक किए गए डिवाइस यहाँ हैं।</string>
 </resources>

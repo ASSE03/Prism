@@ -458,4 +458,11 @@
     <!-- desktop/sound -->
     <string name="d_sound_seconds">%1$s s</string>
     <!-- /desktop/sound -->
+    <!-- Phone/desktop sync (plan-sync.md, section Q) -->
+    <string name="d_sync_bringing">Переносимо ваш Prism…</string>
+    <string name="d_sync_here">Плейлисти, оформлення й Replay з телефона вже тут</string>
+    <string name="d_sync_failed">Не вдалося перенести ваш Prism: %1$s</string>
+    <string name="d_sync_scan">Відскануйте цей QR-код камерою телефона</string>
+    <string name="d_sync_typed">Не вдається відсканувати? На телефоні натисніть «%1$s» і введіть %2$s та %3$s.</string>
+    <string name="d_whats_new_sync">Відскануйте тут QR-код камерою телефона: Prism увійде й перенесе ваші плейлисти, оформлення й Replay. В одній мережі Wi-Fi вони лишаються синхронними. Це в розділі %1$s.</string>
 </resources>

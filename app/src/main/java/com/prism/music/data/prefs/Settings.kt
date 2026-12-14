@@ -481,6 +481,12 @@ data class BehaviorPrefs(
     val performanceKeeps: Set<PerformancePart> = emptySet(),
     /** I55 (1.8.9): re-read Spotify playlists and Liked Songs daily on mobile data too, not only Wi-Fi. Off by default. */
     val spotifyMobileData: Boolean = false,
+    /**
+     * Phone/desktop sync (plan-sync.md D3): Looks and the settings that mean the same on both devices are kept the same
+     * across the devices this one syncs with. On by default (D3, the owner's word 14 Dec 2026); per-device settings never
+     * sync. Settings → Speakers, TVs & browser → Sync.
+     */
+    val syncLookSettings: Boolean = true,
     /** 1.8.6: Canvas's choices beyond Off / On the cover / Full screen ([CanvasPrefs.enabled], [CanvasPrefs.fillsBackground]). */
     val canvas: CanvasPrefs = CanvasPrefs(),
     /**
@@ -2720,6 +2726,8 @@ class SettingsRepository(
         val performanceKeeps = stringPreferencesKey("performance_keeps")
         /** I55 (1.8.9, [BehaviorPrefs.spotifyMobileData]): daily Spotify re-read on mobile data too. */
         val spotifyMobileData = booleanPreferencesKey("spotify_mobile_data")
+        /** Phone/desktop sync ([BehaviorPrefs.syncLookSettings]): Looks and settings kept the same across synced devices. */
+        val syncLookSettings = booleanPreferencesKey("sync_look_settings")
         /** 1.8.7.6 ([BehaviorPrefs.supported]). */
         val supported = booleanPreferencesKey("supported")
         // 1.8.6 ([CanvasPrefs], in [BehaviorPrefs]).
@@ -2928,6 +2936,9 @@ class SettingsRepository(
                 "performance_keeps",
                 // 1.8.9 (I55): whether Spotify's daily re-read runs on mobile data too is about data usage, not a look.
                 "spotify_mobile_data",
+                // Phone/desktop sync (D3): whether Looks and settings are kept the same across devices is a choice about
+                // syncing, never part of a Look.
+                "sync_look_settings",
                 // 1.8.7.6: "I've supported Prism" is the listener's word, never a Look's.
                 "supported",
                 // 1.8.7.6: where a canvas comes from (Spotify, with the listener's own sign-in), and its one-time offer.
@@ -3297,6 +3308,7 @@ class SettingsRepository(
                 performanceKeeps = p[K.performanceKeeps]?.let { v -> v.split(',').mapNotNull { n -> PerformancePart.entries.firstOrNull { it.name == n } }.toSet() }
                     ?: d.behavior.performanceKeeps,
                 spotifyMobileData = p[K.spotifyMobileData] ?: d.behavior.spotifyMobileData,
+                syncLookSettings = p[K.syncLookSettings] ?: d.behavior.syncLookSettings,
                 supported = p[K.supported] ?: d.behavior.supported,
                 canvas = CanvasPrefs(
                     covers = p[K.canvasCovers] ?: d.behavior.canvas.covers,
@@ -4233,6 +4245,8 @@ class SettingsRepository(
     }
     fun setSupported(v: Boolean) = edit { it[K.supported] = v }
     fun setSpotifyMobileData(v: Boolean) = edit { it[K.spotifyMobileData] = v }
+    /** Phone/desktop sync: "Keep look and settings the same" ([BehaviorPrefs.syncLookSettings]). */
+    fun setSyncLookSettings(v: Boolean) = edit { it[K.syncLookSettings] = v }
     // 1.8.6 Canvas ([CanvasPrefs]).
     fun setCanvasCovers(v: Boolean) = edit { it[K.canvasCovers] = v }
     fun setCanvasUseVideos(v: Boolean) = edit { it[K.canvasUseVideos] = v }

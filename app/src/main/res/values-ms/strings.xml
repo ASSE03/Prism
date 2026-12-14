@@ -6091,4 +6091,29 @@
     <string name="show_playing_from_playlist_info">Menunjukkan \"Dimainkan daripada\" dengan nama senarai main pada pemain dan dalam giliran. Ketik untuk membuka senarai main.</string>
     <string name="show_playing_from_playlist_keywords">dimainkan daripada senarai main giliran sumber</string>
     <string name="imp_lastfm_err_pro">Last.fm kini memerlukan langganan Last.fm Pro berbayar untuk membaca sejarah pendengaran anda. Sebagai ganti, anda masih boleh membawa sejarah daripada muat turun data Spotify atau Google Takeout.</string>
+    <!-- Phone/desktop sync (plan-sync.md, section Q) -->
+    <string name="device_sync">Penyegerakan</string>
+    <string name="device_sync_devices">Peranti yang disegerakkan</string>
+    <string name="device_sync_last">Terakhir disegerakkan %1$s</string>
+    <string name="device_sync_not_yet">Belum disegerakkan</string>
+    <string name="device_sync_now">Segerakkan sekarang</string>
+    <string name="device_sync_now_info">Senarai main, Look, Replay dan banyak lagi bergerak dua hala antara peranti anda apabila berada pada Wi-Fi yang sama. Ia juga berjalan sendiri.</string>
+    <string name="device_sync_failed">Tidak dapat menyegerakkan: %1$s</string>
+    <string name="device_sync_forget">Lupakan peranti ini</string>
+    <string name="device_sync_forget_detail">%1$s berhenti disegerakkan. Log masuk anda kekal.</string>
+    <string name="device_sync_pair">Pasangkan peranti</string>
+    <string name="device_sync_scan">Imbas kod QR pada komputer anda dengan kamera</string>
+    <string name="device_sync_where">Pada komputer, buka %1$s → %2$s → %3$s → %4$s.</string>
+    <string name="device_sync_type">Taip kod sahaja</string>
+    <string name="device_sync_six_digits">Taip enam digit yang ditunjukkan oleh komputer anda.</string>
+    <string name="device_sync_type_address">Taip alamat yang ditunjukkan oleh komputer anda, seperti 192.168.1.5.</string>
+    <string name="device_sync_look">Kekalkan rupa dan tetapan yang sama</string>
+    <string name="device_sync_look_info">Look anda dan tetapan yang bermaksud sama pada kedua-dua peranti saling mengikut. Tetapan untuk satu peranti sahaja, seperti output bunyi, tidak pernah disegerakkan.</string>
+    <string name="device_sync_keywords">segerak penyegerakan peranti komputer pc windows telefon pasangkan senarai main looks replay kod qr</string>
+    <string name="tour_sync_title">Telefon dan komputer anda, seiring</string>
+    <string name="tour_sync_about">Imbas kod QR pada Prism untuk Windows dengan kamera telefon. Ia log masuk dan mula menyegerakkan.</string>
+    <string name="tour_sync_point_1">Senarai main, Look dan Replay bergerak dua hala pada Wi-Fi yang sama.</string>
+    <string name="tour_sync_point_2">Ia berjalan sendiri. %1$s ada apabila anda mahukannya serta-merta.</string>
+    <string name="tour_sync_point_3">Jauh dari rumah, log masuk pada komputer dan pasangkan kemudian daripada %1$s.</string>
+    <string name="tour_sync_coach">Peranti anda yang disegerakkan ada di sini.</string>
 </resources>

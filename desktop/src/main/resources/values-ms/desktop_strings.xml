@@ -455,4 +455,11 @@
     <!-- desktop/sound -->
     <string name="d_sound_seconds">%1$s s</string>
     <!-- /desktop/sound -->
+    <!-- Phone/desktop sync (plan-sync.md, section Q) -->
+    <string name="d_sync_bringing">Membawa Prism anda…</string>
+    <string name="d_sync_here">Senarai main, Look dan Replay telefon anda sudah di sini</string>
+    <string name="d_sync_failed">Tidak dapat membawa Prism anda: %1$s</string>
+    <string name="d_sync_scan">Imbas kod QR ini dengan kamera telefon anda</string>
+    <string name="d_sync_typed">Tidak dapat mengimbas? Pada telefon, ketik %1$s dan masukkan %2$s dan %3$s.</string>
+    <string name="d_whats_new_sync">Imbas kod QR di sini dengan kamera telefon: Prism log masuk dan membawa senarai main, Look dan Replay anda. Pada Wi-Fi yang sama ia kekal seiring. Terdapat dalam %1$s.</string>
 </resources>

@@ -10,7 +10,11 @@ import android.os.Build
 import android.util.Log
 import com.prism.music.AppContainer
 import com.prism.music.data.Notifications
+import com.prism.music.asStore
 import com.prism.music.playback.toSong
+import com.prism.music.sync.control.PhoneSyncPairings
+import com.prism.music.sync.control.SyncPeer
+import com.prism.music.sync.control.SyncSetup
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -108,17 +112,28 @@ class Handoff(private val app: Application, private val c: AppContainer) : Hando
     override fun secretFor(device: String): String? = prefs.getString("k:$device", null)
 
     override fun savePairing(device: String, name: String, secret: String) {
-        prefs.edit().putString("k:$device", secret).putString("n:$device", name).apply()
+        // commit, not apply: the sync mark that may follow reads the key back at once.
+        prefs.edit().putString("k:$device", secret).putString("n:$device", name).commit()
         _pairings.value = pairings()
+        syncPairings.refresh()
         refreshPaired()
         _pairedWith.tryEmit(name)
     }
 
     override fun forget(device: String) {
-        prefs.edit().remove("k:$device").remove("n:$device").apply()
+        prefs.edit().remove("k:$device").remove("n:$device").remove(PhoneSyncPairings.markKey(device)).commit()
         _pairings.value = pairings()
+        syncPairings.refresh()
         refreshPaired()
     }
+
+    // ------------------------------------------------------------ Phone/desktop sync (plan-sync.md, section Q)
+
+    /** Which pairings are sync pairings (a mark beside the pairing in these prefs; no second pairing). */
+    val syncPairings: PhoneSyncPairings by lazy { PhoneSyncPairings(prefs.asStore(), forgetPairing = { forget(it) }) }
+
+    /** After a computer paired for sync: the mark, the playlists offer (once ever), the first sync. */
+    val syncSetup: SyncSetup by lazy { SyncSetup(syncPairings, { c.sync }, { c.mirrorOffer }, PhoneSyncPairings.offerOnce(prefs.asStore())) }
 
     private fun refreshPaired() {
         _devices.value = _devices.value.map { it.copy(paired = it.id != null && secretFor(it.id) != null) }
@@ -251,7 +266,11 @@ class Handoff(private val app: Application, private val c: AppContainer) : Hando
     fun askSignIn(d: PrismDevice?) { _signInAsk.value = d }
 
     /** A pairing link opened on this phone, waiting for the listener's yes ([HandoffDialogs]). */
-    data class LinkPair(val name: String, val address: java.net.InetAddress, val port: Int, val code: String, val signIn: Boolean) {
+    data class LinkPair(
+        val name: String, val address: java.net.InetAddress, val port: Int, val code: String, val signIn: Boolean,
+        /** A computer's Settings → Sync QR (`y=1`): the pairing is for sync (section Q). */
+        val sync: Boolean = false,
+    ) {
         val shownAddress: String get() = address.hostAddress ?: "?"
     }
 
@@ -269,12 +288,35 @@ class Handoff(private val app: Application, private val c: AppContainer) : Hando
         val code = link.getQueryParameter("c")?.filter { it.isDigit() }?.takeIf { it.length == 6 } ?: return
         val name = link.getQueryParameter("n")?.trim()?.take(60)?.ifBlank { null }
         val signIn = link.getQueryParameter("s") == "1"
+        val sync = link.getQueryParameter("y") == "1"
         scope.launch {
             // Looked up once, here, and connected to as found (a name can't point elsewhere in between).
-            val address = runCatching { java.net.InetAddress.getByName(host) }.getOrNull() ?: return@launch
-            if (address.isLoopbackAddress || address.isAnyLocalAddress || !Lan.isLocal(address)) return@launch
-            _linkPair.value = LinkPair(name ?: address.hostAddress ?: host, address, port, code, signIn)
+            val address = localAddress(host) ?: return@launch
+            _linkPair.value = LinkPair(name ?: address.hostAddress ?: host, address, port, code, signIn, sync)
         }
+    }
+
+    /** [host] looked up once, if it's on this network and not this phone itself. */
+    private fun localAddress(host: String): java.net.InetAddress? {
+        val address = runCatching { java.net.InetAddress.getByName(host) }.getOrNull() ?: return null
+        if (address.isLoopbackAddress || address.isAnyLocalAddress || !Lan.isLocal(address)) return null
+        return address
+    }
+
+    /**
+     * Settings → Sync's "Type the code instead" (the camera can't read the computer's screen): the address and code its
+     * Settings → Sync shows. Pairs as its QR would ([LinkPair.sync]); the listener typed it, so no second question. Null
+     * when it started; otherwise what's wrong with what was typed.
+     */
+    fun pairForSync(typedAddress: String, code: String): String? {
+        val digits = code.filter { it.isDigit() }
+        if (digits.length != 6) return tr(R.string.device_sync_six_digits)
+        val (host, port) = com.prism.music.sync.control.SyncTyping.hostAndPort(typedAddress) ?: return tr(R.string.device_sync_type_address)
+        scope.launch {
+            val address = localAddress(host) ?: run { _events.tryEmit(tr(R.string.couldn_t_reach_is_prism_open, host)); return@launch }
+            pairWith(LinkPair(address.hostAddress ?: host, address, port, digits, signIn = false, sync = true))
+        }
+        return null
     }
 
     /** The listener's answer to [linkPair]. */
@@ -282,17 +324,23 @@ class Handoff(private val app: Application, private val c: AppContainer) : Hando
         val ask = _linkPair.value ?: return
         _linkPair.value = null
         if (!yes) return
-        scope.launch {
+        scope.launch { pairWith(ask) }
+    }
+
+    private fun pairWith(ask: LinkPair) {
+        run {
             val socket = runCatching { Socket().apply { connect(InetSocketAddress(ask.address, ask.port), 5_000); tcpNoDelay = true } }.getOrNull()
             val r = socket?.let { s -> HLink(s).use { link -> runCatching { peer.request(link, HandoffRequest.Pair) { ask.code } }.getOrNull() } }
             when (r) {
                 is HandoffResult.Done -> {
-                    val them = r.peer ?: return@launch
+                    val them = r.peer ?: return
                     _events.tryEmit(tr(R.string.tv_paired_with, them.name))
+                    // Settings → Sync's QR on a computer: a sync pairing now (section Q); its first sync starts.
+                    if (PhoneSyncPairings.afterLinkPair(them.computer, ask.sync)) syncSetup.paired(SyncPeer(them.device, them.name))
                     // The sign-in is offered to the device that just proved itself, and only if it says it's a TV (and
                     // there's a sign-in here to give); then, as without one, bringing the listener's Prism there.
                     val next = afterPair(them, ask.signIn, c.settings.current.isLoggedIn)
-                    if (next != AfterPair.NOTHING) {
+                    if (next != AfterPair.NOTHING && !ask.sync) {
                         val d = PrismDevice(them.name, ask.shownAddress, ask.port, them.device, "link:${them.device}", true, tv = them.tv, computer = them.computer)
                         if (next == AfterPair.SIGN_IN) _signInAsk.value = d else _bringAsk.value = d
                     }
@@ -315,6 +363,8 @@ class Handoff(private val app: Application, private val c: AppContainer) : Hando
             is HandoffResult.Done -> {
                 // Signed in: the same flow then asks about the listening, likes and Prism playlists.
                 if (d.tv) _bringAsk.value = d
+                // A computer signed in from this phone syncs with it from now on (section Q, D1).
+                if (PhoneSyncPairings.afterSignIn(d.computer)) syncSetup.paired(SyncPeer(d.id, d.name))
                 tr(R.string.tv_signed_in_on, d.name)
             }
             is HandoffResult.Failed -> r.reason
