@@ -24,6 +24,9 @@ class ComputerKindTest {
         val secrets = ConcurrentHashMap<String, String>()
         @Volatile var code: String? = null
         val signIns = CopyOnWriteArrayList<Map<String, String>>()
+        /** What each device proved to be ([HandoffLocal.proved]), in order. */
+        val proved = CopyOnWriteArrayList<Pair<String, String>>()
+        override fun proved(device: String, kind: String) { proved += device to kind }
         override fun secretFor(device: String) = secrets[device]
         override fun savePairing(device: String, name: String, secret: String) { secrets[device] = secret }
         override fun forget(device: String) { secrets.remove(device) }
@@ -62,6 +65,28 @@ class ComputerKindTest {
         assertTrue("$bring", bring is HandoffResult.Failed)
         val follow = session(pc) { HandoffPeer(phone).request(it, HandoffRequest.Follow(FollowState(emptyList(), 0, false))) { null } }
         assertTrue("$follow", follow is HandoffResult.Failed)
+    }
+
+    @Test fun bothSidesNoteWhatTheOtherProvedToBe() {
+        // Home-network sync keeps only a phone and a computer in step: each side learns the other's kind from a pairing.
+        val pc = Device("My PC", "pc-1", kind = "computer").apply { code = "482913" }
+        val phone = Device("Pixel", "phone-1")
+        assertTrue(session(pc) { HandoffPeer(phone).request(it, HandoffRequest.Pair) { pc.code } } is HandoffResult.Done)
+        assertEquals(listOf("pc-1" to "computer"), phone.proved)
+        assertEquals(listOf("phone-1" to "phone"), pc.proved)
+        // On every later connection too (a pairing made before kinds were noted is learned then).
+        assertTrue(session(pc) { HandoffPeer(phone).request(it, HandoffRequest.Now) { null } } is HandoffResult.Playing)
+        assertEquals("computer", phone.proved.last().second)
+        assertEquals("phone", pc.proved.last().second)
+        // A caller that doesn't prove its key is never noted.
+        val stranger = Device("Stranger", "s-1").apply { secrets["pc-1"] = "00".repeat(32) }
+        assertTrue(session(pc) { HandoffPeer(stranger).request(it, HandoffRequest.Now) { null } } !is HandoffResult.Done)
+        assertTrue(pc.proved.none { it.first == "s-1" })
+        assertTrue(stranger.proved.isEmpty())
+        // A TV says it's a TV.
+        val tv = Device("TV", "tv-1", isTv = true).apply { code = "135790" }
+        assertTrue(session(tv) { HandoffPeer(phone).request(it, HandoffRequest.Pair) { tv.code } } is HandoffResult.Done)
+        assertEquals("tv-1" to "tv", phone.proved.last())
     }
 
     @Test fun afterPairingAComputerEndsInTheSignInAskNeverBring() {

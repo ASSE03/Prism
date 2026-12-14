@@ -239,6 +239,7 @@ class ConnectReceiver(
         }
         // Proved: a paired phone. It still has only so long to send its sign-in.
         link.deadline(signedMs)
+        pairings.noteKind(hello.device, PHONE)
         link.send(HMsg.AuthOk(LinkKeys.proof(pairingKey, "s", t)))
         val (toReceiver, toCaller) = LinkKeys.sessionKeys(shared, pairingKey, t)
         link.channel = SealedChannel(sendKey = toCaller, receiveKey = toReceiver)

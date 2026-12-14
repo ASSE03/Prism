@@ -84,6 +84,7 @@ class DesktopHandoff(
     override fun secretFor(device: String): String? = pairings.secretFor(device)
     override fun savePairing(device: String, name: String, secret: String) = pairings.save(device, name, secret)
     override fun forget(device: String) = pairings.forget(device)
+    override fun proved(device: String, kind: String) = pairings.noteKind(device, kind)
     // One pairing at a time, owned by the connection it came in on ([serving] is the connection a link thread serves):
     // a second device asking meanwhile is told pairing is closed, and only the owner's end takes the code away.
     private val pairingLock = Any()

@@ -87,6 +87,13 @@ class Handoff(private val app: Application, private val c: AppContainer) : Hando
     /** Devices this one is paired with: id → name. */
     val pairedDevices: StateFlow<List<Pair<String, String>>> = _pairings.asStateFlow()
 
+    private val _syncPairings = MutableStateFlow(syncPairings())
+    /**
+     * The pairings home-network sync keeps in step with (plan-sync.md Part 2): computers, as each proved itself on a
+     * connection ([proved]). A TV or another phone never syncs.
+     */
+    val syncPairings: StateFlow<List<com.prism.music.sync.link.SyncPairing>> = _syncPairings.asStateFlow()
+
     override val device: String = prefs.getString("me", null) ?: UUID.randomUUID().toString().also { prefs.edit().putString("me", it).apply() }
 
     override val name: String
@@ -110,14 +117,29 @@ class Handoff(private val app: Application, private val c: AppContainer) : Hando
     override fun savePairing(device: String, name: String, secret: String) {
         prefs.edit().putString("k:$device", secret).putString("n:$device", name).apply()
         _pairings.value = pairings()
+        _syncPairings.value = syncPairings()
         refreshPaired()
         _pairedWith.tryEmit(name)
     }
 
     override fun forget(device: String) {
-        prefs.edit().remove("k:$device").remove("n:$device").apply()
+        prefs.edit().remove("k:$device").remove("n:$device").remove("t:$device").apply()
         _pairings.value = pairings()
+        _syncPairings.value = syncPairings()
         refreshPaired()
+    }
+
+    /** What a paired device said it is, once it proved its pairing (kept as "t:<id>"). */
+    override fun proved(device: String, kind: String) {
+        val k = kind.filter { it in 'a'..'z' }.take(16)
+        if (k.isEmpty() || secretFor(device) == null || prefs.getString("t:$device", null) == k) return
+        prefs.edit().putString("t:$device", k).apply()
+        _syncPairings.value = syncPairings()
+    }
+
+    private fun syncPairings(): List<com.prism.music.sync.link.SyncPairing> = pairings().mapNotNull { (id, name) ->
+        if (prefs.getString("t:$id", null) != HandoffPeer.KIND_COMPUTER) return@mapNotNull null
+        secretFor(id)?.let { com.prism.music.sync.link.SyncPairing(id, name, it) }
     }
 
     private fun refreshPaired() {

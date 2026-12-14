@@ -18,6 +18,11 @@ interface HandoffLocal {
     fun secretFor(device: String): String?
     fun savePairing(device: String, name: String, secret: String)
     fun forget(device: String)
+    /**
+     * [device] just proved its pairing on a connection and said it is a [kind] ("phone", "tv", "computer"; empty from
+     * an older Prism). Home-network sync keeps in step only a phone and a computer, so each side notes what the other is.
+     */
+    fun proved(device: String, kind: String) = Unit
     /** Shows [code] on this device for [from] to type in (null: put it away). */
     fun showCode(code: String?, from: String)
     /**
@@ -221,6 +226,7 @@ class HandoffPeer(
         }
         // Proved: the caller is a paired device, no longer a stranger on a deadline.
         link.deadline(0)
+        local.proved(hello.device, hello.kind)
         link.send(HMsg.AuthOk(LinkKeys.proof(pairingKey, "s", t)))
         val (toReceiver, toCaller) = LinkKeys.sessionKeys(shared, pairingKey, t)
         link.channel = SealedChannel(sendKey = toCaller, receiveKey = toReceiver)
@@ -335,6 +341,8 @@ class HandoffPeer(
             }
             else -> return HandoffResult.Failed(tr(R.string.didn_t_answer, them))
         }
+        // Proved both ways: the device at the other end is the one it says it is.
+        local.proved(ch.device, ch.kind)
         val (toReceiver, toCaller) = LinkKeys.sessionKeys(shared, pairingKey, t)
         link.channel = SealedChannel(sendKey = toReceiver, receiveKey = toCaller)
         link.timeout(20_000)

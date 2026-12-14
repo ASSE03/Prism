@@ -63,6 +63,10 @@ val copyShared by tasks.registering(Sync::class) {
             "com/prism/music/connect/LinkCrypto.kt",
             "com/prism/music/connect/BringTransfer.kt",
             "com/prism/music/connect/HttpServer.kt",
+            // Home-network sync's transport (plan-sync.md Part 2): the phone's own, on Prism Connect's pairing and crypto.
+            "com/prism/music/sync/link/SyncWire.kt",
+            "com/prism/music/sync/link/SyncTransport.kt",
+            "com/prism/music/sync/link/SyncNode.kt",
             "com/prism/music/playback/together/Protocol.kt",
             // Made for you and radio: the phone's own mixing, as it is (desktop.foryou drives it from this computer's plays).
             "com/prism/music/data/foryou/MixMaker.kt",

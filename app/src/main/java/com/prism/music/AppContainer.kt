@@ -827,6 +827,24 @@ class AppContainer(val app: Application) {
 
     /** Prism Connect: playback moving between Prism devices on the same Wi-Fi. */
     val handoff by lazy { com.prism.music.connect.Handoff(app, this) }
+
+    /**
+     * Home-network sync's transport (plan-sync.md Part 2): it listens, announces itself (a hash of its id, nothing else)
+     * and looks for its computers only while this phone has one paired for sync ([com.prism.music.connect.Handoff.syncPairings]);
+     * never on a TV. The sync engine answers through its handler.
+     */
+    val syncLink by lazy {
+        com.prism.music.sync.link.SyncNode(
+            me = { handoff.device },
+            kind = com.prism.music.sync.link.SyncIds.KIND_PHONE,
+            pairings = handoff.syncPairings,
+            discovery = { com.prism.music.sync.link.AndroidSyncDiscovery(app.getSystemService(android.net.nsd.NsdManager::class.java), scope) },
+            scope = scope,
+        )
+    }
+    init {
+        scope.launch(kotlinx.coroutines.Dispatchers.IO) { if (!handoff.isTv) syncLink.start() }
+    }
     init {
         scope.launch {
             settings.flow.map { it.webRemote }.distinctUntilChanged().collect { on ->

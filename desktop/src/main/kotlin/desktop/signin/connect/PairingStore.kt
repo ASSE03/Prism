@@ -1,5 +1,7 @@
 package desktop.signin.connect
 
+import com.prism.music.sync.link.SyncIds
+import com.prism.music.sync.link.SyncPairing
 import desktop.signin.Dpapi
 import desktop.signin.Protector
 import desktop.signin.SealedFile
@@ -21,8 +23,9 @@ class PairingStore(
     dataDir: File = SignInPaths.dataDir(),
     protector: Protector = Dpapi("connect-pairings"),
 ) {
+    /** [kind]: what the device said it is when it last proved its pairing ("phone", "tv"; empty: not known yet). */
     @Serializable
-    private data class Paired(val name: String, val key: String)
+    private data class Paired(val name: String, val key: String, val kind: String = "")
 
     @Serializable
     private data class Data(val me: String, val pairs: Map<String, Paired> = emptyMap())
@@ -37,6 +40,10 @@ class PairingStore(
     /** Paired phones (id → name) as they change, for the sign-in page's list. */
     val phones: StateFlow<Map<String, String>> = _phones.asStateFlow()
 
+    private val _sync = MutableStateFlow(syncOf(data))
+    /** The pairings home-network sync keeps in step with: phones, as each proved itself ([noteKind]). Never a TV. */
+    val syncPairings: StateFlow<List<SyncPairing>> = _sync.asStateFlow()
+
     /** This computer's id on the link ([com.prism.music.connect.HMsg.Challenge.device]). */
     val device: String get() = data.me
 
@@ -47,10 +54,23 @@ class PairingStore(
 
     @Synchronized fun save(device: String, name: String, secret: String) {
         // The most a list keeps (oldest first out): a computer pairs with a few phones, not hundreds.
-        val pairs = (data.pairs - device).entries.toList().takeLast(MAX_PAIRS - 1).associate { it.key to it.value } + (device to Paired(name, secret))
+        val kind = data.pairs[device]?.kind.orEmpty()
+        val pairs = (data.pairs - device).entries.toList().takeLast(MAX_PAIRS - 1).associate { it.key to it.value } + (device to Paired(name, secret, kind))
         data = data.copy(pairs = pairs)
         write()
     }
+
+    /** [device] proved its pairing and said it is a [kind] (kept; a device not paired here is ignored). */
+    @Synchronized fun noteKind(device: String, kind: String) {
+        val k = kind.filter { it in 'a'..'z' }.take(16)
+        val p = data.pairs[device] ?: return
+        if (k.isEmpty() || p.kind == k) return
+        data = data.copy(pairs = data.pairs + (device to p.copy(kind = k)))
+        write()
+    }
+
+    /** What [device] said it is ("" when not known). */
+    @Synchronized fun kindOf(device: String): String = data.pairs[device]?.kind.orEmpty()
 
     /** Forgets one phone: it has to pair again (with a code shown here) before it can send a sign-in. */
     @Synchronized fun forget(device: String) {
@@ -67,6 +87,7 @@ class PairingStore(
     /** Kept sealed; the list shown follows what's in force even when the file couldn't be written. */
     private fun write() {
         _phones.value = data.pairs.mapValues { it.value.name }
+        _sync.value = syncOf(data)
         sealed.write(json.encodeToString(Data.serializer(), data).toByteArray())
     }
 
@@ -75,5 +96,8 @@ class PairingStore(
         private const val MAGIC = "PRCP"
         private const val MAX_PAIRS = 16
         private val json = Json { ignoreUnknownKeys = true }
+
+        private fun syncOf(d: Data): List<SyncPairing> = d.pairs.filterValues { it.kind == SyncIds.KIND_PHONE }
+            .map { (id, p) -> SyncPairing(id, p.name, p.key) }.sortedBy { it.name.lowercase() }
     }
 }
