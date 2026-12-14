@@ -56,7 +56,7 @@ object SyncRounds {
         if (outcome != SyncAccountCheck.Outcome.GO) throw SyncAccountException(outcome)
         // This device takes what the other has (the engine refuses past its page limit).
         do {
-            val page = call(c, Request(PULL, hello = engine.hello())).batch ?: throw broken()
+            val page = call(c, Request(PULL, hello = engine.hello(peerKey))).batch ?: throw broken()
             receive(engine, page, peerKey)
         } while (page.more)
         // The other takes what this device has.
@@ -86,7 +86,7 @@ object SyncRounds {
         if (session.state != SyncAccountCheck.Outcome.GO) error("no account check")
         val a = when (r.op) {
             PULL -> Answer(batch = engine.answer(r.hello ?: error("no hello"), peerKey = peer.device))
-            HELLO -> Answer(hello = engine.hello())
+            HELLO -> Answer(hello = engine.hello(peer.device))
             PUSH -> try {
                 receive(engine, r.batch ?: error("no batch"), peer.device); Answer()
             } catch (_: SyncRefusedException) {

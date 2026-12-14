@@ -244,16 +244,16 @@ class SyncRoundThreeTest {
         val pc = Side("pc-engine").apply { albums.rows["a"] = "{}"; engine.scan() }
         val other = Side("other-engine")
         // From the computer's pairing: lands.
-        SyncRounds.receive(phone.engine, pc.engine.answer(phone.engine.hello(), peerKey = "phone-pairing"), "pc-pairing")
+        SyncRounds.receive(phone.engine, pc.engine.answer(phone.engine.hello("pc-pairing"), peerKey = "phone-pairing"), "pc-pairing")
         assertEquals("{}", phone.albums.rows["a"])
         // Another paired device sending a page that names the computer's engine: refused, nothing applied.
-        val forged = other.engine.answer(phone.engine.hello()).copy(device = "pc-engine")
+        val forged = other.engine.answer(phone.engine.hello("tv-pairing")).copy(device = "pc-engine")
         assertTrue(runCatching { SyncRounds.receive(phone.engine, forged, "tv-pairing") }.exceptionOrNull() is SyncRefusedException)
         // Or naming this phone's own engine.
-        val mine = other.engine.answer(phone.engine.hello()).copy(device = "phone-engine")
+        val mine = other.engine.answer(phone.engine.hello("tv-pairing")).copy(device = "phone-engine")
         assertTrue(runCatching { SyncRounds.receive(phone.engine, mine, "tv-pairing") }.exceptionOrNull() is SyncRefusedException)
         // Its own engine's pages land.
-        SyncRounds.receive(phone.engine, other.engine.answer(phone.engine.hello()), "tv-pairing")
+        SyncRounds.receive(phone.engine, other.engine.answer(phone.engine.hello("tv-pairing")), "tv-pairing")
     }
 
     // ------------------------------------------------------------ 7. Paired as something else

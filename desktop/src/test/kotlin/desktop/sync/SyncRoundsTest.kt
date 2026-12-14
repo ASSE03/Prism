@@ -193,7 +193,7 @@ class SyncRoundsTest {
         pc.handler = SyncRounds.handler(b.engine, pcGate)
         // A peer the store kept from before, no longer paired: forgotten at start.
         val old = Side("old-pc-id").apply { albums.rows["o"] = "{}"; engine.scan() }
-        SyncRounds.receive(a.engine, old.engine.answer(a.engine.hello(), peerKey = PHONE), "old-pairing")
+        SyncRounds.receive(a.engine, old.engine.answer(a.engine.hello("old-pairing"), peerKey = PHONE), "old-pairing")
         assertTrue("old-pairing" in a.store.peers())
         SyncRounds.forgetUnpaired(a.engine, phonePairings, scope)
         assertTrue(until { "old-pairing" !in a.store.peers() })
