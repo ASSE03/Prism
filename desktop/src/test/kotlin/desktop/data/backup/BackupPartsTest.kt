@@ -31,7 +31,7 @@ class BackupPartsTest {
             "com.prism.music.data.spotify.Spotify.DIR" to "spotify",
             "com.prism.music.data.meta.PlaysAs.DIR" to "plays_as",
             "STAGING" to "restore_pending", "REDOWNLOAD" to "restore_downloads.json", "RESTORED_SETTINGS" to "restore_settings.json",
-            "STORE_DIR" to "datastore",
+            "STORE_DIR" to "datastore", "SYNC_DIR" to "sync",
         )
         fun name(token: String): String {
             val t = token.trim()
