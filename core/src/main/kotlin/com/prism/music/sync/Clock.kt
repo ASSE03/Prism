@@ -75,13 +75,12 @@ class HybridClock(
     }
 
     /**
-     * Brings the clock back to [own], a stamp this device gave before (its store's last one, after a restart), so it
-     * never runs backward. A stamp beyond the accepted skew (one placed above a fast clock's by [tickAfter]) is left out.
+     * Brings the clock back to [saved], its own [last] as the store wrote it before a restart, so it never runs
+     * backward even when the device's time was set back in between.
      */
     @Synchronized
-    internal fun restore(own: Stamp) {
-        if (own.wall > now() + maxDriftMs) return
-        val r = Stamp(own.wall, own.counter, device)
+    internal fun restore(saved: Stamp) {
+        val r = Stamp(saved.wall, saved.counter, device)
         if (r > last) last = r
     }
 
