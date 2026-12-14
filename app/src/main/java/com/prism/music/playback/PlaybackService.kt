@@ -903,9 +903,14 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
         // Settings → Playback → "Stop when swiped away" (#45): closing Prism from Recents ends the music too (some
         // phones, Samsung's among them, otherwise keep it playing with no app on screen).
         if (c.settings.current.stopOnSwipeAway) {
+            // I330 (Reddit, Xiaomi HyperOS): the music stopped but its notification stayed while anything was still
+            // connected (here Prism's own screen), and its Play started the music again. As with a paused swipe below:
+            // marked closed, then stopped, since Media3 keeps a merely paused (ready) player's notification either way.
+            setNotificationClosed(true)
             flushPlayTime()
             saveEpisodePosition()
             pauseAllPlayersAndStopSelf()
+            player.stop()
             return
         }
         // Paused (#274): the notification goes too. stopSelf alone left it, and the service, while anything else was
