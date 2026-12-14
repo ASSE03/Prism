@@ -1,7 +1,7 @@
 package android.os
 
-// Desktop stand-in for android.os.Process as the phone's shared song scan uses it (playback/MixTempo.kt, VideoSync.kt,
-// BackgroundBudget.kt): Android's background priority is Java's lowest thread priority here, so a scan's decoding
+// Desktop stand-in for android.os.Process as the phone's shared song scan uses it (playback/MixTempo.kt, VideoSync.kt for
+// desktop/picture, BackgroundBudget.kt): Android's background priority is Java's lowest thread priority here, so a scan's decoding
 // always gives way to the sound and the window.
 object Process {
     const val THREAD_PRIORITY_DEFAULT = 0

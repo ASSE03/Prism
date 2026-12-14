@@ -91,10 +91,17 @@ internal fun createPlayerController(
     val youtubeLoudness: (com.prism.music.data.model.Song) -> Float? = { song ->
         ytm?.let { y -> kotlinx.coroutines.runBlocking { y.playerExtras(song.id, resolver.signatureTimestamp()).loudnessDb?.toFloat() } }
     }
-    val baseOpener = desktop.player.StreamTrackOpener(resolver, net.streamHttp).let { offline?.opener(it) ?: it }
-    // desktop/sound (B19): the song scan, for Crossfade, Automix and DJ mode; it waits while the player is busy.
+    // desktop/picture (B43): live stations open their HLS playlist through FFmpeg; everything else as before (and your
+    // own files stand in for streams first: desktop/offline).
+    val songOpener = desktop.player.StreamTrackOpener(resolver, net.streamHttp).let { offline?.opener(it) ?: it }
+    val baseOpener = desktop.player.LiveTrackOpener(
+        songOpener,
+        resolver::liveManifest, { desktop.player.LiveHls.soundUrl(net.http, it) },
+    )
+    // desktop/sound (B19): the song scan, for Crossfade, Automix and DJ mode; it waits while the player is busy. It reads
+    // songs only (a live station has no end to read to).
     var scanFor: desktop.player.DesktopPlayer? = null
-    val scanner = dataDir?.let { dir -> desktop.player.SongScanner.create(dir, database, { s -> baseOpener.open(s, 0, -1) }) { scanFor?.busy == true } }
+    val scanner = dataDir?.let { dir -> desktop.player.SongScanner.create(dir, database, { s -> songOpener.open(s, 0, -1) }) { scanFor?.busy == true } }
     return desktop.player.DesktopPlayer(
         podcasts?.opener(baseOpener) ?: baseOpener, initialVolume = volume,
         // The equalizer as set, or the preset picked for the sound device playing now (read off the player's thread).
@@ -318,6 +325,19 @@ fun main(args: Array<String>) {
                     withContext(kotlinx.coroutines.NonCancellable + Dispatchers.IO) { tracker.flush() }
                 }
             }
+            // desktop/picture (B29): Canvas, the phone's finders and rules, following the song playing and Canvas's settings.
+            val canvas = remember {
+                desktop.canvas.DesktopCanvas(net.http, File(dataDir, "canvas"), { settingsRepo.current.effective() }, appScope).also { c ->
+                    // B30: loops cut from music videos, their rows in the database (none without one).
+                    if (database != null) c.clips = desktop.canvas.DesktopClips(net.http, net.streamHttp, inner, ytm, database, File(dataDir, "canvas"), { settingsRepo.current.effective() })
+                }
+            }
+            LaunchedEffect(player, canvas) { desktop.canvas.followPlayer(canvas, player, settingsRepo.flow) }
+            // desktop/picture (B28): music videos, a picture on the player's clock (the sound stays the player's).
+            val musicVideos = remember {
+                desktop.video.MusicVideos(ytm, { net.resolver }, net.streamHttp, net.http, File(dataDir, "video"), appScope, { settingsRepo.current })
+            }
+            LaunchedEffect(player, musicVideos) { musicVideos.followPlayer(player) }
             LaunchedEffect(player, services) { services.start(player, { settingsRepo.current }, settingsRepo.flow, appScope) }
             // Plays kept the phone's way (desktop.data.PlayHistory), from the player's state.
             LaunchedEffect(player) {
@@ -489,6 +509,23 @@ fun main(args: Array<String>) {
                 }
             }
             DisposableEffect(spotify) { onDispose { spotify?.cancelConnect() } }
+            // desktop/picture (B31): Spotify's canvas through the connection's finder, first while "Spotify's canvas first"
+            // (Canvas's sheet, the phone's canvas_spotify_first) is on and the web-player session is signed in. The
+            // connection's own switch follows Canvas's (off forgets what it found).
+            LaunchedEffect(spotify, canvas) {
+                val s = spotify ?: return@LaunchedEffect
+                val finder = s.canvas ?: return@LaunchedEffect
+                canvas.connectSpotify(finder) { desktop.canvas.SpotifyCanvasSession.on.value }
+                launch {
+                    s.connection.collect { c ->
+                        desktop.canvas.SpotifyCanvasSession.on.value = s.bySession && c is desktop.spotify.DesktopSpotify.Connection.Connected
+                    }
+                }
+                settingsRepo.flow.map { it.behavior.canvas.spotifyFirst }.distinctUntilChanged().collect { on ->
+                    if (s.options.value.canvas != on) s.setCanvas(on)
+                    canvas.refresh()
+                }
+            }
             // Uploads (B9): the listener's own songs on YouTube Music, kept between starts in uploads.json.
             val uploads = remember(ytm, signIn) {
                 desktop.data.DesktopUploads(
@@ -681,7 +718,11 @@ fun main(args: Array<String>) {
                             desktop.ui.connect.ConnectOverlays(connect)
                             // desktop/sound (B21): Mix it yourself's editor, where the player keeps transitions.
                             val mixItYourself = remember(player) { desktop.ui.mix.MixItYourself.of(player, settingsRepo) }
-                            CompositionLocalProvider(desktop.data.extras.LocalSongExtras provides songExtras, desktop.sing.LocalSing provides singParts, desktop.recognize.LocalRecognize provides recognize, desktop.ui.mix.LocalMixItYourself provides mixItYourself) {
+                            CompositionLocalProvider(
+                                desktop.data.extras.LocalSongExtras provides songExtras, desktop.sing.LocalSing provides singParts, desktop.recognize.LocalRecognize provides recognize,
+                                desktop.canvas.LocalDesktopCanvas provides canvas, desktop.video.LocalMusicVideos provides musicVideos,
+                                desktop.ui.mix.LocalMixItYourself provides mixItYourself,
+                            ) {
                             PrismDesktopShell(
                                 fullPlayerRequests = fullPlayerRequests,
                                 player = player,
@@ -773,6 +814,12 @@ fun main(args: Array<String>) {
                             }
                         } } }
                     }
+
+                    // desktop/picture (B28): the music video in a small window kept on top (it outlives the full player).
+                    desktop.video.SmallVideoWindow(
+                        musicVideos, { player.positionNow() }, playerState.playing,
+                        lyrics = null, reduceMotion = appSettings.reduceMotion,
+                    )
 
                     if (miniPlayerOpen) {
                         MiniPlayerWindow(

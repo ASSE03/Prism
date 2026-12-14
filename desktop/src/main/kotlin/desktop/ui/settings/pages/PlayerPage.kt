@@ -1,13 +1,17 @@
 package desktop.ui.settings.pages
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import com.prism.music.R
 import com.prism.music.data.prefs.AppSettings
 import com.prism.music.data.prefs.BleedFit
+import com.prism.music.data.prefs.CanvasKinds
 import com.prism.music.data.prefs.CoverSize
 import com.prism.music.data.prefs.DeckPart
 import com.prism.music.data.prefs.ImmersiveArt
@@ -188,6 +192,8 @@ object PlayerPage : PageSpec {
         "scrubber_style", "scrubber_color", "scrubber_thickness", "scrubber_thumb", "volume_matches_progress", "player_times", "show_track_length",
         "player_title_align", "player_title_size", "player_title_weight", "player_title_scroll", "player_artist_links",
         "cover_size", "player_art_corners", "cover_shape_player", "full_bleed_artwork", "bleed_fit", "bleed_roomy", "art_shrink_on_pause",
+        "canvas_enabled", "canvas_covers", "canvas_use_videos", "canvas_video_first", "canvas_lighter", "canvas_fills_background",
+        "canvas_brightness", "canvas_keep_controls", "canvas_lyrics", "canvas_spotify_first", "show_video_switch",
         "player_hidden_parts", "show_playing_from", "lyrics_on_player", "show_quality", "best_part_button", "player_shuffle_repeat", "hide_volume_bar",
         "show_output_device", "player_deck", "player_buttons", "player_menu_hidden", "player_menu_tiles", "panel_player",
         "scroll_shows_controls", "player_remembers_page", "lyrics_steady", "queue_headings", "queue_lengths", "queue_played_moves", "queue_tidy",
@@ -304,9 +310,19 @@ object PlayerPage : PageSpec {
                     tr(R.string.shrink_when_paused), s.artShrinkOnPause, info = tr(R.string.the_cover_eases_back_while_paused),
                     changed = s.artShrinkOnPause != d.artShrinkOnPause,
                 ) { prefs.setArtShrinkOnPause(it) }
+                // desktop/picture (B29, B30): the phone's "Animated covers" switch and Canvas's sheet, in the phone's place.
+                // Written as the phone writes them, with Canvas's two kinds.
+                val kinds = CanvasKinds.shown(s)
+                SwitchRow(
+                    tr(R.string.animated_covers), kinds.covers, info = tr(R.string.motion_artwork_and_video_covers_turn),
+                    changed = kinds.covers != CanvasKinds.shown(d).covers,
+                ) { prefs.setCanvasKinds(covers = it, videos = kinds.videos) }
+                CanvasRow(ctx)
             }
             Group(tr(R.string.settings_player_on_it)) {
                 PartsRow(ctx)
+                // desktop/picture (B28): the Song / Video switch at the top of the player (the phone's, with its buttons).
+                SwitchRow(tr(R.string.song_video), s.showVideoSwitch, changed = s.showVideoSwitch != d.showVideoSwitch) { prefs.setShowVideoSwitch(it) }
                 OrderRow(
                     tr(R.string.under_the_title), DeckPart.entries, s.player.deck, { it.label }, info = tr(R.string.top_to_bottom_as_they_sit),
                     changed = s.player.deck != d.player.deck, min = DeckPart.entries.size,
@@ -449,5 +465,66 @@ private fun ImmersiveRow(ctx: PageContext) {
         PickListRow(
             tr(R.string.background), LyricsBackground.entries, s.immersiveBackground, ::immersiveBackgroundWords, changed = s.immersiveBackground != d.immersiveBackground,
         ) { prefs.setImmersiveBackground(it) }
+    }
+}
+
+/** desktop/picture (B31): the test tag of "Spotify's canvas first" in Canvas's sheet. */
+internal const val CANVAS_SPOTIFY_FIRST_TAG = "canvas_spotify_first"
+
+/**
+ * desktop/picture (B30): Canvas's row and sheet, as on the phone (plan-canvas §3.1): its switch (loops cut from music
+ * videos) and the rows that only matter with it, and Spotify's canvas first while signed in with the Spotify session
+ * (owner: everything Canvas under Canvas). Not here: mobile data (a computer is never on it here), battery saver (none
+ * on a computer).
+ */
+@Composable
+private fun CanvasRow(ctx: PageContext) {
+    val s = ctx.s
+    val d = ctx.d
+    val prefs = ctx.prefs
+    val c = s.behavior.canvas
+    val dc = d.behavior.canvas
+    val kinds = CanvasKinds.shown(s)
+    var open by remember { mutableStateOf(false) }
+    val place = if (c.fillsBackground) tr(R.string.full_screen) else tr(R.string.settings_player_on_the_cover)
+    PickRow(
+        tr(R.string.canvas), if (kinds.videos) place else tr(R.string.off),
+        changed = kinds.videos != CanvasKinds.shown(d).videos || c.videoFirst != dc.videoFirst || c.lighter != dc.lighter ||
+            c.fillsBackground != dc.fillsBackground || c.brightness != dc.brightness || c.keepControls != dc.keepControls || c.lyrics != dc.lyrics ||
+            c.spotifyFirst != dc.spotifyFirst,
+    ) { open = true }
+    if (open) SheetOfRows(tr(R.string.canvas), { open = false }) {
+        SwitchRow(
+            tr(R.string.canvas_loops_from_videos), kinds.videos, info = tr(R.string.canvas_use_videos_info), changed = kinds.videos != CanvasKinds.shown(d).videos,
+        ) { prefs.setCanvasKinds(covers = kinds.covers, videos = it) }
+        // Spotify's own canvas first (B31), as on the phone: for those signed in to Spotify with the session sign-in
+        // (hidden otherwise), whatever Canvas and "Animated covers" say. Off until turned on.
+        val spotifySession by desktop.canvas.SpotifyCanvasSession.on.collectAsState()
+        if (spotifySession) SwitchRow(
+            tr(R.string.spot_canvas_first), c.spotifyFirst, Modifier.testTag(CANVAS_SPOTIFY_FIRST_TAG), info = tr(R.string.spot_canvas_first_info),
+            changed = c.spotifyFirst != dc.spotifyFirst,
+        ) { prefs.setCanvasSpotifyFirst(it) }
+        if (kinds.videos) {
+            ChoiceRow(
+                tr(R.string.canvas_both), listOf(false, true), c.videoFirst, { if (it) tr(R.string.music_video_3) else tr(R.string.animated_cover) },
+                info = tr(R.string.canvas_both_info), changed = c.videoFirst != dc.videoFirst,
+            ) { prefs.setCanvasVideoFirst(it) }
+            SwitchRow(tr(R.string.canvas_lighter), c.lighter, info = tr(R.string.canvas_lighter_info), changed = c.lighter != dc.lighter) { prefs.setCanvasLighter(it) }
+            // Where Canvas's loops show; animated covers always play in the cover (owner, 2026-11-13).
+            ChoiceRow(
+                tr(R.string.canvas_where), listOf(false, true), c.fillsBackground, { if (it) tr(R.string.full_screen) else tr(R.string.settings_player_on_the_cover) },
+                info = tr(R.string.the_moving_artwork_fills_the_whole), changed = c.fillsBackground != dc.fillsBackground,
+            ) { prefs.setCanvasFillsBackground(it) }
+            if (c.fillsBackground) {
+                SliderRow(
+                    tr(R.string.look_canvas_brightness), c.brightness, 0.5f..1.5f, ::percent,
+                    info = tr(R.string.canvas_brightness_info), changed = c.brightness != dc.brightness,
+                ) { prefs.setCanvasBrightness(it) }
+                SwitchRow(
+                    tr(R.string.canvas_keep_controls), c.keepControls, info = tr(R.string.canvas_keep_controls_info), changed = c.keepControls != dc.keepControls,
+                ) { prefs.setCanvasKeepControls(it) }
+                SwitchRow(tr(R.string.canvas_lyrics), c.lyrics, info = tr(R.string.canvas_lyrics_info), changed = c.lyrics != dc.lyrics) { prefs.setCanvasLyrics(it) }
+            }
+        }
     }
 }

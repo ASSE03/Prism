@@ -21,8 +21,9 @@ open class Context(val dataDir: java.io.File = java.io.File(System.getProperty("
     @Suppress("UNUSED_PARAMETER") open fun registerComponentCallbacks(callbacks: ComponentCallbacks2) {}
     @Suppress("UNUSED_PARAMETER") open fun unregisterComponentCallbacks(callbacks: ComponentCallbacks2) {}
     open fun getSharedPreferences(name: String, mode: Int): SharedPreferences = MemoryPrefs()
-    /** No shared external storage on a computer: the shared code's debug dumps (Mix's scan) find none and skip. */
-    @Suppress("UNUSED_PARAMETER") open fun getExternalFilesDir(type: String?): java.io.File? = null
+    /** desktop/picture (B28) and desktop/sound: the shared VideoSync's and Mix scan's debug dump folder (both off on the
+     *  desktop unless a debug folder is made there): the data folder. */
+    @Suppress("UNUSED_PARAMETER") open fun getExternalFilesDir(type: String?): java.io.File? = dataDir
     /** The app's packed files (the phone's assets/): read from the desktop's resources, under `assets/`. */
     open val assets: AssetManager get() = AssetManager
     /** Prism's id, as Android names the app (the shared support asks read it with [packageManager]). */

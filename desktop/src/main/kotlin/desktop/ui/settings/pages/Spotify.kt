@@ -259,10 +259,7 @@ private fun Connected(spotify: DesktopSpotify, name: String) {
             SwitchRow(
                 tr(R.string.spot_session_likes), o.likes, Modifier.testTag(SpotifyPageTags.LIKES), info = tr(R.string.d_spot_session_likes_info),
             ) { spotify.setLikes(it) }
-            // Spotify's canvas (B31): off until turned on; under Spotify while the desktop has no Canvas page.
-            SwitchRow(
-                tr(R.string.spot_canvas_first), o.canvas, Modifier.testTag(SpotifyPageTags.CANVAS), info = tr(R.string.spot_canvas_first_info),
-            ) { spotify.setCanvas(it) }
+            // Spotify's canvas (B31) is under Canvas now (Settings, Player, Canvas), as on the phone.
         }
         if (o.playlists || (session && o.likes)) {
             SwitchRow(

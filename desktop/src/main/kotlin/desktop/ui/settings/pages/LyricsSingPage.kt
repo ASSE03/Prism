@@ -144,6 +144,8 @@ object LyricsSingPage : PageSpec {
         "prefer_synced", "skip_censored", "lyrics_order", "lyrics_off", "embedded_lyrics", "lyrics_source_button", "lyrics_offset_ms", "floating_lyrics",
         // desktop/sing (B44).
         "lyrics_sing_button", "sing_always_ready", "sing_cache_mb",
+        // desktop/picture (B28).
+        "lyrics_on_videos",
     )
 
     override fun value(s: AppSettings): String =
@@ -303,6 +305,11 @@ object LyricsSingPage : PageSpec {
                     DesktopWords.LYRICS_WINDOW, s.lyrics.floating, info = DesktopWords.ALWAYS_ON_TOP_LYRICS_INFO,
                     changed = s.lyrics.floating != d.lyrics.floating,
                 ) { prefs.setFloatingLyrics(it) }
+                // desktop/picture (B28): the line being sung along the bottom of a playing music video.
+                SwitchRow(
+                    tr(R.string.look_lyrics_on_videos), s.lyrics.onVideos, info = tr(R.string.lyrics_on_videos_info),
+                    changed = s.lyrics.onVideos != d.lyrics.onVideos,
+                ) { prefs.setLyricsOnVideos(it) }
             }
             // desktop/sing (B44): Sing, as on the phone (its model downloaded here; ONNX Runtime comes with Prism).
             Group(tr(R.string.sing)) {

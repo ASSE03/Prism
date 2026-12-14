@@ -140,7 +140,7 @@ class BlendEngineTest {
         val pcm = heard.samples()
         val planEnd = 24000 + length.toInt()
         // Where the outgoing song is gone: within a block of the planned end.
-        val gone = (0 until heard.frames()).first { f -> f > 24000 + late && left(pcm, f) == 0f }
+        val gone = (0 until pcm.size / 2).first { f -> f > 24000 + late && left(pcm, f) == 0f }
         assertEquals("it ends where it would have", planEnd.toDouble(), gone.toDouble(), 480.0)
         // And it took the shorter way: half-way through what was left, the gains are about even (linear).
         val mid = (24000 + late + planEnd) / 2
@@ -161,7 +161,7 @@ class BlendEngineTest {
         await("dropped") { ev.dropped.isNotEmpty() }
         await("the song plays on") { heard.frames() > 96_000 }
         val pcm = heard.samples()
-        assertTrue("the incoming song was never heard", (0 until heard.frames()).all { right(pcm, it) == 0f })
+        assertTrue("the incoming song was never heard", (0 until pcm.size / 2).all { right(pcm, it) == 0f })
         assertEquals(0, e.lead)
         assertTrue(ev.started.isEmpty())
     }
@@ -180,7 +180,7 @@ class BlendEngineTest {
         await("the blend is over") { ev.ended.isNotEmpty() }
         await("a little after") { heard.frames() > 72_000 + 33_600 + 4800 }
         val pcm = heard.samples()
-        val full = (72_000 until heard.frames()).first { right(pcm, it) >= 0.4999f }
+        val full = (72_000 until pcm.size / 2).first { right(pcm, it) >= 0.4999f }
         println("the incoming song was full ${(full - 72_000) * 1000 / 48000} ms after the outgoing one ended")
         assertTrue("full within the rush (at frame $full)", full <= 72_000 + 33_600 + 480)
         // It went straight up from where it was (no jump back): monotonic.
@@ -209,9 +209,11 @@ class BlendEngineTest {
         assertEquals(null, e.blendNow)
         await("after") { heard.frames() > before + 48000 }
         val pcm = heard.samples()
-        // From the first frame of the incoming song's new place (4 s in): it alone, at full.
+        // From the first frame of the incoming song's new place (4 s in): it alone, at full. The render thread goes on
+        // adding blocks, so the check stops where the copy taken above ends.
         val restart = synchronized(heard) { heard.times.first { it.first >= before && it.second >= 3_999_000.0 }.first }
-        for (f in restart until heard.frames()) {
+        assertTrue("the copy reaches past the restart", pcm.size / 2 > restart)
+        for (f in restart until pcm.size / 2) {
             assertEquals("the outgoing song not heard again (frame ${f - restart})", 0f, left(pcm, f), 0f)
             assertEquals("the song heard at full", 0.5f, right(pcm, f), 1e-6f)
         }

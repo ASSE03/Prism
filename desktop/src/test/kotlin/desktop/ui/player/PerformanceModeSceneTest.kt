@@ -119,7 +119,7 @@ class PerformanceModeSceneTest {
         assertTrue(glassSamplesThePage(99, keeps.liquidGlass, keeps.frostedGlass))
         assertEquals(0f, keeps.meshSpeed)
         // The desktop offers the phone's parts a computer has.
-        assertEquals(listOf(PerformancePart.BACKGROUNDS, PerformancePart.GLASS, PerformancePart.VISUALIZER), desktopPauses())
+        assertEquals(listOf(PerformancePart.CANVAS, PerformancePart.BACKGROUNDS, PerformancePart.GLASS, PerformancePart.VISUALIZER), desktopPauses())
     }
 
     /** How many pixels along the player's bottom (left of Up next) are lit: the Bars visualizer's place. */

@@ -152,8 +152,12 @@ class SettingsReachTest {
         // 294: Replay's nine (Replay's card and graph, hours, theme colors, the stories' type, the three notices, Finish
         // the lyric) since the desktop has Replay (milestone 4, B1-B3).
         // 304: Sing's three (B44), Prism Connect's two (B35, B38), and offline's five: smart_downloads, offline_gb (B23),
-        // own_lossy_files, lossless_local (B25), embedded_lyrics (B27); 312: desktop/sound's eight (B18-B21: crossfade and Automix).
-        assertEquals("A and B settings in the map", 312, reachable.size)
+        // own_lossy_files, lossless_local (B25), embedded_lyrics (B27).
+        // 317: Canvas on, its animated covers and its sheet's seven rows since the desktop plays them (desktop/picture, B29, B30),
+        // and the music videos' four (Song / Video, Keep playing videos, Music video quality, Lyrics on music videos; B28).
+        // 318: Spotify's canvas first, in Canvas's sheet while signed in with the Spotify session (desktop/picture, B31).
+        // 326: desktop/sound's eight (B18-B21: crossfade and Automix).
+        assertEquals("A and B settings in the map", 326, reachable.size)
         assertTrue("setters read from Settings.kt: ${setters.size}", setters.size > 300)
         // Looks holds no setting of its own (a Look is all of the look settings): the map has no rows for it.
         assertEquals("every page of the map is known", phonePages.keys - "Looks", map.map { it.page }.toSet() - "Not on a page")

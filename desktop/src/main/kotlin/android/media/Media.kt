@@ -2,7 +2,7 @@ package android.media
 
 import java.nio.ByteBuffer
 
-// Desktop stand-ins for the Android decoder classes the phone's song scan names (playback/MixTempo.kt, VideoSync.kt,
+// Desktop stand-ins for the Android decoder classes the phone's song scan and music-video sync name (MixTempo.kt, VideoSync.kt,
 // QuickScan.kt). They're shared for their maths; the desktop decodes with its own decoders (desktop.player.Decoders) and
 // feeds that maths through desktop.player.mix.SongScan, so nothing here is ever called: each throws if it is.
 

@@ -59,7 +59,10 @@ internal object CanvasStats {
     @Volatile var lyricLine: String? = null
 }
 
-/** Canvas (a song's moving cover) isn't on the desktop yet (milestone 5): nothing is drawn. */
+/**
+ * The phone's canvas player, for the shared drawing that shows one (the lyrics' "Canvas" background): the desktop's
+ * loop (desktop.canvas.CanvasLoop, FFmpeg through desktop.video) in the box it is given.
+ */
 @Suppress("UNUSED_PARAMETER")
 @Composable
 fun CanvasPlayer(
@@ -71,7 +74,7 @@ fun CanvasPlayer(
     presentationAlpha: () -> Float = { 1f },
     onCoverChanged: (Float) -> Unit = {},
     hold: Boolean = false,
-) {}
+) = desktop.canvas.CanvasLoop(canvas, isPlaying, modifier, hold = hold)
 
 /** The two shapes of a shared lyric card (L4): a Story, or a square. */
 enum class LyricCardShape(val width: Int, val height: Int) { STORY(1080, 1920), SQUARE(1080, 1080) }
