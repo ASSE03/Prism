@@ -36,6 +36,35 @@ class HardeningFiveTest {
         for (i in 1..5) assertEquals("\"$i\"", phone.playlists.rows["o$i"])
     }
 
+    // ---------------------------------------------------------------- Held items say why, as a type
+
+    @Test fun heldItemsSayWhyAsAType() {
+        val small = Device("small", w, limits = SyncLimits(maxStoreBytes = 300_000))
+        small.playlists.rejects += "refused"
+        small.edit {
+            playlists.rows["a"] = "\"" + "x".repeat(200_000) + "\""
+        }
+        small.edit {
+            playlists.rows["full"] = "\"" + "x".repeat(200_000) + "\""         // the store would go over its cap
+            playlists.rows["huge"] = "\"" + "x".repeat(SyncStore.MAX_VALUE) + "\"" // over this build's limits
+        }
+        val h = small.store.hello("newer")
+        val fromNewer = Change(1, playlist, "l".repeat(SyncStore.MAX_ID + 1), Stamp(w.t, 0, "newer"), "1")
+        val refused = Change(2, playlist, "refused", Stamp(w.t, 0, "newer"), "1")
+        small.engine.receive(SyncBatch("newer", listOf(fromNewer, refused), mapOf("newer" to 2L), answers = h.fingerprint()), "newer")
+        val held = small.engine.heldItems()
+        assertEquals(HeldReason.STORE_FULL, held[ItemKey(playlist, "full")]?.reason)
+        assertEquals(HeldReason.TOO_BIG_TO_SYNC, held[ItemKey(playlist, "huge")]?.reason)
+        assertEquals(HeldReason.TOO_BIG_FOR_THIS_BUILD, held[ItemKey(playlist, fromNewer.id)]?.reason)
+        assertEquals(HeldReason.APP_REFUSED, held[ItemKey(playlist, "refused")]?.reason)
+        // The messages are as before.
+        val text = small.engine.quarantinedItems()
+        assertTrue(text[ItemKey(playlist, "full")]!!.contains("full"))
+        assertTrue(text[ItemKey(playlist, fromNewer.id)]!!.contains("too big for this build"))
+        assertEquals(held.mapValues { it.value.message }, text)
+        assertEquals(setOf(playlist), small.engine.quarantined().map { it.kind }.toSet())
+    }
+
     // ---------------------------------------------------------------- B2. Only this protocol; a newer one says so
 
     @Test fun aNewerProtocolIsRefusedWithItsOwnReason() {
@@ -48,7 +77,7 @@ class HardeningFiveTest {
     @Test fun anOlderProtocolIsRefused() {
         pc.edit { playlists.rows["p"] = "1" }
         val page = pc.engine.answer(phone.engine.hello("pc"), peerKey = "phone").copy(protocol = SyncHello.PROTOCOL - 1)
-        assertEquals(SyncRefusedException.Reason.OTHER, reason { phone.engine.receive(page, "pc") })
+        assertEquals("the sender runs an older Prism", SyncRefusedException.Reason.OLDER_PROTOCOL, reason { phone.engine.receive(page, "pc") })
         // And a hello of an older protocol gets an empty answer.
         assertTrue(pc.engine.answer(phone.engine.hello("pc").copy(protocol = SyncHello.PROTOCOL - 1), peerKey = "phone").changes.isEmpty())
     }
