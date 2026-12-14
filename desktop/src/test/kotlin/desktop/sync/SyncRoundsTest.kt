@@ -180,6 +180,27 @@ class SyncRoundsTest {
         assertNotNull(phonePairings.keyFor(PC))
     }
 
+    @Test fun unpairingForgetsThePeerInTheEngine() = runBlocking {
+        val a = Side("phone-sync-id")
+        val b = Side("pc-sync-id")
+        b.albums.rows["x"] = "{}"; b.engine.scan()
+        pc.handler = SyncRounds.handler(b.engine)
+        // A peer the store kept from before, no longer paired: forgotten at start.
+        val old = Side("old-pc-id").apply { albums.rows["o"] = "{}"; engine.scan() }
+        SyncRounds.receive(a.engine, old.engine.answer(a.engine.hello(), peerKey = PHONE), "old-pairing")
+        assertTrue("old-pairing" in a.store.peers())
+        SyncRounds.forgetUnpaired(a.engine, phonePairings, scope)
+        assertTrue(until { "old-pairing" !in a.store.peers() })
+        // Synced with the computer: the engine keeps its records under the pairing's key, both ways.
+        val runner = SyncRunner(phone) { peer, c -> SyncRounds.exchange(a.engine, peer.device, c) }
+        assertEquals(SyncRunner.Outcome.Done, runner.syncWith(pcPeer()))
+        assertEquals(setOf(PC), a.store.peers())
+        assertTrue(PHONE in b.store.peers())
+        // Unpaired: forgotten in the engine.
+        phonePairings.forget(PC)
+        assertTrue(until { PC !in a.store.peers() })
+    }
+
     @Test fun skippedChangesAreNotAnError() = runBlocking {
         val a = Side("phone-sync-id")
         val b = Side("pc-sync-id")

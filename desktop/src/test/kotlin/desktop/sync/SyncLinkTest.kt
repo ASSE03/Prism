@@ -120,7 +120,7 @@ class SyncLinkTest {
 
     @Test fun pairedPhoneAndDesktopFindEachOtherAndExchangeBothWays() = runBlocking {
         val (pc, ph) = startBoth()
-        assertEquals(SyncPeer(store.device, "Test PC", listOf(at(desktopPort()))), pc)
+        assertEquals(SyncPeer(store.device, "Test PC", listOf(at(desktopPort()))), pc.copy(heard = 0))
         assertEquals("Test Pixel", ph.name)
         assertArrayEquals("pc:hello".toByteArray(), phone.exchange(pc, "hello".toByteArray()))
         assertArrayEquals("phone:back".toByteArray(), desktop.exchange(ph, "back".toByteArray()))
@@ -252,13 +252,13 @@ class SyncLinkTest {
                 assertArrayEquals("pc:ok".toByteArray(), phone.exchange(peer.copy(endpoints = order), "ok".toByteArray()))
             }
         }
-        // As found: every announcement with the pairing's tag adds its address, a public or system port never.
+        // As found: every announcement with the pairing's tag adds its address (newest first), a public or system port never.
         val found = listOf(
             SyncFound("a", listOf(loopback), 5000, real.attrs), SyncFound("b", listOf(loopback), 5001, real.attrs),
             SyncFound("c", listOf(loopback), 80, real.attrs), SyncFound("d", listOf(InetAddress.getByName("8.8.8.8")), 5002, real.attrs),
         )
         val peers = SyncNode.match(found, listOf(SyncPairing(store.device, "PC", keyHex)), SyncIds.KIND_PHONE) { SyncAddresses.onHome(it, SyncHome(loopback, 8), true) }
-        assertEquals(listOf(at(5000), at(5001)), peers.single().endpoints)
+        assertEquals(listOf(at(5001), at(5000)), peers.single().endpoints)
     }
 
     @Test fun handlerErrorsComeBackAsCodesAndTheSessionGoesOn() = runBlocking {

@@ -5,6 +5,10 @@ import com.prism.music.sync.SyncEngine
 import com.prism.music.sync.SyncHello
 import com.prism.music.sync.SyncRefusedException
 import com.prism.music.sync.SyncStore
+import com.prism.music.sync.control.SyncPairings
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import java.util.WeakHashMap
@@ -48,7 +52,7 @@ object SyncRounds {
         var pages = 0
         do {
             val theirs = call(c, Request(HELLO)).hello ?: throw broken()
-            val page = engine.answer(theirs)
+            val page = engine.answer(theirs, peerKey = peerKey)
             if (call(c, Request(PUSH, batch = page)).refused) throw SyncRefusedException("the other device refused a page")
             if (++pages > SyncStore.MAX_PAGES) throw SyncRefusedException("too many pages")
         } while (page.more)
@@ -99,6 +103,26 @@ object SyncRounds {
     }
 
     private const val MOST_SPEAKERS = 256
+
+    /**
+     * Keeps [engine]'s per-peer records to this moment's sync pairings: a pairing unpaired or forgotten (Settings →
+     * Sync, the sign-in page, an account change) is forgotten in the engine too ([SyncStore.forgetPeer]). At start, the
+     * ones the store still keeps for pairings gone meanwhile are forgotten.
+     */
+    fun forgetUnpaired(engine: SyncEngine, pairings: SyncPairings, scope: CoroutineScope): Job = scope.launch {
+        var before: Set<String>? = null
+        pairings.peers.collect { list ->
+            val now = list.mapTo(HashSet()) { it.id }
+            ((before ?: engine.store.peers()) - now).forEach { forget(engine, it) }
+            before = now
+        }
+    }
+
+    /** Forgets the pairing [peerKey] in [engine]: what it had seen, its clash and re-id records, the ids it used. */
+    fun forget(engine: SyncEngine, peerKey: String) {
+        engine.store.forgetPeer(peerKey)
+        synchronized(speakers) { speakers[engine]?.values?.removeAll { it == peerKey } }
+    }
 
     private suspend fun call(c: SyncConversation, r: Request): Answer {
         val back = c.exchange(json.encodeToString(Request.serializer(), r).toByteArray())

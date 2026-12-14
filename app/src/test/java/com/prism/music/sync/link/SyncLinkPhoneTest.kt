@@ -155,7 +155,8 @@ class SyncLinkPhoneTest {
         )
         val home = SyncHome(a, 24)
         assertEquals(
-            listOf(SyncPeer("pc-1", "My PC", listOf(InetSocketAddress(a, 47323), InetSocketAddress(b, 47324)))),
+            // The newest announcement first (heard last).
+            listOf(SyncPeer("pc-1", "My PC", listOf(InetSocketAddress(b, 47324), InetSocketAddress(a, 47323)))),
             SyncNode.match(found, pairings, SyncIds.KIND_PHONE) { SyncAddresses.onHome(it, home) },
         )
         // A new announcement is a new number and new tags: nothing to follow from one to the next.
