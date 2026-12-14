@@ -6558,6 +6558,11 @@
     <string name="show_playing_from_playlist_keywords">التشغيل من قائمة التشغيل قائمة الانتظار المصدر</string>
     <string name="imp_lastfm_err_pro">يتطلب Last.fm الآن اشتراك Last.fm Pro مدفوعًا لقراءة سجل الاستماع الخاص بك. لا يزال بإمكانك إحضار سجلك من تنزيل بيانات Spotify أو Google Takeout بدلًا من ذلك.</string>
     <string name="playback_transitions">الانتقالات</string>
+    <string name="skip_ai_songs_title">تخطي الأغاني المصنوعة بالذكاء الاصطناعي</string>
+    <string name="skip_ai_songs_info">يستبعد أغاني فناني الذكاء الاصطناعي من الراديو والتشغيل التلقائي والميكسات والاختيارات التي ينشئها Prism لك، تمامًا مثل \"عدم تشغيل هذا الفنان\". يستخدم قائمة بقنوات فناني الذكاء الاصطناعي تأتي مع Prism (من Soul Over AI)، وتصنيف \"AI\" من YouTube نفسه على الأغنية المختارة عند بدء تشغيلها، وهو تصنيف يضعه YouTube على بعض أغاني الذكاء الاصطناعي فقط. الأغنية التي تضغط عليها بنفسك تُشغَّل دائمًا. قد يكون بعض الفنانين الحقيقيين في القائمة بالخطأ: \"السماح بهذا الفنان\" في قائمة ⋯ الخاصة بالفنان تعيده.</string>
+    <string name="skip_ai_songs_keywords">ai ذكاء اصطناعي الذكاء الاصطناعي مولد suno udio موسيقى تخطي حظر إخفاء مزيف</string>
+    <string name="allow_this_artist">السماح بهذا الفنان</string>
+    <string name="skip_this_artist_again">تخطي هذا الفنان مجددًا</string>
     <string name="mirror_title">الاحتفاظ بقوائم تشغيل Prism في حسابك على YouTube</string>
     <string name="mirror_info">تحصل كل قائمة تشغيل تنشئها في Prism على نسخة خاصة في حسابك على YouTube Music، فتظهر على كل جهاز مسجَّل الدخول إليه، على أي شبكة. التغييرات التي تُجرى على أي من الجانبين تنتقل إلى الآخر. تبقى الأغلفة والمجلدات في Prism، ولا تتغير أبدًا قوائم التشغيل التي أنشأتها على YouTube.</string>
     <string name="mirror_keywords">مزامنة قوائم التشغيل حساب يوتيوب نسخة أجهزة كمبيوتر sync playlists youtube</string>

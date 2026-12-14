@@ -771,7 +771,22 @@ class AppContainer(val app: Application) {
     /** 1.9.0 Karaoke (preview): Sing's score of the singer's pitch; idle until its score is on screen. */
     val karaoke by lazy { com.prism.music.playback.karaoke.Karaoke(this) }
     val dj = com.prism.music.playback.DjMode()
-    val exclusions by lazy { com.prism.music.data.foryou.Exclusions(app) }
+    val exclusions by lazy {
+        com.prism.music.data.foryou.Exclusions(app).also { ex ->
+            // I335 (1.9.0): "Skip AI-made songs": the bundled list of AI artists' channels, YouTube's own label as a backstop.
+            ex.aiSongs = com.prism.music.data.foryou.AiSongs(
+                enabled = { settings.current.behavior.skipAiSongs },
+                list = { aiArtists },
+                allowed = { ex.aiAllowed.value },
+                ask = { id -> com.prism.music.data.innertube.AiLabel.check(innerTube, id) },
+            )
+        }
+    }
+    /** I335: read from assets/ai_artists.txt the first time the switch needs it (about 30 KB). */
+    private val aiArtists by lazy {
+        runCatching { app.assets.open("ai_artists.txt").use { com.prism.music.data.innertube.AiArtistList.parse(it.readBytes().decodeToString()) } }
+            .getOrDefault(com.prism.music.data.innertube.AiArtistList.EMPTY)
+    }
     val forYou by lazy { com.prism.music.data.foryou.ForYou(this) }
     /** What the listener made of Prism's recommendations: served, skipped, heard through (1.7.9). */
     val recFeedback by lazy { com.prism.music.data.foryou.RecFeedback(app) }

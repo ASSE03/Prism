@@ -6270,6 +6270,11 @@
     <string name="show_playing_from_playlist_keywords">playing from playlist queue source</string>
     <string name="imp_lastfm_err_pro">Last.fm now asks for a paid Last.fm Pro subscription to read your listening history. You can still bring your history from a Spotify data download or Google Takeout instead.</string>
     <string name="playback_transitions">Transitions</string>
+    <string name="skip_ai_songs_title">Skip AI-made songs</string>
+    <string name="skip_ai_songs_info">Leaves songs by AI artists out of the radios, autoplay, mixes and picks Prism makes for you, the same way \"Don\'t play this artist\" does. It uses a list of AI artists\' channels that comes with Prism (from Soul Over AI), and YouTube\'s own \"AI\" label on a picked song as it starts, which YouTube puts on only some AI songs. A song you tap yourself always plays. A few real artists may be on the list by mistake: \"Allow this artist\" in the artist\'s ⋯ menu puts one back.</string>
+    <string name="skip_ai_songs_keywords">ai artificial intelligence generated suno udio music skip block hide slop fake</string>
+    <string name="allow_this_artist">Allow this artist</string>
+    <string name="skip_this_artist_again">Skip this artist again</string>
     <string name="mirror_title">Keep Prism\'s playlists in your YouTube account</string>
     <string name="mirror_info">Each playlist you make in Prism gets a private copy in your YouTube Music account, so it\'s on every device signed in to it, on any network. Changes made on either side follow. Covers and folders stay in Prism, and playlists you made on YouTube are never changed.</string>
     <string name="mirror_keywords">sync playlists youtube account copy mirror devices computer desktop</string>
@@ -6312,4 +6317,6 @@
     <string name="canvas_edge_cover">Canvas edge to edge</string>
     <string name="canvas_edge_cover_info">Plays the loop edge to edge at the top of the player, as it does with Edge to edge at the top, while the cover itself stays as it is. Needs Canvas on the cover, not Full screen.</string>
     <string name="canvas_edge_cover_keywords">canvas edge to edge banner top loop cover reach screen edges</string>
+    <string name="soul_over_ai" translatable="false">Soul Over AI</string>
+    <string name="cc_by_4_0" translatable="false">CC BY 4.0</string>
 </resources>

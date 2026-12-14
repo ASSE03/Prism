@@ -6285,6 +6285,11 @@
     <string name="show_playing_from_playlist_keywords">tocando de playlist fila origem</string>
     <string name="imp_lastfm_err_pro">O Last.fm agora pede uma assinatura paga do Last.fm Pro para ler seu histórico de reprodução. Você ainda pode trazer seu histórico de um download de dados do Spotify ou do Google Takeout.</string>
     <string name="playback_transitions">Transições</string>
+    <string name="skip_ai_songs_title">Pular músicas feitas por IA</string>
+    <string name="skip_ai_songs_info">Deixa de fora as músicas de artistas de IA nas rádios, na reprodução automática, nos mixes e nas sugestões que o Prism cria para você, igual ao \"Não tocar este artista\". Ele usa uma lista de canais de artistas de IA que vem com o Prism (do Soul Over AI) e o próprio rótulo \"AI\" do YouTube em uma música sugerida quando ela começa, que o YouTube coloca só em algumas músicas de IA. Uma música em que você toca sempre é reproduzida. Alguns artistas reais podem estar na lista por engano: \"Permitir este artista\" no menu ⋯ do artista o coloca de volta.</string>
+    <string name="skip_ai_songs_keywords">ia ai inteligência artificial gerada suno udio música pular ignorar bloquear ocultar falsa</string>
+    <string name="allow_this_artist">Permitir este artista</string>
+    <string name="skip_this_artist_again">Pular este artista de novo</string>
     <string name="mirror_title">Manter as playlists do Prism na sua conta do YouTube</string>
     <string name="mirror_info">Cada playlist que você cria no Prism ganha uma cópia particular na sua conta do YouTube Music, assim ela fica em todo dispositivo conectado a essa conta, em qualquer rede. As mudanças feitas em qualquer lado são acompanhadas. Capas e pastas ficam no Prism, e as playlists que você criou no YouTube nunca são alteradas.</string>
     <string name="mirror_keywords">sincronizar playlists youtube conta cópia dispositivos computador sync</string>

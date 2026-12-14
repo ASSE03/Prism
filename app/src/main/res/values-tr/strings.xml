@@ -6194,6 +6194,11 @@
     <string name="show_playing_from_playlist_keywords">şuradan çalınıyor çalma listesi sıra kaynak</string>
     <string name="imp_lastfm_err_pro">Last.fm artık dinleme geçmişini okumak için ücretli bir Last.fm Pro aboneliği istiyor. Bunun yerine geçmişini Spotify veri indirmesi veya Google Takeout üzerinden getirmeye devam edebilirsin.</string>
     <string name="playback_transitions">Geçişler</string>
+    <string name="skip_ai_songs_title">Yapay zekâ yapımı şarkıları atla</string>
+    <string name="skip_ai_songs_info">Yapay zekâ sanatçılarının şarkılarını Prism\'in sizin için oluşturduğu radyolardan, otomatik oynatmadan, karışımlardan ve önerilerden çıkarır, tıpkı \"Bu sanatçıyı çalma\" gibi. Prism ile birlikte gelen yapay zekâ sanatçı kanalları listesini (Soul Over AI\'dan) ve önerilen bir şarkı başlarken YouTube\'un kendi \"AI\" etiketini kullanır; YouTube bu etiketi yalnızca bazı yapay zekâ şarkılarına koyar. Kendiniz dokunduğunuz şarkı her zaman çalar. Listede yanlışlıkla birkaç gerçek sanatçı olabilir: sanatçının ⋯ menüsündeki \"Bu sanatçıya izin ver\" onu geri koyar.</string>
+    <string name="skip_ai_songs_keywords">ai yapay zeka zekâ üretilmiş suno udio müzik atla engelle gizle sahte</string>
+    <string name="allow_this_artist">Bu sanatçıya izin ver</string>
+    <string name="skip_this_artist_again">Bu sanatçıyı yine atla</string>
     <string name="mirror_title">Prism çalma listelerini YouTube hesabında tut</string>
     <string name="mirror_info">Prism’de oluşturduğun her çalma listesinin YouTube Music hesabında gizli bir kopyası olur; böylece o hesapla oturum açılmış her cihazda, her ağda bulunur. İki taraftan yapılan değişiklikler de aktarılır. Kapaklar ve klasörler Prism’de kalır, YouTube’da oluşturduğun çalma listeleri hiçbir zaman değiştirilmez.</string>
     <string name="mirror_keywords">senkronize çalma listeleri youtube hesap kopya cihazlar bilgisayar sync</string>

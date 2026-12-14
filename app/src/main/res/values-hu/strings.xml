@@ -6194,6 +6194,11 @@
     <string name="show_playing_from_playlist_keywords">lejátszás innen lejátszási lista várólista forrás</string>
     <string name="imp_lastfm_err_pro">A Last.fm mostantól fizetős Last.fm Pro előfizetést kér a hallgatási előzményeid beolvasásához. Ehelyett továbbra is áthozhatod az előzményeidet Spotify-adatletöltésből vagy Google Takeoutból.</string>
     <string name="playback_transitions">Átmenetek</string>
+    <string name="skip_ai_songs_title">MI által készített dalok kihagyása</string>
+    <string name="skip_ai_songs_info">Kihagyja az MI-előadók dalait a rádiókból, az automatikus lejátszásból, a mixekből és a Prism által neked készített ajánlásokból, ugyanúgy, mint a \"Ne játszd ezt az előadót\". Egy Prisszel érkező MI-előadói csatornalistát használ (a Soul Over AI-tól), valamint a YouTube saját \"AI\" címkéjét egy ajánlott dalon indításkor, amelyet a YouTube csak néhány MI-dalra tesz rá. Az a dal, amelyre te koppintasz, mindig megszólal. Néhány valódi előadó tévedésből szerepelhet a listán: az előadó ⋯ menüjében az \"Ezt az előadót engedélyezem\" visszateszi őt.</string>
+    <string name="skip_ai_songs_keywords">ai mi mesterséges intelligencia generált suno udio zene kihagy letilt elrejt hamis</string>
+    <string name="allow_this_artist">Ezt az előadót engedélyezem</string>
+    <string name="skip_this_artist_again">Ezt az előadót újra kihagyom</string>
     <string name="mirror_title">A Prism lejátszási listáinak megőrzése a YouTube-fiókodban</string>
     <string name="mirror_info">Minden Prismben készített lejátszási lista kap egy privát másolatot a YouTube Music-fiókodban, így minden olyan eszközön ott van, ahol be vagy jelentkezve, bármilyen hálózaton. A változtatások mindkét irányban átkerülnek. A borítók és mappák a Prismben maradnak, a YouTube-on készített listáidat pedig soha nem módosítja.</string>
     <string name="mirror_keywords">szinkronizálás lejátszási listák youtube fiók másolat eszközök számítógép sync</string>

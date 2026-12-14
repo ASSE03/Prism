@@ -326,6 +326,8 @@ data class BehaviorPrefs(
     val preferExplicit: Boolean = false,
     /** I296 (1.8.9.6, #810): a video tapped in search or Home opens as its song (no picture) when YouTube Music has one. Off by default. */
     val videoAsSong: Boolean = false,
+    /** I335 (1.9.0, Reddit): songs by AI artists (a bundled community list, and YouTube's own "AI" label) are left out of what Prism picks. Off by default. */
+    val skipAiSongs: Boolean = false,
     /** 1.9.0: the swipe feed (preview): a card on Explore opens songs new to the listener, each from its best part. Off by default. */
     val swipeFeed: Boolean = false,
     /**
@@ -2701,6 +2703,7 @@ class SettingsRepository(
         /** 1.8.9.6 (I294, #810, [BehaviorPrefs.preferExplicit]). */
         val preferExplicit = booleanPreferencesKey("prefer_explicit")
         val videoAsSong = booleanPreferencesKey("video_as_song")
+        val skipAiSongs = booleanPreferencesKey("skip_ai_songs")
         /** 1.9.0 ([BehaviorPrefs.swipeFeed]). */
         val swipeFeed = booleanPreferencesKey("swipe_feed")
         // 1.8.1 ([ViewLook.replayGraph], [ViewLook.replayStoryFont]; [BehaviorPrefs]' history choices).
@@ -2949,6 +2952,8 @@ class SettingsRepository(
                 "queue_tap_skips",
                 // 1.8.9.6 (I294, #810): which copy of a song plays.
                 "prefer_explicit", "video_as_song",
+                // 1.9.0 (I335): Skip AI-made songs.
+                "skip_ai_songs",
                 // 1.9.0: the swipe feed (preview), a way to find songs, not a look.
                 "swipe_feed",
                 // 1.8.8 (plan-mix §3.2): Automix, how songs meet, as the other mix keys.
@@ -3294,6 +3299,7 @@ class SettingsRepository(
                 explicitContent = p.enum(K.explicitContent, d.behavior.explicitContent),
                 preferExplicit = p[K.preferExplicit] ?: d.behavior.preferExplicit,
                 videoAsSong = p[K.videoAsSong] ?: d.behavior.videoAsSong,
+                skipAiSongs = p[K.skipAiSongs] ?: d.behavior.skipAiSongs,
                 swipeFeed = p[K.swipeFeed] ?: d.behavior.swipeFeed,
                 historyPausedUntil = p[K.historyPausedUntil] ?: d.behavior.historyPausedUntil,
                 playCountSeconds = (p[K.playCountSeconds] ?: d.behavior.playCountSeconds).coerceIn(0, 600),
@@ -4257,6 +4263,7 @@ class SettingsRepository(
     fun setExplicitContent(v: ExplicitContent) = edit { it[K.explicitContent] = v.name }
     fun setPreferExplicit(v: Boolean) = edit { it[K.preferExplicit] = v }
     fun setVideoAsSong(v: Boolean) = edit { it[K.videoAsSong] = v }
+    fun setSkipAiSongs(v: Boolean) = edit { it[K.skipAiSongs] = v }
     fun setSwipeFeed(v: Boolean) = edit { it[K.swipeFeed] = v }
     fun setReplayGraph(v: ReplayGraph) = edit { it[K.replayGraph] = v.name }
     fun setReplayStoryFont(v: Boolean) = edit { it[K.replayStoryFont] = v }
