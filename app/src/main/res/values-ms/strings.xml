@@ -5940,7 +5940,7 @@
     <string name="dd_clear_recent_covers_what">Ini mengalih keluar kulit beranimasi yang disimpan daripada lagu yang anda mainkan baru-baru ini.</string>
     <string name="ls_source_order_keywords">segerakkan lirik sendiri kongsi LRCLIB laporkan lirik salah sync lyrics report</string>
     <string name="queue_tap_skips_title">Ketik lagu di bawah melangkau lagu di atasnya</string>
-    <string name="queue_tap_skips_info">Semasa dirombak, mengetik lagu yang lebih bawah dalam Seterusnya daripada akan memainkannya dan meneruskan senarai dari situ. Lagu di atasnya dikira sebagai dilangkau dan kembali ke Dimainkan, bukannya dimainkan selepasnya.</string>
+    <string name="queue_tap_skips_info">Semasa dirombak, mengetik lagu yang lebih bawah dalam Seterusnya daripada akan memainkannya dan meneruskan senarai dari situ. Lagu di atasnya dikira sebagai dilangkau dan kembali ke Dimainkan, bukannya dimainkan selepasnya. Apabila tidak dirombak, lagu yang anda tambah ke giliran di atasnya juga dilangkau, bukannya ikut dimainkan selepasnya.</string>
     <string name="queue_tap_skips_keywords">baris gilir seterusnya daripada ketik lompat langkau lagu di atas rombak queue skip shuffle</string>
     <string name="ls_where_lyrics_show">Tempat lirik dipaparkan</string>
     <string name="ls_where_lyrics_show_info">Tempat lirik boleh muncul selain halaman lirik dan baris pada pemain. Setiap satu dimatikan sehingga anda menghidupkannya.</string>

@@ -6120,7 +6120,7 @@
     <string name="dd_clear_recent_covers_what">Rimuove le copertine animate conservate dai brani ascoltati di recente.</string>
     <string name="ls_source_order_keywords">sincronizzare testi da soli condividere LRCLIB segnalare testo sbagliato sync lyrics</string>
     <string name="queue_tap_skips_title">Toccare più avanti salta i brani sopra</string>
-    <string name="queue_tap_skips_info">In riproduzione casuale, toccando un brano più in basso in Prossimi da lo avvii e l\'elenco continua da lì. I brani sopra contano come saltati e tornano in Ascoltati, invece di suonare dopo.</string>
+    <string name="queue_tap_skips_info">In riproduzione casuale, toccando un brano più in basso in Prossimi da lo avvii e l\'elenco continua da lì. I brani sopra contano come saltati e tornano in Ascoltati, invece di suonare dopo. Senza riproduzione casuale, anche i brani che hai messo in coda sopra vengono saltati, invece di seguirlo.</string>
     <string name="queue_tap_skips_keywords">coda prossimi da tocco vai salta brani sopra casuale queue shuffle skip</string>
     <string name="ls_where_lyrics_show">Dove appaiono i testi</string>
     <string name="ls_where_lyrics_show_info">I posti in cui i testi possono apparire oltre alla pagina dei testi e alla riga sul player. Ognuno è disattivato finché non lo attivi.</string>

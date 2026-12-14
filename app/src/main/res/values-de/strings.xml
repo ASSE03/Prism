@@ -6030,7 +6030,7 @@
     <string name="dd_clear_recent_covers_what">Das entfernt die animierten Cover, die von kürzlich gehörten Songs behalten wurden.</string>
     <string name="ls_source_order_keywords">songtext selbst synchronisieren teilen LRCLIB falschen songtext melden sync lyrics</string>
     <string name="queue_tap_skips_title">Vorwärtstippen überspringt die Songs darüber</string>
-    <string name="queue_tap_skips_info">Bei Zufallswiedergabe: Tippst du in „Als Nächstes aus“ auf einen Song weiter unten, spielt er, und es geht von dort die Liste hinunter weiter. Die Songs darüber gelten als übersprungen und wandern zurück zu „Gehört“, statt danach zu laufen.</string>
+    <string name="queue_tap_skips_info">Bei Zufallswiedergabe: Tippst du in „Als Nächstes aus“ auf einen Song weiter unten, spielt er, und es geht von dort die Liste hinunter weiter. Die Songs darüber gelten als übersprungen und wandern zurück zu „Gehört“, statt danach zu laufen. Ohne Zufallswiedergabe werden auch die von dir eingereihten Songs darüber übersprungen, statt mitzukommen.</string>
     <string name="queue_tap_skips_keywords">warteschlange als nächstes tippen springen überspringen songs darüber zufallswiedergabe queue shuffle skip</string>
     <string name="ls_where_lyrics_show">Wo Songtexte erscheinen</string>
     <string name="ls_where_lyrics_show_info">Orte, an denen Songtexte außer auf der Songtextseite und in der Zeile im Player erscheinen können. Jeder ist aus, bis du ihn einschaltest.</string>

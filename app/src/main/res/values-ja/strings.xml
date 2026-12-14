@@ -5940,7 +5940,7 @@
     <string name="dd_clear_recent_covers_what">最近再生した曲から保存したアニメーション カバーを削除します。</string>
     <string name="ls_source_order_keywords">歌詞 自分で同期 共有 LRCLIB 間違った歌詞 報告 sync lyrics report</string>
     <string name="queue_tap_skips_title">先の曲をタップすると手前の曲をスキップ</string>
-    <string name="queue_tap_skips_info">シャッフル中に「次の再生元」の下の方の曲をタップすると、その曲を再生し、そこからリストの順に続けます。それより上の曲は後で再生されず、スキップ扱いで「再生済み」に戻ります。</string>
+    <string name="queue_tap_skips_info">シャッフル中に「次の再生元」の下の方の曲をタップすると、その曲を再生し、そこからリストの順に続けます。それより上の曲は後で再生されず、スキップ扱いで「再生済み」に戻ります。 シャッフルしていないときは、それより上にキューへ追加した曲もスキップ扱いになり、その曲の後に付いてきません。</string>
     <string name="queue_tap_skips_keywords">キュー 次の再生元 タップ ジャンプ スキップ 上の曲 シャッフル 進む queue skip shuffle</string>
     <string name="ls_where_lyrics_show">歌詞の表示場所</string>
     <string name="ls_where_lyrics_show_info">歌詞ページとプレーヤーの歌詞行のほかに、歌詞を表示できる場所です。それぞれオンにするまではオフです。</string>

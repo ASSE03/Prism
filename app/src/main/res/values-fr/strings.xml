@@ -6120,7 +6120,7 @@
     <string name="dd_clear_recent_covers_what">Cela supprime les pochettes animées conservées des titres écoutés récemment.</string>
     <string name="ls_source_order_keywords">synchroniser paroles soi-même partager LRCLIB signaler paroles fausses sync lyrics</string>
     <string name="queue_tap_skips_title">Appuyer plus loin passe les titres au-dessus</string>
-    <string name="queue_tap_skips_info">En lecture aléatoire, appuyer sur un titre plus bas dans À suivre le lance et la liste continue à partir de là. Les titres au-dessus comptent comme passés et retournent dans Écoutés, au lieu d’être lus après lui.</string>
+    <string name="queue_tap_skips_info">En lecture aléatoire, appuyer sur un titre plus bas dans À suivre le lance et la liste continue à partir de là. Les titres au-dessus comptent comme passés et retournent dans Écoutés, au lieu d’être lus après lui. Hors lecture aléatoire, les titres ajoutés à la file au-dessus sont aussi passés, au lieu de le suivre.</string>
     <string name="queue_tap_skips_keywords">file d’attente à suivre appuyer sauter passer titres au-dessus aléatoire queue shuffle skip</string>
     <string name="ls_where_lyrics_show">Où s’affichent les paroles</string>
     <string name="ls_where_lyrics_show_info">Les endroits où les paroles peuvent apparaître, en plus de la page des paroles et de la ligne sur le lecteur. Chacun reste désactivé tant que vous ne l’activez pas.</string>

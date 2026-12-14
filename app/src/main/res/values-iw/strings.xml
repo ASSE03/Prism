@@ -6120,7 +6120,7 @@
     <string name="dd_clear_recent_covers_what">הפעולה מסירה את העטיפות המונפשות שנשמרו משירים שהושמעו לאחרונה.</string>
     <string name="ls_source_order_keywords">סנכרון מילים בעצמך שיתוף LRCLIB דיווח על מילים שגויות sync lyrics</string>
     <string name="queue_tap_skips_title">הקשה קדימה מדלגת על השירים שמעל</string>
-    <string name="queue_tap_skips_info">בזמן ערבוב, הקשה על שיר בהמשך ״הבא מתוך״ מנגנת אותו וממשיכה משם במורד הרשימה. השירים שמעליו נחשבים כמדולגים וחוזרים ל״הושמע״, במקום להתנגן אחריו.</string>
+    <string name="queue_tap_skips_info">בזמן ערבוב, הקשה על שיר בהמשך ״הבא מתוך״ מנגנת אותו וממשיכה משם במורד הרשימה. השירים שמעליו נחשבים כמדולגים וחוזרים ל״הושמע״, במקום להתנגן אחריו. כשאין ערבוב, גם שירים שהוספת לתור שמעליו מדולגים, במקום לבוא אחריו.</string>
     <string name="queue_tap_skips_keywords">תור הבא מתוך הקשה קפיצה דילוג שירים מעל ערבוב queue skip shuffle</string>
     <string name="ls_where_lyrics_show">היכן מוצגות המילים</string>
     <string name="ls_where_lyrics_show_info">מקומות שבהם המילים יכולות להופיע מלבד דף המילים והשורה בנגן. כל אחד כבוי עד שמפעילים אותו.</string>

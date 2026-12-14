@@ -5940,7 +5940,7 @@
     <string name="dd_clear_recent_covers_what">Thao tác này xóa các ảnh bìa động được giữ lại từ những bài bạn phát gần đây.</string>
     <string name="ls_source_order_keywords">tự đồng bộ lời bài hát chia sẻ LRCLIB báo lời sai sync lyrics report</string>
     <string name="queue_tap_skips_title">Nhấn bài phía sau sẽ bỏ qua các bài phía trên</string>
-    <string name="queue_tap_skips_info">Khi đang phát ngẫu nhiên, nhấn một bài ở phía dưới trong Tiếp theo từ sẽ phát bài đó và tiếp tục xuống danh sách từ đấy. Các bài phía trên được tính là đã bỏ qua và quay về Đã phát, thay vì phát sau bài đó.</string>
+    <string name="queue_tap_skips_info">Khi đang phát ngẫu nhiên, nhấn một bài ở phía dưới trong Tiếp theo từ sẽ phát bài đó và tiếp tục xuống danh sách từ đấy. Các bài phía trên được tính là đã bỏ qua và quay về Đã phát, thay vì phát sau bài đó. Khi không phát ngẫu nhiên, các bài bạn đã thêm vào hàng chờ ở phía trên cũng bị bỏ qua, thay vì đi theo sau bài đó.</string>
     <string name="queue_tap_skips_keywords">danh sách chờ tiếp theo từ nhấn nhảy bỏ qua bài phía trên ngẫu nhiên tiến tới queue skip shuffle</string>
     <string name="ls_where_lyrics_show">Nơi hiện lời bài hát</string>
     <string name="ls_where_lyrics_show_info">Những nơi lời bài hát có thể xuất hiện ngoài trang lời bài hát và dòng lời trên trình phát. Mỗi nơi đều tắt cho đến khi bạn bật.</string>

@@ -6210,7 +6210,7 @@
     <string name="dd_clear_recent_covers_what">Usunie to animowane okładki zachowane z ostatnio odtwarzanych utworów.</string>
     <string name="ls_source_order_keywords">zsynchronizuj tekst samemu udostępnij LRCLIB zgłoś błędny tekst sync lyrics</string>
     <string name="queue_tap_skips_title">Dotknięcie dalej pomija utwory powyżej</string>
-    <string name="queue_tap_skips_info">Przy odtwarzaniu losowym dotknięcie utworu niżej w sekcji Następne z odtwarza go i przechodzi dalej w dół listy. Utwory powyżej liczą się jako pominięte i wracają do Odtworzone, zamiast grać po nim.</string>
+    <string name="queue_tap_skips_info">Przy odtwarzaniu losowym dotknięcie utworu niżej w sekcji Następne z odtwarza go i przechodzi dalej w dół listy. Utwory powyżej liczą się jako pominięte i wracają do Odtworzone, zamiast grać po nim. Bez losowego odtwarzania pomijane są też utwory dodane do kolejki powyżej, zamiast iść za nim.</string>
     <string name="queue_tap_skips_keywords">kolejka następne z dotknij przeskocz pomiń utwory powyżej losowo przesuń queue skip</string>
     <string name="ls_where_lyrics_show">Gdzie widać tekst</string>
     <string name="ls_where_lyrics_show_info">Miejsca, w których tekst może się pojawić poza stroną tekstu i wersem w odtwarzaczu. Każde jest wyłączone, dopóki go nie włączysz.</string>

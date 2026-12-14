@@ -5940,7 +5940,7 @@
     <string name="dd_clear_recent_covers_what">Ini menghapus sampul animasi yang tersimpan dari lagu yang baru-baru ini kamu putar.</string>
     <string name="ls_source_order_keywords">sinkronkan lirik sendiri bagikan LRCLIB laporkan lirik salah sync lyrics report</string>
     <string name="queue_tap_skips_title">Mengetuk lagu di bawah melewati yang di atasnya</string>
-    <string name="queue_tap_skips_info">Saat diacak, mengetuk lagu yang lebih bawah di Berikutnya dari akan memutarnya dan melanjutkan daftar dari situ. Lagu di atasnya dianggap dilewati dan kembali ke Diputar, bukan diputar setelahnya.</string>
+    <string name="queue_tap_skips_info">Saat diacak, mengetuk lagu yang lebih bawah di Berikutnya dari akan memutarnya dan melanjutkan daftar dari situ. Lagu di atasnya dianggap dilewati dan kembali ke Diputar, bukan diputar setelahnya. Saat tidak diacak, lagu yang kamu tambahkan ke antrean di atasnya juga dilewati, bukan ikut diputar setelahnya.</string>
     <string name="queue_tap_skips_keywords">antrean berikutnya dari ketuk lompat lewati lagu di atas acak queue skip shuffle</string>
     <string name="ls_where_lyrics_show">Tempat lirik muncul</string>
     <string name="ls_where_lyrics_show_info">Tempat lirik bisa muncul selain halaman lirik dan baris di pemutar. Masing-masing nonaktif sampai kamu menyalakannya.</string>
