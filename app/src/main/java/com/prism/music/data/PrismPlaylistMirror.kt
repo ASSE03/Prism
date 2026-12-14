@@ -28,7 +28,8 @@ class PrismLists(private val lib: PrismLibrary) : OwnLists {
         .filter { it.smart == null && PrismLibrary.isPrismList(it.id) }
         .map { OwnList(it.id, it.title, it.description, it.songs) }
 
-    override fun replace(id: String, title: String, description: String, songs: List<Song>) = lib.fromMirror(id, title, description, songs)
+    override fun replace(before: OwnList, title: String, description: String, songs: List<Song>): Boolean =
+        lib.fromMirrorIf(before.id, { it.title == before.title && it.description == before.description && it.songs.map { s -> s.id } == before.songs.map { s -> s.id } }, title, description, songs)
 }
 
 /**

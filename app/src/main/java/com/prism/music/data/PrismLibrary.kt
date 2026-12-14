@@ -182,8 +182,26 @@ class PrismLibrary(private val dir: File) {
      * A smart playlist's songs are its rules', so it's never taken from a mirror.
      */
     fun fromMirror(id: String, title: String, description: String, songs: List<Song>) {
-        if (list(id)?.smart != null) return
-        edit(id) { it.copy(title = title.trim().ifBlank { it.title }.take(200), description = description.trim().take(2_000), songs = songs.distinctBy { s -> s.id }) }
+        fromMirrorIf(id, { true }, title, description, songs)
+    }
+
+    /**
+     * [fromMirror], only if the playlist still passes [still] at the moment it's written (checked and written under the
+     * file's own lock): an edit made while a sync ran is never written over. Whether it was written.
+     */
+    fun fromMirrorIf(id: String, still: (PrismList) -> Boolean, title: String, description: String, songs: List<Song>): Boolean {
+        var wrote = false
+        change { lib ->
+            val l = lib.lists.firstOrNull { it.id == id } ?: return@change lib
+            if (l.smart != null || !still(l)) return@change lib
+            wrote = true
+            val changed = l.copy(
+                title = title.trim().ifBlank { l.title }.take(200), description = description.trim().take(2_000),
+                songs = songs.distinctBy { s -> s.id }, updatedAt = System.currentTimeMillis(),
+            )
+            lib.copy(lists = listOf(changed) + lib.lists.filterNot { it.id == id })
+        }
+        return wrote
     }
 
     /** Adds the songs not in it yet, at the end; how many were added. */

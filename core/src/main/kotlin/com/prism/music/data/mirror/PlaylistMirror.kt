@@ -12,20 +12,30 @@ import kotlinx.coroutines.sync.withLock
  * signed in to the account, on any network. The phone and the desktop run this same code.
  *
  * The rules, as built:
- * - Edits follow both ways. What changed since the last sync ([MirrorLink], the base) is worked out on each side: only
- *   Prism's edits are pushed to the mirror, only the mirror's are pulled into Prism, and edits on both are merged (songs
- *   taken out on either side go, songs added on either side stay; Prism's order and words win where both changed).
+ * - Edits follow both ways. What changed since the last sync ([MirrorLink], the base: what the mirror really held) is
+ *   worked out on each side: only Prism's edits are pushed to the mirror, only the mirror's are pulled into Prism, and
+ *   edits on both are merged (songs taken out on either side go, songs added on either side stay; Prism's order and words
+ *   win where both changed).
+ * - A mirror only ever takes out of Prism a song that was in the mirror and then went. Songs YouTube wouldn't take (a
+ *   removed, private or blocked video, the 5,000-song limit) stay in Prism ([MirrorLink.refused]): what the mirror holds
+ *   is read back after every change, never assumed.
+ * - Prism's edits made while a sync runs are never written over: Prism's playlist is only written if it is still what
+ *   the sync read ([OwnLists.replace]); otherwise the merge is done again with the newer playlist.
  * - Prism's marker ([MirrorMarker]) in the description says Prism made the playlist, and for which Prism playlist. A
  *   playlist is edited or deleted only after a read in the same sync found that marker naming the playlist it mirrors:
- *   a YouTube playlist without it is never touched. One whose marker was taken out is let go.
- * - A deleted Prism playlist deletes its own mirror, and only it ([deleted]).
- * - A mirror deleted on YouTube: the Prism playlist stays, the link goes, and that playlist isn't mirrored again (no
- *   loop of making it again).
- * - Signed out ([accountKey] null) or switched off ([on] false): nothing happens. Links are kept per account.
+ *   a YouTube playlist without it is never touched. One whose marker was taken out is let go, but only after a read that
+ *   had the description; a read without one changes nothing.
+ * - A deleted Prism playlist deletes its own mirror, and only it ([deleted]); so does a link whose Prism playlist is gone
+ *   (unless Prism has no playlists at all: that looks like a file that didn't load, not a delete).
+ * - A mirror deleted on YouTube: the Prism playlist stays, the link goes, and that playlist isn't mirrored again (no loop
+ *   of making it again). "Deleted" needs the account's playlist list read whole without it.
+ * - Signed out or switched off: nothing happens. Links are kept per account, and the account is the one the calls go
+ *   to ([MirrorAccount.accountKey]); a sync stops if it changes partway.
  * - Covers, folders and Prism's own extras aren't mirrored (home-network sync carries them). Smart playlists and songs
- *   that aren't on YouTube (files on the device) stay out of the mirror ([OwnLists]); the files keep their place in Prism.
+ *   that aren't on YouTube (files on the device) stay out of the mirror ([OwnLists]); they keep their place in Prism.
  * - Calls are few: a sync that follows an edit here reads only the playlists changed here; adds go 50 to a request,
- *   removals too, and the songs are moved only when their order differs.
+ *   removals too, songs are moved only when their order differs, and a mirror that couldn't be made waits
+ *   [MAKE_BACKOFF_MS] before it is tried again.
  */
 class PlaylistMirror(
     private val store: MirrorStore,
@@ -51,8 +61,11 @@ class PlaylistMirror(
         val skipped: Boolean = false,
     )
 
+    /** The account the calls go to, as the connection says it, else as the app says it. */
+    private fun key(): String? = remote.accountKey(accountKey())
+
     /** The mirrors of the signed-in account (YouTube ids, without "VL"), so lists of the account's playlists can leave them out. */
-    fun mirrorIds(): Set<String> = accountKey()?.let { k -> store.get(k).links.mapTo(HashSet()) { it.mirrorId } } ?: emptySet()
+    fun mirrorIds(): Set<String> = key()?.let { k -> store.get(k).links.mapTo(HashSet()) { it.mirrorId } } ?: emptySet()
 
     /** A Prism playlist was deleted on this device: its mirror, in every account that has one, is deleted at the next sync. */
     fun deleted(prismId: String) {
@@ -67,15 +80,18 @@ class PlaylistMirror(
      * changed here are read (and new ones made); a full sync (after the account was read) reads every mirror.
      */
     suspend fun sync(changedOnly: Boolean = false): Report = mutex.withLock {
-        val key = accountKey()
+        val key = key()
         if (key == null || !on()) return@withLock Report(skipped = true)
         Run(key).go(changedOnly)
     }
 
-    /** One sync for one account. Every store write first checks the account is still the same one. */
+    /** The account changed (or the switch went off) partway: the sync stops before its next call. */
+    private class Stopped : Exception()
+
+    /** One sync for one account. Every call and store write first checks the account is still the same one. */
     private inner class Run(val key: String) {
         var r = Report()
-        /** The account's playlists (id -> title), read once and only when needed; null when they couldn't be read. */
+        /** The account's playlists (id -> title), read once and only when needed; null when they couldn't be read whole. */
         private var listing: Map<String, String>? = null
         private var listed = false
 
@@ -87,7 +103,13 @@ class PlaylistMirror(
             return listing
         }
 
-        private fun same() = accountKey() == key && on()
+        private fun same() = key() == key && on()
+
+        /** A call to the account, only while it's still the account this sync is for. */
+        private suspend fun <T> call(block: suspend () -> T): T {
+            if (!same()) throw Stopped()
+            return block()
+        }
 
         private fun save(f: (AccountMirrors) -> AccountMirrors): Boolean {
             if (!same()) return false
@@ -95,25 +117,41 @@ class PlaylistMirror(
             return true
         }
 
-        /** A playlist YouTube says isn't there: gone only when the account's own list (read whole) doesn't have it either. */
+        private fun fail() { r = r.copy(failed = r.failed + 1) }
+
+        /** A playlist YouTube says isn't there: gone only when the account's own list, read whole, doesn't have it either. */
         private suspend fun gone(mirrorId: String): Boolean = listing()?.let { mirrorId !in it } ?: false
 
         suspend fun go(changedOnly: Boolean): Report {
-            deletePending()
-            val state = store.get(key)
-            val lists = own.all()
-            val byId = lists.associateBy { it.id }
-            for (link in state.links) {
-                if (!same()) return r
-                val list = byId[link.prismId] ?: continue
-                follow(link, list, changedOnly)
-            }
-            val after = store.get(key)
-            val linked = after.links.mapTo(HashSet()) { it.prismId }
-            for (list in lists) {
-                if (!same()) return r
-                if (list.id in linked || list.id in after.released) continue
-                make(list)
+            try {
+                deletePending()
+                val lists = own.all()
+                val byId = lists.associateBy { it.id }
+                // Links whose Prism playlist is gone (deleted while no sync could hear it): their mirrors go the same way.
+                // Not when Prism has no playlists at all: a playlist file that didn't load must never empty the account.
+                if (lists.isNotEmpty()) {
+                    val orphans = store.get(key).links.filter { it.prismId !in byId }
+                    if (orphans.isNotEmpty()) {
+                        save { a -> a.copy(links = a.links - orphans.toSet(), deleting = a.deleting + orphans.associate { it.mirrorId to it.prismId }) }
+                        deletePending()
+                    }
+                }
+                for (link in store.get(key).links) {
+                    if (!same()) return r
+                    val list = byId[link.prismId] ?: continue
+                    follow(link, list, changedOnly)
+                }
+                val after = store.get(key)
+                val linked = after.links.mapTo(HashSet()) { it.prismId }
+                for (list in lists) {
+                    if (!same()) return r
+                    if (list.id in linked || list.id in after.released) continue
+                    val failedAt = after.backoff[list.id]
+                    if (failedAt != null && now() - failedAt < MAKE_BACKOFF_MS) continue
+                    make(list)
+                }
+            } catch (e: Stopped) {
+                // Another account (or the switch off) from here on: nothing more for this one.
             }
             return r
         }
@@ -122,11 +160,13 @@ class PlaylistMirror(
         private suspend fun deletePending() {
             for ((mirrorId, prismId) in store.get(key).deleting) {
                 if (!same()) return
-                val read = try { remote.read(mirrorId) } catch (e: CancellationException) { throw e } catch (e: Exception) { r = r.copy(failed = r.failed + 1); continue }
+                val read = try { call { remote.read(mirrorId) } } catch (e: CancellationException) { throw e } catch (e: Stopped) { throw e } catch (e: Exception) { fail(); continue }
                 when {
-                    read == null && !gone(mirrorId) -> { r = r.copy(failed = r.failed + 1); continue }
+                    read == null && !gone(mirrorId) -> { fail(); continue }
+                    // A read without the description can't say whose it is: asked again next time.
+                    read != null && read.description == null -> { fail(); continue }
                     read != null && MirrorMarker.prismIdIn(read.description) == prismId -> {
-                        try { remote.delete(mirrorId) } catch (e: CancellationException) { throw e } catch (e: Exception) { r = r.copy(failed = r.failed + 1); continue }
+                        try { call { remote.delete(mirrorId) } } catch (e: CancellationException) { throw e } catch (e: Stopped) { throw e } catch (e: Exception) { fail(); continue }
                         r = r.copy(deleted = r.deleted + 1)
                     }
                     // Gone already, or no longer Prism's (its marker taken out): nothing to delete.
@@ -138,18 +178,24 @@ class PlaylistMirror(
 
         /** One linked playlist: read its mirror, merge both sides' edits, write back what changed. */
         private suspend fun follow(link: MirrorLink, list: OwnList, changedOnly: Boolean) {
-            val localIds = mirrorable(list.songs)
-            if (changedOnly && list.title == link.title && list.description == link.description && localIds == link.songs) return
-            val read = try { remote.read(link.mirrorId) } catch (e: CancellationException) { throw e } catch (e: Exception) { r = r.copy(failed = r.failed + 1); return }
+            if (changedOnly && unchangedHere(link, list)) return
+            val read = try { call { remote.read(link.mirrorId) } } catch (e: CancellationException) { throw e } catch (e: Stopped) { throw e } catch (e: Exception) { fail(); return }
             if (read == null) {
                 // Just made: YouTube can take a while to show it. Otherwise it was deleted on YouTube (or can't be read).
-                if (now() - link.linkedAt < NEW_MS || !gone(link.mirrorId)) { r = r.copy(failed = r.failed + 1); return }
+                if (now() - link.linkedAt < NEW_MS || !gone(link.mirrorId)) { fail(); return }
                 release(link)
                 return
             }
+            // No description in the answer: whose it is can't be told, so nothing is done with it this time.
+            if (read.description == null) { fail(); return }
             // Its marker was taken out (or names another playlist): it's the listener's own now, never touched again.
             if (MirrorMarker.prismIdIn(read.description) != link.prismId) { release(link); return }
             merge(link, list, read)
+        }
+
+        private fun unchangedHere(link: MirrorLink, list: OwnList): Boolean {
+            val refused = link.refused.toSet()
+            return list.title == link.title && list.description == link.description && mirrorable(list.songs).filter { it !in refused } == link.songs
         }
 
         private fun release(link: MirrorLink) {
@@ -158,47 +204,82 @@ class PlaylistMirror(
             }
         }
 
-        private suspend fun merge(link: MirrorLink, list: OwnList, read: RemoteList) {
-            val localIds = mirrorable(list.songs)
-            val remoteIds = read.items.map { it.song.id }.distinct()
-            val target = mergeIds(link.songs, localIds, remoteIds, baseKnown = link.baseKnown)
-            val remoteDesc = MirrorMarker.userPart(read.description)
-            val title = mergeText(link.title, list.title, read.title.ifBlank { list.title }, link.baseKnown)
-            val description = mergeText(link.description, list.description, remoteDesc, link.baseKnown)
-            try {
-                if (target != remoteIds) pushSongs(link.mirrorId, read, target)
-                val newTitle = title.takeIf { it != read.title }
-                val newDesc = description.takeIf { it != remoteDesc || MirrorMarker.prismIdIn(read.description) == null }
-                if (newTitle != null || newDesc != null) {
-                    remote.edit(link.mirrorId, newTitle?.take(TITLE_MAX), newDesc?.let { MirrorMarker.description(it, list.id) })
+        /**
+         * Both sides' edits merged against the base, the mirror changed and read back, Prism's playlist written only if
+         * it is still what was read (else the merge is done again with the newer playlist and the mirror as it is now).
+         */
+        private suspend fun merge(link: MirrorLink, first: OwnList, read: RemoteList) {
+            var local = first
+            var there = read
+            repeat(3) {
+                val refused = link.refused.toSet().intersect(local.songs.mapTo(HashSet()) { it.id })
+                val localIds = mirrorable(local.songs).filter { it !in refused }
+                val remoteIds = there.items.map { it.song.id }.distinct()
+                val target = mergeIds(link.songs, localIds, remoteIds, baseKnown = link.baseKnown)
+                val remoteTitle = keepLong(there.title.ifBlank { local.title }, local.title, TITLE_MAX)
+                val remoteDesc = keepLong(MirrorMarker.userPart(there.description.orEmpty()), local.description, MirrorMarker.DESCRIPTION_MAX)
+                val title = mergeText(link.title, local.title, remoteTitle, link.baseKnown)
+                val description = mergeText(link.description, local.description, remoteDesc, link.baseKnown)
+                var changedThere = false
+                // A song in the mirror twice (added twice on YouTube) counts as a change too: one copy is taken out.
+                if (target != remoteIds || there.items.size != remoteIds.size) {
+                    try { pushSongs(link.mirrorId, there, target); changedThere = true } catch (e: CancellationException) { throw e } catch (e: Stopped) { throw e } catch (e: Exception) { changedThere = true; fail() }
                 }
-            } catch (e: CancellationException) { throw e } catch (e: Exception) { r = r.copy(failed = r.failed + 1); return }
-            if (target != remoteIds || title != read.title || description != remoteDesc) r = r.copy(pushed = r.pushed + 1)
-            if (target != localIds || title != list.title || description != list.description) {
-                if (!same()) return
-                val songs = (list.songs + read.items.map { it.song }).associateBy { it.id }
-                own.replace(list.id, title, description, withOwn(list.songs, target.mapNotNull { songs[it] }))
-                r = r.copy(pulled = r.pulled + 1)
+                // Words go on their own: songs YouTube refuses never hold back a new name.
+                val newTitle = title.take(TITLE_MAX).takeIf { it != there.title }
+                val newDesc = MirrorMarker.description(description, link.prismId).takeIf { MirrorMarker.userPart(it) != MirrorMarker.userPart(there.description.orEmpty()) }
+                if (newTitle != null || newDesc != null) {
+                    try { call { remote.edit(link.mirrorId, newTitle, newDesc) }; changedThere = true } catch (e: CancellationException) { throw e } catch (e: Stopped) { throw e } catch (e: Exception) { fail() }
+                }
+                // What the mirror really holds now (never assumed: YouTube may have taken only some of the songs).
+                val now = if (!changedThere) there else (try { call { remote.read(link.mirrorId) } } catch (e: CancellationException) { throw e } catch (e: Stopped) { throw e } catch (e: Exception) { null })
+                    ?.takeIf { it.description != null } ?: run { fail(); return }
+                if (changedThere) r = r.copy(pushed = r.pushed + 1)
+                val nowIds = now.items.map { it.song.id }.distinct()
+                val nowSet = nowIds.toHashSet()
+                // Prism's songs the mirror didn't take stay in Prism, and are kept out of the comparison from now on.
+                val newRefused = (refused + localIds.filter { it in target && it !in nowSet }).filterNot { it in nowSet }
+                val pull = target != localIds || title != local.title || description != local.description
+                if (pull) {
+                    val known = (there.items.map { it.song } + now.items.map { it.song } + local.songs).associateBy { it.id }
+                    val songs = withOwn(local.songs, target.mapNotNull { known[it] }, keepOut = refused)
+                    if (!same()) throw Stopped()
+                    if (!own.replace(local, title.take(OWN_TITLE_MAX), description.take(MirrorMarker.DESCRIPTION_MAX), songs)) {
+                        // Changed in Prism while this ran: merged again with the newer playlist and the mirror as it is now.
+                        local = own.all().firstOrNull { it.id == local.id } ?: return
+                        there = now
+                        return@repeat
+                    }
+                    r = r.copy(pulled = r.pulled + 1)
+                }
+                save { a -> a.copy(links = a.links.map { l ->
+                    if (l.prismId != link.prismId) l
+                    else l.copy(title = title, description = description, songs = nowIds, baseKnown = true, refused = newRefused.toList())
+                }) }
+                return
             }
-            save { a -> a.copy(links = a.links.map { if (it.prismId == link.prismId) it.copy(title = title, description = description, songs = target, baseKnown = true) else it }) }
+            // Changed in Prism three times while this ran: the link stays as it was and the next sync merges again.
+            fail()
         }
 
         /** Makes the remote list [target]: removals and adds in batches, then moves only for songs out of order. */
         private suspend fun pushSongs(mirrorId: String, read: RemoteList, target: List<String>) {
             val want = target.toHashSet()
             val seen = HashSet<String>()
-            val drop = read.items.filter { !(it.song.id in want && seen.add(it.song.id)) }.mapNotNull { i -> i.slot?.let { i.song.id to it } }
-            if (drop.isNotEmpty()) remote.remove(mirrorId, drop)
+            // Each entry by its own slot: a song in the mirror twice has its second copy taken out, once.
+            val drop = read.items.filter { !(it.song.id in want && seen.add(it.song.id)) }
+                .mapNotNull { i -> i.slot?.let { i.song.id to it } }.distinctBy { it.second }
+            if (drop.isNotEmpty()) call { remote.remove(mirrorId, drop) }
             val add = target.filter { it !in seen }
-            if (add.isNotEmpty()) remote.add(mirrorId, add)
+            if (add.isNotEmpty()) call { remote.add(mirrorId, add) }
             if (read.items.map { it.song.id }.filter { it in want }.distinct() + add == target) return
             // Out of order: the slots of the songs just added are needed, so it's read once more.
-            val now = remote.read(mirrorId) ?: return
+            val now = call { remote.read(mirrorId) } ?: return
             val slots = LinkedHashMap<String, String>()
             now.items.forEach { i -> if (i.song.id in want) i.slot?.let { slots.putIfAbsent(i.song.id, it) } }
             val order = slots.keys.toList()
             for ((song, before) in moves(order, target.filter { it in slots })) {
-                remote.move(mirrorId, slots.getValue(song), before?.let { slots.getValue(it) })
+                call { remote.move(mirrorId, slots.getValue(song), before?.let { slots.getValue(it) }) }
             }
         }
 
@@ -208,8 +289,8 @@ class PlaylistMirror(
             // Another device signed in to the account may have made its mirror already (the same playlist, brought over by
             // home-network sync): the account's playlists of the same name are read for this one's marker.
             val found = listing()?.filterValues { it == list.title.take(TITLE_MAX) }?.keys?.firstNotNullOfOrNull { id ->
-                val read = try { remote.read(id) } catch (e: CancellationException) { throw e } catch (e: Exception) { null }
-                read?.takeIf { MirrorMarker.prismIdIn(it.description) == list.id }?.let { id to it }
+                val read = try { call { remote.read(id) } } catch (e: CancellationException) { throw e } catch (e: Stopped) { throw e } catch (e: Exception) { null }
+                read?.takeIf { it.description != null && MirrorMarker.prismIdIn(it.description) == list.id }?.let { id to it }
             }
             if (found != null) {
                 val (id, read) = found
@@ -220,37 +301,67 @@ class PlaylistMirror(
                 return
             }
             val id = try {
-                remote.create(list.title.take(TITLE_MAX), MirrorMarker.description(list.description, list.id), ids.take(FIRST))
-                    ?.also { if (ids.size > FIRST) remote.add(it, ids.drop(FIRST)) }
-            } catch (e: CancellationException) { throw e } catch (e: Exception) { null }
-            if (id == null) { r = r.copy(failed = r.failed + 1); return }
-            val link = MirrorLink(list.id, id.removePrefix("VL"), list.title, list.description, ids, now())
+                call { remote.create(list.title.take(TITLE_MAX), MirrorMarker.description(list.description, list.id), ids.take(FIRST)) }
+                    ?.removePrefix("VL")
+            } catch (e: CancellationException) { throw e } catch (e: Stopped) { throw e } catch (e: Exception) { null }
+            if (id == null) {
+                // Tried again after a while, not at every sync.
+                save { a -> a.copy(backoff = a.backoff + (list.id to now())) }
+                fail()
+                return
+            }
+            if (ids.size > FIRST) try { call { remote.add(id, ids.drop(FIRST)) } } catch (e: CancellationException) { throw e } catch (e: Stopped) { throw e } catch (e: Exception) { fail() }
+            // What YouTube really took. Not readable now: no base yet, so the next sync only adds (and takes nothing out).
+            val now = try { call { remote.read(id) } } catch (e: CancellationException) { throw e } catch (e: Stopped) { throw e } catch (e: Exception) { null }
+            val nowIds = now?.items?.map { it.song.id }?.distinct()
+            val link = MirrorLink(
+                list.id, id, list.title, list.description, nowIds.orEmpty(), now(), baseKnown = nowIds != null,
+                refused = nowIds?.let { have -> ids.filter { it !in have.toHashSet() } }.orEmpty(),
+            )
             // Signed out or switched while it was made: the mirror stays the last account's, unlinked here.
-            if (save { a -> a.copy(links = a.links + link) }) r = r.copy(created = r.created + 1)
+            if (!save { a -> a.copy(links = a.links + link, backoff = a.backoff - list.id) }) return
+            r = r.copy(created = r.created + 1)
+            // Deleted in Prism while its mirror was being made: the new mirror goes too.
+            if (own.all().none { it.id == list.id }) {
+                save { a -> a.copy(links = a.links - link, deleting = a.deleting + (id to list.id)) }
+                deletePending()
+            }
         }
     }
 
     companion object {
         /** YouTube's longest playlist title. */
         const val TITLE_MAX = 150
+        /** Prism's longest playlist title (PrismLibrary.fromMirror). */
+        const val OWN_TITLE_MAX = 200
         /** Songs a new mirror is made with; the rest follow in batches (one huge request can be refused). */
         const val FIRST = 50
         /** How long a new mirror that YouTube doesn't find yet still counts as there. */
         const val NEW_MS = 10 * 60_000L
+        /** How long a mirror that couldn't be made waits before it's tried again. */
+        const val MAKE_BACKOFF_MS = 60 * 60_000L
 
         /** The songs of [songs] a YouTube playlist can hold (video ids, once each, in order). */
         fun mirrorable(songs: List<Song>): List<String> = YouTubeMusic.videoIdsFor(songs.map { it.id })
 
         /**
-         * The songs both sides should have: [base] is what they had at the last sync. Only one side changed: that side's
-         * list. Both: the songs either side took out go, the ones either side added stay, in Prism's order with the
+         * The mirror's [remote] text, or Prism's own [local] when the mirror's is only its start cut at [max] (YouTube's
+         * or Prism's limit): a long name never comes back short.
+         */
+        fun keepLong(remote: String, local: String, max: Int): String =
+            if (local.length > max && remote.isNotEmpty() && remote.trim() == local.take(max).trim()) local else remote
+
+        /**
+         * The songs both sides should have: [base] is what the mirror held at the last sync. Only one side changed: that
+         * side's list. Both: the songs either side took out go, the ones either side added stay, in Prism's order with the
          * mirror's new songs after. With no base yet ([baseKnown] false, a mirror another device made), nothing goes.
+         * Either way only a song of [base] can go: a song Prism has that the mirror never held is never taken out.
          */
         fun mergeIds(base: List<String>, local: List<String>, remote: List<String>, baseKnown: Boolean = true): List<String> {
             if (!baseKnown) return (local + remote).distinct()
             if (remote == base) return local
-            if (local == base) return remote
             val b = base.toHashSet()
+            if (local == base) return remote
             val gone = b.filterTo(HashSet()) { it !in local || it !in remote }
             val l = local.filter { it !in gone }
             val have = l.toHashSet()
@@ -292,17 +403,16 @@ class PlaylistMirror(
         }
 
         /**
-         * [merged] (the mirrorable songs, in order) with Prism's songs that can't be mirrored put back where they were:
-         * each after the song it followed, or first; ones whose song went, at the end.
+         * [merged] (the mirrored songs, in order) with Prism's songs that stay out of the mirror put back where they were:
+         * files on the device and [keepOut] (songs YouTube wouldn't take), each after the song it followed, or first; ones
+         * whose song went, at the end.
          */
-        fun withOwn(local: List<Song>, merged: List<Song>): List<Song> {
-            val ownOnly = local.filter { YouTubeMusic.videoIdsFor(listOf(it.id)).isEmpty() }
-            if (ownOnly.isEmpty()) return merged
+        fun withOwn(local: List<Song>, merged: List<Song>, keepOut: Set<String> = emptySet()): List<Song> {
+            fun outside(s: Song) = s.id in keepOut || YouTubeMusic.videoIdsFor(listOf(s.id)).isEmpty()
+            if (local.none(::outside)) return merged
             val after = LinkedHashMap<String?, MutableList<Song>>()
             var prev: String? = null
-            for (s in local) {
-                if (YouTubeMusic.videoIdsFor(listOf(s.id)).isEmpty()) after.getOrPut(prev) { ArrayList() } += s else prev = s.id
-            }
+            for (s in local) if (outside(s)) after.getOrPut(prev) { ArrayList() } += s else prev = s.id
             val out = ArrayList<Song>()
             after.remove(null)?.let { out += it }
             for (s in merged) { out += s; after.remove(s.id)?.let { out += it } }
@@ -318,18 +428,23 @@ data class OwnList(val id: String, val title: String, val description: String, v
 /** Prism's side: its playlists that can be mirrored (not smart ones), and a pull from a mirror. */
 interface OwnLists {
     fun all(): List<OwnList>
-    /** The playlist made [title], [description] and [songs] from its mirror (one change). */
-    fun replace(id: String, title: String, description: String, songs: List<Song>)
+    /**
+     * The playlist made [title], [description] and [songs] from its mirror, in one change, only if it is still exactly
+     * [before] (title, description and songs). False when it changed meanwhile, or is gone: nothing was written.
+     */
+    fun replace(before: OwnList, title: String, description: String, songs: List<Song>): Boolean
 }
 
-/** One song in a mirror, with its slot (YouTube's setVideoId, needed to take it out or move it). */
+/** One song in a mirror, with its own slot (YouTube's setVideoId, needed to take it out or move it). */
 data class RemoteItem(val song: Song, val slot: String?)
 
-/** A mirror as read from the account. */
-data class RemoteList(val title: String, val description: String, val items: List<RemoteItem>)
+/** A mirror as read from the account. [description] null: the answer had none to read (not the same as an empty one). */
+data class RemoteList(val title: String, val description: String?, val items: List<RemoteItem>)
 
 /** The account's side: the playlist calls both apps already make. */
 interface MirrorAccount {
+    /** The account these calls go to ([MirrorStore.accountKeyOf]), or null signed out; [fallback] when it can't tell. */
+    fun accountKey(fallback: String?): String? = fallback
     /** The account's own playlists, id (without "VL") -> title. Throws when they couldn't be read whole. */
     suspend fun playlists(): Map<String, String>
     /** A playlist the account owns, read whole; null when YouTube shows no such playlist of the account's. Throws otherwise. */
@@ -337,8 +452,9 @@ interface MirrorAccount {
     /** A new private playlist; its id, or null when YouTube didn't make it. */
     suspend fun create(title: String, description: String, videoIds: List<String>): String?
     suspend fun add(id: String, videoIds: List<String>)
+    /** Takes out entries by their own slots, (video id, slot). */
     suspend fun remove(id: String, items: List<Pair<String, String>>)
-    /** The song in slot [slot] goes just before the one in [before] (null: to the end). */
+    /** The entry in slot [slot] goes just before the one in [before] (null: to the end). */
     suspend fun move(id: String, slot: String, before: String?)
     suspend fun edit(id: String, title: String?, description: String?)
     suspend fun delete(id: String)
@@ -359,41 +475,33 @@ object MirrorMarker {
     /** What the listener wrote, without the marker's line. */
     fun userPart(description: String): String = RX.find(description)?.let { description.removeRange(it.range) }?.trim() ?: description.trim()
 
-    /** A mirror's description: the marker, then the Prism playlist's own words. */
+    /** A mirror's description: the marker, then the Prism playlist's own words (cut at Prism's own limit). */
     fun description(user: String, prismId: String): String {
-        val words = user.trim().take(DESCRIPTION_MAX)
+        val words = user.trim().take(DESCRIPTION_MAX).trim()
         return of(prismId) + (if (words.isEmpty()) "" else "\n\n$words")
     }
 
-    /** YouTube takes 5,000 characters; the marker needs the rest. */
-    private const val DESCRIPTION_MAX = 4_800
+    /** Prism's longest playlist description (PrismLibrary.fromMirror); YouTube takes 5,000 with the marker. */
+    const val DESCRIPTION_MAX = 2_000
 }
 
 /** The live [MirrorAccount]: Prism's YouTube Music client. */
 class YouTubeMirrorAccount(private val ytm: YouTubeMusic) : MirrorAccount {
+    override fun accountKey(fallback: String?): String? {
+        val sync = ytm.accountDataSyncId ?: return null
+        return MirrorStore.accountKeyOf(sync, "") ?: fallback
+    }
+
     override suspend fun playlists(): Map<String, String> =
-        ytm.libraryPlaylists().filterIsInstance<com.prism.music.data.model.PlaylistItem>().associate { it.id.removePrefix("VL") to it.title }
+        ytm.libraryPlaylistsWhole().filterIsInstance<com.prism.music.data.model.PlaylistItem>().associate { it.id.removePrefix("VL") to it.title }
 
     override suspend fun read(id: String): RemoteList? {
-        val first = try {
-            ytm.playlist(id)
+        val p = try {
+            ytm.ownedPlaylistWhole(id)
         } catch (e: com.prism.music.data.innertube.InnerTubeException) {
             if (e.code in 400..404) return null else throw e
-        }
-        if (!first.owned) return null
-        val songs = first.songs.toMutableList()
-        val slots = HashMap(first.setVideoIds)
-        var token = first.continuation
-        val seen = HashSet<String>()
-        while (token != null && seen.add(token) && songs.size < 10_000) {
-            // A page that fails throws: a mirror is only ever compared whole.
-            val page = ytm.playlistPage(token)
-            if (page.songs.isEmpty()) break
-            songs += page.songs
-            slots.putAll(page.setVideoIds)
-            token = page.next
-        }
-        return RemoteList(first.title, first.description.orEmpty(), songs.map { RemoteItem(it, slots[it.id]) })
+        } ?: return null
+        return RemoteList(p.title, p.description, p.entries.map { (song, slot) -> RemoteItem(song, slot) })
     }
 
     override suspend fun create(title: String, description: String, videoIds: List<String>): String? =

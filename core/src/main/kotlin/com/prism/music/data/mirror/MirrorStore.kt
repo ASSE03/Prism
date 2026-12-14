@@ -18,6 +18,8 @@ data class MirrorLink(
     val songs: List<String>,
     val linkedAt: Long = 0,
     val baseKnown: Boolean = true,
+    /** Prism's songs YouTube wouldn't take into the mirror: they stay in Prism, out of the comparison. */
+    val refused: List<String> = emptyList(),
 )
 
 /** One account's mirrors. */
@@ -28,6 +30,8 @@ data class AccountMirrors(
     val released: Set<String> = emptySet(),
     /** Mirrors whose Prism playlist was deleted here, mirror id -> Prism playlist id: deleted at the next sync. */
     val deleting: Map<String, String> = emptyMap(),
+    /** Prism playlists whose mirror couldn't be made, and when: tried again after a while, not at every sync. */
+    val backoff: Map<String, Long> = emptyMap(),
 )
 
 @Serializable

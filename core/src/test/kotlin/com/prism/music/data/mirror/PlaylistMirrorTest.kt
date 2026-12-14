@@ -33,6 +33,20 @@ class PlaylistMirrorTest {
         private var nextId = 1
         private var nextSlot = 1
         var failReads = false
+        /** Videos YouTube won't take (removed, private, blocked): left out of an add without a word, as YouTube does. */
+        val refuse = HashSet<String>()
+        /** YouTube's most songs in a playlist; more are left out. */
+        var cap = 5_000
+        /** Reads answer without a description (a page YouTube sent short). */
+        var noDescription = false
+        /** The playlist list stops short: it can't be read whole. */
+        var listingFails = false
+        var failCreate = false
+        var failRemove = false
+        /** Runs before each call, with its name ("read", "add"...): something happening meanwhile. */
+        var onCall: (String) -> Unit = {}
+
+        private fun takes(p: Pl, v: String) = v !in refuse && p.items.size < cap && p.items.none { it.first == v }
 
         fun ids(id: String) = lists.getValue(id).items.map { it.first }
         fun count(kind: String) = calls.count { it.startsWith("$kind ") }
@@ -45,28 +59,38 @@ class PlaylistMirrorTest {
             return id
         }
 
-        override suspend fun playlists(): Map<String, String> { calls += "playlists "; return lists.mapValues { it.value.title } }
+        override suspend fun playlists(): Map<String, String> {
+            calls += "playlists "; onCall("playlists")
+            if (listingFails) throw java.io.IOException("the list stopped short")
+            return lists.mapValues { it.value.title }
+        }
         override suspend fun read(id: String): RemoteList? {
-            calls += "read $id"
+            calls += "read $id"; onCall("read")
             if (failReads) throw java.io.IOException("offline")
             val p = lists[id] ?: return null
-            return RemoteList(p.title, p.description, p.items.map { (v, s) -> RemoteItem(Song(v, "Remote $v"), s) })
+            return RemoteList(p.title, if (noDescription) null else p.description, p.items.map { (v, s) -> RemoteItem(Song(v, "Remote $v"), s) })
         }
-        override suspend fun create(title: String, description: String, videoIds: List<String>): String {
-            calls += "create $title"
+        override suspend fun create(title: String, description: String, videoIds: List<String>): String? {
+            calls += "create $title"; onCall("create")
+            if (failCreate) return null
             val id = "PLmirror${nextId++}"
-            lists[id] = Pl(title, description, videoIds.map { it to "slot${nextSlot++}" }.toMutableList())
+            val p = Pl(title, description)
+            lists[id] = p
+            videoIds.forEach { if (takes(p, it)) p.items += it to "slot${nextSlot++}" }
             return id
         }
         override suspend fun add(id: String, videoIds: List<String>) {
-            calls += "add $id ${videoIds.size}"
+            calls += "add $id ${videoIds.size}"; onCall("add")
             val p = lists.getValue(id)
-            videoIds.filter { v -> p.items.none { it.first == v } }.forEach { p.items += it to "slot${nextSlot++}" }
+            videoIds.forEach { if (takes(p, it)) p.items += it to "slot${nextSlot++}" }
         }
         override suspend fun remove(id: String, items: List<Pair<String, String>>) {
-            calls += "remove $id ${items.size}"
+            calls += "remove $id ${items.size}"; onCall("remove")
+            val p = lists.getValue(id)
+            // YouTube refuses the whole request when a slot isn't there (any more).
+            if (failRemove || items.any { (_, slot) -> p.items.none { it.second == slot } }) throw java.io.IOException("Precondition check failed")
             val slots = items.map { it.second }.toSet()
-            lists.getValue(id).items.removeAll { it.second in slots }
+            p.items.removeAll { it.second in slots }
         }
         override suspend fun move(id: String, slot: String, before: String?) {
             calls += "move $id"
@@ -77,7 +101,7 @@ class PlaylistMirrorTest {
             items.add(at, item)
         }
         override suspend fun edit(id: String, title: String?, description: String?) {
-            calls += "edit $id"
+            calls += "edit $id"; onCall("edit")
             val p = lists.getValue(id)
             title?.let { p.title = it }
             description?.let { p.description = it }
@@ -89,8 +113,11 @@ class PlaylistMirrorTest {
     class FakeOwn : OwnLists {
         val lists = LinkedHashMap<String, OwnList>()
         override fun all() = lists.values.toList()
-        override fun replace(id: String, title: String, description: String, songs: List<Song>) {
-            lists[id] = OwnList(id, title, description, songs)
+        override fun replace(before: OwnList, title: String, description: String, songs: List<Song>): Boolean {
+            val now = lists[before.id] ?: return false
+            if (now.title != before.title || now.description != before.description || now.songs.map { it.id } != before.songs.map { it.id }) return false
+            lists[before.id] = OwnList(before.id, title, description, songs)
+            return true
         }
         fun ids(id: String) = lists.getValue(id).songs.map { it.id }
     }
@@ -100,11 +127,14 @@ class PlaylistMirrorTest {
     private var account: String? = "A"
     private var on = true
     private var clock = 1_000_000L
+    /** The account the connection itself says it's for, when that's known apart from the app's settings. */
+    private var connection: String? = null
     private val yt get() = accounts.getValue(account ?: "A")
 
     /** Whichever account is signed in. */
     private val current = object : MirrorAccount {
         val a get() = yt
+        override fun accountKey(fallback: String?) = connection ?: fallback
         override suspend fun playlists() = a.playlists()
         override suspend fun read(id: String) = a.read(id)
         override suspend fun create(title: String, description: String, videoIds: List<String>) = a.create(title, description, videoIds)
@@ -437,5 +467,210 @@ class PlaylistMirrorTest {
         assertEquals(setOf(mirrorOf("prism:a")), again.mirrorIds())
         sync(again)
         assertEquals(1, yt.count("create"))
+    }
+
+    // ------------------------------------------------------------------ Review round (15 Dec): each failed on f8503540..6dcd162f
+
+    /** 1: a song YouTube won't take stays in Prism; only a song that was in the mirror and went is taken out. */
+    @Test fun songsYouTubeRefusesStayInPrism() {
+        yt.refuse += vid(3)
+        prism("prism:a", "Picky", 1, 2, 3, 4)
+        val m = mirror()
+        sync(m)
+        val id = mirrorOf("prism:a")
+        assertEquals(listOf(1, 2, 4).map { vid(it) }, yt.ids(id))
+        repeat(2) { sync(m); sync(m, changedOnly = true) }
+        assertEquals("the refused song is still in Prism, in its place", listOf(1, 2, 3, 4).map { vid(it) }, own.ids("prism:a"))
+        // Refused when added later, too.
+        yt.refuse += vid(5)
+        own.lists["prism:a"] = own.lists.getValue("prism:a").copy(songs = own.lists.getValue("prism:a").songs + song(5))
+        sync(m, changedOnly = true); sync(m)
+        assertEquals(listOf(1, 2, 3, 4, 5).map { vid(it) }, own.ids("prism:a"))
+        // A song taken out on YouTube still goes.
+        runBlocking { yt.remove(id, listOf(vid(1) to yt.lists.getValue(id).items.first { it.first == vid(1) }.second)) }
+        sync(m)
+        assertEquals(listOf(2, 3, 4, 5).map { vid(it) }, own.ids("prism:a"))
+    }
+
+    @Test fun aPlaylistOverYouTubesLimitKeepsAllItsSongsInPrism() {
+        yt.cap = 5_000
+        prism("prism:huge", "Huge", *(1..5_010).toList().toIntArray())
+        val m = mirror()
+        sync(m)
+        assertEquals(5_000, yt.ids(mirrorOf("prism:huge")).size)
+        sync(m); sync(m)
+        assertEquals((1..5_010).map { vid(it) }, own.ids("prism:huge"))
+    }
+
+    /** 2: an edit made in Prism while a sync waits on YouTube is kept, and reaches the mirror. */
+    @Test fun anEditMadeDuringASyncIsNotLost() {
+        prism("prism:a", "Busy", 1, 2)
+        val m = mirror()
+        sync(m)
+        val id = mirrorOf("prism:a")
+        runBlocking { yt.add(id, listOf(vid(4))) } // changed on another device
+        own.lists["prism:a"] = own.lists.getValue("prism:a").copy(songs = listOf(song(1), song(2), song(5))) // and here
+        var once = true
+        yt.onCall = { call ->
+            if (call == "read" && once) {
+                once = false
+                // The listener adds a song while the sync waits on YouTube.
+                own.lists["prism:a"] = own.lists.getValue("prism:a").let { it.copy(songs = it.songs + song(9)) }
+            }
+        }
+        sync(m)
+        yt.onCall = {}
+        assertEquals(setOf(1, 2, 4, 5, 9).map { vid(it) }.toSet(), own.ids("prism:a").toSet())
+        sync(m, changedOnly = true)
+        assertEquals(own.ids("prism:a").toSet(), yt.ids(id).toSet())
+    }
+
+    /** 3: a read without the description, or a playlist list that stops short, drops nothing. */
+    @Test fun aReadWithoutTheDescriptionKeepsTheLink() {
+        prism("prism:a", "Short", 1)
+        val m = mirror()
+        sync(m)
+        val id = mirrorOf("prism:a")
+        yt.noDescription = true
+        val r = sync(m)
+        assertEquals(0, r.released)
+        assertEquals(setOf(id), m.mirrorIds())
+        yt.noDescription = false
+        own.lists["prism:a"] = own.lists.getValue("prism:a").copy(songs = listOf(song(1), song(2)))
+        sync(m, changedOnly = true)
+        assertEquals(listOf(vid(1), vid(2)), yt.ids(id))
+    }
+
+    @Test fun aPlaylistListThatStopsShortNeverCountsAMirrorAsDeleted() {
+        prism("prism:a", "Listed", 1)
+        val m = mirror()
+        sync(m)
+        val id = mirrorOf("prism:a")
+        val p = yt.lists.remove(id)!!
+        clock += PlaylistMirror.NEW_MS + 1
+        yt.listingFails = true
+        assertEquals(0, sync(m).released)
+        assertEquals(setOf(id), m.mirrorIds())
+        yt.listingFails = false
+        assertEquals(1, sync(m).released)
+        assertTrue(p.items.isNotEmpty())
+    }
+
+    /** 4: a song in the mirror twice: one copy is taken out, once, and a rename isn't held back by a refused removal. */
+    @Test fun aSongTwiceInTheMirrorIsTakenOutOnce() {
+        prism("prism:a", "Twice", 1, 2)
+        val m = mirror()
+        sync(m)
+        val id = mirrorOf("prism:a")
+        runBlocking { yt.lists.getValue(id).items += vid(2) to "slot-extra" }
+        sync(m)
+        assertEquals(listOf(vid(1), vid(2)), yt.ids(id))
+        assertEquals(listOf(vid(1), vid(2)), own.ids("prism:a"))
+        assertEquals(1, yt.count("remove"))
+        // YouTube refuses every removal now: the new name still goes through.
+        yt.failRemove = true
+        own.lists["prism:a"] = own.lists.getValue("prism:a").copy(title = "Once", songs = listOf(song(1)))
+        sync(m, changedOnly = true)
+        assertEquals("Once", yt.lists.getValue(id).title)
+    }
+
+    /** 5: a playlist deleted while its mirror is being made takes the new mirror with it. */
+    @Test fun aPlaylistDeletedWhileItsMirrorIsMadeLeavesNoMirror() {
+        prism("prism:a", "Gone soon", 1)
+        val m = mirror()
+        yt.onCall = { call -> if (call == "create") { own.lists.remove("prism:a"); m.deleted("prism:a") } }
+        sync(m)
+        yt.onCall = {}
+        assertTrue(yt.mirrorsOf("prism:a").isEmpty())
+        assertTrue(m.mirrorIds().isEmpty())
+    }
+
+    @Test fun aLinkWhosePlaylistIsGoneDeletesItsMirrorButAnEmptyLibraryDeletesNothing() {
+        prism("prism:a", "Stays", 1); prism("prism:b", "Goes", 2)
+        val m = mirror()
+        sync(m)
+        val goes = mirrorOf("prism:b")
+        val stays = mirrorOf("prism:a")
+        // Deleted while no sync could hear it (no deleted() call).
+        own.lists.remove("prism:b")
+        sync(m)
+        assertFalse(goes in yt.lists)
+        // Prism's file didn't load: no playlists at all. Nothing is deleted.
+        val saved = own.lists.toMap()
+        own.lists.clear()
+        sync(m)
+        assertTrue(stays in yt.lists)
+        own.lists.putAll(saved)
+        sync(m)
+        assertEquals(setOf(stays), m.mirrorIds())
+    }
+
+    /** 6: long words, Prism's own song details, a failed make waiting, an account change partway. */
+    @Test fun longTitlesAndDescriptionsNeverComeBackShort() {
+        val title = "T".repeat(180)
+        val words = "w".repeat(2_500)
+        prism("prism:a", title, 1, description = words)
+        val m = mirror()
+        sync(m)
+        val id = mirrorOf("prism:a")
+        assertEquals(150, yt.lists.getValue(id).title.length)
+        yt.calls.clear()
+        sync(m); sync(m)
+        assertEquals(title, own.lists.getValue("prism:a").title)
+        assertEquals(words, own.lists.getValue("prism:a").description)
+        assertEquals("no edit loop", 0, yt.count("edit"))
+    }
+
+    @Test fun pulledSongsKeepPrismsDetails() {
+        own.lists["prism:a"] = OwnList("prism:a", "Details", "", listOf(Song(vid(1), "Prism's own title")))
+        val m = mirror()
+        sync(m)
+        runBlocking { yt.add(mirrorOf("prism:a"), listOf(vid(2))) }
+        sync(m)
+        assertEquals(listOf("Prism's own title", "Remote ${vid(2)}"), own.lists.getValue("prism:a").songs.map { it.title })
+    }
+
+    @Test fun aMirrorThatCouldntBeMadeWaitsBeforeTryingAgain() {
+        prism("prism:a", "Later", 1)
+        yt.failCreate = true
+        val m = mirror()
+        sync(m)
+        yt.calls.clear()
+        sync(m); sync(m, changedOnly = true)
+        assertTrue("no calls while it waits: ${yt.calls}", yt.calls.isEmpty())
+        yt.failCreate = false
+        clock += PlaylistMirror.MAKE_BACKOFF_MS
+        assertEquals(1, sync(m).created)
+    }
+
+    @Test fun anAccountChangePartwayStopsTheSync() {
+        prism("prism:a", "One", 1); prism("prism:b", "Two", 2)
+        val m = mirror()
+        val a = accounts.getValue("A")
+        a.onCall = { call -> if (call == "create") account = "B" }
+        sync(m)
+        a.onCall = {}
+        assertEquals("only the first, already under way", 1, a.count("create"))
+        assertTrue("nothing reached the other account", accounts.getValue("B").calls.isEmpty())
+        // The links follow the account the connection says its calls go to, not only what the app's settings say.
+        account = "A"; connection = "A-as-the-connection-says"
+        sync(m)
+        assertEquals(setOf(mirrorOf("prism:b")) + mirrorOf("prism:a"), m.mirrorIds())
+        connection = null
+        assertTrue("the settings' account has its own links", m.mirrorIds().isEmpty())
+    }
+
+    @Test fun eachRowOfAPlaylistPageKeepsItsOwnSlot() {
+        val page = kotlinx.serialization.json.Json.parseToJsonElement(
+            """{"contents":[
+              {"musicResponsiveListItemRenderer":{"playlistItemData":{"videoId":"aaaaaaaaaaa","playlistSetVideoId":"S1"}}},
+              {"musicResponsiveListItemRenderer":{"playlistItemData":{"videoId":"bbbbbbbbbbb","playlistSetVideoId":"S2"}}},
+              {"musicResponsiveListItemRenderer":{"playlistItemData":{"videoId":"aaaaaaaaaaa","playlistSetVideoId":"S3"}}}
+            ]}""",
+        )
+        assertEquals(
+            listOf("aaaaaaaaaaa" to "S1", "bbbbbbbbbbb" to "S2", "aaaaaaaaaaa" to "S3"),
+            com.prism.music.data.innertube.YouTubeMusic.setVideoIdEntriesIn(page),
+        )
     }
 }
