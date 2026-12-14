@@ -126,11 +126,12 @@ fun PlaybackPage(bottomPadding: Dp, find: String? = null, showBack: Boolean = tr
 
     SettingsPageScaffold(page.title, bottomPadding, showBack = showBack, onSearch = onSearch, find = find, reset = reset.pageReset()) {
         group(tr(R.string.what_plays_next)) {
-            // A list in a sheet, not chips: its four names don't fit one capsule on a 360 dp phone ("Your music" broke in two).
-            PickListRow(
+            // Example cards in a sheet (1.9.0, B1), not chips: its four names don't fit one capsule on a 360 dp phone.
+            PickCardsRow(
                 tr(R.string.when_the_queue_ends), QueueEnd.entries, queueEnd, { it.label },
-                info = tr(R.string.when_the_queue_ends_info), changed = queueEndChanged,
-            ) { SoundChoices.setQueueEnd(prefs, it) }
+                info = tr(R.string.when_the_queue_ends_info), changed = queueEndChanged, exampleScale = 1f,
+                onPick = { SoundChoices.setQueueEnd(prefs, it) },
+            ) { QueueEndSample(it) }
             // #461 (1.8.8.5): with Both, fewer of your own songs if you like. Some as Prism comes.
             if (queueEnd == QueueEnd.MIXED) ChoiceRow(
                 tr(R.string.own_in_mix), OwnInMix.entries, s.behavior.ownInMix, { it.label },
@@ -178,10 +179,11 @@ fun PlaybackPage(bottomPadding: Dp, find: String? = null, showBack: Boolean = tr
                 onPick = { prefs.setTapSong(it) },
             ) { TapSongSample(it) }
             // I96 (1.8.9, #668 #671): shuffled, a tap on a song already played.
-            PickListRow(
+            PickCardsRow(
                 tr(R.string.played_tap_title), PlayedTap.entries, s.behavior.playedTap, { it.label },
-                info = tr(R.string.played_tap_info), changed = playedTapChanged,
-            ) { prefs.setPlayedTap(it) }
+                info = tr(R.string.played_tap_info), changed = playedTapChanged, exampleScale = 1f,
+                onPick = { prefs.setPlayedTap(it) },
+            ) { PlayedTapSample(it) }
             // I231 (1.8.9.5, #767): shuffled, a tap down "Next from" skips the songs above it.
             SwitchRow(tr(R.string.queue_tap_skips_title), s.behavior.queueTapSkips, info = tr(R.string.queue_tap_skips_info), changed = queueTapSkipsChanged) { prefs.setQueueTapSkips(it) }
             ChoiceRow(
