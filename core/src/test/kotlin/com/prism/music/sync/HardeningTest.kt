@@ -17,6 +17,12 @@ import java.io.IOException
 class FlakyStorage(val inner: MemorySyncStorage = MemorySyncStorage()) : SyncStorage by inner {
     var tearNextAppend = false
     var failSnapshots = false
+    var failClearLog = false
+
+    override fun clearLog() {
+        if (failClearLog) throw IOException("locked")
+        inner.clearLog()
+    }
 
     override fun appendLog(bytes: ByteArray) {
         if (tearNextAppend) {
