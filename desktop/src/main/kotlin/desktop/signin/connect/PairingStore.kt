@@ -1,5 +1,7 @@
 package desktop.signin.connect
 
+import com.prism.music.sync.control.SyncPairings
+import com.prism.music.sync.control.SyncPeer
 import desktop.signin.Dpapi
 import desktop.signin.Protector
 import desktop.signin.SealedFile
@@ -21,8 +23,9 @@ class PairingStore(
     dataDir: File = SignInPaths.dataDir(),
     protector: Protector = Dpapi("connect-pairings"),
 ) {
+    /** [sync]: a sync pairing too (plan-sync.md section Q): set after the phone's sign-in, or a pairing from Settings → Sync. */
     @Serializable
-    private data class Paired(val name: String, val key: String)
+    private data class Paired(val name: String, val key: String, val sync: Boolean = false)
 
     @Serializable
     private data class Data(val me: String, val pairs: Map<String, Paired> = emptyMap())
@@ -37,6 +40,10 @@ class PairingStore(
     /** Paired phones (id → name) as they change, for the sign-in page's list. */
     val phones: StateFlow<Map<String, String>> = _phones.asStateFlow()
 
+    private val _sync = MutableStateFlow(listSync())
+    /** Sync pairings (by name), as they change: Settings → Sync's list. */
+    val syncPeers: StateFlow<List<SyncPeer>> = _sync.asStateFlow()
+
     /** This computer's id on the link ([com.prism.music.connect.HMsg.Challenge.device]). */
     val device: String get() = data.me
 
@@ -47,10 +54,22 @@ class PairingStore(
 
     @Synchronized fun save(device: String, name: String, secret: String) {
         // The most a list keeps (oldest first out): a computer pairs with a few phones, not hundreds.
-        val pairs = (data.pairs - device).entries.toList().takeLast(MAX_PAIRS - 1).associate { it.key to it.value } + (device to Paired(name, secret))
+        // A pairing again keeps its sync mark (the same phone, new keys).
+        val sync = data.pairs[device]?.sync == true
+        val pairs = (data.pairs - device).entries.toList().takeLast(MAX_PAIRS - 1).associate { it.key to it.value } + (device to Paired(name, secret, sync))
         data = data.copy(pairs = pairs)
         write()
     }
+
+    /** Marks a paired phone as a sync pairing; nothing when it isn't paired. */
+    @Synchronized fun markSync(device: String) {
+        val p = data.pairs[device] ?: return
+        if (p.sync) return
+        data = data.copy(pairs = data.pairs + (device to p.copy(sync = true)))
+        write()
+    }
+
+    @Synchronized fun isSync(device: String): Boolean = data.pairs[device]?.sync == true
 
     /** Forgets one phone: it has to pair again (with a code shown here) before it can send a sign-in. */
     @Synchronized fun forget(device: String) {
@@ -67,7 +86,21 @@ class PairingStore(
     /** Kept sealed; the list shown follows what's in force even when the file couldn't be written. */
     private fun write() {
         _phones.value = data.pairs.mapValues { it.value.name }
+        _sync.value = listSync()
         sealed.write(json.encodeToString(Data.serializer(), data).toByteArray())
+    }
+
+    private fun listSync(): List<SyncPeer> =
+        data.pairs.filterValues { it.sync }.map { SyncPeer(it.key, it.value.name) }.sortedBy { it.name.lowercase() }
+
+    /** This store as sync's [SyncPairings] (one store, so forgetting here forgets the sign-in page's pairing too). */
+    val asSyncPairings: SyncPairings by lazy {
+        object : SyncPairings {
+            override val peers: StateFlow<List<SyncPeer>> get() = syncPeers
+            override fun mark(peer: SyncPeer) = markSync(peer.id)
+            override fun forget(id: String) = this@PairingStore.forget(id)
+            override fun keyFor(id: String): String? = if (isSync(id)) secretFor(id) else null
+        }
     }
 
     companion object {

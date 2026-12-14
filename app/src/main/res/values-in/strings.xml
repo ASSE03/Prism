@@ -6091,4 +6091,29 @@
     <string name="show_playing_from_playlist_info">Menampilkan \"Memutar dari\" dengan nama playlist di pemutar dan di antrean. Ketuk untuk membuka playlist.</string>
     <string name="show_playing_from_playlist_keywords">memutar dari playlist antrean sumber</string>
     <string name="imp_lastfm_err_pro">Last.fm kini meminta langganan Last.fm Pro berbayar untuk membaca riwayat mendengarkan Anda. Sebagai gantinya, Anda tetap bisa membawa riwayat dari unduhan data Spotify atau Google Takeout.</string>
+    <!-- Phone/desktop sync (plan-sync.md, section Q) -->
+    <string name="device_sync">Sinkronisasi</string>
+    <string name="device_sync_devices">Perangkat yang disinkronkan</string>
+    <string name="device_sync_last">Terakhir disinkronkan %1$s</string>
+    <string name="device_sync_not_yet">Belum disinkronkan</string>
+    <string name="device_sync_now">Sinkronkan sekarang</string>
+    <string name="device_sync_now_info">Playlist, Look, Replay, dan lainnya berjalan dua arah di antara perangkat Anda saat berada di Wi-Fi yang sama. Ini juga berjalan sendiri.</string>
+    <string name="device_sync_failed">Tidak bisa sinkronisasi: %1$s</string>
+    <string name="device_sync_forget">Lupakan perangkat ini</string>
+    <string name="device_sync_forget_detail">%1$s berhenti disinkronkan. Login Anda tetap ada.</string>
+    <string name="device_sync_pair">Sambungkan perangkat</string>
+    <string name="device_sync_scan">Pindai kode QR di komputer Anda dengan kamera</string>
+    <string name="device_sync_where">Di komputer, buka %1$s → %2$s → %3$s → %4$s.</string>
+    <string name="device_sync_type">Ketik kodenya saja</string>
+    <string name="device_sync_six_digits">Ketik enam angka yang ditampilkan komputer Anda.</string>
+    <string name="device_sync_type_address">Ketik alamat yang ditampilkan komputer Anda, seperti 192.168.1.5.</string>
+    <string name="device_sync_look">Samakan tampilan dan setelan</string>
+    <string name="device_sync_look_info">Look Anda dan setelan yang artinya sama di kedua perangkat saling mengikuti. Setelan khusus satu perangkat, seperti output suara, tidak pernah disinkronkan.</string>
+    <string name="device_sync_keywords">sinkronisasi sinkron perangkat komputer pc desktop windows ponsel sambungkan playlist looks replay kode qr</string>
+    <string name="tour_sync_title">Ponsel dan komputer Anda, selaras</string>
+    <string name="tour_sync_about">Pindai kode QR di Prism untuk Windows dengan kamera ponsel. Ia masuk dan mulai menyinkronkan.</string>
+    <string name="tour_sync_point_1">Playlist, Look, dan Replay berjalan dua arah di Wi-Fi yang sama.</string>
+    <string name="tour_sync_point_2">Berjalan sendiri. %1$s ada saat Anda ingin segera.</string>
+    <string name="tour_sync_point_3">Saat jauh dari rumah, login di komputer lalu sambungkan nanti dari %1$s.</string>
+    <string name="tour_sync_coach">Perangkat yang disinkronkan ada di sini.</string>
 </resources>

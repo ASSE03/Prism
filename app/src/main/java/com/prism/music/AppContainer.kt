@@ -827,6 +827,20 @@ class AppContainer(val app: Application) {
 
     /** Prism Connect: playback moving between Prism devices on the same Wi-Fi. */
     val handoff by lazy { com.prism.music.connect.Handoff(app, this) }
+
+    /**
+     * Phone/desktop sync's controls (plan-sync.md): Settings → Sync and the setup after a computer pairs read it. A
+     * stand-in that syncs nothing ([com.prism.music.sync.control.PendingSyncControl]) until the adapters' SyncRunner is
+     * wired in here; its peers are the handoff's sync pairings.
+     */
+    @get:Synchronized @set:Synchronized
+    var sync: com.prism.music.sync.control.SyncControl
+        get() = syncSet ?: com.prism.music.sync.control.PendingSyncControl(handoff.syncPairings).also { syncSet = it }
+        set(v) { syncSet = v }
+    private var syncSet: com.prism.music.sync.control.SyncControl? = null
+
+    /** The once-only "Keep Prism's playlists in your YouTube account?" sheet (D2): the mirror's own, wired in here. */
+    @Volatile var mirrorOffer: com.prism.music.sync.control.MirrorOffer = com.prism.music.sync.control.MirrorOffer.None
     init {
         scope.launch {
             settings.flow.map { it.webRemote }.distinctUntilChanged().collect { on ->

@@ -6091,4 +6091,29 @@
     <string name="show_playing_from_playlist_info">プレーヤーとキューにプレイリスト名付きの「再生元」を表示します。タップするとプレイリストを開きます。</string>
     <string name="show_playing_from_playlist_keywords">再生元 プレイリスト キュー</string>
     <string name="imp_lastfm_err_pro">再生履歴を読み込むには、現在有料の Last.fm Pro サブスクリプションが必要です。代わりに、Spotify のデータダウンロードまたは Google Takeout から履歴を取り込むことができます。</string>
+    <!-- Phone/desktop sync (plan-sync.md, section Q) -->
+    <string name="device_sync">同期</string>
+    <string name="device_sync_devices">同期しているデバイス</string>
+    <string name="device_sync_last">最終同期 %1$s</string>
+    <string name="device_sync_not_yet">まだ同期していません</string>
+    <string name="device_sync_now">今すぐ同期</string>
+    <string name="device_sync_now_info">同じWi-Fiにいるとき、プレイリスト、Look、Replayなどがデバイス間で双方向にやり取りされます。自動でも行われます。</string>
+    <string name="device_sync_failed">同期できませんでした: %1$s</string>
+    <string name="device_sync_forget">このデバイスを削除</string>
+    <string name="device_sync_forget_detail">%1$sとの同期を止めます。サインインはそのままです。</string>
+    <string name="device_sync_pair">デバイスをペアリング</string>
+    <string name="device_sync_scan">パソコンに表示されたQRコードをカメラでスキャン</string>
+    <string name="device_sync_where">パソコンで %1$s → %2$s → %3$s → %4$s を開きます。</string>
+    <string name="device_sync_type">コードを入力する</string>
+    <string name="device_sync_six_digits">パソコンに表示された6桁の数字を入力してください。</string>
+    <string name="device_sync_type_address">パソコンに表示されたアドレス（例: 192.168.1.5）を入力してください。</string>
+    <string name="device_sync_look">見た目と設定をそろえる</string>
+    <string name="device_sync_look_info">Lookと、両方のデバイスで同じ意味を持つ設定がそろいます。音声出力など、そのデバイスだけの設定は同期されません。</string>
+    <string name="device_sync_keywords">同期 デバイス パソコン pc デスクトップ windows スマホ 電話 ペアリング プレイリスト looks replay qrコード</string>
+    <string name="tour_sync_title">スマホとパソコンを同期</string>
+    <string name="tour_sync_about">Prism for WindowsのQRコードをスマホのカメラでスキャンするだけ。サインインして同期が始まります。</string>
+    <string name="tour_sync_point_1">同じWi-Fiならプレイリスト、Look、Replayが双方向にやり取りされます。</string>
+    <string name="tour_sync_point_2">自動で行われます。すぐにしたいときは「%1$s」があります。</string>
+    <string name="tour_sync_point_3">外出先ではパソコンでサインインし、あとで「%1$s」からペアリングできます。</string>
+    <string name="tour_sync_coach">同期しているデバイスはここです。</string>
 </resources>

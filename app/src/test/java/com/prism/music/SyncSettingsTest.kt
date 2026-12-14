@@ -1,0 +1,143 @@
+package com.prism.music
+
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import com.prism.music.connect.Handoff
+import com.prism.music.data.prefs.AppSettings
+import com.prism.music.sync.control.MirrorOffer
+import com.prism.music.sync.control.PendingSyncControl
+import com.prism.music.sync.control.SyncPeer
+import com.prism.music.sync.control.SyncState
+import com.prism.music.sync.control.SyncTyping
+import com.prism.music.ui.screens.SettingsIndex
+import com.prism.music.ui.screens.settings.SettingsPageId
+import com.prism.music.ui.screens.settings.SettingsTags
+import com.prism.music.ui.screens.settings.lastSyncedLine
+import com.prism.music.ui.screens.settings.syncNowValue
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+/**
+ * Phone/desktop sync on the phone (plan-sync.md section Q, D1-D3): a computer paired for sync is recorded beside its
+ * Connect pairing, the playlists offer is asked once ever, the first sync starts with that computer; Settings →
+ * Speakers, TVs & browser → Sync lists it with its last sync, Sync now and Forget this device (the sign-in stays), Pair
+ * a device (scan, or type the address and code), and "Keep look and settings the same", on as Prism comes.
+ */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [34], qualifiers = "w360dp-h4000dp-xhdpi", application = android.app.Application::class)
+class SyncSettingsTest : ListeningPageHarness(SettingsPageId.SPEAKERS_TVS_BROWSER) {
+    private val pc = SyncPeer("pc-1", "Prism on DESK")
+    private val control get() = container.sync as PendingSyncControl
+
+    private fun pairComputer(peer: SyncPeer = pc) {
+        container.handoff.savePairing(peer.id, peer.name, "ab".repeat(32))
+        container.handoff.syncSetup.paired(peer)
+    }
+
+    @Test fun aSyncPairingIsRecordedTheOfferAskedOnceAndTheFirstSyncStarted() {
+        var asked = 0
+        container.mirrorOffer = MirrorOffer { asked++ }
+        pairComputer()
+        assertEquals(listOf(pc), container.handoff.syncPairings.peers.value)
+        assertEquals(listOf(pc), control.pairedPeers.value)
+        assertEquals(listOf(pc), control.firstSyncs)
+        assertEquals(1, asked)
+        assertEquals("ab".repeat(32), container.handoff.syncPairings.keyFor(pc.id))
+        // Another computer, and the same one again: the offer isn't asked again; each pairing starts its first sync.
+        val other = SyncPeer("pc-2", "Prism on LAPTOP")
+        pairComputer(other)
+        pairComputer()
+        assertEquals(1, asked)
+        assertEquals(listOf(pc, other, pc), control.firstSyncs)
+        // A plain Connect pairing (a tablet, a TV) is no sync pairing.
+        container.handoff.savePairing("tv-1", "Living room TV", "cd".repeat(32))
+        assertEquals(listOf(pc, other), control.pairedPeers.value)
+    }
+
+    @Test fun forgettingRemovesTheSyncPairingButNotTheSignIn() {
+        pairComputer()
+        runCatching { kotlinx.coroutines.runBlocking { container.settings.fromBackup(mapOf("cookie" to "SAPISID=test; SID=test", "account_name" to "Test Listener"), settings = false, accounts = true) } }
+        val signedIn = stored.cookie
+        control.forget(pc)
+        assertTrue(control.pairedPeers.value.isEmpty())
+        assertNull(container.handoff.secretFor(pc.id))
+        assertEquals(signedIn, stored.cookie)
+        // Forgetting through handoff's own list takes the mark with it.
+        pairComputer()
+        container.handoff.forget(pc.id)
+        assertTrue(container.handoff.syncPairings.peers.value.isEmpty())
+    }
+
+    @Test fun theSyncGroupOnAFreshInstall() {
+        assertTrue(AppSettings().behavior.syncLookSettings)
+        show()
+        assertBudgets("defaults")
+        val pair = tr(R.string.device_sync_pair)
+        assertEquals(SettingsTags.ROW_LINK, typeOf(pair))
+        assertEquals(tr(R.string.device_sync_scan), valueOf(pair))
+        assertFalse(hasRow(tr(R.string.device_sync_now)))
+        assertFalse(hasRow(tr(R.string.device_sync_devices)))
+        assertEquals(SettingsTags.ROW_SWITCH, typeOf(tr(R.string.device_sync_look)))
+        tap(tr(R.string.device_sync_look))
+        until("sync_look_settings off") { !it.behavior.syncLookSettings }
+        // Pair a device: the camera hint and where the computer's QR is.
+        tap(pair)
+        compose.onNode(hasText(tr(R.string.device_sync_scan)) and hasTestTag("settings:connect:text")).assertExists()
+        compose.onNode(hasText(tr(R.string.settings), substring = true) and hasText(tr(R.string.device_sync_pair), substring = true) and hasTestTag("settings:connect:text")).assertExists()
+    }
+
+    @Test fun aPairedComputerShowsWithItsLastSyncAndCanBeForgotten() {
+        pairComputer()
+        control.setLastSynced(pc, 1_765_000_000_000)
+        show()
+        assertBudgets("a computer paired")
+        val devices = tr(R.string.device_sync_devices)
+        assertEquals(pc.name, valueOf(devices))
+        assertEquals(lastSyncedLine(1_765_000_000_000), valueOf(tr(R.string.device_sync_now)))
+        tap(tr(R.string.device_sync_now))
+        compose.waitUntil(5_000) { control.syncNows == 1 }
+        control.setState(SyncState.Failed(pc, "No answer"))
+        compose.waitUntil(5_000) { valueOf(tr(R.string.device_sync_now)) == tr(R.string.device_sync_failed, "No answer") }
+        tap(devices)
+        compose.onNode(hasText(lastSyncedLine(1_765_000_000_000))).assertExists()
+        compose.onNode(hasText(tr(R.string.device_sync_forget))).performScrollTo().performClick()
+        compose.waitUntil(5_000) { control.pairedPeers.value.isEmpty() }
+        assertNull(container.handoff.secretFor(pc.id))
+    }
+
+    @Test fun theWordsAndSearch() {
+        assertEquals(tr(R.string.device_sync_not_yet), lastSyncedLine(null))
+        assertEquals(tr(R.string.syncing), syncNowValue(SyncState.Syncing(pc), null))
+        assertTrue(SettingsIndex.search("sync computer").any { it.page == SettingsPageId.SPEAKERS_TVS_BROWSER && it.group == tr(R.string.device_sync) })
+        assertTrue(SettingsIndex.search(tr(R.string.device_sync_look)).any { it.title == tr(R.string.device_sync_look) })
+        // The phone's Connect port is the one a computer leaves out of its address.
+        assertEquals(Handoff.PORT, SyncTyping.DEFAULT_PORT)
+    }
+
+    @Test fun aSyncQrLinkAndTypedCodes() {
+        container.handoff.pairFromLink(android.net.Uri.parse("prism://pair?h=192.168.1.20&p=47321&n=Prism%20on%20DESK&c=482913&y=1"))
+        compose.waitUntil(5_000) { container.handoff.linkPair.value != null }
+        val ask = container.handoff.linkPair.value!!
+        assertTrue(ask.sync)
+        assertFalse(ask.signIn)
+        container.handoff.answerLinkPair(false)
+        // The sign-in page's QR (s=1) is no sync link: it becomes one after the sign-in.
+        container.handoff.pairFromLink(android.net.Uri.parse("prism://pair?h=192.168.1.20&p=47321&n=Prism&c=482913&s=1"))
+        compose.waitUntil(5_000) { container.handoff.linkPair.value != null }
+        assertFalse(container.handoff.linkPair.value!!.sync)
+        container.handoff.answerLinkPair(false)
+        // Typed: six digits and an address, or what's wrong.
+        assertEquals(tr(R.string.device_sync_six_digits), container.handoff.pairForSync("192.168.1.20", "12345"))
+        assertEquals(tr(R.string.device_sync_type_address), container.handoff.pairForSync("not an address", "123456"))
+    }
+}

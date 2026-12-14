@@ -6273,4 +6273,29 @@
     <string name="show_playing_from_playlist_info">Affiche \"Lecture depuis\" avec le nom de la playlist dans le lecteur et la file d\'attente. Appuyez dessus pour ouvrir la playlist.</string>
     <string name="show_playing_from_playlist_keywords">lecture depuis playlist file attente source</string>
     <string name="imp_lastfm_err_pro">Last.fm demande désormais un abonnement payant Last.fm Pro pour lire votre historique d’écoute. Vous pouvez toujours importer votre historique depuis un téléchargement de données Spotify ou Google Takeout.</string>
+    <!-- Phone/desktop sync (plan-sync.md, section Q) -->
+    <string name="device_sync">Synchronisation</string>
+    <string name="device_sync_devices">Appareils synchronisés</string>
+    <string name="device_sync_last">Dernière synchro %1$s</string>
+    <string name="device_sync_not_yet">Pas encore synchronisé</string>
+    <string name="device_sync_now">Synchroniser maintenant</string>
+    <string name="device_sync_now_info">Vos playlists, Looks, Replay et plus vont dans les deux sens entre vos appareils quand ils sont sur le même Wi-Fi. Cela se fait aussi tout seul.</string>
+    <string name="device_sync_failed">Synchronisation impossible : %1$s</string>
+    <string name="device_sync_forget">Oublier cet appareil</string>
+    <string name="device_sync_forget_detail">%1$s ne se synchronise plus. Votre connexion reste.</string>
+    <string name="device_sync_pair">Associer un appareil</string>
+    <string name="device_sync_scan">Scannez le code QR de votre ordinateur avec votre appareil photo</string>
+    <string name="device_sync_where">Sur votre ordinateur, ouvrez %1$s → %2$s → %3$s → %4$s.</string>
+    <string name="device_sync_type">Saisir le code à la place</string>
+    <string name="device_sync_six_digits">Saisissez les six chiffres affichés par votre ordinateur.</string>
+    <string name="device_sync_type_address">Saisissez l\'adresse affichée par votre ordinateur, par ex. 192.168.1.5.</string>
+    <string name="device_sync_look">Garder le même look et les mêmes réglages</string>
+    <string name="device_sync_look_info">Votre Look et les réglages qui ont le même sens sur les deux appareils se suivent. Les réglages propres à un appareil, comme la sortie audio, ne se synchronisent jamais.</string>
+    <string name="device_sync_keywords">synchroniser synchro appareils ordinateur pc windows téléphone associer playlists looks replay code qr</string>
+    <string name="tour_sync_title">Votre téléphone et votre ordinateur, synchronisés</string>
+    <string name="tour_sync_about">Scannez le code QR de Prism pour Windows avec l\'appareil photo de votre téléphone. Il se connecte et commence la synchro.</string>
+    <string name="tour_sync_point_1">Playlists, Looks et Replay vont dans les deux sens sur le même Wi-Fi.</string>
+    <string name="tour_sync_point_2">Cela se fait tout seul. %1$s est là quand vous le voulez tout de suite.</string>
+    <string name="tour_sync_point_3">Hors de chez vous, connectez-vous sur l\'ordinateur et associez plus tard depuis %1$s.</string>
+    <string name="tour_sync_coach">Vos appareils synchronisés sont ici.</string>
 </resources>

@@ -6091,4 +6091,29 @@
     <string name="show_playing_from_playlist_info">แสดง \"กำลังเล่นจาก\" พร้อมชื่อเพลย์ลิสต์ในเครื่องเล่นและในคิว แตะเพื่อเปิดเพลย์ลิสต์</string>
     <string name="show_playing_from_playlist_keywords">กำลังเล่นจาก เพลย์ลิสต์ คิว แหล่งที่มา</string>
     <string name="imp_lastfm_err_pro">ขณะนี้ Last.fm ต้องใช้การสมัครสมาชิก Last.fm Pro แบบชำระเงินเพื่ออ่านประวัติการฟังของคุณ คุณยังสามารถนำเข้าประวัติจากการดาวน์โหลดข้อมูล Spotify หรือ Google Takeout แทนได้</string>
+    <!-- Phone/desktop sync (plan-sync.md, section Q) -->
+    <string name="device_sync">ซิงค์</string>
+    <string name="device_sync_devices">อุปกรณ์ที่ซิงค์</string>
+    <string name="device_sync_last">ซิงค์ล่าสุด %1$s</string>
+    <string name="device_sync_not_yet">ยังไม่ได้ซิงค์</string>
+    <string name="device_sync_now">ซิงค์ตอนนี้</string>
+    <string name="device_sync_now_info">เพลย์ลิสต์, Look, Replay และอื่นๆ ไปได้ทั้งสองทางระหว่างอุปกรณ์ของคุณเมื่ออยู่ใน Wi-Fi เดียวกัน และทำงานเองด้วย</string>
+    <string name="device_sync_failed">ซิงค์ไม่ได้: %1$s</string>
+    <string name="device_sync_forget">ลืมอุปกรณ์นี้</string>
+    <string name="device_sync_forget_detail">%1$s จะหยุดซิงค์ การลงชื่อเข้าใช้ของคุณยังอยู่</string>
+    <string name="device_sync_pair">จับคู่อุปกรณ์</string>
+    <string name="device_sync_scan">สแกนคิวอาร์โค้ดบนคอมพิวเตอร์ด้วยกล้อง</string>
+    <string name="device_sync_where">บนคอมพิวเตอร์ เปิด %1$s → %2$s → %3$s → %4$s</string>
+    <string name="device_sync_type">พิมพ์รหัสแทน</string>
+    <string name="device_sync_six_digits">พิมพ์ตัวเลขหกหลักที่คอมพิวเตอร์แสดง</string>
+    <string name="device_sync_type_address">พิมพ์ที่อยู่ที่คอมพิวเตอร์แสดง เช่น 192.168.1.5</string>
+    <string name="device_sync_look">ให้หน้าตาและการตั้งค่าเหมือนกัน</string>
+    <string name="device_sync_look_info">Look ของคุณและการตั้งค่าที่มีความหมายเดียวกันบนทั้งสองอุปกรณ์จะตามกัน การตั้งค่าเฉพาะอุปกรณ์เดียว เช่น เอาต์พุตเสียง จะไม่ซิงค์เลย</string>
+    <string name="device_sync_keywords">ซิงค์ อุปกรณ์ คอมพิวเตอร์ พีซี windows โทรศัพท์ จับคู่ เพลย์ลิสต์ looks replay คิวอาร์โค้ด</string>
+    <string name="tour_sync_title">โทรศัพท์และคอมพิวเตอร์ของคุณ ซิงค์กัน</string>
+    <string name="tour_sync_about">สแกนคิวอาร์โค้ดใน Prism สำหรับ Windows ด้วยกล้องโทรศัพท์ แล้วมันจะลงชื่อเข้าใช้และเริ่มซิงค์</string>
+    <string name="tour_sync_point_1">เพลย์ลิสต์, Look และ Replay ไปได้ทั้งสองทางใน Wi-Fi เดียวกัน</string>
+    <string name="tour_sync_point_2">ทำงานเอง และมี %1$s เมื่อคุณต้องการทันที</string>
+    <string name="tour_sync_point_3">เมื่ออยู่นอกบ้าน ให้ลงชื่อเข้าใช้บนคอมพิวเตอร์แล้วจับคู่ภายหลังจาก %1$s</string>
+    <string name="tour_sync_coach">อุปกรณ์ที่ซิงค์ของคุณอยู่ที่นี่</string>
 </resources>

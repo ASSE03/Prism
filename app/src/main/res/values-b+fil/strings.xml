@@ -6182,4 +6182,29 @@
     <string name="show_playing_from_playlist_info">Ipinapakita ang \"Nagpe-play mula sa\" kasama ang pangalan ng playlist sa player at sa queue. I-tap ito para buksan ang playlist.</string>
     <string name="show_playing_from_playlist_keywords">nagpe-play mula sa playlist queue pinagmulan</string>
     <string name="imp_lastfm_err_pro">Humihingi na ngayon ang Last.fm ng may bayad na subscription sa Last.fm Pro para mabasa ang iyong history ng pakikinig. Maaari mo pa ring dalhin ang iyong history mula sa data download ng Spotify o Google Takeout sa halip.</string>
+    <!-- Phone/desktop sync (plan-sync.md, section Q) -->
+    <string name="device_sync">Pag-sync</string>
+    <string name="device_sync_devices">Mga naka-sync na device</string>
+    <string name="device_sync_last">Huling na-sync %1$s</string>
+    <string name="device_sync_not_yet">Hindi pa naka-sync</string>
+    <string name="device_sync_now">I-sync ngayon</string>
+    <string name="device_sync_now_info">Ang iyong mga playlist, Look, Replay at iba pa ay napupunta sa magkabilang direksyon sa pagitan ng iyong mga device kapag nasa parehong Wi-Fi. Kusa rin itong tumatakbo.</string>
+    <string name="device_sync_failed">Hindi ma-sync: %1$s</string>
+    <string name="device_sync_forget">Kalimutan ang device na ito</string>
+    <string name="device_sync_forget_detail">Hihinto sa pag-sync ang %1$s. Mananatili ang iyong sign-in.</string>
+    <string name="device_sync_pair">Mag-pair ng device</string>
+    <string name="device_sync_scan">I-scan gamit ang camera ang QR code sa iyong computer</string>
+    <string name="device_sync_where">Sa iyong computer, buksan ang %1$s → %2$s → %3$s → %4$s.</string>
+    <string name="device_sync_type">I-type na lang ang code</string>
+    <string name="device_sync_six_digits">I-type ang anim na numerong ipinapakita ng computer mo.</string>
+    <string name="device_sync_type_address">I-type ang address na ipinapakita ng computer mo, gaya ng 192.168.1.5.</string>
+    <string name="device_sync_look">Panatilihing pareho ang itsura at mga setting</string>
+    <string name="device_sync_look_info">Ang iyong Look at ang mga setting na pareho ang ibig sabihin sa dalawang device ay sumusunod sa isa\'t isa. Ang mga setting para sa isang device lang, gaya ng sound output, ay hindi kailanman nagsi-sync.</string>
+    <string name="device_sync_keywords">sync pag-sync device computer pc windows telepono pair playlist looks replay qr code</string>
+    <string name="tour_sync_title">Ang telepono at computer mo, naka-sync</string>
+    <string name="tour_sync_about">I-scan gamit ang camera ng telepono ang QR code sa Prism para sa Windows. Magsa-sign in ito at magsisimulang mag-sync.</string>
+    <string name="tour_sync_point_1">Ang mga playlist, Look at Replay ay napupunta sa magkabilang direksyon sa parehong Wi-Fi.</string>
+    <string name="tour_sync_point_2">Kusa itong tumatakbo. Nandiyan ang %1$s kapag gusto mo agad.</string>
+    <string name="tour_sync_point_3">Kapag malayo sa bahay, mag-sign in sa computer at mag-pair mamaya mula sa %1$s.</string>
+    <string name="tour_sync_coach">Narito ang mga naka-sync mong device.</string>
 </resources>

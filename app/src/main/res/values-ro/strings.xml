@@ -6273,4 +6273,29 @@
     <string name="show_playing_from_playlist_info">Afișează \"Se redă din\" cu numele playlistului în player și în coadă. Atinge pentru a deschide playlistul.</string>
     <string name="show_playing_from_playlist_keywords">se redă din playlist coadă sursă</string>
     <string name="imp_lastfm_err_pro">Last.fm cere acum un abonament plătit Last.fm Pro pentru a citi istoricul tău de ascultare. Îți poți aduce în continuare istoricul dintr-o descărcare de date Spotify sau din Google Takeout.</string>
+    <!-- Phone/desktop sync (plan-sync.md, section Q) -->
+    <string name="device_sync">Sincronizare</string>
+    <string name="device_sync_devices">Dispozitive sincronizate</string>
+    <string name="device_sync_last">Ultima sincronizare %1$s</string>
+    <string name="device_sync_not_yet">Încă nesincronizat</string>
+    <string name="device_sync_now">Sincronizează acum</string>
+    <string name="device_sync_now_info">Playlisturile, Look-urile, Replay și altele merg în ambele sensuri între dispozitivele tale când sunt pe același Wi-Fi. Merge și singur.</string>
+    <string name="device_sync_failed">Nu s-a putut sincroniza: %1$s</string>
+    <string name="device_sync_forget">Uită acest dispozitiv</string>
+    <string name="device_sync_forget_detail">%1$s nu se mai sincronizează. Conectarea ta rămâne.</string>
+    <string name="device_sync_pair">Asociază un dispozitiv</string>
+    <string name="device_sync_scan">Scanează codul QR de pe computer cu camera</string>
+    <string name="device_sync_where">Pe computer, deschide %1$s → %2$s → %3$s → %4$s.</string>
+    <string name="device_sync_type">Scrie codul în schimb</string>
+    <string name="device_sync_six_digits">Scrie cele șase cifre afișate de computer.</string>
+    <string name="device_sync_type_address">Scrie adresa afișată de computer, de exemplu 192.168.1.5.</string>
+    <string name="device_sync_look">Păstrează același aspect și aceleași setări</string>
+    <string name="device_sync_look_info">Look-ul tău și setările care înseamnă același lucru pe ambele dispozitive se urmează. Setările pentru un singur dispozitiv, cum ar fi ieșirea audio, nu se sincronizează niciodată.</string>
+    <string name="device_sync_keywords">sincronizare sincronizează dispozitive computer pc windows telefon asociază playlisturi looks replay cod qr</string>
+    <string name="tour_sync_title">Telefonul și computerul tău, sincronizate</string>
+    <string name="tour_sync_about">Scanează codul QR din Prism pentru Windows cu camera telefonului. Se conectează și începe sincronizarea.</string>
+    <string name="tour_sync_point_1">Playlisturile, Look-urile și Replay merg în ambele sensuri pe același Wi-Fi.</string>
+    <string name="tour_sync_point_2">Merge singur. %1$s e acolo când îl vrei imediat.</string>
+    <string name="tour_sync_point_3">Departe de casă, conectează-te pe computer și asociază mai târziu din %1$s.</string>
+    <string name="tour_sync_coach">Aici sunt dispozitivele tale sincronizate.</string>
 </resources>
