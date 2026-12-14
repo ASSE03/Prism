@@ -14,6 +14,11 @@ interface HandoffLocal {
     val isTv: Boolean get() = false
     /** What this device says it is in its hello: "tv" or "phone" (a computer says "computer"). */
     val kind: String get() = if (isTv) "tv" else "phone"
+    /**
+     * Phone/desktop sync: this device's YouTube account key (com.prism.music.sync.control.SyncAccount.key), or null when
+     * signed out. Only a salted proof of it goes on the link, so the other side learns "same account or not".
+     */
+    val syncAccount: String? get() = null
     /** The pairing key shared with [device] (hex), or null. */
     fun secretFor(device: String): String?
     fun savePairing(device: String, name: String, secret: String)
@@ -74,7 +79,11 @@ interface HandoffLocal {
 }
 
 /** The device at the other end, as it proved itself (a pairing's result). */
-data class LinkPeer(val device: String, val name: String, val tv: Boolean, val computer: Boolean = false)
+data class LinkPeer(
+    val device: String, val name: String, val tv: Boolean, val computer: Boolean = false,
+    /** Both signed in to the same YouTube account (from the handshake's proofs); null when either side said none. */
+    val sameAccount: Boolean? = null,
+)
 
 sealed interface HandoffResult {
     /** [note]: something to say (songs that couldn't come). [peer]: who answered, for a [HandoffRequest.Pair]. */
@@ -172,7 +181,7 @@ class HandoffPeer(
         val mine = X25519.newPrivateKey()
         val myKey = LinkKeys.hex(X25519.publicKey(mine))
         val nonce = LinkKeys.hex(LinkKeys.nonce())
-        link.send(HMsg.Challenge(local.name, local.device, nonce, myKey, local.isTv, local.kind))
+        link.send(HMsg.Challenge(local.name, local.device, nonce, myKey, local.isTv, local.kind, com.prism.music.sync.control.SyncAccount.proof(local.syncAccount, nonce)))
         val shared = X25519.shared(mine, theirKey) ?: return
         val t = transcript(hello.device, local.device, hello.key, myKey, hello.nonce, nonce, hello.tv, local.isTv, hello.kind, local.kind)
         val pairingKey: ByteArray = when (val m = link.read()) {
@@ -278,7 +287,7 @@ class HandoffPeer(
         val mine = X25519.newPrivateKey()
         val myKey = LinkKeys.hex(X25519.publicKey(mine))
         val nonce = LinkKeys.hex(LinkKeys.nonce())
-        if (!link.send(HMsg.Hello(local.name, local.device, Handoff.VERSION, myKey, nonce, local.isTv, local.kind))) return HandoffResult.Failed(tr(R.string.couldn_t_reach_it))
+        if (!link.send(HMsg.Hello(local.name, local.device, Handoff.VERSION, myKey, nonce, local.isTv, local.kind, com.prism.music.sync.control.SyncAccount.proof(local.syncAccount, nonce)))) return HandoffResult.Failed(tr(R.string.couldn_t_reach_it))
         val ch = when (val m = link.read()) {
             is HMsg.Challenge -> m
             is HMsg.Denied -> return HandoffResult.Failed(m.reason)
@@ -339,7 +348,11 @@ class HandoffPeer(
         link.channel = SealedChannel(sendKey = toReceiver, receiveKey = toCaller)
         link.timeout(20_000)
         return when (request) {
-            HandoffRequest.Pair -> { link.send(HMsg.Ok); HandoffResult.Done(peer = LinkPeer(ch.device, them, ch.tv, computer = ch.kind == KIND_COMPUTER)) }
+            HandoffRequest.Pair -> {
+                link.send(HMsg.Ok)
+                val same = com.prism.music.sync.control.SyncAccount.same(ch.acct, ch.nonce, local.syncAccount)
+                HandoffResult.Done(peer = LinkPeer(ch.device, them, ch.tv, computer = ch.kind == KIND_COMPUTER, sameAccount = same))
+            }
             HandoffRequest.Move -> {
                 val s = local.snapshot() ?: return HandoffResult.Failed(tr(R.string.nothing_s_playing_here))
                 val clean = s.cleaned() ?: return HandoffResult.Failed(tr(R.string.this_song_is_a_file_on))

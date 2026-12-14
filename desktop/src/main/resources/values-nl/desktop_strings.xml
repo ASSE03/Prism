@@ -463,4 +463,5 @@
     <string name="d_sync_scan">Scan deze QR-code met de camera van je telefoon</string>
     <string name="d_sync_typed">Lukt scannen niet? Tik op je telefoon op %1$s en voer %2$s en %3$s in.</string>
     <string name="d_whats_new_sync">Scan de QR-code hier met de camera van je telefoon: Prism meldt zich aan en brengt je playlists, Looks en Replay. Op hetzelfde wifi blijven ze gesynchroniseerd. Te vinden in %1$s.</string>
+    <string name="d_sync_too_long">Dat duurde te lang. Controleer of je telefoon op hetzelfde wifi zit met Prism open.</string>
 </resources>

@@ -44,8 +44,44 @@ class PhoneSyncPairingsTest {
         assertTrue(PhoneSyncPairings.afterLinkPair(computer = true, syncAsked = true))
         assertFalse(PhoneSyncPairings.afterLinkPair(computer = true, syncAsked = false))
         assertFalse(PhoneSyncPairings.afterLinkPair(computer = false, syncAsked = true))
-        assertTrue(PhoneSyncPairings.afterSignIn(computer = true))
-        assertFalse(PhoneSyncPairings.afterSignIn(computer = false))
+        // A sign-in becomes sync only when the link asked for it (s=1&y=1), never a plain sign-in or a TV.
+        assertTrue(PhoneSyncPairings.afterSignIn(computer = true, syncAsked = true))
+        assertFalse(PhoneSyncPairings.afterSignIn(computer = true, syncAsked = false))
+        assertFalse(PhoneSyncPairings.afterSignIn(computer = false, syncAsked = true))
+        // Different accounts are refused; same, or either side signed out, go ahead.
+        assertTrue(PhoneSyncPairings.accountsAllow(true))
+        assertTrue(PhoneSyncPairings.accountsAllow(null))
+        assertFalse(PhoneSyncPairings.accountsAllow(false))
+    }
+
+    @Test fun anotherAccountDropsTheMarksAndSigningOutKeepsThem() {
+        var account: String? = "acct-a"
+        val p = PhoneSyncPairings(prefs, account = { account })
+        p.mark(SyncPeer("pc-1", ""))
+        assertFalse(p.accountChanged("acct-a"))
+        account = null
+        assertFalse(p.accountChanged(null)) // signed out: kept
+        assertEquals(1, p.peers.value.size)
+        assertTrue(p.accountChanged("acct-b")) // another account: dropped
+        assertTrue(p.peers.value.isEmpty())
+        assertNull(prefs.getString("y:pc-1"))
+        assertEquals("aa", prefs.getString("k:pc-1")) // the Connect pairing itself stays
+        // No real account is stored, only a hash.
+        assertFalse(prefs.all().values.any { it.toString().contains("acct-") })
+    }
+
+    @Test fun theAccountProofMatchesOnlyTheSameAccount() {
+        assertEquals("abc", SyncAccount.key("abc||page", "x@example.com"))
+        assertEquals("x@example.com", SyncAccount.key(null, " X@Example.com "))
+        assertNull(SyncAccount.key(null, null))
+        val proof = SyncAccount.proof("abc", "n1")
+        assertFalse(proof.contains("abc"))
+        assertTrue(proof != SyncAccount.proof("abc", "n2"))
+        assertEquals(true, SyncAccount.same(proof, "n1", "abc"))
+        assertEquals(false, SyncAccount.same(proof, "n1", "other"))
+        assertNull(SyncAccount.same("", "n1", "abc"))
+        assertNull(SyncAccount.same(proof, "n1", null))
+        assertEquals("", SyncAccount.proof(null, "n1"))
     }
 
     @Test fun theOfferFlagIsTakenOnceEvenAcrossRestarts() {

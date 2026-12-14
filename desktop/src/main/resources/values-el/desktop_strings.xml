@@ -463,4 +463,5 @@
     <string name="d_sync_scan">Σαρώστε αυτόν τον κωδικό QR με την κάμερα του τηλεφώνου</string>
     <string name="d_sync_typed">Δεν σαρώνεται; Στο τηλέφωνο, πατήστε «%1$s» και γράψτε %2$s και %3$s.</string>
     <string name="d_whats_new_sync">Σαρώστε εδώ τον κωδικό QR με την κάμερα του τηλεφώνου: το Prism συνδέεται και φέρνει τις playlist, τα Looks και το Replay. Στο ίδιο Wi-Fi μένουν συγχρονισμένα. Θα το βρείτε στο %1$s.</string>
+    <string name="d_sync_too_long">Πήρε πολύ ώρα. Ελέγξτε ότι το τηλέφωνο είναι στο ίδιο Wi-Fi με ανοιχτό το Prism.</string>
 </resources>

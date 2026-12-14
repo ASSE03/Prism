@@ -467,4 +467,5 @@
     <string name="d_sync_scan">امسح رمز QR هذا بكاميرا هاتفك</string>
     <string name="d_sync_typed">لا يمكنك المسح؟ على هاتفك، انقر «%1$s» وأدخل %2$s و%3$s.</string>
     <string name="d_whats_new_sync">امسح رمز QR هنا بكاميرا هاتفك: يسجّل Prism الدخول ويُحضر قوائم التشغيل والمظاهر وReplay. وعلى شبكة Wi-Fi نفسها تبقى متزامنة. تجده في %1$s.</string>
+    <string name="d_sync_too_long">استغرق الأمر وقتًا طويلًا. تحقق من أن هاتفك على شبكة Wi-Fi نفسها وأن Prism مفتوح.</string>
 </resources>

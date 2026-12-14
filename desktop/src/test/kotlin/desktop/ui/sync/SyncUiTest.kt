@@ -88,6 +88,30 @@ class SyncUiTest {
         rule.onNodeWithText(tr(R.string.d_sync_here)).assertIsDisplayed()
     }
 
+    /** Item 5: Close puts the card away in every state, and "Bringing" gives up into the failure with Try again. */
+    @Test fun theCardClosesAndGivesUpAfterAWhile() {
+        val pairings = MemorySyncPairings().apply { pair(phone.id, "aa") }
+        val control = PendingSyncControl(pairings)
+        rule.mainClock.autoAdvance = false
+        rule.setContent { PrismDesktopTheme { SyncStatusOverlay(control, giveUpMs = 5_000) } }
+        control.setState(SyncState.Syncing(phone, first = true))
+        rule.mainClock.advanceTimeBy(100)
+        rule.onNodeWithText(tr(R.string.d_sync_bringing)).assertIsDisplayed()
+        rule.onNodeWithTag(SyncTags.TRY_AGAIN).assertDoesNotExist()
+        rule.mainClock.advanceTimeBy(6_000)
+        rule.onNodeWithText(tr(R.string.d_sync_failed, tr(R.string.d_sync_too_long))).assertIsDisplayed()
+        rule.onNodeWithTag(SyncTags.TRY_AGAIN).performClick()
+        rule.mainClock.advanceTimeBy(100)
+        assertEquals(listOf(phone), control.firstSyncs)
+        // Close, while still bringing: gone, and the app goes on.
+        control.setState(SyncState.Syncing(phone, first = true))
+        rule.mainClock.advanceTimeBy(100)
+        rule.onNodeWithTag(SyncTags.CLOSE).performClick()
+        rule.mainClock.advanceTimeBy(100)
+        rule.onNodeWithTag(SyncTags.STATUS).assertDoesNotExist()
+        assertEquals(GIVE_UP_MS, 120_000L)
+    }
+
     private fun showSettings(panel: SyncPanel?, repo: com.prism.music.data.prefs.SettingsRepository) {
         rule.setContent {
             val s by repo.flow.collectAsState()

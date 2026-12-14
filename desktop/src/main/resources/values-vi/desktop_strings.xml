@@ -462,4 +462,5 @@
     <string name="d_sync_scan">Quét mã QR này bằng camera điện thoại</string>
     <string name="d_sync_typed">Không quét được? Trên điện thoại, chạm %1$s rồi nhập %2$s và %3$s.</string>
     <string name="d_whats_new_sync">Quét mã QR ở đây bằng camera điện thoại: Prism đăng nhập và mang danh sách phát, Look và Replay của bạn sang. Trên cùng Wi-Fi chúng luôn đồng bộ. Có trong %1$s.</string>
+    <string name="d_sync_too_long">Mất quá lâu. Hãy kiểm tra điện thoại đang cùng Wi-Fi và Prism đang mở.</string>
 </resources>

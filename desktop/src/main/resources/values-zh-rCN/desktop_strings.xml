@@ -462,4 +462,5 @@
     <string name="d_sync_scan">用手机相机扫描此二维码</string>
     <string name="d_sync_typed">扫不了？在手机上点按“%1$s”，然后输入 %2$s 和 %3$s。</string>
     <string name="d_whats_new_sync">用手机相机扫描这里的二维码：Prism 会登录并带来你的播放列表、Look 和 Replay。在同一 Wi-Fi 上它们会保持同步。位置：%1$s。</string>
+    <string name="d_sync_too_long">时间太长了。请确认手机连在同一 Wi-Fi 上并且 Prism 已打开。</string>
 </resources>

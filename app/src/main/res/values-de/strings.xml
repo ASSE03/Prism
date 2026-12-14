@@ -6207,4 +6207,7 @@
     <string name="tour_sync_point_2">Es läuft von selbst. %1$s ist da, wenn du es sofort willst.</string>
     <string name="tour_sync_point_3">Unterwegs meldest du dich am Computer an und koppelst später über %1$s.</string>
     <string name="tour_sync_coach">Hier sind deine synchronisierten Geräte.</string>
+    <string name="device_sync_pair_title">Mit %1$s koppeln und synchronisieren?</string>
+    <string name="device_sync_pair_body">Es bekommt deine Playlists, Looks und Replay von diesem Handy, und Änderungen gehen ab dann in beide Richtungen.</string>
+    <string name="device_sync_other_account">%1$s ist mit einem anderen YouTube-Konto angemeldet und synchronisiert deshalb nicht. Melde dich auf beiden mit demselben Konto an und kopple dann erneut.</string>
 </resources>

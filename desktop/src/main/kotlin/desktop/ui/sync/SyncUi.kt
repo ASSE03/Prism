@@ -49,6 +49,7 @@ object SyncTags {
     const val QR_PANEL = "sync_qr_panel"
     const val STATUS = "sync_status"
     const val TRY_AGAIN = "sync_try_again"
+    const val CLOSE = "sync_close"
 }
 
 /**
@@ -63,8 +64,11 @@ sealed interface SyncNote {
     data class Failed(override val text: String, val peer: SyncPeer?) : SyncNote
 }
 
-fun syncNote(state: SyncState): SyncNote? = when (state) {
-    is SyncState.Syncing -> if (state.first) SyncNote.Bringing(tr(R.string.d_sync_bringing)) else null
+fun syncNote(state: SyncState, tooLong: Boolean = false): SyncNote? = when (state) {
+    // Still "bringing" after [GIVE_UP_MS]: said as a failure, with Try again (the runner may still finish: it then shows).
+    is SyncState.Syncing -> if (!state.first) null
+        else if (tooLong) SyncNote.Failed(tr(R.string.d_sync_failed, tr(R.string.d_sync_too_long)), state.peer)
+        else SyncNote.Bringing(tr(R.string.d_sync_bringing))
     is SyncState.Done -> if (state.first) SyncNote.Here(tr(R.string.d_sync_here)) else null
     is SyncState.Failed -> if (state.first) SyncNote.Failed(tr(R.string.d_sync_failed, state.reason), state.peer) else null
     SyncState.Idle -> null
@@ -72,13 +76,19 @@ fun syncNote(state: SyncState): SyncNote? = when (state) {
 
 /**
  * The first sync's state as a small card at the bottom of the window, over whatever is open: it never blocks the app
- * (no dialog, nothing to wait for). "Here" goes by itself after a while; a failure stays until Try again or closed.
+ * (no dialog, nothing to wait for), and Close puts it away in every state. "Here" goes by itself after a while; still
+ * bringing after two minutes, it says so as a failure with Try again; a failure stays until Try again or Close.
  */
 @Composable
-fun SyncStatusOverlay(control: SyncControl) {
+fun SyncStatusOverlay(control: SyncControl, giveUpMs: Long = GIVE_UP_MS) {
     val state by control.state.collectAsState()
     var closed by remember { mutableStateOf<SyncState?>(null) }
-    val note = syncNote(state)?.takeIf { closed !== state } ?: return
+    var tooLong by remember(state) { mutableStateOf(false) }
+    if (state is SyncState.Syncing) LaunchedEffect(state) {
+        delay(giveUpMs)
+        tooLong = true
+    }
+    val note = syncNote(state, tooLong)?.takeIf { closed !== state } ?: return
     if (note is SyncNote.Here) LaunchedEffect(state) {
         delay(HERE_MS)
         closed = state
@@ -92,17 +102,19 @@ fun SyncStatusOverlay(control: SyncControl) {
                 if (note is SyncNote.Bringing) CircularProgressIndicator(Modifier.size(18.dp), color = MaterialTheme.colorScheme.inverseOnSurface, strokeWidth = 2.dp)
                 Text(note.text, Modifier.weight(1f, fill = false), color = MaterialTheme.colorScheme.inverseOnSurface)
                 if (note is SyncNote.Failed && note.peer != null) {
-                    TextButton({ control.firstSync(note.peer) }, Modifier.testTag(SyncTags.TRY_AGAIN)) {
+                    TextButton({ tooLong = false; control.firstSync(note.peer) }, Modifier.testTag(SyncTags.TRY_AGAIN)) {
                         Text(tr(R.string.try_again), color = MaterialTheme.colorScheme.inverseOnSurface)
                     }
                 }
-                if (note !is SyncNote.Bringing) TextButton({ closed = state }) { Text(tr(R.string.close), color = MaterialTheme.colorScheme.inverseOnSurface) }
+                TextButton({ closed = state }, Modifier.testTag(SyncTags.CLOSE)) { Text(tr(R.string.close), color = MaterialTheme.colorScheme.inverseOnSurface) }
             }
         }
     }
 }
 
 private const val HERE_MS = 8_000L
+/** How long "Bringing your Prism…" shows before it's said as a failure with Try again. */
+const val GIVE_UP_MS = 2 * 60_000L
 
 /** "Last synced 14 Dec 2026, 18:05", or "Not synced yet". */
 fun lastSyncedLine(at: Long?, zone: ZoneId = ZoneId.systemDefault()): String =
@@ -193,5 +205,7 @@ private fun PairPanel(panel: SyncPanel) {
         } else if (address == null) {
             Text(tr(R.string.connect_to_wi_fi_to_use), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
+        val problem by panel.problem.collectAsState()
+        problem?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
     }
 }

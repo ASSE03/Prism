@@ -463,4 +463,5 @@
     <string name="d_sync_scan">این کد QR را با دوربین گوشی اسکن کنید</string>
     <string name="d_sync_typed">اسکن نمی‌شود؟ روی گوشی «%1$s» را بزنید و %2$s و %3$s را وارد کنید.</string>
     <string name="d_whats_new_sync">کد QR را اینجا با دوربین گوشی اسکن کنید: Prism وارد می‌شود و فهرست‌های پخش، ظاهرها و Replay را می‌آورد. روی یک Wi-Fi همگام می‌مانند. در %1$s است.</string>
+    <string name="d_sync_too_long">خیلی طول کشید. بررسی کنید گوشی روی همان Wi-Fi باشد و Prism باز باشد.</string>
 </resources>

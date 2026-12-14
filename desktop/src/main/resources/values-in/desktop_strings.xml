@@ -462,4 +462,5 @@
     <string name="d_sync_scan">Pindai kode QR ini dengan kamera ponsel Anda</string>
     <string name="d_sync_typed">Tidak bisa memindai? Di ponsel, ketuk %1$s lalu masukkan %2$s dan %3$s.</string>
     <string name="d_whats_new_sync">Pindai kode QR di sini dengan kamera ponsel: Prism masuk dan membawa playlist, Look, dan Replay Anda. Di Wi-Fi yang sama semuanya tetap sinkron. Ada di %1$s.</string>
+    <string name="d_sync_too_long">Terlalu lama. Pastikan ponsel Anda di Wi-Fi yang sama dengan Prism terbuka.</string>
 </resources>

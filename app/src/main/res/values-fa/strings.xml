@@ -6207,4 +6207,7 @@
     <string name="tour_sync_point_2">خودکار انجام می‌شود. «%1$s» هست وقتی فوری بخواهید.</string>
     <string name="tour_sync_point_3">دور از خانه، روی رایانه وارد شوید و بعداً از «%1$s» جفت کنید.</string>
     <string name="tour_sync_coach">دستگاه‌های همگام‌شده‌تان اینجا هستند.</string>
+    <string name="device_sync_pair_title">%1$s برای همگام‌سازی جفت شود؟</string>
+    <string name="device_sync_pair_body">فهرست‌های پخش، ظاهرها و Replay این گوشی را می‌گیرد و از آن پس تغییرات در هر دو جهت می‌روند.</string>
+    <string name="device_sync_other_account">%1$s با حساب YouTube دیگری وارد شده، پس همگام نمی‌شود. روی هر دو با یک حساب وارد شوید و دوباره جفت کنید.</string>
 </resources>

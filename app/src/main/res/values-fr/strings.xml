@@ -6298,4 +6298,7 @@
     <string name="tour_sync_point_2">Cela se fait tout seul. %1$s est là quand vous le voulez tout de suite.</string>
     <string name="tour_sync_point_3">Hors de chez vous, connectez-vous sur l\'ordinateur et associez plus tard depuis %1$s.</string>
     <string name="tour_sync_coach">Vos appareils synchronisés sont ici.</string>
+    <string name="device_sync_pair_title">Associer %1$s pour synchroniser ?</string>
+    <string name="device_sync_pair_body">Il reçoit vos playlists, Looks et Replay de ce téléphone, et vos changements vont ensuite dans les deux sens.</string>
+    <string name="device_sync_other_account">%1$s est connecté à un autre compte YouTube, il ne se synchronisera donc pas. Connectez-vous au même compte sur les deux, puis associez de nouveau.</string>
 </resources>

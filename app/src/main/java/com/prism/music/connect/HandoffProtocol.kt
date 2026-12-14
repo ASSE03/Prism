@@ -137,11 +137,19 @@ data class TvAct(
 @Serializable
 sealed class HMsg {
     @Serializable @SerialName("hello")
-    data class Hello(val name: String, val device: String, val version: Int = Handoff.VERSION, val key: String = "", val nonce: String = "", val tv: Boolean = false, val kind: String = "") : HMsg()
+    data class Hello(
+        val name: String, val device: String, val version: Int = Handoff.VERSION, val key: String = "", val nonce: String = "", val tv: Boolean = false, val kind: String = "",
+        /** Phone/desktop sync: the sender's account as a salted proof (com.prism.music.sync.control.SyncAccount.proof with [nonce]); "" for none. */
+        val acct: String = "",
+    ) : HMsg()
 
     /** The receiving side's answer: who it is, its own fresh key and number. */
     @Serializable @SerialName("challenge")
-    data class Challenge(val name: String, val device: String, val nonce: String, val key: String = "", val tv: Boolean = false, val kind: String = "") : HMsg()
+    data class Challenge(
+        val name: String, val device: String, val nonce: String, val key: String = "", val tv: Boolean = false, val kind: String = "",
+        /** Phone/desktop sync: the receiver's account as a salted proof with [nonce]; "" for none. */
+        val acct: String = "",
+    ) : HMsg()
 
     /** The caller's proof that it holds the pairing's key, for this connection. */
     @Serializable @SerialName("auth")

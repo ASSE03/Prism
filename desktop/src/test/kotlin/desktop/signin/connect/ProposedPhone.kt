@@ -46,6 +46,12 @@ internal class ProposedPhone(val name: String = "Test Pixel", val device: String
      */
     var afterAuth: ((HLink, Socket) -> Boolean)? = null
 
+    /** This phone's YouTube account key (SyncAccount.key) for sync's account check; null: signed out. */
+    var account: String? = null
+
+    /** Whether the receiver said it's on [account]'s account (SyncAccount.same on its challenge's proof). */
+    var lastSameAccount: Boolean? = null
+
     /** What the receiver last said in its challenge. */
     var lastChallengeTv: Boolean? = null
     var lastChallengeKind: String? = null
@@ -56,7 +62,7 @@ internal class ProposedPhone(val name: String = "Test Pixel", val device: String
         val mine = X25519.newPrivateKey()
         val myKey = LinkKeys.hex(X25519.publicKey(mine))
         val nonce = LinkKeys.hex(LinkKeys.nonce())
-        val hello = HWire.json.encodeToJsonElement(HMsg.serializer(), HMsg.Hello(name, device, Handoff.VERSION, myKey, nonce, false)).jsonObject
+        val hello = HWire.json.encodeToJsonElement(HMsg.serializer(), HMsg.Hello(name, device, Handoff.VERSION, myKey, nonce, false, acct = com.prism.music.sync.control.SyncAccount.proof(account, nonce))).jsonObject
         val helloLine = HWire.json.encodeToString(JsonObject.serializer(), JsonObject(if (kind.isEmpty()) hello else hello + ("kind" to JsonPrimitive(kind))))
         s.getOutputStream().apply { write((helloLine + "\n").toByteArray()); flush() }
         val line = ConnectReceiver.readRawLine(s.getInputStream(), HLink.PLAIN_MAX_LINE) ?: return Result.Failed("no answer")
@@ -67,6 +73,7 @@ internal class ProposedPhone(val name: String = "Test Pixel", val device: String
         }
         val theirKind = ConnectReceiver.kindOf(line)
         lastChallengeTv = ch.tv
+        lastSameAccount = com.prism.music.sync.control.SyncAccount.same(ch.acct, ch.nonce, account)
         lastChallengeKind = theirKind
         val theirKey = LinkKeys.unhex(ch.key)?.takeIf { it.size == 32 } ?: return Result.Failed("bad key")
         val shared = X25519.shared(mine, theirKey) ?: return Result.Failed("bad key")

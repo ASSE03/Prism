@@ -1,5 +1,6 @@
 package desktop.signin.connect
 
+import com.prism.music.sync.control.SyncAccount
 import com.prism.music.sync.control.SyncPairings
 import com.prism.music.sync.control.SyncPeer
 import desktop.signin.Dpapi
@@ -28,7 +29,11 @@ class PairingStore(
     private data class Paired(val name: String, val key: String, val sync: Boolean = false)
 
     @Serializable
-    private data class Data(val me: String, val pairs: Map<String, Paired> = emptyMap())
+    private data class Data(
+        val me: String, val pairs: Map<String, Paired> = emptyMap(),
+        /** The account (SyncAccount.stored) the sync marks were made under; a sign-in to another drops them. */
+        val syncAccount: String? = null,
+    )
 
     private val sealed = SealedFile(File(dataDir, FILE), MAGIC, protector)
     private var data: Data = sealed.read()
@@ -61,12 +66,29 @@ class PairingStore(
         write()
     }
 
-    /** Marks a paired phone as a sync pairing; nothing when it isn't paired. */
-    @Synchronized fun markSync(device: String) {
+    /** Marks a paired phone as a sync pairing, made under [account] (null: signed out); nothing when it isn't paired. */
+    @Synchronized fun markSync(device: String, account: String? = null) {
         val p = data.pairs[device] ?: return
-        if (p.sync) return
-        data = data.copy(pairs = data.pairs + (device to p.copy(sync = true)))
+        data = data.copy(pairs = data.pairs + (device to p.copy(sync = true)), syncAccount = account?.let(SyncAccount::stored) ?: data.syncAccount)
         write()
+    }
+
+    /**
+     * This computer's sign-in changed to [now] (SyncAccount.key): a sign-in to another account than the marks were made
+     * under drops every sync mark (the phones keep their Connect pairing but have to scan again for sync). Signing out
+     * ([now] null) keeps them. True when marks were dropped.
+     */
+    @Synchronized fun accountChanged(now: String?): Boolean {
+        now ?: return false
+        val was = data.syncAccount
+        if (was == null) {
+            if (data.pairs.values.any { it.sync }) { data = data.copy(syncAccount = SyncAccount.stored(now)); write() }
+            return false
+        }
+        if (was == SyncAccount.stored(now)) return false
+        data = data.copy(pairs = data.pairs.mapValues { it.value.copy(sync = false) }, syncAccount = null)
+        write()
+        return true
     }
 
     @Synchronized fun isSync(device: String): Boolean = data.pairs[device]?.sync == true
@@ -93,15 +115,17 @@ class PairingStore(
     private fun listSync(): List<SyncPeer> =
         data.pairs.filterValues { it.sync }.map { SyncPeer(it.key, it.value.name) }.sortedBy { it.name.lowercase() }
 
-    /** This store as sync's [SyncPairings] (one store, so forgetting here forgets the sign-in page's pairing too). */
-    val asSyncPairings: SyncPairings by lazy {
+    /**
+     * This store as sync's [SyncPairings] (one store, so forgetting here forgets the sign-in page's pairing too); marks
+     * are made under [account] (SyncAccount.key now).
+     */
+    fun asSyncPairings(account: () -> String? = { null }): SyncPairings =
         object : SyncPairings {
             override val peers: StateFlow<List<SyncPeer>> get() = syncPeers
-            override fun mark(peer: SyncPeer) = markSync(peer.id)
+            override fun mark(peer: SyncPeer) = markSync(peer.id, account())
             override fun forget(id: String) = this@PairingStore.forget(id)
             override fun keyFor(id: String): String? = if (isSync(id)) secretFor(id) else null
         }
-    }
 
     companion object {
         const val FILE = "connect-pairings.bin"

@@ -6116,4 +6116,7 @@
     <string name="tour_sync_point_2">Việc này tự chạy. %1$s luôn có khi bạn muốn ngay.</string>
     <string name="tour_sync_point_3">Khi xa nhà, hãy đăng nhập trên máy tính và ghép nối sau trong %1$s.</string>
     <string name="tour_sync_coach">Các thiết bị đã đồng bộ của bạn ở đây.</string>
+    <string name="device_sync_pair_title">Ghép nối với %1$s để đồng bộ?</string>
+    <string name="device_sync_pair_body">Nó nhận danh sách phát, Look và Replay từ điện thoại này, rồi từ đó thay đổi đi hai chiều.</string>
+    <string name="device_sync_other_account">%1$s đăng nhập tài khoản YouTube khác nên sẽ không đồng bộ. Hãy đăng nhập cùng một tài khoản trên cả hai rồi ghép nối lại.</string>
 </resources>

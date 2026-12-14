@@ -46,6 +46,12 @@ sealed interface ConnectNote {
 }
 
 /**
+ * A proved phone's connection ended well: [signedIn] its sign-in was kept; [fresh] it paired with the code on this very
+ * connection (not an older key proved); [sameAccount] from the handshake's account proofs (null: either side has none).
+ */
+data class PeerDone(val device: String, val name: String, val signedIn: Boolean, val fresh: Boolean, val sameAccount: Boolean?)
+
+/**
  * A paired phone wants to sign this computer in to another account than the one it's signed in to: the page asks
  * ([ConnectReceiver.answerSwitch]) before anything is replaced.
  */
@@ -92,10 +98,11 @@ class ConnectReceiver(
     private val openServer: (port: Int, bind: InetAddress?) -> ServerSocket = { p, b -> ServerSocket(p, 50, b) },
     private val acceptRetryMs: Long = 200,
     /**
-     * A proved phone finished with this computer: [signedIn] true when its sign-in was kept, false when it only paired
-     * (the phone's pairing-only connection). Sync's setup decides from this which pairings are sync pairings.
+     * A proved phone finished with this computer: [PeerDone.signedIn] when its sign-in was kept, otherwise it only
+     * paired or proved its key (the phone's pairing-only connection). Sync's setup decides from this which pairings are
+     * sync pairings.
      */
-    private val onPeer: (device: String, name: String, signedIn: Boolean) -> Unit = { _, _, _ -> },
+    private val onPeer: (PeerDone) -> Unit = {},
 ) {
     private val code = PairingCode()
     /** The code a phone types (or reads from the QR link) to pair; null when not taking pairings. */
@@ -229,6 +236,7 @@ class ConnectReceiver(
         val shared = X25519.shared(mine, theirKey) ?: return
         val t = transcript(hello.device, me, hello.key, myKey, hello.nonce, nonce, hello.tv, false, theirKind, KIND)
 
+        var fresh = false
         val pairingKey: ByteArray = when (val m = link.read()) {
             is HMsg.Auth -> {
                 val key = pairings.secretFor(hello.device)?.let(LinkKeys::unhex)
@@ -239,7 +247,7 @@ class ConnectReceiver(
                 }
                 key
             }
-            HMsg.PairRequest -> pair(link, hello.device, them, t, shared, mine, theirKey) ?: return
+            HMsg.PairRequest -> (pair(link, hello.device, them, t, shared, mine, theirKey) ?: return).also { fresh = true }
             else -> return
         }
         // Proved: a paired phone. It still has only so long to send its sign-in.
@@ -249,11 +257,13 @@ class ConnectReceiver(
         link.channel = SealedChannel(sendKey = toCaller, receiveKey = toReceiver)
         link.timeout(20_000)
         when (val cmd = link.read()) {
-            is HMsg.SignIn -> takeSignIn(link, hello.device, them, cmd.values)
+            is HMsg.SignIn -> takeSignIn(link, hello.device, them, cmd.values, fresh)
             // Pairing only (the phone then sends its sign-in on a connection of its own).
             HMsg.Ok -> {
                 _note.value = ConnectNote.Paired(them)
-                runCatching { onPeer(hello.device, them, false) }
+                // Sync's account check: the phone's proof against this computer's account (null: either side has none).
+                val same = com.prism.music.sync.control.SyncAccount.same(hello.acct, hello.nonce, accountKey())
+                runCatching { onPeer(PeerDone(hello.device, them, signedIn = false, fresh = fresh, sameAccount = same)) }
             }
             null -> Unit
             else -> link.send(HMsg.Denied(SignInStrings.ONLY_SIGN_IN))
@@ -304,7 +314,7 @@ class ConnectReceiver(
     }
 
     /** A paired phone's sign-in: checked, asked about when it's another account, then kept (unless stopped meanwhile). */
-    private fun takeSignIn(link: DesktopLink, device: String, them: String, values: Map<String, String>) {
+    private fun takeSignIn(link: DesktopLink, device: String, them: String, values: Map<String, String>, fresh: Boolean) {
         fun refuse(reason: String) {
             link.send(HMsg.Denied(reason))
             _note.value = ConnectNote.Refused(them, reason)
@@ -322,7 +332,7 @@ class ConnectReceiver(
                 link.send(HMsg.Ok)
                 _note.value = ConnectNote.SignedIn(them, r.account)
                 onSignedIn(r.account)
-                runCatching { onPeer(device, them, true) }
+                runCatching { onPeer(PeerDone(device, them, signedIn = true, fresh = fresh, sameAccount = true)) }
             }
             is SignInResult.Refused -> refuse(r.reason)
         }
@@ -362,7 +372,8 @@ class ConnectReceiver(
 
     /** The challenge as the phone's [HMsg.Challenge] (never a TV) plus this computer's kind. */
     private fun challengeLine(me: String, nonce: String, myKey: String): String {
-        val base = HWire.json.encodeToJsonElement(HMsg.serializer(), HMsg.Challenge(name, me, nonce, myKey, tv = false)).jsonObject
+        val acct = com.prism.music.sync.control.SyncAccount.proof(accountKey(), nonce)
+        val base = HWire.json.encodeToJsonElement(HMsg.serializer(), HMsg.Challenge(name, me, nonce, myKey, tv = false, acct = acct)).jsonObject
         return HWire.json.encodeToString(kotlinx.serialization.json.JsonObject.serializer(), kotlinx.serialization.json.JsonObject(base + ("kind" to JsonPrimitive(KIND))))
     }
 
@@ -401,14 +412,18 @@ class ConnectReceiver(
      * the phone's own pairing link (Handoff.pairingLink): address, port, name, code and `s=1`. Spaces are %20, as the
      * phone's Uri reads them. Null when not listening or no code is open.
      *
-     * [forSync] (Settings → Sync, the computer signed in already): `y=1` instead of `s=1`, so the phone pairs for sync
-     * and doesn't offer its sign-in (plan-sync.md section Q). Phones from before sync skip `y` and just pair.
+     * [signIn]: `s=1`, the phone then offers its sign-in. `y=1` always: the pairing is for sync too (plan-sync.md
+     * section Q), right away when the phone only pairs (Settings → Sync on a computer signed in already: [signIn] false),
+     * otherwise once the sign-in is taken. Phones from before sync skip `y`.
      */
-    fun pairingLink(host: String, forSync: Boolean = false): String? {
+    fun pairingLink(host: String, signIn: Boolean = true): String? {
         val p = port ?: return null
         val c = code.value.value ?: return null
-        return "prism://pair?h=${enc(host)}&p=$p&n=${enc(name)}&c=$c&${if (forSync) "y=1" else "s=1"}"
+        return "prism://pair?h=${enc(host)}&p=$p&n=${enc(name)}&c=$c&${if (signIn) "s=1&" else ""}y=1"
     }
+
+    /** This computer's account for sync's check (only a salted proof of it goes on the link). */
+    private fun accountKey(): String? = store.current()?.let { com.prism.music.sync.control.SyncAccount.key(it.dataSyncId, it.accountEmail) }
 
     companion object {
         /**

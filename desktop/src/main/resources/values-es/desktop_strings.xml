@@ -464,4 +464,5 @@
     <string name="d_sync_scan">Escanea este código QR con la cámara del teléfono</string>
     <string name="d_sync_typed">¿No se puede escanear? En tu teléfono, toca %1$s y escribe %2$s y %3$s.</string>
     <string name="d_whats_new_sync">Escanea aquí el código QR con la cámara del teléfono: Prism inicia sesión y trae tus playlists, Looks y Replay. En el mismo Wi-Fi siguen sincronizados. Está en %1$s.</string>
+    <string name="d_sync_too_long">Tardó demasiado. Comprueba que tu teléfono esté en el mismo Wi-Fi con Prism abierto.</string>
 </resources>

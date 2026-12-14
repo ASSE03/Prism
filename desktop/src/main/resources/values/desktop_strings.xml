@@ -476,4 +476,5 @@
     <string name="d_sync_scan">Scan this QR code with your phone\'s camera</string>
     <string name="d_sync_typed">Can\'t scan it? On your phone, tap %1$s and enter %2$s and %3$s.</string>
     <string name="d_whats_new_sync">Scan the QR code here with your phone\'s camera: Prism signs in and brings your playlists, Looks and Replay. On the same Wi-Fi they stay in sync. Find it in %1$s.</string>
+    <string name="d_sync_too_long">It took too long. Check that your phone is on the same Wi-Fi with Prism open.</string>
 </resources>

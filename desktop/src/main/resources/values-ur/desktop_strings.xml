@@ -463,4 +463,5 @@
     <string name="d_sync_scan">یہ QR کوڈ فون کے کیمرے سے اسکین کریں</string>
     <string name="d_sync_typed">اسکین نہیں ہو رہا؟ فون پر «%1$s» پر ٹیپ کریں اور %2$s اور %3$s درج کریں۔</string>
     <string name="d_whats_new_sync">یہاں QR کوڈ فون کے کیمرے سے اسکین کریں: Prism سائن اِن کر کے آپ کی پلے لسٹس، Looks اور Replay لے آتا ہے۔ ایک ہی وائی فائی پر وہ سنک رہتے ہیں۔ یہ %1$s میں ہے۔</string>
+    <string name="d_sync_too_long">بہت دیر لگ گئی۔ دیکھیں کہ فون اسی وائی فائی پر ہو اور Prism کھلا ہو۔</string>
 </resources>

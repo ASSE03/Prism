@@ -465,4 +465,5 @@
     <string name="d_sync_scan">Zeskanuj ten kod QR aparatem telefonu</string>
     <string name="d_sync_typed">Nie da się zeskanować? Na telefonie dotknij %1$s i wpisz %2$s oraz %3$s.</string>
     <string name="d_whats_new_sync">Zeskanuj tutaj kod QR aparatem telefonu: Prism się zaloguje i przeniesie Twoje playlisty, Looki i Replay. W tej samej sieci Wi-Fi zostają zsynchronizowane. Znajdziesz to w %1$s.</string>
+    <string name="d_sync_too_long">Trwało to za długo. Sprawdź, czy telefon jest w tej samej sieci Wi-Fi z otwartym Prism.</string>
 </resources>

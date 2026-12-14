@@ -6389,4 +6389,7 @@
     <string name="tour_sync_point_2">Це працює саме. «%1$s» під рукою, коли треба одразу.</string>
     <string name="tour_sync_point_3">Поза домом увійдіть на комп’ютері й під’єднайте пізніше в розділі «%1$s».</string>
     <string name="tour_sync_coach">Тут ваші синхронізовані пристрої.</string>
+    <string name="device_sync_pair_title">Під’єднати %1$s для синхронізації?</string>
+    <string name="device_sync_pair_body">Він отримає плейлисти, оформлення й Replay з цього телефона, а далі зміни йтимуть в обидва боки.</string>
+    <string name="device_sync_other_account">%1$s увійшов в інший обліковий запис YouTube, тому синхронізації не буде. Увійдіть в той самий запис на обох і під’єднайте знову.</string>
 </resources>

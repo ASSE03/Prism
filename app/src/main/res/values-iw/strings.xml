@@ -6298,4 +6298,7 @@
     <string name="tour_sync_point_2">זה פועל מעצמו. „%1$s” שם כשרוצים מיד.</string>
     <string name="tour_sync_point_3">מחוץ לבית, התחברו במחשב וצמדו מאוחר יותר דרך „%1$s”.</string>
     <string name="tour_sync_coach">כאן המכשירים המסונכרנים שלך.</string>
+    <string name="device_sync_pair_title">לצמד עם %1$s כדי לסנכרן?</string>
+    <string name="device_sync_pair_body">הוא מקבל את הפלייליסטים, ה-Looks וה-Replay מהטלפון הזה, ומאז השינויים עוברים לשני הכיוונים.</string>
+    <string name="device_sync_other_account">%1$s מחובר לחשבון YouTube אחר, ולכן לא יסתנכרן. התחברו לאותו חשבון בשניהם וצמדו שוב.</string>
 </resources>

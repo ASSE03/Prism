@@ -6207,4 +6207,7 @@
     <string name="tour_sync_point_2">Det sker av sig självt. %1$s finns där när du vill ha det direkt.</string>
     <string name="tour_sync_point_3">Hemifrån loggar du in på datorn och parar ihop senare under %1$s.</string>
     <string name="tour_sync_coach">Här är dina synkade enheter.</string>
+    <string name="device_sync_pair_title">Para ihop med %1$s för att synka?</string>
+    <string name="device_sync_pair_body">Den får dina spellistor, Looks och Replay från den här telefonen, och sedan går ändringar åt båda håll.</string>
+    <string name="device_sync_other_account">%1$s är inloggad på ett annat YouTube-konto och synkar därför inte. Logga in på samma konto på båda och para ihop igen.</string>
 </resources>

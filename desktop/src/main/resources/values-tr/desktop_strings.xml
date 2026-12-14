@@ -463,4 +463,5 @@
     <string name="d_sync_scan">Bu QR kodunu telefonunun kamerasıyla tara</string>
     <string name="d_sync_typed">Taranmıyor mu? Telefonunda %1$s seçeneğine dokun ve %2$s ile %3$s yaz.</string>
     <string name="d_whats_new_sync">QR kodunu buradan telefonunun kamerasıyla tara: Prism oturum açar ve çalma listelerini, Look\'larını ve Replay\'i getirir. Aynı Wi-Fi\'da eşit kalırlar. Yeri: %1$s.</string>
+    <string name="d_sync_too_long">Çok uzun sürdü. Telefonunun aynı Wi-Fi\'da olduğunu ve Prism\'in açık olduğunu kontrol et.</string>
 </resources>

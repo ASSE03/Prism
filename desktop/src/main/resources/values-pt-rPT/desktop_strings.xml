@@ -464,4 +464,5 @@
     <string name="d_sync_scan">Lê este código QR com a câmara do telemóvel</string>
     <string name="d_sync_typed">Não consegues ler? No telemóvel, toca em %1$s e escreve %2$s e %3$s.</string>
     <string name="d_whats_new_sync">Lê aqui o código QR com a câmara do telemóvel: o Prism inicia sessão e traz as tuas playlists, Looks e Replay. Na mesma rede Wi-Fi ficam sincronizados. Está em %1$s.</string>
+    <string name="d_sync_too_long">Demorou demasiado. Confirma que o telemóvel está na mesma rede Wi-Fi com o Prism aberto.</string>
 </resources>

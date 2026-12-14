@@ -6207,4 +6207,7 @@
     <string name="tour_sync_point_2">یہ خود بخود چلتا ہے۔ فوراً چاہیے تو «%1$s» موجود ہے۔</string>
     <string name="tour_sync_point_3">گھر سے دور، کمپیوٹر پر سائن اِن کریں اور بعد میں «%1$s» سے جوڑیں۔</string>
     <string name="tour_sync_coach">آپ کے سنک شدہ آلات یہاں ہیں۔</string>
+    <string name="device_sync_pair_title">سنک کے لیے %1$s سے جوڑیں؟</string>
+    <string name="device_sync_pair_body">اسے اس فون سے آپ کی پلے لسٹس، Looks اور Replay ملتے ہیں، اور اس کے بعد تبدیلیاں دونوں طرف جاتی ہیں۔</string>
+    <string name="device_sync_other_account">%1$s کسی دوسرے YouTube اکاؤنٹ سے سائن اِن ہے، اس لیے سنک نہیں ہوگا۔ دونوں پر ایک ہی اکاؤنٹ سے سائن اِن کر کے دوبارہ جوڑیں۔</string>
 </resources>

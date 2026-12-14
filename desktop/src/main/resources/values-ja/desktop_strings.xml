@@ -462,4 +462,5 @@
     <string name="d_sync_scan">このQRコードをスマホのカメラでスキャン</string>
     <string name="d_sync_typed">スキャンできない場合は、スマホで「%1$s」をタップし、%2$s と %3$s を入力します。</string>
     <string name="d_whats_new_sync">ここのQRコードをスマホのカメラでスキャンすると、Prismがサインインしてプレイリスト、Look、Replayを移します。同じWi-Fiなら同期されたままです。場所: %1$s</string>
+    <string name="d_sync_too_long">時間がかかりすぎました。スマホが同じWi-Fiにつながり、Prismが開いているか確認してください。</string>
 </resources>

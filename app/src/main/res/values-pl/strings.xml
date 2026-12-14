@@ -6389,4 +6389,7 @@
     <string name="tour_sync_point_2">Dzieje się samo. %1$s jest pod ręką, gdy chcesz od razu.</string>
     <string name="tour_sync_point_3">Poza domem zaloguj się na komputerze i sparuj później w %1$s.</string>
     <string name="tour_sync_coach">Tu są Twoje zsynchronizowane urządzenia.</string>
+    <string name="device_sync_pair_title">Sparować z %1$s, aby synchronizować?</string>
+    <string name="device_sync_pair_body">Dostanie Twoje playlisty, Looki i Replay z tego telefonu, a potem zmiany pójdą w obie strony.</string>
+    <string name="device_sync_other_account">%1$s jest zalogowany na inne konto YouTube, więc nie będzie się synchronizować. Zaloguj się na to samo konto na obu i sparuj ponownie.</string>
 </resources>

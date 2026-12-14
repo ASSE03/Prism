@@ -6298,4 +6298,7 @@
     <string name="tour_sync_point_2">Funciona solo. %1$s está ahí cuando lo quieras al momento.</string>
     <string name="tour_sync_point_3">Fuera de casa, inicia sesión en la computadora y vincula más tarde desde %1$s.</string>
     <string name="tour_sync_coach">Aquí están tus dispositivos sincronizados.</string>
+    <string name="device_sync_pair_title">¿Vincular con %1$s para sincronizar?</string>
+    <string name="device_sync_pair_body">Recibe tus playlists, Looks y Replay de este teléfono, y desde entonces tus cambios van en ambos sentidos.</string>
+    <string name="device_sync_other_account">%1$s tiene iniciada sesión con otra cuenta de YouTube, así que no se sincronizará. Inicia sesión con la misma cuenta en ambos y vuelve a vincular.</string>
 </resources>

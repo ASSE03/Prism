@@ -462,4 +462,5 @@
     <string name="d_sync_scan">Imbas kod QR ini dengan kamera telefon anda</string>
     <string name="d_sync_typed">Tidak dapat mengimbas? Pada telefon, ketik %1$s dan masukkan %2$s dan %3$s.</string>
     <string name="d_whats_new_sync">Imbas kod QR di sini dengan kamera telefon: Prism log masuk dan membawa senarai main, Look dan Replay anda. Pada Wi-Fi yang sama ia kekal seiring. Terdapat dalam %1$s.</string>
+    <string name="d_sync_too_long">Terlalu lama. Pastikan telefon anda pada Wi-Fi yang sama dengan Prism dibuka.</string>
 </resources>

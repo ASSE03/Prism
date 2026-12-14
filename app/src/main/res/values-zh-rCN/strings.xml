@@ -6116,4 +6116,7 @@
     <string name="tour_sync_point_2">它会自动进行。想马上同步时有“%1$s”。</string>
     <string name="tour_sync_point_3">不在家时，先在电脑上登录，之后在“%1$s”中配对。</string>
     <string name="tour_sync_coach">你已同步的设备在这里。</string>
+    <string name="device_sync_pair_title">与 %1$s 配对以同步？</string>
+    <string name="device_sync_pair_body">它会收到这部手机上的播放列表、Look 和 Replay，之后你的更改会双向同步。</string>
+    <string name="device_sync_other_account">%1$s 登录的是另一个 YouTube 账号，所以不会同步。请在两边登录同一个账号，然后重新配对。</string>
 </resources>
