@@ -869,8 +869,8 @@ class AppContainer(val app: Application) {
     /**
      * Phone/desktop sync on this phone (plan-sync.md Part 2): the adapters' runner on the phone's stores, its requests
      * over [syncLink] (each session's account check first, then data), other devices' requests answered by it, and the
-     * engine forgetting a pairing as it goes. Never on a TV (its link never starts). Made off the main thread at start
-     * when a computer is paired, else when first asked (a pairing, Settings → Sync, the hourly worker).
+     * engine forgetting a pairing as it goes. Never on a TV (its link never starts). Made off the main thread by [sync]'s
+     * controls once a computer is paired (at start too: see the container's last `init`), or by the hourly worker.
      */
     val phoneSync: com.prism.music.sync.PhoneSync get() = phoneSyncLazy.value
     private val phoneSyncLazy = lazy {
@@ -888,7 +888,11 @@ class AppContainer(val app: Application) {
      */
     @get:Synchronized @set:Synchronized
     var sync: com.prism.music.sync.control.SyncControl
-        get() = syncSet ?: com.prism.music.sync.control.DeferredSyncControl(handoff.syncPairings, scope) { phoneSync.control }.also { syncSet = it }
+        get() = syncSet ?: com.prism.music.sync.control.DeferredSyncControl(
+            handoff.syncPairings, scope,
+            failedWords = { app.getString(com.prism.music.sync.SyncWords.reasonId(com.prism.music.sync.SyncFailure.DATA)) },
+            log = { android.util.Log.w("PrismSync", it) },
+        ) { phoneSync.control }.also { syncSet = it }
         set(v) { syncSet = v }
 
     /** Whether [phoneSync] has been made (tests). */
@@ -1510,8 +1514,9 @@ class AppContainer(val app: Application) {
         )
     }
 
-    // Last, once every part phone sync reads is made: with a computer paired, sync starts with the app (off the main thread).
+    // Last, once every part phone sync reads is made: sync's controls are taken off the main thread, never on a TV; with
+    // a computer paired (now or later) they build the phone's sync ([phoneSync]), which answers the computer from then on.
     init {
-        scope.launch(kotlinx.coroutines.Dispatchers.IO) { if (handoff.syncPairings.peers.value.isNotEmpty()) runCatching { sync } }
+        scope.launch(kotlinx.coroutines.Dispatchers.IO) { if (!handoff.isTv) runCatching { sync } }
     }
 }

@@ -119,4 +119,51 @@ class SyncLinkTransportTest {
         assertEquals("again", t.exchange(peer, "again".toByteArray()).decodeToString())
         assertEquals(1, served.get())
     }
+
+    /**
+     * A device not on the network now (a computer asleep) is looked for once; the tries after it wait quietly, without
+     * another search, until the wait ends (review of 06ce056b, item 2).
+     */
+    @Test
+    fun aDeviceNotFoundIsLookedForOnceThenWaitsQuietly() = runBlocking {
+        // A search waits up to findMs (300 ms) for the device to show up; a try that doesn't search returns at once.
+        val nobody = MutableStateFlow<List<SyncPeer>>(emptyList())
+        val asleep = object : Link {
+            override fun peers(): StateFlow<List<SyncPeer>> = nobody
+            override suspend fun <T> session(peer: SyncPeer, block: suspend (SyncConversation) -> T): T = error("never reached")
+        }
+        var now = 1_000_000L
+        val t = SyncLinkTransport(asleep, SyncAccountGate({ myAccount }, mine), scope, SyncBackoff(clock = { now }), idleMs = 500, findMs = 300)
+        fun timed(): Pair<Throwable?, Long> {
+            val started = System.currentTimeMillis()
+            val e = runCatching { runBlocking { t.exchange(peer, "hello".toByteArray()) } }.exceptionOrNull()
+            return e to System.currentTimeMillis() - started
+        }
+        val (first, searched) = timed()
+        assertTrue("$first", first is com.prism.music.sync.link.SyncException)
+        assertTrue("the first try searched", searched >= 290)
+        repeat(5) {
+            val (e, took) = timed()
+            assertTrue("$e", e is SyncWaitException)
+            assertTrue("no search while waiting ($took ms)", took < 200)
+        }
+        // The wait over: it's looked for again.
+        now += 31_000
+        val (again, searchedAgain) = timed()
+        assertTrue("$again", again is com.prism.music.sync.link.SyncException)
+        assertTrue("searched again", searchedAgain >= 290)
+    }
+
+    /** A forced try ("Sync now", a first sync after pairing again) ends a wait and really goes (item 3). */
+    @Test
+    fun aForcedTryEndsTheWait() = runBlocking {
+        var now = 1_000_000L
+        val t = transport(idleMs = 500, clock = { now })
+        myAccount = SyncIdentity.Unknown
+        assertEquals(SyncRunner.ERR_ACCOUNT_PENDING, SyncRunner.decodeReply(t.exchange(peer, "hello".toByteArray())).error)
+        assertTrue(runCatching { t.exchange(peer, "x".toByteArray()) }.exceptionOrNull() is SyncWaitException)
+        myAccount = SyncAccount.identity(true, "made-up-account")
+        t.retryNow(peer)
+        assertEquals("now", t.exchange(peer, "now".toByteArray()).decodeToString())
+    }
 }

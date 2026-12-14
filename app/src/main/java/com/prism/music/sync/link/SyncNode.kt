@@ -184,6 +184,14 @@ class SyncNode(
         active.value = true
     }
 
+    /**
+     * Announces again now, with this moment's pairings' keys (a pairing made again with a new key, which the pairings'
+     * list alone may not show). Nothing while it isn't running.
+     */
+    @Synchronized fun announceAgain() {
+        if (active.value) announce()
+    }
+
     /** Announces (again) with a fresh number and this moment's pairings' tags. */
     @Synchronized private fun announce() {
         runCatching { ad?.close() }; ad = null

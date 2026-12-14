@@ -363,6 +363,29 @@ class SyncRunnerTest {
     }
 
     @Test
+    fun aResetDropsAFirstExchangeHalfAnswered() = runBlocking {
+        // Fix round 2, item 5: pages of a first exchange taken in before a library swap never settle into the new store.
+        val phoneAlbums = MapKind(SyncKinds.ALBUM)
+        val pcAlbums = MapKind(SyncKinds.ALBUM)
+        val phone = SyncRunner(MemorySyncStorage(), listOf(phoneAlbums), pairs(pcPeer), scope, pageChanges = 3)
+        val pc = SyncRunner(MemorySyncStorage(), listOf(pcAlbums), pairs(phonePeer), scope, pageChanges = 3)
+        val toPc = Wire(phonePeer) { pc }.also { phone.transport = it }
+        pc.transport = Wire(pcPeer) { phone }
+        repeat(20) { phoneAlbums.data["MPREb_p$it"] = "{\"n\":$it}" }
+        // The link drops after the hello and two of the phone's pages.
+        phone.transport = object : SyncTransport {
+            override suspend fun exchange(peer: SyncPeer, bytes: ByteArray): ByteArray {
+                if (toPc.requests.get() >= 3) throw java.io.IOException("made-up: link dropped")
+                return toPc.exchange(peer, bytes)
+            }
+        }
+        assertFalse(phone.runFirstSync(pcPeer))
+        assertEquals("half answered", 1, pc.servingCount())
+        pc.reset { }
+        assertEquals(0, pc.servingCount())
+    }
+
+    @Test
     fun theRunnerIsTheSyncControl() = runBlocking {
         val phone = Device(phonePeer, pcPeer)
         val pc = Device(pcPeer, phonePeer)

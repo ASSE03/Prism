@@ -406,6 +406,40 @@ class SyncEndToEndTest {
         assertEquals(0, phone.served.get())
     }
 
+    // Fix round 2 (review of 06ce056b) ---------------------------------------------------------------------------
+
+    /** "Sync now" during a wait (here, the account not known yet, then known) really exchanges (item 3). */
+    @Test
+    fun j_syncNowDuringAWaitReallyExchanges() = runBlocking {
+        val (phone, pc) = pair()
+        phone.account = SyncIdentity.Unknown
+        assertFalse(pc.runner.runFirstSync(phonePeer, takeTheirs = true))
+        assertEquals(SyncFailure.ACCOUNT_PENDING, failure(pc))
+        phone.account = SyncAccount.identity(true, "made-up-account-1")
+        val mix = phone.library.create("Made-up mix", listOf(song(A)))
+        pc.sync.control.syncNow()
+        assertTrue("Sync now went through", until(8_000) { pc.library.list(mix) != null })
+    }
+
+    /** Pairing again by QR after the pair was suspended: the first sync completes and its card says Here (item 3). */
+    @Test
+    fun k_aFirstSyncAfterPairingAgainCompletes() = runBlocking {
+        val (phone, pc) = pair()
+        pc.account = SyncAccount.identity(true, "made-up-account-2")
+        assertFalse(pc.runner.runFirstSync(phonePeer, takeTheirs = true))
+        assertTrue(until { pcPeer.id in phone.pairings.suspended.value && phonePeer.id in pc.pairings.suspended.value })
+        // Signed in to the same account now, and paired again: a new key on both sides, the marks made afresh.
+        pc.account = SyncAccount.identity(true, "made-up-account-1")
+        val again = LinkKeys.hex(LinkKeys.nonce() + LinkKeys.nonce())
+        phone.pairings.pair(pcPeer.id, again); phone.pairings.mark(pcPeer)
+        pc.pairings.pair(phonePeer.id, again); pc.pairings.mark(phonePeer)
+        val mix = phone.library.create("Made-up mix", listOf(song(A)))
+        assertTrue(until(8_000) { pc.sees() })
+        assertTrue(pc.runner.runFirstSync(phonePeer, takeTheirs = true))
+        assertTrue(pc.runner.state.value is com.prism.music.sync.control.SyncState.Done)
+        assertEquals(listOf(A), pc.library.list(mix)!!.songs.map { it.id })
+    }
+
     /** A caller that skips the account check and sends the runner's request straight away gets no answer, no data. */
     @Test
     fun f_aDataFrameBeforeTheAccountCheckGetsNothing() = runBlocking {

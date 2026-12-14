@@ -29,6 +29,12 @@ import com.prism.music.sync.control.SyncState
 fun interface SyncTransport {
     /** Sends [bytes] to [peer] and returns its answer. Throws when the peer can't be reached or refuses. */
     suspend fun exchange(peer: SyncPeer, bytes: ByteArray): ByteArray
+
+    /**
+     * The listener asked for a sync with [peer] now ("Sync now", the first sync after a pairing): a wait after an earlier
+     * failure ends, so it really goes. Nothing by default.
+     */
+    fun retryNow(peer: SyncPeer) {}
 }
 
 /**
@@ -353,6 +359,8 @@ class SyncRunner(
         synchronized(openLock) {
             built = null
             store = null
+            // A first exchange half answered from the old store never settles into the new one.
+            synchronized(serving) { serving.clear() }
             openFailed = null
             prepared = false
             sentVersion.clear()
@@ -419,6 +427,8 @@ class SyncRunner(
         if (withContext(Dispatchers.IO) { engine() } == null) return 0
         if (scan) appLock.withLock { withContext(Dispatchers.IO) { engine()?.let { scanNow(it, mass = force) } } }
         if (transport == null || (!force && !mayExchange())) return 0
+        // "Sync now": a wait after a failure doesn't hold it back.
+        if (force) peers.forEach { p -> runCatching { transport?.retryNow(p) } }
         var done = 0
         for (p in peers) {
             val engine = withContext(Dispatchers.IO) { engine() } ?: return done
@@ -434,8 +444,11 @@ class SyncRunner(
      * computer whose first sign-in the phone scanned), the other device's Looks and settings win where both have one.
      * True when it finished.
      */
-    suspend fun runFirstSync(peer: SyncPeer, takeTheirs: Boolean = firstSyncYields): Boolean =
-        exchangeWith(peer, scanFirst = true, yields = takeTheirs, first = true)
+    suspend fun runFirstSync(peer: SyncPeer, takeTheirs: Boolean = firstSyncYields): Boolean {
+        // A pairing (again): a wait left from before it doesn't hold its first sync back.
+        runCatching { transport?.retryNow(peer) }
+        return exchangeWith(peer, scanFirst = true, yields = takeTheirs, first = true)
+    }
 
     /** [SyncControl.firstSync]: [runFirstSync] in the background; [state] follows it. */
     override fun firstSync(peer: SyncPeer) {
@@ -589,6 +602,9 @@ class SyncRunner(
     /** A first exchange being answered here, page by page: what settles once its last page is in. */
     private class Serving(val settles: MutableList<Seeding.Settle> = ArrayList(), val theirs: MutableList<Change> = ArrayList(), var kept: Int = 0)
     private val serving = HashMap<String, Serving>()
+
+    /** First exchanges being answered now, half done (tests). */
+    internal fun servingCount(): Int = synchronized(serving) { serving.size }
 
     /**
      * Another device's request (the transport hands it in after checking the seal): a hello gets this device's next page

@@ -387,12 +387,26 @@ class SyncLinkTransport(
     private val link: SyncTransport,
     private val gate: SyncAccountGate,
     private val scope: CoroutineScope,
-    backoff: SyncBackoff = SyncBackoff(),
+    private val backoff: SyncBackoff = SyncBackoff(),
     private val idleMs: Long = IDLE_MS,
     private val log: (String) -> Unit = {},
     /** How long a device not found yet on the home network is looked for. */
     private val findMs: Long = FIND_MS,
+    /** A pairing's key now ([SyncPairings.keyFor]): a new key (paired again) ends a wait left from the old one. */
+    private val keyOf: (String) -> String? = { null },
 ) : com.prism.music.sync.SyncTransport {
+    /** Where a device wasn't found: a wait after it ends once this device is on another home network. */
+    private data class NotFound(val home: Any?)
+
+    /** Each device's pairing key as last seen (only to notice a new one). */
+    private val keys = java.util.concurrent.ConcurrentHashMap<String, String>()
+
+    override fun retryNow(peer: com.prism.music.sync.control.SyncPeer) {
+        backoff.succeeded(peer.id)
+        // A pairing made again may have a new key: announced with it at once, so the other device finds this one.
+        (link as? SyncNode)?.announceAgain()
+    }
+
     private class Ask(val bytes: ByteArray) { val answer = CompletableDeferred<ByteArray>() }
     /** A request taken off the queue but never carried (its taker was cancelled) goes again, in a new session. */
     private class Burst { val asks = Channel<Ask>(Channel.UNLIMITED) { it.answer.completeExceptionally(Again()) } }
@@ -428,8 +442,16 @@ class SyncLinkTransport(
     }
 
     private fun start(id: String, b: Burst) = scope.launch(Dispatchers.IO) {
-        val found = find(id)
-        val outcome = if (found == null) null else runCatching { loop.syncWith(found) }.getOrElse { SyncLoop.Outcome.Failed(null, 0) }
+        keyOf(id)?.let { k -> keys.put(id, k)?.let { before -> if (before != k) backoff.succeeded(id) } }
+        val listed = link.peers().value.firstOrNull { it.device == id }
+        val outcome = if (listed != null) syncWith(listed) else {
+            // Not on the network now: after a search that found nothing, the next tries wait quietly (no search each
+            // time) until the wait ends or this device is on another network.
+            val gone = NotFound((link as? SyncNode)?.homeNetwork)
+            val wait = backoff.waitMs(id, gone)
+            if (wait > 0) SyncLoop.Outcome.Waiting(wait)
+            else find(id)?.let { syncWith(it) } ?: run { backoff.failed(id, gone); null }
+        }
         // A wait isn't an outcome: the last real one stays (and isn't logged again for every play meanwhile).
         if (outcome != null && outcome !is SyncLoop.Outcome.Waiting) {
             outcomes[id] = outcome
@@ -452,6 +474,9 @@ class SyncLinkTransport(
             }
         }
     }
+
+    private suspend fun syncWith(found: SyncPeer): SyncLoop.Outcome =
+        runCatching { loop.syncWith(found) }.getOrElse { SyncLoop.Outcome.Failed(null, 0) }
 
     /**
      * [id]'s device on the home network: at once when it's found already, else looked for up to [findMs] (collecting
@@ -513,7 +538,7 @@ class SyncLinkTransport(
             findMs: Long = FIND_MS,
             log: (String) -> Unit = {},
         ): SyncLinkTransport {
-            val t = SyncLinkTransport(link, gate, scope, log = log, findMs = findMs)
+            val t = SyncLinkTransport(link, gate, scope, log = log, findMs = findMs, keyOf = pairings::keyFor)
             link.handler = SyncRounds.handler(runner::serve, gate)
             runner.transport = t
             SyncRounds.forgetUnpaired({ runner.engine() }, pairings, scope)
