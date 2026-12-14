@@ -6116,4 +6116,11 @@
     <string name="tour_sync_point_2">自動で行われます。すぐにしたいときは「%1$s」があります。</string>
     <string name="tour_sync_point_3">外出先ではパソコンでサインインし、あとで「%1$s」からペアリングできます。</string>
     <string name="tour_sync_coach">同期しているデバイスはここです。</string>
+    <!-- Phone/desktop sync: why a sync didn't finish (after "Couldn't sync: ") -->
+    <string name="sync_failed_unreachable">もう一方のデバイスから応答がありません。両方が同じ Wi-Fi に接続され、Prism が開いているか確認してください。</string>
+    <string name="sync_failed_not_paired">もう一方のデバイスがこのデバイスを認識しなくなりました。QR コードでもう一度ペア設定してください。</string>
+    <string name="sync_failed_newer">もう一方のデバイスの Prism のほうが新しいバージョンです。同期を続けるには、こちらの Prism を更新してください。</string>
+    <string name="sync_failed_data">このデバイスで Prism が同期データを読み取れませんでした。</string>
+    <string name="sync_failed_other">同期中に問題が起きました。Prism がもう一度試します。</string>
+    <string name="sync_failed_stuck">一部の変更をこのデバイスにまだ保存できていません。Prism がもう一度試します。</string>
 </resources>

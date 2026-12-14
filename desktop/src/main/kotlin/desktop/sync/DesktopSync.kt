@@ -19,6 +19,7 @@ import com.prism.music.sync.LookKinds
 import com.prism.music.sync.PrefsKinds
 import com.prism.music.sync.SyncDb
 import com.prism.music.sync.SyncRunner
+import com.prism.music.sync.SyncStatus
 import com.prism.music.sync.SyncSignal
 import com.prism.music.sync.SyncStore
 import com.prism.music.sync.SyncTransport
@@ -68,6 +69,8 @@ class DesktopSync(
     debounceMs: Long = SyncRunner.DEBOUNCE_MS,
     /** The computer is the device being set up: in a first sync the phone's Looks and settings win (plan D3). */
     firstSyncYields: Boolean = true,
+    /** A failure in the listener's words (the app's language). */
+    reasonWords: (SyncStatus.Failed) -> String = { f -> com.prism.music.tr(com.prism.music.sync.SyncWords.reasonId(f.reason)) },
     log: (String) -> Unit = { System.err.println(it) },
 ) {
     /** This computer's stores the kinds read and write. */
@@ -96,6 +99,7 @@ class DesktopSync(
         FileSyncStorage(File(dataDir, DIR)), kinds, pairings, scope, transport,
         debounceMs = debounceMs,
         firstSyncYields = firstSyncYields,
+        reasonWords = reasonWords,
         prepare = { e ->
             store.set(e.store)
             parts.database?.let { DbKinds.seedPlays(e.store, DesktopSyncDb(it), File(File(dataDir, DIR), SEEDED)) }

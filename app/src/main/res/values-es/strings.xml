@@ -6298,4 +6298,11 @@
     <string name="tour_sync_point_2">Funciona solo. %1$s está ahí cuando lo quieras al momento.</string>
     <string name="tour_sync_point_3">Fuera de casa, inicia sesión en la computadora y vincula más tarde desde %1$s.</string>
     <string name="tour_sync_coach">Aquí están tus dispositivos sincronizados.</string>
+    <!-- Phone/desktop sync: why a sync didn't finish (after "Couldn't sync: ") -->
+    <string name="sync_failed_unreachable">Tu otro dispositivo no respondió. Comprueba que los dos estén en la misma red Wi-Fi y con Prism abierto.</string>
+    <string name="sync_failed_not_paired">Tu otro dispositivo ya no reconoce a este. Vuelve a vincularlos con el código QR.</string>
+    <string name="sync_failed_newer">Tu otro dispositivo tiene una versión más reciente de Prism. Actualiza Prism aquí para mantenerlos sincronizados.</string>
+    <string name="sync_failed_data">Prism no pudo leer sus datos de sincronización en este dispositivo.</string>
+    <string name="sync_failed_other">Algo salió mal al sincronizar. Prism lo intentará de nuevo.</string>
+    <string name="sync_failed_stuck">Algunos cambios aún no se pudieron guardar en este dispositivo. Prism lo intentará de nuevo.</string>
 </resources>

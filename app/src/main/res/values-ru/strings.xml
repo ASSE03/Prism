@@ -6389,4 +6389,11 @@
     <string name="tour_sync_point_2">Это работает само. «%1$s» под рукой, если нужно сразу.</string>
     <string name="tour_sync_point_3">Вне дома войдите в аккаунт на компьютере и свяжите устройства позже в разделе «%1$s».</string>
     <string name="tour_sync_coach">Здесь ваши синхронизированные устройства.</string>
+    <!-- Phone/desktop sync: why a sync didn't finish (after "Couldn't sync: ") -->
+    <string name="sync_failed_unreachable">Другое устройство не ответило. Проверьте, что оба в одной сети Wi-Fi и на них открыт Prism.</string>
+    <string name="sync_failed_not_paired">Другое устройство больше не знает это. Свяжите их снова с помощью QR-кода.</string>
+    <string name="sync_failed_newer">На другом устройстве более новая версия Prism. Обновите Prism здесь, чтобы устройства оставались синхронизированными.</string>
+    <string name="sync_failed_data">Prism не смог прочитать данные синхронизации на этом устройстве.</string>
+    <string name="sync_failed_other">Во время синхронизации что-то пошло не так. Prism попробует ещё раз.</string>
+    <string name="sync_failed_stuck">Часть изменений пока не удалось сохранить на этом устройстве. Prism попробует ещё раз.</string>
 </resources>

@@ -6116,4 +6116,11 @@
     <string name="tour_sync_point_2">ทำงานเอง และมี %1$s เมื่อคุณต้องการทันที</string>
     <string name="tour_sync_point_3">เมื่ออยู่นอกบ้าน ให้ลงชื่อเข้าใช้บนคอมพิวเตอร์แล้วจับคู่ภายหลังจาก %1$s</string>
     <string name="tour_sync_coach">อุปกรณ์ที่ซิงค์ของคุณอยู่ที่นี่</string>
+    <!-- Phone/desktop sync: why a sync didn't finish (after "Couldn't sync: ") -->
+    <string name="sync_failed_unreachable">อุปกรณ์อีกเครื่องของคุณไม่ตอบสนอง ตรวจสอบว่าทั้งสองเครื่องอยู่ใน Wi-Fi เดียวกันและเปิด Prism อยู่</string>
+    <string name="sync_failed_not_paired">อุปกรณ์อีกเครื่องของคุณไม่รู้จักเครื่องนี้แล้ว จับคู่ทั้งสองเครื่องอีกครั้งด้วยคิวอาร์โค้ด</string>
+    <string name="sync_failed_newer">อุปกรณ์อีกเครื่องของคุณมี Prism เวอร์ชันใหม่กว่า อัปเดต Prism ที่เครื่องนี้เพื่อให้ซิงค์กันต่อได้</string>
+    <string name="sync_failed_data">Prism อ่านข้อมูลการซิงค์บนอุปกรณ์เครื่องนี้ไม่ได้</string>
+    <string name="sync_failed_other">เกิดข้อผิดพลาดระหว่างซิงค์ Prism จะลองอีกครั้ง</string>
+    <string name="sync_failed_stuck">บางการเปลี่ยนแปลงยังบันทึกบนอุปกรณ์เครื่องนี้ไม่ได้ Prism จะลองอีกครั้ง</string>
 </resources>

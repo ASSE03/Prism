@@ -6207,4 +6207,11 @@
     <string name="tour_sync_point_2">Det sker av sig självt. %1$s finns där när du vill ha det direkt.</string>
     <string name="tour_sync_point_3">Hemifrån loggar du in på datorn och parar ihop senare under %1$s.</string>
     <string name="tour_sync_coach">Här är dina synkade enheter.</string>
+    <!-- Phone/desktop sync: why a sync didn't finish (after "Couldn't sync: ") -->
+    <string name="sync_failed_unreachable">Din andra enhet svarade inte. Kontrollera att båda är på samma Wi-Fi och att Prism är öppet.</string>
+    <string name="sync_failed_not_paired">Din andra enhet känner inte igen den här längre. Parkoppla dem igen med QR-koden.</string>
+    <string name="sync_failed_newer">Din andra enhet har en nyare version av Prism. Uppdatera Prism här så förblir de synkade.</string>
+    <string name="sync_failed_data">Prism kunde inte läsa sin synkdata på den här enheten.</string>
+    <string name="sync_failed_other">Något gick fel under synkningen. Prism försöker igen.</string>
+    <string name="sync_failed_stuck">Vissa ändringar kunde inte sparas på den här enheten ännu. Prism försöker igen.</string>
 </resources>

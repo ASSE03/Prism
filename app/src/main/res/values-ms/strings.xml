@@ -6116,4 +6116,11 @@
     <string name="tour_sync_point_2">Ia berjalan sendiri. %1$s ada apabila anda mahukannya serta-merta.</string>
     <string name="tour_sync_point_3">Jauh dari rumah, log masuk pada komputer dan pasangkan kemudian daripada %1$s.</string>
     <string name="tour_sync_coach">Peranti anda yang disegerakkan ada di sini.</string>
+    <!-- Phone/desktop sync: why a sync didn't finish (after "Couldn't sync: ") -->
+    <string name="sync_failed_unreachable">Peranti anda yang lain tidak menjawab. Pastikan kedua-duanya berada pada Wi-Fi yang sama dengan Prism dibuka.</string>
+    <string name="sync_failed_not_paired">Peranti anda yang lain tidak lagi mengenali peranti ini. Gandingkan semula dengan kod QR.</string>
+    <string name="sync_failed_newer">Peranti anda yang lain mempunyai Prism yang lebih baharu. Kemas kini Prism di sini supaya kekal disegerakkan.</string>
+    <string name="sync_failed_data">Prism tidak dapat membaca data penyegerakannya pada peranti ini.</string>
+    <string name="sync_failed_other">Sesuatu tidak kena semasa menyegerak. Prism akan cuba lagi.</string>
+    <string name="sync_failed_stuck">Sebahagian perubahan belum dapat disimpan pada peranti ini. Prism akan cuba lagi.</string>
 </resources>

@@ -6207,4 +6207,11 @@
     <string name="tour_sync_point_2">Magától fut. A(z) %1$s ott van, ha azonnal kell.</string>
     <string name="tour_sync_point_3">Otthonon kívül jelentkezz be a számítógépen, és párosíts később itt: %1$s.</string>
     <string name="tour_sync_coach">Itt vannak a szinkronizált eszközeid.</string>
+    <!-- Phone/desktop sync: why a sync didn't finish (after "Couldn't sync: ") -->
+    <string name="sync_failed_unreachable">A másik eszközöd nem válaszolt. Ellenőrizd, hogy mindkettő ugyanazon a Wi-Fi-n van, és nyitva van rajtuk a Prism.</string>
+    <string name="sync_failed_not_paired">A másik eszközöd már nem ismeri ezt az eszközt. Párosítsd újra őket a QR-kóddal.</string>
+    <string name="sync_failed_newer">A másik eszközödön újabb Prism van. Frissítsd itt a Prismet, hogy szinkronban maradjanak.</string>
+    <string name="sync_failed_data">A Prism nem tudta beolvasni a szinkronadatait ezen az eszközön.</string>
+    <string name="sync_failed_other">Hiba történt szinkronizálás közben. A Prism újra megpróbálja.</string>
+    <string name="sync_failed_stuck">Néhány változtatást még nem sikerült elmenteni ezen az eszközön. A Prism újra megpróbálja.</string>
 </resources>

@@ -6207,4 +6207,11 @@
     <string name="tour_sync_point_2">خودکار انجام می‌شود. «%1$s» هست وقتی فوری بخواهید.</string>
     <string name="tour_sync_point_3">دور از خانه، روی رایانه وارد شوید و بعداً از «%1$s» جفت کنید.</string>
     <string name="tour_sync_coach">دستگاه‌های همگام‌شده‌تان اینجا هستند.</string>
+    <!-- Phone/desktop sync: why a sync didn't finish (after "Couldn't sync: ") -->
+    <string name="sync_failed_unreachable">دستگاه دیگرتان پاسخ نداد. مطمئن شوید هر دو به یک Wi-Fi وصل‌اند و Prism باز است.</string>
+    <string name="sync_failed_not_paired">دستگاه دیگرتان دیگر این دستگاه را نمی‌شناسد. دوباره با کد QR جفتشان کنید.</string>
+    <string name="sync_failed_newer">دستگاه دیگرتان Prism جدیدتری دارد. برای همگام ماندن، Prism را اینجا به‌روزرسانی کنید.</string>
+    <string name="sync_failed_data">Prism نتوانست داده‌های همگام‌سازی خود را روی این دستگاه بخواند.</string>
+    <string name="sync_failed_other">هنگام همگام‌سازی مشکلی پیش آمد. Prism دوباره تلاش می‌کند.</string>
+    <string name="sync_failed_stuck">برخی تغییرات هنوز روی این دستگاه ذخیره نشده‌اند. Prism دوباره تلاش می‌کند.</string>
 </resources>

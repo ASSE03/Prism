@@ -6207,4 +6207,11 @@
     <string name="tour_sync_point_2">Kusa itong tumatakbo. Nandiyan ang %1$s kapag gusto mo agad.</string>
     <string name="tour_sync_point_3">Kapag malayo sa bahay, mag-sign in sa computer at mag-pair mamaya mula sa %1$s.</string>
     <string name="tour_sync_coach">Narito ang mga naka-sync mong device.</string>
+    <!-- Phone/desktop sync: why a sync didn't finish (after "Couldn't sync: ") -->
+    <string name="sync_failed_unreachable">Hindi sumagot ang kabila mong device. Tiyaking nasa parehong Wi-Fi ang dalawa at bukas ang Prism.</string>
+    <string name="sync_failed_not_paired">Hindi na kilala ng kabila mong device ang device na ito. I-pair ulit ang dalawa gamit ang QR code.</string>
+    <string name="sync_failed_newer">Mas bago ang Prism sa kabila mong device. I-update ang Prism dito para manatiling naka-sync ang dalawa.</string>
+    <string name="sync_failed_data">Hindi nabasa ng Prism ang sync data nito sa device na ito.</string>
+    <string name="sync_failed_other">May nagkamali habang nagsi-sync. Susubukan ulit ng Prism.</string>
+    <string name="sync_failed_stuck">Hindi pa nai-save ang ilang pagbabago sa device na ito. Susubukan ulit ng Prism.</string>
 </resources>

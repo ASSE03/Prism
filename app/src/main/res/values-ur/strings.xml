@@ -6207,4 +6207,11 @@
     <string name="tour_sync_point_2">یہ خود بخود چلتا ہے۔ فوراً چاہیے تو «%1$s» موجود ہے۔</string>
     <string name="tour_sync_point_3">گھر سے دور، کمپیوٹر پر سائن اِن کریں اور بعد میں «%1$s» سے جوڑیں۔</string>
     <string name="tour_sync_coach">آپ کے سنک شدہ آلات یہاں ہیں۔</string>
+    <!-- Phone/desktop sync: why a sync didn't finish (after "Couldn't sync: ") -->
+    <string name="sync_failed_unreachable">آپ کے دوسرے آلے نے جواب نہیں دیا۔ دیکھیں کہ دونوں ایک ہی Wi-Fi پر ہوں اور Prism کھلا ہو۔</string>
+    <string name="sync_failed_not_paired">آپ کا دوسرا آلہ اب اس آلے کو نہیں پہچانتا۔ QR کوڈ سے دونوں کو دوبارہ جوڑیں۔</string>
+    <string name="sync_failed_newer">آپ کے دوسرے آلے پر Prism کا نیا ورژن ہے۔ دونوں کو سنک رکھنے کے لیے یہاں Prism اپڈیٹ کریں۔</string>
+    <string name="sync_failed_data">Prism اس آلے پر اپنا سنک ڈیٹا نہیں پڑھ سکا۔</string>
+    <string name="sync_failed_other">سنک کرتے وقت کچھ گڑبڑ ہو گئی۔ Prism دوبارہ کوشش کرے گا۔</string>
+    <string name="sync_failed_stuck">کچھ تبدیلیاں اس آلے پر ابھی محفوظ نہیں ہو سکیں۔ Prism دوبارہ کوشش کرے گا۔</string>
 </resources>

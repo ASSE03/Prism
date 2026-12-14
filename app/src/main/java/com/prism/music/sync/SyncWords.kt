@@ -1,0 +1,16 @@
+package com.prism.music.sync
+
+import com.prism.music.R
+
+/** Sync's failures in the listener's words (strings in all of Prism's languages), shared by the phone and the desktop. */
+object SyncWords {
+    /** The string for [reason]: it follows "Couldn't sync: " in Settings → Sync and the desktop's first-sync line. */
+    fun reasonId(reason: SyncFailure): Int = when (reason) {
+        SyncFailure.UNREACHABLE -> R.string.sync_failed_unreachable
+        SyncFailure.NOT_PAIRED -> R.string.sync_failed_not_paired
+        SyncFailure.NEWER_PRISM -> R.string.sync_failed_newer
+        SyncFailure.DATA -> R.string.sync_failed_data
+        SyncFailure.OTHER -> R.string.sync_failed_other
+        SyncFailure.STUCK -> R.string.sync_failed_stuck
+    }
+}

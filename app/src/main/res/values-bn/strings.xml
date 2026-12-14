@@ -6207,4 +6207,11 @@
     <string name="tour_sync_point_2">এটা নিজে থেকে চলে। এখনই চাইলে %1$s আছে।</string>
     <string name="tour_sync_point_3">বাড়ির বাইরে থাকলে কম্পিউটারে সাইন ইন করুন, পরে %1$s থেকে পেয়ার করুন।</string>
     <string name="tour_sync_coach">আপনার সিঙ্ক করা ডিভাইসগুলো এখানে।</string>
+    <!-- Phone/desktop sync: why a sync didn't finish (after "Couldn't sync: ") -->
+    <string name="sync_failed_unreachable">আপনার অন্য ডিভাইসটি সাড়া দেয়নি। দুটোই একই Wi-Fi-তে আছে এবং Prism খোলা আছে কি না দেখুন।</string>
+    <string name="sync_failed_not_paired">আপনার অন্য ডিভাইসটি আর এটিকে চেনে না। QR কোড দিয়ে আবার পেয়ার করুন।</string>
+    <string name="sync_failed_newer">আপনার অন্য ডিভাইসে Prism-এর নতুন সংস্করণ আছে। দুটোকে সিঙ্কে রাখতে এখানে Prism আপডেট করুন।</string>
+    <string name="sync_failed_data">Prism এই ডিভাইসে তার সিঙ্ক ডেটা পড়তে পারেনি।</string>
+    <string name="sync_failed_other">সিঙ্ক করার সময় কিছু ভুল হয়েছে। Prism আবার চেষ্টা করবে।</string>
+    <string name="sync_failed_stuck">কিছু পরিবর্তন এই ডিভাইসে এখনও সেভ করা যায়নি। Prism আবার চেষ্টা করবে।</string>
 </resources>

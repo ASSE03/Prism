@@ -118,10 +118,11 @@ sealed interface SyncStatus {
 
 /**
  * One request of the exchange: round 1 carries [hello], round 2 carries [batch]. [yields]: the sender is the device
- * being set up, so in a first exchange the answerer's Looks and settings win ([LookSide]).
+ * being set up, so in a first exchange the answerer's Looks and settings win ([LookSide]). [page]: 0 for an exchange's
+ * first hello (the answerer scans first), then 1, 2, … for the hellos asking for further pages.
  */
 @Serializable
-data class SyncRequest(val device: String, val hello: SyncHello? = null, val batch: SyncBatch? = null, val yields: Boolean = false)
+data class SyncRequest(val device: String, val hello: SyncHello? = null, val batch: SyncBatch? = null, val yields: Boolean = false, val page: Int = 0)
 
 /** The answer: to round 1 the answerer's [batch] and its own [hello]; to round 2 nothing. [error] when it refused. */
 @Serializable
@@ -330,7 +331,7 @@ class SyncRunner(
                     }
                     won.groupingBy { kindOf(it.kind) }.eachCount().forEach { (k, n) -> counts[k] = (counts[k] ?: 0) + n }
                     if (!page.more) break
-                    reply = ask(SyncRequest(engine.store.device, hello = engine.hello()))
+                    reply = ask(SyncRequest(engine.store.device, hello = engine.hello(), page = pages))
                     reply.error?.let { return@withTimeout fail(peer, failureOf(it), null) }
                     reply.hello?.let { theirHello = it }
                 }
@@ -381,7 +382,8 @@ class SyncRunner(
                 when {
                     req.hello != null -> {
                         if (req.hello.protocol > SyncHello.PROTOCOL) return@withContext encode(SyncReply(error = ERR_NEWER))
-                        runCatching { engine.scan() }.onFailure { log("sync: scan failed: $it") }
+                        // A scan for the exchange's first page only; its further pages follow at once.
+                        if (req.page == 0) runCatching { engine.scan() }.onFailure { log("sync: scan failed: $it") }
                         encode(SyncReply(batch = engine.answer(req.hello, maxChanges = pageChanges), hello = engine.hello()))
                     }
                     req.batch != null -> {

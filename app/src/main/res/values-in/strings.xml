@@ -6116,4 +6116,11 @@
     <string name="tour_sync_point_2">Berjalan sendiri. %1$s ada saat Anda ingin segera.</string>
     <string name="tour_sync_point_3">Saat jauh dari rumah, login di komputer lalu sambungkan nanti dari %1$s.</string>
     <string name="tour_sync_coach">Perangkat yang disinkronkan ada di sini.</string>
+    <!-- Phone/desktop sync: why a sync didn't finish (after "Couldn't sync: ") -->
+    <string name="sync_failed_unreachable">Perangkat Anda yang lain tidak menjawab. Pastikan keduanya terhubung ke Wi-Fi yang sama dan Prism terbuka.</string>
+    <string name="sync_failed_not_paired">Perangkat Anda yang lain tidak lagi mengenali perangkat ini. Sambungkan lagi dengan kode QR.</string>
+    <string name="sync_failed_newer">Perangkat Anda yang lain memakai Prism yang lebih baru. Perbarui Prism di sini agar tetap tersinkron.</string>
+    <string name="sync_failed_data">Prism tidak dapat membaca data sinkronisasinya di perangkat ini.</string>
+    <string name="sync_failed_other">Terjadi masalah saat sinkronisasi. Prism akan mencoba lagi.</string>
+    <string name="sync_failed_stuck">Beberapa perubahan belum bisa disimpan di perangkat ini. Prism akan mencoba lagi.</string>
 </resources>

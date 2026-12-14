@@ -6207,4 +6207,11 @@
     <string name="tour_sync_point_2">Kendiliğinden çalışır. Hemen istediğinde %1$s orada.</string>
     <string name="tour_sync_point_3">Evden uzaktayken bilgisayarda oturum aç, sonra %1$s bölümünden eşle.</string>
     <string name="tour_sync_coach">Eşitlenen cihazların burada.</string>
+    <!-- Phone/desktop sync: why a sync didn't finish (after "Couldn't sync: ") -->
+    <string name="sync_failed_unreachable">Diğer cihazın yanıt vermedi. İkisinin de aynı Wi-Fi\'de olduğundan ve Prism\'in açık olduğundan emin ol.</string>
+    <string name="sync_failed_not_paired">Diğer cihazın bu cihazı artık tanımıyor. İkisini QR kodla yeniden eşle.</string>
+    <string name="sync_failed_newer">Diğer cihazında daha yeni bir Prism var. Eşitli kalmaları için Prism\'i burada güncelle.</string>
+    <string name="sync_failed_data">Prism bu cihazda eşitleme verilerini okuyamadı.</string>
+    <string name="sync_failed_other">Eşitleme sırasında bir sorun çıktı. Prism yeniden deneyecek.</string>
+    <string name="sync_failed_stuck">Bazı değişiklikler bu cihaza henüz kaydedilemedi. Prism yeniden deneyecek.</string>
 </resources>

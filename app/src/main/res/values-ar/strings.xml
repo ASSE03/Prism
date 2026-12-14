@@ -6571,4 +6571,11 @@
     <string name="tour_sync_point_2">تعمل من تلقاء نفسها. و«%1$s» موجود حين تريدها فورًا.</string>
     <string name="tour_sync_point_3">بعيدًا عن المنزل، سجّل الدخول على الحاسوب واقرن لاحقًا من «%1$s».</string>
     <string name="tour_sync_coach">أجهزتك المتزامنة هنا.</string>
+    <!-- Phone/desktop sync: why a sync didn't finish (after "Couldn't sync: ") -->
+    <string name="sync_failed_unreachable">لم يردّ جهازك الآخر. تأكد أن كليهما على شبكة Wi-Fi نفسها وأن Prism مفتوح.</string>
+    <string name="sync_failed_not_paired">جهازك الآخر لم يعد يعرف هذا الجهاز. اقرنهما مجددًا برمز QR.</string>
+    <string name="sync_failed_newer">جهازك الآخر يحمل إصدارًا أحدث من Prism. حدّث Prism هنا ليبقيا متزامنين.</string>
+    <string name="sync_failed_data">تعذّرت على Prism قراءة بيانات المزامنة على هذا الجهاز.</string>
+    <string name="sync_failed_other">حدث خطأ أثناء المزامنة. سيحاول Prism مرة أخرى.</string>
+    <string name="sync_failed_stuck">تعذّر حفظ بعض التغييرات على هذا الجهاز حتى الآن. سيحاول Prism مرة أخرى.</string>
 </resources>

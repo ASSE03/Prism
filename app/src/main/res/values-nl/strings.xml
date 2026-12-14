@@ -6207,4 +6207,11 @@
     <string name="tour_sync_point_2">Het gaat vanzelf. %1$s is er als je het meteen wilt.</string>
     <string name="tour_sync_point_3">Niet thuis? Meld je aan op de computer en koppel later via %1$s.</string>
     <string name="tour_sync_coach">Hier staan je gesynchroniseerde apparaten.</string>
+    <!-- Phone/desktop sync: why a sync didn't finish (after "Couldn't sync: ") -->
+    <string name="sync_failed_unreachable">Je andere apparaat gaf geen antwoord. Controleer of beide op hetzelfde wifi zitten en Prism open staat.</string>
+    <string name="sync_failed_not_paired">Je andere apparaat kent dit apparaat niet meer. Koppel ze opnieuw met de QR-code.</string>
+    <string name="sync_failed_newer">Je andere apparaat heeft een nieuwere Prism. Update Prism hier zodat ze gesynchroniseerd blijven.</string>
+    <string name="sync_failed_data">Prism kon de synchronisatiegegevens op dit apparaat niet lezen.</string>
+    <string name="sync_failed_other">Er ging iets mis bij het synchroniseren. Prism probeert het opnieuw.</string>
+    <string name="sync_failed_stuck">Sommige wijzigingen konden nog niet op dit apparaat worden opgeslagen. Prism probeert het opnieuw.</string>
 </resources>

@@ -6298,4 +6298,11 @@
     <string name="tour_sync_point_2">Merge singur. %1$s e acolo când îl vrei imediat.</string>
     <string name="tour_sync_point_3">Departe de casă, conectează-te pe computer și asociază mai târziu din %1$s.</string>
     <string name="tour_sync_coach">Aici sunt dispozitivele tale sincronizate.</string>
+    <!-- Phone/desktop sync: why a sync didn't finish (after "Couldn't sync: ") -->
+    <string name="sync_failed_unreachable">Celălalt dispozitiv nu a răspuns. Verifică dacă ambele sunt pe același Wi-Fi și dacă Prism este deschis.</string>
+    <string name="sync_failed_not_paired">Celălalt dispozitiv nu îl mai recunoaște pe acesta. Asociază-le din nou cu codul QR.</string>
+    <string name="sync_failed_newer">Celălalt dispozitiv are un Prism mai nou. Actualizează Prism aici ca să rămână sincronizate.</string>
+    <string name="sync_failed_data">Prism nu a putut citi datele de sincronizare pe acest dispozitiv.</string>
+    <string name="sync_failed_other">Ceva nu a mers bine la sincronizare. Prism va încerca din nou.</string>
+    <string name="sync_failed_stuck">Unele modificări nu au putut fi salvate încă pe acest dispozitiv. Prism va încerca din nou.</string>
 </resources>

@@ -6116,4 +6116,11 @@
     <string name="tour_sync_point_2">Việc này tự chạy. %1$s luôn có khi bạn muốn ngay.</string>
     <string name="tour_sync_point_3">Khi xa nhà, hãy đăng nhập trên máy tính và ghép nối sau trong %1$s.</string>
     <string name="tour_sync_coach">Các thiết bị đã đồng bộ của bạn ở đây.</string>
+    <!-- Phone/desktop sync: why a sync didn't finish (after "Couldn't sync: ") -->
+    <string name="sync_failed_unreachable">Thiết bị kia của bạn không phản hồi. Hãy kiểm tra cả hai có cùng Wi-Fi và đang mở Prism.</string>
+    <string name="sync_failed_not_paired">Thiết bị kia của bạn không còn nhận ra thiết bị này. Hãy ghép nối lại bằng mã QR.</string>
+    <string name="sync_failed_newer">Thiết bị kia của bạn có Prism mới hơn. Hãy cập nhật Prism ở đây để hai máy luôn đồng bộ.</string>
+    <string name="sync_failed_data">Prism không đọc được dữ liệu đồng bộ trên thiết bị này.</string>
+    <string name="sync_failed_other">Đã xảy ra lỗi khi đồng bộ. Prism sẽ thử lại.</string>
+    <string name="sync_failed_stuck">Một số thay đổi chưa lưu được trên thiết bị này. Prism sẽ thử lại.</string>
 </resources>

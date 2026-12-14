@@ -179,6 +179,7 @@ class LibraryRepository(private val c: AppContainer) {
         val next = if (disliked) dislikedIds.value + song.id else dislikedIds.value - song.id
         dislikedIds.value = next
         dislikePrefs.edit().putStringSet("ids", next).apply()
+        com.prism.music.sync.SyncSignal.changed()
         if (disliked && isLiked(song.id)) setLiked(song, false)
         c.scope.launch(Dispatchers.IO) {
             if (disliked && c.downloads.downloads.value.containsKey(song.id) && songs.get(song.id)?.smartDownload == true) {

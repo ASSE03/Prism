@@ -6207,4 +6207,11 @@
     <string name="tour_sync_point_2">यह अपने आप चलता है। तुरंत चाहिए तो %1$s मौजूद है।</string>
     <string name="tour_sync_point_3">घर से दूर हों तो कंप्यूटर पर साइन इन करें और बाद में %1$s से पेयर करें।</string>
     <string name="tour_sync_coach">आपके सिंक किए गए डिवाइस यहाँ हैं।</string>
+    <!-- Phone/desktop sync: why a sync didn't finish (after "Couldn't sync: ") -->
+    <string name="sync_failed_unreachable">आपके दूसरे डिवाइस ने जवाब नहीं दिया। देखें कि दोनों एक ही Wi-Fi पर हों और Prism खुला हो।</string>
+    <string name="sync_failed_not_paired">आपका दूसरा डिवाइस अब इसे नहीं पहचानता। QR कोड से दोनों को फिर से पेयर करें।</string>
+    <string name="sync_failed_newer">आपके दूसरे डिवाइस पर Prism का नया वर्शन है। दोनों को सिंक में रखने के लिए यहाँ Prism अपडेट करें।</string>
+    <string name="sync_failed_data">Prism इस डिवाइस पर अपना सिंक डेटा नहीं पढ़ सका।</string>
+    <string name="sync_failed_other">सिंक करते समय कुछ गड़बड़ हो गई। Prism फिर कोशिश करेगा।</string>
+    <string name="sync_failed_stuck">कुछ बदलाव इस डिवाइस पर अभी सेव नहीं हो सके। Prism फिर कोशिश करेगा।</string>
 </resources>

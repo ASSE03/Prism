@@ -6116,4 +6116,11 @@
     <string name="tour_sync_point_2">它會自動進行。想立刻同步時有「%1$s」。</string>
     <string name="tour_sync_point_3">不在家時，先在電腦上登入，之後在「%1$s」中配對。</string>
     <string name="tour_sync_coach">你已同步的裝置在這裡。</string>
+    <!-- Phone/desktop sync: why a sync didn't finish (after "Couldn't sync: ") -->
+    <string name="sync_failed_unreachable">你的另一台裝置沒有回應。請確認兩台裝置在同一個 Wi-Fi 下，並且都已開啟 Prism。</string>
+    <string name="sync_failed_not_paired">你的另一台裝置已不再認得這台裝置。請用 QR 圖碼重新配對。</string>
+    <string name="sync_failed_newer">你的另一台裝置上的 Prism 版本較新。請在這裡更新 Prism，以保持同步。</string>
+    <string name="sync_failed_data">Prism 無法讀取這台裝置上的同步資料。</string>
+    <string name="sync_failed_other">同步時出了點問題。Prism 會再試一次。</string>
+    <string name="sync_failed_stuck">部分變更暫時無法儲存到這台裝置。Prism 會再試一次。</string>
 </resources>
