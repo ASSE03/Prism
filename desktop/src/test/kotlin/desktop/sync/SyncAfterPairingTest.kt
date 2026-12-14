@@ -120,6 +120,9 @@ class SyncAfterPairingTest {
             val pc = phoneNode.peers().value.single()
             assertEquals("Prism on TEST-PC", pc.name)
             assertArrayEquals("pc:first sync".toByteArray(), phoneNode.exchange(pc, "first sync".toByteArray()))
+            // At the default limits, a page carrying one 8 MB value (about 10 MB) goes both ways.
+            val page = ByteArray(10 * 1024 * 1024) { (it % 251).toByte() }
+            assertArrayEquals("pc:".toByteArray() + page, phoneNode.exchange(pc, page))
             // Forgotten on the computer: no more sync for that phone, and the computer stops listening.
             pairings.forget(phone.device)
             assertTrue(until { !desktop.listening.value })

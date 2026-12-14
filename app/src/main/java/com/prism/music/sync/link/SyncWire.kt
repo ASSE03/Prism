@@ -52,8 +52,11 @@ class SyncException(val reason: Reason, message: String) : IOException(message) 
 
 /** The link's limits and times. Tests make them shorter. */
 data class SyncLimits(
-    /** The most a request or an answer may be, in bytes. */
-    val maxMessage: Int = 8 * 1024 * 1024,
+    /**
+     * The most a request or an answer may be, in bytes: a hard limit. The sync engine's pages are about 2 MB, but one
+     * value it keeps can be 8 MB, so a page holding one must fit with room to spare.
+     */
+    val maxMessage: Int = 12 * 1024 * 1024,
     /** The whole handshake, from the hello to the last proof. */
     val handshakeMs: Long = 10_000,
     /** One exchange, from sending the request to the whole answer. */
