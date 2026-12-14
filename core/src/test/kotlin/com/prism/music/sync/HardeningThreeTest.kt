@@ -117,6 +117,16 @@ class HardeningThreeTest {
         assertEquals("pc v2 (later)", pc.playlists.rows["p"])
     }
 
+    @Test fun aNewIdSortsAfterTheOldOneWhateverTheGeneratorGives() {
+        var n = 0
+        val s = SyncStore.open(MemorySyncStorage(), { if (n++ == 0) "m-device" else "a-random-${n}" }, w::t) // later ids sort first
+        s.put(SyncKinds.PLAYLIST, "p", "1")
+        val h = s.hello()
+        s.apply(SyncBatch("tablet", listOf(Change(2, SyncKinds.PLAYLIST, "q", Stamp(w.t, 0, "m-device"), "v")), emptyMap(), answers = h.fingerprint()), "tablet")
+        assertTrue("${s.device} right after m-device", s.device > "m-device" && s.device.startsWith("m-device."))
+        assertTrue(s.get(SyncKinds.PLAYLIST, "p")!!.origin == s.device)
+    }
+
     @Test fun aSecondNewIdStillSortsAfterTheFirst() {
         forgeProof(phone, "tablet", "tablet", "a")
         val first = phone.store.device
