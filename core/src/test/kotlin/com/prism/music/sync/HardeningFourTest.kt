@@ -118,7 +118,8 @@ class HardeningFourTest {
         val small = Device("small", w, limits = SyncLimits(maxDevices = 4))
         val h = small.store.hello("x")
         val markers = (1..4).map { Change(it.toLong(), SyncStore.RETIRED, "old$it", Stamp(w.t, 0, "new"), "1") }
-        small.engine.receive(SyncBatch("new", markers, mapOf("new" to 4L), answers = h.fingerprint()), "x")
+        val under = (1..4).map { Change(1, playlist, "o$it", Stamp(w.t, 0, "old$it"), "1") } // changes under the retired ids
+        small.engine.receive(SyncBatch("new", markers + under, mapOf("new" to 4L), answers = h.fingerprint()), "x")
         assertEquals(4, small.store.retired().size)
         val h2 = small.store.hello("x") // still room for real devices
         val two = listOf(Change(1, playlist, "p", Stamp(w.t, 0, "third"), "1"), Change(1, playlist, "q", Stamp(w.t, 0, "fourth"), "1"))
@@ -160,8 +161,11 @@ class HardeningFourTest {
     @Test fun aRetiredIdIsNeverCountedOrAdvertised() {
         val h = pc.store.hello("x")
         val marker = Change(1, SyncStore.RETIRED, "old", Stamp(w.t, 0, "new"), "1")
+        pc.engine.receive(SyncBatch("new", listOf(marker), mapOf("new" to 1L), answers = h.fingerprint()), "x")
+        // A later exchange brings a change made under the retired id.
+        val h2 = pc.store.hello("x")
         val under = Change(5, playlist, "p", Stamp(w.t, 0, "old"), "\"v\"")
-        pc.engine.receive(SyncBatch("new", listOf(marker, under), mapOf("old" to 5L, "new" to 1L), answers = h.fingerprint()), "x")
+        pc.engine.receive(SyncBatch("new", listOf(under), mapOf("old" to 5L, "new" to 1L), answers = h2.fingerprint()), "x")
         assertEquals("\"v\"", pc.playlists.rows["p"])
         assertNull(pc.store.seen()["old"])
         assertNull(pc.engine.answer(phone.engine.hello("pc"), peerKey = "phone").seen["old"])
