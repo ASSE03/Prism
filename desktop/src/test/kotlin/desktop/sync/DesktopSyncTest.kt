@@ -1,0 +1,426 @@
+package desktop.sync
+
+import android.content.FilePrefsContext
+import android.content.SharedPreferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.floatPreferencesKey
+import androidx.datastore.preferences.core.intPreferencesKey
+import com.prism.music.data.PrismLibrary
+import com.prism.music.data.SavedAlbum
+import com.prism.music.data.SavedPlaylist
+import com.prism.music.data.db.PlayEventEntity
+import com.prism.music.data.db.SongEntity
+import com.prism.music.data.db.SongTagEntity
+import com.prism.music.data.db.toEntity
+import com.prism.music.data.foryou.Excluded
+import com.prism.music.data.looks.Look
+import com.prism.music.data.looks.LookStore
+import com.prism.music.data.lyrics.UserLyricsStore
+import com.prism.music.data.model.ArtistRef
+import com.prism.music.data.model.Song
+import com.prism.music.data.prefs.SettingsRepository
+import com.prism.music.sync.DbKinds
+import com.prism.music.sync.ListKind
+import com.prism.music.sync.Plays
+import com.prism.music.sync.PrefsKinds
+import com.prism.music.sync.RegisterKind
+import com.prism.music.sync.SyncKinds
+import com.prism.music.sync.SyncPeer
+import com.prism.music.sync.SyncStore
+import com.prism.music.sync.SyncTransport
+import com.prism.music.sync.FileSyncStorage
+import desktop.data.DesktopDatabase
+import desktop.data.DesktopPaths
+import desktop.data.DesktopSettings
+import desktop.data.backup.BackupKit
+import desktop.data.backup.DesktopBackup
+import desktop.data.backup.PhoneParts
+import desktop.data.extras.OwnBestParts
+import desktop.data.extras.OwnCovers
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.io.File
+import java.nio.file.Files
+import java.util.zip.ZipFile
+
+/**
+ * Sync between a phone and this computer, on the real stores: the desktop's wiring ([DesktopSync.kinds]) on one side, and
+ * the same shared kinds on a phone-shaped side on the other (its prefs kept typed, as Android keeps them: a best part a
+ * Long, dislikes a set). The transport is a fake that hands each request to the other side's runner. Made-up data only.
+ */
+class DesktopSyncTest {
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private val opened = ArrayList<AutoCloseable>()
+
+    @After fun end() {
+        scope.cancel()
+        opened.reversed().forEach { runCatching { it.close() } }
+    }
+
+    /** Android's saved preferences, in memory: each value of its own kind (a Long, a set), as the phone reads them. */
+    class TypedPrefs : SharedPreferences {
+        val map = java.util.concurrent.ConcurrentHashMap<String, Any>()
+        override fun getString(key: String, def: String?) = map[key] as? String ?: def
+        override val all: Map<String, *> get() = HashMap(map)
+        override fun getLong(key: String, def: Long) = map[key] as? Long ?: def
+        @Suppress("UNCHECKED_CAST")
+        override fun getStringSet(key: String, def: Set<String>?) = map[key] as? Set<String> ?: def
+        override fun contains(key: String) = map.containsKey(key)
+        override fun edit() = object : SharedPreferences.Editor {
+            val puts = LinkedHashMap<String, Any?>()
+            override fun putString(key: String, value: String?) = apply { puts[key] = value }
+            override fun putLong(key: String, value: Long) = apply { puts[key] = value }
+            override fun putInt(key: String, value: Int) = apply { puts[key] = value }
+            override fun putBoolean(key: String, value: Boolean) = apply { puts[key] = value }
+            override fun putStringSet(key: String, value: Set<String>?) = apply { puts[key] = value?.toSet() }
+            override fun remove(key: String) = apply { puts[key] = null }
+            override fun clear() = apply { map.clear() }
+            override fun apply() { commit() }
+            override fun commit(): Boolean { puts.forEach { (k, v) -> if (v == null) map.remove(k) else map[k] = v }; return true }
+        }
+    }
+
+    /** One device: its stores, its kinds and its runner. [phone]: prefs kept typed (Android's way) instead of the desktop's files. */
+    inner class Device(name: String, val me: SyncPeer, other: SyncPeer, phone: Boolean) {
+        val dir: File = Files.createTempDirectory(DesktopPaths.dataDir.toPath(), "$name-").toFile()
+        val library = PrismLibrary(File(dir, "library"))
+        val settings: SettingsRepository = DesktopSettings.open(dir, scope)
+        private val typed = HashMap<String, TypedPrefs>()
+        private val files = FilePrefsContext(File(dir, "prefs"))
+        val prefs: (String) -> SharedPreferences = if (phone) { n -> synchronized(typed) { typed.getOrPut(n) { TypedPrefs() } } } else { n -> files.getSharedPreferences(n, 0) }
+        val db: DesktopDatabase = DesktopDatabase.open(File(dir, "prism.db")).also { opened += it }
+        val covers = OwnCovers(File(dir, "covers"))
+        val bestParts = OwnBestParts(prefs(DesktopSync.BEST_PARTS))
+        val looks = LookStore(FilePrefsContext(File(dir, "looks")), settings, scope)
+        val lyrics = UserLyricsStore(File(dir, UserLyricsStore.DIR))
+        val peers = MutableStateFlow(listOf(other))
+        val sync = DesktopSync(
+            dir, DesktopSync.Parts(library, settings, prefs, db, { covers }, { bestParts }, { looks }, { lyrics }), scope, peers, debounceMs = 100, log = {},
+        )
+        val runner get() = sync.runner
+
+        fun register(kind: String) = sync.kinds.first { it.name == kind } as RegisterKind
+        fun list(kind: String) = sync.kinds.first { it.name == kind } as ListKind
+        fun setting(name: String) = settings.prefsNow.value.asMap().entries.firstOrNull { it.key.name == name }?.value
+
+        /** Waits for the settings writer, so what was set is read back. */
+        fun settled() = runBlocking { settings.editNow { } }
+
+        fun play(songId: String, at: Long, ms: Long = 60_000) {
+            val e = PlayEventEntity(songId = songId, timestamp = at, playedMs = ms)
+            db.write { d ->
+                if (d.songs().get(songId) == null) d.songs().upsert(song(songId).toEntity())
+                d.plays().insert(e)
+            }
+            sync.recordPlay(e, db.read { d -> d.songs().get(songId) })
+        }
+
+        fun plays(): List<Pair<String, Long>> = db.read { d -> d.plays().events(0, Long.MAX_VALUE) }.map { it.songId to it.timestamp }.sortedBy { it.second }
+    }
+
+    private val phonePeer = SyncPeer("phone", "Phone")
+    private val pcPeer = SyncPeer("pc", "PC")
+
+    private fun pair(): Pair<Device, Device> {
+        val phone = Device("phone", phonePeer, pcPeer, phone = true)
+        val pc = Device("pc", pcPeer, phonePeer, phone = false)
+        phone.runner.transport = SyncTransport { _, b -> pc.runner.serve(phonePeer, b) }
+        pc.runner.transport = SyncTransport { _, b -> phone.runner.serve(pcPeer, b) }
+        return phone to pc
+    }
+
+    companion object {
+        fun song(id: String, title: String = "Made-up $id") = Song(id, title, listOf(ArtistRef("Made-up Artist", "UCmadeup")), durationSec = 200)
+        const val A = "aaaaaaaaaaa"
+        const val B = "bbbbbbbbbbb"
+        const val C = "ccccccccccc"
+        const val LOCAL = "local:42"
+    }
+
+    /** Every kind reads the same on both sides (what each would send). */
+    private fun assertConverged(phone: Device, pc: Device) {
+        for (k in phone.sync.kinds) {
+            when (k) {
+                is RegisterKind -> assertEquals("kind ${k.name}", k.rows(), pc.register(k.name).rows())
+                is ListKind -> assertEquals("kind ${k.name}", k.lists(), pc.list(k.name).lists())
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------------------------------------ Every kind
+
+    @Test
+    fun everyKindGoesAcrossAndEditsOnBothSidesConverge() = runBlocking {
+        val (phone, pc) = pair()
+        // The phone's Prism, of every kind; local files and per-device choices among them.
+        val mix = phone.library.create("Made-up mix", listOf(song(A), song(B), Song(LOCAL, "My own file")))
+        val folder = phone.library.createFolder("Made-up folder", mix)
+        phone.library.saveAlbum(SavedAlbum("MPREb_madeup1", "Made-up Album", "Made-up Artist", "https://lh3.googleusercontent.com/x", savedAt = 5))
+        phone.library.savePlaylist(SavedPlaylist("VLPLmadeup1", "Made-up Playlist", "Someone", savedAt = 6))
+        phone.db.write { d ->
+            d.songs().upsert(song(A).toEntity())
+            d.tags().add(listOf(SongTagEntity("gym", A, 10), SongTagEntity("gym", LOCAL, 11)))
+        }
+        phone.prefs(DesktopSync.BEST_PARTS).edit().putLong(A, 61_000).putLong(LOCAL, 5).apply()
+        phone.prefs(DesktopSync.LYRIC_OFFSETS).edit().putLong(A, -250).putLong("$B:video", 400).apply()
+        phone.prefs(DesktopSync.VERSIONS).edit().putString(A, "$C\tMade-up live\t").putString(B, "$LOCAL\tMy file\t").apply()
+        phone.prefs(DesktopSync.DISLIKES).edit().putStringSet("ids", setOf(C, LOCAL)).apply()
+        phone.prefs(DesktopSync.EXCLUSIONS).edit().putString("artists", PrefsKinds.json.encodeToString(kotlinx.serialization.builtins.ListSerializer(Excluded.serializer()), listOf(Excluded("UCnope", "Made-up Nope")))).apply()
+        phone.prefs(DesktopSync.ARTIST_PREFS).edit().putString("favorites", """[{"id":"UCstar","name":"Made-up Star","at":7}]""").apply()
+        phone.covers.useImage("song:$A", "https://lh3.googleusercontent.com/made-up-cover")
+        phone.covers.useImage("artist:UCstar", "own:artist-photo.jpg")
+        phone.settings.setKeptPlaylist("PLmadeup1", true)
+        phone.lyrics.put(A, "[00:01.00]Made-up line")
+        phone.lyrics.put(LOCAL, "[00:01.00]Only here")
+        phone.play(A, 1_000)
+        phone.play(LOCAL, 2_000)
+        val look = phone.looks.keep(Look("x", "Made-up Look", mapOf("accent" to "i:123")))
+        phone.settings.editNow { it[intPreferencesKey("accent")] = 123; it[booleanPreferencesKey("web_remote")] = true; it[floatPreferencesKey("app_volume")] = 0.4f; it[booleanPreferencesKey("haptics")] = false }
+
+        assertTrue(pc.runner.firstSync(phonePeer, takeTheirs = true))
+        pc.settled()
+
+        val list = pc.library.list(mix)!!
+        assertEquals("Made-up mix", list.title)
+        assertEquals(listOf(A, B), list.songs.map { it.id })
+        assertEquals(folder, pc.library.folderOf(mix)?.id)
+        assertTrue(pc.library.isSaved("MPREb_madeup1"))
+        assertTrue(pc.library.isPlaylistSaved("PLmadeup1"))
+        assertEquals(listOf("gym" to A), pc.db.read { d -> d.tags().allRows() }.map { it.tag to it.songId })
+        assertEquals("61000", pc.prefs(DesktopSync.BEST_PARTS).getString(A, null))
+        assertEquals(61_000L, pc.bestParts.mine(A))
+        assertEquals(mapOf(A to "-250", "$B:video" to "400"), pc.prefs(DesktopSync.LYRIC_OFFSETS).all)
+        assertEquals(setOf(A), pc.prefs(DesktopSync.VERSIONS).all.keys)
+        assertEquals(setOf(C), pc.prefs(DesktopSync.DISLIKES).getStringSet("ids", null))
+        assertTrue(pc.prefs(DesktopSync.EXCLUSIONS).getString("artists", "")!!.contains("UCnope"))
+        assertTrue(pc.prefs(DesktopSync.ARTIST_PREFS).getString("favorites", "")!!.contains("UCstar"))
+        assertEquals("https://lh3.googleusercontent.com/made-up-cover", pc.covers.custom("song:$A"))
+        assertNull("a photo kept on the phone isn't sent as a path", pc.covers.custom("artist:UCstar"))
+        assertEquals(setOf("PLmadeup1"), pc.settings.current.behavior.keptPlaylists)
+        assertEquals("[00:01.00]Made-up line", pc.lyrics.get(A))
+        assertNull(pc.lyrics.get(LOCAL))
+        assertEquals(listOf(A to 1_000L), pc.plays())
+        assertEquals(setOf(look.id), pc.looks.mine.value.map { it.id }.toSet())
+        assertEquals(123, pc.setting("accent"))
+        // Per-device choices stay where they were made.
+        assertNull(pc.setting("web_remote"))
+        assertNull(pc.setting("app_volume"))
+        assertNull(pc.setting("haptics"))
+
+        // Edits on both sides.
+        pc.library.rename(mix, "Made-up mix, renamed", "")
+        pc.library.remove(mix, B)
+        pc.library.unsaveAlbum("MPREb_madeup1")
+        pc.bestParts.set(A, 90_000)
+        pc.play(B, 3_000)
+        phone.library.add(mix, listOf(song(C)))
+        phone.db.write { d -> d.tags().remove("gym", listOf(A)) }
+        phone.prefs(DesktopSync.LYRIC_OFFSETS).edit().remove(A).apply()
+        phone.lyrics.remove(A)
+        phone.play(C, 4_000)
+        phone.looks.applySynced(mapOf(look.id to null))
+        assertEquals(1, phone.runner.syncAll())
+        pc.settled(); phone.settled()
+
+        assertEquals("Made-up mix, renamed", phone.library.list(mix)!!.title)
+        assertEquals(listOf(A, C, LOCAL), phone.library.list(mix)!!.songs.map { it.id })
+        assertEquals(listOf(A, C), pc.library.list(mix)!!.songs.map { it.id })
+        assertFalse(phone.library.isSaved("MPREb_madeup1"))
+        assertEquals(90_000L, phone.prefs(DesktopSync.BEST_PARTS).getLong(A, -1))
+        assertTrue(pc.db.read { d -> d.tags().allRows() }.isEmpty())
+        assertNull(pc.prefs(DesktopSync.LYRIC_OFFSETS).getString(A, null))
+        assertNull(pc.lyrics.get(A))
+        assertTrue(pc.looks.mine.value.isEmpty())
+        assertEquals(listOf(A to 1_000L, B to 3_000L, C to 4_000L), pc.plays())
+        assertEquals(listOf(A to 1_000L, LOCAL to 2_000L, B to 3_000L, C to 4_000L), phone.plays())
+        assertConverged(phone, pc)
+    }
+
+    // ------------------------------------------------------------------------------------------------ Kept, never lost
+
+    @Test
+    fun lyricOffsetsTheDesktopDoesntUseYetGoBothWaysThreeTimesAndNoneIsLost() = runBlocking {
+        val (phone, pc) = pair()
+        val offsets = (1..12).associate { "song${it.toString().padStart(7, '0')}" to (it * 10L) }
+        phone.prefs(DesktopSync.LYRIC_OFFSETS).edit().apply { offsets.forEach { (k, v) -> putLong(k, v) } }.apply()
+        repeat(3) {
+            assertTrue(phone.runner.exchangeWith(pcPeer))
+            assertTrue(pc.runner.exchangeWith(phonePeer))
+        }
+        assertEquals(offsets, phone.prefs(DesktopSync.LYRIC_OFFSETS).all)
+        assertEquals(offsets.mapValues { it.value.toString() }, pc.prefs(DesktopSync.LYRIC_OFFSETS).all)
+        // Kept in the desktop's file under the phone's name.
+        assertTrue(File(pc.dir, "prefs/${DesktopSync.LYRIC_OFFSETS}.json").readText().contains("song0000012"))
+    }
+
+    @Test
+    fun aPlayOnBothSidesMergesWithNothingLostOrCountedTwice() = runBlocking {
+        val (phone, pc) = pair()
+        // The same play on both (brought over with Bring before sync), and plays of each side's own.
+        phone.play(A, 1_000); pc.play(A, 1_000)
+        phone.play(B, 2_000); pc.play(C, 3_000)
+        phone.runner.firstSync(pcPeer)
+        pc.runner.syncAll()
+        phone.runner.syncAll()
+        val all = listOf(A to 1_000L, B to 2_000L, C to 3_000L)
+        assertEquals(all, phone.plays())
+        assertEquals(all, pc.plays())
+        // Taken out of history on one side: out on the other too.
+        val e = phone.db.read { d -> d.plays().events(2_000, 2_000) }
+        phone.db.write { d -> d.plays().deleteByIds(e.map { it.id }) }
+        DbKinds.removePlays(phone.runner.engine()!!.store, e)
+        phone.runner.syncAll()
+        assertEquals(listOf(A to 1_000L, C to 3_000L), pc.plays())
+    }
+
+    @Test
+    fun aFirstExchangeOnlyAddsASongOnlyOneSideHasIsKept() = runBlocking {
+        val (phone, pc) = pair()
+        // The same playlist on both, from Bring. The computer took a song out after the phone's was taken in, before
+        // the two ever synced: its removal is the later change, yet a first exchange only adds.
+        val id = phone.library.create("Made-up road trip", listOf(song(A), song(B), song(C)))
+        phone.runner.engine()!!.scan()
+        Thread.sleep(5)
+        pc.library.syncLists(mapOf(id to phone.library.list(id)!!.copy(songs = emptyList())))
+        pc.library.syncSongs(mapOf(id to listOf(song(A), song(B), song(C))))
+        pc.runner.engine()!!.scan()
+        pc.library.remove(id, C)
+        pc.runner.engine()!!.scan()
+        assertTrue(pc.runner.firstSync(phonePeer))
+        Thread.sleep(500)
+        phone.runner.syncAll()
+        assertEquals(listOf(A, B, C), phone.library.list(id)!!.songs.map { it.id })
+        assertEquals(listOf(A, B, C), pc.library.list(id)!!.songs.map { it.id })
+        // The copy changed last keeps its title: an older copy on a third device, taken in before the phone's rename.
+        val pc2 = Device("pc2", SyncPeer("pc2"), phonePeer, phone = false)
+        pc2.library.syncLists(mapOf(id to pc.library.list(id)!!.copy(title = "Made-up road trip, old")))
+        pc2.library.syncSongs(mapOf(id to listOf(song(A))))
+        Thread.sleep(5)
+        phone.library.rename(id, "Made-up road trip 2026", "")
+        phone.peers.value = listOf(pcPeer, pc2.me)
+        pc2.runner.transport = SyncTransport { _, b -> phone.runner.serve(pc2.me, b) }
+        // The old copy was scanned last, yet the one changed last wins.
+        phone.runner.engine()!!.scan()
+        Thread.sleep(5)
+        pc2.runner.engine()!!.scan()
+        assertTrue(pc2.runner.firstSync(phonePeer))
+        assertEquals("Made-up road trip 2026", pc2.library.list(id)!!.title)
+        assertEquals("Made-up road trip 2026", phone.library.list(id)!!.title)
+        assertEquals(listOf(A, B, C), pc2.library.list(id)!!.songs.map { it.id })
+    }
+
+    // ------------------------------------------------------------------------------------------------ Look and settings
+
+    @Test
+    fun withKeepTheSameOffLooksAndSettingsStayApart() = runBlocking {
+        val (phone, pc) = pair()
+        pc.settings.setSyncSameLook(false)
+        withTimeout(5_000) { pc.settings.flow.first { !it.behavior.syncSameLook } }
+        phone.settings.editNow { it[intPreferencesKey("accent")] = 5 }
+        phone.looks.keep(Look("x", "Made-up Look"))
+        pc.settings.editNow { it[intPreferencesKey("accent")] = 9 }
+        phone.library.create("Made-up list")
+        assertTrue(pc.runner.firstSync(phonePeer))
+        phone.runner.syncAll()
+        pc.settled(); phone.settled()
+        assertEquals(9, pc.setting("accent"))
+        assertEquals(5, phone.setting("accent"))
+        assertTrue(pc.looks.mine.value.isEmpty())
+        // The rest still syncs, and the switch itself never leaves.
+        assertEquals(1, pc.library.lists.value.size)
+        assertEquals(true, phone.settings.current.behavior.syncSameLook)
+    }
+
+    // ------------------------------------------------------------------------------------------------ Data safety
+
+    @Test
+    fun aBadOrEmptyBatchNeverWipesTheApp() = runBlocking {
+        val (_, pc) = pair()
+        val id = pc.library.create("Made-up keep", listOf(song(A), song(B)))
+        pc.library.saveAlbum(SavedAlbum("MPREb_keep", "Kept", "Made-up", savedAt = 1))
+        pc.prefs(DesktopSync.BEST_PARTS).edit().putString(A, "1000").apply()
+        pc.prefs(DesktopSync.LYRIC_OFFSETS).edit().putString(A, "100").apply()
+        pc.settings.editNow { it[intPreferencesKey("accent")] = 7 }
+        fun now() = pc.sync.kinds.associate { k -> k.name to when (k) { is RegisterKind -> k.rows(); is ListKind -> k.lists() } }
+        val before = now()
+        for (k in pc.sync.kinds) {
+            when (k) {
+                is RegisterKind -> {
+                    k.applyIncoming(emptyMap())
+                    // Values that don't read, for ids that exist and ids that don't.
+                    k.applyIncoming(mapOf(id to "{not json", A to "nope", "MPREb_keep" to "]", "accent" to "x:1", "$A@1" to "{"))
+                }
+                is ListKind -> {
+                    k.applyIncoming(emptyMap())
+                    k.applyIncoming(mapOf(id to listOf(com.prism.music.sync.Member(C, "{broken"))))
+                }
+            }
+        }
+        pc.settled()
+        assertEquals(before, now())
+        assertEquals(listOf(A, B), pc.library.list(id)!!.songs.map { it.id })
+    }
+
+    @Test
+    fun aLibraryFileThatDidntReadIsNeverScanned() {
+        val dir = Files.createTempDirectory(DesktopPaths.dataDir.toPath(), "broken-").toFile()
+        File(dir, "library").mkdirs()
+        File(dir, "library/prism.json").writeText("{ this isn't a library")
+        val broken = PrismLibrary(File(dir, "library"))
+        assertFalse(broken.readable)
+        for (k in com.prism.music.sync.LibraryKinds.all(broken)) {
+            assertNull(k.name, when (k) { is RegisterKind -> k.rows(); is ListKind -> k.lists() })
+        }
+    }
+
+    @Test
+    fun nothingSyncsWhileNoDeviceIsPaired() = runBlocking {
+        val (phone, pc) = pair()
+        phone.peers.value = emptyList()
+        phone.library.create("Made-up list")
+        assertEquals(0, phone.runner.syncAll())
+        assertTrue(pc.library.lists.value.isEmpty())
+        assertFalse(File(phone.dir, "${DesktopSync.DIR}/sync.log").exists() && File(phone.dir, "${DesktopSync.DIR}/sync.log").length() > 0)
+    }
+
+    // ------------------------------------------------------------------------------------------------ Backups
+
+    @Test
+    fun theSyncFolderIsNeverBackedUpAndARestoreStartsItAfresh() = runBlocking {
+        val (phone, pc) = pair()
+        phone.library.create("Made-up list")
+        assertTrue(pc.runner.firstSync(phonePeer))
+        val oldId = pc.runner.engine()!!.store.device
+        assertTrue(File(pc.dir, "${DesktopSync.DIR}/sync.snapshot").isFile)
+        assertNull(PhoneParts.partOf("files/sync/sync.log"))
+
+        val zip = File(pc.dir.parentFile, "${pc.dir.name}-backup.zip")
+        DesktopBackup(pc.dir, pc.db, pc.settings, versionName = "1.9.0").export(zip, BackupKit.ALL)
+        ZipFile(zip).use { z -> assertTrue(z.entries().toList().none { it.name.contains("sync/") || it.name.startsWith("sync") }) }
+
+        val other = BackupKit.newDataDir("restored")
+        val store = SyncStore.open(FileSyncStorage(File(other, DesktopSync.DIR)))
+        val before = store.device
+        store.put(SyncKinds.ALBUM, "MPREb_x", "{}")
+        DesktopDatabase.open(File(other, "prism.db")).close()
+        assertTrue(BackupKit.restore(zip, other) is desktop.data.backup.PendingRestore.Result.Done)
+        assertFalse(File(other, DesktopSync.DIR).exists())
+        val fresh = SyncStore.open(FileSyncStorage(File(other, DesktopSync.DIR)))
+        assertNotEquals(before, fresh.device)
+        assertNotEquals(oldId, fresh.device)
+        assertEquals(0, fresh.size())
+    }
+}

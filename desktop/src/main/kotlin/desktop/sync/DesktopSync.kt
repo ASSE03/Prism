@@ -94,6 +94,7 @@ class DesktopSync(
             store.set(e.store)
             parts.database?.let { DbKinds.seedPlays(e.store, DesktopSyncDb(it), File(File(dataDir, DIR), SEEDED)) }
         },
+        met = com.prism.music.sync.MetPeers(File(File(dataDir, DIR), MET)),
         log = log,
     )
 
@@ -123,6 +124,7 @@ class DesktopSync(
         /** `<data>\sync`: the sync store (left out of backups; a restore empties it). */
         const val DIR = desktop.data.backup.PendingRestore.SYNC_DIR
         private const val SEEDED = "plays-seeded"
+        private const val MET = "met-devices"
         /** While Prism runs, a sync every few minutes besides those after a change. */
         const val PERIOD_MS = 5 * 60_000L
 

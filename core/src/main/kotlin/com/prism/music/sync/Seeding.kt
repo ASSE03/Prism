@@ -26,10 +26,17 @@ enum class LookSide { BY_STAMP, OURS, THEIRS }
  * exchange; deletions made after it sync as usual.
  */
 object Seeding {
-    /** What [prepare] did: this device's items written again (they go back to the other), and the other's taken, by kind. */
-    data class Result(val keptBack: Int, val taken: Map<String, Int>) {
+    /**
+     * What [prepare] did: this device's items written again (they go back to the other), and the other's taken, by kind;
+     * [settle]: lists whose owner was settled by its kind's rule, with the order of the copy that won ([settle] puts it
+     * back once the batch is in: the union of both copies' songs, the winner's first in its order).
+     */
+    data class Result(val keptBack: Int, val taken: Map<String, Int>, val settle: List<Settle> = emptyList()) {
         companion object { val NONE = Result(0, emptyMap()) }
     }
+
+    /** A list ([kind], [listId]) whose order follows the copy that won: its member ids in that copy's order. */
+    data class Settle(val kind: String, val listId: String, val order: List<String>)
 
     /** Prepares [store] (and the app, for what it takes) for [batch] from a new peer. */
     fun prepare(store: SyncStore, kinds: List<DataKind>, batch: SyncBatch, look: LookSide = LookSide.BY_STAMP): Result {
@@ -40,6 +47,24 @@ object Seeding {
 
         val keep = ArrayList<Edit>()
         val adopt = ArrayList<Edit>()
+        val settle = ArrayList<Settle>()
+        /** The lists [key] owns follow the copy that won (ours as the store has it now, or theirs as the batch has it). */
+        fun follow(key: ItemKey, ours: Boolean) {
+            for (l in lists.values) {
+                if (l.parent != key.kind || '/' in key.id) continue
+                val order = if (ours) OrderedLists.members(store, l.name, key.id).map { it.id }
+                else {
+                    val entries = HashMap<ItemKey, Change>()
+                    var orderItem: Change? = null
+                    for (c in batch.changes) {
+                        if (c.kind == l.name && OrderedLists.listOf(c.id) == key.id) { if (Merge.wins(c, entries[c.key])) entries[c.key] = c }
+                        else if (c.kind == OrderedLists.orderKind(l.name) && c.id == key.id && Merge.wins(c, orderItem)) orderItem = c
+                    }
+                    OrderedLists.resolve(entries.values.sortedBy { it.id }, orderItem).map { it.id }
+                }
+                settle += Settle(l.name, key.id, order)
+            }
+        }
         for ((key, c) in incoming) {
             val ours = store.get(key.kind, key.id) ?: continue
             if (ours.value == c.value) continue
@@ -50,12 +75,13 @@ object Seeding {
                 oursValue == null -> if (ours.stamp > c.stamp) adopt += Edit(key.kind, key.id, theirsValue, after = ours.stamp)
                 else -> {
                     val oursWins = rule(key, oursValue, theirsValue, registers, look) ?: continue
+                    follow(key, oursWins)
                     if (oursWins && c.stamp > ours.stamp) keep += Edit(key.kind, key.id, oursValue, after = c.stamp)
                     else if (!oursWins && ours.stamp > c.stamp) adopt += Edit(key.kind, key.id, theirsValue, after = ours.stamp)
                 }
             }
         }
-        if (keep.isEmpty() && adopt.isEmpty()) return Result.NONE
+        if (keep.isEmpty() && adopt.isEmpty()) return if (settle.isEmpty()) Result.NONE else Result(0, emptyMap(), settle)
 
         // What's taken goes into the app first (a kind that fails leaves this device's own: nothing lost), then the store.
         val adoptedRegisters = adopt.filter { it.kind in registers }
@@ -68,7 +94,29 @@ object Seeding {
             touched.getOrPut(k.name) { LinkedHashSet() } += if (e.kind == entryKind) OrderedLists.listOf(e.id) else e.id
         }
         for ((kind, ids) in touched) lists.getValue(kind).applyIncoming(ids.associateWith { OrderedLists.members(store, kind, it) })
-        return Result(keep.size, adopt.groupingBy { it.kind.substringBefore('#') }.eachCount())
+        return Result(keep.size, adopt.groupingBy { it.kind.substringBefore('#') }.eachCount(), settle)
+    }
+
+    /**
+     * After the batch is in: each list of [settles] is put in the order of the copy that won, the other copy's songs after
+     * it (none goes). Written as this device's change (it goes to the other device) and delivered to the app. Returns how
+     * many lists changed.
+     */
+    fun settle(store: SyncStore, kinds: List<DataKind>, settles: List<Settle>): Int {
+        val lists = kinds.filterIsInstance<ListKind>().associateBy { it.name }
+        var n = 0
+        for (s in settles) {
+            val kind = lists[s.kind] ?: continue
+            if (store.value(kind.parent ?: continue, s.listId) == null) continue
+            val now = OrderedLists.members(store, s.kind, s.listId)
+            val byId = now.associateBy { it.id }
+            val target = s.order.mapNotNull { byId[it] } + now.filter { it.id !in s.order }
+            if (target.map { it.id } == now.map { it.id }) continue
+            OrderedLists.set(store, s.kind, s.listId, target)
+            kind.applyIncoming(mapOf(s.listId to OrderedLists.members(store, s.kind, s.listId)))
+            n++
+        }
+        return n
     }
 
     private fun rule(key: ItemKey, ours: String, theirs: String, registers: Map<String, RegisterKind>, look: LookSide): Boolean? {

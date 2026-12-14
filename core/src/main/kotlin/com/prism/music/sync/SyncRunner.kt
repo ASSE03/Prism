@@ -30,6 +30,30 @@ fun interface SyncTransport {
     suspend fun exchange(peer: SyncPeer, bytes: ByteArray): ByteArray
 }
 
+/**
+ * The devices this one has finished an exchange with: a device not among them is a new peer, and the first exchange with
+ * it only adds ([Seeding]). Kept beside the sync store ([file], one device id a line), so a restore (which empties the
+ * sync folder) meets everyone afresh.
+ */
+class MetPeers(private val file: java.io.File? = null) {
+    private val ids: MutableSet<String> = java.util.Collections.synchronizedSet(
+        LinkedHashSet(runCatching { file?.takeIf { it.isFile }?.readLines().orEmpty() }.getOrDefault(emptyList()).filter { it.isNotBlank() }),
+    )
+
+    operator fun contains(device: String) = device in ids
+
+    fun add(device: String) {
+        if (device.isBlank() || device.length > SyncStore.MAX_DEVICE || !ids.add(device)) return
+        val f = file ?: return
+        runCatching {
+            f.parentFile?.mkdirs()
+            val tmp = java.io.File(f.path + ".tmp")
+            tmp.writeText(synchronized(ids) { ids.joinToString("\n") })
+            java.nio.file.Files.move(tmp.toPath(), f.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING, java.nio.file.StandardCopyOption.ATOMIC_MOVE)
+        }
+    }
+}
+
 /** Why a sync didn't finish (the screen words it from this; [SyncStatus.Failed.words] is the plain English for logs). */
 enum class SyncFailure {
     /** The other device didn't answer (not on the same network, asleep, Prism closed). */
@@ -104,6 +128,8 @@ class SyncRunner(
     private val debounceMs: Long = DEBOUNCE_MS,
     /** Run once, after the store first opens on this run (seeding plays the store doesn't hold yet). */
     private val prepare: (SyncEngine) -> Unit = {},
+    /** The devices met before ([MetPeers]; the platforms keep it in the sync folder). */
+    private val met: MetPeers = MetPeers(),
     private val now: () -> Long = System::currentTimeMillis,
     private val log: (String) -> Unit = {},
 ) {
@@ -193,16 +219,16 @@ class SyncRunner(
                     val theirHello = reply1.hello ?: return@withTimeout fail(peer, SyncFailure.OTHER, null)
                     if (theirs.protocol > SyncHello.PROTOCOL || theirHello.protocol > SyncHello.PROTOCOL) return@withTimeout fail(peer, SyncFailure.NEWER_PRISM, null)
                     val won = withContext(Dispatchers.IO) {
-                        if (isNew(engine, theirHello.device)) {
-                            Seeding.prepare(engine.store, kinds, theirs, if (yields) LookSide.THEIRS else LookSide.BY_STAMP)
-                                .taken.forEach { (k, n) -> counts[k] = (counts[k] ?: 0) + n }
-                        }
-                        engine.receive(theirs)
+                        val seeded = if (!isNew(engine, theirHello.device)) Seeding.Result.NONE
+                            else Seeding.prepare(engine.store, kinds, theirs, if (yields) LookSide.THEIRS else LookSide.BY_STAMP)
+                        seeded.taken.forEach { (k, n) -> counts[k] = (counts[k] ?: 0) + n }
+                        engine.receive(theirs).also { Seeding.settle(engine.store, kinds, seeded.settle) }
                     }
                     won.groupingBy { kindOf(it.kind) }.eachCount().forEach { (k, n) -> counts[k] = (counts[k] ?: 0) + n }
                     val mine = engine.answer(theirHello)
                     val reply2 = decodeReply(t.exchange(peer, encode(SyncRequest(me, batch = mine, yields = yields))))
                     reply2.error?.let { return@withTimeout fail(peer, failureOf(it), null) }
+                    met.add(theirHello.device)
                     mine.changes.size
                 }
             } catch (e: CancellationException) {
@@ -235,10 +261,12 @@ class SyncRunner(
                     req.batch != null -> {
                         if (req.batch.protocol > SyncHello.PROTOCOL) return@withContext encode(SyncReply(error = ERR_NEWER))
                         // A first exchange only adds: what was kept here goes back to the other device in a moment.
-                        val keptBack = if (!isNew(engine, req.device)) 0
-                            else Seeding.prepare(engine.store, kinds, req.batch, if (req.yields) LookSide.OURS else LookSide.BY_STAMP).keptBack
+                        val seeded = if (!isNew(engine, req.device)) Seeding.Result.NONE
+                            else Seeding.prepare(engine.store, kinds, req.batch, if (req.yields) LookSide.OURS else LookSide.BY_STAMP)
                         engine.receive(req.batch)
-                        if (keptBack > 0) scope.launch { delay(debounceMs); syncAll() }
+                        val settled = Seeding.settle(engine.store, kinds, seeded.settle)
+                        met.add(req.device)
+                        if (seeded.keptBack + settled > 0) scope.launch { delay(debounceMs); syncAll() }
                         encode(SyncReply())
                     }
                     else -> encode(SyncReply(error = ERR_BAD))
@@ -250,8 +278,8 @@ class SyncRunner(
         }
     }
 
-    /** Whether [device] is a new peer: nothing of it has reached this device yet (directly or through another). */
-    private fun isNew(engine: SyncEngine, device: String) = device != engine.store.device && (engine.store.seen()[device] ?: 0L) == 0L
+    /** Whether [device] is a new peer: this device has never finished an exchange with it ([MetPeers]). */
+    private fun isNew(engine: SyncEngine, device: String) = device != engine.store.device && device !in met
 
     private fun fail(peer: SyncPeer?, reason: SyncFailure, e: Throwable?): Int? {
         e?.let { log("sync: with ${peer?.id}: $reason: $it") }

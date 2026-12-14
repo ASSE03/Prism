@@ -16,5 +16,11 @@ class UserLyricsKind(private val lyrics: () -> UserLyricsStore?) : RegisterKind 
         }
     }
 
-    private fun ok(id: String, lrc: String) = SyncKinds.syncable(id) && id.length <= 64 && lrc.isNotBlank() && lrc.length <= SyncStore.MAX_VALUE
+    private fun ok(id: String, lrc: String) =
+        SyncKinds.syncable(id) && id.length <= 64 && lrc.length <= SyncStore.MAX_VALUE && TIMED.containsMatchIn(lrc)
+
+    private companion object {
+        /** Synced lyrics carry line times ("[01:23.45]"); text without any isn't one. */
+        val TIMED = Regex("\\[\\d{1,3}:\\d{2}")
+    }
 }

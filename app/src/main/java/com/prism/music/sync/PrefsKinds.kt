@@ -19,6 +19,8 @@ import kotlinx.serialization.json.Json
  */
 object PrefsKinds {
     internal val json = Json { ignoreUnknownKeys = true; encodeDefaults = true; explicitNulls = false }
+    /** A YouTube video's id: what a song version picks. */
+    private val YOUTUBE_ID = Regex("[A-Za-z0-9_-]{11}")
     private val strings = ListSerializer(String.serializer())
 
     /** A preference's value as text, as either platform keeps it. */
@@ -87,7 +89,7 @@ object PrefsKinds {
     class SongVersions(prefs: () -> SharedPreferences, after: () -> Unit = {}) : KeyedPrefs(SyncKinds.SONG_VERSION, prefs, after) {
         override fun out(key: String, value: String): String? {
             val pick = value.substringBefore('\t')
-            return value.takeIf { pick.isNotBlank() && SyncKinds.syncable(pick) }
+            return value.takeIf { '\t' in value && pick.matches(YOUTUBE_ID) }
         }
         override fun put(ed: SharedPreferences.Editor, key: String, value: String): Boolean {
             if (out(key, value) == null) return false
@@ -125,7 +127,7 @@ object PrefsKinds {
     /** Disliked songs (`dislikes`, the set "ids"): song id → "1". */
     class Dislikes(prefs: () -> SharedPreferences, after: () -> Unit = {}) : CollectionPrefs(SyncKinds.DISLIKE, prefs, after) {
         override fun read() = stringSet(prefs(), KEY).filter { valid(it, "1") }.associateWith { "1" }
-        override fun valid(id: String, value: String) = SyncKinds.syncable(id) && id.length <= 64
+        override fun valid(id: String, value: String) = value == "1" && SyncKinds.syncable(id) && id.length <= 64
         override fun write(ed: SharedPreferences.Editor, items: Map<String, String>): Boolean {
             // The device's own files' dislikes stay as they were.
             val local = stringSet(prefs(), KEY).filterNot(SyncKinds::syncable)
@@ -238,7 +240,7 @@ object PrefsKinds {
         override val name = SyncKinds.KEPT_PLAYLIST
         override fun rows() = settings.current.behavior.keptPlaylists.filter { it.isNotBlank() && SyncKinds.syncable(it) }.associateWith { "1" }
         override fun applyIncoming(changed: Map<String, String?>) {
-            for ((k, v) in changed) if (SyncKinds.syncable(k)) settings.setKeptPlaylist(k, v != null)
+            for ((k, v) in changed) if (SyncKinds.syncable(k) && (v == null || v == "1")) settings.setKeptPlaylist(k, v != null)
         }
     }
 }
