@@ -6281,4 +6281,20 @@
     <string name="feed_play_whole">Reproducir la canción completa</string>
     <string name="feed_empty">No hay nada nuevo que mostrar ahora. Dale me gusta a algunas canciones y vuelve a intentarlo.</string>
     <string name="feed_failed">No se pudo reproducir esta canción. Desliza para pasar a la siguiente.</string>
+    <string name="sing_score">Puntuar mi canto (vista previa)</string>
+    <string name="sing_score_info">Mientras Cantar reproduce la canción con la voz principal en «Sin voz», el micrófono escucha y tu tono se compara con la voz original de la canción. Nada de lo que oye se graba, se guarda ni se envía a ningún sitio: cada instante se convierte en una nota y se descarta. El micrófono se detiene en cuanto esto se desactiva, Cantar se para, la canción termina o se pausa, o Prism pasa a segundo plano. Con auriculares la puntuación es más justa.</string>
+    <string name="sing_score_keywords">karaoke puntuación tono micrófono nota cantar</string>
+    <string name="sing_score_refused">El micrófono no está permitido, así que Cantar no puede puntuar. Puedes permitirlo para Prism en los ajustes de Android.</string>
+    <string name="karaoke_waiting">Puntuación: esperando a que Cantar quite la voz de esta canción</string>
+    <string name="karaoke_no_separation">Puntuar necesita la separación de voz de Cantar, que no funciona en este teléfono</string>
+    <string name="karaoke_preparing">Preparando la puntuación</string>
+    <string name="karaoke_not_scored">Sin puntuar el tono: esta canción es sobre todo hablada</string>
+    <string name="karaoke_voice_on">Pon la voz principal en «Sin voz» para que te puntúen</string>
+    <string name="karaoke_allow_mic">Permite el micrófono para que te puntúen</string>
+    <string name="karaoke_score">Puntuación: %1$d</string>
+    <string name="karaoke_your_score">Tu puntuación</string>
+    <string name="karaoke_superstar">Superestrella</string>
+    <string name="karaoke_great">Genial</string>
+    <string name="karaoke_good">Bien</string>
+    <string name="karaoke_keep_going">Sigue así</string>
 </resources>

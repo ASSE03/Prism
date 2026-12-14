@@ -6190,4 +6190,20 @@
     <string name="feed_play_whole">Spela hela låten</string>
     <string name="feed_empty">Inget nytt att visa just nu. Gilla några låtar och försök igen.</string>
     <string name="feed_failed">Den här låten kunde inte spelas. Svep för nästa.</string>
+    <string name="sing_score">Poängsätt min sång (förhandsvisning)</string>
+    <string name="sing_score_info">Medan Sjung spelar låten med huvudrösten på ingen lyssnar mikrofonen, och din tonhöjd jämförs med låtens egen sång. Ingenting den hör spelas in, sparas eller skickas någonstans: varje ögonblick blir en ton och slängs. Mikrofonen stängs av så fort detta stängs av, Sjung stoppas, låten tar slut eller pausas eller Prism går till bakgrunden. Med hörlurar blir poängen mest rättvis.</string>
+    <string name="sing_score_keywords">karaoke poäng tonhöjd mikrofon betyg sjung</string>
+    <string name="sing_score_refused">Mikrofonen är inte tillåten, så Sjung kan inte ge poäng. Du kan tillåta den för Prism i Androids inställningar.</string>
+    <string name="karaoke_waiting">Poäng: väntar på att Sjung ska ta bort rösten ur den här låten</string>
+    <string name="karaoke_no_separation">Poängsättning kräver Sjungs rösseparering, som inte fungerar på den här telefonen</string>
+    <string name="karaoke_preparing">Gör poängen klar</string>
+    <string name="karaoke_not_scored">Tonhöjden poängsätts inte: den här låten är mest talad</string>
+    <string name="karaoke_voice_on">Ställ huvudrösten på ingen för att få poäng</string>
+    <string name="karaoke_allow_mic">Tillåt mikrofonen för att få poäng</string>
+    <string name="karaoke_score">Poäng %1$d</string>
+    <string name="karaoke_your_score">Din poäng</string>
+    <string name="karaoke_superstar">Superstjärna</string>
+    <string name="karaoke_great">Bra jobbat</string>
+    <string name="karaoke_good">Bra</string>
+    <string name="karaoke_keep_going">Fortsätt så</string>
 </resources>

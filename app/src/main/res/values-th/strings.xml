@@ -6099,4 +6099,20 @@
     <string name="feed_play_whole">เล่นทั้งเพลง</string>
     <string name="feed_empty">ตอนนี้ยังไม่มีอะไรใหม่ให้แสดง ลองกดถูกใจเพลงสักสองสามเพลง แล้วลองอีกครั้ง</string>
     <string name="feed_failed">เล่นเพลงนี้ไม่ได้ ปัดเพื่อไปเพลงถัดไป</string>
+    <string name="sing_score">ให้คะแนนการร้องของฉัน (ตัวอย่าง)</string>
+    <string name="sing_score_info">ขณะที่ร้องตามเล่นเพลงโดยปิดเสียงร้องหลัก ไมโครโฟนจะฟังและเทียบระดับเสียงของคุณกับเสียงร้องต้นฉบับของเพลง สิ่งที่ได้ยินจะไม่ถูกบันทึก เก็บไว้ หรือส่งไปที่ใด: แต่ละช่วงเวลาจะกลายเป็นโน้ตหนึ่งตัวแล้วถูกทิ้งทันที ไมโครโฟนจะหยุดทันทีเมื่อปิดตัวเลือกนี้ ร้องตามหยุด เพลงจบหรือหยุดชั่วคราว หรือ Prism ไปอยู่เบื้องหลัง การใช้หูฟังจะทำให้คะแนนแม่นยำที่สุด</string>
+    <string name="sing_score_keywords">คาราโอเกะ คะแนน ระดับเสียง ไมโครโฟน เกรด ร้องตาม</string>
+    <string name="sing_score_refused">ไม่ได้อนุญาตให้ใช้ไมโครโฟน ร้องตามจึงให้คะแนนไม่ได้ คุณอนุญาตให้ Prism ได้ในการตั้งค่า Android</string>
+    <string name="karaoke_waiting">คะแนน: รอให้ร้องตามแยกเสียงร้องออกจากเพลงนี้</string>
+    <string name="karaoke_no_separation">การให้คะแนนต้องใช้การแยกเสียงร้องของร้องตาม ซึ่งใช้ไม่ได้บนโทรศัพท์เครื่องนี้</string>
+    <string name="karaoke_preparing">กำลังเตรียมคะแนน</string>
+    <string name="karaoke_not_scored">ไม่ให้คะแนนระดับเสียง: เพลงนี้ส่วนใหญ่เป็นเสียงพูด</string>
+    <string name="karaoke_voice_on">ตั้งเสียงร้องหลักเป็นไม่มีเพื่อรับคะแนน</string>
+    <string name="karaoke_allow_mic">อนุญาตให้ใช้ไมโครโฟนเพื่อรับคะแนน</string>
+    <string name="karaoke_score">คะแนน %1$d</string>
+    <string name="karaoke_your_score">คะแนนของคุณ</string>
+    <string name="karaoke_superstar">ซูเปอร์สตาร์</string>
+    <string name="karaoke_great">ยอดเยี่ยม</string>
+    <string name="karaoke_good">ดี</string>
+    <string name="karaoke_keep_going">สู้ต่อไป</string>
 </resources>

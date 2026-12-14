@@ -6372,4 +6372,20 @@
     <string name="feed_play_whole">Odtwórz cały utwór</string>
     <string name="feed_empty">Na razie nie ma nic nowego do pokazania. Polub kilka utworów i spróbuj ponownie.</string>
     <string name="feed_failed">Nie udało się odtworzyć tego utworu. Przesuń, by przejść do następnego.</string>
+    <string name="sing_score">Oceniaj mój śpiew (podgląd)</string>
+    <string name="sing_score_info">Gdy Śpiewaj odtwarza utwór z głównym wokalem ustawionym na „Bez wokalu”, mikrofon nasłuchuje, a wysokość Twojego głosu jest porównywana z oryginalnym wokalem utworu. Nic z tego, co słyszy, nie jest nagrywane, zapisywane ani nigdzie wysyłane: każda chwila staje się jedną nutą i jest odrzucana. Mikrofon wyłącza się, gdy tylko wyłączysz tę opcję, Śpiewaj się zatrzyma, utwór się skończy lub zostanie wstrzymany albo Prism przejdzie w tło. Najuczciwszy wynik dają słuchawki.</string>
+    <string name="sing_score_keywords">karaoke wynik wysokość dźwięku mikrofon ocena śpiewanie</string>
+    <string name="sing_score_refused">Mikrofon nie jest dozwolony, więc Śpiewaj nie może oceniać. Możesz zezwolić na niego dla Prism w ustawieniach Androida.</string>
+    <string name="karaoke_waiting">Wynik: czekam, aż Śpiewaj usunie wokal z tego utworu</string>
+    <string name="karaoke_no_separation">Ocenianie wymaga rozdzielania wokalu w Śpiewaj, które nie działa na tym telefonie</string>
+    <string name="karaoke_preparing">Przygotowuję wynik</string>
+    <string name="karaoke_not_scored">Wysokość dźwięku nie jest oceniana: ten utwór jest w większości mówiony</string>
+    <string name="karaoke_voice_on">Ustaw główny wokal na „Bez wokalu”, aby dostać ocenę</string>
+    <string name="karaoke_allow_mic">Zezwól na mikrofon, aby dostać ocenę</string>
+    <string name="karaoke_score">Wynik: %1$d</string>
+    <string name="karaoke_your_score">Twój wynik</string>
+    <string name="karaoke_superstar">Supergwiazda</string>
+    <string name="karaoke_great">Świetnie</string>
+    <string name="karaoke_good">Dobrze</string>
+    <string name="karaoke_keep_going">Tak trzymaj</string>
 </resources>

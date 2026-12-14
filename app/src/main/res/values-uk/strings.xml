@@ -6372,4 +6372,20 @@
     <string name="feed_play_whole">Слухати пісню повністю</string>
     <string name="feed_empty">Поки що немає що показати. Вподобайте кілька пісень і спробуйте знову.</string>
     <string name="feed_failed">Не вдалося відтворити цю пісню. Свайпніть, щоб перейти до наступної.</string>
+    <string name="sing_score">Оцінювати мій спів (попередній перегляд)</string>
+    <string name="sing_score_info">Поки «Спів» відтворює пісню з вимкненим основним голосом, мікрофон слухає, а висота вашого голосу порівнюється з вокалом самої пісні. Нічого з почутого не записується, не зберігається й нікуди не надсилається: кожна мить перетворюється на одну ноту й одразу відкидається. Мікрофон вимикається, щойно ви вимкнете цю функцію, зупините «Спів», пісня закінчиться чи стане на паузу або Prism перейде у фон. З навушниками оцінка найчесніша.</string>
+    <string name="sing_score_keywords">караоке бали висота голосу мікрофон оцінка спів</string>
+    <string name="sing_score_refused">Доступ до мікрофона не дозволено, тому «Спів» не може оцінювати. Дозволити його для Prism можна в налаштуваннях Android.</string>
+    <string name="karaoke_waiting">Бали: чекаємо, поки «Спів» прибере голос із цієї пісні</string>
+    <string name="karaoke_no_separation">Для оцінювання потрібне розділення голосу в «Спів», яке не працює на цьому телефоні</string>
+    <string name="karaoke_preparing">Готуємо оцінку</string>
+    <string name="karaoke_not_scored">Висоту голосу не оцінено: ця пісня здебільшого мовлення</string>
+    <string name="karaoke_voice_on">Щоб отримати оцінку, вимкніть основний голос</string>
+    <string name="karaoke_allow_mic">Щоб отримати оцінку, дозвольте мікрофон</string>
+    <string name="karaoke_score">Бали: %1$d</string>
+    <string name="karaoke_your_score">Ваші бали</string>
+    <string name="karaoke_superstar">Суперзірка</string>
+    <string name="karaoke_great">Чудово</string>
+    <string name="karaoke_good">Добре</string>
+    <string name="karaoke_keep_going">Так тримати</string>
 </resources>

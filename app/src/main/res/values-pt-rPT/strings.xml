@@ -6281,4 +6281,20 @@
     <string name="feed_play_whole">Reproduzir a música inteira</string>
     <string name="feed_empty">Não há nada de novo para mostrar agora. Goste de algumas músicas e tente novamente.</string>
     <string name="feed_failed">Não foi possível reproduzir esta música. Deslize para a seguinte.</string>
+    <string name="sing_score">Pontuar o meu canto (pré-visualização)</string>
+    <string name="sing_score_info">Enquanto o Cantar reproduz a música com a voz principal em «Sem voz», o microfone ouve e o seu tom é comparado com o vocal da própria música. Nada do que ouve é gravado, guardado ou enviado para lado nenhum: cada momento torna-se uma nota e é descartado. O microfone para assim que isto for desativado, o Cantar parar, a música terminar ou ficar em pausa, ou o Prism passar para segundo plano. Com auscultadores a pontuação é mais justa.</string>
+    <string name="sing_score_keywords">karaoke pontuação tom microfone nota cantar</string>
+    <string name="sing_score_refused">O microfone não está autorizado, por isso o Cantar não pode pontuar. Pode autorizá-lo para o Prism nas definições do Android.</string>
+    <string name="karaoke_waiting">Pontuação: a aguardar que o Cantar retire a voz desta música</string>
+    <string name="karaoke_no_separation">A pontuação precisa da separação de voz do Cantar, que não funciona neste telemóvel</string>
+    <string name="karaoke_preparing">A preparar a pontuação</string>
+    <string name="karaoke_not_scored">Tom não pontuado: esta música é sobretudo falada</string>
+    <string name="karaoke_voice_on">Coloque a voz principal em «Sem voz» para ser pontuado</string>
+    <string name="karaoke_allow_mic">Autorize o microfone para ser pontuado</string>
+    <string name="karaoke_score">Pontuação: %1$d</string>
+    <string name="karaoke_your_score">A sua pontuação</string>
+    <string name="karaoke_superstar">Superstar</string>
+    <string name="karaoke_great">Ótimo</string>
+    <string name="karaoke_good">Bom</string>
+    <string name="karaoke_keep_going">Continue assim</string>
 </resources>

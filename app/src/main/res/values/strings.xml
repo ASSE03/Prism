@@ -6265,4 +6265,20 @@
     <string name="feed_play_whole">Play the whole song</string>
     <string name="feed_empty">Nothing new to show right now. Like a few songs, then try again.</string>
     <string name="feed_failed">This song couldn\'t play. Swipe for the next one.</string>
+    <string name="sing_score">Score my singing (preview)</string>
+    <string name="sing_score_info">While Sing plays the song with the lead voice at none, the microphone listens and your pitch is compared with the song\'s own vocals. Nothing it hears is recorded, kept or sent anywhere: each moment becomes one note and is dropped. The microphone stops as soon as this is off, Sing stops, the song ends or pauses, or Prism goes to the background. Headphones give the fairest score.</string>
+    <string name="sing_score_keywords">karaoke score pitch microphone grade sing along</string>
+    <string name="sing_score_refused">The microphone isn\'t allowed, so Sing can\'t score. You can allow it for Prism in Android\'s settings.</string>
+    <string name="karaoke_waiting">Score: waiting for Sing to take this song\'s voice out</string>
+    <string name="karaoke_no_separation">Scoring needs Sing\'s voice separation, which doesn\'t run on this phone</string>
+    <string name="karaoke_preparing">Getting the score ready</string>
+    <string name="karaoke_not_scored">Not scored for pitch: this song is mostly spoken</string>
+    <string name="karaoke_voice_on">Turn the lead voice to none to be scored</string>
+    <string name="karaoke_allow_mic">Allow the microphone to be scored</string>
+    <string name="karaoke_score">Score %1$d</string>
+    <string name="karaoke_your_score">Your score</string>
+    <string name="karaoke_superstar">Superstar</string>
+    <string name="karaoke_great">Great</string>
+    <string name="karaoke_good">Good</string>
+    <string name="karaoke_keep_going">Keep going</string>
 </resources>

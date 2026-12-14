@@ -6190,4 +6190,20 @@
     <string name="feed_play_whole">پورا گانا چلائیں</string>
     <string name="feed_empty">ابھی دکھانے کے لیے کچھ نیا نہیں ہے۔ چند گانے پسند کریں، پھر دوبارہ کوشش کریں۔</string>
     <string name="feed_failed">یہ گانا نہیں چل سکا۔ اگلے کے لیے سوائپ کریں۔</string>
+    <string name="sing_score">میری گائیکی کو سکور کریں (پیش منظر)</string>
+    <string name="sing_score_info">جب گائیں مرکزی آواز بند کر کے گانا چلاتا ہے تو مائیکروفون سنتا ہے اور آپ کے سُر کا گانے کی اپنی آواز سے موازنہ کیا جاتا ہے۔ جو کچھ وہ سنتا ہے وہ ریکارڈ نہیں ہوتا، محفوظ نہیں ہوتا اور کہیں بھیجا نہیں جاتا: ہر لمحہ ایک سُر بنتا ہے اور فوراً ہٹا دیا جاتا ہے۔ اسے بند کرنے، گائیں کے رکنے، گانا ختم ہونے یا رکنے، یا Prism کے بیک گراؤنڈ میں جانے پر مائیکروفون فوراً بند ہو جاتا ہے۔ ہیڈ فون سے سکور سب سے درست آتا ہے۔</string>
+    <string name="sing_score_keywords">کراؤکے سکور سُر مائیکروفون گریڈ گائیں گانا</string>
+    <string name="sing_score_refused">مائیکروفون کی اجازت نہیں ہے، اس لیے گائیں سکور نہیں کر سکتا۔ آپ Android کی ترتیبات میں Prism کے لیے اجازت دے سکتے ہیں۔</string>
+    <string name="karaoke_waiting">سکور: گائیں کے اس گانے کی آواز ہٹانے کا انتظار ہے</string>
+    <string name="karaoke_no_separation">سکور کرنے کے لیے گائیں کی آواز الگ کرنا ضروری ہے، جو اس فون پر نہیں چلتا</string>
+    <string name="karaoke_preparing">سکور تیار ہو رہا ہے</string>
+    <string name="karaoke_not_scored">سُر کا سکور نہیں ہوا: یہ گانا زیادہ تر بولا ہوا ہے</string>
+    <string name="karaoke_voice_on">سکور پانے کے لیے مرکزی آواز کو بالکل نہیں پر کریں</string>
+    <string name="karaoke_allow_mic">سکور پانے کے لیے مائیکروفون کی اجازت دیں</string>
+    <string name="karaoke_score">سکور %1$d</string>
+    <string name="karaoke_your_score">آپ کا سکور</string>
+    <string name="karaoke_superstar">سپر اسٹار</string>
+    <string name="karaoke_great">بہت خوب</string>
+    <string name="karaoke_good">اچھا</string>
+    <string name="karaoke_keep_going">لگے رہیں</string>
 </resources>

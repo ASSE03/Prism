@@ -6281,4 +6281,20 @@
     <string name="feed_play_whole">Tocar a música inteira</string>
     <string name="feed_empty">Não há nada novo para mostrar agora. Curta algumas músicas e tente de novo.</string>
     <string name="feed_failed">Não foi possível tocar esta música. Deslize para a próxima.</string>
+    <string name="sing_score">Pontuar meu canto (prévia)</string>
+    <string name="sing_score_info">Enquanto o Cantar toca a música com a voz principal em «Sem voz», o microfone ouve e o seu tom é comparado com o vocal da própria música. Nada do que ele ouve é gravado, guardado ou enviado a lugar nenhum: cada momento vira uma nota e é descartado. O microfone para assim que isto é desativado, o Cantar para, a música termina ou é pausada, ou o Prism vai para segundo plano. Com fones de ouvido a pontuação é mais justa.</string>
+    <string name="sing_score_keywords">karaokê pontuação tom microfone nota cantar</string>
+    <string name="sing_score_refused">O microfone não está permitido, então o Cantar não pode pontuar. Você pode permitir para o Prism nas configurações do Android.</string>
+    <string name="karaoke_waiting">Pontuação: aguardando o Cantar tirar a voz desta música</string>
+    <string name="karaoke_no_separation">A pontuação precisa da separação de voz do Cantar, que não funciona neste celular</string>
+    <string name="karaoke_preparing">Preparando a pontuação</string>
+    <string name="karaoke_not_scored">Tom não pontuado: esta música é principalmente falada</string>
+    <string name="karaoke_voice_on">Coloque a voz principal em «Sem voz» para ser pontuado</string>
+    <string name="karaoke_allow_mic">Permita o microfone para ser pontuado</string>
+    <string name="karaoke_score">Pontuação: %1$d</string>
+    <string name="karaoke_your_score">Sua pontuação</string>
+    <string name="karaoke_superstar">Superstar</string>
+    <string name="karaoke_great">Ótimo</string>
+    <string name="karaoke_good">Bom</string>
+    <string name="karaoke_keep_going">Continue assim</string>
 </resources>

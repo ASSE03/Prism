@@ -6190,4 +6190,20 @@
     <string name="feed_play_whole">A teljes dal lejátszása</string>
     <string name="feed_empty">Most nincs mit újat mutatni. Kedvelj meg pár dalt, aztán próbáld újra.</string>
     <string name="feed_failed">Ezt a dalt nem sikerült lejátszani. Húzz a következőhöz.</string>
+    <string name="sing_score">Éneklésem pontozása (előnézet)</string>
+    <string name="sing_score_info">Amikor az Éneklés a főének nélkül játssza le a dalt, a mikrofon hallgat, és a hangmagasságodat a dal saját énekéhez hasonlítja. Semmit, amit hall, nem rögzít, nem tárol és nem küld el sehová: minden pillanatból egy hang lesz, amelyet rögtön eldob. A mikrofon leáll, amint ezt kikapcsolod, az Éneklés leáll, a dal véget ér vagy szünetel, vagy a Prism a háttérbe kerül. Fejhallgatóval lesz a legpontosabb a pontszám.</string>
+    <string name="sing_score_keywords">karaoke pontszám hangmagasság mikrofon értékelés éneklés</string>
+    <string name="sing_score_refused">A mikrofon nincs engedélyezve, ezért az Éneklés nem tud pontozni. Az Android beállításaiban engedélyezheted a Prismnek.</string>
+    <string name="karaoke_waiting">Pontszám: az Éneklés még eltávolítja a dal énekhangját</string>
+    <string name="karaoke_no_separation">A pontozáshoz az Éneklés hangszétválasztása kell, ami ezen a telefonon nem fut</string>
+    <string name="karaoke_preparing">A pontszám előkészítése</string>
+    <string name="karaoke_not_scored">Hangmagasság nem pontozva: ez a dal többnyire beszéd</string>
+    <string name="karaoke_voice_on">A pontozáshoz állítsd a főéneket „Ének nélkül” módra</string>
+    <string name="karaoke_allow_mic">A pontozáshoz engedélyezd a mikrofont</string>
+    <string name="karaoke_score">Pontszám: %1$d</string>
+    <string name="karaoke_your_score">A te pontszámod</string>
+    <string name="karaoke_superstar">Szupersztár</string>
+    <string name="karaoke_great">Nagyszerű</string>
+    <string name="karaoke_good">Jó</string>
+    <string name="karaoke_keep_going">Csak így tovább</string>
 </resources>

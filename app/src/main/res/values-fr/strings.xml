@@ -6281,4 +6281,20 @@
     <string name="feed_play_whole">Écouter le morceau en entier</string>
     <string name="feed_empty">Rien de nouveau à montrer pour le moment. Aimez quelques morceaux, puis réessayez.</string>
     <string name="feed_failed">Ce morceau n\'a pas pu être lu. Balayez pour passer au suivant.</string>
+    <string name="sing_score">Noter mon chant (aperçu)</string>
+    <string name="sing_score_info">Quand Chanter lit le morceau avec la voix principale sur « aucune », le micro écoute et votre justesse est comparée au chant du morceau. Rien de ce qu’il entend n’est enregistré, conservé ni envoyé quelque part : chaque instant devient une note puis est supprimé. Le micro s’arrête dès que cette option est désactivée, que Chanter s’arrête, que le morceau se termine ou est mis en pause, ou que Prism passe en arrière-plan. Un casque donne la note la plus juste.</string>
+    <string name="sing_score_keywords">karaoké score justesse micro note chanter</string>
+    <string name="sing_score_refused">Le micro n’est pas autorisé, donc Chanter ne peut pas noter. Vous pouvez l’autoriser pour Prism dans les réglages d’Android.</string>
+    <string name="karaoke_waiting">Score : en attente que Chanter retire la voix de ce morceau</string>
+    <string name="karaoke_no_separation">La notation a besoin de la séparation des voix de Chanter, qui ne fonctionne pas sur ce téléphone</string>
+    <string name="karaoke_preparing">Préparation du score</string>
+    <string name="karaoke_not_scored">Justesse non notée : ce morceau est surtout parlé</string>
+    <string name="karaoke_voice_on">Mettez la voix principale sur « aucune » pour être noté</string>
+    <string name="karaoke_allow_mic">Autorisez le micro pour être noté</string>
+    <string name="karaoke_score">Score : %1$d</string>
+    <string name="karaoke_your_score">Votre score</string>
+    <string name="karaoke_superstar">Superstar</string>
+    <string name="karaoke_great">Super</string>
+    <string name="karaoke_good">Bien</string>
+    <string name="karaoke_keep_going">Continuez</string>
 </resources>

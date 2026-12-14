@@ -6099,4 +6099,20 @@
     <string name="feed_play_whole">曲を最後まで再生</string>
     <string name="feed_empty">今のところ新しい曲はありません。いくつかの曲に「いいね」をして、もう一度お試しください。</string>
     <string name="feed_failed">この曲を再生できませんでした。スワイプして次の曲へ進んでください。</string>
+    <string name="sing_score">歌のスコアをつける（プレビュー）</string>
+    <string name="sing_score_info">シングがメイン ボーカルなしで曲を再生している間、マイクが音を聞き取り、あなたの音程を曲本来のボーカルと比べます。聞き取った音は録音も保存も送信もされません。各瞬間は音符ひとつになり、すぐに破棄されます。この設定をオフにする、シングを止める、曲が終わる・一時停止する、または Prism がバックグラウンドに移ると、マイクはすぐに止まります。ヘッドフォンを使うと、より公平なスコアになります。</string>
+    <string name="sing_score_keywords">カラオケ スコア 音程 マイク 採点 歌 シング</string>
+    <string name="sing_score_refused">マイクが許可されていないため、シングはスコアをつけられません。Android の設定で Prism に許可できます。</string>
+    <string name="karaoke_waiting">スコア: シングがこの曲のボーカルを外すのを待っています</string>
+    <string name="karaoke_no_separation">スコアをつけるにはシングのボーカル分離が必要ですが、このスマートフォンでは動作しません</string>
+    <string name="karaoke_preparing">スコアを準備しています</string>
+    <string name="karaoke_not_scored">音程は採点されません: この曲はほとんどが語りです</string>
+    <string name="karaoke_voice_on">スコアをつけるには、メイン ボーカルをなしにしてください</string>
+    <string name="karaoke_allow_mic">スコアをつけるには、マイクを許可してください</string>
+    <string name="karaoke_score">スコア %1$d</string>
+    <string name="karaoke_your_score">あなたのスコア</string>
+    <string name="karaoke_superstar">スーパースター</string>
+    <string name="karaoke_great">すごい</string>
+    <string name="karaoke_good">いいね</string>
+    <string name="karaoke_keep_going">その調子</string>
 </resources>

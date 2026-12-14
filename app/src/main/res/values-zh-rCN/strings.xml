@@ -6099,4 +6099,20 @@
     <string name="feed_play_whole">播放整首歌</string>
     <string name="feed_empty">暂时没有新内容可显示。先给几首歌点个赞，再试一次。</string>
     <string name="feed_failed">这首歌无法播放。滑动即可切换到下一首。</string>
+    <string name="sing_score">给我的演唱打分（预览）</string>
+    <string name="sing_score_info">当跟唱在主唱人声设为“无人声”的情况下播放歌曲时，麦克风会聆听，并将你的音高与歌曲原唱进行比较。它听到的内容不会被录制、保存或发送到任何地方：每个瞬间都会变成一个音符，然后立即丢弃。关闭此功能、跟唱停止、歌曲结束或暂停，或 Prism 进入后台时，麦克风会立即停止。戴耳机时打分最公平。</string>
+    <string name="sing_score_keywords">卡拉OK 分数 音高 麦克风 评分 跟唱</string>
+    <string name="sing_score_refused">未允许使用麦克风，因此跟唱无法打分。你可以在 Android 设置中为 Prism 允许。</string>
+    <string name="karaoke_waiting">分数：正在等待跟唱去除这首歌的人声</string>
+    <string name="karaoke_no_separation">打分需要跟唱的人声分离功能，而这部手机无法运行</string>
+    <string name="karaoke_preparing">正在准备分数</string>
+    <string name="karaoke_not_scored">未对音高打分：这首歌大部分是说话</string>
+    <string name="karaoke_voice_on">将主唱人声设为“无人声”才能打分</string>
+    <string name="karaoke_allow_mic">允许使用麦克风才能打分</string>
+    <string name="karaoke_score">分数 %1$d</string>
+    <string name="karaoke_your_score">你的分数</string>
+    <string name="karaoke_superstar">超级巨星</string>
+    <string name="karaoke_great">太棒了</string>
+    <string name="karaoke_good">不错</string>
+    <string name="karaoke_keep_going">继续加油</string>
 </resources>

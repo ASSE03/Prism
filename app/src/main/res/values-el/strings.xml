@@ -6190,4 +6190,20 @@
     <string name="feed_play_whole">Αναπαραγωγή ολόκληρου του τραγουδιού</string>
     <string name="feed_empty">Δεν υπάρχει τίποτα νέο να δείξουμε αυτή τη στιγμή. Κάντε «Μου αρέσει» σε μερικά τραγούδια και δοκιμάστε ξανά.</string>
     <string name="feed_failed">Δεν ήταν δυνατή η αναπαραγωγή αυτού του τραγουδιού. Σύρετε για το επόμενο.</string>
+    <string name="sing_score">Βαθμολόγηση του τραγουδιού μου (προεπισκόπηση)</string>
+    <string name="sing_score_info">Όταν το Τραγούδα παίζει το κομμάτι με την κύρια φωνή στο «Χωρίς φωνή», το μικρόφωνο ακούει και ο τόνος σας συγκρίνεται με τα φωνητικά του ίδιου του κομματιού. Τίποτα από όσα ακούει δεν ηχογραφείται, δεν αποθηκεύεται και δεν στέλνεται πουθενά: κάθε στιγμή γίνεται μία νότα και απορρίπτεται. Το μικρόφωνο σταματά μόλις απενεργοποιηθεί αυτή η επιλογή, σταματήσει το Τραγούδα, τελειώσει ή σταματήσει προσωρινά το κομμάτι ή το Prism πάει στο παρασκήνιο. Με ακουστικά η βαθμολογία είναι δικαιότερη.</string>
+    <string name="sing_score_keywords">καραόκε βαθμολογία τόνος μικρόφωνο βαθμός τραγούδι</string>
+    <string name="sing_score_refused">Το μικρόφωνο δεν επιτρέπεται, οπότε το Τραγούδα δεν μπορεί να βαθμολογήσει. Μπορείτε να το επιτρέψετε για το Prism στις ρυθμίσεις του Android.</string>
+    <string name="karaoke_waiting">Βαθμολογία: αναμονή να αφαιρέσει το Τραγούδα τη φωνή από αυτό το κομμάτι</string>
+    <string name="karaoke_no_separation">Η βαθμολόγηση χρειάζεται τον διαχωρισμό φωνής του Τραγούδα, που δεν λειτουργεί σε αυτό το τηλέφωνο</string>
+    <string name="karaoke_preparing">Προετοιμασία βαθμολογίας</string>
+    <string name="karaoke_not_scored">Δεν βαθμολογήθηκε ο τόνος: αυτό το κομμάτι είναι κυρίως ομιλία</string>
+    <string name="karaoke_voice_on">Βάλτε την κύρια φωνή σε «Χωρίς φωνή» για να βαθμολογηθείτε</string>
+    <string name="karaoke_allow_mic">Επιτρέψτε το μικρόφωνο για να βαθμολογηθείτε</string>
+    <string name="karaoke_score">Βαθμολογία %1$d</string>
+    <string name="karaoke_your_score">Η βαθμολογία σας</string>
+    <string name="karaoke_superstar">Σούπερ σταρ</string>
+    <string name="karaoke_great">Εξαιρετικά</string>
+    <string name="karaoke_good">Καλά</string>
+    <string name="karaoke_keep_going">Συνεχίστε</string>
 </resources>

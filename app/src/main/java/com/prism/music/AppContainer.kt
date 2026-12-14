@@ -761,6 +761,8 @@ class AppContainer(val app: Application) {
 
     /** Sing: karaoke with the song's own backing (vocals separated on the phone). */
     val sing by lazy { com.prism.music.playback.sing.Sing(this) }
+    /** 1.9.0 Karaoke (preview): Sing's score of the singer's pitch; idle until its score is on screen. */
+    val karaoke by lazy { com.prism.music.playback.karaoke.Karaoke(this) }
     val dj = com.prism.music.playback.DjMode()
     val exclusions by lazy { com.prism.music.data.foryou.Exclusions(app) }
     val forYou by lazy { com.prism.music.data.foryou.ForYou(this) }

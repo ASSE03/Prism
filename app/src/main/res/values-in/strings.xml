@@ -6099,4 +6099,20 @@
     <string name="feed_play_whole">Putar seluruh lagu</string>
     <string name="feed_empty">Belum ada yang baru untuk ditampilkan. Sukai beberapa lagu, lalu coba lagi.</string>
     <string name="feed_failed">Lagu ini tidak bisa diputar. Geser untuk lagu berikutnya.</string>
+    <string name="sing_score">Beri skor nyanyianku (pratinjau)</string>
+    <string name="sing_score_info">Saat Nyanyi memutar lagu dengan vokal utama dimatikan, mikrofon mendengarkan dan nada suaramu dibandingkan dengan vokal asli lagu. Tidak ada yang didengarnya direkam, disimpan, atau dikirim ke mana pun: setiap momen menjadi satu nada lalu dibuang. Mikrofon berhenti begitu ini dimatikan, Nyanyi berhenti, lagu selesai atau dijeda, atau Prism pindah ke latar belakang. Headphone memberi skor yang paling adil.</string>
+    <string name="sing_score_keywords">karaoke skor nada mikrofon nilai nyanyi</string>
+    <string name="sing_score_refused">Mikrofon tidak diizinkan, jadi Nyanyi tidak bisa memberi skor. Kamu bisa mengizinkannya untuk Prism di setelan Android.</string>
+    <string name="karaoke_waiting">Skor: menunggu Nyanyi menghilangkan vokal lagu ini</string>
+    <string name="karaoke_no_separation">Penilaian butuh pemisahan vokal Nyanyi, yang tidak berjalan di ponsel ini</string>
+    <string name="karaoke_preparing">Menyiapkan skor</string>
+    <string name="karaoke_not_scored">Nada tidak dinilai: lagu ini sebagian besar diucapkan</string>
+    <string name="karaoke_voice_on">Setel vokal utama ke tanpa suara untuk dinilai</string>
+    <string name="karaoke_allow_mic">Izinkan mikrofon untuk dinilai</string>
+    <string name="karaoke_score">Skor %1$d</string>
+    <string name="karaoke_your_score">Skormu</string>
+    <string name="karaoke_superstar">Superstar</string>
+    <string name="karaoke_great">Hebat</string>
+    <string name="karaoke_good">Bagus</string>
+    <string name="karaoke_keep_going">Terus semangat</string>
 </resources>

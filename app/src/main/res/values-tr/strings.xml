@@ -6190,4 +6190,20 @@
     <string name="feed_play_whole">Şarkının tamamını çal</string>
     <string name="feed_empty">Şu an gösterecek yeni bir şey yok. Birkaç şarkıyı beğen, sonra tekrar dene.</string>
     <string name="feed_failed">Bu şarkı çalınamadı. Sonrakine geçmek için kaydır.</string>
+    <string name="sing_score">Şarkı söylememi puanla (önizleme)</string>
+    <string name="sing_score_info">Sing şarkıyı ana vokal kapalıyken çalarken mikrofon dinler ve sesinin perdesi şarkının kendi vokaliyle karşılaştırılır. Duyduğu hiçbir şey kaydedilmez, saklanmaz ya da herhangi bir yere gönderilmez: her an tek bir notaya dönüşür ve atılır. Bu seçenek kapatılır kapatılmaz, Sing durunca, şarkı bitince ya da duraklatılınca veya Prism arka plana geçince mikrofon durur. En adil puanı kulaklık verir.</string>
+    <string name="sing_score_keywords">karaoke puan perde mikrofon not şarkı söyle</string>
+    <string name="sing_score_refused">Mikrofona izin verilmedi, bu yüzden Sing puanlayamaz. Android ayarlarından Prism için izin verebilirsin.</string>
+    <string name="karaoke_waiting">Puan: Sing bu şarkıdaki vokali ayırana kadar bekleniyor</string>
+    <string name="karaoke_no_separation">Puanlama, bu telefonda çalışmayan Sing vokal ayırma özelliğini gerektirir</string>
+    <string name="karaoke_preparing">Puan hazırlanıyor</string>
+    <string name="karaoke_not_scored">Perde puanlanmadı: bu şarkı çoğunlukla konuşma</string>
+    <string name="karaoke_voice_on">Puan almak için ana vokali yok olarak ayarla</string>
+    <string name="karaoke_allow_mic">Puan almak için mikrofona izin ver</string>
+    <string name="karaoke_score">Puan %1$d</string>
+    <string name="karaoke_your_score">Puanın</string>
+    <string name="karaoke_superstar">Süperstar</string>
+    <string name="karaoke_great">Harika</string>
+    <string name="karaoke_good">İyi</string>
+    <string name="karaoke_keep_going">Devam et</string>
 </resources>

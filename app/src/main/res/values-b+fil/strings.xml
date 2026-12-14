@@ -6190,4 +6190,20 @@
     <string name="feed_play_whole">I-play ang buong kanta</string>
     <string name="feed_empty">Wala pang bagong maipapakita ngayon. Mag-like ng ilang kanta, tapos subukan ulit.</string>
     <string name="feed_failed">Hindi napatugtog ang kantang ito. Mag-swipe para sa susunod.</string>
+    <string name="sing_score">Markahan ang pagkanta ko (preview)</string>
+    <string name="sing_score_info">Habang pinapatugtog ng Kumanta ang kanta na walang pangunahing boses, nakikinig ang mikropono at ikinukumpara ang tono mo sa mismong boses sa kanta. Walang nire-record, sine-save, o ipinapadala kahit saan: nagiging isang nota ang bawat sandali at itinatapon agad. Humihinto ang mikropono kapag in-off ito, huminto ang Kumanta, natapos o na-pause ang kanta, o napunta sa background ang Prism. Pinakamaayos ang marka kapag may headphones.</string>
+    <string name="sing_score_keywords">karaoke marka iskor tono mikropono kumanta</string>
+    <string name="sing_score_refused">Hindi pinapayagan ang mikropono, kaya hindi makapagmarka ang Kumanta. Puwede mo itong payagan para sa Prism sa mga setting ng Android.</string>
+    <string name="karaoke_waiting">Marka: hinihintay na alisin ng Kumanta ang boses sa kantang ito</string>
+    <string name="karaoke_no_separation">Kailangan ng pagmamarka ang paghihiwalay ng boses ng Kumanta, na hindi gumagana sa teleponong ito</string>
+    <string name="karaoke_preparing">Inihahanda ang marka</string>
+    <string name="karaoke_not_scored">Hindi minarkahan ang tono: halos pagsasalita ang kantang ito</string>
+    <string name="karaoke_voice_on">Gawing Walang boses ang pangunahing boses para mamarkahan</string>
+    <string name="karaoke_allow_mic">Payagan ang mikropono para mamarkahan</string>
+    <string name="karaoke_score">Marka: %1$d</string>
+    <string name="karaoke_your_score">Ang marka mo</string>
+    <string name="karaoke_superstar">Superstar</string>
+    <string name="karaoke_great">Ang galing</string>
+    <string name="karaoke_good">Maganda</string>
+    <string name="karaoke_keep_going">Tuloy lang</string>
 </resources>

@@ -6190,4 +6190,20 @@
     <string name="feed_play_whole">পুরো গানটি চালান</string>
     <string name="feed_empty">এখন দেখানোর মতো নতুন কিছু নেই। কয়েকটি গান লাইক করে আবার চেষ্টা করুন।</string>
     <string name="feed_failed">এই গানটি চালানো যায়নি। পরেরটির জন্য সোয়াইপ করুন।</string>
+    <string name="sing_score">আমার গান স্কোর করুন (প্রিভিউ)</string>
+    <string name="sing_score_info">গলা মেলান যখন মূল কণ্ঠ বন্ধ রেখে গান চালায়, তখন মাইক্রোফোন শোনে এবং আপনার সুর গানের নিজস্ব কণ্ঠের সঙ্গে মেলানো হয়। এটি যা শোনে তার কিছুই রেকর্ড, সংরক্ষণ বা কোথাও পাঠানো হয় না: প্রতিটি মুহূর্ত একটি সুরে পরিণত হয়ে সঙ্গে সঙ্গে বাদ যায়। এটি বন্ধ করলে, গলা মেলান থামলে, গান শেষ বা বিরতি হলে, অথবা Prism ব্যাকগ্রাউন্ডে গেলে মাইক্রোফোন বন্ধ হয়ে যায়। হেডফোন ব্যবহার করলে স্কোর সবচেয়ে নির্ভুল হয়।</string>
+    <string name="sing_score_keywords">কারাওকে স্কোর সুর মাইক্রোফোন গ্রেড গান গাওয়া</string>
+    <string name="sing_score_refused">মাইক্রোফোনের অনুমতি নেই, তাই গলা মেলান স্কোর করতে পারছে না। Android-এর সেটিংসে Prism-কে অনুমতি দিতে পারেন।</string>
+    <string name="karaoke_waiting">স্কোর: গলা মেলান এই গানের কণ্ঠ সরানো পর্যন্ত অপেক্ষা করছে</string>
+    <string name="karaoke_no_separation">স্কোর করতে গলা মেলানের কণ্ঠ আলাদা করার সুবিধা লাগে, যা এই ফোনে চলে না</string>
+    <string name="karaoke_preparing">স্কোর তৈরি হচ্ছে</string>
+    <string name="karaoke_not_scored">সুরের জন্য স্কোর হয়নি: এই গানটি বেশিরভাগই আবৃত্তি</string>
+    <string name="karaoke_voice_on">স্কোর পেতে মূল কণ্ঠ ‘নেই’ করুন</string>
+    <string name="karaoke_allow_mic">স্কোর পেতে মাইক্রোফোনের অনুমতি দিন</string>
+    <string name="karaoke_score">স্কোর %1$d</string>
+    <string name="karaoke_your_score">আপনার স্কোর</string>
+    <string name="karaoke_superstar">সুপারস্টার</string>
+    <string name="karaoke_great">দারুণ</string>
+    <string name="karaoke_good">ভালো</string>
+    <string name="karaoke_keep_going">চালিয়ে যান</string>
 </resources>
