@@ -78,12 +78,20 @@ data class SyncHello(
     val device: String,
     val seen: Map<String, Long>,
     val protocol: Int = PROTOCOL,
+    /**
+     * Retired device ids (two devices used them) → a digest of the changes made under each that the sender holds. The
+     * answering side sends its changes under such an id only when its own digest differs (so a gappy run of an old id is
+     * filled in from every peer, and nothing is sent once both hold the same). The ids' entries in [seen] count only the
+     * current exchange's progress.
+     */
+    val retired: Map<String, String> = emptyMap(),
 ) {
     /** What a [SyncBatch] answering this hello carries in [SyncBatch.answers]: a hash of the device, protocol and vector. */
     fun fingerprint(): String {
         val text = buildString {
             append(protocol).append('|').append(device)
             seen.toSortedMap().forEach { (d, n) -> append('|').append(d).append('=').append(n) }
+            if (retired.isNotEmpty()) retired.toSortedMap().forEach { (d, h) -> append("|r:").append(d).append('=').append(h) }
         }
         val digest = MessageDigest.getInstance("SHA-256").digest(text.toByteArray())
         return digest.take(12).joinToString("") { "%02x".format(it) }
