@@ -6364,4 +6364,12 @@
     <string name="show_playing_from_playlist_info">Wyświetla \"Odtwarzanie z\" z nazwą playlisty w odtwarzaczu i w kolejce. Stuknij, aby otworzyć playlistę.</string>
     <string name="show_playing_from_playlist_keywords">odtwarzanie z playlista kolejka źródło</string>
     <string name="imp_lastfm_err_pro">Last.fm wymaga teraz płatnej subskrypcji Last.fm Pro, aby odczytać Twoją historię słuchania. Zamiast tego nadal możesz przenieść historię z pobranych danych Spotify lub Google Takeout.</string>
+    <string name="feed_title">Feed przesuwany</string>
+    <string name="feed_card_line">Utwory nowe dla Ciebie, każdy od swojego najlepszego fragmentu</string>
+    <string name="feed_setting_title">Feed przesuwany (podgląd)</string>
+    <string name="feed_setting_info">Dodaje do sekcji Odkrywaj kartę, która otwiera feed utworów nowych dla Ciebie. Każdy odtwarza swój najlepszy fragment przez około 25 sekund. Przesuń w górę, by przejść do następnego utworu, a w dół, by wrócić. Twoja muzyka jest wstrzymana, gdy feed gra. Gdy Oszczędzanie danych jest włączone w danych komórkowych, ładuje się tylko utwór widoczny na ekranie.</string>
+    <string name="feed_keywords">feed przesuwany przesuwanie odkrywaj nowe utwory najlepszy fragment urywki podgląd swipe feed</string>
+    <string name="feed_play_whole">Odtwórz cały utwór</string>
+    <string name="feed_empty">Na razie nie ma nic nowego do pokazania. Polub kilka utworów i spróbuj ponownie.</string>
+    <string name="feed_failed">Nie udało się odtworzyć tego utworu. Przesuń, by przejść do następnego.</string>
 </resources>

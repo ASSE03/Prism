@@ -6182,4 +6182,12 @@
     <string name="show_playing_from_playlist_info">عبارت \"پخش از\" را همراه با نام فهرست پخش در پخش‌کننده و صف نمایش می‌دهد. برای باز کردن فهرست پخش روی آن بزنید.</string>
     <string name="show_playing_from_playlist_keywords">پخش از فهرست پخش صف منبع</string>
     <string name="imp_lastfm_err_pro">Last.fm اکنون برای خواندن تاریخچه شنیداری شما اشتراک پولی Last.fm Pro می‌خواهد. همچنان می‌توانید به جای آن، تاریخچه خود را از فایل دانلود داده‌های Spotify یا Google Takeout بیاورید.</string>
+    <string name="feed_title">فید کشیدنی</string>
+    <string name="feed_card_line">آهنگ‌های جدید برای شما، هرکدام از بهترین بخشش</string>
+    <string name="feed_setting_title">فید کشیدنی (پیش‌نمایش)</string>
+    <string name="feed_setting_info">کارتی به کاوش اضافه می‌کند که فیدی از آهنگ‌های جدید برای شما باز می‌کند. هر آهنگ حدود ۲۵ ثانیه بهترین بخش خودش را پخش می‌کند. برای آهنگ بعدی به بالا بکشید و برای برگشتن به پایین. تا زمانی که فید پخش می‌شود، موسیقی شما متوقف می‌ماند. وقتی صرفه‌جویی داده روی داده تلفن همراه روشن باشد، فقط آهنگ روی صفحه بارگیری می‌شود.</string>
+    <string name="feed_keywords">فید کشیدنی کشیدن کشف آهنگ جدید بهترین بخش گزیده پیش‌نمایش swipe feed</string>
+    <string name="feed_play_whole">پخش کل آهنگ</string>
+    <string name="feed_empty">فعلاً چیز جدیدی برای نمایش نیست. چند آهنگ را بپسندید و دوباره امتحان کنید.</string>
+    <string name="feed_failed">این آهنگ پخش نشد. برای رفتن به بعدی بکشید.</string>
 </resources>

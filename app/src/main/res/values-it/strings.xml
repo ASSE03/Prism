@@ -6273,4 +6273,12 @@
     <string name="show_playing_from_playlist_info">Mostra \"In riproduzione da\" con il nome della playlist nel lettore e nella coda. Toccalo per aprire la playlist.</string>
     <string name="show_playing_from_playlist_keywords">in riproduzione da playlist coda origine</string>
     <string name="imp_lastfm_err_pro">Last.fm ora richiede un abbonamento a pagamento a Last.fm Pro per leggere la cronologia di ascolto. Puoi comunque importare la tua cronologia da un download di dati di Spotify o da Google Takeout.</string>
+    <string name="feed_title">Feed a scorrimento</string>
+    <string name="feed_card_line">Brani nuovi per te, ognuno dalla sua parte migliore</string>
+    <string name="feed_setting_title">Feed a scorrimento (anteprima)</string>
+    <string name="feed_setting_info">Aggiunge a Esplora una scheda che apre un feed di brani nuovi per te. Ognuno riproduce la sua parte migliore per circa 25 secondi. Scorri verso l\'alto per il brano successivo e verso il basso per tornare indietro. La tua musica va in pausa mentre il feed è attivo. Con Risparmio dati attivo sui dati mobili, si carica solo il brano sullo schermo.</string>
+    <string name="feed_keywords">feed a scorrimento scorrere scoprire nuovi brani parte migliore estratti anteprima swipe feed</string>
+    <string name="feed_play_whole">Riproduci il brano intero</string>
+    <string name="feed_empty">Al momento non c\'è niente di nuovo da mostrare. Metti Mi piace a qualche brano e riprova.</string>
+    <string name="feed_failed">Impossibile riprodurre questo brano. Scorri per passare al successivo.</string>
 </resources>

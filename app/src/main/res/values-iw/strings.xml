@@ -6273,4 +6273,12 @@
     <string name="show_playing_from_playlist_info">מציג \"מתנגן מתוך\" עם שם הפלייליסט בנגן ובתור. הקש עליו כדי לפתוח את הפלייליסט.</string>
     <string name="show_playing_from_playlist_keywords">מתנגן מתוך פלייליסט תור מקור</string>
     <string name="imp_lastfm_err_pro">Last.fm דורש כעת מנוי Last.fm Pro בתשלום כדי לקרוא את היסטוריית ההאזנה שלך. במקום זאת עדיין אפשר להביא את ההיסטוריה מהורדת נתונים של Spotify או מ-Google Takeout.</string>
+    <string name="feed_title">פיד החלקה</string>
+    <string name="feed_card_line">שירים חדשים בשבילך, כל אחד מהקטע הכי טוב שלו</string>
+    <string name="feed_setting_title">פיד החלקה (תצוגה מקדימה)</string>
+    <string name="feed_setting_info">מוסיף כרטיס ל\"גלה\" שפותח פיד של שירים חדשים בשבילך. כל שיר מנגן את הקטע הכי טוב שלו במשך כ-25 שניות. מחליקים למעלה לשיר הבא ולמטה כדי לחזור. המוזיקה שלך מושהית בזמן שהפיד מנגן. כשחיסכון בנתונים פועל ברשת סלולרית, רק השיר שעל המסך נטען.</string>
+    <string name="feed_keywords">פיד החלקה החלקה גילוי שירים חדשים הקטע הכי טוב קטעים תצוגה מקדימה swipe feed</string>
+    <string name="feed_play_whole">נגן את כל השיר</string>
+    <string name="feed_empty">אין כרגע שום דבר חדש להציג. סמנו כמה שירים בלייק ונסו שוב.</string>
+    <string name="feed_failed">לא ניתן היה לנגן את השיר הזה. החליקו לשיר הבא.</string>
 </resources>

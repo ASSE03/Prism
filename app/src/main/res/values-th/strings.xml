@@ -6091,4 +6091,12 @@
     <string name="show_playing_from_playlist_info">แสดง \"กำลังเล่นจาก\" พร้อมชื่อเพลย์ลิสต์ในเครื่องเล่นและในคิว แตะเพื่อเปิดเพลย์ลิสต์</string>
     <string name="show_playing_from_playlist_keywords">กำลังเล่นจาก เพลย์ลิสต์ คิว แหล่งที่มา</string>
     <string name="imp_lastfm_err_pro">ขณะนี้ Last.fm ต้องใช้การสมัครสมาชิก Last.fm Pro แบบชำระเงินเพื่ออ่านประวัติการฟังของคุณ คุณยังสามารถนำเข้าประวัติจากการดาวน์โหลดข้อมูล Spotify หรือ Google Takeout แทนได้</string>
+    <string name="feed_title">ฟีดปัดดูเพลง</string>
+    <string name="feed_card_line">เพลงใหม่สำหรับคุณ เล่นจากท่อนที่ดีที่สุดของแต่ละเพลง</string>
+    <string name="feed_setting_title">ฟีดปัดดูเพลง (ตัวอย่าง)</string>
+    <string name="feed_setting_info">เพิ่มการ์ดใน สำรวจ ที่เปิดฟีดเพลงใหม่สำหรับคุณ แต่ละเพลงจะเล่นท่อนที่ดีที่สุดประมาณ 25 วินาที ปัดขึ้นเพื่อไปเพลงถัดไป และปัดลงเพื่อย้อนกลับ เพลงของคุณจะหยุดชั่วคราวขณะที่ฟีดเล่นอยู่ เมื่อเปิดโปรแกรมประหยัดอินเทอร์เน็ตขณะใช้เน็ตมือถือ ระบบจะโหลดเฉพาะเพลงที่อยู่บนหน้าจอ</string>
+    <string name="feed_keywords">ฟีดปัด ปัดดูเพลง ค้นพบเพลงใหม่ ท่อนที่ดีที่สุด ตัวอย่างเพลง พรีวิว swipe feed</string>
+    <string name="feed_play_whole">เล่นทั้งเพลง</string>
+    <string name="feed_empty">ตอนนี้ยังไม่มีอะไรใหม่ให้แสดง ลองกดถูกใจเพลงสักสองสามเพลง แล้วลองอีกครั้ง</string>
+    <string name="feed_failed">เล่นเพลงนี้ไม่ได้ ปัดเพื่อไปเพลงถัดไป</string>
 </resources>

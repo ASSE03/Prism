@@ -6091,4 +6091,12 @@
     <string name="show_playing_from_playlist_info">プレーヤーとキューにプレイリスト名付きの「再生元」を表示します。タップするとプレイリストを開きます。</string>
     <string name="show_playing_from_playlist_keywords">再生元 プレイリスト キュー</string>
     <string name="imp_lastfm_err_pro">再生履歴を読み込むには、現在有料の Last.fm Pro サブスクリプションが必要です。代わりに、Spotify のデータダウンロードまたは Google Takeout から履歴を取り込むことができます。</string>
+    <string name="feed_title">スワイプフィード</string>
+    <string name="feed_card_line">あなたにとって新しい曲を、それぞれの聴きどころで</string>
+    <string name="feed_setting_title">スワイプフィード(プレビュー)</string>
+    <string name="feed_setting_info">探索に、あなたにとって新しい曲のフィードを開くカードを追加します。各曲は聴きどころを約25秒間再生します。上にスワイプで次の曲、下にスワイプで前の曲に戻ります。フィードの再生中は、今の音楽は一時停止します。モバイルデータでデータセーバーがオンのときは、画面に表示中の曲だけを読み込みます。</string>
+    <string name="feed_keywords">スワイプフィード スワイプ 新しい曲 発見 聴きどころ ハイライト プレビュー swipe feed</string>
+    <string name="feed_play_whole">曲を最後まで再生</string>
+    <string name="feed_empty">今のところ新しい曲はありません。いくつかの曲に「いいね」をして、もう一度お試しください。</string>
+    <string name="feed_failed">この曲を再生できませんでした。スワイプして次の曲へ進んでください。</string>
 </resources>

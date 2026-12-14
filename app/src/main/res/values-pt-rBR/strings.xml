@@ -6273,4 +6273,12 @@
     <string name="show_playing_from_playlist_info">Mostra \"Tocando de\" com o nome da playlist no player e na fila. Toque para abrir a playlist.</string>
     <string name="show_playing_from_playlist_keywords">tocando de playlist fila origem</string>
     <string name="imp_lastfm_err_pro">O Last.fm agora pede uma assinatura paga do Last.fm Pro para ler seu histórico de reprodução. Você ainda pode trazer seu histórico de um download de dados do Spotify ou do Google Takeout.</string>
+    <string name="feed_title">Feed de deslizar</string>
+    <string name="feed_card_line">Músicas novas para você, cada uma na sua melhor parte</string>
+    <string name="feed_setting_title">Feed de deslizar (prévia)</string>
+    <string name="feed_setting_info">Adiciona um card ao Explorar que abre um feed de músicas novas para você. Cada uma toca a melhor parte por cerca de 25 segundos. Deslize para cima para a próxima música e para baixo para voltar. Sua música fica em pausa enquanto o feed toca. Com a Economia de dados ativada no pacote de dados móveis, só a música na tela é carregada.</string>
+    <string name="feed_keywords">feed de deslizar deslizar descobrir músicas novas melhor parte trechos prévia swipe feed</string>
+    <string name="feed_play_whole">Tocar a música inteira</string>
+    <string name="feed_empty">Não há nada novo para mostrar agora. Curta algumas músicas e tente de novo.</string>
+    <string name="feed_failed">Não foi possível tocar esta música. Deslize para a próxima.</string>
 </resources>

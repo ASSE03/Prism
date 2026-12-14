@@ -6182,4 +6182,12 @@
     <string name="show_playing_from_playlist_info">Toont \"Afspelen uit\" met de naam van de afspeellijst in de speler en in de wachtrij. Tik erop om de afspeellijst te openen.</string>
     <string name="show_playing_from_playlist_keywords">afspelen uit afspeellijst wachtrij bron</string>
     <string name="imp_lastfm_err_pro">Last.fm vraagt nu een betaald Last.fm Pro-abonnement om je luistergeschiedenis te lezen. Je kunt je geschiedenis in plaats daarvan nog steeds meenemen uit een Spotify-gegevensdownload of Google Takeout.</string>
+    <string name="feed_title">Swipe-feed</string>
+    <string name="feed_card_line">Nummers die nieuw voor je zijn, elk vanaf het beste stuk</string>
+    <string name="feed_setting_title">Swipe-feed (voorbeeld)</string>
+    <string name="feed_setting_info">Voegt bij Ontdekken een kaart toe die een feed opent met nummers die nieuw voor je zijn. Elk nummer speelt zijn beste stuk ongeveer 25 seconden af. Veeg omhoog voor het volgende nummer en omlaag om terug te gaan. Je muziek pauzeert zolang de feed speelt. Als Databesparing aanstaat op mobiele data, wordt alleen het nummer op het scherm geladen.</string>
+    <string name="feed_keywords">swipe feed vegen ontdekken nieuwe nummers beste stuk fragmenten voorbeeld</string>
+    <string name="feed_play_whole">Hele nummer afspelen</string>
+    <string name="feed_empty">Er is nu niets nieuws om te laten zien. Geef een paar nummers een like en probeer het opnieuw.</string>
+    <string name="feed_failed">Dit nummer kon niet worden afgespeeld. Veeg naar het volgende.</string>
 </resources>
