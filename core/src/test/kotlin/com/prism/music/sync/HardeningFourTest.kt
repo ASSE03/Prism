@@ -241,6 +241,28 @@ class HardeningFourTest {
         assertTrue(pc.store.batchFor(phone.store.hello().copy(protocol = 1)).changes.isNotEmpty())
     }
 
+    // ---------------------------------------------------------------- A refusal says why, as a type
+
+    @Test fun aRefusalSaysWhyAsAType() {
+        fun reason(block: () -> Unit): SyncRefusedException.Reason? =
+            try { block(); null } catch (e: SyncRefusedException) { e.reason }
+        pc.edit { playlists.rows["big"] = big(100_000); repeat(30) { playlists.rows["p$it"] = "$it" } }
+        val full = Device("full", w, limits = SyncLimits(maxStoreBytes = 50_000))
+        assertEquals(SyncRefusedException.Reason.STORE_FULL, reason { pull(full, pc) })
+        val few = Device("few", w, limits = SyncLimits(maxPages = 3))
+        assertEquals(SyncRefusedException.Reason.TOO_MANY_PAGES, reason { pull(few, pc, maxChanges = 1) })
+        val small = Device("small", w, limits = SyncLimits(maxPageBytes = 50_000))
+        assertEquals(SyncRefusedException.Reason.PAGE_TOO_BIG, reason { pull(small, pc) })
+        val h = phone.store.hello("x")
+        val many = (1..SyncStore.MAX_SEEN + 1).map { Change(1, playlist, "d$it", Stamp(w.t, 0, "dev$it"), "1") }
+        assertEquals(SyncRefusedException.Reason.TOO_MANY_DEVICES,
+            reason { phone.engine.receive(SyncBatch("x", many, emptyMap(), answers = h.fingerprint()), "x") })
+        assertEquals(SyncRefusedException.Reason.OTHER,
+            reason { phone.engine.receive(SyncBatch("x", emptyList(), emptyMap(), answers = "not mine"), "x") })
+        assertEquals("the message is unchanged", "too many devices",
+            try { phone.engine.receive(SyncBatch("x", many, emptyMap(), answers = phone.store.hello("x").fingerprint()), "x"); null } catch (e: SyncRefusedException) { e.message })
+    }
+
     // ---------------------------------------------------------------- p1. A list rebased once stays rebased across a restart
 
     @Test fun aListRebasedOnceStaysRebasedAcrossARestart() {
