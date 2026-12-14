@@ -489,6 +489,7 @@ class SyncRunner(
                 while (true) {
                     val page = reply.batch ?: return@withTimeout fail(peer, SyncFailure.OTHER, null)
                     if (page.protocol > SyncHello.PROTOCOL) return@withTimeout fail(peer, SyncFailure.NEWER_PRISM, null)
+                    if (page.protocol < SyncHello.PROTOCOL) return@withTimeout fail(peer, SyncFailure.OLDER_PRISM, null)
                     if (++pages > MAX_PAGES) return@withTimeout fail(peer, SyncFailure.OTHER, null)
                     val won = withContext(Dispatchers.IO) {
                         if (seeding) {
@@ -589,13 +590,7 @@ class SyncRunner(
             } catch (e: Exception) {
                 log("sync: a request from ${from.id} failed: $e")
                 synchronized(serving) { serving.remove(from.id) }
-                encode(SyncReply(error = when {
-                    e is SyncStoreFullException || (e is SyncRefusedException && refusal(e) == SyncFailure.FULL) -> ERR_FULL
-                    // This device can't read the asker's newer format: the asker is told to update Prism here.
-                    e is SyncRefusedException && e.reason == SyncRefusedException.Reason.NEWER_PROTOCOL -> ERR_NEWER
-                    e is SyncRefusedException -> ERR_REFUSED
-                    else -> ERR_OTHER
-                }))
+                encode(SyncReply(error = errorFor(e)))
             }
         }
     }
@@ -697,9 +692,26 @@ class SyncRunner(
         internal fun refusal(e: SyncRefusedException): SyncFailure = when (e.reason) {
             SyncRefusedException.Reason.STORE_FULL -> SyncFailure.FULL
             SyncRefusedException.Reason.TOO_MANY_PAGES -> SyncFailure.TIMEOUT
-            // A page from a newer Prism, refused here: this device is the older one.
+            // A page refused HERE: from a newer Prism, update Prism here; from an older one, update it over there.
             SyncRefusedException.Reason.NEWER_PROTOCOL -> SyncFailure.NEWER_PRISM
+            SyncRefusedException.Reason.OLDER_PROTOCOL -> SyncFailure.OLDER_PRISM
             SyncRefusedException.Reason.TOO_MANY_DEVICES, SyncRefusedException.Reason.PAGE_TOO_BIG, SyncRefusedException.Reason.OTHER -> SyncFailure.OTHER
+        }
+
+        /**
+         * The reply to the asker when its request failed here ([serve]). A refusal of its page by protocol goes back
+         * the other way round: its page newer than this device reads is [ERR_NEWER] (the asker shows "update Prism on
+         * your other device"), older is [ERR_OLDER] (the asker shows "update Prism here"); see [failureOf].
+         */
+        internal fun errorFor(e: Exception): String = when (e) {
+            is SyncStoreFullException -> ERR_FULL
+            is SyncRefusedException -> when (e.reason) {
+                SyncRefusedException.Reason.STORE_FULL -> ERR_FULL
+                SyncRefusedException.Reason.NEWER_PROTOCOL -> ERR_NEWER
+                SyncRefusedException.Reason.OLDER_PROTOCOL -> ERR_OLDER
+                else -> ERR_REFUSED
+            }
+            else -> ERR_OTHER
         }
 
         /** What the screen says for an item held for [reason] ([SyncEngine.heldItems]); null: stuck in the app. */
@@ -718,7 +730,8 @@ class SyncRunner(
         fun encode(r: SyncReply): ByteArray = json.encodeToString(SyncReply.serializer(), r).encodeToByteArray()
         fun decodeReply(bytes: ByteArray): SyncReply = json.decodeFromString(SyncReply.serializer(), bytes.decodeToString())
 
-        private fun failureOf(error: String) = when (error) {
+        /** What the asker shows for the other device's reply [error] ([errorFor] made it there). */
+        internal fun failureOf(error: String) = when (error) {
             ERR_NOT_PAIRED -> SyncFailure.NOT_PAIRED
             // The answering device found this one's request newer than it reads: it is the older one.
             ERR_NEWER -> SyncFailure.OLDER_PRISM

@@ -666,4 +666,37 @@ class SyncRunnerTest {
         assertEquals(SyncFailure.NOT_PAIRED, (phone.status.value as SyncStatus.Failed).reason)
         assertTrue(pc.albums.data.isEmpty())
     }
+
+    /** The four ways a protocol mismatch ends: refused here or by the other device, on a newer or an older page. */
+    @Test
+    fun aProtocolRefusalNamesTheDeviceToUpdateWhicheverSideRefused() = runBlocking {
+        val newerReason = SyncRefusedException.Reason.NEWER_PROTOCOL
+        val olderReason = SyncRefusedException.Reason.OLDER_PROTOCOL
+        // 1 and 2, refused HERE: the core's refusal of a page this device received.
+        assertEquals(SyncFailure.NEWER_PRISM, SyncRunner.refusal(SyncRefusedException("made-up", newerReason)))
+        assertEquals(SyncFailure.OLDER_PRISM, SyncRunner.refusal(SyncRefusedException("made-up", olderReason)))
+        // The same from a real exchange: the other device's page is newer / older than this build.
+        for ((protocol, said) in listOf(SyncHello.PROTOCOL + 1 to SyncFailure.NEWER_PRISM, SyncHello.PROTOCOL - 1 to SyncFailure.OLDER_PRISM)) {
+            val other = SyncTransport { _, _ ->
+                SyncRunner.encode(SyncReply(batch = SyncBatch("made-up-pc", emptyList(), emptyMap(), protocol = protocol), hello = SyncHello("made-up-pc", emptyMap())))
+            }
+            val runner = SyncRunner(MemorySyncStorage(), listOf(MapKind(SyncKinds.ALBUM)), pairs(pcPeer), scope, transport = other)
+            assertFalse(runner.exchangeWith(pcPeer))
+            assertEquals("page protocol $protocol", said, (runner.status.value as SyncStatus.Failed).reason)
+        }
+        // 3 and 4, refused by the OTHER device on this one's page: its reply says so the other way round.
+        assertEquals(SyncFailure.OLDER_PRISM, SyncRunner.failureOf(SyncRunner.errorFor(SyncRefusedException("made-up", newerReason))))
+        assertEquals(SyncFailure.NEWER_PRISM, SyncRunner.failureOf(SyncRunner.errorFor(SyncRefusedException("made-up", olderReason))))
+        // The same through serve and a real asker: a pushed page newer / older than the answerer reads.
+        for ((protocol, said) in listOf(SyncHello.PROTOCOL + 1 to SyncFailure.OLDER_PRISM, SyncHello.PROTOCOL - 1 to SyncFailure.NEWER_PRISM)) {
+            val pc = SyncRunner(MemorySyncStorage(), listOf(MapKind(SyncKinds.ALBUM)), pairs(phonePeer), scope)
+            val push = SyncRequest("made-up-phone", batch = SyncBatch("made-up-phone", emptyList(), emptyMap(), protocol = protocol))
+            val error = SyncRunner.decodeReply(pc.serve(phonePeer, SyncRunner.encode(push))).error!!
+            val asker = SyncRunner(MemorySyncStorage(), listOf(MapKind(SyncKinds.ALBUM)), pairs(pcPeer), scope,
+                transport = SyncTransport { _, _ -> SyncRunner.encode(SyncReply(error = error)) })
+            assertFalse(asker.exchangeWith(pcPeer))
+            assertEquals("pushed protocol $protocol", said, (asker.status.value as SyncStatus.Failed).reason)
+        }
+        assertEquals("Update Prism on the other device to keep syncing.", SyncRunner.words(SyncFailure.OLDER_PRISM))
+    }
 }
