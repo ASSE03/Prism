@@ -224,6 +224,8 @@ val copyShared by tasks.registering(Sync::class) {
             // database, its tags and its playlist file (data/library/prism.json). Room's Android-only raw SQL has desktop
             // stand-ins (com.prism.music.data.DesktopSql, androidx.sqlite.db, android.database). Keys by the Camelot wheel.
             "com/prism/music/data/PrismLibrary.kt",
+            // Sync 1b: Prism's playlists kept in the YouTube account, the phone's class around :core's PlaylistMirror.
+            "com/prism/music/data/PrismPlaylistMirror.kt",
             "com/prism/music/data/SmartPlaylists.kt",
             "com/prism/music/data/SongTags.kt",
             // The tags' and measurements' tables with their DAOs (the desktop's database had the tables alone).
