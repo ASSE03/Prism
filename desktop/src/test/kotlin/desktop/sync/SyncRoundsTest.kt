@@ -175,7 +175,7 @@ class SyncRoundsTest {
         c.engine.scan()
         val full = Side("pc-2-sync-id", StoreLimits(maxStoreBytes = 300))
         pc.handler = SyncRounds.handler(full.engine)
-        val pusher = SyncRunner(phone, SyncBackoff { now }) { peer, c -> SyncRounds.exchange(c.engine, peer.device, c) }
+        val pusher = SyncRunner(phone, SyncBackoff { now }) { peer, conv -> SyncRounds.exchange(c.engine, peer.device, conv) }
         assertTrue(pusher.syncWith(peer) is SyncRunner.Outcome.Refused)
         assertNotNull(phonePairings.keyFor(PC))
     }

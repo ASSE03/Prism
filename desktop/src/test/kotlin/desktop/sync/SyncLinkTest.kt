@@ -177,7 +177,7 @@ class SyncLinkTest {
         assertFalse(desktop.listening.value)
         pairBoth()
         assertTrue(until { desktop.listening.value && phone.listening.value })
-        assertEquals(2, net.browsing)
+        assertTrue(until { net.browsing == 2 })
         // Off the home network (the phone on mobile data, a VPN): nothing runs; back on it, it runs again.
         phoneHome.value = null
         assertTrue(until { !phone.listening.value })
@@ -501,7 +501,11 @@ class SyncLinkTest {
             RawCaller(desktopPort(), PHONE).use { b ->
                 assertTrue(b.handshake(key))
                 b.output.write(head); b.output.flush()
+                // Closed at once, not when its message's time runs out.
+                val t0 = System.currentTimeMillis()
                 assertTrue(b.closedOnUs())
+                assertTrue("closed after ${System.currentTimeMillis() - t0} ms", System.currentTimeMillis() - t0 < limits.messageMs - 500)
+                assertTrue(desktop.inFlight <= limits.inFlightBytes)
             }
             // A whole message has [messageMs] however slowly its bytes come: the first is cut off then.
             val trickle = thread { runCatching { repeat(40) { a.output.write(0); a.output.flush(); Thread.sleep(100) } } }
