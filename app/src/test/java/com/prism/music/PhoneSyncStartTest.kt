@@ -17,6 +17,9 @@ import org.robolectric.annotation.Config
 @Config(sdk = [34], application = android.app.Application::class)
 class PhoneSyncStartTest {
     private val app = RuntimeEnvironment.getApplication()
+    // Made on first use, after a test has set up what it starts with.
+    private val made = lazy { AppContainer(app) }
+    @org.junit.After fun close() = made.closeAfterTest()
 
     private fun until(ms: Long, cond: () -> Boolean): Boolean {
         val end = System.currentTimeMillis() + ms
@@ -28,13 +31,14 @@ class PhoneSyncStartTest {
         // What a sync pairing leaves in Prism Connect's store (the pairing, its name, its sync mark), as after a restart.
         app.getSharedPreferences("connect_handoff", 0).edit()
             .putString("k:pc-1", "ab".repeat(32)).putString("n:pc-1", "Prism on DESK").putString("y:pc-1", "1").commit()
-        val c = AppContainer(app)
+        val c by made
         assertTrue("built at start", until(10_000) { c.phoneSyncMade })
         assertTrue("answers the computer", until(5_000) { c.syncLink.handler != null })
     }
 
     @Test fun aContainerStartedWithNothingPairedBuildsNothing() {
-        val c = AppContainer(app)
+        val c by made
+        c.phoneSyncMade
         Thread.sleep(1_500)
         assertFalse(c.phoneSyncMade)
     }
