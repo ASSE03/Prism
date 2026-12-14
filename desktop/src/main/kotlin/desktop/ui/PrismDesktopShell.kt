@@ -16,6 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -286,8 +287,18 @@ fun PrismDesktopShell(
         }
     }
 
-    LaunchedEffect(signedIn, account, musicSource, playlistsVersion) {
+    // The account read again by itself (desktop.data.AccountPull): when the window comes back to the front, and every
+    // 15 minutes, so what the phone changed shows up here without a restart.
+    val accountPull = remember { desktop.data.AccountPull() }
+    var pullTick by remember { mutableIntStateOf(0) }
+    val windowFocused = androidx.compose.ui.platform.LocalWindowInfo.current.isWindowFocused
+    LaunchedEffect(windowFocused, signedIn) { if (signedIn && windowFocused && accountPull.onFocus()) pullTick++ }
+    LaunchedEffect(signedIn) {
+        while (signedIn) { delay(60_000); if (accountPull.onTimer()) pullTick++ }
+    }
+    LaunchedEffect(signedIn, account, musicSource, playlistsVersion, pullTick) {
         if (signedIn) {
+            accountPull.pulled()
             // A read that fails keeps the last list (as on the phone), rather than emptying the sidebar.
             runCatching { musicSource.library() }.getOrNull()?.let { sidebarPlaylists = it.playlists }
             // Likes in line with the account, the phone's way (likes made here and not landed yet stay).

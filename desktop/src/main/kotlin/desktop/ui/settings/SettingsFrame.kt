@@ -54,7 +54,6 @@ import com.prism.music.data.looks.LookLabels
 import com.prism.music.data.looks.LookStore
 import com.prism.music.data.prefs.AppSettings
 import com.prism.music.data.prefs.SettingsRepository
-import com.prism.music.data.prefs.asItComes
 import com.prism.music.tr
 import com.prism.music.ui.components.PrismSheet
 import com.prism.music.ui.components.PrismSlider
@@ -75,7 +74,7 @@ class PageContext(
     val actions: SettingsActions,
 ) {
     /** How Prism comes (a new install's own defaults where they apply): a page's rows show the changed dot against these. */
-    val d: AppSettings = s.asItComes()
+    val d: AppSettings = desktop.app.DesktopDefaults.comes(s)
 }
 
 /** What Settings asks the rest of the app for: the About page, the sign-in page, a file of the diagnostics log. */

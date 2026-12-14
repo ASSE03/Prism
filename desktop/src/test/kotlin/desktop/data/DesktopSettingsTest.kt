@@ -197,6 +197,9 @@ class DesktopSettingsTest {
         for (name in NewInstall.on + NewInstall.motion) {
             assertEquals("new-install key $name should be true", true, stored[name])
         }
+        // The desktop's own (owner 2026-12-14): Previous shows on the player bar, and is how the desktop comes.
+        assertTrue("Previous on the player bar", afterFirstRun.current.miniPrevButton)
+        assertTrue(desktop.app.DesktopDefaults.comes(afterFirstRun.current).miniPrevButton)
 
         // An already-onboarded folder keeps its stored values (even when turned off by the listener).
         val onboardedDir = TestSettings.newDir()
@@ -204,6 +207,7 @@ class DesktopSettingsTest {
         existing.setOnboarded(true)
         existing.setCanvasUseVideos(false)
         existing.setPauseFade(false)
+        existing.setMiniPrevButton(false)
         existing.landed()
 
         val reopened = DesktopSettings.open(copiedFrom(onboardedDir))
@@ -214,6 +218,28 @@ class DesktopSettingsTest {
         reopened.landed()
         assertFalse(reopened.current.behavior.canvas.useVideos)
         assertFalse(reopened.current.sound.pauseFade)
+        assertFalse("Previous turned off stays off", reopened.current.miniPrevButton)
+    }
+
+    /** Reset look puts the desktop's own default back with the phone's (Previous on the player bar). */
+    @Test fun resetLookKeepsTheDesktopsPreviousButton() {
+        val dir = TestSettings.newDir()
+        val s = DesktopSettings.open(dir)
+        desktop.app.applyFirstRunDefaults(s)
+        s.setMiniPrevButton(false)
+        s.landed()
+        assertFalse(s.current.miniPrevButton)
+        runBlocking { desktop.ui.theme.DesktopLooks(s).reset() }
+        s.landed()
+        assertTrue("Reset look", s.current.miniPrevButton)
+        s.setMiniPrevButton(false)
+        s.landed()
+        runBlocking { desktop.ui.settings.resetKeys(s, listOf("mini_play_button")) }
+        s.landed()
+        assertFalse("a reset of other keys leaves it", s.current.miniPrevButton)
+        runBlocking { desktop.ui.settings.resetKeys(s, listOf(desktop.app.DesktopDefaults.PREVIOUS)) }
+        s.landed()
+        assertTrue("Reset this page", s.current.miniPrevButton)
     }
 
     /** Not Windows' protection: these tests check the settings file, not the sealing (SignInStoreTest does that). */

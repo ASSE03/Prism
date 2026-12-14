@@ -757,6 +757,13 @@ object NewInstall {
      */
     val motion: List<String> = listOf("cover_flight", "cover_flight_back", "backdrop_fade")
 
+    /**
+     * Another platform's own new-install defaults beside [on] (Prism for Windows: the player bar's Previous button,
+     * owner 2026-12-14). Empty on the phone. Set before a settings store is made: the first run and the look resets write
+     * them in the same change as the rest.
+     */
+    @Volatile var platformOn: List<String> = emptyList()
+
     /** How Prism comes on a phone without [BehaviorPrefs.newInstallLook]: the data classes' defaults. */
     internal val comes: AppSettings by lazy { AppSettings() }
 
@@ -2970,7 +2977,7 @@ class SettingsRepository(
     fun lookValuesOf(p: Preferences): Map<String, String> = lookOf(p)
 
     /** A new install's own defaults that are in a Look (1.8.7.6: Canvas full screen, the cover's flight both ways, the background's fade, the album pages' picture). */
-    val newInstallLookNames: Set<String> by lazy { (NewInstall.on + NewInstall.motion).filter { lookKinds[it] == 'b' }.toSet() }
+    val newInstallLookNames: Set<String> by lazy { (NewInstall.on + NewInstall.motion + NewInstall.platformOn).filter { lookKinds[it] == 'b' }.toSet() }
 
     /**
      * Of the look settings [names] just put back to how Prism comes, those that are a new install's own defaults go on
@@ -3698,7 +3705,7 @@ class SettingsRepository(
         val lookBefore = lookOf(it)
         if (it[K.canvasUseVideos] == null) it[K.canvasUseVideos] = true
         // The rest of a new install's own defaults (owner, 2026-11-13), each only where nothing was ever stored.
-        for (name in NewInstall.on + NewInstall.motion) booleanPreferencesKey(name).let { k -> if (it[k] == null) it[k] = true }
+        for (name in NewInstall.on + NewInstall.motion + NewInstall.platformOn) booleanPreferencesKey(name).let { k -> if (it[k] == null) it[k] = true }
         it[K.newInstallLook] = true
         val lookAfter = lookOf(it)
         if (lookAfter != lookBefore) onFirstRunLook?.let { tell -> runCatching { tell(lookAfter) } }

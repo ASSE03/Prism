@@ -94,7 +94,9 @@ class CrossfadePlayerTest {
         p.seekTo(25_000)
         await("a blend planned at 29 s") { p.state.value.crossfadeAtMs == 29_000L }
         await("on the next song") { p.state.value.index == 1 }
-        await("blended") { p.state.value.blendProgress < 0 && p.positionNow() > 2_000 }
+        // Half a second past the blend's end, so the capture holds the 20 ms read after it (the capture trails the
+        // player's position a little, more under a full suite's load).
+        await("blended") { p.state.value.blendProgress < 0 && p.positionNow() > 3_500 }
         val pcm = cap.samples()
         val both = together(pcm) ?: throw AssertionError("the two songs were never heard together")
         val len = both.last - both.first + 1

@@ -24,11 +24,12 @@ import desktop.ui.settings.SettingsPage
 import desktop.ui.settings.SettingsPageFrame
 
 /**
- * Settings → Downloads & data for a computer: Load ahead, and (desktop/offline) Smart Downloads with its space. Files on
+ * Settings → Downloads & data for a computer: Load ahead, and (desktop/offline) liked songs downloading by themselves
+ * and Smart Downloads with its space. Files on
  * this computer wait for B25 (D); mobile data and Data saver have no meaning here (C).
  */
 object DownloadsDataPage : PageSpec {
-    override val keys = listOf("preload", "smart_downloads", "offline_gb", "own_lossy_files")
+    override val keys = listOf("preload", "download_likes", "smart_downloads", "offline_gb", "own_lossy_files")
 
     override fun value(s: AppSettings): String = s.preload.label
 
@@ -44,6 +45,17 @@ object DownloadsDataPage : PageSpec {
                 ) { ctx.prefs.setPreload(it) }
             }
             val offline = desktop.offline.LocalOffline.current
+            // The phone's "Download liked songs automatically": on as on the phone. A sync downloads only likes this
+            // computer didn't have, never the whole list at once; turning it on downloads the likes so far.
+            if (offline != null) Group(tr(R.string.downloads)) {
+                SwitchRow(
+                    tr(R.string.download_liked_songs_automatically), s.downloadLikes,
+                    info = tr(R.string.including_likes_from_other_devices), changed = s.downloadLikes != ctx.d.downloadLikes,
+                ) {
+                    ctx.prefs.setDownloadLikes(it)
+                    if (it) offline.likesSwitchedOn()
+                }
+            }
             // desktop/offline (B25): your own song files in place of the stream.
             if (offline != null) Group(tr(R.string.local_files)) {
                 SwitchRow(

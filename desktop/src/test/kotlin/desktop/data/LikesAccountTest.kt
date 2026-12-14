@@ -46,11 +46,17 @@ class LikesAccountTest {
 
     @Volatile private var signedIn = false
 
+    @Volatile private var downloadLikes = false
+    private val downloaded = java.util.Collections.synchronizedList(mutableListOf<String>())
+
     private fun <T> withActions(block: suspend CoroutineScope.(YouTubeLibraryActions, Remote, DesktopDatabase) -> T): T = runBlocking {
         val db = DesktopDatabase.open(File(tmp.newFolder("db"), "prism.db"))
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
         val remote = Remote()
-        val a = YouTubeLibraryActions(remote, db, isSignedIn = { signedIn }, scope = scope, now = { 50_000L }, waitingFile = File(tmp.root, "like-waiting.json"))
+        val a = YouTubeLibraryActions(
+            remote, db, isSignedIn = { signedIn }, scope = scope, now = { 50_000L }, waitingFile = File(tmp.root, "like-waiting.json"),
+            downloadLikes = { downloadLikes }, download = { downloaded += it.id },
+        )
         try { block(a, remote, db) } finally { scope.cancel(); db.close() }
     }
 
@@ -227,5 +233,58 @@ class LikesAccountTest {
             assertFalse("unliked during sync $it", liked(db, song2.id))
             assertNull(a.waitingLikes()[song2.id]?.takeIf { w -> w.liked })
         }
+    }
+    /**
+     * "Download liked songs automatically" (owner 2026-12-14: on, as on the phone): a like made here downloads; a sync
+     * downloads only the likes this computer didn't have, and the first sync downloads none, so the whole list never
+     * comes down at once. A file on this computer, or the switch off, downloads nothing.
+     */
+    @Test
+    fun likedSongsDownloadThePhonesWay() = withActions { a, remote, _ ->
+        signedIn = true
+        downloadLikes = true
+        remote.account = YouTubeMusic.LikedRead(listOf(song2), complete = true)
+        a.syncLiked()
+        assertEquals("the first sync downloads nothing", emptyList<String>(), downloaded.toList())
+        a.setLiked(song1, true)
+        a.setLiked(local, true)
+        assertEquals("a like made here", listOf(song1.id), downloaded.toList())
+        val song3 = Song("vid_3", "Made-up Lantern", listOf(ArtistRef("Coastline")), durationSec = 150)
+        remote.account = YouTubeMusic.LikedRead(listOf(song3, song1, song2), complete = true)
+        a.syncLiked()
+        assertEquals("a like from another device", listOf(song1.id, song3.id), downloaded.toList())
+        downloadLikes = false
+        val song4 = Song("vid_4", "Made-up Ember", listOf(ArtistRef("Lumen Bay")), durationSec = 170)
+        a.setLiked(song4, true)
+        remote.account = YouTubeMusic.LikedRead(listOf(song4, song3, song1, song2, Song("vid_5", "Made-up Tide", listOf(ArtistRef("Me")))), complete = true)
+        a.syncLiked()
+        assertEquals("switched off", listOf(song1.id, song3.id), downloaded.toList())
+        a.setLiked(song1, false)
+        assertEquals("an unlike downloads nothing", 2, downloaded.size)
+    }
+
+    /**
+     * Neon's review (14 Dec): the first read is kept per account, not read from the likes here. A like made signed out,
+     * a file's like, or the last account's likes left here never make a sign-in download the whole list.
+     */
+    @Test
+    fun aSignInNeverDownloadsTheWholeList() = withActions { a, remote, _ ->
+        downloadLikes = true
+        signedIn = false
+        a.setLiked(local, true)
+        val song3 = Song("vid_3", "Made-up Lantern", listOf(ArtistRef("Coastline")), durationSec = 150)
+        signedIn = true
+        remote.account = YouTubeMusic.LikedRead(listOf(song2, song3), complete = true)
+        a.syncLiked()
+        assertEquals("first read with a file liked here", emptyList<String>(), downloaded.toList())
+        // Signed out and in again (another account, or the same): its first read downloads nothing either.
+        a.forgetAccount()
+        remote.account = YouTubeMusic.LikedRead(listOf(song1, song2, song3), complete = true)
+        a.syncLiked()
+        assertEquals("first read after signing in again", emptyList<String>(), downloaded.toList())
+        val song4 = Song("vid_4", "Made-up Ember", listOf(ArtistRef("Lumen Bay")), durationSec = 170)
+        remote.account = YouTubeMusic.LikedRead(listOf(song4, song1, song2, song3), complete = true)
+        a.syncLiked()
+        assertEquals("then new likes do", listOf(song4.id), downloaded.toList())
     }
 }

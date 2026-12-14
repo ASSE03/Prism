@@ -144,7 +144,10 @@ internal fun createSignIn(
     })
 }
 
-/** First run gets the phone's new-install defaults; once onboarded is stored, nothing is overwritten. */
+/**
+ * First run gets the phone's new-install defaults and the desktop's own ([DesktopDefaults]); once onboarded is stored,
+ * nothing is overwritten.
+ */
 internal fun applyFirstRunDefaults(settings: SettingsRepository) {
     if (!settings.current.onboarded) settings.setOnboarded(true)
 }
@@ -223,12 +226,16 @@ fun main(args: Array<String>) {
                 kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Default)
                     .also { shutdown.background.set(AppShutdown.stopScope(it)) }
             }
+            // The downloads are made further down (they read the likes): a like reaches them once they're there.
+            val likeDownloads = remember { java.util.concurrent.atomic.AtomicReference<desktop.offline.DesktopDownloads?>() }
             val libraryActions = remember(ytm, database, signIn) {
                 YouTubeLibraryActions(
                     remote = YouTubeLibraryRemote(ytm),
                     database = database,
                     isSignedIn = { signIn.account.value != null },
                     scope = appScope,
+                    downloadLikes = { settingsRepo.current.downloadLikes },
+                    download = { song -> likeDownloads.get()?.download(song) },
                 ).also { signIn.followLikes(it) }
             }
             // Notifications, background jobs, Last.fm and the Discord status (desktop.services); likes also reach Last.fm.
@@ -295,7 +302,10 @@ fun main(args: Array<String>) {
                     readPlaylist = { id -> var all = true; ytm.playlistAll(id) { all = false }.songs to all },
                     radio = { song -> ytm.next(song.id, "RDAMVM${song.id}").songs },
                     likedIds = { libraryActions.likedIds.value },
-                )
+                ).also { o ->
+                    o.likedSongs = { database?.read { db -> db.songs().liked() }?.map { it.toSong() }.orEmpty() }
+                    likeDownloads.set(o.downloads)
+                }
             }
             DisposableEffect(offline) { openFilesTarget = offline; onDispose { openFilesTarget = null; offline.close() } }
             // Offline mode (B24): Home, Library and pages from kept copies and downloads when there's no network.
