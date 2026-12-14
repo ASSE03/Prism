@@ -10,6 +10,7 @@ import com.prism.music.data.model.BrowseItem
 import com.prism.music.data.model.Song
 import com.prism.music.data.model.songCount
 import com.prism.music.tr
+import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -224,11 +225,14 @@ class DesktopUploads(
             }
             if (!current(gen, acc) || id == null) throw IOException(tr(R.string.uploads_couldn_t_find_it))
             remote.delete(id)
-            if (!current(gen, acc)) return@runCatching Unit
-            entities.remove(song.id)
-            val next = _lists.value.let { it.copy(songs = it.songs.filterNot { s -> s.id == song.id }) }
-            _lists.value = next
-            saveKept(acc, next)
+            // After a load that is still listing: its last write would bring the song back, or this one would drop the
+            // albums and artists it was still reading.
+            loading.withLock {
+                if (!current(gen, acc)) return@runCatching Unit
+                entities.remove(song.id)
+                val next = _lists.updateAndGet { it.copy(songs = it.songs.filterNot { s -> s.id == song.id }) }
+                saveKept(acc, next)
+            }
             log("deleted a song")
             Unit
         }.onFailure { if (it is CancellationException) throw it; failedLine("delete", it) }

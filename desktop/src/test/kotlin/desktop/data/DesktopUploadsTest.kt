@@ -232,4 +232,34 @@ class DesktopUploadsTest {
         assertTrue(first.await().isSuccess)
         assertNull(u.uploading.value)
     }
+
+    /** A delete while the list is still loading (songs on show, albums not yet): the song stays gone and the albums come. */
+    @Test fun aDeleteDuringALoadKeepsBothTheDeleteAndTheAlbums() = runBlocking<Unit> {
+        val albumsGate = kotlinx.coroutines.CompletableDeferred<Unit>()
+        val songsShown = kotlinx.coroutines.CompletableDeferred<Unit>()
+        val deleted = kotlinx.coroutines.CompletableDeferred<Unit>()
+        val slowRemote = object : UploadsRemote {
+            override suspend fun songsPage(token: String?) =
+                Parser.UploadRows(listOf(song(1, "a"), song(2, "a")), 2, null, mapOf("up1" to "entity-up1", "up2" to "entity-up2"))
+            override suspend fun albums(): Parser.UploadRows<AlbumItem> {
+                songsShown.complete(Unit)
+                albumsGate.await()
+                return Parser.UploadRows(listOf(AlbumItem("MPREb_a", "a", "Me, Myself", null)), 1, null)
+            }
+            override suspend fun artists() = Parser.UploadRows<ArtistItem>(emptyList(), 0, null)
+            override suspend fun delete(entityId: String) { deleted.complete(Unit) }
+            override suspend fun upload(name: String, size: Long, body: RequestBody) {}
+        }
+        val u = DesktopUploads(slowRemote, FilePrefs(File(tmp.root, "prefs/uploads_del.json")), File(tmp.root, "uploads_del.json"), { account })
+        val load = async(kotlinx.coroutines.Dispatchers.IO) { u.load() }
+        songsShown.await()
+        kotlinx.coroutines.withTimeout(5_000) { while (u.lists.value.songs.isEmpty()) kotlinx.coroutines.delay(5) }
+        val delete = async(kotlinx.coroutines.Dispatchers.IO) { u.delete(song(1)) }
+        deleted.await()
+        albumsGate.complete(Unit)
+        load.await()
+        assertTrue(delete.await().isSuccess)
+        assertEquals(listOf("up2"), u.lists.value.songs.map { it.id })
+        assertEquals(listOf("MPREb_a"), u.lists.value.albums.map { it.id })
+    }
 }
