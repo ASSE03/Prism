@@ -27,7 +27,7 @@ class FeedSongs(private val c: AppContainer) {
         val sources = ArrayList<List<Song>>()
         if (!mixesGiven) {
             mixesGiven = true
-            runCatching { c.forYou.mix(Discover.NEW)?.songs }.getOrNull()?.let { sources += it.shuffled() }
+            attempt("New to you") { c.forYou.mix(Discover.NEW)?.songs }?.let { sources += it.shuffled() }
             val mixes = c.forYou.mixes.value.orEmpty()
             // A mix's known songs are left out by the rules; what's left are the new ones it found.
             sources += mixes.flatMap { it.songs }.shuffled()
@@ -37,7 +37,7 @@ class FeedSongs(private val c: AppContainer) {
             val radios = coroutineScope {
                 seeds.map { seed ->
                     async {
-                        withTimeoutOrNull(RADIO_WAIT_MS) { runCatching { c.radio(seed.id, "RDAMVM${seed.id}").songs }.getOrNull() }.orEmpty()
+                        withTimeoutOrNull(RADIO_WAIT_MS) { attempt("radio of ${seed.id}") { c.radio(seed.id, "RDAMVM${seed.id}").songs } }.orEmpty()
                             .filter { it.id != seed.id }
                     }
                 }.awaitAll()
@@ -45,19 +45,45 @@ class FeedSongs(private val c: AppContainer) {
             // The radios first: they change from batch to batch, the mixes don't.
             sources.addAll(0, radios)
         }
-        FeedPicks.pick(sources, rules, seen, limit).also {
+        var picked = FeedPicks.pick(sources, rules, seen, limit)
+        if (picked.isEmpty()) {
+            // Nothing from the listener's own taste (a new listener, or signed out with nothing the radios gave): YouTube
+            // Music's own Home and the charts, under the same rules, so the feed doesn't open empty.
+            val own = sources.size
+            sources += startingSongs()
+            picked = FeedPicks.pick(sources, rules, seen, limit)
+            Log.i(TAG, "own taste gave nothing; ${picked.size} cards from Home and the charts (${sources.size - own} sources)")
+        }
+        return@withContext picked.also {
             Log.i(TAG, "${it.size} cards from ${sources.size} sources (${seeds.size} radios)")
         }
     }
 
+    /** Songs from YouTube Music's Home (quick picks and the rest, as asked signed out too), then the charts; songs before videos. */
+    private suspend fun startingSongs(): List<List<Song>> {
+        fun songsOf(shelves: List<com.prism.music.data.model.Shelf>) =
+            shelves.flatMap { it.items }.filterIsInstance<com.prism.music.data.model.SongItem>().map { it.song }
+                .sortedBy { it.isVideo } // stable: songs first, each group in YouTube's order
+        val home = attempt("Home") { songsOf(c.ytm.home().shelves) }.orEmpty()
+        val charts = attempt("charts") { songsOf(c.ytm.charts().shelves) }.orEmpty()
+        return listOf(home, charts)
+    }
+
+    /** [block]'s answer, or null, with the failure in the log (a silent one hid why the feed came up empty). */
+    private suspend fun <T> attempt(what: String, block: suspend () -> T): T? =
+        try { block() } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { Log.w(TAG, "$what failed: $e"); null }
+
     /** A few seeds not used yet: liked songs drawn at random, else songs the listener played. */
     private suspend fun seeds(): List<Song> {
-        val liked = runCatching { c.db.songs().liked().map { it.toSong() } }.getOrDefault(emptyList())
+        val liked = attempt("liked songs") { c.db.songs().liked().map { it.toSong() } }.orEmpty()
         val pool = liked.ifEmpty {
-            val ids = runCatching { c.db.discover().heardSongs().map { it.id } }.getOrDefault(emptyList()).take(HEARD_SEEDS)
-            runCatching { ids.chunked(500).flatMap { c.db.songs().getAll(it) }.map { it.toSong() } }.getOrDefault(emptyList())
-        }
-        return pool.filter { !it.isLocal && !it.isEpisode && !it.isLive && !it.isUpload && it.id !in seedsUsed }
+            val ids = attempt("heard songs") { c.db.discover().heardSongs().map { it.id } }.orEmpty().take(HEARD_SEEDS)
+            attempt("heard songs' rows") { ids.chunked(500).flatMap { c.db.songs().getAll(it) }.map { it.toSong() } }.orEmpty()
+        }.filter { !it.isLocal && !it.isEpisode && !it.isLive && !it.isUpload }
+        // A listener with only a few songs (two plays, no likes) uses them all up in one batch: when every seed has had its
+        // turn, they start over, so "try again" asks their radios again instead of nothing.
+        if (pool.isNotEmpty() && pool.all { it.id in seedsUsed }) seedsUsed.clear()
+        return pool.filter { it.id !in seedsUsed }
             .shuffled().distinctBy { it.primaryArtist.lowercase() }.take(SEEDS_A_BATCH)
             .also { list -> seedsUsed += list.map { it.id } }
     }
