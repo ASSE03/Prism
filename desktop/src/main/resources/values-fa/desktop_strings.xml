@@ -467,4 +467,6 @@
     <string name="d_sync_not_pairing">%1$s اکنون برای همگام‌سازی جفت نمی‌کند. «%2$s» را روی آن باز کنید و دوباره امتحان کنید.</string>
     <string name="d_sync_sign_in_first">%1$s وارد نشده است. به‌جای آن کد QR آن را اسکن کنید: این کار واردش می‌کند و جفتش می‌کند.</string>
     <string name="d_sync_scan_signed_out">اینجا خارج شده‌اید: کد QR را با دوربین تلفن اسکن کنید. این کار این رایانه را وارد و جفت می‌کند.</string>
+    <string name="d_sync_waiting">در انتظار تلفن. اگر به‌زودی همگام نشد، دوباره کد QR را اسکن کنید.</string>
+    <string name="d_sync_mark_failed">در %1$s وارد شدید، اما جفت‌سازی برای همگام‌سازی ذخیره نشد. دوباره کد QR آن را اسکن کنید.</string>
 </resources>

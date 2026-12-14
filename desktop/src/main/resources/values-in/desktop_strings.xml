@@ -466,4 +466,6 @@
     <string name="d_sync_not_pairing">%1$s tidak sedang menyambungkan untuk sinkronisasi. Buka %2$s di sana, lalu coba lagi.</string>
     <string name="d_sync_sign_in_first">%1$s belum login. Pindai kode QR-nya saja: itu akan login dan menyambungkannya.</string>
     <string name="d_sync_scan_signed_out">Logout di sini: pindai kode QR dengan kamera ponsel. Itu akan login di komputer ini dan menyambungkannya.</string>
+    <string name="d_sync_waiting">Menunggu ponsel. Jika tidak segera tersinkron, pindai kode QR lagi.</string>
+    <string name="d_sync_mark_failed">Sudah login di %1$s, tetapi sambungan sinkronisasi tidak bisa disimpan. Pindai kode QR-nya lagi.</string>
 </resources>

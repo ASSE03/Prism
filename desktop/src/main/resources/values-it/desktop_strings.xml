@@ -468,4 +468,6 @@
     <string name="d_sync_not_pairing">%1$s non sta associando per la sincronizzazione ora. Apri %2$s lì, poi riprova.</string>
     <string name="d_sync_sign_in_first">%1$s non ha effettuato l\'accesso. Scansiona invece il suo codice QR: così accede e si associa.</string>
     <string name="d_sync_scan_signed_out">Accesso non effettuato qui: scansiona il codice QR con la fotocamera del telefono. Fa accedere questo computer e lo associa.</string>
+    <string name="d_sync_waiting">In attesa del telefono. Se non si sincronizza a breve, scansiona di nuovo il codice QR.</string>
+    <string name="d_sync_mark_failed">Accesso effettuato su %1$s, ma non è stato possibile salvare l\'associazione per la sincronizzazione. Scansiona di nuovo il suo codice QR.</string>
 </resources>

@@ -467,4 +467,6 @@
     <string name="d_sync_not_pairing">Hindi nagpapares ang %1$s para sa sync ngayon. Buksan ang %2$s doon, saka subukan ulit.</string>
     <string name="d_sync_sign_in_first">Hindi naka-sign in ang %1$s. I-scan na lang ang QR code nito: magsa-sign in ito at magpapares.</string>
     <string name="d_sync_scan_signed_out">Naka-sign out dito: i-scan ang QR code gamit ang camera ng telepono. Magsa-sign in ang computer na ito at magpapares.</string>
+    <string name="d_sync_waiting">Hinihintay ang telepono. Kung hindi pa ito mag-sync agad, i-scan ulit ang QR code.</string>
+    <string name="d_sync_mark_failed">Naka-sign in na sa %1$s, pero hindi na-save ang pagpapares para sa sync. I-scan ulit ang QR code nito.</string>
 </resources>

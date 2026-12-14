@@ -27,30 +27,56 @@ class PhoneSyncPairings(
         if (store.getString("k:${peer.id}") == null) return
         store.putString(markKey(peer.id), "1")
         store.remove(SUSPENDED + peer.id)
-        // The account the marks were made under: a sign-in to another one drops them ([accountChanged]).
-        account()?.let { store.putString(ACCOUNT, SyncAccount.stored(it)) }
+        // Each mark keeps the account it was made under (a hash); made while the id isn't known, it has none and takes
+        // the next one that arrives ([accountChanged]), never an older account's.
+        val now = account()
+        if (now != null) store.putString(ACCOUNT_OF + peer.id, SyncAccount.stored(now)) else store.remove(ACCOUNT_OF + peer.id)
         refresh()
     }
 
     /**
-     * The phone's sign-in changed to [now]: a sign-in to another account than the marks were made under drops every
-     * sync mark (the computers have to scan again). Signing out ([now] null) keeps them: Prism's own data isn't the
-     * account's. True when marks were dropped.
+     * The phone's account key is now [now] (its data sync id): marks made under another account are dropped (those
+     * computers have to scan again); marks made while the id wasn't known take [now]. Null (signed out, or the id not
+     * known yet) changes nothing: absent to present is no change. True when marks were dropped.
      */
     fun accountChanged(now: String?): Boolean {
         now ?: return false
-        val was = store.getString(ACCOUNT) ?: run { if (read().isNotEmpty()) store.putString(ACCOUNT, SyncAccount.stored(now)); return false }
-        if (was == SyncAccount.stored(now)) return false
-        store.all().keys.filter { it.startsWith(MARK) || it.startsWith(SUSPENDED) }.forEach(store::remove)
+        val mine = SyncAccount.stored(now)
+        val legacy = store.getString(ACCOUNT)
+        var dropped = false
+        for (id in markedIds()) {
+            val was = store.getString(ACCOUNT_OF + id) ?: legacy
+            when {
+                was == null -> store.putString(ACCOUNT_OF + id, mine)
+                was == mine -> if (store.getString(ACCOUNT_OF + id) == null) store.putString(ACCOUNT_OF + id, mine)
+                else -> { unmark(id); dropped = true }
+            }
+        }
         store.remove(ACCOUNT)
         refresh()
-        return true
+        return dropped
+    }
+
+    /**
+     * The phone signed in to another account than before, straight from it (the caller can tell even while the new id
+     * isn't known yet, e.g. when its fetch failed): every mark goes, and the account records with them. Marks made
+     * after this take the new account when its id arrives.
+     */
+    fun accountSwitched() {
+        markedIds().forEach(::unmark)
+        store.remove(ACCOUNT)
+        refresh()
+    }
+
+    private fun markedIds(): List<String> = store.all().keys.filter { it.startsWith(MARK) }.map { it.removePrefix(MARK) }
+
+    private fun unmark(id: String) {
+        store.remove(markKey(id)); store.remove(SUSPENDED + id); store.remove(ACCOUNT_OF + id)
     }
 
     override fun forget(id: String) {
         forgetPairing(id)
-        store.remove(markKey(id))
-        store.remove(SUSPENDED + id)
+        unmark(id)
         refresh()
     }
 
@@ -82,8 +108,10 @@ class PhoneSyncPairings(
         private const val MARK = "y:"
         /** A sync pairing suspended: synced with another YouTube account ([SyncAccountCheck]); a new sync pairing lifts it. */
         private const val SUSPENDED = "ys:"
-        /** The account (hashed) the marks were made under. */
+        /** Before per-mark records: the one account (hashed) all marks were made under; read once, then removed. */
         const val ACCOUNT = "sync_account"
+        /** The account (hashed) a mark was made under: `ya:<id>`; none while the id wasn't known. */
+        private const val ACCOUNT_OF = "ya:"
         fun markKey(id: String) = MARK + id
 
         /** Kept in the same prefs: the playlists offer (D2) has been asked once on this phone. */
@@ -145,10 +173,14 @@ object SyncTyping {
 object SyncAccount {
     /**
      * The account's key: the data sync id (its parts without the empty ones, so "abc||" and "abc" are one account);
-     * null when signed out or not known yet (the check is then "pending": nothing is suspended or dropped).
+     * null when signed out or not known yet ([identity] tells the two apart).
      */
     fun key(dataSyncId: String?): String? =
         dataSyncId?.split("||")?.map { it.trim() }?.filter { it.isNotEmpty() }?.takeIf { it.isNotEmpty() }?.joinToString("||")
+
+    /** Where this device stands for the check: signed out, signed in with the id not known yet, or signed in to [key]. */
+    fun identity(signedIn: Boolean, dataSyncId: String?): SyncIdentity =
+        if (!signedIn) SyncIdentity.SignedOut else key(dataSyncId)?.let(SyncIdentity::Known) ?: SyncIdentity.Unknown
 
     /** How a device keeps the account its marks were made under (a hash, not the account itself). */
     fun stored(key: String): String = hex(java.security.MessageDigest.getInstance("SHA-256").digest("prism-sync-marks|$key".toByteArray()))
@@ -156,43 +188,74 @@ object SyncAccount {
     internal fun hex(b: ByteArray): String = b.joinToString("") { "%02x".format(it) }
 }
 
+/** A device's side of the account check: three states, never two (round 3: "not known" is not "signed out"). */
+sealed interface SyncIdentity {
+    /** Signed out: Prism's own data isn't any account's, so sync is allowed. */
+    data object SignedOut : SyncIdentity
+    /** Signed in, but the data sync id isn't known yet (fillIn or ensureSyncAccount still to bring it): hold. */
+    data object Unknown : SyncIdentity
+    /** Signed in to [key] ([SyncAccount.key]). */
+    data class Known(val key: String) : SyncIdentity
+
+    /** The account key, when known. */
+    val keyOrNull: String? get() = (this as? Known)?.key
+}
+
 /**
  * Sync's account check (plan-sync.md, decisions of 15 Dec), made inside a sealed Prism Connect session: at the pairing
- * (HMsg.SyncMark) and again at the start of EVERY sync session, so a sign-in to another account on either side, seen
- * or not by the other, is caught the next time they talk.
+ * (HMsg.SyncMark) and again at the start of EVERY sync session, before its first data frame, so a sign-in to another
+ * account on either side, seen or not by the other, is caught the next time they talk.
  *
- * Each side sends [prove] for its own account and checks the other's with [verify]. The proof is an HMAC keyed by the
- * session's key, so it says nothing to anyone outside the session, can't be replayed into another session, and can't
- * be blanked by anyone in between (the channel is sealed). [caller] keeps the two directions apart, so a side can't
- * hand back the other's own proof.
+ * Each side sends [prove] for its own [SyncIdentity] and checks the other's with [verify]. A known account goes as an
+ * HMAC keyed by the session's key, so it says nothing to anyone outside the session, can't be replayed into another
+ * session, and can't be blanked by anyone in between (the channel is sealed). [prove]'s caller flag keeps the two
+ * directions apart, so a side can't hand back the other's own proof.
  *
- * - [Verdict.SAME]: both signed in to one account.
- * - [Verdict.OTHER]: both signed in, to different accounts: the pair is suspended on both sides ([settle]).
- * - [Verdict.PENDING]: either side signed out or its data sync id not known yet: allowed (Prism's own data isn't the
- *   account's), nothing suspended.
+ * - [Verdict.SAME]: both signed in to one account: go.
+ * - [Verdict.PENDING]: either side signed out: go (Prism's own data isn't the account's).
+ * - [Verdict.HOLD]: neither side signed out, and either side's id isn't known yet: no data this session, nothing
+ *   suspended; try again at the next session.
+ * - [Verdict.OTHER]: both signed in, to different accounts: the pair is suspended on both sides, no data.
  */
 object SyncAccountCheck {
-    enum class Verdict { SAME, OTHER, PENDING }
+    enum class Verdict { SAME, OTHER, PENDING, HOLD }
 
-    /** What this side sends for [accountKey] ([SyncAccount.key]); "" when it has none. [sessionKey]: a key both sides of this session hold. */
-    fun prove(sessionKey: ByteArray, accountKey: String?, caller: Boolean): String =
-        if (accountKey == null) "" else SyncAccount.hex(mac(sessionKey, "${if (caller) "c" else "s"}|$accountKey"))
+    /** What a session does after [settle]: [GO] exchanges data; [HOLD] and [SUSPENDED] send none and end it. */
+    enum class Outcome { GO, HOLD, SUSPENDED }
 
-    /** Checks [theirProof] (sent by the caller when [theyAreCaller]) against this side's [myAccountKey], in constant time. */
-    fun verify(sessionKey: ByteArray, myAccountKey: String?, theirProof: String, theyAreCaller: Boolean): Verdict {
-        if (theirProof.isEmpty() || myAccountKey == null) return Verdict.PENDING
-        val want = prove(sessionKey, myAccountKey, theyAreCaller).toByteArray()
-        return if (java.security.MessageDigest.isEqual(want, theirProof.toByteArray())) Verdict.SAME else Verdict.OTHER
+    private const val SIGNED_OUT = "out"
+    private const val NOT_KNOWN = "hold"
+
+    /** What this side sends for [me]. [sessionKey]: a key both sides of this session hold; [caller]: this side opened it. */
+    fun prove(sessionKey: ByteArray, me: SyncIdentity, caller: Boolean): String = when (me) {
+        SyncIdentity.SignedOut -> SIGNED_OUT
+        SyncIdentity.Unknown -> NOT_KNOWN
+        is SyncIdentity.Known -> SyncAccount.hex(mac(sessionKey, "${if (caller) "c" else "s"}|${me.key}"))
+    }
+
+    /**
+     * Checks [theirProof] (sent by the caller when [theyAreCaller]) against [me], in constant time. A proof that is none
+     * of the three (empty, or garbled) counts as "not known": HOLD, never a pass.
+     */
+    fun verify(sessionKey: ByteArray, me: SyncIdentity, theirProof: String, theyAreCaller: Boolean): Verdict {
+        val theyAreOut = theirProof == SIGNED_OUT
+        val theyAreKnown = theirProof.length == 64 && theirProof.all { it in '0'..'9' || it in 'a'..'f' }
+        return when {
+            me == SyncIdentity.SignedOut || theyAreOut -> Verdict.PENDING
+            me !is SyncIdentity.Known || !theyAreKnown -> Verdict.HOLD
+            java.security.MessageDigest.isEqual(prove(sessionKey, me, theyAreCaller).toByteArray(), theirProof.toByteArray()) -> Verdict.SAME
+            else -> Verdict.OTHER
+        }
     }
 
     /**
      * What a sync session does with the [verdict] for [peer]: OTHER suspends the pair here (the other side sees the same
-     * verdict and suspends its own) and the session stops (false); otherwise it goes on (true).
+     * verdict and suspends its own); HOLD changes nothing. Only [Outcome.GO] lets data go either way.
      */
-    fun settle(verdict: Verdict, peer: SyncPeer, pairings: SyncPairings): Boolean {
-        if (verdict != Verdict.OTHER) return true
-        pairings.suspend(peer.id)
-        return false
+    fun settle(verdict: Verdict, peer: SyncPeer, pairings: SyncPairings): Outcome = when (verdict) {
+        Verdict.SAME, Verdict.PENDING -> Outcome.GO
+        Verdict.HOLD -> Outcome.HOLD
+        Verdict.OTHER -> { pairings.suspend(peer.id); Outcome.SUSPENDED }
     }
 
     private fun mac(sessionKey: ByteArray, text: String): ByteArray {
@@ -203,4 +266,35 @@ object SyncAccountCheck {
 
     private fun hmac(key: ByteArray, data: ByteArray): ByteArray =
         javax.crypto.Mac.getInstance("HmacSHA256").apply { init(javax.crypto.spec.SecretKeySpec(key, "HmacSHA256")) }.doFinal(data)
+}
+
+/**
+ * A sign-in as the phone sees it, for telling a switch to another account from the same one (the desktop has its own
+ * AccountChange with the same rules). Only compared in memory; never stored or sent.
+ */
+data class SyncSession(val cookie: String, val authUser: Int, val dataSyncId: String, val email: String) {
+    companion object {
+        /** Null when signed out. */
+        fun of(signedIn: Boolean, cookie: String, authUser: Int, dataSyncId: String, email: String): SyncSession? =
+            if (signedIn) SyncSession(cookie, authUser, dataSyncId, email.trim()) else null
+
+        /**
+         * Signed in to another account straight from [before] (never through a sign-out): the same session is the same
+         * account unless its channel, or a data sync id or email both know, changed; another session is the same account only when
+         * the email or the data sync id both know say so (not knowing counts as another).
+         */
+        fun switched(before: SyncSession?, now: SyncSession?): Boolean {
+            if (before == null || now == null) return false
+            val a = SyncAccount.key(before.dataSyncId)
+            val b = SyncAccount.key(now.dataSyncId)
+            val emails = before.email.isNotEmpty() && now.email.isNotEmpty()
+            // The phone saves a new session before its account info, so an email both know that changes later counts too.
+            if (before.cookie == now.cookie) return before.authUser != now.authUser || (a != null && b != null && a != b) ||
+                (emails && !before.email.equals(now.email, ignoreCase = true))
+            val ids = a != null && b != null
+            if (!emails && !ids) return true
+            if (emails && !before.email.equals(now.email, ignoreCase = true)) return true
+            return ids && a != b
+        }
+    }
 }

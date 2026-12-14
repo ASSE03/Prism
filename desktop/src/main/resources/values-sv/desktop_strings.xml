@@ -467,4 +467,6 @@
     <string name="d_sync_not_pairing">%1$s parkopplar inte för synk just nu. Öppna %2$s där och försök igen.</string>
     <string name="d_sync_sign_in_first">%1$s är inte inloggad. Skanna dess QR-kod i stället: det loggar in och parkopplar den.</string>
     <string name="d_sync_scan_signed_out">Utloggad här: skanna QR-koden med telefonens kamera. Det loggar in den här datorn och parkopplar den.</string>
+    <string name="d_sync_waiting">Väntar på telefonen. Om den inte synkar snart, skanna QR-koden igen.</string>
+    <string name="d_sync_mark_failed">Inloggad på %1$s, men synkparkopplingen kunde inte sparas. Skanna dess QR-kod igen.</string>
 </resources>

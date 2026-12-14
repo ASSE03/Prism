@@ -468,4 +468,6 @@
     <string name="d_sync_not_pairing">%1$s no está vinculando para sincronizar ahora. Abre %2$s en él y vuelve a intentarlo.</string>
     <string name="d_sync_sign_in_first">%1$s no tiene sesión iniciada. Escanea su código QR: así inicia sesión y se vincula.</string>
     <string name="d_sync_scan_signed_out">Sesión cerrada aquí: escanea el código QR con la cámara del teléfono. Inicia sesión en este ordenador y lo vincula.</string>
+    <string name="d_sync_waiting">Esperando al teléfono. Si no se sincroniza pronto, vuelve a escanear el código QR.</string>
+    <string name="d_sync_mark_failed">Sesión iniciada en %1$s, pero no se pudo guardar la vinculación para sincronizar. Vuelve a escanear su código QR.</string>
 </resources>

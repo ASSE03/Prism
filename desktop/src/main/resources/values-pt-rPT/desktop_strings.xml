@@ -468,4 +468,6 @@
     <string name="d_sync_not_pairing">%1$s não está a emparelhar para sincronizar agora. Abra %2$s nele e tente novamente.</string>
     <string name="d_sync_sign_in_first">%1$s não tem sessão iniciada. Leia antes o código QR dele: isso inicia a sessão e emparelha-o.</string>
     <string name="d_sync_scan_signed_out">Sessão terminada aqui: leia o código QR com a câmara do telemóvel. Isso inicia sessão neste computador e emparelha-o.</string>
+    <string name="d_sync_waiting">À espera do telemóvel. Se não sincronizar em breve, leia o código QR novamente.</string>
+    <string name="d_sync_mark_failed">Sessão iniciada em %1$s, mas não foi possível guardar o emparelhamento para sincronizar. Leia o código QR dele novamente.</string>
 </resources>

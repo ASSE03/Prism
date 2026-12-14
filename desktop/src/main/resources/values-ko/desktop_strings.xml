@@ -466,4 +466,6 @@
     <string name="d_sync_not_pairing">%1$s은(는) 지금 동기화를 위한 페어링 중이 아닙니다. 그 기기에서 %2$s을 열고 다시 시도하세요.</string>
     <string name="d_sync_sign_in_first">%1$s에 로그인되어 있지 않습니다. 대신 QR 코드를 스캔하세요. 로그인하고 페어링합니다.</string>
     <string name="d_sync_scan_signed_out">여기는 로그아웃 상태입니다. 휴대전화 카메라로 QR 코드를 스캔하세요. 이 컴퓨터에 로그인하고 페어링합니다.</string>
+    <string name="d_sync_waiting">휴대전화를 기다리는 중입니다. 곧 동기화되지 않으면 QR 코드를 다시 스캔하세요.</string>
+    <string name="d_sync_mark_failed">%1$s에 로그인했지만 동기화 페어링을 저장하지 못했습니다. QR 코드를 다시 스캔하세요.</string>
 </resources>

@@ -105,8 +105,10 @@ class SignInController(
 
     init {
         // A sign-in to another YouTube account drops this computer's sync marks; signing out keeps them.
-        store.onChange { _, now ->
+        store.onChange { previous, now ->
             _signedOut.value = now == null
+            // Another account straight from the last: the marks go now, even before its data sync id is known.
+            if (AccountChange.of(previous, now) == AccountChange.SWITCHED) runCatching { pairings.accountSwitched() }
             runCatching { pairings.accountChanged(now?.let { SyncAccount.key(it.dataSyncId) }) }
         }
     }

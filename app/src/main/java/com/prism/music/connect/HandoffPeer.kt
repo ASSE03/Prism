@@ -15,10 +15,10 @@ interface HandoffLocal {
     /** What this device says it is in its hello: "tv" or "phone" (a computer says "computer"). */
     val kind: String get() = if (isTv) "tv" else "phone"
     /**
-     * Phone/desktop sync: this device's YouTube account key (com.prism.music.sync.control.SyncAccount.key), or null when
-     * signed out. Only a salted proof of it goes on the link, so the other side learns "same account or not".
+     * Phone/desktop sync: where this device stands for the account check (signed out, signed in with the id not known
+     * yet, or signed in to a known account). Only a proof keyed by the session goes on the link, sealed.
      */
-    val syncAccount: String? get() = null
+    val syncIdentity: com.prism.music.sync.control.SyncIdentity get() = com.prism.music.sync.control.SyncIdentity.SignedOut
     /** The pairing key shared with [device] (hex), or null. */
     fun secretFor(device: String): String?
     fun savePairing(device: String, name: String, secret: String)
@@ -365,7 +365,7 @@ class HandoffPeer(
                 val peer = LinkPeer(ch.device, them, ch.tv, computer = ch.kind == KIND_COMPUTER)
                 if (!peer.computer) { link.send(HMsg.Ok); return HandoffResult.Done(peer = peer) }
                 // The account check inside the sealed session (never in the clear): keyed by this session's key.
-                link.send(HMsg.SyncMark(com.prism.music.sync.control.SyncAccountCheck.prove(toReceiver, local.syncAccount, caller = true)))
+                link.send(HMsg.SyncMark(com.prism.music.sync.control.SyncAccountCheck.prove(toReceiver, local.syncIdentity, caller = true)))
                 when (val r = link.read()) {
                     HMsg.SyncMarked -> HandoffResult.Done(peer = peer.copy(synced = true))
                     is HMsg.Denied -> HandoffResult.Failed(r.reason)

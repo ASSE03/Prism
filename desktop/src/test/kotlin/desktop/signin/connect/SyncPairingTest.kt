@@ -325,11 +325,11 @@ class SyncPairingTest {
         val key = c.syncPairings.keyFor(phone.device)!!
         // What the sync runner does at the start of a session (both sides): the phone has since signed in elsewhere.
         val session = ByteArray(32) { 3 }
-        val theirs = com.prism.music.sync.control.SyncAccountCheck.prove(session, "elsewhere", caller = true)
-        val mine = com.prism.music.sync.control.SyncAccount.key(store.current()!!.dataSyncId)
+        val theirs = com.prism.music.sync.control.SyncAccountCheck.prove(session, com.prism.music.sync.control.SyncIdentity.Known("elsewhere"), caller = true)
+        val mine = com.prism.music.sync.control.SyncAccount.identity(true, store.current()!!.dataSyncId)
         val verdict = com.prism.music.sync.control.SyncAccountCheck.verify(session, mine, theirs, theyAreCaller = true)
         assertEquals(com.prism.music.sync.control.SyncAccountCheck.Verdict.OTHER, verdict)
-        assertFalse(com.prism.music.sync.control.SyncAccountCheck.settle(verdict, peer, c.syncPairings))
+        assertEquals(com.prism.music.sync.control.SyncAccountCheck.Outcome.SUSPENDED, com.prism.music.sync.control.SyncAccountCheck.settle(verdict, peer, c.syncPairings))
         assertEquals(setOf(phone.device), c.syncPanel.suspended.value)
         assertNull(c.syncPairings.keyFor(phone.device))
         assertTrue(PairingStore(dir).isSuspended(phone.device))
@@ -408,7 +408,8 @@ class SyncPairingTest {
         var account: String? = null
         override val name = "Test Pixel"
         override val device = "test-phone-device"
-        override val syncAccount: String? get() = account
+        override val syncIdentity: com.prism.music.sync.control.SyncIdentity
+            get() = account?.let { com.prism.music.sync.control.SyncIdentity.Known(it) } ?: com.prism.music.sync.control.SyncIdentity.SignedOut
         override fun secretFor(device: String): String? = saved[device]
         override fun savePairing(device: String, name: String, secret: String) { saved[device] = secret }
         override fun forget(device: String) { saved.remove(device) }
@@ -416,5 +417,58 @@ class SyncPairingTest {
         override fun snapshot(): com.prism.music.connect.HandoffSnapshot? = null
         override fun takeOver(s: com.prism.music.connect.HandoffSnapshot, from: String): String? = "no"
         override fun stepAside() = Unit
+    }
+
+    /**
+     * Round 3, item 2: marks under A, signed out, then phone P2 (account B, its id not sent) signs this computer in for
+     * sync: when fillIn brings B's id, A's marks go and P2's stays (it was made while B's id was unknown).
+     */
+    @Test fun aSignInWhoseIdArrivesLaterKeepsItsOwnMarkAndDropsTheOldAccounts() {
+        assertTrue(store.signInFromTagged(FakeSignIn.tagged) is desktop.signin.SignInResult.Done)
+        c.openSyncPairing()
+        val p1 = ProposedPhone(device = "phone-a")
+        assertTrue(p1.ask(port, ProposedPhone.Ask.SyncPair) { c.code.value } is ProposedPhone.Result.Done)
+        assertTrue(pairings.isSync("phone-a"))
+        c.closeSyncPairing()
+        assertTrue(c.signOut())
+        assertTrue(pairings.isSync("phone-a"))
+        // P2 on account B, from the sign-in page, without its data sync id.
+        c.openPhone()
+        val b = FakeSignIn.tagged.filterKeys { it != "data_sync_id" }.mapValues { (k, v) -> if (k == "account_email") "s:someone@example.com" else v }
+        val p2 = ProposedPhone(device = "phone-b")
+        assertTrue(p2.ask(port, ProposedPhone.Ask.Pair) { c.code.value } is ProposedPhone.Result.Done)
+        assertTrue(p2.ask(port, ProposedPhone.Ask.SignIn(b, sync = true)) { null } is ProposedPhone.Result.Done)
+        // Item 3: marked before the Ok came back (no waiting).
+        assertTrue(pairings.isSync("phone-b"))
+        assertTrue(pairings.isSync("phone-a"))
+        kotlinx.coroutines.runBlocking { store.fillIn({ null to "5550001||" }, { null }) }
+        assertFalse(pairings.isSync("phone-a"))
+        assertTrue(pairings.isSync("phone-b"))
+        assertEquals(listOf("phone-b"), PairingStore(dir).syncPeers.value.map { it.id })
+    }
+
+    /** Round 3, item 2: a sign-in to another account straight from the last drops the marks at once, id or not. */
+    @Test fun aSwitchDropsTheMarksBeforeTheNewIdIsKnown() {
+        assertTrue(store.signInFromTagged(FakeSignIn.tagged) is desktop.signin.SignInResult.Done)
+        c.openSyncPairing()
+        val p1 = ProposedPhone(device = "phone-a")
+        assertTrue(p1.ask(port, ProposedPhone.Ask.SyncPair) { c.code.value } is ProposedPhone.Result.Done)
+        val b = FakeSignIn.tagged.filterKeys { it != "data_sync_id" }.mapValues { (k, v) ->
+            when (k) { "account_email" -> "s:someone@example.com"; "cookie" -> "s:SAPISID=other; SID=other"; else -> v }
+        }
+        assertTrue(store.signInFromTagged(b) is desktop.signin.SignInResult.Done)
+        assertFalse(pairings.isSync("phone-a"))
+    }
+
+    /** Round 3, item 3: a sign-in whose link didn't ask for sync marks nothing. */
+    @Test fun aSignInWithoutSyncMarksNothing() {
+        c.openPhone()
+        val phone = ProposedPhone()
+        assertTrue(phone.ask(port, ProposedPhone.Ask.Pair) { c.code.value } is ProposedPhone.Result.Done)
+        assertTrue(phone.ask(port, ProposedPhone.Ask.SignIn(FakeSignIn.tagged, sync = false)) { null } is ProposedPhone.Result.Done)
+        assertTrue(store.signedIn)
+        Thread.sleep(200)
+        assertFalse(pairings.isSync(phone.device))
+        assertTrue(control.firstSyncs.isEmpty())
     }
 }

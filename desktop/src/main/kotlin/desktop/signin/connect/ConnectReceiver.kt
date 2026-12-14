@@ -268,7 +268,7 @@ class ConnectReceiver(
             // Settings → Sync's pairing: the account check inside this sealed session (keyed by its key), then this
             // side marks, and only then says so; the phone marks its side on that word alone.
             is HMsg.SyncMark -> {
-                val verdict = com.prism.music.sync.control.SyncAccountCheck.verify(toReceiver, accountKey(), cmd.acct, theyAreCaller = true)
+                val verdict = com.prism.music.sync.control.SyncAccountCheck.verify(toReceiver, identity(), cmd.acct, theyAreCaller = true)
                 val why = runCatching { onSyncMark(SyncAsk(hello.device, them, fresh, verdict, name)) }.getOrElse { SignInStrings.ONLY_SIGN_IN }
                 if (why == null) { _note.value = ConnectNote.Paired(them); link.send(HMsg.SyncMarked) } else link.send(HMsg.Denied(why))
             }
@@ -336,10 +336,11 @@ class ConnectReceiver(
         val r = synchronized(this) { if (running && !link.closed) store.signIn(incoming) else null } ?: return
         when (r) {
             is SignInResult.Done -> {
-                link.send(HMsg.Ok)
+                // The sync mark first, then the Ok the phone marks its side on; a mark that fails is said, not hidden.
+                val marked = !sync || runCatching { onPeer(PeerDone(device, them)) }.isSuccess
+                link.send(if (marked) HMsg.Ok else HMsg.Denied(com.prism.music.tr(com.prism.music.R.string.d_sync_mark_failed, name)))
                 _note.value = ConnectNote.SignedIn(them, r.account)
                 onSignedIn(r.account)
-                if (sync) runCatching { onPeer(PeerDone(device, them)) }
             }
             is SignInResult.Refused -> refuse(r.reason)
         }
@@ -428,8 +429,9 @@ class ConnectReceiver(
         return "prism://pair?h=${enc(host)}&p=$p&n=${enc(name)}&c=$c&${if (signIn) "s=1&" else ""}y=1"
     }
 
-    /** This computer's account for sync's check (its data sync id; null signed out or not filled in yet). */
-    private fun accountKey(): String? = store.current()?.let { com.prism.music.sync.control.SyncAccount.key(it.dataSyncId) }
+    /** Where this computer stands for sync's check: signed out, signed in with the id not filled in yet, or known. */
+    private fun identity(): com.prism.music.sync.control.SyncIdentity =
+        com.prism.music.sync.control.SyncAccount.identity(store.current() != null, store.current()?.dataSyncId)
 
     companion object {
         /**

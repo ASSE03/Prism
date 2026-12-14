@@ -466,4 +466,6 @@
     <string name="d_sync_not_pairing">%1$s hiện không ghép nối để đồng bộ. Mở %2$s trên đó rồi thử lại.</string>
     <string name="d_sync_sign_in_first">%1$s chưa đăng nhập. Hãy quét mã QR của nó: việc này sẽ đăng nhập và ghép nối.</string>
     <string name="d_sync_scan_signed_out">Đã đăng xuất ở đây: quét mã QR bằng camera điện thoại. Việc này đăng nhập máy tính này và ghép nối nó.</string>
+    <string name="d_sync_waiting">Đang chờ điện thoại. Nếu chưa đồng bộ sớm, hãy quét lại mã QR.</string>
+    <string name="d_sync_mark_failed">Đã đăng nhập trên %1$s nhưng không lưu được ghép nối để đồng bộ. Hãy quét lại mã QR của nó.</string>
 </resources>

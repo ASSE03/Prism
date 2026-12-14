@@ -469,4 +469,6 @@
     <string name="d_sync_not_pairing">%1$s teď nepáruje pro synchronizaci. Otevřete na něm %2$s a zkuste to znovu.</string>
     <string name="d_sync_sign_in_first">%1$s není přihlášený. Naskenujte místo toho jeho QR kód: tím se přihlásí a spáruje.</string>
     <string name="d_sync_scan_signed_out">Zde odhlášeno: naskenujte QR kód fotoaparátem telefonu. Tím se tento počítač přihlásí a spáruje.</string>
+    <string name="d_sync_waiting">Čeká se na telefon. Pokud se brzy nesynchronizuje, naskenujte QR kód znovu.</string>
+    <string name="d_sync_mark_failed">Přihlášeno na %1$s, ale párování pro synchronizaci se nepodařilo uložit. Naskenujte jeho QR kód znovu.</string>
 </resources>

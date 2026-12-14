@@ -171,6 +171,16 @@ class SyncUiTest {
         rule.onNodeWithText(tr(R.string.device_sync_suspended)).performScrollTo().assertIsDisplayed()
     }
 
+    /** Round 3, item 4: a pair that never finished a session waits for the phone (scan again), never reads as synced. */
+    @Test fun aPairThatNeverSyncedWaitsForThePhone() {
+        val pairings = MemorySyncPairings().apply { pair(phone.id, "aa") }
+        val control = PendingSyncControl(pairings)
+        SyncSetup(pairings, { control }).paired(phone)
+        showSettings(FakePanel(control), TestSettings.fresh())
+        rule.onNodeWithText(tr(R.string.d_sync_waiting)).performScrollTo().assertIsDisplayed()
+        rule.onNodeWithText(tr(R.string.device_sync_not_yet)).assertDoesNotExist()
+    }
+
     @Test fun pairADeviceShowsTheQrAndListensOnlyWhileShown() {
         val panel = FakePanel(PendingSyncControl(MemorySyncPairings()))
         showSettings(panel, TestSettings.fresh())

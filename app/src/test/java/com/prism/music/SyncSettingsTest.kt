@@ -11,6 +11,9 @@ import com.prism.music.sync.control.PendingSyncControl
 import com.prism.music.sync.control.SyncPeer
 import com.prism.music.sync.control.SyncState
 import com.prism.music.sync.control.SyncTyping
+import com.prism.music.sync.control.SyncAccountCheck.Outcome
+import com.prism.music.sync.control.SyncAccountCheck.Verdict
+import com.prism.music.sync.control.SyncIdentity
 import com.prism.music.ui.screens.SettingsIndex
 import com.prism.music.ui.screens.settings.SettingsPageId
 import com.prism.music.ui.screens.settings.SettingsTags
@@ -190,8 +193,10 @@ class SyncSettingsTest : ListeningPageHarness(SettingsPageId.SPEAKERS_TVS_BROWSE
     /** Round 2, B: a pair suspended by a session's account check says so, and has no key for the transport. */
     @Test fun aSuspendedComputerSaysSo() {
         pairComputer()
-        assertTrue(com.prism.music.sync.control.SyncAccountCheck.settle(com.prism.music.sync.control.SyncAccountCheck.Verdict.SAME, pc, container.handoff.syncPairings))
-        assertFalse(com.prism.music.sync.control.SyncAccountCheck.settle(com.prism.music.sync.control.SyncAccountCheck.Verdict.OTHER, pc, container.handoff.syncPairings))
+        val check = com.prism.music.sync.control.SyncAccountCheck
+        assertEquals(Outcome.GO, check.settle(Verdict.SAME, pc, container.handoff.syncPairings))
+        assertEquals(Outcome.HOLD, check.settle(Verdict.HOLD, pc, container.handoff.syncPairings))
+        assertEquals(Outcome.SUSPENDED, check.settle(Verdict.OTHER, pc, container.handoff.syncPairings))
         assertNull(container.handoff.syncPairings.keyFor(pc.id))
         show()
         val devices = tr(R.string.device_sync_devices)
@@ -201,5 +206,24 @@ class SyncSettingsTest : ListeningPageHarness(SettingsPageId.SPEAKERS_TVS_BROWSE
         // Pairing again lifts it.
         pairComputer()
         assertEquals("ab".repeat(32), container.handoff.syncPairings.keyFor(pc.id))
+    }
+
+    /** Round 3, items 1-2: the phone's identity has three states, and a switch drops the marks before the id is known. */
+    @Test fun aSwitchOnThePhoneDropsTheMarksBeforeTheIdIsKnown() {
+        assertEquals(SyncIdentity.SignedOut, container.handoff.syncIdentity)
+        kotlinx.coroutines.runBlocking { container.settings.saveAccount("SAPISID=one; SID=one", "", "") }
+        compose.waitUntil(5_000) { stored.isLoggedIn }
+        assertEquals(SyncIdentity.Unknown, container.handoff.syncIdentity)
+        kotlinx.coroutines.runBlocking { container.settings.saveIdentity(0, "acct-a||") }
+        compose.waitUntil(5_000) { container.handoff.syncIdentity == SyncIdentity.Known("acct-a") }
+        container.settings.saveAccountInfo("A", "a@example.com", null)
+        Thread.sleep(300)
+        pairComputer()
+        assertEquals(listOf(pc), container.handoff.syncPairings.peers.value)
+        // Another account's session, its id not fetched (the fetch failed): dropped now.
+        kotlinx.coroutines.runBlocking { container.settings.saveAccount("SAPISID=two; SID=two", "", "") }
+        container.settings.saveAccountInfo("B", "b@example.com", null)
+        compose.waitUntil(5_000) { container.handoff.syncPairings.peers.value.isEmpty() }
+        assertEquals(SyncIdentity.Unknown, container.handoff.syncIdentity)
     }
 }

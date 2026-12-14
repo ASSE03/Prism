@@ -29,12 +29,16 @@ class PairingStore(
      * Sync. [suspended]: found synced with another YouTube account (SyncAccountCheck); a new sync pairing lifts it.
      */
     @Serializable
-    private data class Paired(val name: String, val key: String, val sync: Boolean = false, val suspended: Boolean = false)
+    private data class Paired(
+        val name: String, val key: String, val sync: Boolean = false, val suspended: Boolean = false,
+        /** The account (SyncAccount.stored) this sync mark was made under; null while the id wasn't known. */
+        val account: String? = null,
+    )
 
     @Serializable
     private data class Data(
         val me: String, val pairs: Map<String, Paired> = emptyMap(),
-        /** The account (SyncAccount.stored) the sync marks were made under; a sign-in to another drops them. */
+        /** Before per-mark records: the one account all marks were made under; moved onto the marks when read. */
         val syncAccount: String? = null,
     )
 
@@ -42,6 +46,7 @@ class PairingStore(
     private var data: Data = sealed.read()
         ?.let { runCatching { json.decodeFromString(Data.serializer(), it.decodeToString()) }.getOrNull() }
         ?.takeIf { it.me.isNotBlank() }
+        ?.let { d -> if (d.syncAccount == null) d else d.copy(pairs = d.pairs.mapValues { (_, p) -> if (p.sync && p.account == null) p.copy(account = d.syncAccount) else p }, syncAccount = null) }
         ?: Data(UUID.randomUUID().toString()).also { fresh -> runCatching { sealed.write(json.encodeToString(Data.serializer(), fresh).toByteArray()) } }
 
     private val _phones = MutableStateFlow(data.pairs.mapValues { it.value.name })
@@ -69,34 +74,52 @@ class PairingStore(
         // A pairing again keeps its sync mark (the same phone, new keys).
         val was = data.pairs[device]
         val pairs = (data.pairs - device).entries.toList().takeLast(MAX_PAIRS - 1).associate { it.key to it.value } +
-            (device to Paired(name, secret, was?.sync == true, was?.suspended == true))
+            (device to Paired(name, secret, was?.sync == true, was?.suspended == true, was?.account))
         data = data.copy(pairs = pairs)
         write()
     }
 
-    /** Marks a paired phone as a sync pairing, made under [account] (null: signed out); nothing when it isn't paired. */
+    /**
+     * Marks a paired phone as a sync pairing, made under [account] (SyncAccount.key; null while signed out or the id
+     * isn't known: the mark then takes the next account that arrives, never an older one's). Nothing when it isn't paired.
+     */
     @Synchronized fun markSync(device: String, account: String? = null) {
         val p = data.pairs[device] ?: return
-        data = data.copy(pairs = data.pairs + (device to p.copy(sync = true, suspended = false)), syncAccount = account?.let(SyncAccount::stored) ?: data.syncAccount)
+        data = data.copy(pairs = data.pairs + (device to p.copy(sync = true, suspended = false, account = account?.let(SyncAccount::stored))))
         write()
     }
 
     /**
-     * This computer's sign-in changed to [now] (SyncAccount.key): a sign-in to another account than the marks were made
-     * under drops every sync mark (the phones keep their Connect pairing but have to scan again for sync). Signing out
-     * ([now] null) keeps them. True when marks were dropped.
+     * This computer's account key is now [now] (SyncAccount.key): marks made under another account are dropped (those
+     * phones keep their Connect pairing but have to scan again for sync); marks made while the id wasn't known take
+     * [now]. Null (signed out, or the id not known yet) changes nothing: absent to present is no change. True when
+     * marks were dropped.
      */
     @Synchronized fun accountChanged(now: String?): Boolean {
         now ?: return false
-        val was = data.syncAccount
-        if (was == null) {
-            if (data.pairs.values.any { it.sync }) { data = data.copy(syncAccount = SyncAccount.stored(now)); write() }
-            return false
+        val mine = SyncAccount.stored(now)
+        var dropped = false
+        var changed = false
+        val pairs = data.pairs.mapValues { (_, p) ->
+            when {
+                !p.sync -> p
+                p.account == null -> { changed = true; p.copy(account = mine) }
+                p.account == mine -> p
+                else -> { dropped = true; changed = true; p.copy(sync = false, suspended = false, account = null) }
+            }
         }
-        if (was == SyncAccount.stored(now)) return false
-        data = data.copy(pairs = data.pairs.mapValues { it.value.copy(sync = false, suspended = false) }, syncAccount = null)
+        if (changed) { data = data.copy(pairs = pairs); write() }
+        return dropped
+    }
+
+    /**
+     * Signed in to another account straight from the last (AccountChange.SWITCHED), even while the new id isn't known
+     * yet: every sync mark goes with its account record. Marks made after it take the new account when its id arrives.
+     */
+    @Synchronized fun accountSwitched() {
+        if (data.pairs.values.none { it.sync }) return
+        data = data.copy(pairs = data.pairs.mapValues { it.value.copy(sync = false, suspended = false, account = null) })
         write()
-        return true
     }
 
     @Synchronized fun isSync(device: String): Boolean = data.pairs[device]?.sync == true

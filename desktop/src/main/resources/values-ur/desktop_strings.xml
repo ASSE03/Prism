@@ -467,4 +467,6 @@
     <string name="d_sync_not_pairing">%1$s ابھی سنک کے لیے نہیں جوڑ رہا۔ اس پر %2$s کھولیں، پھر دوبارہ کوشش کریں۔</string>
     <string name="d_sync_sign_in_first">%1$s سائن ان نہیں ہے۔ اس کے بجائے اس کا QR کوڈ اسکین کریں: اس سے یہ سائن ان ہو کر جڑ جاتا ہے۔</string>
     <string name="d_sync_scan_signed_out">یہاں سائن آؤٹ ہے: فون کے کیمرے سے QR کوڈ اسکین کریں۔ اس سے یہ کمپیوٹر سائن ان ہو کر جڑ جاتا ہے۔</string>
+    <string name="d_sync_waiting">فون کا انتظار ہے۔ اگر جلد سنک نہ ہو تو QR کوڈ دوبارہ اسکین کریں۔</string>
+    <string name="d_sync_mark_failed">%1$s پر سائن ان ہو گیا، لیکن سنک کا جوڑ محفوظ نہیں ہو سکا۔ اس کا QR کوڈ دوبارہ اسکین کریں۔</string>
 </resources>

@@ -494,6 +494,9 @@ val speakersTvsBrowserIndex: List<SettingEntry> by lazy {
             SettingEntry(page, sync, tr(R.string.device_sync_devices), syncWords),
             SettingEntry(page, sync, tr(R.string.device_sync_now), syncWords + " " + tr(R.string.device_sync_now_info)),
             SettingEntry(page, sync, tr(R.string.device_sync_pair), syncWords + " " + tr(R.string.device_sync_scan)),
+            // In the devices' sheet, and in Pair a device's sheet.
+            SettingEntry(page, sync, tr(R.string.device_sync_forget), syncWords + " " + tr(R.string.cn_paired_keywords)),
+            SettingEntry(page, sync, tr(R.string.device_sync_type), syncWords + " " + tr(R.string.address) + " " + tr(R.string.pairing_code)),
             SettingEntry(page, sync, tr(R.string.device_sync_look), syncWords + " " + tr(R.string.device_sync_look_info)),
         )
     }

@@ -467,4 +467,6 @@
     <string name="d_sync_not_pairing">%1$s koppelt nu niet voor synchronisatie. Open daar %2$s en probeer het opnieuw.</string>
     <string name="d_sync_sign_in_first">%1$s is niet ingelogd. Scan in plaats daarvan de QR-code: dan logt hij in en koppelt hij.</string>
     <string name="d_sync_scan_signed_out">Hier uitgelogd: scan de QR-code met de camera van je telefoon. Dat logt deze computer in en koppelt hem.</string>
+    <string name="d_sync_waiting">Wachten op de telefoon. Synchroniseert hij niet snel, scan de QR-code dan opnieuw.</string>
+    <string name="d_sync_mark_failed">Ingelogd op %1$s, maar de koppeling voor synchronisatie kon niet worden opgeslagen. Scan de QR-code opnieuw.</string>
 </resources>

@@ -121,7 +121,7 @@ internal class ProposedPhone(val name: String = "Test Pixel", val device: String
         afterAuth?.let { if (!it(link, s)) return Result.Failed("stopped") }
         val msg = when (ask) {
             Ask.Pair -> { link.send(HMsg.Ok); return Result.Done(ch.device, ch.tv, theirKind) }
-            Ask.SyncPair -> HMsg.SyncMark(com.prism.music.sync.control.SyncAccountCheck.prove(toReceiver, account, caller = true))
+            Ask.SyncPair -> HMsg.SyncMark(com.prism.music.sync.control.SyncAccountCheck.prove(toReceiver, account?.let { com.prism.music.sync.control.SyncIdentity.Known(it) } ?: com.prism.music.sync.control.SyncIdentity.SignedOut, caller = true))
             is Ask.SignIn -> HMsg.SignIn(ask.values, "listener@example.com", ask.sync)
             is Ask.Other -> ask.msg
         }

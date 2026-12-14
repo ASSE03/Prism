@@ -134,22 +134,26 @@ class Handoff(private val app: Application, private val c: AppContainer) : Hando
     /** Which pairings are sync pairings (a mark beside the pairing in these prefs; no second pairing). */
     val syncPairings: PhoneSyncPairings by lazy { PhoneSyncPairings(prefs.asStore(), forgetPairing = { forget(it) }, account = { syncAccount }) }
 
-    /** This phone's YouTube account (its data sync id) for sync's account check; null signed out or not known yet. */
-    override val syncAccount: String?
+    /** This phone's YouTube account (its data sync id) for sync's marks; null signed out or not known yet. */
+    val syncAccount: String?
         get() = c.settings.current.let { com.prism.music.sync.control.SyncAccount.key(it.dataSyncId) }
 
+    /** Where this phone stands for sync's account check: signed out, signed in with the id not known yet, or known. */
+    override val syncIdentity: com.prism.music.sync.control.SyncIdentity
+        get() = c.settings.current.let { com.prism.music.sync.control.SyncAccount.identity(it.isLoggedIn, it.dataSyncId) }
+
     /**
-     * This phone's account key for sync, fetched first when signed in without a data sync id (sign-in's own fetch can
-     * time out); null when signed out or still not known (the check is then "pending": nothing suspended or dropped).
-     * The sync runner calls it before each session's account check (.claude/sync/api.md, "Account check").
+     * This phone's identity for sync, its data sync id fetched first when signed in without one (sign-in's own fetch
+     * can time out). Still [com.prism.music.sync.control.SyncIdentity.Unknown] when the fetch fails: the session then
+     * holds (no data). The sync runner calls it before each session's account check (.claude/sync/api.md).
      */
-    suspend fun ensureSyncAccount(): String? {
-        syncAccount?.let { return it }
+    suspend fun ensureSyncAccount(): com.prism.music.sync.control.SyncIdentity {
         val s = c.settings.current
-        if (!s.isLoggedIn) return null
-        val fetched = kotlinx.coroutines.withTimeoutOrNull(10_000) { runCatching { c.innerTube.sessionInfo(s.cookie) }.getOrNull() }?.second
-        if (!fetched.isNullOrBlank() && c.settings.current.cookie == s.cookie) c.settings.saveIdentity(s.authUser, fetched)
-        return syncAccount
+        if (syncIdentity == com.prism.music.sync.control.SyncIdentity.Unknown) {
+            val fetched = kotlinx.coroutines.withTimeoutOrNull(10_000) { runCatching { c.innerTube.sessionInfo(s.cookie) }.getOrNull() }?.second
+            if (!fetched.isNullOrBlank() && c.settings.current.cookie == s.cookie) c.settings.saveIdentity(s.authUser, fetched)
+        }
+        return syncIdentity
     }
 
     /** After a computer paired for sync: the mark, the playlists offer (once ever), the first sync. */

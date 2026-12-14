@@ -469,4 +469,6 @@
     <string name="d_sync_not_pairing">%1$s nie paruje teraz do synchronizacji. Otwórz tam %2$s i spróbuj ponownie.</string>
     <string name="d_sync_sign_in_first">%1$s nie jest zalogowany. Zeskanuj zamiast tego jego kod QR: to go zaloguje i sparuje.</string>
     <string name="d_sync_scan_signed_out">Wylogowano tutaj: zeskanuj kod QR aparatem telefonu. To zaloguje ten komputer i go sparuje.</string>
+    <string name="d_sync_waiting">Czekam na telefon. Jeśli wkrótce się nie zsynchronizuje, zeskanuj kod QR ponownie.</string>
+    <string name="d_sync_mark_failed">Zalogowano na %1$s, ale nie udało się zapisać parowania do synchronizacji. Zeskanuj jego kod QR ponownie.</string>
 </resources>

@@ -161,7 +161,12 @@ private fun SyncRows(panel: SyncPanel) {
     for (p in peers) {
         // Read again as the state moves (a sync just finished).
         val last = remember(p, state) { control.lastSynced(p) }
-        val value = if (p.id in suspended) tr(R.string.device_sync_suspended) else lastSyncedLine(last)
+        // Never synced yet: the phone may not have heard the pairing finish (its answer lost), so ask for it, not "synced".
+        val value = when {
+            p.id in suspended -> tr(R.string.device_sync_suspended)
+            last == null || last <= 0 -> tr(R.string.d_sync_waiting)
+            else -> lastSyncedLine(last)
+        }
         LinkRow(p.name, value = value, action = true) { open = if (open == p.id) null else p.id }
         if (open == p.id) LinkRow(tr(R.string.device_sync_forget), value = tr(R.string.device_sync_forget_detail, p.name), action = true) {
             control.forget(p)
