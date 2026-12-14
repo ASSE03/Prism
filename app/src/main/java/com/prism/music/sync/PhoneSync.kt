@@ -93,6 +93,7 @@ class PhoneSync(
         firstSyncYields = false,
         reasonWords = reasonWords,
         log = log,
+        limits = SyncLimits(maxStoreBytes = SyncRunner.PHONE_STORE_BYTES),
     )
 
     /** Sync's controls for Settings → Sync and the setup: the runner itself. */

@@ -100,6 +100,7 @@ class DesktopSync(
         debounceMs = debounceMs,
         firstSyncYields = firstSyncYields,
         reasonWords = reasonWords,
+        limits = com.prism.music.sync.SyncLimits(maxStoreBytes = SyncRunner.DESKTOP_STORE_BYTES),
         prepare = { e ->
             store.set(e.store)
             parts.database?.let { DbKinds.seedPlays(e.store, DesktopSyncDb(it), File(File(dataDir, DIR), SEEDED)) }

@@ -176,6 +176,11 @@ class SyncRunner(
     private val log: (String) -> Unit = {},
     /** Changes a page carries at most (tests make it small to see the paging). */
     private val pageChanges: Int = SyncStore.PAGE_CHANGES,
+    /**
+     * The sync store's limits ([SyncLimits]): the platforms set its size cap ([SyncLimits.maxStoreBytes]: the phone
+     * [PHONE_STORE_BYTES], the desktop [DESKTOP_STORE_BYTES]); everything else as the core sets it.
+     */
+    private val limits: SyncLimits = SyncLimits(),
 ) : SyncControl {
     private val _status = MutableStateFlow<SyncStatus>(SyncStatus.Idle)
     /** What the runner is doing, in detail (counts by kind, the failure's kind). */
@@ -208,7 +213,7 @@ class SyncRunner(
     fun engine(): SyncEngine? = synchronized(this) {
         opened?.let { return it }
         if (openFailed != null) return null
-        return runCatching { SyncStore.open(storage).let { store -> SyncEngine(store, kinds.map { k -> if (k is RegisterKind) Guarded(k, store, log) else k }) } }
+        return runCatching { SyncStore.open(storage, limits = limits).let { store -> SyncEngine(store, kinds.map { k -> if (k is RegisterKind) Guarded(k, store, log) else k }) } }
             .onSuccess { e ->
                 opened = e
                 runCatching { prepare(e) }.onFailure { log("sync: preparing failed: $it") }
@@ -327,7 +332,7 @@ class SyncRunner(
                             settles += seeded.settle
                             theirs += page.changes.filter { isListChange(it.kind) }
                         }
-                        engine.receive(page)
+                        receivePage(engine, page, peer.id)
                     }
                     won.groupingBy { kindOf(it.kind) }.eachCount().forEach { (k, n) -> counts[k] = (counts[k] ?: 0) + n }
                     if (!page.more) break
@@ -397,7 +402,7 @@ class SyncRunner(
                             sv.settles += seeded.settle
                             sv.theirs += req.batch.changes.filter { isListChange(it.kind) }
                         }
-                        engine.receive(req.batch)
+                        receivePage(engine, req.batch, from.id)
                         if (req.batch.more) return@withContext encode(SyncReply(hello = engine.hello()))
                         synchronized(serving) { serving.remove(from.id) }
                         val settled = if (sv == null) 0 else Seeding.settle(engine.store, kinds, sv.settles, sv.theirs)
@@ -419,6 +424,16 @@ class SyncRunner(
 
     /** A list's entry, value or order change (kept through a first exchange to settle its order). */
     private fun isListChange(kind: String) = kind.substringBefore('#') in listKinds
+
+    /**
+     * Every page this device takes in goes through here, with the pairing it came through. [peerKey] is that pairing's
+     * stable key ([SyncPairings.keyFor]), never the other device's sync id (which can change after a clone is found):
+     * core round 3 adds it to [SyncEngine.receive], and this is the one call to pass it in.
+     */
+    private fun receivePage(engine: SyncEngine, batch: SyncBatch, pairing: String): List<Change> {
+        @Suppress("UNUSED_VARIABLE") val peerKey: String? = pairings.keyFor(pairing)
+        return engine.receive(batch)
+    }
 
     /** Whether [device] is a new peer: this device has never finished an exchange with it ([MetPeers]). */
     private fun isNew(engine: SyncEngine, device: String) = device != engine.store.device && device !in met
@@ -462,7 +477,11 @@ class SyncRunner(
         /** The page didn't answer a hello of the receiver's (it synced with someone else meanwhile): the next try works. */
         const val ERR_REFUSED = "refused"
         /** Pages either way in one exchange, at most (about 2 MB each). */
-        const val MAX_PAGES = 10_000
+        const val MAX_PAGES = SyncStore.MAX_PAGES
+        /** The phone's sync store holds at most this (plan: 32 MB). */
+        const val PHONE_STORE_BYTES = 32L * 1024 * 1024
+        /** The desktop's sync store holds at most this (the core's default, 128 MB). */
+        const val DESKTOP_STORE_BYTES = 128L * 1024 * 1024
 
         private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
 
