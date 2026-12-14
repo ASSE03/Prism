@@ -19,10 +19,11 @@ class HardeningThreeTest {
 
     /** A page that proves a clash on [d] (a change under its id it never made), as anyone could send. */
     private fun forgeProof(d: Device, claimed: String, peerKey: String?, item: String) {
-        val h = d.store.hello()
+        val key = peerKey ?: claimed // no key: each claimed name its own peer
+        val h = d.store.hello(key)
         val me = d.store.device
         val forged = Change((h.seen[me] ?: 0L) + 1, SyncKinds.PLAYLIST, item, Stamp(w.t, 0, me), "v")
-        d.engine.receive(SyncBatch(claimed, listOf(forged), emptyMap(), answers = h.fingerprint()), peerKey)
+        d.engine.receive(SyncBatch(claimed, listOf(forged), emptyMap(), answers = h.fingerprint()), key)
     }
 
     private fun Device.order(list: String, vararg songs: String) {
@@ -58,7 +59,7 @@ class HardeningThreeTest {
     @Test fun aForgedMarkerForThisDeviceCountsAgainstTheSameBudget() {
         val ids = linkedSetOf(phone.store.device)
         for (i in 1..6) {
-            val h = phone.store.hello()
+            val h = phone.store.hello("t")
             val marker = Change(i.toLong(), SyncStore.RETIRED, phone.store.device, Stamp(w.t, 0, "evil$i"), "1")
             phone.engine.receive(SyncBatch("evil$i", listOf(marker), emptyMap(), answers = h.fingerprint()), "evil$i")
             ids += phone.store.device
@@ -72,7 +73,7 @@ class HardeningThreeTest {
         val first = phone.store.device
         for (i in 1..2) { // the PC claims a different latest change of the phone's, under a different name each time
             pc.engine.scan()
-            val h = phone.engine.hello()
+            val h = phone.engine.hello("t")
             val real = pc.engine.answer(h, peerKey = "phone")
             val head = Head(h.seen[first] ?: 0L, Stamp(1, 0, first), "bogus")
             phone.engine.receive(real.copy(device = "alias$i", yourHead = head), peerKey = "pc")
@@ -86,7 +87,7 @@ class HardeningThreeTest {
         val vec = (1..50).associate { "d$it" to 0L }
         val before = pc.store.bytes()
         for (i in 1..20) { // since round 4 a peer past the cap pushes out the quietest one instead of being refused
-            val h = pc.store.hello()
+            val h = pc.store.hello("t")
             pc.engine.receive(SyncBatch("evil$i", emptyList(), vec, answers = h.fingerprint()), "key$i")
             w.advance(SECOND)
         }
@@ -94,7 +95,7 @@ class HardeningThreeTest {
         assertTrue("bytes ${pc.store.bytes()} vs $before", pc.store.bytes() > before + SyncStore.MAX_PEERS * 50 * 4)
         // Unpairing one makes room.
         pc.store.forgetPeer("key1")
-        val h = pc.store.hello()
+        val h = pc.store.hello("t")
         pc.engine.receive(SyncBatch("new", emptyList(), vec, answers = h.fingerprint()), "key-new")
         assertTrue("key-new" in pc.store.peers())
     }
@@ -120,7 +121,7 @@ class HardeningThreeTest {
         var n = 0
         val s = SyncStore.open(MemorySyncStorage(), { if (n++ == 0) "m-device" else "a-random-${n}" }, w::t) // later ids sort first
         s.put(SyncKinds.PLAYLIST, "p", "1")
-        val h = s.hello()
+        val h = s.hello("t")
         s.apply(SyncBatch("tablet", listOf(Change(2, SyncKinds.PLAYLIST, "q", Stamp(w.t, 0, "m-device"), "v")), emptyMap(), answers = h.fingerprint()), "tablet")
         assertTrue("${s.device} right after m-device", s.device > "m-device" && s.device.startsWith("m-device."))
         assertTrue(s.get(SyncKinds.PLAYLIST, "p")!!.origin == s.device)
@@ -164,7 +165,7 @@ class HardeningThreeTest {
     // ---------------------------------------------------------------- F. One item this build can't write stops nothing else
 
     @Test fun anIncomingIdTooLongForThisBuildIsKeptButHeldFromTheApp() { // since round 4: kept, not skipped
-        val h = pc.store.hello()
+        val h = pc.store.hello("t")
         val long = Change(1, SyncKinds.PLAYLIST, "l".repeat(SyncStore.MAX_ID + 1), Stamp(w.t, 0, "newer"), "v")
         val fine = Change(2, SyncKinds.PLAYLIST, "ok", Stamp(w.t, 0, "newer"), "v")
         pc.engine.receive(SyncBatch("newer", listOf(long, fine), mapOf("newer" to 2L), answers = h.fingerprint()), "newer")
@@ -259,6 +260,6 @@ class HardeningThreeTest {
         repeat(4) { sync(e, d); sync(c, d); sync(a, c); sync(e, c); sync(a, d); sync(e, a) }
         for (dev in listOf(a, c, d, e)) for (id in listOf("before", "a2", "b2", "b3", "b4")) assertTrue("${dev.name} lacks $id", id in dev.playlists.rows)
         // Once all hold the same, the old id costs nothing: no change is sent again.
-        assertTrue(c.engine.answer(e.engine.hello(), peerKey = "laptop").changes.isEmpty())
+        assertTrue(c.engine.answer(e.engine.hello("pc"), "laptop").changes.isEmpty())
     }
 }

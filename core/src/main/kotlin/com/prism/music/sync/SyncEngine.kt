@@ -149,11 +149,11 @@ class SyncEngine(val store: SyncStore, kinds: List<DataKind>) {
     }
 
     /** This device's first message of an exchange (and of each further page). */
-    fun hello(peerKey: String? = null): SyncHello = store.hello(peerKey)
+    fun hello(peerKey: String): SyncHello = store.hello(peerKey)
 
     /** One page of the answer to another device's hello: what it hasn't seen. */
-    fun answer(hello: SyncHello, maxChanges: Int = store.limits.pageChanges, maxBytes: Int = store.limits.pageBytes, peerKey: String? = null): SyncBatch =
-        store.batchFor(hello, maxChanges, maxBytes, peerKey)
+    fun answer(hello: SyncHello, peerKey: String, maxChanges: Int = store.limits.pageChanges, maxBytes: Int = store.limits.pageBytes): SyncBatch =
+        store.batchFor(hello, peerKey, maxChanges, maxBytes)
 
     /**
      * Applies a page from the other device (its answer to this device's [hello]) and delivers what won to the kinds.
@@ -164,7 +164,7 @@ class SyncEngine(val store: SyncStore, kinds: List<DataKind>) {
      *   (nothing applied).
      */
     @Synchronized
-    fun receive(batch: SyncBatch, peerKey: String? = null): List<Change> {
+    fun receive(batch: SyncBatch, peerKey: String): List<Change> {
         val won = store.apply(batch, peerKey)
         runCatching { deliverPending() }
         return won
