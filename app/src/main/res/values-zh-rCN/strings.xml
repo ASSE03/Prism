@@ -6115,4 +6115,15 @@
     <string name="karaoke_great">太棒了</string>
     <string name="karaoke_good">不错</string>
     <string name="karaoke_keep_going">继续加油</string>
+    <string name="cover_picture">封面图片</string>
+    <string name="cover_picture_blurred">模糊</string>
+    <string name="cover_picture_sharp">清晰</string>
+    <string name="cover_picture_info">播放器背后的封面如何绘制：和以往一样模糊柔和，或清晰，即封面本身。两种方式都会稍微调暗，让按钮和歌词保持易读。</string>
+    <string name="cover_picture_keywords">清晰 锐利 模糊 虚化 封面 背景 图片</string>
+    <string name="youtube_s_home_only">仅显示 YouTube 的首页</string>
+    <string name="youtube_s_home_only_info">只显示 YouTube Music 放在它首页上的内容：音乐和播客货架、快速选择、快速拨号和心情。Prism 自己的板块（合辑、Replay、快捷方式等）和视频都不显示。关闭后，首页会完全恢复成你原来的样子。</string>
+    <string name="youtube_s_home_only_keywords">youtube music 仅 首页 板块 合辑 视频 播客 隐藏</string>
+    <string name="canvas_edge_cover">Canvas 铺满边缘</string>
+    <string name="canvas_edge_cover_info">在播放器顶部把循环画面铺满屏幕边缘，就像“顶部铺满边缘”那样，封面本身保持原样。需要“在封面上”的 Canvas，而不是全屏。</string>
+    <string name="canvas_edge_cover_keywords">canvas 铺满边缘 横幅 顶部 循环 封面 屏幕边缘</string>
 </resources>

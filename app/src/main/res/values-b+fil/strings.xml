@@ -6206,4 +6206,15 @@
     <string name="karaoke_great">Ang galing</string>
     <string name="karaoke_good">Maganda</string>
     <string name="karaoke_keep_going">Tuloy lang</string>
+    <string name="cover_picture">Larawan ng cover</string>
+    <string name="cover_picture_blurred">Malabo</string>
+    <string name="cover_picture_sharp">Matalas</string>
+    <string name="cover_picture_info">Kung paano iginuguhit ang cover sa likod ng player: malabo at malambot, gaya ng dati, o matalas, ang mismong cover. Pinadidilim ito sa dalawa para madaling basahin ang mga button at lyrics.</string>
+    <string name="cover_picture_keywords">matalas malinaw malabo blur cover background larawan</string>
+    <string name="youtube_s_home_only">Home ng YouTube lang</string>
+    <string name="youtube_s_home_only_info">Ipinapakita lang ang inilalagay ng YouTube Music sa Home nito: ang mga music at podcast shelf, Quick picks, Speed dial at Moods. Hindi isinasama ang sariling seksyon ng Prism (mga mix, Replay, shortcut at iba pa) at ang mga video. I-off ito at babalik ang Home ayon sa dati mong setup.</string>
+    <string name="youtube_s_home_only_keywords">youtube music lang home seksyon mix video podcast itago</string>
+    <string name="canvas_edge_cover">Canvas hanggang gilid</string>
+    <string name="canvas_edge_cover_info">Pinapatugtog ang loop hanggang sa gilid ng screen sa itaas ng player, gaya ng Hanggang gilid sa itaas, habang nananatili ang mismong cover. Kailangan ang Canvas sa cover, hindi Buong screen.</string>
+    <string name="canvas_edge_cover_keywords">canvas hanggang gilid banner itaas loop cover gilid ng screen</string>
 </resources>

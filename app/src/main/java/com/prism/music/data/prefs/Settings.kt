@@ -520,6 +520,11 @@ data class CanvasPrefs(
     val enabled: Boolean = true,
     /** An animated cover fills the whole player behind everything, not only the cover. */
     val fillsBackground: Boolean = false,
+    /**
+     * I336 (1.9.0, #831): with the cover not edge to edge, the loop still plays in the edge-to-edge banner at the top that
+     * "Edge to edge at the top" gives it, over a cover that stays square the rest of the time. Off by default; not a look.
+     */
+    val edgeCover: Boolean = false,
     val onCellular: Boolean = true,
     /** Downloaded songs save their animated cover too. */
     val withDownloads: Boolean = true,
@@ -625,6 +630,11 @@ data class HomePrefs(
     val podcastsButton: Boolean = true,
     /** I196 (1.8.9.5, #730): how many rows Home's Speed dial has (3 as before, or 5 or 6). */
     val speedDialRows: Int = 3,
+    /**
+     * I316 (1.9.0, #826): "YouTube's Home only". On, Home shows only what YouTube Music sends (see [AppSettings.homeAsShown]); the
+     * sections below stay stored as the listener set them, so turning it off puts everything back. Off by default.
+     */
+    val youtubeOnly: Boolean = false,
 )
 
 /** Library's views, columns, tabs and tiles (1.8.7: moved out of [AppSettings] into a group of their own). */
@@ -745,6 +755,8 @@ data class PlayerPrefs(
     val videoFillFullscreen: Boolean = false,
     /** I321 (1.8.9.6, #622): shows "Playing from <playlist>" on the player and in the queue; tapping opens the playlist. */
     val showPlayingFromPlaylist: Boolean = false,
+    /** I302 (1.9.0, #815): the "Blurred cover" background drawn sharp (the cover itself, dimmed) instead of blurred. Off: blurred, as before. */
+    val coverSharp: Boolean = false,
 )
 
 /** #591: the Vinyl layout's tonearm. */
@@ -1722,6 +1734,9 @@ object HomeSections {
     const val KIND_VIDEOS = "VIDEOS"
     const val KIND_PODCASTS = "PODCASTS"
 
+    /** I316: whether a Home section is YouTube Music's own (its shelves, Moods, Quick picks, Speed dial), not made by Prism. */
+    fun isYouTubes(key: String) = key.startsWith(YT_PREFIX) || key == MOODS || key == QUICK_PICKS || key == SPEED_DIAL
+
     val defaults = listOf(
         HomeSectionConfig(REPLAY, "Replay teaser", style = SectionStyle.HERO),
         HomeSectionConfig(GREETING, TILES_TITLE, style = SectionStyle.HERO),
@@ -2191,6 +2206,24 @@ data class AppSettings(
      * visualizer, the drifting color mesh, focus blur and glow in the lyrics, the picture at the top of Home, and
      * motion (as Reduce motion). Nothing stored changes.
      */
+    /**
+     * I316 (1.9.0, #826): Home as it is drawn. With [HomePrefs.youtubeOnly] off this is the settings as they are. On, it is
+     * the same settings seen through Home's own switches: every section that isn't YouTube Music's (Prism's mixes, Replay,
+     * shortcuts, pins, rules...) hidden, videos left off, podcasts kept, Quick picks and Speed dial as YouTube sends them.
+     * Nothing stored changes, so turning it off puts back exactly what the listener had set.
+     */
+    fun homeAsShown(): AppSettings {
+        if (!home.youtubeOnly) return this
+        return copy(
+            home = home.copy(
+                layout = home.layout.map { if (HomeSections.isYouTubes(it.key)) it else it.copy(visible = false) },
+                hideKinds = home.hideKinds + HomeSections.KIND_VIDEOS - HomeSections.KIND_PODCASTS,
+            ),
+            behavior = behavior.copy(quickPicksSource = QuickPicksSource.YOUTUBE),
+            speedDialYouTubeOnly = true,
+        )
+    }
+
     fun effective(): AppSettings {
         if (!performanceMode) return this
         // #614 (1.8.8.5): the parts the listener keeps running stay as they chose them.
@@ -2706,6 +2739,8 @@ class SettingsRepository(
         val videoFillFullscreen = booleanPreferencesKey("video_fill_fullscreen")
         // 1.8.9.6 (I321, #622, [PlayerPrefs.showPlayingFromPlaylist]).
         val showPlayingFromPlaylist = booleanPreferencesKey("show_playing_from_playlist")
+        // 1.9.0 (I302, #815, [PlayerPrefs.coverSharp]).
+        val playerCoverSharp = booleanPreferencesKey("player_cover_sharp")
         val locatePlaying = booleanPreferencesKey("locate_playing")
         // 1.8.5 ([BehaviorPrefs.recapNotify] and on).
         val recapNotify = booleanPreferencesKey("recap_notify")
@@ -2732,6 +2767,8 @@ class SettingsRepository(
         val canvasKeepControls = booleanPreferencesKey("canvas_keep_controls")
         val canvasLyrics = booleanPreferencesKey("canvas_lyrics")
         val canvasLighter = booleanPreferencesKey("canvas_lighter")
+        // 1.9.0 (I336, #831, [CanvasPrefs.edgeCover]).
+        val canvasEdgeCover = booleanPreferencesKey("canvas_edge_cover")
         val canvasVideosCellular = booleanPreferencesKey("canvas_videos_cellular")
         /** 1.8.7.6 ([CanvasPrefs.spotifyFirst], [CanvasPrefs.spotifyOffered]). */
         val canvasSpotifyFirst = booleanPreferencesKey("canvas_spotify_first")
@@ -2758,6 +2795,8 @@ class SettingsRepository(
         val libraryFoldersLast = booleanPreferencesKey("library_folders_last")
         val libraryLastTab = stringPreferencesKey("library_last_tab")
         val speedDialRows = intPreferencesKey("speed_dial_rows")
+        // 1.9.0 (I316, #826, [HomePrefs.youtubeOnly]).
+        val homeYoutubeOnly = booleanPreferencesKey("home_youtube_only")
         val lockScreenPlayerLook = booleanPreferencesKey("lock_screen_player_look")
         val albumHeroCover = booleanPreferencesKey("album_hero_cover")
         // 1.8.0 player editor ([PlayerParts]): the hidden parts are part of a Look, the menu's choices aren't.
@@ -2926,7 +2965,7 @@ class SettingsRepository(
                 // 1.8.5: Replay's notices and game, pausing face down, and the small cover's tap over the lyrics (#464).
                 "recap_notify", "milestone_notify", "finish_lyric", "face_down_pause", "face_down_stay_paused", "face_down_sensitivity", "lyrics_cover_plays",
                 // 1.8.6 ([CanvasPrefs]): where a canvas comes from, its controls, its quality and its data: behaviour, not a look.
-                "canvas_use_videos", "canvas_video_first", "canvas_keep_controls", "canvas_lighter", "canvas_videos_cellular",
+                "canvas_use_videos", "canvas_video_first", "canvas_keep_controls", "canvas_lighter", "canvas_videos_cellular", "canvas_edge_cover",
                 "canvas_covers", "canvas_lyrics",
                 // 1.8.7 (#336): the screen's refresh rate is the phone's own matter, not a look.
                 "smooth_scrolling",
@@ -2952,10 +2991,12 @@ class SettingsRepository(
                 "sideways_video_full",
                 // 1.8.9.6 (#805): whether a full-screen video fits or fills is how the player behaves, not a look.
                 "video_fill_fullscreen",
+                // 1.9.0 (I302, #815): the blurred cover drawn sharp; kept out of Looks, which hold how soft it is.
+                "player_cover_sharp",
                 // 1.8.9.5: a device permission (L2) and its place, the car (L3), the equalizer's kind (I103), the screen's
                 // refresh (I139, like smooth_scrolling), Library's tabs and folders (I167, I168), Home's contents (I196).
                 "floating_lyrics", "floating_lyrics_place", "floating_lyrics_size", "car_lyrics_translation", "eq_compatible", "screen_speed",
-                "library_hidden_tabs", "library_hide_buttons", "library_folders_last", "speed_dial_rows", "pause_on_duck",
+                "library_hidden_tabs", "library_hide_buttons", "library_folders_last", "speed_dial_rows", "pause_on_duck", "home_youtube_only",
                 // 1.8.9.6 (I297, #812): what the car's held buttons do is how you use Prism, not a look.
                 "car_hold_seeks",
                 // 1.8.9.6 (I318, #659, #750): how a playlist's total length is formatted is a display preference, not a look.
@@ -3313,6 +3354,7 @@ class SettingsRepository(
                     keepControls = p[K.canvasKeepControls] ?: d.behavior.canvas.keepControls,
                     lyrics = p[K.canvasLyrics] ?: d.behavior.canvas.lyrics,
                     lighter = p[K.canvasLighter] ?: d.behavior.canvas.lighter,
+                    edgeCover = p[K.canvasEdgeCover] ?: d.behavior.canvas.edgeCover,
                     videosOnCellular = p[K.canvasVideosCellular] ?: d.behavior.canvas.videosOnCellular,
                     enabled = p[K.canvasEnabled] ?: d.behavior.canvas.enabled,
                     fillsBackground = p[K.canvasFillsBackground] ?: d.behavior.canvas.fillsBackground,
@@ -3369,6 +3411,7 @@ class SettingsRepository(
                 continueLine = p[K.homeContinue] ?: d.home.continueLine,
                 customizeTopButton = p[K.homeCustomizeTopButton] ?: d.home.customizeTopButton,
                 podcastsButton = p[K.homePodcastsButton] ?: d.home.podcastsButton,
+                youtubeOnly = p[K.homeYoutubeOnly] ?: d.home.youtubeOnly,
                 speedDialRows = (p[K.speedDialRows] ?: d.home.speedDialRows).let { if (it in listOf(3, 5, 6)) it else d.home.speedDialRows },
             ),
             library = LibraryPrefs(
@@ -3437,6 +3480,7 @@ class SettingsRepository(
                 tonearm = p.enum(K.vinylTonearmStyle, d.player.tonearm),
                 videoFillFullscreen = p[K.videoFillFullscreen] ?: d.player.videoFillFullscreen,
                 showPlayingFromPlaylist = p[K.showPlayingFromPlaylist] ?: d.player.showPlayingFromPlaylist,
+                coverSharp = p[K.playerCoverSharp] ?: d.player.coverSharp,
             ),
             tv = TvPrefs(
                 ambientMinutes = (p[K.tvAmbientMinutes] ?: d.tv.ambientMinutes).coerceIn(com.prism.music.ui.tv.AMBIENT_KEEP_PLAYER, 60),
@@ -4267,6 +4311,7 @@ class SettingsRepository(
     fun setCanvasKeepControls(v: Boolean) = edit { it[K.canvasKeepControls] = v }
     fun setCanvasLyrics(v: Boolean) = edit { it[K.canvasLyrics] = v }
     fun setCanvasLighter(v: Boolean) = edit { it[K.canvasLighter] = v }
+    fun setCanvasEdgeCover(v: Boolean) = edit { it[K.canvasEdgeCover] = v }
     fun setCanvasMovesInSaver(v: Boolean) = edit { it[K.canvasMovesInSaver] = v }
     fun setCanvasImmersiveSource(v: ImmersiveCanvasSource) = edit { it[K.canvasImmersiveSource] = v.name }
     fun setCanvasVideosOnCellular(v: Boolean) = edit { it[K.canvasVideosCellular] = v }
@@ -4293,6 +4338,7 @@ class SettingsRepository(
     fun setSidewaysVideoFull(v: Boolean) = edit { it[K.sidewaysVideoFull] = v }
     fun setVideoFillFullscreen(v: Boolean) = edit { it[K.videoFillFullscreen] = v }
     fun setShowPlayingFromPlaylist(v: Boolean) = edit { it[K.showPlayingFromPlaylist] = v }
+    fun setPlayerCoverSharp(v: Boolean) = edit { it[K.playerCoverSharp] = v }
     /** #616: marks [key] (a Bluetooth output's) as the car, with its [name]; a blank key forgets the car. */
     fun setCarDevice(key: String, name: String) = edit {
         if (key.isBlank()) { it.remove(K.carDeviceKey); it.remove(K.carDeviceName) } else { it[K.carDeviceKey] = key; it[K.carDeviceName] = name }
@@ -4414,6 +4460,7 @@ class SettingsRepository(
     fun setLibraryHideButtons(v: Set<String>) = edit { it[K.libraryHideButtons] = v.sorted().joinToString(",") }
     fun setPlaylistLengthFormat(v: PlaylistLengthFormat) = edit { it[K.playlistLengthFormat] = v.name }
     fun setLibraryFoldersLast(v: Boolean) = edit { it[K.libraryFoldersLast] = v }
+    fun setHomeYouTubeOnly(v: Boolean) = edit { it[K.homeYoutubeOnly] = v }
     fun setSpeedDialRows(v: Int) = edit { it[K.speedDialRows] = if (v in listOf(3, 5, 6)) v else 3 }
     fun setPlaylistHeroCover(v: Boolean) = edit { it[K.playlistHeroCover] = v }
     fun setFrostedPages(v: Boolean) = edit { it[K.frostedPages] = v }

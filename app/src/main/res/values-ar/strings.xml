@@ -6570,4 +6570,15 @@
     <string name="karaoke_great">رائع</string>
     <string name="karaoke_good">جيد</string>
     <string name="karaoke_keep_going">واصل المحاولة</string>
+    <string name="cover_picture">صورة الغلاف</string>
+    <string name="cover_picture_blurred">ضبابية</string>
+    <string name="cover_picture_sharp">حادة</string>
+    <string name="cover_picture_info">طريقة رسم الغلاف خلف المشغّل: ضبابي وناعم كما كان دائمًا، أو حاد وهو الغلاف نفسه. يُعتَّم في الحالتين لتبقى الأزرار والكلمات سهلة القراءة.</string>
+    <string name="cover_picture_keywords">حاد واضح ضبابي غلاف خلفية صورة</string>
+    <string name="youtube_s_home_only">الصفحة الرئيسية من YouTube فقط</string>
+    <string name="youtube_s_home_only_info">يعرض فقط ما يضعه YouTube Music في صفحته الرئيسية: رفوف الموسيقى والبودكاست والاختيارات السريعة والاتصال السريع والأمزجة. تُخفى أقسام Prism الخاصة (الخلطات وReplay والاختصارات وغيرها) والفيديوهات. أوقفه وتعود الصفحة الرئيسية كما كانت تمامًا.</string>
+    <string name="youtube_s_home_only_keywords">يوتيوب ميوزك فقط الرئيسية أقسام خلطات فيديو بودكاست إخفاء</string>
+    <string name="canvas_edge_cover">لوحة Canvas حتى الحواف</string>
+    <string name="canvas_edge_cover_info">تعرض المقطع المتكرر حتى حافتي الشاشة في أعلى المشغّل، كما يحدث مع «حتى الحواف في الأعلى»، بينما يبقى الغلاف نفسه كما هو. يتطلب Canvas على الغلاف وليس ملء الشاشة.</string>
+    <string name="canvas_edge_cover_keywords">كانفاس حتى الحواف لافتة أعلى مقطع غلاف حواف الشاشة</string>
 </resources>

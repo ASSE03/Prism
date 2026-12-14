@@ -6297,4 +6297,15 @@
     <string name="karaoke_great">Genial</string>
     <string name="karaoke_good">Bien</string>
     <string name="karaoke_keep_going">Sigue así</string>
+    <string name="cover_picture">Imagen de la portada</string>
+    <string name="cover_picture_blurred">Desenfocada</string>
+    <string name="cover_picture_sharp">Nítida</string>
+    <string name="cover_picture_info">Cómo se dibuja la portada detrás del reproductor: desenfocada y suave, como siempre, o nítida, la portada tal cual. En ambos casos se oscurece para que los botones y la letra se lean bien.</string>
+    <string name="cover_picture_keywords">nítida clara desenfocada borrosa portada fondo imagen</string>
+    <string name="youtube_s_home_only">Solo el Inicio de YouTube</string>
+    <string name="youtube_s_home_only_info">Muestra solo lo que YouTube Music pone en su Inicio: sus estantes de música y podcasts, Selecciones rápidas, Marcación rápida y Estados de ánimo. Se dejan fuera las secciones propias de Prism (mezclas, Replay, accesos directos y el resto) y los vídeos. Si lo desactivas, el Inicio vuelve exactamente como lo tenías.</string>
+    <string name="youtube_s_home_only_keywords">youtube music solo inicio secciones mezclas vídeos podcasts ocultar</string>
+    <string name="canvas_edge_cover">Canvas de borde a borde</string>
+    <string name="canvas_edge_cover_info">Reproduce el bucle de borde a borde en la parte superior del reproductor, como con «De borde a borde arriba», mientras la portada se queda como está. Requiere Canvas en la portada, no en pantalla completa.</string>
+    <string name="canvas_edge_cover_keywords">canvas borde a borde banner arriba bucle portada bordes de pantalla</string>
 </resources>

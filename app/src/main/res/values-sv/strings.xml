@@ -6206,4 +6206,15 @@
     <string name="karaoke_great">Bra jobbat</string>
     <string name="karaoke_good">Bra</string>
     <string name="karaoke_keep_going">Fortsätt så</string>
+    <string name="cover_picture">Omslagsbild</string>
+    <string name="cover_picture_blurred">Suddig</string>
+    <string name="cover_picture_sharp">Skarp</string>
+    <string name="cover_picture_info">Hur omslaget bakom spelaren ritas: suddigt och mjukt, som alltid, eller skarpt, själva omslaget. Det är nedtonat i båda fallen, så att knappar och text är lätta att läsa.</string>
+    <string name="cover_picture_keywords">skarp tydlig suddig blur omslag bakgrund bild</string>
+    <string name="youtube_s_home_only">Bara YouTubes startsida</string>
+    <string name="youtube_s_home_only_info">Visar bara det YouTube Music lägger på sin startsida: hyllor med musik och podcaster, Snabbval, Speed dial och Stämningar. Prisms egna avsnitt (mixar, Replay, genvägar och resten) och videor lämnas bort. Stäng av det så kommer startsidan tillbaka precis som du hade den.</string>
+    <string name="youtube_s_home_only_keywords">youtube music bara startsida avsnitt mixar videor podcaster dölj</string>
+    <string name="canvas_edge_cover">Canvas kant till kant</string>
+    <string name="canvas_edge_cover_info">Spelar loopen kant till kant överst i spelaren, som med ”Kant till kant överst”, medan själva omslaget är kvar som det är. Kräver Canvas på omslaget, inte helskärm.</string>
+    <string name="canvas_edge_cover_keywords">canvas kant till kant banner överst loop omslag skärmkanter</string>
 </resources>

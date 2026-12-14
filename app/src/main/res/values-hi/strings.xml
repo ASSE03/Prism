@@ -6206,4 +6206,15 @@
     <string name="karaoke_great">बढ़िया</string>
     <string name="karaoke_good">अच्छा</string>
     <string name="karaoke_keep_going">लगे रहिए</string>
+    <string name="cover_picture">कवर की तस्वीर</string>
+    <string name="cover_picture_blurred">धुंधली</string>
+    <string name="cover_picture_sharp">साफ़</string>
+    <string name="cover_picture_info">प्लेयर के पीछे का कवर कैसे बने: पहले की तरह धुंधला और नरम, या साफ़, यानी कवर ख़ुद। दोनों में इसे थोड़ा गहरा किया जाता है, ताकि बटन और बोल आसानी से पढ़े जा सकें।</string>
+    <string name="cover_picture_keywords">साफ़ स्पष्ट धुंधला ब्लर कवर बैकग्राउंड तस्वीर</string>
+    <string name="youtube_s_home_only">सिर्फ़ YouTube का होम</string>
+    <string name="youtube_s_home_only_info">सिर्फ़ वही दिखाता है जो YouTube Music अपने होम पर रखता है: संगीत और पॉडकास्ट की शेल्फ़, Quick picks, Speed dial और Moods। Prism के अपने सेक्शन (मिक्स, Replay, शॉर्टकट वगैरह) और वीडियो छोड़ दिए जाते हैं। इसे बंद करने पर होम ठीक वैसा लौट आता है जैसा आपने रखा था।</string>
+    <string name="youtube_s_home_only_keywords">यूट्यूब म्यूज़िक सिर्फ़ होम सेक्शन मिक्स वीडियो पॉडकास्ट छिपाएँ</string>
+    <string name="canvas_edge_cover">किनारे तक Canvas</string>
+    <string name="canvas_edge_cover_info">प्लेयर के ऊपर लूप को स्क्रीन के किनारों तक चलाता है, जैसा «ऊपर किनारे तक» में होता है, जबकि कवर ख़ुद जैसा है वैसा ही रहता है। इसके लिए Canvas कवर पर होना चाहिए, फ़ुल स्क्रीन नहीं।</string>
+    <string name="canvas_edge_cover_keywords">कैनवास किनारे तक बैनर ऊपर लूप कवर स्क्रीन के किनारे</string>
 </resources>

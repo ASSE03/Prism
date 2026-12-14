@@ -6297,4 +6297,15 @@
     <string name="karaoke_great">Ótimo</string>
     <string name="karaoke_good">Bom</string>
     <string name="karaoke_keep_going">Continue assim</string>
+    <string name="cover_picture">Imagem da capa</string>
+    <string name="cover_picture_blurred">Desfocada</string>
+    <string name="cover_picture_sharp">Nítida</string>
+    <string name="cover_picture_info">Como a capa atrás do player é desenhada: desfocada e suave, como sempre foi, ou nítida, a própria capa. Nos dois casos ela fica escurecida, para os botões e a letra continuarem fáceis de ler.</string>
+    <string name="cover_picture_keywords">nítida clara desfocada borrada capa fundo imagem</string>
+    <string name="youtube_s_home_only">Só o Início do YouTube</string>
+    <string name="youtube_s_home_only_info">Mostra só o que o YouTube Music coloca no Início dele: as prateleiras de música e podcasts, Seleções rápidas, Discagem rápida e Climas. As seções do próprio Prism (mixes, Replay, atalhos e o resto) e os vídeos ficam de fora. Desative e o Início volta exatamente como você tinha.</string>
+    <string name="youtube_s_home_only_keywords">youtube music só início seções mixes vídeos podcasts ocultar</string>
+    <string name="canvas_edge_cover">Canvas de ponta a ponta</string>
+    <string name="canvas_edge_cover_info">Toca o loop de ponta a ponta no alto do player, como em «De ponta a ponta no alto», enquanto a capa em si continua como está. Exige Canvas na capa, não em tela cheia.</string>
+    <string name="canvas_edge_cover_keywords">canvas ponta a ponta banner alto loop capa bordas da tela</string>
 </resources>

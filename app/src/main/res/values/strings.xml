@@ -6281,4 +6281,15 @@
     <string name="karaoke_great">Great</string>
     <string name="karaoke_good">Good</string>
     <string name="karaoke_keep_going">Keep going</string>
+    <string name="cover_picture">Cover picture</string>
+    <string name="cover_picture_blurred">Blurred</string>
+    <string name="cover_picture_sharp">Sharp</string>
+    <string name="cover_picture_info">How the cover behind the player is drawn: blurred and soft, as it always was, or sharp, the cover itself. It is dimmed either way, so the buttons and lyrics stay easy to read.</string>
+    <string name="cover_picture_keywords">sharp clear blur blurred cover background picture</string>
+    <string name="youtube_s_home_only">YouTube\'s Home only</string>
+    <string name="youtube_s_home_only_info">Shows only what YouTube Music puts on its Home: its music and podcast shelves, Quick picks, Speed dial and Moods. Prism\'s own sections (mixes, Replay, shortcuts and the rest) and videos are left off. Turn it off and Home comes back just as you had it.</string>
+    <string name="youtube_s_home_only_keywords">youtube music only home own sections prism mixes videos podcasts hide</string>
+    <string name="canvas_edge_cover">Canvas edge to edge</string>
+    <string name="canvas_edge_cover_info">Plays the loop edge to edge at the top of the player, as it does with Edge to edge at the top, while the cover itself stays as it is. Needs Canvas on the cover, not Full screen.</string>
+    <string name="canvas_edge_cover_keywords">canvas edge to edge banner top loop cover reach screen edges</string>
 </resources>

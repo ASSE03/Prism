@@ -6115,4 +6115,15 @@
     <string name="karaoke_great">Hebat</string>
     <string name="karaoke_good">Bagus</string>
     <string name="karaoke_keep_going">Terus semangat</string>
+    <string name="cover_picture">Gambar sampul</string>
+    <string name="cover_picture_blurred">Buram</string>
+    <string name="cover_picture_sharp">Tajam</string>
+    <string name="cover_picture_info">Cara sampul di belakang pemutar digambar: buram dan lembut, seperti biasa, atau tajam, yaitu sampulnya sendiri. Keduanya digelapkan agar tombol dan lirik tetap mudah dibaca.</string>
+    <string name="cover_picture_keywords">tajam jelas buram blur sampul latar gambar</string>
+    <string name="youtube_s_home_only">Beranda YouTube saja</string>
+    <string name="youtube_s_home_only_info">Hanya menampilkan apa yang ditaruh YouTube Music di berandanya: rak musik dan podcast, Pilihan cepat, Speed dial, dan Suasana. Bagian milik Prism sendiri (mix, Replay, pintasan, dan lainnya) serta video disembunyikan. Matikan, dan Beranda kembali persis seperti yang Anda atur.</string>
+    <string name="youtube_s_home_only_keywords">youtube music saja beranda bagian mix video podcast sembunyikan</string>
+    <string name="canvas_edge_cover">Canvas sampai tepi</string>
+    <string name="canvas_edge_cover_info">Memutar loop sampai tepi layar di bagian atas pemutar, seperti pada «Sampai tepi di atas», sementara sampulnya tetap seperti semula. Perlu Canvas di sampul, bukan layar penuh.</string>
+    <string name="canvas_edge_cover_keywords">canvas sampai tepi banner atas loop sampul tepi layar</string>
 </resources>
