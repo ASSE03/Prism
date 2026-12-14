@@ -206,6 +206,20 @@ class PrismApp : Application(), coil3.SingletonImageLoader.Factory {
                 was = signedIn
             }
         }
+        // plan-sync 1a: the account's likes and playlists read again when Prism comes back to the front (at most every five
+        // minutes), and every hour in the background while signed in (not on a TV); signing out stops the job.
+        container.scope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            container.prismOpened.collect { runCatching { container.library.pullOnReturn() } }
+        }
+        container.scope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            container.settings.flow.map { it.isLoggedIn }.distinctUntilChanged().collect { signedIn ->
+                runCatching {
+                    com.prism.music.data.AccountPullWorker.keepScheduled(
+                        signedIn, container.isTv, com.prism.music.data.AccountPullWorker.AppJobs(this@PrismApp),
+                    )
+                }
+            }
+        }
         container.scope.launch(kotlinx.coroutines.Dispatchers.IO) {
             kotlinx.coroutines.delay(45_000)
             container.quietNetwork()
