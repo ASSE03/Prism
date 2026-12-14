@@ -6257,4 +6257,9 @@
     <string name="show_playing_from_playlist_info">Shows \"Playing from\" with the playlist\'s name on the player and in the queue. Tap it to open the playlist.</string>
     <string name="show_playing_from_playlist_keywords">playing from playlist queue source</string>
     <string name="imp_lastfm_err_pro">Last.fm now asks for a paid Last.fm Pro subscription to read your listening history. You can still bring your history from a Spotify data download or Google Takeout instead.</string>
+    <string name="cover_picture">Cover picture</string>
+    <string name="cover_picture_blurred">Blurred</string>
+    <string name="cover_picture_sharp">Sharp</string>
+    <string name="cover_picture_info">How the cover behind the player is drawn: blurred and soft, as it always was, or sharp, the cover itself. It is dimmed either way, so the buttons and lyrics stay easy to read.</string>
+    <string name="cover_picture_keywords">sharp clear blur blurred cover background picture</string>
 </resources>

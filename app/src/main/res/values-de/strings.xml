@@ -6182,4 +6182,9 @@
     <string name="show_playing_from_playlist_info">Zeigt \"Wiedergabe aus\" mit dem Namen der Playlist im Player und in der Warteschlange. Tippe darauf, um die Playlist zu öffnen.</string>
     <string name="show_playing_from_playlist_keywords">wiedergabe aus playlist warteschlange quelle</string>
     <string name="imp_lastfm_err_pro">Last.fm verlangt jetzt ein kostenpflichtiges Last.fm Pro-Abo, um deinen Hörverlauf auszulesen. Du kannst deinen Verlauf stattdessen weiterhin über einen Spotify-Datenexport oder Google Takeout importieren.</string>
+    <string name="cover_picture">Coverbild</string>
+    <string name="cover_picture_blurred">Unscharf</string>
+    <string name="cover_picture_sharp">Scharf</string>
+    <string name="cover_picture_info">Wie das Cover hinter dem Player gezeichnet wird: unscharf und weich wie bisher oder scharf, also das Cover selbst. In beiden Fällen ist es abgedunkelt, damit Tasten und Songtext gut lesbar bleiben.</string>
+    <string name="cover_picture_keywords">scharf klar unscharf verschwommen blur cover hintergrund bild</string>
 </resources>

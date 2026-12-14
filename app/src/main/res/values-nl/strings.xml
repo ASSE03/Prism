@@ -6182,4 +6182,9 @@
     <string name="show_playing_from_playlist_info">Toont \"Afspelen uit\" met de naam van de afspeellijst in de speler en in de wachtrij. Tik erop om de afspeellijst te openen.</string>
     <string name="show_playing_from_playlist_keywords">afspelen uit afspeellijst wachtrij bron</string>
     <string name="imp_lastfm_err_pro">Last.fm vraagt nu een betaald Last.fm Pro-abonnement om je luistergeschiedenis te lezen. Je kunt je geschiedenis in plaats daarvan nog steeds meenemen uit een Spotify-gegevensdownload of Google Takeout.</string>
+    <string name="cover_picture">Hoesafbeelding</string>
+    <string name="cover_picture_blurred">Wazig</string>
+    <string name="cover_picture_sharp">Scherp</string>
+    <string name="cover_picture_info">Hoe de hoes achter de speler wordt getekend: wazig en zacht, zoals altijd, of scherp, de hoes zelf. In beide gevallen is hij verduisterd, zodat knoppen en songtekst goed leesbaar blijven.</string>
+    <string name="cover_picture_keywords">scherp helder wazig blur hoes achtergrond afbeelding</string>
 </resources>

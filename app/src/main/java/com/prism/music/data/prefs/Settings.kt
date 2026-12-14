@@ -738,6 +738,8 @@ data class PlayerPrefs(
     val videoFillFullscreen: Boolean = false,
     /** I321 (1.8.9.6, #622): shows "Playing from <playlist>" on the player and in the queue; tapping opens the playlist. */
     val showPlayingFromPlaylist: Boolean = false,
+    /** I302 (1.9.0, #815): the "Blurred cover" background drawn sharp (the cover itself, dimmed) instead of blurred. Off: blurred, as before. */
+    val coverSharp: Boolean = false,
 )
 
 /** #591: the Vinyl layout's tonearm. */
@@ -2697,6 +2699,8 @@ class SettingsRepository(
         val videoFillFullscreen = booleanPreferencesKey("video_fill_fullscreen")
         // 1.8.9.6 (I321, #622, [PlayerPrefs.showPlayingFromPlaylist]).
         val showPlayingFromPlaylist = booleanPreferencesKey("show_playing_from_playlist")
+        // 1.9.0 (I302, #815, [PlayerPrefs.coverSharp]).
+        val playerCoverSharp = booleanPreferencesKey("player_cover_sharp")
         val locatePlaying = booleanPreferencesKey("locate_playing")
         // 1.8.5 ([BehaviorPrefs.recapNotify] and on).
         val recapNotify = booleanPreferencesKey("recap_notify")
@@ -2940,6 +2944,8 @@ class SettingsRepository(
                 "sideways_video_full",
                 // 1.8.9.6 (#805): whether a full-screen video fits or fills is how the player behaves, not a look.
                 "video_fill_fullscreen",
+                // 1.9.0 (I302, #815): the blurred cover drawn sharp; kept out of Looks, which hold how soft it is.
+                "player_cover_sharp",
                 // 1.8.9.5: a device permission (L2) and its place, the car (L3), the equalizer's kind (I103), the screen's
                 // refresh (I139, like smooth_scrolling), Library's tabs and folders (I167, I168), Home's contents (I196).
                 "floating_lyrics", "floating_lyrics_place", "floating_lyrics_size", "car_lyrics_translation", "eq_compatible", "screen_speed",
@@ -3421,6 +3427,7 @@ class SettingsRepository(
                 tonearm = p.enum(K.vinylTonearmStyle, d.player.tonearm),
                 videoFillFullscreen = p[K.videoFillFullscreen] ?: d.player.videoFillFullscreen,
                 showPlayingFromPlaylist = p[K.showPlayingFromPlaylist] ?: d.player.showPlayingFromPlaylist,
+                coverSharp = p[K.playerCoverSharp] ?: d.player.coverSharp,
             ),
             tv = TvPrefs(
                 ambientMinutes = (p[K.tvAmbientMinutes] ?: d.tv.ambientMinutes).coerceIn(com.prism.music.ui.tv.AMBIENT_KEEP_PLAYER, 60),
@@ -4276,6 +4283,7 @@ class SettingsRepository(
     fun setSidewaysVideoFull(v: Boolean) = edit { it[K.sidewaysVideoFull] = v }
     fun setVideoFillFullscreen(v: Boolean) = edit { it[K.videoFillFullscreen] = v }
     fun setShowPlayingFromPlaylist(v: Boolean) = edit { it[K.showPlayingFromPlaylist] = v }
+    fun setPlayerCoverSharp(v: Boolean) = edit { it[K.playerCoverSharp] = v }
     /** #616: marks [key] (a Bluetooth output's) as the car, with its [name]; a blank key forgets the car. */
     fun setCarDevice(key: String, name: String) = edit {
         if (key.isBlank()) { it.remove(K.carDeviceKey); it.remove(K.carDeviceName) } else { it[K.carDeviceKey] = key; it[K.carDeviceName] = name }

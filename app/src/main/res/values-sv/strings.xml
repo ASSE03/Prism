@@ -6182,4 +6182,9 @@
     <string name="show_playing_from_playlist_info">Visar \"Spelar från\" med spellistans namn i spelaren och i kön. Tryck för att öppna spellistan.</string>
     <string name="show_playing_from_playlist_keywords">spelar från spellista kö källa</string>
     <string name="imp_lastfm_err_pro">Last.fm kräver nu en betald Last.fm Pro-prenumeration för att läsa din lyssningshistorik. Du kan fortfarande hämta din historik från en Spotify-datahämtning eller Google Takeout istället.</string>
+    <string name="cover_picture">Omslagsbild</string>
+    <string name="cover_picture_blurred">Suddig</string>
+    <string name="cover_picture_sharp">Skarp</string>
+    <string name="cover_picture_info">Hur omslaget bakom spelaren ritas: suddigt och mjukt, som alltid, eller skarpt, själva omslaget. Det är nedtonat i båda fallen, så att knappar och text är lätta att läsa.</string>
+    <string name="cover_picture_keywords">skarp tydlig suddig blur omslag bakgrund bild</string>
 </resources>

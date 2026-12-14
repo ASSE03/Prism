@@ -6091,4 +6091,9 @@
     <string name="show_playing_from_playlist_info">プレーヤーとキューにプレイリスト名付きの「再生元」を表示します。タップするとプレイリストを開きます。</string>
     <string name="show_playing_from_playlist_keywords">再生元 プレイリスト キュー</string>
     <string name="imp_lastfm_err_pro">再生履歴を読み込むには、現在有料の Last.fm Pro サブスクリプションが必要です。代わりに、Spotify のデータダウンロードまたは Google Takeout から履歴を取り込むことができます。</string>
+    <string name="cover_picture">カバー画像</string>
+    <string name="cover_picture_blurred">ぼかし</string>
+    <string name="cover_picture_sharp">くっきり</string>
+    <string name="cover_picture_info">プレーヤーの後ろのカバーの描き方です。これまでどおりのぼかしでやわらかく、またはカバーそのままをくっきりと。どちらも少し暗くして、ボタンや歌詞が読みやすいままです。</string>
+    <string name="cover_picture_keywords">くっきり 鮮明 ぼかし ブラー カバー 背景 画像</string>
 </resources>

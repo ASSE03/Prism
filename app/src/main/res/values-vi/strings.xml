@@ -6091,4 +6091,9 @@
     <string name="show_playing_from_playlist_info">Hiển thị \"Đang phát từ\" kèm tên danh sách phát trên trình phát và trong hàng đợi. Chạm để mở danh sách phát.</string>
     <string name="show_playing_from_playlist_keywords">đang phát từ danh sách phát hàng đợi nguồn</string>
     <string name="imp_lastfm_err_pro">Last.fm hiện yêu cầu gói đăng ký Last.fm Pro trả phí để đọc lịch sử nghe của bạn. Thay vào đó, bạn vẫn có thể mang lịch sử từ bản tải xuống dữ liệu Spotify hoặc Google Takeout.</string>
+    <string name="cover_picture">Ảnh bìa</string>
+    <string name="cover_picture_blurred">Mờ</string>
+    <string name="cover_picture_sharp">Nét</string>
+    <string name="cover_picture_info">Cách vẽ ảnh bìa phía sau trình phát: mờ và mềm như mọi khi, hoặc nét, chính là ảnh bìa. Cả hai đều được làm tối đi để nút và lời bài hát luôn dễ đọc.</string>
+    <string name="cover_picture_keywords">nét rõ mờ làm mờ blur bìa nền hình ảnh</string>
 </resources>

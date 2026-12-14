@@ -182,7 +182,12 @@ internal fun PlayerLayoutRows() {
         ) { prefs.setGradientDepth(it) }
         PlayerBackground.BLUR -> {
             ShowBackgroundRow()
-            SliderRow(tr(R.string.softness), s.player.blur, 0.5f..1.5f, ::percent, changed = ch("player_blur")) { prefs.setPlayerBlur(it) }
+            // I302 (#815): the cover soft (as it always was) or sharp; how soft only matters while it's blurred.
+            ChoiceRow(
+                tr(R.string.cover_picture), listOf(false, true), s.player.coverSharp, { if (it) tr(R.string.cover_picture_sharp) else tr(R.string.cover_picture_blurred) },
+                info = tr(R.string.cover_picture_info), changed = ch("player_cover_sharp"),
+            ) { prefs.setPlayerCoverSharp(it) }
+            if (!s.player.coverSharp) SliderRow(tr(R.string.softness), s.player.blur, 0.5f..1.5f, ::percent, changed = ch("player_blur")) { prefs.setPlayerBlur(it) }
         }
         PlayerBackground.APPEARANCE -> {
             val own = s.backdrops[com.prism.music.ui.theme.PLAYER_BACKDROP]
@@ -739,6 +744,8 @@ val playerIndex: List<SettingEntry> by lazy {
                 needs = Needs(tr(R.string.turn_on_first, PlayerBackground.MESH.label)) { it.player.background == PlayerBackground.MESH },
             ),
             SettingEntry(page, g.layout, tr(R.string.softness), tr(R.string.blur_background_strength_soft_clear), needs = bg(R.string.blurred_cover, PlayerBackground.BLUR)),
+            // I302 (#815).
+            SettingEntry(page, g.layout, tr(R.string.cover_picture), tr(R.string.cover_picture_keywords), needs = bg(R.string.blurred_cover, PlayerBackground.BLUR)),
             SettingEntry(
                 page, g.layout, tr(R.string.which_background), tr(R.string.player_background_own_design_photo_pattern),
                 needs = Needs(tr(R.string.turn_on_first, PlayerBackground.APPEARANCE.label)) { it.player.background == PlayerBackground.APPEARANCE },

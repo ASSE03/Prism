@@ -6091,4 +6091,9 @@
     <string name="show_playing_from_playlist_info">在播放器和佇列中顯示帶有播放清單名稱的「播放自」。輕觸即可開啟該播放清單。</string>
     <string name="show_playing_from_playlist_keywords">播放自 播放清單 佇列 來源</string>
     <string name="imp_lastfm_err_pro">Last.fm 現在需要付費的 Last.fm Pro 訂閱才能讀取你的聆聽紀錄。你仍然可以改從 Spotify 資料下載或 Google Takeout 匯入紀錄。</string>
+    <string name="cover_picture">封面圖片</string>
+    <string name="cover_picture_blurred">模糊</string>
+    <string name="cover_picture_sharp">清晰</string>
+    <string name="cover_picture_info">播放器背後的封面如何繪製：和以往一樣模糊柔和，或清晰，也就是封面本身。兩種方式都會稍微調暗，讓按鈕和歌詞保持易讀。</string>
+    <string name="cover_picture_keywords">清晰 銳利 模糊 虛化 封面 背景 圖片</string>
 </resources>

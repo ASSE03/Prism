@@ -6182,4 +6182,9 @@
     <string name="show_playing_from_playlist_info">প্লেয়ারে এবং কিউতে প্লেলিস্টের নামসহ \"যেখান থেকে চলছে\" দেখায়। প্লেলিস্ট খুলতে এটিতে ট্যাপ করুন।</string>
     <string name="show_playing_from_playlist_keywords">যেখান থেকে চলছে প্লেলিস্ট কিউ উৎস</string>
     <string name="imp_lastfm_err_pro">আপনার শোনার ইতিহাস পড়তে Last.fm এখন একটি পেইড Last.fm Pro সাবস্ক্রিপশন চায়। এর বদলে আপনি এখনও Spotify ডেটা ডাউনলোড বা Google Takeout থেকে আপনার ইতিহাস আনতে পারেন।</string>
+    <string name="cover_picture">কভার ছবি</string>
+    <string name="cover_picture_blurred">ঝাপসা</string>
+    <string name="cover_picture_sharp">তীক্ষ্ণ</string>
+    <string name="cover_picture_info">প্লেয়ারের পিছনের কভার কীভাবে আঁকা হবে: আগের মতো ঝাপসা ও নরম, অথবা তীক্ষ্ণ, মানে কভার নিজেই। দুই ক্ষেত্রেই এটি একটু গাঢ় করা হয়, যাতে বোতাম ও গানের কথা সহজে পড়া যায়।</string>
+    <string name="cover_picture_keywords">তীক্ষ্ণ স্পষ্ট ঝাপসা ব্লার কভার ব্যাকগ্রাউন্ড ছবি</string>
 </resources>

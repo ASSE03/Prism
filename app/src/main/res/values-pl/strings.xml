@@ -6364,4 +6364,9 @@
     <string name="show_playing_from_playlist_info">Wyświetla \"Odtwarzanie z\" z nazwą playlisty w odtwarzaczu i w kolejce. Stuknij, aby otworzyć playlistę.</string>
     <string name="show_playing_from_playlist_keywords">odtwarzanie z playlista kolejka źródło</string>
     <string name="imp_lastfm_err_pro">Last.fm wymaga teraz płatnej subskrypcji Last.fm Pro, aby odczytać Twoją historię słuchania. Zamiast tego nadal możesz przenieść historię z pobranych danych Spotify lub Google Takeout.</string>
+    <string name="cover_picture">Obraz okładki</string>
+    <string name="cover_picture_blurred">Rozmyty</string>
+    <string name="cover_picture_sharp">Ostry</string>
+    <string name="cover_picture_info">Jak rysowana jest okładka za odtwarzaczem: rozmyta i miękka, jak zawsze, albo ostra, czyli sama okładka. W obu przypadkach jest przyciemniona, aby przyciski i tekst piosenki były czytelne.</string>
+    <string name="cover_picture_keywords">ostry wyraźny rozmyty rozmycie okładka tło obraz</string>
 </resources>

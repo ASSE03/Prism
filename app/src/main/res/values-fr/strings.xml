@@ -6273,4 +6273,9 @@
     <string name="show_playing_from_playlist_info">Affiche \"Lecture depuis\" avec le nom de la playlist dans le lecteur et la file d\'attente. Appuyez dessus pour ouvrir la playlist.</string>
     <string name="show_playing_from_playlist_keywords">lecture depuis playlist file attente source</string>
     <string name="imp_lastfm_err_pro">Last.fm demande désormais un abonnement payant Last.fm Pro pour lire votre historique d’écoute. Vous pouvez toujours importer votre historique depuis un téléchargement de données Spotify ou Google Takeout.</string>
+    <string name="cover_picture">Image de la pochette</string>
+    <string name="cover_picture_blurred">Floue</string>
+    <string name="cover_picture_sharp">Nette</string>
+    <string name="cover_picture_info">Comment la pochette est dessinée derrière le lecteur : floue et douce, comme toujours, ou nette, la pochette elle-même. Elle est assombrie dans les deux cas, pour que les boutons et les paroles restent faciles à lire.</string>
+    <string name="cover_picture_keywords">nette claire floue flou pochette fond image</string>
 </resources>

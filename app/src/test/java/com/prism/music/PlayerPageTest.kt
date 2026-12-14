@@ -240,6 +240,8 @@ class PlayerPageTest {
         "video_fill_fullscreen",
         // 1.8.9.6 (I321, #622): "Playing from <playlist>" on the player and in the queue, in the "What's on the player" sheet.
         "show_playing_from_playlist",
+        // 1.9.0 (I302, #815): the blurred cover background drawn sharp, in the Layout group's Background rows.
+        "player_cover_sharp",
     )
 
     /** Signed in to Spotify with the session sign-in (its mark in the connection's own file), or not. */

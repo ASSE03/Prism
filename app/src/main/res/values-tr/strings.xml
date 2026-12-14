@@ -6182,4 +6182,9 @@
     <string name="show_playing_from_playlist_info">Oynatıcıda ve sırada çalma listesi adıyla \"Şuradan çalınıyor\" satırını gösterir. Çalma listesini açmak için dokunun.</string>
     <string name="show_playing_from_playlist_keywords">şuradan çalınıyor çalma listesi sıra kaynak</string>
     <string name="imp_lastfm_err_pro">Last.fm artık dinleme geçmişini okumak için ücretli bir Last.fm Pro aboneliği istiyor. Bunun yerine geçmişini Spotify veri indirmesi veya Google Takeout üzerinden getirmeye devam edebilirsin.</string>
+    <string name="cover_picture">Kapak resmi</string>
+    <string name="cover_picture_blurred">Bulanık</string>
+    <string name="cover_picture_sharp">Keskin</string>
+    <string name="cover_picture_info">Oynatıcının arkasındaki kapağın nasıl çizileceği: her zamanki gibi bulanık ve yumuşak ya da keskin, yani kapağın kendisi. İkisinde de düğmeler ve şarkı sözleri rahat okunsun diye karartılır.</string>
+    <string name="cover_picture_keywords">keskin net bulanık blur kapak arka plan resim</string>
 </resources>

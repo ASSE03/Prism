@@ -6273,4 +6273,9 @@
     <string name="show_playing_from_playlist_info">מציג \"מתנגן מתוך\" עם שם הפלייליסט בנגן ובתור. הקש עליו כדי לפתוח את הפלייליסט.</string>
     <string name="show_playing_from_playlist_keywords">מתנגן מתוך פלייליסט תור מקור</string>
     <string name="imp_lastfm_err_pro">Last.fm דורש כעת מנוי Last.fm Pro בתשלום כדי לקרוא את היסטוריית ההאזנה שלך. במקום זאת עדיין אפשר להביא את ההיסטוריה מהורדת נתונים של Spotify או מ-Google Takeout.</string>
+    <string name="cover_picture">תמונת העטיפה</string>
+    <string name="cover_picture_blurred">מטושטשת</string>
+    <string name="cover_picture_sharp">חדה</string>
+    <string name="cover_picture_info">איך העטיפה שמאחורי הנגן מצוירת: מטושטשת ורכה, כמו תמיד, או חדה, העטיפה עצמה. בשני המקרים היא מוחשכת מעט, כדי שהכפתורים והמילים יישארו קלים לקריאה.</string>
+    <string name="cover_picture_keywords">חד ברור מטושטש טשטוש עטיפה רקע תמונה</string>
 </resources>

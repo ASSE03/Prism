@@ -6091,4 +6091,9 @@
     <string name="show_playing_from_playlist_info">Menampilkan \"Memutar dari\" dengan nama playlist di pemutar dan di antrean. Ketuk untuk membuka playlist.</string>
     <string name="show_playing_from_playlist_keywords">memutar dari playlist antrean sumber</string>
     <string name="imp_lastfm_err_pro">Last.fm kini meminta langganan Last.fm Pro berbayar untuk membaca riwayat mendengarkan Anda. Sebagai gantinya, Anda tetap bisa membawa riwayat dari unduhan data Spotify atau Google Takeout.</string>
+    <string name="cover_picture">Gambar sampul</string>
+    <string name="cover_picture_blurred">Buram</string>
+    <string name="cover_picture_sharp">Tajam</string>
+    <string name="cover_picture_info">Cara sampul di belakang pemutar digambar: buram dan lembut, seperti biasa, atau tajam, yaitu sampulnya sendiri. Keduanya digelapkan agar tombol dan lirik tetap mudah dibaca.</string>
+    <string name="cover_picture_keywords">tajam jelas buram blur sampul latar gambar</string>
 </resources>

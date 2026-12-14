@@ -6091,4 +6091,9 @@
     <string name="show_playing_from_playlist_info">แสดง \"กำลังเล่นจาก\" พร้อมชื่อเพลย์ลิสต์ในเครื่องเล่นและในคิว แตะเพื่อเปิดเพลย์ลิสต์</string>
     <string name="show_playing_from_playlist_keywords">กำลังเล่นจาก เพลย์ลิสต์ คิว แหล่งที่มา</string>
     <string name="imp_lastfm_err_pro">ขณะนี้ Last.fm ต้องใช้การสมัครสมาชิก Last.fm Pro แบบชำระเงินเพื่ออ่านประวัติการฟังของคุณ คุณยังสามารถนำเข้าประวัติจากการดาวน์โหลดข้อมูล Spotify หรือ Google Takeout แทนได้</string>
+    <string name="cover_picture">ภาพปก</string>
+    <string name="cover_picture_blurred">เบลอ</string>
+    <string name="cover_picture_sharp">คมชัด</string>
+    <string name="cover_picture_info">วิธีวาดปกที่อยู่หลังเครื่องเล่น: เบลอและนุ่มนวลเหมือนเดิม หรือคมชัดคือตัวปกเอง ทั้งสองแบบจะถูกทำให้มืดลงเล็กน้อย เพื่อให้ปุ่มและเนื้อเพลงอ่านง่าย</string>
+    <string name="cover_picture_keywords">คมชัด ชัด เบลอ ปก พื้นหลัง ภาพ</string>
 </resources>

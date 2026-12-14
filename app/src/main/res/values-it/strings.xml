@@ -6273,4 +6273,9 @@
     <string name="show_playing_from_playlist_info">Mostra \"In riproduzione da\" con il nome della playlist nel lettore e nella coda. Toccalo per aprire la playlist.</string>
     <string name="show_playing_from_playlist_keywords">in riproduzione da playlist coda origine</string>
     <string name="imp_lastfm_err_pro">Last.fm ora richiede un abbonamento a pagamento a Last.fm Pro per leggere la cronologia di ascolto. Puoi comunque importare la tua cronologia da un download di dati di Spotify o da Google Takeout.</string>
+    <string name="cover_picture">Immagine della copertina</string>
+    <string name="cover_picture_blurred">Sfocata</string>
+    <string name="cover_picture_sharp">Nitida</string>
+    <string name="cover_picture_info">Come viene disegnata la copertina dietro il lettore: sfocata e morbida, come sempre, oppure nitida, cioè la copertina stessa. In entrambi i casi è scurita, così pulsanti e testo restano ben leggibili.</string>
+    <string name="cover_picture_keywords">nitida chiara sfocata sfocatura copertina sfondo immagine</string>
 </resources>

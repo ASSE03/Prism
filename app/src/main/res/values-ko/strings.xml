@@ -6091,4 +6091,9 @@
     <string name="show_playing_from_playlist_info">플레이어와 대기열에 재생목록 이름과 함께 \"재생 출처\"를 표시합니다. 탭하면 재생목록이 열립니다.</string>
     <string name="show_playing_from_playlist_keywords">재생 출처 재생목록 대기열</string>
     <string name="imp_lastfm_err_pro">청취 기록을 읽어오려면 이제 유료 Last.fm Pro 구독이 필요해요. 대신 Spotify 데이터 다운로드나 Google Takeout에서 기록을 가져올 수 있어요.</string>
+    <string name="cover_picture">커버 이미지</string>
+    <string name="cover_picture_blurred">흐리게</string>
+    <string name="cover_picture_sharp">선명하게</string>
+    <string name="cover_picture_info">플레이어 뒤의 커버를 그리는 방식입니다. 지금까지처럼 흐리고 부드럽게, 또는 커버 그대로 선명하게. 두 경우 모두 어둡게 처리해서 버튼과 가사가 잘 보입니다.</string>
+    <string name="cover_picture_keywords">선명 또렷 흐리게 블러 커버 배경 이미지</string>
 </resources>

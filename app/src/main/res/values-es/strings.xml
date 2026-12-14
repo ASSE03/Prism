@@ -6273,4 +6273,9 @@
     <string name="show_playing_from_playlist_info">Muestra \"Reproduciendo desde\" con el nombre de la playlist en el reproductor y en la cola. Tócalo para abrir la playlist.</string>
     <string name="show_playing_from_playlist_keywords">reproduciendo desde playlist lista cola origen</string>
     <string name="imp_lastfm_err_pro">Last.fm ahora pide una suscripción de pago de Last.fm Pro para leer tu historial de escucha. Todavía puedes traer tu historial desde una descarga de datos de Spotify o desde Google Takeout.</string>
+    <string name="cover_picture">Imagen de la portada</string>
+    <string name="cover_picture_blurred">Desenfocada</string>
+    <string name="cover_picture_sharp">Nítida</string>
+    <string name="cover_picture_info">Cómo se dibuja la portada detrás del reproductor: desenfocada y suave, como siempre, o nítida, la portada tal cual. En ambos casos se oscurece para que los botones y la letra se lean bien.</string>
+    <string name="cover_picture_keywords">nítida clara desenfocada borrosa portada fondo imagen</string>
 </resources>

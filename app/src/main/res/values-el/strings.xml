@@ -6182,4 +6182,9 @@
     <string name="show_playing_from_playlist_info">Εμφανίζει το \"Αναπαραγωγή από\" με το όνομα της λίστας στο πρόγραμμα αναπαραγωγής και στην ουρά. Πατήστε το για να ανοίξετε τη λίστα.</string>
     <string name="show_playing_from_playlist_keywords">αναπαραγωγή από λίστα ουρά πηγή</string>
     <string name="imp_lastfm_err_pro">Το Last.fm ζητά πλέον επί πληρωμή συνδρομή Last.fm Pro για να διαβάσει το ιστορικό ακρόασής σου. Μπορείς ακόμα να φέρεις το ιστορικό σου από λήψη δεδομένων Spotify ή από το Google Takeout.</string>
+    <string name="cover_picture">Εικόνα εξωφύλλου</string>
+    <string name="cover_picture_blurred">Θολή</string>
+    <string name="cover_picture_sharp">Καθαρή</string>
+    <string name="cover_picture_info">Πώς σχεδιάζεται το εξώφυλλο πίσω από το πρόγραμμα αναπαραγωγής: θολό και απαλό, όπως πάντα, ή καθαρό, δηλαδή το ίδιο το εξώφυλλο. Και στις δύο περιπτώσεις σκουραίνει, ώστε τα κουμπιά και οι στίχοι να διαβάζονται εύκολα.</string>
+    <string name="cover_picture_keywords">καθαρό ευκρινές θολό θόλωμα εξώφυλλο φόντο εικόνα</string>
 </resources>
