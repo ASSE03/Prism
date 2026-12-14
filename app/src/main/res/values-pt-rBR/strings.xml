@@ -6306,5 +6306,6 @@
     <string name="sync_failed_other">Algo deu errado ao sincronizar. O Prism vai tentar de novo.</string>
     <string name="sync_failed_stuck">Algumas alterações ainda não puderam ser salvas neste dispositivo. O Prism vai tentar de novo.</string>
     <string name="sync_failed_still_syncing">Ainda sincronizando. O Prism vai continuar de onde parou.</string>
+    <string name="sync_held_mass">Muita coisa sumiu de uma vez neste dispositivo, então o Prism segurou isso para proteger seus outros dispositivos. Se foi de propósito, toque em Sincronizar agora.</string>
     <string name="sync_failed_full">Há mais coisas para sincronizar do que cabe neste dispositivo. O que cabe está sincronizado e o resto espera.</string>
 </resources>

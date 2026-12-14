@@ -9,6 +9,7 @@ class UserLyricsKind(private val lyrics: () -> UserLyricsStore?) : RegisterKind 
     override fun rows(): Map<String, String>? = lyrics()?.all()?.filter { (id, lrc) -> ok(id, lrc) }
 
     override fun applyIncoming(changed: Map<String, String?>) {
+        if (changed.isEmpty()) return
         val store = lyrics() ?: throw IllegalStateException("own lyrics aren't open yet")
         for ((id, lrc) in changed) {
             if (lrc == null) { if (SyncKinds.syncable(id)) store.remove(id) }

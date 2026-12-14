@@ -108,6 +108,7 @@ object LookKinds {
         }
 
         override fun applyIncoming(changed: Map<String, String?>) {
+            if (changed.isEmpty()) return
             // Switched off, nothing is taken in and nothing counts as delivered: it waits for the switch (the runner
             // doesn't register this kind then; this is the guard if a change gets here anyway).
             check(gate()) { "Keep look and settings the same is off" }
@@ -129,6 +130,7 @@ object LookKinds {
         override val name = SyncKinds.LOOK
         override fun rows(): Map<String, String>? = if (!gate()) null else looks()?.syncedLooks()
         override fun applyIncoming(changed: Map<String, String?>) {
+            if (changed.isEmpty()) return
             check(gate()) { "Keep look and settings the same is off" }
             (looks() ?: throw IllegalStateException("Looks aren't open yet")).applySynced(changed)
         }

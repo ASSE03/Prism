@@ -6215,5 +6215,6 @@
     <string name="sync_failed_other">Eşitleme sırasında bir sorun çıktı. Prism yeniden deneyecek.</string>
     <string name="sync_failed_stuck">Bazı değişiklikler bu cihaza henüz kaydedilemedi. Prism yeniden deneyecek.</string>
     <string name="sync_failed_still_syncing">Eşitleme hâlâ sürüyor. Prism kaldığı yerden devam edecek.</string>
+    <string name="sync_held_mass">Bu cihazda bir anda çok şey kayboldu, bu yüzden Prism diğer cihazlarını korumak için bunu durdurdu. Bilerek yaptıysan Şimdi eşitle düğmesine dokun.</string>
     <string name="sync_failed_full">Eşitlenecek veri bu cihaza sığandan fazla. Sığan kısım eşitlendi, kalanı bekliyor.</string>
 </resources>

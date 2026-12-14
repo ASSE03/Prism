@@ -95,7 +95,7 @@ class DesktopSync(
     private val store = AtomicReference<SyncStore?>()
     val kinds: List<DataKind> = kinds(parts) { store.get() }
 
-    val runner = SyncRunner(
+    val runner: SyncRunner = SyncRunner(
         FileSyncStorage(File(dataDir, DIR)), kinds, pairings, scope, transport,
         debounceMs = debounceMs,
         firstSyncYields = firstSyncYields,

@@ -197,6 +197,7 @@ class PhoneSyncTest {
         val engine = phone.runner.engine()!!
         engine.scan()
         val tried = ArrayList<String>()
+        val deletions = ArrayList<() -> Unit>()
         for (k in other.sync.kinds) {
             when (k) {
                 is com.prism.music.sync.RegisterKind -> {
@@ -209,11 +210,14 @@ class PhoneSyncTest {
                     val once = read()
                     k.applyIncoming(incoming)
                     assertEquals("${k.name} twice", once, read())
-                    val gone = mapOf(incoming.keys.first() to null)
-                    k.applyIncoming(gone)
-                    val deleted = read()
-                    k.applyIncoming(gone)
-                    assertEquals("${k.name} deleted twice", deleted, read())
+                    // Deletions after every kind's additions, lists before their owners.
+                    deletions += {
+                        val gone = mapOf(incoming.keys.first() to null)
+                        k.applyIncoming(gone)
+                        val deleted = read()
+                        k.applyIncoming(gone)
+                        assertEquals("${k.name} deleted twice", deleted, read())
+                    }
                 }
                 is com.prism.music.sync.ListKind -> {
                     val incoming = (phone.sync.kinds.first { it.name == k.name } as com.prism.music.sync.ListKind).lists()!!
@@ -225,6 +229,7 @@ class PhoneSyncTest {
                 }
             }
         }
+        deletions.reversed().forEach { it() }
         for (name in listOf(SyncKinds.PLAYLIST, SyncKinds.PLAYLIST_SONG, SyncKinds.FOLDER, SyncKinds.ALBUM, SyncKinds.SAVED_PLAYLIST, SyncKinds.BEST_PART,
             SyncKinds.LYRIC_OFFSET, SyncKinds.SONG_VERSION, SyncKinds.DISLIKE, SyncKinds.FAVORITE_ARTIST, SyncKinds.TAG, SyncKinds.PLAY, SyncKinds.USER_LYRICS)) {
             assertTrue("$name was tried", name in tried)

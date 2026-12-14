@@ -190,6 +190,8 @@ class DesktopSyncTest {
         phone.settled()
         val engine = phone.runner.engine()!!
         engine.scan()
+        // Every kind's changes twice, owners before lists; then deletions twice, lists before their owners.
+        val deletions = ArrayList<() -> Unit>()
         for (k in pc.sync.kinds) {
             when (k) {
                 is RegisterKind -> {
@@ -200,12 +202,13 @@ class DesktopSyncTest {
                     val once = read()
                     k.applyIncoming(incoming); pc.settled()
                     assertEquals("${k.name} twice", once, read())
-                    // A deletion twice, too.
-                    val gone = mapOf(incoming.keys.first() to null)
-                    k.applyIncoming(gone); pc.settled()
-                    val deleted = read()
-                    k.applyIncoming(gone); pc.settled()
-                    assertEquals("${k.name} deleted twice", deleted, read())
+                    deletions += {
+                        val gone = mapOf(incoming.keys.first() to null)
+                        k.applyIncoming(gone); pc.settled()
+                        val deleted = read()
+                        k.applyIncoming(gone); pc.settled()
+                        assertEquals("${k.name} deleted twice", deleted, read())
+                    }
                 }
                 is ListKind -> {
                     val incoming = phone.list(k.name).lists()!!
@@ -217,6 +220,7 @@ class DesktopSyncTest {
                 }
             }
         }
+        deletions.reversed().forEach { it() }
     }
 
     /**
@@ -449,7 +453,8 @@ class DesktopSyncTest {
                 }
                 is ListKind -> {
                     k.applyIncoming(emptyMap())
-                    k.applyIncoming(mapOf(id to listOf(com.prism.music.sync.Member(C, "{broken"))))
+                    // A list none of whose songs read: refused (it waits in the engine), never applied.
+                    assertTrue(runCatching { k.applyIncoming(mapOf(id to listOf(com.prism.music.sync.Member(C, "{broken")))) }.isFailure)
                 }
             }
         }
@@ -506,5 +511,121 @@ class DesktopSyncTest {
         assertNotEquals(before, fresh.device)
         assertNotEquals(oldId, fresh.device)
         assertEquals(0, fresh.size())
+    }
+
+    // ------------------------------------------------------------------------------------------------ Fix round 2
+
+    /** The switch off on the computer, a Look made on the phone meanwhile, the switch back on: the Look is on both. */
+    @Test
+    fun turningTheLookSwitchBackOnKeepsWhatCameMeanwhile() = runBlocking {
+        val (phone, pc) = pair()
+        assertTrue(pc.runner.runFirstSync(phonePeer))
+        pc.settings.setSyncLookSettings(false); pc.settled()
+        val sunset = phone.looks.keep(Look("sunset", "Sunset", mapOf("accent" to "i:77")))
+        phone.settings.editNow { it[intPreferencesKey("accent")] = 77 }; phone.settled()
+        assertEquals(1, phone.runner.syncAll())
+        // Off: nothing of it reaches the computer's Looks or settings, and nothing there is counted as delivered.
+        assertTrue(pc.looks.mine.value.none { it.id == sunset.id })
+        assertNull(pc.setting("accent"))
+        pc.settings.setSyncLookSettings(true); pc.settled()
+        pc.runner.syncAll()
+        phone.runner.syncAll()
+        pc.settled(); phone.settled()
+        assertTrue("Sunset on the computer", pc.looks.mine.value.any { it.id == sunset.id })
+        assertTrue("Sunset still on the phone", phone.looks.mine.value.any { it.id == sunset.id })
+        assertEquals(77, pc.setting("accent"))
+        assertEquals(77, phone.setting("accent"))
+    }
+
+    /** A phone's library put in place of this computer's: sync starts afresh, sends the new plays and deletes nothing. */
+    @Test
+    fun bringingAPhonesLibraryInStartsSyncAfresh() = runBlocking {
+        val (phone, pc) = pair()
+        phone.library.create("Made-up kept list", listOf(song(A)))
+        pc.play(B, 5_000)
+        assertTrue(pc.runner.runFirstSync(phonePeer))
+        pc.sync.start()
+        val old = pc.runner.deviceId
+        val prepared = desktop.data.TestDatabases.phoneBuilt(File(Files.createTempDirectory(pc.dir.toPath(), "bring").toFile(), "prism.db"))
+        pc.db.replaceWith(prepared, File(pc.dir, "kept"))
+        kotlinx.coroutines.withTimeout(10_000) { while (pc.runner.deviceId == old) kotlinx.coroutines.delay(20) }
+        assertTrue(!File(pc.dir, "${DesktopSync.DIR}/met-devices").exists() || File(pc.dir, "${DesktopSync.DIR}/met-devices").readText().isBlank())
+        pc.runner.syncAll()
+        // The brought-in play went to the phone; the computer's old play, gone from its new database, isn't deleted there.
+        assertTrue(phone.plays().contains("base" to 1L))
+        assertTrue(phone.plays().contains(B to 5_000L))
+        assertEquals(listOf("Made-up kept list"), phone.library.lists.value.map { it.title })
+    }
+
+    /** Sync never replaces or deletes a cover photo picked on this device, in a first sync or after. */
+    @Test
+    fun aCoverPhotoPickedHereIsNeverReplacedOrDeleted() = runBlocking {
+        val (phone, pc) = pair()
+        pc.covers.useImage("song:$A", "own:pc-photo.jpg")
+        phone.covers.useImage("song:$A", "https://lh3.googleusercontent.com/made-up-web")
+        assertTrue(pc.runner.runFirstSync(phonePeer))
+        assertEquals("own:pc-photo.jpg", pc.covers.kept()["song:$A"])
+        assertEquals("https://lh3.googleusercontent.com/made-up-web", phone.covers.kept()["song:$A"])
+        phone.covers.useImage("song:$A", "https://lh3.googleusercontent.com/made-up-web-2")
+        assertEquals(1, phone.runner.syncAll())
+        assertEquals("own:pc-photo.jpg", pc.covers.kept()["song:$A"])
+        phone.covers.reset("song:$A")
+        assertEquals(1, phone.runner.syncAll())
+        assertEquals("own:pc-photo.jpg", pc.covers.kept()["song:$A"])
+        // The computer's own scans never turn its photo into a deletion on the phone.
+        phone.covers.useImage("song:$A", "https://lh3.googleusercontent.com/made-up-web-3")
+        phone.runner.syncAll(); pc.runner.syncAll(); phone.runner.syncAll()
+        assertEquals("https://lh3.googleusercontent.com/made-up-web-3", phone.covers.kept()["song:$A"])
+    }
+
+    /** A library file that didn't read: the library kinds read nothing and take nothing, and the file isn't written. */
+    @Test
+    fun aDamagedLibraryFileIsNeitherReadNorWritten() {
+        val dir = Files.createTempDirectory(DesktopPaths.dataDir.toPath(), "damaged-").toFile()
+        val file = File(dir, "library/prism.json").apply { parentFile.mkdirs(); writeText("{ this isn't json") }
+        val library = PrismLibrary(File(dir, "library"))
+        assertFalse(library.readable)
+        for (k in com.prism.music.sync.LibraryKinds.all(library)) {
+            when (k) {
+                is RegisterKind -> {
+                    assertNull(k.name, k.rows())
+                    assertTrue(k.name, runCatching { k.applyIncoming(mapOf("PLmadeup" to "{\"title\":\"x\"}")) }.isFailure)
+                }
+                is ListKind -> {
+                    assertNull(k.name, k.lists())
+                    assertTrue(k.name, runCatching { k.applyIncoming(mapOf("PLmadeup" to emptyList())) }.isFailure)
+                }
+            }
+        }
+        assertEquals("{ this isn't json", file.readText())
+    }
+
+    /**
+     * An A16-sized history: 50,000 plays over 5,000 songs and 200 playlists of 25 songs, phone side. The store stays well
+     * under the phone's 32 MB, and the first sync goes through (sizes and times printed for the report).
+     */
+    @Test
+    fun aBigHistoryFitsThePhoneAndSyncsWhole() = runBlocking {
+        val (phone, pc) = pair()
+        val songs = (0 until 5_000).map { song("vid%07d".format(it), "Made-up song $it") }
+        phone.db.write { d ->
+            songs.forEach { d.songs().upsert(it.toEntity()) }
+            for (i in 0 until 50_000) d.plays().insert(PlayEventEntity(songId = songs[i % songs.size].id, timestamp = 1_600_000_000_000 + i * 60_000L, playedMs = 180_000))
+        }
+        repeat(200) { n -> phone.library.create("Made-up list $n", (0 until 25).map { songs[(n * 25 + it) % songs.size] }) }
+        val t0 = System.nanoTime()
+        val engine = phone.runner.engine()!!
+        engine.scan()
+        val seedMs = (System.nanoTime() - t0) / 1_000_000
+        val bytes = engine.store.bytes()
+        assertEquals(50_000, engine.store.live(com.prism.music.sync.SyncKinds.PLAY).size)
+        val t1 = System.nanoTime()
+        assertTrue(phone.runner.runFirstSync(pcPeer))
+        val syncMs = (System.nanoTime() - t1) / 1_000_000
+        println("A16-sized first sync: store ${bytes} bytes (${bytes / 1024} KB), seed+scan ${seedMs} ms, first sync ${syncMs} ms")
+        assertTrue("store $bytes bytes", bytes < 16L * 1024 * 1024)
+        assertEquals(50_000, pc.plays().size)
+        assertEquals(200, pc.library.lists.value.size)
+        assertTrue(syncMs < com.prism.music.sync.SyncRunner.EXCHANGE_TIMEOUT_MS)
     }
 }

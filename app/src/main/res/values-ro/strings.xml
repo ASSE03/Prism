@@ -6306,5 +6306,6 @@
     <string name="sync_failed_other">Ceva nu a mers bine la sincronizare. Prism va încerca din nou.</string>
     <string name="sync_failed_stuck">Unele modificări nu au putut fi salvate încă pe acest dispozitiv. Prism va încerca din nou.</string>
     <string name="sync_failed_still_syncing">Încă se sincronizează. Prism va continua de unde a rămas.</string>
+    <string name="sync_held_mass">Multe elemente au dispărut dintr-odată de pe acest dispozitiv, așa că Prism a oprit sincronizarea pentru a-ți proteja celelalte dispozitive. Dacă ai vrut asta, atinge Sincronizează acum.</string>
     <string name="sync_failed_full">Sunt mai multe de sincronizat decât încap pe acest dispozitiv. Ce încape este sincronizat, iar restul așteaptă.</string>
 </resources>
