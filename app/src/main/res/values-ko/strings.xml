@@ -6124,6 +6124,6 @@
     <string name="youtube_s_home_only_info">YouTube Music이 자기 홈에 올리는 것만 보여 줍니다. 음악과 팟캐스트 선반, 빠른 선곡, 스피드 다이얼, 분위기입니다. Prism이 직접 만든 섹션(믹스, Replay, 바로가기 등)과 동영상은 빠집니다. 끄면 홈이 설정해 둔 그대로 돌아옵니다.</string>
     <string name="youtube_s_home_only_keywords">유튜브 뮤직 만 홈 섹션 믹스 동영상 팟캐스트 숨기기</string>
     <string name="canvas_edge_cover">가장자리까지 Canvas</string>
-    <string name="canvas_edge_cover_info">플레이어 맨 위에서 루프를 화면 가장자리까지 재생합니다. '위쪽 가장자리까지'와 같은 모습이며 커버 자체는 그대로입니다. 전체 화면이 아니라 커버 위 Canvas가 필요합니다.</string>
+    <string name="canvas_edge_cover_info">플레이어 맨 위에서 루프를 화면 가장자리까지 재생합니다. \'위쪽 가장자리까지\'와 같은 모습이며 커버 자체는 그대로입니다. 전체 화면이 아니라 커버 위 Canvas가 필요합니다.</string>
     <string name="canvas_edge_cover_keywords">canvas 가장자리까지 배너 위쪽 루프 커버 화면 가장자리</string>
 </resources>
