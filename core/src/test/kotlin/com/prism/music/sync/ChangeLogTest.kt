@@ -111,7 +111,7 @@ class ChangeLogTest {
     @Test fun aSnapshotFromANewerPrismIsntOpened() {
         val storage = MemorySyncStorage()
         open(storage)
-        storage.snapshot = storage.snapshot!!.decodeToString().replace("\"format\":1", "\"format\":99").toByteArray()
+        storage.snapshot = storage.snapshot!!.decodeToString().replace("\"format\":${SyncStore.FORMAT}", "\"format\":99").toByteArray()
         try { open(storage); fail() } catch (e: SyncStoreException) { }
     }
 
@@ -141,9 +141,8 @@ class ChangeLogTest {
         assertEquals(size, storage.logSize())
     }
 
-    @Test fun aMalformedBatchIsRefusedWhole() {
+    @Test fun malformedChangesAreSkippedAndTheRestLands() {
         val s = open(MemorySyncStorage())
-        val hello = s.hello()
         val ok = Change(1, "k", "a", Stamp(now, 0, "other"), "v")
         val bad = listOf(
             Change(0, "k", "b", Stamp(now, 0, "other"), "v"),
@@ -151,12 +150,10 @@ class ChangeLogTest {
             Change(3, "k", "d", Stamp(now, 0, ""), "v"),
             Change(4, "k", "e", Stamp(now, 0, "other"), "x".repeat(SyncStore.MAX_INCOMING_VALUE + 1)),
             Change(5, "k", "f", Stamp(now, HybridClock.MAX_COUNTER + 1, "other"), "v"),
+            Change(6, "k", "g", Stamp(now + 2 * 366L * 24 * 3_600_000, 0, "other"), "v"),
         )
-        for (b in bad) {
-            try { s.apply(SyncBatch("other", listOf(ok, b), mapOf("other" to 9L), answers = hello.fingerprint())); fail("took $b") }
-            catch (e: SyncRefusedException) { }
-        }
-        assertEquals(emptyMap<String, String>(), s.live("k"))
-        assertNull(s.seen()["other"])
+        s.apply(SyncBatch("other", bad + ok, mapOf("other" to 9L), answers = s.hello().fingerprint()))
+        assertEquals(mapOf("a" to "v"), s.live("k"))
+        assertEquals(bad.size, s.skipped)
     }
 }

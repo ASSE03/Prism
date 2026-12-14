@@ -6,6 +6,9 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.JsonUnquotedLiteral
+import kotlinx.serialization.ExperimentalSerializationApi
 import java.security.MessageDigest
 
 /**
@@ -131,7 +134,8 @@ class SyncRefusedException(message: String) : Exception(message)
 
 /**
  * Values compared by meaning, not by spelling, so two apps writing the same thing differently don't keep overwriting
- * each other. JSON is compared with object keys sorted and null members left out; anything else as plain text. A
+ * each other. JSON is compared with object keys sorted, null members left out, and numbers by value (1.0 is 1);
+ * anything else as plain text. A
  * [DataKind] can compare its own way ([DataKind.same]).
  */
 object Canonical {
@@ -142,9 +146,13 @@ object Canonical {
 
     fun same(a: String?, b: String?): Boolean = a == b || (a != null && b != null && of(a) == of(b))
 
+    @OptIn(ExperimentalSerializationApi::class)
     private fun norm(e: JsonElement): JsonElement = when (e) {
         is JsonObject -> JsonObject(e.filterValues { it !is JsonNull }.mapValues { norm(it.value) }.toSortedMap())
         is JsonArray -> JsonArray(e.map(::norm))
-        else -> e
+        is JsonPrimitive -> if (e.isString || e is JsonNull) e else
+            e.content.toBigDecimalOrNull()?.let { n ->
+                JsonUnquotedLiteral(if (n.signum() == 0) "0" else n.stripTrailingZeros().toPlainString())
+            } ?: e
     }
 }

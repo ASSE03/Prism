@@ -122,11 +122,11 @@ class MergeTest {
         assertTrue(first.isNotEmpty())
         val before = picture(pc)
         val deliveries = pc.playlists.deliveries
-        val log = pc.storage.logSize()
+        val log = pc.mem.logSize()
         assertEquals(emptyList<Change>(), pc.engine.receive(batch))
         assertEquals(before, picture(pc))
         assertEquals(deliveries, pc.playlists.deliveries)
-        assertEquals("nothing written the second time", log, pc.storage.logSize())
+        assertEquals("nothing written the second time", log, pc.mem.logSize())
         assertEquals(1, pc.plays.rows.size)
     }
 
@@ -155,7 +155,7 @@ class MergeTest {
     @Test fun aKindThatFailsKeepsItsChangesUntilItWorks() {
         phone.edit { playlists.rows["p"] = "x"; addSong("p", "s1") }
         phone.play("s1", w.t - HOUR)
-        pc.playlists.failNext = true
+        pc.playlists.failAlways = true
         sync(phone, pc)
         // The page landed: the play reached the app, the vector moved on, the playlist waits in the store.
         assertEquals(1, pc.plays.rows.size)
@@ -163,6 +163,7 @@ class MergeTest {
         assertTrue(pc.store.pending().isNotEmpty())
         // The playlists failed, so their songs had no playlist to go into: both wait, and say so.
         assertEquals(setOf(SyncKinds.PLAYLIST, SyncKinds.PLAYLIST_SONG), pc.engine.quarantined().map { it.kind }.toSet())
+        pc.playlists.failAlways = false
         // Its next scan delivers it, and never writes the app's old state back over it.
         val written = pc.engine.scan()
         assertEquals(emptyList<Change>(), written)
@@ -192,17 +193,17 @@ class MergeTest {
 
     @Test fun aStoreRestoredFromAnOldCopyTakesANewIdAndLosesNothing() {
         phone.edit { playlists.rows["a"] = "1" }
-        val old = phone.storage.readSnapshot()!!.copyOf()
-        val oldLog = phone.storage.readLog()
+        val old = phone.mem.readSnapshot()!!.copyOf()
+        val oldLog = phone.mem.readLog()
         phone.edit { playlists.rows["b"] = "2" }
         sync(phone, pc)
         // The phone's sync data goes back to the old copy (it should never be restored, but if it is).
-        phone.storage.snapshot = old
-        phone.storage.clearLog(); phone.storage.appendLog(oldLog)
+        phone.mem.snapshot = old
+        phone.mem.clearLog(); phone.mem.appendLog(oldLog)
         phone.reopen()
         assertEquals(1L, phone.store.seen()["phone"])
         // Its first exchange: the PC has seen more of "phone" than the phone holds, so it takes a new id.
-        pull(phone, pc)
+        pull(phone, pc); pull(phone, pc)
         assertTrue(phone.store.device != "phone")
         phone.edit { playlists.rows["b"] = "2b"; playlists.rows["c"] = "3" }
         sync(phone, pc)

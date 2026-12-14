@@ -4,6 +4,8 @@ import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
+import java.io.InputStream
+import java.io.OutputStream
 import java.nio.ByteBuffer
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
@@ -37,6 +39,19 @@ interface SyncStorage {
 
     /** Empties the log. */
     fun clearLog()
+
+    /**
+     * Replaces the snapshot atomically, written by [write] as a stream (no single string of the whole store). The
+     * default collects the bytes and calls [writeSnapshot]; [FileSyncStorage] streams to its file.
+     */
+    fun writeSnapshotStream(write: (OutputStream) -> Unit) {
+        val out = ByteArrayOutputStream()
+        write(out)
+        writeSnapshot(out.toByteArray())
+    }
+
+    /** The snapshot as a stream, or null when there is none yet. The default wraps [readSnapshot]. */
+    fun openSnapshot(): InputStream? = readSnapshot()?.inputStream()
 }
 
 /** A [SyncStorage] in memory, for tests. [cutLog] stands in for a write cut short. */
@@ -71,6 +86,20 @@ class FileSyncStorage(private val dir: File) : SyncStorage {
     private val log = File(dir, "sync.log")
 
     @Synchronized override fun readSnapshot(): ByteArray? = if (snapshot.isFile) snapshot.readBytes() else null
+
+    @Synchronized override fun openSnapshot(): InputStream? = if (snapshot.isFile) snapshot.inputStream().buffered() else null
+
+    @Synchronized override fun writeSnapshotStream(write: (OutputStream) -> Unit) {
+        dir.mkdirs()
+        FileOutputStream(tmp).use { f ->
+            val buffered = f.buffered(256 * 1024)
+            write(buffered)
+            buffered.flush()
+            f.fd.sync()
+        }
+        Files.move(tmp.toPath(), snapshot.toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE)
+        syncDir()
+    }
 
     @Synchronized override fun writeSnapshot(bytes: ByteArray) {
         dir.mkdirs()
