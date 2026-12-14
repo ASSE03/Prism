@@ -241,7 +241,8 @@ internal fun shelfKind(shelf: Shelf): String? {
 fun HomeScreen(bottomPadding: androidx.compose.ui.unit.Dp) {
     val c = LocalContainer.current
     val nav = LocalNavigator.current
-    val settings = LocalAppSettings.current
+    // I316 (#826): "YouTube's Home only" reads Home through its own switches; the stored ones stay as they are.
+    val settings = LocalAppSettings.current.homeAsShown()
     // Signed out, signed in or switched while Home was kept: another account's lists don't stay on show.
     val signIn = "${settings.cookie.hashCode()}/${settings.authUser}"
     val signInChanged = remember(signIn) {

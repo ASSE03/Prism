@@ -396,6 +396,8 @@ Speakers, TVs & browser	web_remote	A		Browser remote	Connect and casting
 Speakers, TVs & browser	handoff_available	A		Others can move playback here	Connect and casting
 Accounts & sharing	discord_presence	B		Discord status	Through the Discord app on this computer (local pipe), no Discord sign-in
 Accounts & sharing	share_youtube_links	A		Share youtube.com links	
+Accounts & sharing	playlist_mirror	A		Keep Prism's playlists in the YouTube account	Sync 1b: the same switch and mirrors (PrismPlaylistMirror)
+Accounts & sharing	playlist_mirror_offered	X		Playlists-in-account question answered	
 Accounts & sharing	spotify_mobile_data	C		Spotify refresh on mobile data	
 Language & region	content_country	A		YouTube Music country	
 Backup & about	audio_diagnostics	A		Playback diagnostics log	
@@ -445,3 +447,8 @@ Home & library	playlist_length_format	D		How a playlist's length is written	Wait
 Playback	prefer_explicit	D		A clean song that plays gives way to its explicit copy	Waits for the explicit-copy lookup on the desktop
 Playback	video_as_song	D		A video tapped in search or Home plays as its song	Waits for the video-to-song lookup on the desktop
 Player	show_playing_from_playlist	D	look	"Playing from <playlist>" on the player and in the queue	Waits for the playlist name in the desktop's "Playing from" line
+Recommendations & history	swipe_feed	D		A swipe feed of new songs from an Explore card (1.9.0)	Waits for the feed on the desktop
+Lyrics & Sing	lyrics_sing_score	D		Scores your singing against the song while Sing plays (1.9.0)	Waits for the microphone score on the desktop
+Player	player_cover_sharp	D		Player background cover drawn sharp, not blurred (1.9.0)	Waits for a sharp background on the desktop player
+Player	canvas_edge_cover	D		Canvas edge to edge at the top while the cover stays (1.9.0)	Canvas sheet; waits for an edge-to-edge banner on the desktop player
+Home & library	home_youtube_only	D		Home shows only YouTube's own sections (1.9.0)	Waits for the switch in the desktop's Customize Home

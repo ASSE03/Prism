@@ -102,4 +102,21 @@ class PrismLibraryTest {
         assertEquals("From YouTube Music", PrismLibrary(dir).list(id)!!.description)
         dir.deleteRecursively()
     }
+
+    /** The YouTube mirror writes back only onto the playlist it read: an edit made in between is never written over. */
+    @Test
+    fun aMirrorWriteOnlyLandsOnThePlaylistItRead() {
+        val dir = Files.createTempDirectory("prismlib").toFile()
+        val lib = PrismLibrary(dir)
+        val id = lib.create("Road trip", listOf(song("a")))
+        val read = lib.list(id)!!
+        lib.add(id, listOf(song("b")))
+        val stale = lib.fromMirrorIf(id, { it.songs.map { s -> s.id } == read.songs.map { s -> s.id } }, "Road trip", "", listOf(song("a"), song("c")))
+        assertFalse("the playlist changed after the read", stale)
+        assertEquals(listOf("a", "b"), lib.list(id)!!.songs.map { it.id })
+        val now = lib.list(id)!!
+        assertTrue(lib.fromMirrorIf(id, { it.songs.map { s -> s.id } == now.songs.map { s -> s.id } }, "Road trip", "", listOf(song("a"), song("b"), song("c"))))
+        assertEquals(listOf("a", "b", "c"), PrismLibrary(dir).list(id)!!.songs.map { it.id })
+        dir.deleteRecursively()
+    }
 }

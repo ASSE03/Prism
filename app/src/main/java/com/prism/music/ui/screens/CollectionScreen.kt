@@ -1,5 +1,6 @@
 package com.prism.music.ui.screens
 
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.runningFold
 import com.prism.music.R
 import com.prism.music.tr
@@ -352,6 +353,29 @@ class LiveCollection(
                 token = chunk.next
             }
             loadingMore.value = false
+        }
+    }
+
+    /**
+     * I342 (#831): Play on a long playlist came before its pages had all loaded and queued only the first one (99 of 100
+     * songs). [queued] is what Play started with; the returned lambda gives the pages that arrive after it, a batch each
+     * time it's asked (waiting for the next page while there are more), and null when the playlist is all in. Null when
+     * there's nothing more to wait for. Fed to the player as `rest`, so they join the queue behind the song playing.
+     */
+    fun restAfter(queued: List<Song>, keep: (List<Song>) -> List<Song> = { it }): (suspend () -> List<Song>?)? {
+        if (!loadingMore.value) return null
+        val seen = (songs.value + queued).mapTo(HashSet()) { it.id }
+        return {
+            var batch: List<Song>? = null
+            var over = false
+            while (!over) {
+                val (now, more) = kotlinx.coroutines.flow.combine(songs, loadingMore) { s, l -> s to l }
+                    .first { (s, l) -> !l || s.any { it.id !in seen } }
+                val fresh = keep(now.filter { seen.add(it.id) })
+                if (fresh.isNotEmpty()) { batch = fresh; over = true }
+                else if (!more) over = true
+            }
+            batch
         }
     }
 }
@@ -956,8 +980,9 @@ internal fun CollectionContent(type: CollectionType, live: LiveCollection, initi
             val playRow: @Composable () -> Unit = {
                 PlayShufflePills(
                     enabled = playable.isNotEmpty(),
-                    onPlay = { c.player.playQueue(playable, 0, source) },
-                    onShuffle = { c.player.playQueue(playable, 0, source, shuffle = true) },
+                    // I342: the pages still loading follow behind the songs playing.
+                    onPlay = { c.player.playQueue(playable, 0, source, rest = live.restAfter(playable) { playableCollectionSongs(it, ready) }) },
+                    onShuffle = { c.player.playQueue(playable, 0, source, shuffle = true, rest = live.restAfter(playable) { playableCollectionSongs(it, ready) }) },
                 )
             }
             // Under Play and Shuffle: above them, a long description pushed Play behind the mini player. The same with an
