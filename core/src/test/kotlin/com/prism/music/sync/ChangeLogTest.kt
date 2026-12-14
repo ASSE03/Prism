@@ -152,7 +152,7 @@ class ChangeLogTest {
             Change(5, "k", "f", Stamp(now, HybridClock.MAX_COUNTER + 1, "other"), "v"),
             Change(6, "k", "g", Stamp(now + 2 * 366L * 24 * 3_600_000, 0, "other"), "v"),
         )
-        s.apply(SyncBatch("other", bad + ok, mapOf("other" to 9L), answers = s.hello().fingerprint()))
+        s.apply(SyncBatch("other", bad + ok, mapOf("other" to 9L), answers = s.hello("t").fingerprint()), "t")
         assertEquals(mapOf("a" to "v"), s.live("k"))
         assertEquals(bad.size, s.skipped)
     }

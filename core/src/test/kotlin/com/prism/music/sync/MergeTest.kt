@@ -24,8 +24,8 @@ class MergeTest {
         assertEquals(pc.playlists.rows.toSortedMap(), phone.playlists.rows.toSortedMap())
         assertEquals(picture(phone), picture(pc))
         // Nothing left to send either way.
-        assertEquals(emptyList<Change>(), pc.engine.answer(phone.engine.hello()).changes)
-        assertEquals(emptyList<Change>(), phone.engine.answer(pc.engine.hello()).changes)
+        assertEquals(emptyList<Change>(), pc.engine.answer(phone.engine.hello("t"), "t").changes)
+        assertEquals(emptyList<Change>(), phone.engine.answer(pc.engine.hello("t"), "t").changes)
     }
 
     @Test fun aDeleteBeatsAnEarlierEditThatArrivesLater() {
@@ -73,7 +73,7 @@ class MergeTest {
         sync(tablet, pc)
         sync(pc, phone)
         // The phone and the tablet meet directly: only what's really missing goes.
-        assertEquals(emptyList<Change>(), tablet.engine.answer(phone.engine.hello()).changes)
+        assertEquals(emptyList<Change>(), tablet.engine.answer(phone.engine.hello("t"), "t").changes)
         assertEquals(picture(phone), picture(tablet))
         assertEquals(picture(phone), picture(pc))
     }
@@ -117,13 +117,13 @@ class MergeTest {
     @Test fun theSameBatchTwiceChangesNothing() {
         phone.edit { playlists.rows["p"] = "x"; addSong("p", "s1") }
         phone.play("s1", w.t - HOUR)
-        val batch = phone.engine.answer(pc.engine.hello())
-        val first = pc.engine.receive(batch)
+        val batch = phone.engine.answer(pc.engine.hello("t"), "t")
+        val first = pc.engine.receive(batch, "t")
         assertTrue(first.isNotEmpty())
         val before = picture(pc)
         val deliveries = pc.playlists.deliveries
         val log = pc.mem.logSize()
-        assertEquals(emptyList<Change>(), pc.engine.receive(batch))
+        assertEquals(emptyList<Change>(), pc.engine.receive(batch, "t"))
         assertEquals(before, picture(pc))
         assertEquals(deliveries, pc.playlists.deliveries)
         assertEquals("nothing written the second time", log, pc.mem.logSize())
@@ -182,12 +182,14 @@ class MergeTest {
         assertEquals("from a newer Prism", tablet.store.value("future.kind", "f1"))
     }
 
-    @Test fun aNewerProtocolIsLeftAlone() {
+    @Test fun aNewerProtocolIsLeftAlone() { // since round 5 a newer page is refused (NEWER_PROTOCOL), not ignored
         phone.edit { playlists.rows["p"] = "x" }
-        val hello = pc.engine.hello().copy(protocol = SyncHello.PROTOCOL + 1)
-        assertEquals(emptyList<Change>(), phone.engine.answer(hello).changes)
-        val batch = phone.engine.answer(pc.engine.hello()).copy(protocol = SyncHello.PROTOCOL + 1)
-        assertEquals(emptyList<Change>(), pc.engine.receive(batch))
+        val hello = pc.engine.hello("t").copy(protocol = SyncHello.PROTOCOL + 1)
+        assertEquals(emptyList<Change>(), phone.engine.answer(hello, "t").changes)
+        val batch = phone.engine.answer(pc.engine.hello("t"), "t").copy(protocol = SyncHello.PROTOCOL + 1)
+        try { pc.engine.receive(batch, "t"); org.junit.Assert.fail() } catch (e: SyncRefusedException) {
+            assertEquals(SyncRefusedException.Reason.NEWER_PROTOCOL, e.reason)
+        }
         assertNull(pc.playlists.rows["p"])
     }
 

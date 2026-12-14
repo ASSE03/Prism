@@ -107,7 +107,7 @@ fun sync(a: Device, b: Device, maxChanges: Int = SyncStore.PAGE_CHANGES, maxByte
 fun pull(into: Device, from: Device, maxChanges: Int = SyncStore.PAGE_CHANGES, maxBytes: Int = SyncStore.PAGE_BYTES): Int {
     var pages = 0
     do {
-        val batch = from.engine.answer(into.engine.hello(peerKey = from.name), maxChanges, maxBytes, peerKey = into.name)
+        val batch = from.engine.answer(into.engine.hello(peerKey = from.name), into.name, maxChanges, maxBytes)
         into.engine.receive(batch, peerKey = from.name)
         pages++
     } while (batch.more && pages < 10_000)
