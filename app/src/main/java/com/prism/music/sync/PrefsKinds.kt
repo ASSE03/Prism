@@ -213,18 +213,33 @@ object PrefsKinds {
         fun applySynced(changed: Map<String, String?>)
     }
 
-    class Covers(private val book: CoverBook) : RegisterKind {
+    class Covers(private val book: CoverBook, private val store: () -> SyncStore? = { null }) : RegisterKind {
         override val name = SyncKinds.COVER
-        override fun rows(): Map<String, String>? = book.kept()?.filter { (k, v) -> sendable(k, v) }
+
+        /**
+         * Web covers as they are; a key with a photo kept on this device reads as what the store held for it (the other
+         * devices' cover stays theirs: a scan never turns the photo here into a deletion there).
+         */
+        override fun rows(): Map<String, String>? {
+            val kept = book.kept() ?: return null
+            val held = LibraryKinds.Held(store(), name)
+            val out = LinkedHashMap<String, String>()
+            for ((k, v) in kept) {
+                if (sendable(k, v)) out[k] = v
+                else if (!web(v)) held.value(k)?.let { out[k] = it }
+            }
+            return out
+        }
+
+        /** Never replaces or deletes a photo picked on this device: sync only ever touches web covers. */
         override fun applyIncoming(changed: Map<String, String?>) {
             val mine = book.kept() ?: throw IllegalStateException("covers aren't open yet")
             val out = LinkedHashMap<String, String?>()
             for ((k, v) in changed) {
                 if (!SyncKinds.syncable(k.substringAfter(':')) || !SyncKinds.syncable(k)) continue
-                if (v == null) {
-                    // Only a web cover that came from sync goes; a photo picked here stays.
-                    if (mine[k]?.let { web(it) } == true) out[k] = null
-                } else if (web(v)) out[k] = v
+                val here = mine[k]
+                if (here != null && !web(here)) continue
+                if (v == null) { if (here != null) out[k] = null } else if (web(v)) out[k] = v
             }
             if (out.isNotEmpty()) book.applySynced(out)
         }

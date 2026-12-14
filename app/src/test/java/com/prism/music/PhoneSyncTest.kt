@@ -125,7 +125,7 @@ class PhoneSyncTest {
         val e = PlayEventEntity(songId = "vid_eeeeee5", timestamp = 1_700_000_100_000, playedMs = 120_000)
         phone.db.songs().upsert(song("vid_eeeeee5").toEntity())
         phone.db.plays().insert(e)
-        phone.sync.recordPlay(e, phone.db.songs().get("vid_eeeeee5"))
+        phone.sync.recordPlay(e, phone.db.songs().get("vid_eeeeee5"))?.join()
         phone.runner.syncAll()
         phone.runner.syncAll()
         other.runner.syncAll()
@@ -133,7 +133,7 @@ class PhoneSyncTest {
         assertTrue("the song came with its play", other.db.songs().get("vid_eeeeee5") != null)
         // "Remove from history" on the phone: gone on the other too.
         val stored = phone.db.plays().events(0, Long.MAX_VALUE).filter { it.songId == "vid_eeeeee5" }
-        phone.sync.playsRemoved(stored)
+        phone.sync.playsRemoved(stored)?.join()
         phone.runner.syncAll()
         assertEquals(0, other.db.plays().events(0, Long.MAX_VALUE).count { it.songId == "vid_eeeeee5" })
     }

@@ -132,7 +132,12 @@ class PlaylistCovers(private val context: Context) {
     val syncBook: com.prism.music.sync.PrefsKinds.CoverBook = object : com.prism.music.sync.PrefsKinds.CoverBook {
         override fun kept(): Map<String, String> = prefs.all.mapNotNull { (k, v) -> (v as? String)?.let { k to it } }.toMap()
         override fun applySynced(changed: Map<String, String?>) {
-            for ((k, v) in changed) if (v == null) reset(k) else if (covers[k] != v) put(k, v)
+            for ((k, v) in changed) {
+                // A photo picked on this phone is never replaced or deleted by sync (its file would go with it).
+                val here = covers[k]
+                if (here != null && !here.startsWith("https://")) continue
+                if (v == null) reset(k) else if (here != v) put(k, v)
+            }
         }
     }
 

@@ -6214,4 +6214,6 @@
     <string name="sync_failed_data">A Prism nem tudta beolvasni a szinkronadatait ezen az eszközön.</string>
     <string name="sync_failed_other">Hiba történt szinkronizálás közben. A Prism újra megpróbálja.</string>
     <string name="sync_failed_stuck">Néhány változtatást még nem sikerült elmenteni ezen az eszközön. A Prism újra megpróbálja.</string>
+    <string name="sync_failed_still_syncing">Még szinkronizál. A Prism ott folytatja, ahol abbahagyta.</string>
+    <string name="sync_failed_full">Több a szinkronizálnivaló, mint ami elfér ezen az eszközön. Ami elfér, az szinkronban van, a többi vár.</string>
 </resources>

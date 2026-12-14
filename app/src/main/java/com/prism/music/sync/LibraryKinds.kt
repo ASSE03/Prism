@@ -42,7 +42,7 @@ object LibraryKinds {
 
     /** Every kind of the library file, owners before their lists. [store]: the sync store (the playlists' details compare with it). */
     fun all(library: PrismLibrary, store: () -> SyncStore? = { null }): List<DataKind> = listOf(
-        Playlists(library, store), Folders(library), FolderOf(library), Albums(library), SavedPlaylists(library), PlaylistSongs(library),
+        Playlists(library, store), Folders(library), FolderOf(library, store), Albums(library), SavedPlaylists(library), PlaylistSongs(library),
     )
 
     /**
@@ -88,6 +88,7 @@ object LibraryKinds {
         }
 
         override fun applyIncoming(changed: Map<String, String?>) {
+            check(library.readable) { "the library file couldn't be read" }
             val out = LinkedHashMap<String, PrismList?>()
             for ((id, v) in changed) {
                 if (!PrismLibrary.isPrismList(id)) continue
@@ -118,13 +119,15 @@ object LibraryKinds {
         }
 
         override fun applyIncoming(changed: Map<String, List<Member>>) {
+            check(library.readable) { "the library file couldn't be read" }
             val out = LinkedHashMap<String, List<Song>>()
             for ((id, members) in changed) {
-                val mine = library.list(id) ?: continue
+                // The playlist isn't in the library yet (its details still wait): its songs wait with it.
+                val mine = library.list(id) ?: throw IllegalStateException("the playlist $id isn't here yet")
                 if (mine.smart != null) continue
                 val songs = members.mapNotNull(::songOf)
-                // Every member unreadable: a bad batch, not an emptied playlist. The list stays as it is.
-                if (members.isNotEmpty() && songs.isEmpty()) continue
+                // Every member unreadable: a bad batch, not an emptied playlist. The list stays as it is, and the batch waits.
+                if (members.isNotEmpty() && songs.isEmpty()) throw IllegalStateException("none of the playlist's songs could be read")
                 out[id] = keepLocal(mine.songs, songs)
             }
             library.syncSongs(out)
@@ -148,6 +151,7 @@ object LibraryKinds {
         }
 
         override fun applyIncoming(changed: Map<String, String?>) {
+            check(library.readable) { "the library file couldn't be read" }
             val out = LinkedHashMap<String, PlaylistFolder?>()
             for ((id, v) in changed) {
                 if (v == null) { out[id] = null; continue }
@@ -158,7 +162,7 @@ object LibraryKinds {
         }
     }
 
-    class FolderOf(private val library: PrismLibrary) : RegisterKind {
+    class FolderOf(private val library: PrismLibrary, private val store: () -> SyncStore? = { null }) : RegisterKind {
         override val name = SyncKinds.FOLDER_OF
         override fun rows(): Map<String, String>? {
             if (!library.readable) return null
@@ -167,7 +171,8 @@ object LibraryKinds {
             return out
         }
 
-        override fun applyIncoming(changed: Map<String, String?>) = library.syncFolderOf(changed)
+        override fun applyIncoming(changed: Map<String, String?>) =
+            library.syncFolderOf(changed) { folder -> store()?.value(SyncKinds.FOLDER, folder) != null }
     }
 
     class Albums(private val library: PrismLibrary) : RegisterKind {
@@ -178,6 +183,7 @@ object LibraryKinds {
         }
 
         override fun applyIncoming(changed: Map<String, String?>) {
+            check(library.readable) { "the library file couldn't be read" }
             val out = LinkedHashMap<String, SavedAlbum?>()
             for ((id, v) in changed) {
                 if (v == null) { out[id] = null; continue }
@@ -196,6 +202,7 @@ object LibraryKinds {
         }
 
         override fun applyIncoming(changed: Map<String, String?>) {
+            check(library.readable) { "the library file couldn't be read" }
             val out = LinkedHashMap<String, SavedPlaylist?>()
             for ((id, v) in changed) {
                 if (v == null) { out[id] = null; continue }

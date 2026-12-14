@@ -6123,4 +6123,6 @@
     <string name="sync_failed_data">Prism không đọc được dữ liệu đồng bộ trên thiết bị này.</string>
     <string name="sync_failed_other">Đã xảy ra lỗi khi đồng bộ. Prism sẽ thử lại.</string>
     <string name="sync_failed_stuck">Một số thay đổi chưa lưu được trên thiết bị này. Prism sẽ thử lại.</string>
+    <string name="sync_failed_still_syncing">Vẫn đang đồng bộ. Prism sẽ tiếp tục từ chỗ đã dừng.</string>
+    <string name="sync_failed_full">Có nhiều thứ cần đồng bộ hơn mức thiết bị này chứa được. Phần vừa với thiết bị đã được đồng bộ, phần còn lại sẽ chờ.</string>
 </resources>

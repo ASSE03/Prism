@@ -6396,4 +6396,6 @@
     <string name="sync_failed_data">Prism na tomhle zařízení nedokázal přečíst svá synchronizační data.</string>
     <string name="sync_failed_other">Při synchronizaci se něco pokazilo. Prism to zkusí znovu.</string>
     <string name="sync_failed_stuck">Některé změny se na tomhle zařízení zatím nepodařilo uložit. Prism to zkusí znovu.</string>
+    <string name="sync_failed_still_syncing">Pořád se synchronizuje. Prism naváže tam, kde přestal.</string>
+    <string name="sync_failed_full">K synchronizaci je víc, než se vejde do tohoto zařízení. Co se vejde, je synchronizované, zbytek počká.</string>
 </resources>

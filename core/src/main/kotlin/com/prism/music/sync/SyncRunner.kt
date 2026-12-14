@@ -60,6 +60,12 @@ class MetPeers(private val file: java.io.File? = null) {
     /** When an exchange through the pairing [peer] last finished, or null for never. */
     fun lastSynced(peer: String): Long? = synchronized(met) { met.values.filter { it.peer == peer && it.at > 0 }.maxOfOrNull { it.at } }
 
+    /** Forgets every device met (the sync store was emptied: a new identity meets everyone afresh). */
+    fun clear() {
+        synchronized(met) { met.clear() }
+        file?.delete()
+    }
+
     /** Forgets every device met through the pairing [peer]: pairing again later starts with a first exchange again. */
     fun forget(peer: String) {
         if (peer.isEmpty()) return
@@ -96,6 +102,15 @@ enum class SyncFailure {
      * quarantine). It stays waiting and is tried again; [SyncStatus.Failed.kinds] says which.
      */
     STUCK,
+    /**
+     * More than half of a kind's items (10 or more) went at once here: far more likely a file that didn't read than the
+     * listener's doing, so that kind isn't scanned (nothing goes to the other devices) until "Sync now" says it's meant.
+     */
+    MASS,
+    /** Out of time with pages landed: the next exchange carries on from where this one stopped. */
+    TIMEOUT,
+    /** The sync store is at its size cap (the phone's 32 MB): what doesn't fit waits. */
+    FULL,
 }
 
 /** What the runner is doing, for the first-sync screen and Settings → Sync. */
@@ -126,7 +141,7 @@ data class SyncRequest(val device: String, val hello: SyncHello? = null, val bat
 
 /** The answer: to round 1 the answerer's [batch] and its own [hello]; to round 2 nothing. [error] when it refused. */
 @Serializable
-data class SyncReply(val batch: SyncBatch? = null, val hello: SyncHello? = null, val error: String? = null)
+data class SyncReply(val batch: SyncBatch? = null, val hello: SyncHello? = null, val error: String? = null, val yields: Boolean = false)
 
 /**
  * One device's sync: it opens the sync store, holds the [SyncEngine] with the app's [kinds], and decides when to sync.
@@ -177,10 +192,20 @@ class SyncRunner(
     /** Changes a page carries at most (tests make it small to see the paging). */
     private val pageChanges: Int = SyncStore.PAGE_CHANGES,
     /**
-     * The sync store's limits ([SyncLimits]): the platforms set its size cap ([SyncLimits.maxStoreBytes]: the phone
-     * [PHONE_STORE_BYTES], the desktop [DESKTOP_STORE_BYTES]); everything else as the core sets it.
+     * The sync store's limits: [SyncLimits.PHONE] on the phone (32 MB), [SyncLimits.DESKTOP] on the desktop (128 MB).
      */
     private val limits: SyncLimits = SyncLimits(),
+    /**
+     * "Keep look and settings the same" (plan D3): while it's off, [gatedKinds] aren't registered with the engine, so
+     * what comes in for them waits in the store (never counted as delivered) and nothing of theirs is scanned. Turned
+     * back on, what other devices sent meanwhile goes into the app first, then the usual scan.
+     */
+    private val gate: () -> Boolean = { true },
+    private val gatedKinds: Set<String> = setOf(SyncKinds.SETTING, SyncKinds.LOOK),
+    /** One exchange's time limit, one request's, and the pause before an exchange out of time carries on (tests shorten them). */
+    private val exchangeTimeoutMs: Long = EXCHANGE_TIMEOUT_MS,
+    private val requestTimeoutMs: Long = REQUEST_TIMEOUT_MS,
+    private val carryOnMs: Long = CARRY_ON_MS,
 ) : SyncControl {
     private val _status = MutableStateFlow<SyncStatus>(SyncStatus.Idle)
     /** What the runner is doing, in detail (counts by kind, the failure's kind). */
@@ -191,6 +216,9 @@ class SyncRunner(
 
     override val pairedPeers: StateFlow<List<SyncPeer>> get() = pairings.peers
 
+    /** Whether an exchange that runs out of time now carries on by itself ([MAX_CARRY_ON] times at most). */
+    @Volatile private var carryingOn = false
+
     /** Whether the exchange running now is a first sync ([SyncState]'s `first`). */
     @Volatile private var firstNow = false
 
@@ -200,57 +228,145 @@ class SyncRunner(
             SyncStatus.Idle -> SyncState.Idle
             is SyncStatus.Syncing -> SyncState.Syncing(s.peer, firstNow)
             is SyncStatus.Done -> SyncState.Done(s.peer, countsOf(s.received), firstNow, s.at)
-            is SyncStatus.Failed -> SyncState.Failed(s.peer, runCatching { reasonWords(s) }.getOrElse { s.words }, firstNow)
+            // Out of time with more to come: still syncing, never "didn't answer".
+            is SyncStatus.Failed -> if (s.reason == SyncFailure.TIMEOUT && carryingOn) SyncState.Syncing(s.peer, firstNow)
+                else SyncState.Failed(s.peer, runCatching { reasonWords(s) }.getOrElse { s.words }, firstNow)
         }
     }
 
     private val outgoing = Mutex()
+    /** Guards opening the store and building the engine (may take a while: the first open seeds every play). */
+    private val openLock = Any()
+    /** Guards the debounce alone, so [changed] never waits for an open. */
+    private val pendingLock = Any()
     private var pending: Job? = null
-    private var opened: SyncEngine? = null
-    private var openFailed: Throwable? = null
+    @Volatile private var delaying = false
+    @Volatile private var wantScan = false
+    @Volatile private var store: SyncStore? = null
+    @Volatile private var built: SyncEngine? = null
+    @Volatile private var builtGate = true
+    @Volatile private var openFailed: Throwable? = null
+    private var prepared = false
+    /** Per pairing: how much the store held ([version]) when the last exchange with it finished. */
+    private val sentVersion = java.util.concurrent.ConcurrentHashMap<String, Long>()
 
-    /** The engine, opened on first use; null when the store can't be read (then nothing syncs this run). */
-    fun engine(): SyncEngine? = synchronized(this) {
-        opened?.let { return it }
-        if (openFailed != null) return null
-        return runCatching { SyncStore.open(storage, limits = limits).let { store -> SyncEngine(store, kinds.map { k -> if (k is RegisterKind) Guarded(k, store, log) else k }) } }
-            .onSuccess { e ->
-                opened = e
+    private fun gateOn() = runCatching(gate).getOrDefault(false)
+
+    /**
+     * The engine, opened on first use; null when the store can't be read (then nothing syncs this run). Rebuilt when
+     * [gate] changes, with [gatedKinds] registered only while it's on. Call it off the main thread: the first call opens
+     * the store and seeds the plays ([prepare]).
+     */
+    fun engine(): SyncEngine? {
+        val on = gateOn()
+        built?.let { if (builtGate == on) return it }
+        synchronized(openLock) {
+            built?.let { if (builtGate == on) return it }
+            if (openFailed != null) return null
+            val s = store ?: runCatching { SyncStore.open(storage, limits = limits) }
+                .onFailure { e -> openFailed = e; log("sync: the store can't be opened: $e"); show(SyncStatus.Failed(null, SyncFailure.DATA, words(SyncFailure.DATA))) }
+                .getOrNull()?.also { store = it } ?: return null
+            val turnedOn = built != null && !builtGate && on
+            val active = if (on) kinds else kinds.filterNot { it.name in gatedKinds }
+            val e = SyncEngine(s, active.map { k -> if (k is RegisterKind) Guarded(k, s) else k })
+            if (turnedOn) runCatching { takeTheirs(s) }.onFailure { log("sync: taking Looks and settings in failed: $it") }
+            built = e
+            builtGate = on
+            if (!prepared) {
+                prepared = true
                 runCatching { prepare(e) }.onFailure { log("sync: preparing failed: $it") }
             }
-            .onFailure { e -> openFailed = e; log("sync: the store can't be opened: $e"); show(SyncStatus.Failed(null, SyncFailure.DATA, words(SyncFailure.DATA))) }
-            .getOrNull()
+            return e
+        }
+    }
+
+    /**
+     * The switch was turned back on: what other devices sent for [gatedKinds] while it was off goes into the app first
+     * (theirs, as a first sync takes them), so the scan after it never reads an item missing here as deleted.
+     */
+    private fun takeTheirs(s: SyncStore) {
+        val mine = s.device.substringBefore('.')
+        for (k in kinds) {
+            if (k !is RegisterKind || k.name !in gatedKinds) continue
+            val rows = k.rows() ?: continue
+            val give = LinkedHashMap<String, String?>()
+            for ((id, v) in s.live(k.name)) {
+                val c = s.get(k.name, id) ?: continue
+                if (c.stamp.device.substringBefore('.') == mine) continue
+                val app = rows[id]
+                if (app == null || !k.same(app, v)) give[id] = v
+            }
+            if (give.isNotEmpty()) k.applyIncoming(give)
+        }
+    }
+
+    /**
+     * Starts afresh (another library was put in place of this device's, as a restore does): waits for an exchange in
+     * progress, drops the open store, runs [wipe] (the platform deletes its sync folder), and forgets the devices met.
+     * The next use opens a new store: a new identity, and a first, add-only exchange with every device.
+     */
+    suspend fun reset(wipe: () -> Unit) {
+        outgoing.withLock {
+            withContext(Dispatchers.IO) {
+                synchronized(openLock) {
+                    built = null
+                    store = null
+                    openFailed = null
+                    prepared = false
+                    sentVersion.clear()
+                    met.clear()
+                    wipe()
+                }
+            }
+        }
+        show(SyncStatus.Idle)
+    }
+
+    /** Something of this device's waits ([SyncFailure.FULL]: the store is near its cap): the state says so in plain words. */
+    fun held(reason: SyncFailure) {
+        show(SyncStatus.Failed(null, reason, words(reason)))
     }
 
     /** This device's id in the sync (made when the store is first opened). */
     val deviceId: String? get() = engine()?.store?.device
 
-    /** Something changed here: a scan, and an exchange if it found anything, [debounceMs] after the last call. */
-    fun changed() {
+    /** How much the store holds, all devices' changes counted: it grows with every change made here or taken in. */
+    private fun version(e: SyncEngine): Long = e.store.seen().values.sum()
+
+    /**
+     * Something changed here: an exchange [debounceMs] after the last call, if the store then holds anything a peer
+     * hasn't had. [scan]: the app's stores are read first (a play writes its own change and needs none). Returns at once.
+     */
+    fun changed(scan: Boolean = true) {
         if (pairedPeers.value.isEmpty()) return
-        synchronized(this) {
-            pending?.cancel()
+        synchronized(pendingLock) {
+            if (scan) wantScan = true
+            if (delaying) pending?.cancel()
+            delaying = true
             pending = scope.launch {
                 delay(debounceMs)
-                syncAll(onlyIfChanged = true)
+                val scanNow = synchronized(pendingLock) { delaying = false; wantScan.also { wantScan = false } }
+                syncAll(onlyIfChanged = true, scan = scanNow)
             }
         }
     }
 
     /**
-     * Scans, then exchanges with every paired peer (each in turn). With [onlyIfChanged], the exchange happens only when
-     * the scan found a local change. Nothing when no peer is paired, or [mayExchange] says no (the scan still runs then,
-     * so the change is stamped when it was made). Returns how many peers were synced.
+     * Scans (with [scan]), then exchanges with every paired peer (each in turn). With [onlyIfChanged], only with a peer
+     * the store holds something new for since their last exchange. Nothing when no peer is paired, or [mayExchange] says
+     * no (the scan still runs then, so the change is stamped when it was made). Returns how many peers were synced.
      */
-    suspend fun syncAll(onlyIfChanged: Boolean = false, force: Boolean = false): Int {
+    suspend fun syncAll(onlyIfChanged: Boolean = false, force: Boolean = false, scan: Boolean = true): Int {
         val peers = pairedPeers.value
         if (peers.isEmpty()) return 0
-        val engine = engine() ?: return 0
-        val found = withContext(Dispatchers.IO) { runCatching { engine.scan() }.onFailure { log("sync: scan failed: $it") }.getOrDefault(emptyList()) }
-        if (onlyIfChanged && found.isEmpty()) return 0
+        val engine = withContext(Dispatchers.IO) { engine() } ?: return 0
+        if (scan) withContext(Dispatchers.IO) { scanNow(engine, mass = force) }
         if (transport == null || (!force && !mayExchange())) return 0
         var done = 0
-        for (p in peers) if (exchangeWith(p, scanFirst = false)) done++
+        for (p in peers) {
+            if (onlyIfChanged && sentVersion[p.id] == version(engine)) continue
+            if (exchangeWith(p, scanFirst = false)) done++
+        }
         return done
     }
 
@@ -275,22 +391,38 @@ class SyncRunner(
 
     /** [SyncControl.forget]: the pairing goes; a later pairing with the same device starts with a first exchange again. */
     override fun forget(peer: SyncPeer) {
+        val key = peerKey(peer.id)
         met.forget(peer.id)
+        sentVersion.remove(peer.id)
         pairings.forget(peer.id)
+        if (key != null) scope.launch(Dispatchers.IO) { runCatching { engine()?.store?.forgetPeer(key) } }
     }
 
     override fun lastSynced(peer: SyncPeer): Long? = met.lastSynced(peer.id)
 
     /** An exchange with [peer] (a scan first if [scanFirst]); true when it finished. Its progress goes to [status]. */
-    suspend fun exchangeWith(peer: SyncPeer, scanFirst: Boolean = true, yields: Boolean = false, first: Boolean = false): Boolean {
-        val engine = engine() ?: return false
-        if (scanFirst) withContext(Dispatchers.IO) { runCatching { engine.scan() }.onFailure { log("sync: scan failed: $it") } }
+    suspend fun exchangeWith(peer: SyncPeer, scanFirst: Boolean = true, yields: Boolean = false, first: Boolean = false, round: Int = 0): Boolean {
+        val engine = withContext(Dispatchers.IO) { engine() } ?: return false
+        if (scanFirst) withContext(Dispatchers.IO) { scanNow(engine) }
         val counts = HashMap<String, Int>()
         return outgoing.withLock {
             firstNow = first
-            val sent = exchange(peer, counts, yields) ?: return@withLock false
+            carryingOn = round < MAX_CARRY_ON
+            val sent = exchange(peer, counts, yields) ?: run {
+                // Out of time with pages landed: still syncing, and the next exchange goes on from there by itself.
+                val f = _status.value as? SyncStatus.Failed
+                if (f?.reason == SyncFailure.TIMEOUT && round < MAX_CARRY_ON) {
+                    show(SyncStatus.Syncing(peer))
+                    scope.launch { delay(carryOnMs); exchangeWith(peer, scanFirst = false, yields = yields, first = first, round = round + 1) }
+                }
+                return@withLock false
+            }
+            sentVersion[peer.id] = version(engine)
             val stuck = engine.quarantined()
-            if (stuck.isEmpty()) show(SyncStatus.Done(peer, counts, sent, now()))
+            val mass = massHeld.toList()
+            // A scan held back (half a kind gone at once) stays on screen until "Sync now" settles it.
+            if (mass.isNotEmpty()) show(SyncStatus.Failed(null, SyncFailure.MASS, words(SyncFailure.MASS, mass), mass))
+            else if (stuck.isEmpty()) show(SyncStatus.Done(peer, counts, sent, now()))
             else {
                 stuck.forEach { log("sync: ${it.kind} waits (${it.waiting} changes, ${it.failures} tries): ${it.error}") }
                 val names = stuck.map { it.kind }
@@ -306,18 +438,23 @@ class SyncRunner(
      * settled once every page is in.
      */
     private suspend fun exchange(peer: SyncPeer, counts: MutableMap<String, Int>, yields: Boolean = false): Int? {
-        val engine = engine() ?: return null
+        val engine = withContext(Dispatchers.IO) { engine() } ?: return null
         val t = transport ?: return fail(peer, SyncFailure.UNREACHABLE, null)
+        val key = peerKey(peer.id)
         show(SyncStatus.Syncing(peer))
+        var landed = 0
         return try {
-            withTimeout(EXCHANGE_TIMEOUT_MS) {
-                suspend fun ask(r: SyncRequest): SyncReply = decodeReply(t.exchange(peer, encode(r)))
+            withTimeout(exchangeTimeoutMs) {
+                suspend fun ask(r: SyncRequest): SyncReply = withTimeout(requestTimeoutMs) { decodeReply(t.exchange(peer, encode(r))) }
                 // Round 1: the other device's pages, each answering a fresh hello of this one.
-                var reply = ask(SyncRequest(engine.store.device, hello = engine.hello()))
+                var reply = ask(SyncRequest(engine.store.device, hello = engine.hello(), yields = yields))
                 reply.error?.let { return@withTimeout fail(peer, failureOf(it), null) }
                 var theirHello = reply.hello ?: return@withTimeout fail(peer, SyncFailure.OTHER, null)
                 if (theirHello.protocol > SyncHello.PROTOCOL) return@withTimeout fail(peer, SyncFailure.NEWER_PRISM, null)
                 val seeding = isNew(engine, theirHello.device)
+                // A first exchange: the device being set up takes the other's Looks and settings (D3), however it started.
+                val iYield = yields || (seeding && firstSyncYields)
+                val side = when { iYield -> LookSide.THEIRS; reply.yields -> LookSide.OURS; else -> LookSide.BY_STAMP }
                 val settles = ArrayList<Seeding.Settle>()
                 val theirs = ArrayList<Change>()
                 var pages = 0
@@ -327,16 +464,17 @@ class SyncRunner(
                     if (++pages > MAX_PAGES) return@withTimeout fail(peer, SyncFailure.OTHER, null)
                     val won = withContext(Dispatchers.IO) {
                         if (seeding) {
-                            val seeded = Seeding.prepare(engine.store, kinds, page, if (yields) LookSide.THEIRS else LookSide.BY_STAMP)
+                            val seeded = Seeding.prepare(engine.store, kinds, page, side)
                             seeded.taken.forEach { (k, n) -> counts[k] = (counts[k] ?: 0) + n }
                             settles += seeded.settle
                             theirs += page.changes.filter { isListChange(it.kind) }
                         }
                         receivePage(engine, page, peer.id)
                     }
+                    landed++
                     won.groupingBy { kindOf(it.kind) }.eachCount().forEach { (k, n) -> counts[k] = (counts[k] ?: 0) + n }
                     if (!page.more) break
-                    reply = ask(SyncRequest(engine.store.device, hello = engine.hello(), page = pages))
+                    reply = ask(SyncRequest(engine.store.device, hello = engine.hello(), yields = iYield, page = pages))
                     reply.error?.let { return@withTimeout fail(peer, failureOf(it), null) }
                     reply.hello?.let { theirHello = it }
                 }
@@ -346,9 +484,10 @@ class SyncRunner(
                 pages = 0
                 var answering = theirHello
                 while (true) {
-                    val mine = withContext(Dispatchers.IO) { engine.answer(answering, maxChanges = pageChanges) }
-                    val r = ask(SyncRequest(engine.store.device, batch = mine, yields = yields))
+                    val mine = withContext(Dispatchers.IO) { engine.answer(answering, maxChanges = pageChanges, peerKey = key) }
+                    val r = ask(SyncRequest(engine.store.device, batch = mine, yields = iYield))
                     r.error?.let { return@withTimeout fail(peer, failureOf(it), null) }
+                    landed++
                     sent += mine.changes.size
                     if (!mine.more) break
                     if (++pages > MAX_PAGES) return@withTimeout fail(peer, SyncFailure.OTHER, null)
@@ -358,11 +497,12 @@ class SyncRunner(
                 sent
             }
         } catch (e: CancellationException) {
-            if (e is kotlinx.coroutines.TimeoutCancellationException) fail(peer, SyncFailure.UNREACHABLE, e) else throw e
+            // Out of time: with pages landed, the next exchange carries on from there ("Still syncing"), else no answer.
+            if (e is kotlinx.coroutines.TimeoutCancellationException) fail(peer, if (landed > 0) SyncFailure.TIMEOUT else SyncFailure.UNREACHABLE, e) else throw e
         } catch (e: java.io.IOException) {
-            fail(peer, SyncFailure.UNREACHABLE, e)
+            fail(peer, if (landed > 0) SyncFailure.TIMEOUT else SyncFailure.UNREACHABLE, e)
         } catch (e: SyncRefusedException) {
-            fail(peer, SyncFailure.OTHER, e)
+            fail(peer, refusal(e), e)
         } catch (e: Exception) {
             fail(peer, SyncFailure.OTHER, e)
         }
@@ -379,7 +519,7 @@ class SyncRunner(
      */
     suspend fun serve(from: SyncPeer, request: ByteArray): ByteArray {
         if (pairedPeers.value.none { it.id == from.id }) return encode(SyncReply(error = ERR_NOT_PAIRED))
-        val engine = engine() ?: return encode(SyncReply(error = ERR_DATA))
+        val engine = withContext(Dispatchers.IO) { engine() } ?: return encode(SyncReply(error = ERR_DATA))
         val req = runCatching { json.decodeFromString(SyncRequest.serializer(), request.decodeToString()) }.getOrNull()
             ?: return encode(SyncReply(error = ERR_BAD))
         return withContext(Dispatchers.IO) {
@@ -388,8 +528,9 @@ class SyncRunner(
                     req.hello != null -> {
                         if (req.hello.protocol > SyncHello.PROTOCOL) return@withContext encode(SyncReply(error = ERR_NEWER))
                         // A scan for the exchange's first page only; its further pages follow at once.
-                        if (req.page == 0) runCatching { engine.scan() }.onFailure { log("sync: scan failed: $it") }
-                        encode(SyncReply(batch = engine.answer(req.hello, maxChanges = pageChanges), hello = engine.hello()))
+                        if (req.page == 0) scanNow(engine)
+                        val first = firstSyncYields && isNew(engine, req.device)
+                        encode(SyncReply(batch = engine.answer(req.hello, maxChanges = pageChanges, peerKey = peerKey(from.id)), hello = engine.hello(), yields = first))
                     }
                     req.batch != null -> {
                         if (req.batch.protocol > SyncHello.PROTOCOL) return@withContext encode(SyncReply(error = ERR_NEWER))
@@ -397,7 +538,7 @@ class SyncRunner(
                         val first = isNew(engine, req.device)
                         val sv = if (!first) null else synchronized(serving) { serving.getOrPut(from.id) { Serving() } }
                         if (sv != null) {
-                            val seeded = Seeding.prepare(engine.store, kinds, req.batch, if (req.yields) LookSide.OURS else LookSide.BY_STAMP)
+                            val seeded = Seeding.prepare(engine.store, kinds, req.batch, when { firstSyncYields -> LookSide.THEIRS; req.yields -> LookSide.OURS; else -> LookSide.BY_STAMP })
                             sv.kept += seeded.keptBack
                             sv.settles += seeded.settle
                             sv.theirs += req.batch.changes.filter { isListChange(it.kind) }
@@ -415,7 +556,7 @@ class SyncRunner(
             } catch (e: Exception) {
                 log("sync: a request from ${from.id} failed: $e")
                 synchronized(serving) { serving.remove(from.id) }
-                encode(SyncReply(error = if (e is SyncRefusedException) ERR_REFUSED else ERR_OTHER))
+                encode(SyncReply(error = if (e is SyncRefusedException) (if (refusal(e) == SyncFailure.FULL) ERR_FULL else ERR_REFUSED) else ERR_OTHER))
             }
         }
     }
@@ -430,9 +571,15 @@ class SyncRunner(
      * stable key ([SyncPairings.keyFor]), never the other device's sync id (which can change after a clone is found):
      * core round 3 adds it to [SyncEngine.receive], and this is the one call to pass it in.
      */
-    private fun receivePage(engine: SyncEngine, batch: SyncBatch, pairing: String): List<Change> {
-        @Suppress("UNUSED_VARIABLE") val peerKey: String? = pairings.keyFor(pairing)
-        return engine.receive(batch)
+    private fun receivePage(engine: SyncEngine, batch: SyncBatch, pairing: String): List<Change> =
+        engine.receive(batch, peerKey(pairing))
+
+    /**
+     * The pairing's stable identity for the store's per-peer records: a digest of its key ([SyncPairings.keyFor]), at
+     * most 64 characters; null (the store then uses the batch's device id) only for a pairing without a key.
+     */
+    private fun peerKey(pairing: String): String? = pairings.keyFor(pairing)?.let { k ->
+        java.security.MessageDigest.getInstance("SHA-256").digest(k.encodeToByteArray()).joinToString("") { "%02x".format(it) }
     }
 
     /** Whether [device] is a new peer: this device has never finished an exchange with it ([MetPeers]). */
@@ -449,15 +596,37 @@ class SyncRunner(
      * scan: far more likely a file that didn't read than a listener who emptied it all at once, and a scan would turn it
      * into deletions on every other device. Emptying it by hand then syncs once some of it is back, or on the other side.
      */
-    private class Guarded(private val inner: RegisterKind, private val store: SyncStore, private val log: (String) -> Unit) : RegisterKind by inner {
+    private inner class Guarded(private val inner: RegisterKind, private val store: SyncStore) : RegisterKind by inner {
         override fun rows(): Map<String, String>? {
             val rows = inner.rows() ?: return null
-            if (rows.isEmpty()) {
-                val held = store.live(name).size
-                if (held >= MASS_EMPTY) { log("sync: ${inner.name} read as empty while $held are held: not scanned"); return null }
+            if (allowMass) return rows
+            val held = store.live(name)
+            if (held.size >= MASS_EMPTY) {
+                val gone = held.keys.count { it !in rows }
+                if (gone * 2 > held.size) {
+                    log("sync: ${inner.name}: $gone of ${held.size} gone at once here: not scanned until Sync now")
+                    massHeld += inner.name
+                    return null
+                }
             }
             return rows
         }
+    }
+
+    /** Kinds whose last scan was held back by [Guarded]; "Sync now" ([allowMass]) lets such a scan through. */
+    private val massHeld: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
+    @Volatile private var allowMass = false
+
+    /** A scan, held back as [Guarded] says; the listener's word ([mass], from "Sync now") lets a big removal through. */
+    private fun scanNow(engine: SyncEngine, mass: Boolean = false) {
+        massHeld.clear()
+        allowMass = mass
+        try {
+            runCatching { engine.scan() }.onFailure { log("sync: scan failed: $it") }
+        } finally {
+            allowMass = false
+        }
+        if (massHeld.isNotEmpty()) massHeld.toList().let { k -> show(SyncStatus.Failed(null, SyncFailure.MASS, words(SyncFailure.MASS, k), k)) }
     }
 
     companion object {
@@ -466,8 +635,13 @@ class SyncRunner(
 
         /** About 5 s after an edit (plan-sync.md, "When it syncs"). */
         const val DEBOUNCE_MS = 5_000L
-        /** The longest one exchange may take (a first sync carries the whole library and every play). */
-        const val EXCHANGE_TIMEOUT_MS = 180_000L
+        /** The longest one exchange may take; past it, the next one carries on (each page lands whole). */
+        const val EXCHANGE_TIMEOUT_MS = 15 * 60_000L
+        /** A first sync that runs out of time goes on by itself this many times, this long apart. */
+        const val MAX_CARRY_ON = 20
+        const val CARRY_ON_MS = 2_000L
+        /** The longest one request may wait for its answer. */
+        const val REQUEST_TIMEOUT_MS = 60_000L
 
         const val ERR_NOT_PAIRED = "not-paired"
         const val ERR_NEWER = "newer"
@@ -476,12 +650,19 @@ class SyncRunner(
         const val ERR_OTHER = "other"
         /** The page didn't answer a hello of the receiver's (it synced with someone else meanwhile): the next try works. */
         const val ERR_REFUSED = "refused"
+        /** The answering device's sync store is at its size cap. */
+        const val ERR_FULL = "full"
+
+        /** What a refused page means for the listener: a full store, a long run of pages (it carries on), or other. */
+        internal fun refusal(e: SyncRefusedException): SyncFailure = e.message.orEmpty().let { m ->
+            when {
+                "full" in m -> SyncFailure.FULL
+                "pages" in m -> SyncFailure.TIMEOUT
+                else -> SyncFailure.OTHER
+            }
+        }
         /** Pages either way in one exchange, at most (about 2 MB each). */
         const val MAX_PAGES = SyncStore.MAX_PAGES
-        /** The phone's sync store holds at most this (plan: 32 MB). */
-        const val PHONE_STORE_BYTES = 32L * 1024 * 1024
-        /** The desktop's sync store holds at most this (the core's default, 128 MB). */
-        const val DESKTOP_STORE_BYTES = 128L * 1024 * 1024
 
         private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
 
@@ -493,6 +674,7 @@ class SyncRunner(
             ERR_NOT_PAIRED -> SyncFailure.NOT_PAIRED
             ERR_NEWER -> SyncFailure.NEWER_PRISM
             ERR_DATA -> SyncFailure.OTHER
+            ERR_FULL -> SyncFailure.FULL
             else -> SyncFailure.OTHER
         }
 
@@ -513,6 +695,10 @@ class SyncRunner(
             SyncFailure.NEWER_PRISM -> "The other device has a newer Prism. Update Prism here to keep them in sync."
             SyncFailure.DATA -> "Prism couldn't read its sync data on this device."
             SyncFailure.OTHER -> "Something went wrong while syncing. Prism will try again."
+            SyncFailure.MASS -> "A lot of your " + (kinds.map(::kindWords).distinct().joinToString(", ").ifEmpty { "library" }) +
+                " went at once on this device, so Prism held that back to keep your other devices safe. If you meant it, tap Sync now."
+            SyncFailure.TIMEOUT -> "Still syncing. Prism will carry on where it stopped."
+            SyncFailure.FULL -> "There's more to sync than fits on this device. What fits is in sync; the rest waits."
             SyncFailure.STUCK -> "Some changes couldn't be saved on this device yet" +
                 (kinds.map(::kindWords).distinct().takeIf { it.isNotEmpty() }?.joinToString(", ", " (", ")") ?: "") + ". Prism will try again."
         }

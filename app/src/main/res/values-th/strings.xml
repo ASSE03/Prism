@@ -6123,4 +6123,6 @@
     <string name="sync_failed_data">Prism อ่านข้อมูลการซิงค์บนอุปกรณ์เครื่องนี้ไม่ได้</string>
     <string name="sync_failed_other">เกิดข้อผิดพลาดระหว่างซิงค์ Prism จะลองอีกครั้ง</string>
     <string name="sync_failed_stuck">บางการเปลี่ยนแปลงยังบันทึกบนอุปกรณ์เครื่องนี้ไม่ได้ Prism จะลองอีกครั้ง</string>
+    <string name="sync_failed_still_syncing">กำลังซิงค์อยู่ Prism จะทำต่อจากจุดที่หยุดไว้</string>
+    <string name="sync_failed_full">มีข้อมูลที่ต้องซิงค์มากกว่าที่อุปกรณ์เครื่องนี้จะรองรับได้ ส่วนที่รองรับได้ซิงค์แล้ว ส่วนที่เหลือรออยู่</string>
 </resources>

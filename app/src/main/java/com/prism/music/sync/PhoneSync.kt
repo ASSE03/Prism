@@ -86,39 +86,42 @@ class PhoneSync(
         debounceMs = debounceMs,
         prepare = { e ->
             store.set(e.store)
-            parts.database?.let { DbKinds.seedPlays(e.store, RoomSyncDb(it), File(File(filesDir, DIR), SEEDED)) }
+            parts.database?.let { db -> if (DbKinds.seedPlays(e.store, RoomSyncDb(db)).heldBack > 0) full() }
         },
         met = MetPeers(File(File(filesDir, DIR), MET)),
         // The phone is where the listener's Prism already is: in a first sync its Looks and settings are kept (D3).
         firstSyncYields = false,
         reasonWords = reasonWords,
         log = log,
-        limits = SyncLimits(maxStoreBytes = SyncRunner.PHONE_STORE_BYTES),
+        limits = SyncLimits.PHONE,
+        gate = { parts.settings.current.behavior.syncLookSettings },
     )
 
     /** Sync's controls for Settings → Sync and the setup: the runner itself. */
     val control: SyncControl get() = runner
 
-    /** A play the phone just wrote (PlaybackService): recorded for the other devices. */
-    fun recordPlay(e: PlayEventEntity, song: SongEntity?) {
-        if (pairings.peers.value.isEmpty() && store.get() == null) return
-        runner.engine()?.store?.let { DbKinds.recordPlay(it, e, song) }
-        runner.changed()
+    private fun full() = runner.held(SyncFailure.FULL)
+
+    /**
+     * A change of this device's written straight to the store (a play, a removal), off the caller's thread: the store
+     * may still be opening. Then an exchange without a scan (the change is its own).
+     */
+    private fun write(block: (SyncStore) -> Unit): kotlinx.coroutines.Job? {
+        if (pairings.peers.value.isEmpty() && store.get() == null) return null
+        return scope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            runner.engine()?.store?.let { runCatching { block(it) }.onFailure { e -> android.util.Log.w("PrismSync", "write failed: $e") } }
+            runner.changed(scan = false)
+        }
     }
+
+    /** A play the phone just wrote (PlaybackService): recorded for the other devices. */
+    fun recordPlay(e: PlayEventEntity, song: SongEntity?) = write { s -> if (DbKinds.recordPlay(s, e, song) == null && !DbKinds.hasRoom(s, 1_000)) full() }
 
     /** Plays taken out of history ("Remove from history"): gone on the other devices too. */
-    fun playsRemoved(events: List<PlayEventEntity>) {
-        if (pairings.peers.value.isEmpty() && store.get() == null) return
-        runner.engine()?.store?.let { DbKinds.removePlays(it, events) }
-        runner.changed()
-    }
+    fun playsRemoved(events: List<PlayEventEntity>) = write { DbKinds.removePlays(it, events) }
 
     /** Undo of a removal: the plays back, on the other devices too. */
-    fun playsRestored(events: List<PlayEventEntity>, songs: Map<String, SongEntity>) {
-        if (pairings.peers.value.isEmpty() && store.get() == null) return
-        runner.engine()?.store?.let { DbKinds.restorePlays(it, events, songs) }
-        runner.changed()
-    }
+    fun playsRestored(events: List<PlayEventEntity>, songs: Map<String, SongEntity>) = write { DbKinds.restorePlays(it, events, songs) }
 
     /** Starts syncing for this run (see the class's "When"). [app]: for the front-of-screen and hourly triggers. */
     fun start(app: Application?) {
@@ -127,6 +130,8 @@ class PhoneSync(
         scope.launch {
             parts.settings.prefsNow.map { p -> p.asMap().filterKeys { it.name in LookKinds.SYNCED } }.distinctUntilChanged().drop(1).collect { runner.changed() }
         }
+        // "Keep look and settings the same" turned on or off: the runner registers the Looks and settings kinds again.
+        scope.launch { parts.settings.flow.map { it.behavior.syncLookSettings }.distinctUntilChanged().drop(1).collect { runner.changed() } }
         scope.launch {
             pairings.peers.map { it.isNotEmpty() }.distinctUntilChanged().collect { paired ->
                 if (app != null) runCatching { SyncWorker.schedule(app, paired) }
@@ -150,7 +155,6 @@ class PhoneSync(
     companion object {
         /** `files/sync`: the sync store (left out of every backup; a restore empties it). */
         const val DIR = com.prism.music.data.Backup.SYNC_DIR
-        private const val SEEDED = "plays-seeded"
         private const val MET = "met-devices"
 
         // The phone's prefs files the kinds keep (the same names Bring and the backups use).
@@ -204,11 +208,12 @@ class PhoneSync(
             add(PrefsKinds.Dislikes({ parts.prefs(DISLIKES) }) { parts.reload(SyncKinds.DISLIKE) })
             add(PrefsKinds.Exclusions({ parts.prefs(EXCLUSIONS) }) { parts.reload(SyncKinds.EXCLUSION) })
             add(PrefsKinds.FavoriteArtists({ parts.prefs(ARTIST_PREFS) }) { parts.reload(SyncKinds.FAVORITE_ARTIST) })
-            parts.covers?.let { add(PrefsKinds.Covers(it)) }
+            parts.covers?.let { add(PrefsKinds.Covers(it, store)) }
             add(PrefsKinds.KeptPlaylists(parts.settings))
             parts.database?.let { db ->
                 val sdb = RoomSyncDb(db)
                 add(DbKinds.TagsKind(sdb, store))
+                add(DbKinds.SongsKind(sdb))
                 add(DbKinds.PlaysKind(sdb))
             }
             add(UserLyricsKind(parts.userLyrics))

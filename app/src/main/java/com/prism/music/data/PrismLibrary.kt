@@ -278,6 +278,7 @@ class PrismLibrary(private val dir: File) {
      */
     fun syncLists(changed: Map<String, PrismList?>) {
         if (changed.isEmpty()) return
+        checkReadable()
         val gone = ArrayList<String>()
         change { lib ->
             val now = System.currentTimeMillis()
@@ -307,6 +308,7 @@ class PrismLibrary(private val dir: File) {
     /** Other devices' changes to playlists' songs: each list made exactly these songs (smart ones and unknown ids left alone). */
     fun syncSongs(changed: Map<String, List<Song>>) {
         if (changed.isEmpty()) return
+        checkReadable()
         change { lib ->
             val now = System.currentTimeMillis()
             var moved = false
@@ -324,6 +326,7 @@ class PrismLibrary(private val dir: File) {
     /** Other devices' saved albums: id → the album, or null: unsaved. */
     fun syncAlbums(changed: Map<String, SavedAlbum?>) {
         if (changed.isEmpty()) return
+        checkReadable()
         change { lib ->
             val out = lib.albums.filterNot { it.id in changed }.toMutableList()
             changed.values.filterNotNull().forEach { out += it }
@@ -334,6 +337,7 @@ class PrismLibrary(private val dir: File) {
     /** Other devices' saved YouTube playlists: id (either form, [samePlaylist]) → the bookmark, or null: unsaved. */
     fun syncSavedPlaylists(changed: Map<String, SavedPlaylist?>) {
         if (changed.isEmpty()) return
+        checkReadable()
         change { lib ->
             val out = lib.playlists.filterNot { p -> changed.keys.any { samePlaylist(it, p.id) } }.toMutableList()
             changed.values.filterNotNull().forEach { out += it }
@@ -344,6 +348,7 @@ class PrismLibrary(private val dir: File) {
     /** Other devices' folders: id → its name and created time (the playlists in it stay as they are), or null: deleted. */
     fun syncFolders(changed: Map<String, PlaylistFolder?>) {
         if (changed.isEmpty()) return
+        checkReadable()
         change { lib ->
             val out = lib.folders.filter { f -> f.id !in changed || changed[f.id] != null }
                 .map { f -> changed[f.id]?.let { c -> f.copy(name = c.name.take(100), createdAt = c.createdAt) } ?: f }
@@ -357,8 +362,12 @@ class PrismLibrary(private val dir: File) {
      * Other devices' placings: playlist id → the folder it is in, or null: in none. A folder this library doesn't have is
      * left alone (it was deleted here; the placing goes with it).
      */
-    fun syncFolderOf(changed: Map<String, String?>) {
+    fun syncFolderOf(changed: Map<String, String?>, comesLater: (String) -> Boolean = { false }) {
         if (changed.isEmpty()) return
+        checkReadable()
+        // A folder that's on its way (sync has it, the library not yet): the placing waits for it rather than being lost.
+        changed.values.filterNotNull().firstOrNull { f -> _folders.value.none { it.id == f } && comesLater(f) }
+            ?.let { throw IllegalStateException("the folder $it isn't here yet") }
         change { lib ->
             var folders = lib.folders
             for ((playlist, folder) in changed) {
@@ -382,6 +391,9 @@ class PrismLibrary(private val dir: File) {
     }
 
     @Synchronized
+    /** Sync never writes a library file that didn't read (it would replace the listener's playlists with nothing). */
+    private fun checkReadable() = check(readable) { "the library file couldn't be read" }
+
     private fun change(f: (PrismLibraryFile) -> PrismLibraryFile) {
         data.update(f)
         _lists.value = data.value.lists

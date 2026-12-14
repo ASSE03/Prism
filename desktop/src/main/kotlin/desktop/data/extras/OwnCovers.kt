@@ -103,7 +103,12 @@ class OwnCovers(val dir: File) {
 
     /** Other devices' covers: key → a web address, or null: back to its own picture. */
     fun applySynced(changed: Map<String, String?>) {
-        for ((k, v) in changed) if (v == null) reset(k) else if (covers[k] != v) put(k, v)
+        for ((k, v) in changed) {
+            // A photo picked on this computer is never replaced or deleted by sync (its file would go with it).
+            val here = covers[k]
+            if (here != null && !here.startsWith("https://")) continue
+            if (v == null) reset(k) else if (here != v) put(k, v)
+        }
     }
 
     /** A kept value as it's drawn: our own photos are kept by file name (a restore on another computer finds them). */

@@ -6123,4 +6123,6 @@
     <string name="sync_failed_data">Prism tidak dapat membaca data penyegerakannya pada peranti ini.</string>
     <string name="sync_failed_other">Sesuatu tidak kena semasa menyegerak. Prism akan cuba lagi.</string>
     <string name="sync_failed_stuck">Sebahagian perubahan belum dapat disimpan pada peranti ini. Prism akan cuba lagi.</string>
+    <string name="sync_failed_still_syncing">Masih menyegerak. Prism akan menyambung dari tempat ia berhenti.</string>
+    <string name="sync_failed_full">Terdapat lebih banyak untuk disegerakkan berbanding yang muat pada peranti ini. Yang muat sudah disegerakkan, selebihnya menunggu.</string>
 </resources>

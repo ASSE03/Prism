@@ -6123,4 +6123,6 @@
     <string name="sync_failed_data">Prism tidak dapat membaca data sinkronisasinya di perangkat ini.</string>
     <string name="sync_failed_other">Terjadi masalah saat sinkronisasi. Prism akan mencoba lagi.</string>
     <string name="sync_failed_stuck">Beberapa perubahan belum bisa disimpan di perangkat ini. Prism akan mencoba lagi.</string>
+    <string name="sync_failed_still_syncing">Masih menyinkronkan. Prism akan melanjutkan dari bagian terakhir.</string>
+    <string name="sync_failed_full">Data yang harus disinkronkan lebih banyak daripada yang muat di perangkat ini. Yang muat sudah tersinkron, sisanya menunggu.</string>
 </resources>

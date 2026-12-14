@@ -129,7 +129,7 @@ class DesktopSyncTest {
                 if (d.songs().get(songId) == null) d.songs().upsert(song(songId).toEntity())
                 d.plays().insert(e)
             }
-            sync.recordPlay(e, db.read { d -> d.songs().get(songId) })
+            runBlocking { sync.recordPlay(e, db.read { d -> d.songs().get(songId) })?.join() }
         }
 
         fun plays(): List<Pair<String, Long>> = db.read { d -> d.plays().events(0, Long.MAX_VALUE) }.map { it.songId to it.timestamp }.sortedBy { it.second }

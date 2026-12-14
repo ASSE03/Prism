@@ -6578,4 +6578,6 @@
     <string name="sync_failed_data">تعذّرت على Prism قراءة بيانات المزامنة على هذا الجهاز.</string>
     <string name="sync_failed_other">حدث خطأ أثناء المزامنة. سيحاول Prism مرة أخرى.</string>
     <string name="sync_failed_stuck">تعذّر حفظ بعض التغييرات على هذا الجهاز حتى الآن. سيحاول Prism مرة أخرى.</string>
+    <string name="sync_failed_still_syncing">ما زالت المزامنة جارية. سيكمل Prism من حيث توقف.</string>
+    <string name="sync_failed_full">هناك محتوى للمزامنة أكبر مما يتسع له هذا الجهاز. ما يتسع منه تمت مزامنته، والباقي ينتظر.</string>
 </resources>

@@ -6305,4 +6305,6 @@
     <string name="sync_failed_data">Prism n’a pas pu lire ses données de synchro sur cet appareil.</string>
     <string name="sync_failed_other">Un problème est survenu pendant la synchro. Prism va réessayer.</string>
     <string name="sync_failed_stuck">Certaines modifications n’ont pas encore pu être enregistrées sur cet appareil. Prism va réessayer.</string>
+    <string name="sync_failed_still_syncing">La synchro est encore en cours. Prism reprendra là où il s’est arrêté.</string>
+    <string name="sync_failed_full">Il y a plus à synchroniser que cet appareil ne peut en contenir. Ce qui tient est synchronisé, le reste attend.</string>
 </resources>

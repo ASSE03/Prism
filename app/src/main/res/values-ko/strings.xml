@@ -6123,4 +6123,6 @@
     <string name="sync_failed_data">Prism이 이 기기에서 동기화 데이터를 읽지 못했어요.</string>
     <string name="sync_failed_other">동기화 중에 문제가 생겼어요. Prism이 다시 시도할게요.</string>
     <string name="sync_failed_stuck">일부 변경 사항을 이 기기에 아직 저장하지 못했어요. Prism이 다시 시도할게요.</string>
+    <string name="sync_failed_still_syncing">아직 동기화 중이에요. Prism이 멈춘 곳부터 이어서 할게요.</string>
+    <string name="sync_failed_full">동기화할 양이 이 기기에 다 들어가지 않아요. 들어가는 만큼은 동기화됐고, 나머지는 기다리고 있어요.</string>
 </resources>

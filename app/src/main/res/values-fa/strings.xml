@@ -6214,4 +6214,6 @@
     <string name="sync_failed_data">Prism نتوانست داده‌های همگام‌سازی خود را روی این دستگاه بخواند.</string>
     <string name="sync_failed_other">هنگام همگام‌سازی مشکلی پیش آمد. Prism دوباره تلاش می‌کند.</string>
     <string name="sync_failed_stuck">برخی تغییرات هنوز روی این دستگاه ذخیره نشده‌اند. Prism دوباره تلاش می‌کند.</string>
+    <string name="sync_failed_still_syncing">همگام‌سازی هنوز ادامه دارد. Prism از همان جایی که ایستاده ادامه می‌دهد.</string>
+    <string name="sync_failed_full">حجم چیزهایی که باید همگام شوند از ظرفیت این دستگاه بیشتر است. آنچه جا می‌شود همگام است و بقیه منتظر می‌ماند.</string>
 </resources>

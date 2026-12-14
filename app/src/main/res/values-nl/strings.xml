@@ -6214,4 +6214,6 @@
     <string name="sync_failed_data">Prism kon de synchronisatiegegevens op dit apparaat niet lezen.</string>
     <string name="sync_failed_other">Er ging iets mis bij het synchroniseren. Prism probeert het opnieuw.</string>
     <string name="sync_failed_stuck">Sommige wijzigingen konden nog niet op dit apparaat worden opgeslagen. Prism probeert het opnieuw.</string>
+    <string name="sync_failed_still_syncing">Nog bezig met synchroniseren. Prism gaat verder waar het gebleven was.</string>
+    <string name="sync_failed_full">Er is meer te synchroniseren dan er op dit apparaat past. Wat past is gesynchroniseerd, de rest wacht.</string>
 </resources>

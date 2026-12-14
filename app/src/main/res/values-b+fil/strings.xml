@@ -6214,4 +6214,6 @@
     <string name="sync_failed_data">Hindi nabasa ng Prism ang sync data nito sa device na ito.</string>
     <string name="sync_failed_other">May nagkamali habang nagsi-sync. Susubukan ulit ng Prism.</string>
     <string name="sync_failed_stuck">Hindi pa nai-save ang ilang pagbabago sa device na ito. Susubukan ulit ng Prism.</string>
+    <string name="sync_failed_still_syncing">Nagsi-sync pa rin. Itutuloy ng Prism kung saan ito huminto.</string>
+    <string name="sync_failed_full">Mas marami ang ima-sync kaysa sa kasya sa device na ito. Naka-sync na ang kasya, at maghihintay ang iba.</string>
 </resources>

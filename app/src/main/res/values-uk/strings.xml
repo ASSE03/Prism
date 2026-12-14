@@ -6396,4 +6396,6 @@
     <string name="sync_failed_data">Prism не зміг прочитати дані синхронізації на цьому пристрої.</string>
     <string name="sync_failed_other">Під час синхронізації щось пішло не так. Prism спробує ще раз.</string>
     <string name="sync_failed_stuck">Частину змін поки не вдалося зберегти на цьому пристрої. Prism спробує ще раз.</string>
+    <string name="sync_failed_still_syncing">Синхронізація ще триває. Prism продовжить з того місця, де зупинився.</string>
+    <string name="sync_failed_full">Даних для синхронізації більше, ніж вміщається на цьому пристрої. Те, що вмістилося, синхронізовано, решта чекає.</string>
 </resources>

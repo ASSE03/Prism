@@ -12,5 +12,8 @@ object SyncWords {
         SyncFailure.DATA -> R.string.sync_failed_data
         SyncFailure.OTHER -> R.string.sync_failed_other
         SyncFailure.STUCK -> R.string.sync_failed_stuck
+        SyncFailure.TIMEOUT -> R.string.sync_failed_still_syncing
+        SyncFailure.FULL -> R.string.sync_failed_full
+        SyncFailure.MASS -> R.string.sync_held_mass
     }
 }

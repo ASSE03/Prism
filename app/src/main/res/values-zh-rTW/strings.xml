@@ -6123,4 +6123,6 @@
     <string name="sync_failed_data">Prism 無法讀取這台裝置上的同步資料。</string>
     <string name="sync_failed_other">同步時出了點問題。Prism 會再試一次。</string>
     <string name="sync_failed_stuck">部分變更暫時無法儲存到這台裝置。Prism 會再試一次。</string>
+    <string name="sync_failed_still_syncing">仍在同步中。Prism 會從停下的地方繼續。</string>
+    <string name="sync_failed_full">要同步的內容超出了這台裝置的容量。放得下的已經同步，其餘的會先等待。</string>
 </resources>

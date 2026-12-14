@@ -6214,4 +6214,6 @@
     <string name="sync_failed_data">Το Prism δεν μπόρεσε να διαβάσει τα δεδομένα συγχρονισμού του σε αυτή τη συσκευή.</string>
     <string name="sync_failed_other">Κάτι πήγε στραβά κατά τον συγχρονισμό. Το Prism θα ξαναδοκιμάσει.</string>
     <string name="sync_failed_stuck">Ορισμένες αλλαγές δεν μπόρεσαν να αποθηκευτούν ακόμα σε αυτή τη συσκευή. Το Prism θα ξαναδοκιμάσει.</string>
+    <string name="sync_failed_still_syncing">Ο συγχρονισμός συνεχίζεται. Το Prism θα συνεχίσει από εκεί που σταμάτησε.</string>
+    <string name="sync_failed_full">Υπάρχουν περισσότερα για συγχρονισμό από όσα χωράνε σε αυτή τη συσκευή. Ό,τι χωράει είναι συγχρονισμένο και τα υπόλοιπα περιμένουν.</string>
 </resources>

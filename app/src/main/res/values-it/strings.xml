@@ -6305,4 +6305,6 @@
     <string name="sync_failed_data">Prism non è riuscito a leggere i suoi dati di sincronizzazione su questo dispositivo.</string>
     <string name="sync_failed_other">Qualcosa è andato storto durante la sincronizzazione. Prism riproverà.</string>
     <string name="sync_failed_stuck">Alcune modifiche non sono ancora state salvate su questo dispositivo. Prism riproverà.</string>
+    <string name="sync_failed_still_syncing">Sincronizzazione ancora in corso. Prism riprenderà da dove si era fermato.</string>
+    <string name="sync_failed_full">C\'è più da sincronizzare di quanto ne stia su questo dispositivo. Ciò che ci sta è sincronizzato, il resto aspetta.</string>
 </resources>

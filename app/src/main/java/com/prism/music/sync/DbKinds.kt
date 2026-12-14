@@ -9,7 +9,6 @@ import com.prism.music.data.model.Song
 import com.prism.music.playback.together.fromPeer
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
-import java.io.File
 
 /** The database, as each platform reaches it: one transaction at a time, blocking (the engine's kinds aren't suspending). */
 interface SyncDb {
@@ -28,13 +27,20 @@ interface SyncDb {
 object DbKinds {
     internal val json = Json { ignoreUnknownKeys = true; encodeDefaults = true; explicitNulls = false }
 
-    /** A play as it travels: the play's own details and its song. The play id is `<songId>@<timestamp>` ([Plays]). */
+    /**
+     * A play as it travels, small (50,000 plays must fit the phone's store with room to spare): how long it played,
+     * where from, whether it's left out of Replay. Its id is `<songId>@<timestamp>` ([Plays]); the song's details travel
+     * once per song ([SONG]).
+     */
     @Serializable
-    data class SyncPlay(val playedMs: Long, val source: String? = null, val excluded: Boolean = false, val song: Song? = null)
+    data class SyncPlay(val ms: Long, val src: String? = null, val x: Boolean = false)
 
     /** A tag on a song: when it was tagged, and the song. */
     @Serializable
     data class SyncTag(val at: Long, val song: Song? = null)
+
+    /** Song details ([SongsKind]): one item per song a play needs, so a song played a thousand times travels once. */
+    const val SONG = "song"
 
     /** [e]'s song as it travels, or null for a song that never leaves this device (its own files, a podcast episode). */
     fun songOf(e: SongEntity?): Song? = e?.takeIf { SyncKinds.syncable(it.id) }?.toSong()?.fromPeer()
@@ -42,76 +48,132 @@ object DbKinds {
     private fun clean(s: Song?, id: String): Song? = s?.takeIf { it.id == id }?.fromPeer()
 
     /** A play's value as [Plays.record] keeps it. */
-    fun playValue(e: PlayEventEntity, song: SongEntity?): String =
-        json.encodeToString(SyncPlay.serializer(), SyncPlay(e.playedMs, e.source?.take(80), e.excluded, songOf(song)))
+    fun playValue(e: PlayEventEntity): String = json.encodeToString(SyncPlay.serializer(), SyncPlay(e.playedMs, e.source?.take(80), e.excluded))
 
-    // ------------------------------------------------------------ Plays
+    /** A song's value ([SONG]). */
+    fun songValue(s: Song): String = json.encodeToString(Song.serializer(), s)
 
     /**
-     * Replay plays ([SyncKinds.PLAY]): written as they happen ([record], where the platform writes a play) and once for
-     * the history already there ([seed]); never scanned. Another device's play goes into `play_events` unless the same song
-     * at the same time is there (BringOver's rule: one play, never two), with its song if this device doesn't know it.
+     * Room left in [store] for about [bytes] more of this device's own: its cap less a tenth kept for what comes in.
+     * Past it, plays wait here (the store never fills up so far that it refuses every page).
+     */
+    fun hasRoom(store: SyncStore, bytes: Long): Boolean = store.bytes() + bytes <= store.limits.maxStoreBytes - store.limits.maxStoreBytes / 10
+
+    /** Edits for the songs among [songs] the store doesn't hold yet. */
+    private fun songEdits(store: SyncStore, songs: Collection<SongEntity?>): List<Edit> = songs.mapNotNull { e ->
+        val s = songOf(e) ?: return@mapNotNull null
+        if (store.get(SONG, s.id) != null) return@mapNotNull null
+        val v = songValue(s)
+        if (!store.writable(SONG, s.id, v)) null else Edit(SONG, s.id, v)
+    }.distinctBy { it.id }
+
+    // ------------------------------------------------------------ Songs and plays
+
+    /**
+     * Song details ([SONG]): written with the first play of a song that needs them, never scanned. One that comes in is
+     * added to the database when this device doesn't know the song (with its latest play here as "last played"); a song
+     * already here keeps its own details. Never deletes a song.
+     */
+    class SongsKind(private val db: SyncDb) : RegisterKind {
+        override val name = SONG
+        override fun rows(): Map<String, String>? = null
+
+        override fun applyIncoming(changed: Map<String, String?>) {
+            val songs = changed.mapNotNull { (id, v) ->
+                if (v == null || !SyncKinds.syncable(id)) null
+                else clean(runCatching { json.decodeFromString(Song.serializer(), v) }.getOrNull(), id)
+            }
+            if (songs.isEmpty()) return
+            db.write { d ->
+                val have = songs.map { it.id }.chunked(500).flatMap { d.songs().getAll(it) }.mapTo(HashSet()) { it.id }
+                for (s in songs) if (s.id !in have) d.songs().upsert(s.toEntity().copy(lastPlayed = d.plays().lastPlayOf(s.id) ?: 0L))
+            }
+        }
+    }
+
+    /**
+     * Replay plays ([SyncKinds.PLAY]): written as they happen ([recordPlay]) and for the history already there each time
+     * the store opens ([seedPlays]); never scanned. Another device's play goes into `play_events` unless the same song at
+     * the same time is there (BringOver's rule: one play, never two); a deletion takes that play out.
      */
     class PlaysKind(private val db: SyncDb) : RegisterKind {
         override val name = SyncKinds.PLAY
         override fun rows(): Map<String, String>? = null
 
         override fun applyIncoming(changed: Map<String, String?>) {
-            val adds = ArrayList<Pair<PlayEventEntity, Song?>>()
-            val gone = ArrayList<Pair<String, Long>>()
+            val adds = ArrayList<PlayEventEntity>()
+            val gone = HashSet<Pair<String, Long>>()
             for ((id, v) in changed) {
                 val (songId, at) = Plays.parse(id) ?: continue
                 if (!SyncKinds.syncable(songId) || at <= 0) continue
                 if (v == null) { gone += songId to at; continue }
                 val p = runCatching { json.decodeFromString(SyncPlay.serializer(), v) }.getOrNull() ?: continue
-                adds += PlayEventEntity(songId = songId, timestamp = at, playedMs = p.playedMs.coerceIn(0, 24 * 3_600_000L), source = p.source?.take(80), excluded = p.excluded) to clean(p.song, songId)
+                adds += PlayEventEntity(songId = songId, timestamp = at, playedMs = p.ms.coerceIn(0, 24 * 3_600_000L), source = p.src?.take(80), excluded = p.x)
             }
             if (adds.isEmpty() && gone.isEmpty()) return
             db.write { d ->
-                val all = adds.map { it.first.timestamp } + gone.map { it.second }
-                val held = d.plays().events(all.min(), all.max())
+                // Only these songs' plays are read, never a whole stretch of history.
+                val songIds = (adds.map { it.songId } + gone.map { it.first }).distinct()
+                val held = songIds.chunked(500).flatMap { d.plays().eventsOf(it) }
                 val have = held.mapTo(HashSet()) { it.songId to it.timestamp }
-                val dropIds = held.filter { (it.songId to it.timestamp) in gone.toSet() }.map { it.id }
+                val dropIds = held.filter { (it.songId to it.timestamp) in gone }.map { it.id }
                 if (dropIds.isNotEmpty()) dropIds.chunked(500).forEach { d.plays().deleteByIds(it) }
-                for ((e, song) in adds) {
+                val latest = HashMap<String, Long>()
+                for (e in adds) {
                     if (!have.add(e.songId to e.timestamp)) continue
-                    val row = d.songs().get(e.songId)
-                    when {
-                        row == null && song != null -> d.songs().upsert(song.toEntity().copy(lastPlayed = e.timestamp))
-                        row != null && row.lastPlayed < e.timestamp -> d.songs().upsert(row.copy(lastPlayed = e.timestamp))
-                    }
                     d.plays().insert(e)
+                    latest[e.songId] = maxOf(latest[e.songId] ?: 0L, e.timestamp)
+                }
+                if (latest.isNotEmpty()) latest.keys.toList().chunked(500).flatMap { d.songs().getAll(it) }.forEach { row ->
+                    val at = latest[row.id] ?: return@forEach
+                    if (row.lastPlayed < at) d.songs().upsert(row.copy(lastPlayed = at))
                 }
             }
         }
     }
 
+    /** What [seedPlays] did: plays written, and how many waited because the store is near its cap. */
+    data class Seeded(val written: Int, val heldBack: Int)
+
     /**
-     * The history already in the database, recorded once as this device's plays (all of it, in a few large writes), so
-     * the first sync carries Replay whole. [marker] notes it was done; plays held already are skipped.
+     * The history in the database that the store doesn't hold yet, recorded as this device's plays (each time the store
+     * opens; a play held already, or deleted, is skipped, so it's done once per play), with each new song's details
+     * first. Stops when the store nears its cap ([hasRoom]): the rest waits, and [Seeded.heldBack] says how many.
      */
-    fun seedPlays(store: SyncStore, db: SyncDb, marker: File, chunk: Int = 2_000): Int {
-        if (marker.isFile) return 0
-        val events = db.read { d -> d.plays().events(0, Long.MAX_VALUE) }.filter { SyncKinds.syncable(it.songId) && it.timestamp > 0 }
+    fun seedPlays(store: SyncStore, db: SyncDb, chunk: Int = 2_000): Seeded {
+        val events = db.read { d -> d.plays().events(0, Long.MAX_VALUE) }
+            .filter { SyncKinds.syncable(it.songId) && it.timestamp > 0 && store.get(SyncKinds.PLAY, Plays.id(it.songId, it.timestamp)) == null }
+            .distinctBy { it.songId to it.timestamp }
+        if (events.isEmpty()) return Seeded(0, 0)
         val songs = HashMap<String, SongEntity>()
         events.map { it.songId }.distinct().chunked(500).forEach { ids -> db.read { d -> d.songs().getAll(ids) }.forEach { songs[it.id] = it } }
         var n = 0
-        events.distinctBy { it.songId to it.timestamp }.chunked(chunk).forEach { part ->
-            val edits = part.mapNotNull { e ->
+        var left = events.size
+        for (part in events.chunked(chunk)) {
+            val songEdits = songEdits(store, part.map { songs[it.songId] })
+            val plays = part.mapNotNull { e ->
                 val id = Plays.id(e.songId, e.timestamp)
-                if (id.length > SyncStore.MAX_ID || store.get(SyncKinds.PLAY, id) != null) null
-                else Edit(SyncKinds.PLAY, id, playValue(e, songs[e.songId]))
+                val v = playValue(e)
+                if (!store.writable(SyncKinds.PLAY, id, v)) null else Edit(SyncKinds.PLAY, id, v)
             }
-            n += store.write(edits).size
+            val bytes = songEdits.sumOf { it.id.length + (it.value?.length ?: 0) + 120L } + plays.sumOf { it.id.length + (it.value?.length ?: 0) + 120L }
+            if (!hasRoom(store, bytes)) break
+            if (songEdits.isNotEmpty()) store.write(songEdits)
+            n += store.write(plays).size
+            left -= part.size
         }
-        marker.parentFile?.mkdirs()
-        runCatching { marker.writeText("seeded ${events.size}") }
-        return n
+        return Seeded(n, left)
     }
 
-    /** A play this device just wrote ([e], of [song]): recorded for the other devices. */
-    fun recordPlay(store: SyncStore, e: PlayEventEntity, song: SongEntity?): Change? =
-        Plays.record(store, e.songId, e.timestamp, playValue(e, song))
+    /** A play this device just wrote ([e], of [song]): recorded for the other devices, its song first if new. */
+    fun recordPlay(store: SyncStore, e: PlayEventEntity, song: SongEntity?): Change? = synchronized(store) {
+        if (!SyncKinds.syncable(e.songId) || e.timestamp <= 0) return null
+        val songEdits = songEdits(store, listOf(song))
+        val v = playValue(e)
+        if (!hasRoom(store, v.length + 200L + songEdits.sumOf { (it.value?.length ?: 0) + 120L })) return null
+        if (songEdits.isNotEmpty()) store.write(songEdits)
+        Plays.record(store, e.songId, e.timestamp, v)
+    }
 
     /** Plays taken out of history here: deletion markers, so they go on the other devices too. */
     fun removePlays(store: SyncStore, events: List<PlayEventEntity>) {
@@ -122,9 +184,10 @@ object DbKinds {
 
     /** Plays put back here (Undo after removing them): written again, above their deletion markers. */
     fun restorePlays(store: SyncStore, events: List<PlayEventEntity>, songs: Map<String, SongEntity>) {
-        val edits = events.filter { SyncKinds.syncable(it.songId) && it.timestamp > 0 }
-            .map { Edit(SyncKinds.PLAY, Plays.id(it.songId, it.timestamp), playValue(it, songs[it.songId])) }
-        store.write(edits)
+        val ok = events.filter { SyncKinds.syncable(it.songId) && it.timestamp > 0 }
+        val songEdits = songEdits(store, ok.map { songs[it.songId] })
+        if (songEdits.isNotEmpty()) store.write(songEdits)
+        store.write(ok.map { Edit(SyncKinds.PLAY, Plays.id(it.songId, it.timestamp), playValue(it)) })
     }
 
     // ------------------------------------------------------------ Tags

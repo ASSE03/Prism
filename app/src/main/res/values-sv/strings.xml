@@ -6214,4 +6214,6 @@
     <string name="sync_failed_data">Prism kunde inte läsa sin synkdata på den här enheten.</string>
     <string name="sync_failed_other">Något gick fel under synkningen. Prism försöker igen.</string>
     <string name="sync_failed_stuck">Vissa ändringar kunde inte sparas på den här enheten ännu. Prism försöker igen.</string>
+    <string name="sync_failed_still_syncing">Synkningen pågår fortfarande. Prism fortsätter där den slutade.</string>
+    <string name="sync_failed_full">Det finns mer att synka än vad som ryms på den här enheten. Det som ryms är synkat och resten väntar.</string>
 </resources>

@@ -7,6 +7,7 @@ import kotlinx.coroutines.cancel
 import com.prism.music.sync.control.MemorySyncPairings
 import com.prism.music.sync.control.SyncPeer
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -338,7 +339,8 @@ class SyncRunnerTest {
         assertTrue("several pages went", toPc.requests.get() > 8)
         repeat(20) { phoneAlbums.data.remove("MPREb_p$it") }
         repeat(7) { phoneAlbums.data["MPREb_n$it"] = "{}" }
-        assertEquals(1, phone.syncAll())
+        // Twenty of thirty-one gone at once: held back until the listener says so ("Sync now").
+        assertEquals(1, phone.syncAll(force = true))
         assertEquals(phoneAlbums.data, pcAlbums.data)
         assertEquals(18, pcAlbums.data.size)
     }
@@ -396,5 +398,141 @@ class SyncRunnerTest {
         } finally {
             f.delete()
         }
+    }
+
+    // ------------------------------------------------------------------------------------------------ Fix round 2
+
+    /** A store that takes its time to open (a big first open seeds every play), to see that nothing waits on it. */
+    class SlowStorage(private val inner: MemorySyncStorage = MemorySyncStorage()) : SyncStorage by inner {
+        val opening = java.util.concurrent.CountDownLatch(1)
+        val release = java.util.concurrent.CountDownLatch(1)
+        override fun readSnapshot(): ByteArray? { opening.countDown(); release.await(); return inner.readSnapshot() }
+        override fun openSnapshot(): java.io.InputStream? { opening.countDown(); release.await(); return inner.openSnapshot() }
+    }
+
+    @Test
+    fun changedReturnsAtOnceWhileTheStoreOpens() {
+        val slow = SlowStorage()
+        val runner = SyncRunner(slow, listOf(MapKind(SyncKinds.ALBUM)), pairs(pcPeer), scope, debounceMs = 50)
+        val opener = Thread { runner.engine() }.apply { start() }
+        assertTrue(slow.opening.await(5, java.util.concurrent.TimeUnit.SECONDS))
+        val t0 = System.nanoTime()
+        repeat(20) { runner.changed() }
+        val ms = (System.nanoTime() - t0) / 1_000_000
+        assertTrue("changed() waited ${ms} ms on the open", ms < 200)
+        slow.release.countDown()
+        opener.join(5_000)
+    }
+
+    @Test
+    fun halfAKindGoneAtOnceIsHeldUntilSyncNow() = runBlocking {
+        val phone = Device(phonePeer, pcPeer)
+        val pc = Device(pcPeer, phonePeer)
+        pair(phone, pc)
+        repeat(12) { phone.albums.data["MPREb_$it"] = "{}" }
+        phone.runner.syncAll()
+        assertEquals(12, pc.albums.data.size)
+        // Eight of twelve gone at once here (a file that read short): nothing goes, and the state says why.
+        repeat(8) { phone.albums.data.remove("MPREb_$it") }
+        phone.runner.syncAll()
+        assertEquals(12, pc.albums.data.size)
+        val held = phone.runner.status.value as SyncStatus.Failed
+        assertEquals(SyncFailure.MASS, held.reason)
+        assertEquals(listOf(SyncKinds.ALBUM), held.kinds)
+        // A few at a time is the listener's doing and goes as usual.
+        phone.albums.data["MPREb_0"] = "{}"
+        // "Sync now": the listener means it.
+        phone.runner.syncAll(force = true)
+        assertEquals(phone.albums.data.keys, pc.albums.data.keys)
+        assertEquals(5, pc.albums.data.size)
+    }
+
+    @Test
+    fun aFirstExchangeYieldsHoweverItStarts() = runBlocking {
+        // The computer yields (D3); the phone starts with an ordinary syncAll, not firstSync.
+        val phoneSettings = MapKind(SyncKinds.SETTING)
+        val pcSettings = MapKind(SyncKinds.SETTING)
+        val phone = SyncRunner(MemorySyncStorage(), listOf(phoneSettings), pairs(pcPeer), scope)
+        val pc = SyncRunner(MemorySyncStorage(), listOf(pcSettings), pairs(phonePeer), scope, firstSyncYields = true)
+        phone.transport = Wire(phonePeer) { pc }
+        pc.transport = Wire(pcPeer) { phone }
+        phoneSettings.data["accent"] = "i:1"
+        phone.engine()!!.scan()
+        Thread.sleep(5)
+        pcSettings.data["accent"] = "i:2"
+        pc.engine()!!.scan()
+        assertEquals(1, phone.syncAll())
+        assertEquals("the phone's Look wins on the computer", "i:1", pcSettings.data["accent"])
+        assertEquals("i:1", phoneSettings.data["accent"])
+        // And the other way: a second computer starting the first exchange itself.
+        val pc2Settings = MapKind(SyncKinds.SETTING)
+        val pc2 = SyncRunner(MemorySyncStorage(), listOf(pc2Settings), pairs(phonePeer), scope, firstSyncYields = true)
+        pc2.transport = Wire(pcPeer) { phone }
+        Thread.sleep(5)
+        pc2Settings.data["accent"] = "i:3"
+        assertEquals(1, pc2.syncAll())
+        assertEquals("i:1", pc2Settings.data["accent"])
+    }
+
+    @Test
+    fun aChangeWrittenStraightToTheStoreGoesWithoutAScan() = runBlocking {
+        val phone = Device(phonePeer, pcPeer)
+        val pc = Device(pcPeer, phonePeer)
+        pair(phone, pc)
+        phone.runner.syncAll()
+        val scans = phone.albums.scans.get()
+        // A play writes its own change; then an exchange with no scan of the app's stores.
+        phone.runner.engine()!!.store.put(SyncKinds.ALBUM, "MPREb_direct", "{}")
+        phone.runner.changed(scan = false)
+        kotlinx.coroutines.withTimeout(5_000) { while ("MPREb_direct" !in pc.albums.data) kotlinx.coroutines.delay(20) }
+        assertEquals(scans, phone.albums.scans.get())
+        // Nothing new since: no exchange at all.
+        val before = phone.wire.requests.get()
+        assertEquals(0, phone.runner.syncAll(onlyIfChanged = true, scan = false))
+        assertEquals(before, phone.wire.requests.get())
+    }
+
+    @Test
+    fun anExchangeOutOfTimeSaysStillSyncingAndCarriesOn() = runBlocking {
+        val phoneAlbums = MapKind(SyncKinds.ALBUM)
+        val pcAlbums = MapKind(SyncKinds.ALBUM)
+        lateinit var pc: SyncRunner
+        val phone = SyncRunner(MemorySyncStorage(), listOf(phoneAlbums), pairs(pcPeer), scope, pageChanges = 3,
+            exchangeTimeoutMs = 400, requestTimeoutMs = 300, carryOnMs = 50)
+        pc = SyncRunner(MemorySyncStorage(), listOf(pcAlbums), pairs(phonePeer), scope, pageChanges = 3)
+        // A slow link: each request takes 60 ms, so one exchange of 40 albums (14 pages) can't finish in 400 ms.
+        phone.transport = SyncTransport { _, b -> kotlinx.coroutines.delay(60); pc.serve(phonePeer, b) }
+        pc.transport = SyncTransport { _, b -> phone.serve(pcPeer, b) }
+        repeat(40) { pcAlbums.data["MPREb_$it"] = "{}" }
+        val seen = java.util.Collections.synchronizedList(ArrayList<com.prism.music.sync.control.SyncState>())
+        val watch = scope.launch { phone.state.collect { seen += it } }
+        phone.firstSync(pcPeer)
+        kotlinx.coroutines.withTimeout(20_000) { while (phoneAlbums.data.size < 40) kotlinx.coroutines.delay(20) }
+        kotlinx.coroutines.withTimeout(5_000) { phone.state.first { it is com.prism.music.sync.control.SyncState.Done } }
+        watch.cancel()
+        assertTrue("never 'didn't answer'", seen.none { it is com.prism.music.sync.control.SyncState.Failed })
+        assertTrue((phone.status.value as SyncStatus.Done).peer == pcPeer)
+    }
+
+    @Test
+    fun aResetStartsWithANewIdentityAndMeetsEveryoneAfresh() = runBlocking {
+        val storage = MemorySyncStorage()
+        val phoneAlbums = MapKind(SyncKinds.ALBUM)
+        val phone = SyncRunner(storage, listOf(phoneAlbums), pairs(pcPeer), scope)
+        val pc = Device(pcPeer, phonePeer)
+        phone.transport = Wire(phonePeer) { pc.runner }
+        pc.runner.transport = Wire(pcPeer) { phone }
+        phoneAlbums.data["MPREb_one"] = "{}"
+        phone.syncAll()
+        val old = phone.deviceId
+        // Another library was put in place here: the sync folder is wiped, as the desktop does after the swap.
+        phone.reset { storage.snapshot = null; storage.clearLog() }
+        phoneAlbums.data.clear()
+        phoneAlbums.data["MPREb_two"] = "{}"
+        assertTrue("a new identity", phone.deviceId != null && phone.deviceId != old)
+        // The first exchange of the new identity only adds: nothing the old store had is deleted anywhere.
+        phone.syncAll()
+        assertEquals(setOf("MPREb_one", "MPREb_two"), pc.albums.data.keys)
+        assertEquals(setOf("MPREb_one", "MPREb_two"), phoneAlbums.data.keys)
     }
 }

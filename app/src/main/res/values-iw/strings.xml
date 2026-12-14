@@ -6305,4 +6305,6 @@
     <string name="sync_failed_data">Prism לא הצליח לקרוא את נתוני הסנכרון שלו במכשיר הזה.</string>
     <string name="sync_failed_other">משהו השתבש בזמן הסנכרון. Prism ינסה שוב.</string>
     <string name="sync_failed_stuck">חלק מהשינויים עדיין לא נשמרו במכשיר הזה. Prism ינסה שוב.</string>
+    <string name="sync_failed_still_syncing">הסנכרון עדיין מתבצע. Prism ימשיך מהמקום שבו עצר.</string>
+    <string name="sync_failed_full">יש יותר לסנכרן ממה שנכנס במכשיר הזה. מה שנכנס מסונכרן, והשאר ימתין.</string>
 </resources>

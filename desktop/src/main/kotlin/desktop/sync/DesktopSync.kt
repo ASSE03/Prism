@@ -100,10 +100,11 @@ class DesktopSync(
         debounceMs = debounceMs,
         firstSyncYields = firstSyncYields,
         reasonWords = reasonWords,
-        limits = com.prism.music.sync.SyncLimits(maxStoreBytes = SyncRunner.DESKTOP_STORE_BYTES),
+        limits = com.prism.music.sync.SyncLimits.DESKTOP,
+        gate = { parts.settings.current.behavior.syncLookSettings },
         prepare = { e ->
             store.set(e.store)
-            parts.database?.let { DbKinds.seedPlays(e.store, DesktopSyncDb(it), File(File(dataDir, DIR), SEEDED)) }
+            parts.database?.let { db -> if (DbKinds.seedPlays(e.store, DesktopSyncDb(db)).heldBack > 0) runnerHeld() }
         },
         met = com.prism.music.sync.MetPeers(File(File(dataDir, DIR), MET)),
         log = log,
@@ -115,10 +116,21 @@ class DesktopSync(
     /** Sync's controls for Settings → Sync and the setup (`SignInController(syncControl = …)`): the runner itself. */
     val control: SyncControl get() = runner
 
-    /** A play this computer just wrote: recorded for the other devices (desktop.data.PlayHistory's onPlay). */
-    fun recordPlay(e: PlayEventEntity, song: SongEntity?) {
-        if (pairedPeers.value.isEmpty() && store.get() == null) return
-        runner.engine()?.store?.let { DbKinds.recordPlay(it, e, song) }
+    /** Starts sync afresh after another library was put in place of this computer's ([DesktopDatabase.replaceWith]). */
+    suspend fun libraryReplaced() {
+        runner.reset { File(dataDir, DIR).deleteRecursively() }
+        store.set(null)
+    }
+
+    private fun runnerHeld() = runner.held(com.prism.music.sync.SyncFailure.FULL)
+
+    /** A play this computer just wrote: recorded for the other devices (desktop.data.PlayHistory's onPlay), off its thread. */
+    fun recordPlay(e: PlayEventEntity, song: SongEntity?): Job? {
+        if (pairedPeers.value.isEmpty() && store.get() == null) return null
+        return scope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            runner.engine()?.store?.let { s -> if (DbKinds.recordPlay(s, e, song) == null && !DbKinds.hasRoom(s, 1_000)) runnerHeld() }
+            runner.changed(scan = false)
+        }
     }
 
     /** Starts syncing for this run: at start and every [PERIOD_MS], and after each change. */
@@ -127,6 +139,11 @@ class DesktopSync(
         scope.launch {
             parts.settings.prefsNow.map { p -> p.asMap().filterKeys { it.name in LookKinds.SYNCED } }.distinctUntilChanged().drop(1).collect { runner.changed() }
         }
+        // A phone's library put in place of this computer's (Settings → Backup): the old sync store no longer matches
+        // what's here, so sync starts afresh, as after a restore (a new identity, a first add-only exchange).
+        parts.database?.let { db -> scope.launch { db.replaced.drop(1).collect { libraryReplaced() } } }
+        // "Keep look and settings the same" turned on or off: the runner registers the Looks and settings kinds again.
+        scope.launch { parts.settings.flow.map { it.behavior.syncLookSettings }.distinctUntilChanged().drop(1).collect { runner.changed() } }
         // Pairing a device starts a sync (the QR pairing's first sync goes through runner.firstSync itself).
         scope.launch { pairedPeers.drop(1).collect { if (it.isNotEmpty()) runner.changed() } }
         return scope.launch {
@@ -140,7 +157,6 @@ class DesktopSync(
     companion object {
         /** `<data>\sync`: the sync store (left out of backups; a restore empties it). */
         const val DIR = desktop.data.backup.PendingRestore.SYNC_DIR
-        private const val SEEDED = "plays-seeded"
         private const val MET = "met-devices"
         /** While Prism runs, a sync every few minutes besides those after a change. */
         const val PERIOD_MS = 5 * 60_000L
@@ -154,11 +170,12 @@ class DesktopSync(
             add(PrefsKinds.Dislikes({ parts.prefs(DISLIKES) }))
             add(PrefsKinds.Exclusions({ parts.prefs(EXCLUSIONS) }) { Exclusions.reloadAll() })
             add(PrefsKinds.FavoriteArtists({ parts.prefs(ARTIST_PREFS) }))
-            add(PrefsKinds.Covers(CoverBookOf(parts.covers)))
+            add(PrefsKinds.Covers(CoverBookOf(parts.covers), store))
             add(PrefsKinds.KeptPlaylists(parts.settings))
             parts.database?.let { db ->
                 val sdb = DesktopSyncDb(db)
                 add(DbKinds.TagsKind(sdb, store))
+                add(DbKinds.SongsKind(sdb))
                 add(DbKinds.PlaysKind(sdb))
             }
             add(UserLyricsKind(parts.userLyrics))
