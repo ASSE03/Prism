@@ -181,8 +181,9 @@ object PlaybackPage : PageSpec {
                     changed = s.behavior.keepShuffle != d.behavior.keepShuffle,
                 ) { prefs.setKeepShuffle(it) }
             }
-            // desktop/sound: Song to song, as on the phone (its "Hear it on the next song" waits for the player's mark).
-            Group(tr(R.string.playback_song_to_song)) {
+            // desktop/sound: Transitions, as on the phone (1.9.0 batch E: renamed from "From one song to the next", with Fade on
+            // pause and play moved in at its end; the phone's "Hear it on the next song" waits for the player's mark).
+            Group(tr(R.string.playback_transitions)) {
                 val crossfade = Crossfade.of(s)
                 val automix = crossfade == Crossfade.AUTOMIX
                 PickCardsRow(
@@ -225,6 +226,10 @@ object PlaybackPage : PageSpec {
                         androidx.compose.material3.Text(curve.detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
+                SwitchRow(
+                    tr(R.string.fade_on_pause_and_play), s.sound.pauseFade, info = tr(R.string.d_override_pause_fade_info),
+                    changed = s.sound.pauseFade != d.sound.pauseFade,
+                ) { prefs.setPauseFade(it) }
             }
             Group(tr(R.string.playback_speed_and_pitch)) {
                 SliderRow(
@@ -241,10 +246,6 @@ object PlaybackPage : PageSpec {
                     tr(R.string.sleep_timer_fades_out), s.sound.sleepFadeSeconds.toFloat(), 0f..60f, { fade(it.roundToInt()) }, steps = 11,
                     info = tr(R.string.the_music_fades_out_over_the), changed = s.sound.sleepFadeSeconds != d.sound.sleepFadeSeconds,
                 ) { prefs.setSleepFade(it.roundToInt()) }
-                SwitchRow(
-                    tr(R.string.fade_on_pause_and_play), s.sound.pauseFade, info = tr(R.string.d_override_pause_fade_info),
-                    changed = s.sound.pauseFade != d.sound.pauseFade,
-                ) { prefs.setPauseFade(it) }
                 // The desktop's own key (desktop.data.DesktopSettings.keepPlayingInTray), not the phone's swipe-away one.
                 val raw by prefs.prefsNow.collectAsState()
                 val inTray = raw[desktop.data.DesktopSettings.keepPlayingInTray] == true
