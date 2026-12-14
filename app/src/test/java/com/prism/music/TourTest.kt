@@ -78,7 +78,8 @@ class TourTest {
     @Test
     fun showMeComesBackToTheNextCard() {
         val plan = whatsNewPlan(0, returning = true)!!
-        assertEquals(2, plan.at(2).start)
+        // A newest release of one card (phone/desktop sync at 73, before its "Also new") has fewer pages: clamped.
+        assertEquals(minOf(2, plan.pages - 1), plan.at(2).start)
         assertEquals(plan.pages - 1, plan.at(99).start)
         assertEquals(plan.steps, plan.at(1).steps)
         assertEquals(plan.more, plan.at(1).more)
