@@ -77,7 +77,7 @@ class HardeningFiveTest {
     @Test fun anOlderProtocolIsRefused() {
         pc.edit { playlists.rows["p"] = "1" }
         val page = pc.engine.answer(phone.engine.hello("pc"), peerKey = "phone").copy(protocol = SyncHello.PROTOCOL - 1)
-        assertEquals(SyncRefusedException.Reason.OTHER, reason { phone.engine.receive(page, "pc") })
+        assertEquals("the sender runs an older Prism", SyncRefusedException.Reason.OLDER_PROTOCOL, reason { phone.engine.receive(page, "pc") })
         // And a hello of an older protocol gets an empty answer.
         assertTrue(pc.engine.answer(phone.engine.hello("pc").copy(protocol = SyncHello.PROTOCOL - 1), peerKey = "phone").changes.isEmpty())
     }

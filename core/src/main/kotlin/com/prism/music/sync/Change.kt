@@ -151,9 +151,11 @@ class SyncRefusedException(message: String, val reason: Reason = Reason.OTHER) :
         TOO_MANY_DEVICES,
         /** More than [SyncLimits.maxBatchChanges] changes, or more than [SyncLimits.maxPageBytes] bytes, in one page. */
         PAGE_TOO_BIG,
-        /** The other device runs a newer exchange protocol: "Update Prism on the other device". */
+        /** The sender runs a newer Prism (a newer exchange protocol): update Prism on THIS device. */
         NEWER_PROTOCOL,
-        /** Anything else: not an answer to this device's hello, an older protocol, a bad device id or peer key. */
+        /** The sender runs an older Prism (an older exchange protocol): update Prism on the OTHER device. */
+        OLDER_PROTOCOL,
+        /** Anything else: not an answer to this device's hello, a bad device id or peer key. */
         OTHER,
     }
 }

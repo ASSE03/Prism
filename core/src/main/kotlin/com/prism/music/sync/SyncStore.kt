@@ -390,7 +390,7 @@ class SyncStore private constructor(
      */
     @Synchronized fun apply(batch: SyncBatch, peerKey: String): List<Change> {
         if (batch.protocol > SyncHello.PROTOCOL) throw SyncRefusedException("protocol ${batch.protocol}: newer than this build's (${SyncHello.PROTOCOL})", Reason.NEWER_PROTOCOL)
-        if (batch.protocol < SyncHello.PROTOCOL) throw SyncRefusedException("protocol ${batch.protocol}")
+        if (batch.protocol < SyncHello.PROTOCOL) throw SyncRefusedException("protocol ${batch.protocol}", Reason.OLDER_PROTOCOL)
         if (batch.answers == null || batch.answers !in hellos) throw SyncRefusedException("not an answer to this device's hello")
         if (batch.changes.size > limits.maxBatchChanges) throw SyncRefusedException("too many changes or devices", Reason.PAGE_TOO_BIG)
         if (batch.seen.size > limits.maxDevices + limits.maxRetired) throw SyncRefusedException("too many changes or devices", Reason.TOO_MANY_DEVICES)
