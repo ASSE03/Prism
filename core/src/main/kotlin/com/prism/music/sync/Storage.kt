@@ -169,3 +169,9 @@ object Frames {
 
 /** The store's data can't be read (a snapshot from a newer Prism, or another device's). Nothing was changed. */
 class SyncStoreException(message: String, cause: Throwable? = null) : IOException(message, cause)
+
+/**
+ * A local write that would take the sync store past [SyncLimits.maxStoreBytes]: nothing was written. [SyncEngine.scan]
+ * holds such rows back ([SyncEngine.quarantinedItems]) until there's room.
+ */
+class SyncStoreFullException(message: String) : IllegalStateException(message)

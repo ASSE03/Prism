@@ -1,5 +1,11 @@
 package com.prism.music.sync
 
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonPrimitive
+
 /**
  * A sort of data that syncs, as an app registers it with [SyncEngine]: how its rows become changes, and how changes from
  * other devices go back into the app's own store. Two shapes: [RegisterKind] (each item one value) and [ListKind]
@@ -84,8 +90,6 @@ class SyncEngine(val store: SyncStore, kinds: List<DataKind>) {
     private val failures = LinkedHashMap<ItemKey, Pair<Int, String>>()
     /** App rows (or lists) [scan] can't write: over this build's limits. Tried again on every scan. */
     private val refused = LinkedHashMap<ItemKey, String>()
-    /** Per list waiting on the app: the app's list when the store last rebased onto it (rebased again only if it moves). */
-    private val rebasedFrom = HashMap<ItemKey, List<Member>>()
 
     init {
         val names = kinds.map { it.name }
@@ -117,7 +121,8 @@ class SyncEngine(val store: SyncStore, kinds: List<DataKind>) {
                 if (store.writable(k.name, id, v)) edits += Edit(k.name, id, v) else refused[key] = TOO_BIG
             }
             for (id in have.keys) if (id !in rows && ItemKey(k.name, id) !in waiting) edits += Edit(k.name, id, null)
-            for (chunk in chunks(edits)) out += store.write(chunk)
+            // Deletions first: when the store is full they make room for the rest.
+            for (chunk in chunks(edits.sortedBy { it.value != null })) out += writeOrHold(chunk)
         }
         val waitingLists = waiting.mapNotNullTo(HashSet()) { key -> listOwning(key.kind)?.let { it.name to listIdOf(key) } }
         for (k in lists.values) {
@@ -128,13 +133,23 @@ class SyncEngine(val store: SyncStore, kinds: List<DataKind>) {
                 if ((k.name to listId) in waitingLists || (k.parent != null && ItemKey(k.parent!!, listId) in waiting)) continue
                 try { out += OrderedLists.set(store, k.name, listId, members, k::same) }
                 catch (e: IllegalArgumentException) { refused[ItemKey(k.name, listId)] = e.message ?: TOO_BIG }
+                catch (e: SyncStoreFullException) { refused[ItemKey(k.name, listId)] = FULL }
             }
         }
         return out
     }
 
+    /** Writes [chunk]; if the store would be over its cap, each edit on its own, holding back those that don't fit. */
+    private fun writeOrHold(chunk: List<Edit>): List<Change> = try {
+        store.write(chunk)
+    } catch (e: SyncStoreFullException) {
+        chunk.flatMap { e1 ->
+            try { store.write(listOf(e1)) } catch (f: SyncStoreFullException) { refused[ItemKey(e1.kind, e1.id)] = FULL; emptyList() }
+        }
+    }
+
     /** This device's first message of an exchange (and of each further page). */
-    fun hello(): SyncHello = store.hello()
+    fun hello(peerKey: String? = null): SyncHello = store.hello(peerKey)
 
     /** One page of the answer to another device's hello: what it hasn't seen. */
     fun answer(hello: SyncHello, maxChanges: Int = store.limits.pageChanges, maxBytes: Int = store.limits.pageBytes, peerKey: String? = null): SyncBatch =
@@ -188,6 +203,8 @@ class SyncEngine(val store: SyncStore, kinds: List<DataKind>) {
             val local = ArrayList<Edit>()
             for (key in pend) {
                 val incoming = store.value(k.name, key.id)
+                // Too big for this build (a newer Prism's): kept and passed on, never handed to the app.
+                if (!store.writable(k.name, key.id, incoming)) { fail(key, NEWER); continue }
                 if (rows == null) { give[key.id] = incoming; continue }
                 val app = rows[key.id]
                 when {
@@ -229,20 +246,25 @@ class SyncEngine(val store: SyncStore, kinds: List<DataKind>) {
                 val app = apps?.get(listId)
                 val listKey = ItemKey(k.name, listId)
                 if (app != null) {
-                    if (sameList(k, app, incoming)) { done += listKeys; failures.remove(listKey); rebasedFrom.remove(listKey); continue }
+                    if (sameList(k, app, incoming)) { done += listKeys; failures.remove(listKey); store.setRebased(listKey, null); continue }
                     // The app's edits since: against the list before the incoming changes, or, once rebased, against
                     // the app's list then (so a list that keeps failing isn't written again on every try).
-                    val base = rebasedFrom[listKey] ?: baseMembers(k.name, listId)
+                    val base = store.rebasedFrom(listKey)?.let(::decodeList) ?: baseMembers(k.name, listId)
                     if (!sameList(k, app, base)) {
                         // Changed in the app since this came in: its own edits go in on top, then the merged list goes back.
                         val rebased = attempt(listKey) { OrderedLists.rebase(store, k.name, listId, base, app, k::same) }
                         if (!rebased) { if (parent != null) failedParents += ItemKey(parent, listId); continue }
-                        rebasedFrom[listKey] = app
+                        store.setRebased(listKey, encodeList(app))
                         incoming = OrderedLists.members(store, k.name, listId)
                     }
                 }
+                if (incoming.any { !store.writable(OrderedLists.valueKind(k.name), OrderedLists.entryId(listId, it.id), it.value) }) {
+                    fail(listKey, NEWER)
+                    if (parent != null) failedParents += ItemKey(parent, listId)
+                    continue
+                }
                 val delivered = attempt(listKey) { k.applyIncoming(mapOf(listId to incoming)) }
-                if (delivered) { done += listKeys; rebasedFrom.remove(listKey) }
+                if (delivered) { done += listKeys; store.setRebased(listKey, null) }
                 else if (parent != null) failedParents += ItemKey(parent, listId)
             }
         }
@@ -253,7 +275,7 @@ class SyncEngine(val store: SyncStore, kinds: List<DataKind>) {
         val left = store.pending()
         fun stillWaiting(f: ItemKey) = left.any { it == f || (listOwning(it.kind)?.name == f.kind && listIdOf(it) == f.id) }
         failures.keys.retainAll(::stillWaiting)
-        rebasedFrom.keys.retainAll(::stillWaiting)
+        for (key in store.rebasedKeys()) if (!stillWaiting(key)) store.setRebased(key, null)
         return left.none { it.kind in registers || listOwning(it.kind) != null }
     }
 
@@ -290,8 +312,18 @@ class SyncEngine(val store: SyncStore, kinds: List<DataKind>) {
         lists[kind] ?: lists[kind.removeSuffix("#value")]?.takeIf { kind.endsWith("#value") }
             ?: lists[kind.removeSuffix("#order")]?.takeIf { kind.endsWith("#order") }
 
+    /** A list as the store keeps it for [SyncStore.rebasedFrom]: `[[id, value], ...]`. */
+    private fun encodeList(list: List<Member>): String =
+        JsonArray(list.map { JsonArray(listOf(JsonPrimitive(it.id), JsonPrimitive(it.value))) }).toString()
+
+    private fun decodeList(text: String): List<Member>? = runCatching {
+        Json.parseToJsonElement(text).jsonArray.map { e -> val a = e.jsonArray; Member(a[0].jsonPrimitive.content, a[1].jsonPrimitive.content) }
+    }.getOrNull()
+
     private companion object {
         const val TOO_BIG = "over this build's sync limits (id or value too long)"
+        const val FULL = "the sync store is full: waits until there's room"
+        const val NEWER = "too big for this build (from a newer Prism): kept and passed on, not shown"
     }
 
     /** Edits in frames of at most about [SyncStore.PAGE_BYTES] (each frame lands whole). */
