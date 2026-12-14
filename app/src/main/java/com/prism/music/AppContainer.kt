@@ -1064,6 +1064,8 @@ class AppContainer(val app: Application) {
     companion object {
         /** The mark on a streamed song's key: Downloads holds no such key ([playbackDataSourceFactory]). */
         private const val STREAMED = "streamed:"
+        /** The swipe feed's googlevideo chunk ([feedHttp]). */
+        private const val FEED_CHUNK_BYTES = 256L * 1024
 
         /** The saved preferences [downloadSoundOf] reads (with the downloads in a backup). */
         const val DOWNLOAD_SOUNDS = "download_sound_from"
@@ -1188,6 +1190,41 @@ class AppContainer(val app: Application) {
         val songs = ResolvingDataSource.Factory(downloadsFirst) { spec -> resolveAudio(spec, true) }
         val rss = rssDataSourceFactory()
         return DataSource.Factory { com.prism.music.data.podcast.RssOrSongSource(rss.createDataSource(), songs.createDataSource()) }
+    }
+
+    /**
+     * 1.9.0 swipe feed: googlevideo read in 256 KB chunks, not the player's 1 MB ones (each with the next fetched ahead).
+     * A card reads a few KB of the file's header and ~0.3 MB of its clip; with 1 MB chunks a 20 s snippet cost ~2.8 MB on
+     * the wire in the trial, with these and a clip ~1.35 MB (`.claude/trials-1.9.0/feed.md`).
+     */
+    private val feedHttp: OkHttpClient by lazy {
+        val chunks = http.newBuilder().addNetworkInterceptor(com.prism.music.data.stream.NetFamily.Tag).build()
+        val ipv4 = chunks.newBuilder().dns(com.prism.music.data.stream.Ipv4OnlyDns()).build()
+        val watch = com.prism.music.data.stream.StreamWatch { url, code, family -> resolverMade?.fetched(url, code, family) }
+        http.newBuilder()
+            .addInterceptor(YouTubeStreamInterceptor(chunks, chunkSize = FEED_CHUNK_BYTES, ipv4Client = ipv4, watch = watch, refusedChunk = com.prism.music.data.stream.Media3RefusedChunk))
+            .addNetworkInterceptor(com.prism.music.data.stream.NetFamily.Tag)
+            .build()
+    }
+
+    /**
+     * The swipe feed's songs (prism://audio/<id>): the same lookup, Downloads and song cache as the player's
+     * ([playbackDataSourceFactory]), so "Play the whole song" starts on the bytes a card already has, but fetched in
+     * [feedHttp]'s small chunks. A link YouTube turns away is forgotten, so the card's one retry gets a fresh one.
+     */
+    fun feedDataSourceFactory(): DataSource.Factory {
+        val upstream = DataSource.Factory { forgetsRefused(OkHttpDataSource.Factory(feedHttp).createDataSource()) { song, refused -> streams.invalidate(song, refused) } }
+        val songCache = CacheDataSource.Factory()
+            .setCache(playerCache)
+            .setCacheKeyFactory { it.key?.removePrefix(STREAMED) ?: it.uri.toString() }
+            .setUpstreamDataSourceFactory(upstream)
+            .setFlags(CacheDataSource.FLAG_IGNORE_CACHE_ON_ERROR)
+        val downloadsFirst = CacheDataSource.Factory()
+            .setCache(downloadCache)
+            .setUpstreamDataSourceFactory(songCache)
+            .setCacheWriteDataSinkFactory(null)
+            .setFlags(CacheDataSource.FLAG_IGNORE_CACHE_ON_ERROR)
+        return ResolvingDataSource.Factory(downloadsFirst) { spec -> resolveAudio(spec, true) }
     }
 
     /**

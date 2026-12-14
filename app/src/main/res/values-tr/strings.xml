@@ -6182,4 +6182,12 @@
     <string name="show_playing_from_playlist_info">Oynatıcıda ve sırada çalma listesi adıyla \"Şuradan çalınıyor\" satırını gösterir. Çalma listesini açmak için dokunun.</string>
     <string name="show_playing_from_playlist_keywords">şuradan çalınıyor çalma listesi sıra kaynak</string>
     <string name="imp_lastfm_err_pro">Last.fm artık dinleme geçmişini okumak için ücretli bir Last.fm Pro aboneliği istiyor. Bunun yerine geçmişini Spotify veri indirmesi veya Google Takeout üzerinden getirmeye devam edebilirsin.</string>
+    <string name="feed_title">Kaydırmalı akış</string>
+    <string name="feed_card_line">Sana yeni şarkılar, her biri en iyi kısmından</string>
+    <string name="feed_setting_title">Kaydırmalı akış (önizleme)</string>
+    <string name="feed_setting_info">Keşfet\'e, sana yeni şarkılardan oluşan bir akış açan bir kart ekler. Her şarkı en iyi kısmını yaklaşık 25 saniye çalar. Sonraki şarkı için yukarı, geri dönmek için aşağı kaydır. Akış çalarken müziğin duraklatılır. Mobil veride Veri tasarrufu açıksa yalnızca ekrandaki şarkı yüklenir.</string>
+    <string name="feed_keywords">kaydırmalı akış kaydır akış yeni şarkıları keşfet en iyi kısım kesitler önizleme swipe feed</string>
+    <string name="feed_play_whole">Şarkının tamamını çal</string>
+    <string name="feed_empty">Şu an gösterecek yeni bir şey yok. Birkaç şarkıyı beğen, sonra tekrar dene.</string>
+    <string name="feed_failed">Bu şarkı çalınamadı. Sonrakine geçmek için kaydır.</string>
 </resources>

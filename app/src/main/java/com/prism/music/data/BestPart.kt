@@ -19,6 +19,11 @@ import kotlin.math.roundToInt
 object BestPart {
     /** Nothing in a song's opening seconds counts: everyone "replays" the start, so it's always hot. */
     const val SKIP_HEAD_MS = 5_000L
+    /**
+     * 1.9.0 swipe feed: its cards skip a song's opening 20 s. With 5 s the opening's own heat won for 6 of 30 songs in
+     * the trial (`.claude/trials-1.9.0/feed.md`); with 20 s none started in the opening.
+     */
+    const val FEED_SKIP_HEAD_MS = 20_000L
     /** A best part needs some song left after it. */
     const val SKIP_TAIL_MS = 30_000L
     /** Shorter songs (interludes, skits) have no best part to skip to. */
@@ -41,7 +46,7 @@ object BestPart {
      * always near the start. What marks the best part is a bump above that trend: each moment is measured against
      * the median of the curve around it (about 45 s either side), and the biggest rise wins.
      */
-    fun peakMs(h: Heatmap, durationMs: Long = 0): Long? {
+    fun peakMs(h: Heatmap, durationMs: Long = 0, skipHeadMs: Long = SKIP_HEAD_MS): Long? {
         val duration = durationMs.takeIf { it > 0 } ?: h.durationMs
         if (duration < MIN_SONG_MS || h.intensity.size < 10) return null
         val seg = h.segmentMs
@@ -61,7 +66,7 @@ object BestPart {
             window[window.size / 2]
         }
         fun rise(i: Int) = smooth[i] / trend[i].coerceAtLeast(0.05f) - 1f
-        val head = maxOf(SKIP_HEAD_MS, 2 * seg)
+        val head = maxOf(skipHeadMs, 2 * seg)
         val candidates = (0 until n).filter { i -> i * seg >= head && i * seg <= duration - SKIP_TAIL_MS }
         if (candidates.isEmpty()) return null
         val peak = candidates.maxBy { rise(it) }
@@ -78,9 +83,10 @@ object BestPart {
 
     /**
      * The first time the chorus comes round, from time-synced lyrics: the earliest line of the most repeated lyric
-     * (and the lines of that block before it). Null when nothing repeats.
+     * (and the lines of that block before it). Null when nothing repeats. [skipHeadMs]: nothing before it counts (the
+     * swipe feed skips a song's opening 20 s, [FEED_SKIP_HEAD_MS]).
      */
-    fun chorusMs(lines: List<LyricLine>, durationMs: Long): Long? {
+    fun chorusMs(lines: List<LyricLine>, durationMs: Long, skipHeadMs: Long = SKIP_HEAD_MS): Long? {
         if (durationMs in 1 until MIN_SONG_MS) return null
         val timed = lines.filter { it.timeMs >= 0 && !it.isGap && it.text.isNotBlank() }
         if (timed.size < 4) return null
@@ -90,10 +96,10 @@ object BestPart {
         if (most < 2) return null
         val limit = if (durationMs > 0) durationMs - SKIP_TAIL_MS else Long.MAX_VALUE
         // The first line of the chorus block: walk back over lines that repeat as often (they're the same block).
-        val first = keys.indices.firstOrNull { i -> counts[keys[i]] == most && timed[i].timeMs >= SKIP_HEAD_MS && timed[i].timeMs <= limit } ?: return null
+        val first = keys.indices.firstOrNull { i -> counts[keys[i]] == most && timed[i].timeMs >= skipHeadMs && timed[i].timeMs <= limit } ?: return null
         var start = first
         while (start - 1 >= 0 && (counts[keys[start - 1]] ?: 0) >= 2 && (counts[keys[start - 1]] ?: 0) >= most - 1 &&
-            timed[start - 1].timeMs >= SKIP_HEAD_MS && first - start < 4
+            timed[start - 1].timeMs >= skipHeadMs && first - start < 4
         ) start--
         return timed[start].timeMs
     }

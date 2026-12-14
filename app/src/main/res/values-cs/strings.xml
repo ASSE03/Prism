@@ -6364,4 +6364,12 @@
     <string name="show_playing_from_playlist_info">Zobrazí \"Přehrává se z\" s názvem playlistu v přehrávači i ve frontě. Klepnutím playlist otevřete.</string>
     <string name="show_playing_from_playlist_keywords">přehrává se z playlist fronta zdroj</string>
     <string name="imp_lastfm_err_pro">Last.fm teď pro čtení historie poslechu vyžaduje placené předplatné Last.fm Pro. Historii si ale stále můžeš přenést ze stažených dat Spotify nebo z Google Takeout.</string>
+    <string name="feed_title">Kanál ke swipování</string>
+    <string name="feed_card_line">Písničky, které neznáte, každá ze svého nejlepšího místa</string>
+    <string name="feed_setting_title">Kanál ke swipování (náhled)</string>
+    <string name="feed_setting_info">Přidá do sekce Prozkoumat kartu, která otevře feed písniček, které pro vás jsou nové. Každá hraje svou nejlepší část asi 25 sekund. Přejetím nahoru přejdete na další písničku, přejetím dolů se vrátíte. Vaše hudba se po dobu feedu pozastaví. Když je na mobilních datech zapnutý Spořič dat, načítá se jen písnička na obrazovce.</string>
+    <string name="feed_keywords">swipe feed objevovat nové písničky nejlepší část ukázky náhled</string>
+    <string name="feed_play_whole">Přehrát celou písničku</string>
+    <string name="feed_empty">Teď není co nového ukázat. Dejte líbí se pár písničkám a zkuste to znovu.</string>
+    <string name="feed_failed">Tuto písničku se nepodařilo přehrát. Přejetím přejdete na další.</string>
 </resources>

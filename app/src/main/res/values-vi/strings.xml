@@ -6091,4 +6091,12 @@
     <string name="show_playing_from_playlist_info">Hiển thị \"Đang phát từ\" kèm tên danh sách phát trên trình phát và trong hàng đợi. Chạm để mở danh sách phát.</string>
     <string name="show_playing_from_playlist_keywords">đang phát từ danh sách phát hàng đợi nguồn</string>
     <string name="imp_lastfm_err_pro">Last.fm hiện yêu cầu gói đăng ký Last.fm Pro trả phí để đọc lịch sử nghe của bạn. Thay vào đó, bạn vẫn có thể mang lịch sử từ bản tải xuống dữ liệu Spotify hoặc Google Takeout.</string>
+    <string name="feed_title">Bảng tin vuốt</string>
+    <string name="feed_card_line">Bài hát mới với bạn, mỗi bài từ đoạn hay nhất của nó</string>
+    <string name="feed_setting_title">Bảng tin vuốt (xem trước)</string>
+    <string name="feed_setting_info">Thêm một thẻ vào Khám phá để mở bảng tin gồm các bài hát mới với bạn. Mỗi bài phát đoạn hay nhất của nó trong khoảng 25 giây. Vuốt lên để sang bài tiếp theo và vuốt xuống để quay lại. Nhạc của bạn tạm dừng khi bảng tin đang phát. Khi bật Tiết kiệm dữ liệu trên dữ liệu di động, chỉ bài hát đang hiện trên màn hình được tải.</string>
+    <string name="feed_keywords">bảng tin vuốt vuốt khám phá bài hát mới đoạn hay nhất đoạn trích xem trước swipe feed</string>
+    <string name="feed_play_whole">Phát cả bài hát</string>
+    <string name="feed_empty">Hiện chưa có gì mới để hiển thị. Hãy thích vài bài hát rồi thử lại.</string>
+    <string name="feed_failed">Không phát được bài hát này. Vuốt để sang bài tiếp theo.</string>
 </resources>

@@ -6546,4 +6546,12 @@
     <string name="show_playing_from_playlist_info">يعرض \"التشغيل من\" مع اسم قائمة التشغيل في المشغّل وفي قائمة الانتظار. اضغط عليه لفتح قائمة التشغيل.</string>
     <string name="show_playing_from_playlist_keywords">التشغيل من قائمة التشغيل قائمة الانتظار المصدر</string>
     <string name="imp_lastfm_err_pro">يتطلب Last.fm الآن اشتراك Last.fm Pro مدفوعًا لقراءة سجل الاستماع الخاص بك. لا يزال بإمكانك إحضار سجلك من تنزيل بيانات Spotify أو Google Takeout بدلًا من ذلك.</string>
+    <string name="feed_title">خلاصة التمرير</string>
+    <string name="feed_card_line">أغانٍ جديدة عليك، كلٌّ من أفضل جزء فيها</string>
+    <string name="feed_setting_title">خلاصة التمرير (معاينة)</string>
+    <string name="feed_setting_info">يضيف بطاقة إلى استكشاف تفتح خلاصة من أغانٍ جديدة عليك. تُشغَّل كل أغنية من أفضل جزء فيها لنحو 25 ثانية. مرّر لأعلى للأغنية التالية ولأسفل للعودة. تتوقف موسيقاك مؤقتًا أثناء تشغيل الخلاصة. عند تفعيل توفير البيانات على بيانات الجوال، تُحمَّل الأغنية المعروضة على الشاشة فقط.</string>
+    <string name="feed_keywords">خلاصة التمرير اكتشاف أغاني جديدة أفضل جزء مقاطع معاينة swipe feed</string>
+    <string name="feed_play_whole">تشغيل الأغنية كاملة</string>
+    <string name="feed_empty">لا يوجد شيء جديد لعرضه الآن. أعجب ببعض الأغاني ثم حاول مجددًا.</string>
+    <string name="feed_failed">تعذّر تشغيل هذه الأغنية. مرّر للانتقال إلى التالية.</string>
 </resources>

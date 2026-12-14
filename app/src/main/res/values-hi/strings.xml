@@ -6182,4 +6182,12 @@
     <string name="show_playing_from_playlist_info">प्लेयर और कतार में प्लेलिस्ट के नाम के साथ \"से चल रहा है\" दिखाता है। प्लेलिस्ट खोलने के लिए इस पर टैप करें।</string>
     <string name="show_playing_from_playlist_keywords">से चल रहा है प्लेलिस्ट कतार स्रोत</string>
     <string name="imp_lastfm_err_pro">आपका सुनने का इतिहास पढ़ने के लिए Last.fm अब भुगतान वाला Last.fm Pro सब्सक्रिप्शन मांगता है। इसके बजाय आप अब भी Spotify डेटा डाउनलोड या Google Takeout से अपना इतिहास ला सकते हैं।</string>
+    <string name="feed_title">स्वाइप फ़ीड</string>
+    <string name="feed_card_line">आपके लिए नए गाने, हर एक अपने सबसे अच्छे हिस्से से</string>
+    <string name="feed_setting_title">स्वाइप फ़ीड (प्रीव्यू)</string>
+    <string name="feed_setting_info">एक्सप्लोर करें में एक कार्ड जोड़ता है, जो आपके लिए नए गानों की फ़ीड खोलता है। हर गाना अपना सबसे अच्छा हिस्सा करीब 25 सेकंड तक चलाता है। अगले गाने के लिए ऊपर स्वाइप करें और पीछे जाने के लिए नीचे। फ़ीड चलने के दौरान आपका संगीत रुका रहता है। मोबाइल डेटा पर डेटा सेवर चालू होने पर सिर्फ़ स्क्रीन वाला गाना लोड होता है।</string>
+    <string name="feed_keywords">स्वाइप फ़ीड नए गाने खोजें सबसे अच्छा हिस्सा झलक प्रीव्यू swipe feed</string>
+    <string name="feed_play_whole">पूरा गाना चलाएँ</string>
+    <string name="feed_empty">अभी दिखाने के लिए कुछ नया नहीं है। कुछ गाने लाइक करें, फिर दोबारा कोशिश करें।</string>
+    <string name="feed_failed">यह गाना नहीं चल सका। अगले के लिए स्वाइप करें।</string>
 </resources>

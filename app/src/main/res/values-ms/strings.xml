@@ -6091,4 +6091,12 @@
     <string name="show_playing_from_playlist_info">Menunjukkan \"Dimainkan daripada\" dengan nama senarai main pada pemain dan dalam giliran. Ketik untuk membuka senarai main.</string>
     <string name="show_playing_from_playlist_keywords">dimainkan daripada senarai main giliran sumber</string>
     <string name="imp_lastfm_err_pro">Last.fm kini memerlukan langganan Last.fm Pro berbayar untuk membaca sejarah pendengaran anda. Sebagai ganti, anda masih boleh membawa sejarah daripada muat turun data Spotify atau Google Takeout.</string>
+    <string name="feed_title">Suapan feed</string>
+    <string name="feed_card_line">Lagu baharu untuk anda, setiap satu dari bahagian terbaiknya</string>
+    <string name="feed_setting_title">Suapan feed (pratonton)</string>
+    <string name="feed_setting_info">Menambah kad pada Teroka yang membuka suapan lagu yang baharu untuk anda. Setiap lagu memainkan bahagian terbaiknya selama kira-kira 25 saat. Leret ke atas untuk lagu seterusnya dan ke bawah untuk kembali. Muzik anda dijeda semasa suapan dimainkan. Apabila Penjimat data dihidupkan pada data mudah alih, hanya lagu di skrin dimuatkan.</string>
+    <string name="feed_keywords">leret suapan temui lagu baharu bahagian terbaik petikan pratonton swipe feed</string>
+    <string name="feed_play_whole">Mainkan keseluruhan lagu</string>
+    <string name="feed_empty">Tiada apa-apa yang baharu untuk dipaparkan sekarang. Sukai beberapa lagu, kemudian cuba lagi.</string>
+    <string name="feed_failed">Lagu ini tidak dapat dimainkan. Leret untuk lagu seterusnya.</string>
 </resources>

@@ -6182,4 +6182,12 @@
     <string name="show_playing_from_playlist_info">پلیئر اور قطار میں پلے لسٹ کے نام کے ساتھ \"سے چل رہا ہے\" دکھاتا ہے۔ پلے لسٹ کھولنے کے لیے اس پر ٹیپ کریں۔</string>
     <string name="show_playing_from_playlist_keywords">سے چل رہا ہے پلے لسٹ قطار ماخذ</string>
     <string name="imp_lastfm_err_pro">آپ کی سننے کی ہسٹری پڑھنے کے لیے Last.fm اب ادائیگی والی Last.fm Pro سبسکرپشن مانگتا ہے۔ اس کے بجائے آپ اب بھی Spotify ڈیٹا ڈاؤن لوڈ یا Google Takeout سے اپنی ہسٹری لا سکتے ہیں۔</string>
+    <string name="feed_title">سوائپ فیڈ</string>
+    <string name="feed_card_line">آپ کے لیے نئے گانے، ہر ایک اپنے بہترین حصے سے</string>
+    <string name="feed_setting_title">سوائپ فیڈ (پیش منظر)</string>
+    <string name="feed_setting_info">دریافت میں ایک کارڈ شامل کرتا ہے جو آپ کے لیے نئے گانوں کی فیڈ کھولتا ہے۔ ہر گانا اپنا بہترین حصہ تقریباً 25 سیکنڈ تک چلاتا ہے۔ اگلے گانے کے لیے اوپر سوائپ کریں اور واپس جانے کے لیے نیچے۔ فیڈ چلنے کے دوران آپ کی موسیقی رکی رہتی ہے۔ موبائل ڈیٹا پر ڈیٹا سیور آن ہو تو صرف اسکرین والا گانا لوڈ ہوتا ہے۔</string>
+    <string name="feed_keywords">سوائپ فیڈ نئے گانے دریافت بہترین حصہ جھلکیاں پیش منظر swipe feed</string>
+    <string name="feed_play_whole">پورا گانا چلائیں</string>
+    <string name="feed_empty">ابھی دکھانے کے لیے کچھ نیا نہیں ہے۔ چند گانے پسند کریں، پھر دوبارہ کوشش کریں۔</string>
+    <string name="feed_failed">یہ گانا نہیں چل سکا۔ اگلے کے لیے سوائپ کریں۔</string>
 </resources>

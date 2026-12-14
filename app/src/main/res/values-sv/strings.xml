@@ -6182,4 +6182,12 @@
     <string name="show_playing_from_playlist_info">Visar \"Spelar från\" med spellistans namn i spelaren och i kön. Tryck för att öppna spellistan.</string>
     <string name="show_playing_from_playlist_keywords">spelar från spellista kö källa</string>
     <string name="imp_lastfm_err_pro">Last.fm kräver nu en betald Last.fm Pro-prenumeration för att läsa din lyssningshistorik. Du kan fortfarande hämta din historik från en Spotify-datahämtning eller Google Takeout istället.</string>
+    <string name="feed_title">Svepflöde</string>
+    <string name="feed_card_line">Låtar som är nya för dig, var och en från sin bästa del</string>
+    <string name="feed_setting_title">Svepflöde (förhandsvisning)</string>
+    <string name="feed_setting_info">Lägger till ett kort i Utforska som öppnar ett flöde med låtar som är nya för dig. Varje låt spelar sin bästa del i ungefär 25 sekunder. Svep uppåt för nästa låt och nedåt för att gå tillbaka. Din musik pausas medan flödet spelar. När Datasparläge är på för mobildata laddas bara låten på skärmen.</string>
+    <string name="feed_keywords">svepflöde svep flöde upptäck nya låtar bästa delen utdrag förhandsvisning swipe feed</string>
+    <string name="feed_play_whole">Spela hela låten</string>
+    <string name="feed_empty">Inget nytt att visa just nu. Gilla några låtar och försök igen.</string>
+    <string name="feed_failed">Den här låten kunde inte spelas. Svep för nästa.</string>
 </resources>

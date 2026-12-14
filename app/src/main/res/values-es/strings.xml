@@ -6273,4 +6273,12 @@
     <string name="show_playing_from_playlist_info">Muestra \"Reproduciendo desde\" con el nombre de la playlist en el reproductor y en la cola. Tócalo para abrir la playlist.</string>
     <string name="show_playing_from_playlist_keywords">reproduciendo desde playlist lista cola origen</string>
     <string name="imp_lastfm_err_pro">Last.fm ahora pide una suscripción de pago de Last.fm Pro para leer tu historial de escucha. Todavía puedes traer tu historial desde una descarga de datos de Spotify o desde Google Takeout.</string>
+    <string name="feed_title">Feed deslizable</string>
+    <string name="feed_card_line">Canciones nuevas para ti, cada una desde su mejor parte</string>
+    <string name="feed_setting_title">Feed deslizable (vista previa)</string>
+    <string name="feed_setting_info">Añade una tarjeta a Explorar que abre un feed de canciones nuevas para ti. Cada una reproduce su mejor parte durante unos 25 segundos. Desliza hacia arriba para la siguiente canción y hacia abajo para volver. Tu música se pausa mientras el feed está activo. Con Ahorro de datos activado en datos móviles, solo se carga la canción que ves en pantalla.</string>
+    <string name="feed_keywords">feed deslizable deslizar descubrir canciones nuevas mejor parte fragmentos vista previa swipe feed</string>
+    <string name="feed_play_whole">Reproducir la canción completa</string>
+    <string name="feed_empty">No hay nada nuevo que mostrar ahora. Dale me gusta a algunas canciones y vuelve a intentarlo.</string>
+    <string name="feed_failed">No se pudo reproducir esta canción. Desliza para pasar a la siguiente.</string>
 </resources>

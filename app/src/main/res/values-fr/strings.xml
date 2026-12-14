@@ -6273,4 +6273,12 @@
     <string name="show_playing_from_playlist_info">Affiche \"Lecture depuis\" avec le nom de la playlist dans le lecteur et la file d\'attente. Appuyez dessus pour ouvrir la playlist.</string>
     <string name="show_playing_from_playlist_keywords">lecture depuis playlist file attente source</string>
     <string name="imp_lastfm_err_pro">Last.fm demande désormais un abonnement payant Last.fm Pro pour lire votre historique d’écoute. Vous pouvez toujours importer votre historique depuis un téléchargement de données Spotify ou Google Takeout.</string>
+    <string name="feed_title">Fil à balayer</string>
+    <string name="feed_card_line">Des morceaux nouveaux pour vous, chacun à son meilleur passage</string>
+    <string name="feed_setting_title">Fil à balayer (aperçu)</string>
+    <string name="feed_setting_info">Ajoute à Explorer une carte qui ouvre un fil de morceaux nouveaux pour vous. Chacun joue son meilleur passage pendant environ 25 secondes. Balayez vers le haut pour le morceau suivant et vers le bas pour revenir. Votre musique se met en pause pendant le fil. Avec l\'Économiseur de données activé sur données mobiles, seul le morceau à l\'écran se charge.</string>
+    <string name="feed_keywords">fil à balayer balayer découvrir nouveaux morceaux meilleur passage extraits aperçu swipe feed</string>
+    <string name="feed_play_whole">Écouter le morceau en entier</string>
+    <string name="feed_empty">Rien de nouveau à montrer pour le moment. Aimez quelques morceaux, puis réessayez.</string>
+    <string name="feed_failed">Ce morceau n\'a pas pu être lu. Balayez pour passer au suivant.</string>
 </resources>
