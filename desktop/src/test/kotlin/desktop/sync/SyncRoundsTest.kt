@@ -6,6 +6,7 @@ import com.prism.music.sync.MemorySyncStorage
 import com.prism.music.sync.RegisterKind
 import com.prism.music.sync.Stamp
 import com.prism.music.sync.SyncEngine
+import com.prism.music.sync.SyncRefusedException
 import com.prism.music.sync.SyncStore
 import com.prism.music.sync.control.MemorySyncPairings
 import com.prism.music.sync.control.SyncIdentity
@@ -121,7 +122,7 @@ class SyncRoundsTest {
             asked.incrementAndGet()
             val r = json.decodeFromString(SyncRounds.Request.serializer(), bytes.decodeToString())
             if (r.op != SyncRounds.PULL) real.onRequest(p, bytes) else {
-                val page = b.engine.answer(r.hello!!).copy(answers = "not-yours")
+                val page = b.engine.answer(r.hello!!, peerKey = PHONE).copy(answers = "not-yours")
                 json.encodeToString(SyncRounds.Answer.serializer(), SyncRounds.Answer(batch = page)).toByteArray()
             }
         }
@@ -172,7 +173,7 @@ class SyncRoundsTest {
         pc.handler = SyncHandler { p, r -> asked.incrementAndGet(); real.onRequest(p, r) }
         val runner = SyncRunner(phone, backoff) { peer, c -> SyncRounds.exchange(a.engine, peer.device, c, phoneGate) }
         val peer = pcPeer()
-        assertTrue(runner.syncWith(peer) is SyncRunner.Outcome.Refused)
+        assertEquals(SyncRunner.Outcome.Refused(30_000, SyncRefusedException.Reason.TOO_MANY_PAGES), runner.syncWith(peer))
         assertEquals(5, asked.get())
         assertTrue(runner.syncWith(peer) is SyncRunner.Outcome.Waiting)
         // The computer refusing what the phone pushes (its store full): refused as well.
@@ -182,7 +183,8 @@ class SyncRoundsTest {
         val full = Side("pc-2-sync-id", StoreLimits(maxStoreBytes = 300))
         pc.handler = SyncRounds.handler(full.engine, pcGate)
         val pusher = SyncRunner(phone, SyncBackoff { now }) { peer, conv -> SyncRounds.exchange(c.engine, peer.device, conv, phoneGate) }
-        assertTrue(pusher.syncWith(peer) is SyncRunner.Outcome.Refused)
+        // (Its reason comes back with the refusal: "Sync storage is full" on the other device.)
+        assertEquals(SyncRunner.Outcome.Refused(30_000, SyncRefusedException.Reason.STORE_FULL), pusher.syncWith(peer))
         assertNotNull(phonePairings.keyFor(PC))
     }
 
@@ -207,6 +209,29 @@ class SyncRoundsTest {
         assertTrue(until { PC !in a.store.peers() })
     }
 
+    @Test fun aNewerProtocolIsARefusalTheUiCanName() = runBlocking {
+        var now = 1_000_000L
+        val a = Side("phone-sync-id")
+        val b = Side("pc-sync-id")
+        val real = SyncRounds.handler(b.engine, pcGate)
+        val json = Json { ignoreUnknownKeys = true }
+        val asked = AtomicInteger()
+        // The computer runs a newer Prism: its pages say a protocol this build doesn't know.
+        pc.handler = SyncHandler { p, bytes ->
+            asked.incrementAndGet()
+            val r = json.decodeFromString(SyncRounds.Request.serializer(), bytes.decodeToString())
+            if (r.op != SyncRounds.PULL) real.onRequest(p, bytes) else {
+                val page = b.engine.answer(r.hello!!, peerKey = PHONE).copy(protocol = com.prism.music.sync.SyncHello.PROTOCOL + 1)
+                json.encodeToString(SyncRounds.Answer.serializer(), SyncRounds.Answer(batch = page)).toByteArray()
+            }
+        }
+        val runner = SyncRunner(phone, SyncBackoff { now }) { peer, c -> SyncRounds.exchange(a.engine, peer.device, c, phoneGate) }
+        assertEquals(SyncRunner.Outcome.Refused(30_000, SyncRefusedException.Reason.NEWER_PROTOCOL), runner.syncWith(pcPeer()))
+        // Not retried hot.
+        repeat(20) { assertTrue(runner.syncWith(pcPeer()) is SyncRunner.Outcome.Waiting) }
+        assertEquals(2, asked.get())
+    }
+
     @Test fun skippedChangesAreNotAnError() = runBlocking {
         val a = Side("phone-sync-id")
         val b = Side("pc-sync-id")
@@ -217,7 +242,7 @@ class SyncRoundsTest {
         pc.handler = SyncHandler { p, bytes ->
             val r = json.decodeFromString(SyncRounds.Request.serializer(), bytes.decodeToString())
             if (r.op != SyncRounds.PULL) real.onRequest(p, bytes) else {
-                val page = b.engine.answer(r.hello!!)
+                val page = b.engine.answer(r.hello!!, peerKey = PHONE)
                 val bad = Change(99, "test.album", "bad", Stamp(System.currentTimeMillis() + 3 * 365 * 86_400_000L, 0, "pc-sync-id"), "{}")
                 json.encodeToString(SyncRounds.Answer.serializer(), SyncRounds.Answer(batch = page.copy(changes = page.changes + bad))).toByteArray()
             }

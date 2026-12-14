@@ -176,7 +176,7 @@ class SyncAccountTest {
         phoneIs = SyncIdentity.Known("account-1"); pcIs = SyncIdentity.Known("account-2")
         // A caller that goes straight to data (an older or altered build): every data request is refused.
         val skipping = SyncRunner(phone, SyncBackoff { now }) { _, c ->
-            val back = c.exchange(json.encodeToString(SyncRounds.Request.serializer(), SyncRounds.Request(SyncRounds.PULL, hello = phoneSide.engine.hello())).toByteArray())
+            val back = c.exchange(json.encodeToString(SyncRounds.Request.serializer(), SyncRounds.Request(SyncRounds.PULL, hello = phoneSide.engine.hello(PC))).toByteArray())
             error("answered: ${back.size} bytes")
         }
         val r = skipping.syncWith(pcPeer())

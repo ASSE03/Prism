@@ -35,7 +35,11 @@ object SyncRounds {
     data class Request(val op: String, val hello: SyncHello? = null, val batch: SyncBatch? = null, val proof: String? = null)
 
     @Serializable
-    data class Answer(val batch: SyncBatch? = null, val hello: SyncHello? = null, val refused: Boolean = false, val proof: String? = null)
+    data class Answer(
+        val batch: SyncBatch? = null, val hello: SyncHello? = null, val refused: Boolean = false, val proof: String? = null,
+        /** Why a pushed page was refused ([SyncRefusedException.Reason]'s name). */
+        val reason: String? = null,
+    )
 
     const val ACCOUNT = "account"
     const val PULL = "pull"
@@ -64,7 +68,11 @@ object SyncRounds {
         do {
             val theirs = call(c, Request(HELLO)).hello ?: throw broken()
             val page = engine.answer(theirs, peerKey = peerKey)
-            if (call(c, Request(PUSH, batch = page)).refused) throw SyncRefusedException("the other device refused a page")
+            val back = call(c, Request(PUSH, batch = page))
+            if (back.refused) {
+                val why = SyncRefusedException.Reason.entries.firstOrNull { it.name == back.reason } ?: SyncRefusedException.Reason.OTHER
+                throw SyncRefusedException("the other device refused a page", why)
+            }
             if (++pages > SyncStore.MAX_PAGES) throw SyncRefusedException("too many pages")
         } while (page.more)
     }
@@ -89,8 +97,8 @@ object SyncRounds {
             HELLO -> Answer(hello = engine.hello(peer.device))
             PUSH -> try {
                 receive(engine, r.batch ?: error("no batch"), peer.device); Answer()
-            } catch (_: SyncRefusedException) {
-                Answer(refused = true)
+            } catch (e: SyncRefusedException) {
+                Answer(refused = true, reason = e.reason.name)
             }
             else -> error("unknown op")
         }
@@ -238,8 +246,11 @@ class SyncRunner(
         data object Done : Outcome
         /** Not tried: [ms] left of a wait, or another exchange with that peer is running (0). */
         data class Waiting(val ms: Long) : Outcome
-        /** A page was refused; the next try waits [waitMs]. */
-        data class Refused(val waitMs: Long) : Outcome
+        /**
+         * A page was refused, on either side, for [reason] (NEWER_PROTOCOL: "Update Prism on the other device"; STORE_FULL:
+         * "Sync storage is full"); the next try waits [waitMs], whatever changes meanwhile.
+         */
+        data class Refused(val waitMs: Long, val reason: SyncRefusedException.Reason = SyncRefusedException.Reason.OTHER) : Outcome
         /** The account check held (an account id not known yet): no data; the next try waits [waitMs], or less once the peer or the network changes. */
         data class Held(val waitMs: Long) : Outcome
         /** The account check found another YouTube account: no data, and the pair is suspended until a new sync pairing. */
@@ -266,8 +277,8 @@ class SyncRunner(
             throw e
         } catch (e: SyncAccountException) {
             if (e.outcome == SyncAccountCheck.Outcome.SUSPENDED) Outcome.Suspended.also { backoff.failed(id) } else Outcome.Held(backoff.failed(id, place))
-        } catch (_: SyncRefusedException) {
-            Outcome.Refused(backoff.failed(id))
+        } catch (e: SyncRefusedException) {
+            Outcome.Refused(backoff.failed(id), e.reason)
         } catch (e: SyncException) {
             Outcome.Failed(e.reason, backoff.failed(id, place))
         } catch (_: Exception) {
