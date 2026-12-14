@@ -169,6 +169,7 @@ class LookStore(private val app: Context, private val settings: SettingsReposito
         dir.mkdirs()
         File(dir, "${look.id}.json").writeText(json.encodeToString(Look.serializer(), look))
         _mine.value = (_mine.value.filterNot { it.id == look.id } + look).sortedBy { it.created }
+        com.prism.music.sync.SyncSignal.changed()
     }
 
     private fun newId() = "my-" + java.lang.Long.toString(System.currentTimeMillis(), 36) + "-" + (1000..9999).random()
@@ -264,6 +265,7 @@ class LookStore(private val app: Context, private val settings: SettingsReposito
 
     fun delete(id: String) {
         _mine.value = _mine.value.filterNot { it.id == id }
+        com.prism.music.sync.SyncSignal.changed()
         if (basis.value == id) setBasis(null)
         scope.launch(Dispatchers.IO) {
             File(dir, "$id.json").delete()

@@ -47,6 +47,8 @@ object PhoneParts {
         put("datastore", null)
         listOf("diagnostics", "crashes", "canvas_clips", "canvas_index.json").forEach { put(it, null) }
         put("plays_as", null)
+        // Sync's own data: never in a backup (the desktop's is <data>\sync, not in DesktopParts either).
+        put("sync", null)
     }
 
     fun prefsPart(name: String): BackupPart? = if (name in PREFS) PREFS[name] else BackupPart.SETTINGS

@@ -1,0 +1,168 @@
+package desktop.sync
+
+import android.content.FilePrefsContext
+import android.content.SharedPreferences
+import com.prism.music.data.PrismLibrary
+import com.prism.music.data.SongVersions
+import com.prism.music.data.db.PlayEventEntity
+import com.prism.music.data.db.PrismDatabase
+import com.prism.music.data.db.SongEntity
+import com.prism.music.data.foryou.Exclusions
+import com.prism.music.data.looks.LookStore
+import com.prism.music.data.lyrics.UserLyricsStore
+import com.prism.music.data.prefs.SettingsRepository
+import com.prism.music.sync.DataKind
+import com.prism.music.sync.DbKinds
+import com.prism.music.sync.FileSyncStorage
+import com.prism.music.sync.LibraryKinds
+import com.prism.music.sync.LookKinds
+import com.prism.music.sync.PrefsKinds
+import com.prism.music.sync.SyncDb
+import com.prism.music.sync.SyncPeer
+import com.prism.music.sync.SyncRunner
+import com.prism.music.sync.SyncSignal
+import com.prism.music.sync.SyncStore
+import com.prism.music.sync.SyncTransport
+import com.prism.music.sync.UserLyricsKind
+import desktop.data.DesktopDatabase
+import desktop.data.extras.OwnBestParts
+import desktop.data.extras.OwnCovers
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+import java.io.File
+import java.util.concurrent.atomic.AtomicReference
+
+/** The desktop's database for the sync kinds: its own transactions ([DesktopDatabase.write]), which wait out a library swap. */
+class DesktopSyncDb(private val database: DesktopDatabase) : SyncDb {
+    override fun <T> write(block: suspend (PrismDatabase) -> T): T = database.write(block)
+    override fun <T> read(block: suspend (PrismDatabase) -> T): T = database.read(block)
+}
+
+/**
+ * Sync on the desktop (plan-sync.md, Part 2): the shared kinds on this computer's stores, and the runner. It syncs
+ * whenever Prism runs (the tray included): at start, about 5 s after a change here ([SyncSignal], the settings), and
+ * every [PERIOD_MS]; only with a device paired ([pairedPeers], kept by the QR pairing) and once a transport is plugged
+ * in ([SyncRunner.transport]).
+ *
+ * Kinds the desktop doesn't use yet (lyric offsets, dislikes, starred artists) are still kept, in the phone's prefs files
+ * under `<data>\prefs`, so they go on to other devices and are here once the desktop reads them; none of them ever reads
+ * as "all deleted" here.
+ */
+class DesktopSync(
+    val dataDir: File,
+    private val parts: Parts,
+    private val scope: CoroutineScope,
+    /** The devices paired for sync (the QR pairing keeps it). */
+    val pairedPeers: MutableStateFlow<List<SyncPeer>> = MutableStateFlow(emptyList()),
+    transport: SyncTransport? = null,
+    debounceMs: Long = SyncRunner.DEBOUNCE_MS,
+    log: (String) -> Unit = { System.err.println(it) },
+) {
+    /** This computer's stores the kinds read and write. */
+    class Parts(
+        val library: PrismLibrary,
+        val settings: SettingsRepository,
+        /** The phone's prefs files in `<data>\prefs` (one shared context: [FilePrefsContext.shared]). */
+        val prefs: (String) -> SharedPreferences,
+        val database: DesktopDatabase? = null,
+        val covers: () -> OwnCovers? = { OwnCovers.shared },
+        val bestParts: () -> OwnBestParts? = { null },
+        val looks: () -> LookStore? = { null },
+        val userLyrics: () -> UserLyricsStore? = { null },
+    ) {
+        companion object {
+            /** The parts as this computer keeps them in [dataDir]. */
+            fun of(dataDir: File, library: PrismLibrary, settings: SettingsRepository, database: DesktopDatabase?, bestParts: () -> OwnBestParts?, looks: () -> LookStore?, userLyrics: () -> UserLyricsStore?) =
+                Parts(library, settings, FilePrefsContext.shared(File(dataDir, "prefs")).let { c -> { name: String -> c.getSharedPreferences(name, 0) } }, database, { OwnCovers.shared }, bestParts, looks, userLyrics)
+        }
+    }
+
+    private val store = AtomicReference<SyncStore?>()
+    val kinds: List<DataKind> = kinds(parts) { store.get() }
+
+    val runner = SyncRunner(
+        FileSyncStorage(File(dataDir, DIR)), kinds, pairedPeers, scope, transport,
+        debounceMs = debounceMs,
+        prepare = { e ->
+            store.set(e.store)
+            parts.database?.let { DbKinds.seedPlays(e.store, DesktopSyncDb(it), File(File(dataDir, DIR), SEEDED)) }
+        },
+        log = log,
+    )
+
+    /** A play this computer just wrote: recorded for the other devices (desktop.data.PlayHistory's onPlay). */
+    fun recordPlay(e: PlayEventEntity, song: SongEntity?) {
+        if (pairedPeers.value.isEmpty() && store.get() == null) return
+        runner.engine()?.store?.let { DbKinds.recordPlay(it, e, song) }
+    }
+
+    /** Starts syncing for this run: at start and every [PERIOD_MS], and after each change. */
+    fun start(): Job {
+        SyncSignal.listener = runner::changed
+        scope.launch {
+            parts.settings.prefsNow.map { p -> p.asMap().filterKeys { it.name in LookKinds.SYNCED } }.distinctUntilChanged().drop(1).collect { runner.changed() }
+        }
+        // Pairing a device starts a sync (the QR pairing's first sync goes through runner.firstSync itself).
+        scope.launch { pairedPeers.drop(1).collect { if (it.isNotEmpty()) runner.changed() } }
+        return scope.launch {
+            while (isActive) {
+                runCatching { runner.syncAll() }.onFailure { System.err.println("sync: $it") }
+                delay(PERIOD_MS)
+            }
+        }
+    }
+
+    companion object {
+        /** `<data>\sync`: the sync store (left out of backups; a restore empties it). */
+        const val DIR = desktop.data.backup.PendingRestore.SYNC_DIR
+        private const val SEEDED = "plays-seeded"
+        /** While Prism runs, a sync every few minutes besides those after a change. */
+        const val PERIOD_MS = 5 * 60_000L
+
+        /** The shared kinds on the desktop's [parts]; [store] is the sync store (some kinds compare with it). */
+        fun kinds(parts: Parts, store: () -> SyncStore?): List<DataKind> = buildList {
+            addAll(LibraryKinds.all(parts.library, store).filterNot { it.name == com.prism.music.sync.SyncKinds.PLAYLIST_SONG })
+            add(PrefsKinds.BestParts({ parts.prefs(BEST_PARTS) }) { parts.bestParts()?.reload() })
+            add(PrefsKinds.LyricOffsets({ parts.prefs(LYRIC_OFFSETS) }))
+            add(PrefsKinds.SongVersions({ parts.prefs(VERSIONS) }) { SongVersions.shared?.reload() })
+            add(PrefsKinds.Dislikes({ parts.prefs(DISLIKES) }))
+            add(PrefsKinds.Exclusions({ parts.prefs(EXCLUSIONS) }) { Exclusions.reloadAll() })
+            add(PrefsKinds.FavoriteArtists({ parts.prefs(ARTIST_PREFS) }))
+            add(PrefsKinds.Covers(CoverBookOf(parts.covers)))
+            add(PrefsKinds.KeptPlaylists(parts.settings))
+            parts.database?.let { db ->
+                val sdb = DesktopSyncDb(db)
+                add(DbKinds.TagsKind(sdb, store))
+                add(DbKinds.PlaysKind(sdb))
+            }
+            add(UserLyricsKind(parts.userLyrics))
+            val gate = { parts.settings.current.behavior.syncSameLook }
+            add(LookKinds.Settings(parts.settings, gate, store))
+            add(LookKinds.Looks(parts.looks, gate))
+            // Lists last, after their owners.
+            addAll(LibraryKinds.all(parts.library, store).filter { it.name == com.prism.music.sync.SyncKinds.PLAYLIST_SONG })
+        }
+
+        const val BEST_PARTS = "best_part_mine"
+        const val LYRIC_OFFSETS = "lyric_offsets"
+        const val VERSIONS = "song_versions"
+        const val DISLIKES = "dislikes"
+        const val EXCLUSIONS = "exclusions"
+        const val ARTIST_PREFS = "artist_prefs"
+    }
+
+    /** The desktop's own covers as sync's [PrefsKinds.CoverBook]: nothing kept, nothing taken, until covers exist this run. */
+    private class CoverBookOf(private val covers: () -> OwnCovers?) : PrefsKinds.CoverBook {
+        override fun kept(): Map<String, String>? = covers()?.kept()
+        override fun applySynced(changed: Map<String, String?>) {
+            covers()?.applySynced(changed) ?: throw IllegalStateException("covers aren't open yet")
+        }
+    }
+}

@@ -227,11 +227,12 @@ class UserLyricsStore(private val dir: File) {
             if (prev == null) map.remove(songId) else map[songId] = prev
             throw e
         }
+        com.prism.music.sync.SyncSignal.changed()
     }
 
     fun remove(songId: String) = synchronized(lock) {
         val map = loadLocked()
-        if (map.remove(songId) != null) persistLocked(map)
+        if (map.remove(songId) != null) { persistLocked(map); com.prism.music.sync.SyncSignal.changed() }
     }
 
     fun all(): Map<String, String> = synchronized(lock) { loadLocked().toMap() }

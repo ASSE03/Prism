@@ -380,6 +380,7 @@ class PrismLibrary(private val dir: File) {
         _playlists.value = data.value.playlists
         _folders.value = data.value.folders
         write(data.value)
+        com.prism.music.sync.SyncSignal.changed()
     }
 
     private fun read(): PrismLibraryFile = runCatching {

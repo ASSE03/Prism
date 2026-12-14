@@ -27,22 +27,32 @@ import kotlinx.serialization.json.Json
 object LibraryKinds {
     internal val json = Json { ignoreUnknownKeys = true; encodeDefaults = true; explicitNulls = false }
 
-    /** The details of a Prism playlist that sync carries (its songs go as [SyncKinds.PLAYLIST_SONG]). */
+    /**
+     * The details of a Prism playlist that sync carries (its songs go as [SyncKinds.PLAYLIST_SONG]). [updatedAt] is when
+     * the playlist was last changed as these details were taken: only a first exchange reads it (the copy changed last
+     * wins, as in Bring); a song added later doesn't make the details a new change.
+     */
     @Serializable
-    data class ListDetails(val title: String, val description: String = "", val createdAt: Long = 0, val smart: SmartRules? = null)
+    data class ListDetails(val title: String, val description: String = "", val createdAt: Long = 0, val smart: SmartRules? = null, val updatedAt: Long = 0) {
+        fun same(o: ListDetails) = title == o.title && description == o.description && createdAt == o.createdAt && smart == o.smart
+    }
 
     @Serializable
     data class FolderDetails(val name: String, val createdAt: Long = 0)
 
-    /** Every kind of the library file, owners before their lists. */
-    fun all(library: PrismLibrary): List<DataKind> = listOf(
-        Playlists(library), Folders(library), FolderOf(library), Albums(library), SavedPlaylists(library), PlaylistSongs(library),
+    /** Every kind of the library file, owners before their lists. [store]: the sync store (the playlists' details compare with it). */
+    fun all(library: PrismLibrary, store: () -> SyncStore? = { null }): List<DataKind> = listOf(
+        Playlists(library, store), Folders(library), FolderOf(library), Albums(library), SavedPlaylists(library), PlaylistSongs(library),
     )
 
-    /** A song as a playlist member carries it: only a YouTube song, cleaned as one from another device ([fromPeer]). */
+    /**
+     * A song as a playlist member carries it: only a YouTube song, cleaned as one from another device ([fromPeer]). Its
+     * value is canonical: the shared Song class's JSON (fixed field order, the same on the phone and the desktop), with
+     * nothing that differs by device ("unavailable" here is about this device's region and connection).
+     */
     fun memberOf(song: Song): Member? {
         if (!SyncKinds.syncable(song.id)) return null
-        val clean = song.fromPeer() ?: return null
+        val clean = song.fromPeer()?.copy(unavailable = false) ?: return null
         return Member(clean.id, json.encodeToString(Song.serializer(), clean))
     }
 
@@ -52,12 +62,16 @@ object LibraryKinds {
     /** A YouTube playlist's id as sync names it: without "VL", so both forms are one item. */
     fun playlistKey(id: String): String = id.removePrefix("VL")
 
-    class Playlists(private val library: PrismLibrary) : RegisterKind {
+    class Playlists(private val library: PrismLibrary, private val store: () -> SyncStore? = { null }) : RegisterKind, SeedRule {
         override val name = SyncKinds.PLAYLIST
         override fun rows(): Map<String, String>? {
             if (!library.readable) return null
+            val held = store()
             return library.lists.value.filter { PrismLibrary.isPrismList(it.id) && '/' !in it.id }.associate { l ->
-                l.id to json.encodeToString(ListDetails.serializer(), ListDetails(l.title, l.description, l.createdAt, l.smart))
+                val now = ListDetails(l.title, l.description, l.createdAt, l.smart, l.updatedAt)
+                val kept = held?.value(name, l.id)
+                // The same details as sent before: that value again (its updatedAt is then of the details' last change).
+                l.id to (kept?.takeIf { k -> details(k)?.same(now) == true } ?: json.encodeToString(ListDetails.serializer(), now))
             }
         }
 
@@ -66,11 +80,20 @@ object LibraryKinds {
             for ((id, v) in changed) {
                 if (!PrismLibrary.isPrismList(id)) continue
                 if (v == null) { out[id] = null; continue }
-                val d = runCatching { json.decodeFromString(ListDetails.serializer(), v) }.getOrNull() ?: continue
+                val d = details(v) ?: continue
                 out[id] = PrismList(id, d.title, d.description, emptyList(), d.createdAt, 0, d.smart)
             }
             library.syncLists(out)
         }
+
+        /** A first exchange: the copy changed last wins (Bring's rule). */
+        override fun keepOurs(id: String, ours: String, theirs: String): Boolean? {
+            val a = details(ours)?.updatedAt ?: return null
+            val b = details(theirs)?.updatedAt ?: return null
+            return if (a == b) null else a > b
+        }
+
+        private fun details(v: String) = runCatching { json.decodeFromString(ListDetails.serializer(), v) }.getOrNull()
     }
 
     class PlaylistSongs(private val library: PrismLibrary) : ListKind {

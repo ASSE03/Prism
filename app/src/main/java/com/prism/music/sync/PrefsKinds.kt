@@ -134,15 +134,6 @@ object PrefsKinds {
         companion object { const val KEY = "ids" }
     }
 
-    /** Playlists hidden from Library (`library_order`, "hidden_playlists", one id a line, without "VL"): id → "1". */
-    class HiddenPlaylists(prefs: () -> SharedPreferences, after: () -> Unit = {}) : CollectionPrefs(SyncKinds.HIDDEN_PLAYLIST, prefs, after) {
-        override fun read() = prefs().getString(KEY, "").orEmpty().split("\n").filter { it.isNotBlank() }.associateWith { "1" }
-        override fun write(ed: SharedPreferences.Editor, items: Map<String, String>): Boolean {
-            ed.putString(KEY, items.keys.joinToString("\n")); return true
-        }
-        companion object { const val KEY = "hidden_playlists" }
-    }
-
     /** What's left out of recommendations (`exclusions`): `<artists|playlists|songs>/<id>` → the [Excluded] item. */
     class Exclusions(prefs: () -> SharedPreferences, after: () -> Unit = {}) : CollectionPrefs(SyncKinds.EXCLUSION, prefs, after) {
         private val list = ListSerializer(Excluded.serializer())
@@ -214,17 +205,17 @@ object PrefsKinds {
      * takes a photo's place, as any later change does; a cover taken off elsewhere never takes a photo picked here.
      */
     interface CoverBook {
-        /** Every key with what's kept for it (a web address, or the device's own photo). */
-        fun kept(): Map<String, String>
+        /** Every key with what's kept for it (a web address, or the device's own photo); null while they aren't open. */
+        fun kept(): Map<String, String>?
         /** Other devices' changes: key → a web address, or null: back to its own picture. */
         fun applySynced(changed: Map<String, String?>)
     }
 
     class Covers(private val book: CoverBook) : RegisterKind {
         override val name = SyncKinds.COVER
-        override fun rows(): Map<String, String> = book.kept().filter { (k, v) -> sendable(k, v) }
+        override fun rows(): Map<String, String>? = book.kept()?.filter { (k, v) -> sendable(k, v) }
         override fun applyIncoming(changed: Map<String, String?>) {
-            val mine = book.kept()
+            val mine = book.kept() ?: throw IllegalStateException("covers aren't open yet")
             val out = LinkedHashMap<String, String?>()
             for ((k, v) in changed) {
                 if (!SyncKinds.syncable(k.substringAfter(':')) || !SyncKinds.syncable(k)) continue

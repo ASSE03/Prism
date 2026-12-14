@@ -26,6 +26,8 @@ class Exclusions(context: Context) {
     private fun load(key: String): List<Excluded> =
         prefs.getString(key, null)?.let { runCatching { json.decodeFromString<List<Excluded>>(it) }.getOrNull() } ?: emptyList()
 
+    init { synchronized(live) { live[this] = true } }
+
     private val _artists = MutableStateFlow(load(ARTISTS))
     val artists: StateFlow<List<Excluded>> = _artists
     private val _playlists = MutableStateFlow(load(PLAYLISTS))
@@ -43,6 +45,7 @@ class Exclusions(context: Context) {
     private fun save(key: String, flow: MutableStateFlow<List<Excluded>>, list: List<Excluded>) {
         flow.value = list
         prefs.edit().putString(key, json.encodeToString(list)).apply()
+        com.prism.music.sync.SyncSignal.changed()
     }
 
     fun setArtist(e: Excluded, excluded: Boolean) = save(ARTISTS, _artists, _artists.value.filter { !same(it, e) } + listOfNotNull(e.takeIf { excluded }))
@@ -63,9 +66,15 @@ class Exclusions(context: Context) {
 
     private fun same(a: Excluded, b: Excluded) = a.id == b.id || a.name.equals(b.name, ignoreCase = true)
 
-    private companion object {
-        const val ARTISTS = "artists"
-        const val PLAYLISTS = "playlists"
-        const val SONGS = "songs"
+    companion object {
+        /** Every Exclusions made in this run (the desktop makes two: Made for you's and smart downloads'). */
+        private val live = java.util.WeakHashMap<Exclusions, Boolean>()
+
+        /** Each one reads its file again (sync wrote other devices' exclusions into it). */
+        fun reloadAll() { synchronized(live) { live.keys.toList() }.forEach { it.reload() } }
+
+        private const val ARTISTS = "artists"
+        private const val PLAYLISTS = "playlists"
+        private const val SONGS = "songs"
     }
 }
