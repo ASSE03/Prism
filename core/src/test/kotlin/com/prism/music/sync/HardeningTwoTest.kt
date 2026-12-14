@@ -103,6 +103,27 @@ class HardeningTwoTest {
         assertEquals(picture(b), picture(c))
     }
 
+    @Test fun aCloneThatIsGoneForGoodLosesNothingEither() {
+        val a = phone
+        val c = pc
+        val d = Device("tablet", w)
+        a.edit { playlists.rows["before"] = "0" }
+        val copy = MemorySyncStorage().apply { snapshot = a.mem.readSnapshot(); appendLog(a.mem.readLog()) }
+        val b = Device("clone", w, storage = copy)
+        b.playlists.rows.putAll(a.playlists.rows)
+        w.advance(SECOND)
+        a.edit { playlists.rows["a2"] = "from a" } // phone:2
+        b.edit { playlists.rows["b2"] = "from b"; playlists.rows["b3"] = "from b"; playlists.rows["b4"] = "from b" }
+        sync(a, c)    // C: phone:2 = a2
+        sync(b, d)    // D: phone:1..4 of the clone
+        sync(d, c)    // C asks D for phone:3 and up: b2 stays behind on D
+        // The clone is wiped and never comes back.
+        sync(a, c)    // the phone re-ids; C gets the marker and forgets its count for the old id
+        sync(c, d)    // so C fetches everything under it from D again, b2 included
+        sync(a, c); sync(c, d); sync(a, c)
+        for (dev in listOf(a, c, d)) for (id in listOf("before", "a2", "b2", "b3", "b4")) assertTrue("${dev.name} lacks $id", id in dev.playlists.rows)
+    }
+
     // ---------------------------------------------------------------- 3. Quarantine per item; local edits made while waiting win
 
     @Test fun oneItemTheAppRejectsDoesntStopTheRest() {
