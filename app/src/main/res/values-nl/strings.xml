@@ -6182,6 +6182,13 @@
     <string name="show_playing_from_playlist_info">Toont \"Afspelen uit\" met de naam van de afspeellijst in de speler en in de wachtrij. Tik erop om de afspeellijst te openen.</string>
     <string name="show_playing_from_playlist_keywords">afspelen uit afspeellijst wachtrij bron</string>
     <string name="imp_lastfm_err_pro">Last.fm vraagt nu een betaald Last.fm Pro-abonnement om je luistergeschiedenis te lezen. Je kunt je geschiedenis in plaats daarvan nog steeds meenemen uit een Spotify-gegevensdownload of Google Takeout.</string>
+    <string name="mirror_title">Prism-playlists in je YouTube-account bewaren</string>
+    <string name="mirror_info">Elke playlist die je in Prism maakt, krijgt een privékopie in je YouTube Music-account, zodat hij op elk apparaat staat dat daarmee is ingelogd, op elk netwerk. Wijzigingen aan beide kanten worden overgenomen. Hoezen en mappen blijven in Prism, en playlists die je op YouTube hebt gemaakt, worden nooit gewijzigd.</string>
+    <string name="mirror_keywords">synchroniseren playlists youtube account kopie apparaten computer sync</string>
+    <string name="mirror_signed_out">Begint zodra je inlogt</string>
+    <string name="mirror_offer_title">Prism-playlists in je YouTube-account bewaren?</string>
+    <string name="mirror_offer_text">Elke Prism-playlist krijgt een privékopie in je YouTube Music-account, zodat hij op elk apparaat staat waarop je inlogt, op elk netwerk. Je kunt dit altijd wijzigen in Instellingen.</string>
+    <string name="mirror_offer_yes">Ja</string>
     <string name="feed_title">Swipe-feed</string>
     <string name="feed_card_line">Nummers die nieuw voor je zijn, elk vanaf het beste stuk</string>
     <string name="feed_setting_title">Swipe-feed (voorbeeld)</string>

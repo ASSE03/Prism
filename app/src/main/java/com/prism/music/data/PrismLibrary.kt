@@ -166,10 +166,43 @@ class PrismLibrary(private val dir: File) {
     fun delete(id: String) {
         change { it.copy(lists = it.lists.filterNot { l -> l.id == id }) }
         onDeleted(id)
+        deleteListeners.forEach { runCatching { it(id) } }
     }
 
     /** A playlist of Prism's own was deleted (1.8.8: its saved transitions go with it, [TransitionStore.forgetPlaylist]). */
     @Volatile var onDeleted: (String) -> Unit = {}
+
+    /** More to tell when a playlist is deleted (sync 1b: its YouTube mirror goes too, [PrismPlaylistMirror]). */
+    private val deleteListeners = java.util.concurrent.CopyOnWriteArrayList<(String) -> Unit>()
+
+    fun addDeleteListener(f: (String) -> Unit) { deleteListeners += f }
+
+    /**
+     * Sync 1b: the playlist as its YouTube mirror has it, changed elsewhere (title, description and songs in one change).
+     * A smart playlist's songs are its rules', so it's never taken from a mirror.
+     */
+    fun fromMirror(id: String, title: String, description: String, songs: List<Song>) {
+        fromMirrorIf(id, { true }, title, description, songs)
+    }
+
+    /**
+     * [fromMirror], only if the playlist still passes [still] at the moment it's written (checked and written under the
+     * file's own lock): an edit made while a sync ran is never written over. Whether it was written.
+     */
+    fun fromMirrorIf(id: String, still: (PrismList) -> Boolean, title: String, description: String, songs: List<Song>): Boolean {
+        var wrote = false
+        change { lib ->
+            val l = lib.lists.firstOrNull { it.id == id } ?: return@change lib
+            if (l.smart != null || !still(l)) return@change lib
+            wrote = true
+            val changed = l.copy(
+                title = title.trim().ifBlank { l.title }.take(200), description = description.trim().take(2_000),
+                songs = songs.distinctBy { s -> s.id }, updatedAt = System.currentTimeMillis(),
+            )
+            lib.copy(lists = listOf(changed) + lib.lists.filterNot { it.id == id })
+        }
+        return wrote
+    }
 
     /** Adds the songs not in it yet, at the end; how many were added. */
     fun add(id: String, songs: List<Song>): Int {

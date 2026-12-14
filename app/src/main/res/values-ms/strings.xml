@@ -6091,6 +6091,13 @@
     <string name="show_playing_from_playlist_info">Menunjukkan \"Dimainkan daripada\" dengan nama senarai main pada pemain dan dalam giliran. Ketik untuk membuka senarai main.</string>
     <string name="show_playing_from_playlist_keywords">dimainkan daripada senarai main giliran sumber</string>
     <string name="imp_lastfm_err_pro">Last.fm kini memerlukan langganan Last.fm Pro berbayar untuk membaca sejarah pendengaran anda. Sebagai ganti, anda masih boleh membawa sejarah daripada muat turun data Spotify atau Google Takeout.</string>
+    <string name="mirror_title">Simpan senarai main Prism dalam akaun YouTube anda</string>
+    <string name="mirror_info">Setiap senarai main yang anda buat dalam Prism mendapat salinan peribadi dalam akaun YouTube Music anda, jadi ia ada pada setiap peranti yang log masuk ke akaun itu, pada mana-mana rangkaian. Perubahan dari mana-mana pihak turut disegerakkan. Kulit dan folder kekal dalam Prism, dan senarai main yang anda buat di YouTube tidak pernah diubah.</string>
+    <string name="mirror_keywords">segerak senarai main youtube akaun salinan peranti komputer sync playlists</string>
+    <string name="mirror_signed_out">Bermula apabila anda log masuk</string>
+    <string name="mirror_offer_title">Simpan senarai main Prism dalam akaun YouTube anda?</string>
+    <string name="mirror_offer_text">Setiap senarai main Prism mendapat salinan peribadi dalam akaun YouTube Music anda, jadi ia ada pada setiap peranti yang anda log masuk, pada mana-mana rangkaian. Anda boleh menukarnya bila-bila masa dalam Tetapan.</string>
+    <string name="mirror_offer_yes">Ya</string>
     <string name="feed_title">Suapan feed</string>
     <string name="feed_card_line">Lagu baharu untuk anda, setiap satu dari bahagian terbaiknya</string>
     <string name="feed_setting_title">Suapan feed (pratonton)</string>

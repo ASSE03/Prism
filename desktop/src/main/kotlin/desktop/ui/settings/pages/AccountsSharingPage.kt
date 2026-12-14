@@ -39,7 +39,7 @@ private fun sharedLinkLabel(youtube: Boolean): String = if (youtube) tr(R.string
  * Spotify (own developer app) opens its own page; Prism's own account and the Spotify sign-in wait for the desktop.
  */
 object AccountsSharingPage : PageSpec {
-    override val keys = listOf("share_youtube_links", "discord_presence")
+    override val keys = listOf("share_youtube_links", "discord_presence", "playlist_mirror")
 
     override fun value(s: AppSettings): String = sharedLinkLabel(s.shareYoutubeLinks)
 
@@ -69,6 +69,12 @@ object AccountsSharingPage : PageSpec {
                     else tr(R.string.tv_not_signed_in),
                     info = if (a.signedIn) tr(R.string.cn_youtube_account_info) else tr(R.string.optional_your_library_history_and_recommendation),
                 ) { a.openSignIn() }
+                // Sync 1b: the phone's switch, the same key: Prism's playlists kept in the YouTube account.
+                SwitchRow(
+                    tr(R.string.mirror_title), s.library.mirror,
+                    value = if (s.library.mirror && !a.signedIn) tr(R.string.mirror_signed_out) else null,
+                    info = tr(R.string.mirror_info), changed = s.library.mirror != ctx.d.library.mirror,
+                ) { ctx.prefs.setPlaylistMirror(it) }
                 if (imports != null) LinkRow(
                     tr(R.string.imp_title), Modifier.testTag(BringHistoryTags.OPEN), value = tr(R.string.d_imp_row_detail), info = tr(R.string.d_imp_group_info),
                 ) { bringing = true }

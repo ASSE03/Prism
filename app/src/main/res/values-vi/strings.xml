@@ -6091,6 +6091,13 @@
     <string name="show_playing_from_playlist_info">Hiển thị \"Đang phát từ\" kèm tên danh sách phát trên trình phát và trong hàng đợi. Chạm để mở danh sách phát.</string>
     <string name="show_playing_from_playlist_keywords">đang phát từ danh sách phát hàng đợi nguồn</string>
     <string name="imp_lastfm_err_pro">Last.fm hiện yêu cầu gói đăng ký Last.fm Pro trả phí để đọc lịch sử nghe của bạn. Thay vào đó, bạn vẫn có thể mang lịch sử từ bản tải xuống dữ liệu Spotify hoặc Google Takeout.</string>
+    <string name="mirror_title">Giữ danh sách phát của Prism trong tài khoản YouTube</string>
+    <string name="mirror_info">Mỗi danh sách phát bạn tạo trong Prism có một bản sao riêng tư trong tài khoản YouTube Music của bạn, nên có trên mọi thiết bị đăng nhập tài khoản đó, trên mọi mạng. Thay đổi ở bên nào cũng được cập nhật sang bên kia. Ảnh bìa và thư mục vẫn ở trong Prism, và danh sách phát bạn tạo trên YouTube không bao giờ bị thay đổi.</string>
+    <string name="mirror_keywords">đồng bộ danh sách phát youtube tài khoản bản sao thiết bị máy tính sync playlists</string>
+    <string name="mirror_signed_out">Bắt đầu khi bạn đăng nhập</string>
+    <string name="mirror_offer_title">Giữ danh sách phát của Prism trong tài khoản YouTube?</string>
+    <string name="mirror_offer_text">Mỗi danh sách phát của Prism có một bản sao riêng tư trong tài khoản YouTube Music của bạn, nên có trên mọi thiết bị bạn đăng nhập, trên mọi mạng. Bạn có thể đổi điều này bất cứ lúc nào trong Cài đặt.</string>
+    <string name="mirror_offer_yes">Có</string>
     <string name="feed_title">Bảng tin vuốt</string>
     <string name="feed_card_line">Bài hát mới với bạn, mỗi bài từ đoạn hay nhất của nó</string>
     <string name="feed_setting_title">Bảng tin vuốt (xem trước)</string>

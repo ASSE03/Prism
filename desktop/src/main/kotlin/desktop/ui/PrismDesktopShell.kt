@@ -149,6 +149,11 @@ fun PrismDesktopShell(
     podcasts: desktop.podcasts.DesktopPodcasts? = null,
     /** Smart playlists and tags on the desktop database; null hides Smart playlists and tag editing. */
     ownLibrary: desktop.library.OwnLibrary? = null,
+    /**
+     * Sync 1b: Prism's playlists kept in the YouTube account, read again after each account read. Its mirrors stay in the
+     * sidebar: the desktop has no list of Prism's own (non-smart) playlists yet, so the mirror is how they show here.
+     */
+    playlistMirror: com.prism.music.data.PrismPlaylistMirror? = null,
     // desktop/finish-m9 (B49): links and files handed in from CLI, single-instance handoff, or drag-and-drop.
     incomingArgs: kotlinx.coroutines.flow.Flow<List<String>>? = null,
     /** Resolves a single YouTube video id to a [Song] when a watch/youtu.be link is opened. */
@@ -303,6 +308,8 @@ fun PrismDesktopShell(
             runCatching { musicSource.library() }.getOrNull()?.let { sidebarPlaylists = it.playlists }
             // Likes in line with the account, the phone's way (likes made here and not landed yet stay).
             runCatching { actions.syncLiked() }.getOrNull()?.let { statusMessage = it }
+            // Sync 1b: mirrors of Prism's playlists changed on another device come in (switch on only).
+            playlistMirror?.accountRead()
         } else {
             sidebarPlaylists = emptyList()
         }

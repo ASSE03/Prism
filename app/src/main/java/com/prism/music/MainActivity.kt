@@ -1055,6 +1055,9 @@ private fun PrismRoot(deepLink: MutableStateFlow<Uri?>) {
                         ?.takeIf { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { c.looks.isOn(it) } }?.id
                     seasonAsk = com.prism.music.data.looks.SeasonPrompt.due(today, com.prism.music.data.looks.SeasonPrompt.asked(context), now.onboarded || now.isLoggedIn, onLook)
                 }
+                // Sync 1b (D2): the pairing flow's one question about Prism's playlists in the YouTube account.
+                val mirrorAsk by c.playlistMirror.offer.collectAsState()
+                if (mirrorAsk) com.prism.music.ui.screens.settings.PlaylistMirrorOfferSheet { c.playlistMirror.answer(it) }
                 seasonAsk?.let { season ->
                     com.prism.music.ui.screens.HolidayModeDialog(season) { yes ->
                         com.prism.music.data.looks.SeasonPrompt.markAsked(context, season, com.prism.music.data.looks.Seasons.today())

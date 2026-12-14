@@ -275,6 +275,12 @@ fun main(args: Array<String>) {
                 val meta = database?.let { com.prism.music.data.meta.MetaRepository(net.http, desktop.foryou.CurrentMetaDao(it)) }
                 desktop.library.OwnLibrary(dataDir, database, genres = { songs -> meta?.cachedGenres(songs) ?: emptyMap() })
             }
+            // Sync 1b: Prism's playlists kept in the YouTube account (the phone's class; off as Prism comes).
+            val playlistMirror = remember(ownLibrary, ytm) {
+                com.prism.music.data.PrismPlaylistMirror(
+                    File(dataDir, "library"), ownLibrary.playlists, com.prism.music.data.mirror.YouTubeMirrorAccount(ytm), settingsRepo, appScope,
+                ).also { it.start() }
+            }
             // desktop/finish-m9 (B42): Blend taste codes and saved Blends.
             val blends = remember(dataDir, database, signIn) {
                 desktop.blend.DesktopBlends.create(
@@ -782,6 +788,7 @@ fun main(args: Array<String>) {
                                 },
                                 podcasts = podcasts,
                                 ownLibrary = ownLibrary,
+                                playlistMirror = playlistMirror,
                                 incomingArgs = incomingArgs,
                                 resolveVideo = { id ->
                                     withContext(Dispatchers.IO) {

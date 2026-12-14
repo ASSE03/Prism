@@ -6182,6 +6182,13 @@
     <string name="show_playing_from_playlist_info">Ipinapakita ang \"Nagpe-play mula sa\" kasama ang pangalan ng playlist sa player at sa queue. I-tap ito para buksan ang playlist.</string>
     <string name="show_playing_from_playlist_keywords">nagpe-play mula sa playlist queue pinagmulan</string>
     <string name="imp_lastfm_err_pro">Humihingi na ngayon ang Last.fm ng may bayad na subscription sa Last.fm Pro para mabasa ang iyong history ng pakikinig. Maaari mo pa ring dalhin ang iyong history mula sa data download ng Spotify o Google Takeout sa halip.</string>
+    <string name="mirror_title">Itago ang mga playlist ng Prism sa iyong YouTube account</string>
+    <string name="mirror_info">Bawat playlist na ginawa mo sa Prism ay may pribadong kopya sa iyong YouTube Music account, kaya nasa bawat device na naka-sign in dito, sa kahit anong network. Sumusunod ang mga pagbabago mula sa alinmang panig. Nananatili sa Prism ang mga cover at folder, at hindi kailanman binabago ang mga playlist na ginawa mo sa YouTube.</string>
+    <string name="mirror_keywords">sync playlist youtube account kopya device computer desktop</string>
+    <string name="mirror_signed_out">Magsisimula kapag nag-sign in ka</string>
+    <string name="mirror_offer_title">Itago ang mga playlist ng Prism sa iyong YouTube account?</string>
+    <string name="mirror_offer_text">Bawat playlist ng Prism ay magkakaroon ng pribadong kopya sa iyong YouTube Music account, kaya nasa bawat device na pinag-sign in-an mo, sa kahit anong network. Mababago mo ito anumang oras sa Settings.</string>
+    <string name="mirror_offer_yes">Oo</string>
     <string name="feed_title">Feed na pang-swipe</string>
     <string name="feed_card_line">Mga kantang bago sa iyo, mula sa pinakamagandang bahagi ng bawat isa</string>
     <string name="feed_setting_title">Feed na pang-swipe (silip)</string>

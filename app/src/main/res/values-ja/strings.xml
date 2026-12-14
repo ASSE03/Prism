@@ -6091,6 +6091,13 @@
     <string name="show_playing_from_playlist_info">プレーヤーとキューにプレイリスト名付きの「再生元」を表示します。タップするとプレイリストを開きます。</string>
     <string name="show_playing_from_playlist_keywords">再生元 プレイリスト キュー</string>
     <string name="imp_lastfm_err_pro">再生履歴を読み込むには、現在有料の Last.fm Pro サブスクリプションが必要です。代わりに、Spotify のデータダウンロードまたは Google Takeout から履歴を取り込むことができます。</string>
+    <string name="mirror_title">Prism のプレイリストを YouTube アカウントに保存</string>
+    <string name="mirror_info">Prism で作ったプレイリストごとに、YouTube Music アカウントに非公開のコピーが作られます。そのアカウントでログインしているすべてのデバイスで、どのネットワークからでも使えます。どちらで変更しても反映されます。カバーとフォルダは Prism に残り、YouTube で作ったプレイリストが変更されることはありません。</string>
+    <string name="mirror_keywords">同期 プレイリスト youtube アカウント コピー デバイス パソコン sync</string>
+    <string name="mirror_signed_out">ログインすると始まります</string>
+    <string name="mirror_offer_title">Prism のプレイリストを YouTube アカウントに保存しますか？</string>
+    <string name="mirror_offer_text">Prism のプレイリストごとに YouTube Music アカウントに非公開のコピーが作られ、ログインしているすべてのデバイスで、どのネットワークからでも使えます。設定からいつでも変更できます。</string>
+    <string name="mirror_offer_yes">はい</string>
     <string name="feed_title">スワイプフィード</string>
     <string name="feed_card_line">あなたにとって新しい曲を、それぞれの聴きどころで</string>
     <string name="feed_setting_title">スワイプフィード(プレビュー)</string>

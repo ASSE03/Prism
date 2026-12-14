@@ -6091,6 +6091,13 @@
     <string name="show_playing_from_playlist_info">在播放器和队列中显示带有播放列表名称的“播放自”。轻触即可打开该播放列表。</string>
     <string name="show_playing_from_playlist_keywords">播放自 播放列表 队列 来源</string>
     <string name="imp_lastfm_err_pro">Last.fm 现在需要付费的 Last.fm Pro 订阅才能读取你的收听历史。你仍然可以从 Spotify 数据下载或 Google Takeout 导入历史记录。</string>
+    <string name="mirror_title">将 Prism 的播放列表保存在你的 YouTube 账号中</string>
+    <string name="mirror_info">你在 Prism 中创建的每个播放列表都会在你的 YouTube Music 账号中有一份私享副本，因此在任何网络下，登录该账号的每台设备上都有它。任一侧的更改都会同步到另一侧。封面和文件夹留在 Prism 中，你在 YouTube 上创建的播放列表永远不会被更改。</string>
+    <string name="mirror_keywords">同步 播放列表 youtube 账号 副本 设备 电脑 sync</string>
+    <string name="mirror_signed_out">登录后开始</string>
+    <string name="mirror_offer_title">将 Prism 的播放列表保存在你的 YouTube 账号中？</string>
+    <string name="mirror_offer_text">每个 Prism 播放列表都会在你的 YouTube Music 账号中有一份私享副本，因此在任何网络下，你登录的每台设备上都有它。你可以随时在设置中更改。</string>
+    <string name="mirror_offer_yes">是</string>
     <string name="feed_title">滑动信息流</string>
     <string name="feed_card_line">为你推荐的新歌，每首都从精华片段开始</string>
     <string name="feed_setting_title">滑动信息流（预览）</string>

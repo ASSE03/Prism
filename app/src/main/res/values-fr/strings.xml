@@ -6273,6 +6273,13 @@
     <string name="show_playing_from_playlist_info">Affiche \"Lecture depuis\" avec le nom de la playlist dans le lecteur et la file d\'attente. Appuyez dessus pour ouvrir la playlist.</string>
     <string name="show_playing_from_playlist_keywords">lecture depuis playlist file attente source</string>
     <string name="imp_lastfm_err_pro">Last.fm demande désormais un abonnement payant Last.fm Pro pour lire votre historique d’écoute. Vous pouvez toujours importer votre historique depuis un téléchargement de données Spotify ou Google Takeout.</string>
+    <string name="mirror_title">Garder les playlists de Prism dans votre compte YouTube</string>
+    <string name="mirror_info">Chaque playlist créée dans Prism a une copie privée dans votre compte YouTube Music : elle est donc sur chaque appareil connecté à ce compte, sur n’importe quel réseau. Les modifications faites d’un côté ou de l’autre suivent. Les pochettes et les dossiers restent dans Prism, et les playlists créées sur YouTube ne sont jamais modifiées.</string>
+    <string name="mirror_keywords">synchroniser playlists youtube compte copie appareils ordinateur sync</string>
+    <string name="mirror_signed_out">Démarre quand vous vous connectez</string>
+    <string name="mirror_offer_title">Garder les playlists de Prism dans votre compte YouTube ?</string>
+    <string name="mirror_offer_text">Chaque playlist Prism aura une copie privée dans votre compte YouTube Music : elle sera sur chaque appareil où vous vous connectez, sur n’importe quel réseau. Vous pouvez changer cela à tout moment dans les Paramètres.</string>
+    <string name="mirror_offer_yes">Oui</string>
     <string name="feed_title">Fil à balayer</string>
     <string name="feed_card_line">Des morceaux nouveaux pour vous, chacun à son meilleur passage</string>
     <string name="feed_setting_title">Fil à balayer (aperçu)</string>

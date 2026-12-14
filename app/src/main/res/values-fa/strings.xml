@@ -6182,6 +6182,13 @@
     <string name="show_playing_from_playlist_info">عبارت \"پخش از\" را همراه با نام فهرست پخش در پخش‌کننده و صف نمایش می‌دهد. برای باز کردن فهرست پخش روی آن بزنید.</string>
     <string name="show_playing_from_playlist_keywords">پخش از فهرست پخش صف منبع</string>
     <string name="imp_lastfm_err_pro">Last.fm اکنون برای خواندن تاریخچه شنیداری شما اشتراک پولی Last.fm Pro می‌خواهد. همچنان می‌توانید به جای آن، تاریخچه خود را از فایل دانلود داده‌های Spotify یا Google Takeout بیاورید.</string>
+    <string name="mirror_title">نگه‌داشتن پلی‌لیست‌های Prism در حساب YouTube شما</string>
+    <string name="mirror_info">هر پلی‌لیستی که در Prism می‌سازید یک نسخهٔ خصوصی در حساب YouTube Music شما دارد، پس روی هر دستگاهی که با آن وارد شده، در هر شبکه‌ای هست. تغییرات هر طرف به طرف دیگر می‌رسد. کاورها و پوشه‌ها در Prism می‌مانند و پلی‌لیست‌هایی که خودتان در YouTube ساخته‌اید هرگز تغییر نمی‌کنند.</string>
+    <string name="mirror_keywords">همگام‌سازی پلی‌لیست یوتیوب حساب نسخه دستگاه کامپیوتر sync playlists youtube</string>
+    <string name="mirror_signed_out">با ورود به حساب شروع می‌شود</string>
+    <string name="mirror_offer_title">پلی‌لیست‌های Prism در حساب YouTube شما نگه داشته شوند؟</string>
+    <string name="mirror_offer_text">هر پلی‌لیست Prism یک نسخهٔ خصوصی در حساب YouTube Music شما می‌گیرد، پس روی هر دستگاهی که با آن وارد شوید، در هر شبکه‌ای هست. هر وقت خواستید می‌توانید این را در تنظیمات تغییر دهید.</string>
+    <string name="mirror_offer_yes">بله</string>
     <string name="feed_title">فید کشیدنی</string>
     <string name="feed_card_line">آهنگ‌های جدید برای شما، هرکدام از بهترین بخشش</string>
     <string name="feed_setting_title">فید کشیدنی (پیش‌نمایش)</string>

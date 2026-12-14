@@ -6182,6 +6182,13 @@
     <string name="show_playing_from_playlist_info">Megjeleníti a \"Lejátszás innen\" feliratot a lejátszási lista nevével a lejátszóban és a várólistában. Koppints rá a lista megnyitásához.</string>
     <string name="show_playing_from_playlist_keywords">lejátszás innen lejátszási lista várólista forrás</string>
     <string name="imp_lastfm_err_pro">A Last.fm mostantól fizetős Last.fm Pro előfizetést kér a hallgatási előzményeid beolvasásához. Ehelyett továbbra is áthozhatod az előzményeidet Spotify-adatletöltésből vagy Google Takeoutból.</string>
+    <string name="mirror_title">A Prism lejátszási listáinak megőrzése a YouTube-fiókodban</string>
+    <string name="mirror_info">Minden Prismben készített lejátszási lista kap egy privát másolatot a YouTube Music-fiókodban, így minden olyan eszközön ott van, ahol be vagy jelentkezve, bármilyen hálózaton. A változtatások mindkét irányban átkerülnek. A borítók és mappák a Prismben maradnak, a YouTube-on készített listáidat pedig soha nem módosítja.</string>
+    <string name="mirror_keywords">szinkronizálás lejátszási listák youtube fiók másolat eszközök számítógép sync</string>
+    <string name="mirror_signed_out">Bejelentkezéskor indul</string>
+    <string name="mirror_offer_title">Megőrizzük a Prism lejátszási listáit a YouTube-fiókodban?</string>
+    <string name="mirror_offer_text">Minden Prism-lista kap egy privát másolatot a YouTube Music-fiókodban, így minden eszközön ott lesz, ahol bejelentkezel, bármilyen hálózaton. Ezt bármikor módosíthatod a Beállításokban.</string>
+    <string name="mirror_offer_yes">Igen</string>
     <string name="feed_title">Húzós feed</string>
     <string name="feed_card_line">Neked új dalok, mindegyik a legjobb részéből</string>
     <string name="feed_setting_title">Húzós feed (előnézet)</string>

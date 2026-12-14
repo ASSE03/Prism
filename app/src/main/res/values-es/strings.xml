@@ -6273,6 +6273,13 @@
     <string name="show_playing_from_playlist_info">Muestra \"Reproduciendo desde\" con el nombre de la playlist en el reproductor y en la cola. Tócalo para abrir la playlist.</string>
     <string name="show_playing_from_playlist_keywords">reproduciendo desde playlist lista cola origen</string>
     <string name="imp_lastfm_err_pro">Last.fm ahora pide una suscripción de pago de Last.fm Pro para leer tu historial de escucha. Todavía puedes traer tu historial desde una descarga de datos de Spotify o desde Google Takeout.</string>
+    <string name="mirror_title">Guardar las playlists de Prism en tu cuenta de YouTube</string>
+    <string name="mirror_info">Cada playlist que creas en Prism tiene una copia privada en tu cuenta de YouTube Music, así está en todos los dispositivos con esa cuenta, en cualquier red. Los cambios en cualquiera de los dos lados se sincronizan. Las portadas y carpetas se quedan en Prism, y las playlists que creaste en YouTube nunca se modifican.</string>
+    <string name="mirror_keywords">sincronizar playlists listas youtube cuenta copia dispositivos computadora sync</string>
+    <string name="mirror_signed_out">Empieza cuando inicies sesión</string>
+    <string name="mirror_offer_title">¿Guardar las playlists de Prism en tu cuenta de YouTube?</string>
+    <string name="mirror_offer_text">Cada playlist de Prism tendrá una copia privada en tu cuenta de YouTube Music, así estará en todos los dispositivos donde inicies sesión, en cualquier red. Puedes cambiarlo cuando quieras en Ajustes.</string>
+    <string name="mirror_offer_yes">Sí</string>
     <string name="feed_title">Feed deslizable</string>
     <string name="feed_card_line">Canciones nuevas para ti, cada una desde su mejor parte</string>
     <string name="feed_setting_title">Feed deslizable (vista previa)</string>
