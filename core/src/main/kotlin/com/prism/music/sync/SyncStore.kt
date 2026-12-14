@@ -92,7 +92,7 @@ class SyncStore private constructor(
             made[key] = c
             out += c
         }
-        persist(Frame(out, emptyMap()))
+        persist(Frame(out, emptyMap(), clock.last))
         for (c in out) put(c)
         maybeCompact()
         return out
@@ -126,6 +126,7 @@ class SyncStore private constructor(
      */
     @Synchronized fun apply(batch: SyncBatch, beforeCommit: (List<Change>) -> Unit = {}): List<Change> {
         if (batch.protocol > SyncHello.PROTOCOL) return emptyList()
+        val rolledBack = (batch.seen[device] ?: 0L) > (seen[device] ?: 0L)
         val won = LinkedHashMap<ItemKey, Change>()
         val raise = HashMap<String, Long>()
         for (c in batch.changes) {
@@ -148,10 +149,22 @@ class SyncStore private constructor(
             seen.clear(); seen.putAll(seenBefore)
             throw t
         }
-        persist(Frame(changes, raise))
         for (c in changes) clock.receive(c.stamp)
+        persist(Frame(changes, raise, clock.last))
+        if (rolledBack) reissueOwn()
         maybeCompact()
         return changes
+    }
+
+    /**
+     * The other side has seen more of this device's changes than this device holds: its sync data went back to an older
+     * copy (it must never be restored from a backup, but if it is). Changes it made since could carry numbers the
+     * others count as seen, so every item this device's own change still holds is written again, with new numbers.
+     */
+    private fun reissueOwn() {
+        val own = items.values.filter { it.origin == device }
+        if (own.isEmpty()) return
+        write(own.map { Edit(it.kind, it.id, it.value) })
     }
 
     // ------------------------------------------------------------ Compaction
@@ -208,7 +221,7 @@ class SyncStore private constructor(
     private class Snapshot(val format: Int, val device: String, val clock: Stamp, val seen: Map<String, Long>, val items: List<Change>)
 
     @Serializable
-    private class Frame(val changes: List<Change>, val seen: Map<String, Long>)
+    private class Frame(val changes: List<Change>, val seen: Map<String, Long>, val clock: Stamp? = null)
 
     companion object {
         /** The snapshot's format. A snapshot of a higher one (a newer Prism) isn't opened. */
@@ -255,7 +268,8 @@ class SyncStore private constructor(
             val device = snap?.device ?: newDeviceId()
             require(device.isNotBlank() && device.length <= MAX_DEVICE) { "bad device id" }
             val store = SyncStore(device, storage, now, maxDriftMs)
-            var lastOwn: Stamp? = snap?.clock
+            // The clock as last written (the snapshot's, then each frame's): restored exactly, so it never runs backward.
+            var lastClock: Stamp? = snap?.clock
             snap?.items?.forEach { store.items[it.key] = it }
             snap?.seen?.let { store.seen.putAll(it) }
             store.snapshotBytes = snapBytes?.size ?: 0
@@ -266,10 +280,10 @@ class SyncStore private constructor(
                     .getOrElse { e -> throw SyncStoreException("a sync log frame can't be read", e) }
                 frame.changes.forEach(store::put)
                 for ((d, n) in frame.seen) if (n > (store.seen[d] ?: 0L)) store.seen[d] = n
+                frame.clock?.let { c -> if (lastClock == null || c > lastClock!!) lastClock = c }
             }
             store.logBytes = log.goodBytes
-            for (c in store.items.values) if (c.origin == device && (lastOwn == null || c.stamp > lastOwn)) lastOwn = c.stamp
-            if (lastOwn != null) store.clock.restore(lastOwn)
+            lastClock?.let(store.clock::restore)
             if (snap == null || log.torn) store.compact()
             return store
         }
