@@ -1,5 +1,6 @@
 package desktop.ui.settings.pages
 
+import kotlinx.coroutines.flow.first
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -240,7 +241,7 @@ fun HolidayModeDialog(season: Season, onAnswer: (Boolean) -> Unit) {
 
 /**
  * The once-a-season question, where the main window shows: a moment after Prism opens in a seasonal month, unless it
- * was asked this season, Prism isn't set up yet, or the season's Look is already on. Kept in the phone's "prompts"
+ * was asked this season, Prism isn't set up yet, or the season's Look is already on; never over the tour. Kept in the phone's "prompts"
  * preferences (beside the Looks).
  */
 @Composable
@@ -250,6 +251,11 @@ fun HolidayModeQuestion(looks: LookStore, prompts: android.content.Context, onbo
     LaunchedEffect(onboarded) {
         if (!onboarded) return@LaunchedEffect
         kotlinx.coroutines.delay(1_500)
+        // Not over the first-run tour: the question waits until it ends, then a moment more.
+        if (desktop.ui.tour.DesktopCoach.run != null) {
+            androidx.compose.runtime.snapshotFlow { desktop.ui.tour.DesktopCoach.run }.first { it == null }
+            kotlinx.coroutines.delay(1_500)
+        }
         val date = today()
         val onLook = Seasons.current(date)?.let { com.prism.music.data.looks.BuiltInLooks.of(it.lookId) }
             ?.takeIf { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { looks.isOn(it) } }?.id

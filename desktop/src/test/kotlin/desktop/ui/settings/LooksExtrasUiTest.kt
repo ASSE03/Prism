@@ -177,6 +177,27 @@ class LooksExtrasUiTest {
         assertEquals(null, SeasonPrompt.due(day, SeasonPrompt.asked(prompts), true, null))
     }
 
+    /** On a first start the tour comes first: the question waits until it ends, instead of opening over its card. */
+    @Test fun holidayModeWaitsForTheTour() {
+        val repo = TestSettings.fresh()
+        val looks = lookStore(repo)
+        val prompts = android.content.FilePrefsContext(TestSettings.newDir())
+        desktop.ui.tour.DesktopCoach.start(listOf(desktop.ui.tour.DesktopCoachStep(anchor = null, caption = "A made-up step")))
+        try {
+            rule.setContent {
+                PrismDesktopTheme(settings = repo.flow.value, systemDark = false) {
+                    HolidayModeQuestion(looks, prompts, onboarded = true, today = { LocalDate.of(2026, 12, 5) })
+                }
+            }
+            rule.mainClock.advanceTimeBy(5_000)
+            rule.waitForIdle()
+            rule.onAllNodesWithTag(CommunityTags.HOLIDAY).assertCountEquals(0)
+        } finally {
+            desktop.ui.tour.DesktopCoach.skip()
+        }
+        rule.waitUntil(10_000) { rule.onAllNodesWithTag(CommunityTags.HOLIDAY).fetchSemanticsNodes().isNotEmpty() }
+    }
+
     @Test fun notBeforeSetUpNorOutOfSeason() {
         val repo = TestSettings.fresh()
         val looks = lookStore(repo)
