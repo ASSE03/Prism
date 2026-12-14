@@ -6118,6 +6118,17 @@
     <string name="tour_1895_also_offline">Internet nélkül a lejátszás és a keverés csak offline is szóló dalokat választ</string>
     <string name="tour_1895_also_duck">„%1$s”: a zene halkulás helyett szünetel</string>
     <string name="tour_1895_also_cover">Válaszd ki, mit tegyen a lejátszó borítójára koppintás</string>
+    <string name="tour_190_everywhere_title">Prism, mindenhol</string>
+    <string name="tour_190_everywhere_about">A Prism mostantól a számítógépedre is eljön, és a lejátszási listáid követhetnek.</string>
+    <string name="tour_190_everywhere_point_1">Prism Windowsra, előnézet: jelentkezz be vele erről a telefonról a Prism Connecttel</string>
+    <string name="tour_190_everywhere_point_2">„%1$s”: a Prism lejátszási listáid minden eszközön, amely be van jelentkezve a fiókodba</string>
+    <string name="tour_190_everywhere_point_3">Máshol módosított kedvelések és lejátszási listák megérkeznek, amikor megnyitod a Prismet</string>
+    <string name="tour_190_everywhere_point_4">„%1$s”: válaszd ki, mit listázzon az Android Auto; egy előadónál az összes száma látszik</string>
+    <string name="tour_190_everywhere_coach">Koppints erre a bekapcsolásához: „%1$s”.</string>
+    <string name="tour_190_also_feed">„%1$s”: neked új dalok, mind a legjobb részénél, a Felfedezésben</string>
+    <string name="tour_190_also_sing">„%1$s”: az Éneklés összeveti a hangodat a dal saját hangjával</string>
+    <string name="tour_190_also_playing_from">„%1$s”: a játszott lejátszási lista, a lejátszón és a lejátszási sorban</string>
+    <string name="tour_190_also_more">További lehetőségek az autóhoz, a tévéhez, a hangszórókhoz és a Kezdőlaphoz a Beállításokban</string>
     <string name="tv_ambient_keep_player">Lejátszó megtartása</string>
     <string name="tv_ambient_keep_info">Lejátszó megtartása: amíg szól a zene, a lejátszó marad a képernyőn a nyugalmi képernyő vagy a tévé képernyővédője helyett.</string>
     <string name="moved">Áthelyezve: „%1$s”</string>

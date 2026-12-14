@@ -6209,6 +6209,17 @@
     <string name="tour_1895_also_offline">Sans internet, la lecture et l’aléatoire ne choisissent que des titres disponibles hors ligne</string>
     <string name="tour_1895_also_duck">%1$s : la musique se met en pause au lieu de baisser</string>
     <string name="tour_1895_also_cover">Choisissez l’effet d’un appui sur la pochette du lecteur</string>
+    <string name="tour_190_everywhere_title">Prism, partout</string>
+    <string name="tour_190_everywhere_about">Prism arrive maintenant sur votre ordinateur, et vos playlists peuvent vous suivre.</string>
+    <string name="tour_190_everywhere_point_1">Prism pour Windows, en aperçu : connectez-le depuis ce téléphone avec Prism Connect</string>
+    <string name="tour_190_everywhere_point_2">%1$s : vos playlists Prism sur chaque appareil connecté à votre compte</string>
+    <string name="tour_190_everywhere_point_3">Les likes et playlists modifiés ailleurs arrivent quand vous ouvrez Prism</string>
+    <string name="tour_190_everywhere_point_4">%1$s : choisissez ce qu’Android Auto liste ; un artiste affiche tous ses titres</string>
+    <string name="tour_190_everywhere_coach">Appuyez sur %1$s pour l’activer.</string>
+    <string name="tour_190_also_feed">%1$s : des titres nouveaux pour vous, chacun à son meilleur moment, dans Explorer</string>
+    <string name="tour_190_also_sing">%1$s : Chanter compare votre voix à celle du titre</string>
+    <string name="tour_190_also_playing_from">%1$s : la playlist en cours, sur le lecteur et dans la file d’attente</string>
+    <string name="tour_190_also_more">Plus de choix pour la voiture, la télé, les enceintes et l’accueil dans les réglages</string>
     <string name="tv_ambient_keep_player">Garder le lecteur affiché</string>
     <string name="tv_ambient_keep_info">Garder le lecteur affiché : le lecteur reste à l\'écran pendant la lecture de musique, à la place de l\'écran d\'ambiance ou de l\'économiseur d\'écran du téléviseur.</string>
     <string name="moved">« %1$s » déplacé</string>

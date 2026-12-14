@@ -6300,6 +6300,17 @@
     <string name="tour_1895_also_offline">Bez internetu odtwarzanie i losowanie wybierają tylko utwory dostępne offline</string>
     <string name="tour_1895_also_duck">%1$s: muzyka się zatrzymuje, zamiast cichnąć</string>
     <string name="tour_1895_also_cover">Wybierz, co robi stuknięcie w okładkę w odtwarzaczu</string>
+    <string name="tour_190_everywhere_title">Prism wszędzie</string>
+    <string name="tour_190_everywhere_about">Prism trafia teraz na Twój komputer, a Twoje playlisty mogą Ci towarzyszyć.</string>
+    <string name="tour_190_everywhere_point_1">Prism na Windows, podgląd: zaloguj go z tego telefonu za pomocą Prism Connect</string>
+    <string name="tour_190_everywhere_point_2">%1$s: Twoje playlisty z Prism na każdym urządzeniu zalogowanym na Twoje konto</string>
+    <string name="tour_190_everywhere_point_3">Polubienia i playlisty zmienione gdzie indziej pojawiają się po otwarciu Prism</string>
+    <string name="tour_190_everywhere_point_4">%1$s: wybierz, co wyświetla Android Auto; wykonawca pokazuje wszystkie swoje utwory</string>
+    <string name="tour_190_everywhere_coach">Stuknij %1$s, aby to włączyć.</string>
+    <string name="tour_190_also_feed">%1$s: nowe dla Ciebie utwory, każdy od swojego najlepszego fragmentu, w Odkrywaj</string>
+    <string name="tour_190_also_sing">%1$s: Śpiewaj porównuje Twój głos z głosem z utworu</string>
+    <string name="tour_190_also_playing_from">%1$s: odtwarzana playlista, w odtwarzaczu i w kolejce</string>
+    <string name="tour_190_also_more">Więcej opcji dla samochodu, telewizora, głośników i ekranu Główna w Ustawieniach</string>
     <string name="tv_ambient_keep_player">Zostaw odtwarzacz na ekranie</string>
     <string name="tv_ambient_keep_info">Zostaw odtwarzacz na ekranie: gdy gra muzyka, odtwarzacz pozostaje na ekranie, zamiast ekranu wyciszenia lub wygaszacza telewizora.</string>
     <string name="moved">Przeniesiono „%1$s”</string>

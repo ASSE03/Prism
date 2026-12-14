@@ -6118,6 +6118,17 @@
     <string name="tour_1895_also_offline">Zonder internet kiezen afspelen en shuffle alleen nummers die offline spelen</string>
     <string name="tour_1895_also_duck">%1$s: de muziek pauzeert in plaats van zachter te worden</string>
     <string name="tour_1895_also_cover">Kies wat een tik op de cover in de speler doet</string>
+    <string name="tour_190_everywhere_title">Prism, overal</string>
+    <string name="tour_190_everywhere_about">Prism komt nu ook naar je computer, en je playlists kunnen met je meegaan.</string>
+    <string name="tour_190_everywhere_point_1">Prism voor Windows, een voorbeeld: meld het aan vanaf deze telefoon met Prism Connect</string>
+    <string name="tour_190_everywhere_point_2">%1$s: je Prism-playlists op elk apparaat dat bij je account is aangemeld</string>
+    <string name="tour_190_everywhere_point_3">Elders gewijzigde likes en playlists komen binnen wanneer je Prism opent</string>
+    <string name="tour_190_everywhere_point_4">%1$s: kies wat Android Auto toont; een artiest toont al zijn nummers</string>
+    <string name="tour_190_everywhere_coach">Tik op %1$s om het aan te zetten.</string>
+    <string name="tour_190_also_feed">%1$s: nummers die nieuw voor je zijn, elk vanaf het beste stuk, in Ontdekken</string>
+    <string name="tour_190_also_sing">%1$s: Meezingen vergelijkt je stem met die van het nummer zelf</string>
+    <string name="tour_190_also_playing_from">%1$s: de afgespeelde playlist, in de speler en in de wachtrij</string>
+    <string name="tour_190_also_more">Meer keuzes voor de auto, de tv, speakers en Home in Instellingen</string>
     <string name="tv_ambient_keep_player">Speler in beeld houden</string>
     <string name="tv_ambient_keep_info">Speler in beeld houden: de speler blijft op het scherm terwijl er muziek speelt, in plaats van het sfeerscherm of de screensaver van de tv.</string>
     <string name="moved">“%1$s” verplaatst</string>

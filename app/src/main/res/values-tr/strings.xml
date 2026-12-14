@@ -6118,6 +6118,17 @@
     <string name="tour_1895_also_offline">İnternet yokken çalma ve karıştırma yalnızca çevrimdışı çalan şarkıları seçer</string>
     <string name="tour_1895_also_duck">%1$s: müziğin sesi kısılmak yerine müzik duraklar</string>
     <string name="tour_1895_also_cover">Oynatıcıdaki kapağa dokununca ne olacağını seç</string>
+    <string name="tour_190_everywhere_title">Prism, her yerde</string>
+    <string name="tour_190_everywhere_about">Prism artık bilgisayarına da geliyor ve çalma listelerin seni takip edebilir.</string>
+    <string name="tour_190_everywhere_point_1">Windows için Prism, bir önizleme: bu telefondan Prism Connect ile oturum aç</string>
+    <string name="tour_190_everywhere_point_2">%1$s: Prism çalma listelerin, hesabında oturum açılmış her cihazda</string>
+    <string name="tour_190_everywhere_point_3">Başka yerde değiştirilen beğeniler ve çalma listeleri, Prism\'i açtığında gelir</string>
+    <string name="tour_190_everywhere_point_4">%1$s: Android Auto\'nun neyi listeleyeceğini seç; bir sanatçı tüm şarkılarını gösterir</string>
+    <string name="tour_190_everywhere_coach">Açmak için %1$s seçeneğine dokun.</string>
+    <string name="tour_190_also_feed">%1$s: sana yeni şarkılar, her biri en güzel yerinden, Keşfet\'te</string>
+    <string name="tour_190_also_sing">%1$s: Sing, sesini şarkının kendi sesiyle karşılaştırır</string>
+    <string name="tour_190_also_playing_from">%1$s: çalan çalma listesi, oynatıcıda ve sırada</string>
+    <string name="tour_190_also_more">Ayarlar\'da araba, TV, hoparlörler ve Ana sayfa için daha fazla seçenek</string>
     <string name="tv_ambient_keep_player">Oynatıcı ekranda kalsın</string>
     <string name="tv_ambient_keep_info">Oynatıcı ekranda kalsın: müzik çalarken ortam ekranı veya TV\'nin ekran koruyucusu yerine oynatıcı ekranda kalır.</string>
     <string name="moved">“%1$s” taşındı</string>

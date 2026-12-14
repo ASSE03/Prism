@@ -6027,6 +6027,17 @@
     <string name="tour_1895_also_offline">Khi không có mạng, phát và phát ngẫu nhiên chỉ chọn bài phát được ngoại tuyến</string>
     <string name="tour_1895_also_duck">%1$s: nhạc tạm dừng thay vì nhỏ đi</string>
     <string name="tour_1895_also_cover">Chọn việc xảy ra khi nhấn vào ảnh bìa trên trình phát</string>
+    <string name="tour_190_everywhere_title">Prism, ở mọi nơi</string>
+    <string name="tour_190_everywhere_about">Prism giờ đã có trên máy tính của bạn, và danh sách phát của bạn có thể đi cùng bạn.</string>
+    <string name="tour_190_everywhere_point_1">Prism cho Windows, bản xem trước: đăng nhập từ điện thoại này bằng Prism Connect</string>
+    <string name="tour_190_everywhere_point_2">%1$s: danh sách phát Prism của bạn trên mọi thiết bị đăng nhập vào tài khoản của bạn</string>
+    <string name="tour_190_everywhere_point_3">Lượt thích và danh sách phát đã đổi ở nơi khác sẽ về khi bạn mở Prism</string>
+    <string name="tour_190_everywhere_point_4">%1$s: chọn nội dung Android Auto liệt kê; nghệ sĩ hiện tất cả bài hát của họ</string>
+    <string name="tour_190_everywhere_coach">Nhấn vào %1$s để bật.</string>
+    <string name="tour_190_also_feed">%1$s: bài hát mới với bạn, mỗi bài từ đoạn hay nhất, trong Khám phá</string>
+    <string name="tour_190_also_sing">%1$s: Hát cùng so sánh giọng của bạn với giọng của chính bài hát</string>
+    <string name="tour_190_also_playing_from">%1$s: danh sách phát đang phát, trên trình phát và trong danh sách chờ</string>
+    <string name="tour_190_also_more">Thêm lựa chọn cho xe, TV, loa và Trang chủ trong Cài đặt</string>
     <string name="tv_ambient_keep_player">Giữ trình phát trên màn hình</string>
     <string name="tv_ambient_keep_info">Giữ trình phát trên màn hình: trình phát vẫn hiển thị khi nhạc đang phát, thay cho màn hình thư giãn hoặc trình bảo vệ màn hình của TV.</string>
     <string name="moved">Đã di chuyển “%1$s”</string>

@@ -6209,6 +6209,17 @@
     <string name="tour_1895_also_offline">Sin internet, reproducir y aleatorio eligen solo canciones que suenan sin conexión</string>
     <string name="tour_1895_also_duck">%1$s: la música se pausa en vez de bajar el volumen</string>
     <string name="tour_1895_also_cover">Elige qué hace un toque en la portada del reproductor</string>
+    <string name="tour_190_everywhere_title">Prism, en todas partes</string>
+    <string name="tour_190_everywhere_about">Prism llega ahora a tu computadora, y tus playlists pueden seguirte.</string>
+    <string name="tour_190_everywhere_point_1">Prism para Windows, una vista previa: inicia sesión desde este teléfono con Prism Connect</string>
+    <string name="tour_190_everywhere_point_2">%1$s: tus playlists de Prism en cada dispositivo con la sesión iniciada en tu cuenta</string>
+    <string name="tour_190_everywhere_point_3">Los me gusta y las playlists que cambies en otro lugar llegan cuando abres Prism</string>
+    <string name="tour_190_everywhere_point_4">%1$s: elige qué muestra Android Auto; un artista muestra todas sus canciones</string>
+    <string name="tour_190_everywhere_coach">Toca %1$s para activarlo.</string>
+    <string name="tour_190_also_feed">%1$s: canciones nuevas para ti, cada una desde su mejor parte, en Explorar</string>
+    <string name="tour_190_also_sing">%1$s: Cantar compara tu voz con la de la canción</string>
+    <string name="tour_190_also_playing_from">%1$s: la playlist que suena, en el reproductor y en la cola</string>
+    <string name="tour_190_also_more">Más opciones para el coche, la tele, los altavoces e Inicio en Ajustes</string>
     <string name="tv_ambient_keep_player">Mantener el reproductor</string>
     <string name="tv_ambient_keep_info">Mantener el reproductor: el reproductor sigue en pantalla mientras suena música, en lugar de la pantalla ambiente o el salvapantallas de la TV.</string>
     <string name="moved">Se movió “%1$s”</string>

@@ -6027,6 +6027,17 @@
     <string name="tour_1895_also_offline">Tanpa internet, main dan rombak hanya memilih lagu yang boleh dimainkan di luar talian</string>
     <string name="tour_1895_also_duck">%1$s: muzik dijeda, bukan diperlahankan</string>
     <string name="tour_1895_also_cover">Pilih tindakan ketikan pada kulit album di pemain</string>
+    <string name="tour_190_everywhere_title">Prism, di mana-mana</string>
+    <string name="tour_190_everywhere_about">Prism kini hadir di komputer anda, dan senarai main anda boleh mengikut anda.</string>
+    <string name="tour_190_everywhere_point_1">Prism untuk Windows, pratonton: log masuk dari telefon ini dengan Prism Connect</string>
+    <string name="tour_190_everywhere_point_2">%1$s: senarai main Prism anda pada setiap peranti yang log masuk ke akaun anda</string>
+    <string name="tour_190_everywhere_point_3">Suka dan senarai main yang diubah di tempat lain masuk apabila anda membuka Prism</string>
+    <string name="tour_190_everywhere_point_4">%1$s: pilih apa yang disenaraikan Android Auto; artis menunjukkan semua lagunya</string>
+    <string name="tour_190_everywhere_coach">Ketik %1$s untuk menghidupkannya.</string>
+    <string name="tour_190_also_feed">%1$s: lagu baharu untuk anda, masing-masing dari bahagian terbaiknya, dalam Teroka</string>
+    <string name="tour_190_also_sing">%1$s: Nyanyi membandingkan suara anda dengan suara lagu itu sendiri</string>
+    <string name="tour_190_also_playing_from">%1$s: senarai main yang sedang dimainkan, pada pemain dan dalam baris gilir</string>
+    <string name="tour_190_also_more">Lebih banyak pilihan untuk kereta, TV, pembesar suara dan Laman Utama dalam Tetapan</string>
     <string name="tv_ambient_keep_player">Kekalkan pemain</string>
     <string name="tv_ambient_keep_info">Kekalkan pemain: pemain kekal pada skrin semasa muzik dimainkan, menggantikan skrin ambien atau penyelamat skrin TV.</string>
     <string name="moved">“%1$s” dialihkan</string>

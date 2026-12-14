@@ -6300,6 +6300,17 @@
     <string name="tour_1895_also_offline">Bez internetu vybírají přehrávání a míchání jen skladby, které hrají offline</string>
     <string name="tour_1895_also_duck">%1$s: hudba se místo ztlumení pozastaví</string>
     <string name="tour_1895_also_cover">Vyber, co udělá klepnutí na obal v přehrávači</string>
+    <string name="tour_190_everywhere_title">Prism všude</string>
+    <string name="tour_190_everywhere_about">Prism teď přichází i do tvého počítače a tvoje playlisty tě můžou následovat.</string>
+    <string name="tour_190_everywhere_point_1">Prism pro Windows, náhled: přihlas ho z tohoto telefonu přes Prism Connect</string>
+    <string name="tour_190_everywhere_point_2">%1$s: playlisty Prismu na každém zařízení přihlášeném k tvému účtu</string>
+    <string name="tour_190_everywhere_point_3">Lajky a playlisty změněné jinde se objeví, když otevřeš Prism</string>
+    <string name="tour_190_everywhere_point_4">%1$s: vyber, co Android Auto zobrazí; interpret ukáže všechny své písně</string>
+    <string name="tour_190_everywhere_coach">Klepnutím na %1$s to zapneš.</string>
+    <string name="tour_190_also_feed">%1$s: písně, které jsou pro tebe nové, každá z nejlepší části, v Prozkoumat</string>
+    <string name="tour_190_also_sing">%1$s: Zpívání porovná tvůj hlas s hlasem v písni</string>
+    <string name="tour_190_also_playing_from">%1$s: playlist, který hraje, v přehrávači i ve frontě</string>
+    <string name="tour_190_also_more">Další možnosti pro auto, televizi, reproduktory a Domů v nastavení</string>
     <string name="tv_ambient_keep_player">Nechat přehrávač zobrazený</string>
     <string name="tv_ambient_keep_info">Nechat přehrávač zobrazený: když hraje hudba, na obrazovce zůstává přehrávač místo klidné obrazovky nebo spořiče obrazovky televize.</string>
     <string name="moved">Přesunuto „%1$s“</string>
