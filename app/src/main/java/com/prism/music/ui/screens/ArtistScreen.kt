@@ -684,6 +684,17 @@ internal fun ArtistTopBar(
                             { menu = false; c.exclusions.setArtist(com.prism.music.data.foryou.Excluded(page.id, page.name, page.thumbnail), !out) },
                             leadingIcon = { Icon(PrismIcons.Block, null) },
                         )
+                        // I335: a wrong flag on the AI list (only with "Skip AI-made songs" on and the artist on the list).
+                        val aiSongs = c.exclusions.aiSongs
+                        val aiAllowed by c.exclusions.aiAllowed.collectAsState()
+                        if (aiSongs != null && com.prism.music.ui.theme.LocalAppSettings.current.behavior.skipAiSongs && aiSongs.offersAllow(page.id)) {
+                            val allowed = aiAllowed.any { it.id == page.id }
+                            DropdownMenuItem(
+                                { Text(if (allowed) tr(R.string.skip_this_artist_again) else tr(R.string.allow_this_artist)) },
+                                { menu = false; c.exclusions.setAiAllowed(com.prism.music.data.foryou.Excluded(page.id, page.name, page.thumbnail), !allowed) },
+                                leadingIcon = { Icon(PrismIcons.Check, null) },
+                            )
+                        }
                     }
                 }
             }

@@ -6194,6 +6194,11 @@
     <string name="show_playing_from_playlist_keywords">से चल रहा है प्लेलिस्ट कतार स्रोत</string>
     <string name="imp_lastfm_err_pro">आपका सुनने का इतिहास पढ़ने के लिए Last.fm अब भुगतान वाला Last.fm Pro सब्सक्रिप्शन मांगता है। इसके बजाय आप अब भी Spotify डेटा डाउनलोड या Google Takeout से अपना इतिहास ला सकते हैं।</string>
     <string name="playback_transitions">ट्रांज़िशन</string>
+    <string name="skip_ai_songs_title">एआई से बने गाने छोड़ें</string>
+    <string name="skip_ai_songs_info">Prism आपके लिए जो रेडियो, ऑटोप्ले, मिक्स और चुने हुए गाने बनाता है, उनमें से एआई कलाकारों के गाने हटा देता है, ठीक वैसे ही जैसे \"यह कलाकार न चलाएं\" करता है। इसके लिए Prism के साथ आने वाली एआई कलाकारों के चैनलों की सूची (Soul Over AI से) और चुना हुआ गाना शुरू होते समय YouTube का अपना \"AI\" लेबल इस्तेमाल होता है, जिसे YouTube सिर्फ कुछ एआई गानों पर लगाता है। जो गाना आप खुद टैप करते हैं वह हमेशा चलता है। सूची में कुछ असली कलाकार गलती से हो सकते हैं: कलाकार के ⋯ मेनू में \"इस कलाकार को अनुमति दें\" उन्हें वापस ले आता है।</string>
+    <string name="skip_ai_songs_keywords">ai एआई कृत्रिम बुद्धिमत्ता बनाया suno udio संगीत छोड़ें ब्लॉक छिपाएं नकली</string>
+    <string name="allow_this_artist">इस कलाकार को अनुमति दें</string>
+    <string name="skip_this_artist_again">इस कलाकार को फिर से छोड़ें</string>
     <string name="mirror_title">Prism की प्लेलिस्ट अपने YouTube खाते में रखें</string>
     <string name="mirror_info">Prism में बनाई गई हर प्लेलिस्ट की एक निजी कॉपी आपके YouTube Music खाते में रहती है, ताकि वह किसी भी नेटवर्क पर, उस खाते से साइन इन हर डिवाइस पर रहे। किसी भी तरफ़ किए गए बदलाव दूसरी तरफ़ भी पहुँचते हैं। कवर और फ़ोल्डर Prism में ही रहते हैं, और YouTube पर आपकी बनाई प्लेलिस्ट कभी नहीं बदली जातीं।</string>
     <string name="mirror_keywords">सिंक प्लेलिस्ट यूट्यूब खाता कॉपी डिवाइस कंप्यूटर sync playlists youtube</string>
