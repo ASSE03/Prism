@@ -10,7 +10,7 @@ import org.junit.Test
 class ClockSkewTest {
     @Test fun clockNeverRunsBackward() {
         var now = 10_000L
-        val c = HybridClock("a", { now })
+        val c = HybridClock("a", { now }, floorMs = 0)
         val s1 = c.tick()
         now = 5_000L // the clock was set back
         val s2 = c.tick()

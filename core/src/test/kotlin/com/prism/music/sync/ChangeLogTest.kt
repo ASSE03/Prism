@@ -141,16 +141,22 @@ class ChangeLogTest {
         assertEquals(size, storage.logSize())
     }
 
-    @Test fun badIncomingChangesAreSkipped() {
+    @Test fun aMalformedBatchIsRefusedWhole() {
         val s = open(MemorySyncStorage())
+        val hello = s.hello()
         val ok = Change(1, "k", "a", Stamp(now, 0, "other"), "v")
         val bad = listOf(
             Change(0, "k", "b", Stamp(now, 0, "other"), "v"),
             Change(2, "", "c", Stamp(now, 0, "other"), "v"),
             Change(3, "k", "d", Stamp(now, 0, ""), "v"),
-            Change(4, "k", "e", Stamp(now, 0, "other"), "x".repeat(SyncStore.MAX_VALUE + 1)),
+            Change(4, "k", "e", Stamp(now, 0, "other"), "x".repeat(SyncStore.MAX_INCOMING_VALUE + 1)),
+            Change(5, "k", "f", Stamp(now, HybridClock.MAX_COUNTER + 1, "other"), "v"),
         )
-        s.apply(SyncBatch("other", bad + ok, emptyMap()))
-        assertEquals(setOf("a"), s.live("k").keys)
+        for (b in bad) {
+            try { s.apply(SyncBatch("other", listOf(ok, b), mapOf("other" to 9L), answers = hello.fingerprint())); fail("took $b") }
+            catch (e: SyncRefusedException) { }
+        }
+        assertEquals(emptyMap<String, String>(), s.live("k"))
+        assertNull(s.seen()["other"])
     }
 }
