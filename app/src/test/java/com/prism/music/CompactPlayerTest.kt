@@ -152,6 +152,30 @@ class CompactPlayerTest {
         assertTrue("the phone keeps its volume bar", bounds("volumeBar") != null)
     }
 
+    /** The title and the artist, one above the other: the artist's top at or below the title's bottom (a squeezed row draws both at one spot). */
+    private fun assertCreditsStack(window: WindowLayout) {
+        show(window)
+        val title = bounds("playerTitle")!!
+        val artist = bounds("playerArtist")!!
+        assertTrue("the artist $artist sits under the title $title in ${window.widthDp}x${window.heightDp}", artist.top.value >= title.bottom.value - 0.5f)
+        assertTrue("the title has height: $title", title.bottom.value - title.top.value >= 10f)
+    }
+
+    /** I324 (Reddit): a phone on its side, about 800 x 360 dp. */
+    @Config(qualifiers = "w800dp-h360dp-land-xhdpi")
+    @Test fun aPhoneOnItsSideStacksTitleAndArtist() = assertCreditsStack(WindowLayout(800, 360, true))
+
+    /** I324: the same short, wide window drawn with the phone's column (what the reporter's screenshot shows). */
+    @Config(qualifiers = "w800dp-h360dp-land-xhdpi")
+    @Test fun aShortWideWindowInTheColumnStacksTitleAndArtist() = assertCreditsStack(WindowLayout(800, 360, false))
+
+    @Test fun aShortWideWindowIsSidewaysWhateverTheOrientationFlagSays() {
+        assertTrue(WindowLayout(800, 360, false).shortLandscape)
+        assertTrue(WindowLayout(800, 360, false).widePlayer)
+        assertFalse("an upright phone", WindowLayout(400, 860, false).shortLandscape)
+        assertFalse("a Razr cover screen", WindowLayout(400, 406, false).shortLandscape)
+    }
+
     /** The picture to look at: app/build/compact-player/. */
     @Test fun rendersTheCompactPlayer() = render("razr-400x406", 406)
 
