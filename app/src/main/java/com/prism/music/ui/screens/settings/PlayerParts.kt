@@ -399,6 +399,7 @@ internal val playerSettings: List<PlayerSetting<*>> by lazy {
         ps(listOf("canvas_video_first"), g.cover, R.string.canvas_both, { it.behavior.canvas.videoFirst }, ::canvasBothWords, canvasSheet) { p, v -> p.setCanvasVideoFirst(v) },
         flag(listOf("canvas_lighter"), g.cover, R.string.canvas_lighter, { it.behavior.canvas.lighter }, canvasSheet) { p, v -> p.setCanvasLighter(v) },
         ps(listOf("canvas_fills_background"), g.cover, R.string.canvas_where, { it.behavior.canvas.fillsBackground }, ::canvasPlaceWords, canvasSheet) { p, v -> p.setCanvasFillsBackground(v) },
+        flag(listOf("canvas_edge_cover"), g.cover, R.string.canvas_edge_cover, { it.behavior.canvas.edgeCover }, canvasSheet) { p, v -> p.setCanvasEdgeCover(v) },
         ps(listOf("canvas_brightness"), g.cover, R.string.look_canvas_brightness, { it.behavior.canvas.brightness }, ::percent, canvasSheet) { p, v -> p.setCanvasBrightness(v) },
         flag(listOf("canvas_keep_controls"), g.cover, R.string.canvas_keep_controls, { it.behavior.canvas.keepControls }, canvasSheet) { p, v -> p.setCanvasKeepControls(v) },
         flag(listOf("canvas_lyrics"), g.cover, R.string.canvas_lyrics, { it.behavior.canvas.lyrics }, canvasSheet) { p, v -> p.setCanvasLyrics(v) },

@@ -240,6 +240,8 @@ class PlayerPageTest {
         "video_fill_fullscreen",
         // 1.8.9.6 (I321, #622): "Playing from <playlist>" on the player and in the queue, in the "What's on the player" sheet.
         "show_playing_from_playlist",
+        // 1.9.0 (I336, #831): the loop in the edge-to-edge banner with the cover not edge to edge, in Canvas's sheet.
+        "canvas_edge_cover",
         // 1.9.0 (I302, #815): the blurred cover background drawn sharp, in the Layout group's Background rows.
         "player_cover_sharp",
     )
@@ -483,7 +485,7 @@ class PlayerPageTest {
         // Canvas on: the loops' rows come, and "When a song has both" (both are on).
         tapInSheet("Loops from music videos")
         until("canvas on") { it.behavior.canvas.enabled && it.behavior.canvas.covers && it.behavior.canvas.useVideos }
-        assertEquals(listOf("Loops from music videos", "Use mobile data", "When a song has both", "Lighter loops", "Where it shows", "Move in battery saver"), sheetRows().keys.toList())
+        assertEquals(listOf("Loops from music videos", "Use mobile data", "When a song has both", "Lighter loops", "Where it shows", "Canvas edge to edge", "Move in battery saver"), sheetRows().keys.toList())
         assertEquals("On the cover", sheetRows().getValue("Where it shows").config[SettingsRowValue])
         // Two choices, no Off: the two switches are what turn things off.
         val inWhere = androidx.compose.ui.test.hasAnyAncestor(SettingsTags.rowTypes.map { hasTestTag(it) }.reduce { a, b -> a or b } and hasAnyDescendant(hasText("Where it shows")))

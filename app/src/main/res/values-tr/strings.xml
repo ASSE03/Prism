@@ -6190,4 +6190,7 @@
     <string name="youtube_s_home_only">Yalnızca YouTube\'un Ana sayfası</string>
     <string name="youtube_s_home_only_info">Yalnızca YouTube Music\'in kendi Ana sayfasına koyduklarını gösterir: müzik ve podcast rafları, Hızlı seçimler, Hızlı arama ve Ruh halleri. Prism\'in kendi bölümleri (karışımlar, Replay, kısayollar ve gerisi) ile videolar dışarıda kalır. Kapatırsanız Ana sayfa tam eskisi gibi geri gelir.</string>
     <string name="youtube_s_home_only_keywords">youtube music yalnızca ana sayfa bölümler karışımlar video podcast gizle</string>
+    <string name="canvas_edge_cover">Kenardan kenara Canvas</string>
+    <string name="canvas_edge_cover_info">Döngüyü oynatıcının üstünde ekranın kenarlarına kadar oynatır, “Üstte kenardan kenara” gibi; kapağın kendisi olduğu gibi kalır. Tam ekran değil, kapakta Canvas gerekir.</string>
+    <string name="canvas_edge_cover_keywords">canvas kenardan kenara afiş üst döngü kapak ekran kenarları</string>
 </resources>

@@ -6372,4 +6372,7 @@
     <string name="youtube_s_home_only">Tylko ekran główny YouTube</string>
     <string name="youtube_s_home_only_info">Pokazuje tylko to, co YouTube Music umieszcza na swoim ekranie głównym: półki z muzyką i podcastami, Szybkie wybory, Speed dial i Nastroje. Własne sekcje Prism (miksy, Replay, skróty i reszta) oraz filmy są pomijane. Po wyłączeniu ekran główny wraca dokładnie taki, jaki miałeś.</string>
     <string name="youtube_s_home_only_keywords">youtube music tylko ekran główny sekcje miksy filmy podcasty ukryj</string>
+    <string name="canvas_edge_cover">Canvas od krawędzi do krawędzi</string>
+    <string name="canvas_edge_cover_info">Odtwarza pętlę od krawędzi do krawędzi u góry odtwarzacza, tak jak przy opcji „Od krawędzi do krawędzi u góry”, a sama okładka zostaje taka, jaka jest. Wymaga Canvas na okładce, nie pełnego ekranu.</string>
+    <string name="canvas_edge_cover_keywords">canvas od krawędzi do krawędzi baner góra pętla okładka krawędzie ekranu</string>
 </resources>

@@ -6099,4 +6099,7 @@
     <string name="youtube_s_home_only">หน้าแรกของ YouTube เท่านั้น</string>
     <string name="youtube_s_home_only_info">แสดงเฉพาะสิ่งที่ YouTube Music วางไว้บนหน้าแรกของตัวเอง ได้แก่ชั้นเพลงและพอดแคสต์ Quick picks Speed dial และ Moods ส่วนของ Prism เอง (มิกซ์ Replay ทางลัด และอื่น ๆ) และวิดีโอจะไม่แสดง ปิดแล้วหน้าแรกจะกลับมาเหมือนที่คุณตั้งไว้ทุกอย่าง</string>
     <string name="youtube_s_home_only_keywords">ยูทูบมิวสิก เท่านั้น หน้าแรก ส่วน มิกซ์ วิดีโอ พอดแคสต์ ซ่อน</string>
+    <string name="canvas_edge_cover">Canvas เต็มขอบ</string>
+    <string name="canvas_edge_cover_info">เล่นลูปเต็มขอบจอที่ด้านบนของเครื่องเล่น เหมือนตัวเลือก “เต็มขอบด้านบน” ส่วนตัวปกยังเหมือนเดิม ต้องใช้ Canvas บนปก ไม่ใช่เต็มหน้าจอ</string>
+    <string name="canvas_edge_cover_keywords">canvas เต็มขอบ แบนเนอร์ ด้านบน ลูป ปก ขอบจอ</string>
 </resources>

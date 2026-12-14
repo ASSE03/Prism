@@ -6190,4 +6190,7 @@
     <string name="youtube_s_home_only">Csak a YouTube főoldala</string>
     <string name="youtube_s_home_only_info">Csak azt mutatja, amit a YouTube Music a saját főoldalára tesz: zenei és podcastpolcokat, Gyors válogatásokat, Gyorstárcsázót és Hangulatokat. A Prism saját szakaszai (mixek, Replay, parancsikonok és a többi) és a videók kimaradnak. Kikapcsolva a főoldal pontosan úgy tér vissza, ahogy beállítottad.</string>
     <string name="youtube_s_home_only_keywords">youtube music csak főoldal szakaszok mixek videók podcastok elrejtés</string>
+    <string name="canvas_edge_cover">Canvas szélről szélre</string>
+    <string name="canvas_edge_cover_info">A hurkot a lejátszó tetején szélről szélre játssza le, ahogy a „Szélről szélre fent” esetén, miközben maga a borító olyan marad, amilyen. A borítón lévő Canvas kell hozzá, nem teljes képernyő.</string>
+    <string name="canvas_edge_cover_keywords">canvas szélről szélre szalag fent hurok borító képernyőszélek</string>
 </resources>

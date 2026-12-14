@@ -6281,4 +6281,7 @@
     <string name="youtube_s_home_only">רק הבית של YouTube</string>
     <string name="youtube_s_home_only_info">מציג רק את מה ש-YouTube Music שם בדף הבית שלו: מדפי מוזיקה ופודקאסטים, Quick picks, Speed dial ו-Moods. החלקים של Prism עצמה (מיקסים, Replay, קיצורים ועוד) וסרטונים נשארים בחוץ. כבו אותו והבית חוזר בדיוק כפי שהיה.</string>
     <string name="youtube_s_home_only_keywords">יוטיוב מיוזיק רק בית חלקים מיקסים סרטונים פודקאסטים הסתר</string>
+    <string name="canvas_edge_cover">Canvas מקצה לקצה</string>
+    <string name="canvas_edge_cover_info">מנגן את הלולאה מקצה לקצה בראש הנגן, כמו ב«מקצה לקצה למעלה», בעוד שהעטיפה עצמה נשארת כפי שהיא. דורש Canvas על העטיפה, לא מסך מלא.</string>
+    <string name="canvas_edge_cover_keywords">קנבס מקצה לקצה באנר למעלה לולאה עטיפה קצוות המסך</string>
 </resources>

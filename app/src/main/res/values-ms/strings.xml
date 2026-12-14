@@ -6099,4 +6099,7 @@
     <string name="youtube_s_home_only">Laman Utama YouTube sahaja</string>
     <string name="youtube_s_home_only_info">Hanya menunjukkan apa yang diletakkan YouTube Music di Laman Utamanya: rak muzik dan podcast, Pilihan pantas, Speed dial dan Mood. Bahagian Prism sendiri (campuran, Replay, pintasan dan lain-lain) serta video ditinggalkan. Matikan dan Laman Utama kembali tepat seperti yang anda tetapkan.</string>
     <string name="youtube_s_home_only_keywords">youtube music sahaja laman utama bahagian campuran video podcast sembunyi</string>
+    <string name="canvas_edge_cover">Canvas hingga ke tepi</string>
+    <string name="canvas_edge_cover_info">Memainkan gelung hingga ke tepi skrin di bahagian atas pemain, seperti «Hingga ke tepi di atas», manakala muka depan kekal seperti biasa. Memerlukan Canvas pada muka depan, bukan skrin penuh.</string>
+    <string name="canvas_edge_cover_keywords">canvas hingga ke tepi sepanduk atas gelung muka depan tepi skrin</string>
 </resources>

@@ -6099,4 +6099,7 @@
     <string name="youtube_s_home_only">YouTubeのホームのみ</string>
     <string name="youtube_s_home_only_info">YouTube Musicが自分のホームに置くものだけを表示します。音楽とポッドキャストの棚、クイックピック、スピードダイヤル、ムードです。Prism独自のセクション(ミックス、Replay、ショートカットなど)と動画は表示されません。オフにすると、ホームは設定していたとおりに戻ります。</string>
     <string name="youtube_s_home_only_keywords">youtube music のみ ホーム セクション ミックス 動画 ポッドキャスト 非表示</string>
+    <string name="canvas_edge_cover">端まで広げるCanvas</string>
+    <string name="canvas_edge_cover_info">プレーヤーの上部でループを画面の端まで再生します。「上部で端まで」と同じ見た目で、カバー自体はそのままです。全画面ではなく、カバー上のCanvasが必要です。</string>
+    <string name="canvas_edge_cover_keywords">canvas 端まで バナー 上部 ループ カバー 画面の端</string>
 </resources>

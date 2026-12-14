@@ -518,6 +518,11 @@ data class CanvasPrefs(
     val enabled: Boolean = true,
     /** An animated cover fills the whole player behind everything, not only the cover. */
     val fillsBackground: Boolean = false,
+    /**
+     * I336 (1.9.0, #831): with the cover not edge to edge, the loop still plays in the edge-to-edge banner at the top that
+     * "Edge to edge at the top" gives it, over a cover that stays square the rest of the time. Off by default; not a look.
+     */
+    val edgeCover: Boolean = false,
     val onCellular: Boolean = true,
     /** Downloaded songs save their animated cover too. */
     val withDownloads: Boolean = true,
@@ -2753,6 +2758,8 @@ class SettingsRepository(
         val canvasKeepControls = booleanPreferencesKey("canvas_keep_controls")
         val canvasLyrics = booleanPreferencesKey("canvas_lyrics")
         val canvasLighter = booleanPreferencesKey("canvas_lighter")
+        // 1.9.0 (I336, #831, [CanvasPrefs.edgeCover]).
+        val canvasEdgeCover = booleanPreferencesKey("canvas_edge_cover")
         val canvasVideosCellular = booleanPreferencesKey("canvas_videos_cellular")
         /** 1.8.7.6 ([CanvasPrefs.spotifyFirst], [CanvasPrefs.spotifyOffered]). */
         val canvasSpotifyFirst = booleanPreferencesKey("canvas_spotify_first")
@@ -2946,7 +2953,7 @@ class SettingsRepository(
                 // 1.8.5: Replay's notices and game, pausing face down, and the small cover's tap over the lyrics (#464).
                 "recap_notify", "milestone_notify", "finish_lyric", "face_down_pause", "face_down_stay_paused", "face_down_sensitivity", "lyrics_cover_plays",
                 // 1.8.6 ([CanvasPrefs]): where a canvas comes from, its controls, its quality and its data: behaviour, not a look.
-                "canvas_use_videos", "canvas_video_first", "canvas_keep_controls", "canvas_lighter", "canvas_videos_cellular",
+                "canvas_use_videos", "canvas_video_first", "canvas_keep_controls", "canvas_lighter", "canvas_videos_cellular", "canvas_edge_cover",
                 "canvas_covers", "canvas_lyrics",
                 // 1.8.7 (#336): the screen's refresh rate is the phone's own matter, not a look.
                 "smooth_scrolling",
@@ -3332,6 +3339,7 @@ class SettingsRepository(
                     keepControls = p[K.canvasKeepControls] ?: d.behavior.canvas.keepControls,
                     lyrics = p[K.canvasLyrics] ?: d.behavior.canvas.lyrics,
                     lighter = p[K.canvasLighter] ?: d.behavior.canvas.lighter,
+                    edgeCover = p[K.canvasEdgeCover] ?: d.behavior.canvas.edgeCover,
                     videosOnCellular = p[K.canvasVideosCellular] ?: d.behavior.canvas.videosOnCellular,
                     enabled = p[K.canvasEnabled] ?: d.behavior.canvas.enabled,
                     fillsBackground = p[K.canvasFillsBackground] ?: d.behavior.canvas.fillsBackground,
@@ -4286,6 +4294,7 @@ class SettingsRepository(
     fun setCanvasKeepControls(v: Boolean) = edit { it[K.canvasKeepControls] = v }
     fun setCanvasLyrics(v: Boolean) = edit { it[K.canvasLyrics] = v }
     fun setCanvasLighter(v: Boolean) = edit { it[K.canvasLighter] = v }
+    fun setCanvasEdgeCover(v: Boolean) = edit { it[K.canvasEdgeCover] = v }
     fun setCanvasMovesInSaver(v: Boolean) = edit { it[K.canvasMovesInSaver] = v }
     fun setCanvasImmersiveSource(v: ImmersiveCanvasSource) = edit { it[K.canvasImmersiveSource] = v.name }
     fun setCanvasVideosOnCellular(v: Boolean) = edit { it[K.canvasVideosCellular] = v }

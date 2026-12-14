@@ -6190,4 +6190,7 @@
     <string name="youtube_s_home_only">শুধু YouTube-এর হোম</string>
     <string name="youtube_s_home_only_info">YouTube Music নিজের হোমে যা রাখে শুধু তা-ই দেখায়: গান ও পডকাস্টের তাক, Quick picks, Speed dial ও Moods। Prism-এর নিজস্ব বিভাগ (মিক্স, Replay, শর্টকাট ইত্যাদি) এবং ভিডিও বাদ থাকে। বন্ধ করলে হোম ঠিক আগের মতো ফিরে আসে।</string>
     <string name="youtube_s_home_only_keywords">ইউটিউব মিউজিক শুধু হোম বিভাগ মিক্স ভিডিও পডকাস্ট লুকান</string>
+    <string name="canvas_edge_cover">কিনারা পর্যন্ত Canvas</string>
+    <string name="canvas_edge_cover_info">প্লেয়ারের উপরে লুপটি স্ক্রিনের কিনারা পর্যন্ত চলে, যেমন «উপরে কিনারা পর্যন্ত»-এ হয়, আর কভার নিজে যেমন আছে তেমনই থাকে। কভারে Canvas দরকার, ফুল স্ক্রিন নয়।</string>
+    <string name="canvas_edge_cover_keywords">ক্যানভাস কিনারা ব্যানার উপরে লুপ কভার স্ক্রিনের কিনারা</string>
 </resources>

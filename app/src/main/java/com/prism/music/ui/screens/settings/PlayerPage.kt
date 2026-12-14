@@ -330,7 +330,7 @@ internal fun PlayerCoverRows() {
     ) { prefs.setCanvasKinds(covers = it, videos = kinds.videos) }
     SheetRow(
         tr(R.string.canvas), canvasWords(s, powerSave),
-        changed = listOf("canvas_use_videos", "canvas_videos_cellular", "canvas_video_first", "canvas_lighter", "canvas_fills_background", "canvas_brightness", "canvas_keep_controls", "canvas_lyrics", "canvas_spotify_first", "canvas_moves_in_saver").any { ch(it) },
+        changed = listOf("canvas_use_videos", "canvas_videos_cellular", "canvas_video_first", "canvas_lighter", "canvas_fills_background", "canvas_edge_cover", "canvas_brightness", "canvas_keep_controls", "canvas_lyrics", "canvas_spotify_first", "canvas_moves_in_saver").any { ch(it) },
     ) { CanvasOptions() }
 }
 
@@ -385,6 +385,10 @@ internal fun CanvasOptions() {
         tr(R.string.canvas_where), listOf(false, true), s.behavior.canvas.fillsBackground, ::canvasPlaceWords,
         info = tr(R.string.the_moving_artwork_fills_the_whole), changed = ch("canvas_fills_background"),
     ) { prefs.setCanvasFillsBackground(it) }
+    // I336 (#831): the loop in the edge-to-edge banner even with the cover itself not edge to edge (with it on, that is how it plays; Full screen has its own look).
+    if (kinds.videos) SwitchRow(
+        tr(R.string.canvas_edge_cover), c.edgeCover, info = tr(R.string.canvas_edge_cover_info), changed = ch("canvas_edge_cover"),
+    ) { prefs.setCanvasEdgeCover(it) }
     // I138 (#690, 1.8.9.5): how bright a full-screen canvas shows through its darkening (0.5..1.5, 1 = as before).
     if (kinds.videos && s.behavior.canvas.fillsBackground) SliderRow(
         tr(R.string.look_canvas_brightness), c.brightness, 0.5f..1.5f, ::percent,
@@ -806,6 +810,10 @@ val playerIndex: List<SettingEntry> by lazy {
             SettingEntry(
                 page, g.cover, tr(R.string.canvas_where),
                 tr(R.string.fill_the_player) + " " + tr(R.string.full_screen) + " " + tr(R.string.settings_player_on_the_cover) + " " + tr(R.string.canvas_background_full_screen_behind),
+                needs = canvasVideos,
+            ),
+            SettingEntry(
+                page, g.cover, tr(R.string.canvas_edge_cover), tr(R.string.canvas_edge_cover_keywords),
                 needs = canvasVideos,
             ),
             SettingEntry(

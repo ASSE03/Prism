@@ -6099,4 +6099,7 @@
     <string name="youtube_s_home_only">Chỉ Trang chủ của YouTube</string>
     <string name="youtube_s_home_only_info">Chỉ hiện những gì YouTube Music đặt trên Trang chủ của nó: các kệ nhạc và podcast, Chọn nhanh, Quay số nhanh và Tâm trạng. Các mục riêng của Prism (bản mix, Replay, lối tắt và phần còn lại) và video sẽ bị bỏ ra. Tắt đi thì Trang chủ trở lại đúng như bạn đã đặt.</string>
     <string name="youtube_s_home_only_keywords">youtube music chỉ trang chủ mục mix video podcast ẩn</string>
+    <string name="canvas_edge_cover">Canvas tràn viền</string>
+    <string name="canvas_edge_cover_info">Phát vòng lặp tràn viền ở đầu trình phát, như với “Tràn viền ở trên cùng”, còn ảnh bìa vẫn giữ nguyên. Cần Canvas trên ảnh bìa, không phải toàn màn hình.</string>
+    <string name="canvas_edge_cover_keywords">canvas tràn viền biểu ngữ trên cùng vòng lặp ảnh bìa viền màn hình</string>
 </resources>

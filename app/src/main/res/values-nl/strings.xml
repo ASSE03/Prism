@@ -6190,4 +6190,7 @@
     <string name="youtube_s_home_only">Alleen de startpagina van YouTube</string>
     <string name="youtube_s_home_only_info">Toont alleen wat YouTube Music op zijn startpagina zet: zijn muziek- en podcastrijen, Snelle keuzes, Speed dial en Moods. De eigen onderdelen van Prism (mixes, Replay, snelkoppelingen en de rest) en video\'s blijven weg. Zet het uit en de startpagina is weer precies zoals je hem had.</string>
     <string name="youtube_s_home_only_keywords">youtube music alleen startpagina onderdelen mixes video podcasts verbergen</string>
+    <string name="canvas_edge_cover">Canvas van rand tot rand</string>
+    <string name="canvas_edge_cover_info">Speelt de loop van rand tot rand bovenaan de speler af, zoals bij „Van rand tot rand bovenaan”, terwijl de hoes zelf blijft zoals hij is. Vereist Canvas op de hoes, niet beeldvullend.</string>
+    <string name="canvas_edge_cover_keywords">canvas rand tot rand banner boven loop hoes schermranden</string>
 </resources>

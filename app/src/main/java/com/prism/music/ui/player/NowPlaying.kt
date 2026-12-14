@@ -227,6 +227,9 @@ private fun stripBalanced(parts: List<com.prism.music.data.prefs.DeckPart>, gaps
  * Whether the full-bleed cover is up: in full-bleed mode, once there's a picture to show, this song's or (#244) the
  * last one's while this one loads, or an animated cover.
  */
+/** I336 (#831): whether the loop gets the edge-to-edge banner though the cover isn't edge to edge: asked for, not Full screen, a loop at hand. */
+internal fun canvasEdgeBanner(edgeCover: Boolean, fills: Boolean, hasLoop: Boolean): Boolean = edgeCover && !fills && hasLoop
+
 internal fun heroTarget(heroMode: Boolean, picture: Boolean, canvas: Boolean): Boolean = heroMode && (picture || canvas)
 
 /**
@@ -716,7 +719,8 @@ fun NowPlayingScreen(onCollapse: () -> Unit) {
     val vinyl = layout == com.prism.music.data.prefs.PlayerLayout.VINYL && !videoMode
     // Cassette (1.7.4): the cover on a tape, its reels turning.
     val cassette = layout == com.prism.music.data.prefs.PlayerLayout.CASSETTE && !videoMode
-    val heroMode = settings.fullBleedArtwork && !videoMode && !wide && !vinyl && !cassette
+    // I336 (#831): "Canvas on the cover, edge to edge": with the cover itself not edge to edge, a loop that is up gets the banner.
+    val heroMode = (settings.fullBleedArtwork || canvasEdgeBanner(settings.behavior.canvas.edgeCover, settings.behavior.canvas.fillsBackground, canvas != null)) && !videoMode && !wide && !vinyl && !cassette
     // Canvas, Full screen: the loop plays behind the whole player instead of in the cover, over the edge-to-edge
     // banner too (which stays as the cover until the loop is up).
     val canvasBehind = canvasFullScreen(settings.behavior.canvas.fillsBackground, videoMode, wide, loop = canvasFillsPlayer(canvas, settings.behavior.canvas.enabled))

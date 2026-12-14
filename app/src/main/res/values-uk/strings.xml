@@ -6372,4 +6372,7 @@
     <string name="youtube_s_home_only">Лише головна YouTube</string>
     <string name="youtube_s_home_only_info">Показує тільки те, що YouTube Music ставить на свою головну: полиці з музикою й подкастами, «Швидкий вибір», Speed dial і «Настрої». Власні розділи Prism (мікси, Replay, ярлики й решта) та відео не показуються. Вимкніть, і головна повернеться саме такою, якою ви її налаштували.</string>
     <string name="youtube_s_home_only_keywords">youtube music лише головна розділи мікси відео подкасти сховати</string>
+    <string name="canvas_edge_cover">Canvas від краю до краю</string>
+    <string name="canvas_edge_cover_info">Відтворює петлю від краю до краю вгорі плеєра, як у «Від краю до краю вгорі», а сама обкладинка залишається як є. Потрібен Canvas на обкладинці, а не на весь екран.</string>
+    <string name="canvas_edge_cover_keywords">canvas від краю до краю банер угорі петля обкладинка краї екрана</string>
 </resources>

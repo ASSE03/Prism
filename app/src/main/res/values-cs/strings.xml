@@ -6372,4 +6372,7 @@
     <string name="youtube_s_home_only">Jen domovská stránka YouTube</string>
     <string name="youtube_s_home_only_info">Ukáže jen to, co YouTube Music dává na svou domovskou stránku: hudební a podcastové police, Rychlé výběry, Rychlou volbu a Nálady. Vlastní sekce Prism (mixy, Replay, zkratky a další) a videa se vynechají. Po vypnutí se domů vrátí vše přesně tak, jak jste to měli.</string>
     <string name="youtube_s_home_only_keywords">youtube music jen domů sekce mixy videa podcasty skrýt</string>
+    <string name="canvas_edge_cover">Canvas od okraje k okraji</string>
+    <string name="canvas_edge_cover_info">Přehraje smyčku od okraje k okraji nahoře v přehrávači, stejně jako u volby Od okraje k okraji nahoře, zatímco samotný obal zůstane, jak je. Vyžaduje Canvas na obalu, ne na celou obrazovku.</string>
+    <string name="canvas_edge_cover_keywords">canvas od okraje k okraji banner nahoře smyčka obal okraje obrazovky</string>
 </resources>

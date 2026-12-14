@@ -6190,4 +6190,7 @@
     <string name="youtube_s_home_only">فقط خانهٔ YouTube</string>
     <string name="youtube_s_home_only_info">فقط چیزی را نشان می‌دهد که YouTube Music در خانهٔ خودش می‌گذارد: قفسه‌های موسیقی و پادکست، Quick picks، Speed dial و Moods. بخش‌های خود Prism (میکس‌ها، Replay، میان‌برها و بقیه) و ویدیوها کنار می‌مانند. خاموشش کنید تا خانه دقیقاً مثل قبل برگردد.</string>
     <string name="youtube_s_home_only_keywords">یوتیوب موزیک فقط خانه بخش میکس ویدیو پادکست پنهان</string>
+    <string name="canvas_edge_cover">Canvas تا لبه‌ها</string>
+    <string name="canvas_edge_cover_info">حلقهٔ تصویر را در بالای پخش‌کننده تا لبه‌های صفحه نشان می‌دهد، مثل «تا لبه‌ها در بالا»، و خود جلد همان‌طور که هست می‌ماند. به Canvas روی جلد نیاز دارد، نه تمام‌صفحه.</string>
+    <string name="canvas_edge_cover_keywords">canvas تا لبه بنر بالا حلقه جلد لبه صفحه</string>
 </resources>
