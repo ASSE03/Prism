@@ -442,3 +442,6 @@ Car	car_folders	C		Android Auto browse folders
 Car	car_hold_seeks	C		Holding a car button seeks	
 Lyrics & Sing	floating_lyrics_size	D		Floating lyrics bubble text size	Waits for a text size on the desktop's lyrics window (its window can be resized)
 Home & library	playlist_length_format	D		How a playlist's length is written	Waits for playlist length on the desktop's playlist pages
+Playback	prefer_explicit	D		A clean song that plays gives way to its explicit copy	Waits for the explicit-copy lookup on the desktop
+Playback	video_as_song	D		A video tapped in search or Home plays as its song	Waits for the video-to-song lookup on the desktop
+Player	show_playing_from_playlist	D	look	"Playing from <playlist>" on the player and in the queue	Waits for the playlist name in the desktop's "Playing from" line

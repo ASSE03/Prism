@@ -98,8 +98,12 @@ class LooksExtrasUiTest {
         val looks = LookGallery.parse(text, repo.lookKinds)
         val raw = Regex("\"id\"\\s*:").findAll(text).count()
         assertEquals(raw, looks.size)
-        val newest = communityLooksShown(looks, "").take(5).map { it.look.name }
-        assertEquals(listOf("Midnight+", "Void Pulse", "Accent Glass", "Minimal Vinyl", "Matro"), newest)
+        // Newest first: the file's last entry leads (the gallery keeps growing, so it isn't named here), and the five
+        // Looks added in 1.8.9 stay, in their order.
+        val shown = communityLooksShown(looks, "").map { it.look.name }
+        assertEquals(looks.last().look.name, shown.first())
+        val five = listOf("Midnight+", "Void Pulse", "Accent Glass", "Minimal Vinyl", "Matro")
+        assertEquals(five, shown.filter { it in five })
     }
 
     @Test fun communityLooksOpenAndALookShowsBeforeItsApplied() {
