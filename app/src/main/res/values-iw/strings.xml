@@ -6309,5 +6309,6 @@
     <string name="sync_failed_still_syncing">הסנכרון עדיין מתבצע. Prism ימשיך מהמקום שבו עצר.</string>
     <string name="sync_held_mass">הרבה פריטים נעלמו בבת אחת במכשיר הזה, ולכן Prism עצר את זה כדי להגן על המכשירים האחרים שלך. אם זה היה בכוונה, הקש על לסנכרן עכשיו.</string>
     <string name="sync_failed_full">יש יותר לסנכרן ממה שנכנס במכשיר הזה. מה שנכנס מסונכרן, והשאר ימתין.</string>
+    <string name="sync_held_too_big">כמה פריטים גדולים מדי לסנכרון והם נשארים במכשיר הזה.</string>
     <string name="sync_held_newer">חלק מהשינויים הגיעו מגרסה חדשה יותר של Prism. הם נשמרים עבור המכשירים האחרים שלך. עדכן את Prism כאן כדי לראות אותם.</string>
 </resources>

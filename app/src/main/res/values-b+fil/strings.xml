@@ -6218,5 +6218,6 @@
     <string name="sync_failed_still_syncing">Nagsi-sync pa rin. Itutuloy ng Prism kung saan ito huminto.</string>
     <string name="sync_held_mass">Maraming nawala nang sabay-sabay sa device na ito, kaya pinigilan ito ng Prism para maprotektahan ang iba mong device. Kung sinadya mo ito, i-tap ang I-sync ngayon.</string>
     <string name="sync_failed_full">Mas marami ang ima-sync kaysa sa kasya sa device na ito. Naka-sync na ang kasya, at maghihintay ang iba.</string>
+    <string name="sync_held_too_big">May ilang item na masyadong malaki para i-sync at nananatili sa device na ito.</string>
     <string name="sync_held_newer">May ilang pagbabagong galing sa mas bagong Prism. Itinatago ang mga ito para sa iba mong device. I-update ang Prism dito para makita ang mga ito.</string>
 </resources>

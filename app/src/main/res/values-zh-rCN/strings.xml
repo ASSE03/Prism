@@ -6127,5 +6127,6 @@
     <string name="sync_failed_still_syncing">仍在同步中。Prism 会从停下的地方继续。</string>
     <string name="sync_held_mass">这台设备上的大量内容突然同时消失，所以 Prism 暂时拦下了，以保护你的其他设备。如果是你有意为之，请点按“立即同步”。</string>
     <string name="sync_failed_full">要同步的内容超出了这台设备的容量。放得下的已经同步，其余的会先等待。</string>
+    <string name="sync_held_too_big">有几个项目太大，无法同步，会保留在这台设备上。</string>
     <string name="sync_held_newer">有些更改来自更新版本的 Prism，已为你的其他设备保留。请在这台设备上更新 Prism 以查看。</string>
 </resources>

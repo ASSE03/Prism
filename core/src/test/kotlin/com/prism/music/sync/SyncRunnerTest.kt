@@ -599,7 +599,7 @@ class SyncRunnerTest {
         assertEquals(SyncRunner.words(SyncFailure.NEWER_ITEMS), said.words)
         assertFalse("not handed to the app", "MPREb_big" in phone.albums.data)
         assertNotNull("kept, to pass on", phone.runner.engine()!!.store.get(SyncKinds.ALBUM, "MPREb_big"))
-        assertTrue(SyncRunner.heldFor(phone.runner.engine()!!.quarantinedItems().getValue(ItemKey(SyncKinds.ALBUM, "MPREb_big"))) == SyncFailure.NEWER_ITEMS)
+        assertEquals(HeldReason.TOO_BIG_FOR_THIS_BUILD, phone.runner.engine()!!.heldItems().getValue(ItemKey(SyncKinds.ALBUM, "MPREb_big")).reason)
     }
 
     @Test
@@ -616,5 +616,54 @@ class SyncRunnerTest {
         phone.albums.data["MPREb_two"] = "{}"
         phone.runner.syncAll()
         assertTrue(phone.runner.status.value is SyncStatus.Done)
+    }
+
+    @Test
+    fun anItemTooBigToSyncStaysHereAndIsSaidSo() = runBlocking {
+        val phone = Device(phonePeer, pcPeer)
+        val pc = Device(pcPeer, phonePeer)
+        pair(phone, pc)
+        phone.albums.data["MPREb_one"] = "{}"
+        phone.albums.data["MPREb_huge"] = "\"" + "x".repeat(1_100_000) + "\""
+        phone.runner.syncAll()
+        val said = phone.runner.status.value as SyncStatus.Failed
+        assertEquals(SyncFailure.TOO_BIG, said.reason)
+        assertEquals(SyncRunner.words(SyncFailure.TOO_BIG), said.words)
+        assertTrue("MPREb_one" in pc.albums.data)
+        assertFalse("MPREb_huge" in pc.albums.data)
+        assertTrue("stays here", "MPREb_huge" in phone.albums.data)
+    }
+
+    @Test
+    fun anOlderFormatOnEitherSideSaysWhereToUpdate() = runBlocking {
+        // This device asks in an older format: the other answers "older", and this one shows "update Prism here".
+        val pc = SyncRunner(MemorySyncStorage(), listOf(MapKind(SyncKinds.ALBUM)), pairs(phonePeer), scope)
+        val ask = SyncRequest("made-up-phone", hello = SyncHello("made-up-phone", emptyMap(), protocol = SyncHello.PROTOCOL - 1))
+        assertEquals(SyncRunner.ERR_OLDER, SyncRunner.decodeReply(pc.serve(phonePeer, SyncRunner.encode(ask))).error)
+        val older = SyncTransport { _, _ -> SyncRunner.encode(SyncReply(error = SyncRunner.ERR_OLDER)) }
+        val asker = SyncRunner(MemorySyncStorage(), listOf(MapKind(SyncKinds.ALBUM)), pairs(pcPeer), scope, transport = older)
+        assertFalse(asker.exchangeWith(pcPeer))
+        assertEquals(SyncFailure.NEWER_PRISM, (asker.status.value as SyncStatus.Failed).reason)
+        // The other device answers in an older format: update Prism over there.
+        val oldHello = SyncTransport { _, _ -> SyncRunner.encode(SyncReply(hello = SyncHello("made-up-pc", emptyMap(), protocol = SyncHello.PROTOCOL - 1))) }
+        val newer = SyncRunner(MemorySyncStorage(), listOf(MapKind(SyncKinds.ALBUM)), pairs(pcPeer), scope, transport = oldHello)
+        assertFalse(newer.exchangeWith(pcPeer))
+        assertEquals(SyncFailure.OLDER_PRISM, (newer.status.value as SyncStatus.Failed).reason)
+        // A page refused here as newer than this build reads: this device is the older one.
+        assertEquals(SyncFailure.NEWER_PRISM, SyncRunner.refusal(SyncRefusedException("made-up", SyncRefusedException.Reason.NEWER_PROTOCOL)))
+    }
+
+    @Test
+    fun noPairingKeyMeansNoExchange() = runBlocking {
+        val pc = Device(pcPeer, phonePeer)
+        // Marked as a sync device, but its key is gone: nothing is sent or taken without it.
+        val keyless = object : com.prism.music.sync.control.SyncPairings by pairs(pcPeer) {
+            override fun keyFor(id: String): String? = null
+        }
+        val albums = MapKind(SyncKinds.ALBUM).apply { data["MPREb_one"] = "{}" }
+        val phone = SyncRunner(MemorySyncStorage(), listOf(albums), keyless, scope, transport = Wire(phonePeer) { pc.runner })
+        assertFalse(phone.exchangeWith(pcPeer))
+        assertEquals(SyncFailure.NOT_PAIRED, (phone.status.value as SyncStatus.Failed).reason)
+        assertTrue(pc.albums.data.isEmpty())
     }
 }

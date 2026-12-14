@@ -6218,5 +6218,6 @@
     <string name="sync_failed_still_syncing">Nog bezig met synchroniseren. Prism gaat verder waar het gebleven was.</string>
     <string name="sync_held_mass">Op dit apparaat is ineens veel verdwenen, dus Prism heeft dat tegengehouden om je andere apparaten te beschermen. Als je dat zo bedoelde, tik op Nu synchroniseren.</string>
     <string name="sync_failed_full">Er is meer te synchroniseren dan er op dit apparaat past. Wat past is gesynchroniseerd, de rest wacht.</string>
+    <string name="sync_held_too_big">Een paar items zijn te groot om te synchroniseren en blijven op dit apparaat.</string>
     <string name="sync_held_newer">Sommige wijzigingen komen van een nieuwere versie van Prism. Ze worden bewaard voor je andere apparaten. Werk Prism hier bij om ze te zien.</string>
 </resources>

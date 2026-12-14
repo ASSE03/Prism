@@ -6218,5 +6218,6 @@
     <string name="sync_failed_still_syncing">Még szinkronizál. A Prism ott folytatja, ahol abbahagyta.</string>
     <string name="sync_held_mass">Ezen az eszközön egyszerre sok minden eltűnt, ezért a Prism visszatartotta, hogy a többi eszközöd biztonságban maradjon. Ha szándékos volt, koppints a Szinkronizálás most gombra.</string>
     <string name="sync_failed_full">Több a szinkronizálnivaló, mint ami elfér ezen az eszközön. Ami elfér, az szinkronban van, a többi vár.</string>
+    <string name="sync_held_too_big">Néhány elem túl nagy a szinkronizáláshoz, ezért ezen az eszközön marad.</string>
     <string name="sync_held_newer">Néhány módosítás a Prism egy újabb verziójából érkezett. Ezeket megőrizzük a többi eszközöd számára. Frissítsd itt a Prismet, hogy lásd őket.</string>
 </resources>

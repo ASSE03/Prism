@@ -6127,5 +6127,6 @@
     <string name="sync_failed_still_syncing">Masih menyegerak. Prism akan menyambung dari tempat ia berhenti.</string>
     <string name="sync_held_mass">Banyak item hilang serentak pada peranti ini, jadi Prism menahannya untuk memastikan peranti anda yang lain selamat. Jika memang disengajakan, ketik Segerakkan sekarang.</string>
     <string name="sync_failed_full">Terdapat lebih banyak untuk disegerakkan berbanding yang muat pada peranti ini. Yang muat sudah disegerakkan, selebihnya menunggu.</string>
+    <string name="sync_held_too_big">Beberapa item terlalu besar untuk disegerakkan dan kekal pada peranti ini.</string>
     <string name="sync_held_newer">Sesetengah perubahan datang daripada Prism versi lebih baharu. Perubahan itu disimpan untuk peranti anda yang lain. Kemas kini Prism di sini untuk melihatnya.</string>
 </resources>

@@ -6400,5 +6400,6 @@
     <string name="sync_failed_still_syncing">Synchronizacja jeszcze trwa. Prism będzie kontynuować od miejsca, w którym przerwał.</string>
     <string name="sync_held_mass">Na tym urządzeniu nagle zniknęło dużo elementów, więc Prism to wstrzymał, aby chronić Twoje pozostałe urządzenia. Jeśli to zamierzone, dotknij Synchronizuj teraz.</string>
     <string name="sync_failed_full">Do synchronizacji jest więcej, niż mieści się na tym urządzeniu. To, co się mieści, jest zsynchronizowane, a reszta czeka.</string>
+    <string name="sync_held_too_big">Kilka elementów jest zbyt dużych do synchronizacji i zostaje na tym urządzeniu.</string>
     <string name="sync_held_newer">Niektóre zmiany pochodzą z nowszej wersji Prism. Są zachowane dla Twoich pozostałych urządzeń. Zaktualizuj Prism tutaj, aby je zobaczyć.</string>
 </resources>

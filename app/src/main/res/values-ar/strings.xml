@@ -6582,5 +6582,6 @@
     <string name="sync_failed_still_syncing">ما زالت المزامنة جارية. سيكمل Prism من حيث توقف.</string>
     <string name="sync_held_mass">اختفى الكثير من العناصر دفعة واحدة على هذا الجهاز، لذا أوقف Prism ذلك حفاظًا على أمان أجهزتك الأخرى. إذا كنت تقصد ذلك فعلًا، فاضغط زامِن الآن.</string>
     <string name="sync_failed_full">هناك محتوى للمزامنة أكبر مما يتسع له هذا الجهاز. ما يتسع منه تمت مزامنته، والباقي ينتظر.</string>
+    <string name="sync_held_too_big">بعض العناصر كبيرة جدًا للمزامنة وتبقى على هذا الجهاز.</string>
     <string name="sync_held_newer">جاءت بعض التغييرات من إصدار أحدث من Prism. تم الاحتفاظ بها لأجهزتك الأخرى. حدّث Prism هنا لتراها.</string>
 </resources>

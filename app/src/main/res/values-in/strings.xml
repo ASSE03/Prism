@@ -6127,5 +6127,6 @@
     <string name="sync_failed_still_syncing">Masih menyinkronkan. Prism akan melanjutkan dari bagian terakhir.</string>
     <string name="sync_held_mass">Banyak item hilang sekaligus di perangkat ini, jadi Prism menahannya demi menjaga perangkat Anda yang lain tetap aman. Jika memang disengaja, ketuk Sinkronkan sekarang.</string>
     <string name="sync_failed_full">Data yang harus disinkronkan lebih banyak daripada yang muat di perangkat ini. Yang muat sudah tersinkron, sisanya menunggu.</string>
+    <string name="sync_held_too_big">Beberapa item terlalu besar untuk disinkronkan dan tetap berada di perangkat ini.</string>
     <string name="sync_held_newer">Beberapa perubahan datang dari Prism versi yang lebih baru. Perubahan itu disimpan untuk perangkat Anda yang lain. Perbarui Prism di sini untuk melihatnya.</string>
 </resources>

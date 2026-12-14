@@ -6309,5 +6309,6 @@
     <string name="sync_failed_still_syncing">Ainda a sincronizar. O Prism vai continuar de onde parou.</string>
     <string name="sync_held_mass">Desapareceu muita coisa de uma só vez neste dispositivo, por isso o Prism reteve isso para proteger os teus outros dispositivos. Se foi de propósito, toca em Sincronizar agora.</string>
     <string name="sync_failed_full">Há mais para sincronizar do que cabe neste dispositivo. O que cabe está sincronizado e o resto espera.</string>
+    <string name="sync_held_too_big">Alguns itens são demasiado grandes para sincronizar e ficam neste dispositivo.</string>
     <string name="sync_held_newer">Algumas alterações vieram de uma versão mais recente do Prism. Ficam guardadas para os teus outros dispositivos. Atualiza o Prism aqui para as veres.</string>
 </resources>

@@ -6218,5 +6218,6 @@
     <string name="sync_failed_still_syncing">Die Synchronisierung läuft noch. Prism macht dort weiter, wo es aufgehört hat.</string>
     <string name="sync_held_mass">Auf diesem Gerät ist auf einmal sehr viel verschwunden, deshalb hat Prism das zurückgehalten, um deine anderen Geräte zu schützen. Wenn das Absicht war, tippe auf Jetzt synchronisieren.</string>
     <string name="sync_failed_full">Es gibt mehr zu synchronisieren, als auf dieses Gerät passt. Was passt, ist synchron, der Rest wartet.</string>
+    <string name="sync_held_too_big">Einige Elemente sind zu groß zum Synchronisieren und bleiben auf diesem Gerät.</string>
     <string name="sync_held_newer">Einige Änderungen stammen von einer neueren Prism-Version. Sie werden für deine anderen Geräte aufbewahrt. Aktualisiere Prism hier, um sie zu sehen.</string>
 </resources>

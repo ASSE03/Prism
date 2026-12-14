@@ -6218,5 +6218,6 @@
     <string name="sync_failed_still_syncing">Eşitleme hâlâ sürüyor. Prism kaldığı yerden devam edecek.</string>
     <string name="sync_held_mass">Bu cihazda bir anda çok şey kayboldu, bu yüzden Prism diğer cihazlarını korumak için bunu durdurdu. Bilerek yaptıysan Şimdi eşitle düğmesine dokun.</string>
     <string name="sync_failed_full">Eşitlenecek veri bu cihaza sığandan fazla. Sığan kısım eşitlendi, kalanı bekliyor.</string>
+    <string name="sync_held_too_big">Birkaç öğe eşzamanlanamayacak kadar büyük ve bu cihazda kalıyor.</string>
     <string name="sync_held_newer">Bazı değişiklikler Prism\'in daha yeni bir sürümünden geldi. Diğer cihazların için saklanıyor. Görmek için Prism\'i burada güncelle.</string>
 </resources>

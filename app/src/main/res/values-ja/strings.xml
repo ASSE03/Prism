@@ -6127,5 +6127,6 @@
     <string name="sync_failed_still_syncing">まだ同期中です。Prism は止まったところから続けます。</string>
     <string name="sync_held_mass">このデバイスで多くの項目が一度に消えたため、ほかのデバイスを守るために Prism が同期を保留しました。意図した操作なら「今すぐ同期」をタップしてください。</string>
     <string name="sync_failed_full">同期するデータがこのデバイスに入りきる量を超えています。入る分は同期済みで、残りは待機しています。</string>
+    <string name="sync_held_too_big">一部のアイテムは大きすぎて同期できないため、このデバイスに残ります。</string>
     <string name="sync_held_newer">新しいバージョンの Prism から届いた変更があります。ほかのデバイス向けに保管されています。表示するには、ここで Prism を更新してください。</string>
 </resources>

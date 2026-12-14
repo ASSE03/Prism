@@ -6400,5 +6400,6 @@
     <string name="sync_failed_still_syncing">Pořád se synchronizuje. Prism naváže tam, kde přestal.</string>
     <string name="sync_held_mass">Na tomhle zařízení najednou zmizelo hodně položek, proto to Prism zadržel, aby ostatní tvoje zařízení zůstala v bezpečí. Pokud to byl záměr, klepni na Synchronizovat teď.</string>
     <string name="sync_failed_full">K synchronizaci je víc, než se vejde do tohoto zařízení. Co se vejde, je synchronizované, zbytek počká.</string>
+    <string name="sync_held_too_big">Několik položek je příliš velkých na synchronizaci a zůstává v tomto zařízení.</string>
     <string name="sync_held_newer">Některé změny přišly z novější verze Prism. Jsou uložené pro tvoje ostatní zařízení. Aktualizuj tady Prism a uvidíš je.</string>
 </resources>

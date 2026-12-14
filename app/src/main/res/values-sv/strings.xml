@@ -6218,5 +6218,6 @@
     <string name="sync_failed_still_syncing">Synkningen pågår fortfarande. Prism fortsätter där den slutade.</string>
     <string name="sync_held_mass">Mycket försvann på en gång på den här enheten, så Prism höll tillbaka det för att skydda dina andra enheter. Om det var meningen, tryck på Synka nu.</string>
     <string name="sync_failed_full">Det finns mer att synka än vad som ryms på den här enheten. Det som ryms är synkat och resten väntar.</string>
+    <string name="sync_held_too_big">Några objekt är för stora för att synkroniseras och finns kvar på den här enheten.</string>
     <string name="sync_held_newer">Vissa ändringar kom från en nyare version av Prism. De sparas åt dina andra enheter. Uppdatera Prism här för att se dem.</string>
 </resources>

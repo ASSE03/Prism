@@ -17,5 +17,6 @@ object SyncWords {
         SyncFailure.FULL -> R.string.sync_failed_full
         SyncFailure.MASS -> R.string.sync_held_mass
         SyncFailure.NEWER_ITEMS -> R.string.sync_held_newer
+        SyncFailure.TOO_BIG -> R.string.sync_held_too_big
     }
 }

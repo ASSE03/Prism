@@ -6293,5 +6293,6 @@
     <string name="sync_failed_still_syncing">Still syncing. Prism will carry on where it stopped.</string>
     <string name="sync_held_mass">A lot went missing at once on this device, so Prism held that back to keep your other devices safe. If you meant it, tap Sync now.</string>
     <string name="sync_failed_full">There\'s more to sync than fits on this device. What fits is in sync, and the rest waits.</string>
+    <string name="sync_held_too_big">A few items are too big to sync and stay on this device.</string>
     <string name="sync_held_newer">Some changes came from a newer Prism. They\'re kept for your other devices. Update Prism here to see them.</string>
 </resources>
