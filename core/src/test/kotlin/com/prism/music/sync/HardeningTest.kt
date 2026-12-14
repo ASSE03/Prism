@@ -55,9 +55,9 @@ class HardeningTest {
     @Test fun aLargeExchangeGoesInPagesAndArrivesWhole() {
         val big = "x".repeat(20_000)
         phone.edit { repeat(300) { playlists.rows["p$it"] = "{\"t\":\"$it\",\"pad\":\"$big\"}" } } // about 6 MB
-        val first = pc.engine.answer(pc.engine.hello()) // nothing to send yet the other way
+        val first = pc.engine.answer(pc.engine.hello("t"), "t") // nothing to send yet the other way
         assertTrue(!first.more)
-        val page = phone.engine.answer(pc.engine.hello())
+        val page = phone.engine.answer(pc.engine.hello("t"), "t")
         assertTrue(page.more)
         assertTrue(page.changes.sumOf { (it.value?.length ?: 0) } <= SyncStore.PAGE_BYTES)
         assertEquals(emptyMap<String, Long>(), page.seen) // the vector goes with the last page only
@@ -77,14 +77,14 @@ class HardeningTest {
         val pc2 = SyncStore.open(flaky, { "pc2" }, w::t)
         val engine = SyncEngine(pc2, listOf(app))
         phone.edit { playlists.rows["p"] = "x" }
-        val batch = phone.engine.answer(engine.hello())
+        val batch = phone.engine.answer(engine.hello("t"), "t")
         flaky.tearNextAppend = true
-        try { engine.receive(batch); fail() } catch (e: IOException) { }
+        try { engine.receive(batch, "t"); fail() } catch (e: IOException) { }
         assertNull(pc2.get(SyncKinds.PLAYLIST, "p"))
         assertNull(app.rows["p"]) // the app got nothing
         assertTrue(pc2.pending().isEmpty())
         // The same page again lands, behind a fresh snapshot (never after the torn frame).
-        engine.receive(phone.engine.answer(engine.hello()))
+        engine.receive(phone.engine.answer(engine.hello("t"), "t"), "t")
         assertEquals("x", app.rows["p"])
         val reopened = SyncStore.open(flaky, { "other" }, w::t)
         assertEquals("x", reopened.value(SyncKinds.PLAYLIST, "p"))
@@ -264,10 +264,10 @@ class HardeningTest {
     // ---------------------------------------------------------------- 8. Changes this build can't use are kept and passed on
 
     @Test fun aNewerPrismsBigValueIsKeptAndPassedOn() {
-        val hello = phone.store.hello()
+        val hello = phone.store.hello("t")
         val big = "y".repeat(2_000_000) // past this build's own 1 MB, within what it carries
         val c = Change(1, "future.kind", "f", Stamp(w.t, 0, "newer"), big)
-        phone.store.apply(SyncBatch("newer", listOf(c), mapOf("newer" to 1L), answers = hello.fingerprint()))
+        phone.store.apply(SyncBatch("newer", listOf(c), mapOf("newer" to 1L), answers = hello.fingerprint()), "t")
         pull(pc, phone)
         assertEquals(big, pc.store.value("future.kind", "f"))
     }
@@ -276,8 +276,8 @@ class HardeningTest {
         phone.edit { playlists.rows["p"] = "x" }
         // The PC runs a build that doesn't know playlists yet.
         val old = SyncEngine(pc.store, listOf(pc.plays))
-        val batch = phone.engine.answer(old.hello())
-        old.receive(batch)
+        val batch = phone.engine.answer(old.hello("t"), "t")
+        old.receive(batch, "t")
         assertTrue(pc.store.pending().isNotEmpty())
         // Updated: the new build registers the kind; its first scan delivers before it compares.
         val updated = SyncEngine(pc.store, listOf(pc.playlists, pc.songs, pc.plays))
@@ -315,32 +315,32 @@ class HardeningTest {
     @Test fun aBatchForAnotherHelloIsRefused() {
         val tablet = Device("tablet", w)
         phone.edit { playlists.rows["p"] = "x" }
-        val forTablet = phone.engine.answer(tablet.engine.hello())
-        try { pc.engine.receive(forTablet); fail() } catch (e: SyncRefusedException) { }
+        val forTablet = phone.engine.answer(tablet.engine.hello("t"), "t")
+        try { pc.engine.receive(forTablet, "t"); fail() } catch (e: SyncRefusedException) { }
         assertNull(pc.store.get(SyncKinds.PLAYLIST, "p"))
-        try { pc.engine.receive(phone.engine.answer(pc.engine.hello()).copy(answers = null)); fail() } catch (e: SyncRefusedException) { }
-        try { pc.engine.receive(phone.engine.answer(pc.engine.hello()).copy(protocol = 0)); fail() } catch (e: SyncRefusedException) { }
+        try { pc.engine.receive(phone.engine.answer(pc.engine.hello("t"), "t").copy(answers = null), "t"); fail() } catch (e: SyncRefusedException) { }
+        try { pc.engine.receive(phone.engine.answer(pc.engine.hello("t"), "t").copy(protocol = 0), "t"); fail() } catch (e: SyncRefusedException) { }
         // An answer to one of this device's latest hellos is fine, even after a newer hello.
-        val h = pc.engine.hello()
-        pc.engine.hello()
-        pc.engine.receive(phone.engine.answer(h))
+        val h = pc.engine.hello("t")
+        pc.engine.hello("t")
+        pc.engine.receive(phone.engine.answer(h, "t"), "t")
         assertEquals("x", pc.playlists.rows["p"])
     }
 
     @Test fun overTheLimitsIsRefused() {
-        val hello = pc.store.hello()
+        val hello = pc.store.hello("t")
         val many = (1..SyncStore.MAX_BATCH_CHANGES + 1).map { Change(it.toLong(), "k", "i$it", Stamp(w.t, 0, "x"), "v") }
-        try { pc.store.apply(SyncBatch("x", many, emptyMap(), answers = hello.fingerprint())); fail() } catch (e: SyncRefusedException) { }
+        try { pc.store.apply(SyncBatch("x", many, emptyMap(), answers = hello.fingerprint()), "t"); fail() } catch (e: SyncRefusedException) { }
         val devices = (1..SyncStore.MAX_SEEN + 1).associate { "d$it" to 1L }
-        try { pc.store.apply(SyncBatch("x", emptyList(), devices, answers = hello.fingerprint())); fail() } catch (e: SyncRefusedException) { }
-        assertEquals(emptyList<Change>(), phone.store.batchFor(SyncHello("x", devices)).changes)
+        try { pc.store.apply(SyncBatch("x", emptyList(), devices, answers = hello.fingerprint()), "t"); fail() } catch (e: SyncRefusedException) { }
+        assertEquals(emptyList<Change>(), phone.store.batchFor(SyncHello("x", devices), "t").changes)
         assertTrue(pc.store.size() == 0)
     }
 
     @Test fun pendingSurvivesARestartBetweenLandingAndDelivering() {
         phone.edit { playlists.rows["p"] = "x"; addSong("p", "s1") }
         // The page lands in the store, then the app dies before handing it on.
-        pc.store.apply(phone.store.batchFor(pc.store.hello()))
+        pc.store.apply(phone.store.batchFor(pc.store.hello("t"), "t"), "t")
         pc.reopen()
         assertEquals(emptyList<Change>(), pc.engine.scan()) // delivers first; writes nothing back
         assertEquals("x", pc.playlists.rows["p"])

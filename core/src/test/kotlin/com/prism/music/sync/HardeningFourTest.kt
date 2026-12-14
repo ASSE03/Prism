@@ -67,7 +67,7 @@ class HardeningFourTest {
 
     @Test fun aChangeTooBigForThisBuildIsKeptPassedOnAndCounted() {
         val newer = SyncStore.open(MemorySyncStorage(), { "newer" }, w::t) // no engine: every kind takes the incoming limits
-        val h0 = newer.hello()
+        val h0 = newer.hello("t")
         val bigOne = Change(1, playlist, "lyrics", Stamp(w.t, 0, "newer2"), big(3_000_000))
         val after = Change(2, playlist, "after", Stamp(w.t, 1, "newer2"), "\"ok\"")
         newer.apply(SyncBatch("newer2", listOf(bigOne, after), mapOf("newer2" to 2L), answers = h0.fingerprint()), "newer2")
@@ -235,10 +235,10 @@ class HardeningFourTest {
 
     // ---------------------------------------------------------------- 9. Protocol 2
 
-    @Test fun theProtocolIsTwoAndOneIsStillAnswered() {
+    @Test fun theProtocolIsTwo() { // since round 5 only this protocol is answered (HardeningFiveTest)
         assertEquals(2, SyncHello.PROTOCOL)
         pc.edit { playlists.rows["p"] = "1" }
-        assertTrue(pc.store.batchFor(phone.store.hello().copy(protocol = 1)).changes.isNotEmpty())
+        assertTrue(pc.store.batchFor(phone.store.hello("t").copy(protocol = 1), "t").changes.isEmpty())
     }
 
     // ---------------------------------------------------------------- A refusal says why, as a type

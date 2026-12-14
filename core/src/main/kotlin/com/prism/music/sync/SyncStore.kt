@@ -311,9 +311,9 @@ class SyncStore private constructor(
     // ------------------------------------------------------------ Exchange
 
     /** The first message to another device: what this one has seen. A batch must answer one of the latest few. */
-    @Synchronized fun hello(peerKey: String? = null): SyncHello {
+    @Synchronized fun hello(peerKey: String): SyncHello {
         val asked = HashMap(seen)
-        val progress = exchanges[peerKey ?: ""]?.progress
+        val progress = exchanges[peerKey]?.progress
         for (r in retiredIds) asked[r] = progress?.get(r) ?: 0L
         val h = SyncHello(device, asked, retired = digests(retiredIds))
         val f = h.fingerprint()
@@ -328,11 +328,11 @@ class SyncStore private constructor(
      * [maxChanges] of them and about [maxBytes] (one change at least). [SyncBatch.more] says whether more remain. An
      * empty batch for a protocol this build doesn't know.
      */
-    @Synchronized fun batchFor(hello: SyncHello, maxChanges: Int = limits.pageChanges, maxBytes: Int = limits.pageBytes, peerKey: String? = null): SyncBatch {
+    @Synchronized fun batchFor(hello: SyncHello, peerKey: String, maxChanges: Int = limits.pageChanges, maxBytes: Int = limits.pageBytes): SyncBatch {
         val answers = hello.fingerprint()
-        if (hello.protocol !in 1..SyncHello.PROTOCOL || hello.seen.size > limits.maxDevices + limits.maxRetired || hello.retired.size > limits.maxDevices)
+        if (hello.protocol != SyncHello.PROTOCOL || hello.seen.size > limits.maxDevices + limits.maxRetired || hello.retired.size > limits.maxDevices)
             return SyncBatch(device, emptyList(), emptyMap(), answers = answers)
-        val peer = peerKey ?: hello.device
+        val peer = peerKey
         if (hello.device != device) peers[peer]?.let { peers[peer] = Peer(hello.seen, localNow(), hello.device, hello.retired) }
         // Retired ids: sent from where the asker's exchange got to, unless both already hold the same under them.
         val mine = if (hello.retired.isEmpty()) emptyMap() else digests(hello.retired.keys)
@@ -380,7 +380,7 @@ class SyncStore private constructor(
      * nothing written under it is lost.
      *
      * [peerKey]: the pairing identity the transport knows the sender by. Per-peer records (what it has seen, clash
-     * votes, re-ids) are kept under it, never under the device id the batch names. Null: the batch's device id.
+     * votes, re-ids) are kept under it, never under the device id the batch names. Required: exchanges with different peers keep apart.
      *
      * @throws SyncRefusedException (nothing applied) for:
      *   - not an answer to this device's hello;
@@ -388,17 +388,17 @@ class SyncStore private constructor(
      *   - over the limits: changes or bytes per page, devices, paired peers, pages in a row, the store's size.
      * @return the changes that won.
      */
-    @Synchronized fun apply(batch: SyncBatch, peerKey: String? = null): List<Change> {
-        if (batch.protocol > SyncHello.PROTOCOL) return emptyList()
-        if (batch.protocol < 1) throw SyncRefusedException("protocol ${batch.protocol}")
+    @Synchronized fun apply(batch: SyncBatch, peerKey: String): List<Change> {
+        if (batch.protocol > SyncHello.PROTOCOL) throw SyncRefusedException("protocol ${batch.protocol}: newer than this build's (${SyncHello.PROTOCOL})", Reason.NEWER_PROTOCOL)
+        if (batch.protocol < SyncHello.PROTOCOL) throw SyncRefusedException("protocol ${batch.protocol}")
         if (batch.answers == null || batch.answers !in hellos) throw SyncRefusedException("not an answer to this device's hello")
         if (batch.changes.size > limits.maxBatchChanges) throw SyncRefusedException("too many changes or devices", Reason.PAGE_TOO_BIG)
         if (batch.seen.size > limits.maxDevices + limits.maxRetired) throw SyncRefusedException("too many changes or devices", Reason.TOO_MANY_DEVICES)
         if (batch.device.isBlank() || batch.device.length > MAX_DEVICE) throw SyncRefusedException("bad device id")
-        val peer = peerKey ?: batch.device
+        val peer = peerKey
         if (peer.isBlank() || peer.length > MAX_PEER_KEY) throw SyncRefusedException("bad peer key")
         if (batch.changes.sumOf(::sizeOf) > limits.maxPageBytes) throw SyncRefusedException("page over ${limits.maxPageBytes} bytes", Reason.PAGE_TOO_BIG)
-        val xk = peerKey ?: ""
+        val xk = peerKey
         val ex = exchanges.getOrPut(xk) { Exchange() }
         // A refusal ends the exchange: the next one starts counting again.
         fun refuse(why: String, reason: Reason): Nothing { exchanges.remove(xk); throw SyncRefusedException(why, reason) }

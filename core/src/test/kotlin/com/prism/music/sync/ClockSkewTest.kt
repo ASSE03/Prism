@@ -104,8 +104,8 @@ class ClockSkewTest {
         val b = SyncStore.open(MemorySyncStorage(), { "b" }, { now })
         a.put("playlist", "p", "from a")
         b.put("playlist", "p", "from b") // same ms, same counter: the device id decides
-        a.apply(b.batchFor(a.hello()))
-        b.apply(a.batchFor(b.hello()))
+        a.apply(b.batchFor(a.hello("t"), "t"), "t")
+        b.apply(a.batchFor(b.hello("t"), "t"), "t")
         assertEquals("from b", a.value("playlist", "p"))
         assertEquals("from b", b.value("playlist", "p"))
     }

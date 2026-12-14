@@ -27,9 +27,9 @@ class HardeningTwoTest {
     // ---------------------------------------------------------------- 1. Device cap on every page; unknown kinds capped; re-ids limited
 
     @Test fun aPageNamingTooManyDevicesIsRefusedEvenMidExchange() {
-        val hello = pc.store.hello()
+        val hello = pc.store.hello("t")
         val junk = (1..SyncStore.MAX_SEEN + 1).map { change("fake$it", 1, SyncKinds.PLAYLIST, "p$it", "x") }
-        try { pc.store.apply(SyncBatch("evil", junk, emptyMap(), answers = hello.fingerprint(), more = true)); fail() }
+        try { pc.store.apply(SyncBatch("evil", junk, emptyMap(), answers = hello.fingerprint(), more = true), "t"); fail() }
         catch (e: SyncRefusedException) { }
         assertTrue(pc.store.seen().size <= 1)
         // Sync with the real phone still works.
@@ -42,8 +42,8 @@ class HardeningTwoTest {
         val small = Device("small", w, limits = SyncLimits(maxUnknownBytes = 30_000))
         val v = "z".repeat(10_000)
         for (i in 1..5) {
-            val hello = small.store.hello()
-            small.store.apply(SyncBatch("newer", listOf(change("newer", i.toLong(), "future.kind", "f$i", v, wall = w.t + i)), emptyMap(), answers = hello.fingerprint()))
+            val hello = small.store.hello("t")
+            small.store.apply(SyncBatch("newer", listOf(change("newer", i.toLong(), "future.kind", "f$i", v, wall = w.t + i)), emptyMap(), answers = hello.fingerprint()), "t")
         }
         val kept = small.store.live("future.kind").keys
         assertTrue("kept $kept", kept.size in 2..3)
@@ -58,10 +58,10 @@ class HardeningTwoTest {
         sync(phone, pc)
         fun liar() { // the PC claims a different latest change of the phone's, every time
             pc.engine.scan()
-            val h = phone.engine.hello()
-            val real = pc.engine.answer(h)
+            val h = phone.engine.hello("t")
+            val real = pc.engine.answer(h, "t")
             val head = Head(h.seen[phone.store.device] ?: 0L, Stamp(1, 0, phone.store.device), "bogus")
-            phone.engine.receive(real.copy(yourHead = head))
+            phone.engine.receive(real.copy(yourHead = head), "t")
         }
         val first = phone.store.device
         liar()
@@ -173,10 +173,10 @@ class HardeningTwoTest {
     }
 
     @Test fun anItemOnlyANewerPrismAllowsDoesntBlockTheExchange() {
-        val hello = pc.store.hello()
+        val hello = pc.store.hello("t")
         val huge = change("newer", 1, "future.kind", "big", "x".repeat(SyncStore.MAX_INCOMING_VALUE + 1))
         val fine = change("newer", 2, SyncKinds.PLAYLIST, "p", "ok")
-        pc.engine.receive(SyncBatch("newer", listOf(huge, fine), mapOf("newer" to 2L), answers = hello.fingerprint()))
+        pc.engine.receive(SyncBatch("newer", listOf(huge, fine), mapOf("newer" to 2L), answers = hello.fingerprint()), "t")
         assertEquals("ok", pc.playlists.rows["p"])
         assertNull(pc.store.get("future.kind", "big"))
     }
@@ -212,7 +212,7 @@ class HardeningTwoTest {
         try { phone.store.put("k", "e", euros); fail() } catch (e: IllegalArgumentException) { }
         val quotes = "\"".repeat(300_000) // 300,000 characters, 600 KB once escaped
         repeat(5) { phone.store.put("k", "q$it", quotes) }
-        val page = phone.store.batchFor(pc.store.hello())
+        val page = phone.store.batchFor(pc.store.hello("t"), "t")
         assertTrue(page.more)
         assertTrue(page.changes.sumOf(SyncStore::sizeOf) <= SyncStore.PAGE_BYTES)
         assertEquals(1_200_000, SyncStore.jsonSize(euros))
@@ -267,10 +267,10 @@ class HardeningTwoTest {
     // ---------------------------------------------------------------- 6. Stamps far ahead are skipped
 
     @Test fun aStampFarAheadIsSkipped() {
-        val hello = pc.store.hello()
+        val hello = pc.store.hello("t")
         val ahead = change("newer", 1, SyncKinds.PLAYLIST, "far", "x", wall = w.t + 2 * 366 * DAY)
         val near = change("newer", 2, SyncKinds.PLAYLIST, "near", "y", wall = w.t + HOUR)
-        pc.engine.receive(SyncBatch("newer", listOf(ahead, near), emptyMap(), answers = hello.fingerprint()))
+        pc.engine.receive(SyncBatch("newer", listOf(ahead, near), emptyMap(), answers = hello.fingerprint()), "t")
         assertNull(pc.store.get(SyncKinds.PLAYLIST, "far"))
         assertEquals("y", pc.playlists.rows["near"])
     }
