@@ -53,7 +53,7 @@ class SignInController(
     allowLoopback: Boolean = false,
     /**
      * Phone/desktop sync (plan-sync.md section Q): what a fresh sync pairing starts. Null: [PendingSyncControl] (syncs
-     * nothing) until the adapters' SyncRunner is wired in, in Main.kt.
+     * nothing) until the app sets [sync] to the adapters' runner (Main.kt, once DesktopSync is made).
      */
     syncControl: SyncControl? = null,
 ) {
@@ -69,8 +69,11 @@ class SignInController(
     /** Why the last phone that paired from Settings → Sync isn't a sync pairing (another YouTube account), or null. */
     val syncProblem: StateFlow<String?> = _syncProblem.asStateFlow()
 
-    /** Sync's controls: Settings → Sync and the "Bringing your Prism…" line read it. */
-    val sync: SyncControl = syncControl ?: PendingSyncControl(syncPairings)
+    /**
+     * Sync's controls: Settings → Sync and the "Bringing your Prism…" line read it. The app sets it to DesktopSync's
+     * runner as it starts (DesktopSync needs [syncPairings], made here first).
+     */
+    @Volatile var sync: SyncControl = syncControl ?: PendingSyncControl(syncPairings)
 
     /** The desktop never asks the playlists offer: that sheet is the phone's. */
     private val syncSetup = SyncSetup(syncPairings, { sync })

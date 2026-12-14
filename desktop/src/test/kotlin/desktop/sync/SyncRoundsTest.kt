@@ -20,7 +20,7 @@ import com.prism.music.sync.link.SyncLimits
 import com.prism.music.sync.link.SyncNode
 import com.prism.music.sync.link.SyncPeer
 import com.prism.music.sync.link.SyncRounds
-import com.prism.music.sync.link.SyncRunner
+import com.prism.music.sync.link.SyncLoop
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -40,7 +40,7 @@ import com.prism.music.sync.SyncLimits as StoreLimits
 import com.prism.music.sync.control.SyncPeer as Marked
 
 /**
- * The sync engine's exchange over the transport ([SyncRounds]), and what happens after a refusal ([SyncRunner]): it
+ * The sync engine's exchange over the transport ([SyncRounds]), and what happens after a refusal ([SyncLoop]): it
  * waits, longer each time, never retries hot, and never touches the pairing. A page with some changes skipped is a page
  * that landed.
  */
@@ -97,14 +97,14 @@ class SyncRoundsTest {
         val from = java.util.concurrent.CopyOnWriteArraySet<String>()
         // The answering side's peer is the pairing the handshake proved, whatever a message names.
         pc.handler = SyncHandler { p, r -> from += p.device; handler.onRequest(p, r) }
-        val runner = SyncRunner(phone) { peer, c -> SyncRounds.exchange(a.engine, peer.device, c, phoneGate) }
-        assertEquals(SyncRunner.Outcome.Done, runner.syncWith(pcPeer()))
+        val runner = SyncLoop(phone) { peer, c -> SyncRounds.exchange(a.engine, peer.device, c, phoneGate) }
+        assertEquals(SyncLoop.Outcome.Done, runner.syncWith(pcPeer()))
         assertEquals(setOf(PHONE), from)
         assertEquals(12, a.albums.rows.size)
         assertEquals(a.albums.rows, b.albums.rows)
         assertEquals(12, b.albums.rows.size)
         // Nothing new: a second exchange is quick and changes nothing.
-        assertEquals(SyncRunner.Outcome.Done, runner.syncWith(pcPeer()))
+        assertEquals(SyncLoop.Outcome.Done, runner.syncWith(pcPeer()))
         assertEquals(12, a.albums.rows.size)
     }
 
@@ -127,22 +127,22 @@ class SyncRoundsTest {
             }
         }
         pc.handler = refusing
-        val runner = SyncRunner(phone, backoff) { peer, c -> SyncRounds.exchange(a.engine, peer.device, c, phoneGate) }
+        val runner = SyncLoop(phone, backoff) { peer, c -> SyncRounds.exchange(a.engine, peer.device, c, phoneGate) }
         val peer = pcPeer()
-        assertEquals(SyncRunner.Outcome.Refused(30_000), runner.syncWith(peer))
+        assertEquals(SyncLoop.Outcome.Refused(30_000), runner.syncWith(peer))
         // Asked again and again right away: nothing goes out.
-        repeat(50) { assertTrue(runner.syncWith(peer) is SyncRunner.Outcome.Waiting) }
+        repeat(50) { assertTrue(runner.syncWith(peer) is SyncLoop.Outcome.Waiting) }
         // (Each try: the account check, then the refused page.)
         assertEquals(2, asked.get())
         now += 29_000
-        assertEquals(SyncRunner.Outcome.Waiting(1_000), runner.syncWith(peer))
+        assertEquals(SyncLoop.Outcome.Waiting(1_000), runner.syncWith(peer))
         now += 1_000
         // Refused again: it waits twice as long, up to the most.
-        assertEquals(SyncRunner.Outcome.Refused(60_000), runner.syncWith(peer))
+        assertEquals(SyncLoop.Outcome.Refused(60_000), runner.syncWith(peer))
         now += 60_000
-        assertEquals(SyncRunner.Outcome.Refused(120_000), runner.syncWith(peer))
+        assertEquals(SyncLoop.Outcome.Refused(120_000), runner.syncWith(peer))
         now += 120_000
-        assertEquals(SyncRunner.Outcome.Refused(120_000), runner.syncWith(peer))
+        assertEquals(SyncLoop.Outcome.Refused(120_000), runner.syncWith(peer))
         assertEquals(8, asked.get())
         // The pairing stays on both sides.
         assertNotNull(phonePairings.keyFor(PC))
@@ -150,14 +150,14 @@ class SyncRoundsTest {
         // Once the computer answers properly, it works, and the wait starts over.
         pc.handler = real
         now += 120_000
-        assertEquals(SyncRunner.Outcome.Done, runner.syncWith(peer))
+        assertEquals(SyncLoop.Outcome.Done, runner.syncWith(peer))
         assertEquals("{}", a.albums.rows["x"])
-        assertEquals(SyncRunner.Outcome.Done, runner.syncWith(peer))
+        assertEquals(SyncLoop.Outcome.Done, runner.syncWith(peer))
         // A connection that fails backs off the same way.
         pc.handler = SyncHandler { _, _ -> error("down") }
         val failed = runner.syncWith(peer)
-        assertEquals(SyncRunner.Outcome.Failed(SyncException.Reason.REMOTE, 30_000), failed)
-        assertTrue(runner.syncWith(peer) is SyncRunner.Outcome.Waiting)
+        assertEquals(SyncLoop.Outcome.Failed(SyncException.Reason.REMOTE, 30_000), failed)
+        assertTrue(runner.syncWith(peer) is SyncLoop.Outcome.Waiting)
     }
 
     @Test fun refusalsFromTheEngineLimitsAndTheOtherSideBackOffToo() = runBlocking {
@@ -171,20 +171,20 @@ class SyncRoundsTest {
         val asked = AtomicInteger()
         val real = SyncRounds.handler(b.engine, pcGate)
         pc.handler = SyncHandler { p, r -> asked.incrementAndGet(); real.onRequest(p, r) }
-        val runner = SyncRunner(phone, backoff) { peer, c -> SyncRounds.exchange(a.engine, peer.device, c, phoneGate) }
+        val runner = SyncLoop(phone, backoff) { peer, c -> SyncRounds.exchange(a.engine, peer.device, c, phoneGate) }
         val peer = pcPeer()
-        assertEquals(SyncRunner.Outcome.Refused(30_000, SyncRefusedException.Reason.TOO_MANY_PAGES), runner.syncWith(peer))
+        assertEquals(SyncLoop.Outcome.Refused(30_000, SyncRefusedException.Reason.TOO_MANY_PAGES), runner.syncWith(peer))
         assertEquals(5, asked.get())
-        assertTrue(runner.syncWith(peer) is SyncRunner.Outcome.Waiting)
+        assertTrue(runner.syncWith(peer) is SyncLoop.Outcome.Waiting)
         // The computer refusing what the phone pushes (its store full): refused as well.
         val c = Side("phone-2-sync-id")
         repeat(3) { c.albums.rows["c$it"] = "{\"pad\":\"${"x".repeat(200)}\"}" }
         c.engine.scan()
         val full = Side("pc-2-sync-id", StoreLimits(maxStoreBytes = 300))
         pc.handler = SyncRounds.handler(full.engine, pcGate)
-        val pusher = SyncRunner(phone, SyncBackoff { now }) { peer, conv -> SyncRounds.exchange(c.engine, peer.device, conv, phoneGate) }
+        val pusher = SyncLoop(phone, SyncBackoff { now }) { peer, conv -> SyncRounds.exchange(c.engine, peer.device, conv, phoneGate) }
         // (Its reason comes back with the refusal: "Sync storage is full" on the other device.)
-        assertEquals(SyncRunner.Outcome.Refused(30_000, SyncRefusedException.Reason.STORE_FULL), pusher.syncWith(peer))
+        assertEquals(SyncLoop.Outcome.Refused(30_000, SyncRefusedException.Reason.STORE_FULL, byOtherDevice = true), pusher.syncWith(peer))
         assertNotNull(phonePairings.keyFor(PC))
     }
 
@@ -197,11 +197,11 @@ class SyncRoundsTest {
         val old = Side("old-pc-id").apply { albums.rows["o"] = "{}"; engine.scan() }
         SyncRounds.receive(a.engine, old.engine.answer(a.engine.hello("old-pairing"), peerKey = PHONE), "old-pairing")
         assertTrue("old-pairing" in a.store.peers())
-        SyncRounds.forgetUnpaired(a.engine, phonePairings, scope)
+        SyncRounds.forgetUnpaired({ a.engine }, phonePairings, scope) { it }
         assertTrue(until { "old-pairing" !in a.store.peers() })
         // Synced with the computer: the engine keeps its records under the pairing's key, both ways.
-        val runner = SyncRunner(phone) { peer, c -> SyncRounds.exchange(a.engine, peer.device, c, phoneGate) }
-        assertEquals(SyncRunner.Outcome.Done, runner.syncWith(pcPeer()))
+        val runner = SyncLoop(phone) { peer, c -> SyncRounds.exchange(a.engine, peer.device, c, phoneGate) }
+        assertEquals(SyncLoop.Outcome.Done, runner.syncWith(pcPeer()))
         assertEquals(setOf(PC), a.store.peers())
         assertTrue(PHONE in b.store.peers())
         // Unpaired: forgotten in the engine.
@@ -225,10 +225,10 @@ class SyncRoundsTest {
                 json.encodeToString(SyncRounds.Answer.serializer(), SyncRounds.Answer(batch = page)).toByteArray()
             }
         }
-        val runner = SyncRunner(phone, SyncBackoff { now }) { peer, c -> SyncRounds.exchange(a.engine, peer.device, c, phoneGate) }
-        assertEquals(SyncRunner.Outcome.Refused(30_000, SyncRefusedException.Reason.NEWER_PROTOCOL), runner.syncWith(pcPeer()))
+        val runner = SyncLoop(phone, SyncBackoff { now }) { peer, c -> SyncRounds.exchange(a.engine, peer.device, c, phoneGate) }
+        assertEquals(SyncLoop.Outcome.Refused(30_000, SyncRefusedException.Reason.NEWER_PROTOCOL), runner.syncWith(pcPeer()))
         // Not retried hot.
-        repeat(20) { assertTrue(runner.syncWith(pcPeer()) is SyncRunner.Outcome.Waiting) }
+        repeat(20) { assertTrue(runner.syncWith(pcPeer()) is SyncLoop.Outcome.Waiting) }
         assertEquals(2, asked.get())
     }
 
@@ -247,8 +247,8 @@ class SyncRoundsTest {
                 json.encodeToString(SyncRounds.Answer.serializer(), SyncRounds.Answer(batch = page.copy(changes = page.changes + bad))).toByteArray()
             }
         }
-        val runner = SyncRunner(phone) { peer, c -> SyncRounds.exchange(a.engine, peer.device, c, phoneGate) }
-        assertEquals(SyncRunner.Outcome.Done, runner.syncWith(pcPeer()))
+        val runner = SyncLoop(phone) { peer, c -> SyncRounds.exchange(a.engine, peer.device, c, phoneGate) }
+        assertEquals(SyncLoop.Outcome.Done, runner.syncWith(pcPeer()))
         assertEquals(1, a.store.skipped)
         assertEquals("{}", a.albums.rows["good"])
         assertTrue("bad" !in a.albums.rows)

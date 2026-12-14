@@ -9,22 +9,29 @@ import com.prism.music.sync.control.SyncAccountCheck
 import com.prism.music.sync.control.SyncIdentity
 import com.prism.music.sync.control.SyncPairings
 import kotlin.coroutines.coroutineContext
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import java.util.WeakHashMap
 import kotlin.coroutines.cancellation.CancellationException
 
 /**
- * One exchange between two devices' sync engines over a transport session (plan-sync.md Part 2): the caller pulls page
- * by page what the other has, then the other takes, page by page, what the caller has. Messages are JSON, sealed by
- * the transport.
+ * Sync over a transport session (plan-sync.md Part 2). In the apps, the adapters' runner ([com.prism.music.sync.SyncRunner])
+ * drives the exchange: its requests ride the session as data frames ([SyncLinkTransport] on the calling side,
+ * [handler] with the runner's `serve` on the answering side). The engine-level rounds below ([exchange], the engine
+ * [handler]: the caller pulls page by page what the other has, then the other takes, page by page, what the caller
+ * has) are the same exchange without the runner, for the link's own tests. Messages are JSON or data frames, sealed
+ * by the transport.
  *
  * A refused page ([SyncRefusedException], on either side: not an answer to a hello, too many devices, past 200 pages,
  * the store full) ends the exchange as refused; a page that landed with some changes skipped ([SyncStore.skipped]) is
- * a page that landed. Neither touches the pairing: [SyncRunner] waits before the next try.
+ * a page that landed. Neither touches the pairing: [SyncLoop] waits before the next try.
  *
  * Every session starts with the account check ([SyncAccountGate], api.md "Account check"), on both sides, before its
  * first data frame: the caller's first message is its proof, the answer the other's. Data goes only after GO on both
@@ -45,6 +52,12 @@ object SyncRounds {
     const val PULL = "pull"
     const val HELLO = "hello"
     const val PUSH = "push"
+
+    /**
+     * A data frame's first byte: the adapters' runner's request (or its answer) follows as it is, never re-encoded (a
+     * JSON message starts with `{`). Only after the session's account check said GO.
+     */
+    const val DATA: Byte = 0
 
     private val json = Json { ignoreUnknownKeys = true }
 
@@ -71,7 +84,7 @@ object SyncRounds {
             val back = call(c, Request(PUSH, batch = page))
             if (back.refused) {
                 val why = SyncRefusedException.Reason.entries.firstOrNull { it.name == back.reason } ?: SyncRefusedException.Reason.OTHER
-                throw SyncRefusedException("the other device refused a page", why)
+                throw SyncRefusedThereException(why)
             }
             if (++pages > SyncStore.MAX_PAGES) throw SyncRefusedException("too many pages")
         } while (page.more)
@@ -82,16 +95,7 @@ object SyncRounds {
      * handshake proved ([SyncPeer.device]), passed on as the engine's peer key.
      */
     fun handler(engine: SyncEngine, gate: SyncAccountGate) = SyncHandler { peer, bytes ->
-        val r = json.decodeFromString(Request.serializer(), bytes.decodeToString())
-        val session = coroutineContext[SyncSessionContext] ?: error("no session")
-        if (r.op == ACCOUNT) {
-            if (session.state != null) error("checked already")
-            val (proof, outcome) = gate.answer(peer.device, session.sessionKey, r.proof)
-            session.state = outcome
-            return@SyncHandler json.encodeToString(Answer.serializer(), Answer(proof = proof)).toByteArray()
-        }
-        // No data unless this session's account check said GO.
-        if (session.state != SyncAccountCheck.Outcome.GO) error("no account check")
+        val r = checked(peer, bytes, gate) ?: return@SyncHandler accountAnswer(peer, bytes, gate)
         val a = when (r.op) {
             PULL -> Answer(batch = engine.answer(r.hello ?: error("no hello"), peerKey = peer.device))
             HELLO -> Answer(hello = engine.hello(peer.device))
@@ -103,6 +107,41 @@ object SyncRounds {
             else -> error("unknown op")
         }
         json.encodeToString(Answer.serializer(), a).toByteArray()
+    }
+
+    /**
+     * The answering side in the apps: the account check as above, then each data frame's request goes to [serve] (the
+     * adapters' runner's `serve`, which checks the pairing and answers in its own format) under the pairing the
+     * handshake proved. Nothing else is taken: the engine-level ops are only the link's tests'.
+     */
+    fun handler(serve: suspend (com.prism.music.sync.control.SyncPeer, ByteArray) -> ByteArray, gate: SyncAccountGate) = SyncHandler { peer, bytes ->
+        if (bytes.isEmpty() || bytes[0] != DATA) return@SyncHandler accountAnswer(peer, bytes, gate)
+        // No data unless this session's account check said GO.
+        val session = coroutineContext[SyncSessionContext] ?: error("no session")
+        if (session.state != SyncAccountCheck.Outcome.GO) error("no account check")
+        val back = serve(com.prism.music.sync.control.SyncPeer(peer.device, peer.name), bytes.copyOfRange(1, bytes.size))
+        ByteArray(back.size + 1).also { out -> out[0] = DATA; back.copyInto(out, 1) }
+    }
+
+    /** A JSON request of a session that passed its account check (GO); null for the check itself. Throws otherwise. */
+    private suspend fun checked(peer: SyncPeer, bytes: ByteArray, gate: SyncAccountGate): Request? {
+        val r = json.decodeFromString(Request.serializer(), bytes.decodeToString())
+        if (r.op == ACCOUNT) return null
+        // No data unless this session's account check said GO.
+        val session = coroutineContext[SyncSessionContext] ?: error("no session")
+        if (session.state != SyncAccountCheck.Outcome.GO) error("no account check")
+        return r
+    }
+
+    /** The session's account check, once: this side's proof back, and the outcome kept for the session. */
+    private suspend fun accountAnswer(peer: SyncPeer, bytes: ByteArray, gate: SyncAccountGate): ByteArray {
+        val r = json.decodeFromString(Request.serializer(), bytes.decodeToString())
+        if (r.op != ACCOUNT) error("no account check")
+        val session = coroutineContext[SyncSessionContext] ?: error("no session")
+        if (session.state != null) error("checked already")
+        val (proof, outcome) = gate.answer(peer.device, session.sessionKey, r.proof)
+        session.state = outcome
+        return json.encodeToString(Answer.serializer(), Answer(proof = proof)).toByteArray()
     }
 
     /** Which pairing ([peerKey]) each engine device id has come from, per engine (this run only). */
@@ -133,16 +172,35 @@ object SyncRounds {
     private const val MOST_SPEAKERS = 256
 
     /**
-     * Keeps [engine]'s per-peer records to this moment's sync pairings: a pairing unpaired or forgotten (Settings →
-     * Sync, the sign-in page, an account change) is forgotten in the engine too ([SyncStore.forgetPeer]). At start, the
-     * ones the store still keeps for pairings gone meanwhile are forgotten.
+     * Keeps the engine's per-peer records to this moment's sync pairings: a pairing unpaired or forgotten (Settings →
+     * Sync, the sign-in page, an account change) is forgotten in the engine too ([SyncStore.forgetPeer]). At start (the
+     * first time a pairing is listed), the records the store still keeps for pairings gone meanwhile are forgotten.
+     *
+     * [peerKeyOf] gives a pairing's key in the store (the adapters' runner keys its records by a digest of the pairing's
+     * key, [com.prism.music.sync.SyncRunner.peerKeyOf]); it is remembered while the pairing is listed, since a pairing
+     * gone (or suspended) has no key to ask for. [engine] is asked only when there is something to forget or check, so
+     * a device that never paired never opens its store for this.
      */
-    fun forgetUnpaired(engine: SyncEngine, pairings: SyncPairings, scope: CoroutineScope): Job = scope.launch {
-        var before: Set<String>? = null
+    fun forgetUnpaired(
+        engine: () -> SyncEngine?,
+        pairings: SyncPairings,
+        scope: CoroutineScope,
+        peerKeyOf: (String) -> String? = { id -> pairings.keyFor(id)?.let(com.prism.music.sync.SyncRunner::peerKeyOf) },
+    ): Job = scope.launch(Dispatchers.IO) {
+        val known = HashMap<String, String>()
+        var swept = false
         pairings.peers.collect { list ->
-            val now = list.mapTo(HashSet()) { it.id }
-            ((before ?: engine.store.peers()) - now).forEach { forget(engine, it) }
-            before = now
+            val ids = list.mapTo(HashSet()) { it.id }
+            for (id in ids) peerKeyOf(id)?.let { known[id] = it }
+            val gone = known.keys.filter { it !in ids }
+            if (gone.isEmpty() && (swept || ids.isEmpty())) return@collect
+            val e = runCatching { engine() }.getOrNull() ?: return@collect
+            gone.forEach { id -> known.remove(id)?.let { forget(e, it) } }
+            if (!swept && ids.isNotEmpty()) {
+                swept = true
+                val keep = known.values.toSet()
+                (e.store.peers() - keep).forEach { forget(e, it) }
+            }
         }
     }
 
@@ -162,6 +220,9 @@ object SyncRounds {
 
 /** The account check ended a session before any data: [outcome] is HOLD or SUSPENDED. */
 class SyncAccountException(val outcome: SyncAccountCheck.Outcome) : Exception("account check: $outcome")
+
+/** The other device refused this one's page, for [reason] (its answer said so). */
+class SyncRefusedThereException(val reason: SyncRefusedException.Reason) : Exception("the other device refused a page: $reason")
 
 /**
  * The account check (api.md "Account check", [SyncAccountCheck]) as a sync session runs it, on either side:
@@ -228,11 +289,12 @@ class SyncBackoff(
 }
 
 /**
- * Runs [exchange] with a peer over [transport], one at a time per peer, waiting as [backoff] says after a failure. For
- * the engine: `SyncRunner(node) { peer, c -> SyncRounds.exchange(engine, peer.device, c, gate) }`. A peer that isn't a
- * sync pairing now (keyFor null: unpaired or suspended) is never called: the transport refuses before connecting.
+ * Runs [exchange] with a peer over [transport], one at a time per peer, waiting as [backoff] says after a failure. In
+ * the apps [SyncLinkTransport] runs it, carrying the adapters' runner's requests; for the engine alone:
+ * `SyncLoop(node) { peer, c -> SyncRounds.exchange(engine, peer.device, c, gate) }`. A peer that isn't a sync pairing
+ * now (keyFor null: unpaired or suspended) is never called: the transport refuses before connecting.
  */
-class SyncRunner(
+class SyncLoop(
     private val transport: SyncTransport,
     private val backoff: SyncBackoff = SyncBackoff(),
     /** The home network now (a change ends a wait after a failure to reach a peer). */
@@ -247,10 +309,16 @@ class SyncRunner(
         /** Not tried: [ms] left of a wait, or another exchange with that peer is running (0). */
         data class Waiting(val ms: Long) : Outcome
         /**
-         * A page was refused, on either side, for [reason] (NEWER_PROTOCOL: "Update Prism on the other device"; STORE_FULL:
-         * "Sync storage is full"); the next try waits [waitMs], whatever changes meanwhile.
+         * A page was refused for [reason]; the next try waits [waitMs], whatever changes meanwhile. [byOtherDevice]: the
+         * other device refused this one's page (its answer said so), so a protocol reason is about the other way round:
+         * NEWER_PROTOCOL refused here means "Update Prism on this device", refused there means the other device is the
+         * older one, "Update Prism on your other device"; STORE_FULL there is the other device's sync storage.
          */
-        data class Refused(val waitMs: Long, val reason: SyncRefusedException.Reason = SyncRefusedException.Reason.OTHER) : Outcome
+        data class Refused(
+            val waitMs: Long,
+            val reason: SyncRefusedException.Reason = SyncRefusedException.Reason.OTHER,
+            val byOtherDevice: Boolean = false,
+        ) : Outcome
         /** The account check held (an account id not known yet): no data; the next try waits [waitMs], or less once the peer or the network changes. */
         data class Held(val waitMs: Long) : Outcome
         /** The account check found another YouTube account: no data, and the pair is suspended until a new sync pairing. */
@@ -279,12 +347,141 @@ class SyncRunner(
             if (e.outcome == SyncAccountCheck.Outcome.SUSPENDED) Outcome.Suspended.also { backoff.failed(id) } else Outcome.Held(backoff.failed(id, place))
         } catch (e: SyncRefusedException) {
             Outcome.Refused(backoff.failed(id), e.reason)
+        } catch (e: SyncRefusedThereException) {
+            Outcome.Refused(backoff.failed(id), e.reason, byOtherDevice = true)
         } catch (e: SyncException) {
             Outcome.Failed(e.reason, backoff.failed(id, place))
         } catch (_: Exception) {
             Outcome.Failed(null, backoff.failed(id, place))
         } finally {
             synchronized(running) { running.remove(id) }
+        }
+    }
+}
+
+/**
+ * The adapters' runner's transport ([com.prism.music.sync.SyncTransport]) over the link (plan-sync.md Part 2). Each of
+ * the runner's requests goes to the paired device found on the home network under the pairing's id ([link]'s peers),
+ * inside a session that starts with the account check ([SyncAccountGate], before any data, as every session does) and
+ * then carries the runner's requests one after another, as data frames ([SyncRounds.DATA]), until none comes for
+ * [idleMs]: one exchange of the runner's is one handshake and one account check, well inside the answering side's
+ * handshake limit. [loop] waits after a failure as its [SyncBackoff] says.
+ *
+ * What the runner sees when a request can't go:
+ * - the device isn't found on the home network, a wait after a failure, the connection failing: an [java.io.IOException]
+ *   (the runner: "didn't answer");
+ * - the account check found another YouTube account (the pair is suspended now on both sides): the runner's own "not
+ *   paired" answer, as the next try's (the pairing has no key while suspended) would be;
+ * - the account check held (an account id not known yet): [SyncAccountException] (the runner: "try again").
+ */
+class SyncLinkTransport(
+    private val link: SyncTransport,
+    private val gate: SyncAccountGate,
+    private val scope: CoroutineScope,
+    backoff: SyncBackoff = SyncBackoff(),
+    private val idleMs: Long = IDLE_MS,
+    private val log: (String) -> Unit = {},
+) : com.prism.music.sync.SyncTransport {
+    private class Ask(val bytes: ByteArray) { val answer = CompletableDeferred<ByteArray>() }
+    private class Burst { val asks = Channel<Ask>(Channel.UNLIMITED) }
+    /** The session open now with each device (by pairing id), taking requests. */
+    private val bursts = HashMap<String, Burst>()
+    /** A request that reached a session as it ended: it goes again, in a new one. */
+    private class Again : Exception()
+
+    val loop = SyncLoop(link, backoff) { peer, c -> carry(peer, c) }
+
+    /** How the last session with each device ended (diagnostics, tests). */
+    val outcomes = java.util.concurrent.ConcurrentHashMap<String, SyncLoop.Outcome>()
+
+    override suspend fun exchange(peer: com.prism.music.sync.control.SyncPeer, bytes: ByteArray): ByteArray {
+        while (true) {
+            val ask = Ask(bytes)
+            synchronized(bursts) {
+                val open = bursts[peer.id]
+                if (open == null || open.asks.trySend(ask).isFailure) {
+                    val b = Burst()
+                    b.asks.trySend(ask)
+                    bursts[peer.id] = b
+                    start(peer.id, b)
+                }
+            }
+            try {
+                return ask.answer.await()
+            } catch (_: Again) {
+                continue
+            }
+        }
+    }
+
+    private fun start(id: String, b: Burst) = scope.launch(Dispatchers.IO) {
+        val found = link.peers().value.firstOrNull { it.device == id }
+        val outcome = if (found == null) null else runCatching { loop.syncWith(found) }.getOrElse { SyncLoop.Outcome.Failed(null, 0) }
+        outcome?.let { outcomes[id] = it }
+        if (outcome != null && outcome != SyncLoop.Outcome.Done) log("sync link: with $id: $outcome")
+        synchronized(bursts) {
+            b.asks.close()
+            if (bursts[id] === b) bursts.remove(id)
+        }
+        // What was asked and not carried: told why (or sent again in a new session when this one ended well).
+        while (true) {
+            val a = b.asks.tryReceive().getOrNull() ?: break
+            when (outcome) {
+                SyncLoop.Outcome.Done -> a.answer.completeExceptionally(Again())
+                SyncLoop.Outcome.Suspended -> a.answer.complete(notPaired())
+                is SyncLoop.Outcome.Held -> a.answer.completeExceptionally(SyncAccountException(SyncAccountCheck.Outcome.HOLD))
+                null -> a.answer.completeExceptionally(SyncException(SyncException.Reason.UNREACHABLE, "not found on the home network"))
+                else -> a.answer.completeExceptionally(SyncException(SyncException.Reason.UNREACHABLE, "not reached: $outcome"))
+            }
+        }
+    }
+
+    /** One session's work: the account check, then the runner's requests in turn until none comes for [idleMs]. */
+    private suspend fun carry(peer: SyncPeer, c: SyncConversation) {
+        val b = synchronized(bursts) { bursts[peer.device] } ?: return
+        val outcome = gate.call(peer.device, c)
+        if (outcome != SyncAccountCheck.Outcome.GO) throw SyncAccountException(outcome)
+        while (true) {
+            val a = withTimeoutOrNull(idleMs) { b.asks.receive() } ?: return
+            val back = try {
+                c.exchange(ByteArray(a.bytes.size + 1).also { out -> out[0] = SyncRounds.DATA; a.bytes.copyInto(out, 1) })
+            } catch (e: Throwable) {
+                a.answer.completeExceptionally(e)
+                throw e
+            }
+            if (back.isEmpty() || back[0] != SyncRounds.DATA) {
+                val e = SyncRounds.broken()
+                a.answer.completeExceptionally(e)
+                throw e
+            }
+            a.answer.complete(back.copyOfRange(1, back.size))
+        }
+    }
+
+    private fun notPaired() = com.prism.music.sync.SyncRunner.encode(com.prism.music.sync.SyncReply(error = com.prism.music.sync.SyncRunner.ERR_NOT_PAIRED))
+
+    companion object {
+        /** A session with no request for this long closes (the answering side waits 30 s: [SyncLimits.idleMs]). */
+        const val IDLE_MS = 3_000L
+
+        /**
+         * Plugs [runner] into [link] (both apps): its requests go out through a [SyncLinkTransport], other devices'
+         * requests come in to its `serve` after the account check ([gate], before any data in every session), and
+         * the engine forgets a pairing as it goes ([SyncRounds.forgetUnpaired], from start). The transport.
+         */
+        fun plug(
+            runner: com.prism.music.sync.SyncRunner,
+            link: SyncNode,
+            gate: SyncAccountGate,
+            pairings: SyncPairings,
+            scope: CoroutineScope,
+            log: (String) -> Unit = {},
+        ): SyncLinkTransport {
+            val t = SyncLinkTransport(link, gate, scope, log = log)
+            link.handler = SyncRounds.handler(runner::serve, gate)
+            runner.transport = t
+            SyncRounds.forgetUnpaired({ runner.engine() }, pairings, scope)
+            return t
         }
     }
 }

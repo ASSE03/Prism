@@ -867,18 +867,32 @@ class AppContainer(val app: Application) {
     val handoff by lazy { com.prism.music.connect.Handoff(app, this) }
 
     /**
-     * Phone/desktop sync's controls (plan-sync.md): Settings → Sync and the setup after a computer pairs read it. A
-     * stand-in that syncs nothing ([com.prism.music.sync.control.PendingSyncControl]) until the adapters' SyncRunner is
-     * wired in here; its peers are the handoff's sync pairings.
+     * Phone/desktop sync on this phone (plan-sync.md Part 2): the adapters' runner on the phone's stores, its requests
+     * over [syncLink] (each session's account check first, then data), other devices' requests answered by it, and the
+     * engine forgetting a pairing as it goes. Never on a TV (its link never starts). Made off the main thread at start
+     * when a computer is paired, else when first asked (a pairing, Settings → Sync, the hourly worker).
      */
+    val phoneSync: com.prism.music.sync.PhoneSync by lazy {
+        com.prism.music.sync.PhoneSync.of(this, handoff.syncPairings).also { s ->
+            s.start(app)
+            if (!handoff.isTv) {
+                val gate = com.prism.music.sync.link.SyncAccountGate({ handoff.ensureSyncAccount() }, handoff.syncPairings)
+                com.prism.music.sync.link.SyncLinkTransport.plug(s.runner, syncLink, gate, handoff.syncPairings, scope) { android.util.Log.w("PrismSync", it) }
+            }
+        }
+    }
+    /** Phone/desktop sync's controls: Settings → Sync and the setup after a computer pairs read it ([phoneSync]'s runner). */
     @get:Synchronized @set:Synchronized
     var sync: com.prism.music.sync.control.SyncControl
-        get() = syncSet ?: com.prism.music.sync.control.PendingSyncControl(handoff.syncPairings).also { syncSet = it }
+        get() = syncSet ?: phoneSync.control.also { syncSet = it }
         set(v) { syncSet = v }
     private var syncSet: com.prism.music.sync.control.SyncControl? = null
 
-    /** The once-only "Keep Prism's playlists in your YouTube account?" sheet (D2): the mirror's own, wired in here. */
-    @Volatile var mirrorOffer: com.prism.music.sync.control.MirrorOffer = com.prism.music.sync.control.MirrorOffer.None
+    /**
+     * The once-only "Keep Prism's playlists in your YouTube account?" sheet (D2) at a sync pairing: the playlist mirror's
+     * own ([com.prism.music.data.PrismPlaylistMirror.ask]: once ever, `playlist_mirror_offered`; off until Yes).
+     */
+    @Volatile var mirrorOffer: com.prism.music.sync.control.MirrorOffer = com.prism.music.sync.control.MirrorOffer { playlistMirror.ask() }
 
     /** The phone's home network for sync: Wi-Fi or Ethernet, never mobile data or a VPN. */
     private val syncHome by lazy { com.prism.music.sync.link.AndroidSyncHome(app) }
@@ -1487,5 +1501,10 @@ class AppContainer(val app: Application) {
                 com.prism.music.data.AppCaches.Part("shared pictures", { com.prism.music.data.AppCaches.dirBytes(share) }, { com.prism.music.data.AppCaches.emptyDir(share) }),
             ),
         )
+    }
+
+    // Last, once every part phone sync reads is made: with a computer paired, sync starts with the app (off the main thread).
+    init {
+        scope.launch(kotlinx.coroutines.Dispatchers.IO) { if (handoff.syncPairings.peers.value.isNotEmpty()) runCatching { sync } }
     }
 }

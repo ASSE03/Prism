@@ -168,7 +168,12 @@ class Handoff(private val app: Application, private val c: AppContainer) : Hando
     }
 
     /** After a computer paired for sync: the mark, the playlists offer (once ever), the first sync. */
-    val syncSetup: SyncSetup by lazy { SyncSetup(syncPairings, { c.sync }, { c.mirrorOffer }, PhoneSyncPairings.offerOnce(prefs.asStore())) }
+    /**
+     * Section Q's steps after a sync pairing. The playlists offer is put to the mirror at each pairing; the mirror asks
+     * it once ever (`playlist_mirror_offered`, set by its answer or the switch), and only signed in, so a pairing made
+     * signed out doesn't use it up.
+     */
+    val syncSetup: SyncSetup by lazy { SyncSetup(syncPairings, { c.sync }, { c.mirrorOffer }, com.prism.music.sync.control.OnceFlag { true }) }
 
     private fun refreshPaired() {
         _devices.value = _devices.value.map { it.copy(paired = it.id != null && secretFor(it.id) != null) }

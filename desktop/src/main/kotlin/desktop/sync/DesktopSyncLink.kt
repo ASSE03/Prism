@@ -70,6 +70,20 @@ object DesktopSyncLink {
         kindOf = pairings::kindOf,
     )
 
+    /**
+     * Plugs this computer's sync ([sync]'s runner) into [node]: its requests go out over the link, the phone's come in to
+     * it, every session starting with the account check, this computer's account being the sign-in's (its data sync id
+     * only); the engine forgets a pairing as it goes. The transport.
+     */
+    fun plug(sync: DesktopSync, node: SyncNode, signIn: desktop.signin.SignInController, scope: CoroutineScope): com.prism.music.sync.link.SyncLinkTransport {
+        val store = signIn.store
+        val gate = com.prism.music.sync.link.SyncAccountGate(
+            { com.prism.music.sync.control.SyncAccount.identity(store.current() != null, store.current()?.dataSyncId) },
+            signIn.syncPairings,
+        )
+        return com.prism.music.sync.link.SyncLinkTransport.plug(sync.runner, node, gate, signIn.syncPairings, scope) { System.err.println(it) }
+    }
+
     /** The home card as it is, looked at again every [pollMs] (Windows says nothing when it changes). */
     fun homeFlow(scope: CoroutineScope, homeNow: () -> NetworkCard.Home?, pollMs: Long): StateFlow<SyncHome?> {
         fun now() = runCatching { homeNow() }.getOrNull()?.let { SyncHome(it.address, it.prefix) }

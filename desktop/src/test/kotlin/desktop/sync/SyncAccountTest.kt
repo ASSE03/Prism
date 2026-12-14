@@ -17,7 +17,7 @@ import com.prism.music.sync.link.SyncLimits
 import com.prism.music.sync.link.SyncNode
 import com.prism.music.sync.link.SyncPeer
 import com.prism.music.sync.link.SyncRounds
-import com.prism.music.sync.link.SyncRunner
+import com.prism.music.sync.link.SyncLoop
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -84,7 +84,7 @@ class SyncAccountTest {
         handler = SyncHandler { p, r -> ops += json.decodeFromString(SyncRounds.Request.serializer(), r.decodeToString()).op; real.onRequest(p, r) }
     }
 
-    private val runner = SyncRunner(phone, SyncBackoff { now }, home = { "home" }) { peer, c -> SyncRounds.exchange(phoneSide.engine, peer.device, c, phoneGate) }
+    private val runner = SyncLoop(phone, SyncBackoff { now }, home = { "home" }) { peer, c -> SyncRounds.exchange(phoneSide.engine, peer.device, c, phoneGate) }
 
     private fun pcPeer(): SyncPeer {
         assertTrue(until { pc.listeningPort != null })
@@ -101,7 +101,7 @@ class SyncAccountTest {
 
     @Test fun a_sameAccountBothSidesDataFlows() = runBlocking {
         phoneIs = SyncIdentity.Known("account-1"); pcIs = SyncIdentity.Known("account-1")
-        assertEquals(SyncRunner.Outcome.Done, runner.syncWith(pcPeer()))
+        assertEquals(SyncLoop.Outcome.Done, runner.syncWith(pcPeer()))
         assertEquals(SyncRounds.ACCOUNT, ops.first())
         assertEquals("{}", phoneSide.albums.rows["from-pc"])
         assertEquals("{}", pcSide.albums.rows["from-phone"])
@@ -109,7 +109,7 @@ class SyncAccountTest {
 
     @Test fun b_differentAccountsNoDataAndSuspendedOnBothSides() = runBlocking {
         phoneIs = SyncIdentity.Known("account-1"); pcIs = SyncIdentity.Known("account-2")
-        assertEquals(SyncRunner.Outcome.Suspended, runner.syncWith(pcPeer()))
+        assertEquals(SyncLoop.Outcome.Suspended, runner.syncWith(pcPeer()))
         assertEquals(listOf(SyncRounds.ACCOUNT), ops.toList())
         assertTrue(!dataMoved())
         assertEquals(setOf(PC), phonePairings.suspended.value)
@@ -117,7 +117,7 @@ class SyncAccountTest {
         // Later sessions stay suspended: not even opened, by either side.
         now += 3_600_000
         val later = runner.syncWith(pcPeer())
-        assertTrue("$later", later is SyncRunner.Outcome.Failed && later.reason == SyncException.Reason.REFUSED)
+        assertTrue("$later", later is SyncLoop.Outcome.Failed && later.reason == SyncException.Reason.REFUSED)
         pcIs = SyncIdentity.Known("account-1")
         assertNull(phonePairings.keyFor(PC))
         val e = runCatching { pc.exchange(SyncPeer(PHONE, "Test Pixel", listOf(InetSocketAddress(loopback, phone.listeningPort ?: 1))), "x".toByteArray()) }.exceptionOrNull() as SyncException
@@ -129,29 +129,29 @@ class SyncAccountTest {
     @Test fun c_anIdNotKnownYetHoldsThenGoes() = runBlocking {
         phoneIs = SyncIdentity.Unknown; pcIs = SyncIdentity.Known("account-1")
         val held = runner.syncWith(pcPeer())
-        assertEquals(SyncRunner.Outcome.Held(30_000), held)
+        assertEquals(SyncLoop.Outcome.Held(30_000), held)
         assertEquals(listOf(SyncRounds.ACCOUNT), ops.toList())
         assertTrue(!dataMoved())
         assertTrue(phonePairings.suspended.value.isEmpty() && pcPairings.suspended.value.isEmpty())
         // Held like a failed reach: it waits, then tries again.
-        assertTrue(runner.syncWith(pcPeer()) is SyncRunner.Outcome.Waiting)
+        assertTrue(runner.syncWith(pcPeer()) is SyncLoop.Outcome.Waiting)
         // The id arrives: GO.
         phoneIs = SyncIdentity.Known("account-1")
         now += 30_000
-        assertEquals(SyncRunner.Outcome.Done, runner.syncWith(pcPeer()))
+        assertEquals(SyncLoop.Outcome.Done, runner.syncWith(pcPeer()))
         assertEquals(listOf(SyncRounds.ACCOUNT, SyncRounds.ACCOUNT), ops.take(2))
         assertEquals("{}", phoneSide.albums.rows["from-pc"])
         // The other side not knowing its id holds too.
         pcIs = SyncIdentity.Unknown
         phoneSide.albums.rows["later"] = "{}"; phoneSide.engine.scan()
         now += 3_600_000
-        assertTrue(runner.syncWith(pcPeer()) is SyncRunner.Outcome.Held)
+        assertTrue(runner.syncWith(pcPeer()) is SyncLoop.Outcome.Held)
         assertTrue("later" !in pcSide.albums.rows)
     }
 
     @Test fun d_oneSideSignedOutDataFlows() = runBlocking {
         phoneIs = SyncIdentity.SignedOut; pcIs = SyncIdentity.Known("account-1")
-        assertEquals(SyncRunner.Outcome.Done, runner.syncWith(pcPeer()))
+        assertEquals(SyncLoop.Outcome.Done, runner.syncWith(pcPeer()))
         assertEquals(SyncRounds.ACCOUNT, ops.first())
         assertEquals("{}", phoneSide.albums.rows["from-pc"])
         assertEquals("{}", pcSide.albums.rows["from-phone"])
@@ -159,14 +159,14 @@ class SyncAccountTest {
 
     @Test fun e_afterAnAccountSwitchOnOneSideNoData() = runBlocking {
         phoneIs = SyncIdentity.Known("account-1"); pcIs = SyncIdentity.Known("account-1")
-        assertEquals(SyncRunner.Outcome.Done, runner.syncWith(pcPeer()))
+        assertEquals(SyncLoop.Outcome.Done, runner.syncWith(pcPeer()))
         val before = ops.size
         // The computer signs in to another account (its marks may not have caught up yet): the next session moves nothing.
         pcIs = SyncIdentity.Known("account-2")
         pcSide.albums.rows["after-switch"] = "{}"; pcSide.engine.scan()
         phoneSide.albums.rows["phone-after"] = "{}"; phoneSide.engine.scan()
         now += 3_600_000
-        assertEquals(SyncRunner.Outcome.Suspended, runner.syncWith(pcPeer()))
+        assertEquals(SyncLoop.Outcome.Suspended, runner.syncWith(pcPeer()))
         assertEquals(listOf(SyncRounds.ACCOUNT), ops.drop(before))
         assertTrue("after-switch" !in phoneSide.albums.rows)
         assertTrue("phone-after" !in pcSide.albums.rows)
@@ -175,12 +175,12 @@ class SyncAccountTest {
     @Test fun aCallerThatSkipsTheCheckGetsNoData() = runBlocking {
         phoneIs = SyncIdentity.Known("account-1"); pcIs = SyncIdentity.Known("account-2")
         // A caller that goes straight to data (an older or altered build): every data request is refused.
-        val skipping = SyncRunner(phone, SyncBackoff { now }) { _, c ->
+        val skipping = SyncLoop(phone, SyncBackoff { now }) { _, c ->
             val back = c.exchange(json.encodeToString(SyncRounds.Request.serializer(), SyncRounds.Request(SyncRounds.PULL, hello = phoneSide.engine.hello(PC))).toByteArray())
             error("answered: ${back.size} bytes")
         }
         val r = skipping.syncWith(pcPeer())
-        assertEquals(SyncRunner.Outcome.Failed(SyncException.Reason.REMOTE, 30_000), r)
+        assertEquals(SyncLoop.Outcome.Failed(SyncException.Reason.REMOTE, 30_000), r)
         assertTrue(!dataMoved())
         assertEquals(listOf(SyncRounds.PULL), dataOps())
     }

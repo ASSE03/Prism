@@ -23,6 +23,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -42,29 +43,51 @@ class SyncSettingsTest : ListeningPageHarness(SettingsPageId.SPEAKERS_TVS_BROWSE
     private val pc = SyncPeer("pc-1", "Prism on DESK")
     private val control get() = container.sync as PendingSyncControl
 
+    /** The app's real sync is the adapters' runner (AppContainer.sync); these screens are checked against a stand-in. */
+    @Before fun standIn() {
+        container.sync = PendingSyncControl(container.handoff.syncPairings)
+    }
+
     private fun pairComputer(peer: SyncPeer = pc) {
         container.handoff.savePairing(peer.id, peer.name, "ab".repeat(32))
         container.handoff.syncSetup.paired(peer)
     }
 
     @Test fun aSyncPairingIsRecordedTheOfferAskedOnceAndTheFirstSyncStarted() {
-        var asked = 0
-        container.mirrorOffer = MirrorOffer { asked++ }
+        // The offer is the playlist mirror's own sheet (AppContainer.mirrorOffer), asked while signed in.
+        kotlinx.coroutines.runBlocking { container.settings.fromBackup(mapOf("cookie" to "s:SAPISID=test; SID=test", "account_name" to "s:Test Listener"), settings = false, accounts = true) }
+        compose.waitUntil(5_000) { container.settings.current.isLoggedIn }
+        assertFalse(container.playlistMirror.offer.value)
         pairComputer()
         assertEquals(listOf(pc), container.handoff.syncPairings.peers.value)
         assertEquals(listOf(pc), control.pairedPeers.value)
         assertEquals(listOf(pc), control.firstSyncs)
-        assertEquals(1, asked)
+        assertTrue(container.playlistMirror.offer.value)
         assertEquals("ab".repeat(32), container.handoff.syncPairings.keyFor(pc.id))
+        // Not now: the switch stays off, and the offer (playlist_mirror_offered) is never asked again.
+        container.playlistMirror.answer(false)
+        compose.waitUntil(5_000) { container.settings.current.library.mirrorOffered }
+        assertFalse(container.settings.current.library.mirror)
         // Another computer, and the same one again: the offer isn't asked again; each pairing starts its first sync.
         val other = SyncPeer("pc-2", "Prism on LAPTOP")
         pairComputer(other)
         pairComputer()
-        assertEquals(1, asked)
+        assertFalse(container.playlistMirror.offer.value)
         assertEquals(listOf(pc, other, pc), control.firstSyncs)
         // A plain Connect pairing (a tablet, a TV) is no sync pairing.
         container.handoff.savePairing("tv-1", "Living room TV", "cd".repeat(32))
         assertEquals(listOf(pc, other), control.pairedPeers.value)
+    }
+
+    @Test fun signedOutTheOfferWaitsForAPairingSignedIn() {
+        var asked = 0
+        val real = container.mirrorOffer
+        container.mirrorOffer = MirrorOffer { asked++; real.ask() }
+        pairComputer()
+        // Asked at the pairing, but not shown signed out (nothing to keep the playlists in), and not used up.
+        assertEquals(1, asked)
+        assertFalse(container.playlistMirror.offer.value)
+        assertFalse(container.settings.current.library.mirrorOffered)
     }
 
     @Test fun forgettingRemovesTheSyncPairingButNotTheSignIn() {

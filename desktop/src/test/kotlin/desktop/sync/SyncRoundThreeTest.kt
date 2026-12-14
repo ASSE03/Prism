@@ -19,7 +19,7 @@ import com.prism.music.sync.link.SyncNode
 import com.prism.music.sync.link.SyncPairing
 import com.prism.music.sync.link.SyncPeer
 import com.prism.music.sync.link.SyncRounds
-import com.prism.music.sync.link.SyncRunner
+import com.prism.music.sync.link.SyncLoop
 import desktop.connect.NetworkCard
 import desktop.signin.connect.PairingStore
 import kotlinx.coroutines.CoroutineScope
@@ -181,19 +181,19 @@ class SyncRoundThreeTest {
         val tries = AtomicInteger()
         var boom = true
         var home: Any? = "home-1"
-        val runner = SyncRunner(phone, SyncBackoff { now }, home = { home }) { _, c ->
+        val runner = SyncLoop(phone, SyncBackoff { now }, home = { home }) { _, c ->
             tries.incrementAndGet(); if (boom) error("disk full") else c.exchange("ok".toByteArray())
         }
-        assertEquals(SyncRunner.Outcome.Failed(null, 30_000), runner.syncWith(peer))
-        assertTrue(runner.syncWith(peer) is SyncRunner.Outcome.Waiting)
+        assertEquals(SyncLoop.Outcome.Failed(null, 30_000), runner.syncWith(peer))
+        assertTrue(runner.syncWith(peer) is SyncLoop.Outcome.Waiting)
         assertEquals(1, tries.get())
         boom = false
         now += 30_000
-        assertEquals(SyncRunner.Outcome.Done, runner.syncWith(peer))
+        assertEquals(SyncLoop.Outcome.Done, runner.syncWith(peer))
         // The computer goes off: it can't be reached, and the next try waits.
         desktop.close()
-        assertTrue(runner.syncWith(peer) is SyncRunner.Outcome.Failed)
-        assertTrue(runner.syncWith(peer) is SyncRunner.Outcome.Waiting)
+        assertTrue(runner.syncWith(peer) is SyncLoop.Outcome.Failed)
+        assertTrue(runner.syncWith(peer) is SyncLoop.Outcome.Waiting)
         // It comes back with a new announcement: tried at once, not after the wait.
         val back = DesktopSyncLink.create(
             store, scope, homeNow = { NetworkCard.Home(loopback, 8) }, finder = { net.finder() }, limits = limits, port = 0, allowLoopback = true, pollMs = 50,
@@ -201,14 +201,14 @@ class SyncRoundThreeTest {
         nodes += back
         back.start()
         assertTrue(until { phone.peers().value.singleOrNull()?.let { it.heard > peer.heard && it.endpoints.any { e -> e.port == back.listeningPort } } == true })
-        assertEquals(SyncRunner.Outcome.Done, runner.syncWith(phone.peers().value.single()))
+        assertEquals(SyncLoop.Outcome.Done, runner.syncWith(phone.peers().value.single()))
         // A new home network ends a wait to reach it as well.
         val gone = phone.peers().value.single()
         back.close()
-        assertTrue(runner.syncWith(gone) is SyncRunner.Outcome.Failed)
-        assertTrue(runner.syncWith(gone) is SyncRunner.Outcome.Waiting)
+        assertTrue(runner.syncWith(gone) is SyncLoop.Outcome.Failed)
+        assertTrue(runner.syncWith(gone) is SyncLoop.Outcome.Waiting)
         home = "home-2"
-        assertTrue(runner.syncWith(gone) is SyncRunner.Outcome.Failed)
+        assertTrue(runner.syncWith(gone) is SyncLoop.Outcome.Failed)
     }
 
     @Test fun aRefusalWaitsWhateverChanges() = runBlocking {
@@ -218,11 +218,11 @@ class SyncRoundThreeTest {
         val phone = phone().apply { start() }
         desktop.start()
         assertTrue(until { phone.peers().value.size == 1 })
-        val runner = SyncRunner(phone, SyncBackoff { now }, home = { home }) { _, _ -> throw SyncRefusedException("store full") }
+        val runner = SyncLoop(phone, SyncBackoff { now }, home = { home }) { _, _ -> throw SyncRefusedException("store full") }
         val peer = phone.peers().value.single()
-        assertEquals(SyncRunner.Outcome.Refused(30_000), runner.syncWith(peer))
+        assertEquals(SyncLoop.Outcome.Refused(30_000), runner.syncWith(peer))
         home = "home-2"
-        assertTrue(runner.syncWith(peer.copy(heard = peer.heard + 1)) is SyncRunner.Outcome.Waiting)
+        assertTrue(runner.syncWith(peer.copy(heard = peer.heard + 1)) is SyncLoop.Outcome.Waiting)
     }
 
     // ------------------------------------------------------------ 5. A page under another pairing's device

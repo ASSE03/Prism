@@ -610,9 +610,7 @@ class SyncRunner(
      * The pairing's stable identity for the store's per-peer records: a digest of its key ([SyncPairings.keyFor]), at
      * most 64 characters; null (the store then uses the batch's device id) only for a pairing without a key.
      */
-    private fun peerKey(pairing: String): String? = pairings.keyFor(pairing)?.let { k ->
-        java.security.MessageDigest.getInstance("SHA-256").digest(k.encodeToByteArray()).joinToString("") { "%02x".format(it) }
-    }
+    private fun peerKey(pairing: String): String? = pairings.keyFor(pairing)?.let(::peerKeyOf)
 
     /** Whether [device] is a new peer: this device has never finished an exchange with it ([MetPeers]). */
     private fun isNew(engine: SyncEngine, device: String) = device != engine.store.device && device !in met
@@ -721,6 +719,13 @@ class SyncRunner(
             HeldReason.TOO_BIG_TO_SYNC -> SyncFailure.TOO_BIG
             HeldReason.APP_REFUSED, HeldReason.OTHER -> null
         }
+        /**
+         * The store's key for a pairing whose key (hex) is [pairingKey]: its SHA-256, in hex (64 characters). The
+         * transport's `SyncRounds.forgetUnpaired` (the app's link) uses it too, to forget a pairing gone.
+         */
+        fun peerKeyOf(pairingKey: String): String =
+            java.security.MessageDigest.getInstance("SHA-256").digest(pairingKey.encodeToByteArray()).joinToString("") { "%02x".format(it) }
+
         /** Pages either way in one exchange, at most (about 2 MB each). */
         const val MAX_PAGES = SyncStore.MAX_PAGES
 
