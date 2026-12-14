@@ -5,6 +5,7 @@ import com.prism.music.sync.World.Companion.MINUTE
 import com.prism.music.sync.World.Companion.SECOND
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
@@ -84,14 +85,12 @@ class HardeningThreeTest {
     @Test fun pairedPeersAreCappedAndCountInTheStoreSize() {
         val vec = (1..50).associate { "d$it" to 0L }
         val before = pc.store.bytes()
-        var refused = 0
-        for (i in 1..20) {
+        for (i in 1..20) { // since round 4 a peer past the cap pushes out the quietest one instead of being refused
             val h = pc.store.hello()
-            try { pc.engine.receive(SyncBatch("evil$i", emptyList(), vec, answers = h.fingerprint()), "key$i") }
-            catch (e: SyncRefusedException) { refused++ }
+            pc.engine.receive(SyncBatch("evil$i", emptyList(), vec, answers = h.fingerprint()), "key$i")
+            w.advance(SECOND)
         }
         assertEquals(SyncStore.MAX_PEERS, pc.store.peers().size)
-        assertEquals(20 - SyncStore.MAX_PEERS, refused)
         assertTrue("bytes ${pc.store.bytes()} vs $before", pc.store.bytes() > before + SyncStore.MAX_PEERS * 50 * 4)
         // Unpairing one makes room.
         pc.store.forgetPeer("key1")
@@ -164,14 +163,17 @@ class HardeningThreeTest {
 
     // ---------------------------------------------------------------- F. One item this build can't write stops nothing else
 
-    @Test fun anIncomingIdTooLongForThisBuildIsSkipped() {
+    @Test fun anIncomingIdTooLongForThisBuildIsKeptButHeldFromTheApp() { // since round 4: kept, not skipped
         val h = pc.store.hello()
         val long = Change(1, SyncKinds.PLAYLIST, "l".repeat(SyncStore.MAX_ID + 1), Stamp(w.t, 0, "newer"), "v")
         val fine = Change(2, SyncKinds.PLAYLIST, "ok", Stamp(w.t, 0, "newer"), "v")
         pc.engine.receive(SyncBatch("newer", listOf(long, fine), mapOf("newer" to 2L), answers = h.fingerprint()), "newer")
-        assertNull(pc.store.get(SyncKinds.PLAYLIST, long.id))
+        assertNotNull(pc.store.get(SyncKinds.PLAYLIST, long.id))
+        assertTrue(long.id !in pc.playlists.rows)
+        assertTrue(ItemKey(SyncKinds.PLAYLIST, long.id) in pc.engine.quarantinedItems())
         assertEquals("v", pc.playlists.rows["ok"])
         pc.engine.scan()
+        assertEquals("v", pc.playlists.rows["ok"])
     }
 
     @Test fun anAppRowTooBigToSyncDoesntStopTheScan() {
