@@ -506,8 +506,12 @@ fun NowPlayingScreen(onCollapse: () -> Unit) {
     // Sing's button held as a slider (1.7.8, V): the deck stays up while it's in use.
     val singControls = singing && SingUi.holding
     LaunchedEffect(singControls) { if (singControls) lyricsControlsOpen = true }
-    LaunchedEffect(lyricsOpen, lyricsControlsOpen, volume.dragging, singControls, controlsStay) {
-        if (lyricsOpen && lyricsControlsOpen && !volume.dragging && !singControls && !controlsStay) { delay(5000); lyricsControlsOpen = false }
+    // 1.9.0 Karaoke (preview): Sing's score is part of the deck, and the microphone only listens while it's on screen, so
+    // the deck stays up while the score runs (else it went after 5 s and the scoring with it).
+    // Read only with "Score my singing" on, so the score's machinery isn't made for everyone else.
+    val karaokeScoring = settings.lyrics.singScore && c.karaoke.state.collectAsState().value is com.prism.music.playback.karaoke.Karaoke.State.Scoring
+    LaunchedEffect(lyricsOpen, lyricsControlsOpen, volume.dragging, singControls, controlsStay, karaokeScoring) {
+        if (lyricsDeckHides(lyricsOpen, lyricsControlsOpen, volume.dragging, singControls, controlsStay, karaokeScoring)) { delay(5000); lyricsControlsOpen = false }
     }
     // Cover layout: a tap on the cover brings the controls up; they go again after a few seconds of music.
     var coverDeck by remember { mutableStateOf(false) }
@@ -2294,3 +2298,12 @@ internal fun PlayerCoverImage(
         )
     }
 }
+
+/**
+ * Whether the deck over the lyrics goes by itself after a few seconds: not while the volume or Sing's slider is held, the
+ * controls are set to stay, or Sing's score is running (1.9.0 Karaoke: the score is in the deck, and the microphone only
+ * listens while it's on screen).
+ */
+internal fun lyricsDeckHides(
+    lyricsOpen: Boolean, controlsOpen: Boolean, volumeDragging: Boolean, singControls: Boolean, controlsStay: Boolean, karaokeScoring: Boolean,
+): Boolean = lyricsOpen && controlsOpen && !volumeDragging && !singControls && !controlsStay && !karaokeScoring
