@@ -207,4 +207,23 @@ class SyncRunnerTest {
         assertTrue(pc.exchangeWith(phonePeer))
         assertEquals(setOf("MPREb_one"), failing.data.keys)
     }
+
+    @Test
+    fun aKindThatSuddenlyReadsEmptyDeletesNothingElsewhere() = runBlocking {
+        val phone = Device(phonePeer, pcPeer)
+        val pc = Device(pcPeer, phonePeer)
+        pair(phone, pc)
+        repeat(12) { phone.albums.data["MPREb_$it"] = "{}" }
+        phone.runner.syncAll()
+        assertEquals(12, pc.albums.data.size)
+        // The phone's file didn't read this time: its rows are empty.
+        phone.albums.data.clear()
+        phone.runner.syncAll()
+        assertEquals(12, pc.albums.data.size)
+        // A few taken off by hand still go across.
+        repeat(12) { phone.albums.data["MPREb_$it"] = "{}" }
+        phone.albums.data.remove("MPREb_0")
+        phone.runner.syncAll()
+        assertEquals(11, pc.albums.data.size)
+    }
 }

@@ -116,7 +116,7 @@ class SyncRunner(
     fun engine(): SyncEngine? = synchronized(this) {
         opened?.let { return it }
         if (openFailed != null) return null
-        return runCatching { SyncEngine(SyncStore.open(storage), kinds) }
+        return runCatching { SyncStore.open(storage).let { store -> SyncEngine(store, kinds.map { k -> if (k is RegisterKind) Guarded(k, store, log) else k }) } }
             .onSuccess { e ->
                 opened = e
                 runCatching { prepare(e) }.onFailure { log("sync: preparing failed: $it") }
@@ -254,7 +254,26 @@ class SyncRunner(
         return null
     }
 
+    /**
+     * A kind whose rows come back empty while the sync store holds [MASS_EMPTY] or more of its items is skipped by that
+     * scan: far more likely a file that didn't read than a listener who emptied it all at once, and a scan would turn it
+     * into deletions on every other device. Emptying it by hand then syncs once some of it is back, or on the other side.
+     */
+    private class Guarded(private val inner: RegisterKind, private val store: SyncStore, private val log: (String) -> Unit) : RegisterKind by inner {
+        override fun rows(): Map<String, String>? {
+            val rows = inner.rows() ?: return null
+            if (rows.isEmpty()) {
+                val held = store.live(name).size
+                if (held >= MASS_EMPTY) { log("sync: ${inner.name} read as empty while $held are held: not scanned"); return null }
+            }
+            return rows
+        }
+    }
+
     companion object {
+        /** How many items a kind may hold before an empty read of it is taken as a failed read ([Guarded]). */
+        const val MASS_EMPTY = 10
+
         /** About 5 s after an edit (plan-sync.md, "When it syncs"). */
         const val DEBOUNCE_MS = 5_000L
         /** The longest one exchange may take (a first sync carries the whole library and every play). */

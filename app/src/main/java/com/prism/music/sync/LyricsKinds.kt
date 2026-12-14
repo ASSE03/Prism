@@ -1,0 +1,20 @@
+package com.prism.music.sync
+
+import com.prism.music.data.lyrics.UserLyricsStore
+
+/** The listener's own synced lyrics ([SyncKinds.USER_LYRICS], `user_lyrics/synced.json` on both): song id → the LRC text. */
+class UserLyricsKind(private val lyrics: () -> UserLyricsStore?) : RegisterKind {
+    override val name = SyncKinds.USER_LYRICS
+
+    override fun rows(): Map<String, String>? = lyrics()?.all()?.filter { (id, lrc) -> ok(id, lrc) }
+
+    override fun applyIncoming(changed: Map<String, String?>) {
+        val store = lyrics() ?: return
+        for ((id, lrc) in changed) {
+            if (lrc == null) { if (SyncKinds.syncable(id)) store.remove(id) }
+            else if (ok(id, lrc)) store.put(id, lrc)
+        }
+    }
+
+    private fun ok(id: String, lrc: String) = SyncKinds.syncable(id) && id.length <= 64 && lrc.isNotBlank() && lrc.length <= SyncStore.MAX_VALUE
+}

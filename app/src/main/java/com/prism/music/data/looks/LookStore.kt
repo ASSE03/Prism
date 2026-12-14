@@ -173,6 +173,32 @@ class LookStore(private val app: Context, private val settings: SettingsReposito
 
     private fun newId() = "my-" + java.lang.Long.toString(System.currentTimeMillis(), 36) + "-" + (1000..9999).random()
 
+    // ---------------------------------------------------------------- Sync (plan-sync.md, D3: com.prism.music.sync.LookKinds)
+
+    /** The listener's own Looks as saved (JSON), by id, for sync; "Before <Look>" stays on each device. */
+    fun syncedLooks(): Map<String, String> = _mine.value.filter { syncable(it.id) }.associate { it.id to json.encodeToString(Look.serializer(), it) }
+
+    /**
+     * Other devices' Looks: id → its saved JSON, or null: deleted there. A Look that doesn't read is left alone. Its photos
+     * and own font come later (the files aren't sent yet): until then it shows without them.
+     */
+    fun applySynced(changed: Map<String, String?>) {
+        for ((id, v) in changed) {
+            if (!syncable(id)) continue
+            if (v == null) {
+                if (_mine.value.none { it.id == id }) continue
+                _mine.value = _mine.value.filterNot { it.id == id }
+                if (basis.value == id) setBasis(null)
+                runCatching { File(dir, "$id.json").delete() }
+                continue
+            }
+            val look = runCatching { json.decodeFromString(Look.serializer(), v) }.getOrNull()?.takeIf { it.id == id } ?: continue
+            runCatching { write(LookCode.sanitized(look, settings.lookKinds).copy(builtIn = false)) }
+        }
+    }
+
+    private fun syncable(id: String) = id.startsWith("my-") && id != BEFORE_ID && id.length <= 80 && id.all { it.isLetterOrDigit() || it == '-' || it == '_' }
+
     /**
      * The app's look as it is now, as a Look named [name]: its photos and own font are kept with it, and the
      * backgrounds then point at the kept photos, so picking another photo later can't take this one away.

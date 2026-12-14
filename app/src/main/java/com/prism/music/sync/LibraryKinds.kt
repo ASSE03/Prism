@@ -1,0 +1,173 @@
+package com.prism.music.sync
+
+import com.prism.music.data.PlaylistFolder
+import com.prism.music.data.PrismLibrary
+import com.prism.music.data.PrismList
+import com.prism.music.data.SavedAlbum
+import com.prism.music.data.SavedPlaylist
+import com.prism.music.data.SmartRules
+import com.prism.music.data.model.Song
+import com.prism.music.playback.together.fromPeer
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+
+/**
+ * The sync kinds of Prism's own library file ([PrismLibrary], `library/prism.json`): the same file and code on the phone
+ * and the desktop, so these adapters are shared as they are (the desktop compiles this file).
+ *
+ * - [SyncKinds.PLAYLIST]: a Prism playlist's details (title, description, created time, smart rules), not its songs.
+ * - [SyncKinds.PLAYLIST_SONG]: its songs, an ordered list (smart playlists' songs are worked out on each device, so not sent).
+ * - [SyncKinds.FOLDER] and [SyncKinds.FOLDER_OF]: folders, and which folder each playlist sits in.
+ * - [SyncKinds.ALBUM], [SyncKinds.SAVED_PLAYLIST]: saved albums and bookmarked YouTube playlists.
+ *
+ * A file that couldn't be read ([PrismLibrary.readable] false) is never scanned, so it can't delete anything elsewhere.
+ * Songs that never leave a device (its own files, anything not a YouTube song) stay where they are in its playlists
+ * when another device's version of the list comes in.
+ */
+object LibraryKinds {
+    internal val json = Json { ignoreUnknownKeys = true; encodeDefaults = true; explicitNulls = false }
+
+    /** The details of a Prism playlist that sync carries (its songs go as [SyncKinds.PLAYLIST_SONG]). */
+    @Serializable
+    data class ListDetails(val title: String, val description: String = "", val createdAt: Long = 0, val smart: SmartRules? = null)
+
+    @Serializable
+    data class FolderDetails(val name: String, val createdAt: Long = 0)
+
+    /** Every kind of the library file, owners before their lists. */
+    fun all(library: PrismLibrary): List<DataKind> = listOf(
+        Playlists(library), Folders(library), FolderOf(library), Albums(library), SavedPlaylists(library), PlaylistSongs(library),
+    )
+
+    /** A song as a playlist member carries it: only a YouTube song, cleaned as one from another device ([fromPeer]). */
+    fun memberOf(song: Song): Member? {
+        if (!SyncKinds.syncable(song.id)) return null
+        val clean = song.fromPeer() ?: return null
+        return Member(clean.id, json.encodeToString(Song.serializer(), clean))
+    }
+
+    fun songOf(m: Member): Song? = runCatching { json.decodeFromString(Song.serializer(), m.value) }.getOrNull()
+        ?.takeIf { it.id == m.id }?.fromPeer()
+
+    /** A YouTube playlist's id as sync names it: without "VL", so both forms are one item. */
+    fun playlistKey(id: String): String = id.removePrefix("VL")
+
+    class Playlists(private val library: PrismLibrary) : RegisterKind {
+        override val name = SyncKinds.PLAYLIST
+        override fun rows(): Map<String, String>? {
+            if (!library.readable) return null
+            return library.lists.value.filter { PrismLibrary.isPrismList(it.id) && '/' !in it.id }.associate { l ->
+                l.id to json.encodeToString(ListDetails.serializer(), ListDetails(l.title, l.description, l.createdAt, l.smart))
+            }
+        }
+
+        override fun applyIncoming(changed: Map<String, String?>) {
+            val out = LinkedHashMap<String, PrismList?>()
+            for ((id, v) in changed) {
+                if (!PrismLibrary.isPrismList(id)) continue
+                if (v == null) { out[id] = null; continue }
+                val d = runCatching { json.decodeFromString(ListDetails.serializer(), v) }.getOrNull() ?: continue
+                out[id] = PrismList(id, d.title, d.description, emptyList(), d.createdAt, 0, d.smart)
+            }
+            library.syncLists(out)
+        }
+    }
+
+    class PlaylistSongs(private val library: PrismLibrary) : ListKind {
+        override val name = SyncKinds.PLAYLIST_SONG
+        override val parent = SyncKinds.PLAYLIST
+        override fun lists(): Map<String, List<Member>>? {
+            if (!library.readable) return null
+            return library.lists.value.filter { PrismLibrary.isPrismList(it.id) && it.smart == null && '/' !in it.id }
+                .associate { l -> l.id to l.songs.mapNotNull(::memberOf) }
+        }
+
+        override fun applyIncoming(changed: Map<String, List<Member>>) {
+            val out = LinkedHashMap<String, List<Song>>()
+            for ((id, members) in changed) {
+                val mine = library.list(id) ?: continue
+                if (mine.smart != null) continue
+                val songs = members.mapNotNull(::songOf)
+                // Every member unreadable: a bad batch, not an emptied playlist. The list stays as it is.
+                if (members.isNotEmpty() && songs.isEmpty()) continue
+                out[id] = keepLocal(mine.songs, songs)
+            }
+            library.syncSongs(out)
+        }
+
+        /** [incoming] with this device's own songs that never sync ([memberOf] null) put back where they were. */
+        internal fun keepLocal(mine: List<Song>, incoming: List<Song>): List<Song> {
+            val stays = mine.withIndex().filter { memberOf(it.value) == null }
+            if (stays.isEmpty()) return incoming
+            val out = incoming.toMutableList()
+            for ((i, s) in stays) out.add(i.coerceAtMost(out.size), s)
+            return out.distinctBy { it.id }
+        }
+    }
+
+    class Folders(private val library: PrismLibrary) : RegisterKind {
+        override val name = SyncKinds.FOLDER
+        override fun rows(): Map<String, String>? {
+            if (!library.readable) return null
+            return library.folders.value.associate { f -> f.id to json.encodeToString(FolderDetails.serializer(), FolderDetails(f.name, f.createdAt)) }
+        }
+
+        override fun applyIncoming(changed: Map<String, String?>) {
+            val out = LinkedHashMap<String, PlaylistFolder?>()
+            for ((id, v) in changed) {
+                if (v == null) { out[id] = null; continue }
+                val d = runCatching { json.decodeFromString(FolderDetails.serializer(), v) }.getOrNull() ?: continue
+                out[id] = PlaylistFolder(id, d.name, emptyList(), d.createdAt)
+            }
+            library.syncFolders(out)
+        }
+    }
+
+    class FolderOf(private val library: PrismLibrary) : RegisterKind {
+        override val name = SyncKinds.FOLDER_OF
+        override fun rows(): Map<String, String>? {
+            if (!library.readable) return null
+            val out = LinkedHashMap<String, String>()
+            for (f in library.folders.value) for (p in f.playlists) if (SyncKinds.syncable(p)) out[playlistKey(p)] = f.id
+            return out
+        }
+
+        override fun applyIncoming(changed: Map<String, String?>) = library.syncFolderOf(changed)
+    }
+
+    class Albums(private val library: PrismLibrary) : RegisterKind {
+        override val name = SyncKinds.ALBUM
+        override fun rows(): Map<String, String>? {
+            if (!library.readable) return null
+            return library.albums.value.associate { a -> a.id to json.encodeToString(SavedAlbum.serializer(), a) }
+        }
+
+        override fun applyIncoming(changed: Map<String, String?>) {
+            val out = LinkedHashMap<String, SavedAlbum?>()
+            for ((id, v) in changed) {
+                if (v == null) { out[id] = null; continue }
+                val a = runCatching { json.decodeFromString(SavedAlbum.serializer(), v) }.getOrNull()?.takeIf { it.id == id } ?: continue
+                out[id] = a.copy(title = a.title.take(300), subtitle = a.subtitle.take(300), thumbnail = a.thumbnail?.takeIf { it.startsWith("https://") })
+            }
+            library.syncAlbums(out)
+        }
+    }
+
+    class SavedPlaylists(private val library: PrismLibrary) : RegisterKind {
+        override val name = SyncKinds.SAVED_PLAYLIST
+        override fun rows(): Map<String, String>? {
+            if (!library.readable) return null
+            return library.savedPlaylists().associate { p -> playlistKey(p.id) to json.encodeToString(SavedPlaylist.serializer(), p) }
+        }
+
+        override fun applyIncoming(changed: Map<String, String?>) {
+            val out = LinkedHashMap<String, SavedPlaylist?>()
+            for ((id, v) in changed) {
+                if (v == null) { out[id] = null; continue }
+                val p = runCatching { json.decodeFromString(SavedPlaylist.serializer(), v) }.getOrNull()?.takeIf { playlistKey(it.id) == id } ?: continue
+                out[id] = p.copy(title = p.title.take(300), subtitle = p.subtitle.take(300), thumbnail = p.thumbnail?.takeIf { it.startsWith("https://") })
+            }
+            library.syncSavedPlaylists(out)
+        }
+    }
+}

@@ -84,6 +84,12 @@ private data class PrismLibraryFile(
  * Playlists' ids start with [PREFIX], which is how the playlist page knows one.
  */
 class PrismLibrary(private val dir: File) {
+    /**
+     * Whether the file could be read (or there was none yet). False: sync leaves the library alone this run, so a file
+     * that didn't read never deletes the other devices' playlists. Declared before [data], which reads the file.
+     */
+    @Volatile var readable: Boolean = true
+        private set
     private val file = File(dir, "prism.json")
     private val data = MutableStateFlow(read())
     private val _lists = MutableStateFlow(data.value.lists)
@@ -264,6 +270,102 @@ class PrismLibrary(private val dir: File) {
         return lists to albums
     }
 
+    // ------------------------------------------------------------ Sync (plan-sync.md, Part 2: com.prism.music.sync.LibraryKinds)
+
+    /**
+     * Other devices' playlist changes, in one write: id → its new title, description, created time and smart rules (its
+     * songs stay as they are; a new one starts empty, its songs come with [syncSongs]), or null: it was deleted.
+     */
+    fun syncLists(changed: Map<String, PrismList?>) {
+        if (changed.isEmpty()) return
+        val gone = ArrayList<String>()
+        change { lib ->
+            val now = System.currentTimeMillis()
+            val byId = LinkedHashMap<String, PrismList>()
+            lib.lists.forEach { byId[it.id] = it }
+            val front = ArrayList<PrismList>()
+            for ((id, l) in changed) {
+                if (!isPrismList(id)) continue
+                if (l == null) { if (byId.remove(id) != null) gone += id; continue }
+                val have = byId.remove(id)
+                front += (have ?: PrismList(id, l.title, createdAt = l.createdAt, updatedAt = now)).copy(
+                    title = l.title.take(200), description = l.description.take(2_000), createdAt = l.createdAt, smart = l.smart, updatedAt = now,
+                )
+            }
+            lib.copy(lists = front + byId.values)
+        }
+        gone.forEach { onDeleted(it) }
+    }
+
+    /** Other devices' changes to playlists' songs: each list made exactly these songs (smart ones and unknown ids left alone). */
+    fun syncSongs(changed: Map<String, List<Song>>) {
+        if (changed.isEmpty()) return
+        change { lib ->
+            val now = System.currentTimeMillis()
+            var moved = false
+            val out = lib.lists.map { l ->
+                val songs = changed[l.id]
+                if (songs == null || l.smart != null) l
+                else { moved = true; l.copy(songs = songs.distinctBy { it.id }.take(MAX_SONGS), updatedAt = now) }
+            }
+            if (!moved) lib else lib.copy(lists = out.sortedByDescending { it.updatedAt })
+        }
+    }
+
+    /** Other devices' saved albums: id → the album, or null: unsaved. */
+    fun syncAlbums(changed: Map<String, SavedAlbum?>) {
+        if (changed.isEmpty()) return
+        change { lib ->
+            val out = lib.albums.filterNot { it.id in changed }.toMutableList()
+            changed.values.filterNotNull().forEach { out += it }
+            lib.copy(albums = out.sortedByDescending { it.savedAt })
+        }
+    }
+
+    /** Other devices' saved YouTube playlists: id (either form, [samePlaylist]) → the bookmark, or null: unsaved. */
+    fun syncSavedPlaylists(changed: Map<String, SavedPlaylist?>) {
+        if (changed.isEmpty()) return
+        change { lib ->
+            val out = lib.playlists.filterNot { p -> changed.keys.any { samePlaylist(it, p.id) } }.toMutableList()
+            changed.values.filterNotNull().forEach { out += it }
+            lib.copy(playlists = out.sortedByDescending { it.savedAt })
+        }
+    }
+
+    /** Other devices' folders: id → its name and created time (the playlists in it stay as they are), or null: deleted. */
+    fun syncFolders(changed: Map<String, PlaylistFolder?>) {
+        if (changed.isEmpty()) return
+        change { lib ->
+            val out = lib.folders.filter { f -> f.id !in changed || changed[f.id] != null }
+                .map { f -> changed[f.id]?.let { c -> f.copy(name = c.name.take(100), createdAt = c.createdAt) } ?: f }
+                .toMutableList()
+            for ((id, f) in changed) if (f != null && out.none { it.id == id }) out += f.copy(name = f.name.take(100), playlists = emptyList())
+            lib.copy(folders = out.sortedBy { it.createdAt })
+        }
+    }
+
+    /**
+     * Other devices' placings: playlist id → the folder it is in, or null: in none. A folder this library doesn't have is
+     * left alone (it was deleted here; the placing goes with it).
+     */
+    fun syncFolderOf(changed: Map<String, String?>) {
+        if (changed.isEmpty()) return
+        change { lib ->
+            var folders = lib.folders
+            for ((playlist, folder) in changed) {
+                if (folder != null && folders.none { it.id == folder }) continue
+                folders = folders.map { f ->
+                    val without = f.playlists.filterNot { samePlaylist(it, playlist) }
+                    if (f.id == folder) f.copy(playlists = without + (f.playlists.firstOrNull { samePlaylist(it, playlist) } ?: playlist)) else f.copy(playlists = without)
+                }
+            }
+            lib.copy(folders = folders)
+        }
+    }
+
+    /** The saved albums, YouTube playlists and folders as they are now (sync reads them with the playlists). */
+    fun savedPlaylists(): List<SavedPlaylist> = _playlists.value
+
     private fun edit(id: String, f: (PrismList) -> PrismList) = change { lib ->
         val l = lib.lists.firstOrNull { it.id == id } ?: return@change lib
         val changed = f(l).copy(updatedAt = System.currentTimeMillis())
@@ -283,7 +385,7 @@ class PrismLibrary(private val dir: File) {
     private fun read(): PrismLibraryFile = runCatching {
         if (!file.isFile) PrismLibraryFile()
         else InnerTube.json.decodeFromString(PrismLibraryFile.serializer(), file.readText())
-    }.getOrElse { PrismLibraryFile() }
+    }.getOrElse { readable = false; PrismLibraryFile() }
 
     private fun write(lib: PrismLibraryFile) {
         runCatching {
