@@ -6187,4 +6187,7 @@
     <string name="cover_picture_sharp">Scherp</string>
     <string name="cover_picture_info">Hoe de hoes achter de speler wordt getekend: wazig en zacht, zoals altijd, of scherp, de hoes zelf. In beide gevallen is hij verduisterd, zodat knoppen en songtekst goed leesbaar blijven.</string>
     <string name="cover_picture_keywords">scherp helder wazig blur hoes achtergrond afbeelding</string>
+    <string name="youtube_s_home_only">Alleen de startpagina van YouTube</string>
+    <string name="youtube_s_home_only_info">Toont alleen wat YouTube Music op zijn startpagina zet: zijn muziek- en podcastrijen, Snelle keuzes, Speed dial en Moods. De eigen onderdelen van Prism (mixes, Replay, snelkoppelingen en de rest) en video\'s blijven weg. Zet het uit en de startpagina is weer precies zoals je hem had.</string>
+    <string name="youtube_s_home_only_keywords">youtube music alleen startpagina onderdelen mixes video podcasts verbergen</string>
 </resources>

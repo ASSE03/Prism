@@ -6096,4 +6096,7 @@
     <string name="cover_picture_sharp">Tajam</string>
     <string name="cover_picture_info">Cara sampul di belakang pemutar digambar: buram dan lembut, seperti biasa, atau tajam, yaitu sampulnya sendiri. Keduanya digelapkan agar tombol dan lirik tetap mudah dibaca.</string>
     <string name="cover_picture_keywords">tajam jelas buram blur sampul latar gambar</string>
+    <string name="youtube_s_home_only">Beranda YouTube saja</string>
+    <string name="youtube_s_home_only_info">Hanya menampilkan apa yang ditaruh YouTube Music di berandanya: rak musik dan podcast, Pilihan cepat, Speed dial, dan Suasana. Bagian milik Prism sendiri (mix, Replay, pintasan, dan lainnya) serta video disembunyikan. Matikan, dan Beranda kembali persis seperti yang Anda atur.</string>
+    <string name="youtube_s_home_only_keywords">youtube music saja beranda bagian mix video podcast sembunyikan</string>
 </resources>

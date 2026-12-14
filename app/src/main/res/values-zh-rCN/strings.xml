@@ -6096,4 +6096,7 @@
     <string name="cover_picture_sharp">清晰</string>
     <string name="cover_picture_info">播放器背后的封面如何绘制：和以往一样模糊柔和，或清晰，即封面本身。两种方式都会稍微调暗，让按钮和歌词保持易读。</string>
     <string name="cover_picture_keywords">清晰 锐利 模糊 虚化 封面 背景 图片</string>
+    <string name="youtube_s_home_only">仅显示 YouTube 的首页</string>
+    <string name="youtube_s_home_only_info">只显示 YouTube Music 放在它首页上的内容：音乐和播客货架、快速选择、快速拨号和心情。Prism 自己的板块（合辑、Replay、快捷方式等）和视频都不显示。关闭后，首页会完全恢复成你原来的样子。</string>
+    <string name="youtube_s_home_only_keywords">youtube music 仅 首页 板块 合辑 视频 播客 隐藏</string>
 </resources>

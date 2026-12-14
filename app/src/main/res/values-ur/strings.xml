@@ -6187,4 +6187,7 @@
     <string name="cover_picture_sharp">واضح</string>
     <string name="cover_picture_info">پلیئر کے پیچھے کور کیسے بنے: پہلے کی طرح دھندلا اور نرم، یا واضح، یعنی خود کور۔ دونوں صورتوں میں اسے ہلکا سا گہرا کیا جاتا ہے تاکہ بٹن اور بول آسانی سے پڑھے جا سکیں۔</string>
     <string name="cover_picture_keywords">واضح صاف دھندلا بلر کور پس منظر تصویر</string>
+    <string name="youtube_s_home_only">صرف YouTube کا ہوم</string>
+    <string name="youtube_s_home_only_info">صرف وہی دکھاتا ہے جو YouTube Music اپنے ہوم پر رکھتا ہے: موسیقی اور پوڈکاسٹ کی شیلف، Quick picks، Speed dial اور Moods۔ Prism کے اپنے حصے (مکس، Replay، شارٹ کٹ اور باقی) اور ویڈیوز چھوڑ دی جاتی ہیں۔ اسے بند کریں تو ہوم بالکل ویسا ہی لوٹ آتا ہے جیسا آپ نے رکھا تھا۔</string>
+    <string name="youtube_s_home_only_keywords">یوٹیوب میوزک صرف ہوم حصے مکس ویڈیو پوڈکاسٹ چھپائیں</string>
 </resources>

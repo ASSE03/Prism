@@ -6096,4 +6096,7 @@
     <string name="cover_picture_sharp">くっきり</string>
     <string name="cover_picture_info">プレーヤーの後ろのカバーの描き方です。これまでどおりのぼかしでやわらかく、またはカバーそのままをくっきりと。どちらも少し暗くして、ボタンや歌詞が読みやすいままです。</string>
     <string name="cover_picture_keywords">くっきり 鮮明 ぼかし ブラー カバー 背景 画像</string>
+    <string name="youtube_s_home_only">YouTubeのホームのみ</string>
+    <string name="youtube_s_home_only_info">YouTube Musicが自分のホームに置くものだけを表示します。音楽とポッドキャストの棚、クイックピック、スピードダイヤル、ムードです。Prism独自のセクション(ミックス、Replay、ショートカットなど)と動画は表示されません。オフにすると、ホームは設定していたとおりに戻ります。</string>
+    <string name="youtube_s_home_only_keywords">youtube music のみ ホーム セクション ミックス 動画 ポッドキャスト 非表示</string>
 </resources>

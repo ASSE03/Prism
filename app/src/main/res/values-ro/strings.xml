@@ -6278,4 +6278,7 @@
     <string name="cover_picture_sharp">Clară</string>
     <string name="cover_picture_info">Cum este desenată coperta din spatele playerului: estompată și moale, ca întotdeauna, sau clară, chiar coperta. În ambele cazuri este întunecată, ca butoanele și versurile să rămână ușor de citit.</string>
     <string name="cover_picture_keywords">clară nețedă estompată blur copertă fundal imagine</string>
+    <string name="youtube_s_home_only">Doar Acasă din YouTube</string>
+    <string name="youtube_s_home_only_info">Arată doar ce pune YouTube Music pe Acasă: rafturile de muzică și podcasturi, Alegeri rapide, Speed dial și Stări. Secțiunile proprii ale Prism (mixuri, Replay, comenzi rapide și restul) și videoclipurile rămân deoparte. Dezactivează-l și Acasă revine exact cum îl aveai.</string>
+    <string name="youtube_s_home_only_keywords">youtube music doar acasă secțiuni mixuri videoclipuri podcasturi ascunde</string>
 </resources>

@@ -485,6 +485,8 @@ val homeLibraryIndex: List<SettingEntry> by lazy {
         onHome(top, tr(R.string.picture), tr(R.string.your_photo), needs = onlyPicture),
         // Customize Home → Sections
         onHome(sections, sections, words(R.string.sections_order_shortcuts_quick_picks_speed, R.string.add_a_section)),
+        // I316 (#826).
+        onHome(sections, tr(R.string.youtube_s_home_only), tr(R.string.youtube_s_home_only_keywords)),
         // Customize Home → Shortcut tiles
         onHome(tiles, tiles, tr(R.string.ch_tiles_keywords)),
         onHome(tiles, tr(R.string.pinned_playlists)),

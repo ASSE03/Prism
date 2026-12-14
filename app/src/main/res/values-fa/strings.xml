@@ -6187,4 +6187,7 @@
     <string name="cover_picture_sharp">واضح</string>
     <string name="cover_picture_info">جلد پشت پخش‌کننده چگونه کشیده شود: محو و نرم، مثل همیشه، یا واضح، یعنی خود جلد. در هر دو حالت کمی تیره می‌شود تا دکمه‌ها و متن آهنگ راحت خوانده شوند.</string>
     <string name="cover_picture_keywords">واضح شفاف محو بلور جلد پس‌زمینه تصویر</string>
+    <string name="youtube_s_home_only">فقط خانهٔ YouTube</string>
+    <string name="youtube_s_home_only_info">فقط چیزی را نشان می‌دهد که YouTube Music در خانهٔ خودش می‌گذارد: قفسه‌های موسیقی و پادکست، Quick picks، Speed dial و Moods. بخش‌های خود Prism (میکس‌ها، Replay، میان‌برها و بقیه) و ویدیوها کنار می‌مانند. خاموشش کنید تا خانه دقیقاً مثل قبل برگردد.</string>
+    <string name="youtube_s_home_only_keywords">یوتیوب موزیک فقط خانه بخش میکس ویدیو پادکست پنهان</string>
 </resources>

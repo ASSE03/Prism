@@ -6187,4 +6187,7 @@
     <string name="cover_picture_sharp">Éles</string>
     <string name="cover_picture_info">Hogyan rajzolódik a lejátszó mögötti borító: elmosva és lágyan, mint eddig, vagy élesen, maga a borító. Mindkét esetben elsötétített, így a gombok és a dalszöveg jól olvasható marad.</string>
     <string name="cover_picture_keywords">éles tiszta elmosott homályos borító háttér kép</string>
+    <string name="youtube_s_home_only">Csak a YouTube főoldala</string>
+    <string name="youtube_s_home_only_info">Csak azt mutatja, amit a YouTube Music a saját főoldalára tesz: zenei és podcastpolcokat, Gyors válogatásokat, Gyorstárcsázót és Hangulatokat. A Prism saját szakaszai (mixek, Replay, parancsikonok és a többi) és a videók kimaradnak. Kikapcsolva a főoldal pontosan úgy tér vissza, ahogy beállítottad.</string>
+    <string name="youtube_s_home_only_keywords">youtube music csak főoldal szakaszok mixek videók podcastok elrejtés</string>
 </resources>

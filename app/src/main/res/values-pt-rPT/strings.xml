@@ -6278,4 +6278,7 @@
     <string name="cover_picture_sharp">Nítida</string>
     <string name="cover_picture_info">Como a capa atrás do leitor é desenhada: desfocada e suave, como sempre, ou nítida, a própria capa. Nos dois casos fica escurecida, para os botões e a letra continuarem fáceis de ler.</string>
     <string name="cover_picture_keywords">nítida clara desfocada borrada capa fundo imagem</string>
+    <string name="youtube_s_home_only">Só o Início do YouTube</string>
+    <string name="youtube_s_home_only_info">Mostra só o que o YouTube Music coloca no Início dele: as prateleiras de música e podcasts, Seleções rápidas, Marcação rápida e Ambientes. As secções do próprio Prism (misturas, Replay, atalhos e o resto) e os vídeos ficam de fora. Desative e o Início volta exatamente como o tinha.</string>
+    <string name="youtube_s_home_only_keywords">youtube music só início secções misturas vídeos podcasts ocultar</string>
 </resources>

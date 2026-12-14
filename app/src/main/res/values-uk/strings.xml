@@ -6369,4 +6369,7 @@
     <string name="cover_picture_sharp">Чітке</string>
     <string name="cover_picture_info">Як малюється обкладинка за плеєром: розмитою й м’якою, як завжди, або чіткою, тобто сама обкладинка. В обох випадках її затемнено, щоб кнопки й текст пісні легко читалися.</string>
     <string name="cover_picture_keywords">чітке різке розмите розмиття обкладинка фон зображення</string>
+    <string name="youtube_s_home_only">Лише головна YouTube</string>
+    <string name="youtube_s_home_only_info">Показує тільки те, що YouTube Music ставить на свою головну: полиці з музикою й подкастами, «Швидкий вибір», Speed dial і «Настрої». Власні розділи Prism (мікси, Replay, ярлики й решта) та відео не показуються. Вимкніть, і головна повернеться саме такою, якою ви її налаштували.</string>
+    <string name="youtube_s_home_only_keywords">youtube music лише головна розділи мікси відео подкасти сховати</string>
 </resources>

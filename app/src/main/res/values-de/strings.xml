@@ -6187,4 +6187,7 @@
     <string name="cover_picture_sharp">Scharf</string>
     <string name="cover_picture_info">Wie das Cover hinter dem Player gezeichnet wird: unscharf und weich wie bisher oder scharf, also das Cover selbst. In beiden Fällen ist es abgedunkelt, damit Tasten und Songtext gut lesbar bleiben.</string>
     <string name="cover_picture_keywords">scharf klar unscharf verschwommen blur cover hintergrund bild</string>
+    <string name="youtube_s_home_only">Nur YouTubes Startseite</string>
+    <string name="youtube_s_home_only_info">Zeigt nur, was YouTube Music auf seine Startseite legt: Musik- und Podcast-Regale, Schnellauswahl, Speed Dial und Moods. Prisms eigene Bereiche (Mixe, Replay, Kurzbefehle und der Rest) und Videos bleiben weg. Wenn du es ausschaltest, ist die Startseite wieder genau so, wie du sie hattest.</string>
+    <string name="youtube_s_home_only_keywords">youtube music nur startseite bereiche mixe videos podcasts ausblenden</string>
 </resources>

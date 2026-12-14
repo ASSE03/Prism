@@ -623,6 +623,11 @@ data class HomePrefs(
     val podcastsButton: Boolean = true,
     /** I196 (1.8.9.5, #730): how many rows Home's Speed dial has (3 as before, or 5 or 6). */
     val speedDialRows: Int = 3,
+    /**
+     * I316 (1.9.0, #826): "YouTube's Home only". On, Home shows only what YouTube Music sends (see [AppSettings.homeAsShown]); the
+     * sections below stay stored as the listener set them, so turning it off puts everything back. Off by default.
+     */
+    val youtubeOnly: Boolean = false,
 )
 
 /** Library's views, columns, tabs and tiles (1.8.7: moved out of [AppSettings] into a group of their own). */
@@ -1717,6 +1722,9 @@ object HomeSections {
     const val KIND_VIDEOS = "VIDEOS"
     const val KIND_PODCASTS = "PODCASTS"
 
+    /** I316: whether a Home section is YouTube Music's own (its shelves, Moods, Quick picks, Speed dial), not made by Prism. */
+    fun isYouTubes(key: String) = key.startsWith(YT_PREFIX) || key == MOODS || key == QUICK_PICKS || key == SPEED_DIAL
+
     val defaults = listOf(
         HomeSectionConfig(REPLAY, "Replay teaser", style = SectionStyle.HERO),
         HomeSectionConfig(GREETING, TILES_TITLE, style = SectionStyle.HERO),
@@ -2186,6 +2194,24 @@ data class AppSettings(
      * visualizer, the drifting color mesh, focus blur and glow in the lyrics, the picture at the top of Home, and
      * motion (as Reduce motion). Nothing stored changes.
      */
+    /**
+     * I316 (1.9.0, #826): Home as it is drawn. With [HomePrefs.youtubeOnly] off this is the settings as they are. On, it is
+     * the same settings seen through Home's own switches: every section that isn't YouTube Music's (Prism's mixes, Replay,
+     * shortcuts, pins, rules...) hidden, videos left off, podcasts kept, Quick picks and Speed dial as YouTube sends them.
+     * Nothing stored changes, so turning it off puts back exactly what the listener had set.
+     */
+    fun homeAsShown(): AppSettings {
+        if (!home.youtubeOnly) return this
+        return copy(
+            home = home.copy(
+                layout = home.layout.map { if (HomeSections.isYouTubes(it.key)) it else it.copy(visible = false) },
+                hideKinds = home.hideKinds + HomeSections.KIND_VIDEOS - HomeSections.KIND_PODCASTS,
+            ),
+            behavior = behavior.copy(quickPicksSource = QuickPicksSource.YOUTUBE),
+            speedDialYouTubeOnly = true,
+        )
+    }
+
     fun effective(): AppSettings {
         if (!performanceMode) return this
         // #614 (1.8.8.5): the parts the listener keeps running stay as they chose them.
@@ -2752,6 +2778,8 @@ class SettingsRepository(
         val libraryFoldersLast = booleanPreferencesKey("library_folders_last")
         val libraryLastTab = stringPreferencesKey("library_last_tab")
         val speedDialRows = intPreferencesKey("speed_dial_rows")
+        // 1.9.0 (I316, #826, [HomePrefs.youtubeOnly]).
+        val homeYoutubeOnly = booleanPreferencesKey("home_youtube_only")
         val lockScreenPlayerLook = booleanPreferencesKey("lock_screen_player_look")
         val albumHeroCover = booleanPreferencesKey("album_hero_cover")
         // 1.8.0 player editor ([PlayerParts]): the hidden parts are part of a Look, the menu's choices aren't.
@@ -2949,7 +2977,7 @@ class SettingsRepository(
                 // 1.8.9.5: a device permission (L2) and its place, the car (L3), the equalizer's kind (I103), the screen's
                 // refresh (I139, like smooth_scrolling), Library's tabs and folders (I167, I168), Home's contents (I196).
                 "floating_lyrics", "floating_lyrics_place", "floating_lyrics_size", "car_lyrics_translation", "eq_compatible", "screen_speed",
-                "library_hidden_tabs", "library_hide_buttons", "library_folders_last", "speed_dial_rows", "pause_on_duck",
+                "library_hidden_tabs", "library_hide_buttons", "library_folders_last", "speed_dial_rows", "pause_on_duck", "home_youtube_only",
                 // 1.8.9.6 (I297, #812): what the car's held buttons do is how you use Prism, not a look.
                 "car_hold_seeks",
                 // 1.8.9.6 (I318, #659, #750): how a playlist's total length is formatted is a display preference, not a look.
@@ -3360,6 +3388,7 @@ class SettingsRepository(
                 continueLine = p[K.homeContinue] ?: d.home.continueLine,
                 customizeTopButton = p[K.homeCustomizeTopButton] ?: d.home.customizeTopButton,
                 podcastsButton = p[K.homePodcastsButton] ?: d.home.podcastsButton,
+                youtubeOnly = p[K.homeYoutubeOnly] ?: d.home.youtubeOnly,
                 speedDialRows = (p[K.speedDialRows] ?: d.home.speedDialRows).let { if (it in listOf(3, 5, 6)) it else d.home.speedDialRows },
             ),
             library = LibraryPrefs(
@@ -4404,6 +4433,7 @@ class SettingsRepository(
     fun setLibraryHideButtons(v: Set<String>) = edit { it[K.libraryHideButtons] = v.sorted().joinToString(",") }
     fun setPlaylistLengthFormat(v: PlaylistLengthFormat) = edit { it[K.playlistLengthFormat] = v.name }
     fun setLibraryFoldersLast(v: Boolean) = edit { it[K.libraryFoldersLast] = v }
+    fun setHomeYouTubeOnly(v: Boolean) = edit { it[K.homeYoutubeOnly] = v }
     fun setSpeedDialRows(v: Int) = edit { it[K.speedDialRows] = if (v in listOf(3, 5, 6)) v else 3 }
     fun setPlaylistHeroCover(v: Boolean) = edit { it[K.playlistHeroCover] = v }
     fun setFrostedPages(v: Boolean) = edit { it[K.frostedPages] = v }

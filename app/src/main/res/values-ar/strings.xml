@@ -6551,4 +6551,7 @@
     <string name="cover_picture_sharp">حادة</string>
     <string name="cover_picture_info">طريقة رسم الغلاف خلف المشغّل: ضبابي وناعم كما كان دائمًا، أو حاد وهو الغلاف نفسه. يُعتَّم في الحالتين لتبقى الأزرار والكلمات سهلة القراءة.</string>
     <string name="cover_picture_keywords">حاد واضح ضبابي غلاف خلفية صورة</string>
+    <string name="youtube_s_home_only">الصفحة الرئيسية من YouTube فقط</string>
+    <string name="youtube_s_home_only_info">يعرض فقط ما يضعه YouTube Music في صفحته الرئيسية: رفوف الموسيقى والبودكاست والاختيارات السريعة والاتصال السريع والأمزجة. تُخفى أقسام Prism الخاصة (الخلطات وReplay والاختصارات وغيرها) والفيديوهات. أوقفه وتعود الصفحة الرئيسية كما كانت تمامًا.</string>
+    <string name="youtube_s_home_only_keywords">يوتيوب ميوزك فقط الرئيسية أقسام خلطات فيديو بودكاست إخفاء</string>
 </resources>

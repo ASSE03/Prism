@@ -6369,4 +6369,7 @@
     <string name="cover_picture_sharp">Ostrý</string>
     <string name="cover_picture_info">Jak se kreslí obal za přehrávačem: rozostřený a jemný, jako vždy, nebo ostrý, tedy samotný obal. V obou případech je ztmavený, aby tlačítka a text písně zůstaly dobře čitelné.</string>
     <string name="cover_picture_keywords">ostrý jasný rozostřený rozmazaný obal pozadí obrázek</string>
+    <string name="youtube_s_home_only">Jen domovská stránka YouTube</string>
+    <string name="youtube_s_home_only_info">Ukáže jen to, co YouTube Music dává na svou domovskou stránku: hudební a podcastové police, Rychlé výběry, Rychlou volbu a Nálady. Vlastní sekce Prism (mixy, Replay, zkratky a další) a videa se vynechají. Po vypnutí se domů vrátí vše přesně tak, jak jste to měli.</string>
+    <string name="youtube_s_home_only_keywords">youtube music jen domů sekce mixy videa podcasty skrýt</string>
 </resources>

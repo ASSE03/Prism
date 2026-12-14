@@ -6096,4 +6096,7 @@
     <string name="cover_picture_sharp">Tajam</string>
     <string name="cover_picture_info">Cara muka depan di belakang pemain dilukis: kabur dan lembut, seperti biasa, atau tajam, iaitu muka depan itu sendiri. Kedua-duanya digelapkan supaya butang dan lirik mudah dibaca.</string>
     <string name="cover_picture_keywords">tajam jelas kabur blur muka depan latar gambar</string>
+    <string name="youtube_s_home_only">Laman Utama YouTube sahaja</string>
+    <string name="youtube_s_home_only_info">Hanya menunjukkan apa yang diletakkan YouTube Music di Laman Utamanya: rak muzik dan podcast, Pilihan pantas, Speed dial dan Mood. Bahagian Prism sendiri (campuran, Replay, pintasan dan lain-lain) serta video ditinggalkan. Matikan dan Laman Utama kembali tepat seperti yang anda tetapkan.</string>
+    <string name="youtube_s_home_only_keywords">youtube music sahaja laman utama bahagian campuran video podcast sembunyi</string>
 </resources>

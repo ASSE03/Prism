@@ -6187,4 +6187,7 @@
     <string name="cover_picture_sharp">Καθαρή</string>
     <string name="cover_picture_info">Πώς σχεδιάζεται το εξώφυλλο πίσω από το πρόγραμμα αναπαραγωγής: θολό και απαλό, όπως πάντα, ή καθαρό, δηλαδή το ίδιο το εξώφυλλο. Και στις δύο περιπτώσεις σκουραίνει, ώστε τα κουμπιά και οι στίχοι να διαβάζονται εύκολα.</string>
     <string name="cover_picture_keywords">καθαρό ευκρινές θολό θόλωμα εξώφυλλο φόντο εικόνα</string>
+    <string name="youtube_s_home_only">Μόνο η αρχική του YouTube</string>
+    <string name="youtube_s_home_only_info">Εμφανίζει μόνο ό,τι βάζει το YouTube Music στην αρχική του: ράφια μουσικής και podcast, Γρήγορες επιλογές, Speed dial και Moods. Οι ενότητες του ίδιου του Prism (μίξεις, Replay, συντομεύσεις κ.ά.) και τα βίντεο παραλείπονται. Αν το απενεργοποιήσετε, η αρχική επιστρέφει ακριβώς όπως την είχατε.</string>
+    <string name="youtube_s_home_only_keywords">youtube music μόνο αρχική ενότητες μίξεις βίντεο podcast απόκρυψη</string>
 </resources>

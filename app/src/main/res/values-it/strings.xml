@@ -6278,4 +6278,7 @@
     <string name="cover_picture_sharp">Nitida</string>
     <string name="cover_picture_info">Come viene disegnata la copertina dietro il lettore: sfocata e morbida, come sempre, oppure nitida, cioè la copertina stessa. In entrambi i casi è scurita, così pulsanti e testo restano ben leggibili.</string>
     <string name="cover_picture_keywords">nitida chiara sfocata sfocatura copertina sfondo immagine</string>
+    <string name="youtube_s_home_only">Solo la Home di YouTube</string>
+    <string name="youtube_s_home_only_info">Mostra solo ciò che YouTube Music mette nella sua Home: i suoi scaffali di musica e podcast, Selezioni rapide, Speed dial e Mood. Le sezioni di Prism (mix, Replay, scorciatoie e il resto) e i video restano fuori. Disattivalo e la Home torna esattamente come l’avevi.</string>
+    <string name="youtube_s_home_only_keywords">youtube music solo home sezioni mix video podcast nascondi</string>
 </resources>

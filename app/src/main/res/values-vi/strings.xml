@@ -6096,4 +6096,7 @@
     <string name="cover_picture_sharp">Nét</string>
     <string name="cover_picture_info">Cách vẽ ảnh bìa phía sau trình phát: mờ và mềm như mọi khi, hoặc nét, chính là ảnh bìa. Cả hai đều được làm tối đi để nút và lời bài hát luôn dễ đọc.</string>
     <string name="cover_picture_keywords">nét rõ mờ làm mờ blur bìa nền hình ảnh</string>
+    <string name="youtube_s_home_only">Chỉ Trang chủ của YouTube</string>
+    <string name="youtube_s_home_only_info">Chỉ hiện những gì YouTube Music đặt trên Trang chủ của nó: các kệ nhạc và podcast, Chọn nhanh, Quay số nhanh và Tâm trạng. Các mục riêng của Prism (bản mix, Replay, lối tắt và phần còn lại) và video sẽ bị bỏ ra. Tắt đi thì Trang chủ trở lại đúng như bạn đã đặt.</string>
+    <string name="youtube_s_home_only_keywords">youtube music chỉ trang chủ mục mix video podcast ẩn</string>
 </resources>

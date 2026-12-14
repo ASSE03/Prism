@@ -6278,4 +6278,7 @@
     <string name="cover_picture_sharp">Nette</string>
     <string name="cover_picture_info">Comment la pochette est dessinée derrière le lecteur : floue et douce, comme toujours, ou nette, la pochette elle-même. Elle est assombrie dans les deux cas, pour que les boutons et les paroles restent faciles à lire.</string>
     <string name="cover_picture_keywords">nette claire floue flou pochette fond image</string>
+    <string name="youtube_s_home_only">Accueil de YouTube uniquement</string>
+    <string name="youtube_s_home_only_info">Affiche seulement ce que YouTube Music met sur son Accueil : ses étagères de musique et de podcasts, Sélections rapides, Accès rapide et Ambiances. Les sections propres à Prism (mix, Replay, raccourcis et le reste) et les vidéos sont laissées de côté. Désactivez-le et l’Accueil revient exactement comme vous l’aviez.</string>
+    <string name="youtube_s_home_only_keywords">youtube music seulement accueil sections mix vidéos podcasts masquer</string>
 </resources>

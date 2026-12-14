@@ -6278,4 +6278,7 @@
     <string name="cover_picture_sharp">חדה</string>
     <string name="cover_picture_info">איך העטיפה שמאחורי הנגן מצוירת: מטושטשת ורכה, כמו תמיד, או חדה, העטיפה עצמה. בשני המקרים היא מוחשכת מעט, כדי שהכפתורים והמילים יישארו קלים לקריאה.</string>
     <string name="cover_picture_keywords">חד ברור מטושטש טשטוש עטיפה רקע תמונה</string>
+    <string name="youtube_s_home_only">רק הבית של YouTube</string>
+    <string name="youtube_s_home_only_info">מציג רק את מה ש-YouTube Music שם בדף הבית שלו: מדפי מוזיקה ופודקאסטים, Quick picks, Speed dial ו-Moods. החלקים של Prism עצמה (מיקסים, Replay, קיצורים ועוד) וסרטונים נשארים בחוץ. כבו אותו והבית חוזר בדיוק כפי שהיה.</string>
+    <string name="youtube_s_home_only_keywords">יוטיוב מיוזיק רק בית חלקים מיקסים סרטונים פודקאסטים הסתר</string>
 </resources>

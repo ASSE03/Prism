@@ -6187,4 +6187,7 @@
     <string name="cover_picture_sharp">Keskin</string>
     <string name="cover_picture_info">Oynatıcının arkasındaki kapağın nasıl çizileceği: her zamanki gibi bulanık ve yumuşak ya da keskin, yani kapağın kendisi. İkisinde de düğmeler ve şarkı sözleri rahat okunsun diye karartılır.</string>
     <string name="cover_picture_keywords">keskin net bulanık blur kapak arka plan resim</string>
+    <string name="youtube_s_home_only">Yalnızca YouTube\'un Ana sayfası</string>
+    <string name="youtube_s_home_only_info">Yalnızca YouTube Music\'in kendi Ana sayfasına koyduklarını gösterir: müzik ve podcast rafları, Hızlı seçimler, Hızlı arama ve Ruh halleri. Prism\'in kendi bölümleri (karışımlar, Replay, kısayollar ve gerisi) ile videolar dışarıda kalır. Kapatırsanız Ana sayfa tam eskisi gibi geri gelir.</string>
+    <string name="youtube_s_home_only_keywords">youtube music yalnızca ana sayfa bölümler karışımlar video podcast gizle</string>
 </resources>
