@@ -6122,7 +6122,7 @@
     <string name="tour_190_everywhere_about">A Prism mostantól a számítógépedre is eljön, és a lejátszási listáid követhetnek.</string>
     <string name="tour_190_everywhere_point_1">Prism Windowsra, előnézet: jelentkezz be vele erről a telefonról a Prism Connecttel</string>
     <string name="tour_190_everywhere_point_2">„%1$s”: a Prism lejátszási listáid minden eszközön, amely be van jelentkezve a fiókodba</string>
-    <string name="tour_190_everywhere_point_3">Máshol módosított kedvelések és lejátszási listák megérkeznek, amikor megnyitod a Prismet</string>
+    <string name="tour_190_everywhere_point_3">%1$s: a lejátszási listáid, Lookjaid és a Replay ugyanaz a telefonodon és a számítógépeden az otthoni Wi-Fin</string>
     <string name="tour_190_everywhere_point_4">„%1$s”: válaszd ki, mit listázzon az Android Auto; egy előadónál az összes száma látszik</string>
     <string name="tour_190_everywhere_coach">Koppints erre a bekapcsolásához: „%1$s”.</string>
     <string name="tour_190_also_feed">„%1$s”: neked új dalok, mind a legjobb részénél, a Felfedezésben</string>

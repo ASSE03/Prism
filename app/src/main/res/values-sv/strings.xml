@@ -6122,7 +6122,7 @@
     <string name="tour_190_everywhere_about">Prism kommer nu till din dator, och dina spellistor kan följa med dig.</string>
     <string name="tour_190_everywhere_point_1">Prism för Windows, en förhandsvisning: logga in det från den här telefonen med Prism Connect</string>
     <string name="tour_190_everywhere_point_2">%1$s: dina Prism-spellistor på varje enhet som är inloggad på ditt konto</string>
-    <string name="tour_190_everywhere_point_3">Gillanden och spellistor som ändrats någon annanstans kommer in när du öppnar Prism</string>
+    <string name="tour_190_everywhere_point_3">%1$s: dina spellistor, Looks och Replay, likadana på mobilen och datorn på wifi hemma</string>
     <string name="tour_190_everywhere_point_4">%1$s: välj vad Android Auto listar; en artist visar alla sina låtar</string>
     <string name="tour_190_everywhere_coach">Tryck på %1$s för att slå på det.</string>
     <string name="tour_190_also_feed">%1$s: låtar som är nya för dig, var och en från sin bästa del, i Utforska</string>

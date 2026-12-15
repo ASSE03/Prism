@@ -483,7 +483,7 @@ data class BehaviorPrefs(
     /**
      * Phone/desktop sync (plan-sync.md D3): Looks and the settings that mean the same on both devices are kept the same
      * across the devices this one syncs with. On by default (D3, the owner's word 14 Dec 2026); per-device settings never
-     * sync. Settings → Speakers, TVs & browser → Sync.
+     * sync. Settings → Speakers & TVs → Sync.
      */
     val syncLookSettings: Boolean = true,
     /** 1.8.6: Canvas's choices beyond Off / On the cover / Full screen ([CanvasPrefs.enabled], [CanvasPrefs.fillsBackground]). */

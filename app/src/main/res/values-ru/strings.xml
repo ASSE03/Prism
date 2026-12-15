@@ -6304,7 +6304,7 @@
     <string name="tour_190_everywhere_about">Prism теперь приходит и на твой компьютер, а плейлисты могут следовать за тобой.</string>
     <string name="tour_190_everywhere_point_1">Prism для Windows, предпросмотр: войди в него с этого телефона через Prism Connect</string>
     <string name="tour_190_everywhere_point_2">«%1$s»: твои плейлисты Prism на каждом устройстве, где выполнен вход в твой аккаунт</string>
-    <string name="tour_190_everywhere_point_3">Лайки и плейлисты, изменённые в другом месте, появятся, когда ты откроешь Prism</string>
+    <string name="tour_190_everywhere_point_3">%1$s: твои плейлисты, оформления и Replay одинаковы на телефоне и компьютере в домашней сети Wi-Fi</string>
     <string name="tour_190_everywhere_point_4">«%1$s»: выбери, что показывает Android Auto; у исполнителя видны все его песни</string>
     <string name="tour_190_everywhere_coach">Нажми «%1$s», чтобы включить это.</string>
     <string name="tour_190_also_feed">«%1$s»: песни, новые для тебя, каждая с лучшего места, в разделе «Обзор»</string>

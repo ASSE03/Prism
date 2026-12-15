@@ -6031,7 +6031,7 @@
     <string name="tour_190_everywhere_about">Prism がパソコンにも登場し、プレイリストもついてきます。</string>
     <string name="tour_190_everywhere_point_1">Windows 版 Prism（プレビュー）：Prism Connect で、このスマートフォンからサインインできます</string>
     <string name="tour_190_everywhere_point_2">%1$s：アカウントにサインインしたすべての端末で Prism のプレイリストを利用</string>
-    <string name="tour_190_everywhere_point_3">ほかで変更したいいねやプレイリストが、Prism を開くと反映されます</string>
+    <string name="tour_190_everywhere_point_3">%1$s: プレイリスト、Look、Replayが、自宅のWi-Fiでスマホとパソコンで同じになります</string>
     <string name="tour_190_everywhere_point_4">%1$s：Android Auto に表示する内容を選べます。アーティストはすべての曲を表示</string>
     <string name="tour_190_everywhere_coach">「%1$s」をタップしてオンにします。</string>
     <string name="tour_190_also_feed">%1$s：初めて出会う曲を、それぞれのいちばんいい部分から、探索で</string>

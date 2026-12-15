@@ -6031,7 +6031,7 @@
     <string name="tour_190_everywhere_about">이제 Prism이 컴퓨터에도 와요. 재생목록도 함께 따라갈 수 있어요.</string>
     <string name="tour_190_everywhere_point_1">Windows용 Prism(미리보기): Prism Connect로 이 휴대전화에서 로그인하세요</string>
     <string name="tour_190_everywhere_point_2">%1$s: 계정에 로그인한 모든 기기에서 Prism 재생목록 사용</string>
-    <string name="tour_190_everywhere_point_3">다른 곳에서 바꾼 좋아요와 재생목록이 Prism을 열 때 들어와요</string>
+    <string name="tour_190_everywhere_point_3">%1$s: 집 Wi-Fi에서 플레이리스트, Look, Replay가 휴대폰과 컴퓨터에서 똑같아요</string>
     <string name="tour_190_everywhere_point_4">%1$s: Android Auto에 보여 줄 항목을 고르세요. 아티스트는 모든 곡을 보여 줘요</string>
     <string name="tour_190_everywhere_coach">%1$s 항목을 탭해 켜세요.</string>
     <string name="tour_190_also_feed">%1$s: 처음 만나는 곡을 가장 좋은 부분부터, 탐색에서</string>

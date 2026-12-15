@@ -75,7 +75,7 @@ internal object ConnectTags {
 }
 
 /**
- * Settings → Speakers, TVs & browser (1.8.4's map, plan §2.3), built with the kit: Prism on a TV, the browser remote
+ * Settings → Speakers & TVs (1.8.4's map, plan §2.3), built with the kit: Prism on a TV, the browser remote
  * and handoff. This file is the only place for the page: its composable, its lines in Settings' search
  * ([speakersTvsBrowserIndex]), its "Reset this page" keys ([speakersTvsBrowserLookKeys]), its line on the root
  * ([speakersTvsBrowserValue]) and the old group names it answers to ([speakersTvsBrowserOldGroups]).
@@ -142,7 +142,7 @@ internal fun syncNowValue(state: SyncState, newest: Long?): String = when (state
     else -> lastSyncedLine(newest)
 }
 
-/** "Settings → Speakers, TVs & browser → Sync → Pair a device", in this language: where the computer's QR is. */
+/** "Settings → Speakers & TVs → Sync → Pair a device", in this language: where the computer's QR is. */
 internal fun syncWhereOnComputer(): String =
     tr(R.string.device_sync_where, tr(R.string.settings), page.title, tr(R.string.device_sync), tr(R.string.device_sync_pair))
 
@@ -445,7 +445,7 @@ internal fun ConnectSheetText(text: String) {
 // ---------------------------------------------------------------------------- The page's other parts
 
 /**
- * The root's line for Speakers, TVs & browser: what's on of the browser remote and handoff, or what the page is for
+ * The root's line for Speakers & TVs: what's on of the browser remote and handoff, or what the page is for
  * when neither is.
  */
 fun speakersTvsBrowserValue(s: AppSettings, dark: Boolean): String =
