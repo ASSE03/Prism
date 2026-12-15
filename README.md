@@ -39,6 +39,8 @@ Updates: when there's a new version, tap the banner on Home. Your downloads, his
 
 **On a TV** (Android TV or Google TV): type code **8986606** into the Downloader app on the TV. Or, on your phone, turn on Settings → Speakers, TVs & browser → Share Prism with a TV, then type the address it shows into the TV.
 
+**On a computer** (Windows, preview): download **Prism-Setup-1.9.0-preview.msi** from the [latest release](../../releases/latest) and run it. The preview isn't signed yet, so Windows may warn you: choose More info, then Run anyway. Then sign it in from your phone with Prism Connect.
+
 ### If Android says "App was denied access"
 
 The optional lock screen player and the optional floating lyrics need a permission called "Display over other apps". From Android 13, Android may refuse it at first, because Prism doesn't come from a store. To allow it:
@@ -49,18 +51,18 @@ The optional lock screen player and the optional floating lyrics need a permissi
 
 Prism walks you through this on the setting's page. It uses the permission only to bring its player up on your lock screen and, if you turn on floating lyrics, to show their small bubble over other apps. Nothing else is ever drawn over other apps, and turning floating lyrics off takes the bubble away at once.
 
-## New in 1.8.7
+## New in 1.9.0
 
-It just plays: this release is about the song you picked playing, and playing on.
+Prism, everywhere: Prism comes to your computer, and your music follows you.
 
-- **No more skips from a network hiccup:** Prism tries again from the same place, and waits when the phone is offline.
-- **"This song can't be played" on one Wi-Fi network:** Prism tries another way and remembers what worked there.
-- **Is playback working?** A check in Settings → Backup & about that says, in plain words, what works on your phone and network.
-- **The right lyrics:** another song's lyrics are refused, and missing lyrics come back sooner.
-- **Keep lyrics showing:** the line being sung stays over a full-screen Canvas.
-- **Lighter:** the open player asks less of the phone's processor.
+- **Prism for Windows (preview):** your library, lyrics and downloads on a computer, signed in from your phone.
+- **Your playlists on every device:** Prism can keep its playlists in your YouTube account (off until you turn it on).
+- **Swipe feed (preview):** songs new to you, each starting at its best part.
+- **Score my singing (preview):** Sing scores how close you are to the song's own voice.
+- **Skip AI-made songs:** leave AI artists out of the music Prism picks for you (off until you turn it on).
+- **More for your car, TV and speakers:** choose Android Auto's folders, all of an artist's top songs in the car, lyrics over the blurred cover on TV.
 
-Everything is worked out on your phone. See every change in the [changelog](CHANGELOG.md).
+There's still no Prism server: it all runs on your phone and computer. See every change in the [changelog](CHANGELOG.md).
 
 ## What Prism does
 
