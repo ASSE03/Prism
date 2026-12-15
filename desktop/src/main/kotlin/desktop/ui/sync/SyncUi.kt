@@ -130,13 +130,13 @@ fun syncNowLine(state: SyncState): String? = when (state) {
     else -> null
 }
 
-/** "Settings → Speakers, TVs & browser → Sync → Pair a device", in this language. */
+/** "Settings → Speakers & TVs → Sync → Pair a device", in this language. */
 fun syncPath(): String = listOf(
     tr(R.string.settings), desktop.ui.settings.SettingsPage.SPEAKERS_TVS_BROWSER.title, tr(R.string.device_sync), tr(R.string.device_sync_pair),
 ).joinToString(" → ")
 
 /**
- * Settings → Speakers, TVs & browser → Sync (desktop): the phones this computer syncs with (each with when it last
+ * Settings → Speakers & TVs → Sync (desktop): the phones this computer syncs with (each with when it last
  * synced; a click shows "Forget this device"), Sync now, Pair a device (the QR a phone scans, with the address and code
  * to type when the camera can't read it; listening only while shown), and "Keep look and settings the same" (D3).
  * Signed in already, pairing here doesn't sign in again; away from home the browser sign-in works and this pairs later.
