@@ -865,6 +865,78 @@ class AppContainer(val app: Application) {
 
     /** Prism Connect: playback moving between Prism devices on the same Wi-Fi. */
     val handoff by lazy { com.prism.music.connect.Handoff(app, this) }
+
+    /**
+     * Phone/desktop sync on this phone (plan-sync.md Part 2): the adapters' runner on the phone's stores, its requests
+     * over [syncLink] (each session's account check first, then data), other devices' requests answered by it, and the
+     * engine forgetting a pairing as it goes. Never on a TV (its link never starts). Made off the main thread by [sync]'s
+     * controls once a computer is paired (at start too: see the container's last `init`), or by the hourly worker.
+     */
+    val phoneSync: com.prism.music.sync.PhoneSync get() = phoneSyncLazy.value
+    private val phoneSyncLazy = lazy {
+        com.prism.music.sync.PhoneSync.of(this, handoff.syncPairings).also { s ->
+            s.start(app)
+            if (!handoff.isTv) {
+                val gate = com.prism.music.sync.link.SyncAccountGate({ handoff.ensureSyncAccount() }, handoff.syncPairings)
+                com.prism.music.sync.link.SyncLinkTransport.plug(s.runner, syncLink, gate, handoff.syncPairings, scope) { android.util.Log.w("PrismSync", it) }
+            }
+        }
+    }
+    /**
+     * Phone/desktop sync's controls: Settings → Sync and the setup after a computer pairs read it. Cheap on the main
+     * thread: [phoneSync]'s runner is made off it, once a computer is paired or a sync is asked for.
+     */
+    @get:Synchronized @set:Synchronized
+    var sync: com.prism.music.sync.control.SyncControl
+        get() = syncSet ?: com.prism.music.sync.control.DeferredSyncControl(
+            handoff.syncPairings, scope,
+            failedWords = { app.getString(com.prism.music.sync.SyncWords.reasonId(com.prism.music.sync.SyncFailure.DATA)) },
+            log = { android.util.Log.w("PrismSync", it) },
+        ) { phoneSync.control }.also { syncSet = it }
+        set(v) { syncSet = v }
+
+    /** Whether [phoneSync] has been made (tests). */
+    val phoneSyncMade: Boolean get() = phoneSyncLazy.isInitialized()
+    private var syncSet: com.prism.music.sync.control.SyncControl? = null
+
+    /**
+     * The once-only "Keep Prism's playlists in your YouTube account?" sheet (D2) at a sync pairing: the playlist mirror's
+     * own ([com.prism.music.data.PrismPlaylistMirror.ask]: once ever, `playlist_mirror_offered`; off until Yes).
+     */
+    @Volatile var mirrorOffer: com.prism.music.sync.control.MirrorOffer = com.prism.music.sync.control.MirrorOffer { playlistMirror.ask() }
+
+    /** The phone's home network for sync: Wi-Fi or Ethernet, never mobile data or a VPN. */
+    private val syncHome by lazy { com.prism.music.sync.link.AndroidSyncHome(app) }
+
+    /**
+     * Home-network sync's transport (plan-sync.md Part 2): only for the computers the setup marked for sync
+     * ([com.prism.music.connect.Handoff.syncPairings]), only on the home network (bound to its address, answering its
+     * subnet only, started again when it changes), never on a TV. The sync engine answers through its handler.
+     */
+    val syncLink: com.prism.music.sync.link.SyncNode by lazy {
+        com.prism.music.sync.link.SyncNode(
+            me = { handoff.device },
+            kind = com.prism.music.sync.link.SyncIds.KIND_PHONE,
+            pairings = handoff.syncPairings,
+            home = syncHome.home,
+            discovery = {
+                com.prism.music.sync.link.AndroidSyncDiscovery(app.getSystemService(android.net.nsd.NsdManager::class.java), scope, syncHome.network) {
+                    if (syncLink.patient) com.prism.music.sync.link.AndroidSyncDiscovery.PATIENT_RESOLVE_MS else com.prism.music.sync.link.AndroidSyncDiscovery.RESOLVE_MS
+                }
+            },
+            scope = scope,
+            kindOf = handoff::kindOf,
+            // Calls go out on the home Wi-Fi or Ethernet itself, never through a VPN or mobile data.
+            bind = { s -> (syncHome.network ?: throw java.io.IOException("no home network")).bindSocket(s) },
+            // Each computer's last address that worked: called directly when mDNS doesn't find it.
+            addresses = app.getSharedPreferences(SYNC_ADDRESSES, 0).let { p ->
+                com.prism.music.sync.link.SyncAddressBook.Saved({ p.getString("a", null) }, { p.edit().putString("a", it).apply() })
+            },
+        )
+    }
+    init {
+        scope.launch(kotlinx.coroutines.Dispatchers.IO) { if (!handoff.isTv) syncLink.start() }
+    }
     init {
         scope.launch {
             settings.flow.map { it.webRemote }.distinctUntilChanged().collect { on ->
@@ -875,6 +947,19 @@ class AppContainer(val app: Application) {
             // A TV is always reachable for the phones paired with it (1.8.0: the phone as its remote); it takes new
             // pairings only while its pairing screen is open.
             settings.flow.map { it.handoffAvailable }.distinctUntilChanged().collect { on -> handoff.setAvailable(on || handoff.isTv) }
+        }
+        scope.launch {
+            // Phone/desktop sync: a sign-in to another YouTube account drops this phone's sync marks, even while its data
+            // sync id isn't known yet (a switch seen from the session itself); marks made meanwhile take the id once it
+            // arrives. Signing out keeps them.
+            var before: com.prism.music.sync.control.SyncSession? = null
+            settings.flow.map { com.prism.music.sync.control.SyncSession.of(it.isLoggedIn, it.cookie, it.authUser, it.dataSyncId, it.accountEmail) }
+                .distinctUntilChanged()
+                .collect { now ->
+                    if (com.prism.music.sync.control.SyncSession.switched(before, now)) handoff.syncPairings.accountSwitched()
+                    handoff.syncPairings.accountChanged(now?.let { com.prism.music.sync.control.SyncAccount.key(it.dataSyncId) })
+                    before = now
+                }
         }
         // White light / Spectrum: the home-screen widgets are drawn again to match.
         scope.launch {
@@ -1107,6 +1192,9 @@ class AppContainer(val app: Application) {
 
         /** The saved preferences [downloadSoundOf] reads (with the downloads in a backup). */
         const val DOWNLOAD_SOUNDS = "download_sound_from"
+
+        /** Sync's computers' last addresses that worked ([syncLink]): this phone's network, never in a backup. */
+        const val SYNC_ADDRESSES = "sync_link_addresses"
 
         /**
          * Records [id]'s full length in [cache] once all of it is saved there. The cache only learns a length from a
@@ -1435,5 +1523,11 @@ class AppContainer(val app: Application) {
                 com.prism.music.data.AppCaches.Part("shared pictures", { com.prism.music.data.AppCaches.dirBytes(share) }, { com.prism.music.data.AppCaches.emptyDir(share) }),
             ),
         )
+    }
+
+    // Last, once every part phone sync reads is made: sync's controls are taken off the main thread, never on a TV; with
+    // a computer paired (now or later) they build the phone's sync ([phoneSync]), which answers the computer from then on.
+    init {
+        scope.launch(kotlinx.coroutines.Dispatchers.IO) { if (!handoff.isTv) runCatching { sync } }
     }
 }

@@ -228,6 +228,8 @@ fun main(args: Array<String>) {
             }
             // The downloads are made further down (they read the likes): a like reaches them once they're there.
             val likeDownloads = remember { java.util.concurrent.atomic.AtomicReference<desktop.offline.DesktopDownloads?>() }
+            // Sync with the phone (desktop.sync), made further down once its stores are: plays reach it once it's there.
+            val sync = remember { java.util.concurrent.atomic.AtomicReference<desktop.sync.DesktopSync?>() }
             val libraryActions = remember(ytm, database, signIn) {
                 YouTubeLibraryActions(
                     remote = YouTubeLibraryRemote(ytm),
@@ -357,7 +359,8 @@ fun main(args: Array<String>) {
             LaunchedEffect(player, services) { services.start(player, { settingsRepo.current }, settingsRepo.flow, appScope) }
             // Plays kept the phone's way (desktop.data.PlayHistory), from the player's state.
             LaunchedEffect(player) {
-                if (database != null) desktop.data.PlayHistory(database, { settingsRepo.current.behavior }).also { shutdown.history.set(it); it.watch(player, this) }
+                if (database != null) desktop.data.PlayHistory(database, { settingsRepo.current.behavior }, onPlay = { e, song -> sync.get()?.recordPlay(e, song) })
+                    .also { shutdown.history.set(it); it.watch(player, this) }
             }
             // Made for you and radio (desktop.foryou): mixes from this computer's plays, radio when the queue ends.
             val forYou = remember(player) {
@@ -583,6 +586,22 @@ fun main(args: Array<String>) {
             // The community Looks gallery (B15): its index is downloaded from GitHub only when it's opened, kept in <data>\gallery (a
             // cache, apart from the Looks folder, whose .json files are all preference files).
             val lookGallery = remember { com.prism.music.data.looks.LookGallery(net.http, File(dataDir, "gallery"), { settingsRepo.lookKinds }) }
+            // Sync with the phone on the home network (plan-sync.md, Part 2): the shared kinds on this computer's stores,
+            // whenever Prism runs. Nothing goes anywhere until a phone is paired (the QR sign-in) and the transport is in.
+            remember(ownLibrary, songExtras, lookStore, signIn, connect) {
+                desktop.sync.DesktopSync(
+                    dataDir,
+                    desktop.sync.DesktopSync.Parts.of(dataDir, ownLibrary.playlists, settingsRepo, database, { songExtras.bestParts }, { lookStore }, { lyricTools.userLyrics }),
+                    appScope,
+                    signIn.syncPairings,
+                ).also { s ->
+                    sync.set(s)
+                    // Settings → Sync and the QR pairing's first sync use the runner; the home-network link carries it.
+                    signIn.sync = s.control
+                    connect?.sync?.let { node -> desktop.sync.DesktopSyncLink.plug(s, node, signIn, appScope) }
+                    s.start()
+                }
+            }
             var mainVisible by remember { mutableStateOf(true) }
             // The mini player's lyric line asks the main window to open the full player (each ask counts up).
             var fullPlayerRequests by remember { mutableStateOf(0) }
@@ -732,6 +751,8 @@ fun main(args: Array<String>) {
                             desktop.ui.settings.pages.HolidayModeQuestion(lookStore, looksContext, appSettings.onboarded || signedInAccount != null)
                             // Prism Connect's pairing codes and notices, over any screen (desktop/devices).
                             desktop.ui.connect.ConnectOverlays(connect)
+                            // Phone/desktop sync: "Bringing your Prism…" after a phone paired, never in the way.
+                            desktop.ui.sync.SyncStatusOverlay(signIn.sync)
                             // desktop/sound (B21): Mix it yourself's editor, where the player keeps transitions.
                             val mixItYourself = remember(player) { desktop.ui.mix.MixItYourself.of(player, settingsRepo) }
                             CompositionLocalProvider(
@@ -809,6 +830,7 @@ fun main(args: Array<String>) {
                                             openSignIn = { navigator.navigate(desktop.ui.state.Route.SignIn) },
                                             signedIn = signedInAccount != null,
                                             accountName = signedInAccount?.name,
+                                            sync = signIn.syncPanel,
                                             copy = desktop.ui.settings.DesktopClipboard::copy,
                                             paste = desktop.ui.settings.DesktopClipboard::paste,
                                             corrections = corrections,

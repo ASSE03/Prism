@@ -456,4 +456,18 @@
     <!-- desktop/sound -->
     <string name="d_sound_seconds">%1$s s</string>
     <!-- /desktop/sound -->
+    <!-- Phone/desktop sync (plan-sync.md, section Q) -->
+    <string name="d_sync_bringing">Dein Prism kommt…</string>
+    <string name="d_sync_here">Die Playlists, Looks und Replay deines Handys sind da</string>
+    <string name="d_sync_failed">Dein Prism konnte nicht kommen: %1$s</string>
+    <string name="d_sync_scan">Scanne diesen QR-Code mit der Kamera deines Handys</string>
+    <string name="d_sync_typed">Scannen geht nicht? Tippe auf deinem Handy auf %1$s und gib %2$s und %3$s ein.</string>
+    <string name="d_whats_new_sync">Scanne den QR-Code hier mit der Kamera deines Handys: Prism meldet sich an und bringt deine Playlists, Looks und Replay. Im selben WLAN bleiben sie synchron. Zu finden unter %1$s.</string>
+    <string name="d_sync_too_long">Das hat zu lange gedauert. Prüfe, ob dein Handy im selben WLAN ist und Prism offen ist.</string>
+    <string name="d_sync_not_pairing">%1$s koppelt gerade nicht zum Synchronisieren. Öffne dort %2$s und versuch es noch mal.</string>
+    <string name="d_sync_sign_in_first">%1$s ist nicht angemeldet. Scanne stattdessen seinen QR-Code: Das meldet ihn an und koppelt ihn.</string>
+    <string name="d_sync_scan_signed_out">Hier abgemeldet: Scanne den QR-Code mit der Kamera deines Handys. Das meldet diesen Computer an und koppelt ihn.</string>
+    <string name="d_sync_waiting">Warte auf das Handy. Wenn es nicht bald synchronisiert, scanne den QR-Code noch mal.</string>
+    <string name="d_sync_mark_failed">Auf %1$s angemeldet, aber die Kopplung zum Synchronisieren konnte nicht gespeichert werden. Scanne seinen QR-Code noch mal.</string>
+    <string name="d_sync_firewall">Windows fragt eventuell, ob Prism dein Netzwerk nutzen darf. Wähle Zugriff zulassen. Dein WLAN zu Hause sollte in den Windows-Einstellungen auf Privat stehen.</string>
 </resources>

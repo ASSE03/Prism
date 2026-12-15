@@ -1,5 +1,12 @@
 package desktop.signin
 
+import com.prism.music.sync.control.PendingSyncControl
+import com.prism.music.sync.control.SyncAccount
+import com.prism.music.sync.control.SyncControl
+import com.prism.music.sync.control.SyncPairings
+import com.prism.music.sync.control.SyncPeer
+import com.prism.music.sync.control.SyncSetup
+import com.prism.music.sync.link.SyncIds
 import desktop.signin.connect.ConnectNote
 import desktop.signin.connect.ConnectReceiver
 import desktop.signin.connect.DesktopLan
@@ -44,7 +51,51 @@ class SignInController(
     name: String = ConnectReceiver.defaultName(),
     /** Connections from this computer itself: only tests take them. */
     allowLoopback: Boolean = false,
+    /**
+     * Phone/desktop sync (plan-sync.md section Q): what a fresh sync pairing starts. Null: [PendingSyncControl] (syncs
+     * nothing) until the app sets [sync] to the adapters' runner (Main.kt, once DesktopSync is made).
+     */
+    syncControl: SyncControl? = null,
 ) {
+    /** This computer's sync pairings ([PairingStore] keeps the marks). */
+    val syncPairings: SyncPairings = pairings.asSyncPairings { accountKey() }
+
+    /** This computer's account for sync (its data sync id only); null signed out or until [fillIn] brings it. */
+    private fun accountKey(): String? = store.current()?.let { SyncAccount.key(it.dataSyncId) }
+
+    private val _signedOut = MutableStateFlow(store.current() == null)
+
+    private val _syncProblem = MutableStateFlow<String?>(null)
+    /** Why the last phone that paired from Settings → Sync isn't a sync pairing (another YouTube account), or null. */
+    val syncProblem: StateFlow<String?> = _syncProblem.asStateFlow()
+
+    /**
+     * Sync's controls: Settings → Sync and the "Bringing your Prism…" line read it. The app sets it to DesktopSync's
+     * runner as it starts (DesktopSync needs [syncPairings], made here first).
+     */
+    @Volatile var sync: SyncControl = syncControl ?: PendingSyncControl(syncPairings)
+
+    /** The desktop never asks the playlists offer: that sheet is the phone's. */
+    private val syncSetup = SyncSetup(syncPairings, { sync })
+
+    /**
+     * The screens that need the Connect listener now: the sign-in page's phone panel and Settings → Sync's QR share one
+     * listener, which stops only when neither needs it (one closing never stops it under the other). A set, so asking
+     * twice from one screen (Sync's fresh code after a pairing) still counts once.
+     */
+    private val holders = mutableSetOf<Holder>()
+
+    private enum class Holder { SIGN_IN_PAGE, SYNC }
+
+    /**
+     * A QR code that asks for sync (`y=1`) is showing: Settings → Sync's, or the sign-in page's (a phone with no sign-in
+     * to give pairs for sync from it too). A phone that pairs for sync in its session is a sync pairing then.
+     */
+    private val pairingForSync: Boolean get() = synchronized(holders) { holders.isNotEmpty() }
+
+    /** Whether the Connect listener is on (some screen needs it). */
+    val listening: Boolean get() = receiver.port != null
+
     private val _problem = MutableStateFlow<String?>(null)
     /** Why the phone panel has no link (no network, couldn't listen, stopped listening). */
     val problem: StateFlow<String?> = _problem.asStateFlow()
@@ -53,9 +104,62 @@ class SignInController(
         store, pairings, name = name, allowLoopback = allowLoopback,
         onSignedIn = { afterSignIn() },
         onFailed = { _problem.value = it },
+        onPeer = ::peerDone,
+        onSyncMark = ::syncMark,
     )
 
     val account: StateFlow<Account?> = store.account
+
+    init {
+        // A sign-in to another YouTube account drops this computer's sync marks; signing out keeps them.
+        store.onChange { previous, now ->
+            _signedOut.value = now == null
+            // Another account straight from the last: the marks go now, even before its data sync id is known.
+            if (AccountChange.of(previous, now) == AccountChange.SWITCHED) runCatching { pairings.accountSwitched() }
+            runCatching { pairings.accountChanged(now?.let { SyncAccount.key(it.dataSyncId) }) }
+        }
+    }
+
+    /**
+     * A phone's sign-in was kept here and its link asked for sync (the sign-in page's QR, or Settings → Sync's on a
+     * computer signed out: `s=1&y=1`): a sync pairing; the phone marks its side on the sign-in's Ok.
+     */
+    private fun peerDone(p: desktop.signin.connect.PeerDone) {
+        if (pairedAsPhone(p.device)) {
+            syncPaired(p.device, p.from)
+            syncSetup.paired(SyncPeer(p.device, p.name))
+        }
+    }
+
+    /** Only a device that paired as a phone (or before kinds were kept) becomes a sync pairing. */
+    private fun pairedAsPhone(device: String): Boolean = pairings.kindOf(device).let { it == null || it == SyncIds.KIND_PHONE }
+
+    /**
+     * Settings → Sync's pairing without a sign-in (its QR on a computer signed in, `y=1` alone, or the typed code): this
+     * side marks first and says so; the phone marks only on that word. Refused, with why (shown on the phone, and here
+     * as [syncProblem]):
+     * - unless a sync QR is showing (Settings → Sync's or the sign-in page's) and the phone paired afresh with the code (an older key only proved never);
+     * - when the two are signed in to different YouTube accounts (the session's account check). Either side signed out
+     *   or not knowing its data sync id yet is "pending": allowed. So a signed-out computer pairs for sync too: with a
+     *   signed-out phone (which has no sign-in to send for the QR's `s=1`), or with a phone typing the code.
+     */
+    private fun syncMark(a: desktop.signin.connect.SyncAsk): String? {
+        val why = when {
+            !a.fresh || !pairingForSync || !pairedAsPhone(a.device) -> com.prism.music.tr(com.prism.music.R.string.d_sync_not_pairing, a.here, com.prism.music.tr(com.prism.music.R.string.device_sync_pair))
+            !com.prism.music.sync.control.PhoneSyncPairings.accountsAllow(a.verdict) -> {
+                _syncProblem.value = com.prism.music.tr(com.prism.music.R.string.device_sync_other_account, a.name)
+                return com.prism.music.tr(com.prism.music.R.string.device_sync_other_account, a.here)
+            }
+            else -> null
+        }
+        if (why == null) {
+            _syncProblem.value = null
+            // Its first address for sync, before the first sync starts (a network without working mDNS still finds it).
+            syncPaired(a.device, a.from)
+            syncSetup.paired(SyncPeer(a.device, a.name))
+        }
+        return why
+    }
 
     /**
      * Each change of the sign-in, in order, as it happens ([SignInStore.onChange]); [AccountChange] says what kind. The
@@ -74,7 +178,24 @@ class SignInController(
     val signOutProblem: StateFlow<String?> = _signOutProblem.asStateFlow()
 
     /** Starts listening for the phone (the page's phone panel is showing). */
-    fun openPhone() {
+    fun openPhone() = open(Holder.SIGN_IN_PAGE)
+
+    /** The sign-in page's panel went: listening stops unless Settings → Sync still shows its QR. */
+    fun closePhone() = close(Holder.SIGN_IN_PAGE)
+
+    private fun open(who: Holder) {
+        synchronized(holders) { holders += who }
+        listen()
+    }
+
+    private fun close(who: Holder) {
+        synchronized(holders) {
+            holders -= who
+            if (holders.isEmpty()) receiver.stop()
+        }
+    }
+
+    private fun listen() {
         val host = address()
         if (host == null) { _problem.value = SignInStrings.NO_NETWORK; return }
         val at = bind ?: runCatching { InetAddress.getByName(host) }.getOrNull()
@@ -82,10 +203,56 @@ class SignInController(
         _problem.value = null
     }
 
-    fun closePhone() = receiver.stop()
-
     /** The link for the QR code now (it changes with the code). */
-    fun link(): String? = address()?.let(receiver::pairingLink)
+    fun link(): String? = address()?.let { receiver.pairingLink(it, syncPort = runCatching { syncPort() }.getOrNull()) }
+
+    /** The port this computer's sync listens on now ([desktop.sync.DesktopSyncLink.plug] sets it), for the QR's `sp`. */
+    @Volatile var syncPort: () -> Int? = { null }
+
+    /**
+     * A sync pairing was just made with a phone whose code was proven, from that address: the sync link keeps it as the
+     * phone's first address ([com.prism.music.sync.link.SyncNode.rememberPaired]; set by DesktopSyncLink.plug).
+     */
+    @Volatile var onSyncPaired: (String, java.net.InetAddress) -> Unit = { _, _ -> }
+
+    private fun syncPaired(device: String, from: java.net.InetAddress?) {
+        if (from != null) runCatching { onSyncPaired(device, from) }
+    }
+
+    /**
+     * Settings → Sync's "Pair a device" (section Q, "Other cases"): listens as the sign-in page does, and a phone that
+     * pairs is a sync pairing, signed in here already or not. [closeSyncPairing] when it goes.
+     */
+    fun openSyncPairing() = open(Holder.SYNC)
+
+    /** Settings → Sync's QR went: listening stops unless the sign-in page still shows its phone panel. */
+    fun closeSyncPairing() = close(Holder.SYNC)
+
+    /**
+     * Settings → Sync's QR link: signed in here, it pairs for sync without the phone's sign-in (`y=1`); signed out (away
+     * from home earlier, or after signing out), it signs this computer in and syncs, as the sign-in page's (`s=1&y=1`).
+     */
+    fun syncLink(): String? = address()?.let { receiver.pairingLink(it, signIn = store.current() == null, syncPort = runCatching { syncPort() }.getOrNull()) }
+
+    /** What Settings → Sync works with: the sync controls and this computer's pairing QR, code and address. */
+    val syncPanel: SyncPanel = object : SyncPanel {
+        override val control: SyncControl get() = sync
+        override val code: StateFlow<String?> get() = this@SignInController.code
+        override fun open() = openSyncPairing()
+        override fun close() = closeSyncPairing()
+        override fun link(): String? = syncLink()
+        override val problem: StateFlow<String?> get() = syncProblem
+        override val signedOut: StateFlow<Boolean> get() = _signedOut
+        override val suspended: StateFlow<Set<String>> get() = syncPairings.suspended
+        override fun typedAddress(): String? = this@SignInController.typedAddress()
+    }
+
+    /** This computer's address and the port it listens on, as typed on the phone when the camera can't read the QR. */
+    fun typedAddress(): String? {
+        val host = address() ?: return null
+        val p = receiver.port ?: return null
+        return if (p == com.prism.music.connect.Handoff.PORT) host else "$host:$p"
+    }
 
     /** Signs in from a phone backup file: only its Accounts part is read. */
     fun signInFromBackup(file: File): SignInResult {
@@ -112,12 +279,39 @@ class SignInController(
 
     /** At exit: stops listening (every connection with it) and the background work. */
     fun close() {
+        synchronized(holders) { holders.clear() }
         receiver.stop()
         scope.cancel()
     }
 
     private fun afterSignIn() {
         scope.launch { runCatching { fillIn(store) } }
+    }
+}
+
+/** Settings → Sync's side of the sign-in controller (tests fake it). */
+interface SyncPanel {
+    val control: SyncControl
+    /** The six-digit code while pairing is open (null otherwise). */
+    val code: StateFlow<String?>
+    /** "Pair a device" shown: listen for a phone; a phone that pairs is a sync pairing. */
+    fun open()
+    fun close()
+    /** The QR's link (`y=1`), or null when not listening. */
+    fun link(): String?
+    /** The address a phone types instead ("192.168.1.5", ":port" only when not Connect's own). */
+    fun typedAddress(): String?
+    /** Why the last phone paired here isn't syncing (another YouTube account), in plain words; null for nothing. */
+    val problem: StateFlow<String?> get() = NO_PROBLEM
+    /** This computer is signed out: the QR signs it in, and typing the code can't (the panel then says to scan). */
+    val signedOut: StateFlow<Boolean> get() = NO
+    /** Sync pairings suspended (synced with another YouTube account): listed with that, until paired again. */
+    val suspended: StateFlow<Set<String>> get() = NONE
+
+    companion object {
+        private val NO_PROBLEM: StateFlow<String?> = MutableStateFlow(null)
+        private val NO: StateFlow<Boolean> = MutableStateFlow(false)
+        private val NONE: StateFlow<Set<String>> = MutableStateFlow(emptySet())
     }
 }
 

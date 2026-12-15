@@ -33,7 +33,7 @@ object SongExtrasSetup {
      * hook (the phone's own), and the song playing now starts again as it, where it was.
      */
     fun create(dataDir: File, ytm: YouTubeMusic, player: PlayerController, resolver: StreamResolver?, plays: suspend (String) -> Int): SongExtras {
-        val prefs = FilePrefsContext(File(dataDir, "prefs"))
+        val prefs = FilePrefsContext.shared(File(dataDir, "prefs"))
         val versions = SongVersions(prefs.getSharedPreferences(VERSIONS, 0))
         resolver?.versionOf = { versions.streamedOf(it) }
         return SongExtras(

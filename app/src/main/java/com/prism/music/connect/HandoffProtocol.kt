@@ -208,7 +208,22 @@ sealed class HMsg {
 
     /** The phone's YouTube Music sign-in, for the TV (sent only after the listener said so on the phone). */
     @Serializable @SerialName("sign_in")
-    data class SignIn(val values: Map<String, String>, val account: String) : HMsg()
+    data class SignIn(
+        val values: Map<String, String>, val account: String,
+        /** Phone/desktop sync: the link asked for sync (`y=1`), so the computer marks the pairing once the sign-in is kept. */
+        val sync: Boolean = false,
+    ) : HMsg()
+
+    /**
+     * Phone/desktop sync (sealed, after a pairing confirmed with the code): "mark this pairing for sync". [acct] is
+     * SyncAccountCheck.prove for this session (no account in the clear). The receiver answers [SyncMarked] once it has
+     * marked its side, or Denied with why; the caller marks its side only on [SyncMarked].
+     */
+    @Serializable @SerialName("sync_mark")
+    data class SyncMark(val acct: String = "") : HMsg()
+
+    @Serializable @SerialName("sync_marked")
+    data object SyncMarked : HMsg()
 
     /** A Look, as its code, to use on the other side. */
     @Serializable @SerialName("look")

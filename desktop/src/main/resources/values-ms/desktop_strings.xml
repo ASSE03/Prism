@@ -455,4 +455,18 @@
     <!-- desktop/sound -->
     <string name="d_sound_seconds">%1$s s</string>
     <!-- /desktop/sound -->
+    <!-- Phone/desktop sync (plan-sync.md, section Q) -->
+    <string name="d_sync_bringing">Membawa Prism anda…</string>
+    <string name="d_sync_here">Senarai main, Look dan Replay telefon anda sudah di sini</string>
+    <string name="d_sync_failed">Tidak dapat membawa Prism anda: %1$s</string>
+    <string name="d_sync_scan">Imbas kod QR ini dengan kamera telefon anda</string>
+    <string name="d_sync_typed">Tidak dapat mengimbas? Pada telefon, ketik %1$s dan masukkan %2$s dan %3$s.</string>
+    <string name="d_whats_new_sync">Imbas kod QR di sini dengan kamera telefon: Prism log masuk dan membawa senarai main, Look dan Replay anda. Pada Wi-Fi yang sama ia kekal seiring. Terdapat dalam %1$s.</string>
+    <string name="d_sync_too_long">Terlalu lama. Pastikan telefon anda pada Wi-Fi yang sama dengan Prism dibuka.</string>
+    <string name="d_sync_not_pairing">%1$s tidak menggandingkan untuk segerak sekarang. Buka %2$s padanya, kemudian cuba lagi.</string>
+    <string name="d_sync_sign_in_first">%1$s belum log masuk. Imbas kod QR-nya sahaja: itu akan log masuk dan menggandingkannya.</string>
+    <string name="d_sync_scan_signed_out">Log keluar di sini: imbas kod QR dengan kamera telefon. Itu akan log masuk komputer ini dan menggandingkannya.</string>
+    <string name="d_sync_waiting">Menunggu telefon. Jika tidak segerak tidak lama lagi, imbas kod QR sekali lagi.</string>
+    <string name="d_sync_mark_failed">Log masuk pada %1$s, tetapi gandingan segerak tidak dapat disimpan. Imbas kod QR-nya sekali lagi.</string>
+    <string name="d_sync_firewall">Windows mungkin bertanya sama ada Prism boleh menggunakan rangkaian anda. Pilih Benarkan akses. Wi-Fi rumah anda patut ditetapkan kepada Peribadi dalam tetapan Windows.</string>
 </resources>

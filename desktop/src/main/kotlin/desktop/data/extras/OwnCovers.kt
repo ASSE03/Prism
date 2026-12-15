@@ -85,6 +85,7 @@ class OwnCovers(val dir: File) {
         val old = covers.remove(key) ?: return
         prefs.edit().remove(key).apply()
         deleteIfOurs(old)
+        com.prism.music.sync.SyncSignal.changed()
     }
 
     private fun put(key: String, value: String) {
@@ -92,6 +93,22 @@ class OwnCovers(val dir: File) {
         covers[key] = value
         prefs.edit().putString(key, value).apply()
         if (old != null && old != value) deleteIfOurs(old)
+        com.prism.music.sync.SyncSignal.changed()
+    }
+
+    // ---------------------------------------------------------------- Sync (com.prism.music.sync.PrefsKinds.Covers)
+
+    /** Every key with what's kept for it, as kept (a web address, or `own:` for a photo of this computer's). */
+    fun kept(): Map<String, String> = HashMap(covers)
+
+    /** Other devices' covers: key → a web address, or null: back to its own picture. */
+    fun applySynced(changed: Map<String, String?>) {
+        for ((k, v) in changed) {
+            // A photo picked on this computer is never replaced or deleted by sync (its file would go with it).
+            val here = covers[k]
+            if (here != null && !here.startsWith("https://")) continue
+            if (v == null) reset(k) else if (here != v) put(k, v)
+        }
     }
 
     /** A kept value as it's drawn: our own photos are kept by file name (a restore on another computer finds them). */

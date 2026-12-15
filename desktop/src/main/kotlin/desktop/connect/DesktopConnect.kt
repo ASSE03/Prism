@@ -24,7 +24,7 @@ import okhttp3.OkHttpClient
 import java.io.Closeable
 import java.io.File
 
-/** Prism Connect's pieces for the pages that show them (Settings → Speakers, TVs & browser). Null outside the app. */
+/** Prism Connect's pieces for the pages that show them (Settings → Speakers & TVs). Null outside the app. */
 val LocalConnect = staticCompositionLocalOf<DesktopConnect?> { null }
 
 /**
@@ -67,11 +67,17 @@ class DesktopConnect(
     val together: DesktopTogether,
     private val settings: SettingsRepository,
     private val scope: CoroutineScope,
+    /**
+     * Home-network sync's transport (plan-sync.md Part 2): on by itself while a phone is paired for sync, off with none
+     * ([com.prism.music.sync.link.SyncNode.start]); the sync engine answers through its handler.
+     */
+    val sync: com.prism.music.sync.link.SyncNode? = null,
 ) : Closeable {
     private var watch: Job? = null
 
     /** Follows the two switches (the web remote, being available) from now on. */
     fun start() {
+        sync?.start()
         watch = scope.launch(Dispatchers.IO) {
             launch {
                 settings.flow.map { it.webRemote }.distinctUntilChanged().collect { on ->
@@ -100,6 +106,7 @@ class DesktopConnect(
         Thread({
             runCatching { webRemote.stop() }
             runCatching { handoff.setAvailable(false) }
+            runCatching { sync?.close() }
             runCatching { cast.close() }
             runCatching { together.close() }
         }, "prism-connect-close").start()
@@ -148,7 +155,8 @@ class DesktopConnect(
             // A session introduces this computer by its own name, as a phone does by its model.
             val me = System.getenv("COMPUTERNAME")?.takeIf { it.isNotBlank() }?.lowercase()?.replaceFirstChar { it.uppercase() } ?: name
             val together = DesktopTogether(player, { me }, finder = { shared.acquire() })
-            return DesktopConnect(player, remote, cast, handoff, nearby, together, settings, scope).also { it.start() }
+            val sync = desktop.sync.DesktopSyncLink.create(pairings, scope, addresses = desktop.sync.DesktopSyncLink.addressFile(File(dataDir, "sync-addresses.txt")))
+            return DesktopConnect(player, remote, cast, handoff, nearby, together, settings, scope, sync).also { it.start() }
         }
     }
 }

@@ -456,4 +456,18 @@
     <!-- desktop/sound -->
     <string name="d_sound_seconds">%1$s s</string>
     <!-- /desktop/sound -->
+    <!-- Phone/desktop sync (plan-sync.md, section Q) -->
+    <string name="d_sync_bringing">آپ کا Prism لا رہے ہیں…</string>
+    <string name="d_sync_here">آپ کے فون کی پلے لسٹس، Looks اور Replay یہاں ہیں</string>
+    <string name="d_sync_failed">آپ کا Prism نہیں لایا جا سکا: %1$s</string>
+    <string name="d_sync_scan">یہ QR کوڈ فون کے کیمرے سے اسکین کریں</string>
+    <string name="d_sync_typed">اسکین نہیں ہو رہا؟ فون پر «%1$s» پر ٹیپ کریں اور %2$s اور %3$s درج کریں۔</string>
+    <string name="d_whats_new_sync">یہاں QR کوڈ فون کے کیمرے سے اسکین کریں: Prism سائن اِن کر کے آپ کی پلے لسٹس، Looks اور Replay لے آتا ہے۔ ایک ہی وائی فائی پر وہ سنک رہتے ہیں۔ یہ %1$s میں ہے۔</string>
+    <string name="d_sync_too_long">بہت دیر لگ گئی۔ دیکھیں کہ فون اسی وائی فائی پر ہو اور Prism کھلا ہو۔</string>
+    <string name="d_sync_not_pairing">%1$s ابھی سنک کے لیے نہیں جوڑ رہا۔ اس پر %2$s کھولیں، پھر دوبارہ کوشش کریں۔</string>
+    <string name="d_sync_sign_in_first">%1$s سائن ان نہیں ہے۔ اس کے بجائے اس کا QR کوڈ اسکین کریں: اس سے یہ سائن ان ہو کر جڑ جاتا ہے۔</string>
+    <string name="d_sync_scan_signed_out">یہاں سائن آؤٹ ہے: فون کے کیمرے سے QR کوڈ اسکین کریں۔ اس سے یہ کمپیوٹر سائن ان ہو کر جڑ جاتا ہے۔</string>
+    <string name="d_sync_waiting">فون کا انتظار ہے۔ اگر جلد سنک نہ ہو تو QR کوڈ دوبارہ اسکین کریں۔</string>
+    <string name="d_sync_mark_failed">%1$s پر سائن ان ہو گیا، لیکن سنک کا جوڑ محفوظ نہیں ہو سکا۔ اس کا QR کوڈ دوبارہ اسکین کریں۔</string>
+    <string name="d_sync_firewall">Windows پوچھ سکتا ہے کہ کیا Prism آپ کا نیٹ ورک استعمال کر سکتا ہے۔ «رسائی کی اجازت دیں» منتخب کریں۔ آپ کا گھر کا Wi-Fi Windows کی ترتیبات میں «نجی» پر سیٹ ہونا چاہیے۔</string>
 </resources>

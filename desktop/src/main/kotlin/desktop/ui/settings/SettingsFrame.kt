@@ -82,6 +82,8 @@ class SettingsActions(
     val openAbout: () -> Unit = {},
     val openSignIn: () -> Unit = {},
     val signedIn: Boolean = false,
+    /** Phone/desktop sync (Speakers & TVs → Sync): its controls and the pairing QR; null leaves only the switch. */
+    val sync: desktop.signin.SyncPanel? = null,
     val accountName: String? = null,
     /** Copies text to the clipboard (a Look code); tests catch it. */
     val copy: (String) -> Unit = {},

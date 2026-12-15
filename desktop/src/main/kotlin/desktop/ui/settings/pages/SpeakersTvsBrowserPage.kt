@@ -40,16 +40,18 @@ import kotlinx.coroutines.withContext
 import java.io.Closeable
 
 /**
- * Settings → Speakers, TVs & browser (desktop/devices, F3 and B35-B40): what the phone's page has that a computer can do.
+ * Settings → Speakers & TVs (desktop/devices, F3 and B35-B40): what the phone's page has that a computer can do.
  * - Play on a speaker or TV: speakers and TVs found on the home network (UPnP / DLNA, Sonos, Google Cast), and other
  *   Prisms (move what's playing there, bring it here, a TV's remote). Nothing is looked for until "Find" is pressed.
  * - Listen together (B41): host a session or join one, phones and computers alike.
  * Pairing codes and notices show over any screen (desktop.ui.connect.ConnectOverlays, from Main.kt).
  * - Control from a browser (`web_remote`) and Available for handoff (`handoff_available`), the phone's switches, off by
  *   default; on, they listen on the home network card only.
+ * - Sync (plan-sync.md): the phones this computer syncs with, Sync now, Pair a device (its QR) and "Keep look and
+ *   settings the same" (`sync_look_settings`, on by default per D3).
  */
 object SpeakersTvsBrowserPage : PageSpec {
-    override val keys = listOf("web_remote", "handoff_available")
+    override val keys = listOf("web_remote", "handoff_available", "sync_look_settings")
 
     override fun value(s: AppSettings): String =
         listOfNotNull(if (s.webRemote) tr(R.string.browser_remote_on) else null, if (s.handoffAvailable) tr(R.string.root_handoff_on) else null)
@@ -74,6 +76,8 @@ object SpeakersTvsBrowserPage : PageSpec {
                     changed = ctx.s.handoffAvailable != ctx.d.handoffAvailable,
                 ) { ctx.prefs.setHandoffAvailable(it) }
             }
+            // Phone/desktop sync (plan-sync.md section Q): the phones synced with, Sync now, Pair a device, D3's switch.
+            desktop.ui.sync.SyncGroup(ctx.actions.sync, ctx.s, ctx.d) { ctx.prefs.setSyncLookSettings(it) }
         }
     }
 }

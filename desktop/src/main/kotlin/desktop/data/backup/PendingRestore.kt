@@ -30,6 +30,8 @@ import java.util.Locale
  */
 object PendingRestore {
     const val PREVIOUS = "restore_previous"
+    /** Sync's folder in the data folder (desktop.sync.DesktopSync.DIR): emptied by a restore. */
+    const val SYNC_DIR = "sync"
     private const val JOURNAL = "journal.txt"
     private const val DONE = "DONE"
     private val DB_FILES = listOf("prism.db", "prism.db-wal", "prism.db-shm", "prism.db-journal")
@@ -88,6 +90,9 @@ object PendingRestore {
         }
         finish(previous, keepIn)
         pending.deleteRecursively()
+        // Sync starts afresh, as a new device (desktop.sync.DesktopSync): it never reuses its old change numbers, and its
+        // first exchange with each other device only adds.
+        runCatching { File(dataDir, SYNC_DIR).deleteRecursively() }
         val accounts = if (staged.accounts) values.filterKeys { it in SecretKeys.NAMES } else null
         return Result.Done(staged, accounts)
     }

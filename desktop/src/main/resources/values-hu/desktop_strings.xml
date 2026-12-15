@@ -456,4 +456,18 @@
     <!-- desktop/sound -->
     <string name="d_sound_seconds">%1$s s</string>
     <!-- /desktop/sound -->
+    <!-- Phone/desktop sync (plan-sync.md, section Q) -->
+    <string name="d_sync_bringing">Jön a Prismed…</string>
+    <string name="d_sync_here">Itt vannak a telefonod lejátszási listái, Lookjai és a Replay</string>
+    <string name="d_sync_failed">Nem sikerült áthozni a Prismedet: %1$s</string>
+    <string name="d_sync_scan">Olvasd be ezt a QR-kódot a telefonod kamerájával</string>
+    <string name="d_sync_typed">Nem sikerül beolvasni? A telefonon koppints erre: %1$s, és írd be: %2$s és %3$s.</string>
+    <string name="d_whats_new_sync">Olvasd be itt a QR-kódot a telefonod kamerájával: a Prism bejelentkezik, és áthozza a lejátszási listáidat, Lookjaidat és a Replay-t. Ugyanazon a Wi-Fin szinkronban maradnak. Itt találod: %1$s.</string>
+    <string name="d_sync_too_long">Túl sokáig tartott. Ellenőrizd, hogy a telefon ugyanazon a Wi-Fin van, és a Prism nyitva van.</string>
+    <string name="d_sync_not_pairing">%1$s most nem párosít szinkronizáláshoz. Nyisd meg rajta az %2$s lehetőséget, majd próbáld újra.</string>
+    <string name="d_sync_sign_in_first">%1$s nincs bejelentkezve. Inkább olvasd be a QR-kódját: az bejelentkezteti és párosítja.</string>
+    <string name="d_sync_scan_signed_out">Itt nincs bejelentkezés: olvasd be a QR-kódot a telefon kamerájával. Ez bejelentkezteti és párosítja ezt a számítógépet.</string>
+    <string name="d_sync_waiting">Várakozás a telefonra. Ha hamarosan nem szinkronizál, olvasd be újra a QR-kódot.</string>
+    <string name="d_sync_mark_failed">Bejelentkezve itt: %1$s, de a szinkronizálási párosítást nem sikerült menteni. Olvasd be újra a QR-kódját.</string>
+    <string name="d_sync_firewall">A Windows megkérdezheti, használhatja-e a Prism a hálózatodat. Válaszd a Hozzáférés engedélyezése lehetőséget. Az otthoni Wi-Fi-t a Windows beállításaiban Magán hálózatra kell állítani.</string>
 </resources>

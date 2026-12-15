@@ -27,6 +27,8 @@ object PhoneParts {
         put("spotify", BackupPart.ACCOUNTS)
         put("spotify_auth", null)
         listOf("discord", "connect_remote", "connect_handoff").forEach { put(it, null) }
+        // 1.9.0: the phone's sync computers' last addresses on its home network.
+        put("sync_link_addresses", null)
         put("cache_formats", null)
         put("session_heard", null)
         listOf("premium_quality", "uploads", "widget_state", "home_shelf_ids", "crashlog", "updates", "playback_service").forEach { put(it, null) }
@@ -47,6 +49,8 @@ object PhoneParts {
         put("datastore", null)
         listOf("diagnostics", "crashes", "canvas_clips", "canvas_index.json").forEach { put(it, null) }
         put("plays_as", null)
+        // Sync's own data: never in a backup (the desktop's is <data>\sync, not in DesktopParts either).
+        put("sync", null)
         // 1.9.0 I341 (#831), as on the phone: work and cache folders never travel; the listener's own Looks, fonts and
         // background photos are Settings.
         listOf("lyrics-tags", "seasonal", "autoeq", "karaoke").forEach { put(it, null) }

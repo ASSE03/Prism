@@ -34,6 +34,7 @@ class BestParts(private val c: AppContainer) {
     /** Sets (or with null, clears) the listener's own best part for [song]; the player picks it up at once. */
     suspend fun setMine(song: Song, ms: Long?) {
         minePrefs.edit().apply { if (ms == null) remove(song.id) else putLong(song.id, ms.coerceAtLeast(0)) }.apply()
+        com.prism.music.sync.SyncSignal.changed()
         val now = _current.value?.takeIf { it.songId == song.id } ?: return
         _current.value = now.copy(startMs = ms ?: startFor(song, now.heat, own = false), mine = ms != null)
     }

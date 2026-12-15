@@ -2747,7 +2747,10 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
         // (#263: ten seconds unless the listener picked otherwise), and not while history is paused (#296).
         if (song != null && com.prism.music.data.HistoryPause.keepsPlay(c.settings.current.behavior, ms, song.isEpisode)) {
             scope.launch(Dispatchers.IO) {
-                c.db.plays().insert(PlayEventEntity(songId = song.id, timestamp = System.currentTimeMillis(), playedMs = ms, source = source, excluded = excluded))
+                val event = PlayEventEntity(songId = song.id, timestamp = System.currentTimeMillis(), playedMs = ms, source = source, excluded = excluded)
+                c.db.plays().insert(event)
+                // Phone/desktop sync: the play goes to the other devices too (one item per play, songId@time).
+                com.prism.music.sync.PhoneSync.current?.let { sync -> runCatching { sync.recordPlay(event, c.db.songs().get(song.id)) } }
                 c.milestones.afterPlay()
             }
         }

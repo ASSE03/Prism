@@ -456,4 +456,18 @@
     <!-- desktop/sound -->
     <string name="d_sound_seconds">%1$s s</string>
     <!-- /desktop/sound -->
+    <!-- Phone/desktop sync (plan-sync.md, section Q) -->
+    <string name="d_sync_bringing">Hämtar ditt Prism…</string>
+    <string name="d_sync_here">Telefonens spellistor, Looks och Replay är här</string>
+    <string name="d_sync_failed">Kunde inte hämta ditt Prism: %1$s</string>
+    <string name="d_sync_scan">Skanna den här QR-koden med telefonens kamera</string>
+    <string name="d_sync_typed">Går det inte att skanna? Tryck på %1$s i telefonen och skriv %2$s och %3$s.</string>
+    <string name="d_whats_new_sync">Skanna QR-koden här med telefonens kamera: Prism loggar in och hämtar dina spellistor, Looks och Replay. På samma wifi håller de sig i synk. Finns under %1$s.</string>
+    <string name="d_sync_too_long">Det tog för lång tid. Kontrollera att telefonen är på samma wifi med Prism öppet.</string>
+    <string name="d_sync_not_pairing">%1$s parkopplar inte för synk just nu. Öppna %2$s där och försök igen.</string>
+    <string name="d_sync_sign_in_first">%1$s är inte inloggad. Skanna dess QR-kod i stället: det loggar in och parkopplar den.</string>
+    <string name="d_sync_scan_signed_out">Utloggad här: skanna QR-koden med telefonens kamera. Det loggar in den här datorn och parkopplar den.</string>
+    <string name="d_sync_waiting">Väntar på telefonen. Om den inte synkar snart, skanna QR-koden igen.</string>
+    <string name="d_sync_mark_failed">Inloggad på %1$s, men synkparkopplingen kunde inte sparas. Skanna dess QR-kod igen.</string>
+    <string name="d_sync_firewall">Windows kan fråga om Prism får använda ditt nätverk. Välj Tillåt åtkomst. Ditt wifi hemma bör vara inställt på Privat i Windows-inställningarna.</string>
 </resources>

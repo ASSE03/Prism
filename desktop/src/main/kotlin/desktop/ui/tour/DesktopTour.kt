@@ -205,6 +205,11 @@ fun desktopGuideTopics(): List<DesktopGuideTopic> = listOf(
         },
     ),
     DesktopGuideTopic(
+        id = "sync",
+        title = tr(R.string.device_sync),
+        body = tr(R.string.d_whats_new_sync, desktop.ui.sync.syncPath()),
+    ),
+    DesktopGuideTopic(
         id = "links",
         title = tr(R.string.d_guide_links_title),
         body = tr(R.string.d_guide_links_body),
@@ -337,6 +342,8 @@ fun DesktopWhatsNewDialog(
             tr(R.string.tv_ambient_screen) to tr(R.string.d_whats_new_ambient),
             tr(R.string.d_guide_links_title) to tr(R.string.d_whats_new_links),
             tr(R.string.blend) to tr(R.string.d_whats_new_blend),
+            // Phone/desktop sync (plan-sync.md section Q).
+            tr(R.string.tour_sync_title) to tr(R.string.d_whats_new_sync, desktop.ui.sync.syncPath()),
         )
     }
     var page by remember { mutableIntStateOf(0) }

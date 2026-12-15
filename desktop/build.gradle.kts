@@ -63,6 +63,11 @@ val copyShared by tasks.registering(Sync::class) {
             "com/prism/music/connect/LinkCrypto.kt",
             "com/prism/music/connect/BringTransfer.kt",
             "com/prism/music/connect/HttpServer.kt",
+            // Home-network sync's transport (plan-sync.md Part 2): the phone's own, on Prism Connect's pairing and crypto.
+            "com/prism/music/sync/link/SyncWire.kt",
+            "com/prism/music/sync/link/SyncTransport.kt",
+            "com/prism/music/sync/link/SyncNode.kt",
+            "com/prism/music/sync/link/SyncRounds.kt",
             "com/prism/music/playback/together/Protocol.kt",
             // Made for you and radio: the phone's own mixing, as it is (desktop.foryou drives it from this computer's plays).
             "com/prism/music/data/foryou/MixMaker.kt",
@@ -226,6 +231,14 @@ val copyShared by tasks.registering(Sync::class) {
             // database, its tags and its playlist file (data/library/prism.json). Room's Android-only raw SQL has desktop
             // stand-ins (com.prism.music.data.DesktopSql, androidx.sqlite.db, android.database). Keys by the Camelot wheel.
             "com/prism/music/data/PrismLibrary.kt",
+            // Sync (plan-sync.md, Part 2): the adapters of the stores both apps keep the same way (the library file, the
+            // prefs files, the database, Looks and settings, own lyrics), shared as they are (desktop.sync.DesktopSync).
+            "com/prism/music/sync/LibraryKinds.kt",
+            "com/prism/music/sync/PrefsKinds.kt",
+            "com/prism/music/sync/DbKinds.kt",
+            "com/prism/music/sync/LookKinds.kt",
+            "com/prism/music/sync/LyricsKinds.kt",
+            "com/prism/music/sync/SyncWords.kt",
             // Sync 1b: Prism's playlists kept in the YouTube account, the phone's class around :core's PlaylistMirror.
             "com/prism/music/data/PrismPlaylistMirror.kt",
             "com/prism/music/data/SmartPlaylists.kt",

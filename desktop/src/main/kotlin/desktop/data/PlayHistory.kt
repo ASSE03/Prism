@@ -39,6 +39,8 @@ class PlayHistory(
     private val elapsedMs: () -> Long = { System.nanoTime() / 1_000_000 },
     /** The wall clock (when a play happened). */
     private val now: () -> Long = System::currentTimeMillis,
+    /** A play was written (with its song's row): sync records it for the other devices (desktop.sync.DesktopSync). */
+    private val onPlay: (PlayEventEntity, com.prism.music.data.db.SongEntity?) -> Unit = { _, _ -> },
 ) : AutoCloseable {
     private val writer = Executors.newSingleThreadExecutor { r -> Thread(r, "prism-history").apply { isDaemon = true } }
 
@@ -81,6 +83,8 @@ class PlayHistory(
             // The song's row first, so History's join finds it even if the start's write was missed.
             if (db.songs().get(song.id) == null) db.songs().upsert(song.toEntity())
             db.plays().insert(event)
+            val row = db.songs().get(song.id)
+            runCatching { onPlay(event, row) }.onFailure { System.err.println("history: sync didn't note the play: $it") }
         }
     }
 

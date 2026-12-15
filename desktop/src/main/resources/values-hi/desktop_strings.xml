@@ -456,4 +456,18 @@
     <!-- desktop/sound -->
     <string name="d_sound_seconds">%1$s s</string>
     <!-- /desktop/sound -->
+    <!-- Phone/desktop sync (plan-sync.md, section Q) -->
+    <string name="d_sync_bringing">आपका Prism ला रहे हैं…</string>
+    <string name="d_sync_here">आपके फ़ोन की प्लेलिस्ट, Looks और Replay यहाँ हैं</string>
+    <string name="d_sync_failed">आपका Prism नहीं लाया जा सका: %1$s</string>
+    <string name="d_sync_scan">यह QR कोड अपने फ़ोन के कैमरे से स्कैन करें</string>
+    <string name="d_sync_typed">स्कैन नहीं हो रहा? फ़ोन पर %1$s पर टैप करें और %2$s और %3$s डालें।</string>
+    <string name="d_whats_new_sync">यहाँ दिखा QR कोड फ़ोन के कैमरे से स्कैन करें: Prism साइन इन करके आपकी प्लेलिस्ट, Looks और Replay ले आता है। एक ही वाई-फ़ाई पर वे सिंक रहते हैं। यह %1$s में है।</string>
+    <string name="d_sync_too_long">बहुत देर लगी। देखें कि फ़ोन उसी वाई-फ़ाई पर है और Prism खुला है।</string>
+    <string name="d_sync_not_pairing">%1$s अभी सिंक के लिए नहीं जोड़ रहा। उस पर %2$s खोलें, फिर दोबारा कोशिश करें।</string>
+    <string name="d_sync_sign_in_first">%1$s में साइन इन नहीं है। इसके बजाय उसका QR कोड स्कैन करें: इससे वह साइन इन होकर जुड़ जाता है।</string>
+    <string name="d_sync_scan_signed_out">यहाँ साइन आउट है: फ़ोन के कैमरे से QR कोड स्कैन करें। इससे यह कंप्यूटर साइन इन होकर जुड़ जाता है।</string>
+    <string name="d_sync_waiting">फ़ोन का इंतज़ार है। अगर जल्दी सिंक न हो, तो QR कोड फिर से स्कैन करें।</string>
+    <string name="d_sync_mark_failed">%1$s पर साइन इन हो गया, लेकिन सिंक की जोड़ी सेव नहीं हो सकी। उसका QR कोड फिर से स्कैन करें।</string>
+    <string name="d_sync_firewall">Windows पूछ सकता है कि क्या Prism आपके नेटवर्क का उपयोग कर सकता है। “पहुँच की अनुमति दें” चुनें। Windows सेटिंग्स में आपका घर का Wi-Fi “निजी” पर सेट होना चाहिए।</string>
 </resources>

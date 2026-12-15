@@ -951,6 +951,8 @@ const val V1_9_0 = 73
             support = true,
             topic = TourTopic.PLAYING,
         ),
+        // Phone/desktop sync's own card (plan-sync.md section Q: tour_sync_*, its coach on TourAnchor.SYNC) isn't shown: 1.9.0
+        // has its two cards (two-card rule). Sync's point is point 3 of the card below (tour_190_everywhere_point_3).
         // 1.8.8, the first release under the two-card rule (plan-tour.md §3 C, D8): the headline, whose Show me uses the
         // coach, then "Also new"; four points each at most.
         // 1.9.0 "Prism, everywhere": the Windows preview and playlists in the account (headline, Show me on the mirror's
@@ -961,7 +963,7 @@ const val V1_9_0 = 73
             listOf(
                 tr(R.string.tour_190_everywhere_point_1),
                 tr(R.string.tour_190_everywhere_point_2, tr(R.string.mirror_title)),
-                tr(R.string.tour_190_everywhere_point_3),
+                tr(R.string.tour_190_everywhere_point_3, tr(R.string.device_sync)),
                 tr(R.string.tour_190_everywhere_point_4, tr(R.string.car_folders)),
             ),
             listOf(PrismIcons.Sync, PrismIcons.Car),

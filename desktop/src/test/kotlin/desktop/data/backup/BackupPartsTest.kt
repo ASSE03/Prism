@@ -22,6 +22,7 @@ class BackupPartsTest {
             "com.prism.music.data.foryou.Discover.PREFS" to "discover",
             "com.prism.music.data.imports.YouTubeLive.PREFS" to "youtube_live",
             "com.prism.music.AppContainer.DOWNLOAD_SOUNDS" to "download_sound_from",
+            "com.prism.music.AppContainer.SYNC_ADDRESSES" to "sync_link_addresses",
             "com.prism.music.data.stream.WayMemory.PREFS" to "stream_ways",
             "com.prism.music.data.spotify.SpotifyStore.PREFS" to "spotify",
             "com.prism.music.data.spotify.SpotifyStore.AUTH_PREFS" to "spotify_auth",
@@ -31,7 +32,7 @@ class BackupPartsTest {
             "com.prism.music.data.spotify.Spotify.DIR" to "spotify",
             "com.prism.music.data.meta.PlaysAs.DIR" to "plays_as",
             "STAGING" to "restore_pending", "REDOWNLOAD" to "restore_downloads.json", "RESTORED_SETTINGS" to "restore_settings.json",
-            "STORE_DIR" to "datastore",
+            "STORE_DIR" to "datastore", "SYNC_DIR" to "sync",
         )
         fun name(token: String): String {
             val t = token.trim()
@@ -52,6 +53,7 @@ class BackupPartsTest {
         assertTrue(File(app, "data/foryou/Discover.kt").readText().contains("const val PREFS = \"discover\""))
         assertTrue(File(app, "data/imports/YouTubeLive.kt").readText().contains("const val PREFS = \"youtube_live\""))
         assertTrue(File(app, "data/spotify/SpotifyStore.kt").readText().contains("const val AUTH_PREFS = \"spotify_auth\""))
+        assertTrue(File(app, "AppContainer.kt").readText().contains("const val SYNC_ADDRESSES = \"sync_link_addresses\""))
         // LyricsSync.kt is :core's since the move (core/src/main/kotlin).
         assertTrue(File("../core/src/main/kotlin/com/prism/music/data/lyrics/LyricsSync.kt").readText().contains("const val DIR = \"user_lyrics\""))
 

@@ -458,4 +458,18 @@
     <!-- desktop/sound -->
     <string name="d_sound_seconds">%1$s s</string>
     <!-- /desktop/sound -->
+    <!-- Phone/desktop sync (plan-sync.md, section Q) -->
+    <string name="d_sync_bringing">Переносим ваш Prism…</string>
+    <string name="d_sync_here">Плейлисты, оформления и Replay с телефона уже здесь</string>
+    <string name="d_sync_failed">Не удалось перенести ваш Prism: %1$s</string>
+    <string name="d_sync_scan">Отсканируйте этот QR-код камерой телефона</string>
+    <string name="d_sync_typed">Не получается отсканировать? На телефоне нажмите «%1$s» и введите %2$s и %3$s.</string>
+    <string name="d_whats_new_sync">Отсканируйте здесь QR-код камерой телефона: Prism войдёт в аккаунт и перенесёт ваши плейлисты, оформления и Replay. В одной сети Wi-Fi они остаются синхронными. Это в разделе %1$s.</string>
+    <string name="d_sync_too_long">Это заняло слишком много времени. Проверьте, что телефон в той же сети Wi-Fi и Prism открыт.</string>
+    <string name="d_sync_not_pairing">%1$s сейчас не выполняет сопряжение для синхронизации. Откройте на нём «%2$s» и попробуйте снова.</string>
+    <string name="d_sync_sign_in_first">На %1$s не выполнен вход. Отсканируйте его QR-код: так он войдёт и выполнит сопряжение.</string>
+    <string name="d_sync_scan_signed_out">Здесь не выполнен вход: отсканируйте QR-код камерой телефона. Так этот компьютер войдёт в аккаунт и выполнит сопряжение.</string>
+    <string name="d_sync_waiting">Ждём телефон. Если синхронизация не начнётся в ближайшее время, отсканируйте QR-код снова.</string>
+    <string name="d_sync_mark_failed">Вход на %1$s выполнен, но сопряжение для синхронизации не удалось сохранить. Отсканируйте его QR-код снова.</string>
+    <string name="d_sync_firewall">Windows может спросить, можно ли Prism использовать вашу сеть. Выберите «Разрешить доступ». Ваша домашняя сеть Wi-Fi должна быть «Частной» в настройках Windows.</string>
 </resources>

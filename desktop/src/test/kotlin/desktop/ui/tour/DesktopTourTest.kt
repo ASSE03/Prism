@@ -4,6 +4,7 @@ import android.content.FilePrefs
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import desktop.ui.PrismDesktopShell
@@ -128,10 +129,12 @@ class DesktopTourTest {
         rule.waitForIdle()
 
         rule.onNodeWithTag(DesktopTourTags.WHATS_NEW_DIALOG).assertIsDisplayed()
-        repeat(3) {
+        // Five pages: the intro, Ambient, links, Blend, and phone/desktop sync (last).
+        repeat(4) {
             rule.onNodeWithTag(DesktopTourTags.WHATS_NEW_NEXT).performClick()
             rule.waitForIdle()
         }
+        rule.onNodeWithText(com.prism.music.tr(com.prism.music.R.string.tour_sync_title)).assertIsDisplayed()
         rule.onNodeWithTag(DesktopTourTags.WHATS_NEW_DONE).performClick()
         rule.waitForIdle()
         assertTrue(dismissed)

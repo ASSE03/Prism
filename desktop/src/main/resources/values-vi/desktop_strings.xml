@@ -455,4 +455,18 @@
     <!-- desktop/sound -->
     <string name="d_sound_seconds">%1$s s</string>
     <!-- /desktop/sound -->
+    <!-- Phone/desktop sync (plan-sync.md, section Q) -->
+    <string name="d_sync_bringing">Đang mang Prism của bạn sang…</string>
+    <string name="d_sync_here">Danh sách phát, Look và Replay của điện thoại đã ở đây</string>
+    <string name="d_sync_failed">Không mang Prism của bạn sang được: %1$s</string>
+    <string name="d_sync_scan">Quét mã QR này bằng camera điện thoại</string>
+    <string name="d_sync_typed">Không quét được? Trên điện thoại, chạm %1$s rồi nhập %2$s và %3$s.</string>
+    <string name="d_whats_new_sync">Quét mã QR ở đây bằng camera điện thoại: Prism đăng nhập và mang danh sách phát, Look và Replay của bạn sang. Trên cùng Wi-Fi chúng luôn đồng bộ. Có trong %1$s.</string>
+    <string name="d_sync_too_long">Mất quá lâu. Hãy kiểm tra điện thoại đang cùng Wi-Fi và Prism đang mở.</string>
+    <string name="d_sync_not_pairing">%1$s hiện không ghép nối để đồng bộ. Mở %2$s trên đó rồi thử lại.</string>
+    <string name="d_sync_sign_in_first">%1$s chưa đăng nhập. Hãy quét mã QR của nó: việc này sẽ đăng nhập và ghép nối.</string>
+    <string name="d_sync_scan_signed_out">Đã đăng xuất ở đây: quét mã QR bằng camera điện thoại. Việc này đăng nhập máy tính này và ghép nối nó.</string>
+    <string name="d_sync_waiting">Đang chờ điện thoại. Nếu chưa đồng bộ sớm, hãy quét lại mã QR.</string>
+    <string name="d_sync_mark_failed">Đã đăng nhập trên %1$s nhưng không lưu được ghép nối để đồng bộ. Hãy quét lại mã QR của nó.</string>
+    <string name="d_sync_firewall">Windows có thể hỏi liệu Prism có được dùng mạng của bạn không. Hãy chọn Cho phép truy cập. Wi-Fi ở nhà của bạn nên được đặt là Riêng tư trong cài đặt Windows.</string>
 </resources>

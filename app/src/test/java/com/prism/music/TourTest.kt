@@ -77,7 +77,12 @@ class TourTest {
     /** A plan opened again after "Show me" starts at the card after, never past the last. */
     @Test
     fun showMeComesBackToTheNextCard() {
-        val plan = whatsNewPlan(0, returning = true)!!
+        assertNotNull(whatsNewPlan(0, returning = true))
+        // A release of two cards (1.8.9.5's), so the plan has the welcome and both: Show me comes back to page 2 exactly
+        // (the newest release may have one card while it's being built).
+        val cards = Tour.steps.filter { it.since == Tour.V1_8_9_5 }
+        val plan = com.prism.music.ui.tour.TourPlan(welcome = true, steps = cards, more = Tour.steps.size - cards.size)
+        assertTrue(plan.pages >= 3)
         assertEquals(2, plan.at(2).start)
         assertEquals(plan.pages - 1, plan.at(99).start)
         assertEquals(plan.steps, plan.at(1).steps)

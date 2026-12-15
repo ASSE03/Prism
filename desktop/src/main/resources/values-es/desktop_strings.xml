@@ -457,4 +457,18 @@
     <!-- desktop/sound -->
     <string name="d_sound_seconds">%1$s s</string>
     <!-- /desktop/sound -->
+    <!-- Phone/desktop sync (plan-sync.md, section Q) -->
+    <string name="d_sync_bringing">Trayendo tu Prism…</string>
+    <string name="d_sync_here">Ya están aquí las playlists, Looks y Replay de tu teléfono</string>
+    <string name="d_sync_failed">No se pudo traer tu Prism: %1$s</string>
+    <string name="d_sync_scan">Escanea este código QR con la cámara del teléfono</string>
+    <string name="d_sync_typed">¿No se puede escanear? En tu teléfono, toca %1$s y escribe %2$s y %3$s.</string>
+    <string name="d_whats_new_sync">Escanea aquí el código QR con la cámara del teléfono: Prism inicia sesión y trae tus playlists, Looks y Replay. En el mismo Wi-Fi siguen sincronizados. Está en %1$s.</string>
+    <string name="d_sync_too_long">Tardó demasiado. Comprueba que tu teléfono esté en el mismo Wi-Fi con Prism abierto.</string>
+    <string name="d_sync_not_pairing">%1$s no está vinculando para sincronizar ahora. Abre %2$s en él y vuelve a intentarlo.</string>
+    <string name="d_sync_sign_in_first">%1$s no tiene sesión iniciada. Escanea su código QR: así inicia sesión y se vincula.</string>
+    <string name="d_sync_scan_signed_out">Sesión cerrada aquí: escanea el código QR con la cámara del teléfono. Inicia sesión en este ordenador y lo vincula.</string>
+    <string name="d_sync_waiting">Esperando al teléfono. Si no se sincroniza pronto, vuelve a escanear el código QR.</string>
+    <string name="d_sync_mark_failed">Sesión iniciada en %1$s, pero no se pudo guardar la vinculación para sincronizar. Vuelve a escanear su código QR.</string>
+    <string name="d_sync_firewall">Windows puede preguntar si Prism puede usar tu red. Elige Permitir acceso. Tu Wi-Fi de casa debe estar como Privada en la configuración de Windows.</string>
 </resources>

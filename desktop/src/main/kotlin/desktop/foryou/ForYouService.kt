@@ -155,7 +155,7 @@ class ForYouService(
             /** Songs' measured loudness (the player's): a radio tuned by energy goes by it. */
             loudness: desktop.player.LoudnessStore? = null,
         ): ForYouService {
-            val ctx = FilePrefsContext(File(dataDir, "prefs"))
+            val ctx = FilePrefsContext.shared(File(dataDir, "prefs"))
             val feedback = RecFeedback(ctx)
             val exclusions = Exclusions(ctx)
             // Not yet on the desktop: dislikes (a song's "Not interested"). The rules take them once they come.

@@ -4,6 +4,7 @@ import com.prism.music.data.Backup
 import com.prism.music.data.BackupPart
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
@@ -53,6 +54,23 @@ class BackupPartsTest {
         // The settings' values wait for the store to open.
         assertTrue(read("files/restore_settings.json")!!.contains("theme_mode"))
         assertFalse(File(files, "restore_pending").exists())
+    }
+
+    /** Phone/desktop sync: its store never goes in a backup, and a restore starts it afresh (a new sync identity). */
+    @Test fun syncIsLeftOutAndARestoreStartsItAfresh() {
+        phone()
+        assertNull("files/sync isn't backed up", Backup.filePart(Backup.SYNC_DIR))
+        write("files/sync/snapshot.json", "this phone's sync identity")
+        write("files/sync/met-devices", "made-up-device\tpc\t1")
+        stage(
+            """{"format":2,"app":"${app.packageName}","parts":["LIBRARY"]}""",
+            "files/library/prism.json" to """{"playlists":[]}""",
+            // An older backup that held it anyway: never put back.
+            "files/sync/snapshot.json" to "another phone's sync identity",
+        )
+        Backup.applyPending(app)
+        assertFalse(File(files, "sync").exists())
+        assertEquals("old history", read("databases/prism.db"))
     }
 
     /**
