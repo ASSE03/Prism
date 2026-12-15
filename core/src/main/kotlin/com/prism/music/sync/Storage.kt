@@ -52,12 +52,22 @@ interface SyncStorage {
 
     /** The snapshot as a stream, or null when there is none yet. The default wraps [readSnapshot]. */
     fun openSnapshot(): InputStream? = readSnapshot()?.inputStream()
+
+    /** A small flag kept beside the store between starts ([name]: letters and '_'), set or not. */
+    fun flag(name: String): Boolean = false
+
+    /** Sets or clears [flag] [name]. */
+    fun setFlag(name: String, on: Boolean) {}
 }
 
 /** A [SyncStorage] in memory, for tests. [cutLog] stands in for a write cut short. */
 class MemorySyncStorage : SyncStorage {
     @Volatile var snapshot: ByteArray? = null
     private val log = ByteArrayOutputStream()
+    private val flags = HashSet<String>()
+
+    @Synchronized override fun flag(name: String): Boolean = name in flags
+    @Synchronized override fun setFlag(name: String, on: Boolean) { if (on) flags += name else flags -= name }
 
     @Synchronized override fun readSnapshot(): ByteArray? = snapshot?.copyOf()
     @Synchronized override fun writeSnapshot(bytes: ByteArray) { snapshot = bytes.copyOf() }
@@ -84,6 +94,12 @@ class FileSyncStorage(private val dir: File) : SyncStorage {
     private val snapshot = File(dir, "sync.snapshot")
     private val tmp = File(dir, "sync.snapshot.tmp")
     private val log = File(dir, "sync.log")
+
+    @Synchronized override fun flag(name: String): Boolean = File(dir, "$name.flag").isFile
+    @Synchronized override fun setFlag(name: String, on: Boolean) {
+        val f = File(dir, "$name.flag")
+        if (on) { dir.mkdirs(); if (!f.isFile) f.writeText("1") } else f.delete()
+    }
 
     @Synchronized override fun readSnapshot(): ByteArray? = if (snapshot.isFile) snapshot.readBytes() else null
 

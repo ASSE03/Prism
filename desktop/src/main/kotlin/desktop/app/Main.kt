@@ -594,6 +594,7 @@ fun main(args: Array<String>) {
                     desktop.sync.DesktopSync.Parts.of(dataDir, ownLibrary.playlists, settingsRepo, database, { songExtras.bestParts }, { lookStore }, { lyricTools.userLyrics }),
                     appScope,
                     signIn.syncPairings,
+                    signedIn = { signIn.account.value != null },
                 ).also { s ->
                     sync.set(s)
                     // Settings → Sync and the QR pairing's first sync use the runner; the home-network link carries it.

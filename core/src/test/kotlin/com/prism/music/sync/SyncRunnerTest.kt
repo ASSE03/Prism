@@ -505,6 +505,40 @@ class SyncRunnerTest {
         assertEquals(1, queued)
     }
 
+    /**
+     * Likes off (signed in) in one run and back on in a later one: the store's likes missing here go back into the app
+     * before the first scan, so none is read as unliked; while off, the kind isn't scanned at all.
+     */
+    @Test
+    fun likesBackOnAfterARestartTakeInWhatTheStoreHoldsFirst() {
+        val storage = MemorySyncStorage()
+        var signedIn = false
+        val likes = FakeRegisters(SyncKinds.LIKE)
+        val first = SyncRunner(storage, listOf(likes), pairs(pcPeer), scope, likesGate = { !signedIn })
+        likes.rows["madeup0001"] = """{"at":1}"""
+        likes.rows["madeup0002"] = """{"at":2}"""
+        first.engine()!!.scan()
+        assertEquals(setOf("madeup0001", "madeup0002"), first.engine()!!.store.live(SyncKinds.LIKE).keys)
+        // Signed in: the account's pull drops one, and likes another. Nothing of it is scanned.
+        signedIn = true
+        likes.rows.remove("madeup0001")
+        likes.rows["madeup0003"] = """{"at":3}"""
+        first.engine()!!.scan()
+        assertEquals(setOf("madeup0001", "madeup0002"), first.engine()!!.store.live(SyncKinds.LIKE).keys)
+        assertTrue(storage.flag(SyncRunner.LIKES_OFF))
+        // A later start, signed out: the store's like comes back first, then the scan adds the new one and drops none.
+        signedIn = false
+        val second = SyncRunner(storage, listOf(likes), pairs(pcPeer), scope, likesGate = { !signedIn })
+        second.engine()!!.scan()
+        assertEquals(setOf("madeup0001", "madeup0002", "madeup0003"), likes.rows.keys)
+        assertEquals(setOf("madeup0001", "madeup0002", "madeup0003"), second.engine()!!.store.live(SyncKinds.LIKE).keys)
+        assertFalse(storage.flag(SyncRunner.LIKES_OFF))
+        // From then on an unlike here is an unlike.
+        likes.rows.remove("madeup0002")
+        second.engine()!!.scan()
+        assertEquals(setOf("madeup0001", "madeup0003"), second.engine()!!.store.live(SyncKinds.LIKE).keys)
+    }
+
     @Test
     fun aFailedTryWithSomethingUnsentSetsUpOneBackgroundTry() = runBlocking {
         val enqueued = AtomicInteger()

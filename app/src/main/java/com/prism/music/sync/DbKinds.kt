@@ -39,6 +39,10 @@ object DbKinds {
     @Serializable
     data class SyncTag(val at: Long, val song: Song? = null)
 
+    /** A like: when the song was liked, and the song. */
+    @Serializable
+    data class SyncLike(val at: Long, val song: Song? = null)
+
     /** Song details ([SongsKind]): one item per song a play needs, so a song played a thousand times travels once. */
     const val SONG = "song"
 
@@ -217,6 +221,55 @@ object DbKinds {
         val ok = events.filter { SyncKinds.syncable(it.songId) && it.timestamp > 0 }
         val songEdits = songEdits(store, ok.map { songs[it.songId] })
         return writeIfRoom(store, songEdits + ok.map { Edit(SyncKinds.PLAY, Plays.id(it.songId, it.timestamp), playValue(it)) })
+    }
+
+    // ------------------------------------------------------------ Likes
+
+    /**
+     * Liked songs ([SyncKinds.LIKE], id the song's), the database's `songs.liked`: only while this device is signed out
+     * of YouTube (the runner registers the kind only then; signed in, likes go through the account). Only when it was
+     * liked decides whether a like changed, as for tags. What comes in is written to the database alone: never sent to
+     * an account, never waiting to land on one, never downloaded. A like for a song unknown here brings the song.
+     */
+    class LikesKind(private val db: SyncDb, private val store: () -> SyncStore?) : RegisterKind {
+        override val name = SyncKinds.LIKE
+
+        private fun valid(id: String) = SyncKinds.syncable(id) && !id.startsWith(Song.RSS_PREFIX) && id.length <= SyncStore.MAX_ID
+
+        override fun rows(): Map<String, String> {
+            val held = LibraryKinds.Held(store(), name)
+            val out = LinkedHashMap<String, String>()
+            for (e in db.read { d -> d.songs().liked() }) {
+                if (!valid(e.id)) continue
+                val kept = held.value(e.id)
+                val keptAt = kept?.let { runCatching { json.decodeFromString(SyncLike.serializer(), it) }.getOrNull()?.at }
+                out[e.id] = if (kept != null && keptAt == e.likedAt) kept else json.encodeToString(SyncLike.serializer(), SyncLike(e.likedAt, songOf(e)))
+            }
+            return out
+        }
+
+        override fun applyIncoming(changed: Map<String, String?>) {
+            val likes = ArrayList<Pair<String, SyncLike>>()
+            val gone = ArrayList<String>()
+            for ((id, v) in changed) {
+                if (!valid(id)) continue
+                if (v == null) { gone += id; continue }
+                likes += id to (runCatching { json.decodeFromString(SyncLike.serializer(), v) }.getOrNull() ?: continue)
+            }
+            if (likes.isEmpty() && gone.isEmpty()) return
+            db.write { d ->
+                for (id in gone) d.songs().setLiked(id, false, 0)
+                for ((id, l) in likes) {
+                    val at = l.at.coerceAtLeast(0)
+                    val row = d.songs().get(id)
+                    when {
+                        row != null -> d.songs().setLiked(id, true, at)
+                        // A song this device doesn't know: it comes with its like (or waits for the song's details).
+                        else -> clean(l.song, id)?.let { s -> d.songs().upsert(s.toEntity().copy(liked = true, likedAt = at)) }
+                    }
+                }
+            }
+        }
     }
 
     // ------------------------------------------------------------ Tags

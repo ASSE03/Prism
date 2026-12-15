@@ -256,6 +256,14 @@ class SyncRunner(
      */
     private val gate: () -> Boolean = { true },
     private val gatedKinds: Set<String> = setOf(SyncKinds.SETTING, SyncKinds.LOOK),
+    /**
+     * Likes travel only while this device is signed out of YouTube (signed in, they are the account's): while this is
+     * off, [SyncKinds.LIKE] isn't registered, the way [gate] leaves its kinds out, so this device neither sends its
+     * likes nor takes others'; theirs wait in the store, quietly (never held, stuck or counted). Back on (signed out
+     * again, this run or a later one), every like the store holds that's missing here goes into the app first, so the
+     * scan after it never reads one as unliked (a sign-in's account pull drops the likes that aren't the account's).
+     */
+    private val likesGate: () -> Boolean = { true },
     /** One exchange's time limit, one request's, and the pause before an exchange out of time carries on (tests shorten them). */
     private val exchangeTimeoutMs: Long = EXCHANGE_TIMEOUT_MS,
     private val requestTimeoutMs: Long = REQUEST_TIMEOUT_MS,
@@ -304,12 +312,14 @@ class SyncRunner(
     @Volatile private var store: SyncStore? = null
     @Volatile private var built: SyncEngine? = null
     @Volatile private var builtGate = true
+    @Volatile private var builtLikes = true
     @Volatile private var openFailed: Throwable? = null
     private var prepared = false
     /** Per pairing: how much the store held ([version]) when the last exchange with it finished. */
     private val sentVersion = java.util.concurrent.ConcurrentHashMap<String, Long>()
 
     private fun gateOn() = runCatching(gate).getOrDefault(false)
+    private fun likesOn() = runCatching(likesGate).getOrDefault(false)
 
     /**
      * The engine, opened on first use; null when the store can't be read (then nothing syncs this run). Rebuilt when
@@ -318,25 +328,50 @@ class SyncRunner(
      */
     fun engine(): SyncEngine? {
         val on = gateOn()
-        built?.let { if (builtGate == on) return it }
+        val likes = likesOn()
+        built?.let { if (builtGate == on && builtLikes == likes) return it }
         synchronized(openLock) {
-            built?.let { if (builtGate == on) return it }
+            built?.let { if (builtGate == on && builtLikes == likes) return it }
             if (openFailed != null) return null
             val s = store ?: runCatching { SyncStore.open(storage, limits = limits) }
                 .onFailure { e -> openFailed = e; log("sync: the store can't be opened: $e"); show(SyncStatus.Failed(null, SyncFailure.DATA, words(SyncFailure.DATA))) }
                 .getOrNull()?.also { store = it } ?: return null
             val turnedOn = built != null && !builtGate && on
-            val active = if (on) kinds else kinds.filterNot { it.name in gatedKinds }
+            // Back on, the likes the store holds go in first; until they could, the kind stays off.
+            val likesNow = likesTurned(s, likes)
+            val active = kinds.filterNot { (!on && it.name in gatedKinds) || (!likesNow && it.name == SyncKinds.LIKE) }
             val e = SyncEngine(s, active.map { k -> if (k is RegisterKind) Guarded(k, s) else k })
             if (turnedOn) runCatching { takeTheirs(s) }.onFailure { log("sync: taking Looks and settings in failed: $it") }
             built = e
             builtGate = on
+            builtLikes = likesNow
             if (!prepared) {
                 prepared = true
                 runCatching { prepare(e) }.onFailure { log("sync: preparing failed: $it") }
             }
             return e
         }
+    }
+
+    /**
+     * [likesGate] is now [on]: off, that's kept beside the store (a later start still knows); back on after being off,
+     * every like the store holds that's missing in the app goes into it before any scan ([likesGate]). Whether the like
+     * kind is registered now: false while off, and while what the store holds couldn't go in yet.
+     */
+    private fun likesTurned(s: SyncStore, on: Boolean): Boolean {
+        val wasOff = runCatching { storage.flag(LIKES_OFF) }.getOrDefault(false)
+        if (!on) { if (!wasOff) runCatching { storage.setFlag(LIKES_OFF, true) }; return false }
+        if (!wasOff) return true
+        val k = kinds.firstOrNull { it.name == SyncKinds.LIKE } as? RegisterKind
+        val done = k == null || runCatching {
+            val rows = k.rows() ?: emptyMap()
+            val give = LinkedHashMap<String, String?>()
+            for ((id, v) in s.live(k.name)) if (id !in rows) give[id] = v
+            if (give.isNotEmpty()) k.applyIncoming(give)
+        }.onFailure { log("sync: taking the likes in failed: $it") }.isSuccess
+        // Not taken in: the kind stays off for now (tried again at the next exchange), so nothing reads as unliked.
+        if (done) runCatching { storage.setFlag(LIKES_OFF, false) }
+        return done
     }
 
     /**
@@ -846,6 +881,9 @@ class SyncRunner(
 
         /** About 5 s after an edit (plan-sync.md, "When it syncs"). */
         const val DEBOUNCE_MS = 5_000L
+
+        /** The flag beside the store while likes are off ([likesGate]). */
+        const val LIKES_OFF = "likes_off"
         /** The longest one exchange may take; past it, the next one carries on (each page lands whole). */
         const val EXCHANGE_TIMEOUT_MS = 15 * 60_000L
         /** A first sync that runs out of time goes on by itself this many times, this long apart. */

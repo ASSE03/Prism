@@ -104,6 +104,8 @@ class PhoneSync(
         log = log,
         limits = SyncLimits.PHONE,
         gate = { parts.settings.current.behavior.syncLookSettings },
+        // Signed in, likes are the account's: they travel over home sync only while signed out.
+        likesGate = { !parts.settings.current.isLoggedIn },
         backgroundRetry = backgroundRetry,
     )
 
@@ -226,6 +228,8 @@ class PhoneSync(
                 add(DbKinds.TagsKind(sdb, store))
                 add(DbKinds.SongsKind(sdb))
                 add(DbKinds.PlaysKind(sdb))
+                // Likes only while signed out of YouTube: the runner leaves the kind out while signed in (likesGate).
+                add(DbKinds.LikesKind(sdb, store))
             }
             add(UserLyricsKind(parts.userLyrics))
             val gate = { parts.settings.current.behavior.syncLookSettings }

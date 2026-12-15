@@ -75,6 +75,8 @@ class DesktopSync(
     log: (String) -> Unit = { System.err.println(it) },
     /** The store's limits: the desktop's (128 MB). Tests give a small store. */
     limits: com.prism.music.sync.SyncLimits = com.prism.music.sync.SyncLimits.DESKTOP,
+    /** Whether this computer is signed in to YouTube (the sign-in's account): then likes go only through the account. */
+    signedIn: (() -> Boolean)? = null,
 ) {
     /** This computer's stores the kinds read and write. */
     class Parts(
@@ -105,6 +107,8 @@ class DesktopSync(
         reasonWords = reasonWords,
         limits = limits,
         gate = { parts.settings.current.behavior.syncLookSettings },
+        // Signed in, likes are the account's: they travel over home sync only while signed out.
+        likesGate = { !(signedIn?.invoke() ?: parts.settings.current.isLoggedIn) },
         prepare = { e ->
             store.set(e.store)
             parts.database?.let { db -> if (DbKinds.seedPlays(e.store, DesktopSyncDb(db)).heldBack > 0) runnerHeld() else runner.release(com.prism.music.sync.SyncFailure.FULL) }
@@ -188,6 +192,8 @@ class DesktopSync(
                 add(DbKinds.TagsKind(sdb, store))
                 add(DbKinds.SongsKind(sdb))
                 add(DbKinds.PlaysKind(sdb))
+                // Likes only while signed out of YouTube: the runner leaves the kind out while signed in (likesGate).
+                add(DbKinds.LikesKind(sdb, store))
             }
             add(UserLyricsKind(parts.userLyrics))
             val gate = { parts.settings.current.behavior.syncLookSettings }
