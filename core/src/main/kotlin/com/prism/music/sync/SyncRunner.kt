@@ -51,9 +51,14 @@ class BackgroundRetry(private val enqueue: () -> Unit) {
     /** A background try is running now: its failure sets up nothing. */
     @Volatile var inBackground: Boolean = false
 
-    /** A try failed with something still to send. */
+    /**
+     * A try failed with something still to send. A background try's failure sets up nothing, and arms, so the retries it
+     * leaves behind in this run (after the worker has returned) set up nothing either until an exchange finishes (review
+     * of round 4: in a process started for the worker, its own later retry queued the next one).
+     */
     fun failed() {
-        if (!inBackground && armed.compareAndSet(false, true)) runCatching(enqueue)
+        if (inBackground) { armed.set(true); return }
+        if (armed.compareAndSet(false, true)) runCatching(enqueue)
     }
 
     /** An exchange finished: the next failure may set one up again. */

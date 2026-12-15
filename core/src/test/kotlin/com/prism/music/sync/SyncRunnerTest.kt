@@ -485,6 +485,26 @@ class SyncRunnerTest {
      * still to send sets up ONE background try; more failures don't, nor does the background try's own failure; only
      * after an exchange finished can the next failure set one up again. Nothing unsent: none.
      */
+    /**
+     * Review of round 4: in a process started for the background try, that try's failure and the retries it leaves
+     * behind (which run after the worker returned) queue no further background try until an exchange finishes.
+     */
+    @Test
+    fun aBackgroundTrysFailureQueuesNothingLaterInThatRun() {
+        var queued = 0
+        val b = BackgroundRetry { queued++ }
+        b.inBackground = true
+        b.failed()
+        b.inBackground = false
+        b.failed()
+        assertEquals("nothing queued after a background failure", 0, queued)
+        b.succeeded()
+        b.failed()
+        assertEquals("a failure after a finished exchange queues one", 1, queued)
+        b.failed()
+        assertEquals(1, queued)
+    }
+
     @Test
     fun aFailedTryWithSomethingUnsentSetsUpOneBackgroundTry() = runBlocking {
         val enqueued = AtomicInteger()
