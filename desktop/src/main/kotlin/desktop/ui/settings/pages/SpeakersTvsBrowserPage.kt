@@ -40,7 +40,7 @@ import kotlinx.coroutines.withContext
 import java.io.Closeable
 
 /**
- * Settings → Speakers, TVs & browser (desktop/devices, F3 and B35-B40): what the phone's page has that a computer can do.
+ * Settings → Speakers & TVs (desktop/devices, F3 and B35-B40): what the phone's page has that a computer can do.
  * - Play on a speaker or TV: speakers and TVs found on the home network (UPnP / DLNA, Sonos, Google Cast), and other
  *   Prisms (move what's playing there, bring it here, a TV's remote). Nothing is looked for until "Find" is pressed.
  * - Listen together (B41): host a session or join one, phones and computers alike.

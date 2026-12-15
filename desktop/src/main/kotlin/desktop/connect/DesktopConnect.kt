@@ -24,7 +24,7 @@ import okhttp3.OkHttpClient
 import java.io.Closeable
 import java.io.File
 
-/** Prism Connect's pieces for the pages that show them (Settings → Speakers, TVs & browser). Null outside the app. */
+/** Prism Connect's pieces for the pages that show them (Settings → Speakers & TVs). Null outside the app. */
 val LocalConnect = staticCompositionLocalOf<DesktopConnect?> { null }
 
 /**

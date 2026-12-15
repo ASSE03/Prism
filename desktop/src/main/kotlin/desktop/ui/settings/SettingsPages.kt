@@ -75,7 +75,7 @@ enum class SettingsRootGroup {
 /**
  * The phone's 17 settings pages (SettingsMap.kt's SettingsPageId), in its order, with its keys, names and marks. Two
  * become their desktop version ([SIDEBAR_PLAYER_BAR], [KEYS_MOUSE]); two have nothing that means something on a
- * computer yet and aren't [shown] (Car: Android Auto; Speakers, TVs & browser: waits for Connect on the desktop).
+ * computer yet and aren't [shown] (Car: Android Auto; Speakers & TVs: waits for Connect on the desktop).
  */
 enum class SettingsPage(val key: String, val group: SettingsRootGroup, val shown: Boolean = true) {
     LOOKS("looks", SettingsRootGroup.MAKE_IT_YOURS),
