@@ -6031,7 +6031,7 @@
     <string name="tour_190_everywhere_about">Prism 现在也来到你的电脑上，你的播放列表可以跟着你走。</string>
     <string name="tour_190_everywhere_point_1">Windows 版 Prism（预览）：用 Prism Connect 从这部手机登录</string>
     <string name="tour_190_everywhere_point_2">%1$s：你的 Prism 播放列表出现在每台登录了你账号的设备上</string>
-    <string name="tour_190_everywhere_point_3">在别处更改的点赞和播放列表，会在你打开 Prism 时同步过来</string>
+    <string name="tour_190_everywhere_point_3">%1$s：播放列表、Look 和 Replay 在家里的 Wi-Fi 下，手机和电脑上保持一致</string>
     <string name="tour_190_everywhere_point_4">%1$s：选择 Android Auto 列出的内容；艺人会显示其全部歌曲</string>
     <string name="tour_190_everywhere_coach">点按“%1$s”即可开启。</string>
     <string name="tour_190_also_feed">%1$s：你没听过的新歌，每首都从最精彩的部分开始，在探索中</string>

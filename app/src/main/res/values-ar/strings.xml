@@ -6486,7 +6486,7 @@
     <string name="tour_190_everywhere_about">يصل Prism الآن إلى حاسوبك، ويمكن لقوائم تشغيلك أن ترافقك.</string>
     <string name="tour_190_everywhere_point_1">Prism لنظام Windows، معاينة: سجّل الدخول إليه من هذا الهاتف باستخدام Prism Connect</string>
     <string name="tour_190_everywhere_point_2">%1$s: قوائم تشغيل Prism على كل جهاز مسجَّل الدخول إلى حسابك</string>
-    <string name="tour_190_everywhere_point_3">الإعجابات وقوائم التشغيل التي تغيّرت في مكان آخر تصل عند فتح Prism</string>
+    <string name="tour_190_everywhere_point_3">%1$s: قوائم التشغيل والمظاهر وReplay نفسها على هاتفك وحاسوبك عبر شبكة Wi-Fi المنزلية</string>
     <string name="tour_190_everywhere_point_4">%1$s: اختر ما تعرضه Android Auto؛ ويعرض الفنان كل أغانيه</string>
     <string name="tour_190_everywhere_coach">انقر على %1$s لتشغيله.</string>
     <string name="tour_190_also_feed">%1$s: أغانٍ جديدة عليك، كل واحدة من أفضل مقاطعها، في استكشاف</string>

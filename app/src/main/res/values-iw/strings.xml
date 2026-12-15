@@ -6213,7 +6213,7 @@
     <string name="tour_190_everywhere_about">Prism מגיע עכשיו גם למחשב שלך, והפלייליסטים שלך יכולים ללוות אותך.</string>
     <string name="tour_190_everywhere_point_1">Prism ל-Windows, תצוגה מקדימה: התחברו אליו מהטלפון הזה עם Prism Connect</string>
     <string name="tour_190_everywhere_point_2">%1$s: הפלייליסטים שלך ב-Prism בכל מכשיר שמחובר לחשבון שלך</string>
-    <string name="tour_190_everywhere_point_3">לייקים ופלייליסטים ששונו במקום אחר מגיעים כשפותחים את Prism</string>
+    <string name="tour_190_everywhere_point_3">%1$s: הפלייליסטים, ה-Looks וה-Replay שלך, זהים בטלפון ובמחשב ברשת ה-Wi-Fi הביתית</string>
     <string name="tour_190_everywhere_point_4">%1$s: בחרו מה Android Auto מציג; אמן מציג את כל השירים שלו</string>
     <string name="tour_190_everywhere_coach">הקישו על %1$s כדי להפעיל אותו.</string>
     <string name="tour_190_also_feed">%1$s: שירים חדשים בשבילך, כל אחד מהחלק הכי טוב שלו, בגלה</string>

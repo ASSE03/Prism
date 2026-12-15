@@ -3903,7 +3903,7 @@
     <string name="tour_190_everywhere_about">Prism now comes to your computer, and your playlists can follow you.</string>
     <string name="tour_190_everywhere_point_1">Prism for Windows, a preview: sign it in from this phone with Prism Connect</string>
     <string name="tour_190_everywhere_point_2">%1$s: your Prism playlists on every device signed in to your account</string>
-    <string name="tour_190_everywhere_point_3">Likes and playlists changed elsewhere come in when you open Prism</string>
+    <string name="tour_190_everywhere_point_3">%1$s: your playlists, Looks and Replay, the same on your phone and computer on home Wi-Fi</string>
     <string name="tour_190_everywhere_point_4">%1$s: choose what Android Auto lists; an artist shows all their songs</string>
     <string name="tour_190_everywhere_coach">Tap %1$s to turn it on.</string>
     <string name="tour_190_also_feed">%1$s: songs new to you, each from its best part, in Explore</string>

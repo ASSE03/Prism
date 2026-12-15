@@ -6031,7 +6031,7 @@
     <string name="tour_190_everywhere_about">Prism giờ đã có trên máy tính của bạn, và danh sách phát của bạn có thể đi cùng bạn.</string>
     <string name="tour_190_everywhere_point_1">Prism cho Windows, bản xem trước: đăng nhập từ điện thoại này bằng Prism Connect</string>
     <string name="tour_190_everywhere_point_2">%1$s: danh sách phát Prism của bạn trên mọi thiết bị đăng nhập vào tài khoản của bạn</string>
-    <string name="tour_190_everywhere_point_3">Lượt thích và danh sách phát đã đổi ở nơi khác sẽ về khi bạn mở Prism</string>
+    <string name="tour_190_everywhere_point_3">%1$s: danh sách phát, Look và Replay của bạn giống nhau trên điện thoại và máy tính qua Wi-Fi nhà</string>
     <string name="tour_190_everywhere_point_4">%1$s: chọn nội dung Android Auto liệt kê; nghệ sĩ hiện tất cả bài hát của họ</string>
     <string name="tour_190_everywhere_coach">Nhấn vào %1$s để bật.</string>
     <string name="tour_190_also_feed">%1$s: bài hát mới với bạn, mỗi bài từ đoạn hay nhất, trong Khám phá</string>

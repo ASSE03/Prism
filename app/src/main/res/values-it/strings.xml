@@ -6213,7 +6213,7 @@
     <string name="tour_190_everywhere_about">Prism arriva ora sul tuo computer, e le tue playlist possono seguirti.</string>
     <string name="tour_190_everywhere_point_1">Prism per Windows, un’anteprima: accedi da questo telefono con Prism Connect</string>
     <string name="tour_190_everywhere_point_2">%1$s: le tue playlist di Prism su ogni dispositivo con l’accesso al tuo account</string>
-    <string name="tour_190_everywhere_point_3">I Mi piace e le playlist cambiati altrove arrivano quando apri Prism</string>
+    <string name="tour_190_everywhere_point_3">%1$s: le tue playlist, i Look e Replay, uguali su telefono e computer con la Wi-Fi di casa</string>
     <string name="tour_190_everywhere_point_4">%1$s: scegli cosa elenca Android Auto; un artista mostra tutti i suoi brani</string>
     <string name="tour_190_everywhere_coach">Tocca %1$s per attivarlo.</string>
     <string name="tour_190_also_feed">%1$s: brani nuovi per te, ognuno dalla sua parte migliore, in Esplora</string>

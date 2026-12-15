@@ -6031,7 +6031,7 @@
     <string name="tour_190_everywhere_about">ตอนนี้ Prism มาถึงคอมพิวเตอร์ของคุณแล้ว และเพลย์ลิสต์ของคุณก็ตามคุณไปได้</string>
     <string name="tour_190_everywhere_point_1">Prism สำหรับ Windows (ตัวอย่าง): ลงชื่อเข้าใช้จากโทรศัพท์เครื่องนี้ด้วย Prism Connect</string>
     <string name="tour_190_everywhere_point_2">%1$s: เพลย์ลิสต์ Prism ของคุณบนทุกอุปกรณ์ที่ลงชื่อเข้าใช้บัญชีของคุณ</string>
-    <string name="tour_190_everywhere_point_3">ไลก์และเพลย์ลิสต์ที่เปลี่ยนจากที่อื่นจะเข้ามาเมื่อคุณเปิด Prism</string>
+    <string name="tour_190_everywhere_point_3">%1$s: เพลย์ลิสต์ Look และ Replay ของคุณเหมือนกันบนโทรศัพท์และคอมพิวเตอร์ผ่าน Wi-Fi ที่บ้าน</string>
     <string name="tour_190_everywhere_point_4">%1$s: เลือกสิ่งที่ Android Auto แสดง ศิลปินจะแสดงเพลงทั้งหมดของเขา</string>
     <string name="tour_190_everywhere_coach">แตะ %1$s เพื่อเปิดใช้</string>
     <string name="tour_190_also_feed">%1$s: เพลงใหม่สำหรับคุณ แต่ละเพลงเริ่มจากท่อนที่ดีที่สุด ในสำรวจ</string>

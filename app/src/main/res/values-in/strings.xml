@@ -6031,7 +6031,7 @@
     <string name="tour_190_everywhere_about">Prism kini hadir di komputermu, dan playlist-mu bisa ikut denganmu.</string>
     <string name="tour_190_everywhere_point_1">Prism untuk Windows, versi pratinjau: masuk dari ponsel ini dengan Prism Connect</string>
     <string name="tour_190_everywhere_point_2">%1$s: playlist Prism-mu di setiap perangkat yang masuk ke akunmu</string>
-    <string name="tour_190_everywhere_point_3">Suka dan playlist yang diubah di tempat lain masuk saat kamu membuka Prism</string>
+    <string name="tour_190_everywhere_point_3">%1$s: playlist, Look, dan Replay kamu sama di ponsel dan komputer lewat Wi-Fi rumah</string>
     <string name="tour_190_everywhere_point_4">%1$s: pilih apa yang ditampilkan Android Auto; artis menampilkan semua lagunya</string>
     <string name="tour_190_everywhere_coach">Ketuk %1$s untuk mengaktifkannya.</string>
     <string name="tour_190_also_feed">%1$s: lagu baru untukmu, masing-masing dari bagian terbaiknya, di Jelajahi</string>

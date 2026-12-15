@@ -6304,7 +6304,7 @@
     <string name="tour_190_everywhere_about">Prism teď přichází i do tvého počítače a tvoje playlisty tě můžou následovat.</string>
     <string name="tour_190_everywhere_point_1">Prism pro Windows, náhled: přihlas ho z tohoto telefonu přes Prism Connect</string>
     <string name="tour_190_everywhere_point_2">%1$s: playlisty Prismu na každém zařízení přihlášeném k tvému účtu</string>
-    <string name="tour_190_everywhere_point_3">Lajky a playlisty změněné jinde se objeví, když otevřeš Prism</string>
+    <string name="tour_190_everywhere_point_3">%1$s: tvoje playlisty, Looky a Replay stejné v telefonu i v počítači na domácí Wi-Fi</string>
     <string name="tour_190_everywhere_point_4">%1$s: vyber, co Android Auto zobrazí; interpret ukáže všechny své písně</string>
     <string name="tour_190_everywhere_coach">Klepnutím na %1$s to zapneš.</string>
     <string name="tour_190_also_feed">%1$s: písně, které jsou pro tebe nové, každá z nejlepší části, v Prozkoumat</string>
