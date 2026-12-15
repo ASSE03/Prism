@@ -469,5 +469,5 @@
     <string name="d_sync_scan_signed_out">یہاں سائن آؤٹ ہے: فون کے کیمرے سے QR کوڈ اسکین کریں۔ اس سے یہ کمپیوٹر سائن ان ہو کر جڑ جاتا ہے۔</string>
     <string name="d_sync_waiting">فون کا انتظار ہے۔ اگر جلد سنک نہ ہو تو QR کوڈ دوبارہ اسکین کریں۔</string>
     <string name="d_sync_mark_failed">%1$s پر سائن ان ہو گیا، لیکن سنک کا جوڑ محفوظ نہیں ہو سکا۔ اس کا QR کوڈ دوبارہ اسکین کریں۔</string>
-    <string name="d_sync_firewall">Windows پوچھ سکتا ہے کہ کیا Prism آپ کا نیٹ ورک استعمال کر سکتا ہے۔ «رسائی کی اجازت دیں» منتخب کریں۔ آپ کا گھر کا Wi-Fi Windows کی ترتیبات میں «نجی» پر سیٹ ہونا چاہیے۔</string>
+    <string name="d_sync_firewall">Windows پوچھ سکتا ہے کہ کیا Prism آپ کا نیٹ ورک استعمال کر سکتا ہے۔ «اجازت دیں» منتخب کریں۔ آپ کا گھر کا Wi-Fi Windows کی ترتیبات میں «نجی» پر سیٹ ہونا چاہیے۔</string>
 </resources>

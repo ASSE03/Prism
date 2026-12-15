@@ -469,5 +469,5 @@
     <string name="d_sync_scan_signed_out">Utloggad här: skanna QR-koden med telefonens kamera. Det loggar in den här datorn och parkopplar den.</string>
     <string name="d_sync_waiting">Väntar på telefonen. Om den inte synkar snart, skanna QR-koden igen.</string>
     <string name="d_sync_mark_failed">Inloggad på %1$s, men synkparkopplingen kunde inte sparas. Skanna dess QR-kod igen.</string>
-    <string name="d_sync_firewall">Windows kan fråga om Prism får använda ditt nätverk. Välj Tillåt åtkomst. Ditt wifi hemma bör vara inställt på Privat i Windows-inställningarna.</string>
+    <string name="d_sync_firewall">Windows kan fråga om Prism får använda ditt nätverk. Välj Tillåt. Ditt wifi hemma bör vara inställt på Privat i Windows-inställningarna.</string>
 </resources>
