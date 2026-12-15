@@ -150,7 +150,7 @@
     <string name="d_signin_title">Ta med ditt YouTube Music</string>
     <string name="d_signin_intro">Dina gillningar, spellistor och din historik. Inloggningen stannar på den här datorn, förseglad för ditt Windows-konto; Prism har ingen server.</string>
     <string name="d_signin_from_phone">Från telefonen</string>
-    <string name="d_signin_from_phone_how">Skanna det här med telefonens kamera, öppna det i Prism och godkänn att inloggningen skickas.</string>
+    <string name="d_signin_from_phone_how_2">Skanna det här med telefonens kamera och öppna det i Prism. Det parkopplar den här datorn för synk och loggar in den om din telefon är inloggad.</string>
     <string name="d_signin_or_enter">Kod %1$s</string>
     <string name="d_signin_link">Eller öppna den här länken på telefonen:</string>
     <string name="d_signin_phone_version">Telefonen behöver en Prism-version som kan skicka sin inloggning till en dator.</string>
@@ -158,6 +158,7 @@
     <string name="d_signin_port_busy">Prism kunde inte lyssna efter telefonen här. Använd en säkerhetskopia i stället.</string>
     <string name="d_signin_waiting">Väntar på din telefon…</string>
     <string name="d_signin_paired_with">Parkopplad med %1$s. Väntar på inloggningen…</string>
+    <string name="d_signin_paired_sync">Parkopplad med %1$s för synk. Vill du logga in också, skanna QR-koden med en telefon som är inloggad.</string>
     <string name="d_signin_from_backup">Från en säkerhetskopia</string>
     <string name="d_signin_from_backup_how">Välj en säkerhetskopia gjord på telefonen (Inställningar › Säkerhetskopia &amp; om, med Konton ikryssat). Bara inloggningen används.</string>
     <string name="d_signin_choose_file">Välj fil</string>
@@ -462,12 +463,12 @@
     <string name="d_sync_failed">Kunde inte hämta ditt Prism: %1$s</string>
     <string name="d_sync_scan">Skanna den här QR-koden med telefonens kamera</string>
     <string name="d_sync_typed">Går det inte att skanna? Tryck på %1$s i telefonen och skriv %2$s och %3$s.</string>
-    <string name="d_whats_new_sync">Skanna QR-koden här med telefonens kamera: Prism loggar in och hämtar dina spellistor, Looks och Replay. På samma wifi håller de sig i synk. Finns under %1$s.</string>
+    <string name="d_whats_new_sync_2">Skanna QR-koden här med telefonens kamera: Prism hämtar dina spellistor, Looks och Replay, och på samma wifi håller de sig i synk. Finns under %1$s.</string>
     <string name="d_sync_too_long">Det tog för lång tid. Kontrollera att telefonen är på samma wifi med Prism öppet.</string>
     <string name="d_sync_not_pairing">%1$s parkopplar inte för synk just nu. Öppna %2$s där och försök igen.</string>
     <string name="d_sync_sign_in_first">%1$s är inte inloggad. Skanna dess QR-kod i stället: det loggar in och parkopplar den.</string>
-    <string name="d_sync_scan_signed_out">Utloggad här: skanna QR-koden med telefonens kamera. Det loggar in den här datorn och parkopplar den.</string>
+    <string name="d_sync_scan_signed_out_2">Utloggad här: skanna QR-koden med telefonens kamera. Det parkopplar den här datorn för synk och loggar in den om din telefon är inloggad.</string>
     <string name="d_sync_waiting">Väntar på telefonen. Om den inte synkar snart, skanna QR-koden igen.</string>
     <string name="d_sync_mark_failed">Inloggad på %1$s, men synkparkopplingen kunde inte sparas. Skanna dess QR-kod igen.</string>
-    <string name="d_sync_firewall">Windows kan fråga om Prism får använda ditt nätverk. Välj Tillåt åtkomst. Ditt wifi hemma bör vara inställt på Privat i Windows-inställningarna.</string>
+    <string name="d_sync_firewall">Windows kan fråga om Prism får använda ditt nätverk. Välj Tillåt. Ditt wifi hemma bör vara inställt på Privat i Windows-inställningarna.</string>
 </resources>

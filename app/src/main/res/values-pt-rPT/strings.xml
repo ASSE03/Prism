@@ -184,11 +184,13 @@
     <string name="find_a_playlist">Procurar uma playlist</string>
     <string name="your_playlists_show_up_here_once">As tuas playlists aparecem aqui depois de a biblioteca ser sincronizada.</string>
     <string name="make_your_first_playlist_it_s">Cria a tua primeira playlist: fica guardada neste telemóvel, sem precisares de conta.</string>
+    <string name="make_your_first_playlist_synced">Cria a tua primeira playlist: fica guardada neste telemóvel e nos dispositivos com que sincroniza, sem precisares de conta.</string>
     <string name="already_in">Já está em %1$s</string>
     <string name="added_to_2">%1$s adicionada a %2$s</string>
     <string name="couldn_t_add_to">Não foi possível adicionar a %1$s</string>
     <string name="new_playlist">Nova playlist</string>
     <string name="kept_on_this_phone_and_in">Guardada neste telemóvel (e nas tuas cópias de segurança), sem precisares de conta. Inicia sessão no YouTube Music para teres playlists na tua conta.</string>
+    <string name="kept_on_this_phone_and_synced">Guardada neste telemóvel e nos dispositivos com que sincroniza (e nas tuas cópias de segurança), sem precisares de conta. Inicia sessão no YouTube Music para teres playlists na tua conta.</string>
     <string name="private_text">Privada</string>
     <string name="unlisted">Não listada</string>
     <string name="public_text">Pública</string>
@@ -6313,6 +6315,9 @@
     <string name="device_sync_pair_body">Recebe as tuas playlists, Looks e Replay deste telemóvel, e a partir daí as alterações vão nos dois sentidos.</string>
     <string name="device_sync_other_account">%1$s tem sessão iniciada noutra conta do YouTube, por isso não vai sincronizar. Inicia sessão na mesma conta nos dois e emparelha de novo.</string>
     <string name="device_sync_suspended">Sincronizado com outra conta do YouTube. Emparelhe novamente para sincronizar.</string>
+    <string name="device_sync_pair_then_sign_in">Depois o Prism pergunta se %1$s também deve iniciar sessão no teu YouTube Music.</string>
+    <string name="device_sync_pair_signed_out">Este telemóvel não tem sessão iniciada, por isso isto só emparelha %1$s para sincronizar. Não inicia sessão nele.</string>
+    <string name="device_sync_pair_note">O código que leu é de %1$s em %2$s na sua rede. Emparelhe só se for o computador à sua frente.</string>
     <!-- Phone/desktop sync: why a sync didn't finish (after "Couldn't sync: ") -->
     <string name="sync_failed_unreachable">O teu outro dispositivo não respondeu. Verifica se os dois estão na mesma rede Wi-Fi com o Prism aberto.</string>
     <string name="sync_failed_not_paired">O teu outro dispositivo já não reconhece este. Emparelha-os de novo com o código QR.</string>

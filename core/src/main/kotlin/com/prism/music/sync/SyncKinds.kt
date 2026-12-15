@@ -35,6 +35,11 @@ object SyncKinds {
     const val USER_LYRICS = "user_lyrics"
     /** The version picked to play in a song's place: id the song's; value the pick. */
     const val SONG_VERSION = "song_version"
+    /**
+     * A liked song, only between devices signed out of YouTube (signed in, likes are the account's): id the song's;
+     * value when it was liked and the song. Unliked: deleted.
+     */
+    const val LIKE = "like"
     /** A disliked song: id the song's; value "1". */
     const val DISLIKE = "dislike"
     /** Something kept out of recommendations: id `<artists|playlists|songs>/<id>`; value its name and picture. */

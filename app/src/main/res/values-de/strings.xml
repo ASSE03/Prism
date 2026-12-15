@@ -184,11 +184,13 @@
     <string name="find_a_playlist">Playlist suchen</string>
     <string name="your_playlists_show_up_here_once">Deine Playlists erscheinen hier, sobald deine Mediathek synchronisiert ist.</string>
     <string name="make_your_first_playlist_it_s">Erstelle deine erste Playlist: Sie bleibt auf diesem Handy, kein Konto nötig.</string>
+    <string name="make_your_first_playlist_synced">Erstelle deine erste Playlist: Sie bleibt auf diesem Handy und den Geräten, mit denen es synchronisiert, kein Konto nötig.</string>
     <string name="already_in">Schon in %1$s</string>
     <string name="added_to_2">%1$s zu %2$s hinzugefügt</string>
     <string name="couldn_t_add_to">Konnte nicht zu %1$s hinzugefügt werden</string>
     <string name="new_playlist">Neue Playlist</string>
     <string name="kept_on_this_phone_and_in">Bleibt auf diesem Handy (und in deinen Backups), kein Konto nötig. Melde dich bei YouTube Music an, um Playlists in deinem Konto zu haben.</string>
+    <string name="kept_on_this_phone_and_synced">Bleibt auf diesem Handy und den Geräten, mit denen es synchronisiert (und in deinen Backups), kein Konto nötig. Melde dich bei YouTube Music an, um Playlists in deinem Konto zu haben.</string>
     <string name="private_text">Privat</string>
     <string name="unlisted">Nicht gelistet</string>
     <string name="public_text">Öffentlich</string>
@@ -6222,6 +6224,9 @@
     <string name="device_sync_pair_body">Es bekommt deine Playlists, Looks und Replay von diesem Handy, und Änderungen gehen ab dann in beide Richtungen.</string>
     <string name="device_sync_other_account">%1$s ist mit einem anderen YouTube-Konto angemeldet und synchronisiert deshalb nicht. Melde dich auf beiden mit demselben Konto an und kopple dann erneut.</string>
     <string name="device_sync_suspended">Mit einem anderen YouTube-Konto synchronisiert. Koppel erneut, um zu synchronisieren.</string>
+    <string name="device_sync_pair_then_sign_in">Danach fragt Prism, ob %1$s auch bei deinem YouTube Music angemeldet werden soll.</string>
+    <string name="device_sync_pair_signed_out">Dieses Handy ist nicht angemeldet, daher wird %1$s damit nur zum Synchronisieren gekoppelt. Es wird nicht angemeldet.</string>
+    <string name="device_sync_pair_note">Der gescannte Code gehört zu %1$s unter %2$s in deinem Netzwerk. Kopple nur, wenn das der Computer vor dir ist.</string>
     <!-- Phone/desktop sync: why a sync didn't finish (after "Couldn't sync: ") -->
     <string name="sync_failed_unreachable">Dein anderes Gerät hat nicht geantwortet. Prüfe, ob beide im selben WLAN sind und Prism geöffnet ist.</string>
     <string name="sync_failed_not_paired">Dein anderes Gerät kennt dieses nicht mehr. Kopple sie noch einmal mit dem QR-Code.</string>

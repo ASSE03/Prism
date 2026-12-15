@@ -287,4 +287,20 @@ class LikesAccountTest {
         a.syncLiked()
         assertEquals("then new likes do", listOf(song4.id), downloaded.toList())
     }
+
+    /** A16 retest of 7bfa0534: a like or an unlike starts home sync (a scan in a few seconds), as a dislike or a tag does. */
+    @Test
+    fun aLikeOrAnUnlikeSignalsHomeSync() = withActions { a, _, _ ->
+        val signals = java.util.concurrent.atomic.AtomicInteger()
+        val before = com.prism.music.sync.SyncSignal.listener
+        com.prism.music.sync.SyncSignal.listener = { signals.incrementAndGet() }
+        try {
+            a.setLiked(song1, true)
+            assertEquals(1, signals.get())
+            a.setLiked(song1, false)
+            assertEquals(2, signals.get())
+        } finally {
+            com.prism.music.sync.SyncSignal.listener = before
+        }
+    }
 }

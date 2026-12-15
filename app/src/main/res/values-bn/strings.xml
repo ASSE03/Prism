@@ -184,11 +184,13 @@
     <string name="find_a_playlist">প্লেলিস্ট খুঁজুন</string>
     <string name="your_playlists_show_up_here_once">আপনার লাইব্রেরি সিঙ্ক হলে আপনার প্লেলিস্ট এখানে দেখা যাবে।</string>
     <string name="make_your_first_playlist_it_s">আপনার প্রথম প্লেলিস্ট তৈরি করুন: এটি এই ফোনেই রাখা হয়, কোনো অ্যাকাউন্ট লাগে না।</string>
+    <string name="make_your_first_playlist_synced">আপনার প্রথম প্লেলিস্ট তৈরি করুন: এটি এই ফোনে এবং এর সঙ্গে সিঙ্ক হওয়া ডিভাইসগুলোতে রাখা হয়, কোনো অ্যাকাউন্ট লাগে না।</string>
     <string name="already_in">ইতিমধ্যে %1$s-এ আছে</string>
     <string name="added_to_2">%1$s, %2$s-এ যোগ হয়েছে</string>
     <string name="couldn_t_add_to">%1$s-এ যোগ করা যায়নি</string>
     <string name="new_playlist">নতুন প্লেলিস্ট</string>
     <string name="kept_on_this_phone_and_in">এই ফোনে (আর আপনার ব্যাকআপে) রাখা হয়, কোনো অ্যাকাউন্ট লাগে না। অ্যাকাউন্টে প্লেলিস্টের জন্য YouTube Music-এ সাইন ইন করুন।</string>
+    <string name="kept_on_this_phone_and_synced">এই ফোনে এবং এর সঙ্গে সিঙ্ক হওয়া ডিভাইসগুলোতে (আর আপনার ব্যাকআপে) রাখা হয়, কোনো অ্যাকাউন্ট লাগে না। অ্যাকাউন্টে প্লেলিস্টের জন্য YouTube Music-এ সাইন ইন করুন।</string>
     <string name="private_text">প্রাইভেট</string>
     <string name="unlisted">আনলিস্টেড</string>
     <string name="public_text">পাবলিক</string>
@@ -6222,6 +6224,9 @@
     <string name="device_sync_pair_body">এটি এই ফোন থেকে আপনার প্লেলিস্ট, Looks আর Replay পায়, তারপর থেকে পরিবর্তন দুই দিকেই যায়।</string>
     <string name="device_sync_other_account">%1$s অন্য একটি YouTube অ্যাকাউন্টে সাইন ইন করা, তাই সিঙ্ক হবে না। দুটিতেই একই অ্যাকাউন্টে সাইন ইন করে আবার পেয়ার করুন।</string>
     <string name="device_sync_suspended">অন্য একটি YouTube অ্যাকাউন্টের সঙ্গে সিঙ্ক হয়েছে। সিঙ্ক করতে আবার পেয়ার করুন।</string>
+    <string name="device_sync_pair_then_sign_in">তারপর Prism জিজ্ঞেস করে %1$s-কেও আপনার YouTube Music-এ সাইন ইন করানো হবে কি না।</string>
+    <string name="device_sync_pair_signed_out">এই ফোনে সাইন ইন করা নেই, তাই এটি শুধু সিঙ্কের জন্য %1$s-কে পেয়ার করে। এটি সাইন ইন করাবে না।</string>
+    <string name="device_sync_pair_note">আপনার স্ক্যান করা কোডটি আপনার নেটওয়ার্কে %2$s ঠিকানায় থাকা %1$s-এর জন্য। শুধু তখনই পেয়ার করুন যদি এটি আপনার সামনের কম্পিউটার হয়।</string>
     <!-- Phone/desktop sync: why a sync didn't finish (after "Couldn't sync: ") -->
     <string name="sync_failed_unreachable">আপনার অন্য ডিভাইসটি সাড়া দেয়নি। দুটোই একই Wi-Fi-তে আছে এবং Prism খোলা আছে কি না দেখুন।</string>
     <string name="sync_failed_not_paired">আপনার অন্য ডিভাইসটি আর এটিকে চেনে না। QR কোড দিয়ে আবার পেয়ার করুন।</string>

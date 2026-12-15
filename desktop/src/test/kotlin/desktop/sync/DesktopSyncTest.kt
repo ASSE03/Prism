@@ -116,8 +116,11 @@ class DesktopSyncTest {
         val looks = LookStore(FilePrefsContext(File(dir, "looks")), settings, scope)
         val lyrics = UserLyricsStore(File(dir, UserLyricsStore.DIR))
         val peers = MemorySyncPairings().apply { pair(other.id, "made-up-key"); mark(other) }
+        /** Signed in to YouTube: likes go only through the account then, not over home sync. */
+        @Volatile var signedIn = false
         val sync = DesktopSync(
             dir, DesktopSync.Parts(library, settings, prefs, db, { covers }, { bestParts }, { looks }, { lyrics }), scope, peers, debounceMs = 100, firstSyncYields = !phone, log = {}, limits = limits,
+            signedIn = { signedIn },
         )
         val runner get() = sync.runner
 
@@ -138,6 +141,15 @@ class DesktopSyncTest {
         }
 
         fun plays(): List<Pair<String, Long>> = db.read { d -> d.plays().events(0, Long.MAX_VALUE) }.map { it.songId to it.timestamp }.sortedBy { it.second }
+
+        /** A like in this device's own database (as the library writes one), at [at]. */
+        fun like(songId: String, at: Long) = db.write { d ->
+            d.songs().upsert(song(songId).toEntity(d.songs().get(songId)).copy(liked = true, likedAt = at))
+        }
+
+        fun unlike(songId: String) = db.write { d -> d.songs().setLiked(songId, false, 0) }
+
+        fun liked(): Map<String, Long> = db.read { d -> d.songs().liked() }.associate { it.id to it.likedAt }
     }
 
     private val phonePeer = SyncPeer("phone", "Phone")
@@ -195,6 +207,150 @@ class DesktopSyncTest {
         assertEquals(321, pc.setting("accent"))
     }
 
+    // ------------------------------------------------------------------------------------------------ Likes
+
+    /** Two devices signed out of YouTube: a like on the phone reaches the computer, an unlike there reaches the phone. */
+    @Test
+    fun likesGoBothWaysBetweenTwoSignedOutDevices() = runBlocking {
+        val (phone, pc) = pair()
+        assertEquals(1, phone.runner.syncAll())
+        phone.like(A, 1_000)
+        pc.like(B, 2_000)
+        assertEquals(1, phone.runner.syncAll())
+        assertEquals(mapOf(A to 1_000L, B to 2_000L), pc.liked())
+        assertEquals(mapOf(A to 1_000L, B to 2_000L), phone.liked())
+        // The song came with its like: the computer shows it though it had never seen it.
+        assertEquals("Made-up $A", pc.db.read { d -> d.songs().get(A) }!!.title)
+        pc.unlike(A)
+        assertEquals(1, pc.runner.syncAll())
+        assertEquals(mapOf(B to 2_000L), phone.liked())
+        assertEquals(mapOf(B to 2_000L), pc.liked())
+        // Liked again later on the phone: last change wins.
+        phone.like(A, 3_000)
+        assertEquals(1, phone.runner.syncAll())
+        assertEquals(mapOf(A to 3_000L, B to 2_000L), pc.liked())
+        assertTrue("${pc.runner.status.value}", pc.runner.status.value !is SyncStatus.Failed)
+    }
+
+    /**
+     * One side signed in: no like goes either way. The signed-in phone sends none of its likes (the account has them),
+     * takes none of the computer's, and shows nothing for them: no failure, nothing held or stuck.
+     */
+    @Test
+    fun aSignedInDeviceNeitherSendsNorTakesLikes() = runBlocking {
+        val (phone, pc) = pair()
+        phone.signedIn = true
+        assertEquals(1, phone.runner.syncAll())
+        phone.like(A, 1_000)
+        pc.like(B, 2_000)
+        assertEquals(1, phone.runner.syncAll())
+        assertEquals(1, pc.runner.syncAll())
+        assertEquals(1, phone.runner.syncAll())
+        assertEquals(mapOf(A to 1_000L), phone.liked())
+        assertEquals(mapOf(B to 2_000L), pc.liked())
+        for (d in listOf(phone, pc)) {
+            val status = d.runner.status.value
+            assertTrue("$status", status is SyncStatus.Done)
+            assertTrue(d.runner.engine()!!.heldItems().toString(), d.runner.engine()!!.heldItems().isEmpty())
+        }
+        // The phone wrote nothing of its likes for the other devices; the computer's waits unseen.
+        val phoneStore = phone.runner.engine()!!.store
+        assertEquals(setOf(B), phoneStore.live(SyncKinds.LIKE).keys)
+        assertEquals(null, phoneStore.get(SyncKinds.LIKE, A))
+        assertTrue(pc.runner.engine()!!.store.live(SyncKinds.LIKE).keys == setOf(B))
+    }
+
+    /**
+     * Signed in partway: likes stop both ways from then on. Signed out again, they start again: what came in meanwhile
+     * lands, the phone's own likes go, and nothing the sign-in's account pull dropped here is read as unliked.
+     */
+    @Test
+    fun aSignInPartwayStopsLikesAndSigningOutStartsThemAgain() = runBlocking {
+        val (phone, pc) = pair()
+        assertEquals(1, phone.runner.syncAll())
+        phone.like(A, 1_000)
+        assertEquals(1, phone.runner.syncAll())
+        assertEquals(setOf(A), pc.liked().keys)
+        phone.signedIn = true
+        // The account's pull at the sign-in: A isn't on the account (dropped here), C is.
+        phone.unlike(A)
+        phone.like(C, 3_000)
+        pc.like(B, 2_000)
+        assertEquals(1, phone.runner.syncAll())
+        assertEquals(1, pc.runner.syncAll())
+        assertEquals(setOf(A, B), pc.liked().keys)
+        assertEquals(setOf(C), phone.liked().keys)
+        assertTrue("${phone.runner.status.value}", phone.runner.status.value is SyncStatus.Done)
+        // Signed out: likes travel again, and A is still liked on both.
+        phone.signedIn = false
+        assertEquals(1, phone.runner.syncAll())
+        assertEquals(1, pc.runner.syncAll())
+        assertEquals(setOf(A, B, C), phone.liked().keys)
+        assertEquals(setOf(A, B, C), pc.liked().keys)
+        assertTrue("${phone.runner.status.value}", phone.runner.status.value is SyncStatus.Done)
+        assertTrue("${pc.runner.status.value}", pc.runner.status.value is SyncStatus.Done)
+    }
+
+    /**
+     * Review of 7bfa0534 (1): signed in and out again with no exchange in between. The sign-in's account pull (the
+     * computer's real one) drops the likes that aren't the account's; once signed out, none of them goes out as an
+     * unlike, and they're back here.
+     */
+    @Test
+    fun aSignInAndOutWithNoExchangeBetweenSendsNoUnlikes() = runBlocking {
+        val (phone, pc) = pair()
+        assertEquals(1, phone.runner.syncAll())
+        phone.like(A, 1_000)
+        phone.like(B, 2_000)
+        assertEquals(1, phone.runner.syncAll())
+        assertEquals(setOf(A, B), pc.liked().keys)
+        // The computer signs in; its account has only C. Nothing of sync runs meanwhile.
+        pc.signedIn = true
+        val account = object : desktop.data.LibraryRemote {
+            override suspend fun like(videoId: String, liked: Boolean) = error("nothing goes to the account here")
+            override suspend fun likedSongs() = com.prism.music.data.innertube.YouTubeMusic.LikedRead(listOf(song(C)), complete = true)
+            override suspend fun addToPlaylist(playlistId: String, videoId: String) = error("not here")
+            override suspend fun createPlaylist(title: String, videoIds: List<String>): String? = error("not here")
+            override suspend fun editPlaylist(playlistId: String, title: String) = error("not here")
+            override suspend fun removeFromPlaylist(playlistId: String, videoId: String, setVideoId: String?) = error("not here")
+            override suspend fun deletePlaylist(playlistId: String) = error("not here")
+        }
+        val likes = desktop.data.YouTubeLibraryActions(
+            account, pc.db, isSignedIn = { pc.signedIn }, scope = scope, waitingFile = File(pc.dir, "like-waiting.json"),
+            likesOff = { DesktopSync.likesOff(pc.dir, pc.sync) },
+        )
+        likes.syncLiked()
+        assertEquals(setOf(C), pc.liked().keys)
+        // Signed out again: the next exchange carries no unlike, and the computer has its likes back.
+        pc.signedIn = false
+        likes.forgetAccount()
+        assertEquals(1, phone.runner.syncAll())
+        assertEquals(setOf(A, B, C), phone.liked().keys)
+        assertEquals(setOf(A, B, C), pc.liked().keys)
+        assertTrue("${pc.runner.status.value}", pc.runner.status.value !is SyncStatus.Failed)
+    }
+
+    /**
+     * Review of 7bfa0534 (2): a first exchange with a signed-in phone. Its seeding takes no like in (B, unliked here
+     * last, stays unliked) and stamps none of its old ones again: the computer's later unlike of A stays the last word
+     * in the phone's store (it waits there, not applied, while the phone is signed in).
+     */
+    @Test
+    fun aFirstSyncWithASignedInPhoneTakesNoLikeInAndStampsNoneAgain() = runBlocking {
+        val (phone, pc) = pair()
+        // Before they ever met, each on its own: liked, then unliked later.
+        pc.like(A, 1_000); pc.like(B, 2_000); pc.runner.engine()!!.scan()
+        phone.like(A, 3_000); phone.like(B, 4_000); phone.runner.engine()!!.scan()
+        phone.unlike(B); phone.runner.engine()!!.scan()
+        pc.unlike(A); pc.runner.engine()!!.scan()
+        val unlikeA = pc.runner.engine()!!.store.get(SyncKinds.LIKE, A)!!
+        phone.signedIn = true
+        assertEquals(1, phone.runner.syncAll())
+        assertEquals(setOf(A), phone.liked().keys)
+        assertEquals(unlikeA, phone.runner.engine()!!.store.get(SyncKinds.LIKE, A))
+        assertTrue("${phone.runner.status.value}", phone.runner.status.value is SyncStatus.Done)
+    }
+
     /** Every kind reads the same on both sides (what each would send). */
     private fun assertConverged(phone: Device, pc: Device) {
         for (k in phone.sync.kinds) {
@@ -215,6 +371,7 @@ class DesktopSyncTest {
         phone.library.createFolder("Made-up folder", mix)
         phone.library.saveAlbum(SavedAlbum("MPREb_madeup1", "Made-up Album", "Made-up Artist", "https://lh3.googleusercontent.com/x", savedAt = 5))
         phone.db.write { d -> d.songs().upsert(song(A).toEntity()); d.tags().add(listOf(SongTagEntity("gym", A, 10))) }
+        phone.like(B, 11)
         phone.prefs(DesktopSync.BEST_PARTS).edit().putLong(A, 61_000).apply()
         phone.prefs(DesktopSync.LYRIC_OFFSETS).edit().putLong(A, -250).apply()
         phone.prefs(DesktopSync.VERSIONS).edit().putString(A, "$C\tMade-up live\t").apply()
@@ -303,6 +460,8 @@ class DesktopSyncTest {
             d.songs().upsert(song(A).toEntity())
             d.tags().add(listOf(SongTagEntity("gym", A, 10), SongTagEntity("gym", LOCAL, 11)))
         }
+        phone.like(A, 12)
+        phone.db.write { d -> d.songs().upsert(Song(LOCAL, "My own file").toEntity().copy(liked = true, likedAt = 13)) }
         phone.prefs(DesktopSync.BEST_PARTS).edit().putLong(A, 61_000).putLong(LOCAL, 5).apply()
         phone.prefs(DesktopSync.LYRIC_OFFSETS).edit().putLong(A, -250).putLong("$B:video", 400).apply()
         phone.prefs(DesktopSync.VERSIONS).edit().putString(A, "$C\tMade-up live\t").putString(B, "$LOCAL\tMy file\t").apply()
@@ -329,6 +488,8 @@ class DesktopSyncTest {
         assertTrue(pc.library.isSaved("MPREb_madeup1"))
         assertTrue(pc.library.isPlaylistSaved("PLmadeup1"))
         assertEquals(listOf("gym" to A), pc.db.read { d -> d.tags().allRows() }.map { it.tag to it.songId })
+        // Likes, both signed out: the phone's own file's like stays on the phone.
+        assertEquals(mapOf(A to 12L), pc.liked())
         assertEquals("61000", pc.prefs(DesktopSync.BEST_PARTS).getString(A, null))
         assertEquals(61_000L, pc.bestParts.mine(A))
         assertEquals(mapOf(A to "-250", "$B:video" to "400"), pc.prefs(DesktopSync.LYRIC_OFFSETS).all)
@@ -355,6 +516,8 @@ class DesktopSyncTest {
         pc.library.unsaveAlbum("MPREb_madeup1")
         pc.bestParts.set(A, 90_000)
         pc.play(B, 3_000)
+        pc.unlike(A)
+        phone.like(B, 14)
         phone.library.add(mix, listOf(song(C)))
         phone.db.write { d -> d.tags().remove("gym", listOf(A)) }
         phone.prefs(DesktopSync.LYRIC_OFFSETS).edit().remove(A).apply()
@@ -370,6 +533,8 @@ class DesktopSyncTest {
         assertFalse(phone.library.isSaved("MPREb_madeup1"))
         assertEquals(90_000L, phone.prefs(DesktopSync.BEST_PARTS).getLong(A, -1))
         assertTrue(pc.db.read { d -> d.tags().allRows() }.isEmpty())
+        assertEquals(mapOf(B to 14L), pc.liked())
+        assertEquals(mapOf(B to 14L, LOCAL to 13L), phone.liked())
         assertNull(pc.prefs(DesktopSync.LYRIC_OFFSETS).getString(A, null))
         assertNull(pc.lyrics.get(A))
         assertTrue(pc.looks.mine.value.isEmpty())

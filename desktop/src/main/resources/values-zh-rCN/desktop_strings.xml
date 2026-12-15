@@ -150,7 +150,7 @@
     <string name="d_signin_title">带上你的 YouTube Music</string>
     <string name="d_signin_intro">你喜欢的歌曲、播放列表和历史记录。登录信息留在这台电脑上，并为你的 Windows 账号加密保存；Prism 没有服务器。</string>
     <string name="d_signin_from_phone">从手机</string>
-    <string name="d_signin_from_phone_how">用手机相机扫描它并在 Prism 中打开，然后同意发送登录信息。</string>
+    <string name="d_signin_from_phone_how_2">用手机相机扫描它并在 Prism 中打开。这会将这台电脑配对用于同步，如果你的手机已登录，也会让这台电脑登录。</string>
     <string name="d_signin_or_enter">代码 %1$s</string>
     <string name="d_signin_link">或在手机上打开此链接：</string>
     <string name="d_signin_phone_version">你的手机需要能将登录信息发送到电脑的 Prism 版本。</string>
@@ -158,6 +158,7 @@
     <string name="d_signin_port_busy">Prism 无法在这里等待手机连接。请改用备份文件。</string>
     <string name="d_signin_waiting">正在等待你的手机…</string>
     <string name="d_signin_paired_with">已与 %1$s 配对。正在等待登录信息…</string>
+    <string name="d_signin_paired_sync">已与 %1$s 配对用于同步。要同时登录，请用已登录的手机扫描二维码。</string>
     <string name="d_signin_from_backup">从备份文件</string>
     <string name="d_signin_from_backup_how">选择在手机上制作的备份（设置 › 备份和关于，并勾选“账号”）。只使用其中的登录信息。</string>
     <string name="d_signin_choose_file">选择文件</string>
@@ -461,12 +462,12 @@
     <string name="d_sync_failed">无法带来你的 Prism：%1$s</string>
     <string name="d_sync_scan">用手机相机扫描此二维码</string>
     <string name="d_sync_typed">扫不了？在手机上点按“%1$s”，然后输入 %2$s 和 %3$s。</string>
-    <string name="d_whats_new_sync">用手机相机扫描这里的二维码：Prism 会登录并带来你的播放列表、Look 和 Replay。在同一 Wi-Fi 上它们会保持同步。位置：%1$s。</string>
+    <string name="d_whats_new_sync_2">用手机相机扫描这里的二维码：Prism 会带来你的播放列表、Look 和 Replay，在同一 Wi-Fi 上它们会保持同步。位置：%1$s。</string>
     <string name="d_sync_too_long">时间太长了。请确认手机连在同一 Wi-Fi 上并且 Prism 已打开。</string>
     <string name="d_sync_not_pairing">%1$s 现在没有在进行同步配对。请在它上面打开“%2$s”，然后重试。</string>
     <string name="d_sync_sign_in_first">%1$s 未登录。请改为扫描它的二维码：这样会登录并配对。</string>
-    <string name="d_sync_scan_signed_out">此处已退出登录：用手机相机扫描二维码。这样会登录这台电脑并配对。</string>
+    <string name="d_sync_scan_signed_out_2">此处已退出登录：用手机相机扫描二维码。这会将这台电脑配对用于同步，如果你的手机已登录，也会让这台电脑登录。</string>
     <string name="d_sync_waiting">正在等待手机。如果没有很快同步，请再次扫描二维码。</string>
     <string name="d_sync_mark_failed">已在 %1$s 上登录，但无法保存同步配对。请再次扫描它的二维码。</string>
-    <string name="d_sync_firewall">Windows 可能会询问 Prism 能否使用你的网络。请选择“允许访问”。你家里的 Wi-Fi 应在 Windows 设置中设为“专用”。</string>
+    <string name="d_sync_firewall">Windows 可能会询问 Prism 能否使用你的网络。请选择“允许”。你家里的 Wi-Fi 应在 Windows 设置中设为“专用网络”。</string>
 </resources>

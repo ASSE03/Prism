@@ -150,7 +150,7 @@
     <string name="d_signin_title">Apportez votre YouTube Music</string>
     <string name="d_signin_intro">Vos likes, playlists et votre historique. La connexion reste sur cet ordinateur, chiffrée pour votre compte Windows ; Prism n’a pas de serveur.</string>
     <string name="d_signin_from_phone">Depuis votre téléphone</string>
-    <string name="d_signin_from_phone_how">Scannez ceci avec l’appareil photo de votre téléphone, ouvrez-le dans Prism, puis acceptez d’envoyer la connexion.</string>
+    <string name="d_signin_from_phone_how_2">Scannez ceci avec l\'appareil photo de votre téléphone et ouvrez-le dans Prism. Cela associe cet ordinateur pour la synchronisation et le connecte si votre téléphone est connecté.</string>
     <string name="d_signin_or_enter">Code %1$s</string>
     <string name="d_signin_link">Ou ouvrez ce lien sur le téléphone :</string>
     <string name="d_signin_phone_version">Votre téléphone a besoin d’une version de Prism capable d’envoyer sa connexion à un ordinateur.</string>
@@ -158,6 +158,7 @@
     <string name="d_signin_port_busy">Prism n’a pas pu se mettre à l’écoute du téléphone ici. Utilisez plutôt un fichier de sauvegarde.</string>
     <string name="d_signin_waiting">En attente de votre téléphone…</string>
     <string name="d_signin_paired_with">Associé à %1$s. En attente de la connexion…</string>
+    <string name="d_signin_paired_sync">Associé à %1$s pour la synchronisation. Pour le connecter aussi, scannez le code QR avec un téléphone connecté.</string>
     <string name="d_signin_from_backup">Depuis un fichier de sauvegarde</string>
     <string name="d_signin_from_backup_how">Choisissez une sauvegarde faite sur votre téléphone (Paramètres › Sauvegarde et à propos, avec Comptes coché). Seule la connexion est utilisée.</string>
     <string name="d_signin_choose_file">Choisir un fichier</string>
@@ -463,12 +464,12 @@
     <string name="d_sync_failed">Impossible d\'apporter votre Prism : %1$s</string>
     <string name="d_sync_scan">Scannez ce code QR avec l\'appareil photo de votre téléphone</string>
     <string name="d_sync_typed">Impossible de scanner ? Sur votre téléphone, touchez %1$s et saisissez %2$s et %3$s.</string>
-    <string name="d_whats_new_sync">Scannez le code QR ici avec l\'appareil photo de votre téléphone : Prism se connecte et apporte vos playlists, Looks et Replay. Sur le même Wi-Fi, ils restent synchronisés. C\'est dans %1$s.</string>
+    <string name="d_whats_new_sync_2">Scannez le code QR ici avec l\'appareil photo de votre téléphone : Prism apporte vos playlists, Looks et Replay, et sur le même Wi-Fi, ils restent synchronisés. C\'est dans %1$s.</string>
     <string name="d_sync_too_long">Cela a pris trop de temps. Vérifiez que votre téléphone est sur le même Wi-Fi avec Prism ouvert.</string>
     <string name="d_sync_not_pairing">%1$s n\'associe pas pour la synchronisation en ce moment. Ouvrez %2$s dessus, puis réessayez.</string>
     <string name="d_sync_sign_in_first">%1$s n\'est pas connecté. Scannez plutôt son code QR : cela le connecte et l\'associe.</string>
-    <string name="d_sync_scan_signed_out">Déconnecté ici : scannez le code QR avec l\'appareil photo de votre téléphone. Cela connecte cet ordinateur et l\'associe.</string>
+    <string name="d_sync_scan_signed_out_2">Déconnecté ici : scannez le code QR avec l\'appareil photo de votre téléphone. Cela associe cet ordinateur pour la synchronisation et le connecte si votre téléphone est connecté.</string>
     <string name="d_sync_waiting">En attente du téléphone. S\'il ne se synchronise pas bientôt, scannez de nouveau le code QR.</string>
     <string name="d_sync_mark_failed">Connecté sur %1$s, mais l\'association pour la synchronisation n\'a pas pu être enregistrée. Scannez de nouveau son code QR.</string>
-    <string name="d_sync_firewall">Windows peut vous demander si Prism peut utiliser votre réseau. Choisissez Autoriser l\'accès. Votre Wi-Fi à la maison doit être réglé sur Privé dans les paramètres de Windows.</string>
+    <string name="d_sync_firewall">Windows peut vous demander si Prism peut utiliser votre réseau. Choisissez Autoriser. Votre Wi-Fi à la maison doit être réglé sur Réseau privé dans les paramètres de Windows.</string>
 </resources>

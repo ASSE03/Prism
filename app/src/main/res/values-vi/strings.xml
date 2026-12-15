@@ -184,11 +184,13 @@
     <string name="find_a_playlist">Tìm danh sách phát</string>
     <string name="your_playlists_show_up_here_once">Danh sách phát của bạn sẽ hiện ở đây khi thư viện đã đồng bộ.</string>
     <string name="make_your_first_playlist_it_s">Tạo danh sách phát đầu tiên: được lưu trên điện thoại này, không cần tài khoản.</string>
+    <string name="make_your_first_playlist_synced">Tạo danh sách phát đầu tiên: được lưu trên điện thoại này và các thiết bị đồng bộ với nó, không cần tài khoản.</string>
     <string name="already_in">Đã có trong %1$s</string>
     <string name="added_to_2">Đã thêm %1$s vào %2$s</string>
     <string name="couldn_t_add_to">Không thêm được vào %1$s</string>
     <string name="new_playlist">Danh sách phát mới</string>
     <string name="kept_on_this_phone_and_in">Lưu trên điện thoại này (và trong bản sao lưu), không cần tài khoản. Đăng nhập YouTube Music để có danh sách phát trên tài khoản của bạn.</string>
+    <string name="kept_on_this_phone_and_synced">Lưu trên điện thoại này và các thiết bị đồng bộ với nó (và trong bản sao lưu), không cần tài khoản. Đăng nhập YouTube Music để có danh sách phát trên tài khoản của bạn.</string>
     <string name="private_text">Riêng tư</string>
     <string name="unlisted">Không công khai</string>
     <string name="public_text">Công khai</string>
@@ -6131,6 +6133,9 @@
     <string name="device_sync_pair_body">Nó nhận danh sách phát, Look và Replay từ điện thoại này, rồi từ đó thay đổi đi hai chiều.</string>
     <string name="device_sync_other_account">%1$s đăng nhập tài khoản YouTube khác nên sẽ không đồng bộ. Hãy đăng nhập cùng một tài khoản trên cả hai rồi ghép nối lại.</string>
     <string name="device_sync_suspended">Đã đồng bộ với một tài khoản YouTube khác. Hãy ghép nối lại để đồng bộ.</string>
+    <string name="device_sync_pair_then_sign_in">Sau đó Prism hỏi có đăng nhập %1$s vào YouTube Music của bạn luôn không.</string>
+    <string name="device_sync_pair_signed_out">Điện thoại này chưa đăng nhập, nên việc này chỉ ghép nối %1$s để đồng bộ. Nó sẽ không đăng nhập thiết bị đó.</string>
+    <string name="device_sync_pair_note">Mã bạn đã quét là của %1$s tại %2$s trong mạng của bạn. Chỉ ghép nối nếu đó là máy tính trước mặt bạn.</string>
     <!-- Phone/desktop sync: why a sync didn't finish (after "Couldn't sync: ") -->
     <string name="sync_failed_unreachable">Thiết bị kia của bạn không phản hồi. Hãy kiểm tra cả hai có cùng Wi-Fi và đang mở Prism.</string>
     <string name="sync_failed_not_paired">Thiết bị kia của bạn không còn nhận ra thiết bị này. Hãy ghép nối lại bằng mã QR.</string>

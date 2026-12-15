@@ -184,11 +184,13 @@
     <string name="find_a_playlist">Найти плейлист</string>
     <string name="your_playlists_show_up_here_once">Твои плейлисты появятся здесь после синхронизации библиотеки.</string>
     <string name="make_your_first_playlist_it_s">Создай свой первый плейлист: он хранится на этом телефоне, аккаунт не нужен.</string>
+    <string name="make_your_first_playlist_synced">Создай свой первый плейлист: он хранится на этом телефоне и на устройствах, с которыми он синхронизируется, аккаунт не нужен.</string>
     <string name="already_in">Уже в «%1$s»</string>
     <string name="added_to_2">%1$s: добавлено в «%2$s»</string>
     <string name="couldn_t_add_to">Не удалось добавить в «%1$s»</string>
     <string name="new_playlist">Новый плейлист</string>
     <string name="kept_on_this_phone_and_in">Хранится на этом телефоне (и в резервных копиях), аккаунт не нужен. Войди в YouTube Music, чтобы плейлисты были в твоём аккаунте.</string>
+    <string name="kept_on_this_phone_and_synced">Хранится на этом телефоне и на устройствах, с которыми он синхронизируется (и в резервных копиях), аккаунт не нужен. Войди в YouTube Music, чтобы плейлисты были в твоём аккаунте.</string>
     <string name="private_text">Приватный</string>
     <string name="unlisted">Доступ по ссылке</string>
     <string name="public_text">Открытый</string>
@@ -6404,6 +6406,9 @@
     <string name="device_sync_pair_body">Он получит плейлисты, оформления и Replay с этого телефона, а дальше изменения пойдут в обе стороны.</string>
     <string name="device_sync_other_account">%1$s вошёл в другой аккаунт YouTube, поэтому синхронизации не будет. Войдите в один и тот же аккаунт на обоих и свяжите снова.</string>
     <string name="device_sync_suspended">Синхронизировано с другим аккаунтом YouTube. Чтобы синхронизировать, выполните сопряжение снова.</string>
+    <string name="device_sync_pair_then_sign_in">Затем Prism спросит, нужно ли также войти на %1$s в твой YouTube Music.</string>
+    <string name="device_sync_pair_signed_out">На этом телефоне не выполнен вход, поэтому %1$s только свяжется для синхронизации. Вход на нём выполнен не будет.</string>
+    <string name="device_sync_pair_note">Отсканированный код — для %1$s по адресу %2$s в вашей сети. Связывайте, только если это компьютер перед вами.</string>
     <!-- Phone/desktop sync: why a sync didn't finish (after "Couldn't sync: ") -->
     <string name="sync_failed_unreachable">Другое устройство не ответило. Проверьте, что оба в одной сети Wi-Fi и на них открыт Prism.</string>
     <string name="sync_failed_not_paired">Другое устройство больше не знает это. Свяжите их снова с помощью QR-кода.</string>

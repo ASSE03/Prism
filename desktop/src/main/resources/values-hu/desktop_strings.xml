@@ -150,7 +150,7 @@
     <string name="d_signin_title">Hozd el a YouTube Musicodat</string>
     <string name="d_signin_intro">A kedveléseid, lejátszási listáid és előzményeid. A bejelentkezés ezen a számítógépen marad, a Windows-fiókodhoz zárva; a Prismnek nincs szervere.</string>
     <string name="d_signin_from_phone">A telefonodról</string>
-    <string name="d_signin_from_phone_how">Olvasd be a telefonod kamerájával, nyisd meg a Prismben, majd hagyd jóvá a bejelentkezés elküldését.</string>
+    <string name="d_signin_from_phone_how_2">Olvasd be a telefonod kamerájával, és nyisd meg a Prismben. Ez párosítja ezt a számítógépet a szinkronizáláshoz, és bejelentkezteti, ha a telefonod be van jelentkezve.</string>
     <string name="d_signin_or_enter">Kód: %1$s</string>
     <string name="d_signin_link">Vagy nyisd meg ezt a linket a telefonon:</string>
     <string name="d_signin_phone_version">A telefonodon olyan Prism-verzió kell, amely el tudja küldeni a bejelentkezését egy számítógépre.</string>
@@ -158,6 +158,7 @@
     <string name="d_signin_port_busy">A Prism itt nem tudott a telefonra várni. Használj inkább biztonsági mentést.</string>
     <string name="d_signin_waiting">Várakozás a telefonodra…</string>
     <string name="d_signin_paired_with">Párosítva ezzel: %1$s. Várakozás a bejelentkezésre…</string>
+    <string name="d_signin_paired_sync">Párosítva ezzel a szinkronizáláshoz: %1$s. A bejelentkezéshez olvasd be a QR-kódot egy bejelentkezett telefonnal.</string>
     <string name="d_signin_from_backup">Biztonsági mentésből</string>
     <string name="d_signin_from_backup_how">Válassz a telefonodon készült biztonsági mentést (Beállítások › Biztonsági mentés és névjegy, bejelölt Fiókokkal). Csak a bejelentkezést használja.</string>
     <string name="d_signin_choose_file">Fájl kiválasztása</string>
@@ -462,12 +463,12 @@
     <string name="d_sync_failed">Nem sikerült áthozni a Prismedet: %1$s</string>
     <string name="d_sync_scan">Olvasd be ezt a QR-kódot a telefonod kamerájával</string>
     <string name="d_sync_typed">Nem sikerül beolvasni? A telefonon koppints erre: %1$s, és írd be: %2$s és %3$s.</string>
-    <string name="d_whats_new_sync">Olvasd be itt a QR-kódot a telefonod kamerájával: a Prism bejelentkezik, és áthozza a lejátszási listáidat, Lookjaidat és a Replay-t. Ugyanazon a Wi-Fin szinkronban maradnak. Itt találod: %1$s.</string>
+    <string name="d_whats_new_sync_2">Olvasd be itt a QR-kódot a telefonod kamerájával: a Prism áthozza a lejátszási listáidat, Lookjaidat és a Replay-t, és ugyanazon a Wi-Fin szinkronban maradnak. Itt találod: %1$s.</string>
     <string name="d_sync_too_long">Túl sokáig tartott. Ellenőrizd, hogy a telefon ugyanazon a Wi-Fin van, és a Prism nyitva van.</string>
     <string name="d_sync_not_pairing">%1$s most nem párosít szinkronizáláshoz. Nyisd meg rajta az %2$s lehetőséget, majd próbáld újra.</string>
     <string name="d_sync_sign_in_first">%1$s nincs bejelentkezve. Inkább olvasd be a QR-kódját: az bejelentkezteti és párosítja.</string>
-    <string name="d_sync_scan_signed_out">Itt nincs bejelentkezés: olvasd be a QR-kódot a telefon kamerájával. Ez bejelentkezteti és párosítja ezt a számítógépet.</string>
+    <string name="d_sync_scan_signed_out_2">Itt nincs bejelentkezés: olvasd be a QR-kódot a telefon kamerájával. Ez párosítja ezt a számítógépet a szinkronizáláshoz, és bejelentkezteti, ha a telefonod be van jelentkezve.</string>
     <string name="d_sync_waiting">Várakozás a telefonra. Ha hamarosan nem szinkronizál, olvasd be újra a QR-kódot.</string>
     <string name="d_sync_mark_failed">Bejelentkezve itt: %1$s, de a szinkronizálási párosítást nem sikerült menteni. Olvasd be újra a QR-kódját.</string>
-    <string name="d_sync_firewall">A Windows megkérdezheti, használhatja-e a Prism a hálózatodat. Válaszd a Hozzáférés engedélyezése lehetőséget. Az otthoni Wi-Fi-t a Windows beállításaiban Magán hálózatra kell állítani.</string>
+    <string name="d_sync_firewall">A Windows megkérdezheti, használhatja-e a Prism a hálózatodat. Válaszd az Engedélyezés lehetőséget. Az otthoni Wi-Fi-t a Windows beállításaiban Magánhálózatra kell állítani.</string>
 </resources>

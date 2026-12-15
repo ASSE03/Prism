@@ -184,11 +184,13 @@
     <string name="find_a_playlist">尋找播放清單</string>
     <string name="your_playlists_show_up_here_once">音樂庫同步完成後，你的播放清單就會顯示在這裡。</string>
     <string name="make_your_first_playlist_it_s">建立你的第一個播放清單：它會保存在這支手機上，不需要帳戶。</string>
+    <string name="make_your_first_playlist_synced">建立你的第一個播放清單：它會保存在這支手機和與它同步的裝置上，不需要帳戶。</string>
     <string name="already_in">已在「%1$s」中</string>
     <string name="added_to_2">已將「%1$s」加入「%2$s」</string>
     <string name="couldn_t_add_to">無法加入「%1$s」</string>
     <string name="new_playlist">新增播放清單</string>
     <string name="kept_on_this_phone_and_in">保存在這支手機上（也包含在你的備份中），不需要帳戶。登入 YouTube Music 即可在帳戶中建立播放清單。</string>
+    <string name="kept_on_this_phone_and_synced">保存在這支手機和與它同步的裝置上（也包含在你的備份中），不需要帳戶。登入 YouTube Music 即可在帳戶中建立播放清單。</string>
     <string name="private_text">私人</string>
     <string name="unlisted">不公開</string>
     <string name="public_text">公開</string>
@@ -6131,6 +6133,9 @@
     <string name="device_sync_pair_body">它會收到這部手機上的播放清單、Look 和 Replay，之後你的變更會雙向同步。</string>
     <string name="device_sync_other_account">%1$s 登入的是另一個 YouTube 帳戶，所以不會同步。請在兩邊登入同一個帳戶，再重新配對。</string>
     <string name="device_sync_suspended">已與另一個 YouTube 帳戶同步。請重新配對以同步。</string>
+    <string name="device_sync_pair_then_sign_in">之後 Prism 會詢問是否也讓 %1$s 登入你的 YouTube Music。</string>
+    <string name="device_sync_pair_signed_out">這部手機未登入，所以這只會將 %1$s 配對用於同步，不會讓它登入。</string>
+    <string name="device_sync_pair_note">你掃描的代碼屬於你網路中位於 %2$s 的 %1$s。只有當它就是你面前的電腦時才配對。</string>
     <!-- Phone/desktop sync: why a sync didn't finish (after "Couldn't sync: ") -->
     <string name="sync_failed_unreachable">你的另一台裝置沒有回應。請確認兩台裝置在同一個 Wi-Fi 下，並且都已開啟 Prism。</string>
     <string name="sync_failed_not_paired">你的另一台裝置已不再認得這台裝置。請用 QR 圖碼重新配對。</string>

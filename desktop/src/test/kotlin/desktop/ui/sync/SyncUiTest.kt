@@ -152,7 +152,7 @@ class SyncUiTest {
         showSettings(panel, TestSettings.fresh())
         rule.onNodeWithText(tr(R.string.device_sync_pair)).performScrollTo().performClick()
         rule.onNodeWithTag(SyncTags.SIGNED_OUT).performScrollTo().assertIsDisplayed()
-        rule.onNodeWithText(tr(R.string.d_sync_scan_signed_out)).assertIsDisplayed()
+        rule.onNodeWithText(tr(R.string.d_sync_scan_signed_out_2)).assertIsDisplayed()
         rule.onNodeWithText(tr(R.string.d_sync_typed, tr(R.string.device_sync_type), "192.168.1.5", "482 913")).assertDoesNotExist()
         // Signed in: the typed line comes back.
         panel.signedOut.value = false

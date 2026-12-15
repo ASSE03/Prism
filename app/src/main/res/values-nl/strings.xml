@@ -184,11 +184,13 @@
     <string name="find_a_playlist">Een playlist zoeken</string>
     <string name="your_playlists_show_up_here_once">Je playlists verschijnen hier zodra je bibliotheek is gesynchroniseerd.</string>
     <string name="make_your_first_playlist_it_s">Maak je eerste playlist: hij blijft op deze telefoon, geen account nodig.</string>
+    <string name="make_your_first_playlist_synced">Maak je eerste playlist: hij blijft op deze telefoon en de apparaten waarmee hij synchroniseert, geen account nodig.</string>
     <string name="already_in">Al in %1$s</string>
     <string name="added_to_2">%1$s toegevoegd aan %2$s</string>
     <string name="couldn_t_add_to">Kan niet toevoegen aan %1$s</string>
     <string name="new_playlist">Nieuwe playlist</string>
     <string name="kept_on_this_phone_and_in">Bewaard op deze telefoon (en in je back-ups), geen account nodig. Log in bij YouTube Music voor playlists in je account.</string>
+    <string name="kept_on_this_phone_and_synced">Bewaard op deze telefoon en de apparaten waarmee hij synchroniseert (en in je back-ups), geen account nodig. Log in bij YouTube Music voor playlists in je account.</string>
     <string name="private_text">Privé</string>
     <string name="unlisted">Verborgen</string>
     <string name="public_text">Openbaar</string>
@@ -6222,6 +6224,9 @@
     <string name="device_sync_pair_body">Het krijgt je playlists, Looks en Replay van deze telefoon, en daarna gaan je wijzigingen heen en weer.</string>
     <string name="device_sync_other_account">%1$s is aangemeld met een ander YouTube-account en synchroniseert daarom niet. Meld je op beide aan met hetzelfde account en koppel opnieuw.</string>
     <string name="device_sync_suspended">Gesynchroniseerd met een ander YouTube-account. Koppel opnieuw om te synchroniseren.</string>
+    <string name="device_sync_pair_then_sign_in">Daarna vraagt Prism of %1$s ook moet inloggen bij je YouTube Music.</string>
+    <string name="device_sync_pair_signed_out">Deze telefoon is niet ingelogd, dus dit koppelt %1$s alleen om te synchroniseren. Het logt hem niet in.</string>
+    <string name="device_sync_pair_note">De gescande code is van %1$s op %2$s in je netwerk. Koppel alleen als dat de computer voor je is.</string>
     <!-- Phone/desktop sync: why a sync didn't finish (after "Couldn't sync: ") -->
     <string name="sync_failed_unreachable">Je andere apparaat gaf geen antwoord. Controleer of beide op hetzelfde wifi zitten en Prism open staat.</string>
     <string name="sync_failed_not_paired">Je andere apparaat kent dit apparaat niet meer. Koppel ze opnieuw met de QR-code.</string>

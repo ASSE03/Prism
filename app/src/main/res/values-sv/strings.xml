@@ -184,11 +184,13 @@
     <string name="find_a_playlist">Hitta en spellista</string>
     <string name="your_playlists_show_up_here_once">Dina spellistor visas här när ditt bibliotek har synkats.</string>
     <string name="make_your_first_playlist_it_s">Skapa din första spellista: den sparas på den här telefonen, inget konto behövs.</string>
+    <string name="make_your_first_playlist_synced">Skapa din första spellista: den sparas på den här telefonen och enheterna den synkar med, inget konto behövs.</string>
     <string name="already_in">Finns redan i %1$s</string>
     <string name="added_to_2">%1$s har lagts till i %2$s</string>
     <string name="couldn_t_add_to">Det gick inte att lägga till i %1$s</string>
     <string name="new_playlist">Ny spellista</string>
     <string name="kept_on_this_phone_and_in">Sparas på den här telefonen (och i dina säkerhetskopior), inget konto behövs. Logga in på YouTube Music för spellistor på ditt konto.</string>
+    <string name="kept_on_this_phone_and_synced">Sparas på den här telefonen och enheterna den synkar med (och i dina säkerhetskopior), inget konto behövs. Logga in på YouTube Music för spellistor på ditt konto.</string>
     <string name="private_text">Privat</string>
     <string name="unlisted">Olistad</string>
     <string name="public_text">Offentlig</string>
@@ -6222,6 +6224,9 @@
     <string name="device_sync_pair_body">Den får dina spellistor, Looks och Replay från den här telefonen, och sedan går ändringar åt båda håll.</string>
     <string name="device_sync_other_account">%1$s är inloggad på ett annat YouTube-konto och synkar därför inte. Logga in på samma konto på båda och para ihop igen.</string>
     <string name="device_sync_suspended">Synkad med ett annat YouTube-konto. Parkoppla igen för att synka.</string>
+    <string name="device_sync_pair_then_sign_in">Sedan frågar Prism om %1$s också ska loggas in på ditt YouTube Music.</string>
+    <string name="device_sync_pair_signed_out">Den här telefonen är inte inloggad, så det här parkopplar bara %1$s för synk. Den loggas inte in.</string>
+    <string name="device_sync_pair_note">Koden du skannade gäller %1$s på %2$s i ditt nätverk. Parkoppla bara om det är datorn framför dig.</string>
     <!-- Phone/desktop sync: why a sync didn't finish (after "Couldn't sync: ") -->
     <string name="sync_failed_unreachable">Din andra enhet svarade inte. Kontrollera att båda är på samma Wi-Fi och att Prism är öppet.</string>
     <string name="sync_failed_not_paired">Din andra enhet känner inte igen den här längre. Parkoppla dem igen med QR-koden.</string>

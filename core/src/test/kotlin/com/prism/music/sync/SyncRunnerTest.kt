@@ -505,6 +505,128 @@ class SyncRunnerTest {
         assertEquals(1, queued)
     }
 
+    /**
+     * Likes off (signed in) in one run and back on in a later one: the store's likes missing here go back into the app
+     * before the first scan, so none is read as unliked; while off, the kind isn't scanned at all.
+     */
+    @Test
+    fun likesBackOnAfterARestartTakeInWhatTheStoreHoldsFirst() {
+        val storage = MemorySyncStorage()
+        var signedIn = false
+        val likes = FakeRegisters(SyncKinds.LIKE)
+        val first = SyncRunner(storage, listOf(likes), pairs(pcPeer), scope, likesGate = { !signedIn })
+        likes.rows["madeup0001"] = """{"at":1}"""
+        likes.rows["madeup0002"] = """{"at":2}"""
+        first.engine()!!.scan()
+        assertEquals(setOf("madeup0001", "madeup0002"), first.engine()!!.store.live(SyncKinds.LIKE).keys)
+        // Signed in: the account's pull drops one, and likes another. Nothing of it is scanned.
+        signedIn = true
+        likes.rows.remove("madeup0001")
+        likes.rows["madeup0003"] = """{"at":3}"""
+        first.engine()!!.scan()
+        assertEquals(setOf("madeup0001", "madeup0002"), first.engine()!!.store.live(SyncKinds.LIKE).keys)
+        assertTrue(storage.flag(SyncRunner.LIKES_OFF))
+        // A later start, signed out: the store's like comes back first, then the scan adds the new one and drops none.
+        signedIn = false
+        val second = SyncRunner(storage, listOf(likes), pairs(pcPeer), scope, likesGate = { !signedIn })
+        second.engine()!!.scan()
+        assertEquals(setOf("madeup0001", "madeup0002", "madeup0003"), likes.rows.keys)
+        assertEquals(setOf("madeup0001", "madeup0002", "madeup0003"), second.engine()!!.store.live(SyncKinds.LIKE).keys)
+        assertFalse(storage.flag(SyncRunner.LIKES_OFF))
+        // From then on an unlike here is an unlike.
+        likes.rows.remove("madeup0002")
+        second.engine()!!.scan()
+        assertEquals(setOf("madeup0001", "madeup0003"), second.engine()!!.store.live(SyncKinds.LIKE).keys)
+    }
+
+    /** Review of 7bfa0534 (1): likes off on the sign-in itself, with no use of the engine until signed out again. */
+    @Test
+    fun likesOffAtTheSignInKeepsWhatTheAccountDroppedFromGoingAsUnlikes() {
+        val storage = MemorySyncStorage()
+        var signedIn = false
+        val likes = FakeRegisters(SyncKinds.LIKE)
+        val runner = SyncRunner(storage, listOf(likes), pairs(pcPeer), scope, likesGate = { !signedIn })
+        likes.rows["madeup0001"] = """{"at":1}"""
+        runner.engine()!!.scan()
+        // Signed in (likes off at once), the account's pull drops it, signed out: no engine in between.
+        signedIn = true
+        runner.likesOff()
+        likes.rows.remove("madeup0001")
+        signedIn = false
+        runner.engine()!!.scan()
+        assertEquals(setOf("madeup0001"), likes.rows.keys)
+        assertEquals(setOf("madeup0001"), runner.engine()!!.store.live(SyncKinds.LIKE).keys)
+    }
+
+    /**
+     * Review of af8a74a7 (1): a sign-in while the stored likes go back in (signed out) keeps likes off and the flag set,
+     * so what the account's pull drops after it is never sent as an unlike.
+     */
+    @Test
+    fun aSignInWhileTheLikesGoBackInKeepsLikesOff() {
+        val storage = MemorySyncStorage()
+        var signedIn = false
+        val inner = FakeRegisters(SyncKinds.LIKE)
+        lateinit var runner: SyncRunner
+        var signInDuringTakeIn = false
+        val likes = object : RegisterKind by inner {
+            override fun applyIncoming(changed: Map<String, String?>) {
+                inner.applyIncoming(changed)
+                if (signInDuringTakeIn) { signInDuringTakeIn = false; signedIn = true; runner.likesOff() }
+            }
+        }
+        runner = SyncRunner(storage, listOf(likes), pairs(pcPeer), scope, likesGate = { !signedIn })
+        inner.rows["madeup0001"] = """{"at":1}"""
+        runner.engine()!!.scan()
+        // Signed in and out once (the account drops it), then signed in again just as the stored like goes back in.
+        signedIn = true
+        runner.likesOff()
+        inner.rows.remove("madeup0001")
+        signedIn = false
+        signInDuringTakeIn = true
+        runner.engine()
+        assertTrue("likes stay off after a sign-in during the take-in", storage.flag(SyncRunner.LIKES_OFF))
+        // The account's pull drops it again; signed out with no exchange between: no unlike.
+        inner.rows.remove("madeup0001")
+        signedIn = false
+        runner.engine()!!.scan()
+        assertEquals(setOf("madeup0001"), runner.engine()!!.store.live(SyncKinds.LIKE).keys)
+        assertEquals(setOf("madeup0001"), inner.rows.keys)
+    }
+
+    /** Review of 7bfa0534 (4): likes that can't go back in are tried once per exchange, not at every use of the engine. */
+    @Test
+    fun takingTheLikesInIsTriedOncePerExchange() = runBlocking {
+        val storage = MemorySyncStorage()
+        var signedIn = false
+        val inner = FakeRegisters(SyncKinds.LIKE)
+        var tries = 0
+        val likes = object : RegisterKind by inner {
+            override fun applyIncoming(changed: Map<String, String?>) { tries++; inner.applyIncoming(changed) }
+        }
+        val runner = SyncRunner(storage, listOf(likes), pairs(pcPeer), scope, likesGate = { !signedIn })
+        inner.rows["madeup0001"] = """{"at":1}"""
+        runner.engine()!!.scan()
+        signedIn = true
+        runner.likesOff()
+        inner.rows.remove("madeup0001")
+        signedIn = false
+        inner.failAlways = true
+        repeat(5) { runner.engine() }
+        assertEquals(1, tries)
+        // Still off meanwhile: nothing reads as unliked.
+        runner.engine()!!.scan()
+        assertEquals(setOf("madeup0001"), runner.engine()!!.store.live(SyncKinds.LIKE).keys)
+        // The next exchange tries again, once.
+        runner.transport = SyncTransport { _, _ -> throw java.io.IOException("made-up: not reached") }
+        runner.syncAll()
+        assertEquals(2, tries)
+        inner.failAlways = false
+        runner.syncAll()
+        assertEquals(setOf("madeup0001"), inner.rows.keys)
+        assertFalse(storage.flag(SyncRunner.LIKES_OFF))
+    }
+
     @Test
     fun aFailedTryWithSomethingUnsentSetsUpOneBackgroundTry() = runBlocking {
         val enqueued = AtomicInteger()

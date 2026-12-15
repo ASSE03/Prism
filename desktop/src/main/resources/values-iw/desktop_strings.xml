@@ -150,7 +150,7 @@
     <string name="d_signin_title">הבא את YouTube Music שלך</string>
     <string name="d_signin_intro">הלייקים, הפלייליסטים וההיסטוריה שלך. פרטי הכניסה נשארים במחשב הזה, חתומים לחשבון Windows שלך; ל-Prism אין שרת.</string>
     <string name="d_signin_from_phone">מהטלפון שלך</string>
-    <string name="d_signin_from_phone_how">סרוק את זה במצלמת הטלפון ופתח ב-Prism, ואז אשר את שליחת פרטי הכניסה.</string>
+    <string name="d_signin_from_phone_how_2">סרוק את זה במצלמת הטלפון ופתח ב-Prism. זה מתאים את המחשב הזה לסנכרון, ומחבר אותו אם הטלפון שלך מחובר.</string>
     <string name="d_signin_or_enter">קוד %1$s</string>
     <string name="d_signin_link">או פתח את הקישור הזה בטלפון:</string>
     <string name="d_signin_phone_version">בטלפון שלך צריכה להיות גרסת Prism שיכולה לשלוח את פרטי הכניסה למחשב.</string>
@@ -158,6 +158,7 @@
     <string name="d_signin_port_busy">Prism לא הצליח להאזין לטלפון כאן. השתמש בקובץ גיבוי במקום.</string>
     <string name="d_signin_waiting">ממתין לטלפון שלך…</string>
     <string name="d_signin_paired_with">מותאם עם %1$s. ממתין לכניסה…</string>
+    <string name="d_signin_paired_sync">הותאם עם %1$s לסנכרון. כדי להתחבר גם, סרוק את קוד ה-QR בטלפון שמחובר.</string>
     <string name="d_signin_from_backup">מקובץ גיבוי</string>
     <string name="d_signin_from_backup_how">בחר גיבוי שנוצר בטלפון שלך (הגדרות › גיבוי ומידע, כש״חשבונות״ מסומן). נלקחים ממנו רק פרטי הכניסה.</string>
     <string name="d_signin_choose_file">בחירת קובץ</string>
@@ -464,12 +465,12 @@
     <string name="d_sync_failed">לא ניתן היה להביא את ה-Prism שלך: %1$s</string>
     <string name="d_sync_scan">סרקו את קוד ה-QR הזה במצלמת הטלפון</string>
     <string name="d_sync_typed">לא מצליחים לסרוק? בטלפון, הקישו „%1$s” והזינו %2$s ו-%3$s.</string>
-    <string name="d_whats_new_sync">סרקו כאן את קוד ה-QR במצלמת הטלפון: Prism מתחבר ומביא את הפלייליסטים, ה-Looks וה-Replay. באותה רשת Wi-Fi הם נשארים מסונכרנים. נמצא ב-%1$s.</string>
+    <string name="d_whats_new_sync_2">סרקו כאן את קוד ה-QR במצלמת הטלפון: Prism מביא את הפלייליסטים, ה-Looks וה-Replay, ובאותה רשת Wi-Fi הם נשארים מסונכרנים. נמצא ב-%1$s.</string>
     <string name="d_sync_too_long">זה לקח יותר מדי זמן. ודאו שהטלפון באותה רשת Wi-Fi ו-Prism פתוח.</string>
     <string name="d_sync_not_pairing">%1$s לא מתאים לסנכרון כרגע. יש לפתוח בו את \'%2$s\' ולנסות שוב.</string>
     <string name="d_sync_sign_in_first">%1$s לא מחובר. במקום זאת יש לסרוק את קוד ה-QR שלו: זה מחבר אותו ומתאים אותו.</string>
-    <string name="d_sync_scan_signed_out">מנותק כאן: יש לסרוק את קוד ה-QR במצלמת הטלפון. זה מחבר את המחשב הזה ומתאים אותו.</string>
+    <string name="d_sync_scan_signed_out_2">מנותק כאן: יש לסרוק את קוד ה-QR במצלמת הטלפון. זה מתאים את המחשב הזה לסנכרון, ומחבר אותו אם הטלפון שלך מחובר.</string>
     <string name="d_sync_waiting">ממתינים לטלפון. אם הוא לא יסתנכרן בקרוב, יש לסרוק שוב את קוד ה-QR.</string>
     <string name="d_sync_mark_failed">בוצעה כניסה ב-%1$s, אבל לא ניתן היה לשמור את ההתאמה לסנכרון. יש לסרוק שוב את קוד ה-QR שלו.</string>
-    <string name="d_sync_firewall">ייתכן ש-Windows ישאל אם Prism יכול להשתמש ברשת שלכם. בחרו באפשר גישה. רשת ה-Wi-Fi בבית צריכה להיות מוגדרת כפרטית בהגדרות Windows.</string>
+    <string name="d_sync_firewall">ייתכן ש-Windows ישאל אם Prism יכול להשתמש ברשת שלכם. בחרו באפשר. רשת ה-Wi-Fi בבית צריכה להיות מוגדרת כרשת פרטית בהגדרות Windows.</string>
 </resources>
