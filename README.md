@@ -15,7 +15,7 @@
 [![License: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue?style=flat-square)](LICENSE)
 [![Support on Ko-fi](https://img.shields.io/badge/Ko--fi-support%20Prism-ff5e5b?style=flat-square&logo=ko-fi&logoColor=white)](https://ko-fi.com/yigder)
 
-**[What's new](../../releases/latest)** &nbsp;·&nbsp; **[All changes](CHANGELOG.md)** &nbsp;·&nbsp; **[Watch the film](../../releases/download/v1.8.6/Prism-1.8.6-film.mp4)**
+**[What's new](../../releases/latest)** &nbsp;·&nbsp; **[Guide](docs/GUIDE.md)** &nbsp;·&nbsp; **[All changes](CHANGELOG.md)** &nbsp;·&nbsp; **[Watch the film](../../releases/download/v1.8.6/Prism-1.8.6-film.mp4)**
 
 </div>
 
@@ -109,6 +109,8 @@ There's still no Prism server: it all runs on your phone and computer. See every
 3. That's it. You can sign in with your YouTube Music account to sync your library, or skip that.
 
 Updates: when there's a new version, tap the banner on Home. Your downloads, history and settings are kept.
+
+Then see the **[guide](docs/GUIDE.md)**: signing in, Spotify, bringing your music over from other apps, moving to a new phone, and what's on every settings page.
 
 ### On a TV
 
