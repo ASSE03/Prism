@@ -42,7 +42,11 @@ class KeystoreBox(
     /** The key's name: Spotify's tokens by default; Discord's sign-in has its own ([DISCORD_ALIAS]), so one forgets alone. */
     private val alias: String = ALIAS,
 ) : TokenBox {
-    private fun key(): SecretKey {
+    // One at a time: making a key under a name that exists replaces it, so two first seals at once could leave a token
+    // sealed with a key that's gone (review of I368).
+    private fun key(): SecretKey = synchronized(KEY_LOCK) { keyLocked() }
+
+    private fun keyLocked(): SecretKey {
         val ks = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
         (ks.getKey(alias, null) as? SecretKey)?.let { return it }
         val gen = KeyGenerator.getInstance(android.security.keystore.KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore")
@@ -73,6 +77,7 @@ class KeystoreBox(
 
     companion object {
         const val ALIAS = "prism_spotify_tokens"
+        private val KEY_LOCK = Any()
 
         /** 1.9.0 (I368): the Discord sign-in, sealed the same way under a key of its own. */
         const val DISCORD_ALIAS = "prism_discord_token"

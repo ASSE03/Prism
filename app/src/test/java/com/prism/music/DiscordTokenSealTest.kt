@@ -85,13 +85,33 @@ class DiscordTokenSealTest {
         assertFalse("old-plain-token" in fileText())
     }
 
-    @Test fun aSignInThatCantBeOpenedIsForgottenSoSettingsAsksAgain() {
+    /** A read that fails (a passing Keystore error, or a key that's gone) never deletes the sign-in: nobody is signed out by it. */
+    @Test fun aSignInThatDoesntOpenIsKeptAndNothingConnects() {
         prefs.edit().putString(DiscordPresence.SEALED, "sealed:xyz").commit()
         val p = presence(LostKeyBox)
-        assertTrue(p.signedIn)
         p.setEnabled(true)
-        until { prefs.getString(DiscordPresence.SEALED, null) == null }
-        assertFalse(p.signedIn)
+        Thread.sleep(300)
+        assertEquals("sealed:xyz", prefs.getString(DiscordPresence.SEALED, null))
+        assertTrue(p.signedIn)
+        assertEquals(DiscordPresence.State.OFF, p.state.value)
+    }
+
+    /** Two first reads at once (the settings collector and a new song's cover) seal an older plain sign-in once, and both get it. */
+    @Test fun twoFirstReadsAtOnceSealOnce() {
+        prefs.edit().putString(DiscordPresence.PLAIN, "old-plain-token").commit()
+        val seals = java.util.concurrent.atomic.AtomicInteger()
+        val counting = object : TokenBox {
+            override fun seal(plain: String): String { seals.incrementAndGet(); Thread.sleep(50); return PlainBox.seal(plain) }
+            override fun open(sealed: String) = PlainBox.open(sealed)
+        }
+        val p = presence(counting)
+        val read = DiscordPresence::class.java.getDeclaredMethod("token").apply { isAccessible = true }
+        val got = java.util.Collections.synchronizedList(mutableListOf<Any?>())
+        val threads = List(4) { Thread { got += read.invoke(p) } }
+        threads.forEach { it.start() }; threads.forEach { it.join() }
+        assertEquals(listOf("old-plain-token", "old-plain-token", "old-plain-token", "old-plain-token"), got.toList())
+        assertEquals(1, seals.get())
+        assertNull(prefs.getString(DiscordPresence.PLAIN, null))
     }
 
     @Test fun signingOutForgetsTheSignIn() {

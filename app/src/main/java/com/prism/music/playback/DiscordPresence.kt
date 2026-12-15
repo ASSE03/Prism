@@ -81,31 +81,49 @@ class DiscordPresence(
     /** Signed in: a sealed sign-in is kept (or an older Prism's plain one, sealed at its first read). Nothing is unsealed here. */
     val signedIn: Boolean get() = !prefs.getString(SEALED, null).isNullOrBlank() || !prefs.getString(PLAIN, null).isNullOrBlank()
 
+    /** Guards the sign-in's reads and writes: one seal at a time, so two first reads can't both make a key (review of I368). */
+    private val tokenLock = Any()
+
+    /** The sign-in once unsealed, so the Keystore is asked once per run, not on every song or reconnect. */
+    @Volatile private var cached: String? = null
+
     fun signIn(token: String) {
-        // Sealed before it's written; if it can't be sealed it isn't kept at all (never written plain).
-        val sealed = runCatching { box.seal(token) }.getOrNull()
-        prefs.edit().remove(PLAIN).apply { if (sealed != null) putString(SEALED, sealed) else remove(SEALED) }.apply()
+        synchronized(tokenLock) {
+            // Sealed before it's written; if it can't be sealed it isn't kept at all (never written plain).
+            val sealed = runCatching { box.seal(token) }.getOrNull()
+            if (sealed == null) AudioDiagnostics.log("discord", "the sign-in couldn't be sealed, so it wasn't kept")
+            prefs.edit().remove(PLAIN).apply { if (sealed != null) putString(SEALED, sealed) else remove(SEALED) }.apply()
+            cached = if (sealed != null) token else null
+        }
         tryAgain()
     }
 
     /**
-     * The sign-in, unsealed. An older Prism's plain one (before 1.9.0) is sealed here and the plain copy removed; one that
-     * can no longer be opened (its key gone) is forgotten, so Settings asks to sign in again.
+     * The sign-in, unsealed. An older Prism's plain one (before 1.9.0) is sealed here and the plain copy removed. A sealed one
+     * that doesn't open is left as it is (a passing Keystore error mustn't sign anyone out); the next try reads it again.
      */
     private fun token(): String? {
-        prefs.getString(SEALED, null)?.let { sealed ->
-            val open = runCatching { box.open(sealed) }.getOrNull()
-            if (open.isNullOrBlank()) prefs.edit().remove(SEALED).apply()
-            return open?.ifBlank { null }
+        cached?.let { return it }
+        synchronized(tokenLock) {
+            cached?.let { return it }
+            prefs.getString(SEALED, null)?.let { sealed ->
+                val open = runCatching { box.open(sealed) }.getOrNull()?.ifBlank { null }
+                cached = open
+                return open
+            }
+            val plain = prefs.getString(PLAIN, null)?.ifBlank { null } ?: return null
+            runCatching { box.seal(plain) }.getOrNull()?.let { prefs.edit().putString(SEALED, it).remove(PLAIN).apply() }
+            cached = plain
+            return plain
         }
-        val plain = prefs.getString(PLAIN, null)?.ifBlank { null } ?: return null
-        runCatching { box.seal(plain) }.getOrNull()?.let { prefs.edit().putString(SEALED, it).remove(PLAIN).apply() }
-        return plain
     }
 
     fun signOut() {
-        prefs.edit().clear().apply()
-        (box as? com.prism.music.data.spotify.KeystoreBox)?.forget()
+        synchronized(tokenLock) {
+            cached = null
+            prefs.edit().clear().apply()
+            (box as? com.prism.music.data.spotify.KeystoreBox)?.forget()
+        }
         userName.value = null
         stop()
         _state.value = State.SIGNED_OUT
@@ -188,8 +206,9 @@ class DiscordPresence(
 
     /** Asks Discord to take in [cover] for Prism's application, then sends the presence again with it (same song). */
     private fun fetchArt(songId: String, cover: String) {
-        val token = token() ?: return
         scope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            // Read here, off the main thread: the first read asks the Keystore.
+            val token = token() ?: return@launch
             val path = try {
                 val body = buildJsonObject { put("urls", buildJsonArray { add(kotlinx.serialization.json.JsonPrimitive(cover)) }) }.toString()
                 val req = Request.Builder().url("$apiBase/applications/$APP_ID/external-assets")
