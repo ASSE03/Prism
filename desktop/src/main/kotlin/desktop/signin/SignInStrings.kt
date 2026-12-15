@@ -13,7 +13,7 @@ object SignInStrings {
     val INTRO: String get() = tr(R.string.d_signin_intro)
 
     val FROM_PHONE: String get() = tr(R.string.d_signin_from_phone)
-    val FROM_PHONE_HOW: String get() = tr(R.string.d_signin_from_phone_how)
+    val FROM_PHONE_HOW: String get() = tr(R.string.d_signin_from_phone_how_2)
     val OR_ENTER: String get() = tr(R.string.d_signin_or_enter)
     val LINK: String get() = tr(R.string.d_signin_link)
     val COPY_LINK: String get() = tr(R.string.copy_link)
@@ -23,6 +23,8 @@ object SignInStrings {
     val PORT_BUSY: String get() = tr(R.string.d_signin_port_busy)
     val WAITING: String get() = tr(R.string.d_signin_waiting)
     val PAIRED_WITH: String get() = tr(R.string.d_signin_paired_with)
+    /** Paired for sync alone (a signed-out phone scanned the QR, or one typed the code): no sign-in is coming. */
+    val PAIRED_FOR_SYNC: String get() = tr(R.string.d_signin_paired_sync)
 
     val FROM_BACKUP: String get() = tr(R.string.d_signin_from_backup)
     val FROM_BACKUP_HOW: String get() = tr(R.string.d_signin_from_backup_how)

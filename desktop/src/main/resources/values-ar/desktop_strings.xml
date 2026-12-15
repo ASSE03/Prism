@@ -150,7 +150,7 @@
     <string name="d_signin_title">أحضر YouTube Music الخاص بك</string>
     <string name="d_signin_intro">إعجاباتك وقوائم تشغيلك وسجلّك. يبقى تسجيل الدخول على هذا الكمبيوتر، مختومًا لحساب Windows الخاص بك؛ ولا يملك Prism أي خادم.</string>
     <string name="d_signin_from_phone">من هاتفك</string>
-    <string name="d_signin_from_phone_how">امسح هذا بكاميرا هاتفك وافتحه في Prism، ثم وافق على إرسال تسجيل الدخول.</string>
+    <string name="d_signin_from_phone_how_2">امسح هذا بكاميرا هاتفك وافتحه في Prism. يقرن هذا الكمبيوتر للمزامنة، ويسجّل دخوله إذا كان هاتفك مسجّل الدخول.</string>
     <string name="d_signin_or_enter">الرمز %1$s</string>
     <string name="d_signin_link">أو افتح هذا الرابط على الهاتف:</string>
     <string name="d_signin_phone_version">يحتاج هاتفك إلى إصدار من Prism يمكنه إرسال تسجيل دخوله إلى كمبيوتر.</string>
@@ -158,6 +158,7 @@
     <string name="d_signin_port_busy">تعذّر على Prism انتظار الهاتف هنا. استخدم ملف نسخة احتياطية بدلًا من ذلك.</string>
     <string name="d_signin_waiting">في انتظار هاتفك…</string>
     <string name="d_signin_paired_with">مقترن بـ %1$s. في انتظار تسجيل الدخول…</string>
+    <string name="d_signin_paired_sync">اقترن بـ %1$s للمزامنة. لتسجيل الدخول أيضًا، امسح رمز QR بهاتف مسجّل الدخول.</string>
     <string name="d_signin_from_backup">من ملف نسخة احتياطية</string>
     <string name="d_signin_from_backup_how">اختر نسخة احتياطية أُنشئت على هاتفك (الإعدادات › النسخ الاحتياطي وحول، مع تحديد «الحسابات»). يُستخدم تسجيل الدخول منها فقط.</string>
     <string name="d_signin_choose_file">اختيار ملف</string>
@@ -466,11 +467,11 @@
     <string name="d_sync_failed">تعذّر إحضار Prism الخاص بك: %1$s</string>
     <string name="d_sync_scan">امسح رمز QR هذا بكاميرا هاتفك</string>
     <string name="d_sync_typed">لا يمكنك المسح؟ على هاتفك، انقر «%1$s» وأدخل %2$s و%3$s.</string>
-    <string name="d_whats_new_sync">امسح رمز QR هنا بكاميرا هاتفك: يسجّل Prism الدخول ويُحضر قوائم التشغيل والمظاهر وReplay. وعلى شبكة Wi-Fi نفسها تبقى متزامنة. تجده في %1$s.</string>
+    <string name="d_whats_new_sync_2">امسح رمز QR هنا بكاميرا هاتفك: يجلب Prism قوائم التشغيل والمظاهر وReplay، وعلى شبكة Wi-Fi نفسها تبقى متزامنة. تجده في %1$s.</string>
     <string name="d_sync_too_long">استغرق الأمر وقتًا طويلًا. تحقق من أن هاتفك على شبكة Wi-Fi نفسها وأن Prism مفتوح.</string>
     <string name="d_sync_not_pairing">لا يُجري %1$s الإقران للمزامنة الآن. افتح «%2$s» عليه ثم حاول مجددًا.</string>
     <string name="d_sync_sign_in_first">لم يسجّل %1$s الدخول. امسح رمز QR الخاص به بدلًا من ذلك: فهذا يسجّل دخوله ويقرنه.</string>
-    <string name="d_sync_scan_signed_out">تم تسجيل الخروج هنا: امسح رمز QR بكاميرا هاتفك. سيسجّل ذلك دخول هذا الكمبيوتر ويقرنه.</string>
+    <string name="d_sync_scan_signed_out_2">تم تسجيل الخروج هنا: امسح رمز QR بكاميرا هاتفك. يقرن هذا الكمبيوتر للمزامنة، ويسجّل دخوله إذا كان هاتفك مسجّل الدخول.</string>
     <string name="d_sync_waiting">بانتظار الهاتف. إذا لم تتم المزامنة قريبًا، امسح رمز QR مجددًا.</string>
     <string name="d_sync_mark_failed">تم تسجيل الدخول على %1$s، لكن تعذّر حفظ الإقران للمزامنة. امسح رمز QR الخاص به مجددًا.</string>
     <string name="d_sync_firewall">قد يسألك Windows إن كان بإمكان Prism استخدام شبكتك. اختر «السماح». يجب ضبط شبكة Wi-Fi المنزلية على «شبكة خاصة» في إعدادات Windows.</string>

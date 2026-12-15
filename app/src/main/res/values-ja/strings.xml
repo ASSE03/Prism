@@ -184,11 +184,13 @@
     <string name="find_a_playlist">プレイリストを検索</string>
     <string name="your_playlists_show_up_here_once">ライブラリが同期されると、プレイリストがここに表示されます。</string>
     <string name="make_your_first_playlist_it_s">最初のプレイリストを作りましょう。このスマホに保存され、アカウントは不要です。</string>
+    <string name="make_your_first_playlist_synced">最初のプレイリストを作りましょう。このスマホと同期する端末に保存され、アカウントは不要です。</string>
     <string name="already_in">すでに %1$s にあります</string>
     <string name="added_to_2">%1$s を %2$s に追加しました</string>
     <string name="couldn_t_add_to">%1$s に追加できませんでした</string>
     <string name="new_playlist">新しいプレイリスト</string>
     <string name="kept_on_this_phone_and_in">このスマホ（とバックアップ）に保存され、アカウントは不要です。アカウントにプレイリストを作るには YouTube Music にログインしてください。</string>
+    <string name="kept_on_this_phone_and_synced">このスマホと、同期する端末（とバックアップ）に保存され、アカウントは不要です。アカウントにプレイリストを作るには YouTube Music にログインしてください。</string>
     <string name="private_text">非公開</string>
     <string name="unlisted">限定公開</string>
     <string name="public_text">公開</string>
@@ -6131,6 +6133,9 @@
     <string name="device_sync_pair_body">このスマホのプレイリスト、Look、Replayが送られ、その後は変更が双方向に反映されます。</string>
     <string name="device_sync_other_account">%1$sは別のYouTubeアカウントでサインインしているため同期しません。両方で同じアカウントにサインインしてから、もう一度ペアリングしてください。</string>
     <string name="device_sync_suspended">別の YouTube アカウントと同期していました。同期するにはもう一度ペアリングしてください。</string>
+    <string name="device_sync_pair_then_sign_in">このあと、%1$s も YouTube Music にログインするか Prism が確認します。</string>
+    <string name="device_sync_pair_signed_out">このスマホはログインしていないため、%1$s を同期用にペア設定するだけです。ログインはしません。</string>
+    <string name="device_sync_pair_note">スキャンしたコードは、ネットワーク上の %2$s にある %1$s のものです。目の前のパソコンの場合だけペア設定してください。</string>
     <!-- Phone/desktop sync: why a sync didn't finish (after "Couldn't sync: ") -->
     <string name="sync_failed_unreachable">もう一方のデバイスから応答がありません。両方が同じ Wi-Fi に接続され、Prism が開いているか確認してください。</string>
     <string name="sync_failed_not_paired">もう一方のデバイスがこのデバイスを認識しなくなりました。QR コードでもう一度ペア設定してください。</string>

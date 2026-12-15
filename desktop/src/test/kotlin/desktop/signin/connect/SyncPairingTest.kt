@@ -126,6 +126,22 @@ class SyncPairingTest {
         assertEquals(1, offers)
     }
 
+    /**
+     * The sign-in page's QR and Settings → Sync's (signed out) carry `s=1&y=1`, but only a signed-in phone has a sign-in
+     * to send: their words promise the pairing, and the sign-in only "if your phone is signed in". The tour's card, shown
+     * on a computer signed in or not, promises no sign-in at all.
+     */
+    @Test fun theQrWordsHoldWhetherOrNotThePhoneIsSignedIn() {
+        fun tr(id: Int) = com.prism.music.tr(id)
+        val r = com.prism.music.R.string
+        assertEquals(tr(r.d_signin_from_phone_how_2), desktop.signin.SignInStrings.FROM_PHONE_HOW)
+        for (said in listOf(desktop.signin.SignInStrings.FROM_PHONE_HOW, tr(r.d_sync_scan_signed_out_2))) {
+            assertTrue(said, "pairs this computer for sync" in said && "signs it in if your phone is signed in" in said)
+        }
+        val card = com.prism.music.tr(r.d_whats_new_sync_2, "Settings")
+        assertFalse(card, "signs in" in card)
+    }
+
     @Test fun pairingAloneOnTheSignInPageIsNoSyncPairing() {
         c.openPhone()
         val phone = ProposedPhone()
@@ -135,6 +151,9 @@ class SyncPairingTest {
         assertTrue(c.sync.pairedPeers.value.isEmpty())
         assertNull(c.syncPairings.keyFor(phone.device))
         assertTrue(control.firstSyncs.isEmpty())
+        // The page waits for the sign-in that follows.
+        assertEquals(ConnectNote.Paired("Test Pixel"), c.note.value)
+        assertEquals(com.prism.music.tr(com.prism.music.R.string.d_signin_paired_with, "Test Pixel"), desktop.ui.signin.pairedNote(c.note.value as ConnectNote.Paired))
     }
 
     @Test fun aSignedInComputerPairsForSyncFromSettingsWithoutSigningInAgain() {
@@ -300,6 +319,11 @@ class SyncPairingTest {
         assertTrue(pairings.isSync(phone.device))
         assertTrue(soon { control.firstSyncs == listOf(SyncPeer(phone.device, "Test Pixel")) })
         assertFalse(store.signedIn)
+        // No sign-in is coming: the page says it paired for sync, not that it waits for one.
+        assertEquals(ConnectNote.Paired("Test Pixel", sync = true), c.note.value)
+        val said = desktop.ui.signin.pairedNote(c.note.value as ConnectNote.Paired)
+        assertEquals(com.prism.music.tr(com.prism.music.R.string.d_signin_paired_sync, "Test Pixel"), said)
+        assertFalse(said == com.prism.music.tr(com.prism.music.R.string.d_signin_paired_with, "Test Pixel"))
     }
 
     /**
@@ -325,6 +349,8 @@ class SyncPairingTest {
             assertTrue(pairings.isSync(local.device))
             assertTrue(soon { control.firstSyncs.contains(SyncPeer(local.device, "Test Pixel")) })
             assertFalse(store.signedIn)
+            // A signed-out phone: the page says it paired for sync (no sign-in is waited for).
+            assertEquals(true, (c.note.value as? ConnectNote.Paired)?.sync)
             if (signInPage) c.closePhone() else c.closeSyncPairing()
         }
     }

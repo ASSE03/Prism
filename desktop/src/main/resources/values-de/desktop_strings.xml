@@ -150,7 +150,7 @@
     <string name="d_signin_title">Hol dein YouTube Music her</string>
     <string name="d_signin_intro">Deine Likes, Playlists und dein Verlauf. Die Anmeldung bleibt auf diesem Computer, versiegelt für dein Windows-Konto; Prism hat keinen Server.</string>
     <string name="d_signin_from_phone">Von deinem Handy</string>
-    <string name="d_signin_from_phone_how">Scanne das mit der Kamera deines Handys, öffne es in Prism und bestätige dann das Senden der Anmeldung.</string>
+    <string name="d_signin_from_phone_how_2">Scanne das mit der Kamera deines Handys und öffne es in Prism. Das koppelt diesen Computer zum Synchronisieren und meldet ihn an, wenn dein Handy angemeldet ist.</string>
     <string name="d_signin_or_enter">Code %1$s</string>
     <string name="d_signin_link">Oder öffne diesen Link auf dem Handy:</string>
     <string name="d_signin_phone_version">Dein Handy braucht eine Prism-Version, die ihre Anmeldung an einen Computer senden kann.</string>
@@ -158,6 +158,7 @@
     <string name="d_signin_port_busy">Prism konnte hier nicht auf das Handy warten. Nutze stattdessen eine Backup-Datei.</string>
     <string name="d_signin_waiting">Warte auf dein Handy…</string>
     <string name="d_signin_paired_with">Gekoppelt mit %1$s. Warte auf die Anmeldung…</string>
+    <string name="d_signin_paired_sync">Mit %1$s zum Synchronisieren gekoppelt. Für die Anmeldung scanne den QR-Code mit einem Handy, das angemeldet ist.</string>
     <string name="d_signin_from_backup">Aus einer Backup-Datei</string>
     <string name="d_signin_from_backup_how">Wähle ein auf deinem Handy erstelltes Backup (Einstellungen › Backup &amp; Info, mit angehakten Konten). Nur die Anmeldung daraus wird verwendet.</string>
     <string name="d_signin_choose_file">Datei auswählen</string>
@@ -462,11 +463,11 @@
     <string name="d_sync_failed">Dein Prism konnte nicht kommen: %1$s</string>
     <string name="d_sync_scan">Scanne diesen QR-Code mit der Kamera deines Handys</string>
     <string name="d_sync_typed">Scannen geht nicht? Tippe auf deinem Handy auf %1$s und gib %2$s und %3$s ein.</string>
-    <string name="d_whats_new_sync">Scanne den QR-Code hier mit der Kamera deines Handys: Prism meldet sich an und bringt deine Playlists, Looks und Replay. Im selben WLAN bleiben sie synchron. Zu finden unter %1$s.</string>
+    <string name="d_whats_new_sync_2">Scanne den QR-Code hier mit der Kamera deines Handys: Prism bringt deine Playlists, Looks und Replay, und im selben WLAN bleiben sie synchron. Zu finden unter %1$s.</string>
     <string name="d_sync_too_long">Das hat zu lange gedauert. Prüfe, ob dein Handy im selben WLAN ist und Prism offen ist.</string>
     <string name="d_sync_not_pairing">%1$s koppelt gerade nicht zum Synchronisieren. Öffne dort %2$s und versuch es noch mal.</string>
     <string name="d_sync_sign_in_first">%1$s ist nicht angemeldet. Scanne stattdessen seinen QR-Code: Das meldet ihn an und koppelt ihn.</string>
-    <string name="d_sync_scan_signed_out">Hier abgemeldet: Scanne den QR-Code mit der Kamera deines Handys. Das meldet diesen Computer an und koppelt ihn.</string>
+    <string name="d_sync_scan_signed_out_2">Hier abgemeldet: Scanne den QR-Code mit der Kamera deines Handys. Das koppelt diesen Computer zum Synchronisieren und meldet ihn an, wenn dein Handy angemeldet ist.</string>
     <string name="d_sync_waiting">Warte auf das Handy. Wenn es nicht bald synchronisiert, scanne den QR-Code noch mal.</string>
     <string name="d_sync_mark_failed">Auf %1$s angemeldet, aber die Kopplung zum Synchronisieren konnte nicht gespeichert werden. Scanne seinen QR-Code noch mal.</string>
     <string name="d_sync_firewall">Windows fragt eventuell, ob Prism dein Netzwerk nutzen darf. Wähle Zulassen. Dein WLAN zu Hause sollte in den Windows-Einstellungen auf Privates Netzwerk stehen.</string>

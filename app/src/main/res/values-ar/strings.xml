@@ -184,11 +184,13 @@
     <string name="find_a_playlist">البحث عن قائمة تشغيل</string>
     <string name="your_playlists_show_up_here_once">تظهر قوائم التشغيل الخاصة بك هنا بعد مزامنة مكتبتك.</string>
     <string name="make_your_first_playlist_it_s">أنشئ أول قائمة تشغيل لك: تُحفظ على هذا الهاتف، دون الحاجة إلى حساب.</string>
+    <string name="make_your_first_playlist_synced">أنشئ أول قائمة تشغيل لك: تُحفظ على هذا الهاتف وعلى الأجهزة التي يتزامن معها، دون الحاجة إلى حساب.</string>
     <string name="already_in">موجودة بالفعل في %1$s</string>
     <string name="added_to_2">تمت إضافة %1$s إلى %2$s</string>
     <string name="couldn_t_add_to">تعذّرت الإضافة إلى %1$s</string>
     <string name="new_playlist">قائمة تشغيل جديدة</string>
     <string name="kept_on_this_phone_and_in">تُحفظ على هذا الهاتف (وفي نسخك الاحتياطية)، دون الحاجة إلى حساب. سجّل الدخول إلى YouTube Music لقوائم التشغيل على حسابك.</string>
+    <string name="kept_on_this_phone_and_synced">تُحفظ على هذا الهاتف وعلى الأجهزة التي يتزامن معها (وفي نسخك الاحتياطية)، دون الحاجة إلى حساب. سجّل الدخول إلى YouTube Music لقوائم التشغيل على حسابك.</string>
     <string name="private_text">خاصة</string>
     <string name="unlisted">غير مدرجة</string>
     <string name="public_text">عامة</string>
@@ -6586,6 +6588,9 @@
     <string name="device_sync_pair_body">يحصل على قوائم التشغيل والمظاهر وReplay من هذا الهاتف، ثم تنتقل تغييراتك في الاتجاهين.</string>
     <string name="device_sync_other_account">‏%1$s مسجّل الدخول بحساب YouTube آخر، لذا لن يتزامن. سجّل الدخول بالحساب نفسه على الجهازين ثم اقرن من جديد.</string>
     <string name="device_sync_suspended">تمت المزامنة مع حساب YouTube آخر. أقرِن مجددًا للمزامنة.</string>
+    <string name="device_sync_pair_then_sign_in">ثم يسألك Prism هل تريد تسجيل الدخول على %1$s إلى YouTube Music أيضًا.</string>
+    <string name="device_sync_pair_signed_out">هذا الهاتف غير مسجّل الدخول، لذا يقترن %1$s للمزامنة فقط ولن يسجَّل دخوله.</string>
+    <string name="device_sync_pair_note">الرمز الذي مسحته يخص %1$s على العنوان %2$s في شبكتك. لا تقرن إلا إذا كان هو الكمبيوتر الذي أمامك.</string>
     <!-- Phone/desktop sync: why a sync didn't finish (after "Couldn't sync: ") -->
     <string name="sync_failed_unreachable">لم يردّ جهازك الآخر. تأكد أن كليهما على شبكة Wi-Fi نفسها وأن Prism مفتوح.</string>
     <string name="sync_failed_not_paired">جهازك الآخر لم يعد يعرف هذا الجهاز. اقرنهما مجددًا برمز QR.</string>

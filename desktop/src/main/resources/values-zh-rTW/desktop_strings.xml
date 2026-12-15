@@ -150,7 +150,7 @@
     <string name="d_signin_title">帶上你的 YouTube Music</string>
     <string name="d_signin_intro">你喜歡的歌曲、播放清單和記錄。登入資訊留在這台電腦上，並為你的 Windows 帳戶加密保存；Prism 沒有伺服器。</string>
     <string name="d_signin_from_phone">從手機</string>
-    <string name="d_signin_from_phone_how">用手機相機掃描並在 Prism 中開啟，然後同意傳送登入資訊。</string>
+    <string name="d_signin_from_phone_how_2">用手機相機掃描並在 Prism 中開啟。這會將這台電腦配對用於同步，如果你的手機已登入，也會讓這台電腦登入。</string>
     <string name="d_signin_or_enter">代碼 %1$s</string>
     <string name="d_signin_link">或在手機上開啟此連結：</string>
     <string name="d_signin_phone_version">你的手機需要可將登入資訊傳到電腦的 Prism 版本。</string>
@@ -158,6 +158,7 @@
     <string name="d_signin_port_busy">Prism 無法在此等待手機連線。請改用備份檔案。</string>
     <string name="d_signin_waiting">正在等待你的手機…</string>
     <string name="d_signin_paired_with">已與 %1$s 配對。正在等待登入資訊…</string>
+    <string name="d_signin_paired_sync">已與 %1$s 配對用於同步。要同時登入，請用已登入的手機掃描 QR 圖碼。</string>
     <string name="d_signin_from_backup">從備份檔案</string>
     <string name="d_signin_from_backup_how">選擇在手機上建立的備份（設定 › 備份和關於，並勾選「帳戶」）。只會使用其中的登入資訊。</string>
     <string name="d_signin_choose_file">選擇檔案</string>
@@ -461,11 +462,11 @@
     <string name="d_sync_failed">無法帶來你的 Prism：%1$s</string>
     <string name="d_sync_scan">用手機相機掃描這個 QR 圖碼</string>
     <string name="d_sync_typed">掃不了？在手機上輕觸「%1$s」，然後輸入 %2$s 和 %3$s。</string>
-    <string name="d_whats_new_sync">用手機相機掃描這裡的 QR 圖碼：Prism 會登入並帶來你的播放清單、Look 和 Replay。在同一個 Wi-Fi 上它們會保持同步。位置：%1$s。</string>
+    <string name="d_whats_new_sync_2">用手機相機掃描這裡的 QR 圖碼：Prism 會帶來你的播放清單、Look 和 Replay，在同一個 Wi-Fi 上它們會保持同步。位置：%1$s。</string>
     <string name="d_sync_too_long">時間太久了。請確認手機連在同一個 Wi-Fi 上，而且 Prism 已開啟。</string>
     <string name="d_sync_not_pairing">%1$s 目前沒有在進行同步配對。請在它上面開啟「%2$s」，然後再試一次。</string>
     <string name="d_sync_sign_in_first">%1$s 尚未登入。請改為掃描它的 QR 圖碼：這樣會登入並配對。</string>
-    <string name="d_sync_scan_signed_out">這裡已登出：用手機相機掃描 QR 圖碼。這樣會登入這台電腦並配對。</string>
+    <string name="d_sync_scan_signed_out_2">這裡已登出：用手機相機掃描 QR 圖碼。這會將這台電腦配對用於同步，如果你的手機已登入，也會讓這台電腦登入。</string>
     <string name="d_sync_waiting">正在等待手機。如果沒有很快同步，請再次掃描 QR 圖碼。</string>
     <string name="d_sync_mark_failed">已在 %1$s 上登入，但無法儲存同步配對。請再次掃描它的 QR 圖碼。</string>
     <string name="d_sync_firewall">Windows 可能會詢問 Prism 能否使用你的網路。請選擇「允許」。你家裡的 Wi-Fi 應在 Windows 設定中設為「私人網路」。</string>

@@ -184,11 +184,13 @@
     <string name="find_a_playlist">प्लेलिस्ट खोजें</string>
     <string name="your_playlists_show_up_here_once">लाइब्रेरी सिंक होने के बाद आपकी प्लेलिस्ट यहां दिखेंगी।</string>
     <string name="make_your_first_playlist_it_s">अपनी पहली प्लेलिस्ट बनाएं: यह इसी फ़ोन पर रहती है, किसी खाते की ज़रूरत नहीं।</string>
+    <string name="make_your_first_playlist_synced">अपनी पहली प्लेलिस्ट बनाएं: यह इसी फ़ोन पर और उससे सिंक होने वाले डिवाइसों पर रहती है, किसी खाते की ज़रूरत नहीं।</string>
     <string name="already_in">पहले से %1$s में है</string>
     <string name="added_to_2">%1$s को %2$s में जोड़ा गया</string>
     <string name="couldn_t_add_to">%1$s में नहीं जोड़ सके</string>
     <string name="new_playlist">नई प्लेलिस्ट</string>
     <string name="kept_on_this_phone_and_in">इसी फ़ोन पर (और आपके बैकअप में) रहती है, किसी खाते की ज़रूरत नहीं। अपने खाते पर प्लेलिस्ट के लिए YouTube Music में साइन इन करें।</string>
+    <string name="kept_on_this_phone_and_synced">इसी फ़ोन पर और उससे सिंक होने वाले डिवाइसों पर (और आपके बैकअप में) रहती है, किसी खाते की ज़रूरत नहीं। अपने खाते पर प्लेलिस्ट के लिए YouTube Music में साइन इन करें।</string>
     <string name="private_text">निजी</string>
     <string name="unlisted">अनलिस्टेड</string>
     <string name="public_text">सार्वजनिक</string>
@@ -6222,6 +6224,9 @@
     <string name="device_sync_pair_body">इसे इस फ़ोन से आपकी प्लेलिस्ट, Looks और Replay मिलते हैं, और उसके बाद बदलाव दोनों तरफ़ जाते हैं।</string>
     <string name="device_sync_other_account">%1$s किसी दूसरे YouTube खाते से साइन इन है, इसलिए सिंक नहीं होगा। दोनों पर एक ही खाते से साइन इन करें, फिर से पेयर करें।</string>
     <string name="device_sync_suspended">किसी दूसरे YouTube खाते से सिंक हुआ। सिंक करने के लिए फिर से जोड़ें।</string>
+    <string name="device_sync_pair_then_sign_in">फिर Prism पूछता है कि क्या %1$s को भी आपके YouTube Music में साइन इन करना है।</string>
+    <string name="device_sync_pair_signed_out">यह फ़ोन साइन इन नहीं है, इसलिए यह सिर्फ़ %1$s को सिंक के लिए पेयर करता है। इसे साइन इन नहीं करेगा।</string>
+    <string name="device_sync_pair_note">आपने जो कोड स्कैन किया वह आपके नेटवर्क पर %2$s पते वाले %1$s का है। पेयर तभी करें जब यह आपके सामने वाला कंप्यूटर हो।</string>
     <!-- Phone/desktop sync: why a sync didn't finish (after "Couldn't sync: ") -->
     <string name="sync_failed_unreachable">आपके दूसरे डिवाइस ने जवाब नहीं दिया। देखें कि दोनों एक ही Wi-Fi पर हों और Prism खुला हो।</string>
     <string name="sync_failed_not_paired">आपका दूसरा डिवाइस अब इसे नहीं पहचानता। QR कोड से दोनों को फिर से पेयर करें।</string>

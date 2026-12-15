@@ -150,7 +150,7 @@
     <string name="d_signin_title">Bring your YouTube Music</string>
     <string name="d_signin_intro">Your likes, playlists and history. The sign-in stays on this computer, sealed for your Windows account; Prism has no server.</string>
     <string name="d_signin_from_phone">From your phone</string>
-    <string name="d_signin_from_phone_how">Scan this with your phone\'s camera and open it in Prism, then say yes to sending the sign-in.</string>
+    <string name="d_signin_from_phone_how_2">Scan this with your phone\'s camera and open it in Prism. It pairs this computer for sync, and signs it in if your phone is signed in.</string>
     <string name="d_signin_or_enter">Code %1$s</string>
     <string name="d_signin_link">Or open this link on the phone:</string>
     <string name="d_signin_phone_version">Your phone needs a Prism version that can send its sign-in to a computer.</string>
@@ -158,6 +158,7 @@
     <string name="d_signin_port_busy">Prism couldn\'t listen for the phone here. Use a backup file instead.</string>
     <string name="d_signin_waiting">Waiting for your phone…</string>
     <string name="d_signin_paired_with">Paired with %1$s. Waiting for the sign-in…</string>
+    <string name="d_signin_paired_sync">Paired with %1$s for sync. To sign in too, scan the QR code with a phone that\'s signed in.</string>
     <string name="d_signin_from_backup">From a backup file</string>
     <string name="d_signin_from_backup_how">Pick a backup made on your phone (Settings › Backup &amp; about, with Accounts ticked). Only its sign-in is used.</string>
     <string name="d_signin_choose_file">Choose file</string>
@@ -475,11 +476,11 @@
     <string name="d_sync_failed">Couldn\'t bring your Prism: %1$s</string>
     <string name="d_sync_scan">Scan this QR code with your phone\'s camera</string>
     <string name="d_sync_typed">Can\'t scan it? On your phone, tap %1$s and enter %2$s and %3$s.</string>
-    <string name="d_whats_new_sync">Scan the QR code here with your phone\'s camera: Prism signs in and brings your playlists, Looks and Replay. On the same Wi-Fi they stay in sync. Find it in %1$s.</string>
+    <string name="d_whats_new_sync_2">Scan the QR code here with your phone\'s camera: Prism brings your playlists, Looks and Replay, and on the same Wi-Fi they stay in sync. Find it in %1$s.</string>
     <string name="d_sync_too_long">It took too long. Check that your phone is on the same Wi-Fi with Prism open.</string>
     <string name="d_sync_not_pairing">%1$s isn\'t pairing for sync now. Open %2$s on it, then try again.</string>
     <string name="d_sync_sign_in_first">%1$s isn\'t signed in. Scan its QR code instead: that signs it in and pairs it.</string>
-    <string name="d_sync_scan_signed_out">Signed out here: scan the QR code with your phone\'s camera. It signs this computer in and pairs it.</string>
+    <string name="d_sync_scan_signed_out_2">Signed out here: scan the QR code with your phone\'s camera. It pairs this computer for sync, and signs it in if your phone is signed in.</string>
     <string name="d_sync_waiting">Waiting for the phone. If it doesn\'t sync soon, scan the QR code again.</string>
     <string name="d_sync_mark_failed">Signed in on %1$s, but it couldn\'t save the sync pairing. Scan its QR code again.</string>
     <string name="d_sync_firewall">Windows may ask whether Prism can use your network. Choose Allow. Your home Wi-Fi should be set to Private network in Windows settings.</string>

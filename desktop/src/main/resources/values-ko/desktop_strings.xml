@@ -150,7 +150,7 @@
     <string name="d_signin_title">내 YouTube Music 가져오기</string>
     <string name="d_signin_intro">좋아요, 재생목록, 기록을 가져와요. 로그인 정보는 Windows 계정용으로 암호화되어 이 컴퓨터에만 남아요. Prism에는 서버가 없어요.</string>
     <string name="d_signin_from_phone">휴대전화에서</string>
-    <string name="d_signin_from_phone_how">휴대전화 카메라로 이 코드를 스캔해 Prism에서 연 다음, 로그인 정보 보내기를 허용하세요.</string>
+    <string name="d_signin_from_phone_how_2">휴대전화 카메라로 이 코드를 스캔해 Prism에서 여세요. 이 컴퓨터를 동기화용으로 페어링하고, 휴대전화가 로그인되어 있으면 이 컴퓨터도 로그인합니다.</string>
     <string name="d_signin_or_enter">코드 %1$s</string>
     <string name="d_signin_link">또는 휴대전화에서 이 링크를 여세요:</string>
     <string name="d_signin_phone_version">휴대전화에 로그인 정보를 컴퓨터로 보낼 수 있는 버전의 Prism이 필요해요.</string>
@@ -158,6 +158,7 @@
     <string name="d_signin_port_busy">여기서는 Prism이 휴대전화의 연결을 기다릴 수 없었어요. 대신 백업 파일을 사용하세요.</string>
     <string name="d_signin_waiting">휴대전화를 기다리는 중…</string>
     <string name="d_signin_paired_with">%1$s과(와) 페어링됐어요. 로그인 정보를 기다리는 중…</string>
+    <string name="d_signin_paired_sync">%1$s과(와) 동기화용으로 페어링됐습니다. 로그인도 하려면 로그인된 휴대전화로 QR 코드를 스캔하세요.</string>
     <string name="d_signin_from_backup">백업 파일에서</string>
     <string name="d_signin_from_backup_how">휴대전화에서 만든 백업을 고르세요(설정 › 백업 및 정보에서 \'계정\' 체크). 로그인 정보만 사용해요.</string>
     <string name="d_signin_choose_file">파일 선택</string>
@@ -461,11 +462,11 @@
     <string name="d_sync_failed">Prism을 가져오지 못했습니다: %1$s</string>
     <string name="d_sync_scan">이 QR 코드를 휴대폰 카메라로 스캔하세요</string>
     <string name="d_sync_typed">스캔이 안 되나요? 휴대폰에서 \'%1$s\'를 탭하고 %2$s와 %3$s를 입력하세요.</string>
-    <string name="d_whats_new_sync">여기 QR 코드를 휴대폰 카메라로 스캔하면 Prism이 로그인하고 플레이리스트, Look, Replay를 가져옵니다. 같은 Wi-Fi에서는 계속 동기화됩니다. 위치: %1$s</string>
+    <string name="d_whats_new_sync_2">여기 QR 코드를 휴대전화 카메라로 스캔하면 Prism이 플레이리스트, Look, Replay를 가져오고, 같은 Wi-Fi에서는 계속 동기화됩니다. 위치: %1$s</string>
     <string name="d_sync_too_long">시간이 너무 오래 걸렸습니다. 휴대폰이 같은 Wi-Fi에 있고 Prism이 열려 있는지 확인하세요.</string>
     <string name="d_sync_not_pairing">%1$s은(는) 지금 동기화를 위한 페어링 중이 아닙니다. 그 기기에서 %2$s을 열고 다시 시도하세요.</string>
     <string name="d_sync_sign_in_first">%1$s에 로그인되어 있지 않습니다. 대신 QR 코드를 스캔하세요. 로그인하고 페어링합니다.</string>
-    <string name="d_sync_scan_signed_out">여기는 로그아웃 상태입니다. 휴대전화 카메라로 QR 코드를 스캔하세요. 이 컴퓨터에 로그인하고 페어링합니다.</string>
+    <string name="d_sync_scan_signed_out_2">여기는 로그아웃 상태입니다. 휴대전화 카메라로 QR 코드를 스캔하세요. 이 컴퓨터를 동기화용으로 페어링하고, 휴대전화가 로그인되어 있으면 이 컴퓨터도 로그인합니다.</string>
     <string name="d_sync_waiting">휴대전화를 기다리는 중입니다. 곧 동기화되지 않으면 QR 코드를 다시 스캔하세요.</string>
     <string name="d_sync_mark_failed">%1$s에 로그인했지만 동기화 페어링을 저장하지 못했습니다. QR 코드를 다시 스캔하세요.</string>
     <string name="d_sync_firewall">Windows에서 Prism이 네트워크를 사용해도 되는지 물을 수 있습니다. 허용을 선택하세요. 집 Wi-Fi는 Windows 설정에서 개인 네트워크로 지정해야 합니다.</string>

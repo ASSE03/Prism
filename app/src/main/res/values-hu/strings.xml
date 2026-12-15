@@ -184,11 +184,13 @@
     <string name="find_a_playlist">Lejátszási lista keresése</string>
     <string name="your_playlists_show_up_here_once">A lejátszási listáid itt jelennek meg, amint a könyvtárad szinkronizálódott.</string>
     <string name="make_your_first_playlist_it_s">Készítsd el az első lejátszási listádat: ezen a telefonon marad, fiók nem kell hozzá.</string>
+    <string name="make_your_first_playlist_synced">Készítsd el az első lejátszási listádat: ezen a telefonon és az eszközökön marad, amelyekkel szinkronizál, fiók nem kell hozzá.</string>
     <string name="already_in">Már benne van: %1$s</string>
     <string name="added_to_2">%1$s hozzáadva ide: %2$s</string>
     <string name="couldn_t_add_to">Nem sikerült hozzáadni ide: %1$s</string>
     <string name="new_playlist">Új lejátszási lista</string>
     <string name="kept_on_this_phone_and_in">Ezen a telefonon marad (és a biztonsági mentéseidben), fiók nem kell hozzá. Jelentkezz be a YouTube Musicba, ha a fiókodban szeretnél lejátszási listákat.</string>
+    <string name="kept_on_this_phone_and_synced">Ezen a telefonon és az eszközökön marad, amelyekkel szinkronizál (és a biztonsági mentéseidben), fiók nem kell hozzá. Jelentkezz be a YouTube Musicba, ha a fiókodban szeretnél lejátszási listákat.</string>
     <string name="private_text">Privát</string>
     <string name="unlisted">Nem nyilvános</string>
     <string name="public_text">Nyilvános</string>
@@ -6222,6 +6224,9 @@
     <string name="device_sync_pair_body">Megkapja a telefon lejátszási listáit, Lookjait és a Replay-t, és onnantól a változások mindkét irányba mennek.</string>
     <string name="device_sync_other_account">%1$s másik YouTube-fiókba van bejelentkezve, ezért nem szinkronizál. Jelentkezz be mindkettőn ugyanabba a fiókba, majd párosíts újra.</string>
     <string name="device_sync_suspended">Egy másik YouTube-fiókkal van szinkronizálva. Párosítsd újra a szinkronizáláshoz.</string>
+    <string name="device_sync_pair_then_sign_in">Utána a Prism megkérdezi, bejelentkezzen-e a YouTube Musicodba itt is: %1$s.</string>
+    <string name="device_sync_pair_signed_out">Ez a telefon nincs bejelentkezve, ezért ez csak párosítja a következőt a szinkronizáláshoz: %1$s. Nem jelentkezteti be.</string>
+    <string name="device_sync_pair_note">A beolvasott kód a hálózatodon lévő %1$s eszközé (%2$s). Csak akkor párosítsd, ha ez az előtted lévő számítógép.</string>
     <!-- Phone/desktop sync: why a sync didn't finish (after "Couldn't sync: ") -->
     <string name="sync_failed_unreachable">A másik eszközöd nem válaszolt. Ellenőrizd, hogy mindkettő ugyanazon a Wi-Fi-n van, és nyitva van rajtuk a Prism.</string>
     <string name="sync_failed_not_paired">A másik eszközöd már nem ismeri ezt az eszközt. Párosítsd újra őket a QR-kóddal.</string>

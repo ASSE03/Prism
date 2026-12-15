@@ -38,7 +38,8 @@ import java.util.concurrent.atomic.AtomicBoolean
 
 /** What happened on the link lately, for the sign-in page. */
 sealed interface ConnectNote {
-    data class Paired(val from: String) : ConnectNote
+    /** Paired; with [sync], for sync alone (Settings → Sync's pairing): no sign-in follows. */
+    data class Paired(val from: String, val sync: Boolean = false) : ConnectNote
     data class SignedIn(val from: String, val account: Account) : ConnectNote
     data class Refused(val from: String, val reason: String) : ConnectNote
     /** A phone whose Prism can't send a sign-in to a computer yet: it was told to update. */
@@ -277,7 +278,7 @@ class ConnectReceiver(
             is HMsg.SyncMark -> {
                 val verdict = com.prism.music.sync.control.SyncAccountCheck.verify(toReceiver, identity(), cmd.acct, theyAreCaller = true)
                 val why = runCatching { onSyncMark(SyncAsk(hello.device, them, fresh, verdict, name, link.remoteAddress)) }.getOrElse { SignInStrings.ONLY_SIGN_IN }
-                if (why == null) { _note.value = ConnectNote.Paired(them); link.send(HMsg.SyncMarked) } else link.send(HMsg.Denied(why))
+                if (why == null) { _note.value = ConnectNote.Paired(them, sync = true); link.send(HMsg.SyncMarked) } else link.send(HMsg.Denied(why))
             }
             null -> Unit
             else -> link.send(HMsg.Denied(SignInStrings.ONLY_SIGN_IN))

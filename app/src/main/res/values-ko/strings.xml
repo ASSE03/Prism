@@ -184,11 +184,13 @@
     <string name="find_a_playlist">재생목록 찾기</string>
     <string name="your_playlists_show_up_here_once">보관함이 동기화되면 재생목록이 여기에 표시돼요.</string>
     <string name="make_your_first_playlist_it_s">첫 재생목록을 만들어 보세요. 이 휴대전화에 저장되며 계정이 필요 없어요.</string>
+    <string name="make_your_first_playlist_synced">첫 재생목록을 만들어 보세요. 이 휴대전화와 동기화되는 기기에 저장되며 계정이 필요 없어요.</string>
     <string name="already_in">이미 %1$s에 있어요</string>
     <string name="added_to_2">%1$s을(를) %2$s에 추가했어요</string>
     <string name="couldn_t_add_to">%1$s에 추가할 수 없어요</string>
     <string name="new_playlist">새 재생목록</string>
     <string name="kept_on_this_phone_and_in">이 휴대전화(와 백업)에 저장되며 계정이 필요 없어요. 계정에 재생목록을 두려면 YouTube Music에 로그인하세요.</string>
+    <string name="kept_on_this_phone_and_synced">이 휴대전화와 동기화되는 기기(와 백업)에 저장되며 계정이 필요 없어요. 계정에 재생목록을 두려면 YouTube Music에 로그인하세요.</string>
     <string name="private_text">비공개</string>
     <string name="unlisted">일부 공개</string>
     <string name="public_text">공개</string>
@@ -6131,6 +6133,9 @@
     <string name="device_sync_pair_body">이 휴대폰의 플레이리스트, Look, Replay를 받고, 그 후로는 변경 사항이 양방향으로 오갑니다.</string>
     <string name="device_sync_other_account">%1$s는 다른 YouTube 계정으로 로그인되어 있어 동기화되지 않습니다. 두 기기에서 같은 계정으로 로그인한 뒤 다시 페어링하세요.</string>
     <string name="device_sync_suspended">다른 YouTube 계정과 동기화되었습니다. 동기화하려면 다시 페어링하세요.</string>
+    <string name="device_sync_pair_then_sign_in">그다음 Prism이 %1$s도 YouTube Music에 로그인할지 물어봐요.</string>
+    <string name="device_sync_pair_signed_out">이 휴대전화는 로그인되어 있지 않아서 %1$s을(를) 동기화용으로만 페어링해요. 로그인은 하지 않아요.</string>
+    <string name="device_sync_pair_note">스캔한 코드는 네트워크의 %2$s에 있는 %1$s의 코드예요. 눈앞의 컴퓨터일 때만 페어링하세요.</string>
     <!-- Phone/desktop sync: why a sync didn't finish (after "Couldn't sync: ") -->
     <string name="sync_failed_unreachable">다른 기기가 응답하지 않았어요. 두 기기가 같은 Wi-Fi에 있고 Prism이 열려 있는지 확인하세요.</string>
     <string name="sync_failed_not_paired">다른 기기가 이 기기를 더 이상 알아보지 못해요. QR 코드로 다시 페어링하세요.</string>

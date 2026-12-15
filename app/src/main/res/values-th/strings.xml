@@ -184,11 +184,13 @@
     <string name="find_a_playlist">ค้นหาเพลย์ลิสต์</string>
     <string name="your_playlists_show_up_here_once">เพลย์ลิสต์ของคุณจะแสดงที่นี่เมื่อซิงค์คลังเพลงแล้ว</string>
     <string name="make_your_first_playlist_it_s">สร้างเพลย์ลิสต์แรกของคุณ: เก็บไว้ในโทรศัพท์เครื่องนี้ ไม่ต้องใช้บัญชี</string>
+    <string name="make_your_first_playlist_synced">สร้างเพลย์ลิสต์แรกของคุณ: เก็บไว้ในโทรศัพท์เครื่องนี้และอุปกรณ์ที่ซิงค์กัน ไม่ต้องใช้บัญชี</string>
     <string name="already_in">อยู่ใน %1$s แล้ว</string>
     <string name="added_to_2">เพิ่ม %1$s ลงใน %2$s แล้ว</string>
     <string name="couldn_t_add_to">เพิ่มลงใน %1$s ไม่ได้</string>
     <string name="new_playlist">เพลย์ลิสต์ใหม่</string>
     <string name="kept_on_this_phone_and_in">เก็บไว้ในโทรศัพท์เครื่องนี้ (และในข้อมูลสำรองของคุณ) ไม่ต้องใช้บัญชี ลงชื่อเข้าใช้ YouTube Music เพื่อใช้เพลย์ลิสต์ในบัญชีของคุณ</string>
+    <string name="kept_on_this_phone_and_synced">เก็บไว้ในโทรศัพท์เครื่องนี้และอุปกรณ์ที่ซิงค์กัน (และในข้อมูลสำรองของคุณ) ไม่ต้องใช้บัญชี ลงชื่อเข้าใช้ YouTube Music เพื่อใช้เพลย์ลิสต์ในบัญชีของคุณ</string>
     <string name="private_text">ส่วนตัว</string>
     <string name="unlisted">ไม่เป็นสาธารณะ</string>
     <string name="public_text">สาธารณะ</string>
@@ -6131,6 +6133,9 @@
     <string name="device_sync_pair_body">จะได้รับเพลย์ลิสต์, Look และ Replay จากโทรศัพท์เครื่องนี้ และหลังจากนั้นการเปลี่ยนแปลงจะไปได้ทั้งสองทาง</string>
     <string name="device_sync_other_account">%1$s ลงชื่อเข้าใช้บัญชี YouTube อื่น จึงจะไม่ซิงค์ ลงชื่อเข้าใช้บัญชีเดียวกันทั้งสองเครื่องแล้วจับคู่อีกครั้ง</string>
     <string name="device_sync_suspended">ซิงค์กับบัญชี YouTube อื่นอยู่ จับคู่อีกครั้งเพื่อซิงค์</string>
+    <string name="device_sync_pair_then_sign_in">จากนั้น Prism จะถามว่าจะให้ลงชื่อเข้าใช้ %1$s ใน YouTube Music ของคุณด้วยไหม</string>
+    <string name="device_sync_pair_signed_out">โทรศัพท์เครื่องนี้ยังไม่ได้ลงชื่อเข้าใช้ จึงจับคู่ %1$s เพื่อซิงค์เท่านั้น และจะไม่ลงชื่อเข้าใช้ให้</string>
+    <string name="device_sync_pair_note">โค้ดที่คุณสแกนเป็นของ %1$s ที่ %2$s ในเครือข่ายของคุณ จับคู่เฉพาะเมื่อเป็นคอมพิวเตอร์ตรงหน้าคุณเท่านั้น</string>
     <!-- Phone/desktop sync: why a sync didn't finish (after "Couldn't sync: ") -->
     <string name="sync_failed_unreachable">อุปกรณ์อีกเครื่องของคุณไม่ตอบสนอง ตรวจสอบว่าทั้งสองเครื่องอยู่ใน Wi-Fi เดียวกันและเปิด Prism อยู่</string>
     <string name="sync_failed_not_paired">อุปกรณ์อีกเครื่องของคุณไม่รู้จักเครื่องนี้แล้ว จับคู่ทั้งสองเครื่องอีกครั้งด้วยคิวอาร์โค้ด</string>

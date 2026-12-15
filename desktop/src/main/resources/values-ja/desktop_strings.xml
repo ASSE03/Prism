@@ -150,7 +150,7 @@
     <string name="d_signin_title">あなたの YouTube Music を持ってくる</string>
     <string name="d_signin_intro">いいね、プレイリスト、履歴を使えます。ログイン情報は Windows アカウント用に暗号化してこのパソコンにだけ保存します。Prism にはサーバーがありません。</string>
     <string name="d_signin_from_phone">スマホから</string>
-    <string name="d_signin_from_phone_how">スマホのカメラでこれをスキャンして Prism で開き、ログイン情報の送信を許可してください。</string>
+    <string name="d_signin_from_phone_how_2">スマホのカメラでこれをスキャンして Prism で開いてください。このパソコンを同期用にペア設定し、スマホがログイン中ならこのパソコンもログインします。</string>
     <string name="d_signin_or_enter">コード %1$s</string>
     <string name="d_signin_link">または、このリンクをスマホで開いてください：</string>
     <string name="d_signin_phone_version">スマホの Prism は、ログイン情報をパソコンに送れるバージョンである必要があります。</string>
@@ -158,6 +158,7 @@
     <string name="d_signin_port_busy">Prism はここでスマホからの接続を待ち受けられませんでした。代わりにバックアップ ファイルを使ってください。</string>
     <string name="d_signin_waiting">スマホを待っています…</string>
     <string name="d_signin_paired_with">%1$s とペア設定しました。ログイン情報を待っています…</string>
+    <string name="d_signin_paired_sync">%1$s と同期用にペア設定しました。ログインもするには、ログイン中のスマホでQRコードをスキャンしてください。</string>
     <string name="d_signin_from_backup">バックアップ ファイルから</string>
     <string name="d_signin_from_backup_how">スマホで作成したバックアップを選んでください（設定 › バックアップと情報で「アカウント」にチェック）。使うのはログイン情報だけです。</string>
     <string name="d_signin_choose_file">ファイルを選択</string>
@@ -461,11 +462,11 @@
     <string name="d_sync_failed">Prismを移せませんでした: %1$s</string>
     <string name="d_sync_scan">このQRコードをスマホのカメラでスキャン</string>
     <string name="d_sync_typed">スキャンできない場合は、スマホで「%1$s」をタップし、%2$s と %3$s を入力します。</string>
-    <string name="d_whats_new_sync">ここのQRコードをスマホのカメラでスキャンすると、Prismがサインインしてプレイリスト、Look、Replayを移します。同じWi-Fiなら同期されたままです。場所: %1$s</string>
+    <string name="d_whats_new_sync_2">ここのQRコードをスマホのカメラでスキャンすると、Prismがプレイリスト、Look、Replayを移し、同じWi-Fiなら同期されたままになります。場所: %1$s</string>
     <string name="d_sync_too_long">時間がかかりすぎました。スマホが同じWi-Fiにつながり、Prismが開いているか確認してください。</string>
     <string name="d_sync_not_pairing">%1$s は今、同期のペアリングをしていません。そちらで「%2$s」を開いてから、もう一度お試しください。</string>
     <string name="d_sync_sign_in_first">%1$s はログインしていません。代わりにその QR コードをスキャンしてください。ログインしてペアリングします。</string>
-    <string name="d_sync_scan_signed_out">ここではログアウトしています。スマートフォンのカメラで QR コードをスキャンしてください。このパソコンにログインしてペアリングします。</string>
+    <string name="d_sync_scan_signed_out_2">ここではログアウトしています。スマホのカメラでQRコードをスキャンしてください。このパソコンを同期用にペア設定し、スマホがログイン中ならこのパソコンもログインします。</string>
     <string name="d_sync_waiting">スマートフォンを待っています。すぐに同期されない場合は、QR コードをもう一度スキャンしてください。</string>
     <string name="d_sync_mark_failed">%1$s にログインしましたが、同期のペアリングを保存できませんでした。その QR コードをもう一度スキャンしてください。</string>
     <string name="d_sync_firewall">Prism がネットワークを使ってよいか Windows から確認されることがあります。「許可する」を選んでください。自宅の Wi-Fi は Windows の設定で「プライベート ネットワーク」にしておいてください。</string>

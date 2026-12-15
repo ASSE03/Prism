@@ -150,7 +150,7 @@
     <string name="d_signin_title">اپنا YouTube Music لے آئیں</string>
     <string name="d_signin_intro">آپ کی پسند، پلے لسٹس اور ہسٹری۔ سائن ان اسی کمپیوٹر پر رہتا ہے، آپ کے Windows اکاؤنٹ کے لیے مہربند؛ Prism کا کوئی سرور نہیں۔</string>
     <string name="d_signin_from_phone">اپنے فون سے</string>
-    <string name="d_signin_from_phone_how">اسے فون کے کیمرے سے اسکین کر کے Prism میں کھولیں، پھر سائن ان بھیجنے کی اجازت دیں۔</string>
+    <string name="d_signin_from_phone_how_2">اسے فون کے کیمرے سے اسکین کر کے Prism میں کھولیں۔ یہ اس کمپیوٹر کو سنک کے لیے جوڑتا ہے، اور اگر آپ کا فون سائن ان ہو تو اسے بھی سائن ان کر دیتا ہے۔</string>
     <string name="d_signin_or_enter">کوڈ %1$s</string>
     <string name="d_signin_link">یا یہ لنک فون پر کھولیں:</string>
     <string name="d_signin_phone_version">آپ کے فون پر Prism کا ایسا ورژن چاہیے جو اپنا سائن ان کمپیوٹر کو بھیج سکے۔</string>
@@ -158,6 +158,7 @@
     <string name="d_signin_port_busy">Prism یہاں فون کا انتظار نہیں کر سکا۔ اس کے بجائے بیک اپ فائل استعمال کریں۔</string>
     <string name="d_signin_waiting">آپ کے فون کا انتظار…</string>
     <string name="d_signin_paired_with">‏%1$s کے ساتھ جڑ گیا۔ سائن ان کا انتظار…</string>
+    <string name="d_signin_paired_sync">سنک کے لیے %1$s کے ساتھ جڑ گیا۔ سائن ان بھی کرنا ہو تو سائن ان والے فون سے QR کوڈ اسکین کریں۔</string>
     <string name="d_signin_from_backup">بیک اپ فائل سے</string>
     <string name="d_signin_from_backup_how">فون پر بنایا گیا بیک اپ چنیں (ترتیبات › بیک اپ اور بارے میں، \"اکاؤنٹس\" پر نشان کے ساتھ)۔ اس میں سے صرف سائن ان استعمال ہوتا ہے۔</string>
     <string name="d_signin_choose_file">فائل چنیں</string>
@@ -462,11 +463,11 @@
     <string name="d_sync_failed">آپ کا Prism نہیں لایا جا سکا: %1$s</string>
     <string name="d_sync_scan">یہ QR کوڈ فون کے کیمرے سے اسکین کریں</string>
     <string name="d_sync_typed">اسکین نہیں ہو رہا؟ فون پر «%1$s» پر ٹیپ کریں اور %2$s اور %3$s درج کریں۔</string>
-    <string name="d_whats_new_sync">یہاں QR کوڈ فون کے کیمرے سے اسکین کریں: Prism سائن اِن کر کے آپ کی پلے لسٹس، Looks اور Replay لے آتا ہے۔ ایک ہی وائی فائی پر وہ سنک رہتے ہیں۔ یہ %1$s میں ہے۔</string>
+    <string name="d_whats_new_sync_2">یہاں QR کوڈ فون کے کیمرے سے اسکین کریں: Prism آپ کی پلے لسٹس، Looks اور Replay لے آتا ہے، اور ایک ہی وائی فائی پر وہ سنک رہتے ہیں۔ یہ %1$s میں ہے۔</string>
     <string name="d_sync_too_long">بہت دیر لگ گئی۔ دیکھیں کہ فون اسی وائی فائی پر ہو اور Prism کھلا ہو۔</string>
     <string name="d_sync_not_pairing">%1$s ابھی سنک کے لیے نہیں جوڑ رہا۔ اس پر %2$s کھولیں، پھر دوبارہ کوشش کریں۔</string>
     <string name="d_sync_sign_in_first">%1$s سائن ان نہیں ہے۔ اس کے بجائے اس کا QR کوڈ اسکین کریں: اس سے یہ سائن ان ہو کر جڑ جاتا ہے۔</string>
-    <string name="d_sync_scan_signed_out">یہاں سائن آؤٹ ہے: فون کے کیمرے سے QR کوڈ اسکین کریں۔ اس سے یہ کمپیوٹر سائن ان ہو کر جڑ جاتا ہے۔</string>
+    <string name="d_sync_scan_signed_out_2">یہاں سائن آؤٹ ہے: فون کے کیمرے سے QR کوڈ اسکین کریں۔ اس سے یہ کمپیوٹر سنک کے لیے جڑ جاتا ہے، اور اگر آپ کا فون سائن ان ہو تو یہ بھی سائن ان ہو جاتا ہے۔</string>
     <string name="d_sync_waiting">فون کا انتظار ہے۔ اگر جلد سنک نہ ہو تو QR کوڈ دوبارہ اسکین کریں۔</string>
     <string name="d_sync_mark_failed">%1$s پر سائن ان ہو گیا، لیکن سنک کا جوڑ محفوظ نہیں ہو سکا۔ اس کا QR کوڈ دوبارہ اسکین کریں۔</string>
     <string name="d_sync_firewall">Windows پوچھ سکتا ہے کہ کیا Prism آپ کا نیٹ ورک استعمال کر سکتا ہے۔ «اجازت دیں» منتخب کریں۔ آپ کا گھر کا Wi-Fi Windows کی ترتیبات میں «نجی» پر سیٹ ہونا چاہیے۔</string>

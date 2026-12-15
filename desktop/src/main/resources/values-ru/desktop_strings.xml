@@ -150,7 +150,7 @@
     <string name="d_signin_title">Перенеси свой YouTube Music</string>
     <string name="d_signin_intro">Твои лайки, плейлисты и история. Вход остаётся на этом компьютере, защищённый для твоей учётной записи Windows; у Prism нет сервера.</string>
     <string name="d_signin_from_phone">С телефона</string>
-    <string name="d_signin_from_phone_how">Отсканируй это камерой телефона, открой в Prism и согласись отправить вход.</string>
+    <string name="d_signin_from_phone_how_2">Отсканируй это камерой телефона и открой в Prism. Так этот компьютер свяжется для синхронизации, и вход на нём выполнится, если на твоём телефоне выполнен вход.</string>
     <string name="d_signin_or_enter">Код %1$s</string>
     <string name="d_signin_link">Или открой эту ссылку на телефоне:</string>
     <string name="d_signin_phone_version">На телефоне нужна версия Prism, которая умеет отправлять вход на компьютер.</string>
@@ -158,6 +158,7 @@
     <string name="d_signin_port_busy">Prism не смог здесь ждать телефон. Используй файл резервной копии.</string>
     <string name="d_signin_waiting">Ожидание телефона…</string>
     <string name="d_signin_paired_with">Связано с %1$s. Ждём вход…</string>
+    <string name="d_signin_paired_sync">Связано с %1$s для синхронизации. Чтобы войти тоже, отсканируйте QR-код телефоном, на котором выполнен вход.</string>
     <string name="d_signin_from_backup">Из файла резервной копии</string>
     <string name="d_signin_from_backup_how">Выбери резервную копию, сделанную на телефоне (Настройки › Резервная копия и о приложении, с отмеченным пунктом «Аккаунты»). Из неё берётся только вход.</string>
     <string name="d_signin_choose_file">Выбрать файл</string>
@@ -464,11 +465,11 @@
     <string name="d_sync_failed">Не удалось перенести ваш Prism: %1$s</string>
     <string name="d_sync_scan">Отсканируйте этот QR-код камерой телефона</string>
     <string name="d_sync_typed">Не получается отсканировать? На телефоне нажмите «%1$s» и введите %2$s и %3$s.</string>
-    <string name="d_whats_new_sync">Отсканируйте здесь QR-код камерой телефона: Prism войдёт в аккаунт и перенесёт ваши плейлисты, оформления и Replay. В одной сети Wi-Fi они остаются синхронными. Это в разделе %1$s.</string>
+    <string name="d_whats_new_sync_2">Отсканируйте здесь QR-код камерой телефона: Prism принесёт ваши плейлисты, оформления и Replay, а в одной сети Wi-Fi они остаются синхронными. Это в разделе %1$s.</string>
     <string name="d_sync_too_long">Это заняло слишком много времени. Проверьте, что телефон в той же сети Wi-Fi и Prism открыт.</string>
     <string name="d_sync_not_pairing">%1$s сейчас не выполняет сопряжение для синхронизации. Откройте на нём «%2$s» и попробуйте снова.</string>
     <string name="d_sync_sign_in_first">На %1$s не выполнен вход. Отсканируйте его QR-код: так он войдёт и выполнит сопряжение.</string>
-    <string name="d_sync_scan_signed_out">Здесь не выполнен вход: отсканируйте QR-код камерой телефона. Так этот компьютер войдёт в аккаунт и выполнит сопряжение.</string>
+    <string name="d_sync_scan_signed_out_2">Здесь не выполнен вход: отсканируйте QR-код камерой телефона. Так этот компьютер свяжется для синхронизации, и вход на нём выполнится, если на вашем телефоне выполнен вход.</string>
     <string name="d_sync_waiting">Ждём телефон. Если синхронизация не начнётся в ближайшее время, отсканируйте QR-код снова.</string>
     <string name="d_sync_mark_failed">Вход на %1$s выполнен, но сопряжение для синхронизации не удалось сохранить. Отсканируйте его QR-код снова.</string>
     <string name="d_sync_firewall">Windows может спросить, можно ли Prism использовать вашу сеть. Выберите «Разрешить». Ваша домашняя сеть Wi-Fi должна иметь тип «Частная сеть» в настройках Windows.</string>

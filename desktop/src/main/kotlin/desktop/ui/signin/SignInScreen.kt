@@ -162,7 +162,7 @@ private fun FromPhone(controller: SignInController, modifier: Modifier) {
                 Body(SignInStrings.WAITING)
             }
             when (val n = note) {
-                is ConnectNote.Paired -> Body(SignInStrings.PAIRED_WITH.format(n.from), Modifier.testTag("signin_note"))
+                is ConnectNote.Paired -> Body(pairedNote(n), Modifier.testTag("signin_note"))
                 is ConnectNote.Refused -> Body(n.reason, Modifier.testTag("signin_note"))
                 is ConnectNote.PhoneTooOld -> Body(SignInStrings.PHONE_TOO_OLD, Modifier.testTag("signin_note"))
                 is ConnectNote.SignedIn, null -> Unit
@@ -290,6 +290,12 @@ internal fun Avatar(account: Account, modifier: Modifier) {
         }
     }
 }
+
+/**
+ * Paired: a sign-in is still to come, unless it was a pairing for sync alone (a signed-out phone scanned the QR, or one
+ * typed the code), which says so and how to sign in too.
+ */
+internal fun pairedNote(n: ConnectNote.Paired): String = (if (n.sync) SignInStrings.PAIRED_FOR_SYNC else SignInStrings.PAIRED_WITH).format(n.from)
 
 /** The pairing link as a QR code: dark modules on white with a quiet margin, so any phone camera reads it. */
 @Composable

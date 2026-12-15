@@ -150,7 +150,7 @@
     <string name="d_signin_title">Traz o teu YouTube Music</string>
     <string name="d_signin_intro">Os teus gostos, playlists e histórico. A sessão fica neste computador, protegida para a tua conta do Windows; o Prism não tem servidor.</string>
     <string name="d_signin_from_phone">A partir do telemóvel</string>
-    <string name="d_signin_from_phone_how">Lê isto com a câmara do telemóvel, abre no Prism e confirma o envio da sessão.</string>
+    <string name="d_signin_from_phone_how_2">Lê isto com a câmara do telemóvel e abre no Prism. Isto emparelha este computador para sincronizar e inicia sessão nele se o teu telemóvel tiver sessão iniciada.</string>
     <string name="d_signin_or_enter">Código %1$s</string>
     <string name="d_signin_link">Ou abre esta ligação no telemóvel:</string>
     <string name="d_signin_phone_version">O teu telemóvel precisa de uma versão do Prism que consiga enviar a sessão para um computador.</string>
@@ -158,6 +158,7 @@
     <string name="d_signin_port_busy">O Prism não conseguiu ficar à espera do telemóvel aqui. Usa antes um ficheiro de cópia de segurança.</string>
     <string name="d_signin_waiting">À espera do teu telemóvel…</string>
     <string name="d_signin_paired_with">Emparelhado com %1$s. À espera da sessão…</string>
+    <string name="d_signin_paired_sync">Emparelhado com %1$s para sincronizar. Para iniciar sessão também, lê o código QR com um telemóvel com sessão iniciada.</string>
     <string name="d_signin_from_backup">A partir de uma cópia de segurança</string>
     <string name="d_signin_from_backup_how">Escolhe uma cópia de segurança feita no telemóvel (Definições › Cópia de segurança e sobre, com Contas marcado). Só é usada a sessão.</string>
     <string name="d_signin_choose_file">Escolher ficheiro</string>
@@ -463,11 +464,11 @@
     <string name="d_sync_failed">Não foi possível trazer o teu Prism: %1$s</string>
     <string name="d_sync_scan">Lê este código QR com a câmara do telemóvel</string>
     <string name="d_sync_typed">Não consegues ler? No telemóvel, toca em %1$s e escreve %2$s e %3$s.</string>
-    <string name="d_whats_new_sync">Lê aqui o código QR com a câmara do telemóvel: o Prism inicia sessão e traz as tuas playlists, Looks e Replay. Na mesma rede Wi-Fi ficam sincronizados. Está em %1$s.</string>
+    <string name="d_whats_new_sync_2">Lê aqui o código QR com a câmara do telemóvel: o Prism traz as tuas playlists, Looks e Replay, e na mesma rede Wi-Fi ficam sincronizados. Está em %1$s.</string>
     <string name="d_sync_too_long">Demorou demasiado. Confirma que o telemóvel está na mesma rede Wi-Fi com o Prism aberto.</string>
     <string name="d_sync_not_pairing">%1$s não está a emparelhar para sincronizar agora. Abra %2$s nele e tente novamente.</string>
     <string name="d_sync_sign_in_first">%1$s não tem sessão iniciada. Leia antes o código QR dele: isso inicia a sessão e emparelha-o.</string>
-    <string name="d_sync_scan_signed_out">Sessão terminada aqui: leia o código QR com a câmara do telemóvel. Isso inicia sessão neste computador e emparelha-o.</string>
+    <string name="d_sync_scan_signed_out_2">Sessão terminada aqui: leia o código QR com a câmara do telemóvel. Isso emparelha este computador para sincronizar e inicia sessão nele se o telemóvel tiver sessão iniciada.</string>
     <string name="d_sync_waiting">À espera do telemóvel. Se não sincronizar em breve, leia o código QR novamente.</string>
     <string name="d_sync_mark_failed">Sessão iniciada em %1$s, mas não foi possível guardar o emparelhamento para sincronizar. Leia o código QR dele novamente.</string>
     <string name="d_sync_firewall">O Windows pode perguntar se o Prism pode usar a tua rede. Escolhe Permitir. A tua rede Wi-Fi de casa deve estar definida como Rede privada nas definições do Windows.</string>

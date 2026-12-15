@@ -184,11 +184,13 @@
     <string name="find_a_playlist">Znajdź playlistę</string>
     <string name="your_playlists_show_up_here_once">Twoje playlisty pojawią się tu po zsynchronizowaniu biblioteki.</string>
     <string name="make_your_first_playlist_it_s">Utwórz swoją pierwszą playlistę: zostaje na tym telefonie, konto nie jest potrzebne.</string>
+    <string name="make_your_first_playlist_synced">Utwórz swoją pierwszą playlistę: zostaje na tym telefonie i urządzeniach, z którymi się synchronizuje, konto nie jest potrzebne.</string>
     <string name="already_in">Już jest w: %1$s</string>
     <string name="added_to_2">Dodano %1$s do: %2$s</string>
     <string name="couldn_t_add_to">Nie udało się dodać do: %1$s</string>
     <string name="new_playlist">Nowa playlista</string>
     <string name="kept_on_this_phone_and_in">Przechowywana na tym telefonie (i w kopiach zapasowych), konto nie jest potrzebne. Zaloguj się do YouTube Music, by mieć playlisty na koncie.</string>
+    <string name="kept_on_this_phone_and_synced">Przechowywana na tym telefonie i urządzeniach, z którymi się synchronizuje (i w kopiach zapasowych), konto nie jest potrzebne. Zaloguj się do YouTube Music, by mieć playlisty na koncie.</string>
     <string name="private_text">Prywatna</string>
     <string name="unlisted">Niepubliczna</string>
     <string name="public_text">Publiczna</string>
@@ -6404,6 +6406,9 @@
     <string name="device_sync_pair_body">Dostanie Twoje playlisty, Looki i Replay z tego telefonu, a potem zmiany pójdą w obie strony.</string>
     <string name="device_sync_other_account">%1$s jest zalogowany na inne konto YouTube, więc nie będzie się synchronizować. Zaloguj się na to samo konto na obu i sparuj ponownie.</string>
     <string name="device_sync_suspended">Zsynchronizowano z innym kontem YouTube. Sparuj ponownie, aby synchronizować.</string>
+    <string name="device_sync_pair_then_sign_in">Potem Prism zapyta, czy zalogować %1$s także do Twojego YouTube Music.</string>
+    <string name="device_sync_pair_signed_out">Ten telefon nie jest zalogowany, więc to tylko paruje %1$s do synchronizacji. Nie zaloguje go.</string>
+    <string name="device_sync_pair_note">Zeskanowany kod należy do urządzenia %1$s pod adresem %2$s w Twojej sieci. Paruj tylko, jeśli to komputer przed Tobą.</string>
     <!-- Phone/desktop sync: why a sync didn't finish (after "Couldn't sync: ") -->
     <string name="sync_failed_unreachable">Twoje drugie urządzenie nie odpowiedziało. Sprawdź, czy oba są w tej samej sieci Wi-Fi i czy Prism jest otwarty.</string>
     <string name="sync_failed_not_paired">Twoje drugie urządzenie już nie zna tego urządzenia. Sparuj je ponownie za pomocą kodu QR.</string>

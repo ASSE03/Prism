@@ -150,7 +150,7 @@
     <string name="d_signin_title">Přenes si svůj YouTube Music</string>
     <string name="d_signin_intro">Tvoje oblíbené, playlisty a historie. Přihlášení zůstává v tomto počítači, zapečetěné pro tvůj účet Windows; Prism nemá žádný server.</string>
     <string name="d_signin_from_phone">Z telefonu</string>
-    <string name="d_signin_from_phone_how">Naskenuj tohle fotoaparátem telefonu, otevři v Prismu a potvrď odeslání přihlášení.</string>
+    <string name="d_signin_from_phone_how_2">Naskenuj tohle fotoaparátem telefonu a otevři v Prismu. Spáruje to tento počítač pro synchronizaci a přihlásí ho, pokud je tvůj telefon přihlášený.</string>
     <string name="d_signin_or_enter">Kód %1$s</string>
     <string name="d_signin_link">Nebo otevři v telefonu tento odkaz:</string>
     <string name="d_signin_phone_version">V telefonu potřebuješ verzi Prismu, která umí poslat přihlášení do počítače.</string>
@@ -158,6 +158,7 @@
     <string name="d_signin_port_busy">Prism tu nemohl čekat na telefon. Použij soubor se zálohou.</string>
     <string name="d_signin_waiting">Čeká se na tvůj telefon…</string>
     <string name="d_signin_paired_with">Spárováno s %1$s. Čeká se na přihlášení…</string>
+    <string name="d_signin_paired_sync">Spárováno s %1$s pro synchronizaci. Chcete-li se přihlásit také, naskenujte QR kód telefonem, který je přihlášený.</string>
     <string name="d_signin_from_backup">Ze souboru se zálohou</string>
     <string name="d_signin_from_backup_how">Vyber zálohu vytvořenou v telefonu (Nastavení › Záloha a o aplikaci, se zaškrtnutými Účty). Použije se jen přihlášení.</string>
     <string name="d_signin_choose_file">Vybrat soubor</string>
@@ -464,11 +465,11 @@
     <string name="d_sync_failed">Váš Prism se nepodařilo přenést: %1$s</string>
     <string name="d_sync_scan">Naskenujte tento QR kód fotoaparátem telefonu</string>
     <string name="d_sync_typed">Nejde to naskenovat? V telefonu klepněte na %1$s a zadejte %2$s a %3$s.</string>
-    <string name="d_whats_new_sync">Naskenujte zde QR kód fotoaparátem telefonu: Prism se přihlásí a přenese vaše playlisty, Looky a Replay. Na stejné Wi-Fi zůstanou synchronizované. Najdete to v %1$s.</string>
+    <string name="d_whats_new_sync_2">Naskenujte zde QR kód fotoaparátem telefonu: Prism přenese vaše playlisty, Looky a Replay a na stejné Wi-Fi zůstanou synchronizované. Najdete to v %1$s.</string>
     <string name="d_sync_too_long">Trvalo to příliš dlouho. Zkontrolujte, že je telefon na stejné Wi-Fi a Prism je otevřený.</string>
     <string name="d_sync_not_pairing">%1$s teď nepáruje pro synchronizaci. Otevřete na něm %2$s a zkuste to znovu.</string>
     <string name="d_sync_sign_in_first">%1$s není přihlášený. Naskenujte místo toho jeho QR kód: tím se přihlásí a spáruje.</string>
-    <string name="d_sync_scan_signed_out">Zde odhlášeno: naskenujte QR kód fotoaparátem telefonu. Tím se tento počítač přihlásí a spáruje.</string>
+    <string name="d_sync_scan_signed_out_2">Zde odhlášeno: naskenujte QR kód fotoaparátem telefonu. Spáruje to tento počítač pro synchronizaci a přihlásí ho, pokud je váš telefon přihlášený.</string>
     <string name="d_sync_waiting">Čeká se na telefon. Pokud se brzy nesynchronizuje, naskenujte QR kód znovu.</string>
     <string name="d_sync_mark_failed">Přihlášeno na %1$s, ale párování pro synchronizaci se nepodařilo uložit. Naskenujte jeho QR kód znovu.</string>
     <string name="d_sync_firewall">Windows se může zeptat, zda Prism smí používat vaši síť. Zvolte Povolit. Vaše domácí Wi-Fi by měla být v nastavení Windows nastavena jako Soukromá síť.</string>

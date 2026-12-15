@@ -184,11 +184,13 @@
     <string name="find_a_playlist">Cari senarai main</string>
     <string name="your_playlists_show_up_here_once">Senarai main anda akan dipaparkan di sini setelah pustaka anda disegerakkan.</string>
     <string name="make_your_first_playlist_it_s">Buat senarai main pertama anda: ia disimpan pada telefon ini, tanpa memerlukan akaun.</string>
+    <string name="make_your_first_playlist_synced">Buat senarai main pertama anda: ia disimpan pada telefon ini dan peranti yang disegerakkan dengannya, tanpa memerlukan akaun.</string>
     <string name="already_in">Sudah ada dalam %1$s</string>
     <string name="added_to_2">%1$s ditambah ke %2$s</string>
     <string name="couldn_t_add_to">Tidak dapat menambah ke %1$s</string>
     <string name="new_playlist">Senarai main baharu</string>
     <string name="kept_on_this_phone_and_in">Disimpan pada telefon ini (dan dalam sandaran anda), tanpa memerlukan akaun. Log masuk ke YouTube Music untuk senarai main pada akaun anda.</string>
+    <string name="kept_on_this_phone_and_synced">Disimpan pada telefon ini dan peranti yang disegerakkan dengannya (dan dalam sandaran anda), tanpa memerlukan akaun. Log masuk ke YouTube Music untuk senarai main pada akaun anda.</string>
     <string name="private_text">Peribadi</string>
     <string name="unlisted">Tidak tersenarai</string>
     <string name="public_text">Awam</string>
@@ -6131,6 +6133,9 @@
     <string name="device_sync_pair_body">Ia mendapat senarai main, Look dan Replay daripada telefon ini, dan selepas itu perubahan bergerak dua hala.</string>
     <string name="device_sync_other_account">%1$s log masuk ke akaun YouTube lain, jadi ia tidak akan disegerakkan. Log masuk ke akaun yang sama pada kedua-duanya, kemudian pasangkan semula.</string>
     <string name="device_sync_suspended">Disegerakkan dengan akaun YouTube lain. Gandingkan semula untuk menyegerak.</string>
+    <string name="device_sync_pair_then_sign_in">Kemudian Prism bertanya sama ada mahu log masuk %1$s ke YouTube Music anda juga.</string>
+    <string name="device_sync_pair_signed_out">Telefon ini belum log masuk, jadi ini hanya menggandingkan %1$s untuk penyegerakan. Ia tidak akan log masuk.</string>
+    <string name="device_sync_pair_note">Kod yang anda imbas adalah untuk %1$s di %2$s pada rangkaian anda. Gandingkan hanya jika itu komputer di hadapan anda.</string>
     <!-- Phone/desktop sync: why a sync didn't finish (after "Couldn't sync: ") -->
     <string name="sync_failed_unreachable">Peranti anda yang lain tidak menjawab. Pastikan kedua-duanya berada pada Wi-Fi yang sama dengan Prism dibuka.</string>
     <string name="sync_failed_not_paired">Peranti anda yang lain tidak lagi mengenali peranti ini. Gandingkan semula dengan kod QR.</string>

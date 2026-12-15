@@ -150,7 +150,7 @@
     <string name="d_signin_title">Neem je YouTube Music mee</string>
     <string name="d_signin_intro">Je likes, playlists en geschiedenis. De login blijft op deze computer, verzegeld voor je Windows-account; Prism heeft geen server.</string>
     <string name="d_signin_from_phone">Vanaf je telefoon</string>
-    <string name="d_signin_from_phone_how">Scan dit met de camera van je telefoon, open het in Prism en bevestig dat je de login wilt sturen.</string>
+    <string name="d_signin_from_phone_how_2">Scan dit met de camera van je telefoon en open het in Prism. Dat koppelt deze computer om te synchroniseren en logt hem in als je telefoon is ingelogd.</string>
     <string name="d_signin_or_enter">Code %1$s</string>
     <string name="d_signin_link">Of open deze link op de telefoon:</string>
     <string name="d_signin_phone_version">Je telefoon heeft een Prism-versie nodig die zijn login naar een computer kan sturen.</string>
@@ -158,6 +158,7 @@
     <string name="d_signin_port_busy">Prism kon hier niet naar de telefoon luisteren. Gebruik in plaats daarvan een back-upbestand.</string>
     <string name="d_signin_waiting">Wachten op je telefoon…</string>
     <string name="d_signin_paired_with">Gekoppeld met %1$s. Wachten op de login…</string>
+    <string name="d_signin_paired_sync">Gekoppeld met %1$s om te synchroniseren. Wil je ook inloggen, scan dan de QR-code met een telefoon die is ingelogd.</string>
     <string name="d_signin_from_backup">Uit een back-upbestand</string>
     <string name="d_signin_from_backup_how">Kies een back-up die op je telefoon is gemaakt (Instellingen › Back-up &amp; over, met Accounts aangevinkt). Alleen de login wordt gebruikt.</string>
     <string name="d_signin_choose_file">Bestand kiezen</string>
@@ -462,11 +463,11 @@
     <string name="d_sync_failed">Je Prism kon niet komen: %1$s</string>
     <string name="d_sync_scan">Scan deze QR-code met de camera van je telefoon</string>
     <string name="d_sync_typed">Lukt scannen niet? Tik op je telefoon op %1$s en voer %2$s en %3$s in.</string>
-    <string name="d_whats_new_sync">Scan de QR-code hier met de camera van je telefoon: Prism meldt zich aan en brengt je playlists, Looks en Replay. Op hetzelfde wifi blijven ze gesynchroniseerd. Te vinden in %1$s.</string>
+    <string name="d_whats_new_sync_2">Scan de QR-code hier met de camera van je telefoon: Prism brengt je playlists, Looks en Replay, en op hetzelfde wifi blijven ze gesynchroniseerd. Te vinden in %1$s.</string>
     <string name="d_sync_too_long">Dat duurde te lang. Controleer of je telefoon op hetzelfde wifi zit met Prism open.</string>
     <string name="d_sync_not_pairing">%1$s koppelt nu niet voor synchronisatie. Open daar %2$s en probeer het opnieuw.</string>
     <string name="d_sync_sign_in_first">%1$s is niet ingelogd. Scan in plaats daarvan de QR-code: dan logt hij in en koppelt hij.</string>
-    <string name="d_sync_scan_signed_out">Hier uitgelogd: scan de QR-code met de camera van je telefoon. Dat logt deze computer in en koppelt hem.</string>
+    <string name="d_sync_scan_signed_out_2">Hier uitgelogd: scan de QR-code met de camera van je telefoon. Dat koppelt deze computer om te synchroniseren en logt hem in als je telefoon is ingelogd.</string>
     <string name="d_sync_waiting">Wachten op de telefoon. Synchroniseert hij niet snel, scan de QR-code dan opnieuw.</string>
     <string name="d_sync_mark_failed">Ingelogd op %1$s, maar de koppeling voor synchronisatie kon niet worden opgeslagen. Scan de QR-code opnieuw.</string>
     <string name="d_sync_firewall">Windows kan vragen of Prism je netwerk mag gebruiken. Kies Toestaan. Je wifi thuis moet in de Windows-instellingen op Privénetwerk staan.</string>

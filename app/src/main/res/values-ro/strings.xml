@@ -184,11 +184,13 @@
     <string name="find_a_playlist">Găsește un playlist</string>
     <string name="your_playlists_show_up_here_once">Playlisturile tale apar aici după ce biblioteca se sincronizează.</string>
     <string name="make_your_first_playlist_it_s">Creează-ți primul playlist: e păstrat pe telefonul ăsta, fără cont.</string>
+    <string name="make_your_first_playlist_synced">Creează-ți primul playlist: e păstrat pe telefonul ăsta și pe dispozitivele cu care se sincronizează, fără cont.</string>
     <string name="already_in">Deja în %1$s</string>
     <string name="added_to_2">%1$s a fost adăugat în %2$s</string>
     <string name="couldn_t_add_to">Nu s-a putut adăuga în %1$s</string>
     <string name="new_playlist">Playlist nou</string>
     <string name="kept_on_this_phone_and_in">Păstrat pe telefonul ăsta (și în backupuri), fără cont. Conectează-te la YouTube Music pentru playlisturi în contul tău.</string>
+    <string name="kept_on_this_phone_and_synced">Păstrat pe telefonul ăsta și pe dispozitivele cu care se sincronizează (și în backupuri), fără cont. Conectează-te la YouTube Music pentru playlisturi în contul tău.</string>
     <string name="private_text">Privat</string>
     <string name="unlisted">Nelistat</string>
     <string name="public_text">Public</string>
@@ -6313,6 +6315,9 @@
     <string name="device_sync_pair_body">Primește playlisturile, Look-urile și Replay de pe acest telefon, iar de atunci modificările merg în ambele sensuri.</string>
     <string name="device_sync_other_account">%1$s este conectat la alt cont YouTube, așa că nu se va sincroniza. Conectează-te la același cont pe ambele, apoi asociază din nou.</string>
     <string name="device_sync_suspended">Sincronizat cu alt cont YouTube. Asociază din nou pentru a sincroniza.</string>
+    <string name="device_sync_pair_then_sign_in">Apoi Prism întreabă dacă să conecteze și %1$s la YouTube Music-ul tău.</string>
+    <string name="device_sync_pair_signed_out">Telefonul ăsta nu e conectat, așa că asta doar asociază %1$s pentru sincronizare. Nu îl conectează.</string>
+    <string name="device_sync_pair_note">Codul scanat este pentru %1$s la %2$s din rețeaua ta. Asociază doar dacă este computerul din fața ta.</string>
     <!-- Phone/desktop sync: why a sync didn't finish (after "Couldn't sync: ") -->
     <string name="sync_failed_unreachable">Celălalt dispozitiv nu a răspuns. Verifică dacă ambele sunt pe același Wi-Fi și dacă Prism este deschis.</string>
     <string name="sync_failed_not_paired">Celălalt dispozitiv nu îl mai recunoaște pe acesta. Asociază-le din nou cu codul QR.</string>
