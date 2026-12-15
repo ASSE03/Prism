@@ -185,7 +185,7 @@ Once Prism for Windows is paired with your phone, the two keep each other up to 
 - Don't want the same Look and settings on both? Turn off **Keep look and settings the same**.
 - Never synced: your sign-in, downloaded songs (only which playlists are kept downloaded), and settings that belong to one device, like its sound output or window size.
 - On Windows, choose **Allow** when Windows asks whether Prism can use your network, and set your home Wi-Fi to **Private network** in Windows settings.
-- Likes and YouTube playlists travel through your YouTube Music account instead, on any network.
+- **Likes:** signed in to YouTube Music, they travel through your account, on any network, like your YouTube playlists. Between two devices that are both signed out, home sync carries them. A like that came from another device is never sent to a YouTube account.
 
 ### Keeping playlists on every device
 
