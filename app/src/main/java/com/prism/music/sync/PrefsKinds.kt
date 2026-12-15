@@ -253,9 +253,14 @@ object PrefsKinds {
     /** Playlists kept downloaded (the setting `kept_playlists`, never the audio): keep key → "1". */
     class KeptPlaylists(private val settings: SettingsRepository) : RegisterKind {
         override val name = SyncKinds.KEPT_PLAYLIST
-        override fun rows() = settings.current.behavior.keptPlaylists.filter { it.isNotBlank() && SyncKinds.syncable(it) }.associateWith { "1" }
+        // The store as it is now (settings.current follows a write a moment later; a scan right after a delivery
+        // would read the new ones as gone).
+        override fun rows() = kotlinx.coroutines.runBlocking { settings.storedOf(settings.prefsLatest()) }.behavior.keptPlaylists
+            .filter { it.isNotBlank() && SyncKinds.syncable(it) }.associateWith { "1" }
         override fun applyIncoming(changed: Map<String, String?>) {
-            for ((k, v) in changed) if (SyncKinds.syncable(k) && (v == null || v == "1")) settings.setKeptPlaylist(k, v != null)
+            val keep = changed.filter { (k, v) -> SyncKinds.syncable(k) && (v == null || v == "1") }.mapValues { (_, v) -> v != null }
+            // In the store when this returns, so the scan after it reads them.
+            if (keep.isNotEmpty()) kotlinx.coroutines.runBlocking { settings.setKeptPlaylistsNow(keep) }
         }
     }
 }

@@ -532,6 +532,28 @@ class SyncEndToEndTest {
         assertEquals(listOf(A, B), pc.library.list(fromPhone)!!.songs.map { it.id })
     }
 
+    /**
+     * A16 retest on d5598115 (D): the phone away, its last address known, the computer tried every 49.5 s: the direct
+     * call cleared the wait left by the search before, so every failure waited 30 s again. Now the waits grow (30 s,
+     * 1 min, 2 min, ...): at most 4 real tries in 5 minutes of tries every 10 s.
+     */
+    @Test
+    fun p_anUnreachablePhoneAtAKnownAddressIsTriedLessAndLessOften() = runBlocking {
+        val pc = Device("pc", pcPeer, phonePeer, phone = false, discovers = false)
+        assertTrue(until { pc.node.listeningPort != null })
+        pc.node.rememberPaired(phonePeer.id, loopback, freePort())
+        var now = 1_000_000L
+        val t = SyncLinkTransport(pc.node, pc.gate, scope, com.prism.music.sync.link.SyncBackoff(clock = { now }), findMs = 200)
+        var tries = 0
+        while (now < 1_000_000L + 300_000L) {
+            val e = runCatching { t.exchange(phonePeer, "made-up".toByteArray()) }.exceptionOrNull()
+            assertTrue("$e", e is java.io.IOException)
+            if (e !is com.prism.music.sync.SyncWaitException) tries++
+            now += 10_000
+        }
+        assertTrue("$tries tries in 5 minutes", tries in 1..4)
+    }
+
     /** A caller that skips the account check and sends the runner's request straight away gets no answer, no data. */
     @Test
     fun f_aDataFrameBeforeTheAccountCheckGetsNothing() = runBlocking {

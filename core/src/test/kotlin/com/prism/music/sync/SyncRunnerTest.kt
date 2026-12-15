@@ -480,6 +480,42 @@ class SyncRunnerTest {
         assertEquals("no further tries", 2, tries.get())
     }
 
+    /**
+     * A16 retest on d5598115 (C): a cached phone's own tries can't reach the network. A try that failed with something
+     * still to send sets up ONE background try; more failures don't, nor does the background try's own failure; only
+     * after an exchange finished can the next failure set one up again. Nothing unsent: none.
+     */
+    @Test
+    fun aFailedTryWithSomethingUnsentSetsUpOneBackgroundTry() = runBlocking {
+        val enqueued = AtomicInteger()
+        val background = BackgroundRetry { enqueued.incrementAndGet() }
+        val albums = MapKind(SyncKinds.ALBUM)
+        val pc = Device(pcPeer, phonePeer)
+        val phone = SyncRunner(MemorySyncStorage(), listOf(albums), pairs(pcPeer), scope, backgroundRetry = background)
+        val wire = Wire(phonePeer) { pc.runner }.also { phone.transport = it }
+        pc.runner.transport = Wire(pcPeer) { phone }
+        wire.down = true
+        albums.data["MPREb_one"] = "{}"
+        assertEquals(0, phone.syncAll())
+        assertEquals(1, enqueued.get())
+        assertEquals(0, phone.syncAll())
+        assertEquals("once per run of failures", 1, enqueued.get())
+        // The background try itself fails: nothing more.
+        background.inBackground = true
+        assertEquals(0, phone.syncAll())
+        background.inBackground = false
+        assertEquals(1, enqueued.get())
+        // It went through: the next failure with something unsent sets one up again.
+        wire.down = false
+        assertEquals(1, phone.syncAll())
+        wire.down = true
+        assertEquals(0, phone.syncAll())
+        assertEquals("nothing unsent: none", 1, enqueued.get())
+        albums.data["MPREb_two"] = "{}"
+        assertEquals(0, phone.syncAll())
+        assertEquals(2, enqueued.get())
+    }
+
     @Test
     fun theRunnerIsTheSyncControl() = runBlocking {
         val phone = Device(phonePeer, pcPeer)

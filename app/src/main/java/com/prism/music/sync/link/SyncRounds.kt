@@ -344,7 +344,9 @@ class SyncLoop(
     suspend fun syncWith(peer: SyncPeer, direct: Boolean = false): Outcome {
         val id = peer.device
         val place = Place(peer.endpoints.toSet(), peer.heard, home())
-        backoff.waitMs(id, place).let { if (it > 0) return Outcome.Waiting(it) }
+        // A direct call is made only once its caller found no wait running; asking here with another place would
+        // clear the caller's wait (a device not found), and the next failure would wait 30 s again, never longer.
+        if (!direct) backoff.waitMs(id, place).let { if (it > 0) return Outcome.Waiting(it) }
         if (!synchronized(running) { running.add(id) }) return Outcome.Waiting(0)
         var opened = false
         return try {

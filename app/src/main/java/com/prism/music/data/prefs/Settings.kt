@@ -4257,6 +4257,12 @@ class SettingsRepository(
         val now = it[K.keptPlaylists]?.split('\n')?.filter { k -> k.isNotBlank() }?.toSet().orEmpty()
         it[K.keptPlaylists] = (if (keep) now + key else now - key).joinToString("\n")
     }
+
+    /** [setKeptPlaylist] for several at once, in the store when this returns (sync's incoming changes). */
+    suspend fun setKeptPlaylistsNow(keep: Map<String, Boolean>) = editNow {
+        val now = it[K.keptPlaylists]?.split('\n')?.filter { k -> k.isNotBlank() }?.toSet().orEmpty()
+        it[K.keptPlaylists] = (now + keep.filterValues { k -> k }.keys - keep.filterValues { k -> !k }.keys).joinToString("\n")
+    }
     fun setQueueLocked(v: Boolean) = edit { it[K.queueLocked] = v }
     fun setScrollShowsControls(v: Boolean) = edit { it[K.scrollShowsControls] = v }
     fun setPlaylistGenres(v: Boolean) = edit { it[K.playlistGenres] = v }

@@ -159,6 +159,42 @@ class DesktopSyncTest {
         const val LOCAL = "local:42"
     }
 
+    /**
+     * A16 retest on d5598115 (B): a scan right after settings came in read the settings as they were a moment before
+     * (prefsNow follows a write), took them as gone and held "a lot went missing". What a delivery wrote is read by the
+     * next scan at once, settings and kept playlists alike.
+     */
+    @Test
+    fun whatJustCameInIsReadByTheNextScanAtOnce() = runBlocking {
+        val (_, pc) = pair()
+        val settingsKind = pc.register(SyncKinds.SETTING)
+        val kept = pc.register(SyncKinds.KEPT_PLAYLIST)
+        repeat(40) { i ->
+            settingsKind.applyIncoming(mapOf("accent" to "i:${100 + i}"))
+            assertEquals("round $i", "i:${100 + i}", settingsKind.rows()!!["accent"])
+            kept.applyIncoming(mapOf("PLmadeup$i" to "1"))
+            assertEquals("round $i", "1", kept.rows()!!["PLmadeup$i"])
+        }
+    }
+
+    /** The same, through the runners: the computer's scan right after the phone's settings came in sends nothing back. */
+    @Test
+    fun aScanRightAfterADeliveryRevertsNothing() = runBlocking {
+        val (phone, pc) = pair()
+        assertEquals(1, phone.runner.syncAll())
+        phone.settings.editNow { it[intPreferencesKey("accent")] = 321 }
+        phone.settings.setKeptPlaylist("PLmadeup9", true)
+        phone.settled()
+        assertEquals(1, phone.runner.syncAll())
+        // At once, before anything settles: the computer's own exchange (its scan first).
+        assertEquals(1, pc.runner.syncAll())
+        assertTrue("${pc.runner.status.value}", pc.runner.status.value is com.prism.music.sync.SyncStatus.Done)
+        phone.settled()
+        assertEquals(321, phone.setting("accent"))
+        assertTrue(phone.register(SyncKinds.KEPT_PLAYLIST).rows()!!.containsKey("PLmadeup9"))
+        assertEquals(321, pc.setting("accent"))
+    }
+
     /** Every kind reads the same on both sides (what each would send). */
     private fun assertConverged(phone: Device, pc: Device) {
         for (k in phone.sync.kinds) {
@@ -681,8 +717,17 @@ class DesktopSyncTest {
         assertTrue("$inStore in the store", inStore in 1..59)
         val held = pc.runner.status.value as SyncStatus.Failed
         assertEquals(SyncFailure.FULL, held.reason)
-        // An exchange sends what fits and keeps the store-full words on the screen.
+        // An exchange sends what fits and keeps the store-full words on the screen. (The plays' own sync, 100 ms after
+        // the last one, may queue behind it and run once more right after: read the words once the runner has stayed
+        // idle for a while, not at the first moment between the two.)
         pc.runner.syncAll()
+        val idleBy = System.currentTimeMillis() + 20_000
+        var idleSince = 0L
+        while (System.currentTimeMillis() < idleBy) {
+            val now = System.currentTimeMillis()
+            if (pc.runner.status.value is SyncStatus.Syncing) idleSince = 0L else if (idleSince == 0L) idleSince = now else if (now - idleSince >= 1_000) break
+            kotlinx.coroutines.delay(20)
+        }
         assertEquals(inStore, phone.plays().size)
         assertEquals(SyncFailure.FULL, (pc.runner.status.value as SyncStatus.Failed).reason)
         val state = pc.sync.control.state.value as SyncState.Failed

@@ -41,6 +41,26 @@ fun interface SyncTransport {
 }
 
 /**
+ * One try in the background after a failed one ([enqueue]: the phone's one-time SyncWorker, which gets the network
+ * while it runs, where a cached app's own tries can't): at most one per run of failures, set up again only after an
+ * exchange finished, and never from a try made in the background itself ([inBackground]), so it can't go on by itself.
+ */
+class BackgroundRetry(private val enqueue: () -> Unit) {
+    private val armed = java.util.concurrent.atomic.AtomicBoolean(false)
+
+    /** A background try is running now: its failure sets up nothing. */
+    @Volatile var inBackground: Boolean = false
+
+    /** A try failed with something still to send. */
+    fun failed() {
+        if (!inBackground && armed.compareAndSet(false, true)) runCatching(enqueue)
+    }
+
+    /** An exchange finished: the next failure may set one up again. */
+    fun succeeded() { armed.set(false) }
+}
+
+/**
  * Thrown by a [SyncTransport] that isn't trying [SyncPeer] now (a wait after a failure is running): not a new failure.
  * The runner shows nothing new for it: what it showed before stays.
  */
@@ -235,6 +255,8 @@ class SyncRunner(
     private val exchangeTimeoutMs: Long = EXCHANGE_TIMEOUT_MS,
     private val requestTimeoutMs: Long = REQUEST_TIMEOUT_MS,
     private val carryOnMs: Long = CARRY_ON_MS,
+    /** The phone: one background try after a failed one with something still to send ([BackgroundRetry]). */
+    private val backgroundRetry: BackgroundRetry? = null,
 ) : SyncControl {
     private val _status = MutableStateFlow<SyncStatus>(SyncStatus.Idle)
     /** What the runner is doing, in detail (counts by kind, the failure's kind). */
@@ -502,6 +524,8 @@ class SyncRunner(
                 if (!retry) retryWhenTheWaitEnds(peer)
                 // Not tried now (a wait after a failure): nothing new to show, and nothing carries on by itself.
                 if (waited) return@withLock false
+                // A try that failed with something still to send: once, a try in the background (the phone).
+                backgroundRetry?.let { b -> if (unsent(peer)) b.failed() }
                 // Out of time with pages landed: still syncing, and the next exchange goes on from there by itself.
                 val f = _status.value as? SyncStatus.Failed
                 if (f?.reason == SyncFailure.TIMEOUT && round < MAX_CARRY_ON) {
@@ -513,6 +537,7 @@ class SyncRunner(
             val engine = withContext(Dispatchers.IO) { engine() } ?: return@withLock false
             sentVersion[peer.id] = version(engine)
             firstPending.remove(peer.id)
+            backgroundRetry?.succeeded()
             val items = engine.heldItems()
             val held = items.values.mapNotNullTo(HashSet(appHeld)) { heldFor(it.reason) }
             // Items held for a reason of their own (the store full, a newer Prism's, too big) say so; the rest are stuck.
@@ -558,6 +583,13 @@ class SyncRunner(
         job.start()
     }
 
+    /** Whether the store holds something [peer] hasn't had, or its first sync hasn't finished. */
+    private suspend fun unsent(peer: SyncPeer): Boolean {
+        if (firstPending.containsKey(peer.id)) return true
+        val engine = withContext(Dispatchers.IO) { engine() } ?: return false
+        return sentVersion[peer.id] != version(engine)
+    }
+
     /** What the exchanges other devices ran with this one brought in so far, by pairing ([serve]). */
     private val servedCounts = HashMap<String, HashMap<String, Int>>()
 
@@ -576,6 +608,7 @@ class SyncRunner(
                 else -> false
             }
             if (first) firstPending.remove(from.id)
+            backgroundRetry?.succeeded()
             if (!replace) return
             firstNow = first
             show(SyncStatus.Done(pairedPeers.value.firstOrNull { it.id == from.id } ?: from, received, 0, now()))

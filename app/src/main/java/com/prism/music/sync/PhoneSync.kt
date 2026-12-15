@@ -80,6 +80,15 @@ class PhoneSync(
     private val store = AtomicReference<SyncStore?>()
     val kinds: List<DataKind> = kinds(parts) { store.get() }
 
+    /** The app, once [start] ran (for the background try). */
+    @Volatile private var app: Application? = null
+
+    /**
+     * A try that failed with something still to send sets up one SyncWorker try in a minute on an unmetered network
+     * ([SyncWorker.once]): a cached app's own network is blocked (Android 16), a job's isn't while it runs.
+     */
+    val backgroundRetry = BackgroundRetry { app?.let { SyncWorker.once(it) } }
+
     val runner: SyncRunner = SyncRunner(
         FileSyncStorage(File(filesDir, DIR)), kinds, pairings, scope, transport,
         mayExchange = mayExchange,
@@ -95,6 +104,7 @@ class PhoneSync(
         log = log,
         limits = SyncLimits.PHONE,
         gate = { parts.settings.current.behavior.syncLookSettings },
+        backgroundRetry = backgroundRetry,
     )
 
     /** Sync's controls for Settings → Sync and the setup: the runner itself. */
@@ -126,6 +136,7 @@ class PhoneSync(
     /** Starts syncing for this run (see the class's "When"). [app]: for the front-of-screen and hourly triggers. */
     fun start(app: Application?) {
         current = this
+        this.app = app
         SyncSignal.listener = runner::changed
         scope.launch {
             parts.settings.prefsNow.map { p -> p.asMap().filterKeys { it.name in LookKinds.SYNCED } }.distinctUntilChanged().drop(1).collect { runner.changed() }
@@ -231,12 +242,31 @@ class SyncWorker(context: Context, params: WorkerParameters) : CoroutineWorker(c
     override suspend fun doWork(): Result {
         // The container makes the phone's sync on first use (AppContainer.phoneSync), off the main thread here.
         val sync = runCatching { applicationContext.container.phoneSync }.getOrNull() ?: return Result.success()
-        runCatching { sync.runner.syncAll() }
+        // A try in the background sets up no other one when it fails (BackgroundRetry): it can't go on by itself.
+        sync.backgroundRetry.inBackground = true
+        try {
+            runCatching { sync.runner.syncAll() }
+        } finally {
+            sync.backgroundRetry.inBackground = false
+        }
         return Result.success()
     }
 
     companion object {
         private const val NAME = "prism_sync_hourly"
+        private const val ONCE = "prism_sync_once"
+
+        /**
+         * One sync try in the background in about a minute, on an unmetered network (a try that failed with something
+         * still to send; [BackgroundRetry] makes it once per run of failures). One waiting already: kept as it is.
+         */
+        fun once(context: Context) {
+            val net = Constraints.Builder().setRequiredNetworkType(NetworkType.UNMETERED).build()
+            WorkManager.getInstance(context).enqueueUniqueWork(
+                ONCE, androidx.work.ExistingWorkPolicy.KEEP,
+                androidx.work.OneTimeWorkRequestBuilder<SyncWorker>().setConstraints(net).setInitialDelay(1, TimeUnit.MINUTES).build(),
+            )
+        }
 
         /** On while a device is paired, off once none is. */
         fun schedule(context: Context, paired: Boolean) {

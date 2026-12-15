@@ -101,7 +101,9 @@ object LookKinds {
             if (!gate()) return null
             val held = LibraryKinds.Held(store(), name)
             val out = LinkedHashMap<String, String>()
-            for ((k, v) in settings.prefsNow.value.asMap()) {
+            // The store as it is now, not prefsNow (it follows a write a moment later): a scan right after settings came
+            // in would otherwise read them as gone, and hold "a lot went missing" or send the old values back.
+            for ((k, v) in runBlocking { settings.prefsLatest() }.asMap()) {
                 if (k.name !in SYNCED) continue
                 val tagged = BackupValue.tag(v) ?: continue
                 if (portable(k.name, tagged)) out[k.name] = tagged
