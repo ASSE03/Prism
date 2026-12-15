@@ -230,13 +230,23 @@ object DbKinds {
      * of YouTube (the runner registers the kind only then; signed in, likes go through the account). Only when it was
      * liked decides whether a like changed, as for tags. What comes in is written to the database alone: never sent to
      * an account, never waiting to land on one, never downloaded. A like for a song unknown here brings the song.
+     *
+     * [on] is the same switch as the runner's (signed out): while it's off the kind reads nothing (no scan) and takes
+     * nothing, should it be asked between a sign-in and the runner seeing it. [received]: the songs liked here by
+     * another device, as they land (the phone keeps them out of everything that writes to the account).
      */
-    class LikesKind(private val db: SyncDb, private val store: () -> SyncStore?) : RegisterKind {
+    class LikesKind(
+        private val db: SyncDb,
+        private val store: () -> SyncStore?,
+        private val on: () -> Boolean = { true },
+        private val received: (liked: Set<String>, unliked: Set<String>) -> Unit = { _, _ -> },
+    ) : RegisterKind {
         override val name = SyncKinds.LIKE
 
         private fun valid(id: String) = SyncKinds.syncable(id) && !id.startsWith(Song.RSS_PREFIX) && id.length <= SyncStore.MAX_ID
 
-        override fun rows(): Map<String, String> {
+        override fun rows(): Map<String, String>? {
+            if (!runCatching(on).getOrDefault(false)) return null
             val held = LibraryKinds.Held(store(), name)
             val out = LinkedHashMap<String, String>()
             for (e in db.read { d -> d.songs().liked() }) {
@@ -257,6 +267,8 @@ object DbKinds {
                 likes += id to (runCatching { json.decodeFromString(SyncLike.serializer(), v) }.getOrNull() ?: continue)
             }
             if (likes.isEmpty() && gone.isEmpty()) return
+            if (!runCatching(on).getOrDefault(false)) return
+            received(likes.mapTo(HashSet()) { it.first }, gone.toSet())
             db.write { d ->
                 for (id in gone) d.songs().setLiked(id, false, 0)
                 for ((id, l) in likes) {

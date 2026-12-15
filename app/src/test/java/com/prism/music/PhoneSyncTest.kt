@@ -87,6 +87,28 @@ class PhoneSyncTest {
         return phone to other
     }
 
+    /**
+     * A like that came over home sync is noted as another device's, and the Liked songs playlist (which writes to the
+     * account) leaves it out, also once signed in with an account read that stopped short (the like stays here, not on
+     * the account). One liked here, or seen on the account, is the listener's own again.
+     */
+    @Test
+    fun aLikeFromAnotherDeviceNeverGoesInTheLikedSongsPlaylist() = runBlocking {
+        val (phone, other) = devices()
+        other.db.songs().upsert(song("vid_cccccc3").toEntity().copy(liked = true, likedAt = 1_000))
+        assertEquals(1, phone.runner.syncAll())
+        assertEquals(1, phone.runner.syncAll())
+        assertTrue(phone.db.songs().get("vid_cccccc3")!!.liked)
+        val received = phone.prefs(PhoneSync.RECEIVED_LIKES)
+        assertEquals(setOf("vid_cccccc3"), PhoneSync.receivedLikes(received))
+        // Signed in afterwards; the account's read stopped short, so the like stays here. The playlist leaves it out.
+        val liked = phone.db.songs().liked().map { it.id }
+        assertEquals(listOf("vid_aaaaaa1"), com.prism.music.data.LikedPlaylist.mirrorIds(listOf("vid_aaaaaa1") + liked, liked.toSet(), PhoneSync.receivedLikes(received)))
+        // Liked here (or read from the account): the listener's own, so it goes in.
+        PhoneSync.noteReceivedLikes(received, remove = listOf("vid_cccccc3"))
+        assertEquals(listOf("vid_aaaaaa1", "vid_cccccc3"), com.prism.music.data.LikedPlaylist.mirrorIds(listOf("vid_aaaaaa1") + liked, liked.toSet(), PhoneSync.receivedLikes(received)))
+    }
+
     @Test
     fun everyPhoneKindGoesAcrossAndBack() = runBlocking {
         val (phone, other) = devices()

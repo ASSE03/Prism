@@ -111,6 +111,8 @@ class LibraryRepository(private val c: AppContainer) {
     /** Signed out: the account's lists, and its playlists and albums kept for offline, are gone from the phone. */
     fun forgetAccount() {
         synchronized(this) { keptLoad.cancel() }
+        // The Liked songs playlist was the account's: signed out, nothing keeps updating it (or another account's).
+        c.likedPlaylist.forget()
         synchronized(pending) { pending.clear(); followUps?.cancel() }
         // Likes waiting to land were the last account's: never sent to, or kept against, the next one.
         changeWaiting { emptyMap() }
@@ -129,6 +131,7 @@ class LibraryRepository(private val c: AppContainer) {
         c.settings.saveAccountInfo(a.name, listOfNotNull(a.byline, a.email).distinct().joinToString(" · "), a.avatar)
         // Before the likes go: the playlist mirror would take them out of the old channel's playlist.
         c.likedPlaylist.forget()
+        com.prism.music.sync.PhoneSync.likesOff(c.app.filesDir)
         val kept = c.imports.keptLikes() // imported likes kept in Prism are this phone's, not the channel's
         likedIds.value.filterNot { it.startsWith(Song.LOCAL_PREFIX) || it in kept }.forEach { songs.setLiked(it, false, 0) }
         forgetAccount()
@@ -211,6 +214,8 @@ class LibraryRepository(private val c: AppContainer) {
     }
 
     private suspend fun likeNow(song: Song, liked: Boolean) {
+        // Liked or unliked here: the listener's own from now on, not another device's.
+        com.prism.music.sync.PhoneSync.noteReceivedLikes(receivedLikesPrefs, remove = listOf(song.id))
         val existing = songs.get(song.id)
         songs.upsert(song.toEntity(existing).copy(liked = liked, likedAt = if (liked) System.currentTimeMillis() else 0))
         // "Love on Last.fm when I like a song" (#133), local files included.
@@ -226,6 +231,8 @@ class LibraryRepository(private val c: AppContainer) {
     }
 
     private val waitingPrefs = c.app.getSharedPreferences("like_waiting", android.content.Context.MODE_PRIVATE)
+    /** The likes that came from another device over home sync ([com.prism.music.sync.PhoneSync.RECEIVED_LIKES]). */
+    private val receivedLikesPrefs = c.app.getSharedPreferences(com.prism.music.sync.PhoneSync.RECEIVED_LIKES, android.content.Context.MODE_PRIVATE)
     private val waitingJson = kotlinx.serialization.json.Json { ignoreUnknownKeys = true }
     private val waitingLock = Any()
 
@@ -252,6 +259,8 @@ class LibraryRepository(private val c: AppContainer) {
     suspend fun sync() = withContext(Dispatchers.IO) {
         if (!c.settings.current.isLoggedIn || syncState.value == SyncState.SYNCING) return@withContext
         syncState.value = SyncState.SYNCING
+        // Signed in, likes are the account's: home sync stops carrying them before this drops any (PhoneSync.likesOff).
+        com.prism.music.sync.PhoneSync.likesOff(c.app.filesDir)
         try {
             val read = c.ytm.likedSongs()
             val fetched = read.songs
@@ -272,6 +281,8 @@ class LibraryRepository(private val c: AppContainer) {
             songs.upsertAll(remote.mapIndexed { i, s ->
                 s.toEntity(existing[s.id]).copy(liked = true, likedAt = now - i)
             })
+            // On the account: the listener's own, not only another device's.
+            com.prism.music.sync.PhoneSync.noteReceivedLikes(receivedLikesPrefs, remove = remote.map { it.id })
             if (!read.complete) com.prism.music.playback.AudioDiagnostics.log("likes", "read ${fetched.size} likes, not all of them: none taken away")
             if (fetched.isNotEmpty()) {
                 val remoteIds = fetched.map { it.id }.toSet()

@@ -36,6 +36,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.drop
 import desktop.net.StreamHttp
 import desktop.os.WindowsMedia
 import desktop.signin.Account
@@ -238,6 +239,8 @@ fun main(args: Array<String>) {
                     scope = appScope,
                     downloadLikes = { settingsRepo.current.downloadLikes },
                     download = { song -> likeDownloads.get()?.download(song) },
+                    // Before the account's likes come in: home sync stops carrying likes (signed in, they're the account's).
+                    likesOff = { desktop.sync.DesktopSync.likesOff(dataDir, sync.get()) },
                 ).also { signIn.followLikes(it) }
             }
             // Notifications, background jobs, Last.fm and the Discord status (desktop.services); likes also reach Last.fm.
@@ -599,6 +602,10 @@ fun main(args: Array<String>) {
                     sync.set(s)
                     // Settings → Sync and the QR pairing's first sync use the runner; the home-network link carries it.
                     signIn.sync = s.control
+                    // Signed in or out: likes stop or start again over home sync.
+                    appScope.launch {
+                        signIn.account.map { it != null }.distinctUntilChanged().drop(1).collect { s.signedInChanged(it) }
+                    }
                     connect?.sync?.let { node -> desktop.sync.DesktopSyncLink.plug(s, node, signIn, appScope) }
                     s.start()
                 }

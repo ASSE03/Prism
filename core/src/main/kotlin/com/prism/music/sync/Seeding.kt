@@ -41,8 +41,11 @@ object Seeding {
      */
     data class Settle(val kind: String, val listId: String, val order: List<String>?)
 
-    /** Prepares [store] (and the app, for what it takes) for [batch] from a new peer. */
-    fun prepare(store: SyncStore, kinds: List<DataKind>, batch: SyncBatch, look: LookSide = LookSide.BY_STAMP): Result {
+    /**
+     * Prepares [store] (and the app, for what it takes) for [batch] from a new peer. Items of the kinds in [off] (switched
+     * off here: likes while signed in) are left as they are, neither taken nor kept.
+     */
+    fun prepare(store: SyncStore, kinds: List<DataKind>, batch: SyncBatch, look: LookSide = LookSide.BY_STAMP, off: Set<String> = emptySet()): Result {
         val registers = kinds.filterIsInstance<RegisterKind>().associateBy { it.name }
         val lists = kinds.filterIsInstance<ListKind>().associateBy { it.name }
         val incoming = HashMap<ItemKey, Change>()
@@ -59,6 +62,7 @@ object Seeding {
             }
         }
         for ((key, c) in incoming) {
+            if (key.kind in off) continue
             val ours = store.get(key.kind, key.id) ?: continue
             if (ours.value == c.value) continue
             val oursValue = ours.value

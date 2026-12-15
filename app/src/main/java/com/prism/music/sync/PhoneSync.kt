@@ -143,6 +143,14 @@ class PhoneSync(
         scope.launch {
             parts.settings.prefsNow.map { p -> p.asMap().filterKeys { it.name in LookKinds.SYNCED } }.distinctUntilChanged().drop(1).collect { runner.changed() }
         }
+        // Signed in or out: likes stop or start again (signed in, they're the account's). Off is kept at once, before the
+        // account's likes are read in (that drops the ones that aren't the account's).
+        scope.launch {
+            parts.settings.flow.map { it.isLoggedIn }.distinctUntilChanged().drop(1).collect { signedIn ->
+                if (signedIn) runner.likesOff()
+                runner.changed()
+            }
+        }
         // "Keep look and settings the same" turned on or off: the runner registers the Looks and settings kinds again.
         scope.launch { parts.settings.flow.map { it.behavior.syncLookSettings }.distinctUntilChanged().drop(1).collect { runner.changed() } }
         scope.launch {
@@ -177,6 +185,31 @@ class PhoneSync(
         const val DISLIKES = "dislikes"
         const val EXCLUSIONS = "exclusions"
         const val ARTIST_PREFS = "artist_prefs"
+
+        /** The songs liked here by another device over home sync (`ids`): kept out of the Liked songs playlist. */
+        const val RECEIVED_LIKES = "sync_received_likes"
+
+        /** [RECEIVED_LIKES] in [prefs]. */
+        fun receivedLikes(prefs: SharedPreferences): Set<String> = prefs.getStringSet("ids", null)?.toSet().orEmpty()
+
+        /** Adds [add] to [RECEIVED_LIKES] and takes [remove] out (liked here, or seen on the account: the listener's own). */
+        @Synchronized
+        fun noteReceivedLikes(prefs: SharedPreferences, add: Collection<String> = emptyList(), remove: Collection<String> = emptyList()) {
+            val now = receivedLikes(prefs)
+            val next = now + add - remove.toSet()
+            if (next != now) prefs.edit().putStringSet("ids", next).commit()
+        }
+
+        /**
+         * Likes are off from now on (signed in, or about to read the account's likes; [SyncRunner.likesOff]). Called
+         * before anything drops a like here, whether or not sync has started this run: then straight into the store's
+         * folder, when there is one.
+         */
+        fun likesOff(filesDir: File) {
+            current?.let { it.runner.likesOff(); return }
+            val dir = File(filesDir, DIR)
+            if (dir.isDirectory) runCatching { com.prism.music.sync.FileSyncStorage(dir).setFlag(SyncRunner.LIKES_OFF, true) }
+        }
 
         /** The phone's sync once it's wired in ([start]): PlaybackService and "Remove from history" tell it. */
         @Volatile var current: PhoneSync? = null
@@ -229,7 +262,10 @@ class PhoneSync(
                 add(DbKinds.SongsKind(sdb))
                 add(DbKinds.PlaysKind(sdb))
                 // Likes only while signed out of YouTube: the runner leaves the kind out while signed in (likesGate).
-                add(DbKinds.LikesKind(sdb, store))
+                // Those that came from another device are noted, so none of them is ever sent to an account.
+                add(DbKinds.LikesKind(sdb, store, on = { !parts.settings.current.isLoggedIn }) { liked, unliked ->
+                    noteReceivedLikes(parts.prefs(RECEIVED_LIKES), add = liked, remove = unliked)
+                })
             }
             add(UserLyricsKind(parts.userLyrics))
             val gate = { parts.settings.current.behavior.syncLookSettings }
