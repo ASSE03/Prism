@@ -72,6 +72,7 @@ Colors, fonts, backgrounds and player layouts. Save them as a Look, share it, or
 Prism, everywhere: Prism comes to your computer, and your music follows you.
 
 - **Prism for Windows (preview):** your library, lyrics and downloads on a computer, signed in from your phone.
+- **Phone and computer in sync at home:** pair them once with a QR code, and your playlists, Looks, settings and Replay stay the same on both, straight over your Wi-Fi.
 - **Your playlists on every device:** Prism can keep its playlists in your YouTube account (off until you turn it on).
 - **Swipe feed (preview):** songs new to you, each starting at its best part.
 - **Score my singing (preview):** Sing scores how close you are to the song's own voice.

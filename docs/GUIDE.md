@@ -173,6 +173,20 @@ Install Prism, then tap **Restore from a backup** on the first screen (or **Sett
 
 **Not in any backup, on purpose:** your Spotify sign-in, your Discord sign-in, and devices paired with Prism Connect. Sign in to those again on the new phone.
 
+### Your phone and your computer, in sync at home (new in 1.9.0)
+
+Once Prism for Windows is paired with your phone, the two keep each other up to date whenever they're on the same Wi-Fi: Prism playlists and folders, saved albums and playlists, tags, your own covers, lyric timing and your own synced lyrics, hidden songs and dislikes, Replay plays, and your Looks and settings. It goes straight between your devices: no server and no new sign-in.
+
+1. On the computer, open **Settings → Speakers & TVs → Sync**. It shows a QR code. (Signing the computer in from your phone the first time does this for you.)
+2. On your phone, open **Settings → Speakers & TVs → Sync → Pair a device** and scan it, or type the code the computer shows.
+3. That's it. Syncing happens by itself while Prism is open or playing. **Sync now** syncs at once.
+
+- Nothing runs until you pair a device.
+- Don't want the same Look and settings on both? Turn off **Keep look and settings the same**.
+- Never synced: your sign-in, downloaded songs (only which playlists are kept downloaded), and settings that belong to one device, like its sound output or window size.
+- On Windows, choose **Allow** when Windows asks whether Prism can use your network, and set your home Wi-Fi to **Private** in Windows settings.
+- Likes and YouTube playlists travel through your YouTube Music account instead, on any network.
+
 ### Keeping playlists on every device
 
 **Settings → Accounts & sharing → Keep Prism's playlists in your YouTube account** (new in 1.9.0, off by default). Each playlist you make in Prism gets a private copy in your YouTube Music account, so it's there on any phone, TV or computer signed in to it. Changes on either side follow. Playlists you made on YouTube are never changed.
