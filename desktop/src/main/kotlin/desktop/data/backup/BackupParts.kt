@@ -27,6 +27,8 @@ object PhoneParts {
         put("spotify", BackupPart.ACCOUNTS)
         put("spotify_auth", null)
         listOf("discord", "connect_remote", "connect_handoff").forEach { put(it, null) }
+        // 1.9.0: the phone's sync computers' last addresses on its home network.
+        put("sync_link_addresses", null)
         put("cache_formats", null)
         put("session_heard", null)
         listOf("premium_quality", "uploads", "widget_state", "home_shelf_ids", "crashlog", "updates", "playback_service").forEach { put(it, null) }
