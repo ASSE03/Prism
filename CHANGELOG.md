@@ -75,6 +75,7 @@ What changed in each release. Older releases are described on the [Releases page
 
 ### Settings and the rest
 
+- **Your Discord sign-in is now sealed on the phone**, the way your Spotify sign-in already was: locked with a key kept in Android's secure storage, never stored as plain text. A sign-in saved by an older Prism is sealed the first time it's used. Thanks to the person who pointed this out.
 - **Day and night keeps your own changes.** Once you've changed the layout (buttons, tabs, cover size, the greeting), a timed Look switch changes only colors and backgrounds.
 - Example cards for When the queue ends, Tapping a played song while shuffled, Controls over videos and Labels, and a Transitions group on Playback with the crossfade choices and Fade on pause and play.
 - The Guide is a row on the Settings front page, a few pages have shorter names (Discord status, Speakers & TVs, Recommendations), and the loudness cards say plain words first.
