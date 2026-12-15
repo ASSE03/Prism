@@ -468,5 +468,5 @@
     <string name="d_sync_scan_signed_out">Đã đăng xuất ở đây: quét mã QR bằng camera điện thoại. Việc này đăng nhập máy tính này và ghép nối nó.</string>
     <string name="d_sync_waiting">Đang chờ điện thoại. Nếu chưa đồng bộ sớm, hãy quét lại mã QR.</string>
     <string name="d_sync_mark_failed">Đã đăng nhập trên %1$s nhưng không lưu được ghép nối để đồng bộ. Hãy quét lại mã QR của nó.</string>
-    <string name="d_sync_firewall">Windows có thể hỏi liệu Prism có được dùng mạng của bạn không. Hãy chọn Cho phép truy cập. Wi-Fi ở nhà của bạn nên được đặt là Riêng tư trong cài đặt Windows.</string>
+    <string name="d_sync_firewall">Windows có thể hỏi liệu Prism có được dùng mạng của bạn không. Hãy chọn Cho phép. Wi-Fi ở nhà của bạn nên được đặt là Riêng tư trong cài đặt Windows.</string>
 </resources>

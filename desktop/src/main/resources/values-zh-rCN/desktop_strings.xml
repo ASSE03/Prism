@@ -468,5 +468,5 @@
     <string name="d_sync_scan_signed_out">此处已退出登录：用手机相机扫描二维码。这样会登录这台电脑并配对。</string>
     <string name="d_sync_waiting">正在等待手机。如果没有很快同步，请再次扫描二维码。</string>
     <string name="d_sync_mark_failed">已在 %1$s 上登录，但无法保存同步配对。请再次扫描它的二维码。</string>
-    <string name="d_sync_firewall">Windows 可能会询问 Prism 能否使用你的网络。请选择“允许访问”。你家里的 Wi-Fi 应在 Windows 设置中设为“专用”。</string>
+    <string name="d_sync_firewall">Windows 可能会询问 Prism 能否使用你的网络。请选择“允许”。你家里的 Wi-Fi 应在 Windows 设置中设为“专用网络”。</string>
 </resources>

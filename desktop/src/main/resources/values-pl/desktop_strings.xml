@@ -471,5 +471,5 @@
     <string name="d_sync_scan_signed_out">Wylogowano tutaj: zeskanuj kod QR aparatem telefonu. To zaloguje ten komputer i go sparuje.</string>
     <string name="d_sync_waiting">Czekam na telefon. Jeśli wkrótce się nie zsynchronizuje, zeskanuj kod QR ponownie.</string>
     <string name="d_sync_mark_failed">Zalogowano na %1$s, ale nie udało się zapisać parowania do synchronizacji. Zeskanuj jego kod QR ponownie.</string>
-    <string name="d_sync_firewall">Windows może zapytać, czy Prism może używać Twojej sieci. Wybierz Zezwól na dostęp. Twoja domowa sieć Wi-Fi powinna być ustawiona jako Prywatna w ustawieniach Windows.</string>
+    <string name="d_sync_firewall">Windows może zapytać, czy Prism może używać Twojej sieci. Wybierz Zezwalaj. Twoja domowa sieć Wi-Fi powinna być ustawiona jako Sieć prywatna w ustawieniach Windows.</string>
 </resources>

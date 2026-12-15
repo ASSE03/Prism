@@ -470,5 +470,5 @@
     <string name="d_sync_scan_signed_out">Sesión cerrada aquí: escanea el código QR con la cámara del teléfono. Inicia sesión en este ordenador y lo vincula.</string>
     <string name="d_sync_waiting">Esperando al teléfono. Si no se sincroniza pronto, vuelve a escanear el código QR.</string>
     <string name="d_sync_mark_failed">Sesión iniciada en %1$s, pero no se pudo guardar la vinculación para sincronizar. Vuelve a escanear su código QR.</string>
-    <string name="d_sync_firewall">Windows puede preguntar si Prism puede usar tu red. Elige Permitir acceso. Tu Wi-Fi de casa debe estar como Privada en la configuración de Windows.</string>
+    <string name="d_sync_firewall">Windows puede preguntar si Prism puede usar tu red. Elige Permitir. Tu Wi-Fi de casa debe estar como Red privada en la configuración de Windows.</string>
 </resources>
