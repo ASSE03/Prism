@@ -199,6 +199,10 @@ class SyncStore private constructor(
     /** Items changed by other devices that the app hasn't confirmed it has ([delivered]). */
     @Synchronized fun pending(): Set<ItemKey> = TreeSet(pending.keys)
 
+    /** The ids of [kind]'s [pending] items (read from the sorted keys: only that kind's are walked). */
+    @Synchronized fun pendingIds(kind: String): Set<String> =
+        pending.subMap(ItemKey(kind, ""), true, ItemKey(kind + '\u0000', ""), false).keys.mapTo(HashSet()) { it.id }
+
     /**
      * A pending item as it was before the first incoming change that made it pending (null: it didn't exist here).
      * [SyncEngine] compares the app's value with it: a different one is a local edit made since, and it wins.
