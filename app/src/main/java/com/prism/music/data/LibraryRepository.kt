@@ -218,6 +218,8 @@ class LibraryRepository(private val c: AppContainer) {
         com.prism.music.sync.PhoneSync.noteReceivedLikes(receivedLikesPrefs, remove = listOf(song.id))
         val existing = songs.get(song.id)
         songs.upsert(song.toEntity(existing).copy(liked = liked, likedAt = if (liked) System.currentTimeMillis() else 0))
+        // Home sync carries it in a few seconds (signed out; signed in, the like kind stays out of sync).
+        com.prism.music.sync.SyncSignal.changed()
         // "Love on Last.fm when I like a song" (#133), local files included.
         c.lastFm.liked(song, liked)
         // A file on the phone is liked in Prism only: there's nothing to download or tell YouTube.

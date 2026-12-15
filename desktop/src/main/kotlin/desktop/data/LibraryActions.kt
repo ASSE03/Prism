@@ -180,6 +180,8 @@ class YouTubeLibraryActions(
                 dao.upsert(song.toEntity(dao.get(song.id)).copy(liked = liked, likedAt = if (liked) now() else 0L))
             }
         }
+        // Home sync carries it in a few seconds (signed out; signed in, the like kind stays out of sync).
+        com.prism.music.sync.SyncSignal.changed()
         if (downloadsOnLike(liked, downloadLikes(), song)) runCatching { download(song) }
         if (!forAccount || !signedIn) return LibraryActionResult.Done()
         return try {
