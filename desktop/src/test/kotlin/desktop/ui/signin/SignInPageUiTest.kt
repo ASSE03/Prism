@@ -10,6 +10,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import desktop.signin.FakeSignIn
 import desktop.signin.SignInController
 import desktop.signin.SignInStore
@@ -80,7 +81,8 @@ class SignInPageUiTest {
         rule.onNodeWithTag("screen_signin").assertIsDisplayed()
         rule.onNodeWithText(SignInStrings.FROM_PHONE).assertIsDisplayed()
         rule.onNodeWithText(SignInStrings.FROM_BACKUP).assertIsDisplayed()
-        rule.onNodeWithTag("signin_phone_version").assertIsDisplayed()
+        // The how-to line (1.9.0: what the scan pairs and signs in) can push it below the fold: the page scrolls.
+        rule.onNodeWithTag("signin_phone_version").performScrollTo().assertIsDisplayed()
 
         // The phone panel listens (on 127.0.0.1 here) and shows the QR, the code and the link.
         rule.waitUntilAtLeastOneExists(hasTestTag("signin_qr"), 5_000)

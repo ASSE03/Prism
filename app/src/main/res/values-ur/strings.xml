@@ -184,11 +184,13 @@
     <string name="find_a_playlist">پلے لسٹ تلاش کریں</string>
     <string name="your_playlists_show_up_here_once">آپ کی لائبریری سنک ہونے کے بعد آپ کی پلے لسٹس یہاں دکھائی دیں گی۔</string>
     <string name="make_your_first_playlist_it_s">اپنی پہلی پلے لسٹ بنائیں: یہ اسی فون پر رہتی ہے، اکاؤنٹ کی ضرورت نہیں۔</string>
+    <string name="make_your_first_playlist_synced">اپنی پہلی پلے لسٹ بنائیں: یہ اسی فون پر اور اس کے ساتھ سنک ہونے والے آلات پر رہتی ہے، اکاؤنٹ کی ضرورت نہیں۔</string>
     <string name="already_in">پہلے سے %1$s میں ہے</string>
     <string name="added_to_2">%1$s کو %2$s میں شامل کر دیا گیا</string>
     <string name="couldn_t_add_to">%1$s میں شامل نہیں ہو سکا</string>
     <string name="new_playlist">نئی پلے لسٹ</string>
     <string name="kept_on_this_phone_and_in">اسی فون پر (اور آپ کے بیک اپس میں) رکھی جاتی ہے، اکاؤنٹ کی ضرورت نہیں۔ اپنے اکاؤنٹ پر پلے لسٹس کے لیے YouTube Music میں سائن ان کریں۔</string>
+    <string name="kept_on_this_phone_and_synced">اسی فون پر اور اس کے ساتھ سنک ہونے والے آلات پر (اور آپ کے بیک اپس میں) رکھی جاتی ہے، اکاؤنٹ کی ضرورت نہیں۔ اپنے اکاؤنٹ پر پلے لسٹس کے لیے YouTube Music میں سائن ان کریں۔</string>
     <string name="private_text">نجی</string>
     <string name="unlisted">غیر فہرست شدہ</string>
     <string name="public_text">عوامی</string>
@@ -6222,6 +6224,9 @@
     <string name="device_sync_pair_body">اسے اس فون سے آپ کی پلے لسٹس، Looks اور Replay ملتے ہیں، اور اس کے بعد تبدیلیاں دونوں طرف جاتی ہیں۔</string>
     <string name="device_sync_other_account">%1$s کسی دوسرے YouTube اکاؤنٹ سے سائن اِن ہے، اس لیے سنک نہیں ہوگا۔ دونوں پر ایک ہی اکاؤنٹ سے سائن اِن کر کے دوبارہ جوڑیں۔</string>
     <string name="device_sync_suspended">کسی دوسرے YouTube اکاؤنٹ کے ساتھ سنک ہوا۔ سنک کرنے کے لیے دوبارہ جوڑیں۔</string>
+    <string name="device_sync_pair_then_sign_in">پھر Prism پوچھتا ہے کہ کیا %1$s کو بھی آپ کے YouTube Music میں سائن ان کرنا ہے۔</string>
+    <string name="device_sync_pair_signed_out">یہ فون سائن ان نہیں ہے، اس لیے یہ صرف سنک کے لیے %1$s کو جوڑتا ہے۔ اسے سائن ان نہیں کرے گا۔</string>
+    <string name="device_sync_pair_note">آپ نے جو کوڈ اسکین کیا وہ آپ کے نیٹ ورک پر %2$s پر موجود %1$s کا ہے۔ صرف تبھی جوڑیں اگر یہ آپ کے سامنے والا کمپیوٹر ہو۔</string>
     <!-- Phone/desktop sync: why a sync didn't finish (after "Couldn't sync: ") -->
     <string name="sync_failed_unreachable">آپ کے دوسرے آلے نے جواب نہیں دیا۔ دیکھیں کہ دونوں ایک ہی Wi-Fi پر ہوں اور Prism کھلا ہو۔</string>
     <string name="sync_failed_not_paired">آپ کا دوسرا آلہ اب اس آلے کو نہیں پہچانتا۔ QR کوڈ سے دونوں کو دوبارہ جوڑیں۔</string>

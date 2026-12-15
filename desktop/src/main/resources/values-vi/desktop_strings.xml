@@ -150,7 +150,7 @@
     <string name="d_signin_title">Mang YouTube Music của bạn sang</string>
     <string name="d_signin_intro">Lượt thích, danh sách phát và lịch sử của bạn. Thông tin đăng nhập ở lại trên máy tính này, được mã hóa riêng cho tài khoản Windows của bạn; Prism không có máy chủ.</string>
     <string name="d_signin_from_phone">Từ điện thoại</string>
-    <string name="d_signin_from_phone_how">Quét mã này bằng camera điện thoại và mở trong Prism, rồi đồng ý gửi thông tin đăng nhập.</string>
+    <string name="d_signin_from_phone_how_2">Quét mã này bằng camera điện thoại và mở trong Prism. Việc này ghép nối máy tính này để đồng bộ, và đăng nhập nó nếu điện thoại của bạn đã đăng nhập.</string>
     <string name="d_signin_or_enter">Mã %1$s</string>
     <string name="d_signin_link">Hoặc mở liên kết này trên điện thoại:</string>
     <string name="d_signin_phone_version">Điện thoại cần phiên bản Prism có thể gửi thông tin đăng nhập sang máy tính.</string>
@@ -158,6 +158,7 @@
     <string name="d_signin_port_busy">Prism không thể chờ điện thoại kết nối ở đây. Hãy dùng tệp sao lưu.</string>
     <string name="d_signin_waiting">Đang chờ điện thoại của bạn…</string>
     <string name="d_signin_paired_with">Đã ghép nối với %1$s. Đang chờ thông tin đăng nhập…</string>
+    <string name="d_signin_paired_sync">Đã ghép nối với %1$s để đồng bộ. Để đăng nhập luôn, hãy quét mã QR bằng điện thoại đã đăng nhập.</string>
     <string name="d_signin_from_backup">Từ tệp sao lưu</string>
     <string name="d_signin_from_backup_how">Chọn bản sao lưu tạo trên điện thoại (Cài đặt › Sao lưu &amp; giới thiệu, có đánh dấu Tài khoản). Chỉ dùng phần đăng nhập.</string>
     <string name="d_signin_choose_file">Chọn tệp</string>
@@ -461,11 +462,11 @@
     <string name="d_sync_failed">Không mang Prism của bạn sang được: %1$s</string>
     <string name="d_sync_scan">Quét mã QR này bằng camera điện thoại</string>
     <string name="d_sync_typed">Không quét được? Trên điện thoại, chạm %1$s rồi nhập %2$s và %3$s.</string>
-    <string name="d_whats_new_sync">Quét mã QR ở đây bằng camera điện thoại: Prism đăng nhập và mang danh sách phát, Look và Replay của bạn sang. Trên cùng Wi-Fi chúng luôn đồng bộ. Có trong %1$s.</string>
+    <string name="d_whats_new_sync_2">Quét mã QR ở đây bằng camera điện thoại: Prism mang danh sách phát, Look và Replay của bạn sang, và trên cùng Wi-Fi chúng luôn đồng bộ. Có trong %1$s.</string>
     <string name="d_sync_too_long">Mất quá lâu. Hãy kiểm tra điện thoại đang cùng Wi-Fi và Prism đang mở.</string>
     <string name="d_sync_not_pairing">%1$s hiện không ghép nối để đồng bộ. Mở %2$s trên đó rồi thử lại.</string>
     <string name="d_sync_sign_in_first">%1$s chưa đăng nhập. Hãy quét mã QR của nó: việc này sẽ đăng nhập và ghép nối.</string>
-    <string name="d_sync_scan_signed_out">Đã đăng xuất ở đây: quét mã QR bằng camera điện thoại. Việc này đăng nhập máy tính này và ghép nối nó.</string>
+    <string name="d_sync_scan_signed_out_2">Đã đăng xuất ở đây: quét mã QR bằng camera điện thoại. Việc này ghép nối máy tính này để đồng bộ, và đăng nhập nó nếu điện thoại của bạn đã đăng nhập.</string>
     <string name="d_sync_waiting">Đang chờ điện thoại. Nếu chưa đồng bộ sớm, hãy quét lại mã QR.</string>
     <string name="d_sync_mark_failed">Đã đăng nhập trên %1$s nhưng không lưu được ghép nối để đồng bộ. Hãy quét lại mã QR của nó.</string>
     <string name="d_sync_firewall">Windows có thể hỏi liệu Prism có được dùng mạng của bạn không. Hãy chọn Cho phép truy cập. Wi-Fi ở nhà của bạn nên được đặt là Riêng tư trong cài đặt Windows.</string>

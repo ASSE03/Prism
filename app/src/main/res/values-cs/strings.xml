@@ -184,11 +184,13 @@
     <string name="find_a_playlist">Najít playlist</string>
     <string name="your_playlists_show_up_here_once">Tvoje playlisty se tu zobrazí, jakmile se knihovna synchronizuje.</string>
     <string name="make_your_first_playlist_it_s">Vytvoř si první playlist: uloží se v tomto telefonu, účet není potřeba.</string>
+    <string name="make_your_first_playlist_synced">Vytvoř si první playlist: uloží se v tomto telefonu a v zařízeních, se kterými se synchronizuje, účet není potřeba.</string>
     <string name="already_in">Už je v: %1$s</string>
     <string name="added_to_2">%1$s – přidáno do: %2$s</string>
     <string name="couldn_t_add_to">Nepodařilo se přidat do: %1$s</string>
     <string name="new_playlist">Nový playlist</string>
     <string name="kept_on_this_phone_and_in">Uloží se v tomto telefonu (a v zálohách), účet není potřeba. Pro playlisty ve svém účtu se přihlas do YouTube Music.</string>
+    <string name="kept_on_this_phone_and_synced">Uloží se v tomto telefonu a v zařízeních, se kterými se synchronizuje (a v zálohách), účet není potřeba. Pro playlisty ve svém účtu se přihlas do YouTube Music.</string>
     <string name="private_text">Soukromý</string>
     <string name="unlisted">Neveřejný</string>
     <string name="public_text">Veřejný</string>
@@ -6404,6 +6406,9 @@
     <string name="device_sync_pair_body">Dostane vaše playlisty, Looky a Replay z tohoto telefonu a od té doby půjdou změny oběma směry.</string>
     <string name="device_sync_other_account">%1$s je přihlášen k jinému účtu YouTube, takže se nebude synchronizovat. Přihlaste se na obou ke stejnému účtu a spárujte znovu.</string>
     <string name="device_sync_suspended">Synchronizováno s jiným účtem YouTube. Pro synchronizaci znovu spárujte.</string>
+    <string name="device_sync_pair_then_sign_in">Prism se pak zeptá, jestli má %1$s přihlásit i do vašeho YouTube Music.</string>
+    <string name="device_sync_pair_signed_out">Tento telefon není přihlášený, takže to jen spáruje %1$s pro synchronizaci. Nepřihlásí ho.</string>
+    <string name="device_sync_pair_note">Naskenovaný kód patří zařízení %1$s na adrese %2$s ve vaší síti. Spárujte jen tehdy, když je to počítač před vámi.</string>
     <!-- Phone/desktop sync: why a sync didn't finish (after "Couldn't sync: ") -->
     <string name="sync_failed_unreachable">Druhé zařízení neodpovědělo. Zkontroluj, že obě jsou na stejné Wi-Fi a že je na nich otevřený Prism.</string>
     <string name="sync_failed_not_paired">Druhé zařízení už tohle nezná. Spáruj je znovu pomocí QR kódu.</string>

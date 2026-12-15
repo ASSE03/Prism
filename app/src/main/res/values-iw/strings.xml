@@ -184,11 +184,13 @@
     <string name="find_a_playlist">חיפוש פלייליסט</string>
     <string name="your_playlists_show_up_here_once">הפלייליסטים שלך יופיעו כאן אחרי שהספרייה תסונכרן.</string>
     <string name="make_your_first_playlist_it_s">צור את הפלייליסט הראשון שלך: הוא נשמר בטלפון הזה, בלי צורך בחשבון.</string>
+    <string name="make_your_first_playlist_synced">צור את הפלייליסט הראשון שלך: הוא נשמר בטלפון הזה ובמכשירים שמסתנכרנים איתו, בלי צורך בחשבון.</string>
     <string name="already_in">כבר נמצא ב-%1$s</string>
     <string name="added_to_2">%1$s נוסף אל %2$s</string>
     <string name="couldn_t_add_to">לא ניתן להוסיף אל %1$s</string>
     <string name="new_playlist">פלייליסט חדש</string>
     <string name="kept_on_this_phone_and_in">נשמר בטלפון הזה (ובגיבויים שלך), בלי צורך בחשבון. היכנס ל-YouTube Music כדי ליצור פלייליסטים בחשבון שלך.</string>
+    <string name="kept_on_this_phone_and_synced">נשמר בטלפון הזה ובמכשירים שמסתנכרנים איתו (ובגיבויים שלך), בלי צורך בחשבון. היכנס ל-YouTube Music כדי ליצור פלייליסטים בחשבון שלך.</string>
     <string name="private_text">פרטי</string>
     <string name="unlisted">לא רשום</string>
     <string name="public_text">ציבורי</string>
@@ -6313,6 +6315,9 @@
     <string name="device_sync_pair_body">הוא מקבל את הפלייליסטים, ה-Looks וה-Replay מהטלפון הזה, ומאז השינויים עוברים לשני הכיוונים.</string>
     <string name="device_sync_other_account">%1$s מחובר לחשבון YouTube אחר, ולכן לא יסתנכרן. התחברו לאותו חשבון בשניהם וצמדו שוב.</string>
     <string name="device_sync_suspended">סונכרן עם חשבון YouTube אחר. צריך להתאים שוב כדי לסנכרן.</string>
+    <string name="device_sync_pair_then_sign_in">אחר כך Prism שואל אם לחבר גם את %1$s ל-YouTube Music שלך.</string>
+    <string name="device_sync_pair_signed_out">הטלפון הזה לא מחובר, ולכן זה רק מתאים את %1$s לסנכרון. זה לא יחבר אותו.</string>
+    <string name="device_sync_pair_note">הקוד שסרקת שייך ל-%1$s בכתובת %2$s ברשת שלך. כדאי להתאים רק אם זה המחשב שמולך.</string>
     <!-- Phone/desktop sync: why a sync didn't finish (after "Couldn't sync: ") -->
     <string name="sync_failed_unreachable">המכשיר השני שלך לא ענה. בדוק ששניהם באותה רשת Wi-Fi וש-Prism פתוח.</string>
     <string name="sync_failed_not_paired">המכשיר השני שלך כבר לא מכיר את המכשיר הזה. התאם ביניהם שוב עם קוד QR.</string>

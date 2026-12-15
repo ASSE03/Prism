@@ -150,7 +150,7 @@
     <string name="d_signin_title">YouTube Music خود را بیاورید</string>
     <string name="d_signin_intro">پسندها، فهرست‌های پخش و تاریخچه شما. اطلاعات ورود روی همین رایانه می‌ماند و فقط برای حساب Windows شما مهر شده است؛ Prism هیچ سروری ندارد.</string>
     <string name="d_signin_from_phone">از تلفن شما</string>
-    <string name="d_signin_from_phone_how">این را با دوربین تلفن اسکن کنید و در Prism باز کنید، سپس با ارسال اطلاعات ورود موافقت کنید.</string>
+    <string name="d_signin_from_phone_how_2">این را با دوربین گوشی اسکن کنید و در Prism باز کنید. این رایانه را برای همگام‌سازی جفت می‌کند و اگر گوشی‌تان وارد حساب شده باشد، واردش هم می‌کند.</string>
     <string name="d_signin_or_enter">کد %1$s</string>
     <string name="d_signin_link">یا این پیوند را روی تلفن باز کنید:</string>
     <string name="d_signin_phone_version">تلفن شما به نسخه‌ای از Prism نیاز دارد که بتواند اطلاعات ورودش را به رایانه بفرستد.</string>
@@ -158,6 +158,7 @@
     <string name="d_signin_port_busy">Prism نتوانست اینجا منتظر تلفن بماند. به‌جایش از فایل پشتیبان استفاده کنید.</string>
     <string name="d_signin_waiting">در انتظار تلفن شما…</string>
     <string name="d_signin_paired_with">با %1$s جفت شد. در انتظار ورود…</string>
+    <string name="d_signin_paired_sync">برای همگام‌سازی با %1$s جفت شد. برای وارد شدن هم، کد QR را با گوشی‌ای که وارد حساب شده اسکن کنید.</string>
     <string name="d_signin_from_backup">از فایل پشتیبان</string>
     <string name="d_signin_from_backup_how">پشتیبانی را که روی تلفن ساخته‌اید انتخاب کنید (تنظیمات › پشتیبان و درباره، با تیک «حساب‌ها»). فقط اطلاعات ورودش استفاده می‌شود.</string>
     <string name="d_signin_choose_file">انتخاب فایل</string>
@@ -462,11 +463,11 @@
     <string name="d_sync_failed">Prism شما آورده نشد: %1$s</string>
     <string name="d_sync_scan">این کد QR را با دوربین گوشی اسکن کنید</string>
     <string name="d_sync_typed">اسکن نمی‌شود؟ روی گوشی «%1$s» را بزنید و %2$s و %3$s را وارد کنید.</string>
-    <string name="d_whats_new_sync">کد QR را اینجا با دوربین گوشی اسکن کنید: Prism وارد می‌شود و فهرست‌های پخش، ظاهرها و Replay را می‌آورد. روی یک Wi-Fi همگام می‌مانند. در %1$s است.</string>
+    <string name="d_whats_new_sync_2">کد QR را اینجا با دوربین گوشی اسکن کنید: Prism فهرست‌های پخش، ظاهرها و Replay را می‌آورد و روی یک Wi-Fi همگام می‌مانند. در %1$s است.</string>
     <string name="d_sync_too_long">خیلی طول کشید. بررسی کنید گوشی روی همان Wi-Fi باشد و Prism باز باشد.</string>
     <string name="d_sync_not_pairing">%1$s اکنون برای همگام‌سازی جفت نمی‌کند. «%2$s» را روی آن باز کنید و دوباره امتحان کنید.</string>
     <string name="d_sync_sign_in_first">%1$s وارد نشده است. به‌جای آن کد QR آن را اسکن کنید: این کار واردش می‌کند و جفتش می‌کند.</string>
-    <string name="d_sync_scan_signed_out">اینجا خارج شده‌اید: کد QR را با دوربین تلفن اسکن کنید. این کار این رایانه را وارد و جفت می‌کند.</string>
+    <string name="d_sync_scan_signed_out_2">اینجا خارج شده‌اید: کد QR را با دوربین گوشی اسکن کنید. این رایانه را برای همگام‌سازی جفت می‌کند و اگر گوشی‌تان وارد حساب شده باشد، واردش هم می‌کند.</string>
     <string name="d_sync_waiting">در انتظار تلفن. اگر به‌زودی همگام نشد، دوباره کد QR را اسکن کنید.</string>
     <string name="d_sync_mark_failed">در %1$s وارد شدید، اما جفت‌سازی برای همگام‌سازی ذخیره نشد. دوباره کد QR آن را اسکن کنید.</string>
     <string name="d_sync_firewall">ممکن است Windows بپرسد که آیا Prism می‌تواند از شبکهٔ شما استفاده کند. «اجازه دسترسی» را انتخاب کنید. Wi-Fi خانهٔ شما باید در تنظیمات Windows روی «خصوصی» باشد.</string>

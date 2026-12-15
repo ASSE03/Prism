@@ -187,11 +187,13 @@
     <string name="find_a_playlist">Find a playlist</string>
     <string name="your_playlists_show_up_here_once">Your playlists show up here once your library has synced.</string>
     <string name="make_your_first_playlist_it_s">Make your first playlist: it\'s kept on this phone, no account needed.</string>
+    <string name="make_your_first_playlist_synced">Make your first playlist: it\'s kept on this phone and the devices it syncs with, no account needed.</string>
     <string name="already_in">Already in %1$s</string>
     <string name="added_to_2">%1$s added to %2$s</string>
     <string name="couldn_t_add_to">Couldn\'t add to %1$s</string>
     <string name="new_playlist">New playlist</string>
     <string name="kept_on_this_phone_and_in">Kept on this phone (and in your backups), no account needed. Sign in to YouTube Music for playlists on your account.</string>
+    <string name="kept_on_this_phone_and_synced">Kept on this phone and the devices it syncs with (and in your backups), no account needed. Sign in to YouTube Music for playlists on your account.</string>
     <string name="private_text">Private</string>
     <string name="unlisted">Unlisted</string>
     <string name="public_text">Public</string>
@@ -6298,6 +6300,9 @@
     <string name="device_sync_pair_body">It gets your playlists, Looks and Replay from this phone, and your changes go both ways from then on.</string>
     <string name="device_sync_other_account">%1$s is signed in to another YouTube account, so it won\'t sync. Sign in to the same account on both, then pair again.</string>
     <string name="device_sync_suspended">Synced with another YouTube account. Pair again to sync.</string>
+    <string name="device_sync_pair_then_sign_in">Then Prism asks whether to sign %1$s in to your YouTube Music too.</string>
+    <string name="device_sync_pair_signed_out">This phone isn\'t signed in, so this only pairs %1$s for sync. It won\'t sign it in.</string>
+    <string name="device_sync_pair_note">The code you scanned is for %1$s at %2$s on your network. Pair only if it\'s the computer in front of you.</string>
     <!-- Phone/desktop sync: why a sync didn't finish (after "Couldn't sync: ") -->
     <string name="sync_failed_unreachable">Your other device didn\'t answer. Check that both are on the same Wi-Fi with Prism open.</string>
     <string name="sync_failed_not_paired">Your other device doesn\'t know this one anymore. Pair them again with the QR code.</string>

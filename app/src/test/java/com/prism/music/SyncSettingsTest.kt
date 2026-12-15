@@ -249,4 +249,67 @@ class SyncSettingsTest : ListeningPageHarness(SettingsPageId.SPEAKERS_TVS_BROWSE
         compose.waitUntil(5_000) { container.handoff.syncPairings.peers.value.isEmpty() }
         assertEquals(SyncIdentity.Unknown, container.handoff.syncIdentity)
     }
+
+    private fun showHandoffDialogs() = compose.setContent {
+        androidx.compose.runtime.CompositionLocalProvider(com.prism.music.ui.theme.LocalContainer provides container) {
+            com.prism.music.ui.theme.PrismTheme(stored, artworkColor = null) { com.prism.music.ui.components.HandoffDialogs() }
+        }
+    }
+
+    private fun shows(text: String) = compose.onAllNodes(hasText(text, substring = true)).fetchSemanticsNodes().isNotEmpty()
+
+    /**
+     * A new Prism playlist (signed out) says where it's kept: on this phone alone with no sync pairing, and on the
+     * devices it syncs with too once a computer is paired. The empty list's line says the same.
+     */
+    @Test fun aNewPrismPlaylistSaysItSyncsOnlyWhenPaired() {
+        compose.setContent {
+            androidx.compose.runtime.CompositionLocalProvider(com.prism.music.ui.theme.LocalContainer provides container) {
+                com.prism.music.ui.theme.PrismTheme(stored, artworkColor = null) {
+                    // NewPlaylistDialog's own line, without its text field (whose cursor never lets Robolectric idle).
+                    androidx.compose.material3.Text(com.prism.music.ui.components.keptWhereNote(com.prism.music.ui.components.syncPaired()))
+                }
+            }
+        }
+        compose.waitUntil(5_000) { shows(tr(R.string.kept_on_this_phone_and_in)) }
+        assertFalse(shows(tr(R.string.kept_on_this_phone_and_synced)))
+        pairComputer()
+        compose.waitUntil(5_000) { shows(tr(R.string.kept_on_this_phone_and_synced)) }
+        assertFalse(shows(tr(R.string.kept_on_this_phone_and_in)))
+        assertEquals(tr(R.string.make_your_first_playlist_it_s), com.prism.music.ui.components.firstPlaylistNote(false))
+        assertEquals(tr(R.string.make_your_first_playlist_synced), com.prism.music.ui.components.firstPlaylistNote(true))
+        assertTrue(tr(R.string.kept_on_this_phone_and_synced) != tr(R.string.kept_on_this_phone_and_in))
+    }
+
+    /**
+     * A computer's QR that asks for a sign-in too (s=1&y=1): a signed-out phone says it only pairs for sync, never that
+     * it signs the computer in; a signed-in one says the sign-in is asked next. Either way the note says computer, not TV.
+     */
+    @Test fun theSyncAskPromisesASignInOnlyWhenThisPhoneHasOne() {
+        showHandoffDialogs()
+        val link = android.net.Uri.parse("prism://pair?h=192.168.1.20&p=47321&n=DESK&c=482913&s=1&y=1")
+        assertFalse(container.settings.current.isLoggedIn)
+        container.handoff.pairFromLink(link)
+        compose.waitUntil(5_000) { shows(tr(R.string.device_sync_pair_title, "DESK")) }
+        assertTrue(shows(tr(R.string.device_sync_pair_signed_out, "DESK")))
+        assertFalse(shows(tr(R.string.device_sync_pair_then_sign_in, "DESK")))
+        assertTrue(shows(tr(R.string.device_sync_pair_note, "DESK", "192.168.1.20")))
+        assertFalse(shows(tr(R.string.tv_link_pair_note, "DESK", "192.168.1.20")))
+        container.handoff.answerLinkPair(false)
+        compose.waitForIdle()
+        // Signed in: the sign-in is asked for next.
+        kotlinx.coroutines.runBlocking { container.settings.fromBackup(mapOf("cookie" to "s:SAPISID=test; SID=test", "account_name" to "s:Test Listener"), settings = false, accounts = true) }
+        compose.waitUntil(5_000) { container.settings.current.isLoggedIn }
+        container.handoff.pairFromLink(link)
+        compose.waitUntil(5_000) { shows(tr(R.string.device_sync_pair_then_sign_in, "DESK")) }
+        assertFalse(shows(tr(R.string.device_sync_pair_signed_out, "DESK")))
+        container.handoff.answerLinkPair(false)
+        compose.waitForIdle()
+        // Settings → Sync's QR on a signed-in computer (y=1 alone): no word about a sign-in either way.
+        container.handoff.pairFromLink(android.net.Uri.parse("prism://pair?h=192.168.1.20&p=47321&n=DESK&c=482913&y=1"))
+        compose.waitUntil(5_000) { shows(tr(R.string.device_sync_pair_title, "DESK")) }
+        assertFalse(shows(tr(R.string.device_sync_pair_then_sign_in, "DESK")))
+        assertFalse(shows(tr(R.string.device_sync_pair_signed_out, "DESK")))
+        container.handoff.answerLinkPair(false)
+    }
 }

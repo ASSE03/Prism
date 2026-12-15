@@ -184,11 +184,13 @@
     <string name="find_a_playlist">پیدا کردن فهرست پخش</string>
     <string name="your_playlists_show_up_here_once">فهرست‌های پخش شما بعد از همگام‌سازی کتابخانه اینجا نشان داده می‌شوند.</string>
     <string name="make_your_first_playlist_it_s">اولین فهرست پخشتان را بسازید: روی همین گوشی نگه داشته می‌شود و حساب لازم ندارد.</string>
+    <string name="make_your_first_playlist_synced">اولین فهرست پخشتان را بسازید: روی همین گوشی و دستگاه‌هایی که با آن همگام می‌شوند نگه داشته می‌شود و حساب لازم ندارد.</string>
     <string name="already_in">از قبل در %1$s هست</string>
     <string name="added_to_2">%1$s به %2$s اضافه شد</string>
     <string name="couldn_t_add_to">افزودن به %1$s ممکن نشد</string>
     <string name="new_playlist">فهرست پخش جدید</string>
     <string name="kept_on_this_phone_and_in">روی همین گوشی (و در پشتیبان‌هایتان) نگه داشته می‌شود و حساب لازم ندارد. برای فهرست‌های پخش روی حسابتان، وارد YouTube Music شوید.</string>
+    <string name="kept_on_this_phone_and_synced">روی همین گوشی و دستگاه‌هایی که با آن همگام می‌شوند (و در پشتیبان‌هایتان) نگه داشته می‌شود و حساب لازم ندارد. برای فهرست‌های پخش روی حسابتان، وارد YouTube Music شوید.</string>
     <string name="private_text">خصوصی</string>
     <string name="unlisted">فهرست‌نشده</string>
     <string name="public_text">عمومی</string>
@@ -6222,6 +6224,9 @@
     <string name="device_sync_pair_body">فهرست‌های پخش، ظاهرها و Replay این گوشی را می‌گیرد و از آن پس تغییرات در هر دو جهت می‌روند.</string>
     <string name="device_sync_other_account">%1$s با حساب YouTube دیگری وارد شده، پس همگام نمی‌شود. روی هر دو با یک حساب وارد شوید و دوباره جفت کنید.</string>
     <string name="device_sync_suspended">با حساب YouTube دیگری همگام شده است. برای همگام‌سازی دوباره جفت کنید.</string>
+    <string name="device_sync_pair_then_sign_in">بعد Prism می‌پرسد که %1$s هم در YouTube Music شما وارد شود یا نه.</string>
+    <string name="device_sync_pair_signed_out">این گوشی وارد حساب نشده است، پس این کار فقط %1$s را برای همگام‌سازی جفت می‌کند و واردش نمی‌کند.</string>
+    <string name="device_sync_pair_note">کدی که اسکن کردید برای %1$s در %2$s در شبکهٔ شماست. فقط اگر همان رایانه‌ای است که جلوی شماست، جفت کنید.</string>
     <!-- Phone/desktop sync: why a sync didn't finish (after "Couldn't sync: ") -->
     <string name="sync_failed_unreachable">دستگاه دیگرتان پاسخ نداد. مطمئن شوید هر دو به یک Wi-Fi وصل‌اند و Prism باز است.</string>
     <string name="sync_failed_not_paired">دستگاه دیگرتان دیگر این دستگاه را نمی‌شناسد. دوباره با کد QR جفتشان کنید.</string>

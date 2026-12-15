@@ -184,11 +184,13 @@
     <string name="find_a_playlist">Cari playlist</string>
     <string name="your_playlists_show_up_here_once">Playlist kamu muncul di sini setelah koleksimu disinkronkan.</string>
     <string name="make_your_first_playlist_it_s">Buat playlist pertamamu: disimpan di ponsel ini, tanpa perlu akun.</string>
+    <string name="make_your_first_playlist_synced">Buat playlist pertamamu: disimpan di ponsel ini dan perangkat yang tersinkron dengannya, tanpa perlu akun.</string>
     <string name="already_in">Sudah ada di %1$s</string>
     <string name="added_to_2">%1$s ditambahkan ke %2$s</string>
     <string name="couldn_t_add_to">Tidak dapat menambahkan ke %1$s</string>
     <string name="new_playlist">Playlist baru</string>
     <string name="kept_on_this_phone_and_in">Disimpan di ponsel ini (dan di cadanganmu), tanpa perlu akun. Login ke YouTube Music untuk playlist di akunmu.</string>
+    <string name="kept_on_this_phone_and_synced">Disimpan di ponsel ini dan perangkat yang tersinkron dengannya (dan di cadanganmu), tanpa perlu akun. Login ke YouTube Music untuk playlist di akunmu.</string>
     <string name="private_text">Pribadi</string>
     <string name="unlisted">Tidak publik</string>
     <string name="public_text">Publik</string>
@@ -6131,6 +6133,9 @@
     <string name="device_sync_pair_body">Ia mendapat playlist, Look, dan Replay dari ponsel ini, lalu perubahan Anda berjalan dua arah sejak itu.</string>
     <string name="device_sync_other_account">%1$s masuk dengan akun YouTube lain, jadi tidak akan disinkronkan. Masuk dengan akun yang sama di keduanya, lalu sambungkan lagi.</string>
     <string name="device_sync_suspended">Disinkronkan dengan akun YouTube lain. Sambungkan lagi untuk menyinkronkan.</string>
+    <string name="device_sync_pair_then_sign_in">Lalu Prism menanyakan apakah %1$s juga ingin login ke YouTube Music-mu.</string>
+    <string name="device_sync_pair_signed_out">Ponsel ini belum login, jadi ini hanya menyambungkan %1$s untuk sinkronisasi. Tidak akan membuatnya login.</string>
+    <string name="device_sync_pair_note">Kode yang kamu pindai untuk %1$s di %2$s pada jaringanmu. Sambungkan hanya jika itu komputer di depanmu.</string>
     <!-- Phone/desktop sync: why a sync didn't finish (after "Couldn't sync: ") -->
     <string name="sync_failed_unreachable">Perangkat Anda yang lain tidak menjawab. Pastikan keduanya terhubung ke Wi-Fi yang sama dan Prism terbuka.</string>
     <string name="sync_failed_not_paired">Perangkat Anda yang lain tidak lagi mengenali perangkat ini. Sambungkan lagi dengan kode QR.</string>

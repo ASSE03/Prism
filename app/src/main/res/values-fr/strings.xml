@@ -184,11 +184,13 @@
     <string name="find_a_playlist">Trouver une playlist</string>
     <string name="your_playlists_show_up_here_once">Vos playlists apparaîtront ici une fois votre bibliothèque synchronisée.</string>
     <string name="make_your_first_playlist_it_s">Créez votre première playlist : elle est conservée sur ce téléphone, sans compte.</string>
+    <string name="make_your_first_playlist_synced">Créez votre première playlist : elle est conservée sur ce téléphone et sur les appareils avec lesquels il se synchronise, sans compte.</string>
     <string name="already_in">Déjà dans %1$s</string>
     <string name="added_to_2">%1$s ajouté à %2$s</string>
     <string name="couldn_t_add_to">Impossible d’ajouter à %1$s</string>
     <string name="new_playlist">Nouvelle playlist</string>
     <string name="kept_on_this_phone_and_in">Conservée sur ce téléphone (et dans vos sauvegardes), sans compte. Connectez-vous à YouTube Music pour avoir des playlists sur votre compte.</string>
+    <string name="kept_on_this_phone_and_synced">Conservée sur ce téléphone et sur les appareils avec lesquels il se synchronise (et dans vos sauvegardes), sans compte. Connectez-vous à YouTube Music pour avoir des playlists sur votre compte.</string>
     <string name="private_text">Privée</string>
     <string name="unlisted">Non répertoriée</string>
     <string name="public_text">Publique</string>
@@ -6313,6 +6315,9 @@
     <string name="device_sync_pair_body">Il reçoit vos playlists, Looks et Replay de ce téléphone, et vos changements vont ensuite dans les deux sens.</string>
     <string name="device_sync_other_account">%1$s est connecté à un autre compte YouTube, il ne se synchronisera donc pas. Connectez-vous au même compte sur les deux, puis associez de nouveau.</string>
     <string name="device_sync_suspended">Synchronisé avec un autre compte YouTube. Associez de nouveau pour synchroniser.</string>
+    <string name="device_sync_pair_then_sign_in">Prism demande ensuite s’il faut aussi connecter %1$s à votre YouTube Music.</string>
+    <string name="device_sync_pair_signed_out">Ce téléphone n’est pas connecté, donc cela associe seulement %1$s pour la synchronisation. Il ne le connectera pas.</string>
+    <string name="device_sync_pair_note">Le code scanné correspond à %1$s à l’adresse %2$s sur votre réseau. N’associez que s’il s’agit de l’ordinateur devant vous.</string>
     <!-- Phone/desktop sync: why a sync didn't finish (after "Couldn't sync: ") -->
     <string name="sync_failed_unreachable">Votre autre appareil n’a pas répondu. Vérifiez que les deux sont sur le même Wi-Fi avec Prism ouvert.</string>
     <string name="sync_failed_not_paired">Votre autre appareil ne reconnaît plus celui-ci. Associez-les à nouveau avec le code QR.</string>

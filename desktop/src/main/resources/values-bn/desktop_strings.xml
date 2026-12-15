@@ -150,7 +150,7 @@
     <string name="d_signin_title">আপনার YouTube Music নিয়ে আসুন</string>
     <string name="d_signin_intro">আপনার পছন্দ, প্লেলিস্ট আর ইতিহাস। সাইন-ইন এই কম্পিউটারেই থাকে, আপনার Windows অ্যাকাউন্টের জন্য সিল করা; Prism-এর কোনো সার্ভার নেই।</string>
     <string name="d_signin_from_phone">আপনার ফোন থেকে</string>
-    <string name="d_signin_from_phone_how">ফোনের ক্যামেরা দিয়ে এটি স্ক্যান করে Prism-এ খুলুন, তারপর সাইন-ইন পাঠাতে রাজি হন।</string>
+    <string name="d_signin_from_phone_how_2">ফোনের ক্যামেরা দিয়ে এটি স্ক্যান করে Prism-এ খুলুন। এটি সিঙ্কের জন্য এই কম্পিউটারকে পেয়ার করে, আর আপনার ফোন সাইন ইন করা থাকলে এটিকেও সাইন ইন করায়।</string>
     <string name="d_signin_or_enter">কোড %1$s</string>
     <string name="d_signin_link">অথবা ফোনে এই লিংকটি খুলুন:</string>
     <string name="d_signin_phone_version">আপনার ফোনে Prism-এর এমন সংস্করণ দরকার যা তার সাইন-ইন কম্পিউটারে পাঠাতে পারে।</string>
@@ -158,6 +158,7 @@
     <string name="d_signin_port_busy">Prism এখানে ফোনের জন্য অপেক্ষা করতে পারেনি। বদলে ব্যাকআপ ফাইল ব্যবহার করুন।</string>
     <string name="d_signin_waiting">আপনার ফোনের অপেক্ষায়…</string>
     <string name="d_signin_paired_with">%1$s-এর সাথে পেয়ার হয়েছে। সাইন-ইনের অপেক্ষায়…</string>
+    <string name="d_signin_paired_sync">সিঙ্কের জন্য %1$s-এর সাথে পেয়ার হয়েছে। সাইন ইনও করতে চাইলে সাইন ইন করা ফোন দিয়ে QR কোড স্ক্যান করুন।</string>
     <string name="d_signin_from_backup">ব্যাকআপ ফাইল থেকে</string>
     <string name="d_signin_from_backup_how">ফোনে বানানো একটি ব্যাকআপ বেছে নিন (সেটিংস › ব্যাকআপ ও সম্পর্কে, ‘অ্যাকাউন্ট’ টিক দিয়ে)। শুধু তার সাইন-ইনটি ব্যবহার করা হয়।</string>
     <string name="d_signin_choose_file">ফাইল বেছে নিন</string>
@@ -462,11 +463,11 @@
     <string name="d_sync_failed">আপনার Prism আনা যায়নি: %1$s</string>
     <string name="d_sync_scan">ফোনের ক্যামেরা দিয়ে এই QR কোডটি স্ক্যান করুন</string>
     <string name="d_sync_typed">স্ক্যান হচ্ছে না? ফোনে %1$s-এ ট্যাপ করে %2$s আর %3$s লিখুন।</string>
-    <string name="d_whats_new_sync">এখানে QR কোডটি ফোনের ক্যামেরা দিয়ে স্ক্যান করুন: Prism সাইন ইন করে আপনার প্লেলিস্ট, Looks আর Replay নিয়ে আসে। একই ওয়াই-ফাইয়ে সেগুলো সিঙ্কে থাকে। এটা %1$s-এ আছে।</string>
+    <string name="d_whats_new_sync_2">এখানে QR কোডটি ফোনের ক্যামেরা দিয়ে স্ক্যান করুন: Prism আপনার প্লেলিস্ট, Looks আর Replay নিয়ে আসে, আর একই ওয়াই-ফাইয়ে সেগুলো সিঙ্কে থাকে। এটা %1$s-এ আছে।</string>
     <string name="d_sync_too_long">অনেক সময় লাগল। দেখুন ফোনটি একই ওয়াই-ফাইয়ে আছে আর Prism খোলা আছে।</string>
     <string name="d_sync_not_pairing">%1$s এখন সিঙ্কের জন্য পেয়ার করছে না। এতে %2$s খুলে আবার চেষ্টা করুন।</string>
     <string name="d_sync_sign_in_first">%1$s-এ সাইন ইন করা নেই। এর বদলে এর QR কোড স্ক্যান করুন: এতে এটি সাইন ইন হয়ে পেয়ার হয়।</string>
-    <string name="d_sync_scan_signed_out">এখানে সাইন আউট করা: ফোনের ক্যামেরা দিয়ে QR কোড স্ক্যান করুন। এতে এই কম্পিউটার সাইন ইন হয়ে পেয়ার হয়।</string>
+    <string name="d_sync_scan_signed_out_2">এখানে সাইন আউট করা: ফোনের ক্যামেরা দিয়ে QR কোড স্ক্যান করুন। এতে সিঙ্কের জন্য এই কম্পিউটার পেয়ার হয়, আর আপনার ফোন সাইন ইন করা থাকলে এটিও সাইন ইন হয়।</string>
     <string name="d_sync_waiting">ফোনের অপেক্ষায়। শিগগিরই সিঙ্ক না হলে আবার QR কোড স্ক্যান করুন।</string>
     <string name="d_sync_mark_failed">%1$s-এ সাইন ইন হয়েছে, কিন্তু সিঙ্কের পেয়ারিং সেভ করা যায়নি। আবার এর QR কোড স্ক্যান করুন।</string>
     <string name="d_sync_firewall">Windows জিজ্ঞেস করতে পারে Prism আপনার নেটওয়ার্ক ব্যবহার করতে পারবে কি না। “অনুমতি দিন” বেছে নিন। Windows সেটিংসে আপনার বাড়ির Wi-Fi “ব্যক্তিগত” করে রাখুন।</string>

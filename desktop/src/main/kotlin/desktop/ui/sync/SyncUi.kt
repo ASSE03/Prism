@@ -220,8 +220,9 @@ private fun PairPanel(panel: SyncPanel) {
         val c = code
         val signedOut by panel.signedOut.collectAsState()
         if (signedOut) {
-            // Typing the code can't sign this computer in: only the QR does (it carries the phone's sign-in after it).
-            Text(tr(R.string.d_sync_scan_signed_out), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag(SyncTags.SIGNED_OUT))
+            // Typing the code can't sign this computer in: only the QR can (it carries the phone's sign-in after it, when the
+            // phone has one: a signed-out phone only pairs for sync, so the words promise the sign-in only if it's there).
+            Text(tr(R.string.d_sync_scan_signed_out_2), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag(SyncTags.SIGNED_OUT))
         } else if (c != null && address != null) {
             Text(
                 tr(R.string.d_sync_typed, tr(R.string.device_sync_type), address, "${c.take(3)} ${c.drop(3)}"),

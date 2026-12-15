@@ -184,11 +184,13 @@
     <string name="find_a_playlist">Trova una playlist</string>
     <string name="your_playlists_show_up_here_once">Le tue playlist compaiono qui dopo la sincronizzazione della raccolta.</string>
     <string name="make_your_first_playlist_it_s">Crea la tua prima playlist: resta su questo telefono, nessun account necessario.</string>
+    <string name="make_your_first_playlist_synced">Crea la tua prima playlist: resta su questo telefono e sui dispositivi con cui si sincronizza, nessun account necessario.</string>
     <string name="already_in">Già in %1$s</string>
     <string name="added_to_2">%1$s aggiunto a %2$s</string>
     <string name="couldn_t_add_to">Impossibile aggiungere a %1$s</string>
     <string name="new_playlist">Nuova playlist</string>
     <string name="kept_on_this_phone_and_in">Resta su questo telefono (e nei tuoi backup), nessun account necessario. Accedi a YouTube Music per avere playlist sul tuo account.</string>
+    <string name="kept_on_this_phone_and_synced">Resta su questo telefono e sui dispositivi con cui si sincronizza (e nei tuoi backup), nessun account necessario. Accedi a YouTube Music per avere playlist sul tuo account.</string>
     <string name="private_text">Privata</string>
     <string name="unlisted">Non in elenco</string>
     <string name="public_text">Pubblica</string>
@@ -6313,6 +6315,9 @@
     <string name="device_sync_pair_body">Riceve playlist, Look e Replay da questo telefono, e da lì le modifiche vanno in entrambe le direzioni.</string>
     <string name="device_sync_other_account">%1$s ha effettuato l\'accesso con un altro account YouTube, quindi non si sincronizzerà. Accedi con lo stesso account su entrambi, poi associa di nuovo.</string>
     <string name="device_sync_suspended">Sincronizzato con un altro account YouTube. Associa di nuovo per sincronizzare.</string>
+    <string name="device_sync_pair_then_sign_in">Poi Prism chiede se far accedere anche %1$s al tuo YouTube Music.</string>
+    <string name="device_sync_pair_signed_out">Questo telefono non ha effettuato l’accesso, quindi questo associa %1$s solo per la sincronizzazione. Non lo farà accedere.</string>
+    <string name="device_sync_pair_note">Il codice scansionato è di %1$s all’indirizzo %2$s sulla tua rete. Associa solo se è il computer davanti a te.</string>
     <!-- Phone/desktop sync: why a sync didn't finish (after "Couldn't sync: ") -->
     <string name="sync_failed_unreachable">L\'altro tuo dispositivo non ha risposto. Controlla che siano sulla stessa rete Wi-Fi e che Prism sia aperto.</string>
     <string name="sync_failed_not_paired">L\'altro tuo dispositivo non riconosce più questo. Associali di nuovo con il codice QR.</string>

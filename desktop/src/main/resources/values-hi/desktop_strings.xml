@@ -150,7 +150,7 @@
     <string name="d_signin_title">अपना YouTube Music लाएं</string>
     <string name="d_signin_intro">आपकी पसंद, प्लेलिस्ट और इतिहास। साइन-इन इसी कंप्यूटर पर रहता है, आपके Windows खाते के लिए सील किया हुआ; Prism का कोई सर्वर नहीं है।</string>
     <string name="d_signin_from_phone">अपने फ़ोन से</string>
-    <string name="d_signin_from_phone_how">इसे फ़ोन के कैमरे से स्कैन करके Prism में खोलें, फिर साइन-इन भेजने के लिए हां कहें।</string>
+    <string name="d_signin_from_phone_how_2">इसे फ़ोन के कैमरे से स्कैन करके Prism में खोलें। यह इस कंप्यूटर को सिंक के लिए पेयर करता है, और आपका फ़ोन साइन इन हो तो इसे भी साइन इन कर देता है।</string>
     <string name="d_signin_or_enter">कोड %1$s</string>
     <string name="d_signin_link">या यह लिंक फ़ोन पर खोलें:</string>
     <string name="d_signin_phone_version">आपके फ़ोन पर Prism का ऐसा वर्शन चाहिए जो अपना साइन-इन कंप्यूटर को भेज सके।</string>
@@ -158,6 +158,7 @@
     <string name="d_signin_port_busy">Prism यहां फ़ोन का इंतज़ार नहीं कर सका। इसके बजाय बैकअप फ़ाइल इस्तेमाल करें।</string>
     <string name="d_signin_waiting">आपके फ़ोन का इंतज़ार…</string>
     <string name="d_signin_paired_with">%1$s से पेयर हो गया। साइन-इन का इंतज़ार…</string>
+    <string name="d_signin_paired_sync">सिंक के लिए %1$s से पेयर हो गया। साइन इन भी करना हो तो साइन इन वाले फ़ोन से QR कोड स्कैन करें।</string>
     <string name="d_signin_from_backup">बैकअप फ़ाइल से</string>
     <string name="d_signin_from_backup_how">फ़ोन पर बनाया गया बैकअप चुनें (सेटिंग › बैकअप &amp; जानकारी, \'खाते\' पर टिक के साथ)। उसमें से सिर्फ़ साइन-इन इस्तेमाल होता है।</string>
     <string name="d_signin_choose_file">फ़ाइल चुनें</string>
@@ -462,11 +463,11 @@
     <string name="d_sync_failed">आपका Prism नहीं लाया जा सका: %1$s</string>
     <string name="d_sync_scan">यह QR कोड अपने फ़ोन के कैमरे से स्कैन करें</string>
     <string name="d_sync_typed">स्कैन नहीं हो रहा? फ़ोन पर %1$s पर टैप करें और %2$s और %3$s डालें।</string>
-    <string name="d_whats_new_sync">यहाँ दिखा QR कोड फ़ोन के कैमरे से स्कैन करें: Prism साइन इन करके आपकी प्लेलिस्ट, Looks और Replay ले आता है। एक ही वाई-फ़ाई पर वे सिंक रहते हैं। यह %1$s में है।</string>
+    <string name="d_whats_new_sync_2">यहाँ QR कोड फ़ोन के कैमरे से स्कैन करें: Prism आपकी प्लेलिस्ट, Looks और Replay ले आता है, और एक ही वाई-फ़ाई पर वे सिंक रहते हैं। यह %1$s में है।</string>
     <string name="d_sync_too_long">बहुत देर लगी। देखें कि फ़ोन उसी वाई-फ़ाई पर है और Prism खुला है।</string>
     <string name="d_sync_not_pairing">%1$s अभी सिंक के लिए नहीं जोड़ रहा। उस पर %2$s खोलें, फिर दोबारा कोशिश करें।</string>
     <string name="d_sync_sign_in_first">%1$s में साइन इन नहीं है। इसके बजाय उसका QR कोड स्कैन करें: इससे वह साइन इन होकर जुड़ जाता है।</string>
-    <string name="d_sync_scan_signed_out">यहाँ साइन आउट है: फ़ोन के कैमरे से QR कोड स्कैन करें। इससे यह कंप्यूटर साइन इन होकर जुड़ जाता है।</string>
+    <string name="d_sync_scan_signed_out_2">यहाँ साइन आउट है: फ़ोन के कैमरे से QR कोड स्कैन करें। इससे यह कंप्यूटर सिंक के लिए पेयर होता है, और आपका फ़ोन साइन इन हो तो यह भी साइन इन हो जाता है।</string>
     <string name="d_sync_waiting">फ़ोन का इंतज़ार है। अगर जल्दी सिंक न हो, तो QR कोड फिर से स्कैन करें।</string>
     <string name="d_sync_mark_failed">%1$s पर साइन इन हो गया, लेकिन सिंक की जोड़ी सेव नहीं हो सकी। उसका QR कोड फिर से स्कैन करें।</string>
     <string name="d_sync_firewall">Windows पूछ सकता है कि क्या Prism आपके नेटवर्क का उपयोग कर सकता है। “पहुँच की अनुमति दें” चुनें। Windows सेटिंग्स में आपका घर का Wi-Fi “निजी” पर सेट होना चाहिए।</string>

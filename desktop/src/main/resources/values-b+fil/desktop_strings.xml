@@ -150,7 +150,7 @@
     <string name="d_signin_title">Dalhin ang YouTube Music mo</string>
     <string name="d_signin_intro">Ang mga like, playlist at history mo. Nananatili ang sign-in sa computer na ito, selyado para sa Windows account mo; walang server ang Prism.</string>
     <string name="d_signin_from_phone">Mula sa phone mo</string>
-    <string name="d_signin_from_phone_how">I-scan ito gamit ang camera ng phone mo at buksan sa Prism, tapos pumayag na ipadala ang sign-in.</string>
+    <string name="d_signin_from_phone_how_2">I-scan ito gamit ang camera ng phone mo at buksan sa Prism. Ipa-pair nito ang computer na ito para mag-sync, at isasa-sign in ito kung naka-sign in ang phone mo.</string>
     <string name="d_signin_or_enter">Code %1$s</string>
     <string name="d_signin_link">O buksan ang link na ito sa phone:</string>
     <string name="d_signin_phone_version">Kailangan ng phone mo ng bersyon ng Prism na kayang magpadala ng sign-in sa computer.</string>
@@ -158,6 +158,7 @@
     <string name="d_signin_port_busy">Hindi makapaghintay ng phone ang Prism dito. Gumamit na lang ng backup file.</string>
     <string name="d_signin_waiting">Hinihintay ang phone mo…</string>
     <string name="d_signin_paired_with">Naka-pair sa %1$s. Hinihintay ang sign-in…</string>
+    <string name="d_signin_paired_sync">Naka-pair sa %1$s para mag-sync. Para mag-sign in din, i-scan ang QR code gamit ang phone na naka-sign in.</string>
     <string name="d_signin_from_backup">Mula sa backup file</string>
     <string name="d_signin_from_backup_how">Pumili ng backup na ginawa sa phone mo (Mga Setting › Backup at tungkol, na may tsek ang Mga account). Ang sign-in lang nito ang gagamitin.</string>
     <string name="d_signin_choose_file">Pumili ng file</string>
@@ -462,11 +463,11 @@
     <string name="d_sync_failed">Hindi madala ang Prism mo: %1$s</string>
     <string name="d_sync_scan">I-scan ang QR code na ito gamit ang camera ng telepono mo</string>
     <string name="d_sync_typed">Hindi ma-scan? Sa telepono mo, i-tap ang %1$s at ilagay ang %2$s at %3$s.</string>
-    <string name="d_whats_new_sync">I-scan dito ang QR code gamit ang camera ng telepono: magsa-sign in ang Prism at dadalhin ang mga playlist, Look at Replay mo. Sa parehong Wi-Fi, mananatili silang naka-sync. Nasa %1$s ito.</string>
+    <string name="d_whats_new_sync_2">I-scan dito ang QR code gamit ang camera ng phone mo: dadalhin ng Prism ang mga playlist, Look at Replay mo, at sa parehong Wi-Fi mananatili silang naka-sync. Nasa %1$s ito.</string>
     <string name="d_sync_too_long">Masyadong natagalan. Tiyaking nasa parehong Wi-Fi ang telepono mo at bukas ang Prism.</string>
     <string name="d_sync_not_pairing">Hindi nagpapares ang %1$s para sa sync ngayon. Buksan ang %2$s doon, saka subukan ulit.</string>
     <string name="d_sync_sign_in_first">Hindi naka-sign in ang %1$s. I-scan na lang ang QR code nito: magsa-sign in ito at magpapares.</string>
-    <string name="d_sync_scan_signed_out">Naka-sign out dito: i-scan ang QR code gamit ang camera ng telepono. Magsa-sign in ang computer na ito at magpapares.</string>
+    <string name="d_sync_scan_signed_out_2">Naka-sign out dito: i-scan ang QR code gamit ang camera ng phone mo. Ipa-pair nito ang computer na ito para mag-sync, at isasa-sign in ito kung naka-sign in ang phone mo.</string>
     <string name="d_sync_waiting">Hinihintay ang telepono. Kung hindi pa ito mag-sync agad, i-scan ulit ang QR code.</string>
     <string name="d_sync_mark_failed">Naka-sign in na sa %1$s, pero hindi na-save ang pagpapares para sa sync. I-scan ulit ang QR code nito.</string>
     <string name="d_sync_firewall">Maaaring itanong ng Windows kung puwedeng gamitin ng Prism ang network mo. Piliin ang Payagan. Dapat nakatakda sa Pribado ang Wi-Fi mo sa bahay sa mga setting ng Windows.</string>

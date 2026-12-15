@@ -150,7 +150,7 @@
     <string name="d_signin_title">Porta il tuo YouTube Music</string>
     <string name="d_signin_intro">I tuoi Mi piace, le playlist e la cronologia. L'accesso resta su questo computer, protetto per il tuo account Windows; Prism non ha un server.</string>
     <string name="d_signin_from_phone">Dal telefono</string>
-    <string name="d_signin_from_phone_how">Inquadra questo con la fotocamera del telefono, aprilo in Prism e conferma l'invio dell'accesso.</string>
+    <string name="d_signin_from_phone_how_2">Inquadra questo con la fotocamera del telefono e aprilo in Prism. Associa questo computer per la sincronizzazione e lo fa accedere se il telefono ha effettuato l\'accesso.</string>
     <string name="d_signin_or_enter">Codice %1$s</string>
     <string name="d_signin_link">Oppure apri questo link sul telefono:</string>
     <string name="d_signin_phone_version">Sul telefono serve una versione di Prism che possa inviare il suo accesso a un computer.</string>
@@ -158,6 +158,7 @@
     <string name="d_signin_port_busy">Prism non è riuscito a mettersi in ascolto del telefono. Usa invece un file di backup.</string>
     <string name="d_signin_waiting">In attesa del tuo telefono…</string>
     <string name="d_signin_paired_with">Associato a %1$s. In attesa dell'accesso…</string>
+    <string name="d_signin_paired_sync">Associato a %1$s per la sincronizzazione. Per accedere anche, scansiona il codice QR con un telefono che ha effettuato l\'accesso.</string>
     <string name="d_signin_from_backup">Da un file di backup</string>
     <string name="d_signin_from_backup_how">Scegli un backup creato sul telefono (Impostazioni › Backup e informazioni, con Account spuntato). Viene usato solo il suo accesso.</string>
     <string name="d_signin_choose_file">Scegli file</string>
@@ -463,11 +464,11 @@
     <string name="d_sync_failed">Impossibile portare il tuo Prism: %1$s</string>
     <string name="d_sync_scan">Scansiona questo codice QR con la fotocamera del telefono</string>
     <string name="d_sync_typed">Non riesci a scansionarlo? Sul telefono, tocca %1$s e inserisci %2$s e %3$s.</string>
-    <string name="d_whats_new_sync">Scansiona qui il codice QR con la fotocamera del telefono: Prism accede e porta playlist, Look e Replay. Sulla stessa Wi-Fi restano sincronizzati. Lo trovi in %1$s.</string>
+    <string name="d_whats_new_sync_2">Scansiona qui il codice QR con la fotocamera del telefono: Prism porta playlist, Look e Replay, e sulla stessa Wi-Fi restano sincronizzati. Lo trovi in %1$s.</string>
     <string name="d_sync_too_long">Ci è voluto troppo. Controlla che il telefono sia sulla stessa Wi-Fi con Prism aperto.</string>
     <string name="d_sync_not_pairing">%1$s non sta associando per la sincronizzazione ora. Apri %2$s lì, poi riprova.</string>
     <string name="d_sync_sign_in_first">%1$s non ha effettuato l\'accesso. Scansiona invece il suo codice QR: così accede e si associa.</string>
-    <string name="d_sync_scan_signed_out">Accesso non effettuato qui: scansiona il codice QR con la fotocamera del telefono. Fa accedere questo computer e lo associa.</string>
+    <string name="d_sync_scan_signed_out_2">Accesso non effettuato qui: scansiona il codice QR con la fotocamera del telefono. Associa questo computer per la sincronizzazione e lo fa accedere se il telefono ha effettuato l\'accesso.</string>
     <string name="d_sync_waiting">In attesa del telefono. Se non si sincronizza a breve, scansiona di nuovo il codice QR.</string>
     <string name="d_sync_mark_failed">Accesso effettuato su %1$s, ma non è stato possibile salvare l\'associazione per la sincronizzazione. Scansiona di nuovo il suo codice QR.</string>
     <string name="d_sync_firewall">Windows potrebbe chiedere se Prism può usare la tua rete. Scegli Consenti accesso. La tua Wi-Fi di casa dovrebbe essere impostata su Privata nelle impostazioni di Windows.</string>

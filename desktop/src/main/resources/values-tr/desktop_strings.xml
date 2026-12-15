@@ -150,7 +150,7 @@
     <string name="d_signin_title">YouTube Music\'ini getir</string>
     <string name="d_signin_intro">Beğenilerin, çalma listelerin ve geçmişin. Oturum bu bilgisayarda kalır, Windows hesabına özel olarak mühürlenir; Prism\'in sunucusu yok.</string>
     <string name="d_signin_from_phone">Telefonundan</string>
-    <string name="d_signin_from_phone_how">Bunu telefonunun kamerasıyla tara, Prism\'de aç, sonra oturumu göndermeyi onayla.</string>
+    <string name="d_signin_from_phone_how_2">Bunu telefonunun kamerasıyla tara ve Prism\'de aç. Bu bilgisayarı eşitleme için eşler, telefonunda oturum açıksa bilgisayarda da oturum açar.</string>
     <string name="d_signin_or_enter">Kod %1$s</string>
     <string name="d_signin_link">Ya da bu bağlantıyı telefonda aç:</string>
     <string name="d_signin_phone_version">Telefonunda, oturumunu bilgisayara gönderebilen bir Prism sürümü gerekiyor.</string>
@@ -158,6 +158,7 @@
     <string name="d_signin_port_busy">Prism burada telefonu dinleyemedi. Bunun yerine bir yedek dosyası kullan.</string>
     <string name="d_signin_waiting">Telefonun bekleniyor…</string>
     <string name="d_signin_paired_with">%1$s ile eşleşti. Oturum bekleniyor…</string>
+    <string name="d_signin_paired_sync">%1$s ile eşitleme için eşleşti. Oturum da açmak için QR kodunu oturumu açık bir telefonla tara.</string>
     <string name="d_signin_from_backup">Yedek dosyasından</string>
     <string name="d_signin_from_backup_how">Telefonunda alınmış bir yedek seç (Ayarlar › Yedek ve hakkında, Hesaplar işaretli). Yalnızca içindeki oturum kullanılır.</string>
     <string name="d_signin_choose_file">Dosya seç</string>
@@ -462,11 +463,11 @@
     <string name="d_sync_failed">Prism\'in getirilemedi: %1$s</string>
     <string name="d_sync_scan">Bu QR kodunu telefonunun kamerasıyla tara</string>
     <string name="d_sync_typed">Taranmıyor mu? Telefonunda %1$s seçeneğine dokun ve %2$s ile %3$s yaz.</string>
-    <string name="d_whats_new_sync">QR kodunu buradan telefonunun kamerasıyla tara: Prism oturum açar ve çalma listelerini, Look\'larını ve Replay\'i getirir. Aynı Wi-Fi\'da eşit kalırlar. Yeri: %1$s.</string>
+    <string name="d_whats_new_sync_2">QR kodunu buradan telefonunun kamerasıyla tara: Prism çalma listelerini, Look\'larını ve Replay\'i getirir, aynı Wi-Fi\'da eşit kalırlar. Yeri: %1$s.</string>
     <string name="d_sync_too_long">Çok uzun sürdü. Telefonunun aynı Wi-Fi\'da olduğunu ve Prism\'in açık olduğunu kontrol et.</string>
     <string name="d_sync_not_pairing">%1$s şu anda senkronizasyon için eşleme yapmıyor. Orada %2$s\'yi açın ve tekrar deneyin.</string>
     <string name="d_sync_sign_in_first">%1$s oturum açmamış. Bunun yerine QR kodunu tarayın: bu, oturum açar ve eşler.</string>
-    <string name="d_sync_scan_signed_out">Burada oturum kapalı: QR kodunu telefonunuzun kamerasıyla tarayın. Bu bilgisayarda oturum açar ve onu eşler.</string>
+    <string name="d_sync_scan_signed_out_2">Burada oturum kapalı: QR kodunu telefonunun kamerasıyla tara. Bu bilgisayarı eşitleme için eşler, telefonunda oturum açıksa bilgisayarda da oturum açar.</string>
     <string name="d_sync_waiting">Telefon bekleniyor. Yakında senkronize olmazsa QR kodunu yeniden tarayın.</string>
     <string name="d_sync_mark_failed">%1$s üzerinde oturum açıldı ama senkronizasyon eşlemesi kaydedilemedi. QR kodunu yeniden tarayın.</string>
     <string name="d_sync_firewall">Windows, Prism\'in ağını kullanıp kullanamayacağını sorabilir. Erişime izin ver\'i seç. Evdeki Wi-Fi\'ın Windows ayarlarında Özel olarak ayarlanmış olmalı.</string>

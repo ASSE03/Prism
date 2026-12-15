@@ -184,11 +184,13 @@
     <string name="find_a_playlist">Çalma listesi bul</string>
     <string name="your_playlists_show_up_here_once">Kitaplığın eşitlendiğinde çalma listelerin burada görünür.</string>
     <string name="make_your_first_playlist_it_s">İlk çalma listeni oluştur: bu telefonda saklanır, hesap gerekmez.</string>
+    <string name="make_your_first_playlist_synced">İlk çalma listeni oluştur: bu telefonda ve eşitlendiği cihazlarda saklanır, hesap gerekmez.</string>
     <string name="already_in">Zaten burada: %1$s</string>
     <string name="added_to_2">%1$s, %2$s listesine eklendi</string>
     <string name="couldn_t_add_to">Eklenemedi: %1$s</string>
     <string name="new_playlist">Yeni çalma listesi</string>
     <string name="kept_on_this_phone_and_in">Bu telefonda (ve yedeklerinde) saklanır, hesap gerekmez. Hesabındaki çalma listeleri için YouTube Music\'te oturum aç.</string>
+    <string name="kept_on_this_phone_and_synced">Bu telefonda ve eşitlendiği cihazlarda (ve yedeklerinde) saklanır, hesap gerekmez. Hesabındaki çalma listeleri için YouTube Music\'te oturum aç.</string>
     <string name="private_text">Gizli</string>
     <string name="unlisted">Liste dışı</string>
     <string name="public_text">Herkese açık</string>
@@ -6222,6 +6224,9 @@
     <string name="device_sync_pair_body">Bu telefondaki çalma listelerini, Look\'ları ve Replay\'i alır; sonrasında değişiklikler iki yönde gider.</string>
     <string name="device_sync_other_account">%1$s başka bir YouTube hesabında oturum açmış, bu yüzden eşitlenmez. İkisinde de aynı hesapla oturum aç, sonra yeniden eşle.</string>
     <string name="device_sync_suspended">Başka bir YouTube hesabıyla senkronize edildi. Senkronize etmek için yeniden eşleyin.</string>
+    <string name="device_sync_pair_then_sign_in">Sonra Prism, %1$s üzerinde de YouTube Music\'inde oturum açılıp açılmayacağını sorar.</string>
+    <string name="device_sync_pair_signed_out">Bu telefonda oturum açık değil, bu yüzden bu yalnızca %1$s cihazını eşitleme için eşler. Onda oturum açmaz.</string>
+    <string name="device_sync_pair_note">Taradığın kod, ağındaki %2$s adresindeki %1$s için. Yalnızca önündeki bilgisayar buysa eşleştir.</string>
     <!-- Phone/desktop sync: why a sync didn't finish (after "Couldn't sync: ") -->
     <string name="sync_failed_unreachable">Diğer cihazın yanıt vermedi. İkisinin de aynı Wi-Fi\'de olduğundan ve Prism\'in açık olduğundan emin ol.</string>
     <string name="sync_failed_not_paired">Diğer cihazın bu cihazı artık tanımıyor. İkisini QR kodla yeniden eşle.</string>

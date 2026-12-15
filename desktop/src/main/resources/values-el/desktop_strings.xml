@@ -150,7 +150,7 @@
     <string name="d_signin_title">Φέρε το YouTube Music σου</string>
     <string name="d_signin_intro">Τα αγαπημένα, οι playlist και το ιστορικό σου. Η σύνδεση μένει σε αυτόν τον υπολογιστή, σφραγισμένη για τον λογαριασμό σου στα Windows· το Prism δεν έχει διακομιστή.</string>
     <string name="d_signin_from_phone">Από το κινητό σου</string>
-    <string name="d_signin_from_phone_how">Σκάναρε αυτό με την κάμερα του κινητού, άνοιξέ το στο Prism και δέξου την αποστολή της σύνδεσης.</string>
+    <string name="d_signin_from_phone_how_2">Σκάναρε αυτό με την κάμερα του τηλεφώνου σου και άνοιξέ το στο Prism. Κάνει σύζευξη αυτού του υπολογιστή για συγχρονισμό και τον συνδέει αν το τηλέφωνό σου είναι συνδεδεμένο.</string>
     <string name="d_signin_or_enter">Κωδικός %1$s</string>
     <string name="d_signin_link">Ή άνοιξε αυτόν τον σύνδεσμο στο κινητό:</string>
     <string name="d_signin_phone_version">Το κινητό σου χρειάζεται έκδοση του Prism που μπορεί να στείλει τη σύνδεσή του σε υπολογιστή.</string>
@@ -158,6 +158,7 @@
     <string name="d_signin_port_busy">Το Prism δεν μπόρεσε να περιμένει το κινητό εδώ. Χρησιμοποίησε αρχείο αντιγράφου ασφαλείας.</string>
     <string name="d_signin_waiting">Αναμονή για το κινητό σου…</string>
     <string name="d_signin_paired_with">Έγινε σύζευξη με %1$s. Αναμονή για τη σύνδεση…</string>
+    <string name="d_signin_paired_sync">Έγινε σύζευξη με %1$s για συγχρονισμό. Για να συνδεθεί κι αυτός, σαρώστε τον κωδικό QR με ένα τηλέφωνο που είναι συνδεδεμένο.</string>
     <string name="d_signin_from_backup">Από αρχείο αντιγράφου ασφαλείας</string>
     <string name="d_signin_from_backup_how">Διάλεξε ένα αντίγραφο ασφαλείας από το κινητό σου (Ρυθμίσεις › Αντίγραφο ασφαλείας &amp; σχετικά, με τσεκαρισμένους τους Λογαριασμούς). Χρησιμοποιείται μόνο η σύνδεσή του.</string>
     <string name="d_signin_choose_file">Επιλογή αρχείου</string>
@@ -462,11 +463,11 @@
     <string name="d_sync_failed">Δεν ήταν δυνατό να έρθει το Prism σας: %1$s</string>
     <string name="d_sync_scan">Σαρώστε αυτόν τον κωδικό QR με την κάμερα του τηλεφώνου</string>
     <string name="d_sync_typed">Δεν σαρώνεται; Στο τηλέφωνο, πατήστε «%1$s» και γράψτε %2$s και %3$s.</string>
-    <string name="d_whats_new_sync">Σαρώστε εδώ τον κωδικό QR με την κάμερα του τηλεφώνου: το Prism συνδέεται και φέρνει τις playlist, τα Looks και το Replay. Στο ίδιο Wi-Fi μένουν συγχρονισμένα. Θα το βρείτε στο %1$s.</string>
+    <string name="d_whats_new_sync_2">Σαρώστε εδώ τον κωδικό QR με την κάμερα του τηλεφώνου: το Prism φέρνει τις playlist, τα Looks και το Replay σας, και στο ίδιο Wi-Fi μένουν συγχρονισμένα. Θα το βρείτε στο %1$s.</string>
     <string name="d_sync_too_long">Πήρε πολύ ώρα. Ελέγξτε ότι το τηλέφωνο είναι στο ίδιο Wi-Fi με ανοιχτό το Prism.</string>
     <string name="d_sync_not_pairing">Το %1$s δεν κάνει σύζευξη για συγχρονισμό τώρα. Ανοίξτε εκεί το %2$s και δοκιμάστε ξανά.</string>
     <string name="d_sync_sign_in_first">Το %1$s δεν είναι συνδεδεμένο. Σαρώστε καλύτερα τον κωδικό QR του: έτσι συνδέεται και κάνει σύζευξη.</string>
-    <string name="d_sync_scan_signed_out">Αποσυνδεδεμένο εδώ: σαρώστε τον κωδικό QR με την κάμερα του τηλεφώνου. Έτσι αυτός ο υπολογιστής συνδέεται και κάνει σύζευξη.</string>
+    <string name="d_sync_scan_signed_out_2">Αποσυνδεδεμένο εδώ: σαρώστε τον κωδικό QR με την κάμερα του τηλεφώνου. Κάνει σύζευξη αυτού του υπολογιστή για συγχρονισμό και τον συνδέει αν το τηλέφωνό σας είναι συνδεδεμένο.</string>
     <string name="d_sync_waiting">Αναμονή για το τηλέφωνο. Αν δεν συγχρονιστεί σύντομα, σαρώστε ξανά τον κωδικό QR.</string>
     <string name="d_sync_mark_failed">Έγινε σύνδεση στο %1$s, αλλά η σύζευξη για συγχρονισμό δεν αποθηκεύτηκε. Σαρώστε ξανά τον κωδικό QR του.</string>
     <string name="d_sync_firewall">Τα Windows ίσως ρωτήσουν αν το Prism μπορεί να χρησιμοποιεί το δίκτυό σας. Επιλέξτε Να επιτρέπεται η πρόσβαση. Το Wi-Fi του σπιτιού σας πρέπει να είναι Ιδιωτικό στις ρυθμίσεις των Windows.</string>
