@@ -469,4 +469,5 @@
     <string name="d_sync_scan_signed_out">Hier uitgelogd: scan de QR-code met de camera van je telefoon. Dat logt deze computer in en koppelt hem.</string>
     <string name="d_sync_waiting">Wachten op de telefoon. Synchroniseert hij niet snel, scan de QR-code dan opnieuw.</string>
     <string name="d_sync_mark_failed">Ingelogd op %1$s, maar de koppeling voor synchronisatie kon niet worden opgeslagen. Scan de QR-code opnieuw.</string>
+    <string name="d_sync_firewall">Windows kan vragen of Prism je netwerk mag gebruiken. Kies Toegang toestaan. Je wifi thuis moet in de Windows-instellingen op Privé staan.</string>
 </resources>

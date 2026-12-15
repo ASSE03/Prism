@@ -35,6 +35,9 @@ fun interface SyncTransport {
      * failure ends, so it really goes. Nothing by default.
      */
     fun retryNow(peer: SyncPeer) {}
+
+    /** How long until [peer] is tried again after a failure (0: now, or no wait kept). Nothing by default. */
+    fun waitMs(peer: SyncPeer): Long = 0L
 }
 
 /**
@@ -361,6 +364,8 @@ class SyncRunner(
             store = null
             // A first exchange half answered from the old store never settles into the new one.
             synchronized(serving) { serving.clear() }
+            synchronized(servedCounts) { servedCounts.clear() }
+            firstPending.clear()
             openFailed = null
             prepared = false
             sentVersion.clear()
@@ -432,8 +437,10 @@ class SyncRunner(
         var done = 0
         for (p in peers) {
             val engine = withContext(Dispatchers.IO) { engine() } ?: return done
-            if (onlyIfChanged && sentVersion[p.id] == version(engine)) continue
-            if (exchangeWith(p, scanFirst = false)) done++
+            val firstOpen = firstPending[p.id]
+            if (onlyIfChanged && firstOpen == null && sentVersion[p.id] == version(engine)) continue
+            // A first sync that hasn't finished yet stays a first sync (its progress, its Looks side) until one does.
+            if (exchangeWith(p, scanFirst = false, yields = firstOpen ?: false, first = firstOpen != null)) done++
         }
         return done
     }
@@ -447,8 +454,12 @@ class SyncRunner(
     suspend fun runFirstSync(peer: SyncPeer, takeTheirs: Boolean = firstSyncYields): Boolean {
         // A pairing (again): a wait left from before it doesn't hold its first sync back.
         runCatching { transport?.retryNow(peer) }
+        firstPending[peer.id] = takeTheirs
         return exchangeWith(peer, scanFirst = true, yields = takeTheirs, first = true)
     }
+
+    /** First syncs asked for ([runFirstSync]) and not finished yet: each pairing's `takeTheirs`. Memory only. */
+    private val firstPending = java.util.concurrent.ConcurrentHashMap<String, Boolean>()
 
     /** [SyncControl.firstSync]: [runFirstSync] in the background; [state] follows it. */
     override fun firstSync(peer: SyncPeer) {
@@ -465,6 +476,8 @@ class SyncRunner(
         val key = peerKey(peer.id)
         met.forget(peer.id)
         sentVersion.remove(peer.id)
+        firstPending.remove(peer.id)
+        retries.remove(peer.id)?.cancel()
         pairings.forget(peer.id)
         if (key != null) scope.launch(Dispatchers.IO) { runCatching { engine()?.store?.forgetPeer(key) } }
     }
@@ -480,6 +493,9 @@ class SyncRunner(
             firstNow = first
             carryingOn = round < MAX_CARRY_ON
             val sent = exchange(peer, counts, yields) ?: run {
+                // Not tried now, or not reached: one try again once the transport's wait is over (when something is
+                // still to send then), so a change made while the other device was away goes when it's back.
+                retryWhenTheWaitEnds(peer)
                 // Not tried now (a wait after a failure): nothing new to show, and nothing carries on by itself.
                 if (waited) return@withLock false
                 // Out of time with pages landed: still syncing, and the next exchange goes on from there by itself.
@@ -492,6 +508,7 @@ class SyncRunner(
             }
             val engine = withContext(Dispatchers.IO) { engine() } ?: return@withLock false
             sentVersion[peer.id] = version(engine)
+            firstPending.remove(peer.id)
             val items = engine.heldItems()
             val held = items.values.mapNotNullTo(HashSet(appHeld)) { heldFor(it.reason) }
             // Items held for a reason of their own (the store full, a newer Prism's, too big) say so; the rest are stuck.
@@ -509,6 +526,57 @@ class SyncRunner(
                 show(SyncStatus.Failed(peer, SyncFailure.STUCK, words(SyncFailure.STUCK, names), names))
             }
             true
+        }
+    }
+
+    /** The one try waiting for each pairing's wait to end ([retryWhenTheWaitEnds]). */
+    private val retries = java.util.concurrent.ConcurrentHashMap<String, Job>()
+
+    /**
+     * One exchange with [peer] once the transport's wait after a failure is over ([SyncTransport.waitMs]), if by then
+     * the store holds something [peer] hasn't had (or its first sync hasn't finished) and [mayExchange] says yes. A new
+     * call replaces the one waiting; nothing when no wait is kept.
+     */
+    private fun retryWhenTheWaitEnds(peer: SyncPeer) {
+        val ms = runCatching { transport?.waitMs(peer) }.getOrNull() ?: 0L
+        if (ms <= 0L) return
+        lateinit var job: Job
+        job = scope.launch(start = kotlinx.coroutines.CoroutineStart.LAZY) {
+            delay(ms + RETRY_SLACK_MS)
+            retries.remove(peer.id, job)
+            if (pairedPeers.value.none { it.id == peer.id } || !runCatching(mayExchange).getOrDefault(false)) return@launch
+            val engine = withContext(Dispatchers.IO) { engine() } ?: return@launch
+            val firstOpen = firstPending[peer.id]
+            if (firstOpen == null && sentVersion[peer.id] == version(engine)) return@launch
+            exchangeWith(peer, scanFirst = false, yields = firstOpen ?: false, first = firstOpen != null)
+        }
+        retries.put(peer.id, job)?.cancel()
+        job.start()
+    }
+
+    /** What the exchanges other devices ran with this one brought in so far, by pairing ([serve]). */
+    private val servedCounts = HashMap<String, HashMap<String, Int>>()
+
+    /**
+     * An exchange [from] started finished here ([serve]): this device's status says so too, unless an exchange of its
+     * own runs now or the status says something that exchange doesn't settle (a store full, a scan held back...). So
+     * "didn't answer" from an earlier try of this device's goes once the other device has synced with it.
+     */
+    private fun servedDone(from: SyncPeer, received: Map<String, Int>, first: Boolean) {
+        if (!outgoing.tryLock()) return
+        try {
+            val shown = _status.value
+            val replace = when (shown) {
+                SyncStatus.Idle, is SyncStatus.Done -> true
+                is SyncStatus.Failed -> shown.reason in SETTLED_BY_AN_EXCHANGE && (shown.peer == null || shown.peer.id == from.id)
+                else -> false
+            }
+            if (first) firstPending.remove(from.id)
+            if (!replace) return
+            firstNow = first
+            show(SyncStatus.Done(pairedPeers.value.firstOrNull { it.id == from.id } ?: from, received, 0, now()))
+        } finally {
+            outgoing.unlock()
         }
     }
 
@@ -636,17 +704,22 @@ class SyncRunner(
                         // A first exchange only adds: what was kept here goes back to the other device in a moment.
                         val first = isNew(engine, req.device)
                         val sv = if (!first) null else synchronized(serving) { serving.getOrPut(from.id) { Serving() } }
+                        val got = synchronized(servedCounts) { servedCounts.getOrPut(from.id) { HashMap() } }
                         if (sv != null) {
                             val seeded = Seeding.prepare(engine.store, kinds, req.batch, when { firstSyncYields -> LookSide.THEIRS; req.yields -> LookSide.OURS; else -> LookSide.BY_STAMP })
                             sv.kept += seeded.keptBack
                             sv.settles += seeded.settle
                             sv.theirs += req.batch.changes.filter { isListChange(it.kind) }
+                            synchronized(servedCounts) { seeded.taken.forEach { (k, n) -> got[k] = (got[k] ?: 0) + n } }
                         }
-                        engine.receive(req.batch, key)
+                        val won = engine.receive(req.batch, key)
+                        synchronized(servedCounts) { won.groupingBy { kindOf(it.kind) }.eachCount().forEach { (k, n) -> got[k] = (got[k] ?: 0) + n } }
                         if (req.batch.more) return@withContext encode(SyncReply(hello = engine.hello(key)))
                         synchronized(serving) { serving.remove(from.id) }
+                        synchronized(servedCounts) { servedCounts.remove(from.id) }
                         val settled = if (sv == null) 0 else Seeding.settle(engine.store, kinds, sv.settles, sv.theirs)
                         met.add(req.device, from.id, now())
+                        servedDone(from, got, first)
                         if ((sv?.kept ?: 0) + settled > 0) scope.launch { delay(debounceMs); syncAll() }
                         encode(SyncReply())
                     }
@@ -655,6 +728,7 @@ class SyncRunner(
             } catch (e: Exception) {
                 log("sync: a request from ${from.id} failed: $e")
                 synchronized(serving) { serving.remove(from.id) }
+                synchronized(servedCounts) { servedCounts.remove(from.id) }
                 encode(SyncReply(error = errorFor(e)))
             }
         }
@@ -735,6 +809,13 @@ class SyncRunner(
         /** A first sync that runs out of time goes on by itself this many times, this long apart. */
         const val MAX_CARRY_ON = 20
         const val CARRY_ON_MS = 2_000L
+        /** A try again after a wait goes this long after the wait's end (so the transport's wait is surely over). */
+        const val RETRY_SLACK_MS = 500L
+        /**
+         * Failures an exchange the other device ran with this one settles (it reached this one, its account check passed):
+         * this device's status then says Done.
+         */
+        private val SETTLED_BY_AN_EXCHANGE = setOf(SyncFailure.UNREACHABLE, SyncFailure.TIMEOUT, SyncFailure.ACCOUNT_PENDING, SyncFailure.OTHER)
         /** The longest one request may wait for its answer. */
         const val REQUEST_TIMEOUT_MS = 60_000L
 

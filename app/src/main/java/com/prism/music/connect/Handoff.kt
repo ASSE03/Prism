@@ -374,9 +374,9 @@ class Handoff(private val app: Application, private val c: AppContainer) : Hando
             val socket = runCatching { Socket().apply { connect(InetSocketAddress(ask.address, ask.port), 5_000); tcpNoDelay = true } }.getOrNull()
             // A sync link always pairs afresh with its code (never only proves an older key), so both sides know it's new.
             val expect = HandoffExpect(repair = ask.sync)
-            // Sync without a sign-in (y=1 alone, or typed): the computer marks its side first, inside the session, and
-            // this phone marks only on its word, so the two never disagree.
-            val syncNow = ask.sync && !ask.signIn
+            // Sync without a sign-in (y=1 alone, or typed; or s=1&y=1 with no sign-in here to give): the computer marks
+            // its side first, inside the session, and this phone marks only on its word, so the two never disagree.
+            val syncNow = PhoneSyncPairings.syncPairNow(ask.sync, ask.signIn, c.settings.current.isLoggedIn)
             val request = if (syncNow) HandoffRequest.SyncPair else HandoffRequest.Pair
             val r = socket?.let { s -> HLink(s).use { link -> runCatching { peer.request(link, request, expect) { ask.code } }.getOrNull() } }
             when (r) {

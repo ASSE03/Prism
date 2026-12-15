@@ -84,7 +84,14 @@ class SyncEndToEndTest {
      * computer all the while, a phone only while something asks for its peers ([browseAlways]). [startNode] false: its
      * node starts later ([Device.node]`.start()`), as a phone not yet announced.
      */
-    inner class Device(name: String, val me: SyncPeer, val other: SyncPeer, val phone: Boolean, browseAlways: Boolean = !phone, startNode: Boolean = true) {
+    inner class Device(
+        name: String, val me: SyncPeer, val other: SyncPeer, val phone: Boolean, browseAlways: Boolean = !phone, startNode: Boolean = true,
+        /** False: its mDNS never works (nothing announced, nothing found), as on a network that drops multicast. */
+        discovers: Boolean = true,
+        port: Int = 0,
+        peerPort: Int = SyncIds.PORT,
+        val addresses: com.prism.music.sync.link.SyncAddressBook = com.prism.music.sync.link.SyncAddressBook.Memory(),
+    ) {
         val dir: File = Files.createTempDirectory(DesktopPaths.dataDir.toPath(), "e2e-$name-").toFile()
         val library = PrismLibrary(File(dir, "library"))
         val settings: SettingsRepository = DesktopSettings.open(dir, scope)
@@ -106,7 +113,8 @@ class SyncEndToEndTest {
         val runner: SyncRunner get() = sync.runner
         val node = SyncNode(
             { me.id }, if (phone) SyncIds.KIND_PHONE else SyncIds.KIND_COMPUTER, pairings, MutableStateFlow(SyncHome(loopback, 8)),
-            { net.discovery() }, scope, limits, port = 0, allowLoopback = true, browseAlways = browseAlways,
+            { if (discovers) net.discovery() else null }, scope, limits, port = port, allowLoopback = true, browseAlways = browseAlways,
+            addresses = addresses, peerPort = peerPort,
         ).also { opened += AutoCloseable { it.close() } }
         val gate = SyncAccountGate({ account }, pairings)
         /** Every line the transport logged. */
@@ -438,6 +446,61 @@ class SyncEndToEndTest {
         assertTrue(pc.runner.runFirstSync(phonePeer, takeTheirs = true))
         assertTrue(pc.runner.state.value is com.prism.music.sync.control.SyncState.Done)
         assertEquals(listOf(A), pc.library.list(mix)!!.songs.map { it.id })
+    }
+
+    // Fix round 3 (A16 ↔ PC trial on 7a0771da) -------------------------------------------------------------------
+
+    /** Item 1: two signed-out devices, paired for sync: the first sync completes (their account check is pending). */
+    @Test
+    fun l_twoSignedOutDevicesFirstSyncCompletes() = runBlocking {
+        val (phone, pc) = pair()
+        phone.account = SyncAccount.identity(false, null)
+        pc.account = SyncAccount.identity(false, null)
+        val mix = phone.library.create("Made-up mix", listOf(song(A)))
+        assertTrue(pc.runner.runFirstSync(phonePeer, takeTheirs = true))
+        assertTrue(pc.runner.state.value is com.prism.music.sync.control.SyncState.Done)
+        assertEquals(listOf(A), pc.library.list(mix)!!.songs.map { it.id })
+    }
+
+    private fun freePort(): Int = java.net.ServerSocket(0, 1, loopback).use { it.localPort }
+
+    /**
+     * Item 2a and 2b: mDNS never works on this network. The phone calls its computer at the last address that worked;
+     * the computer keeps the address the phone called in from, so it reaches a phone it never found.
+     */
+    @Test
+    fun m_devicesNeverFoundAreReachedAtTheirLastAddress() = runBlocking {
+        val phonePort = freePort()
+        val pc = Device("pc", pcPeer, phonePeer, phone = false, discovers = false, peerPort = phonePort)
+        assertTrue(until { pc.node.listeningPort != null })
+        val book = com.prism.music.sync.link.SyncAddressBook.Memory()
+        book.put(pcPeer.id, java.net.InetSocketAddress(loopback, pc.node.listeningPort!!))
+        val phone = Device("phone", phonePeer, pcPeer, phone = true, discovers = false, port = phonePort, addresses = book)
+        assertTrue(until { phone.node.listeningPort == phonePort })
+        assertFalse(pc.sees())
+        val mix = phone.library.create("Made-up mix", listOf(song(A)))
+        assertEquals(1, phone.runner.syncAll(force = true))
+        assertEquals(listOf(A), pc.library.list(mix)!!.songs.map { it.id })
+        // The computer kept where the phone called in from (on the port a phone listens on), and reaches it there.
+        assertEquals(java.net.InetSocketAddress(loopback, phonePort), pc.addresses.get(phonePeer.id))
+        val back = pc.library.create("Made-up mix from the PC", listOf(song(B)))
+        assertEquals(1, pc.runner.syncAll(force = true))
+        assertEquals(listOf(B), phone.library.list(back)!!.songs.map { it.id })
+    }
+
+    /** Item 2: an old address (nothing answers there now) falls back to mDNS, and the address that worked is kept. */
+    @Test
+    fun n_aStaleAddressFallsBackToMdns() = runBlocking {
+        val pc = Device("pc", pcPeer, phonePeer, phone = false)
+        assertTrue(until { pc.node.listeningPort != null })
+        val book = com.prism.music.sync.link.SyncAddressBook.Memory()
+        val stale = java.net.InetSocketAddress(loopback, freePort())
+        book.put(pcPeer.id, stale)
+        val phone = Device("phone", phonePeer, pcPeer, phone = true, addresses = book)
+        val mix = phone.library.create("Made-up mix", listOf(song(A)))
+        assertEquals(1, phone.runner.syncAll(force = true))
+        assertEquals(listOf(A), pc.library.list(mix)!!.songs.map { it.id })
+        assertEquals(java.net.InetSocketAddress(loopback, pc.node.listeningPort!!), book.get(pcPeer.id))
     }
 
     /** A caller that skips the account check and sends the runner's request straight away gets no answer, no data. */

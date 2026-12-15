@@ -470,4 +470,5 @@
     <string name="d_sync_scan_signed_out">Déconnecté ici : scannez le code QR avec l\'appareil photo de votre téléphone. Cela connecte cet ordinateur et l\'associe.</string>
     <string name="d_sync_waiting">En attente du téléphone. S\'il ne se synchronise pas bientôt, scannez de nouveau le code QR.</string>
     <string name="d_sync_mark_failed">Connecté sur %1$s, mais l\'association pour la synchronisation n\'a pas pu être enregistrée. Scannez de nouveau son code QR.</string>
+    <string name="d_sync_firewall">Windows peut vous demander si Prism peut utiliser votre réseau. Choisissez Autoriser l\'accès. Votre Wi-Fi à la maison doit être réglé sur Privé dans les paramètres de Windows.</string>
 </resources>

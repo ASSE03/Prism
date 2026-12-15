@@ -22,6 +22,8 @@ class AndroidSyncDiscovery(
     private val scope: CoroutineScope,
     /** The home network (Android 13+ pins announcing and looking to it; older ones use every network). */
     private val network: android.net.Network? = null,
+    /** How long one answer may take to resolve: longer while a forced try looks ([SyncNode.patient]). */
+    private val resolveMs: () -> Long = { RESOLVE_MS },
 ) : SyncDiscovery {
     private val resolveLock = Mutex()
 
@@ -69,7 +71,7 @@ class AndroidSyncDiscovery(
     }
 
     private suspend fun resolve(manager: NsdManager, info: NsdServiceInfo): SyncFound? = resolveLock.withLock {
-        val r = withTimeoutOrNull(RESOLVE_MS) {
+        val r = withTimeoutOrNull(runCatching(resolveMs).getOrDefault(RESOLVE_MS)) {
             suspendCancellableCoroutine<NsdServiceInfo?> { cont ->
                 runCatching {
                     @Suppress("DEPRECATION")
@@ -89,9 +91,11 @@ class AndroidSyncDiscovery(
         SyncFound(r.serviceName, hosts.sortedBy { if (it is java.net.Inet4Address) 0 else 1 }, r.port, attrs)
     }
 
-    private companion object {
-        const val TAG = "PrismSyncLink"
-        const val LABEL = "_prismsync"
+    companion object {
+        private const val TAG = "PrismSyncLink"
+        private const val LABEL = "_prismsync"
         const val RESOLVE_MS = 6_000L
+        /** A forced try's resolve ("Sync now", a first sync): one took 6.1 s on a busy network. */
+        const val PATIENT_RESOLVE_MS = 10_000L
     }
 }

@@ -468,4 +468,5 @@
     <string name="d_sync_scan_signed_out">여기는 로그아웃 상태입니다. 휴대전화 카메라로 QR 코드를 스캔하세요. 이 컴퓨터에 로그인하고 페어링합니다.</string>
     <string name="d_sync_waiting">휴대전화를 기다리는 중입니다. 곧 동기화되지 않으면 QR 코드를 다시 스캔하세요.</string>
     <string name="d_sync_mark_failed">%1$s에 로그인했지만 동기화 페어링을 저장하지 못했습니다. QR 코드를 다시 스캔하세요.</string>
+    <string name="d_sync_firewall">Windows에서 Prism이 네트워크를 사용해도 되는지 물을 수 있습니다. 액세스 허용을 선택하세요. 집 Wi-Fi는 Windows 설정에서 개인으로 지정해야 합니다.</string>
 </resources>

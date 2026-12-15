@@ -468,4 +468,5 @@
     <string name="d_sync_scan_signed_out">Log keluar di sini: imbas kod QR dengan kamera telefon. Itu akan log masuk komputer ini dan menggandingkannya.</string>
     <string name="d_sync_waiting">Menunggu telefon. Jika tidak segerak tidak lama lagi, imbas kod QR sekali lagi.</string>
     <string name="d_sync_mark_failed">Log masuk pada %1$s, tetapi gandingan segerak tidak dapat disimpan. Imbas kod QR-nya sekali lagi.</string>
+    <string name="d_sync_firewall">Windows mungkin bertanya sama ada Prism boleh menggunakan rangkaian anda. Pilih Benarkan akses. Wi-Fi rumah anda patut ditetapkan kepada Peribadi dalam tetapan Windows.</string>
 </resources>

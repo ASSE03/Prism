@@ -358,6 +358,8 @@ class Backup(private val c: AppContainer) {
             put(com.prism.music.data.spotify.SpotifyStore.AUTH_PREFS, null)
             // The Discord sign-in is a key to the whole Discord account; Prism Connect's pairings belong to this phone.
             listOf("discord", "connect_remote", "connect_handoff").forEach { put(it, null) }
+            // 1.9.0: sync's computers' last addresses on this phone's home network.
+            put(com.prism.music.AppContainer.SYNC_ADDRESSES, null)
             // The song cache's formats describe this phone's cache, which a backup doesn't carry.
             put("cache_formats", null)
             // What this sitting's mixes have played (1.8.2): over within hours, nothing a restored phone would want.

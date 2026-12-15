@@ -385,6 +385,73 @@ class SyncRunnerTest {
         assertEquals(0, pc.servingCount())
     }
 
+    /** Fix round 3, item 3: an exchange the other device ran settles this one's "didn't answer". */
+    @Test
+    fun anExchangeTheOtherDeviceRanSettlesThisOnesDidntAnswer() = runBlocking {
+        val phone = Device(phonePeer, pcPeer)
+        val pc = Device(pcPeer, phonePeer)
+        pair(phone, pc)
+        pc.wire.down = true
+        pc.albums.data["MPREb_pc"] = "{}"
+        assertEquals(0, pc.runner.syncAll())
+        assertEquals(SyncFailure.UNREACHABLE, (pc.runner.status.value as SyncStatus.Failed).reason)
+        phone.albums.data["MPREb_phone"] = "{}"
+        assertEquals(1, phone.runner.syncAll())
+        val done = pc.runner.status.value as SyncStatus.Done
+        assertEquals(phonePeer.id, done.peer.id)
+        assertTrue("${done.received}", (done.received[SyncKinds.ALBUM] ?: 0) >= 1)
+        assertTrue(pc.runner.state.value is com.prism.music.sync.control.SyncState.Done)
+    }
+
+    /** Fix round 3, item 3: a first sync that failed stays a first sync on the next try, until one finishes. */
+    @Test
+    fun aFirstSyncStaysFirstUntilOneFinishes() = runBlocking {
+        val phone = Device(phonePeer, pcPeer)
+        val pc = Device(pcPeer, phonePeer)
+        pair(phone, pc)
+        pc.wire.down = true
+        assertFalse(pc.runner.runFirstSync(phonePeer, takeTheirs = true))
+        assertTrue((pc.runner.state.value as com.prism.music.sync.control.SyncState.Failed).first)
+        pc.wire.down = false
+        assertEquals(1, pc.runner.syncAll())
+        assertTrue("still the first sync", (pc.runner.state.value as com.prism.music.sync.control.SyncState.Done).first)
+        // Finished: the next one is an ordinary sync.
+        pc.albums.data["MPREb_later"] = "{}"
+        assertEquals(1, pc.runner.syncAll())
+        assertFalse((pc.runner.state.value as com.prism.music.sync.control.SyncState.Done).first)
+    }
+
+    /**
+     * Fix round 3, item 4: a change that couldn't go (the other device away) goes by itself once the transport's wait
+     * after the failure is over, with nothing else asking for it.
+     */
+    @Test
+    fun aPendingChangeGoesWhenTheWaitEnds() = runBlocking {
+        val phone = Device(phonePeer, pcPeer)
+        val pc = Device(pcPeer, phonePeer)
+        pair(phone, pc)
+        val wire = phone.wire
+        val waits = AtomicInteger()
+        phone.runner.transport = object : SyncTransport {
+            @Volatile var waitUntil = 0L
+            override suspend fun exchange(peer: SyncPeer, bytes: ByteArray): ByteArray {
+                if (System.currentTimeMillis() < waitUntil) throw SyncWaitException("waiting")
+                if (wire.down) { waitUntil = System.currentTimeMillis() + 300; waits.incrementAndGet(); throw java.io.IOException("made-up: away") }
+                return wire.exchange(peer, bytes)
+            }
+            override fun waitMs(peer: SyncPeer): Long = (waitUntil - System.currentTimeMillis()).coerceAtLeast(0)
+        }
+        wire.down = true
+        phone.albums.data["MPREb_while_away"] = "{}"
+        assertEquals(0, phone.runner.syncAll())
+        // Back again; nothing else asks for a sync.
+        wire.down = false
+        val end = System.currentTimeMillis() + 5_000
+        while (System.currentTimeMillis() < end && "MPREb_while_away" !in pc.albums.data) Thread.sleep(20)
+        assertTrue("arrived when the wait ended", "MPREb_while_away" in pc.albums.data)
+        assertEquals(1, waits.get())
+    }
+
     @Test
     fun theRunnerIsTheSyncControl() = runBlocking {
         val phone = Device(phonePeer, pcPeer)

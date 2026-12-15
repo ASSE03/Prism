@@ -125,6 +125,15 @@ class PhoneSyncPairings(
         fun afterLinkPair(computer: Boolean, syncAsked: Boolean): Boolean = computer && syncAsked
 
         /**
+         * Whether a QR link that asked for sync ([syncAsked]) pairs for sync in its own session (the computer marks its
+         * side first): always without a sign-in asked ([signInAsked]: `y=1` alone, or typed), and also when the link asked
+         * for one too (`s=1&y=1`, the computer signed out) but this phone has none to give ([signedIn] false): two
+         * signed-out devices sync with each other (their account check is pending, which is allowed).
+         */
+        fun syncPairNow(syncAsked: Boolean, signInAsked: Boolean, signedIn: Boolean): Boolean =
+            syncAsked && (!signInAsked || !signedIn)
+
+        /**
          * After the phone's sign-in was taken: a computer whose QR asked for sync (`y=1` beside `s=1`) is a sync
          * pairing from then on; a TV never, nor a computer whose link didn't ask (a Prism for Windows from before sync).
          */

@@ -19,6 +19,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
@@ -165,5 +166,25 @@ class SyncLinkTransportTest {
         myAccount = SyncAccount.identity(true, "made-up-account")
         t.retryNow(peer)
         assertEquals("now", t.exchange(peer, "now".toByteArray()).decodeToString())
+    }
+
+    /**
+     * Fix round 3, item 2c: a forced try ("Sync now", a first sync) looks for longer than an automatic one, so a full
+     * mDNS answer that comes late (15 s and more on a busy network) is still caught.
+     */
+    @Test
+    fun aForcedTryLooksLongerThanAnAutomaticOne() = runBlocking {
+        val late = MutableStateFlow<List<SyncPeer>>(emptyList())
+        val slow = object : Link {
+            override fun peers(): StateFlow<List<SyncPeer>> = late
+            override suspend fun <T> session(peer: SyncPeer, block: suspend (SyncConversation) -> T): T = link.session(peer, block)
+        }
+        val t = SyncLinkTransport(slow, SyncAccountGate({ myAccount }, mine), scope, SyncBackoff(), idleMs = 500, findMs = 300)
+        // Automatic: looked for 300 ms, not found.
+        assertTrue(runCatching { t.exchange(peer, "auto".toByteArray()) }.exceptionOrNull() is com.prism.music.sync.link.SyncException)
+        // Forced: its search waits long enough for the answer that comes 1.2 s later.
+        t.retryNow(peer)
+        scope.launch { delay(1_200); late.value = listOf(other) }
+        assertEquals("forced", withTimeout(10_000) { t.exchange(peer, "forced".toByteArray()) }.decodeToString())
     }
 }

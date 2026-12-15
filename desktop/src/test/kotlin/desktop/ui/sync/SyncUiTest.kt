@@ -186,8 +186,12 @@ class SyncUiTest {
         showSettings(panel, TestSettings.fresh())
         rule.onNodeWithTag(SyncTags.QR_PANEL).assertDoesNotExist()
         assertEquals(0, panel.opened)
+        // Fix round 3, item 5: Windows' network prompt and a Private home network, said on the Sync page and with the QR.
+        rule.onNodeWithTag(SyncTags.FIREWALL).performScrollTo().assertIsDisplayed()
+        rule.onNodeWithText(tr(R.string.d_sync_firewall)).assertIsDisplayed()
         rule.onNodeWithText(tr(R.string.device_sync_pair)).performScrollTo().performClick()
         rule.onNodeWithTag(SyncTags.QR_PANEL).performScrollTo().assertIsDisplayed()
+        rule.onNodeWithTag(SyncTags.FIREWALL).performScrollTo().assertIsDisplayed()
         rule.onNodeWithTag("signin_qr").assertIsDisplayed()
         rule.onNodeWithText(tr(R.string.d_sync_typed, tr(R.string.device_sync_type), "192.168.1.5", "482 913")).assertIsDisplayed()
         assertEquals(1, panel.opened)

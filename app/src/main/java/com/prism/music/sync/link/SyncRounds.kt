@@ -331,17 +331,24 @@ class SyncLoop(
          * try waits [waitMs], or less once the peer or the network changes.
          */
         data class Failed(val reason: SyncException.Reason?, val waitMs: Long) : Outcome
+        /** A direct call ([syncWith] `direct`) got no session at that address: nothing waits for it (mDNS is next). */
+        data object NotReached : Outcome
     }
 
     private val running = HashSet<String>()
 
-    suspend fun syncWith(peer: SyncPeer): Outcome {
+    /**
+     * One exchange with [peer]. [direct]: a call to its last address that worked, not to where it was found: when no
+     * session opens there, [Outcome.NotReached] and no wait (looking for it on the network comes next).
+     */
+    suspend fun syncWith(peer: SyncPeer, direct: Boolean = false): Outcome {
         val id = peer.device
         val place = Place(peer.endpoints.toSet(), peer.heard, home())
         backoff.waitMs(id, place).let { if (it > 0) return Outcome.Waiting(it) }
         if (!synchronized(running) { running.add(id) }) return Outcome.Waiting(0)
+        var opened = false
         return try {
-            transport.session(peer) { exchange(peer, it) }
+            transport.session(peer) { opened = true; exchange(peer, it) }
             backoff.succeeded(id)
             Outcome.Done
         } catch (e: CancellationException) {
@@ -353,9 +360,9 @@ class SyncLoop(
         } catch (e: SyncRefusedThereException) {
             Outcome.Refused(backoff.failed(id), e.reason, byOtherDevice = true)
         } catch (e: SyncException) {
-            Outcome.Failed(e.reason, backoff.failed(id, place))
+            if (direct && !opened) Outcome.NotReached else Outcome.Failed(e.reason, backoff.failed(id, place))
         } catch (_: Exception) {
-            Outcome.Failed(null, backoff.failed(id, place))
+            if (direct && !opened) Outcome.NotReached else Outcome.Failed(null, backoff.failed(id, place))
         } finally {
             synchronized(running) { running.remove(id) }
         }
@@ -401,8 +408,14 @@ class SyncLinkTransport(
     /** Each device's pairing key as last seen (only to notice a new one). */
     private val keys = java.util.concurrent.ConcurrentHashMap<String, String>()
 
+    /** Pairings a forced try ([retryNow]) asked for: their next search is patient ([FORCED_FIND_MS]). */
+    private val forced = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
+
+    override fun waitMs(peer: com.prism.music.sync.control.SyncPeer): Long = backoff.waitMs(peer.id)
+
     override fun retryNow(peer: com.prism.music.sync.control.SyncPeer) {
         backoff.succeeded(peer.id)
+        forced += peer.id
         // A pairing made again may have a new key: announced with it at once, so the other device finds this one.
         (link as? SyncNode)?.announceAgain()
     }
@@ -443,14 +456,22 @@ class SyncLinkTransport(
 
     private fun start(id: String, b: Burst) = scope.launch(Dispatchers.IO) {
         keyOf(id)?.let { k -> keys.put(id, k)?.let { before -> if (before != k) backoff.succeeded(id) } }
+        val patient = forced.remove(id)
+        val node = link as? SyncNode
         val listed = link.peers().value.firstOrNull { it.device == id }
         val outcome = if (listed != null) syncWith(listed) else {
-            // Not on the network now: after a search that found nothing, the next tries wait quietly (no search each
-            // time) until the wait ends or this device is on another network.
-            val gone = NotFound((link as? SyncNode)?.homeNetwork)
+            // Not on the network now: after a search that found nothing, the next tries wait quietly (no call, no search
+            // each time) until the wait ends or this device is on another network.
+            val gone = NotFound(node?.homeNetwork)
             val wait = backoff.waitMs(id, gone)
             if (wait > 0) SyncLoop.Outcome.Waiting(wait)
-            else find(id)?.let { syncWith(it) } ?: run { backoff.failed(id, gone); null }
+            else {
+                // Its last address that worked first, by a direct call (the pairing's keys prove who answers); then mDNS.
+                val direct = node?.lastKnown(id)?.let { loop.syncWith(it, direct = true) }
+                if (direct != null && direct != SyncLoop.Outcome.NotReached) direct
+                else find(id, if (patient) maxOf(findMs, FORCED_FIND_MS) else findMs)?.let { syncWith(it) }
+                    ?: run { backoff.failed(id, gone); null }
+            }
         }
         // A wait isn't an outcome: the last real one stays (and isn't logged again for every play meanwhile).
         if (outcome != null && outcome !is SyncLoop.Outcome.Waiting) {
@@ -482,9 +503,17 @@ class SyncLinkTransport(
      * [id]'s device on the home network: at once when it's found already, else looked for up to [findMs] (collecting
      * [link]'s peers is what makes a phone's node browse); null when it isn't found.
      */
-    private suspend fun find(id: String): SyncPeer? =
-        link.peers().value.firstOrNull { it.device == id }
-            ?: withTimeoutOrNull(findMs) { link.peers().first { l -> l.any { it.device == id } } }?.firstOrNull { it.device == id }
+    private suspend fun find(id: String, ms: Long = findMs): SyncPeer? {
+        link.peers().value.firstOrNull { it.device == id }?.let { return it }
+        val node = link as? SyncNode
+        // A patient search lets the discovery take longer over each answer too (the phone's resolve).
+        if (ms > findMs) node?.patientUntil = System.currentTimeMillis() + ms
+        return try {
+            withTimeoutOrNull(ms) { link.peers().first { l -> l.any { it.device == id } } }?.firstOrNull { it.device == id }
+        } finally {
+            if (ms > findMs) node?.patientUntil = 0L
+        }
+    }
 
     /** One session's work: the account check, then the runner's requests in turn until none comes for [idleMs]. */
     @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
@@ -523,6 +552,9 @@ class SyncLinkTransport(
 
         /** How long a device not found yet is looked for (a phone's mDNS answer comes within a few seconds). */
         const val FIND_MS = 15_000L
+
+        /** How long a forced try ("Sync now", a first sync) looks: a slow network's full answer can take 15 s or more. */
+        const val FORCED_FIND_MS = 30_000L
 
         /**
          * Plugs [runner] into [link] (both apps): its requests go out through a [SyncLinkTransport], other devices'

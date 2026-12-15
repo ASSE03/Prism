@@ -54,6 +54,10 @@ object DesktopSyncLink {
         allowLoopback: Boolean = false,
         pollMs: Long = POLL_MS,
         openServer: (Int, SyncHome) -> ServerSocket = { p, h -> ClosingServerSocket(p, 50, h.address) },
+        /** Each phone's last address that worked (the app keeps it in a file: [addressFile]). */
+        addresses: com.prism.music.sync.link.SyncAddressBook = com.prism.music.sync.link.SyncAddressBook.Memory(),
+        /** The port a phone that called in is taken to listen on, until one is known. */
+        peerPort: Int = SyncIds.PORT,
     ): SyncNode = SyncNode(
         me = { pairings.device },
         kind = SyncIds.KIND_COMPUTER,
@@ -68,6 +72,18 @@ object DesktopSyncLink {
         // A computer looks for its phones all the while Prism runs (the plan: "whenever Prism is running").
         browseAlways = true,
         kindOf = pairings::kindOf,
+        addresses = addresses,
+        peerPort = peerPort,
+    )
+
+    /** Each phone's last address that worked, kept in [file] (a line per pairing; written only when one changes). */
+    fun addressFile(file: java.io.File): com.prism.music.sync.link.SyncAddressBook = com.prism.music.sync.link.SyncAddressBook.Saved(
+        read = { file.takeIf { it.isFile }?.readText() },
+        write = { text ->
+            val tmp = java.io.File(file.parentFile, file.name + ".tmp")
+            tmp.writeText(text)
+            java.nio.file.Files.move(tmp.toPath(), file.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING, java.nio.file.StandardCopyOption.ATOMIC_MOVE)
+        },
     )
 
     /**

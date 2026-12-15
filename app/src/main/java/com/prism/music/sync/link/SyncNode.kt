@@ -41,6 +41,63 @@ interface SyncDiscovery : Closeable {
 }
 
 /**
+ * Each sync pairing's last address that worked: a session this device opened there, or the address the other device
+ * called in from, after proving its pairing (with the port it last answered on, else [SyncIds.PORT]). Tried first, by a
+ * direct call, when that device isn't found on the home network, so sync doesn't hang on one mDNS answer. It only says
+ * where to call: who answers is proved by the pairing's keys, so a wrong or old address just fails.
+ */
+interface SyncAddressBook {
+    fun get(device: String): InetSocketAddress?
+    fun put(device: String, at: InetSocketAddress)
+
+    /** Kept for this run only. */
+    class Memory : SyncAddressBook {
+        private val map = java.util.concurrent.ConcurrentHashMap<String, InetSocketAddress>()
+        override fun get(device: String): InetSocketAddress? = map[device]
+        override fun put(device: String, at: InetSocketAddress) { map[device] = at }
+    }
+
+    /**
+     * Kept as text ([read] and [write]: the phone's prefs, the desktop's file), a line per pairing: `<id> <ip> <port>`.
+     * Written only when an address changes; at most [MOST] pairings (the oldest goes).
+     */
+    class Saved(private val read: () -> String?, private val write: (String) -> Unit) : SyncAddressBook {
+        private val map: LinkedHashMap<String, InetSocketAddress> by lazy {
+            LinkedHashMap<String, InetSocketAddress>().also { m ->
+                runCatching { read() }.getOrNull().orEmpty().lineSequence().forEach { line ->
+                    val parts = line.trim().split(' ')
+                    if (parts.size != 3) return@forEach
+                    val ip = literal(parts[1]) ?: return@forEach
+                    val port = parts[2].toIntOrNull()?.takeIf(SyncAddresses::portOk) ?: return@forEach
+                    m[parts[0]] = InetSocketAddress(ip, port)
+                }
+            }
+        }
+
+        @Synchronized override fun get(device: String): InetSocketAddress? = map[device]
+
+        @Synchronized override fun put(device: String, at: InetSocketAddress) {
+            if (map[device] == at || at.address == null || device.isBlank() || ' ' in device) return
+            map.remove(device)
+            map[device] = at
+            while (map.size > MOST) map.remove(map.keys.first())
+            runCatching { write(map.entries.joinToString("\n") { (d, a) -> "$d ${a.address.hostAddress} ${a.port}" }) }
+        }
+    }
+
+    companion object {
+        const val MOST = 32
+
+        /** An IP address written out (never a name: nothing is looked up). */
+        fun literal(text: String): InetAddress? {
+            if (text.isEmpty() || text.length > 64 || !text.all { it.isDigit() || it in 'a'..'f' || it in 'A'..'F' || it == '.' || it == ':' || it == '%' }) return null
+            if ('.' !in text && ':' !in text) return null
+            return runCatching { InetAddress.getByName(text) }.getOrNull()
+        }
+    }
+}
+
+/**
  * This device's side of home-network sync's transport, the whole of it.
  * - Which devices: only sync pairings ([pairings]: the Connect pairings the setup marked for sync, with their keys).
  * - Where: only on the home network ([home]: the phone's Wi-Fi or Ethernet, the desktop's home card; never mobile data
@@ -75,6 +132,10 @@ class SyncNode(
     private val kindOf: (String) -> String? = { null },
     /** Ties a calling socket to the home network before it connects (the phone: Network.bindSocket, past any VPN). */
     private val bind: (java.net.Socket) -> Unit = {},
+    /** Each pairing's last address that worked ([lastKnown]). */
+    private val addresses: SyncAddressBook = SyncAddressBook.Memory(),
+    /** The port a device that called in is taken to listen on, when none is known for it yet. */
+    private val peerPort: Int = SyncIds.PORT,
 ) : SyncTransport {
     /** What answers peers' requests (the sync engine); none yet: they're told "unavailable". */
     @Volatile var handler: SyncHandler? = null
@@ -94,8 +155,39 @@ class SyncNode(
     private fun onHome(a: InetAddress) = SyncAddresses.onHome(a, running, allowLoopback)
 
     private val budget = SyncBudget(limits.inFlightBytes)
-    private val server = SyncServer(me, kind, ::pairingOf, { handler }, limits, ::onHome, budget)
-    private val client = SyncClient(me, kind, ::pairingOf, limits, ::onHome, budget, bind)
+    private val server = SyncServer(me, kind, ::pairingOf, { handler }, limits, ::onHome, budget, onIn = ::cameIn)
+    private val client = SyncClient(me, kind, ::pairingOf, limits, ::onHome, budget, bind, onGood = ::remember)
+
+    /** A session with [device] opened [at]: its address from now on. */
+    private fun remember(device: String, at: InetSocketAddress) {
+        if (at.address != null && onHome(at.address) && SyncAddresses.portOk(at.port)) runCatching { addresses.put(device, at) }
+    }
+
+    /** [device] called in from [from] and proved its pairing: it's there now (on the port it last answered on). */
+    private fun cameIn(device: String, from: InetAddress) {
+        val port = runCatching { addresses.get(device)?.port }.getOrNull() ?: peerPort
+        remember(device, InetSocketAddress(from, port))
+    }
+
+    /**
+     * [device] at its last address that worked ([SyncAddressBook]), for a direct call when it isn't found on the home
+     * network now: null when none is kept, it isn't on this home network, or [device] isn't a sync pairing.
+     */
+    fun lastKnown(device: String): SyncPeer? {
+        val p = pairingOf(device) ?: return null
+        val at = runCatching { addresses.get(device) }.getOrNull() ?: return null
+        if (at.address == null || !onHome(at.address) || !SyncAddresses.portOk(at.port)) return null
+        return SyncPeer(device, p.name, listOf(at))
+    }
+
+    /**
+     * Until when looking for a device is patient (a forced try: "Sync now", a first sync): the discovery may take longer
+     * over each answer ([patient]).
+     */
+    @Volatile var patientUntil: Long = 0L
+
+    /** Whether looking is patient now ([patientUntil]). */
+    val patient: Boolean get() = System.currentTimeMillis() < patientUntil
 
     private val found = MutableStateFlow<Map<String, SyncFound>>(emptyMap())
     private val active = MutableStateFlow(false)

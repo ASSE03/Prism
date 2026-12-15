@@ -169,6 +169,8 @@ private fun FromPhone(controller: SignInController, modifier: Modifier) {
             }
         }
         Small(SignInStrings.PHONE_VERSION, Modifier.testTag("signin_phone_version"))
+        // Windows asks once whether Prism may use the network, and a Public network hides the phone (with the QR only).
+        if (problem == null && link != null) Small(com.prism.music.tr(com.prism.music.R.string.d_sync_firewall), Modifier.testTag("signin_firewall"))
     }
 }
 

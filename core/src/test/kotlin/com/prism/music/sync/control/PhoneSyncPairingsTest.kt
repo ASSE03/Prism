@@ -240,4 +240,14 @@ class SyncTypingTest {
         assertNull(SyncTyping.hostAndPort("http://x/"))
         assertEquals("fe80::1" to SyncTyping.DEFAULT_PORT, SyncTyping.hostAndPort("fe80::1"))
     }
+
+    /** Fix round 3, item 1: a phone with no sign-in to give pairs for sync in the session, even from an `s=1&y=1` QR. */
+    @Test fun aSignedOutPhonePairsForSyncFromASignInQr() {
+        assertTrue(PhoneSyncPairings.syncPairNow(syncAsked = true, signInAsked = false, signedIn = true))
+        assertTrue(PhoneSyncPairings.syncPairNow(syncAsked = true, signInAsked = false, signedIn = false))
+        assertTrue(PhoneSyncPairings.syncPairNow(syncAsked = true, signInAsked = true, signedIn = false))
+        // Signed in, and the computer asked for the sign-in: the sign-in goes first, the sync pairing after it.
+        assertFalse(PhoneSyncPairings.syncPairNow(syncAsked = true, signInAsked = true, signedIn = true))
+        assertFalse(PhoneSyncPairings.syncPairNow(syncAsked = false, signInAsked = true, signedIn = false))
+    }
 }

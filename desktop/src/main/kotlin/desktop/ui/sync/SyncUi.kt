@@ -51,6 +51,7 @@ object SyncTags {
     const val TRY_AGAIN = "sync_try_again"
     const val CLOSE = "sync_close"
     const val SIGNED_OUT = "sync_signed_out"
+    const val FIREWALL = "sync_firewall"
 }
 
 /**
@@ -181,7 +182,19 @@ private fun SyncRows(panel: SyncPanel) {
     }
     var pairing by remember { mutableStateOf(false) }
     LinkRow(tr(R.string.device_sync_pair), value = if (peers.isEmpty()) tr(R.string.d_sync_scan) else null, action = true) { pairing = !pairing }
-    if (pairing) PairPanel(panel)
+    if (pairing) PairPanel(panel) else FirewallNote(Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+}
+
+/**
+ * Windows asks once whether Prism may use the network (its firewall's prompt, at the first listen: the per-user
+ * installer can't add a rule), and a network marked Public hides the phone: said in plain words where sync is set up.
+ */
+@Composable
+private fun FirewallNote(modifier: Modifier = Modifier) {
+    Text(
+        tr(R.string.d_sync_firewall), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = modifier.testTag(SyncTags.FIREWALL),
+    )
 }
 
 /** The QR a phone's camera opens in Prism, and what to type instead. Listens only while it shows. */
@@ -220,5 +233,6 @@ private fun PairPanel(panel: SyncPanel) {
         }
         val problem by panel.problem.collectAsState()
         problem?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
+        FirewallNote(Modifier.padding(top = 8.dp))
     }
 }

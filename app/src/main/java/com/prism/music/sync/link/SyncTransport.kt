@@ -174,6 +174,8 @@ class SyncClient(
     private val budget: SyncBudget = SyncBudget(limits.inFlightBytes),
     /** Ties each calling socket to the home network before it connects ([SyncNode]'s bind). */
     private val bind: (Socket) -> Unit = {},
+    /** A session with a device opened at an address ([SyncNode] keeps it as that device's last good one). */
+    private val onGood: (String, InetSocketAddress) -> Unit = { _, _ -> },
 ) {
     private val good = java.util.concurrent.ConcurrentHashMap<String, InetSocketAddress>()
 
@@ -209,7 +211,10 @@ class SyncClient(
                 continue
             }
             try {
-                return SyncHandshake.call(s, me(), kind, peer.device, key, limits, budget).also { good[peer.device] = e }
+                return SyncHandshake.call(s, me(), kind, peer.device, key, limits, budget).also {
+                    good[peer.device] = e
+                    runCatching { onGood(peer.device, e) }
+                }
             } catch (x: SyncException) {
                 // Someone else at that address (or one pretending): the next announcement's address is tried.
                 if (x.reason == SyncException.Reason.REFUSED || x.reason == SyncException.Reason.TIMEOUT) { refused = x; continue }
@@ -294,6 +299,8 @@ class SyncServer(
     private val admit: (InetAddress) -> Boolean = SyncAddresses::isLocalPeer,
     private val budget: SyncBudget = SyncBudget(limits.inFlightBytes),
     private val limiter: HandshakeLimiter = HandshakeLimiter(HANDSHAKES_PER_ADDRESS, HANDSHAKES_ALL),
+    /** A paired device called in from an address and proved its pairing ([SyncNode] keeps it as where it is now). */
+    private val onIn: (String, InetAddress) -> Unit = { _, _ -> },
 ) {
     @Volatile private var server: ServerSocket? = null
     private val live = ConcurrentHashMap.newKeySet<Socket>()
@@ -341,6 +348,7 @@ class SyncServer(
                 pairingOf(device)?.let { p -> LinkKeys.unhex(p.key)?.takeIf { it.size == 32 }?.let { p to it } }
             }, limits, budget) ?: return
             val peer = answered.pairing.let { p -> SyncPeer(p.device, p.name, listOfNotNull(s.remoteSocketAddress as? InetSocketAddress)) }
+            s.inetAddress?.let { from -> runCatching { onIn(peer.device, from) } }
             val context = SyncSessionContext(answered.session.key)
             answered.session.use { session ->
                 while (!session.closed) {

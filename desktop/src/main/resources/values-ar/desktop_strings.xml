@@ -473,4 +473,5 @@
     <string name="d_sync_scan_signed_out">تم تسجيل الخروج هنا: امسح رمز QR بكاميرا هاتفك. سيسجّل ذلك دخول هذا الكمبيوتر ويقرنه.</string>
     <string name="d_sync_waiting">بانتظار الهاتف. إذا لم تتم المزامنة قريبًا، امسح رمز QR مجددًا.</string>
     <string name="d_sync_mark_failed">تم تسجيل الدخول على %1$s، لكن تعذّر حفظ الإقران للمزامنة. امسح رمز QR الخاص به مجددًا.</string>
+    <string name="d_sync_firewall">قد يسألك Windows إن كان بإمكان Prism استخدام شبكتك. اختر «السماح بالوصول». يجب ضبط شبكة Wi-Fi المنزلية على «خاصة» في إعدادات Windows.</string>
 </resources>

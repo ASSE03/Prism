@@ -913,17 +913,25 @@ class AppContainer(val app: Application) {
      * ([com.prism.music.connect.Handoff.syncPairings]), only on the home network (bound to its address, answering its
      * subnet only, started again when it changes), never on a TV. The sync engine answers through its handler.
      */
-    val syncLink by lazy {
+    val syncLink: com.prism.music.sync.link.SyncNode by lazy {
         com.prism.music.sync.link.SyncNode(
             me = { handoff.device },
             kind = com.prism.music.sync.link.SyncIds.KIND_PHONE,
             pairings = handoff.syncPairings,
             home = syncHome.home,
-            discovery = { com.prism.music.sync.link.AndroidSyncDiscovery(app.getSystemService(android.net.nsd.NsdManager::class.java), scope, syncHome.network) },
+            discovery = {
+                com.prism.music.sync.link.AndroidSyncDiscovery(app.getSystemService(android.net.nsd.NsdManager::class.java), scope, syncHome.network) {
+                    if (syncLink.patient) com.prism.music.sync.link.AndroidSyncDiscovery.PATIENT_RESOLVE_MS else com.prism.music.sync.link.AndroidSyncDiscovery.RESOLVE_MS
+                }
+            },
             scope = scope,
             kindOf = handoff::kindOf,
             // Calls go out on the home Wi-Fi or Ethernet itself, never through a VPN or mobile data.
             bind = { s -> (syncHome.network ?: throw java.io.IOException("no home network")).bindSocket(s) },
+            // Each computer's last address that worked: called directly when mDNS doesn't find it.
+            addresses = app.getSharedPreferences(SYNC_ADDRESSES, 0).let { p ->
+                com.prism.music.sync.link.SyncAddressBook.Saved({ p.getString("a", null) }, { p.edit().putString("a", it).apply() })
+            },
         )
     }
     init {
@@ -1184,6 +1192,9 @@ class AppContainer(val app: Application) {
 
         /** The saved preferences [downloadSoundOf] reads (with the downloads in a backup). */
         const val DOWNLOAD_SOUNDS = "download_sound_from"
+
+        /** Sync's computers' last addresses that worked ([syncLink]): this phone's network, never in a backup. */
+        const val SYNC_ADDRESSES = "sync_link_addresses"
 
         /**
          * Records [id]'s full length in [cache] once all of it is saved there. The cache only learns a length from a

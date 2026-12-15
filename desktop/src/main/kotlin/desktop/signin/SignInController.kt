@@ -87,8 +87,11 @@ class SignInController(
 
     private enum class Holder { SIGN_IN_PAGE, SYNC }
 
-    /** Settings → Sync is showing its QR code: a phone that only pairs (no sign-in) is a sync pairing too. */
-    private val pairingForSync: Boolean get() = synchronized(holders) { Holder.SYNC in holders }
+    /**
+     * A QR code that asks for sync (`y=1`) is showing: Settings → Sync's, or the sign-in page's (a phone with no sign-in
+     * to give pairs for sync from it too). A phone that pairs for sync in its session is a sync pairing then.
+     */
+    private val pairingForSync: Boolean get() = synchronized(holders) { holders.isNotEmpty() }
 
     /** Whether the Connect listener is on (some screen needs it). */
     val listening: Boolean get() = receiver.port != null
@@ -132,15 +135,14 @@ class SignInController(
      * Settings → Sync's pairing without a sign-in (its QR on a computer signed in, `y=1` alone, or the typed code): this
      * side marks first and says so; the phone marks only on that word. Refused, with why (shown on the phone, and here
      * as [syncProblem]):
-     * - unless Settings → Sync's QR is showing and the phone paired afresh with the code (an older key only proved never);
-     * - when this computer is signed out (it would have nothing to sync with: scan the QR, which signs it in);
+     * - unless a sync QR is showing (Settings → Sync's or the sign-in page's) and the phone paired afresh with the code (an older key only proved never);
      * - when the two are signed in to different YouTube accounts (the session's account check). Either side signed out
-     *   or not knowing its data sync id yet is "pending": allowed.
+     *   or not knowing its data sync id yet is "pending": allowed. So a signed-out computer pairs for sync too: with a
+     *   signed-out phone (which has no sign-in to send for the QR's `s=1`), or with a phone typing the code.
      */
     private fun syncMark(a: desktop.signin.connect.SyncAsk): String? {
         val why = when {
             !a.fresh || !pairingForSync || !pairedAsPhone(a.device) -> com.prism.music.tr(com.prism.music.R.string.d_sync_not_pairing, a.here, com.prism.music.tr(com.prism.music.R.string.device_sync_pair))
-            store.current() == null -> com.prism.music.tr(com.prism.music.R.string.d_sync_sign_in_first, a.here)
             !com.prism.music.sync.control.PhoneSyncPairings.accountsAllow(a.verdict) -> {
                 _syncProblem.value = com.prism.music.tr(com.prism.music.R.string.device_sync_other_account, a.name)
                 return com.prism.music.tr(com.prism.music.R.string.device_sync_other_account, a.here)
