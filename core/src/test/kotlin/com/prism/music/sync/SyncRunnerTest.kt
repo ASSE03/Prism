@@ -558,6 +558,42 @@ class SyncRunnerTest {
         assertEquals(setOf("madeup0001"), runner.engine()!!.store.live(SyncKinds.LIKE).keys)
     }
 
+    /**
+     * Review of af8a74a7 (1): a sign-in while the stored likes go back in (signed out) keeps likes off and the flag set,
+     * so what the account's pull drops after it is never sent as an unlike.
+     */
+    @Test
+    fun aSignInWhileTheLikesGoBackInKeepsLikesOff() {
+        val storage = MemorySyncStorage()
+        var signedIn = false
+        val inner = FakeRegisters(SyncKinds.LIKE)
+        lateinit var runner: SyncRunner
+        var signInDuringTakeIn = false
+        val likes = object : RegisterKind by inner {
+            override fun applyIncoming(changed: Map<String, String?>) {
+                inner.applyIncoming(changed)
+                if (signInDuringTakeIn) { signInDuringTakeIn = false; signedIn = true; runner.likesOff() }
+            }
+        }
+        runner = SyncRunner(storage, listOf(likes), pairs(pcPeer), scope, likesGate = { !signedIn })
+        inner.rows["madeup0001"] = """{"at":1}"""
+        runner.engine()!!.scan()
+        // Signed in and out once (the account drops it), then signed in again just as the stored like goes back in.
+        signedIn = true
+        runner.likesOff()
+        inner.rows.remove("madeup0001")
+        signedIn = false
+        signInDuringTakeIn = true
+        runner.engine()
+        assertTrue("likes stay off after a sign-in during the take-in", storage.flag(SyncRunner.LIKES_OFF))
+        // The account's pull drops it again; signed out with no exchange between: no unlike.
+        inner.rows.remove("madeup0001")
+        signedIn = false
+        runner.engine()!!.scan()
+        assertEquals(setOf("madeup0001"), runner.engine()!!.store.live(SyncKinds.LIKE).keys)
+        assertEquals(setOf("madeup0001"), inner.rows.keys)
+    }
+
     /** Review of 7bfa0534 (4): likes that can't go back in are tried once per exchange, not at every use of the engine. */
     @Test
     fun takingTheLikesInIsTriedOncePerExchange() = runBlocking {

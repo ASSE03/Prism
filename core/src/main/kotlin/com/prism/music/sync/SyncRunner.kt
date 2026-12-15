@@ -369,8 +369,11 @@ class SyncRunner(
                 .getOrNull()?.also { store = it } ?: return null
             val turnedOn = built != null && !builtGate && on
             likesStale = false
+            // Read again under the lock, after clearing the stale mark: a sign-in since the read above counts (review of
+            // af8a74a7: one that came between them was lost, and the flag was cleared).
+            val likesIn = likesOn()
             // Back on, the likes the store holds go in first; until they could, the kind stays off.
-            val likesNow = likesTurned(s, likes)
+            val likesNow = likesTurned(s, likesIn)
             val active = kinds.filterNot { (!on && it.name in gatedKinds) || (!likesNow && it.name == SyncKinds.LIKE) }
             val e = SyncEngine(s, active.map { k -> if (k is RegisterKind) Guarded(k, s) else k })
             if (turnedOn) runCatching { takeTheirs(s) }.onFailure { log("sync: taking Looks and settings in failed: $it") }
@@ -378,7 +381,7 @@ class SyncRunner(
             built = e
             builtGate = on
             builtLikes = likesNow
-            builtLikesWanted = likes
+            builtLikesWanted = likesIn
             if (!prepared) {
                 prepared = true
                 runCatching { prepare(e) }.onFailure { log("sync: preparing failed: $it") }
@@ -405,6 +408,8 @@ class SyncRunner(
             for ((id, v) in s.live(k.name)) if (id !in rows) give[id] = v
             if (give.isNotEmpty()) k.applyIncoming(give)
         }.onFailure { log("sync: taking the likes in failed: $it") }.isSuccess
+        // Signed in again while they went in (likesOff() since): likes stay off, and the flag stays set.
+        if (done && (likesStale || !likesOn())) return false
         // Not taken in: the kind stays off for now (tried again at the next exchange), so nothing reads as unliked.
         if (done) { runCatching { storage.setFlag(LIKES_OFF, false) }; likesFailedAt = -1 } else likesFailedAt = exchanges.get()
         return done
