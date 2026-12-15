@@ -122,6 +122,11 @@ class YouTubeLibraryActions(
     private val downloadLikes: () -> Boolean = { false },
     /** Asks for a download (desktop.offline.DesktopDownloads.download). */
     private val download: (Song) -> Unit = {},
+    /**
+     * Called before the account's likes come in or the last account's go (they drop likes that aren't the account's):
+     * home sync stops carrying likes first (desktop.sync.DesktopSync.likesOff), so none is sent as an unlike.
+     */
+    private val likesOff: () -> Unit = {},
 ) : LibraryActions {
 
     override val likedIds: StateFlow<Set<String>> =
@@ -175,6 +180,8 @@ class YouTubeLibraryActions(
                 dao.upsert(song.toEntity(dao.get(song.id)).copy(liked = liked, likedAt = if (liked) now() else 0L))
             }
         }
+        // Home sync carries it in a few seconds (signed out; signed in, the like kind stays out of sync).
+        com.prism.music.sync.SyncSignal.changed()
         if (downloadsOnLike(liked, downloadLikes(), song)) runCatching { download(song) }
         if (!forAccount || !signedIn) return LibraryActionResult.Done()
         return try {
@@ -188,6 +195,7 @@ class YouTubeLibraryActions(
     override suspend fun syncLiked(): String? = withContext(Dispatchers.IO) {
         val database = database ?: return@withContext null
         if (!isSignedIn() || !syncing.tryLock()) return@withContext null
+        runCatching(likesOff)
         try {
             val startedFor = synchronized(waitingLock) { account }
             // The network first, with no database part held (a phone's library may be swapped in meanwhile).
@@ -243,6 +251,7 @@ class YouTubeLibraryActions(
 
     override fun switchAccount() {
         forgetAccount()
+        runCatching(likesOff)
         database?.write { db ->
             val dao = db.songs()
             dao.liked().filterNot { it.id.startsWith(Song.LOCAL_PREFIX) }.forEach { dao.setLiked(it.id, false, 0) }

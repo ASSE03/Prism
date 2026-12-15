@@ -98,7 +98,10 @@ class DesktopSync(
     }
 
     private val store = AtomicReference<SyncStore?>()
-    val kinds: List<DataKind> = kinds(parts) { store.get() }
+    /** Likes travel only while this computer is signed out of YouTube (signed in, they're the account's). */
+    private val likesOn: () -> Boolean = { !(signedIn?.invoke() ?: parts.settings.current.isLoggedIn) }
+
+    val kinds: List<DataKind> = kinds(parts, likesOn) { store.get() }
 
     val runner: SyncRunner = SyncRunner(
         FileSyncStorage(File(dataDir, DIR)), kinds, pairings, scope, transport,
@@ -108,7 +111,7 @@ class DesktopSync(
         limits = limits,
         gate = { parts.settings.current.behavior.syncLookSettings },
         // Signed in, likes are the account's: they travel over home sync only while signed out.
-        likesGate = { !(signedIn?.invoke() ?: parts.settings.current.isLoggedIn) },
+        likesGate = likesOn,
         prepare = { e ->
             store.set(e.store)
             parts.database?.let { db -> if (DbKinds.seedPlays(e.store, DesktopSyncDb(db)).heldBack > 0) runnerHeld() else runner.release(com.prism.music.sync.SyncFailure.FULL) }
@@ -148,6 +151,15 @@ class DesktopSync(
     }
 
     /** Starts syncing for this run: at start and every [PERIOD_MS], and after each change. */
+    /**
+     * The sign-in changed ([now]: signed in). Signed in, likes are off at once, before the account's likes are read in
+     * (that drops the ones that aren't the account's); either way the runner looks again.
+     */
+    fun signedInChanged(now: Boolean) {
+        if (now) runner.likesOff()
+        runner.changed()
+    }
+
     fun start(): Job {
         SyncSignal.listener = runner::changed
         scope.launch {
@@ -172,12 +184,22 @@ class DesktopSync(
     companion object {
         /** `<data>\sync`: the sync store (left out of backups; a restore empties it). */
         const val DIR = desktop.data.backup.PendingRestore.SYNC_DIR
+
+        /**
+         * Likes are off from now on (signed in, or about to read the account's likes; [SyncRunner.likesOff]), before
+         * anything drops a like here: through [sync] once it's made, else straight into the store's folder in [dataDir].
+         */
+        fun likesOff(dataDir: File, sync: DesktopSync?) {
+            sync?.let { it.runner.likesOff(); return }
+            val dir = File(dataDir, DIR)
+            if (dir.isDirectory) runCatching { com.prism.music.sync.FileSyncStorage(dir).setFlag(SyncRunner.LIKES_OFF, true) }
+        }
         private const val MET = "met-devices"
         /** While Prism runs, a sync every few minutes besides those after a change. */
         const val PERIOD_MS = 5 * 60_000L
 
         /** The shared kinds on the desktop's [parts]; [store] is the sync store (some kinds compare with it). */
-        fun kinds(parts: Parts, store: () -> SyncStore?): List<DataKind> = buildList {
+        fun kinds(parts: Parts, likesOn: () -> Boolean = { true }, store: () -> SyncStore?): List<DataKind> = buildList {
             addAll(LibraryKinds.all(parts.library, store).filterNot { it.name == com.prism.music.sync.SyncKinds.PLAYLIST_SONG })
             add(PrefsKinds.BestParts({ parts.prefs(BEST_PARTS) }) { parts.bestParts()?.reload() })
             add(PrefsKinds.LyricOffsets({ parts.prefs(LYRIC_OFFSETS) }))
@@ -193,7 +215,7 @@ class DesktopSync(
                 add(DbKinds.SongsKind(sdb))
                 add(DbKinds.PlaysKind(sdb))
                 // Likes only while signed out of YouTube: the runner leaves the kind out while signed in (likesGate).
-                add(DbKinds.LikesKind(sdb, store))
+                add(DbKinds.LikesKind(sdb, store, on = likesOn))
             }
             add(UserLyricsKind(parts.userLyrics))
             val gate = { parts.settings.current.behavior.syncLookSettings }

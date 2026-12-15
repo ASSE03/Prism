@@ -291,6 +291,66 @@ class DesktopSyncTest {
         assertTrue("${pc.runner.status.value}", pc.runner.status.value is SyncStatus.Done)
     }
 
+    /**
+     * Review of 7bfa0534 (1): signed in and out again with no exchange in between. The sign-in's account pull (the
+     * computer's real one) drops the likes that aren't the account's; once signed out, none of them goes out as an
+     * unlike, and they're back here.
+     */
+    @Test
+    fun aSignInAndOutWithNoExchangeBetweenSendsNoUnlikes() = runBlocking {
+        val (phone, pc) = pair()
+        assertEquals(1, phone.runner.syncAll())
+        phone.like(A, 1_000)
+        phone.like(B, 2_000)
+        assertEquals(1, phone.runner.syncAll())
+        assertEquals(setOf(A, B), pc.liked().keys)
+        // The computer signs in; its account has only C. Nothing of sync runs meanwhile.
+        pc.signedIn = true
+        val account = object : desktop.data.LibraryRemote {
+            override suspend fun like(videoId: String, liked: Boolean) = error("nothing goes to the account here")
+            override suspend fun likedSongs() = com.prism.music.data.innertube.YouTubeMusic.LikedRead(listOf(song(C)), complete = true)
+            override suspend fun addToPlaylist(playlistId: String, videoId: String) = error("not here")
+            override suspend fun createPlaylist(title: String, videoIds: List<String>): String? = error("not here")
+            override suspend fun editPlaylist(playlistId: String, title: String) = error("not here")
+            override suspend fun removeFromPlaylist(playlistId: String, videoId: String, setVideoId: String?) = error("not here")
+            override suspend fun deletePlaylist(playlistId: String) = error("not here")
+        }
+        val likes = desktop.data.YouTubeLibraryActions(
+            account, pc.db, isSignedIn = { pc.signedIn }, scope = scope, waitingFile = File(pc.dir, "like-waiting.json"),
+            likesOff = { DesktopSync.likesOff(pc.dir, pc.sync) },
+        )
+        likes.syncLiked()
+        assertEquals(setOf(C), pc.liked().keys)
+        // Signed out again: the next exchange carries no unlike, and the computer has its likes back.
+        pc.signedIn = false
+        likes.forgetAccount()
+        assertEquals(1, phone.runner.syncAll())
+        assertEquals(setOf(A, B, C), phone.liked().keys)
+        assertEquals(setOf(A, B, C), pc.liked().keys)
+        assertTrue("${pc.runner.status.value}", pc.runner.status.value !is SyncStatus.Failed)
+    }
+
+    /**
+     * Review of 7bfa0534 (2): a first exchange with a signed-in phone. Its seeding takes no like in (B, unliked here
+     * last, stays unliked) and stamps none of its old ones again: the computer's later unlike of A stays the last word
+     * in the phone's store (it waits there, not applied, while the phone is signed in).
+     */
+    @Test
+    fun aFirstSyncWithASignedInPhoneTakesNoLikeInAndStampsNoneAgain() = runBlocking {
+        val (phone, pc) = pair()
+        // Before they ever met, each on its own: liked, then unliked later.
+        pc.like(A, 1_000); pc.like(B, 2_000); pc.runner.engine()!!.scan()
+        phone.like(A, 3_000); phone.like(B, 4_000); phone.runner.engine()!!.scan()
+        phone.unlike(B); phone.runner.engine()!!.scan()
+        pc.unlike(A); pc.runner.engine()!!.scan()
+        val unlikeA = pc.runner.engine()!!.store.get(SyncKinds.LIKE, A)!!
+        phone.signedIn = true
+        assertEquals(1, phone.runner.syncAll())
+        assertEquals(setOf(A), phone.liked().keys)
+        assertEquals(unlikeA, phone.runner.engine()!!.store.get(SyncKinds.LIKE, A))
+        assertTrue("${phone.runner.status.value}", phone.runner.status.value is SyncStatus.Done)
+    }
+
     /** Every kind reads the same on both sides (what each would send). */
     private fun assertConverged(phone: Device, pc: Device) {
         for (k in phone.sync.kinds) {

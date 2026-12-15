@@ -313,6 +313,16 @@ class SyncRunner(
     @Volatile private var built: SyncEngine? = null
     @Volatile private var builtGate = true
     @Volatile private var builtLikes = true
+    /** What [likesGate] said when the engine was built ([builtLikes] stays false while the store's likes can't go in). */
+    @Volatile private var builtLikesWanted = true
+    /** [likesOff] since the engine was built: the next [engine] call builds it again. */
+    @Volatile private var likesStale = false
+    /** The exchange count ([exchanges]) at which taking the likes in last failed: tried again only in a later exchange. */
+    @Volatile private var likesFailedAt = -1
+    /** Exchanges started (this device's and others'), for [likesFailedAt]. */
+    private val exchanges = java.util.concurrent.atomic.AtomicInteger()
+    /** The kinds the engine has now ([kinds] less the gated ones that are off): what a first exchange's seeding uses. */
+    @Volatile private var activeKinds: List<DataKind> = kinds
     @Volatile private var openFailed: Throwable? = null
     private var prepared = false
     /** Per pairing: how much the store held ([version]) when the last exchange with it finished. */
@@ -322,6 +332,27 @@ class SyncRunner(
     private fun likesOn() = runCatching(likesGate).getOrDefault(false)
 
     /**
+     * Likes are off from now on (this device signed in, or is about to read the account's likes): kept beside the store
+     * at once, before anything here drops a like (an account pull drops the likes that aren't the account's), and the
+     * engine is built again at its next use. So when likes come back on, the store's likes go back in first and none is
+     * sent as an unlike, even if no exchange ran while signed in.
+     */
+    fun likesOff() {
+        runCatching { storage.setFlag(LIKES_OFF, true) }.onFailure { log("sync: keeping likes off failed: $it") }
+        likesStale = true
+    }
+
+    /**
+     * Kinds a first exchange's seeding leaves alone, as the engine does: likes while they're off (a signed-in device
+     * neither takes others' likes nor stamps its own old ones again).
+     */
+    private fun offKinds(): Set<String> = if (builtLikes) emptySet() else setOf(SyncKinds.LIKE)
+
+    /** Whether the engine built is still right for [on] and [likes]. */
+    private fun fresh(on: Boolean, likes: Boolean) = !likesStale && builtGate == on && builtLikesWanted == likes &&
+        (builtLikes == likes || likesFailedAt == exchanges.get())
+
+    /**
      * The engine, opened on first use; null when the store can't be read (then nothing syncs this run). Rebuilt when
      * [gate] changes, with [gatedKinds] registered only while it's on. Call it off the main thread: the first call opens
      * the store and seeds the plays ([prepare]).
@@ -329,22 +360,28 @@ class SyncRunner(
     fun engine(): SyncEngine? {
         val on = gateOn()
         val likes = likesOn()
-        built?.let { if (builtGate == on && builtLikes == likes) return it }
+        built?.let { if (fresh(on, likes)) return it }
         synchronized(openLock) {
-            built?.let { if (builtGate == on && builtLikes == likes) return it }
+            built?.let { if (fresh(on, likes)) return it }
             if (openFailed != null) return null
             val s = store ?: runCatching { SyncStore.open(storage, limits = limits) }
                 .onFailure { e -> openFailed = e; log("sync: the store can't be opened: $e"); show(SyncStatus.Failed(null, SyncFailure.DATA, words(SyncFailure.DATA))) }
                 .getOrNull()?.also { store = it } ?: return null
             val turnedOn = built != null && !builtGate && on
+            likesStale = false
+            // Read again under the lock, after clearing the stale mark: a sign-in since the read above counts (review of
+            // af8a74a7: one that came between them was lost, and the flag was cleared).
+            val likesIn = likesOn()
             // Back on, the likes the store holds go in first; until they could, the kind stays off.
-            val likesNow = likesTurned(s, likes)
+            val likesNow = likesTurned(s, likesIn)
             val active = kinds.filterNot { (!on && it.name in gatedKinds) || (!likesNow && it.name == SyncKinds.LIKE) }
             val e = SyncEngine(s, active.map { k -> if (k is RegisterKind) Guarded(k, s) else k })
             if (turnedOn) runCatching { takeTheirs(s) }.onFailure { log("sync: taking Looks and settings in failed: $it") }
+            activeKinds = active
             built = e
             builtGate = on
             builtLikes = likesNow
+            builtLikesWanted = likesIn
             if (!prepared) {
                 prepared = true
                 runCatching { prepare(e) }.onFailure { log("sync: preparing failed: $it") }
@@ -362,6 +399,8 @@ class SyncRunner(
         val wasOff = runCatching { storage.flag(LIKES_OFF) }.getOrDefault(false)
         if (!on) { if (!wasOff) runCatching { storage.setFlag(LIKES_OFF, true) }; return false }
         if (!wasOff) return true
+        // Failed already in this exchange: once per exchange, not at every use of the engine.
+        if (likesFailedAt == exchanges.get()) return false
         val k = kinds.firstOrNull { it.name == SyncKinds.LIKE } as? RegisterKind
         val done = k == null || runCatching {
             val rows = k.rows() ?: emptyMap()
@@ -369,8 +408,10 @@ class SyncRunner(
             for ((id, v) in s.live(k.name)) if (id !in rows) give[id] = v
             if (give.isNotEmpty()) k.applyIncoming(give)
         }.onFailure { log("sync: taking the likes in failed: $it") }.isSuccess
+        // Signed in again while they went in (likesOff() since): likes stay off, and the flag stays set.
+        if (done && (likesStale || !likesOn())) return false
         // Not taken in: the kind stays off for now (tried again at the next exchange), so nothing reads as unliked.
-        if (done) runCatching { storage.setFlag(LIKES_OFF, false) }
+        if (done) { runCatching { storage.setFlag(LIKES_OFF, false) }; likesFailedAt = -1 } else likesFailedAt = exchanges.get()
         return done
     }
 
@@ -663,6 +704,7 @@ class SyncRunner(
      * settled once every page is in.
      */
     private suspend fun exchange(peer: SyncPeer, counts: MutableMap<String, Int>, yields: Boolean = false): Int? {
+        exchanges.incrementAndGet()
         val engine = withContext(Dispatchers.IO) { engine() } ?: return null
         val t = transport ?: return fail(peer, SyncFailure.UNREACHABLE, null)
         val key = peerKey(peer.id) ?: return fail(peer, SyncFailure.NOT_PAIRED, null)
@@ -693,7 +735,7 @@ class SyncRunner(
                     if (++pages > MAX_PAGES) return@withTimeout fail(peer, SyncFailure.OTHER, null)
                     val won = withContext(Dispatchers.IO) {
                         if (seeding) {
-                            val seeded = Seeding.prepare(engine.store, kinds, page, side)
+                            val seeded = Seeding.prepare(engine.store, activeKinds, page, side, off = offKinds())
                             seeded.taken.forEach { (k, n) -> counts[k] = (counts[k] ?: 0) + n }
                             settles += seeded.settle
                             theirs += page.changes.filter { isListChange(it.kind) }
@@ -707,7 +749,7 @@ class SyncRunner(
                     reply.error?.let { return@withTimeout fail(peer, failureOf(it), null) }
                     reply.hello?.let { theirHello = it }
                 }
-                if (settles.isNotEmpty()) withContext(Dispatchers.IO) { Seeding.settle(engine.store, kinds, settles, theirs) }
+                if (settles.isNotEmpty()) withContext(Dispatchers.IO) { Seeding.settle(engine.store, activeKinds, settles, theirs) }
                 // Round 2: this device's pages, each answering the other's latest hello.
                 var sent = 0
                 pages = 0
@@ -783,7 +825,7 @@ class SyncRunner(
                         val sv = if (!first) null else synchronized(serving) { serving.getOrPut(from.id) { Serving() } }
                         val got = synchronized(servedCounts) { servedCounts.getOrPut(from.id) { HashMap() } }
                         if (sv != null) {
-                            val seeded = Seeding.prepare(engine.store, kinds, req.batch, when { firstSyncYields -> LookSide.THEIRS; req.yields -> LookSide.OURS; else -> LookSide.BY_STAMP })
+                            val seeded = Seeding.prepare(engine.store, activeKinds, req.batch, when { firstSyncYields -> LookSide.THEIRS; req.yields -> LookSide.OURS; else -> LookSide.BY_STAMP }, off = offKinds())
                             sv.kept += seeded.keptBack
                             sv.settles += seeded.settle
                             sv.theirs += req.batch.changes.filter { isListChange(it.kind) }
@@ -794,7 +836,7 @@ class SyncRunner(
                         if (req.batch.more) return@withContext encode(SyncReply(hello = engine.hello(key)))
                         synchronized(serving) { serving.remove(from.id) }
                         synchronized(servedCounts) { servedCounts.remove(from.id) }
-                        val settled = if (sv == null) 0 else Seeding.settle(engine.store, kinds, sv.settles, sv.theirs)
+                        val settled = if (sv == null) 0 else Seeding.settle(engine.store, activeKinds, sv.settles, sv.theirs)
                         met.add(req.device, from.id, now())
                         servedDone(from, got, first)
                         if ((sv?.kept ?: 0) + settled > 0) scope.launch { delay(debounceMs); syncAll() }
