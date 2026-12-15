@@ -170,6 +170,18 @@ class SyncNode(
     }
 
     /**
+     * A sync pairing was just made with [device] (its code proven), which is at [at]: its first address, before any
+     * session, so a first sync on a network where mDNS doesn't work still finds it. [port]: the port it listens on for
+     * sync, when the pairing said (the computer's QR); else the one kept for it, else [peerPort]. Only an address on the
+     * home network as it is now; the session's keys still prove who answers there.
+     */
+    fun rememberPaired(device: String, at: InetAddress, port: Int? = null) {
+        val p = port?.takeIf(SyncAddresses::portOk) ?: runCatching { addresses.get(device)?.port }.getOrNull() ?: peerPort
+        if (!SyncAddresses.onHome(at, home.value, allowLoopback) || !SyncAddresses.portOk(p)) return
+        runCatching { addresses.put(device, InetSocketAddress(at, p)) }
+    }
+
+    /**
      * [device] at its last address that worked ([SyncAddressBook]), for a direct call when it isn't found on the home
      * network now: null when none is kept, it isn't on this home network, or [device] isn't a sync pairing.
      */

@@ -97,7 +97,18 @@ object DesktopSyncLink {
             { com.prism.music.sync.control.SyncAccount.identity(store.current() != null, store.current()?.dataSyncId) },
             signIn.syncPairings,
         )
+        seedAtPairing(node, signIn)
         return com.prism.music.sync.link.SyncLinkTransport.plug(sync.runner, node, gate, signIn.syncPairings, scope) { System.err.println(it) }
+    }
+
+    /**
+     * A sync pairing's first address, from the pairing itself: the QR carries this computer's sync port (`sp`), and a
+     * phone whose code was proven is kept at the address its pairing came from ([SyncNode.rememberPaired]), so the first
+     * sync doesn't wait on mDNS (a network marked Public, or one that drops multicast).
+     */
+    fun seedAtPairing(node: SyncNode, signIn: desktop.signin.SignInController) {
+        signIn.syncPort = { node.listeningPort }
+        signIn.onSyncPaired = { device, from -> node.rememberPaired(device, from) }
     }
 
     /** The home card as it is, looked at again every [pollMs] (Windows says nothing when it changes). */

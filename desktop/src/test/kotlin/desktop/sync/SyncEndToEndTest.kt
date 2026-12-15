@@ -503,6 +503,35 @@ class SyncEndToEndTest {
         assertEquals(java.net.InetSocketAddress(loopback, pc.node.listeningPort!!), book.get(pcPeer.id))
     }
 
+    /**
+     * The A16 retest on d5598115: mDNS off on both sides from the start (a Public network). Each side keeps the other's
+     * first address at pairing, as the pairing code does ([com.prism.music.sync.link.SyncNode.rememberPaired]: the phone
+     * the QR's host and `sp`, the computer the address the phone's pairing came from), and the first sync completes in
+     * both directions on those addresses alone.
+     */
+    @Test
+    fun o_mdnsOffFromTheStartTheFirstSyncUsesTheAddressesFromThePairing() = runBlocking {
+        val phonePort = freePort()
+        val pc = Device("pc", pcPeer, phonePeer, phone = false, discovers = false, peerPort = phonePort)
+        val phone = Device("phone", phonePeer, pcPeer, phone = true, discovers = false, port = phonePort)
+        assertTrue(until { pc.node.listeningPort != null && phone.node.listeningPort == phonePort })
+        // The pairing: the phone keeps the QR's address and sync port; the computer where the phone's pairing came from.
+        phone.node.rememberPaired(pcPeer.id, loopback, pc.node.listeningPort)
+        pc.node.rememberPaired(phonePeer.id, loopback)
+        assertFalse(pc.sees())
+        assertFalse(phone.sees())
+        // The computer's first sync (it was set up from the phone), then a change each way.
+        val mix = phone.library.create("Made-up mix", listOf(song(A)))
+        assertTrue(pc.runner.runFirstSync(phonePeer, takeTheirs = true))
+        assertEquals(listOf(A), pc.library.list(mix)!!.songs.map { it.id })
+        val fromPc = pc.library.create("Made-up mix from the PC", listOf(song(B)))
+        assertEquals(1, pc.runner.syncAll(force = true))
+        assertEquals(listOf(B), phone.library.list(fromPc)!!.songs.map { it.id })
+        val fromPhone = phone.library.create("Another made-up mix", listOf(song(A), song(B)))
+        assertEquals(1, phone.runner.syncAll(force = true))
+        assertEquals(listOf(A, B), pc.library.list(fromPhone)!!.songs.map { it.id })
+    }
+
     /** A caller that skips the account check and sends the runner's request straight away gets no answer, no data. */
     @Test
     fun f_aDataFrameBeforeTheAccountCheckGetsNothing() = runBlocking {

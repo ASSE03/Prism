@@ -31,6 +31,8 @@ internal class DesktopLink(private val socket: Socket, private val sealedMax: In
         }
 
     val remote: String get() = socket.inetAddress?.hostAddress ?: "?"
+    /** The address the phone connected from. */
+    val remoteAddress: java.net.InetAddress? get() = socket.inetAddress
 
     @Volatile var closed = false
         private set

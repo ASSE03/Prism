@@ -46,14 +46,18 @@ sealed interface ConnectNote {
 }
 
 /** A paired phone's sign-in was kept, and its link asked for sync (HMsg.SignIn.sync): a sync pairing on both sides. */
-data class PeerDone(val device: String, val name: String)
+data class PeerDone(val device: String, val name: String, val from: InetAddress? = null)
 
 /**
  * A phone asked, inside the sealed session, to mark its pairing for sync (HMsg.SyncMark): [fresh] it paired with the
  * code on this very connection (never an older key only proved); [verdict] the account check of this session
  * (SyncAccountCheck); [here] this computer's name, for the words the phone shows.
  */
-data class SyncAsk(val device: String, val name: String, val fresh: Boolean, val verdict: com.prism.music.sync.control.SyncAccountCheck.Verdict, val here: String)
+data class SyncAsk(
+    val device: String, val name: String, val fresh: Boolean, val verdict: com.prism.music.sync.control.SyncAccountCheck.Verdict, val here: String,
+    /** The address the phone's pairing connection came from (its first address for sync). */
+    val from: InetAddress? = null,
+)
 
 /**
  * A paired phone wants to sign this computer in to another account than the one it's signed in to: the page asks
@@ -272,7 +276,7 @@ class ConnectReceiver(
             // side marks, and only then says so; the phone marks its side on that word alone.
             is HMsg.SyncMark -> {
                 val verdict = com.prism.music.sync.control.SyncAccountCheck.verify(toReceiver, identity(), cmd.acct, theyAreCaller = true)
-                val why = runCatching { onSyncMark(SyncAsk(hello.device, them, fresh, verdict, name)) }.getOrElse { SignInStrings.ONLY_SIGN_IN }
+                val why = runCatching { onSyncMark(SyncAsk(hello.device, them, fresh, verdict, name, link.remoteAddress)) }.getOrElse { SignInStrings.ONLY_SIGN_IN }
                 if (why == null) { _note.value = ConnectNote.Paired(them); link.send(HMsg.SyncMarked) } else link.send(HMsg.Denied(why))
             }
             null -> Unit
@@ -340,7 +344,7 @@ class ConnectReceiver(
         when (r) {
             is SignInResult.Done -> {
                 // The sync mark first, then the Ok the phone marks its side on; a mark that fails is said, not hidden.
-                val marked = !sync || runCatching { onPeer(PeerDone(device, them)) }.isSuccess
+                val marked = !sync || runCatching { onPeer(PeerDone(device, them, link.remoteAddress)) }.isSuccess
                 link.send(if (marked) HMsg.Ok else HMsg.Denied(com.prism.music.tr(com.prism.music.R.string.d_sync_mark_failed, name)))
                 _note.value = ConnectNote.SignedIn(them, r.account)
                 onSignedIn(r.account)
@@ -425,11 +429,15 @@ class ConnectReceiver(
      * [signIn]: `s=1`, the phone then offers its sign-in. `y=1` always: the pairing is for sync too (plan-sync.md
      * section Q), right away when the phone only pairs (Settings → Sync on a computer signed in already: [signIn] false),
      * otherwise once the sign-in is taken. Phones from before sync skip `y`.
+     *
+     * [syncPort]: the port this computer's sync listens on (`sp`), so the phone can call it straight away after pairing,
+     * before any mDNS answer. Phones that don't know `sp` skip it.
      */
-    fun pairingLink(host: String, signIn: Boolean = true): String? {
+    fun pairingLink(host: String, signIn: Boolean = true, syncPort: Int? = null): String? {
         val p = port ?: return null
         val c = code.value.value ?: return null
-        return "prism://pair?h=${enc(host)}&p=$p&n=${enc(name)}&c=$c&${if (signIn) "s=1&" else ""}y=1"
+        val sp = syncPort?.takeIf { it in 1_024..65_535 }?.let { "&sp=$it" }.orEmpty()
+        return "prism://pair?h=${enc(host)}&p=$p&n=${enc(name)}&c=$c&${if (signIn) "s=1&" else ""}y=1$sp"
     }
 
     /** Where this computer stands for sync's check: signed out, signed in with the id not filled in yet, or known. */

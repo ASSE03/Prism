@@ -125,7 +125,10 @@ class SignInController(
      * computer signed out: `s=1&y=1`): a sync pairing; the phone marks its side on the sign-in's Ok.
      */
     private fun peerDone(p: desktop.signin.connect.PeerDone) {
-        if (pairedAsPhone(p.device)) syncSetup.paired(SyncPeer(p.device, p.name))
+        if (pairedAsPhone(p.device)) {
+            syncPaired(p.device, p.from)
+            syncSetup.paired(SyncPeer(p.device, p.name))
+        }
     }
 
     /** Only a device that paired as a phone (or before kinds were kept) becomes a sync pairing. */
@@ -149,7 +152,12 @@ class SignInController(
             }
             else -> null
         }
-        if (why == null) { _syncProblem.value = null; syncSetup.paired(SyncPeer(a.device, a.name)) }
+        if (why == null) {
+            _syncProblem.value = null
+            // Its first address for sync, before the first sync starts (a network without working mDNS still finds it).
+            syncPaired(a.device, a.from)
+            syncSetup.paired(SyncPeer(a.device, a.name))
+        }
         return why
     }
 
@@ -196,7 +204,20 @@ class SignInController(
     }
 
     /** The link for the QR code now (it changes with the code). */
-    fun link(): String? = address()?.let(receiver::pairingLink)
+    fun link(): String? = address()?.let { receiver.pairingLink(it, syncPort = runCatching { syncPort() }.getOrNull()) }
+
+    /** The port this computer's sync listens on now ([desktop.sync.DesktopSyncLink.plug] sets it), for the QR's `sp`. */
+    @Volatile var syncPort: () -> Int? = { null }
+
+    /**
+     * A sync pairing was just made with a phone whose code was proven, from that address: the sync link keeps it as the
+     * phone's first address ([com.prism.music.sync.link.SyncNode.rememberPaired]; set by DesktopSyncLink.plug).
+     */
+    @Volatile var onSyncPaired: (String, java.net.InetAddress) -> Unit = { _, _ -> }
+
+    private fun syncPaired(device: String, from: java.net.InetAddress?) {
+        if (from != null) runCatching { onSyncPaired(device, from) }
+    }
 
     /**
      * Settings → Sync's "Pair a device" (section Q, "Other cases"): listens as the sign-in page does, and a phone that
@@ -211,7 +232,7 @@ class SignInController(
      * Settings → Sync's QR link: signed in here, it pairs for sync without the phone's sign-in (`y=1`); signed out (away
      * from home earlier, or after signing out), it signs this computer in and syncs, as the sign-in page's (`s=1&y=1`).
      */
-    fun syncLink(): String? = address()?.let { receiver.pairingLink(it, signIn = store.current() == null) }
+    fun syncLink(): String? = address()?.let { receiver.pairingLink(it, signIn = store.current() == null, syncPort = runCatching { syncPort() }.getOrNull()) }
 
     /** What Settings → Sync works with: the sync controls and this computer's pairing QR, code and address. */
     val syncPanel: SyncPanel = object : SyncPanel {

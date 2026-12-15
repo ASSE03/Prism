@@ -310,6 +310,8 @@ class Handoff(private val app: Application, private val c: AppContainer) : Hando
         val name: String, val address: java.net.InetAddress, val port: Int, val code: String, val signIn: Boolean,
         /** A computer's Settings → Sync QR (`y=1`): the pairing is for sync (section Q). */
         val sync: Boolean = false,
+        /** The port the computer's sync listens on (`sp`), when its QR says; else sync's usual port. */
+        val syncPort: Int? = null,
     ) {
         val shownAddress: String get() = address.hostAddress ?: "?"
     }
@@ -329,10 +331,11 @@ class Handoff(private val app: Application, private val c: AppContainer) : Hando
         val name = link.getQueryParameter("n")?.trim()?.take(60)?.ifBlank { null }
         val signIn = link.getQueryParameter("s") == "1"
         val sync = link.getQueryParameter("y") == "1"
+        val syncPort = link.getQueryParameter("sp")?.toIntOrNull()?.takeIf { it in 1_024..65_535 }
         scope.launch {
             // Looked up once, here, and connected to as found (a name can't point elsewhere in between).
             val address = localAddress(host) ?: return@launch
-            _linkPair.value = LinkPair(name ?: address.hostAddress ?: host, address, port, code, signIn, sync)
+            _linkPair.value = LinkPair(name ?: address.hostAddress ?: host, address, port, code, signIn, sync, syncPort)
         }
     }
 
@@ -357,6 +360,18 @@ class Handoff(private val app: Application, private val c: AppContainer) : Hando
             pairWith(LinkPair(address.hostAddress ?: host, address, port, digits, signIn = false, sync = true))
         }
         return null
+    }
+
+    /** Computers paired from a sync QR whose sign-in is still to come: where the pairing reached them, and `sp`. */
+    private val seeds = HashMap<String, Pair<java.net.InetAddress, Int?>>()
+
+    /**
+     * A sync pairing with the computer [device] is confirmed: [at] (where its pairing connection reached it, the code
+     * proven) is its first address for sync, on [port] (its QR's `sp`) or sync's usual port. Never on a TV.
+     */
+    private fun seedSync(device: String, at: java.net.InetAddress, port: Int?) {
+        if (isTv) return
+        runCatching { c.syncLink.rememberPaired(device, at, port ?: com.prism.music.sync.link.SyncIds.PORT) }
     }
 
     /** The listener's answer to [linkPair]. */
@@ -386,7 +401,14 @@ class Handoff(private val app: Application, private val c: AppContainer) : Hando
                     // Settings → Sync's QR on a signed-in computer (y=1 alone, or typed): a sync pairing now, once the
                     // computer marked its side (it refuses another YouTube account, or when it's signed out); its first
                     // sync starts. With s=1 too, the sign-in comes first and the sync pairing after it ([sendSignIn]).
-                    if (them.synced && PhoneSyncPairings.afterLinkPair(them.computer, syncNow)) syncSetup.paired(SyncPeer(them.device, them.name))
+                    if (them.synced && PhoneSyncPairings.afterLinkPair(them.computer, syncNow)) {
+                        // The computer's first address for sync: where this pairing reached it, its code proven.
+                        seedSync(them.device, ask.address, ask.syncPort)
+                        syncSetup.paired(SyncPeer(them.device, them.name))
+                    } else if (ask.sync && them.computer) {
+                        // Paired for the sign-in first (s=1&y=1): kept for when the sign-in makes it a sync pairing.
+                        synchronized(seeds) { seeds[them.device] = ask.address to ask.syncPort }
+                    }
                     // The sign-in is offered to the device that just proved itself, and only if it says it's a TV (and
                     // there's a sign-in here to give); then, as without one, bringing the listener's Prism there.
                     val next = afterPair(them, ask.signIn, c.settings.current.isLoggedIn)
@@ -414,7 +436,10 @@ class Handoff(private val app: Application, private val c: AppContainer) : Hando
                 // Signed in: the same flow then asks about the listening, likes and Prism playlists.
                 if (d.tv) _bringAsk.value = d
                 // A computer signed in from this phone syncs with it from now on (section Q, D1).
-                if (PhoneSyncPairings.afterSignIn(d.computer, d.sync)) syncSetup.paired(SyncPeer(d.id, d.name))
+                if (PhoneSyncPairings.afterSignIn(d.computer, d.sync)) {
+                    synchronized(seeds) { seeds.remove(d.id) }?.let { (at, port) -> seedSync(d.id, at, port) }
+                    syncSetup.paired(SyncPeer(d.id, d.name))
+                }
                 tr(R.string.tv_signed_in_on, d.name)
             }
             is HandoffResult.Failed -> r.reason

@@ -6,6 +6,7 @@ import desktop.signin.FakeSignIn
 import desktop.signin.SignInController
 import desktop.signin.SignInStore
 import desktop.test.TestSettings
+import kotlinx.coroutines.cancel
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -426,6 +427,56 @@ class SyncPairingTest {
         assertTrue(pairings.isSync(local.device))
         // A plain pairing request never marks.
         assertFalse((call(com.prism.music.connect.HandoffRequest.Pair, repair = false) as com.prism.music.connect.HandoffResult.Done).peer!!.synced)
+    }
+
+    /**
+     * Sync's first address comes from the pairing (A16 retest on d5598115: mDNS never answered, so the first sync never
+     * found the phone): a phone whose code was proven is kept on this computer's sync link at the address its pairing
+     * came from, on the sign-in path too; a wrong code keeps nothing; the QR carries this computer's sync port (`sp`).
+     */
+    @Test fun aSyncPairingSeedsThePhonesAddressAndAWrongCodeSeedsNothing() {
+        val scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.IO)
+        val book = com.prism.music.sync.link.SyncAddressBook.Memory()
+        val loopback = InetAddress.getLoopbackAddress() as java.net.Inet4Address
+        val node = desktop.sync.DesktopSyncLink.create(
+            pairings, scope, homeNow = { desktop.connect.NetworkCard.Home(loopback, 8) }, finder = { null },
+            port = 0, allowLoopback = true, pollMs = 50, addresses = book, peerPort = 47_999,
+        )
+        try {
+            desktop.sync.DesktopSyncLink.seedAtPairing(node, c)
+            node.start()
+            fun call(local: PhoneAsSync, code: (String) -> String?) = java.net.Socket(loopback, port).use { s ->
+                com.prism.music.connect.HandoffPeer(local).request(com.prism.music.connect.HLink(s), com.prism.music.connect.HandoffRequest.SyncPair, com.prism.music.connect.HandoffExpect(repair = true), code)
+            }
+            // A wrong code: refused, nothing kept.
+            c.openSyncPairing()
+            val wrong = PhoneAsSync("test-phone-wrong")
+            assertTrue(call(wrong) { _ -> c.code.value?.let { real -> if (real == "000000") "111111" else "000000" } } is com.prism.music.connect.HandoffResult.Failed)
+            assertNull(book.get(wrong.device))
+            assertFalse(pairings.isSync(wrong.device))
+            // The right code: kept at the address its pairing came from, on the phone's sync port.
+            c.openSyncPairing()
+            assertTrue(soon { c.code.value != null })
+            val right = PhoneAsSync("test-phone-right")
+            val r = call(right) { _ -> c.code.value } as com.prism.music.connect.HandoffResult.Done
+            assertTrue(r.peer!!.synced)
+            assertEquals(java.net.InetSocketAddress(loopback, 47_999), book.get(right.device))
+            // The sign-in path (s=1&y=1, a signed-in phone): kept once its sign-in makes it a sync pairing.
+            c.openPhone()
+            val phone = ProposedPhone()
+            assertTrue(phone.ask(port, ProposedPhone.Ask.Pair) { c.code.value } is ProposedPhone.Result.Done)
+            assertNull(book.get(phone.device))
+            assertTrue(phone.ask(port, ProposedPhone.Ask.SignIn(FakeSignIn.tagged, sync = true)) { null } is ProposedPhone.Result.Done)
+            assertTrue(soon { book.get(phone.device) != null })
+            // Listening for sync now: the QR carries its port.
+            assertTrue(soon { node.listeningPort != null })
+            c.openSyncPairing()
+            assertTrue(soon { c.syncLink() != null })
+            assertTrue(c.syncLink()!!, "&sp=${node.listeningPort}" in c.syncLink()!!)
+        } finally {
+            node.close()
+            scope.cancel()
+        }
     }
 
     private class PhoneAsSync(override val device: String = "test-phone-device") : com.prism.music.connect.HandoffLocal {
