@@ -484,8 +484,11 @@ class SyncRunner(
 
     override fun lastSynced(peer: SyncPeer): Long? = met.lastSynced(peer.id)
 
-    /** An exchange with [peer] (a scan first if [scanFirst]); true when it finished. Its progress goes to [status]. */
-    suspend fun exchangeWith(peer: SyncPeer, scanFirst: Boolean = true, yields: Boolean = false, first: Boolean = false, round: Int = 0): Boolean {
+    /**
+     * An exchange with [peer] (a scan first if [scanFirst]); true when it finished. Its progress goes to [status].
+     * [retry]: this is the one try after a wait ([retryWhenTheWaitEnds]); when it fails too, no further try is set up.
+     */
+    suspend fun exchangeWith(peer: SyncPeer, scanFirst: Boolean = true, yields: Boolean = false, first: Boolean = false, round: Int = 0, retry: Boolean = false): Boolean {
         if (withContext(Dispatchers.IO) { engine() } == null) return false
         if (scanFirst) appLock.withLock { withContext(Dispatchers.IO) { engine()?.let { scanNow(it) } } }
         val counts = HashMap<String, Int>()
@@ -494,15 +497,16 @@ class SyncRunner(
             carryingOn = round < MAX_CARRY_ON
             val sent = exchange(peer, counts, yields) ?: run {
                 // Not tried now, or not reached: one try again once the transport's wait is over (when something is
-                // still to send then), so a change made while the other device was away goes when it's back.
-                retryWhenTheWaitEnds(peer)
+                // still to send then), so a change made while the other device was away goes when it's back. Only once:
+                // a failed retry sets up nothing more (review of round 3: it went on every 30 s to 30 min while away).
+                if (!retry) retryWhenTheWaitEnds(peer)
                 // Not tried now (a wait after a failure): nothing new to show, and nothing carries on by itself.
                 if (waited) return@withLock false
                 // Out of time with pages landed: still syncing, and the next exchange goes on from there by itself.
                 val f = _status.value as? SyncStatus.Failed
                 if (f?.reason == SyncFailure.TIMEOUT && round < MAX_CARRY_ON) {
                     show(SyncStatus.Syncing(peer))
-                    scope.launch { delay(carryOnMs); exchangeWith(peer, scanFirst = false, yields = yields, first = first, round = round + 1) }
+                    scope.launch { delay(carryOnMs); exchangeWith(peer, scanFirst = false, yields = yields, first = first, round = round + 1, retry = retry) }
                 }
                 return@withLock false
             }
@@ -548,7 +552,7 @@ class SyncRunner(
             val engine = withContext(Dispatchers.IO) { engine() } ?: return@launch
             val firstOpen = firstPending[peer.id]
             if (firstOpen == null && sentVersion[peer.id] == version(engine)) return@launch
-            exchangeWith(peer, scanFirst = false, yields = firstOpen ?: false, first = firstOpen != null)
+            exchangeWith(peer, scanFirst = false, yields = firstOpen ?: false, first = firstOpen != null, retry = true)
         }
         retries.put(peer.id, job)?.cancel()
         job.start()

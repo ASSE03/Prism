@@ -452,6 +452,34 @@ class SyncRunnerTest {
         assertEquals(1, waits.get())
     }
 
+    /**
+     * Review of fix round 3: the try after a wait is one try. With the other device away for good, a failed retry sets
+     * up no further retry (before, it went on every 30 s, doubling to 30 min, for as long as the app was alive).
+     */
+    @Test
+    fun aFailedRetrySetsUpNoMoreTries() = runBlocking {
+        val phone = Device(phonePeer, pcPeer)
+        val pc = Device(pcPeer, phonePeer)
+        pair(phone, pc)
+        val tries = AtomicInteger()
+        phone.runner.transport = object : SyncTransport {
+            @Volatile var waitUntil = 0L
+            override suspend fun exchange(peer: SyncPeer, bytes: ByteArray): ByteArray {
+                if (System.currentTimeMillis() < waitUntil) throw SyncWaitException("waiting")
+                waitUntil = System.currentTimeMillis() + 300; tries.incrementAndGet(); throw java.io.IOException("made-up: away")
+            }
+            override fun waitMs(peer: SyncPeer): Long = (waitUntil - System.currentTimeMillis()).coerceAtLeast(0)
+        }
+        phone.albums.data["MPREb_never_goes"] = "{}"
+        assertEquals(0, phone.runner.syncAll())
+        // The one retry comes after the 300 ms wait plus the slack; then nothing more, however long the device stays away.
+        val end = System.currentTimeMillis() + 5_000
+        while (System.currentTimeMillis() < end && tries.get() < 2) Thread.sleep(20)
+        assertEquals("the one retry", 2, tries.get())
+        Thread.sleep(4 * (300 + SyncRunner.RETRY_SLACK_MS))
+        assertEquals("no further tries", 2, tries.get())
+    }
+
     @Test
     fun theRunnerIsTheSyncControl() = runBlocking {
         val phone = Device(phonePeer, pcPeer)
