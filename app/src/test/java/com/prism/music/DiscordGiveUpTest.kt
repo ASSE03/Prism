@@ -34,7 +34,7 @@ class DiscordGiveUpTest {
     @After fun end() = scope.cancel()
 
     private fun presence(url: String, apiBase: String = "https://discord.com/api/v9") =
-        DiscordPresence(context, OkHttpClient(), scope, gatewayUrl = url, backoffMs = { 10L }, apiBase = apiBase).apply {
+        DiscordPresence(context, OkHttpClient(), scope, gatewayUrl = url, backoffMs = { 10L }, apiBase = apiBase, box = DiscordTokenSealTest.PlainBox).apply {
         signIn("test-token")
         setEnabled(true)
     }

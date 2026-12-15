@@ -47,6 +47,11 @@ class DiscordPresence(
     private val backoffMs: (Int) -> Long = { n -> (5_000L shl n.coerceAtMost(6)).coerceAtMost(300_000L) },
     /** Discord's REST address (a test points it at its own computer). */
     private val apiBase: String = API,
+    /**
+     * Seals the sign-in before it's written (1.9.0, I368): the Android Keystore under its own key, as Spotify's tokens are, so
+     * the `discord` file holds nothing usable on its own. The tests pass a plain one.
+     */
+    private val box: com.prism.music.data.spotify.TokenBox = com.prism.music.data.spotify.KeystoreBox(com.prism.music.data.spotify.KeystoreBox.DISCORD_ALIAS),
 ) {
     private val prefs = context.getSharedPreferences("discord", Context.MODE_PRIVATE)
     private val http = http.newBuilder().pingInterval(java.time.Duration.ZERO).build()
@@ -73,15 +78,34 @@ class DiscordPresence(
     /** The signed-in Discord user's name, for Settings. */
     val userName = MutableStateFlow(prefs.getString("user", null))
 
-    val signedIn: Boolean get() = !prefs.getString("token", null).isNullOrBlank()
+    /** Signed in: a sealed sign-in is kept (or an older Prism's plain one, sealed at its first read). Nothing is unsealed here. */
+    val signedIn: Boolean get() = !prefs.getString(SEALED, null).isNullOrBlank() || !prefs.getString(PLAIN, null).isNullOrBlank()
 
     fun signIn(token: String) {
-        prefs.edit().putString("token", token).apply()
+        // Sealed before it's written; if it can't be sealed it isn't kept at all (never written plain).
+        val sealed = runCatching { box.seal(token) }.getOrNull()
+        prefs.edit().remove(PLAIN).apply { if (sealed != null) putString(SEALED, sealed) else remove(SEALED) }.apply()
         tryAgain()
+    }
+
+    /**
+     * The sign-in, unsealed. An older Prism's plain one (before 1.9.0) is sealed here and the plain copy removed; one that
+     * can no longer be opened (its key gone) is forgotten, so Settings asks to sign in again.
+     */
+    private fun token(): String? {
+        prefs.getString(SEALED, null)?.let { sealed ->
+            val open = runCatching { box.open(sealed) }.getOrNull()
+            if (open.isNullOrBlank()) prefs.edit().remove(SEALED).apply()
+            return open?.ifBlank { null }
+        }
+        val plain = prefs.getString(PLAIN, null)?.ifBlank { null } ?: return null
+        runCatching { box.seal(plain) }.getOrNull()?.let { prefs.edit().putString(SEALED, it).remove(PLAIN).apply() }
+        return plain
     }
 
     fun signOut() {
         prefs.edit().clear().apply()
+        (box as? com.prism.music.data.spotify.KeystoreBox)?.forget()
         userName.value = null
         stop()
         _state.value = State.SIGNED_OUT
@@ -164,7 +188,7 @@ class DiscordPresence(
 
     /** Asks Discord to take in [cover] for Prism's application, then sends the presence again with it (same song). */
     private fun fetchArt(songId: String, cover: String) {
-        val token = prefs.getString("token", null) ?: return
+        val token = token() ?: return
         scope.launch(kotlinx.coroutines.Dispatchers.IO) {
             val path = try {
                 val body = buildJsonObject { put("urls", buildJsonArray { add(kotlinx.serialization.json.JsonPrimitive(cover)) }) }.toString()
@@ -229,8 +253,9 @@ class DiscordPresence(
 
     private fun reconnect() {
         stop()
-        val token = prefs.getString("token", null)
-        if (!enabled || token.isNullOrBlank()) return
+        if (!enabled) return
+        val token = token()
+        if (token.isNullOrBlank()) return
         _state.value = State.CONNECTING
         AudioDiagnostics.log("discord", "connecting (try ${failures + 1} of $MAX_TRIES)")
         val req = Request.Builder().url(gatewayUrl).build()
@@ -318,6 +343,10 @@ class DiscordPresence(
     companion object {
         private const val API = "https://discord.com/api/v9"
         private const val GATEWAY = "wss://gateway.discord.gg/?v=10&encoding=json"
+
+        /** The sealed sign-in (1.9.0, I368), and where Prism before 1.9.0 kept it plain (read once, then sealed). */
+        const val SEALED = "token_sealed"
+        const val PLAIN = "token"
 
         /** Tries in a row before Prism stops and says it can't reach Discord (#597). */
         const val MAX_TRIES = 3
