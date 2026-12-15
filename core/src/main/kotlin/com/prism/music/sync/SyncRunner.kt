@@ -888,9 +888,12 @@ class SyncRunner(
         override fun rows(): Map<String, String>? {
             val rows = inner.rows() ?: return null
             if (allowMass) return rows
-            val held = store.live(name)
+            // What another device sent that hasn't reached the app yet isn't gone: it's on its way in (the delivery reads
+            // these rows too). Counted, a first sync's settings read as "14 of 14 gone at once" (A16 retest, 5c029aef).
+            val coming = store.pendingIds(name)
+            val held = store.live(name).keys - coming
             if (held.size >= MASS_EMPTY) {
-                val gone = held.keys.count { it !in rows }
+                val gone = held.count { it !in rows }
                 if (gone * 2 > held.size) {
                     log("sync: ${inner.name}: $gone of ${held.size} gone at once here: not scanned until Sync now")
                     massHeld += inner.name

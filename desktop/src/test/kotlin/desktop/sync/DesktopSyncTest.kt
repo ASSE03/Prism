@@ -5,6 +5,7 @@ import android.content.SharedPreferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
 import com.prism.music.data.PrismLibrary
 import com.prism.music.data.SavedAlbum
 import com.prism.music.data.SavedPlaylist
@@ -118,8 +119,10 @@ class DesktopSyncTest {
         val peers = MemorySyncPairings().apply { pair(other.id, "made-up-key"); mark(other) }
         /** Signed in to YouTube: likes go only through the account then, not over home sync. */
         @Volatile var signedIn = false
+        /** What the runner logged. */
+        val logs: MutableList<String> = java.util.Collections.synchronizedList(ArrayList())
         val sync = DesktopSync(
-            dir, DesktopSync.Parts(library, settings, prefs, db, { covers }, { bestParts }, { looks }, { lyrics }), scope, peers, debounceMs = 100, firstSyncYields = !phone, log = {}, limits = limits,
+            dir, DesktopSync.Parts(library, settings, prefs, db, { covers }, { bestParts }, { looks }, { lyrics }), scope, peers, debounceMs = 100, firstSyncYields = !phone, log = { logs += it }, limits = limits,
             signedIn = { signedIn },
         )
         val runner get() = sync.runner
@@ -349,6 +352,82 @@ class DesktopSyncTest {
         assertEquals(setOf(A), phone.liked().keys)
         assertEquals(unlikeA, phone.runner.engine()!!.store.get(SyncKinds.LIKE, A))
         assertTrue("${phone.runner.status.value}", phone.runner.status.value is SyncStatus.Done)
+    }
+
+    // ------------------------------------------------------------------------------------------------ Settings at a first sync
+
+    /** A phone with many settings of its own, of every type, and a computer with a few others. */
+    private suspend fun manySettings(phone: Device, pc: Device) {
+        phone.settings.editNow {
+            it[intPreferencesKey("accent")] = 0x112233
+            it[booleanPreferencesKey("normalize")] = false
+            it[booleanPreferencesKey("skip_silence")] = true
+            it[stringPreferencesKey("audio_quality")] = "HIGH"
+            it[floatPreferencesKey("music_speed")] = 1.25f
+            it[booleanPreferencesKey("replay_hours")] = true
+            it[booleanPreferencesKey("finish_lyric")] = true
+            it[stringPreferencesKey("content_country")] = "DE"
+            it[stringPreferencesKey("shuffle_button")] = "SMART"
+            it[stringPreferencesKey("tap_song")] = "QUEUE"
+            it[intPreferencesKey("sleep_fade")] = 12
+            it[stringPreferencesKey("preload")] = "OFF"
+            it[booleanPreferencesKey("canvas_lyrics")] = false
+            it[booleanPreferencesKey("lyrics_blur")] = false
+        }
+        pc.settings.editNow { it[intPreferencesKey("accent")] = 0x445566; it[booleanPreferencesKey("lyrics_halo")] = true }
+        phone.settled(); pc.settled()
+    }
+
+    /** Settings sync on by themselves after a first sync: a change on either side reaches the other, no "Sync now". */
+    private suspend fun settingsStillGoBothWays(phone: Device, pc: Device) {
+        pc.settings.editNow { it[intPreferencesKey("sleep_fade")] = 30 }
+        pc.settled()
+        assertEquals(1, pc.runner.syncAll())
+        phone.settled()
+        assertEquals(30, phone.setting("sleep_fade"))
+        phone.settings.editNow { it[stringPreferencesKey("tap_song")] = "PLAY" }
+        phone.settled()
+        assertEquals(1, phone.runner.syncAll())
+        pc.settled()
+        assertEquals("PLAY", pc.setting("tap_song"))
+        for (d in listOf(phone, pc)) assertTrue("${d.runner.status.value}", d.runner.status.value is SyncStatus.Done)
+    }
+
+    private fun assertNoMassHold(vararg devices: Device) {
+        for (d in devices) assertTrue(d.logs.toString(), d.logs.none { "gone at once" in it })
+    }
+
+    /**
+     * The A16 retest of 5c029aef: the computer's first sync, the phone's settings taken. Their delivery read the settings
+     * on their way in as gone ("setting: 14 of 14 gone at once here"): the log, a skipped check, and on the computer's own
+     * first sync a false "A lot went missing" until the next sync. Nothing was held after it.
+     */
+    @Test
+    fun theComputersFirstSyncTakesThePhonesSettingsAndHoldsNothing() = runBlocking {
+        val (phone, pc) = pair()
+        manySettings(phone, pc)
+        assertTrue(pc.runner.runFirstSync(phonePeer, takeTheirs = true))
+        pc.settled(); phone.settled()
+        assertEquals(0x112233, pc.setting("accent"))
+        assertEquals("DE", pc.setting("content_country"))
+        // Before the fix the computer's own first sync ended on "A lot went missing at once ... tap Sync now".
+        assertTrue("${pc.runner.status.value}", pc.runner.status.value is SyncStatus.Done)
+        assertNoMassHold(phone, pc)
+        settingsStillGoBothWays(phone, pc)
+        assertNoMassHold(phone, pc)
+    }
+
+    /** The same, the phone's first sync with the computer (the QR scan on the phone). */
+    @Test
+    fun thePhonesFirstSyncGivesTheComputerItsSettingsAndHoldsNothing() = runBlocking {
+        val (phone, pc) = pair()
+        manySettings(phone, pc)
+        assertTrue(phone.runner.runFirstSync(pcPeer, takeTheirs = false))
+        pc.settled(); phone.settled()
+        assertEquals(0x112233, pc.setting("accent"))
+        assertNoMassHold(phone, pc)
+        settingsStillGoBothWays(phone, pc)
+        assertNoMassHold(phone, pc)
     }
 
     /** Every kind reads the same on both sides (what each would send). */
