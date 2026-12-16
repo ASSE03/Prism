@@ -125,6 +125,17 @@ internal object LibraryScrollMemory {
     fun clear() = positions.clear()
 }
 
+/**
+ * U1 (1.9.0 check): the saved place can be put back once the grid holds the saved item (headers count as items, so "any items" is too
+ * early on a slow tab and the jump would clamp). After [timedOut] (the list got shorter than it was) any item is enough.
+ */
+internal fun libraryRestoreReady(savedIndex: Int, totalItems: Int, timedOut: Boolean): Boolean =
+    totalItems > savedIndex.coerceAtLeast(0) || (timedOut && totalItems > 0)
+
+/** The jump is made only while the grid still sits at its start and nobody is scrolling it. */
+internal fun libraryRestoreShouldJump(firstIndex: Int, firstOffset: Int, scrolling: Boolean): Boolean =
+    firstIndex == 0 && firstOffset == 0 && !scrolling
+
 /** One row of History (#118): a play, or a run of plays of the same song one after another. */
 private data class HistoryEntry(val song: com.prism.music.data.model.Song, val at: Long, val times: Int, val ids: List<Long> = emptyList())
 
@@ -642,11 +653,15 @@ fun LibraryScreen(bottomPadding: Dp) {
                 onDispose { if (!placeBack) LibraryScrollMemory.save(tab, gridState.firstVisibleItemIndex, gridState.firstVisibleItemScrollOffset) }
             }
             LaunchedEffect(tab, gridState) {
-                androidx.compose.runtime.snapshotFlow { gridState.layoutInfo.totalItemsCount }.first { it > 0 }
+                // Wait until the saved item exists (a late list would clamp the jump); a list that got shorter stops the wait after a while.
+                val reached = kotlinx.coroutines.withTimeoutOrNull(2500) {
+                    androidx.compose.runtime.snapshotFlow { gridState.layoutInfo.totalItemsCount }.first { libraryRestoreReady(savedScroll.first, it, false) }
+                }
+                if (reached == null) androidx.compose.runtime.snapshotFlow { gridState.layoutInfo.totalItemsCount }.first { libraryRestoreReady(savedScroll.first, it, true) }
                 // The count can arrive inside a layout pass: the jump waits for the next frame (a scroll during measure throws).
                 androidx.compose.runtime.withFrameNanos { }
                 if (placeBack) {
-                    if (gridState.firstVisibleItemIndex == 0 && gridState.firstVisibleItemScrollOffset == 0) gridState.scrollToItem(savedScroll.first, savedScroll.second)
+                    if (libraryRestoreShouldJump(gridState.firstVisibleItemIndex, gridState.firstVisibleItemScrollOffset, gridState.isScrollInProgress)) gridState.scrollToItem(savedScroll.first, savedScroll.second)
                     placeBack = false
                 }
                 androidx.compose.runtime.snapshotFlow { gridState.firstVisibleItemIndex to gridState.firstVisibleItemScrollOffset }

@@ -76,6 +76,9 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
+/** U4 (1.9.0 check): once the feed's players are released, a coroutine that was still pending must not make a player again. */
+internal fun feedMayApply(released: Boolean): Boolean = !released
+
 /**
  * The swipe feed (1.9.0, a preview, off by default: Settings → Recommendations & history → Made for you → Swipe feed;
  * opened from a card at the top of Explore). Full screen, one song a card, each playing its best part for
@@ -84,6 +87,7 @@ import kotlinx.coroutines.launch
  */
 class FeedModel(app: Application) : AndroidViewModel(app) {
     private val c = (app as PrismApp).container
+    private var released = false
 
     data class Card(val song: Song, val startMs: Long? = null)
 
@@ -142,6 +146,7 @@ class FeedModel(app: Application) : AndroidViewModel(app) {
 
     /** "Play the whole song": the cards stop and Prism's player takes the song from its start. */
     fun playWhole(song: Song) {
+        released = true
         players.release()
         c.player.playTappedSingle(song)
     }
@@ -180,6 +185,7 @@ class FeedModel(app: Application) : AndroidViewModel(app) {
     }
 
     private fun apply() {
+        if (!feedMayApply(released)) return
         val list = _cards.value
         if (list.isEmpty()) { players.show(emptyList(), false); return }
         val at = current.coerceIn(0, list.lastIndex)
@@ -203,6 +209,7 @@ class FeedModel(app: Application) : AndroidViewModel(app) {
     }
 
     override fun onCleared() {
+        released = true
         players.release()
     }
 }

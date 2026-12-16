@@ -1923,6 +1923,7 @@ private class VideoEdgeFader(private val frame: FadingFrame) : androidx.media3.c
 }
 
 /** How a video is laid in its view: [fill] crops it to cover the view (zoom), else the whole picture fits (#805). */
+@OptIn(UnstableApi::class)
 internal fun resizeModeFor(fill: Boolean): Int =
     if (fill) AspectRatioFrameLayout.RESIZE_MODE_ZOOM else AspectRatioFrameLayout.RESIZE_MODE_FIT
 
