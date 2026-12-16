@@ -43,6 +43,7 @@ What changed in each release. Older releases are described on the [Releases page
 - The player fits a small cover screen such as a Razr's (#809), and in landscape the song's title no longer sits on top of the artist.
 - With "Stop when swiped away" on, the notification goes with the music.
 - A Canvas loop that showed nothing on some phones plays again.
+- Pausing just before a crossfade no longer uses battery for as long as the pause lasts, which made Android close Prism on some phones.
 - The opt-in skip blend never gets louder than the songs.
 - "Show only the translation" also applies to the one-line lyric and to Immersive (#816).
 - **Floating lyrics size** (#830), and the lyrics screen's progress line moves smoothly.
