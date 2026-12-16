@@ -12,9 +12,10 @@ import com.prism.music.container
 import java.util.concurrent.TimeUnit
 
 /**
- * plan-sync 1a: once an hour, any network, battery not low, the same read of the account's likes and playlists as at
+ * plan-sync 1a: once an hour, on an unmetered network, battery not low, the same read of the account's likes and playlists as at
  * start ([LibraryRepository.sync]), so the library is current when Prism opens. Only while signed in and never on a TV;
- * signing out cancels it ([keepScheduled]).
+ * signing out cancels it ([keepScheduled]). Wi-Fi only, the owner's choice (16 Dec 2026): a read is 0.6 to 0.8 MB at 1,000
+ * likes, every hour. Opening Prism reads on any network.
  */
 class AccountPullWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
@@ -40,9 +41,9 @@ class AccountPullWorker(context: Context, params: WorkerParameters) : CoroutineW
         const val HOURS = 1L
 
         fun schedule(context: Context) {
-            val constraints = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).setRequiresBatteryNotLow(true).build()
+            val constraints = Constraints.Builder().setRequiredNetworkType(NetworkType.UNMETERED).setRequiresBatteryNotLow(true).build()
             WorkManager.getInstance(context).enqueueUniquePeriodicWork(
-                NAME, ExistingPeriodicWorkPolicy.KEEP,
+                NAME, ExistingPeriodicWorkPolicy.UPDATE,
                 PeriodicWorkRequestBuilder<AccountPullWorker>(HOURS, TimeUnit.HOURS).setConstraints(constraints).build(),
             )
         }

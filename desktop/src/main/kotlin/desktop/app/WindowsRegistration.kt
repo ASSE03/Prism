@@ -42,6 +42,8 @@ object WindowsRegistration {
     /** Registers in the background when run as the installed app and the open command doesn't already name this exe. */
     fun registerIfInstalled(run: (List<String>) -> String? = ::runReg) {
         val exe = Relaunch.appPath() ?: return
+        // A copy tried beside the installed one (with a data folder of its own) leaves the installed one's links alone.
+        if (!System.getProperty("prism.data").isNullOrBlank()) return
         if (!System.getProperty("os.name").orEmpty().startsWith("Windows")) return
         Thread({
             runCatching {
@@ -56,8 +58,12 @@ object WindowsRegistration {
     internal fun needsWrite(protocolQuery: String, openWithQuery: String?, exe: String): Boolean =
         !protocolQuery.contains("\"$exe\"", ignoreCase = true) || openWithQuery == null
 
-    private fun runReg(args: List<String>): String? = runCatching {
-        val p = ProcessBuilder(args).redirectErrorStream(true).start()
+    /**
+     * Runs [args]. A quote inside one is written as \" : Java passes it on as it is, where it would end the argument and
+     * reg.exe would refuse the call (W3, 1.9.0 check: `prism://` links and "Open with" were never registered).
+     */
+    internal fun runReg(args: List<String>): String? = runCatching {
+        val p = ProcessBuilder(args.map { it.replace("\"", "\\\"") }).redirectErrorStream(true).start()
         val out = p.inputStream.bufferedReader().readText()
         if (!p.waitFor(10, TimeUnit.SECONDS)) { p.destroyForcibly(); null } else if (p.exitValue() == 0) out else null
     }.getOrNull()

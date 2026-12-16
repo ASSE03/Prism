@@ -28,9 +28,18 @@ class AccountPullWorkerTest {
     @Test fun scheduledWhenSignedInOffATv() {
         AccountPullWorker.keepScheduled(signedIn = true, isTv = false, jobs = jobs)
         val i = infos().single()
-        assertTrue(i.constraints.requiredNetworkType == androidx.work.NetworkType.CONNECTED)
+        assertTrue(i.constraints.requiredNetworkType == androidx.work.NetworkType.UNMETERED)
         assertTrue(i.constraints.requiresBatteryNotLow())
         assertEquals(60 * 60_000L, i.periodicityInfo?.repeatIntervalMillis)
+    }
+
+    /** A test build before this one scheduled it for any network: the same job gets the new rule, not only a new install. */
+    @Test fun anOlderJobGetsTheWifiRule() {
+        val old = androidx.work.PeriodicWorkRequestBuilder<AccountPullWorker>(1, java.util.concurrent.TimeUnit.HOURS)
+            .setConstraints(androidx.work.Constraints.Builder().setRequiredNetworkType(androidx.work.NetworkType.CONNECTED).build()).build()
+        WorkManager.getInstance(context).enqueueUniquePeriodicWork(AccountPullWorker.workName(), androidx.work.ExistingPeriodicWorkPolicy.KEEP, old).result.get()
+        AccountPullWorker.keepScheduled(signedIn = true, isTv = false, jobs = jobs)
+        assertEquals(androidx.work.NetworkType.UNMETERED, infos().single().constraints.requiredNetworkType)
     }
 
     @Test fun notScheduledOnATv() {

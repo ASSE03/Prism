@@ -280,11 +280,18 @@ class DesktopDatabase private constructor(val file: File, @Volatile private var 
             return DesktopDatabase(file, room)
         }
 
+        /**
+         * Room's own threads, never [Dispatchers.IO]'s: [read] and [write] block the thread they're called on until Room
+         * answers, and callers are mostly on IO. Enough of them at once (a page asking every artist's genre) held all its
+         * threads, so the answers had none to run on (W2, 1.9.0 check). A limited view of IO has threads besides IO's own.
+         */
+        private val databaseThreads = Dispatchers.IO.limitedParallelism(8, "prism-db")
+
         /** Room on the bundled SQLite, with the phone's migrations and none of its fallbacks: nothing is ever wiped. */
         internal fun build(file: File): PrismDatabase =
             Room.databaseBuilder<PrismDatabase>(name = file.absolutePath)
                 .setDriver(BundledSQLiteDriver())
-                .setQueryCoroutineContext(Dispatchers.IO)
+                .setQueryCoroutineContext(databaseThreads)
                 .addMigrations(*PrismDatabase.MIGRATIONS)
                 .build()
 
