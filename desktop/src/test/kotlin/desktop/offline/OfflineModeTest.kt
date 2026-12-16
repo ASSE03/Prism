@@ -29,6 +29,7 @@ class OfflineModeTest {
         Song(id, "Made-up $id", listOf(artist), album = album?.let { AlbumRef("Made-up Album", it) }, durationSec = 180, thumbnail = "https://example.invalid/$id.jpg")
 
     private var online = true
+    private var signedIn = true
     private var asked = 0
     private val list = CollectionPage("PLmade", CollectionKind.PLAYLIST, "Made-up list", "Someone", thumbnail = null, songs = listOf(song("a"), song("b")))
 
@@ -46,6 +47,26 @@ class OfflineModeTest {
         val before = asked
         assertEquals(listOf("a", "b"), src.playlist("PLmade").songs.map { it.id })
         assertEquals("nothing is asked with no network", before, asked)
+    }
+
+    /** W5 (1.9.0 check): likes made signed out are kept here, and Liked songs opened an empty "Playlist" page instead of them. */
+    @Test fun signedOutLikedSongsAreTheOnesKeptHere() = runBlocking {
+        val src = OfflineMusicSource(
+            youtube, OfflineLibrary(android.content.Context(tmp.root)), { listOf(song("l2")) }, { online }, { listOf(song("l1"), song("l2")) }, signedIn = { signedIn },
+        )
+        signedIn = false
+        for (id in listOf("LM", "VLLM")) {
+            val page = src.playlist(id)
+            assertEquals(listOf("l1", "l2"), page.songs.map { it.id })
+            assertEquals(com.prism.music.tr(com.prism.music.R.string.liked_songs), page.title)
+        }
+        assertEquals("YouTube has no likes to give without an account", 0, asked)
+        assertEquals("any other playlist is still asked for", list.songs, src.playlist("PLmade").songs)
+        online = false
+        assertEquals("with no network, the ones that play here", listOf("l2"), src.playlist("LM").songs.map { it.id })
+        online = true; signedIn = true; asked = 0
+        src.playlist("LM")
+        assertEquals("signed in, the account's own", 1, asked)
     }
 
     @Test fun aPageNeverOpenedSaysItIsNotHere() = runBlocking {

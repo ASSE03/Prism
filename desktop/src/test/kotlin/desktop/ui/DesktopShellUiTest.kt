@@ -268,4 +268,31 @@ class DesktopShellUiTest {
         rule.waitForIdle()
         assertFalse(miniOpen)
     }
+
+    /** W4 (1.9.0 check): `prism://play?list=` opened the playlist but never played it; `playlist?list=` only opens it. */
+    @Test
+    fun aPlayLinkOpensThePlaylistAndPlaysIt() {
+        val player = FakePlayer()
+        val songs = listOf(Song("p1", "First of It", listOf(ArtistRef("Nobody Real"))), Song("p2", "Second of It", listOf(ArtistRef("Nobody Real"))))
+        val source = object : desktop.data.MusicSource by desktop.data.EmptyMusicSource {
+            override suspend fun playlist(id: String) = com.prism.music.data.model.CollectionPage(
+                id, com.prism.music.data.model.CollectionKind.PLAYLIST, "Made-up list", "", thumbnail = null, songs = songs,
+            )
+        }
+        val links = kotlinx.coroutines.flow.MutableSharedFlow<List<String>>(replay = 1)
+        val nav = DesktopNavigator()
+        rule.setContent {
+            PrismDesktopTheme { PrismDesktopShell(player = player, searchSource = emptySearch, navigator = nav, musicSource = source, incomingArgs = links) }
+        }
+        links.tryEmit(listOf("https://music.youtube.com/playlist?list=PLmade"))
+        rule.waitForIdle()
+        assertEquals(desktop.ui.state.Route.PlaylistPage("PLmade"), nav.current)
+        assertEquals("a page link only opens the page", 0, player.playQueueCalls.size)
+
+        links.tryEmit(listOf("prism://play?list=PLother"))
+        rule.waitUntil(5_000) { player.playQueueCalls.isNotEmpty() }
+        assertEquals(desktop.ui.state.Route.PlaylistPage("PLother"), nav.current)
+        assertEquals(songs, player.playQueueCalls.single().first)
+        assertEquals(0, player.playQueueCalls.single().second)
+    }
 }

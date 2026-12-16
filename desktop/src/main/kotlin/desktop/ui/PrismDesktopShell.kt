@@ -260,6 +260,11 @@ fun PrismDesktopShell(
             is desktop.app.LaunchTarget.Playlist -> {
                 fullPlayerOpen = false
                 navigator.navigate(Route.PlaylistPage(target.listId))
+                // prism://play?list= starts it too (W4, 1.9.0 check: it only opened the page).
+                if (target.autoPlay) scope.launch {
+                    val songs = runCatching { musicSource.playlist(target.listId).songs }.getOrNull().orEmpty()
+                    if (songs.isNotEmpty()) player.playList(songs, 0, playlistSource(target.listId))
+                }
             }
             is desktop.app.LaunchTarget.Album -> {
                 fullPlayerOpen = false
