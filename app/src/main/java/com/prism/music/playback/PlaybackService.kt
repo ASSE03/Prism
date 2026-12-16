@@ -209,6 +209,8 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
      * since. An error now leaves it where it is, paused ([onPlayerError]): nothing skips or starts by itself.
      */
     private var carQuietPrepare = false
+    /** The queue came back with this service ([restoreQueue]) and hasn't been got ready, played or closed since. */
+    private var restoredIdle = false
     private var playStartedAt = 0L
     private var accumulatedMs = 0L
     private var trackedSong: Song? = null
@@ -476,7 +478,8 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
         }
         scope.launch { c.library.likedIds.collect { updateButtons() } }
         // I203: the download list loads in the background; a car that connected before it arrived gets the restored song when it does.
-        scope.launch { c.downloads.downloads.collect { if (carControllers.isNotEmpty()) prepareForCar() } }
+        // Only that restored queue: one the listener stopped (Prism swiped away, I330) stays stopped (1.9.0 check, P3).
+        scope.launch { c.downloads.downloads.collect { if (carControllers.isNotEmpty() && restoredIdle) prepareForCar() } }
         // Sing: getting the playing and next songs ready, and the key moved for the singer.
         scope.launch {
             kotlinx.coroutines.flow.combine(c.sing.on, c.sing.semitones) { on, st -> on to st }.collect { (on, _) ->
@@ -1263,6 +1266,7 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
     private fun notificationClosed() = getSharedPreferences("playback_service", MODE_PRIVATE).getBoolean("notification_closed", false)
 
     private fun setNotificationClosed(closed: Boolean) {
+        restoredIdle = false
         if (notificationClosed() == closed) return
         getSharedPreferences("playback_service", MODE_PRIVATE).edit().putBoolean("notification_closed", closed).apply()
         setShowNotificationForIdlePlayer(
@@ -3432,6 +3436,7 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
         }
         val (index, position) = PlaceKeeper.start(q.songs.map { it.id }, q.index, q.positionMs, keptPlace(), placeIsNewer = true)
         player.setMediaItems(queueItems(q.songs, q.marked.toSet()), index.coerceIn(0, q.songs.lastIndex), position)
+        restoredIdle = true
         // Shuffle and repeat as they were, in the same order.
         if (q.shuffle) {
             if (q.shuffleOrder.size == q.songs.size && q.shuffleOrder.sorted() == q.songs.indices.toList()) {
@@ -3470,6 +3475,7 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
         if (player.playbackState != Player.STATE_IDLE || player.mediaItemCount == 0 || player.playerError != null) return
         if (player.playWhenReady || !canPlayHere(player.currentMediaItem?.mediaId)) return
         carQuietPrepare = true
+        restoredIdle = false
         AudioDiagnostics.log("control", "a car connected to the restored queue: getting ${player.currentMediaItem?.mediaId} ready at ${player.currentPosition / 1000} s, paused")
         player.prepare()
     }
