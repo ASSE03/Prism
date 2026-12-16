@@ -76,15 +76,15 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
+/** U4 (1.9.0 check): once the feed's players are released, a coroutine that was still pending must not make a player again. */
+internal fun feedMayApply(released: Boolean): Boolean = !released
+
 /**
  * The swipe feed (1.9.0, a preview, off by default: Settings → Recommendations & history → Made for you → Swipe feed;
  * opened from a card at the top of Explore). Full screen, one song a card, each playing its best part for
  * [FeedStart.CLIP_MS]: swipe up for the next, down to go back. The cards hold the players ([FeedPlayers]); this keeps
  * which cards there are, where each starts, and what the listener asked for (pause, leave, the whole song).
  */
-/** U4 (1.9.0 check): once the feed's players are released, a coroutine that was still pending must not make a player again. */
-internal fun feedMayApply(released: Boolean): Boolean = !released
-
 class FeedModel(app: Application) : AndroidViewModel(app) {
     private val c = (app as PrismApp).container
     private var released = false
