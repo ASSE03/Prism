@@ -2,6 +2,7 @@ package com.prism.music
 
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import com.prism.music.data.PrismAccount
 import com.prism.music.data.PrismLibrary
 import com.prism.music.data.PrismLists
 import com.prism.music.data.PrismPlaylistMirror
@@ -174,5 +175,77 @@ class PlaylistMirrorPhoneTest : ListeningPageHarness(SettingsPageId.ACCOUNTS_SHA
         val text = dir.resolve(MirrorStore.FILE).readText()
         assertFalse(text.contains("made-up"))
         assertTrue(text.contains(PrismPlaylistMirror.accountKey(container.settings.current)!!))
+    }
+
+    // ------------------------------------------------------------------ Release check 1.9.0, B3
+
+    /** Signed in with the switch on, a mirror on [lib] with the phone's own rule for what it leaves out. */
+    private fun mirrorOn(lib: PrismLibrary, dir: java.io.File, fake: Fake): PrismPlaylistMirror {
+        signIn()
+        container.settings.setPlaylistMirror(true)
+        until("on") { it.library.mirror }
+        return PrismPlaylistMirror(dir, lib, fake, container.settings, container.scope, leaveOut = container::mirrorLeavesOut)
+    }
+
+    /** B3: Bring over's copies of the account's own playlists aren't mirrored (the account would hold each twice). */
+    @Test fun broughtCopiesAreNeverMirrored() = runBlocking {
+        val dir = Files.createTempDirectory("brought").toFile()
+        val lib = PrismLibrary(dir)
+        val copy = lib.create("Gym", listOf(Song("aaaaaaaaaaa", "A")), "From YouTube Music")
+        lib.create("Mine", listOf(Song("bbbbbbbbbbb", "B")))
+        container.account.create("Sam")
+        java.io.File(container.app.filesDir, "account/profile.json")
+            .writeText("""{"name":"Sam","createdAt":1,"brought":{"PLmadeup1":"$copy"},"broughtAt":100}""")
+        container.account.reload()
+        val fake = Fake()
+        val r = mirrorOn(lib, dir, fake).engine.sync()
+        assertEquals(1, r.created)
+        assertEquals(listOf("Mine"), fake.titles.values.toList())
+    }
+
+    /** B3: Spotify's playlists kept in Prism aren't mirrored (Spotify's next refresh writes over them). */
+    @Test fun spotifyCopiesAreNeverMirrored() = runBlocking {
+        val dir = Files.createTempDirectory("spotify").toFile()
+        val lib = PrismLibrary(dir)
+        val fromSpotify = lib.create("Road trip", listOf(Song("aaaaaaaaaaa", "A")))
+        lib.create("Mine", listOf(Song("bbbbbbbbbbb", "B")))
+        assertEquals(listOf("Mine"), PrismLists(lib) { it == fromSpotify }.all().map { it.title })
+        val fake = Fake()
+        signIn()
+        container.settings.setPlaylistMirror(true)
+        until("on") { it.library.mirror }
+        val m = PrismPlaylistMirror(dir, lib, fake, container.settings, container.scope, leaveOut = { it == fromSpotify })
+        assertEquals(1, m.engine.sync().created)
+        assertEquals(listOf("Mine"), fake.titles.values.toList())
+    }
+
+    /** B3: a brought copy that got a mirror before has it deleted cleanly (after a read shows Prism's marker), not left half-linked. */
+    @Test fun aBroughtCopyMirroredBeforeHasItsMirrorDeleted() = runBlocking {
+        val dir = Files.createTempDirectory("before").toFile()
+        val lib = PrismLibrary(dir)
+        val copy = lib.create("Gym", listOf(Song("aaaaaaaaaaa", "A")))
+        lib.create("Mine", listOf(Song("bbbbbbbbbbb", "B")))
+        val fake = Fake()
+        signIn()
+        container.settings.setPlaylistMirror(true)
+        until("on") { it.library.mirror }
+        // Mirrored by a build without the rule.
+        assertEquals(2, PrismPlaylistMirror(dir, lib, fake, container.settings, container.scope).engine.sync().created)
+        val copyMirror = fake.lists.entries.single { MirrorMarker.prismIdIn(it.value.first) == copy }.key
+        val m = PrismPlaylistMirror(dir, lib, fake, container.settings, container.scope, leaveOut = { it == copy })
+        assertEquals(1, m.engine.sync().deleted)
+        assertFalse(copyMirror in fake.lists)
+        assertEquals(listOf("Mine"), fake.titles.values.toList())
+        assertEquals(1, m.engine.mirrorIds().size)
+        assertEquals("the copy itself stays in Prism", "Gym", lib.list(copy)?.title)
+    }
+
+    /** B3: Bring over never brings a mirror back in as a new playlist: by this device's links, or by Prism's marker. */
+    @Test fun bringSkipsPlaylistsWithPrismsMarker() {
+        val marked = MirrorMarker.description("Calm songs", "prism:abc")
+        assertTrue(PrismAccount.isPrismMirror("PLany", marked, emptySet()))
+        assertTrue("linked here, no read needed", PrismAccount.isPrismMirror("VLPLmine", null, setOf("PLmine")))
+        assertFalse(PrismAccount.isPrismMirror("PLown", "Made with Prism, sort of", emptySet()))
+        assertFalse(PrismAccount.isPrismMirror("PLown", null, setOf("PLmine")))
     }
 }
