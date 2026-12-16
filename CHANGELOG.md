@@ -12,7 +12,7 @@ What changed in each release. Older releases are described on the [Releases page
 - **Likes and playlists stay current.** When you come back to Prism it reads your likes and playlists again, so changes made on another device show up.
 - **Swipe feed (preview).** Songs new to you, each starting at its best part: swipe for the next one, or play the whole song. Settings, Recommendations, then a card at the top of Explore. Off until you turn it on.
 - **Score my singing (preview).** While Sing plays a song without its lead voice, Prism listens through the microphone and scores how close your pitch is to the song's own singer. Settings, Lyrics & Sing. It asks for the microphone when you turn it on. Off until you turn it on.
-- **Skip AI-made songs.** Leaves songs by AI artists out of the radios, autoplay, mixes and picks Prism makes for you, using a community list of AI artists' channels (Soul Over AI) and YouTube's own "AI" label. A song you tap yourself always plays, and "Allow this artist" in an artist's menu puts one back. Settings, Recommendations. Off until you turn it on.
+- **Skip AI-made songs.** Leaves songs by AI artists out of the radios, autoplay, mixes and picks Prism makes for you, using a community list of AI artists' channels (Soul Over AI) and YouTube's own "AI" label. It works through crossfades and Mix too. A song you tap or line up yourself always plays, and "Allow this artist" in an artist's menu puts one back. Settings, Recommendations. Off until you turn it on.
 
 ### Car, TV and speakers
 
@@ -60,10 +60,12 @@ What changed in each release. Older releases are described on the [Releases page
 - Song lengths on playlist pages (#774), and playlist length as hours and minutes (#750).
 - A playlist's header counts the songs that can play (#823).
 - Songs you dislike leave Home's playlist previews at once (#625).
-- A playlist made with Gemini plays all its songs, not only the first.
+- A playlist made with Gemini plays all its songs, not only the first, and a shared link with a playlist or a list of songs in it queues the whole list.
 - Select none in the From sheet clears the picks (#736).
+- Search's row of filters scrolls to the one you picked.
+- Replay's genre bar is easier to read, and TalkBack reads it.
 - Hide Library's three buttons. Settings, Home & Library.
-- Tapping Download on mobile data says it's waiting for Wi-Fi, with Download now (#810).
+- Tapping Download on mobile data says it's waiting for Wi-Fi, with Download now (#810). Download now fetches the song at once; a music video's picture still waits for Wi-Fi.
 - The 4x2 widget's play button keeps its size on big widgets (#828).
 - A new community Look, Midnight Blue, by Alukkk (#790).
 
@@ -75,7 +77,7 @@ What changed in each release. Older releases are described on the [Releases page
 
 ### Settings and the rest
 
-- **Your Discord sign-in is now sealed on the phone**, the way your Spotify sign-in already was: locked with a key kept in Android's secure storage, never stored as plain text. A sign-in saved by an older Prism is sealed the first time it's used. Thanks to the person who pointed this out.
+- **Your Discord sign-in is now sealed on the phone**, the way your Spotify sign-in already was: locked with a key kept in Android's secure storage, never stored as plain text. A sign-in saved by an older Prism is sealed when Prism starts. Thanks to the person who pointed this out.
 - **Day and night keeps your own changes.** Once you've changed the layout (buttons, tabs, cover size, the greeting), a timed Look switch changes only colors and backgrounds.
 - Example cards for When the queue ends, Tapping a played song while shuffled, Controls over videos and Labels, and a Transitions group on Playback with the crossfade choices and Fade on pause and play.
 - The Guide is a row on the Settings front page, a few pages have shorter names (Discord status, Speakers & TVs, Recommendations), and the loudness cards say plain words first.
