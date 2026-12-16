@@ -87,6 +87,11 @@ class DiscordPresence(
     /** The sign-in once unsealed, so the Keystore is asked once per run, not on every song or reconnect. */
     @Volatile private var cached: String? = null
 
+    init {
+        // An older Prism's plain sign-in is sealed now: with presence off nothing else would ever read it (1.9.0 check, P4).
+        if (prefs.contains(PLAIN)) scope.launch(kotlinx.coroutines.Dispatchers.IO) { token() }
+    }
+
     fun signIn(token: String) {
         synchronized(tokenLock) {
             // Sealed before it's written; if it can't be sealed it isn't kept at all (never written plain).
@@ -99,7 +104,8 @@ class DiscordPresence(
     }
 
     /**
-     * The sign-in, unsealed. An older Prism's plain one (before 1.9.0) is sealed here and the plain copy removed. A sealed one
+     * The sign-in, unsealed. An older Prism's plain one (before 1.9.0) is sealed here, and the plain copy removed once the
+     * sealed one has been seen to open; until then it stays, so a Keystore that fails can't lose the sign-in. A sealed one
      * that doesn't open is left as it is (a passing Keystore error mustn't sign anyone out); the next try reads it again.
      */
     private fun token(): String? {
@@ -112,7 +118,7 @@ class DiscordPresence(
                 return open
             }
             val plain = prefs.getString(PLAIN, null)?.ifBlank { null } ?: return null
-            runCatching { box.seal(plain) }.getOrNull()?.let { prefs.edit().putString(SEALED, it).remove(PLAIN).apply() }
+            runCatching { box.seal(plain).takeIf { box.open(it) == plain } }.getOrNull()?.let { prefs.edit().putString(SEALED, it).remove(PLAIN).apply() }
             cached = plain
             return plain
         }
