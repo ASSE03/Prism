@@ -149,6 +149,38 @@ class CastTest {
         assertFalse(player.state.value.playing)
     }
 
+    /**
+     * W7: the network went just as the song was being sent, so the speaker never got it. The player waits for the network
+     * and plays on (the same listen): the song is sent then, once. Without this the speaker stayed silent for all of it.
+     */
+    @Test
+    fun aSongThatCouldNotBeSentOfflineIsSentOnceThePlayerPlaysOn() {
+        val speaker = FakeRenderer().also { closeables += it }
+        val tries = java.util.concurrent.atomic.AtomicInteger()
+        val offline = java.util.concurrent.atomic.AtomicBoolean(true)
+        val flaky = object : CastAudio by audio {
+            override fun probe(song: Song): CastAudio.Probe {
+                tries.incrementAndGet()
+                if (offline.get()) throw java.net.UnknownHostException("www.youtube.com")
+                return audio.probe(song)
+            }
+        }
+        val state = kotlinx.coroutines.flow.MutableStateFlow(player.state.value.copy(buffering = true))
+        val waiting = object : desktop.player.PlayerController by player {
+            override val state get() = state
+        }
+        val c = DesktopCast(waiting, flaky, OkHttpClient(), home = { loopback }, server = MediaServer(0), pollMs = 50, searchEveryMs = 200, foreignAfterMs = 8_000)
+            .also { c -> closeables += AutoCloseable { c.close() } }
+        c.connect(describedSpeaker(speaker))
+        waitFor("a try to send it") { tries.get() == 1 }
+        Thread.sleep(400)
+        assertEquals("not tried over and over", 1, tries.get())
+        offline.set(false)
+        state.value = state.value.copy(buffering = false, positionMs = 1_000)
+        waitFor("sent and playing") { speaker.uri?.endsWith("/aaaaaaaaaaa.wav") == true && speaker.state == "PLAYING" }
+        assertEquals(2, tries.get())
+    }
+
     /** Review #3: closing (the app quitting) stops the searches and cuts off a song a speaker is still fetching. */
     @Test
     fun closingStopsSearchingAndCutsOffWhatsBeingFetched() {

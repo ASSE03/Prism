@@ -121,6 +121,8 @@ internal fun createPlayerController(
         scans = scanner, transitions = database?.let { desktop.player.TransitionBook.forDatabase(it) },
         // desktop/sound: no crossfade while singing along (each song whole, as on the phone).
         singing = { sing?.onNow == true },
+        // desktop/offline: a Wi-Fi drop is waited out, as on the phone.
+        network = offline?.playerNetwork(),
     ).also { p ->
         desktop.player.VisualizerFeed.attach(p.engine)
         scanFor = p

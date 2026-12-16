@@ -58,6 +58,9 @@ class DesktopNetwork(
         }
     }
 
+    /** Looks now, on the caller's thread (a moment; seconds when nothing answers), and says whether it's there. */
+    fun lookNow(): Boolean = (!forced && runCatching(probe).getOrDefault(false)).also { _online.value = it }
+
     /** Something failed as if offline: look again soon rather than at the next check. */
     fun recheck() { wake.value++ }
 
@@ -67,10 +70,13 @@ class DesktopNetwork(
     override fun close() { job?.cancel() }
 
     companion object {
-        /** [e] (or what caused it) says the network wasn't there: a name that didn't resolve, no connection, a timeout. */
+        /**
+         * [e] (or what caused it) says the network wasn't there: a name that didn't resolve, no connection, one that
+         * broke off, a timeout, a Wi-Fi sign-in page in the way (the phone's networkFailure).
+         */
         fun noNetwork(e: Throwable): Boolean = generateSequence(e) { it.cause }.take(10).any {
-            it is java.net.UnknownHostException || it is java.net.ConnectException || it is java.net.NoRouteToHostException ||
-                it is java.net.SocketTimeoutException
+            it is java.net.UnknownHostException || it is java.net.SocketException || it is java.io.InterruptedIOException ||
+                it is javax.net.ssl.SSLException || it is okhttp3.internal.http2.StreamResetException
         }
 
         fun defaultProbe(): Boolean = cardsUp() && reachable("music.youtube.com", 443, 3_000)

@@ -148,6 +148,15 @@ class Offline(
     /** The player's opener with this computer's files first. */
     fun opener(inner: TrackOpener): TrackOpener = OfflineTrackOpener(inner, ::playFile, { !network.isOnline() }, failed = network::failed)
 
+    /** The network as the player asks about it, to wait for it when a stream drops. */
+    fun playerNetwork(): desktop.player.PlayerNetwork = object : desktop.player.PlayerNetwork {
+        override fun online() = network.isOnline()
+        override fun lookNow() = network.lookNow()
+        override fun lookAgain() = network.recheck()
+        override fun noNetwork(e: Throwable) = DesktopNetwork.noNetwork(e)
+        override fun here(song: Song) = availableOffline(song)
+    }
+
     /** Pages kept for offline (B24): the phone's OfflineLibrary, in <data>\offline. */
     val pages: com.prism.music.data.OfflineLibrary by lazy { com.prism.music.data.OfflineLibrary(android.content.Context(dataDir)) }
 
