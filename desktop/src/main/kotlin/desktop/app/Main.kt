@@ -165,6 +165,8 @@ internal fun windowCloseAction(keepPlayingInTray: Boolean): WindowCloseAction =
     if (keepPlayingInTray) WindowCloseAction.HIDE_TO_TRAY else WindowCloseAction.QUIT
 
 fun main(args: Array<String>) {
+    // Before any window: RivaTuner's frame counter in Prism's process made its memory grow without end (OverlayHooks).
+    desktop.os.OverlayHooks.keepOut()
     val dataDir = SingleInstance.defaultDataDir()
     // An error nothing catches is written to <data>\crashes first thing (Backup & about → Diagnostics shows the last),
     // and the diagnostics log (off until its switch is on) is kept in <data>\diagnostics.
