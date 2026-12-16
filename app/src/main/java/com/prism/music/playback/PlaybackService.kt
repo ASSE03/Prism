@@ -1003,13 +1003,18 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
             return
         }
         // I335 ("Skip AI-made songs"): a song Prism picked (it came on by itself in a radio or autoplay) is checked once for
-        // YouTube's own "AI" label as it starts, and passed over when it has one. Never a song the listener tapped.
+        // YouTube's own "AI" label as it starts, and passed over when it has one. Never a song the listener tapped or lined up.
+        // A crossfade's or Mix's hand-over counts as coming on by itself, though it arrives as a seek (1.9.0 check, P1).
         val afterAiSkip = aiSkipped && reason == Player.MEDIA_ITEM_TRANSITION_REASON_SEEK
         aiSkipped = false
-        if (picked && (reason == Player.MEDIA_ITEM_TRANSITION_REASON_AUTO || afterAiSkip) && !c.queue.followingHost && c.exclusions.aiSongs?.on == true) {
+        val cameOnByItself = reason == Player.MEDIA_ITEM_TRANSITION_REASON_AUTO || afterAiSkip || (::mix.isInitialized && mix.handingOver)
+        if (picked && song.id !in c.queue.userQueued.value && cameOnByItself && !c.queue.followingHost && c.exclusions.aiSongs?.on == true) {
             scope.launch {
                 val ai = c.exclusions.aiSongs ?: return@launch
-                if (ai.labelled(song) && player.currentMediaItem?.mediaId == song.id && player.hasNextMediaItem()) {
+                if (!ai.labelled(song)) return@launch
+                // A blend isn't cut short for it: passed over once it has ended and the tempo has settled.
+                while (mixing() && player.currentMediaItem?.mediaId == song.id) delay(200)
+                if (player.currentMediaItem?.mediaId == song.id && player.hasNextMediaItem()) {
                     aiSkipped = true
                     untrack()
                     player.seekToNextMediaItem()
