@@ -6,7 +6,9 @@ import com.prism.music.data.model.Song
 interface PlayerNetwork {
     /** Whether this computer reached YouTube Music when last looked at. Never blocks. */
     fun online(): Boolean
-    /** Something failed for want of a network: look again soon. */
+    /** Looks now and says whether it's there. Takes a moment (a connection): never on the player's thread. */
+    fun lookNow(): Boolean
+    /** Look again soon: somebody is waiting for it. */
     fun lookAgain()
     /** Whether [e] says the network wasn't there (no name, no connection, no answer in time), not that the song is refused. */
     fun noNetwork(e: Throwable): Boolean
@@ -21,7 +23,12 @@ interface PlayerNetwork {
  * the reason, as any song that won't play.
  */
 internal class NetworkWait(val uid: Long, val key: Long, val atMs: Long, val midSong: Boolean, val sinceNs: Long, val waitMs: Long) {
-    var lookedForNext = false
+    /** The network was away at some point of this wait, and when it was seen back (0: not yet). */
+    var offline = false
+    var backNs = 0L
+    /** When the check was last asked to look, and when a song on this computer was last looked for (0: not yet). */
+    var askedNs = sinceNs
+    var lookedNs = 0L
 
     companion object {
         val ONLINE_WAITS_MS = listOf(2_000L, 5_000L, 10_000L)
@@ -29,5 +36,9 @@ internal class NetworkWait(val uid: Long, val key: Long, val atMs: Long, val mid
         const val BACK_ONLINE_MS = 1_000L
         /** Offline this long, a song on this computer further on takes over (the phone's OFFLINE_GRACE_MS). */
         const val MOVE_ON_MS = 5_000L
+        /** Looked for again this often (a download may have been there all along, or been added). */
+        const val LOOK_HERE_AGAIN_MS = 15_000L
+        /** The network check is asked to look this often while the player waits (the phone's RECHECK_MS). */
+        const val ASK_AGAIN_MS = 5_000L
     }
 }

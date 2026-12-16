@@ -151,6 +151,7 @@ class Offline(
     /** The network as the player asks about it, to wait for it when a stream drops. */
     fun playerNetwork(): desktop.player.PlayerNetwork = object : desktop.player.PlayerNetwork {
         override fun online() = network.isOnline()
+        override fun lookNow() = network.lookNow()
         override fun lookAgain() = network.recheck()
         override fun noNetwork(e: Throwable) = DesktopNetwork.noNetwork(e)
         override fun here(song: Song) = availableOffline(song)

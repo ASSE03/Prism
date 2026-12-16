@@ -171,6 +171,9 @@ class DesktopCast(
         @Volatile var current: Loaded? = null
         /** The song (and the player's play key) the device is meant to have: sent, being sent, or that couldn't be. */
         @Volatile var target: Pair<String, Long>? = null
+        /** [target] couldn't be read to send it, and whether the player has since waited for it too (W7): sent once more when that plays. */
+        @Volatile var unsent: Pair<String, Long>? = null
+        @Volatile var playerWaited = false
         @Volatile var wantPlaying = false
         @Volatile var volume: Int? = null
         @Volatile var misses = 0
@@ -293,6 +296,9 @@ class DesktopCast(
                 scope.launch { runCatching { onWire { s.ctl.stop() } } }
             }
             s.target != (song.id to st.playKey) -> load(s, song, st.playKey, player.positionNow(), st.playing)
+            // The network went while the song was being sent: the player waited for it and plays on, so the speaker does too.
+            s.unsent == s.target && st.buffering -> s.playerWaited = true
+            s.unsent == s.target && s.playerWaited -> load(s, song, st.playKey, player.positionNow(), st.playing)
             st.playing != s.wantPlaying -> {
                 s.wantPlaying = st.playing
                 s.lastCommandAt = System.currentTimeMillis()
@@ -313,6 +319,8 @@ class DesktopCast(
         if (session !== s) return
         val gen = ++loadGen
         s.target = song.id to playKey
+        s.unsent = null
+        s.playerWaited = false
         s.wantPlaying = play
         s.lastCommandAt = System.currentTimeMillis()
         loadJob?.cancel()
@@ -328,6 +336,8 @@ class DesktopCast(
             if (gen != loadGen || session !== s) return@launch
             val (url, meta, media) = ready.getOrElse { e ->
                 if (e is CancellationException) throw e
+                s.playerWaited = player.state.value.let { it.playing && it.buffering }
+                s.unsent = s.target
                 publish(s, loading = false)
                 _events.tryEmit(tr(R.string.couldn_t_send_to, song.title, s.renderer.name, e.message ?: tr(R.string.it_didn_t_load)))
                 return@launch
