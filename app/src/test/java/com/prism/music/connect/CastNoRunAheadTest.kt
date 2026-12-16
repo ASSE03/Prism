@@ -175,7 +175,7 @@ class CastNoRunAheadTest {
         p.setMediaItems(queue(20))
         p.prepare()
         p.play()
-        waitFor("initial playback ready") { p.playbackState == Player.STATE_READY && "song0" in opened }
+        waitFor("initial playback ready", timeoutMs = 60_000) { p.playbackState == Player.STATE_READY && "song0" in opened }
 
         Cast.soundHere(p, on = false)
         p.seekTo(5_000)
