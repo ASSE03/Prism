@@ -49,6 +49,16 @@ internal class ProposedPhone(val name: String = "Test Pixel", val device: String
      */
     var afterAuth: ((HLink, Socket) -> Boolean)? = null
 
+    /** Tests: the request goes, and the line drops before this phone has read the answer. */
+    var losesTheAnswer = false
+
+    /** It says [HMsg.Ok] back once it has a sync mark's answer, as the phone does (false: a Prism from before that). */
+    var acks = true
+
+    /** Tests: it got the answer, but its word that it did never arrives; with [holdsOpen], the line stays open too. */
+    var confirmationIsLost = false
+    var holdsOpen = false
+
     /** This phone's YouTube account key (SyncAccount.key) for sync's account check; null: signed out. */
     var account: String? = null
 
@@ -121,13 +131,18 @@ internal class ProposedPhone(val name: String = "Test Pixel", val device: String
         afterAuth?.let { if (!it(link, s)) return Result.Failed("stopped") }
         val msg = when (ask) {
             Ask.Pair -> { link.send(HMsg.Ok); return Result.Done(ch.device, ch.tv, theirKind) }
-            Ask.SyncPair -> HMsg.SyncMark(com.prism.music.sync.control.SyncAccountCheck.prove(toReceiver, account?.let { com.prism.music.sync.control.SyncIdentity.Known(it) } ?: com.prism.music.sync.control.SyncIdentity.SignedOut, caller = true))
-            is Ask.SignIn -> HMsg.SignIn(ask.values, "listener@example.com", ask.sync)
+            Ask.SyncPair -> HMsg.SyncMark(com.prism.music.sync.control.SyncAccountCheck.prove(toReceiver, account?.let { com.prism.music.sync.control.SyncIdentity.Known(it) } ?: com.prism.music.sync.control.SyncIdentity.SignedOut, caller = true), ack = acks)
+            is Ask.SignIn -> HMsg.SignIn(ask.values, "listener@example.com", ask.sync, ack = acks && ask.sync)
             is Ask.Other -> ask.msg
         }
         link.send(msg)
+        if (losesTheAnswer) return Result.Failed("lost")
         when (val r = link.read()) {
-            HMsg.Ok, HMsg.SyncMarked -> Result.Done(ch.device, ch.tv, theirKind)
+            HMsg.Ok, HMsg.SyncMarked -> {
+                if (confirmationIsLost) { if (holdsOpen) link.read() }
+                else if (acks && (ask == Ask.SyncPair || (ask as? Ask.SignIn)?.sync == true)) link.send(HMsg.Ok)
+                Result.Done(ch.device, ch.tv, theirKind)
+            }
             is HMsg.Denied -> Result.Failed(r.reason)
             else -> Result.Failed("no answer")
         }

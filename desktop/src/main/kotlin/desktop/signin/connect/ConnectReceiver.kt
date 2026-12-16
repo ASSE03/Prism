@@ -83,8 +83,9 @@ class PendingSwitch(val from: String, val current: Account, val incoming: Accoun
  * phone is turned away. When both sides say a kind, the kinds are bound into the handshake's transcript (see
  * [transcript]), the way the TV flags are.
  *
- * [stop] ends everything: the listener, every connection being served, a question on the page. A sign-in that
- * arrives after it is not taken. Every connection has a deadline, also after the phone proved its pairing.
+ * [stop] ends the listener, every connection being served and a question on the page; a sign-in that arrives after it
+ * is not taken. One already taken still gets its answer ([finishing]): the sign-in page puts its panel away, and stops
+ * listening, the moment the account is there. Every connection has a deadline, also after the phone proved its pairing.
  */
 class ConnectReceiver(
     private val store: SignInStore,
@@ -106,8 +107,15 @@ class ConnectReceiver(
     private val onFailed: (String) -> Unit = {},
     private val openServer: (port: Int, bind: InetAddress?) -> ServerSocket = { p, b -> ServerSocket(p, 50, b) },
     private val acceptRetryMs: Long = 200,
-    /** A phone's sign-in was kept and its link asked for sync: sync's setup marks the pairing. */
+    /** A phone's sign-in was kept and its link asked for sync: sync's setup marks the pairing (only that, for now). */
     private val onPeer: (PeerDone) -> Unit = {},
+    /**
+     * After a mark ([onPeer], [onSyncMark]) was answered: whether the phone heard it. Heard, both sides are marked and the
+     * first sync can start; not heard, this side's mark is off again already.
+     */
+    private val onSyncAnswered: (PeerDone, heard: Boolean) -> Unit = { _, _ -> },
+    /** How long an answer (and the phone's word that it heard it) may take once its request was taken, [stop] or not. */
+    private val finishMs: Long = FINISH_MS,
     /**
      * A phone asked to mark its new pairing for sync: null when this side marked it (the phone then marks its own),
      * otherwise why not, in words for the phone. Nothing is marked by default.
@@ -131,6 +139,8 @@ class ConnectReceiver(
     @Volatile private var admitted: List<Pair<InetAddress, Int>>? = null
     private val links = LinkGate(MAX_LINKS, MAX_LINKS_PER_ADDRESS) { s -> serve(s) }
     private val live: MutableSet<DesktopLink> = ConcurrentHashMap.newKeySet()
+    /** Those of [live] whose request was taken and is being answered: [stop] leaves them, for [finishMs] at most. */
+    private val finishing: MutableSet<DesktopLink> = ConcurrentHashMap.newKeySet()
     private val pairing = AtomicBoolean(false)
     private val pairAsks = HashMap<String, java.util.ArrayDeque<Long>>()
     private var tooOldAt: Long? = null
@@ -190,14 +200,25 @@ class ConnectReceiver(
     /** Takes no more pairings, but still listens for a paired phone's sign-in. */
     fun closePairing() = code.close()
 
-    /** Stops listening, puts the code away and ends every connection being served; a question on the page says no. */
-    @Synchronized fun stop() {
+    /**
+     * Stops listening, puts the code away and ends every connection being served; a question on the page says no. A
+     * request already taken still gets its answer ([finishing]), unless [all] (the app is closing).
+     */
+    @Synchronized fun stop(all: Boolean = false) {
         running = false
         code.close()
         runCatching { server?.close() }
         server = null
         _switch.value?.answer?.complete(false)
-        closeAll(live)
+        closeAll(if (all) live else live.filter { it !in finishing })
+    }
+
+    /** Takes [link]'s request, unless stopped meanwhile: from here on it gets its answer, within [finishMs]. */
+    @Synchronized private fun take(link: DesktopLink): Boolean {
+        if (!running || link.closed) return false
+        finishing.add(link)
+        link.deadline(finishMs)
+        return true
     }
 
     /** The page's answer to [switch]: yes replaces the account signed in here. */
@@ -217,6 +238,7 @@ class ConnectReceiver(
             // A dropped or junk connection: nothing to do.
         } finally {
             live.remove(link)
+            finishing.remove(link)
             link.close()
         }
     }
@@ -270,15 +292,25 @@ class ConnectReceiver(
         link.channel = SealedChannel(sendKey = toCaller, receiveKey = toReceiver)
         link.timeout(20_000)
         when (val cmd = link.read()) {
-            is HMsg.SignIn -> takeSignIn(link, hello.device, them, cmd.values, cmd.sync)
+            is HMsg.SignIn -> takeSignIn(link, hello.device, them, cmd)
             // Pairing only (the phone then sends its sign-in on a connection of its own).
             HMsg.Ok -> _note.value = ConnectNote.Paired(them)
             // Settings → Sync's pairing: the account check inside this sealed session (keyed by its key), then this
             // side marks, and only then says so; the phone marks its side on that word alone.
             is HMsg.SyncMark -> {
+                if (!take(link)) return
+                val key = LinkKeys.hex(pairingKey)
                 val verdict = com.prism.music.sync.control.SyncAccountCheck.verify(toReceiver, identity(), cmd.acct, theyAreCaller = true)
-                val why = runCatching { onSyncMark(SyncAsk(hello.device, them, fresh, verdict, name, link.remoteAddress)) }.getOrElse { SignInStrings.ONLY_SIGN_IN }
-                if (why == null) { _note.value = ConnectNote.Paired(them, sync = true); link.send(HMsg.SyncMarked) } else link.send(HMsg.Denied(why))
+                val before = pairings.isSync(hello.device)
+                val why = runCatching { onSyncMark(SyncAsk(hello.device, them, fresh, verdict, name, link.remoteAddress)) }
+                    .getOrElse { if (!before) runCatching { pairings.unmarkSync(hello.device, key) }; SignInStrings.ONLY_SIGN_IN }
+                if (why == null) {
+                    answered(link, PeerDone(hello.device, them, link.remoteAddress), key.takeIf { !before }, link.send(HMsg.SyncMarked), cmd.ack) {
+                        _note.value = ConnectNote.Paired(them, sync = true)
+                    }
+                } else {
+                    link.send(HMsg.Denied(why))
+                }
             }
             null -> Unit
             else -> link.send(HMsg.Denied(SignInStrings.ONLY_SIGN_IN))
@@ -328,27 +360,46 @@ class ConnectReceiver(
         }
     }
 
+    /**
+     * A sync mark's answer went ([sent]): kept once the phone says it heard it ([acks]; a phone that never says so is
+     * taken to have heard), otherwise taken off again, so one side alone never counts the two as paired for sync.
+     * [key]: the pairing's, for taking the mark off; null when it was marked before this exchange (that mark stays).
+     * Blocking.
+     */
+    private fun answered(link: DesktopLink, peer: PeerDone, key: String?, sent: Boolean, acks: Boolean, heard: () -> Unit = {}) {
+        val ok = sent && (!acks || link.read() == HMsg.Ok)
+        if (ok) heard() else if (key != null) runCatching { pairings.unmarkSync(peer.device, key) }
+        runCatching { onSyncAnswered(peer, ok) }
+    }
+
     /** A paired phone's sign-in: checked, asked about when it's another account, then kept (unless stopped meanwhile). */
-    private fun takeSignIn(link: DesktopLink, device: String, them: String, values: Map<String, String>, sync: Boolean) {
+    private fun takeSignIn(link: DesktopLink, device: String, them: String, cmd: HMsg.SignIn) {
         fun refuse(reason: String) {
             link.send(HMsg.Denied(reason))
             _note.value = ConnectNote.Refused(them, reason)
         }
-        val incoming = SignIn.from(SignIn.untag(values)) ?: return refuse(SignInStrings.NO_SIGN_IN)
+        val incoming = SignIn.from(SignIn.untag(cmd.values)) ?: return refuse(SignInStrings.NO_SIGN_IN)
         val current = store.current()
         if (current != null && !SignIn.sameAccount(current, incoming)) {
             link.deadline(switchWaitMs + signedMs)
             if (!askSwitch(them, current.account, incoming.account)) return refuse(SignInStrings.SWITCH_DECLINED)
         }
-        // Atomic with stop(): once it has run, nothing more is taken.
-        val r = synchronized(this) { if (running && !link.closed) store.signIn(incoming) else null } ?: return
+        val key = pairings.secretFor(device).orEmpty()
+        // Atomic with stop(): once it has run, nothing more is taken. Taken first, then kept: keeping it is what makes the
+        // page go, and its stop() must find this connection taken.
+        val r = synchronized(this) { if (take(link)) store.signIn(incoming) else null } ?: return
         when (r) {
             is SignInResult.Done -> {
                 // The sync mark first, then the Ok the phone marks its side on; a mark that fails is said, not hidden.
-                val marked = !sync || runCatching { onPeer(PeerDone(device, them, link.remoteAddress)) }.isSuccess
-                link.send(if (marked) HMsg.Ok else HMsg.Denied(com.prism.music.tr(com.prism.music.R.string.d_sync_mark_failed, name)))
+                val peer = PeerDone(device, them, link.remoteAddress)
+                // Read after the sign-in was kept: another account's sign-in has taken the older marks off by now.
+                val before = pairings.isSync(device)
+                val marked = !cmd.sync || runCatching { onPeer(peer) }.isSuccess
+                if (!marked && !before) runCatching { pairings.unmarkSync(device, key) }
+                val sent = link.send(if (marked) HMsg.Ok else HMsg.Denied(com.prism.music.tr(com.prism.music.R.string.d_sync_mark_failed, name)))
                 _note.value = ConnectNote.SignedIn(them, r.account)
                 onSignedIn(r.account)
+                if (cmd.sync && marked) answered(link, peer, key.takeIf { !before }, sent, cmd.ack)
             }
             is SignInResult.Refused -> refuse(r.reason)
         }
@@ -462,6 +513,7 @@ class ConnectReceiver(
         const val SEALED_MAX_LINE = 64 * 1024
         const val SIGNED_MS = 30_000L
         const val SWITCH_WAIT_MS = 90_000L
+        const val FINISH_MS = 15_000L
         const val TOO_OLD_NOTE_MS = 10_000L
         const val MAX_DEVICE = 64
         private const val MAX_ACCEPT_FAILURES = 5

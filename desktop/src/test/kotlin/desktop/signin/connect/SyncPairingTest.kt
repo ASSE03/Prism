@@ -202,6 +202,162 @@ class SyncPairingTest {
         assertNull(c.receiver.port)
     }
 
+    /**
+     * The sign-in page puts its QR panel away (and stops listening) the moment the account is there, before the phone has
+     * its answer: the phone must still hear it, or only this computer counts the two as paired for sync.
+     */
+    @Test fun theSignInPageGoingAwayDoesNotCutOffThePhonesAnswer() {
+        c.openPhone()
+        val phone = ProposedPhone()
+        assertTrue(phone.ask(port, ProposedPhone.Ask.Pair) { c.code.value } is ProposedPhone.Result.Done)
+        // As SignInScreen does when controller.account has an account: FromPhone leaves, closePhone().
+        c.onAccountChange { _, now -> if (now != null) c.closePhone() }
+        val r = phone.ask(port, ProposedPhone.Ask.SignIn(FakeSignIn.tagged, sync = true)) { null }
+        assertTrue("$r", r is ProposedPhone.Result.Done)
+        assertTrue(store.signedIn)
+        assertFalse(c.listening)
+        assertTrue(soon { control.firstSyncs.isNotEmpty() })
+        assertTrue(pairings.isSync(phone.device))
+    }
+
+    /** The phone never got the sign-in's answer, so it isn't paired for sync: this computer isn't either, and nothing starts. */
+    @Test fun aSignInWhoseAnswerIsLostIsNoSyncPairingHere() {
+        c.openPhone()
+        val phone = ProposedPhone()
+        assertTrue(phone.ask(port, ProposedPhone.Ask.Pair) { c.code.value } is ProposedPhone.Result.Done)
+        phone.losesTheAnswer = true
+        phone.ask(port, ProposedPhone.Ask.SignIn(FakeSignIn.tagged, sync = true)) { null }
+        assertTrue(soon { store.signedIn })
+        Thread.sleep(500)
+        assertFalse(pairings.isSync(phone.device))
+        assertTrue(control.firstSyncs.isEmpty())
+        assertTrue(store.signedIn)
+        assertFalse(PairingStore(dir).isSync(phone.device))
+        // Still a paired phone: the sign-in page's pairing stays.
+        assertNotNull(pairings.secretFor(phone.device))
+    }
+
+    /** The same for Settings → Sync's pairing (SyncMark), and scanning again pairs both. */
+    @Test fun aSyncMarkWhoseAnswerIsLostIsUndoneAndScanningAgainPairs() {
+        assertTrue(store.signInFromTagged(FakeSignIn.tagged) is desktop.signin.SignInResult.Done)
+        c.openSyncPairing()
+        val phone = ProposedPhone().apply { losesTheAnswer = true }
+        phone.ask(port, ProposedPhone.Ask.SyncPair) { c.code.value }
+        Thread.sleep(800)
+        assertFalse(pairings.isSync(phone.device))
+        assertTrue(control.firstSyncs.isEmpty())
+        phone.losesTheAnswer = false
+        phone.keys.clear()
+        c.openSyncPairing()
+        assertTrue(phone.ask(port, ProposedPhone.Ask.SyncPair) { c.code.value } is ProposedPhone.Result.Done)
+        assertTrue(soon { control.firstSyncs.size == 1 })
+        assertTrue(pairings.isSync(phone.device))
+    }
+
+    /** The phone's own code, both ways it pairs for sync, with the sign-in page going away as the account arrives. */
+    @Test fun thePhonesOwnPeerSignsInAndBothSidesArePaired() {
+        val local = PhoneAsSync()
+        fun call(request: com.prism.music.connect.HandoffRequest, repair: Boolean) = java.net.Socket(InetAddress.getLoopbackAddress(), port).use { s ->
+            com.prism.music.connect.HandoffPeer(local).request(com.prism.music.connect.HLink(s), request, com.prism.music.connect.HandoffExpect(repair = repair)) { c.code.value }
+        }
+        c.openPhone()
+        assertTrue(call(com.prism.music.connect.HandoffRequest.Pair, repair = true) is com.prism.music.connect.HandoffResult.Done)
+        c.onAccountChange { _, now -> if (now != null) c.closePhone() }
+        val r = call(com.prism.music.connect.HandoffRequest.SignIn(FakeSignIn.tagged, "listener@example.com", sync = true), repair = false)
+        assertTrue("$r", r is com.prism.music.connect.HandoffResult.Done)
+        assertTrue(soon { control.firstSyncs == listOf(SyncPeer(local.device, "Test Pixel")) })
+        assertTrue(pairings.isSync(local.device))
+        assertNull(c.syncProblem.value)
+    }
+
+    /** A phone whose Prism never says it heard (a build from before that) still pairs, both ways. */
+    @Test fun aPhoneThatNeverSaysItHeardStillPairs() {
+        c.openPhone()
+        val phone = ProposedPhone().apply { acks = false }
+        assertTrue(phone.ask(port, ProposedPhone.Ask.Pair) { c.code.value } is ProposedPhone.Result.Done)
+        assertTrue(phone.ask(port, ProposedPhone.Ask.SignIn(FakeSignIn.tagged, sync = true)) { null } is ProposedPhone.Result.Done)
+        assertTrue(soon { control.firstSyncs.size == 1 })
+        assertTrue(pairings.isSync(phone.device))
+        c.openSyncPairing()
+        val other = ProposedPhone(device = "phone-two").apply { acks = false }
+        assertTrue(other.ask(port, ProposedPhone.Ask.SyncPair) { c.code.value } is ProposedPhone.Result.Done)
+        assertTrue(soon { control.firstSyncs.size == 2 })
+        assertTrue(pairings.isSync("phone-two"))
+    }
+
+    /**
+     * The phone heard the answer and marked its side, but its word that it did was lost: this computer takes its mark off
+     * (only the mark: the sign-in and the pairing stay, no address is kept, no sync starts) and says the phone didn't
+     * answer; scanning again pairs both.
+     */
+    @Test fun aLostConfirmationTakesOnlyTheMarkOffAndScanningAgainHealsIt() {
+        val addresses = mutableListOf<String>()
+        c.onSyncPaired = { d, _ -> addresses += d }
+        c.openPhone()
+        val phone = ProposedPhone()
+        assertTrue(phone.ask(port, ProposedPhone.Ask.Pair) { c.code.value } is ProposedPhone.Result.Done)
+        val key = pairings.secretFor(phone.device)
+        phone.confirmationIsLost = true
+        assertTrue(phone.ask(port, ProposedPhone.Ask.SignIn(FakeSignIn.tagged, sync = true)) { null } is ProposedPhone.Result.Done)
+        assertTrue(soon { c.syncProblem.value == com.prism.music.tr(com.prism.music.R.string.didn_t_answer, "Test Pixel") })
+        assertFalse(pairings.isSync(phone.device))
+        assertTrue(store.signedIn)
+        assertEquals(key, pairings.secretFor(phone.device))
+        assertTrue(addresses.isEmpty())
+        assertTrue(control.firstSyncs.isEmpty())
+        phone.confirmationIsLost = false
+        phone.keys.clear()
+        c.openSyncPairing()
+        assertTrue(phone.ask(port, ProposedPhone.Ask.SyncPair) { c.code.value } is ProposedPhone.Result.Done)
+        assertTrue(soon { control.firstSyncs.size == 1 })
+        assertEquals(listOf(phone.device), addresses)
+        assertEquals(phone.keys[pairings.device], c.syncPairings.keyFor(phone.device))
+        assertNull(c.syncProblem.value)
+    }
+
+    /** Only the mark made in that exchange comes off: a pairing that synced before keeps syncing. */
+    @Test fun aLostAnswerOrARefusalLeavesAnEarlierSyncPairingAlone() {
+        c.openPhone()
+        val phone = ProposedPhone()
+        assertTrue(phone.ask(port, ProposedPhone.Ask.Pair) { c.code.value } is ProposedPhone.Result.Done)
+        assertTrue(phone.ask(port, ProposedPhone.Ask.SignIn(FakeSignIn.tagged, sync = true)) { null } is ProposedPhone.Result.Done)
+        assertTrue(soon { control.firstSyncs.size == 1 })
+        // The same sign-in again, its answer lost.
+        phone.losesTheAnswer = true
+        phone.ask(port, ProposedPhone.Ask.SignIn(FakeSignIn.tagged, sync = true)) { null }
+        assertTrue(soon { c.syncProblem.value != null })
+        assertTrue(pairings.isSync(phone.device))
+        // A sync mark asked with the key it has (no code): refused, as before.
+        phone.losesTheAnswer = false
+        assertTrue(phone.ask(port, ProposedPhone.Ask.SyncPair) { error("no code: paired already") } is ProposedPhone.Result.Failed)
+        assertTrue(pairings.isSync(phone.device))
+    }
+
+    /** The app closing ends everything, an answer on its way too: what the phone didn't confirm isn't kept. */
+    @Test fun closingTheAppEndsAnAnswerOnItsWayAndKeepsNoMark() {
+        c.openPhone()
+        val phone = ProposedPhone()
+        assertTrue(phone.ask(port, ProposedPhone.Ask.Pair) { c.code.value } is ProposedPhone.Result.Done)
+        c.onAccountChange { _, now -> if (now != null) c.receiver.stop(all = true) }
+        assertTrue(phone.ask(port, ProposedPhone.Ask.SignIn(FakeSignIn.tagged, sync = true)) { null } is ProposedPhone.Result.Failed)
+        assertTrue(soon { c.syncProblem.value != null })
+        assertFalse(pairings.isSync(phone.device))
+        assertTrue(control.firstSyncs.isEmpty())
+    }
+
+    /** Taking a mark off touches only the pairing it was made on: one made since keeps its own. */
+    @Test fun takingAMarkOffLeavesANewerPairingAlone() {
+        pairings.save("phone-9", "Other Pixel", "11".repeat(32), kind = "phone")
+        pairings.markSync("phone-9")
+        pairings.save("phone-9", "Other Pixel", "22".repeat(32), kind = "phone")
+        pairings.markSync("phone-9")
+        pairings.unmarkSync("phone-9", "11".repeat(32))
+        assertTrue(pairings.isSync("phone-9"))
+        pairings.unmarkSync("phone-9", "22".repeat(32))
+        assertFalse(PairingStore(dir).isSync("phone-9"))
+        assertEquals("22".repeat(32), pairings.secretFor("phone-9"))
+    }
+
     @Test fun forgettingTheDeviceRemovesTheSyncPairingButNotTheSignIn() {
         c.openPhone()
         val phone = ProposedPhone()
@@ -486,7 +642,7 @@ class SyncPairingTest {
             val right = PhoneAsSync("test-phone-right")
             val r = call(right) { _ -> c.code.value } as com.prism.music.connect.HandoffResult.Done
             assertTrue(r.peer!!.synced)
-            assertEquals(java.net.InetSocketAddress(loopback, 47_999), book.get(right.device))
+            assertTrue(soon { book.get(right.device) == java.net.InetSocketAddress(loopback, 47_999) })
             // The sign-in path (s=1&y=1, a signed-in phone): kept once its sign-in makes it a sync pairing.
             c.openPhone()
             val phone = ProposedPhone()
