@@ -288,7 +288,11 @@ class PlaylistMirror(
                 val tried = HashSet<String>()
                 // A song in the mirror twice (added twice on YouTube) counts as a change too: one copy is taken out (when
                 // YouTube gave that copy a slot; one without can't be taken out, so it isn't tried at every sync).
-                if (!short && (target != remoteIds || extraCopyCanGo(there.items))) {
+                // A song the mirror holds without a slot can't be taken out there: one Prism took out isn't a change to
+                // send (B5), or it would be sent, and the mirror read again, at every sync.
+                val targetSet = target.toHashSet()
+                val canGo = there.items.filter { it.slot != null }.mapTo(HashSet()) { it.song.id }
+                if (!short && (target != remoteIds.filter { it in targetSet || it in canGo } || extraCopyCanGo(there.items))) {
                     try { pushSongs(link.mirrorId, there, target, tried); changedThere = true } catch (e: CancellationException) { throw e } catch (e: Stopped) { throw e } catch (e: Exception) { changedThere = true; fail() }
                 }
                 // Words go on their own: songs YouTube refuses never hold back a new name.
@@ -309,7 +313,6 @@ class PlaylistMirror(
                 val newRefusals = refusalsAfter(link, local, tried, nowSet)
                 // A song added on YouTube while this ran (in neither what was read nor what was sent) isn't in the base:
                 // it's the mirror's new song, kept and brought into Prism next time, never taken for one Prism took out.
-                val targetSet = target.toHashSet()
                 val thereSet = there.items.mapTo(HashSet()) { it.song.id }
                 val synced = nowIds.filter { it in targetSet || it in thereSet }
                 val pull = target != localIds || title != local.title || description != local.description

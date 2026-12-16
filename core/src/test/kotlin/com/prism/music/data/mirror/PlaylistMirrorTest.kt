@@ -992,4 +992,21 @@ class PlaylistMirrorTest {
         sync(m)
         assertEquals((7..12).map { vid(it) }, own.ids("prism:a"))
     }
+
+    /** B5: a song Prism took out whose mirror row has no slot can't be taken out there, so it isn't sent at every sync. */
+    @Test fun aSlotlessSongPrismTookOutIsNotPushedAtEverySync() {
+        prism("prism:a", "Slots", 1, 2)
+        val m = mirror()
+        sync(m)
+        val id = mirrorOf("prism:a")
+        val items = yt.lists.getValue(id).items
+        items[1] = vid(2) to "-"
+        own.lists["prism:a"] = own.lists.getValue("prism:a").copy(songs = listOf(song(1)))
+        sync(m)
+        yt.calls.clear()
+        val r = sync(m)
+        assertEquals(0, r.pushed)
+        assertEquals(listOf("read $id"), yt.calls)
+        assertEquals(listOf(vid(1)), own.ids("prism:a"))
+    }
 }
