@@ -264,10 +264,18 @@ object DbKinds {
             for ((id, v) in changed) {
                 if (!valid(id)) continue
                 if (v == null) { gone += id; continue }
-                likes += id to (runCatching { json.decodeFromString(SyncLike.serializer(), v) }.getOrNull() ?: continue)
+                likes += id to (runCatching { json.decodeFromString(SyncLike.serializer(), v) }.getOrNull() ?: LibraryKinds.unreadable(name, id))
             }
             if (likes.isEmpty() && gone.isEmpty()) return
             if (!runCatching(on).getOrDefault(false)) return
+            // A like for a song this device doesn't know, that brings no song it can read, waits for the song (taken
+            // without one, it wouldn't be among the likes here, and the next scan would unlike it everywhere).
+            val bringing = likes.mapNotNull { (id, l) -> clean(l.song, id)?.let { id to it } }.toMap()
+            val unknown = likes.map { it.first }.filter { it !in bringing }
+            if (unknown.isNotEmpty()) {
+                val known = db.read { d -> unknown.chunked(500).flatMap { d.songs().getAll(it) } }.mapTo(HashSet()) { it.id }
+                unknown.firstOrNull { it !in known }?.let { LibraryKinds.unreadable(name, it) }
+            }
             received(likes.mapTo(HashSet()) { it.first }, gone.toSet())
             db.write { d ->
                 for (id in gone) d.songs().setLiked(id, false, 0)
@@ -277,7 +285,7 @@ object DbKinds {
                     when {
                         row != null -> d.songs().setLiked(id, true, at)
                         // A song this device doesn't know: it comes with its like (or waits for the song's details).
-                        else -> clean(l.song, id)?.let { s -> d.songs().upsert(s.toEntity().copy(liked = true, likedAt = at)) }
+                        else -> bringing[id]?.let { s -> d.songs().upsert(s.toEntity().copy(liked = true, likedAt = at)) }
                     }
                 }
             }
@@ -324,7 +332,7 @@ object DbKinds {
                 val tag = id.substringBeforeLast('/', "")
                 if (!valid(tag, songId)) continue
                 if (v == null) { gone += tag to songId; continue }
-                val t = runCatching { json.decodeFromString(SyncTag.serializer(), v) }.getOrNull() ?: continue
+                val t = runCatching { json.decodeFromString(SyncTag.serializer(), v) }.getOrNull() ?: LibraryKinds.unreadable(name, id)
                 adds += SongTagEntity(tag, songId, t.at) to clean(t.song, songId)
             }
             if (adds.isEmpty() && gone.isEmpty()) return

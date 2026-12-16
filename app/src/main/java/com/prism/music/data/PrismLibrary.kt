@@ -10,9 +10,10 @@ import com.prism.music.data.model.songCount
 import com.prism.music.playback.together.fromPeer
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.update
 import kotlinx.serialization.Serializable
 import java.io.File
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
 import java.util.UUID
 
 /** A playlist kept on the phone, made in Prism without a YouTube Music account. */
@@ -91,6 +92,13 @@ class PrismLibrary(private val dir: File) {
     @Volatile var readable: Boolean = true
         private set
     private val file = File(dir, "prism.json")
+    /**
+     * Every change is read, applied once and written under this lock (review B1, 1.9.0): home sync and the YouTube
+     * mirror write from background threads while the UI writes too. Without it a change could be applied twice (a
+     * retry of the update), a check say it wrote when it didn't, a stale copy be written over a newer one, or two
+     * writers' temporary files meet and take prism.json away.
+     */
+    private val lock = Any()
     private val data = MutableStateFlow(read())
     private val _lists = MutableStateFlow(data.value.lists)
     private val _albums = MutableStateFlow(data.value.albums)
@@ -200,6 +208,7 @@ class PrismLibrary(private val dir: File) {
         change { lib ->
             val l = lib.lists.firstOrNull { it.id == id } ?: return@change lib
             if (l.smart != null || !still(l)) return@change lib
+            // [change] runs this once, under the lock, and writes what it returns: true means it was written.
             wrote = true
             val changed = l.copy(
                 title = title.trim().ifBlank { l.title }.take(200), description = description.trim().take(2_000),
@@ -427,13 +436,20 @@ class PrismLibrary(private val dir: File) {
     /** Sync never writes a library file that didn't read (it would replace the listener's playlists with nothing). */
     private fun checkReadable() = check(readable) { "the library file couldn't be read" }
 
+    /**
+     * One change: read, [f] applied once, the new library set and written, all under [lock] (so [f] may count or note
+     * what it did; it runs exactly once). [f] must be quick and must not call back into this library.
+     */
     private fun change(f: (PrismLibraryFile) -> PrismLibraryFile) {
-        data.update(f)
-        _lists.value = data.value.lists
-        _albums.value = data.value.albums
-        _playlists.value = data.value.playlists
-        _folders.value = data.value.folders
-        write(data.value)
+        synchronized(lock) {
+            val next = f(data.value)
+            data.value = next
+            _lists.value = next.lists
+            _albums.value = next.albums
+            _playlists.value = next.playlists
+            _folders.value = next.folders
+            write(next)
+        }
         com.prism.music.sync.SyncSignal.changed()
     }
 
@@ -442,12 +458,17 @@ class PrismLibrary(private val dir: File) {
         else InnerTube.json.decodeFromString(PrismLibraryFile.serializer(), file.readText())
     }.getOrElse { readable = false; PrismLibraryFile() }
 
+    /**
+     * The whole library to prism.json, through a temporary file beside it moved over it in one step (called under
+     * [lock]). Only the atomic move: a plain one may delete the old file first. If it fails, prism.json stays as it was
+     * and the next change writes it again.
+     */
     private fun write(lib: PrismLibraryFile) {
         runCatching {
             dir.mkdirs()
             val tmp = File(dir, "prism.json.tmp")
             tmp.writeText(InnerTube.json.encodeToString(PrismLibraryFile.serializer(), lib))
-            if (!tmp.renameTo(file)) { file.delete(); tmp.renameTo(file) }
+            Files.move(tmp.toPath(), file.toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE)
         }
     }
 

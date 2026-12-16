@@ -760,6 +760,74 @@ class SyncRunnerTest {
         assertEquals(5, pc.albums.data.size)
     }
 
+    /**
+     * Review S-3: the guard per list. A playlist of 20 songs that reads back with 2 (a short read) sends no member
+     * deletions until "Sync now"; a small list's edits, and the big list's other playlists, go as usual meanwhile.
+     */
+    @Test
+    fun halfAListGoneAtOnceIsHeldUntilSyncNow() = runBlocking {
+        val phoneLists = MapKind(SyncKinds.PLAYLIST)
+        val phoneSongs = ListOf(SyncKinds.PLAYLIST_SONG, SyncKinds.PLAYLIST)
+        val pcLists = MapKind(SyncKinds.PLAYLIST)
+        val pcSongs = ListOf(SyncKinds.PLAYLIST_SONG, SyncKinds.PLAYLIST)
+        val phone = SyncRunner(MemorySyncStorage(), listOf(phoneLists, phoneSongs), pairs(pcPeer), scope, debounceMs = 60_000)
+        val pc = SyncRunner(MemorySyncStorage(), listOf(pcLists, pcSongs), pairs(phonePeer), scope, debounceMs = 60_000)
+        phone.transport = Wire(phonePeer) { pc }
+        pc.transport = Wire(pcPeer) { phone }
+        val big = (0 until 20).map { "song%07d".format(it) }
+        phoneLists.data["prism:big"] = "{}"; phoneLists.data["prism:small"] = "{}"
+        phoneSongs.data["prism:big"] = big
+        phoneSongs.data["prism:small"] = listOf("songAAAAAAA", "songBBBBBBB", "songCCCCCCC")
+        phone.syncAll()
+        assertEquals(big, pcSongs.data["prism:big"])
+        // The big list reads back with 2 of its 20; the small one loses 2 of 3 by the listener's hand.
+        phoneSongs.data["prism:big"] = big.take(2)
+        phoneSongs.data["prism:small"] = listOf("songAAAAAAA")
+        phone.syncAll()
+        assertEquals("no member deletions for the big list", big, pcSongs.data["prism:big"])
+        assertEquals("a small list goes as usual", listOf("songAAAAAAA"), pcSongs.data["prism:small"])
+        val held = phone.status.value as SyncStatus.Failed
+        assertEquals(SyncFailure.MASS, held.reason)
+        assertEquals(listOf(SyncKinds.PLAYLIST_SONG), held.kinds)
+        assertTrue(held.words.contains("playlists"))
+        // Still held on the next ordinary sync.
+        phone.syncAll()
+        assertEquals(big, pcSongs.data["prism:big"])
+        // "Sync now": the listener means it.
+        phone.syncAll(force = true)
+        assertEquals(big.take(2), pcSongs.data["prism:big"])
+        assertTrue(phone.status.value is SyncStatus.Done)
+    }
+
+    /**
+     * The per-list guard leaves a list's incoming members out of its count (0a7ebb57's rule): 30 songs on their way into
+     * a list of 10 are not "30 of 40 gone" while the delivery reads the list.
+     */
+    @Test
+    fun aListComingInIsNotGoneAtOnce() = runBlocking {
+        val phoneLists = MapKind(SyncKinds.PLAYLIST)
+        val phoneSongs = ListOf(SyncKinds.PLAYLIST_SONG, SyncKinds.PLAYLIST)
+        val pcLists = MapKind(SyncKinds.PLAYLIST)
+        val pcSongs = ListOf(SyncKinds.PLAYLIST_SONG, SyncKinds.PLAYLIST)
+        val pcLog = java.util.Collections.synchronizedList(ArrayList<String>())
+        val phone = SyncRunner(MemorySyncStorage(), listOf(phoneLists, phoneSongs), pairs(pcPeer), scope, debounceMs = 60_000)
+        val pc = SyncRunner(MemorySyncStorage(), listOf(pcLists, pcSongs), pairs(phonePeer), scope, debounceMs = 60_000, log = { pcLog += it })
+        phone.transport = Wire(phonePeer) { pc }
+        pc.transport = Wire(pcPeer) { phone }
+        val ten = (0 until 10).map { "song%07d".format(it) }
+        phoneLists.data["prism:big"] = "{}"
+        phoneSongs.data["prism:big"] = ten
+        phone.syncAll()
+        assertEquals(ten, pcSongs.data["prism:big"])
+        val forty = ten + (10 until 40).map { "song%07d".format(it) }
+        phoneSongs.data["prism:big"] = forty
+        phone.syncAll()
+        assertEquals(forty, pcSongs.data["prism:big"])
+        assertTrue("logged: $pcLog", pcLog.none { "gone at once" in it })
+        pc.syncAll()
+        assertTrue(pc.status.value is SyncStatus.Done)
+    }
+
     @Test
     fun aFirstExchangeYieldsHoweverItStarts() = runBlocking {
         // The computer yields (D3); the phone starts with an ordinary syncAll, not firstSync.
