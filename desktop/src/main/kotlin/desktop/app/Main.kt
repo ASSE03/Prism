@@ -323,7 +323,7 @@ fun main(args: Array<String>) {
             DisposableEffect(offline) { openFilesTarget = offline; onDispose { openFilesTarget = null; offline.close() } }
             // Offline mode (B24): Home, Library and pages from kept copies and downloads when there's no network.
             val browseSource = remember(musicSource, offline) {
-                offline.musicSource(musicSource) { database?.read { db -> db.songs().liked() }?.map { it.toSong() }.orEmpty() }
+                offline.musicSource(musicSource, signedIn = { signIn.account.value != null }) { database?.read { db -> db.songs().liked() }?.map { it.toSong() }.orEmpty() }
             }
             val player = remember { createPlayerController(net, settingsRepo, inner, ytm, loudness, heard, corrections, eqPresets, podcasts, dataDir, database, offline = offline, sing = singParts.sing).also { shutdown.player.set(it as? AutoCloseable) } }
             LaunchedEffect(player, offline) { offline.watch(player, this) }

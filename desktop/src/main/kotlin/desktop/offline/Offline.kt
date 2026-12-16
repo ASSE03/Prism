@@ -152,8 +152,8 @@ class Offline(
     val pages: com.prism.music.data.OfflineLibrary by lazy { com.prism.music.data.OfflineLibrary(android.content.Context(dataDir)) }
 
     /** [inner] with offline mode (B24): kept pages and pages made from the downloads when there's no network. */
-    fun musicSource(inner: desktop.data.MusicSource, liked: () -> List<Song> = { emptyList() }): desktop.data.MusicSource =
-        OfflineMusicSource(inner, pages, ::songsHere, network::isOnline, liked, failed = network::failed)
+    fun musicSource(inner: desktop.data.MusicSource, signedIn: () -> Boolean = { true }, liked: () -> List<Song> = { emptyList() }): desktop.data.MusicSource =
+        OfflineMusicSource(inner, pages, ::songsHere, network::isOnline, liked, failed = network::failed, signedIn = signedIn)
 
     /**
      * Follows the player: a played song counts as played for the song cache, and the songs coming up are loaded ahead

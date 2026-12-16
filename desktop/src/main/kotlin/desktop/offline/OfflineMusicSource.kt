@@ -14,7 +14,10 @@ import com.prism.music.data.model.SongItem
 import com.prism.music.tr
 import desktop.data.LibraryData
 import desktop.data.MusicSource
+import desktop.ui.chrome.LIKED_PLAYLIST_ID
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import java.io.IOException
 
 /**
@@ -32,6 +35,8 @@ class OfflineMusicSource(
     private val liked: () -> List<Song> = { emptyList() },
     /** Asking failed (the network check looks again when it was for want of a network). */
     private val failed: (Throwable) -> Unit = {},
+    /** Signed out, Liked songs are the likes kept on this computer ([liked]): YouTube has none to give. */
+    private val signedIn: () -> Boolean = { true },
 ) : MusicSource by inner {
 
     private fun notHere(): Nothing = throw IOException(tr(R.string.d_offline_not_here))
@@ -66,7 +71,14 @@ class OfflineMusicSource(
         orKept({ inner.album(id) }, { kept.savePage(id, it) }, { kept.page(id) ?: albumFromHere(id) })
 
     override suspend fun playlist(id: String): CollectionPage =
-        orKept({ inner.playlist(id) }, { kept.savePage(id, it) }, { kept.page(id) })
+        if (!signedIn() && id.removePrefix("VL") == LIKED_PLAYLIST_ID) likedHere(id) else orKept({ inner.playlist(id) }, { kept.savePage(id, it) }, { kept.page(id) })
+
+    /** Liked songs signed out: every like kept here; with no network, the ones that play. */
+    private suspend fun likedHere(id: String): CollectionPage = withContext(Dispatchers.IO) {
+        val here = if (online()) null else songsHere().map { it.id }.toSet()
+        val songs = liked().filter { here == null || it.id in here }
+        CollectionPage(id, CollectionKind.PLAYLIST, tr(R.string.liked_songs), "", thumbnail = songs.firstOrNull()?.thumbnail, songs = songs)
+    }
 
     override suspend fun artist(id: String): ArtistPage =
         orKept({ inner.artist(id) }, { kept.saveArtist(it) }, { kept.artist(id) ?: artistFromHere(id) })
