@@ -92,6 +92,16 @@ class PairingStore(
     }
 
     /**
+     * Takes a sync mark off again: the phone never heard that it was made. Only while the pairing is still the one it was
+     * made on ([secret]); one made since keeps its own.
+     */
+    @Synchronized fun unmarkSync(device: String, secret: String) {
+        val p = data.pairs[device]?.takeIf { it.sync && it.key == secret } ?: return
+        data = data.copy(pairs = data.pairs + (device to p.copy(sync = false, suspended = false, account = null)))
+        write()
+    }
+
+    /**
      * This computer's account key is now [now] (SyncAccount.key): marks made under another account are dropped (those
      * phones keep their Connect pairing but have to scan again for sync); marks made while the id wasn't known take
      * [now]. Null (signed out, or the id not known yet) changes nothing: absent to present is no change. True when

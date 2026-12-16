@@ -390,9 +390,10 @@ class HandoffPeer(
                 val peer = LinkPeer(ch.device, them, ch.tv, computer = ch.kind == KIND_COMPUTER)
                 if (!peer.computer) { link.send(HMsg.Ok); return HandoffResult.Done(peer = peer) }
                 // The account check inside the sealed session (never in the clear): keyed by this session's key.
-                link.send(HMsg.SyncMark(com.prism.music.sync.control.SyncAccountCheck.prove(toReceiver, local.syncIdentity, caller = true)))
+                link.send(HMsg.SyncMark(com.prism.music.sync.control.SyncAccountCheck.prove(toReceiver, local.syncIdentity, caller = true), ack = true))
                 when (val r = link.read()) {
-                    HMsg.SyncMarked -> HandoffResult.Done(peer = peer.copy(synced = true))
+                    // Heard: the computer keeps its mark only on this word.
+                    HMsg.SyncMarked -> { link.send(HMsg.Ok); HandoffResult.Done(peer = peer.copy(synced = true)) }
                     is HMsg.Denied -> HandoffResult.Failed(r.reason)
                     else -> HandoffResult.Failed(tr(R.string.didn_t_answer, them))
                 }
@@ -430,7 +431,13 @@ class HandoffPeer(
             }
             is HandoffRequest.Remote -> answer(link, HMsg.Remote(request.key, request.value), them)
             is HandoffRequest.Add -> answer(link, HMsg.Add(request.songs, request.next), them)
-            is HandoffRequest.SignIn -> answer(link, HMsg.SignIn(request.values, request.account, request.sync), them)
+            is HandoffRequest.SignIn -> {
+                // A computer signed in to another account asks its listener first: this waits as long as that question does.
+                if (ch.kind == KIND_COMPUTER) link.timeout(COMPUTER_SIGN_IN_MS)
+                answer(link, HMsg.SignIn(request.values, request.account, request.sync, ack = request.sync), them).also {
+                    if (request.sync && it is HandoffResult.Done) link.send(HMsg.Ok)
+                }
+            }
             is HandoffRequest.Look -> answer(link, HMsg.Look(request.code), them)
             is HandoffRequest.Bring -> BringTransfer.send(link, request.source, them, request.progress)
             is HandoffRequest.Follow -> {
@@ -502,6 +509,8 @@ class HandoffPeer(
         const val HANDSHAKE_MS = 15_000L
         /** A request beyond the code's wait (a move waits for the music to start over there). */
         private const val REQUEST_MS = 60_000L
+        /** How long a sign-in waits for a computer's answer: longer than its "Switch account?" (ConnectReceiver.SWITCH_WAIT_MS). */
+        const val COMPUTER_SIGN_IN_MS = 110_000
         const val PAIR_ASKS_PER_MINUTE = 5
         const val PAIR_ASKS_PER_MINUTE_ALL = 20
         /** A Look's code is a few kilobytes; anything far longer isn't one. */

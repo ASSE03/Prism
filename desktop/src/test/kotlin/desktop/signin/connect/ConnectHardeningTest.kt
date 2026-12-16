@@ -122,6 +122,30 @@ class ConnectHardeningTest {
         }
     }
 
+    /** A sign-in being answered as the page goes: nothing new is taken, listening starts again at once, and it ends in time. */
+    @Test fun anAnswerOnItsWayOutlivesStopOnlyForItsLimit() {
+        val answered = mutableListOf<Boolean>()
+        val r = ConnectReceiver(
+            store, pairings, name = "Prism on TEST-PC", handshakeMs = 10_000, pairWaitMs = 10_000, allowLoopback = true,
+            onPeer = { pairings.markSync(it.device) }, onSyncAnswered = { _, heard -> synchronized(answered) { answered += heard } }, finishMs = 1_500,
+        ).also { receivers += it }
+        val port = r.start(loopback, 0)!!
+        val phone = paired(r, port).apply { confirmationIsLost = true; holdsOpen = true }
+        val t0 = System.currentTimeMillis()
+        val call = kotlin.concurrent.thread { phone.ask(port, ProposedPhone.Ask.SignIn(FakeSignIn.tagged, sync = true)) { null } }
+        assertTrue(waitFor { store.signedIn })
+        r.stop()
+        assertNull(r.port)
+        assertTrue("stop() waited for the answer", System.currentTimeMillis() - t0 < 1_400)
+        // Open again straight away, on the same port, and another phone pairs.
+        assertEquals(port, r.start(loopback, port))
+        paired(r, port, ProposedPhone(device = "phone-two"))
+        call.join(5_000)
+        assertFalse("the connection outlived its limit", call.isAlive)
+        assertTrue(waitFor { synchronized(answered) { answered.toList() } == listOf(false) })
+        assertFalse(pairings.isSync(phone.device))
+    }
+
     @Test fun aSignInArrivingAfterStopIsNotTaken() {
         val (r, port) = receiver()
         val phone = paired(r, port)

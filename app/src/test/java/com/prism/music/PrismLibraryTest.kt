@@ -119,4 +119,66 @@ class PrismLibraryTest {
         assertEquals(listOf("a", "b", "c"), PrismLibrary(dir).list(id)!!.songs.map { it.id })
         dir.deleteRecursively()
     }
+
+    /**
+     * Review B1: the mirror's "written only if unchanged" said it wrote when another change won the race and nothing was
+     * written (the old CAS retry ran the check again, found it false, but kept `wrote = true`). Another thread renames
+     * the playlist while the check runs; whatever the order, the answer must match what the file holds.
+     */
+    @Test
+    fun fromMirrorIfNeverReportsAWriteItDidNotMake() {
+        val dir = Files.createTempDirectory("prismlib").toFile()
+        val lib = PrismLibrary(dir)
+        val id = lib.create("A", listOf(song("a")))
+        val renamed = java.util.concurrent.CountDownLatch(1)
+        var first = true
+        val other = Thread { lib.rename(id, "X", ""); renamed.countDown() }
+        val wrote = lib.fromMirrorIf(id, {
+            if (first) {
+                first = false
+                other.start()
+                // The old code lets the rename land here; with the write lock it waits until this write is done.
+                renamed.await(500, java.util.concurrent.TimeUnit.MILLISECONDS)
+            }
+            it.title == "A"
+        }, "A", "", listOf(song("a"), song("m")))
+        other.join(5_000)
+        val songs = lib.list(id)!!.songs.map { it.id }
+        if (wrote) assertEquals("it said it wrote: the mirror's songs are there", listOf("a", "m"), songs)
+        else assertEquals("it said it didn't write: the songs are as they were", listOf("a"), songs)
+        assertEquals("the rename is kept either way", "X", lib.list(id)!!.title)
+        assertEquals(lib.lists.value, PrismLibrary(dir).lists.value)
+        dir.deleteRecursively()
+    }
+
+    /**
+     * Review B1: home sync and the UI write the library at once. After every round the file is there, reads, and holds
+     * exactly what the library shows (no lost, stale or deleted write).
+     */
+    @Test
+    fun concurrentWritersNeverLoseOrDeleteTheFile() {
+        val dir = Files.createTempDirectory("prismlib").toFile()
+        val lib = PrismLibrary(dir)
+        val a = lib.create("A", listOf(song("a")))
+        val b = lib.create("B", listOf(song("b")))
+        val file = java.io.File(dir, "prism.json")
+        repeat(700) { round ->
+            val gate = java.util.concurrent.CyclicBarrier(2)
+            val sync = Thread {
+                gate.await()
+                lib.syncSongs(mapOf(a to listOf(song("a"), song("s$round"))))
+            }
+            val ui = Thread {
+                gate.await()
+                // The list stays small (five songs at most), so a round costs little: every call still writes.
+                if (round % 2 == 0) lib.rename(b, "B$round", "") else lib.add(b, listOf(song("u${round % 5}")))
+            }
+            sync.start(); ui.start(); sync.join(); ui.join()
+            assertTrue("round $round: prism.json is there", file.isFile)
+            val again = PrismLibrary(dir)
+            assertTrue("round $round: prism.json reads", again.readable)
+            assertEquals("round $round: the file is what the library shows", lib.lists.value, again.lists.value)
+        }
+        dir.deleteRecursively()
+    }
 }

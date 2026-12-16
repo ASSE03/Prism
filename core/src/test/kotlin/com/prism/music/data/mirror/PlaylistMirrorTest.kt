@@ -57,6 +57,11 @@ class PlaylistMirrorTest {
         /** A slow YouTube: a new playlist can't be read or listed until [hidden] is cleared. */
         var slow = false
         val hidden = HashSet<String>()
+        /**
+         * Signed out on YouTube's side (a cookie that stopped working while the app still says signed in): the playlist
+         * list comes back empty without an error, and every read finds no playlist of the account's.
+         */
+        var signedOutThere = false
 
         private fun takes(p: Pl, v: String) = v !in refuse && p.items.size < cap && p.items.none { it.first == v }
 
@@ -74,12 +79,13 @@ class PlaylistMirrorTest {
         override suspend fun playlists(): Map<String, String> {
             calls += "playlists "; onCall("playlists")
             if (listingFails) throw java.io.IOException("the list stopped short")
+            if (signedOutThere) return emptyMap()
             return lists.filterKeys { it !in hidden }.mapValues { it.value.title }
         }
         override suspend fun read(id: String): RemoteList? {
             calls += "read $id"; onCall("read")
             if (failReads) throw java.io.IOException("offline")
-            if (id in hidden) return null
+            if (signedOutThere || id in hidden) return null
             val p = lists[id] ?: return null
             // A row YouTube sent without its slot is written "-".
             return RemoteList(p.title, if (noDescription) null else p.description, p.items.map { (v, s) -> RemoteItem(Song(v, "Remote $v"), s.takeIf { it != "-" }) })
@@ -325,6 +331,8 @@ class PlaylistMirrorTest {
     }
 
     @Test fun aMirrorDeletedOnYouTubeDropsTheLinkAndIsNotMadeAgain() {
+        // The listener's own playlist: a read of it shows the account answers (an empty account looks signed out, B2).
+        yt.own("Mine", vid(9))
         prism("prism:a", "Kept", 1, 2)
         val m = mirror()
         sync(m)
@@ -562,6 +570,7 @@ class PlaylistMirrorTest {
     }
 
     @Test fun aPlaylistListThatStopsShortNeverCountsAMirrorAsDeleted() {
+        yt.own("Mine", vid(9))
         prism("prism:a", "Listed", 1)
         val m = mirror()
         sync(m)
@@ -900,5 +909,104 @@ class PlaylistMirrorTest {
         assertTrue(vid(5) in yt.ids(id))
         assertTrue(vid(5) in own.ids("prism:a"))
         assertEquals("Shared too", yt.lists.getValue(id).title)
+    }
+
+    // ------------------------------------------------------------------ Release check 1.9.0 (B2-B5)
+
+    /** B2: signed out on YouTube's side, the list is empty and every read finds nothing: no link goes, no delete is dropped. */
+    @Test fun anEmptyListingAndNullReadsReleaseNothing() {
+        prism("prism:a", "One", 1); prism("prism:b", "Two", 2); prism("prism:c", "Three", 3)
+        val m = mirror()
+        sync(m)
+        val a = mirrorOf("prism:a"); val b = mirrorOf("prism:b"); val c = mirrorOf("prism:c")
+        own.lists.remove("prism:c"); m.deleted("prism:c")
+        clock += PlaylistMirror.NEW_MS + 1
+        yt.signedOutThere = true
+        val r = sync(m)
+        assertEquals(0, r.released)
+        assertEquals(setOf(a, b), m.mirrorIds())
+        val stored = MirrorStore(storeFile).get("A")
+        assertTrue("nothing let go for good: ${stored.released}", stored.released.isEmpty())
+        assertEquals("the delete stays queued", setOf(c), stored.deleting.keys)
+        // Signed in again on YouTube's side: the mirrors are followed as before and the queued delete goes through.
+        yt.signedOutThere = false
+        own.lists["prism:a"] = own.lists.getValue("prism:a").copy(songs = listOf(song(1), song(4)))
+        val back = sync(m)
+        assertEquals(0, back.released)
+        assertEquals(1, back.deleted)
+        assertFalse(c in yt.lists)
+        assertEquals(listOf(vid(1), vid(4)), yt.ids(a))
+        assertEquals("no mirror made again", 3, yt.count("create"))
+    }
+
+    /** B2: with the account readable (another mirror listed and read), a mirror deleted on YouTube is still let go. */
+    @Test fun aMirrorDeletedOnYouTubeIsLetGoWhenTheAccountReadsFine() {
+        prism("prism:a", "Kept", 1); prism("prism:b", "Deleted there", 2)
+        val m = mirror()
+        sync(m)
+        val a = mirrorOf("prism:a"); val b = mirrorOf("prism:b")
+        runBlocking { yt.delete(b) }
+        clock += PlaylistMirror.NEW_MS + 1
+        val r = sync(m)
+        assertEquals(1, r.released)
+        assertEquals(setOf(a), m.mirrorIds())
+        assertEquals(setOf("prism:b"), MirrorStore(storeFile).get("A").released)
+    }
+
+    /**
+     * B4: a read of the mirror missing more than half its songs while Prism is unchanged (a page YouTube sent short)
+     * takes nothing out of Prism and sends nothing; a song added there still comes in.
+     */
+    @Test fun aMirrorReadMissingHalfItsSongsTakesNothingOutOfPrism() {
+        val all = (1..12).toList().toIntArray()
+        prism("prism:a", "Big", *all)
+        val m = mirror()
+        sync(m)
+        val id = mirrorOf("prism:a")
+        val items = yt.lists.getValue(id).items
+        items.removeAll { it.first in (1..7).map { n -> vid(n) } }
+        items += vid(20) to "slot-new"
+        yt.calls.clear()
+        sync(m)
+        assertEquals("nothing taken out, the new song in", (1..12).map { vid(it) } + vid(20), own.ids("prism:a"))
+        assertEquals("nothing sent", 0, yt.calls.count { c -> listOf("add", "remove", "move").any { c.startsWith("$it ") } })
+        // The same short read next time: still nothing out, nothing sent.
+        yt.calls.clear()
+        sync(m)
+        assertEquals((1..12).map { vid(it) } + vid(20), own.ids("prism:a"))
+        assertEquals(0, yt.calls.count { c -> listOf("add", "remove", "move").any { c.startsWith("$it ") } })
+        // Really taken out on YouTube: it goes through once Prism's playlist changes too.
+        own.lists["prism:a"] = own.lists.getValue("prism:a").let { it.copy(songs = it.songs + song(21)) }
+        sync(m)
+        assertEquals((8..12).map { vid(it) } + vid(20) + vid(21), own.ids("prism:a"))
+        assertEquals(own.ids("prism:a"), yt.ids(id))
+    }
+
+    /** B4: a few songs taken out on YouTube (not more than half) still come out of Prism. */
+    @Test fun aMirrorMissingAFewSongsTakesThemOutOfPrism() {
+        prism("prism:a", "Big", *(1..12).toList().toIntArray())
+        val m = mirror()
+        sync(m)
+        val id = mirrorOf("prism:a")
+        yt.lists.getValue(id).items.removeAll { it.first in (1..6).map { n -> vid(n) } }
+        sync(m)
+        assertEquals((7..12).map { vid(it) }, own.ids("prism:a"))
+    }
+
+    /** B5: a song Prism took out whose mirror row has no slot can't be taken out there, so it isn't sent at every sync. */
+    @Test fun aSlotlessSongPrismTookOutIsNotPushedAtEverySync() {
+        prism("prism:a", "Slots", 1, 2)
+        val m = mirror()
+        sync(m)
+        val id = mirrorOf("prism:a")
+        val items = yt.lists.getValue(id).items
+        items[1] = vid(2) to "-"
+        own.lists["prism:a"] = own.lists.getValue("prism:a").copy(songs = listOf(song(1)))
+        sync(m)
+        yt.calls.clear()
+        val r = sync(m)
+        assertEquals(0, r.pushed)
+        assertEquals(listOf("read $id"), yt.calls)
+        assertEquals(listOf(vid(1)), own.ids("prism:a"))
     }
 }

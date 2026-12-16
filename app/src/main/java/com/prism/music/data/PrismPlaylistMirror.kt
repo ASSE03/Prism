@@ -22,11 +22,20 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import java.io.File
 
-/** Prism's playlists as the mirror sees them: its own ones that aren't smart. */
-class PrismLists(private val lib: PrismLibrary) : OwnLists {
+/**
+ * Prism's playlists as the mirror sees them: its own ones that aren't smart, less [leaveOut]: copies another source keeps
+ * in step (release check 1.9.0 B3: the phone's Bring over copies of the account's own playlists, which would put each
+ * one in the account twice, and Spotify's playlists, which Spotify's next refresh writes over). A copy that had a mirror
+ * already counts as gone here, so that mirror is deleted like one whose Prism playlist went (after a read in the same
+ * sync shows Prism's marker on it); the copy itself stays in Prism.
+ */
+class PrismLists(private val lib: PrismLibrary, private val leaveOut: (String) -> Boolean = { false }) : OwnLists {
     override fun all(): List<OwnList> = lib.lists.value
-        .filter { it.smart == null && PrismLibrary.isPrismList(it.id) }
+        .filter { it.smart == null && PrismLibrary.isPrismList(it.id) && !leaveOut(it.id) }
         .map { OwnList(it.id, it.title, it.description, it.songs) }
+
+    /** Any playlist at all, smart ones and copies too: with only those, the library did load. */
+    override fun loaded(): Boolean = lib.lists.value.isNotEmpty()
 
     override fun replace(before: OwnList, title: String, description: String, songs: List<Song>): Boolean =
         lib.fromMirrorIf(before.id, { it.title == before.title && it.description == before.description && it.songs.map { s -> s.id } == before.songs.map { s -> s.id } }, title, description, songs)
@@ -52,9 +61,11 @@ class PrismPlaylistMirror(
     private val settings: SettingsRepository,
     private val scope: CoroutineScope,
     private val now: () -> Long = System::currentTimeMillis,
+    /** Prism playlists the mirror leaves out ([PrismLists]); the phone's are its Bring over and Spotify copies. */
+    leaveOut: (String) -> Boolean = { false },
 ) {
     val engine = PlaylistMirror(
-        MirrorStore(File(libraryDir, MirrorStore.FILE)), PrismLists(lib), remote,
+        MirrorStore(File(libraryDir, MirrorStore.FILE)), PrismLists(lib, leaveOut), remote,
         accountKey = { accountKey(settings.current) },
         on = { settings.current.library.mirror },
     )

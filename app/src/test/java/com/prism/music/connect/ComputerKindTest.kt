@@ -73,6 +73,21 @@ class ComputerKindTest {
         assertTrue("$follow", follow is HandoffResult.Failed)
     }
 
+    /**
+     * A sign-in that asks for sync says it was heard ([HMsg.SignIn.ack]): a computer whose Prism doesn't know that (it
+     * answers Ok and hangs up, as here) still counts as done, and a message from before it reads as "doesn't say so".
+     */
+    @Test fun aSyncSignInStillWorksWithAComputerThatDoesNotWaitToBeHeard() {
+        val pc = Device("My PC", "pc-1", kind = "computer").apply { code = "482913" }
+        val phone = Device("Pixel", "phone-1")
+        assertTrue(session(pc) { HandoffPeer(phone).request(it, HandoffRequest.Pair) { pc.code } } is HandoffResult.Done)
+        assertEquals(HandoffResult.Done(), session(pc) { HandoffPeer(phone).request(it, HandoffRequest.SignIn(values, "a", sync = true)) { null } })
+        assertEquals(HMsg.SignIn(values, "a", sync = true, ack = false), HWire.decode("""{"t":"sign_in","values":{"cookie":"s:SAPISID=abc"},"account":"a","sync":true}"""))
+        assertEquals(HMsg.SyncMark("out", ack = false), HWire.decode("""{"t":"sync_mark","acct":"out"}"""))
+        // A field this Prism doesn't know is skipped, as an older one skips "ack".
+        assertEquals(HMsg.SyncMark("out"), HWire.decode("""{"t":"sync_mark","acct":"out","later":true}"""))
+    }
+
     @Test fun bothSidesKeepWhatTheOtherWasAtPairingOnly() {
         val pc = Device("My PC", "pc-1", kind = "computer").apply { code = "482913" }
         val phone = Device("Pixel", "phone-1")

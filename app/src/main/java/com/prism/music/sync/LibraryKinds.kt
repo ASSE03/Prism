@@ -74,6 +74,13 @@ object LibraryKinds {
     /** A YouTube playlist's id as sync names it: without "VL", so both forms are one item. */
     fun playlistKey(id: String): String = id.removePrefix("VL")
 
+    /**
+     * Review S-1: a value another device sent that this build can't read is refused (thrown), never skipped. The engine
+     * then keeps it waiting, held as the app's refusal and tried again later, where a skip would count it delivered and
+     * the next scan would read it as deleted here and delete it on every device. Thrown before anything is written.
+     */
+    fun unreadable(kind: String, id: String): Nothing = throw IllegalArgumentException("this build can't read the $kind $id")
+
     class Playlists(private val library: PrismLibrary, private val store: () -> SyncStore? = { null }) : RegisterKind, SeedRule {
         override val name = SyncKinds.PLAYLIST
         override fun rows(): Map<String, String>? {
@@ -93,7 +100,7 @@ object LibraryKinds {
             for ((id, v) in changed) {
                 if (!PrismLibrary.isPrismList(id)) continue
                 if (v == null) { out[id] = null; continue }
-                val d = details(v) ?: continue
+                val d = details(v) ?: unreadable(name, id)
                 out[id] = PrismList(id, d.title, d.description, emptyList(), d.createdAt, d.updatedAt, d.smart)
             }
             library.syncLists(out)
@@ -125,9 +132,8 @@ object LibraryKinds {
                 // The playlist isn't in the library yet (its details still wait): its songs wait with it.
                 val mine = library.list(id) ?: throw IllegalStateException("the playlist $id isn't here yet")
                 if (mine.smart != null) continue
-                val songs = members.mapNotNull(::songOf)
-                // Every member unreadable: a bad batch, not an emptied playlist. The list stays as it is, and the batch waits.
-                if (members.isNotEmpty() && songs.isEmpty()) throw IllegalStateException("none of the playlist's songs could be read")
+                // Any member that doesn't read: the whole list waits (taking the rest would read as that song removed here).
+                val songs = members.map { m -> songOf(m) ?: unreadable(name, "$id/${m.id}") }
                 out[id] = keepLocal(mine.songs, songs)
             }
             library.syncSongs(out)
@@ -155,7 +161,7 @@ object LibraryKinds {
             val out = LinkedHashMap<String, PlaylistFolder?>()
             for ((id, v) in changed) {
                 if (v == null) { out[id] = null; continue }
-                val d = runCatching { json.decodeFromString(FolderDetails.serializer(), v) }.getOrNull() ?: continue
+                val d = runCatching { json.decodeFromString(FolderDetails.serializer(), v) }.getOrNull() ?: unreadable(name, id)
                 out[id] = PlaylistFolder(id, d.name, emptyList(), d.createdAt)
             }
             library.syncFolders(out)
@@ -187,7 +193,7 @@ object LibraryKinds {
             val out = LinkedHashMap<String, SavedAlbum?>()
             for ((id, v) in changed) {
                 if (v == null) { out[id] = null; continue }
-                val a = runCatching { json.decodeFromString(SavedAlbum.serializer(), v) }.getOrNull()?.takeIf { it.id == id } ?: continue
+                val a = runCatching { json.decodeFromString(SavedAlbum.serializer(), v) }.getOrNull()?.takeIf { it.id == id } ?: unreadable(name, id)
                 out[id] = a.copy(title = a.title.take(300), subtitle = a.subtitle.take(300), thumbnail = a.thumbnail?.takeIf { it.startsWith("https://") })
             }
             library.syncAlbums(out)
@@ -206,7 +212,7 @@ object LibraryKinds {
             val out = LinkedHashMap<String, SavedPlaylist?>()
             for ((id, v) in changed) {
                 if (v == null) { out[id] = null; continue }
-                val p = runCatching { json.decodeFromString(SavedPlaylist.serializer(), v) }.getOrNull()?.takeIf { playlistKey(it.id) == id } ?: continue
+                val p = runCatching { json.decodeFromString(SavedPlaylist.serializer(), v) }.getOrNull()?.takeIf { playlistKey(it.id) == id } ?: unreadable(name, id)
                 out[id] = p.copy(title = p.title.take(300), subtitle = p.subtitle.take(300), thumbnail = p.thumbnail?.takeIf { it.startsWith("https://") })
             }
             library.syncSavedPlaylists(out)

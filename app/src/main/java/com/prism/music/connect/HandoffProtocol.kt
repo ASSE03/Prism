@@ -212,15 +212,20 @@ sealed class HMsg {
         val values: Map<String, String>, val account: String,
         /** Phone/desktop sync: the link asked for sync (`y=1`), so the computer marks the pairing once the sign-in is kept. */
         val sync: Boolean = false,
+        /** The phone answers the computer's Ok with one of its own, so the computer knows it was heard ([SyncMark.ack]). */
+        val ack: Boolean = false,
     ) : HMsg()
 
     /**
      * Phone/desktop sync (sealed, after a pairing confirmed with the code): "mark this pairing for sync". [acct] is
      * SyncAccountCheck.prove for this session (no account in the clear). The receiver answers [SyncMarked] once it has
      * marked its side, or Denied with why; the caller marks its side only on [SyncMarked].
+     *
+     * [ack]: the caller says [Ok] back once it has the answer. A receiver that never hears it takes its mark off again,
+     * so a lost answer doesn't leave one side alone counting the two as paired for sync. False: a Prism that doesn't.
      */
     @Serializable @SerialName("sync_mark")
-    data class SyncMark(val acct: String = "") : HMsg()
+    data class SyncMark(val acct: String = "", val ack: Boolean = false) : HMsg()
 
     @Serializable @SerialName("sync_marked")
     data object SyncMarked : HMsg()

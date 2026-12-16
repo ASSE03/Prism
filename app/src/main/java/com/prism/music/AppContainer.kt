@@ -597,7 +597,15 @@ class AppContainer(val app: Application) {
      */
     val playlistMirror = com.prism.music.data.PrismPlaylistMirror(
         java.io.File(app.filesDir, "library"), prismLibrary, com.prism.music.data.mirror.YouTubeMirrorAccount(ytm), settings, scope,
-    ).also { it.start() }
+        leaveOut = ::mirrorLeavesOut,
+    )
+
+    /**
+     * Release check 1.9.0 B3: the Prism playlists the YouTube mirror leaves out, as copies another source keeps in step:
+     * Bring over's copies of the account's own playlists ([com.prism.music.data.PrismAccount.Profile.brought]) and
+     * Spotify's playlists kept in Prism.
+     */
+    fun mirrorLeavesOut(id: String): Boolean = id in account.profile.value?.brought?.values.orEmpty() || spotify.isSpotifyPlaylist(id)
     /**
      * The listener's own transitions between two songs of a playlist (1.8.8, Mix it yourself): read when the queue's
      * playlist is asked about, never at start. Made once, it clears out rows unused for a year.
@@ -1529,5 +1537,8 @@ class AppContainer(val app: Application) {
     // a computer paired (now or later) they build the phone's sync ([phoneSync]), which answers the computer from then on.
     init {
         scope.launch(kotlinx.coroutines.Dispatchers.IO) { if (!handoff.isTv) runCatching { sync } }
+        // The playlist mirror starts last too: its first sync asks [mirrorLeavesOut], which reads the Prism Account and
+        // Spotify, made (lazily) from parts declared after it.
+        playlistMirror.start()
     }
 }

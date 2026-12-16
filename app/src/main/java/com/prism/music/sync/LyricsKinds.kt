@@ -11,6 +11,8 @@ class UserLyricsKind(private val lyrics: () -> UserLyricsStore?) : RegisterKind 
     override fun applyIncoming(changed: Map<String, String?>) {
         if (changed.isEmpty()) return
         val store = lyrics() ?: throw IllegalStateException("own lyrics aren't open yet")
+        // Lyrics this build can't take (no line times, too long) are refused before anything is written (review S-1).
+        changed.entries.firstOrNull { (id, lrc) -> lrc != null && SyncKinds.syncable(id) && !ok(id, lrc) }?.let { LibraryKinds.unreadable(name, it.key) }
         for ((id, lrc) in changed) {
             if (lrc == null) { if (SyncKinds.syncable(id)) store.remove(id) }
             else if (ok(id, lrc)) store.put(id, lrc)

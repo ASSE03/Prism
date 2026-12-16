@@ -5,7 +5,6 @@ import com.prism.music.sync.control.SyncAccount
 import com.prism.music.sync.control.SyncControl
 import com.prism.music.sync.control.SyncPairings
 import com.prism.music.sync.control.SyncPeer
-import com.prism.music.sync.control.SyncSetup
 import com.prism.music.sync.link.SyncIds
 import desktop.signin.connect.ConnectNote
 import desktop.signin.connect.ConnectReceiver
@@ -75,9 +74,6 @@ class SignInController(
      */
     @Volatile var sync: SyncControl = syncControl ?: PendingSyncControl(syncPairings)
 
-    /** The desktop never asks the playlists offer: that sheet is the phone's. */
-    private val syncSetup = SyncSetup(syncPairings, { sync })
-
     /**
      * The screens that need the Connect listener now: the sign-in page's phone panel and Settings → Sync's QR share one
      * listener, which stops only when neither needs it (one closing never stops it under the other). A set, so asking
@@ -106,6 +102,7 @@ class SignInController(
         onFailed = { _problem.value = it },
         onPeer = ::peerDone,
         onSyncMark = ::syncMark,
+        onSyncAnswered = ::syncAnswered,
     )
 
     val account: StateFlow<Account?> = store.account
@@ -122,13 +119,24 @@ class SignInController(
 
     /**
      * A phone's sign-in was kept here and its link asked for sync (the sign-in page's QR, or Settings → Sync's on a
-     * computer signed out: `s=1&y=1`): a sync pairing; the phone marks its side on the sign-in's Ok.
+     * computer signed out: `s=1&y=1`): a sync pairing; the phone marks its side on the sign-in's Ok ([syncAnswered]).
      */
     private fun peerDone(p: desktop.signin.connect.PeerDone) {
-        if (pairedAsPhone(p.device)) {
-            syncPaired(p.device, p.from)
-            syncSetup.paired(SyncPeer(p.device, p.name))
-        }
+        if (pairedAsPhone(p.device)) syncPairings.mark(SyncPeer(p.device, p.name))
+    }
+
+    /**
+     * The phone has the answer to a mark made here ([heard]): its first address for sync is kept, then the first sync
+     * starts (a network without working mDNS still finds it). It never got it: the mark is off again (the receiver took
+     * it off), nothing starts, and Settings → Sync says the phone didn't answer. The desktop never asks the playlists
+     * offer: that sheet is the phone's.
+     */
+    private fun syncAnswered(p: desktop.signin.connect.PeerDone, heard: Boolean) {
+        if (!heard) { _syncProblem.value = com.prism.music.tr(com.prism.music.R.string.didn_t_answer, p.name); return }
+        if (!pairings.isSync(p.device)) return
+        _syncProblem.value = null
+        syncPaired(p.device, p.from)
+        runCatching { sync.firstSync(SyncPeer(p.device, p.name)) }
     }
 
     /** Only a device that paired as a phone (or before kinds were kept) becomes a sync pairing. */
@@ -136,8 +144,8 @@ class SignInController(
 
     /**
      * Settings → Sync's pairing without a sign-in (its QR on a computer signed in, `y=1` alone, or the typed code): this
-     * side marks first and says so; the phone marks only on that word. Refused, with why (shown on the phone, and here
-     * as [syncProblem]):
+     * side marks first and says so; the phone marks only on that word, and says it heard ([syncAnswered]). Refused, with
+     * why (shown on the phone, and here as [syncProblem]):
      * - unless a sync QR is showing (Settings → Sync's or the sign-in page's) and the phone paired afresh with the code (an older key only proved never);
      * - when the two are signed in to different YouTube accounts (the session's account check). Either side signed out
      *   or not knowing its data sync id yet is "pending": allowed. So a signed-out computer pairs for sync too: with a
@@ -154,9 +162,7 @@ class SignInController(
         }
         if (why == null) {
             _syncProblem.value = null
-            // Its first address for sync, before the first sync starts (a network without working mDNS still finds it).
-            syncPaired(a.device, a.from)
-            syncSetup.paired(SyncPeer(a.device, a.name))
+            syncPairings.mark(SyncPeer(a.device, a.name))
         }
         return why
     }
@@ -280,7 +286,7 @@ class SignInController(
     /** At exit: stops listening (every connection with it) and the background work. */
     fun close() {
         synchronized(holders) { holders.clear() }
-        receiver.stop()
+        receiver.stop(all = true)
         scope.cancel()
     }
 

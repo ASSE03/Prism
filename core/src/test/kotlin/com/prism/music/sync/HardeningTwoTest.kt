@@ -140,6 +140,45 @@ class HardeningTwoTest {
         assertNull("not deleted on the phone for being missing on the PC", null.also { assertEquals("{\"v\":99}", phone.playlists.rows["bad"]) })
     }
 
+    /**
+     * Review S-1: an app that quietly skips an incoming item (returns as if it took it) gets it marked delivered, and the
+     * next scan reads it as deleted here and sends that deletion back. One that throws keeps it pending and held
+     * (APP_REFUSED): no deletion, and the kind's other items still land. The adapters now throw; this pins the contract.
+     */
+    @Test fun anItemTheAppRefusesIsHeldNotDeleted() {
+        val skipper = object : RegisterKind {
+            override val name = SyncKinds.ALBUM
+            val rows = LinkedHashMap<String, String>()
+            override fun rows(): Map<String, String> = LinkedHashMap(rows)
+            // The old adapters' way: a value it can't read is left out, and the call returns normally.
+            override fun applyIncoming(changed: Map<String, String?>) {
+                for ((id, v) in changed) if (v == null) rows.remove(id) else if (!v.startsWith("bad")) rows[id] = v
+            }
+        }
+        phone.edit { playlists.rows["bad"] = "bad value"; playlists.rows["good"] = "1" }
+        // The PC refuses "bad" by throwing: held, never deleted.
+        pc.playlists.rejects += "bad"
+        sync(phone, pc)
+        assertEquals("1", pc.playlists.rows["good"])
+        val scanned = pc.engine.scan()
+        assertTrue("no deletion written for the refused item", scanned.none { it.kind == SyncKinds.PLAYLIST && it.id == "bad" })
+        assertEquals(HeldReason.APP_REFUSED, pc.engine.heldItems()[ItemKey(SyncKinds.PLAYLIST, "bad")]?.reason)
+        assertTrue(ItemKey(SyncKinds.PLAYLIST, "bad") in pc.store.pending())
+        sync(pc, phone)
+        assertEquals("still on the phone", "bad value", phone.playlists.rows["bad"])
+        // Once this build can read it, it lands.
+        pc.playlists.rejects.clear()
+        pc.engine.scan()
+        assertEquals("bad value", pc.playlists.rows["bad"])
+        // The quiet skip, for contrast (a third device of its own): delivered, then the scan sends the deletion.
+        val third = Device("third", w)
+        val quiet = SyncEngine(third.store, listOf(skipper))
+        val h = third.store.hello("x")
+        quiet.receive(SyncBatch("x", listOf(Change(1, SyncKinds.ALBUM, "MPREb_a", Stamp(w.t, 0, "x"), "bad album")), mapOf("x" to 1L), answers = h.fingerprint()), "x")
+        val quietScan = quiet.scan()
+        assertTrue("a quiet skip is sent back as a deletion", quietScan.any { it.kind == SyncKinds.ALBUM && it.id == "MPREb_a" && it.value == null })
+    }
+
     @Test fun aLocalEditMadeWhileWaitingIsKept() {
         phone.edit { playlists.rows["p"] = "v0" }
         sync(phone, pc)
