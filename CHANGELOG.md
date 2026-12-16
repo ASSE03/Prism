@@ -50,7 +50,7 @@ What changed in each release. Older releases are described on the [Releases page
 ### Library and Home
 
 - **Playlist chips**: All, Yours, Saved and From Spotify (#801).
-- **Library opens where you left it**, and each tab keeps its scroll (#799).
+- **Library can open where you left it**: Settings, Home & Library, Open Library on, "Last used". Each tab keeps its scroll (#799).
 - **Your own files and Search as Home sections**, from Customize Home (#791).
 - **YouTube's Home only**, in Customize Home. Off until you turn it on (#826).
 - **Import a public Spotify playlist from its link** (thanks to bttglc, PR #789), and Spotify playlist links open in Prism (#800).
@@ -85,7 +85,7 @@ What changed in each release. Older releases are described on the [Releases page
 - Search no longer fails with "HTTP 403" until a restart.
 - "Settings & looks" backups leave caches out, so they're much smaller (#831).
 - Lyrics can be saved into small FLAC and MP3 files too.
-- Album pages use less memory on small phones.
+- Prism keeps fewer covers in memory, so album pages and other cover-heavy screens use less memory on small phones.
 - Settings written to a log never include your sign-in.
 - A downloaded model only writes inside its own folder, and the code is checked by CodeQL (thanks to cyberlog69, PR #811).
 
