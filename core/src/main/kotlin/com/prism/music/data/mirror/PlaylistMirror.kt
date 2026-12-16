@@ -20,7 +20,8 @@ import kotlinx.coroutines.sync.withLock
  *   removed, private or blocked video, the 5,000-song limit) stay in Prism ([MirrorLink.refusals]): what the mirror
  *   holds is read back after every change, never assumed. A song counts as refused only when YouTube was asked and said
  *   no; one whose add failed or went unanswered (no connection, busy) is sent again next sync. A refused song is sent
- *   again after a wait that grows each time ([Refusal.due]), so none is refused for good.
+ *   again after a wait that grows each time ([Refusal.due]), so none is refused for good. A read missing more than half
+ *   the mirror's songs at once while Prism's playlist is unchanged looks short and takes nothing out ([looksShort]).
  * - Prism's edits made while a sync runs are never written over: Prism's playlist is only written if it is still what
  *   the sync read ([OwnLists.replace]); otherwise the merge is done again with the newer playlist.
  * - Prism's marker ([MirrorMarker]) in the description says Prism made the playlist, and for which Prism playlist. A
@@ -275,7 +276,9 @@ class PlaylistMirror(
                 val refused = held(link).intersect(local.songs.mapTo(HashSet()) { it.id })
                 val localIds = mirrorable(local.songs).filter { it !in refused }
                 val remoteIds = there.items.map { it.song.id }.distinct()
-                val target = mergeIds(link.songs, localIds, remoteIds, baseKnown = link.baseKnown)
+                // A read that looks short (B4): nothing comes out of Prism and nothing is sent; the mirror's new songs come in.
+                val short = looksShort(link.songs, localIds, remoteIds, link.baseKnown)
+                val target = if (short) (localIds + remoteIds).distinct() else mergeIds(link.songs, localIds, remoteIds, baseKnown = link.baseKnown)
                 val remoteTitle = keepLong(there.title.ifBlank { local.title }, local.title, TITLE_MAX)
                 val remoteDesc = keepLong(MirrorMarker.userPart(there.description.orEmpty()), local.description, MirrorMarker.DESCRIPTION_MAX)
                 val title = mergeText(link.title, local.title, remoteTitle, link.baseKnown)
@@ -285,7 +288,7 @@ class PlaylistMirror(
                 val tried = HashSet<String>()
                 // A song in the mirror twice (added twice on YouTube) counts as a change too: one copy is taken out (when
                 // YouTube gave that copy a slot; one without can't be taken out, so it isn't tried at every sync).
-                if (target != remoteIds || extraCopyCanGo(there.items)) {
+                if (!short && (target != remoteIds || extraCopyCanGo(there.items))) {
                     try { pushSongs(link.mirrorId, there, target, tried); changedThere = true } catch (e: CancellationException) { throw e } catch (e: Stopped) { throw e } catch (e: Exception) { changedThere = true; fail() }
                 }
                 // Words go on their own: songs YouTube refuses never hold back a new name.
@@ -315,6 +318,8 @@ class PlaylistMirror(
                     val songs = withOwn(local.songs, target.mapNotNull { known[it] }, keepOut = refused)
                     if (!same()) throw Stopped()
                     if (!own.replace(local, title.take(OWN_TITLE_MAX), description.take(MirrorMarker.DESCRIPTION_MAX), songs)) {
+                        // After a short read the base isn't moved: the link stays as it was and the next sync looks again.
+                        if (short) { fail(); return }
                         // Changed in Prism while this ran. The base moves to what both sides are known to have had: the
                         // playlist this pass read, and the mirror as it is now. A song counts as in the base when both
                         // had it, or when it was meant to go (so the side that still has it loses it); one just added
@@ -332,9 +337,13 @@ class PlaylistMirror(
                     }
                     r = r.copy(pulled = r.pulled + 1)
                 }
+                // After a short read the base keeps the songs the read missed (only the mirror's new ones join it), so the
+                // same short read next time is held back the same way, and nothing missed is ever sent again as new.
+                val base = if (short) (link.songs + synced).distinct() else synced
+                if (short) fail()
                 save { a -> a.copy(links = a.links.map { l ->
                     if (l.prismId != link.prismId) l
-                    else l.copy(title = title, description = description, songs = synced, baseKnown = true, refusals = newRefusals)
+                    else l.copy(title = title, description = description, songs = base, baseKnown = true, refusals = newRefusals)
                 }) }
                 return
             }
@@ -438,6 +447,23 @@ class PlaylistMirror(
         const val MAKE_BACKOFF_MS = 60 * 60_000L
         /** Other playlists on the account's list read, at most, to learn whether it answers as itself ([Run.accountAnswers]). */
         const val PROBES = 3
+
+        /** The fewest songs a mirror's base holds before a read missing most of them is taken as short ([looksShort]). */
+        const val MASS_SHORT = 10
+
+        /**
+         * Release check 1.9.0 B4: a read of the mirror that looks short. Prism's playlist unchanged since the last sync
+         * ([local] is the [base]) and more than half of the base (at least [MASS_SHORT] songs) gone from [remote] at once
+         * is far more likely a page YouTube sent short (a continuation the reader doesn't know, rows it hid) than a
+         * listener who took that much out on YouTube (home sync's mass guard reads it the same way). Such a read takes
+         * nothing out of Prism. Taking that many out on YouTube goes through once Prism's playlist changes too. The
+         * header's song count isn't read, so it isn't compared.
+         */
+        fun looksShort(base: List<String>, local: List<String>, remote: List<String>, baseKnown: Boolean = true): Boolean {
+            if (!baseKnown || local != base || base.size < MASS_SHORT) return false
+            val there = remote.toHashSet()
+            return base.count { it !in there } * 2 > base.size
+        }
 
         /** The songs of [songs] a YouTube playlist can hold (video ids, once each, in order). */
         fun mirrorable(songs: List<Song>): List<String> = YouTubeMusic.videoIdsFor(songs.map { it.id })

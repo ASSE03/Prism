@@ -952,4 +952,44 @@ class PlaylistMirrorTest {
         assertEquals(setOf(a), m.mirrorIds())
         assertEquals(setOf("prism:b"), MirrorStore(storeFile).get("A").released)
     }
+
+    /**
+     * B4: a read of the mirror missing more than half its songs while Prism is unchanged (a page YouTube sent short)
+     * takes nothing out of Prism and sends nothing; a song added there still comes in.
+     */
+    @Test fun aMirrorReadMissingHalfItsSongsTakesNothingOutOfPrism() {
+        val all = (1..12).toList().toIntArray()
+        prism("prism:a", "Big", *all)
+        val m = mirror()
+        sync(m)
+        val id = mirrorOf("prism:a")
+        val items = yt.lists.getValue(id).items
+        items.removeAll { it.first in (1..7).map { n -> vid(n) } }
+        items += vid(20) to "slot-new"
+        yt.calls.clear()
+        sync(m)
+        assertEquals("nothing taken out, the new song in", (1..12).map { vid(it) } + vid(20), own.ids("prism:a"))
+        assertEquals("nothing sent", 0, yt.calls.count { c -> listOf("add", "remove", "move").any { c.startsWith("$it ") } })
+        // The same short read next time: still nothing out, nothing sent.
+        yt.calls.clear()
+        sync(m)
+        assertEquals((1..12).map { vid(it) } + vid(20), own.ids("prism:a"))
+        assertEquals(0, yt.calls.count { c -> listOf("add", "remove", "move").any { c.startsWith("$it ") } })
+        // Really taken out on YouTube: it goes through once Prism's playlist changes too.
+        own.lists["prism:a"] = own.lists.getValue("prism:a").let { it.copy(songs = it.songs + song(21)) }
+        sync(m)
+        assertEquals((8..12).map { vid(it) } + vid(20) + vid(21), own.ids("prism:a"))
+        assertEquals(own.ids("prism:a"), yt.ids(id))
+    }
+
+    /** B4: a few songs taken out on YouTube (not more than half) still come out of Prism. */
+    @Test fun aMirrorMissingAFewSongsTakesThemOutOfPrism() {
+        prism("prism:a", "Big", *(1..12).toList().toIntArray())
+        val m = mirror()
+        sync(m)
+        val id = mirrorOf("prism:a")
+        yt.lists.getValue(id).items.removeAll { it.first in (1..6).map { n -> vid(n) } }
+        sync(m)
+        assertEquals((7..12).map { vid(it) }, own.ids("prism:a"))
+    }
 }
