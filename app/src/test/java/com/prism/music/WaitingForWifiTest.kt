@@ -86,6 +86,60 @@ class WaitingForWifiTest {
         assertFalse("nothing waiting", OnceOnMobile.allows(emptySet(), setOf("a")))
     }
 
+    /**
+     * 1.9.0 check P2: with a music video's part waiting, "Download now" neither started the song nor let go of the others:
+     * everything stood still until Wi-Fi. The parts are held like the other songs, so the one asked for comes down.
+     */
+    @Test fun aWaitingMusicVideoIsHeldTooAndTheSongAskedForComesDown() {
+        val parts = setOf("vpic:b", "vaud:b")
+        val first = OnceOnMobile.plan(songs = setOf("a", "b"), videoParts = parts, once = setOf("a"), held = emptySet())
+        assertEquals(setOf("b", "vpic:b", "vaud:b"), first.hold)
+        assertFalse("not before they are held", first.mobile)
+        val then = OnceOnMobile.plan(setOf("a", "b"), videoParts = emptySet(), once = setOf("a"), held = first.hold)
+        assertEquals(OnceOnMobile.Plan(mobile = true, hold = emptySet()), then)
+        // Its own video waits for Wi-Fi as well: only the song was asked for.
+        assertEquals(setOf("vpic:a"), OnceOnMobile.plan(setOf("a"), setOf("vpic:a"), setOf("a"), emptySet()).hold)
+    }
+
+    @Test fun nothingIsHeldWhenNoSongWasAskedFor() =
+        assertEquals(OnceOnMobile.Plan(mobile = false, hold = emptySet()), OnceOnMobile.plan(setOf("a"), setOf("vpic:b"), emptySet(), emptySet()))
+
+    /** The same on the real download list: the waiting video part is stopped, and the network rule lets the song through. */
+    @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
+    @Test fun downloadNowGetsPastAWaitingMusicVideoInTheDownloadList() {
+        fun request(id: String) = androidx.media3.exoplayer.offline.DownloadRequest.Builder(id, android.net.Uri.parse("prism://audio/$id")).build()
+        fun until(what: String, ok: () -> Boolean) {
+            val end = System.currentTimeMillis() + 10_000
+            while (!ok()) {
+                assertTrue("never: $what", System.currentTimeMillis() < end)
+                org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle()
+                Thread.sleep(20)
+            }
+        }
+        // On mobile data.
+        val cm = app.getSystemService(android.net.ConnectivityManager::class.java)
+        val caps = org.robolectric.shadows.ShadowNetworkCapabilities.newInstance()
+        org.robolectric.Shadows.shadowOf(caps).addCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET)
+        org.robolectric.Shadows.shadowOf(caps).addTransportType(android.net.NetworkCapabilities.TRANSPORT_CELLULAR)
+        org.robolectric.Shadows.shadowOf(cm).setNetworkCapabilities(cm.activeNetwork, caps)
+        container.settings.setDownloadWifiOnly(true)
+        val downloads = container.downloads
+        val manager = downloads.manager
+        until("Wi-Fi only") { container.settings.current.downloadWifiOnly && manager.requirements.isUnmeteredNetworkRequired }
+        manager.resumeDownloads()
+        for (id in listOf("vpic:other", "other", "asked")) manager.addDownload(request(id))
+        until("all three wait") { manager.currentDownloads.size == 3 && downloads.downloads.value.keys == setOf("other", "asked") }
+        downloads.downloadNow(com.prism.music.data.model.Song("asked", "Asked"))
+        until("the song may use mobile data") { manager.requirements.isNetworkRequired && !manager.requirements.isUnmeteredNetworkRequired }
+        val index = manager.downloadIndex
+        until("the others are held") { listOf("vpic:other", "other").all { index.getDownload(it)!!.stopReason == com.prism.music.download.WIFI_HOLD_STOP } }
+        assertEquals(androidx.media3.exoplayer.offline.Download.STOP_REASON_NONE, index.getDownload("asked")!!.stopReason)
+        // Out of the list (done, or taken out): the others wait for Wi-Fi again, held by nothing.
+        manager.removeDownload("asked")
+        until("the others let go") { listOf("vpic:other", "other").all { index.getDownload(it)!!.stopReason == androidx.media3.exoplayer.offline.Download.STOP_REASON_NONE } }
+        until("Wi-Fi only again") { manager.requirements.isUnmeteredNetworkRequired }
+    }
+
     @Test fun anIdThatNeverReachesTheListStopsHoldingTheOthersAfterTheGraceTime() {
         val once = mapOf("video1" to 1_000L)
         assertEquals("just asked: kept", once, OnceOnMobile.prune(once, emptySet(), 1_000L + OnceOnMobile.GRACE_MS - 1, unmetered = false))
