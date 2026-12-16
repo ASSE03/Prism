@@ -82,8 +82,12 @@ import kotlinx.coroutines.launch
  * [FeedStart.CLIP_MS]: swipe up for the next, down to go back. The cards hold the players ([FeedPlayers]); this keeps
  * which cards there are, where each starts, and what the listener asked for (pause, leave, the whole song).
  */
+/** U4 (1.9.0 check): once the feed's players are released, a coroutine that was still pending must not make a player again. */
+internal fun feedMayApply(released: Boolean): Boolean = !released
+
 class FeedModel(app: Application) : AndroidViewModel(app) {
     private val c = (app as PrismApp).container
+    private var released = false
 
     data class Card(val song: Song, val startMs: Long? = null)
 
@@ -142,6 +146,7 @@ class FeedModel(app: Application) : AndroidViewModel(app) {
 
     /** "Play the whole song": the cards stop and Prism's player takes the song from its start. */
     fun playWhole(song: Song) {
+        released = true
         players.release()
         c.player.playTappedSingle(song)
     }
@@ -180,6 +185,7 @@ class FeedModel(app: Application) : AndroidViewModel(app) {
     }
 
     private fun apply() {
+        if (!feedMayApply(released)) return
         val list = _cards.value
         if (list.isEmpty()) { players.show(emptyList(), false); return }
         val at = current.coerceIn(0, list.lastIndex)
@@ -203,6 +209,7 @@ class FeedModel(app: Application) : AndroidViewModel(app) {
     }
 
     override fun onCleared() {
+        released = true
         players.release()
     }
 }
