@@ -94,6 +94,11 @@ class DesktopPlayer(
     private val transitions: TransitionBook? = null,
     /** Sing is on (desktop.sing): each song plays whole, with no crossfade, as on the phone. */
     private val singing: () -> Boolean = { false },
+    /** The network, to wait for it when a stream drops ([NetworkWait]); null: a song that fails is skipped. */
+    private val network: PlayerNetwork? = null,
+    /** How long it waits before each new try while the network is said to be there (shorter in tests). */
+    private val onlineWaitsMs: List<Long> = NetworkWait.ONLINE_WAITS_MS,
+    private val moveOnMs: Long = NetworkWait.MOVE_ON_MS,
 ) : PlayerController, Closeable {
     val engine = AudioEngine(output)
     /** Mix it yourself's parts, for its editor (desktop.ui.mix): where transitions are kept, the scans, the opener. */
@@ -137,6 +142,12 @@ class DesktopPlayer(
      * Starts again at 0 when the listener picks songs (a new queue, a skip, Next, Previous, a restore).
      */
     private var failuresInARow = 0
+    /** Waiting for the network with the current song ([NetworkWait]), and how often it did while the network was said to be there. */
+    private var netWait: NetworkWait? = null
+    private var onlineWaits = 0
+    private var lastWaitMs = -1L
+    /** [error] says the computer is offline: gone once a song opens. */
+    private var offlineSaid = false
     private var positionMs = 0L
     private var durationMs = 0L
     private var format: String? = null
@@ -938,8 +949,8 @@ class DesktopPlayer(
         val startMs = if (newPlay && asked == 0L && e.song.isEpisode) runCatching { resumeAt(e.song) }.getOrDefault(0L).coerceAtLeast(0) else asked
         val myToken = ++token
         if (newPlay || e.uid != currentUid) { playKey++; heard?.note(e.song) }
-        if (e.uid != currentUid) retries.clear()
-        failing = null; ended = false; recovering = false
+        if (e.uid != currentUid) { retries.clear(); lastWaitMs = -1 }
+        failing = null; ended = false; recovering = false; netWait = null
         playWhenReady = play
         val key = newKey(e.uid)
         // Next pressed (or the song ended) while the next song was already open: it plays at once.
@@ -999,6 +1010,7 @@ class DesktopPlayer(
         r.onSuccess { t ->
             currentTrack = t
             format = t.format
+            if (offlineSaid) { offlineSaid = false; error = null }
             t.decoder.durationUs.takeIf { it > 0 }?.let { durationMs = it / 1000; keyLengthUs[key] = it }
             applyLevel(key, midSong = false)
             askLoudness(key)
@@ -1029,8 +1041,8 @@ class DesktopPlayer(
     private fun startBlended(e: QueueEntry) {
         val myToken = ++token
         // (The play is counted when the chosen song is heard, or the skip turns plain: [countSkipPlay].)
-        retries.clear()
-        failing = null; ended = false; recovering = false
+        retries.clear(); lastWaitMs = -1
+        failing = null; ended = false; recovering = false; netWait = null
         playWhenReady = true
         // (A fade on its way, a short skip fade-out's, is over: the song left plays on at full.)
         resumeSound(fade = false)
@@ -1192,22 +1204,87 @@ class DesktopPlayer(
                 if (uid == currentUid) startCurrent(atMs, playWhenReady, newPlay = false)
                 return
             }
-            recovering = true
-            val myToken = token
-            loader.execute {
-                val r = runCatching { opener.open(entry.song, atMs, key) }
-                post {
-                    if (myToken != token || deck.currentKey != key) { r.getOrNull()?.close(); return@post }
-                    recovering = false
-                    r.onSuccess { t ->
-                        if (uid == currentUid) { currentTrack = t; format = t.format }
-                        deck.continueWith(t)
-                    }.onFailure { e2 -> tryAgainOrSkip(uid, key, e2 as? Exception ?: RuntimeException(e2), atMs, midSong = true) }
-                }
-            }
+            playOnFrom(entry, key, atMs)
             return
         }
+        if (waitForNetwork(entry, key, e, atMs, midSong)) return
         failAndSkip(entry, e)
+    }
+
+    /** Opens the current song again at [atMs], where its stream broke off; what the deck still has plays meanwhile. */
+    private fun playOnFrom(entry: QueueEntry, key: Long, atMs: Long) {
+        val uid = entry.uid
+        recovering = true
+        val myToken = token
+        loader.execute {
+            val r = runCatching { opener.open(entry.song, atMs, key) }
+            post {
+                if (myToken != token || deck.currentKey != key) { r.getOrNull()?.close(); return@post }
+                recovering = false
+                r.onSuccess { t ->
+                    if (uid == currentUid) { currentTrack = t; format = t.format }
+                    if (offlineSaid) { offlineSaid = false; error = null }
+                    deck.continueWith(t)
+                }.onFailure { e2 -> tryAgainOrSkip(uid, key, e2 as? Exception ?: RuntimeException(e2), atMs, midSong = true) }
+            }
+        }
+    }
+
+    /**
+     * [entry] failed for want of a network: it stays, and plays on from [atMs] once the network is back ([lookAtNetwork]).
+     * Before (W7), a Wi-Fi drop of a minute ran through the whole queue, every song failing in turn, and the music stayed
+     * stopped after it. False: it isn't the network, or the network is there and the waits are used up.
+     */
+    private fun waitForNetwork(entry: QueueEntry, key: Long, e: Exception, atMs: Long, midSong: Boolean): Boolean {
+        val n = network ?: return false
+        if (entry.uid != currentUid || entry.song.isLocal || e is StreamRefusedException) return false
+        val online = n.online()
+        if (online && !n.noNetwork(e)) return false
+        // It played on for a while since the last time: a new drop, with its waits afresh.
+        if (lastWaitMs < 0 || atMs > lastWaitMs + 5_000) onlineWaits = 0
+        lastWaitMs = atMs
+        val waitMs = if (!online) NetworkWait.BACK_ONLINE_MS else onlineWaitsMs.getOrNull(onlineWaits++) ?: return false
+        n.lookAgain()
+        netWait = NetworkWait(entry.uid, key, atMs, midSong, System.nanoTime(), waitMs)
+        // (Mid-song the deck has nothing more to come: not the song's end.)
+        recovering = midSong
+        if (!midSong) positionMs = atMs
+        if (!online) { error = tr(R.string.you_re_offline_check_your_connection); offlineSaid = true }
+        diag("${entry.song.id}: no network at $atMs ms (${if (online) "said to be there, waiting $waitMs ms" else "offline, waiting for it"}): $e")
+        return true
+    }
+
+    /** Waiting for the network: plays on once it's back; while it stays away, on to the next song on this computer. */
+    private fun lookAtNetwork() {
+        val w = netWait ?: return
+        val n = network ?: return
+        val entry = queue.current
+        if (entry == null || entry.uid != w.uid || w.uid != currentUid) { netWait = null; return }
+        val waited = (System.nanoTime() - w.sinceNs) / 1_000_000
+        if (n.online()) {
+            if (waited < w.waitMs) return
+            netWait = null
+            diag("${entry.song.id}: the network is there: playing on from ${w.atMs} ms")
+            if (w.midSong && deck.currentKey == w.key) playOnFrom(entry, w.key, w.atMs)
+            else startCurrent(positionMs, playWhenReady, newPlay = false)
+            return
+        }
+        // As the phone (C27): once, and not while paused, casting or on Repeat one.
+        if (w.lookedForNext || waited < moveOnMs || !playWhenReady || engine.silent || queue.repeat == RepeatMode.ONE) return
+        // What the deck still has of the song is heard out first.
+        if (w.midSong && !engine.allPlayed()) return
+        w.lookedForNext = true
+        val ahead = queue.ahead().take(LOOK_AHEAD_HERE).mapNotNull { queue.entries.getOrNull(it) }
+        loader.execute {
+            val to = ahead.firstOrNull { runCatching { n.here(it.song) }.getOrDefault(false) } ?: return@execute
+            post {
+                val i = queue.indexOf(to.uid)
+                if (netWait !== w || i < 0 || !playWhenReady || n.online()) return@post
+                diag("${entry.song.id}: still offline: on to ${to.song.id}, which is on this computer")
+                queue.moveTo(i)
+                startCurrent(0, play = true)
+            }
+        }
     }
 
     private fun failAndSkip(entry: QueueEntry, e: Exception) {
@@ -1249,7 +1326,8 @@ class DesktopPlayer(
         val t = currentTrack
         seekNs = System.nanoTime(); seekMs = null
         ended = false
-        if (t == null || deck.currentKey != currentKey) { startCurrent(target, playWhenReady, newPlay = false); return }
+        // (Waiting for the network, the place to go on from is the new one.)
+        if (t == null || deck.currentKey != currentKey || netWait != null) { startCurrent(target, playWhenReady, newPlay = false); return }
         positionMs = target
         cutHeardBlend()
         deck.seek(target * t.decoder.sampleRate / 1000)
@@ -1456,6 +1534,7 @@ class DesktopPlayer(
 
         // Sound of the current song went out: songs failing in a row start counting again.
         if (p != null && p.first == currentKey && soundAt > startNs) failuresInARow = 0
+        lookAtNetwork()
 
         val t = currentTrack
         if (t != null && !recovering && failing == null && !ended && playWhenReady && engine.allPlayed() && deck.currentKey != null) onEnded()
@@ -1488,7 +1567,7 @@ class DesktopPlayer(
         if (spare.currentKey == key) cur = 1 - cur
         blendAtMs = -1
         queue.moveTo(i)
-        if (uid != currentUid) retries.clear()
+        if (uid != currentUid) { retries.clear(); lastWaitMs = -1 }
         playKey++ // the next song, or Repeat one coming round
         queue.current?.song?.let { heard?.note(it) }
         currentUid = uid; currentKey = key
@@ -1572,6 +1651,9 @@ class DesktopPlayer(
 
     companion object {
         enum class MuteStep { NONE, PAUSE, PLAY, FORGET }
+
+        /** How many songs ahead are looked at for one on this computer while offline ([lookAtNetwork]). */
+        private const val LOOK_AHEAD_HERE = 200
 
         /**
          * "Volume at zero pauses" (the phone's MuteWatch, for the player's own volume going from [was] to [now]): to
