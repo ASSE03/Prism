@@ -30,7 +30,8 @@ import kotlinx.coroutines.sync.withLock
  * - A deleted Prism playlist deletes its own mirror, and only it ([deleted]); so does a link whose Prism playlist is gone
  *   (unless Prism has no playlists at all: that looks like a file that didn't load, not a delete).
  * - A mirror deleted on YouTube: the Prism playlist stays, the link goes, and that playlist isn't mirrored again (no loop
- *   of making it again). "Deleted" needs the account's playlist list read whole without it.
+ *   of making it again). "Deleted" needs the account's playlist list read whole without it, and proof in the same sync
+ *   that the account answers as itself (signed out on YouTube's side, the list is empty and every read finds nothing).
  * - Signed out or switched off: nothing happens. Links are kept per account, and the account is the one the calls go
  *   to ([MirrorAccount.accountKey]); a sync stops if it changes partway.
  * - Covers, folders and Prism's own extras aren't mirrored (home-network sync carries them). Smart playlists and songs
@@ -121,8 +122,42 @@ class PlaylistMirror(
 
         private fun fail() { r = r.copy(failed = r.failed + 1) }
 
-        /** A playlist YouTube says isn't there: gone only when the account's own list, read whole, doesn't have it either. */
-        private suspend fun gone(mirrorId: String): Boolean = listing()?.let { mirrorId !in it } ?: false
+        /** A read of one of the account's playlists came back in this run: the account answers as itself. */
+        private var answers = false
+        private var probed = false
+
+        /** A read of the account's playlist [id]; one that finds it is proof the account answers ([accountAnswers]). */
+        private suspend fun readOwn(id: String): RemoteList? = call { remote.read(id) }.also { if (it != null) answers = true }
+
+        /**
+         * A playlist YouTube says isn't there: gone only when the account's own list, read whole, doesn't have it either,
+         * and the account is known to answer as itself in this run ([accountAnswers]).
+         */
+        private suspend fun gone(mirrorId: String): Boolean {
+            val list = listing() ?: return false
+            return mirrorId !in list && accountAnswers(list, mirrorId)
+        }
+
+        /**
+         * Signed out on YouTube's side (a cookie that stopped working while the app still says signed in), the account's
+         * list comes back empty without an error and every read finds nothing: that must never pass for mirrors deleted
+         * there. The account answers when a read in this run found one of its playlists, when its list holds another of
+         * its mirrors, or when a read of another playlist on its list (up to [PROBES]) finds it.
+         */
+        private suspend fun accountAnswers(list: Map<String, String>, missing: String): Boolean {
+            if (answers) return true
+            val a = store.get(key)
+            val mirrors = a.links.mapTo(HashSet()) { it.mirrorId } + a.deleting.keys
+            if (list.keys.any { it != missing && it in mirrors }) return true
+            if (!probed) {
+                probed = true
+                for (id in list.keys.filter { it != missing }.take(PROBES)) {
+                    val found = try { readOwn(id) } catch (e: CancellationException) { throw e } catch (e: Stopped) { throw e } catch (e: Exception) { null }
+                    if (found != null) break
+                }
+            }
+            return answers
+        }
 
         suspend fun go(changedOnly: Boolean): Report {
             try {
@@ -172,7 +207,7 @@ class PlaylistMirror(
             val pending = store.get(key)
             for ((mirrorId, prismId) in pending.deleting) {
                 if (!same()) return
-                val read = try { call { remote.read(mirrorId) } } catch (e: CancellationException) { throw e } catch (e: Stopped) { throw e } catch (e: Exception) { fail(); continue }
+                val read = try { readOwn(mirrorId) } catch (e: CancellationException) { throw e } catch (e: Stopped) { throw e } catch (e: Exception) { fail(); continue }
                 when {
                     read == null && (now() - (pending.deletingMade[mirrorId] ?: 0L) < NEW_MS || !gone(mirrorId)) -> { fail(); continue }
                     // A read without the description can't say whose it is: asked again next time.
@@ -191,7 +226,7 @@ class PlaylistMirror(
         /** One linked playlist: read its mirror, merge both sides' edits, write back what changed. */
         private suspend fun follow(link: MirrorLink, list: OwnList, changedOnly: Boolean) {
             if (changedOnly && unchangedHere(link, list)) return
-            val read = try { call { remote.read(link.mirrorId) } } catch (e: CancellationException) { throw e } catch (e: Stopped) { throw e } catch (e: Exception) { fail(); return }
+            val read = try { readOwn(link.mirrorId) } catch (e: CancellationException) { throw e } catch (e: Stopped) { throw e } catch (e: Exception) { fail(); return }
             if (read == null) {
                 // Just made: YouTube can take a while to show it. Otherwise it was deleted on YouTube (or can't be read).
                 if (now() - link.linkedAt < NEW_MS || !gone(link.mirrorId)) { fail(); return }
@@ -260,7 +295,7 @@ class PlaylistMirror(
                     try { call { remote.edit(link.mirrorId, newTitle, newDesc) }; changedThere = true } catch (e: CancellationException) { throw e } catch (e: Stopped) { throw e } catch (e: Exception) { fail() }
                 }
                 // What the mirror really holds now (never assumed: YouTube may have taken only some of the songs).
-                val now = if (!changedThere) there else (try { call { remote.read(link.mirrorId) } } catch (e: CancellationException) { throw e } catch (e: Stopped) { throw e } catch (e: Exception) { null })
+                val now = if (!changedThere) there else (try { readOwn(link.mirrorId) } catch (e: CancellationException) { throw e } catch (e: Stopped) { throw e } catch (e: Exception) { null })
                     ?.takeIf { it.description != null } ?: run { fail(); return }
                 if (changedThere) r = r.copy(pushed = r.pushed + 1)
                 val nowIds = now.items.map { it.song.id }.distinct()
@@ -329,7 +364,7 @@ class PlaylistMirror(
             for (chunk in add.chunked(BATCH)) { val unsure = call { remote.add(mirrorId, chunk) }.toSet(); tried += chunk.filter { it !in unsure } }
             if (read.items.map { it.song.id }.filter { it in want }.distinct() + add == target) return
             // Out of order: the slots of the songs just added are needed, so it's read once more.
-            val now = call { remote.read(mirrorId) } ?: return
+            val now = readOwn(mirrorId) ?: return
             val slots = LinkedHashMap<String, String>()
             now.items.forEach { i -> if (i.song.id in want) i.slot?.let { slots.putIfAbsent(i.song.id, it) } }
             val order = slots.keys.toList()
@@ -344,7 +379,7 @@ class PlaylistMirror(
             // Another device signed in to the account may have made its mirror already (the same playlist, brought over by
             // home-network sync): the account's playlists of the same name are read for this one's marker.
             val found = listing()?.filterValues { it == list.title.take(TITLE_MAX) }?.keys?.firstNotNullOfOrNull { id ->
-                val read = try { call { remote.read(id) } } catch (e: CancellationException) { throw e } catch (e: Stopped) { throw e } catch (e: Exception) { null }
+                val read = try { readOwn(id) } catch (e: CancellationException) { throw e } catch (e: Stopped) { throw e } catch (e: Exception) { null }
                 read?.takeIf { it.description != null && MirrorMarker.prismIdIn(it.description) == list.id }?.let { id to it }
             }
             if (found != null) {
@@ -371,7 +406,7 @@ class PlaylistMirror(
                 for (chunk in ids.drop(FIRST).chunked(BATCH)) { val unsure = call { remote.add(id, chunk) }.toSet(); tried += chunk.filter { it !in unsure } }
             } catch (e: CancellationException) { throw e } catch (e: Stopped) { throw e } catch (e: Exception) { fail() }
             // What YouTube really took. Not readable now: no base yet, so the next sync only adds (and takes nothing out).
-            val now = try { call { remote.read(id) } } catch (e: CancellationException) { throw e } catch (e: Stopped) { throw e } catch (e: Exception) { null }
+            val now = try { readOwn(id) } catch (e: CancellationException) { throw e } catch (e: Stopped) { throw e } catch (e: Exception) { null }
             val nowIds = now?.items?.map { it.song.id }?.distinct()
             val link = MirrorLink(
                 list.id, id, list.title, list.description, nowIds.orEmpty(), now(), baseKnown = nowIds != null,
@@ -401,6 +436,8 @@ class PlaylistMirror(
         const val NEW_MS = 10 * 60_000L
         /** How long a mirror that couldn't be made waits before it's tried again. */
         const val MAKE_BACKOFF_MS = 60 * 60_000L
+        /** Other playlists on the account's list read, at most, to learn whether it answers as itself ([Run.accountAnswers]). */
+        const val PROBES = 3
 
         /** The songs of [songs] a YouTube playlist can hold (video ids, once each, in order). */
         fun mirrorable(songs: List<Song>): List<String> = YouTubeMusic.videoIdsFor(songs.map { it.id })
