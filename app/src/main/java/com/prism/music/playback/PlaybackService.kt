@@ -1292,7 +1292,7 @@ open class PlaybackService : MediaLibraryService(), Player.Listener {
     }
 
     override fun onIsPlayingChanged(isPlaying: Boolean) {
-        if (isPlaying) setNotificationClosed(false)
+        if (isPlaying) { setNotificationClosed(false); if (::mix.isInitialized) mix.wake() }
         PlayTileService.update(this)
         val now = SystemClock.elapsedRealtime()
         if (isPlaying) startedLoading?.let { (id, at) ->
