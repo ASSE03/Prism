@@ -375,7 +375,7 @@ class SyncRunner(
             // Back on, the likes the store holds go in first; until they could, the kind stays off.
             val likesNow = likesTurned(s, likesIn)
             val active = kinds.filterNot { (!on && it.name in gatedKinds) || (!likesNow && it.name == SyncKinds.LIKE) }
-            val e = SyncEngine(s, active.map { k -> if (k is RegisterKind) Guarded(k, s) else k })
+            val e = SyncEngine(s, active.map { k -> when (k) { is RegisterKind -> Guarded(k, s); is ListKind -> GuardedLists(k, s); else -> k } })
             if (turnedOn) runCatching { takeTheirs(s) }.onFailure { log("sync: taking Looks and settings in failed: $it") }
             activeKinds = active
             built = e
@@ -901,6 +901,34 @@ class SyncRunner(
                 }
             }
             return rows
+        }
+    }
+
+    /**
+     * [Guarded]'s rule for each list of a list kind (a playlist's songs, review S-3): a list that held [MASS_EMPTY] or
+     * more members and comes back with more than half of them gone is left out of that scan (and delivery), so a short
+     * read never sends its songs' removals everywhere at once. The kind's other lists sync as usual; "Sync now" lets
+     * it through. Members on their way in (pending) aren't counted, as in [Guarded].
+     */
+    private inner class GuardedLists(private val inner: ListKind, private val store: SyncStore) : ListKind by inner {
+        override fun lists(): Map<String, List<Member>>? {
+            val lists = inner.lists() ?: return null
+            if (allowMass) return lists
+            val coming = store.pendingIds(name)
+            var out: MutableMap<String, List<Member>>? = null
+            for ((listId, members) in lists) {
+                val held = OrderedLists.members(store, name, listId).mapTo(HashSet()) { it.id }
+                    .apply { removeAll { "$listId/$it" in coming } }
+                if (held.size < MASS_EMPTY) continue
+                val here = members.mapTo(HashSet()) { it.id }
+                val gone = held.count { it !in here }
+                if (gone * 2 > held.size) {
+                    log("sync: ${inner.name}: $gone of ${held.size} gone at once from one list here: not scanned until Sync now")
+                    massHeld += inner.name
+                    (out ?: LinkedHashMap(lists).also { out = it }).remove(listId)
+                }
+            }
+            return out ?: lists
         }
     }
 
