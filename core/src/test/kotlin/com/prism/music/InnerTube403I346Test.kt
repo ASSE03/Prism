@@ -96,4 +96,93 @@ class InnerTube403I346Test {
         }
         assertEquals(1, fake.posts.size)
     }
+
+    /** 1.9.0 check D1: an account that can sign in, switch and sign out while the app runs. */
+    private class ChangingAccount(
+        override var cookie: String = "",
+        override var visitorData: String = "",
+        override var dataSyncId: String = "",
+        override var authUser: Int = 0,
+    ) : AccountSettings {
+        override val contentCountry = ""
+        override val isLoggedIn get() = cookie.isNotBlank()
+    }
+
+    /** YouTube's page names the visitor of whoever asks: "anonymous", or "of <cookie>". The first API call answers 403. */
+    private class PageByCookie(private val whilePageLoads: () -> Unit = {}) {
+        val pageCookies = mutableListOf<String?>()
+        val visitors = mutableListOf<String>()
+        var refuse = 1
+        val http: OkHttpClient = OkHttpClient.Builder().addInterceptor(Interceptor { chain ->
+            val req = chain.request()
+            var code = 200
+            val text = if (!req.url.encodedPath.contains("/youtubei/v1/")) {
+                val cookie = req.header("Cookie")
+                pageCookies += cookie
+                if (pageCookies.size > 1) whilePageLoads()
+                """{"INNERTUBE_CLIENT_VERSION":"2.2","VISITOR_DATA":"${if (cookie == null) "anonymous" else "of $cookie"}"}"""
+            } else {
+                visitors += req.header("X-Goog-Visitor-Id").orEmpty()
+                if (refuse-- > 0) { code = 403; """{"error":{"message":"forbidden"}}""" } else """{"contents":{}}"""
+            }
+            Response.Builder().request(req).protocol(Protocol.HTTP_1_1).code(code).message("fake")
+                .body(text.toResponseBody("application/json".toMediaType())).build()
+        }).build()
+    }
+
+    @Test fun signedInA403KeepsTheAccountsOwnVisitor() = runBlocking {
+        val account = ChangingAccount(cookie = "SAPISID=a", visitorData = "saved a", dataSyncId = "a")
+        val fake = PageByCookie()
+        val saved = mutableListOf<String>()
+        InnerTube(fake.http, { account }, { saved += it }).post("browse", JsonObject(emptyMap()))
+        assertEquals("the page is read as the account", "SAPISID=a", fake.pageCookies.last())
+        assertEquals(listOf("saved a", "of SAPISID=a"), fake.visitors)
+        assertEquals("never an anonymous visitor over the account's", listOf("of SAPISID=a"), saved)
+    }
+
+    @Test fun signedOutThePageIsStillReadWithoutACookie() = runBlocking {
+        val account = ChangingAccount(visitorData = "saved")
+        val fake = PageByCookie()
+        val api = InnerTube(fake.http, { account })
+        api.post("browse", JsonObject(emptyMap()))
+        api.post("browse", JsonObject(emptyMap()))
+        assertEquals(listOf<String?>(null, null), fake.pageCookies)
+        assertEquals("the visitor read again is used from then on", listOf("saved", "anonymous", "anonymous"), fake.visitors)
+    }
+
+    @Test fun aVisitorReadAgainGoesWithItsAccount() = runBlocking {
+        val changes = listOf<Pair<String, (ChangingAccount) -> Unit>>(
+            "another sign-in" to { it.cookie = "SAPISID=b"; it.dataSyncId = "b" },
+            "another Google account" to { it.authUser = 1 },
+            "another channel" to { it.dataSyncId = "brand||a" },
+            "signed out" to { it.cookie = ""; it.dataSyncId = "" },
+        )
+        for ((what, change) in changes) {
+            val account = ChangingAccount(cookie = "SAPISID=a", visitorData = "saved a", dataSyncId = "a")
+            val fake = PageByCookie()
+            val api = InnerTube(fake.http, { account })
+            api.post("browse", JsonObject(emptyMap()))
+            change(account)
+            account.visitorData = "saved now"
+            api.post("browse", JsonObject(emptyMap()))
+            assertEquals(what, "saved now", fake.visitors.last())
+        }
+        // Signing in after a 403 while signed out.
+        val account = ChangingAccount(visitorData = "saved")
+        val fake = PageByCookie()
+        val api = InnerTube(fake.http, { account })
+        api.post("browse", JsonObject(emptyMap()))
+        account.cookie = "SAPISID=a"; account.visitorData = "saved a"
+        api.post("browse", JsonObject(emptyMap()))
+        assertEquals("signed in", "saved a", fake.visitors.last())
+    }
+
+    @Test fun aVisitorReadWhileTheAccountChangedIsNotSavedOverTheNewOnes() = runBlocking {
+        val account = ChangingAccount(cookie = "SAPISID=a", visitorData = "saved a", dataSyncId = "a")
+        val fake = PageByCookie { account.cookie = "SAPISID=b"; account.visitorData = "saved b"; account.dataSyncId = "b" }
+        val saved = mutableListOf<String>()
+        InnerTube(fake.http, { account }, { saved += it }).post("browse", JsonObject(emptyMap()))
+        assertEquals("saved b", fake.visitors.last())
+        assertEquals(emptyList<String>(), saved)
+    }
 }
