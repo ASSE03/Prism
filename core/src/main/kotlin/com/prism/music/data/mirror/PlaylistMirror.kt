@@ -163,11 +163,13 @@ class PlaylistMirror(
         suspend fun go(changedOnly: Boolean): Report {
             try {
                 deletePending()
+                // Asked before the playlists are read: ones that load in between never make every link look like an orphan.
+                val loaded = own.loaded()
                 val lists = own.all()
                 val byId = lists.associateBy { it.id }
                 // Links whose Prism playlist is gone (deleted while no sync could hear it): their mirrors go the same way.
                 // Not when Prism has no playlists at all: a playlist file that didn't load must never empty the account.
-                if (lists.isNotEmpty()) {
+                if (loaded) {
                     val orphans = store.get(key).links.filter { it.prismId !in byId }
                     if (orphans.isNotEmpty()) {
                         save { a ->
@@ -555,6 +557,8 @@ data class OwnList(val id: String, val title: String, val description: String, v
 /** Prism's side: its playlists that can be mirrored (not smart ones), and a pull from a mirror. */
 interface OwnLists {
     fun all(): List<OwnList>
+    /** Prism's playlists were read: false when it has none at all, which looks like a file that didn't load. */
+    fun loaded(): Boolean = all().isNotEmpty()
     /**
      * The playlist made [title], [description] and [songs] from its mirror, in one change, only if it is still exactly
      * [before] (title, description and songs). False when it changed meanwhile, or is gone: nothing was written.

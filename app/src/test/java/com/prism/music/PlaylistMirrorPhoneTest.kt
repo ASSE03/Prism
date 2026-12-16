@@ -240,6 +240,29 @@ class PlaylistMirrorPhoneTest : ListeningPageHarness(SettingsPageId.ACCOUNTS_SHA
         assertEquals("the copy itself stays in Prism", "Gym", lib.list(copy)?.title)
     }
 
+    /** B3: the same when Prism holds nothing but copies: the library did load, so the old mirror isn't left half-linked. */
+    @Test fun aLibraryOfOnlyCopiesStillCleansUpTheirOldMirrors() = runBlocking {
+        val dir = Files.createTempDirectory("only").toFile()
+        val lib = PrismLibrary(dir)
+        val copy = lib.create("Gym", listOf(Song("aaaaaaaaaaa", "A")))
+        val fake = Fake()
+        signIn()
+        container.settings.setPlaylistMirror(true)
+        until("on") { it.library.mirror }
+        assertEquals(1, PrismPlaylistMirror(dir, lib, fake, container.settings, container.scope).engine.sync().created)
+        val m = PrismPlaylistMirror(dir, lib, fake, container.settings, container.scope, leaveOut = { it == copy })
+        assertEquals(1, m.engine.sync().deleted)
+        assertTrue(fake.lists.isEmpty())
+        assertTrue(m.engine.mirrorIds().isEmpty())
+        // No playlists at all still looks like a file that didn't load: nothing is deleted.
+        val other = Files.createTempDirectory("unread").toFile()
+        val full = PrismLibrary(other).also { it.create("Mine", listOf(Song("bbbbbbbbbbb", "B"))) }
+        PrismPlaylistMirror(other, full, fake, container.settings, container.scope).engine.sync()
+        val unread = PrismLibrary(Files.createTempDirectory("empty").toFile())
+        assertEquals(0, PrismPlaylistMirror(other, unread, fake, container.settings, container.scope).engine.sync().deleted)
+        assertEquals(listOf("Mine"), fake.titles.values.toList())
+    }
+
     /** B3: Bring over never brings a mirror back in as a new playlist: by this device's links, or by Prism's marker. */
     @Test fun bringSkipsPlaylistsWithPrismsMarker() {
         val marked = MirrorMarker.description("Calm songs", "prism:abc")
