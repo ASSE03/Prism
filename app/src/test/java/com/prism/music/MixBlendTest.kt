@@ -91,6 +91,8 @@ class MixBlendTest {
         var stalledPosition: Long? = null
         /** Every volume set: when, and to what. */
         val volumes = ArrayList<Pair<Long, Float>>()
+        /** Runs inside each seek, as a real player's listeners do. */
+        var onSeek: () -> Unit = {}
         /** Every seek: from where (index, ms) to where. */
         val seeks = ArrayList<Seek>()
 
@@ -123,6 +125,7 @@ class MixBlendTest {
         fun moveTo(i: Int, ms: Long) {
             seeks += Seek(index, position(), i, ms, now())
             index = i; base = ms; since = now()
+            onSeek()
         }
         val mediaId: String? get() = items.getOrNull(index)?.mediaId
 
@@ -313,6 +316,18 @@ class MixBlendTest {
         assertEquals("next", main.mediaId)
         assertAllBack()
         assertEquals(1, settled)
+    }
+
+    /** 1.9.0 check P1: only the engine's own move to the next song says it's a hand-over; a listener's skip doesn't. */
+    @Test
+    fun onlyTheHandOversOwnSeekSaysSo() {
+        val said = ArrayList<Pair<String?, Boolean>>()
+        main.onSeek = { said += main.mediaId to engine.handingOver }
+        runUntil("the blend is done", maxMs = 40_000) { handOver != null && tails.all { it.released } && !engine.blending }
+        assertEquals(listOf<Pair<String?, Boolean>>("next" to true), said.toList())
+        assertFalse(engine.handingOver)
+        main.player.seekTo(2, 0L)
+        assertEquals("third" to false, said.last())
     }
 
     /**

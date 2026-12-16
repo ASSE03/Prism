@@ -85,6 +85,39 @@ class DiscordTokenSealTest {
         assertFalse("old-plain-token" in fileText())
     }
 
+    /** 1.9.0 check P4: with presence off nothing ever read the sign-in, so an older Prism's stayed plain for good. */
+    @Test fun anOlderPrismsPlainSignInIsSealedAtStartUpWithPresenceOffAndOffTheMainThread() {
+        prefs.edit().putString(DiscordPresence.PLAIN, "old-plain-token").commit()
+        val sealedOn = java.util.Collections.synchronizedList(mutableListOf<Thread>())
+        val p = presence(object : TokenBox {
+            override fun seal(plain: String): String { sealedOn += Thread.currentThread(); return PlainBox.seal(plain) }
+            override fun open(sealed: String) = PlainBox.open(sealed)
+        })
+        until { prefs.getString(DiscordPresence.PLAIN, null) == null }
+        assertNull(prefs.getString(DiscordPresence.PLAIN, null))
+        assertEquals(PlainBox.seal("old-plain-token"), prefs.getString(DiscordPresence.SEALED, null))
+        assertTrue(p.signedIn)
+        assertEquals("sealed once", 1, sealedOn.size)
+        assertFalse("off the main thread", sealedOn.single() == Thread.currentThread())
+        assertEquals("nothing connects", DiscordPresence.State.OFF, p.state.value)
+    }
+
+    /** Sealing fails, or what it made doesn't open again: the plain sign-in stays, so nobody is signed out by it. */
+    @Test fun aSignInThatCantBeSealedAtStartUpIsKept() {
+        val failing = object : TokenBox {
+            override fun seal(plain: String): String = error("no Keystore")
+            override fun open(sealed: String): String? = null
+        }
+        for (box in listOf(failing, LostKeyBox)) {
+            prefs.edit().clear().putString(DiscordPresence.PLAIN, "old-plain-token").commit()
+            val p = presence(box)
+            Thread.sleep(300)
+            assertEquals("old-plain-token", prefs.getString(DiscordPresence.PLAIN, null))
+            assertNull(prefs.getString(DiscordPresence.SEALED, null))
+            assertTrue(p.signedIn)
+        }
+    }
+
     /** A read that fails (a passing Keystore error, or a key that's gone) never deletes the sign-in: nobody is signed out by it. */
     @Test fun aSignInThatDoesntOpenIsKeptAndNothingConnects() {
         prefs.edit().putString(DiscordPresence.SEALED, "sealed:xyz").commit()

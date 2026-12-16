@@ -259,6 +259,13 @@ class MixEngine(
     /** A blend is under way (the next song's tempo is the blend's until it settles): the Speed button waits for it. */
     val blending: Boolean get() = phase == Phase.BLENDING || phase == Phase.SETTLING || phase == Phase.SKIP_FADE
 
+    /**
+     * True only inside the hand-over's own seek: the main player's listeners tell this move to the next song, which came by
+     * itself, from a skip of the listener's (both arrive as a seek; 1.9.0 check, P1).
+     */
+    var handingOver = false
+        private set
+
     /** Debug builds' in-app tests (AutomixAppTest): Automix on or off whatever the setting says; null for the setting. */
     @Volatile var testAutomix: Boolean? = null
     private fun automixOn(): Boolean = testAutomix ?: automix()
@@ -938,7 +945,8 @@ class MixEngine(
         p.fx?.second?.takeIf { it.ramps.isNotEmpty() }?.let { mainFx?.arm(it, p.inMs, afterNextFlush = true) }
         // #610: said before the seek (the player's listeners hear of the next song's loading from inside it).
         state.carrying.value = p.toId
-        main.seekTo(p.toIndex, p.inMs)
+        handingOver = true
+        try { main.seekTo(p.toIndex, p.inMs) } finally { handingOver = false }
         main.playbackParameters = at(p.ratio)
         p.move?.let { heard(if (p.plain) Move.BLEND else it) }
         // The next song's bar grows in over the blend, in its own time (faster or slower by the tempo match).

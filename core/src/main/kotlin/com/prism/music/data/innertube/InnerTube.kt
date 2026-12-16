@@ -70,10 +70,22 @@ class InnerTube(
     /** The visitor id read at start-up, used until the saved one comes through the settings. */
     @Volatile
     private var fetchedVisitor = ""
-    /** A visitor id read again after YouTube refused one (I346): it wins over the saved one until that one is replaced. */
+    /** Which sign-in (or none) something was read for. In memory only, never logged. */
+    private class ReadFor(account: AccountSettings) {
+        val cookie = account.cookie
+        private val authUser = account.authUser
+        private val dataSyncId = account.dataSyncId
+        fun still(s: AccountSettings) = s.cookie == cookie && s.authUser == authUser && s.dataSyncId == dataSyncId
+    }
+    /**
+     * A visitor id read again after YouTube refused one (I346), with the account it was read for: it wins over the saved
+     * one only while that account is in use, so signing in, switching and signing out all drop it (1.9.0 check, D1).
+     */
     @Volatile
-    private var refreshedVisitor = ""
-    private val visitorData: String get() = refreshedVisitor.ifBlank { current.visitorData.ifBlank { fetchedVisitor } }
+    private var refreshedVisitor: Pair<ReadFor, String>? = null
+    private val visitorData: String get() = current.let { s ->
+        refreshedVisitor?.takeIf { (account, _) -> account.still(s) }?.second ?: s.visitorData.ifBlank { fetchedVisitor }
+    }
 
     private val locale: Locale get() = Locale.getDefault()
 
@@ -198,16 +210,23 @@ class InnerTube(
      * I346: after a while YouTube answers every request with HTTP 403 until Prism is restarted: the client version or the
      * visitor id read at start-up has gone stale. Reads both again (the visitor id replaces the saved one, which is the
      * one that may be refused), but not more than once in a few seconds: requests that fail together share one reading.
+     * Signed in, the page is read as the account ([sessionInfo]'s way), so an anonymous visitor id never replaces its own.
      */
     private fun refreshAfterRefusal() = synchronized(refreshLock) {
         val now = System.currentTimeMillis()
         if (now - refreshedAt < REFRESH_GAP_MS) return@synchronized
         refreshedAt = now
         runCatching {
-            val req = Request.Builder().url(ORIGIN).header("User-Agent", USER_AGENT).build()
+            val s = current
+            val account = ReadFor(s)
+            val req = Request.Builder().url(ORIGIN).header("User-Agent", USER_AGENT)
+                .apply { if (s.isLoggedIn) header("Cookie", account.cookie) }.build()
             val html = http.newCall(req).execute().use { it.body.string() }
             Regex("\"INNERTUBE_CLIENT_VERSION\":\"([^\"]+)\"").find(html)?.groupValues?.get(1)?.let { clientVersion = it }
-            Regex("\"VISITOR_DATA\":\"([^\"]+)\"").find(html)?.groupValues?.get(1)?.let { refreshedVisitor = it; saveVisitorData(it) }
+            Regex("\"VISITOR_DATA\":\"([^\"]+)\"").find(html)?.groupValues?.get(1)?.let {
+                // Not when the account changed while the page loaded: this one isn't the new account's.
+                if (account.still(current)) { refreshedVisitor = account to it; saveVisitorData(it) }
+            }
         }
     }
 

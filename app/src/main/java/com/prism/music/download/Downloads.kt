@@ -208,16 +208,18 @@ class DownloadRepository(private val context: Context, private val c: AppContain
         if (_cellularOnce.isNotEmpty()) _cellularOnce = OnceOnMobile.prune(
             _cellularOnce, _media.value.filterValues(waiting).keys, android.os.SystemClock.elapsedRealtime(), unmetered = !c.network.metered.value,
         )
-        val waitingIds = _media.value.filterValues(waiting).keys - _wifiHeld
-        val onceOnly = _cellularOnce.isNotEmpty() && OnceOnMobile.allows(waitingIds, _cellularOnce.keys) &&
-            _videoParts.value.values.none { it.state == Download.STATE_QUEUED || it.state == Download.STATE_DOWNLOADING }
+        val once = OnceOnMobile.plan(
+            songs = _media.value.filterValues(waiting).keys,
+            videoParts = _videoParts.value.filterValues { it.state == Download.STATE_QUEUED || it.state == Download.STATE_DOWNLOADING }.keys,
+            once = _cellularOnce.keys, held = _wifiHeld,
+        )
         if (_cellularOnce.isNotEmpty()) {
-            for (id in waitingIds - _cellularOnce.keys) { manager.setStopReason(id, WIFI_HOLD_STOP); _wifiHeld += id }
+            for (id in once.hold) { manager.setStopReason(id, WIFI_HOLD_STOP); _wifiHeld += id }
         } else if (_wifiHeld.isNotEmpty()) {
             for (id in _wifiHeld) manager.setStopReason(id, Download.STOP_REASON_NONE)
             _wifiHeld = emptySet()
         }
-        val req = Requirements(if (s.downloadWifiOnly && !picksOnly && !onceOnly) Requirements.NETWORK_UNMETERED else Requirements.NETWORK)
+        val req = Requirements(if (s.downloadWifiOnly && !picksOnly && !once.mobile) Requirements.NETWORK_UNMETERED else Requirements.NETWORK)
         if (manager.requirements != req) manager.requirements = req
     }
 

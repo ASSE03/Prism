@@ -37,6 +37,20 @@ class WifiHint(private val clock: () -> Long) {
 object OnceOnMobile {
     fun allows(waiting: Set<String>, once: Set<String>): Boolean = waiting.isNotEmpty() && once.containsAll(waiting)
 
+    /** [mobile]: downloads may use mobile data now. [hold]: those to hold (stop) first, until the ones asked for are done. */
+    data class Plan(val mobile: Boolean, val hold: Set<String>)
+
+    /**
+     * What to do while the ids in [once] were asked for: [songs] and [videoParts] are the downloads waiting or running (a
+     * music video's picture and sound are downloads of their own, held like any other song: 1.9.0 check, P2), [held] those
+     * already held.
+     */
+    fun plan(songs: Set<String>, videoParts: Set<String>, once: Set<String>, held: Set<String>): Plan {
+        if (once.isEmpty()) return Plan(mobile = false, hold = emptySet())
+        val waiting = songs + videoParts - held
+        return Plan(mobile = allows(waiting, once), hold = waiting - once)
+    }
+
     /** How long a "Download now" id may wait to show up in the download list before it stops counting. */
     const val GRACE_MS = 15_000L
 
