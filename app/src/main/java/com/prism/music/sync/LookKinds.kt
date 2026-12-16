@@ -117,6 +117,10 @@ object LookKinds {
             // Switched off, nothing is taken in and nothing counts as delivered: it waits for the switch (the runner
             // doesn't register this kind then; this is the guard if a change gets here anyway).
             check(gate()) { "Keep look and settings the same is off" }
+            // A value this build can't read (or too long to keep) is refused, before anything is written (review S-1): a
+            // skipped one would read as removed here at the next scan. A file-bound one ([portable]) is left out by rule.
+            changed.entries.firstOrNull { (k, v) -> k in SYNCED && v != null && (v.length > 100_000 || !BackupValue.reads(v)) }
+                ?.let { LibraryKinds.unreadable(name, it.key) }
             val wanted = changed.filter { (k, v) -> k in SYNCED && (v == null || (v.length <= 100_000 && portable(k, v))) }
             if (wanted.isEmpty()) return
             runBlocking {

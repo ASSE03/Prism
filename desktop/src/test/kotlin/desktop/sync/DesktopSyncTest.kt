@@ -729,12 +729,14 @@ class DesktopSyncTest {
         pc.settings.editNow { it[intPreferencesKey("accent")] = 7 }
         fun now() = pc.sync.kinds.associate { k -> k.name to when (k) { is RegisterKind -> k.rows(); is ListKind -> k.lists() } }
         val before = now()
+        val quiet = HashSet<String>()
         for (k in pc.sync.kinds) {
             when (k) {
                 is RegisterKind -> {
                     k.applyIncoming(emptyMap())
-                    // Values that don't read, for ids that exist and ids that don't.
-                    k.applyIncoming(mapOf(id to "{not json", A to "nope", "MPREb_keep" to "]", "accent" to "x:1", "$A@1" to "{"))
+                    // Values that don't read, for ids that exist and ids that don't: refused (they wait in the engine;
+                    // taken quietly, the next scan would send them back as deletions, review S-1).
+                    if (runCatching { k.applyIncoming(mapOf(id to "{not json", A to "nope", "MPREb_keep" to "]", "accent" to "x:1", "$A@1" to "{")) }.isSuccess) quiet += k.name
                 }
                 is ListKind -> {
                     k.applyIncoming(emptyMap())
@@ -743,6 +745,9 @@ class DesktopSyncTest {
                 }
             }
         }
+        // Only the kinds that are never scanned (songs, plays), or that none of these ids can belong to (a tag is
+        // "tag/song", a Look "my-..."), or whose value is a folder that isn't here, pass them by.
+        assertEquals(setOf(com.prism.music.sync.DbKinds.SONG, SyncKinds.PLAY, SyncKinds.TAG, SyncKinds.LOOK, SyncKinds.FOLDER_OF), quiet)
         pc.settled()
         assertEquals(before, now())
         assertEquals(listOf(A, B), pc.library.list(id)!!.songs.map { it.id })

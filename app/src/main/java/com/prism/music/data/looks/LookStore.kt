@@ -180,10 +180,16 @@ class LookStore(private val app: Context, private val settings: SettingsReposito
     fun syncedLooks(): Map<String, String> = _mine.value.filter { syncable(it.id) }.associate { it.id to json.encodeToString(Look.serializer(), it) }
 
     /**
-     * Other devices' Looks: id → its saved JSON, or null: deleted there. A Look that doesn't read is left alone. Its photos
-     * and own font come later (the files aren't sent yet): until then it shows without them.
+     * Other devices' Looks: id → its saved JSON, or null: deleted there. A Look that doesn't read is refused (thrown before
+     * anything is written), so sync keeps it waiting rather than reading it as deleted here (review S-1). Its photos and
+     * own font come later (the files aren't sent yet): until then it shows without them.
      */
     fun applySynced(changed: Map<String, String?>) {
+        val read = changed.mapValues { (id, v) ->
+            if (v == null || !syncable(id)) null
+            else runCatching { json.decodeFromString(Look.serializer(), v) }.getOrNull()?.takeIf { it.id == id }
+                ?: com.prism.music.sync.LibraryKinds.unreadable(com.prism.music.sync.SyncKinds.LOOK, id)
+        }
         for ((id, v) in changed) {
             if (!syncable(id)) continue
             if (v == null) {
@@ -193,8 +199,9 @@ class LookStore(private val app: Context, private val settings: SettingsReposito
                 runCatching { File(dir, "$id.json").delete() }
                 continue
             }
-            val look = runCatching { json.decodeFromString(Look.serializer(), v) }.getOrNull()?.takeIf { it.id == id } ?: continue
-            runCatching { write(LookCode.sanitized(look, settings.lookKinds).copy(builtIn = false)) }
+            val look = read[id] ?: continue
+            // A Look that can't be saved (a full disk) throws too, and waits the same way.
+            write(LookCode.sanitized(look, settings.lookKinds).copy(builtIn = false))
         }
     }
 

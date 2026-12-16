@@ -42,7 +42,7 @@ object PrefsKinds {
     ) : RegisterKind {
         /** The value to send for [key], or null to keep it here. */
         abstract fun out(key: String, value: String): String?
-        /** Writes an incoming value; false when it doesn't read (then it's left alone). */
+        /** Writes an incoming value; false when it doesn't read (then the kind refuses it: [LibraryKinds.unreadable]). */
         abstract fun put(ed: SharedPreferences.Editor, key: String, value: String): Boolean
 
         override fun rows(): Map<String, String> {
@@ -60,7 +60,7 @@ object PrefsKinds {
             var any = false
             for ((k, v) in changed) {
                 if (!SyncKinds.syncable(k)) continue
-                if (v == null) { ed.remove(k); any = true } else if (put(ed, k, v)) any = true
+                if (v == null) { ed.remove(k); any = true } else if (put(ed, k, v)) any = true else LibraryKinds.unreadable(name, k)
             }
             if (any) { ed.commit(); after() }
         }
@@ -116,7 +116,8 @@ object PrefsKinds {
             var any = false
             for ((id, v) in changed) {
                 if (v == null) { if (items.remove(id) != null) any = true }
-                else if (valid(id, v) && items[id] != v) { items[id] = v; any = true }
+                else if (!valid(id, v)) LibraryKinds.unreadable(name, id)
+                else if (items[id] != v) { items[id] = v; any = true }
             }
             if (!any) return
             val ed = prefs().edit()
@@ -239,7 +240,7 @@ object PrefsKinds {
                 if (!SyncKinds.syncable(k.substringAfter(':')) || !SyncKinds.syncable(k)) continue
                 val here = mine[k]
                 if (here != null && !web(here)) continue
-                if (v == null) { if (here != null) out[k] = null } else if (web(v)) out[k] = v
+                if (v == null) { if (here != null) out[k] = null } else if (web(v)) out[k] = v else LibraryKinds.unreadable(name, k)
             }
             if (out.isNotEmpty()) book.applySynced(out)
         }
@@ -258,6 +259,7 @@ object PrefsKinds {
         override fun rows() = kotlinx.coroutines.runBlocking { settings.storedOf(settings.prefsLatest()) }.behavior.keptPlaylists
             .filter { it.isNotBlank() && SyncKinds.syncable(it) }.associateWith { "1" }
         override fun applyIncoming(changed: Map<String, String?>) {
+            changed.entries.firstOrNull { (k, v) -> SyncKinds.syncable(k) && v != null && v != "1" }?.let { LibraryKinds.unreadable(name, it.key) }
             val keep = changed.filter { (k, v) -> SyncKinds.syncable(k) && (v == null || v == "1") }.mapValues { (_, v) -> v != null }
             // In the store when this returns, so the scan after it reads them.
             if (keep.isNotEmpty()) kotlinx.coroutines.runBlocking { settings.setKeptPlaylistsNow(keep) }
