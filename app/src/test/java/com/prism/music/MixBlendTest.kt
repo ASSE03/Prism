@@ -83,6 +83,8 @@ class MixBlendTest {
         var speed = 1f
             set(v) { hold(); field = v }
         var volume = 1f
+        /** How often the engine asked where it is: a paused song should hardly be looked at (I384). */
+        var looks = 0
         var released = false
         /** What the service does as the player is let go (its analytics' onPlayerReleased). */
         var onRelease: () -> Unit = {}
@@ -142,7 +144,7 @@ class MixBlendTest {
                 "getCurrentMediaItemIndex" -> index
                 "getMediaItemCount" -> items.size
                 "getDuration" -> duration()
-                "getCurrentPosition" -> position()
+                "getCurrentPosition" -> { looks++; position() }
                 // As ExoPlayer's: repeat one doesn't change what's next (BasePlayer navigates as if it were off).
                 "getNextMediaItemIndex" -> if (index + 1 < items.size) index + 1 else C.INDEX_UNSET
                 "getMediaItemAt" -> items[args!![0] as Int]
@@ -524,6 +526,30 @@ class MixBlendTest {
     }
 
     /** Fails on the old code: the reading from before the pause put the song seconds on, and the hand-over came early. */
+    @Test
+    fun pausedWhileTheBlendIsGotReadyTheSongIsHardlyLookedAt() = pausedItRests("PREPARED", atMs = 183_000)
+
+    @Test
+    fun pausedWhileTheTwoAreLinedUpTheSongIsHardlyLookedAt() = pausedItRests("SYNCING", atMs = 190_900)
+
+    /** I384: ten looks a second for as long as the pause lasted; Android closed Prism for it in the background. */
+    private fun pausedItRests(step: String, atMs: Long) {
+        runUntil("the ending song at $atMs ms") { main.position() >= atMs }
+        assertEquals(step, phase())
+        main.playWhenReady = false
+        run(5_000)
+        main.looks = 0
+        run(60_000)
+        assertTrue("${main.looks} looks in a minute of pause", main.looks in 1..250)
+        assertNull(handOver)
+        main.playWhenReady = true
+        engine.wake()
+        runUntil("the hand-over") { handOver != null }
+        assertTrue("handed over at ${handOver!!.fromMs} ms, the blend is at 194 000", handOver!!.fromMs in 193_800L..194_400L)
+        runUntil("the blend is done") { tails.single().released && !engine.blending }
+        assertAllBack()
+    }
+
     @Test
     fun pausedWhileTheTwoAreLinedUpTheHandOverStillComesAtTheBlend() {
         // A window of readings has been taken by now (the second player started at 189 s).

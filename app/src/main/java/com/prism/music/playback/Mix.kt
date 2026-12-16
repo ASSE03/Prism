@@ -237,10 +237,13 @@ class MixEngine(
                     abort("error", MixWhy.GLITCH)
                     500L
                 }
-                if (skip == null) delay(wait) else kotlinx.coroutines.withTimeoutOrNull(wait) { wakes.receive() }
+                kotlinx.coroutines.withTimeoutOrNull(wait) { wakes.receive() }
             }
         }
     }
+
+    /** The song plays again after a pause: looked at now, not at the next rare look ([PAUSED_LOOK_MS]). */
+    fun wake() { wakes.trySend(Unit) }
 
     fun release() {
         loop?.cancel()
@@ -733,6 +736,8 @@ class MixEngine(
         val pos = main.currentPosition
         if (pos > p.startMs + 200 || pos < p.startMs - LEAD_MS - PREPARE_MS - 15_000) return abort("seeked away", null, again = true)
         watchMain(pos, "while the tail got ready")
+        // I384: paused here, it was looked at ten times a second for as long as the pause lasted (Android closed Prism for it).
+        if (!main.isPlaying && !main.playWhenReady) return PAUSED_LOOK_MS
         if (pos < p.startMs - LEAD_MS) return if (p.startMs - LEAD_MS - pos > 400) 100 else 10
         if (t.playbackState != Player.STATE_READY) {
             // Still loading the ending (slow network): it can wait as long as there's time left to get in step.
@@ -813,8 +818,8 @@ class MixEngine(
             syncActionAt = now
             mainLost.reset()
             resetMainStall()
-            // Looked at ten times a second, not a hundred: a pause can last.
-            return 100
+            // Looked at now and then (I384): a pause can last, and [wake] says when it's over. Loading, ten times a second.
+            return if (main.playWhenReady) 100 else PAUSED_LOOK_MS
         }
         watchMain(pos, "as the tail played along")
         val drift = tailPosition(t) - pos
@@ -1407,6 +1412,8 @@ class MixEngine(
         private const val AUTO_UNKNOWN_MS = 6_000L
         /** The tail starts playing along this long before the blend, to get in step while still silent. */
         private const val LEAD_MS = 5000L
+        /** How often a paused song with a blend coming is looked at ([idle]'s own pace while paused). */
+        private const val PAUSED_LOOK_MS = 500L
         /** The last moments before the blend, when the two players (same song, in step) cross over. */
         private const val HANDOVER_MS = 120L
         /** The cross-over when the two are a little apart. */
