@@ -6320,7 +6320,7 @@
     <string name="playback_transitions">Transitions</string>
     <string name="skip_ai_songs_title">Skip AI-made songs</string>
     <string name="skip_ai_songs_info">Leaves songs by AI artists out of the radios, autoplay, mixes and picks Prism makes for you, the same way \"Don\'t play this artist\" does. It uses a list of AI artists\' channels that comes with Prism (from Soul Over AI), and YouTube\'s own \"AI\" label on a picked song as it starts, which YouTube puts on only some AI songs. A song you tap yourself always plays. A few real artists may be on the list by mistake: \"Allow this artist\" in the artist\'s ⋯ menu puts one back.</string>
-    <string name="skip_ai_songs_keywords">ai artificial intelligence generated suno udio music skip block hide slop fake</string>
+    <string name="skip_ai_songs_keywords">ai artificial intelligence generated suno udio music skip block hide slop fake artist artists channel channels list</string>
     <string name="allow_this_artist">Allow this artist</string>
     <string name="skip_this_artist_again">Skip this artist again</string>
     <string name="mirror_title">Keep Prism\'s playlists in your YouTube account</string>
