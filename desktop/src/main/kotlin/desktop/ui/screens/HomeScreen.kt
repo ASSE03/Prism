@@ -122,6 +122,8 @@ fun HomeScreen(
     extras: desktop.foryou.HomeExtras = desktop.foryou.HomeExtras.None,
     /** Replay, for its card (the year so far) and last month's recap. */
     replay: desktop.replay.Replay = desktop.replay.Replay.None,
+    /** The songs of one of Prism's own playlists (`prism:…`) pinned to Home, here or on a paired phone. */
+    ownSongs: suspend (String) -> List<Song>? = { null },
 ) {
     val settings = PrismDesktopTheme.settings
     val spacing = PrismDesktopTheme.spacing
@@ -149,10 +151,11 @@ fun HomeScreen(
     val liked = remember(likedAll, settings.mergeLikedVideos, explicit) { ExplicitFilter.shown(explicit, mergeLikedVideos(likedAll, settings.mergeLikedVideos)) }
     val recent = remember(plays) { recentSongs(plays) }
     val yourLists = remember(plays, likedAll) { YourLists.of(plays, likedAll) }
-    val ownSources = remember(musicSource, listening, extras) {
+    val ownSources = remember(musicSource, listening, extras, ownSongs) {
         OwnSections.Sources(
             music = musicSource, plays = { listening.plays() }, likedSince = { listening.likedSince(it) },
             holidayMix = { id -> extras.holidays?.mix(id)?.songs.orEmpty() },
+            own = { id -> ownSongs(id) },
         )
     }
     // New from your artists: a look round the artists played here (and the library's) when one is due.

@@ -16,6 +16,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
@@ -112,7 +114,8 @@ private sealed interface LibraryUiState {
 }
 
 /**
- * Library: signed out, a prompt; signed in, the account's playlists, liked songs, albums and artists and this
+ * Library: signed out, what Prism keeps here without an account (playlists from a paired phone among it), else a prompt;
+ * signed in, the account's playlists, liked songs, albums and artists and this
  * computer's history, in the phone's tabs, each laid out by Settings → Home & library (grid or list, covers across,
  * details, the tiles above the playlists and where the playlists go).
  */
@@ -151,6 +154,10 @@ fun LibraryScreen(
 
     val smartLists by remember(ownLibrary) { ownLibrary?.smartLists ?: kotlinx.coroutines.flow.flowOf(emptyList()) }.collectAsState(emptyList())
     val tagSummaries by remember(ownLibrary) { ownLibrary?.tags ?: kotlinx.coroutines.flow.flowOf(emptyList()) }.collectAsState(emptyList())
+
+    // Prism's own playlists and saved albums, from this computer or a paired phone; signed out, its liked songs too.
+    val own by remember(ownLibrary, isLoggedIn) { ownLibrary?.kept(liked = !isLoggedIn) ?: kotlinx.coroutines.flow.flowOf(LibraryData()) }.collectAsState(LibraryData())
+    val showsOwn = !isLoggedIn && !own.isEmpty
 
     val tabs = visibleLibraryTabs(settings.library.hiddenTabs, hasTags = tagSummaries.isNotEmpty())
     var picked by remember { mutableStateOf<LibraryTab?>(null) }
@@ -199,13 +206,16 @@ fun LibraryScreen(
                 if (onNewSmartPlaylist != null) {
                     SecondaryActionButton(label = tr(R.string.new_smart_playlist), icon = PrismIcons.Plus, onClick = onNewSmartPlaylist, tag = "library_new_smart")
                 }
+                if (showsOwn) {
+                    SecondaryActionButton(label = tr(R.string.sign_in), icon = PhoneIcons.named("Person"), onClick = onSignIn, tag = "library_sign_in")
+                }
                 if (isLoggedIn && onNewPlaylist != null) {
                     SecondaryActionButton(label = tr(R.string.new_playlist), icon = PrismIcons.Plus, onClick = onNewPlaylist, tag = "library_new_playlist")
                 }
             }
         }
 
-        if (!isLoggedIn) {
+        if (!isLoggedIn && !showsOwn) {
             if (smartLists.isNotEmpty() || tagSummaries.isNotEmpty()) {
                 Spacer(Modifier.height(10.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.horizontalScroll(rememberScrollState())) {
@@ -247,25 +257,25 @@ fun LibraryScreen(
         }
         Spacer(Modifier.height(spacing.md))
 
-        when (val state = uiState) {
+        when (val state = if (isLoggedIn) uiState else LibraryUiState.Ready(LibraryData())) {
             LibraryUiState.Loading -> ScreenLoadingState(label = tr(R.string.d_library_loading), tag = "library_loading", modifier = Modifier.weight(1f))
             is LibraryUiState.Error -> ScreenErrorState(
                 title = tr(R.string.d_library_error), message = state.message, onRetry = { retryTick++ },
                 tag = "library_error", retryTag = "library_retry", modifier = Modifier.weight(1f),
             )
             is LibraryUiState.Ready -> {
-                val data = state.data
+                val data = remember(state.data, own, isLoggedIn) { if (isLoggedIn) state.data.withOwn(own) else own }
                 // The list is read once; an unlike here shows at once: a song seen liked here and no longer is left out.
                 // (One the account has and this computer hasn't synced yet still shows.)
                 val likedIds = songActions.likedIds
-                val seenLiked = remember(data) { HashSet<String>() }
+                val seenLiked = remember(state.data, isLoggedIn) { HashSet<String>() }
                 seenLiked += likedIds
                 val likedSongs = remember(data, likedIds, settings.mergeLikedVideos) {
                     val shown = if (!songActions.enabled) data.likedSongs else data.likedSongs.filter { it.id in likedIds || it.id !in seenLiked }
                     mergeLikedVideos(shown, settings.mergeLikedVideos)
                 }
                 val empty = when (selectedTab) {
-                    LibraryTab.PLAYLISTS -> data.isEmpty && spotifyItems.isEmpty() && !hasUploads && smartLists.isEmpty()
+                    LibraryTab.PLAYLISTS -> data.isEmpty && spotifyItems.isEmpty() && !(isLoggedIn && hasUploads) && smartLists.isEmpty()
                     LibraryTab.SONGS -> likedSongs.isEmpty()
                     LibraryTab.ALBUMS -> data.albums.isEmpty()
                     LibraryTab.ARTISTS -> data.artists.isEmpty()
@@ -281,6 +291,8 @@ fun LibraryScreen(
                     ScreenEmptyState(
                         title = tr(R.string.d_library_tab_empty, selectedTab.label.lowercase()), tag = "library_empty", modifier = Modifier.weight(1f),
                     )
+                } else if (selectedTab == LibraryTab.SONGS) {
+                    LikedSongsList(likedSongs, onPlaySongs, tap, onShuffleSongs, onNavigate, songActions, Modifier.weight(1f).fillMaxWidth().testTag("library_songs"))
                 } else {
                     Column(
                         modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).testTag("library_${selectedTab.name.lowercase()}"),
@@ -289,7 +301,7 @@ fun LibraryScreen(
                         when (selectedTab) {
                             LibraryTab.PLAYLISTS -> {
                                 val asList = libraryAsList(settings, LibraryTab.PLAYLISTS)
-                                val tiles = libraryTiles(settings, tabs, data, likedSongs.size, onNavigate, onNewPlaylist, hasUploads, desktop.offline.LocalOffline.current != null) { picked = it }
+                                val tiles = libraryTiles(settings, tabs, data, likedSongs.size, onNavigate, onNewPlaylist.takeIf { isLoggedIn }, isLoggedIn && hasUploads, desktop.offline.LocalOffline.current != null) { picked = it }
                                 val shownPlaylists = data.playlists + spotifyItems
                                 val playlists = @Composable {
                                     if (smartLists.isNotEmpty()) {
@@ -314,7 +326,7 @@ fun LibraryScreen(
                                 val tilesView = @Composable { if (tiles.isNotEmpty()) TilesView(tiles, asList) }
                                 if (settings.library.playlistsFirst) { playlists(); tilesView() } else { tilesView(); playlists() }
                             }
-                            LibraryTab.SONGS -> LikedSongsList(likedSongs, onPlaySongs, tap, onShuffleSongs, onNavigate, songActions)
+                            LibraryTab.SONGS -> Unit // above: a list that builds only its rows on screen
                             LibraryTab.ALBUMS -> ItemsView(data.albums, libraryAsList(settings, LibraryTab.ALBUMS), "library_albums", tap, onNavigate)
                             LibraryTab.ARTISTS -> ItemsView(data.artists, libraryAsList(settings, LibraryTab.ARTISTS), "library_artists", tap, onNavigate)
                             LibraryTab.TAGS -> {
@@ -358,18 +370,18 @@ fun LibraryScreen(
 @Composable
 private fun LikedSongsList(
     likedSongs: List<Song>, onPlaySongs: (List<Song>, Int) -> Unit, onPlayTapped: (List<Song>, Int) -> Unit,
-    onShuffleSongs: ((List<Song>) -> Unit)?, onNavigate: (Route) -> Unit, songActions: SongActions) {
+    onShuffleSongs: ((List<Song>) -> Unit)?, onNavigate: (Route) -> Unit, songActions: SongActions, modifier: Modifier) {
     val colors = PrismDesktopTheme.colors
     val playableLiked = remember(likedSongs) { likedSongs.filter { !it.unavailable } }
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+    LazyColumn(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        item { Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
             Text(tr(R.string.liked_songs), style = MaterialTheme.typography.headlineSmall, color = colors.material.onSurface)
             if (playableLiked.isNotEmpty()) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 PrimaryActionButton(label = tr(R.string.widget_play), icon = PrismIcons.Play, onClick = { onPlaySongs(playableLiked, 0) }, tag = "library_liked_play", outlined = PrismDesktopTheme.settings.shapes.playOutlined)
                 SecondaryActionButton(label = tr(R.string.shuffle), icon = PrismIcons.Shuffle, onClick = { onShuffleSongs?.invoke(playableLiked) ?: onPlaySongs(playableLiked.shuffled(), 0) }, tag = "library_liked_shuffle")
             }
-        }
-        likedSongs.forEachIndexed { idx, song ->
+        } }
+        itemsIndexed(likedSongs) { idx, song ->
             TrackRow(
                 index = idx, song = song, showIndex = true, showCover = true,
                 onClick = {
@@ -381,6 +393,7 @@ private fun LikedSongsList(
                 modifier = Modifier.testTag("library_song_${song.id}"),
             )
         }
+        item { Spacer(Modifier.height(PrismDesktopTheme.spacing.lg)) }
     }
 }
 

@@ -593,6 +593,7 @@ fun PrismDesktopShell(
                             onStartRadio = onStartRadio,
                             extras = homeExtras,
                             replay = replay,
+                            ownSongs = remember(ownLibrary) { { id: String -> ownLibrary?.songsOf(id) } },
                         )
                         is Route.Mix -> MixScreen(
                             mixId = route.id,

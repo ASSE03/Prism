@@ -189,6 +189,59 @@ class ConnectSignInTest {
         assertEquals(ProposedPhone.Result.Failed(SignInStrings.TOO_MANY_TRIES), phone.ask(port, ProposedPhone.Ask.Pair) { code() })
     }
 
+    /** Another receiver on the same stores, whose wait for a fresh code is short. */
+    private fun quick(freshMs: Long): Int {
+        receiver.stop()
+        receiver = ConnectReceiver(
+            store, pairings, name = "Prism on TEST-PC", handshakeMs = 10_000, pairWaitMs = 10_000, allowLoopback = true, freshCodeMs = freshMs,
+        )
+        return receiver.start(InetAddress.getLoopbackAddress(), 0)!!
+    }
+
+    private fun codeSoon(ms: Long = 3_000): String? {
+        val until = System.currentTimeMillis() + ms
+        while (code() == null && System.currentTimeMillis() < until) Thread.sleep(20)
+        return code()
+    }
+
+    /** 1.9.0 check, Q2: the phone said no (or its sign-in was lost): the page gets a code to scan again by itself. */
+    @Test fun aPhoneThatPairsButSendsNoSignInLeavesAFreshCode() {
+        val at = quick(600)
+        val phone = ProposedPhone()
+        val first = code()!!
+        assertTrue(phone.ask(at, ProposedPhone.Ask.Pair) { first } is ProposedPhone.Result.Done)
+        assertNull(code())
+        assertNotNull("no fresh code", codeSoon())
+        assertNotNull("the QR link is back too", receiver.pairingLink("192.168.1.2"))
+        // The new code pairs (a second scan), and the first phone's late sign-in is still taken.
+        assertNotEquals(first, code())
+        assertTrue(ProposedPhone(device = "phone-again").ask(at, ProposedPhone.Ask.Pair) { code() } is ProposedPhone.Result.Done)
+        assertTrue(phone.ask(at, ProposedPhone.Ask.SignIn(FakeSignIn.tagged)) { null } is ProposedPhone.Result.Done)
+        assertTrue(store.signedIn)
+    }
+
+    @Test fun aLineLostRightAfterPairingLeavesAFreshCodeToo() {
+        val at = quick(600)
+        val phone = ProposedPhone().apply { afterAuth = { _, _ -> false } }
+        phone.ask(at, ProposedPhone.Ask.Pair) { code() }
+        assertNotNull("no fresh code", codeSoon())
+    }
+
+    @Test fun noFreshCodeOnceListeningStopped() {
+        val at = quick(400)
+        ProposedPhone().ask(at, ProposedPhone.Ask.Pair) { code() }
+        receiver.stop()
+        assertNull(codeSoon(1_000))
+    }
+
+    @Test fun aSignInThatArrivesBringsNoNewCode() {
+        val at = quick(700)
+        val phone = ProposedPhone()
+        phone.ask(at, ProposedPhone.Ask.Pair) { code() }
+        assertTrue(phone.ask(at, ProposedPhone.Ask.SignIn(FakeSignIn.tagged)) { null } is ProposedPhone.Result.Done)
+        assertNull(codeSoon(1_500))
+    }
+
     @Test fun notPairingWhenNoCodeIsOpen() {
         val shown = code()!!
         receiver.closePairing()

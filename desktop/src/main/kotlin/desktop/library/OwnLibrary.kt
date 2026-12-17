@@ -12,14 +12,17 @@ import com.prism.music.data.db.SongTraitsEntity
 import com.prism.music.data.db.TagSummary
 import com.prism.music.data.model.Song
 import desktop.data.DesktopDatabase
+import desktop.data.LibraryData
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.withContext
 import java.io.File
 
@@ -59,6 +62,26 @@ class OwnLibrary(
     val lists: StateFlow<List<PrismList>> get() = playlists.lists
 
     val smartLists: Flow<List<PrismList>> get() = playlists.lists.map { all -> all.filter { it.smart != null } }
+
+    /**
+     * What's Prism's own here, kept without an account: playlists made in Prism (here or on a paired phone), saved
+     * playlists and albums, and, signed out, the songs liked here or on the phone ([liked]). Smart playlists have their
+     * own row ([smartLists]).
+     */
+    fun kept(liked: Boolean): Flow<LibraryData> = combine(
+        playlists.lists, playlists.playlists, playlists.albums,
+        // The playlists don't wait for the likes to be read (nor while another library is put in place).
+        (if (liked) database?.live { it.songs().likedFlow() }?.onStart { emit(emptyList()) } else null) ?: flowOf(emptyList()),
+    ) { lists, saved, albums, likes ->
+        LibraryData(
+            playlists = lists.filter { it.smart == null }.map { it.item() } + saved.map { it.item() },
+            albums = albums.map { it.item() },
+            likedSongs = likes.map(SongEntity::toSong),
+        )
+    }
+
+    /** The songs of [id], one of Prism's own playlists (a smart one's worked out now), or null when it isn't here. */
+    suspend fun songsOf(id: String): List<Song>? = open(id)?.songs
 
     /** What [rules] find now; an empty result with no database. */
     suspend fun run(rules: SmartRules, now: Long = System.currentTimeMillis()): SmartResult = withContext(Dispatchers.IO) {

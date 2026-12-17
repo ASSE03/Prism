@@ -145,7 +145,7 @@ object OwnSections {
         val p = pinOf(key) ?: return null
         return when (p.kind) {
             "album" -> Route.Album(p.id, title)
-            "playlist" -> Route.PlaylistPage(p.id, title)
+            "playlist" -> if (com.prism.music.data.PrismLibrary.isPrismList(p.id)) Route.SmartPlaylist(p.id, title) else Route.PlaylistPage(p.id, title)
             "artist" -> Route.Artist(p.id, title)
             HomeSections.HOLIDAY_PIN -> Route.Mix(HolidayMixes.PREFIX + p.id, title)
             else -> null
@@ -185,6 +185,8 @@ object OwnSections {
         val likedSince: suspend (Long) -> List<Song>,
         val holidayMix: suspend (String) -> List<Song>,
         val now: () -> Long = System::currentTimeMillis,
+        /** One of Prism's own playlists (`prism:…`), which YouTube doesn't have: pinned on the phone, it syncs here. */
+        val own: suspend (String) -> List<Song>? = { null },
     )
 
     /** [key]'s songs (50 at most): nothing when they can't be loaded. */
@@ -197,7 +199,8 @@ object OwnSections {
                 val p = pinOf(key) ?: return@runCatching emptyList()
                 when (p.kind) {
                     "album" -> from.music.album(p.id).songs
-                    "playlist", "mix" -> from.music.playlist(p.id).songs
+                    "playlist" -> if (com.prism.music.data.PrismLibrary.isPrismList(p.id)) from.own(p.id).orEmpty() else from.music.playlist(p.id).songs
+                    "mix" -> from.music.playlist(p.id).songs
                     "artist" -> from.music.artist(p.id).shelves.firstOrNull { s -> s.items.any { it is SongItem } }
                         ?.items?.filterIsInstance<SongItem>()?.map { it.song }.orEmpty()
                     HomeSections.HOLIDAY_PIN -> from.holidayMix(HolidayMixes.PREFIX + p.id)
