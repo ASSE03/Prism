@@ -1,6 +1,7 @@
 package desktop.data
 
 import androidx.compose.runtime.Immutable
+import com.prism.music.data.PrismLibrary
 import com.prism.music.data.MoodsCache
 import com.prism.music.data.innertube.ChartsPage
 import com.prism.music.data.innertube.YouTubeMusic
@@ -26,6 +27,22 @@ data class LibraryData(
 ) {
     val isEmpty: Boolean
         get() = playlists.isEmpty() && albums.isEmpty() && artists.isEmpty() && likedSongs.isEmpty()
+
+    /**
+     * The account's library with Prism's own playlists and saved albums ([own], OwnLibrary.kept) after it. One the
+     * account has too shows once, as the account's: a saved one by its id, and one of Prism's own by its name (its copy
+     * made by "Keep Prism's playlists in your YouTube account", here or on the phone, has the same one).
+     */
+    fun withOwn(own: LibraryData): LibraryData {
+        if (own.playlists.isEmpty() && own.albums.isEmpty()) return this
+        val titles = playlists.mapTo(HashSet()) { it.title.trim() }
+        val ids = playlists.mapTo(HashSet()) { it.id.removePrefix("VL") }
+        val albumIds = albums.mapTo(HashSet()) { it.id }
+        return copy(
+            playlists = playlists + own.playlists.filterNot { if (PrismLibrary.isPrismList(it.id)) it.title.trim() in titles else it.id.removePrefix("VL") in ids },
+            albums = albums + own.albums.filterNot { it.id in albumIds },
+        )
+    }
 }
 
 /**

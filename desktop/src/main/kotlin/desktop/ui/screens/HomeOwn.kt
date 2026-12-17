@@ -145,7 +145,7 @@ object OwnSections {
         val p = pinOf(key) ?: return null
         return when (p.kind) {
             "album" -> Route.Album(p.id, title)
-            "playlist" -> Route.PlaylistPage(p.id, title)
+            "playlist" -> if (com.prism.music.data.PrismLibrary.isPrismList(p.id)) Route.SmartPlaylist(p.id, title) else Route.PlaylistPage(p.id, title)
             "artist" -> Route.Artist(p.id, title)
             HomeSections.HOLIDAY_PIN -> Route.Mix(HolidayMixes.PREFIX + p.id, title)
             else -> null

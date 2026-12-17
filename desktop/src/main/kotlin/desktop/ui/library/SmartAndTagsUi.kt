@@ -599,7 +599,9 @@ fun SmartPlaylistScreen(
             return@Column
         }
 
-        val songs = result?.songs ?: list.songs
+        // One made in Prism (here, or on a paired phone) has no rules: its songs are the ones it holds now.
+        val plain = list.smart == null
+        val songs = if (plain) list.songs else result?.songs ?: list.songs
         val unmeasured = result?.unmeasured ?: 0
         val playable = remember(songs) { songs.filter { !it.unavailable } }
 
@@ -617,7 +619,7 @@ fun SmartPlaylistScreen(
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
-                    text = tr(R.string.smart_playlist) + " · " + trp(R.plurals.n_songs, songs.size),
+                    text = if (plain) list.item().subtitle else tr(R.string.smart_playlist) + " · " + trp(R.plurals.n_songs, songs.size),
                     style = MaterialTheme.typography.bodyMedium,
                     color = colors.material.onSurfaceVariant,
                 )
@@ -638,13 +640,14 @@ fun SmartPlaylistScreen(
                         tag = "smart_shuffle",
                     )
                 }
-                SecondaryActionButton(
+                // Deleting one made on the phone would take it off the phone too: that's done there.
+                if (!plain) SecondaryActionButton(
                     label = tr(R.string.edit_rules),
                     icon = PrismIcons.Plus,
                     onClick = { editing = true },
                     tag = "smart_edit_rules",
                 )
-                SecondaryActionButton(
+                if (!plain) SecondaryActionButton(
                     label = tr(R.string.delete),
                     icon = PrismIcons.Close,
                     onClick = { confirmDelete = true },
@@ -665,7 +668,7 @@ fun SmartPlaylistScreen(
 
         Spacer(Modifier.height(spacing.md))
 
-        if (result == null && songs.isEmpty()) {
+        if (!plain && result == null && songs.isEmpty()) {
             ScreenLoadingState(label = tr(R.string.d_library_loading), tag = "smart_loading", modifier = Modifier.weight(1f))
         } else if (songs.isEmpty()) {
             ScreenEmptyState(

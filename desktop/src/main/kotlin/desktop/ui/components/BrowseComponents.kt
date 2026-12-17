@@ -295,7 +295,8 @@ fun openBrowseItem(
         }
         is AlbumItem -> onNavigate(Route.Album(item.id, item.title))
         is ArtistItem -> onNavigate(Route.Artist(item.id, item.title))
-        is PlaylistItem -> onNavigate(Route.PlaylistPage(item.id, item.title))
+        // One of Prism's own isn't on YouTube: it opens on the page that reads it from this computer.
+        is PlaylistItem -> onNavigate(if (com.prism.music.data.PrismLibrary.isPrismList(item.id)) Route.SmartPlaylist(item.id, item.title) else Route.PlaylistPage(item.id, item.title))
         is MoodItem -> onNavigate(Route.Mood(item.id, item.params, item.title))
         is PodcastItem -> onNavigate(Route.Podcast(item.id, item.title))
     }

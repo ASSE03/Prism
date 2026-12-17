@@ -121,6 +121,11 @@ class ConnectReceiver(
      * otherwise why not, in words for the phone. Nothing is marked by default.
      */
     private val onSyncMark: (SyncAsk) -> String? = { SignInStrings.ONLY_SIGN_IN },
+    /**
+     * A phone paired and what it was pairing for didn't come (its "no", or a line lost on the way): how long until the
+     * page shows a fresh code again. Its sign-in is still taken after that.
+     */
+    private val freshCodeMs: Long = FRESH_CODE_MS,
 ) {
     private val code = PairingCode()
     /** The code a phone types (or reads from the QR link) to pair; null when not taking pairings. */
@@ -144,6 +149,8 @@ class ConnectReceiver(
     private val pairing = AtomicBoolean(false)
     private val pairAsks = HashMap<String, java.util.ArrayDeque<Long>>()
     private var tooOldAt: Long? = null
+    /** Which wait for a fresh code counts ([freshCodeLater]): moved on by whatever settles or ends it. */
+    private val freshCode = java.util.concurrent.atomic.AtomicInteger()
 
     /** The port it listens on, or null when it isn't. */
     val port: Int? get() = server?.localPort
@@ -198,7 +205,22 @@ class ConnectReceiver(
     fun reopen(): String = code.open()
 
     /** Takes no more pairings, but still listens for a paired phone's sign-in. */
-    fun closePairing() = code.close()
+    fun closePairing() { freshCode.incrementAndGet(); code.close() }
+
+    /**
+     * The code was used up by a phone that paired, and the sign-in (or sync mark) it paired for hasn't come: in
+     * [freshCodeMs] there's a fresh one, so the page isn't left "waiting" with nothing to scan (1.9.0 check, Q2). Not
+     * while the page asks "Switch account?".
+     */
+    private fun freshCodeLater() {
+        val mine = freshCode.incrementAndGet()
+        Thread({
+            runCatching {
+                do Thread.sleep(freshCodeMs) while (running && _switch.value != null)
+                synchronized(this) { if (running && freshCode.get() == mine && code.value.value == null) code.open() }
+            }
+        }, "prism-connect-code").apply { isDaemon = true }.start()
+    }
 
     /**
      * Stops listening, puts the code away and ends every connection being served; a question on the page says no. A
@@ -206,6 +228,7 @@ class ConnectReceiver(
      */
     @Synchronized fun stop(all: Boolean = false) {
         running = false
+        freshCode.incrementAndGet()
         code.close()
         runCatching { server?.close() }
         server = null
@@ -291,6 +314,8 @@ class ConnectReceiver(
         val (toReceiver, toCaller) = LinkKeys.sessionKeys(shared, pairingKey, t)
         link.channel = SealedChannel(sendKey = toCaller, receiveKey = toReceiver)
         link.timeout(20_000)
+        // This phone used the code up: until what it paired for is here, a fresh one is on its way.
+        if (fresh) freshCodeLater()
         when (val cmd = link.read()) {
             is HMsg.SignIn -> takeSignIn(link, hello.device, them, cmd)
             // Pairing only (the phone then sends its sign-in on a connection of its own).
@@ -306,6 +331,7 @@ class ConnectReceiver(
                     .getOrElse { if (!before) runCatching { pairings.unmarkSync(hello.device, key) }; SignInStrings.ONLY_SIGN_IN }
                 if (why == null) {
                     answered(link, PeerDone(hello.device, them, link.remoteAddress), key.takeIf { !before }, link.send(HMsg.SyncMarked), cmd.ack) {
+                        // A fresh code still follows: the page says how to sign in too, by scanning it.
                         _note.value = ConnectNote.Paired(them, sync = true)
                     }
                 } else {
@@ -397,6 +423,7 @@ class ConnectReceiver(
                 val marked = !cmd.sync || runCatching { onPeer(peer) }.isSuccess
                 if (!marked && !before) runCatching { pairings.unmarkSync(device, key) }
                 val sent = link.send(if (marked) HMsg.Ok else HMsg.Denied(com.prism.music.tr(com.prism.music.R.string.d_sync_mark_failed, name)))
+                freshCode.incrementAndGet()
                 _note.value = ConnectNote.SignedIn(them, r.account)
                 onSignedIn(r.account)
                 if (cmd.sync && marked) answered(link, peer, key.takeIf { !before }, sent, cmd.ack)
@@ -513,6 +540,8 @@ class ConnectReceiver(
         const val SEALED_MAX_LINE = 64 * 1024
         const val SIGNED_MS = 30_000L
         const val SWITCH_WAIT_MS = 90_000L
+        /** Long enough for "Send your sign-in?" to be read and answered on the phone. */
+        const val FRESH_CODE_MS = 20_000L
         const val FINISH_MS = 15_000L
         const val TOO_OLD_NOTE_MS = 10_000L
         const val MAX_DEVICE = 64

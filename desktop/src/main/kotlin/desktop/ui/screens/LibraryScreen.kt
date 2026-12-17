@@ -112,7 +112,8 @@ private sealed interface LibraryUiState {
 }
 
 /**
- * Library: signed out, a prompt; signed in, the account's playlists, liked songs, albums and artists and this
+ * Library: signed out, what Prism keeps here without an account (playlists from a paired phone among it), else a prompt;
+ * signed in, the account's playlists, liked songs, albums and artists and this
  * computer's history, in the phone's tabs, each laid out by Settings → Home & library (grid or list, covers across,
  * details, the tiles above the playlists and where the playlists go).
  */
@@ -151,6 +152,10 @@ fun LibraryScreen(
 
     val smartLists by remember(ownLibrary) { ownLibrary?.smartLists ?: kotlinx.coroutines.flow.flowOf(emptyList()) }.collectAsState(emptyList())
     val tagSummaries by remember(ownLibrary) { ownLibrary?.tags ?: kotlinx.coroutines.flow.flowOf(emptyList()) }.collectAsState(emptyList())
+
+    // Prism's own playlists and saved albums, from this computer or a paired phone; signed out, its liked songs too.
+    val own by remember(ownLibrary, isLoggedIn) { ownLibrary?.kept(liked = !isLoggedIn) ?: kotlinx.coroutines.flow.flowOf(LibraryData()) }.collectAsState(LibraryData())
+    val showsOwn = !isLoggedIn && !own.isEmpty
 
     val tabs = visibleLibraryTabs(settings.library.hiddenTabs, hasTags = tagSummaries.isNotEmpty())
     var picked by remember { mutableStateOf<LibraryTab?>(null) }
@@ -199,13 +204,16 @@ fun LibraryScreen(
                 if (onNewSmartPlaylist != null) {
                     SecondaryActionButton(label = tr(R.string.new_smart_playlist), icon = PrismIcons.Plus, onClick = onNewSmartPlaylist, tag = "library_new_smart")
                 }
+                if (showsOwn) {
+                    SecondaryActionButton(label = tr(R.string.sign_in), icon = PhoneIcons.named("Person"), onClick = onSignIn, tag = "library_sign_in")
+                }
                 if (isLoggedIn && onNewPlaylist != null) {
                     SecondaryActionButton(label = tr(R.string.new_playlist), icon = PrismIcons.Plus, onClick = onNewPlaylist, tag = "library_new_playlist")
                 }
             }
         }
 
-        if (!isLoggedIn) {
+        if (!isLoggedIn && !showsOwn) {
             if (smartLists.isNotEmpty() || tagSummaries.isNotEmpty()) {
                 Spacer(Modifier.height(10.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.horizontalScroll(rememberScrollState())) {
@@ -247,14 +255,14 @@ fun LibraryScreen(
         }
         Spacer(Modifier.height(spacing.md))
 
-        when (val state = uiState) {
+        when (val state = if (isLoggedIn) uiState else LibraryUiState.Ready(LibraryData())) {
             LibraryUiState.Loading -> ScreenLoadingState(label = tr(R.string.d_library_loading), tag = "library_loading", modifier = Modifier.weight(1f))
             is LibraryUiState.Error -> ScreenErrorState(
                 title = tr(R.string.d_library_error), message = state.message, onRetry = { retryTick++ },
                 tag = "library_error", retryTag = "library_retry", modifier = Modifier.weight(1f),
             )
             is LibraryUiState.Ready -> {
-                val data = state.data
+                val data = remember(state.data, own, isLoggedIn) { if (isLoggedIn) state.data.withOwn(own) else own }
                 // The list is read once; an unlike here shows at once: a song seen liked here and no longer is left out.
                 // (One the account has and this computer hasn't synced yet still shows.)
                 val likedIds = songActions.likedIds
@@ -265,7 +273,7 @@ fun LibraryScreen(
                     mergeLikedVideos(shown, settings.mergeLikedVideos)
                 }
                 val empty = when (selectedTab) {
-                    LibraryTab.PLAYLISTS -> data.isEmpty && spotifyItems.isEmpty() && !hasUploads && smartLists.isEmpty()
+                    LibraryTab.PLAYLISTS -> data.isEmpty && spotifyItems.isEmpty() && !(isLoggedIn && hasUploads) && smartLists.isEmpty()
                     LibraryTab.SONGS -> likedSongs.isEmpty()
                     LibraryTab.ALBUMS -> data.albums.isEmpty()
                     LibraryTab.ARTISTS -> data.artists.isEmpty()
@@ -289,7 +297,7 @@ fun LibraryScreen(
                         when (selectedTab) {
                             LibraryTab.PLAYLISTS -> {
                                 val asList = libraryAsList(settings, LibraryTab.PLAYLISTS)
-                                val tiles = libraryTiles(settings, tabs, data, likedSongs.size, onNavigate, onNewPlaylist, hasUploads, desktop.offline.LocalOffline.current != null) { picked = it }
+                                val tiles = libraryTiles(settings, tabs, data, likedSongs.size, onNavigate, onNewPlaylist.takeIf { isLoggedIn }, isLoggedIn && hasUploads, desktop.offline.LocalOffline.current != null) { picked = it }
                                 val shownPlaylists = data.playlists + spotifyItems
                                 val playlists = @Composable {
                                     if (smartLists.isNotEmpty()) {
