@@ -213,6 +213,8 @@ class ConnectSignInTest {
         assertNull(code())
         assertNotNull("no fresh code", codeSoon())
         assertNotNull("the QR link is back too", receiver.pairingLink("192.168.1.2"))
+        Thread.sleep(50)
+        assertNull("no \"Waiting for the sign-in\" under it", receiver.note.value)
         // The new code pairs (a second scan), and the first phone's late sign-in is still taken.
         assertNotEquals(first, code())
         assertTrue(ProposedPhone(device = "phone-again").ask(at, ProposedPhone.Ask.Pair) { code() } is ProposedPhone.Result.Done)
