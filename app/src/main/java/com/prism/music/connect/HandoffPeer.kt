@@ -155,6 +155,8 @@ class HandoffPeer(
     private val local: HandoffLocal,
     /** A stranger's whole handshake ([HANDSHAKE_MS]; shorter in tests). */
     private val handshakeMs: Long = HANDSHAKE_MS,
+    /** How long the caller waits for each answer while the code is checked ([CODE_ANSWER_MS]; shorter in tests). */
+    private val codeAnswerMs: Int = CODE_ANSWER_MS,
     private val clock: () -> Long = System::currentTimeMillis,
 ) {
     /** Pairing tries that reached the code, in the last minute, by address. */
@@ -231,7 +233,7 @@ class HandoffPeer(
                     link.send(HMsg.EnterCode)
                     link.deadline(PAIR_WAIT_MS + handshakeMs)
                     link.timeout(PAIR_WAIT_MS)
-                    val matched = confirmCode(link, code, caller = false, own = X25519.publicKey(mine), other = theirKey)
+                    val matched = confirmCode(link, code, caller = false, own = X25519.publicKey(mine), other = theirKey) == CodeCheck.MATCHED
                     ended = true
                     if (!local.pairingEnded(code, matched)) {
                         Thread.sleep(700)
@@ -352,10 +354,15 @@ class HandoffPeer(
             }
             link.timeout(PAIR_WAIT_MS)
             val code = askCode(them)?.filter { it.isDigit() }?.takeIf { it.length == 6 } ?: return HandoffResult.Cancelled
-            link.timeout(10_000)
-            if (!confirmCode(link, code, caller = true, own = X25519.publicKey(mine), other = theirKey)) {
-                return HandoffResult.Failed(tr(R.string.that_code_didn_t_match_try))
+            // Forty short messages, each answered in turn: on a poor Wi-Fi one of them can take a long while (a try on
+            // 16 Dec with the right code gave up after 10 s and said the code was wrong). The other side waits longer still.
+            link.timeout(codeAnswerMs)
+            when (confirmCode(link, code, caller = true, own = X25519.publicKey(mine), other = theirKey)) {
+                CodeCheck.MATCHED -> Unit
+                CodeCheck.WRONG -> return HandoffResult.Failed(tr(R.string.that_code_didn_t_match_try))
+                CodeCheck.NO_ANSWER -> return HandoffResult.Failed(tr(R.string.didn_t_answer, them))
             }
+            link.timeout(20_000)
             when (val r = link.read()) {
                 HMsg.Paired -> Unit
                 is HMsg.Denied -> return HandoffResult.Failed(r.reason)
@@ -463,10 +470,10 @@ class HandoffPeer(
     /**
      * The code's twenty rounds ([Passkey]): the caller commits first and reveals first, the receiver checks each
      * reveal against its own bit before revealing its own. Each side's commitment covers both public keys, so a
-     * stranger in the middle (with keys of its own on each side) is caught in a round with even odds. False as soon as
-     * a round fails (or the other side stops answering).
+     * stranger in the middle (with keys of its own on each side) is caught in a round with even odds. Over as soon as
+     * a round fails, or the other side stops answering (which isn't the code's fault, and is said as it is).
      */
-    private fun confirmCode(link: HLink, code: String, caller: Boolean, own: ByteArray, other: ByteArray): Boolean {
+    private fun confirmCode(link: HLink, code: String, caller: Boolean, own: ByteArray, other: ByteArray): CodeCheck {
         val me = if (caller) "c" else "s"
         val they = if (caller) "s" else "c"
         for (round in 0 until Passkey.ROUNDS) {
@@ -476,20 +483,22 @@ class HandoffPeer(
             val theirCommit: String
             if (caller) {
                 link.send(HMsg.Commit(myCommit))
-                theirCommit = (link.read() as? HMsg.Commit)?.c ?: return false
+                theirCommit = ((link.read() ?: return CodeCheck.NO_ANSWER) as? HMsg.Commit)?.c ?: return CodeCheck.WRONG
                 link.send(HMsg.Reveal(LinkKeys.hex(n)))
-                val revealed = (link.read() as? HMsg.Reveal)?.n?.let(LinkKeys::unhex) ?: return false
-                if (!Passkey.opens(theirCommit, revealed, they, other, own, bit)) return false
+                val revealed = ((link.read() ?: return CodeCheck.NO_ANSWER) as? HMsg.Reveal)?.n?.let(LinkKeys::unhex) ?: return CodeCheck.WRONG
+                if (!Passkey.opens(theirCommit, revealed, they, other, own, bit)) return CodeCheck.WRONG
             } else {
-                theirCommit = (link.read() as? HMsg.Commit)?.c ?: return false
+                theirCommit = ((link.read() ?: return CodeCheck.NO_ANSWER) as? HMsg.Commit)?.c ?: return CodeCheck.WRONG
                 link.send(HMsg.Commit(myCommit))
-                val revealed = (link.read() as? HMsg.Reveal)?.n?.let(LinkKeys::unhex) ?: return false
-                if (!Passkey.opens(theirCommit, revealed, they, other, own, bit)) return false
+                val revealed = ((link.read() ?: return CodeCheck.NO_ANSWER) as? HMsg.Reveal)?.n?.let(LinkKeys::unhex) ?: return CodeCheck.WRONG
+                if (!Passkey.opens(theirCommit, revealed, they, other, own, bit)) return CodeCheck.WRONG
                 link.send(HMsg.Reveal(LinkKeys.hex(n)))
             }
         }
-        return true
+        return CodeCheck.MATCHED
     }
+
+    private enum class CodeCheck { MATCHED, WRONG, NO_ANSWER }
 
     companion object {
         /** What a computer (Prism for Windows) says it is. */
@@ -507,6 +516,7 @@ class HandoffPeer(
         const val PAIR_WAIT_MS = 180_000
         /** A stranger's whole handshake, up to the code (or the proof of a pairing). */
         const val HANDSHAKE_MS = 15_000L
+        const val CODE_ANSWER_MS = 30_000
         /** A request beyond the code's wait (a move waits for the music to start over there). */
         private const val REQUEST_MS = 60_000L
         /** How long a sign-in waits for a computer's answer: longer than its "Switch account?" (ConnectReceiver.SWITCH_WAIT_MS). */
