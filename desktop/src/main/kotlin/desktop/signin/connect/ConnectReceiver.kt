@@ -221,7 +221,11 @@ class ConnectReceiver(
                     Thread.sleep(freshCodeMs)
                     synchronized(this) {
                         waits = running && freshCode.get() == mine && _switch.value != null
-                        if (!waits && running && freshCode.get() == mine && code.value.value == null) code.open()
+                        if (!waits && running && freshCode.get() == mine && code.value.value == null) {
+                            code.open()
+                            // Not "Waiting for the sign-in…" under a code to scan: it isn't coming by itself any more.
+                            if ((_note.value as? ConnectNote.Paired)?.sync == false) _note.value = null
+                        }
                     }
                 }
             }
