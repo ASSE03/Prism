@@ -276,7 +276,8 @@ internal fun RootRow(pageKey: String, icon: ImageVector, tile: Color, title: Str
             Text(title, style = MaterialTheme.typography.titleMedium, color = scheme.onSurface)
             if (value.isNotBlank()) Text(
                 value, style = MaterialTheme.typography.bodyMedium, color = scheme.onSurface.copy(alpha = 0.7f),
-                maxLines = if (large) Int.MAX_VALUE else 1, overflow = TextOverflow.Ellipsis,
+                // 1.9.0 walk: two lines, so a longer summary (Guide's, or a long language's) isn't cut mid-word.
+                maxLines = if (large) Int.MAX_VALUE else 2, overflow = TextOverflow.Ellipsis,
             )
         }
         Spacer(Modifier.width(12.dp))
