@@ -16,6 +16,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
@@ -266,7 +268,7 @@ fun LibraryScreen(
                 // The list is read once; an unlike here shows at once: a song seen liked here and no longer is left out.
                 // (One the account has and this computer hasn't synced yet still shows.)
                 val likedIds = songActions.likedIds
-                val seenLiked = remember(data) { HashSet<String>() }
+                val seenLiked = remember(state.data, isLoggedIn) { HashSet<String>() }
                 seenLiked += likedIds
                 val likedSongs = remember(data, likedIds, settings.mergeLikedVideos) {
                     val shown = if (!songActions.enabled) data.likedSongs else data.likedSongs.filter { it.id in likedIds || it.id !in seenLiked }
@@ -289,6 +291,8 @@ fun LibraryScreen(
                     ScreenEmptyState(
                         title = tr(R.string.d_library_tab_empty, selectedTab.label.lowercase()), tag = "library_empty", modifier = Modifier.weight(1f),
                     )
+                } else if (selectedTab == LibraryTab.SONGS) {
+                    LikedSongsList(likedSongs, onPlaySongs, tap, onShuffleSongs, onNavigate, songActions, Modifier.weight(1f).fillMaxWidth().testTag("library_songs"))
                 } else {
                     Column(
                         modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).testTag("library_${selectedTab.name.lowercase()}"),
@@ -322,7 +326,7 @@ fun LibraryScreen(
                                 val tilesView = @Composable { if (tiles.isNotEmpty()) TilesView(tiles, asList) }
                                 if (settings.library.playlistsFirst) { playlists(); tilesView() } else { tilesView(); playlists() }
                             }
-                            LibraryTab.SONGS -> LikedSongsList(likedSongs, onPlaySongs, tap, onShuffleSongs, onNavigate, songActions)
+                            LibraryTab.SONGS -> Unit // above: a list that builds only its rows on screen
                             LibraryTab.ALBUMS -> ItemsView(data.albums, libraryAsList(settings, LibraryTab.ALBUMS), "library_albums", tap, onNavigate)
                             LibraryTab.ARTISTS -> ItemsView(data.artists, libraryAsList(settings, LibraryTab.ARTISTS), "library_artists", tap, onNavigate)
                             LibraryTab.TAGS -> {
@@ -366,18 +370,18 @@ fun LibraryScreen(
 @Composable
 private fun LikedSongsList(
     likedSongs: List<Song>, onPlaySongs: (List<Song>, Int) -> Unit, onPlayTapped: (List<Song>, Int) -> Unit,
-    onShuffleSongs: ((List<Song>) -> Unit)?, onNavigate: (Route) -> Unit, songActions: SongActions) {
+    onShuffleSongs: ((List<Song>) -> Unit)?, onNavigate: (Route) -> Unit, songActions: SongActions, modifier: Modifier) {
     val colors = PrismDesktopTheme.colors
     val playableLiked = remember(likedSongs) { likedSongs.filter { !it.unavailable } }
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+    LazyColumn(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        item { Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
             Text(tr(R.string.liked_songs), style = MaterialTheme.typography.headlineSmall, color = colors.material.onSurface)
             if (playableLiked.isNotEmpty()) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 PrimaryActionButton(label = tr(R.string.widget_play), icon = PrismIcons.Play, onClick = { onPlaySongs(playableLiked, 0) }, tag = "library_liked_play", outlined = PrismDesktopTheme.settings.shapes.playOutlined)
                 SecondaryActionButton(label = tr(R.string.shuffle), icon = PrismIcons.Shuffle, onClick = { onShuffleSongs?.invoke(playableLiked) ?: onPlaySongs(playableLiked.shuffled(), 0) }, tag = "library_liked_shuffle")
             }
-        }
-        likedSongs.forEachIndexed { idx, song ->
+        } }
+        itemsIndexed(likedSongs) { idx, song ->
             TrackRow(
                 index = idx, song = song, showIndex = true, showCover = true,
                 onClick = {
@@ -389,6 +393,7 @@ private fun LikedSongsList(
                 modifier = Modifier.testTag("library_song_${song.id}"),
             )
         }
+        item { Spacer(Modifier.height(PrismDesktopTheme.spacing.lg)) }
     }
 }
 

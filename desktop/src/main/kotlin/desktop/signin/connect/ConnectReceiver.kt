@@ -205,7 +205,7 @@ class ConnectReceiver(
     fun reopen(): String = code.open()
 
     /** Takes no more pairings, but still listens for a paired phone's sign-in. */
-    fun closePairing() { freshCode.incrementAndGet(); code.close() }
+    @Synchronized fun closePairing() { freshCode.incrementAndGet(); code.close() }
 
     /**
      * The code was used up by a phone that paired, and the sign-in (or sync mark) it paired for hasn't come: in
@@ -216,8 +216,14 @@ class ConnectReceiver(
         val mine = freshCode.incrementAndGet()
         Thread({
             runCatching {
-                do Thread.sleep(freshCodeMs) while (running && _switch.value != null)
-                synchronized(this) { if (running && freshCode.get() == mine && code.value.value == null) code.open() }
+                var waits = true
+                while (waits) {
+                    Thread.sleep(freshCodeMs)
+                    synchronized(this) {
+                        waits = running && freshCode.get() == mine && _switch.value != null
+                        if (!waits && running && freshCode.get() == mine && code.value.value == null) code.open()
+                    }
+                }
             }
         }, "prism-connect-code").apply { isDaemon = true }.start()
     }

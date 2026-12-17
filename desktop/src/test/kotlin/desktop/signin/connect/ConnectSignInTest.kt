@@ -213,7 +213,9 @@ class ConnectSignInTest {
         assertNull(code())
         assertNotNull("no fresh code", codeSoon())
         assertNotNull("the QR link is back too", receiver.pairingLink("192.168.1.2"))
-        // The late sign-in is still taken, and so is a second scan of the new code.
+        // The new code pairs (a second scan), and the first phone's late sign-in is still taken.
+        assertNotEquals(first, code())
+        assertTrue(ProposedPhone(device = "phone-again").ask(at, ProposedPhone.Ask.Pair) { code() } is ProposedPhone.Result.Done)
         assertTrue(phone.ask(at, ProposedPhone.Ask.SignIn(FakeSignIn.tagged)) { null } is ProposedPhone.Result.Done)
         assertTrue(store.signedIn)
     }
@@ -223,6 +225,13 @@ class ConnectSignInTest {
         val phone = ProposedPhone().apply { afterAuth = { _, _ -> false } }
         phone.ask(at, ProposedPhone.Ask.Pair) { code() }
         assertNotNull("no fresh code", codeSoon())
+    }
+
+    @Test fun noFreshCodeOnceListeningStopped() {
+        val at = quick(400)
+        ProposedPhone().ask(at, ProposedPhone.Ask.Pair) { code() }
+        receiver.stop()
+        assertNull(codeSoon(1_000))
     }
 
     @Test fun aSignInThatArrivesBringsNoNewCode() {

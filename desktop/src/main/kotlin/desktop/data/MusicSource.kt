@@ -30,19 +30,24 @@ data class LibraryData(
 
     /**
      * The account's library with Prism's own playlists and saved albums ([own], OwnLibrary.kept) after it. One the
-     * account has too shows once, as the account's: a saved one by its id, and one of Prism's own by its name (its copy
-     * made by "Keep Prism's playlists in your YouTube account", here or on the phone, has the same one).
+     * account has too shows once, as the account's: a saved one by its id, and one of Prism's own by its name and its
+     * number of songs (its copy made by "Keep Prism's playlists in your YouTube account", here or on the phone). When
+     * the account's line doesn't say how many, or says another number, both show: twice is better than not at all.
      */
     fun withOwn(own: LibraryData): LibraryData {
         if (own.playlists.isEmpty() && own.albums.isEmpty()) return this
-        val titles = playlists.mapTo(HashSet()) { it.title.trim() }
+        // A title and each number in the line under it ("You · 12 songs").
+        val named = playlists.flatMapTo(HashSet()) { p -> NUMBER.findAll(p.subtitle).map { p.title.trim() to it.value } }
+        fun copied(p: PlaylistItem) = NUMBER.findAll(p.subtitle).any { (p.title.trim() to it.value) in named }
         val ids = playlists.mapTo(HashSet()) { it.id.removePrefix("VL") }
         val albumIds = albums.mapTo(HashSet()) { it.id }
         return copy(
-            playlists = playlists + own.playlists.filterNot { if (PrismLibrary.isPrismList(it.id)) it.title.trim() in titles else it.id.removePrefix("VL") in ids },
+            playlists = playlists + own.playlists.filterNot { if (PrismLibrary.isPrismList(it.id)) copied(it) else it.id.removePrefix("VL") in ids },
             albums = albums + own.albums.filterNot { it.id in albumIds },
         )
     }
+
+    private companion object { val NUMBER = Regex("\\d+") }
 }
 
 /**

@@ -22,6 +22,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.withContext
 import java.io.File
 
@@ -69,7 +70,8 @@ class OwnLibrary(
      */
     fun kept(liked: Boolean): Flow<LibraryData> = combine(
         playlists.lists, playlists.playlists, playlists.albums,
-        (if (liked) database?.live { it.songs().likedFlow() } else null) ?: flowOf(emptyList()),
+        // The playlists don't wait for the likes to be read (nor while another library is put in place).
+        (if (liked) database?.live { it.songs().likedFlow() }?.onStart { emit(emptyList()) } else null) ?: flowOf(emptyList()),
     ) { lists, saved, albums, likes ->
         LibraryData(
             playlists = lists.filter { it.smart == null }.map { it.item() } + saved.map { it.item() },
@@ -77,6 +79,9 @@ class OwnLibrary(
             likedSongs = likes.map(SongEntity::toSong),
         )
     }
+
+    /** The songs of [id], one of Prism's own playlists (a smart one's worked out now), or null when it isn't here. */
+    suspend fun songsOf(id: String): List<Song>? = open(id)?.songs
 
     /** What [rules] find now; an empty result with no database. */
     suspend fun run(rules: SmartRules, now: Long = System.currentTimeMillis()): SmartResult = withContext(Dispatchers.IO) {

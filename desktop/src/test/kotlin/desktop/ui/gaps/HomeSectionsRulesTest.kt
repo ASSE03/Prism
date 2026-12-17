@@ -159,9 +159,13 @@ class HomeSectionsRulesTest {
         val sources = OwnSections.Sources(
             music = source, plays = { emptyList() }, likedSince = { likedAsked += it; listOf(song(9)) },
             holidayMix = { id -> if (HolidayMixes.isId(id)) listOf(song(7)) else emptyList() }, now = { now },
+            own = { id -> if (id == "prism:drive") listOf(song(5)) else null },
         )
         assertEquals(albumSongs, OwnSections.songs("pin:album:MPREb_1", sources))
         assertEquals(listOf("s3"), OwnSections.songs("pin:playlist:PL1", sources).map { it.id })
+        // One of Prism's own, pinned on the phone: read here, never asked of YouTube.
+        assertEquals(listOf("s5"), OwnSections.songs("pin:playlist:prism:drive", sources).map { it.id })
+        assertTrue(OwnSections.songs("pin:playlist:prism:gone", sources).isEmpty())
         assertEquals(listOf("s4"), OwnSections.songs("pin:artist:UC1", sources).map { it.id })
         assertEquals(listOf("s7"), OwnSections.songs("pin:holiday:christmas_classics", sources).map { it.id })
         assertEquals(listOf("s9"), OwnSections.songs(HomeSections.LIKED_MONTH, sources).map { it.id })
@@ -172,6 +176,7 @@ class HomeSectionsRulesTest {
     @Test fun whereAPinOpens() {
         assertEquals(Route.Album("MPREb_1", "A"), OwnSections.pageOf("pin:album:MPREb_1", "A"))
         assertEquals(Route.PlaylistPage("PL1", "P"), OwnSections.pageOf("pin:playlist:PL1", "P"))
+        assertEquals(Route.SmartPlaylist("prism:drive", "D"), OwnSections.pageOf("pin:playlist:prism:drive", "D"))
         assertEquals(Route.Artist("UC1", "R"), OwnSections.pageOf("pin:artist:UC1", "R"))
         assertEquals(Route.Mix(HolidayMixes.PREFIX + "x", "H"), OwnSections.pageOf("pin:holiday:x", "H"))
         assertNull(OwnSections.pageOf("pin:mix:RD1"))

@@ -385,14 +385,24 @@ class Handoff(private val app: Application, private val c: AppContainer) : Hando
         val ask = _linkPair.value ?: return
         _linkPair.value = null
         if (!yes) return
-        scope.launch { pairWith(ask) }
+        // One at a time: a second yes while the first still tries would show a failure over a pairing that worked.
+        if (!pairingLink.compareAndSet(false, true)) { _events.tryEmit(tr(R.string.connecting_to, ask.name)); return }
+        scope.launch {
+            // On a slow network the tries take a while ([LinkReach.JUST_SEEN_TRIES]), and the question is gone: say so.
+            val saying = launch { delay(SAY_CONNECTING_MS); _events.tryEmit(tr(R.string.connecting_to, ask.name)) }
+            try { pairWith(ask) { saying.cancel() } } finally { saying.cancel(); pairingLink.set(false) }
+        }
     }
 
-    private suspend fun pairWith(ask: LinkPair) {
+    private val pairingLink = java.util.concurrent.atomic.AtomicBoolean(false)
+
+    /** Pairs with [ask]; [connected] once its connection is there, or isn't coming. */
+    private suspend fun pairWith(ask: LinkPair, connected: () -> Unit = {}) {
         // Sync's account check needs this phone's data sync id: fetched first when a sign-in came without it.
         if (ask.sync) ensureSyncAccount()
         run {
             val socket = runCatching { LinkReach.open { socketTo(InetSocketAddress(ask.address, ask.port), 5_000) } }.getOrNull()
+            connected()
             // A sync link always pairs afresh with its code (never only proves an older key), so both sides know it's new.
             val expect = HandoffExpect(repair = ask.sync)
             // Sync without a sign-in (y=1 alone, or typed; or s=1&y=1 with no sign-in here to give): the computer marks
@@ -865,7 +875,7 @@ class Handoff(private val app: Application, private val c: AppContainer) : Hando
         }
         val link = tryAll(d.hosts, d.port) ?: run {
             val info = NsdServiceInfo().apply { serviceName = d.key; serviceType = SERVICE }
-            val fresh = if (d.key.startsWith("test:")) null else runBlocking { lookUp(info) }
+            val fresh = if (d.key.startsWith("test:") || d.key.startsWith("link:")) null else runBlocking { lookUp(info) }
             fresh?.let { f ->
                 _devices.value = _devices.value.map { if (it.key == f.key) f else it }
                 tryAll(f.hosts, f.port)
@@ -916,6 +926,9 @@ class Handoff(private val app: Application, private val c: AppContainer) : Hando
     enum class AfterPair { SIGN_IN, BRING, NOTHING }
 
     companion object {
+        /** Connecting to a scanned QR's device is usually over well before this; when it isn't, the phone says it's trying. */
+        private const val SAY_CONNECTING_MS = 1_500L
+
         /**
          * A TV or a computer is offered the sign-in (when the link asked for it and there's one here to give); a TV is
          * otherwise offered "Bring your Prism". A computer never is.

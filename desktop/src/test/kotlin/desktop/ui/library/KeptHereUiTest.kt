@@ -116,6 +116,14 @@ class KeptHereUiTest {
         assertEquals(0, count("library_playlists_item_prism:drive")); assertEquals(0, count("library_playlists_item_VLPLmine"))
     }
 
+    /** Another playlist with the same name hides nothing: Library is the only way to the phone's. */
+    @Test fun anotherPlaylistOfTheSameNameHidesNothing() {
+        fromThePhone()
+        show(signedIn = true, account = LibraryData(playlists = listOf(PlaylistItem("PLother", "Late night drive", "40 songs", null), PlaylistItem("PLbare", "Late night drive", "You", null))))
+        soon("library_playlists_item_prism:drive")
+        assertEquals(1, count("library_playlists_item_PLother")); assertEquals(1, count("library_playlists_item_PLbare"))
+    }
+
     @Test fun signedOutSavedAlbumsAndLikesShowInTheirTabs() {
         own.playlists.saveAlbum(SavedAlbum("MPREb1", "Made-up album", "Night Crew", savedAt = 1))
         runBlocking { db.write { it.songs().upsert(drive[0].toEntity().copy(liked = true, likedAt = 5)) } }

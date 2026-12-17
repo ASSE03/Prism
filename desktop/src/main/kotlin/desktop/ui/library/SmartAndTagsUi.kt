@@ -16,6 +16,8 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
@@ -677,11 +679,12 @@ fun SmartPlaylistScreen(
                 modifier = Modifier.weight(1f),
             )
         } else {
-            Column(
-                modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
+            // Only the rows on screen: a phone's playlist can hold thousands.
+            LazyColumn(
+                modifier = Modifier.weight(1f).fillMaxWidth().testTag("smart_songs"),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                songs.forEachIndexed { idx, song ->
+                itemsIndexed(songs) { idx, song ->
                     TrackRow(
                         index = idx,
                         song = song,
@@ -696,7 +699,7 @@ fun SmartPlaylistScreen(
                         modifier = Modifier.testTag("smart_song_${song.id}"),
                     )
                 }
-                Spacer(Modifier.height(spacing.lg))
+                item { Spacer(Modifier.height(spacing.lg)) }
             }
         }
     }
