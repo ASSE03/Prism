@@ -478,7 +478,10 @@ compose.desktop {
             modules("java.instrument", "java.management", "java.net.http", "jdk.dynalink", "jdk.unsupported", "java.naming", "jdk.crypto.ec", "java.sql")
             // B49: no installer file associations (they can take a music type over); the installed app adds itself to
             // "Open with" and registers prism:// links instead (desktop.app.WindowsRegistration).
-            windows { iconFile.set(file("icons/prism.ico")); menuGroup = "Prism"; upgradeUuid = "6f1b8c1e-3d0a-4c55-9a77-2b0b3f8e9a10"; shortcut = true; perUserInstall = true }
+            // The program goes to %LOCALAPPDATA%\PrismApp. Uninstalling, and so every update, deletes the whole install
+            // folder, and the default (%LOCALAPPDATA%\Prism) is the data folder: the library and the sign-in would go too.
+            // One folder name only: the installer tool refuses a nested one for a per-user install (ICE64).
+            windows { installationPath = "PrismApp"; iconFile.set(file("icons/prism.ico")); menuGroup = "Prism"; upgradeUuid = "6f1b8c1e-3d0a-4c55-9a77-2b0b3f8e9a10"; shortcut = true; perUserInstall = true }
         }
     }
 }
